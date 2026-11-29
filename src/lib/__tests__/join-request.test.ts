@@ -338,24 +338,64 @@ describe('joinChecks for a parent or guardian', () => {
 });
 
 describe('joinChecks: the Working With Children Check', () => {
-  it.each<AppRole>(['coach', 'manager', 'physio'])('waits for a %s’s check, application or exemption', (role) => {
+  // Since 29 November 2026 only a new admin waits for a check: anyone else is
+  // approved and then treated as missing a card (paused role, to-dos).
+  it.each<[AppRole, string]>([
+    ['coach', 'a coach'],
+    ['manager', 'a manager'],
+    ['physio', 'a physio'],
+  ])('lets a %s with no check be approved, and says the role stays paused', (role, as) => {
     const checks = checksFor(asking(role));
     expect(check(checks, 'wwcc')).toMatchObject({
-      tone: 'attention',
-      text: 'No current Working With Children Check. Record their card, an application they’ve lodged or a volunteer exemption in the full record first.',
+      tone: 'note',
+      blocks: false,
+      text: `No current Working With Children Check. You can still approve them: they can’t act as ${as}, and are asked to add their card, until you record it, an application they’ve lodged or a volunteer exemption.`,
     });
-    expect(blocking(checks)).toEqual(['wwcc']);
+    expect(canApproveHere(checks)).toBe(true);
   });
 
-  it.each<AppRole>(['committee', 'admin', 'statistician'])(
-    'waits for a %s’s check or application, or an exemption with a reason',
+  it('names every role that stays paused', () => {
+    const checks = checksFor(asking('coach'), { roles: ['coach', 'manager'] });
+    expect(check(checks, 'wwcc')?.text).toMatch(/can’t act as a coach and manager,/);
+  });
+
+  it.each<AppRole>(['committee', 'statistician'])(
+    'lets a %s with no check be approved, and says the role pauses from the checks date',
     (role) => {
       const checks = checksFor(asking(role));
       expect(check(checks, 'wwcc')).toMatchObject({
-        tone: 'attention',
-        text: 'No current Working With Children Check. Record their card or an application they’ve lodged, or exempt them with a reason, in the full record first.',
+        tone: 'note',
+        blocks: false,
+        text: `No current Working With Children Check. You can still approve them, and they’re asked to add their card. Their ${role} role pauses from the club’s checks date until you record it, an application they’ve lodged or an exemption with a reason.`,
       });
-      expect(canApproveHere(checks)).toBe(false);
+      expect(canApproveHere(checks)).toBe(true);
+    },
+  );
+
+  it('says a committee member’s role is paused at once when their card on record has expired', () => {
+    const checks = checksFor(asking('committee', { wwcc_number: 'WWC1', wwcc_expires_on: '2026-10-17' }));
+    expect(check(checks, 'wwcc')?.text).toMatch(/Their committee role is paused until/);
+  });
+
+  it('speaks of both roles for a committee member who is also a statistician', () => {
+    const checks = checksFor(asking('committee'), { roles: ['committee', 'statistician'] });
+    expect(check(checks, 'wwcc')?.text).toMatch(/Their committee and statistician roles pause from/);
+  });
+
+  it('still waits for a new admin’s check or application, or an exemption with a reason', () => {
+    const checks = checksFor(asking('admin'));
+    expect(check(checks, 'wwcc')).toMatchObject({
+      tone: 'attention',
+      blocks: true,
+      text: 'No current Working With Children Check. A new admin needs their card or an application they’ve lodged, or an exemption with a reason, recorded in the full record first.',
+    });
+    expect(canApproveHere(checks)).toBe(false);
+  });
+
+  it.each<AppRole[]>([['coach', 'admin'], ['committee', 'admin'], ['admin', 'statistician']])(
+    'still waits when admin is one of the roles (%s and %s)',
+    (...roles) => {
+      expect(blocking(checksFor(asking(roles[0]), { roles }))).toEqual(['wwcc']);
     },
   );
 
@@ -375,7 +415,7 @@ describe('joinChecks: the Working With Children Check', () => {
     ['an expired card', { wwcc_number: 'WWC0100001', wwcc_expires_on: '2026-10-17' }],
     ['a card with no expiry date', { wwcc_number: 'WWC0100001' }],
   ])('doesn’t count %s', (_l, card) => {
-    expect(check(checksFor(asking('coach', card)), 'wwcc')?.tone).toBe('attention');
+    expect(check(checksFor(asking('coach', card)), 'wwcc')?.tone).toBe('note');
   });
 
   it('counts a card that expires soon: it is still current', () => {
@@ -392,7 +432,8 @@ describe('joinChecks: the Working With Children Check', () => {
 
   it.each<AppRole>(['coach', 'manager', 'physio'])('never takes a reason in place of a %s’s check', (role) => {
     const checks = checksFor(asking(role, { wwcc_exempt_reason: 'Trusted' }));
-    expect(check(checks, 'wwcc')?.tone).toBe('attention');
+    expect(check(checks, 'wwcc')?.tone).toBe('note');
+    expect(check(checks, 'wwcc')?.text).toMatch(/can’t act as/);
   });
 
   it.each<[AppRole, boolean]>([
@@ -404,14 +445,15 @@ describe('joinChecks: the Working With Children Check', () => {
     ['admin', false],
   ])('a volunteer exemption for a %s counts: %s', (role, counts) => {
     const checks = checksFor(asking(role), { hasOpenExemption: true });
-    expect(check(checks, 'wwcc')?.tone).toBe(counts ? 'done' : 'attention');
+    expect(check(checks, 'wwcc')?.tone).toBe(counts ? 'done' : role === 'admin' ? 'attention' : 'note');
   });
 
   it('holds someone with two roles to the stricter one', () => {
     const checks = checksFor(asking('committee', { wwcc_exempt_reason: 'Treasurer only' }), {
       roles: ['committee', 'coach'],
     });
-    expect(check(checks, 'wwcc')?.tone).toBe('attention');
+    expect(check(checks, 'wwcc')?.tone).toBe('note');
+    expect(check(checks, 'wwcc')?.text).toMatch(/can’t act as a coach,/);
   });
 
   it.each<AppRole>(['athlete', 'guardian', 'guest', 'studio'])('asks a %s for no check', (role) => {

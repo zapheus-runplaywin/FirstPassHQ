@@ -1454,7 +1454,10 @@ export default function MemberScreen() {
               {isGuest ? null : (
               <ThemedText type="small" themeColor="textSecondary">
                 Coaches, managers, physios, statisticians, temporary helpers, committee members and
-                admins need a current check before you can approve them. In WA, a parent volunteering at their
+                admins need a current check. Temporary helpers and new admins need it before you
+                approve them. Anyone else can be approved without one and is treated as missing a
+                card: a coach, manager or physio can’t act in that role, committee and statistician
+                roles pause from the club’s checks dates, and they’re asked to add their card. In WA, a parent volunteering at their
                 child’s club and a volunteer under 18 are exempt instead. So is someone who doesn’t
                 normally live in WA, for two weeks after they arrive or up to 30 days at a national
                 event or tour, once in any 12 months. Record that here, and they accept a declaration in

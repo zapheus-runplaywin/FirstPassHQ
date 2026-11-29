@@ -425,9 +425,21 @@ describe('coaches, managers, physios, the committee, statisticians and admins as
   const STAFF: AppRole[] = ['coach', 'manager', 'physio', 'committee', 'statistician', 'admin'];
   const CARD = { wwcc_number: 'WWC0100001', wwcc_expires_on: '2028-03-01' };
 
-  it.each(STAFF)('waits for a %s’s Working With Children Check, which the full record holds', async (role) => {
-    await openRequest(asking(role));
-    expect(check('wwcc')).toMatch(/^Needs sorting out: No current Working With Children Check\./);
+  // Since 29 November 2026 only a new admin waits for a check; anyone else is
+  // approved and then treated as missing a card.
+  it.each<AppRole>(['coach', 'manager', 'physio', 'committee', 'statistician'])(
+    'approves a %s with no Working With Children Check, saying what follows',
+    async (role) => {
+      await openRequest(asking(role));
+      expect(check('wwcc')).toMatch(/^To check: No current Working With Children Check\. You can still approve them/);
+      await press('Approve Robin');
+      expect(savedMember()).toMatchObject({ p_role: role, p_status: 'approved' });
+    },
+  );
+
+  it('waits for a new admin’s Working With Children Check, which the full record holds', async () => {
+    await openRequest(asking('admin'));
+    expect(check('wwcc')).toMatch(/^Needs sorting out: No current Working With Children Check\. A new admin needs/);
     expect(approve()).toBeNull();
     await press('Open the full record');
     expect(screen.getByText('Working With Children Check')).toBeTruthy();

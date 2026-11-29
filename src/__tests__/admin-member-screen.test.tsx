@@ -236,7 +236,7 @@ describe('a member’s page for an admin', () => {
     expect(
       screen.getByText(/^Guests don’t need a check\. Record one only if they’ll be a Child Safety Officer or\s+Complaints Manager/),
     ).toBeTruthy();
-    expect(screen.queryByText(/need a current check before you can approve them/)).toBeNull();
+    expect(screen.queryByText(/need a current check\. Temporary helpers and new admins/)).toBeNull();
     expect(screen.getByText('Card number')).toBeTruthy();
   });
 

@@ -200,17 +200,27 @@ select pg_temp.ok('and still records games, as an admin', public.is_statistician
 -- ---------------------------------------------------------------------------
 -- Approving statisticians
 -- ---------------------------------------------------------------------------
+-- Since 29 November 2026 a new statistician can be approved with no check
+-- (or an expired one) and is then treated as missing: from the club's
+-- statistician checks date (today here) the role stays paused.
 select pg_temp.as_member('01');
-select pg_temp.fails_with('a new statistician with no check is refused',
-  $$select pg_temp.save_statistician('56')$$, 'before making them a statistician');
+select pg_temp.works('a new statistician with no check is approved',
+  $$select pg_temp.save_statistician('56')$$);
 reset role;
-select pg_temp.ok('and nothing changed', (select status = 'pending' and role = 'guest' from public.profiles where id = pg_temp.id('56')), true);
-update public.profiles set wwcc_number = 'WWC0056', wwcc_expires_on = public.club_today() - 1 where id = pg_temp.id('56');
+select pg_temp.ok('they are approved as a statistician',
+  (select status = 'approved' and role = 'statistician' from public.profiles where id = pg_temp.id('56')), true);
+select pg_temp.as_member('56');
+select pg_temp.ok('but with no check the role is paused', public.has_role('statistician'), false);
+select pg_temp.ok('and they can''t record games', public.is_statistician(), false);
+reset role;
+update public.profiles set status = 'pending', role = 'guest', wwcc_number = 'WWC0056', wwcc_expires_on = public.club_today() - 1 where id = pg_temp.id('56');
 select pg_temp.as_member('01');
-select pg_temp.fails_with('a new statistician with an expired check is refused',
-  $$select pg_temp.save_statistician('56')$$, 'before making them a statistician');
+select pg_temp.works('a new statistician with an expired check is approved too',
+  $$select pg_temp.save_statistician('56')$$);
+select pg_temp.as_member('56');
+select pg_temp.ok('and paused the same way', public.has_role('statistician'), false);
 reset role;
-update public.profiles set wwcc_number = null, wwcc_expires_on = null where id = pg_temp.id('56');
+update public.profiles set status = 'pending', role = 'guest', wwcc_number = null, wwcc_expires_on = null where id = pg_temp.id('56');
 select pg_temp.as_member('01');
 select pg_temp.works('an admin exempts them with a reason',
   $$select public.admin_set_wwcc_exemption(pg_temp.id('56'), 'Codes opens games from video')$$);
@@ -252,9 +262,13 @@ select pg_temp.ok('their role is paused from the date, though', public.has_role(
 
 -- Another role with a check doesn't cover a new statistician role's own rule
 select pg_temp.as_member('01');
-select pg_temp.fails_with('a committee member with no check made a statistician is refused',
-  $$select public.admin_save_member(pg_temp.id('22'), 'committee', 'approved', '[]'::jsonb, false, '{}', null, '{statistician}')$$,
-  'before making them a statistician');
+select pg_temp.works('a committee member with no check can be made a statistician',
+  $$select public.admin_save_member(pg_temp.id('22'), 'committee', 'approved', '[]'::jsonb, false, '{}', null, '{statistician}')$$);
+select pg_temp.as_member('22');
+select pg_temp.ok('but their statistician role is paused', public.has_role('statistician'), false);
+select pg_temp.as_member('01');
+select pg_temp.works('and it is taken off again',
+  $$select public.admin_save_member(pg_temp.id('22'), 'committee', 'approved')$$);
 select pg_temp.works('a manager with a current check can also be a statistician',
   $$select public.admin_save_member(pg_temp.id('13'), 'manager', 'approved', '[{"team_id":"00000000-0000-0000-0000-0000000000a1"}]'::jsonb, false, '{}', null, '{statistician}')$$);
 select pg_temp.as_member('13');

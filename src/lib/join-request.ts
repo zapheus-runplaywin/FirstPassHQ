@@ -139,7 +139,9 @@ export type JoinChecksInput = {
 
 /**
  * The checks on a join request, in the order they are read. A check that
- * `blocks` is one the database would refuse the approval for.
+ * `blocks` is one the database would refuse the approval for. A missing or
+ * expired Working With Children Check blocks only a new admin: anyone else is
+ * approved and then treated as missing a card (Matt, 29 November 2026).
  */
 export function joinChecks({
   member,
@@ -289,13 +291,32 @@ export function joinChecks({
       add('wwcc', 'done', `Exempt from a Working With Children Check: ${member.wwcc_exempt_reason.trim()}`);
     } else if (hasOpenExemption && (always || roles.includes('statistician'))) {
       add('wwcc', 'done', 'A volunteer exemption is recorded in place of a Working With Children Check.');
-    } else {
+    } else if (roles.includes('admin')) {
+      // An admin role is never paused for a missing card, so it still waits.
       add(
         'wwcc',
         'attention',
-        always
-          ? 'No current Working With Children Check. Record their card, an application they’ve lodged or a volunteer exemption in the full record first.'
-          : 'No current Working With Children Check. Record their card or an application they’ve lodged, or exempt them with a reason, in the full record first.',
+        'No current Working With Children Check. A new admin needs their card or an application they’ve lodged, or an exemption with a reason, recorded in the full record first.',
+      );
+    } else if (always) {
+      // Approved, they are treated as missing a card: the role stays paused.
+      const held = list(roles.filter((r) => wwccRoles.includes(r)).map((r) => roleLabels[r].toLowerCase()));
+      add(
+        'wwcc',
+        'note',
+        `No current Working With Children Check. You can still approve them: they can’t act as ${article(held)} ${held}, and are asked to add their card, until you record it, an application they’ve lodged or a volunteer exemption.`,
+      );
+    } else {
+      const named = roles.filter((r) => exemptableRoles.includes(r));
+      const held = `${list(named.map((r) => roleLabels[r].toLowerCase()))} ${named.length > 1 ? 'roles' : 'role'}`;
+      add(
+        'wwcc',
+        'note',
+        `No current Working With Children Check. You can still approve them, and they’re asked to add their card. Their ${held} ${
+          member.wwcc_number?.trim()
+            ? named.length > 1 ? 'are paused' : 'is paused'
+            : named.length > 1 ? 'pause from the club’s checks date' : 'pauses from the club’s checks date'
+        } until you record it, an application they’ve lodged or an exemption with a reason.`,
       );
     }
   }
