@@ -3969,6 +3969,7 @@ A temporary helper's request opens on the full record, because they're set up th
 <img src="user-guide/join-request.png" width="210" alt="A join request on one screen: Asked to join as an athlete, the checks with the date of birth they gave and the locked-until-a-parent rule, then their role and squad. Approve, Don't approve and Full record follow">
 <img src="user-guide/join-request-parent.png" width="210" alt="A parent's request: not verified yet in bold with Their code and Check code under the checks, and Open the full record in place of Approve">
 <img src="user-guide/join-request-decline.png" width="210" alt="The foot of a request after Don't approve: the reasons to choose from, which the member sees, above Approve, Don't approve and Full record">
+<img src="user-guide/join-request-no-wwcc.png" width="210" alt="A coach's request with no Working With Children Check: an i line says they can still be approved, can't act as a coach and are asked to add their card until it is recorded, with Approve Jamie below">
 
 Nobody under 13 can be approved this year, whatever role they asked for. The app turns away a
 date of birth under 13 when someone asks to join, but if either the date they gave or the date
