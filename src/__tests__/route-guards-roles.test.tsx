@@ -55,7 +55,14 @@ afterEach(() => {
 // the role guards decide.
 beforeEach(() => {
   resetClub();
-  setClubFeatures({ kpis: true, registers: true, trainingLoad: true });
+  setClubFeatures({
+    kpis: true,
+    registers: true,
+    trainingLoad: true,
+    selectionAssessments: true,
+    chatGroups: true,
+    teamEvents: true,
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -166,6 +173,10 @@ const ATTENDANCE_TAKERS = union(COACHES, MANAGERS, COMMITTEE, ADMINS);
 const ATTENDANCE_VIEWERS = union(COACHES, COMMITTEE, ADMINS);
 const PLAN_READERS = union(ADMINS, COACHES, ATHLETES, GUARDIANS);
 const PLAN_AUTHORS = union(ADMINS, COACHES);
+// A squad's or team's coaches and managers add its events, and admins.
+// Coaches and managers for their squads and teams; with the committee, they
+// suggest events for a calendar kept in the app; admins add to either.
+const EVENT_AUTHORS = union(ADMINS, COACHES, MANAGERS, COMMITTEE);
 const CHECK_IN_VIEWERS = union(GROUP_COACHES, COMMITTEE, PHYSIOS, ADMINS);
 const AWARD_VOTERS = union(ATHLETES, COACHES, MANAGERS, COMMITTEE, ADMINS, STATISTICIANS);
 const KPI_READERS = union(ATHLETES, COACHES, MANAGERS, GUARDIANS, COMMITTEE, ADMINS);
@@ -183,9 +194,28 @@ const REGISTER_READERS = union(COMMITTEE, ADMINS);
 const POLICY_REVIEWERS = union(ADMINS, COMMITTEE, COACHES, MANAGERS, PHYSIOS, STATISTICIANS);
 const CONFLICT_DECLARERS = union(COMMITTEE, COACHES);
 
+/**
+ * Who could sit on a selection panel: coaches (by role or by place in a
+ * group) and admins. A guest needs a current check, which the sample guest
+ * doesn't hold; the database decides who is on which panel.
+ */
+const SELECTORS = union(COACHES, ADMINS);
+/** Who could audit a selection round: committee members (an admin on the committee too). */
+const AUDITORS = COMMITTEE;
+
 const WHO_OPENS: Record<string, PersonaName[]> = {
-  'messages/index': CLUB_MEMBERS,
+  // The hubs in the tab bar (src/lib/home-layout.ts): Team for people who
+  // play, coach, manage or are a physio, by role or by a place in a squad or
+  // team; Family for parents and guardians; Club for the committee and admins.
+  '(tabs)/team': union(ATHLETES, COACHES, MANAGERS, PHYSIOS),
+  '(tabs)/family': GUARDIANS,
+  '(tabs)/club': union(COMMITTEE, ADMINS),
+  '(tabs)/messages': CLUB_MEMBERS,
   'messages/[id]': CLUB_MEMBERS,
+  // Everyone who reads messages has a Groups tab; the database decides which groups.
+  'messages/group/[id]': CLUB_MEMBERS,
+  // Blocked people in chat groups: everyone who reads groups.
+  'messages/blocked': CLUB_MEMBERS,
   'messages/new': MESSAGE_SENDERS,
 
   'surveys/index': CLUB_MEMBERS,
@@ -211,6 +241,8 @@ const WHO_OPENS: Record<string, PersonaName[]> = {
   'session-plans/file': PLAN_READERS,
   'session-plans/edit': PLAN_AUTHORS,
 
+  'event/edit': EVENT_AUTHORS,
+
   'check-in': ATHLETES,
   'check-ins/index': CHECK_IN_VIEWERS,
   'check-ins/athlete/[id]': union(GROUP_COACHES, GUARDIANS),
@@ -220,9 +252,10 @@ const WHO_OPENS: Record<string, PersonaName[]> = {
   'awards/vote': AWARD_VOTERS,
 
   'goals/game': union(ATHLETES, GROUP_COACHES, GUARDIANS),
-  'goals/athlete/[id]': union(GROUP_COACHES, GUARDIANS),
-  // Admins read a team's goals (admin guide audit, 20 October).
-  'goals/team': union(GROUP_COACHES, ADMINS),
+  // An athlete opens their own played games from the Team tab.
+  'goals/athlete/[id]': union(ATHLETES, GROUP_COACHES, GUARDIANS),
+  // Team goals stay with the team: admins no longer read them (Matt, 27 November 2026).
+  'goals/team': GROUP_COACHES,
 
   'kpis/index': KPI_READERS,
   'kpis/person': KPI_READERS,
@@ -240,6 +273,8 @@ const WHO_OPENS: Record<string, PersonaName[]> = {
   'concerns/report': union(ADMINS, ['safeguardingOfficer']),
   'concerns/wellbeing': union(ADMINS, ['safeguardingOfficer']),
   'concerns/load': union(ADMINS, ['safeguardingOfficer']),
+  // Blocks in chat groups: admins and the two safeguarding officers follow them up.
+  'concerns/blocks': union(ADMINS, ['safeguardingOfficer']),
   // Message access requests: the officers ask, admins answer; the database
   // keeps each request from the member it's about.
   'concerns/message-access/index': union(ADMINS, ['safeguardingOfficer']),
@@ -247,6 +282,8 @@ const WHO_OPENS: Record<string, PersonaName[]> = {
   'concerns/message-access/[id]': union(ADMINS, ['safeguardingOfficer']),
 
   children: union(GUARDIANS, ADMINS),
+  // A child's page shows a child only to their own parents (src/__tests__/child-screen.test.tsx).
+  'child/[id]': union(GUARDIANS, ADMINS),
   'consent/[id]': union(GUARDIANS, ADMINS),
   'records/[id]': union(GUARDIANS, ADMINS),
   'medical/[id]': MEDICAL_READERS,
@@ -262,6 +299,20 @@ const WHO_OPENS: Record<string, PersonaName[]> = {
   'registers/policy': ADMINS,
   'registers/conflict': ADMINS,
   'declare-conflicts': CONFLICT_DECLARERS,
+  'assessments/index': SELECTORS,
+  'assessments/round': SELECTORS,
+  'assessments/athlete': SELECTORS,
+  'assessments/observe': SELECTORS,
+  'assessments/summary': SELECTORS,
+  'assessments/feedback': SELECTORS,
+  'assessments/release': SELECTORS,
+  // Rounds to audit: committee members; the database decides which rounds.
+  'audits/index': AUDITORS,
+  'audits/round': AUDITORS,
+  'audits/athlete': AUDITORS,
+  // The criteria and shared dates of a round: athletes, and parents and guardians.
+  selection: union(ATHLETES, GUARDIANS),
+  'selection-assessment': union(ATHLETES, GUARDIANS),
 };
 
 /**
@@ -269,10 +320,9 @@ const WHO_OPENS: Record<string, PersonaName[]> = {
  * A child waiting for a parent or guardian only has those in OPEN_WHILE_WAITING.
  */
 const EVERYONE_SIGNED_IN = [
-  'index',
+  '(tabs)/index',
   'join',
   'team/[id]',
-  'calendar',
   'event/[id]',
   'declaration',
   'wwcc-application',
@@ -283,24 +333,56 @@ const EVERYONE_SIGNED_IN = [
   'tasks/new',
   'tasks/[id]',
   'my-details',
+  'my-account',
   'delete-account',
+];
+
+/**
+ * People with one job to do keep one screen and no tab bar, so no Me tab:
+ * waiting for approval or turned down, a child waiting for a parent, a
+ * temporary helper, and someone whose only role is Studio. Their account
+ * links stay on that one screen.
+ */
+const ONE_SCREEN: PersonaName[] = [
+  'pending',
+  'rejected',
+  'pendingAdmin',
+  'volunteer',
+  'studio',
+  'stoodDownStudio',
+  'waitingChild',
+  'lockedChild',
 ];
 
 /** What a child waiting for a parent or guardian can open: their link code, help, and leaving. */
 const OPEN_WHILE_WAITING: Record<string, PersonaName[]> = {
-  index: WAITING_FOR_GUARDIAN,
+  '(tabs)/index': WAITING_FOR_GUARDIAN,
   'concern/new': WAITING_FOR_GUARDIAN,
   'delete-account': WAITING_FOR_GUARDIAN,
   // Changing the request, until they're approved.
   join: ['waitingChild'],
 };
 
+const ME = '(tabs)/me';
+
+/**
+ * Tabs every member with the tab bar has, whatever their role. People who keep
+ * one screen have no bar to get back with, so these send them to that screen
+ * (until this layout, a member waiting for approval who typed the calendar's
+ * address got an empty calendar).
+ */
+const TABS_FOR_ALL = [ME, '(tabs)/calendar'];
+
 // ---------------------------------------------------------------------------
 
 describe('the route table', () => {
   it('covers every member screen on disk, so a new screen must be placed in it', () => {
-    const placed = [...Object.keys(WHO_OPENS), ...EVERYONE_SIGNED_IN].sort();
+    const placed = [...Object.keys(WHO_OPENS), ...EVERYONE_SIGNED_IN, ...TABS_FOR_ALL].sort();
     expect(placed).toEqual([...MEMBER_ROUTES].sort());
+  });
+
+  it('covers every member screen on disk, with Me', () => {
+    expect(MEMBER_ROUTES).toContain(ME);
   });
 
   it('names only real screens and sample members', () => {
@@ -315,6 +397,21 @@ describe('the route table', () => {
     for (const who of Object.values(WHO_OPENS)) {
       for (const p of NO_ROLE_SCREENS) expect(who).not.toContain(p);
     }
+  });
+
+  // On a tablet these lists show the item's own screen beside them, with no
+  // guard between the two (src/components/list-detail.tsx). So nobody who
+  // opens the list may be someone the item's screen turns away. Each side of
+  // the table is checked against the real guards below. Members and a
+  // member's page are both Administration screens (route-guards.test.tsx).
+  it.each([
+    ['(tabs)/messages', 'messages/[id]'],
+    ['injuries/index', 'injuries/[id]'],
+    ['attendance/index', 'attendance/[id]'],
+    ['concerns/index', 'concerns/[id]'],
+  ])('opens %s for nobody its item beside it, %s, turns away', (list, item) => {
+    expect(WHO_OPENS[list].length).toBeGreaterThan(0);
+    for (const p of WHO_OPENS[list]) expect(WHO_OPENS[item]).toContain(p);
   });
 
   it('considers every kind of member', () => {
@@ -345,7 +442,7 @@ describe.each(Object.entries(WHO_OPENS))('%s', (route, who) => {
 
   if (turnedAway.length > 0) {
     it.each(turnedAway)('sends %s home', async (p) => {
-      await expectTurnedAway(p, route, 'index');
+      await expectTurnedAway(p, route, '(tabs)/index');
     });
   }
 });
@@ -362,9 +459,23 @@ describe.each(EVERYONE_SIGNED_IN)('%s', (route) => {
 
   if (turnedAway.length > 0) {
     it.each(turnedAway)('sends %s home', async (p) => {
-      await expectTurnedAway(p, route, 'index');
+      await expectTurnedAway(p, route, '(tabs)/index');
     });
   }
+});
+
+// Me and Calendar are for every approved member with the tab bar, whatever
+// their role: guests and members whose roles are all paused included.
+describe.each(TABS_FOR_ALL)('%s', (route) => {
+  const reaches = SIGNED_IN.filter((p) => !ONE_SCREEN.includes(p));
+
+  it.each(reaches)('opens for %s', async (p) => {
+    await expectReaches(p, route);
+  });
+
+  it.each(ONE_SCREEN)('sends %s back to their one screen', async (p) => {
+    await expectTurnedAway(p, route, '(tabs)/index');
+  });
 });
 
 describe('Season KPIs off', () => {
@@ -372,8 +483,8 @@ describe('Season KPIs off', () => {
     'sends even the committee and coaches home from %s',
     async (route) => {
       setClubFeatures({});
-      await expectTurnedAway('committee', route, 'index');
-      await expectTurnedAway('coach', route, 'index');
+      await expectTurnedAway('committee', route, '(tabs)/index');
+      await expectTurnedAway('coach', route, '(tabs)/index');
     },
   );
 });
@@ -381,8 +492,8 @@ describe('Season KPIs off', () => {
 describe('training load flags off', () => {
   it('sends even coaches home from the training load list', async () => {
     setClubFeatures({ kpis: true, registers: true });
-    await expectTurnedAway('coach', 'check-ins/load', 'index');
-    await expectTurnedAway('assistantCoach', 'check-ins/load', 'index');
+    await expectTurnedAway('coach', 'check-ins/load', '(tabs)/index');
+    await expectTurnedAway('assistantCoach', 'check-ins/load', '(tabs)/index');
   });
 });
 
@@ -397,16 +508,34 @@ describe('registers off', () => {
     'declare-conflicts',
   ])('sends even admins, the committee and coaches home from %s', async (route) => {
     setClubFeatures({ kpis: true });
-    await expectTurnedAway('admin', route, 'index');
-    await expectTurnedAway('committee', route, 'index');
-    await expectTurnedAway('coach', route, 'index');
+    await expectTurnedAway('admin', route, '(tabs)/index');
+    await expectTurnedAway('committee', route, '(tabs)/index');
+    await expectTurnedAway('coach', route, '(tabs)/index');
+  }, 20000);
+});
+
+describe('selection assessments off', () => {
+  it.each(['assessments/index', 'assessments/round', 'assessments/athlete', 'assessments/observe', 'assessments/summary', 'assessments/feedback', 'assessments/release'])(
+    'sends even admins and coaches home from %s',
+    async (route) => {
+      setClubFeatures({ kpis: true, registers: true });
+      await expectTurnedAway('admin', route, '(tabs)/index');
+      await expectTurnedAway('coach', route, '(tabs)/index');
+    },
+    20000,
+  );
+
+  it('sends athletes and parents home from the criteria and dates', async () => {
+    setClubFeatures({ kpis: true, registers: true });
+    await expectTurnedAway('athlete', 'selection', '(tabs)/index');
+    await expectTurnedAway('guardian', 'selection', '(tabs)/index');
   }, 20000);
 });
 
 describe('captains’ polls off', () => {
   it('a captain can no longer send polls, but keeps their polls’ results and still answers surveys', async () => {
     setClubFeatures({ kpis: true, registers: true, captainPolls: false });
-    await expectTurnedAway('captain', 'surveys/new', 'index');
+    await expectTurnedAway('captain', 'surveys/new', '(tabs)/index');
     await expectReaches('captain', 'surveys/results');
     await expectReaches('captain', 'surveys/index');
   });

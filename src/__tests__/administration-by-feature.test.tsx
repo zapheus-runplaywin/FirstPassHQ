@@ -1,5 +1,6 @@
 /**
- * The Administration screen's tiles (src/app/administration.tsx): which show
+ * The tiles of "Everything, A to Z" (src/app/administration.tsx), which the
+ * Club tab opens from its foot: which show
  * with each feature switch, and that every tile opens a screen the root
  * layout's guards let an admin into, so a tile never leads nowhere. Tiles are
  * sorted alphabetically by title (Matt, 19 November 2026).
@@ -68,12 +69,11 @@ const TILES: Tile[] = [
   { title: 'Games', route: 'admin/games' },
   { title: 'Club captains', route: 'admin/captains', needs: ['messages'] },
   { title: 'Awards', route: 'admin/awards/index', needs: ['awards'] },
-  { title: 'Integrity training', route: 'admin/training/index', needs: ['integrity'] },
+  { title: 'Integrity training courses', route: 'admin/training/index', needs: ['integrity'] },
   { title: 'Season KPI reviews', route: 'admin/kpi-reviews', needs: ['kpis'] },
   { title: 'Fixtures', route: 'admin/fixtures', needs: ['calendar', 'awards', 'goals'] },
   { title: 'Calendars', route: 'admin/calendars', needs: ['calendar'] },
   { title: 'Absence reasons', route: 'admin/absence-reasons', needs: ['attendance'] },
-  { title: 'Injury report', route: 'admin/injuries', needs: ['injuries'] },
   { title: 'Club password', route: 'admin/club-password' },
 ];
 
@@ -124,6 +124,14 @@ it('has no Affiliation tile, even for a club that turned the old switch on', asy
   await openAdministration();
   expect(screen.queryByText('Affiliation')).toBeNull();
   expect(screen.queryByText(/association/i)).toBeNull();
+});
+
+it('has no Injury report tile: the report opens from Reports > Injuries', async () => {
+  // Removed on 24 November 2026: it duplicated Injuries under Reports, which opens the same screen.
+  setClubFeatures(EVERY_FEATURE_ON);
+  await openAdministration();
+  expect(screen.queryByText('Injury report')).toBeNull();
+  expect(screen.getByText('Reports')).toBeTruthy();
 });
 
 describe.each(TILES.filter((t) => t.needs))('$title', ({ title, needs }) => {

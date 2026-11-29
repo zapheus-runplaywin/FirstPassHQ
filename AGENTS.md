@@ -81,7 +81,7 @@ The test strategy, layers and the kinds of member every access test considers ar
 
 RULE: always run the newest Supabase CLI release (Matt, 2026-10-15).
 
-- The workflows pin the CLI with `version:` on each `supabase/setup-cli` step (Deploy migrations, PlayHQ function, Purge expired injuries, Apple revoke function, Game stats function, Reset demo club). When a newer release is out (the CLI prints "A new version of Supabase CLI is available", or check https://github.com/supabase/cli/releases), bump every pin to it in one pull request.
+- The workflows pin the CLI with `version:` on each `supabase/setup-cli` step (Deploy migrations, PlayHQ function, Purge expired injuries, Apple revoke function, Game stats function, Calendar feed function, Reset demo club). When a newer release is out (the CLI prints "A new version of Supabase CLI is available", or check https://github.com/supabase/cli/releases), bump every pin to it in one pull request.
 - `scripts/deploy-migrations.sh` reads the JSON from `supabase db push --dry-run --output-format json`. Before bumping, run that dry run with the new version against a local Postgres and confirm it still lists `migrations`.
 - Update any local or session copy of the CLI to the same release before using it.
 
@@ -91,6 +91,7 @@ RULE: the app is a club administration tool, not social media (see `docs/securit
 
 - A message may ask one question with answers the sender sets: members pick one, once, with no free text; only the sender, the group's coaches and managers and the member's own parents see who answered what (assessment section 2, "Questions on messages").
 - Any comment feature sits inside a coach-led squad or team, is about a coaching item, is readable by parents and guardians, and can be removed by coaches.
+- Chat groups (Matt's yes and reassessment, 24 November 2026, assessment section 2, "Chat groups"): a member under 18 posts only in an automatic group of their own squad or team while one of its coaches is in it; every post in a group with a child is copied to the child's parents; a child with no verified parent or guardian has their groups hidden until one is linked, and a newly linked parent gets copies of the child's group posts; the group's coaches can hide any post from everyone but its author, the coaches and the author's parents (the text is kept). In groups admins set up, under 18s read only. Blocking (25 November 2026): a member under 18 can block anyone, an adult can't block a member under 18, a block never hides a parent's copy, and every block is told to admins and the safeguarding officers to follow up.
 - A change that would break this rule needs Matt's explicit yes first, and the assessment is redone before it is built.
 
 ## User guide
@@ -101,4 +102,5 @@ RULE: `docs/user-guide.md` is the club's user guide, organised by role, with scr
 - Child safety is critically important to club admins, boards, committees, parents and the sport's governing body. Any pull request that changes how the app protects children also updates section 12, "Child safety and safeguarding", which summarises every protection for those readers.
 - Make screenshots with the tooling in the project's shared files (`thunder/screenshots/`: `shoot.mjs`, `serve.py`, fixtures; `fixtures/user-guide.mjs` covers screens only the guide uses). Use sample people only, never real club data.
 - Keep images as relative paths and `<img width="210">` tags so the guide prints to PDF cleanly. Crop screenshots to at most 1400 px tall.
+- The role guides in `docs/pdfs/` are published on the web by the "Publish guides" workflow, and the app's Help cards link to them (`src/lib/guides.ts`; `docs/pdfs/README.md`, "Published guides"). A new role or a renamed guide changes both, and `scripts/test-build-guides-site.py` keeps them in step.
 - Describe what is merged, not what is planned.

@@ -1,4 +1,5 @@
 import { useCanTakeAttendance, useCanViewAttendance } from '@/lib/attendance';
+import { useCanBeSelector, useCanSeeSelectionInfo } from '@/lib/assessments';
 import { useAuth } from '@/lib/auth';
 import { useCanSeeCheckIns, useIsCheckInAthlete, useIsCheckInCoach } from '@/lib/check-ins';
 import { useIsGoalAthlete, useIsGoalCoach } from '@/lib/goals';
@@ -25,8 +26,15 @@ import type { AppRole, TeamRole } from '@/lib/types';
  * leads to the screen, and the user guide's role tables.
  */
 export function useRouteAccess() {
-  const { profile, memberships, isAdmin, isSafeguardingOfficer, waitingForGuardian, isLocked } =
-    useAuth();
+  const {
+    profile,
+    memberships,
+    isAdmin,
+    isSafeguardingOfficer,
+    hasEscalatedConcerns,
+    waitingForGuardian,
+    isLocked,
+  } = useAuth();
   const approved = profile?.status === 'approved';
   const inGroupAs = (...roles: TeamRole[]) =>
     approved && memberships.some((m) => roles.includes(m.team_role));
@@ -49,6 +57,9 @@ export function useRouteAccess() {
   const canCheckTraining = useCanCheckTraining();
   const canReadReports = useCanReadReports();
   const registersOn = useFeature('registers');
+  const assessmentsOn = useFeature('selectionAssessments');
+  const canBeSelector = useCanBeSelector();
+  const canSeeSelectionInfo = useCanSeeSelectionInfo();
 
   const isGuardian = holds('guardian');
   const isAthlete = holds('athlete') || inGroupAs('athlete');
@@ -99,6 +110,12 @@ export function useRouteAccess() {
     // shared with (coaches, athletes and parents and guardians).
     readSessionPlans: isAdmin || holds('coach', 'athlete', 'guardian') || inGroupAs('coach', 'athlete'),
     addSessionPlans: isAdmin || inGroupAs('coach'),
+    // Squad and team events: a squad's or team's coaches and managers, and admins.
+    addTeamEvents: isAdmin || inGroupAs('coach', 'manager'),
+    // Events on a calendar kept in the app: admins add them; coaches, managers
+    // and committee members suggest one where an admin lets them (the
+    // database decides which calendars, if any).
+    addCalendarEvents: isAdmin || holds('coach', 'manager', 'committee'),
 
     // Daily check-ins: athletes do their own; coaches see their athletes', the
     // committee, physios and admins the averages, guardians their child's.
@@ -113,9 +130,11 @@ export function useRouteAccess() {
 
     // Game goals: the athlete's own, their coaches and their guardians.
     gameGoals: isGoalAthlete || isGoalCoach || isGuardian,
-    athleteGoals: isGoalCoach || isGuardian,
-    // Admins read every team's goals and comments (Matt, 20 October).
-    teamGoals: isGoalCoach || isAdmin,
+    // An athlete opens the list of their own played games from the Team tab.
+    athleteGoals: isGoalAthlete || isGoalCoach || isGuardian,
+    // Team goals stay with the team (Matt, 27 November 2026): its coaches set
+    // them here; admins no longer read them.
+    teamGoals: isGoalCoach,
 
     // Season KPIs: the people they're set for (coaches, managers and
     // athletes), athletes' guardians, the committee and admins; set by
@@ -136,8 +155,9 @@ export function useRouteAccess() {
     reports: canReadReports,
 
     // The concerns register: admins, the Child Safety Officer and the
-    // Complaints Manager.
-    concerns: isAdmin || isSafeguardingOfficer,
+    // Complaints Manager, and anyone a concern was escalated to by name (who
+    // sees only that concern).
+    concerns: isAdmin || isSafeguardingOfficer || hasEscalatedConcerns,
 
     // A child's consents, what's changed around them and who has viewed their
     // records: their parents and guardians, and admins.
@@ -166,6 +186,20 @@ export function useRouteAccess() {
     editRegisters: registersOn && isAdmin,
     reviewPolicy: registersOn && holds('admin', 'committee', 'coach', 'manager', 'physio', 'statistician'),
     declareConflicts: registersOn && (holds('committee', 'coach') || inGroupAs('coach')),
+
+    // Selection assessments, when the club turns them on: the people who can
+    // sit on a round's panel (coaches, and admins and guests with a current
+    // check that an admin adds).
+    // The database decides who is on which panel; admins set rounds up and
+    // read an audit report, never an assessment.
+    assessments: assessmentsOn && canBeSelector,
+    // A committee member an admin makes auditor of a round reads everything
+    // in it and changes nothing. The database decides which rounds.
+    selectionAudits: assessmentsOn && holds('committee'),
+    // Athletes, and parents and guardians, read a round's criteria and the
+    // dates the club shares; the database shows a parent only their own
+    // verified children's rounds, and never an assessment.
+    selectionInfo: canSeeSelectionInfo,
   };
 }
 

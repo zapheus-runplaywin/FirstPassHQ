@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 
-import { ClubDefaults, DefaultLogo, FirstPass } from '@/constants/club';
+import { ClubDefaults, DefaultLogo } from '@/constants/club';
 import { Colors, contrastRatio, isHexColour, makeColors, type Palette } from '@/constants/theme';
 import { useClubChoice } from '@/lib/club-choice';
 import { clubProfileCacheKey } from '@/lib/club-logos';
@@ -12,7 +12,21 @@ import { supabase } from '@/lib/supabase';
 /** Features an admin can turn on and off for the club. */
 export const FEATURES = [
   { key: 'messages', label: 'Messages', detail: 'Group messages with read receipts' },
+  {
+    key: 'chatGroups',
+    label: 'Chat groups',
+    detail:
+      'Groups in Messages where adults talk back and forth: automatic ones for each squad’s and team’s coaches, managers, captains and physios, and groups admins set up. Members under 18 read only, with parents copied.',
+    offByDefault: true,
+  },
   { key: 'calendar', label: 'Calendar', detail: 'Club, squad and team calendars and fixtures' },
+  {
+    key: 'teamEvents',
+    label: 'Squad and team events',
+    detail:
+      'Coaches and managers add events for their own squads and teams in the app, beside the calendars admins add (needs Calendar)',
+    offByDefault: true,
+  },
   { key: 'checkIns', label: 'Daily check-ins', detail: 'Athletes’ wellbeing check-ins and trends' },
   {
     key: 'trainingLoad',
@@ -63,6 +77,13 @@ export const FEATURES = [
     detail: 'Policy review dates and owners, and conflict-of-interest declarations each season',
     offByDefault: true,
   },
+  {
+    key: 'selectionAssessments',
+    label: 'Selection assessments',
+    detail:
+      'Selectors build each athlete’s assessment over a selection round, against the club’s own criteria. Admins get an audit report, not the assessments.',
+    offByDefault: true,
+  },
 ] as const;
 
 /** Whether a feature starts off until an admin turns it on. */
@@ -102,7 +123,12 @@ type ClubState = {
   squads: boolean;
   /** The club's time zone, such as "Australia/Perth": the zone "today" is worked out in. */
   timeZone: string;
-  reload: () => Promise<void>;
+  /**
+   * Reads the club's settings again. True when they were read (a club still on
+   * the built-in look reads as no settings); false when the read failed, so
+   * what's on screen may be out of date or the build's defaults.
+   */
+  reload: () => Promise<boolean>;
 };
 
 const ClubContext = createContext<ClubState | null>(null);
@@ -116,11 +142,6 @@ export function logoUrl(path: string) {
 
 function isDark(background: string) {
   return contrastRatio(background, '#FFFFFF') >= contrastRatio(background, '#000000');
-}
-
-/** The FirstPass HQ logo whose lettering reads on this background. */
-export function firstPassLogo(background: string) {
-  return isDark(background) ? FirstPass.hqOnDark : FirstPass.hqOnLight;
 }
 
 /** The FirstPass mark that stands in for a club logo on this background. */
@@ -156,10 +177,15 @@ export function resolveClub(profile: ClubProfile | null) {
   };
 }
 
-async function fetchClubProfile() {
-  const { data, error } = await supabase.rpc('club_profile');
-  if (error || !data) return null;
-  return ((data as ClubProfile[])[0] ?? null) as ClubProfile | null;
+/** The club's settings, or `ok: false` when they couldn't be read. */
+async function fetchClubProfile(): Promise<{ ok: boolean; row: ClubProfile | null }> {
+  try {
+    const { data, error } = await supabase.rpc('club_profile');
+    if (error || !Array.isArray(data)) return { ok: false, row: null };
+    return { ok: true, row: ((data as ClubProfile[])[0] ?? null) as ClubProfile | null };
+  } catch {
+    return { ok: false, row: null };
+  }
 }
 
 /**
@@ -203,10 +229,17 @@ export function ClubProvider({ signedIn, children }: { signedIn: boolean; childr
     [cacheKey],
   );
 
-  const reload = useCallback(() => fetchClubProfile().then(save), [save]);
+  const reload = useCallback(
+    () =>
+      fetchClubProfile().then(({ ok, row }) => {
+        save(row);
+        return ok;
+      }),
+    [save],
+  );
 
   useEffect(() => {
-    if (signedIn) fetchClubProfile().then(save);
+    if (signedIn) fetchClubProfile().then(({ row }) => save(row));
   }, [signedIn, save]);
 
   const value = useMemo(

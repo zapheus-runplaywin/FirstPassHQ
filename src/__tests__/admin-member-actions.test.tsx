@@ -17,6 +17,7 @@ import type { NoAppChildRequest } from '@/lib/no-app-child';
 import { localDay } from '@/lib/reports';
 import { supabase } from '@/lib/supabase';
 import type {
+  AppRole,
   Profile,
   ScreeningNotice,
   StandDown,
@@ -30,6 +31,8 @@ import {
   fieldFor,
   inSection,
   isChosen,
+  onEveryTab,
+  openFullRecord,
   press,
   pressInSection,
   rpcsNamed,
@@ -41,6 +44,7 @@ import {
   openScreen,
   personas,
   resetClub,
+  toneOf,
   type BackendOptions,
   type Persona,
   type PersonaName,
@@ -66,6 +70,9 @@ jest.mock('@/global.css', () => ({}));
 jest.setTimeout(20_000);
 
 let back: jest.SpyInstance;
+
+// The full record is in tabs: these tests are about what the page holds and sends, on any tab.
+onEveryTab();
 
 beforeEach(() => {
   resetClub();
@@ -108,7 +115,11 @@ const CHILD: Profile = { ...morePersonas.under18Athlete.profile, full_name: 'Sam
 
 type Placement = { team_id: string; team_role: string; coach_title: string | null; selection: string | null };
 
-/** Opens `target`'s page for an admin, with what the database holds about them. */
+/**
+ * Opens `target`'s page for an admin, with what the database holds about them.
+ * A join request opens on its summary (join-request-screen.test.tsx); these
+ * tests are about the full record behind it, so they open that.
+ */
 async function openMember(
   target: Profile,
   {
@@ -171,6 +182,7 @@ async function openMember(
       rpcErrors,
     },
   );
+  await openFullRecord();
 }
 
 /** The arguments admin_save_member was sent. */
@@ -358,10 +370,11 @@ describe('saving a member', () => {
   it('refuses a role combination the club doesn’t allow before sending anything', async () => {
     await openMember(p('athlete'));
     await pressInSection('Other roles', 'Manager');
-    expect(screen.getAllByText('Athletes can’t also be managers.')).toHaveLength(1);
-    await press('Save changes');
-    // Shown under Other roles and above the buttons.
+    // Shown under Other roles, and in Overview's Needs attention.
     expect(screen.getAllByText('Athletes can’t also be managers.')).toHaveLength(2);
+    await press('Save changes');
+    // And now above the buttons too.
+    expect(screen.getAllByText('Athletes can’t also be managers.')).toHaveLength(3);
     expect(adminWrites()).toEqual([]);
     expect(back).not.toHaveBeenCalled();
   });
@@ -578,7 +591,28 @@ describe('approving a request', () => {
     expect(fieldFor('Date of birth').props.value).toBe('01/04/2012');
   });
 
-  it('never fills in the date they entered for someone who isn’t an athlete', async () => {
+  // Only an athlete and a guest are approved on a date of birth (the database
+  // refuses either without one an admin has checked), so only they have the
+  // field, and nobody else ever has the date they entered saved as checked.
+  it.each<AppRole>(['guardian', 'coach', 'manager', 'physio', 'committee', 'statistician', 'admin'])(
+    'never fills in the date they entered for someone asking to be a %s',
+    async (asked) => {
+      await openMember({
+        ...PENDING_CHILD,
+        id: 'pending-adult',
+        requested_role: asked,
+        requested_team_id: null,
+        declared_date_of_birth: '1980-04-01',
+        guardian_email: null,
+      });
+      expect(screen.queryByText('Date of birth')).toBeNull();
+      await press('Approve');
+      const details = adminWrites().find(([name]) => name === 'admin_set_member_details');
+      expect(details?.[1]).toMatchObject({ p_date_of_birth: null });
+    },
+  );
+
+  it('starts a guest’s date of birth from the date they entered, so a guest can be approved', async () => {
     const PENDING_GUEST: Profile = {
       ...PENDING_CHILD,
       id: 'pending-guest',
@@ -588,14 +622,34 @@ describe('approving a request', () => {
       guardian_email: null,
     };
     await openMember(PENDING_GUEST);
-    expect(screen.queryByText('Date of birth')).toBeNull();
+    expect(fieldFor('Date of birth').props.value).toBe('01/04/1980');
+    expect(
+      screen.getByText(
+        'The date they entered when they asked to join. Check it against PlayHQ or ID before you save.',
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText('18 or over.')).toBeTruthy();
+    // A guest never has parents and guardians to link.
+    expect(screen.queryByText('Parents and guardians')).toBeNull();
     await press('Approve');
     const details = adminWrites().find(([name]) => name === 'admin_set_member_details');
-    expect(details?.[1]).toMatchObject({ p_date_of_birth: null });
+    expect(details?.[1]).toMatchObject({ p_date_of_birth: '1980-04-01' });
+    expect(savedMember()).toMatchObject({ p_role: 'guest', p_under_17: false, p_guardian_ids: [] });
+  });
+
+  it('says a guest under 18 can’t be approved as a guest', async () => {
+    await openMember({ ...PENDING_CHILD, id: 'young-guest', requested_role: 'guest', requested_team_id: null });
+    expect(fieldFor('Date of birth').props.value).toBe('01/04/2012');
+    expect(
+      screen.getByText(
+        'Under 18. Guests must be 18 or over: approve them as an athlete with a parent or guardian linked instead.',
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText('Parents and guardians')).toBeNull();
   });
 
   it('starts from the date they entered once an admin makes them an athlete', async () => {
-    await openMember({ ...PENDING_CHILD, id: 'asked-as-guest', requested_role: 'guest', requested_team_id: null });
+    await openMember({ ...PENDING_CHILD, id: 'asked-as-parent', requested_role: 'guardian', requested_team_id: null });
     expect(screen.queryByText('Date of birth')).toBeNull();
     await pressInSection('Role', 'Athlete');
     expect(fieldFor('Date of birth').props.value).toBe('01/04/2012');
@@ -1067,6 +1121,7 @@ describe('validating a coach’s card', () => {
   it('needs how it was checked, then records the name, method and registration', async () => {
     await openMember(p('coach'), { people: [p('admin')] });
     expect(screen.getByText('Check not validated. Card not registered with the club.')).toBeTruthy();
+    expect(toneOf(screen.getByText('Check not validated. Card not registered with the club.'))).toBe('attention');
     expect(fieldFor('Name on the card').props.value).toBe('Sample coach');
     await press('Record validation');
     expect(screen.getByText('Choose how you checked the card.')).toBeTruthy();
@@ -1448,6 +1503,8 @@ describe('standing a member down', () => {
         new RegExp(`^Stood down since ${localDay('2026-10-01T00:00:00Z')}: Allegation being looked into \\(Raised by a parent\\)\\.`),
       ),
     ).toBeTruthy();
+    // Above the tabs and on Checks, in bold with the mark, never in the club's colour.
+    expect(screen.getAllByText(/^Stood down since /).map(toneOf)).toEqual(['attention', 'attention']);
     await typeInto('Note (optional)', 'Allegation not substantiated');
     await press('Lift stand-down');
     expect(rpcsNamed('admin_lift_stand_down')).toEqual([
@@ -1556,6 +1613,7 @@ describe('Screening Unit notices', () => {
       screen.getByText(`Recorded ${localDay(NOTICE.recorded_at)} by Sample admin. Governing body not told yet.`),
     ).toBeTruthy();
     expect(screen.getByText('Tell the governing body in writing, then record the date.')).toBeTruthy();
+    expect(toneOf(screen.getByText('Tell the governing body in writing, then record the date.'))).toBe('attention');
 
     await typeInto('Date you told them', '');
     await press('Governing body told: negative notice');
@@ -1619,6 +1677,7 @@ describe('link codes', () => {
       people: [UNVERIFIED_GUARDIAN],
     });
     expect(screen.getByText(/^Locked: no verified parent or guardian is linked/)).toBeTruthy();
+    expect(toneOf(screen.getByText(/^Locked: no verified parent or guardian is linked/))).toBe('attention');
   });
 
   it('doesn’t call a child with a verified parent linked locked', async () => {

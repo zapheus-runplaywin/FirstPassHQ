@@ -1,5 +1,5 @@
 // Opens the web build as one sample member, with the fake Supabase backend.
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 import { eq, FakeSupabase, startDevice, type FakeRequest, type Handler } from './fake-supabase';
 import { TODAY, type SampleProfile } from './people';
@@ -43,4 +43,51 @@ export async function openApp(page: Page, options: AppOptions = {}) {
   await startDevice(page.context(), { club: options.club, member: me });
   await page.goto(path);
   return backend;
+}
+
+/** The tabs in the bar at the bottom of the screen, left to right. */
+export type Tab = 'Today' | 'Calendar' | 'Messages' | 'Team' | 'Family' | 'Club' | 'Me';
+
+const TAB_PATHS: Record<Tab, string> = {
+  Today: '/',
+  Calendar: '/calendar',
+  Messages: '/messages',
+  Team: '/team',
+  Family: '/family',
+  Club: '/club',
+  Me: '/me',
+};
+
+/** A tab's button in the bar. */
+export function tab(page: Page, name: Tab) {
+  return page.locator(`a[role="tab"][href="${TAB_PATHS[name]}"]`);
+}
+
+/** Taps a tab in the bar, as a member does to move between Today, their hub and Me. */
+export async function openTab(page: Page, name: Tab) {
+  await tab(page, name).click();
+}
+
+/** The tabs on a member's page for admins (src/components/member-tabs.tsx). */
+export type MemberTab = 'Overview' | 'Roles' | 'Checks' | 'Family' | 'History';
+
+/** A tab on a member's page: not the bar at the bottom, which has its own Family. */
+export function memberTab(page: Page, name: MemberTab) {
+  return page.getByTestId('member-header').filter({ visible: true }).getByRole('tab', { name, exact: true });
+}
+
+/**
+ * Nowhere to write a message or a reply, on any screen in the stack (AGENTS.md,
+ * "No social media features for children"). The one thing a member can type in
+ * is the search box over a list of their own messages, which sends nothing:
+ * it must say it is a search box, and nothing else may take typing.
+ */
+export async function expectNowhereToWrite(page: Page) {
+  await expect(
+    page.locator('textarea, input:not([role="searchbox"]), [contenteditable="true"]'),
+  ).toHaveCount(0);
+  await expect(page.getByRole('textbox')).toHaveCount(0);
+  for (const box of await page.locator('[role="searchbox"]').all()) {
+    await expect(box).toHaveAttribute('aria-label', /^Search /);
+  }
 }

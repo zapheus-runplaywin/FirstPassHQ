@@ -89,7 +89,9 @@ jest.mock('expo-router', () => {
 function allFeatures(): Features {
   return {
     messages: true,
+    chatGroups: true,
     calendar: true,
+    teamEvents: true,
     checkIns: true,
     trainingLoad: true,
     injuries: true,
@@ -103,6 +105,7 @@ function allFeatures(): Features {
     integrity: true,
     kpis: true,
     registers: true,
+    selectionAssessments: true,
   };
 }
 
@@ -223,6 +226,8 @@ function persona({
     statisticianChecksFrom: null,
     isSafeguardingOfficer: false,
     safeguardingPosts: [],
+    actingSafeguardingPosts: [],
+    hasEscalatedConcerns: false,
     waitingForGuardian: locked
       ? { waiting: true, code: '7KQ4MD', expires_at: null, parents_waiting: [] }
       : null,

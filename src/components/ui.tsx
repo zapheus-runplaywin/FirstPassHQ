@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Keyboard,
   Pressable,
+  ScrollView,
   StyleSheet,
   TextInput,
   View,
@@ -10,6 +11,7 @@ import {
   type ViewProps,
 } from 'react-native';
 
+import { useInCardGrid } from '@/components/columns';
 import { useRevealFocusedInput } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { BrandFonts, Spacing } from '@/constants/theme';
@@ -20,8 +22,18 @@ const DANGER = '#FF5A5A';
 
 export function Card({ style, ...rest }: ViewProps) {
   const theme = useTheme();
+  // In a CardGrid row, every card is as tall as the tallest.
+  const inGrid = useInCardGrid();
   return (
-    <View style={[styles.card, { backgroundColor: theme.backgroundElement }, style]} {...rest} />
+    <View
+      style={[
+        styles.card,
+        inGrid && styles.fill,
+        { backgroundColor: theme.backgroundElement },
+        style,
+      ]}
+      {...rest}
+    />
   );
 }
 
@@ -33,12 +45,16 @@ export function PressableCard({
   onPress,
   children,
   actions,
+  selected,
 }: {
   onPress: () => void;
   children: ReactNode;
   actions?: { label: string; onPress: () => void }[];
+  /** The item this card opens is showing beside the list (src/components/list-detail.tsx). */
+  selected?: boolean;
 }) {
   const theme = useTheme();
+  const inGrid = useInCardGrid();
   return (
     <Pressable
       accessibilityRole="button"
@@ -50,10 +66,23 @@ export function PressableCard({
         actions?.find((a) => a.label === e.nativeEvent.actionName)?.onPress()
       }
       onPress={onPress}
+      // Said only where a card can be the chosen one, so other cards read as plain buttons.
+      {...(selected === undefined
+        ? {}
+        : { accessibilityState: { selected }, 'aria-selected': selected })}
       style={({ pressed }) => [
         styles.card,
-        { backgroundColor: pressed ? theme.backgroundSelected : theme.backgroundElement },
+        inGrid && styles.fill,
+        {
+          backgroundColor:
+            pressed || selected ? theme.backgroundSelected : theme.backgroundElement,
+        },
+        selected && styles.chosen,
       ]}>
+      {/* Laid over the card's edge, so the card's contents don't move when it is chosen. */}
+      {selected ? (
+        <View testID="chosen-edge" style={[styles.chosenEdge, { backgroundColor: theme.accent }]} />
+      ) : null}
       {children}
     </Pressable>
   );
@@ -70,11 +99,16 @@ export function Button({
   onPress: () => void;
   busy?: boolean;
   disabled?: boolean;
-  variant?: 'primary' | 'secondary' | 'danger';
+  /**
+   * `dangerOutline` is red text in a red outline: the way into something that
+   * can't be undone, set apart so it isn't tapped for an everyday option.
+   */
+  variant?: 'primary' | 'secondary' | 'danger' | 'dangerOutline';
 }) {
   const theme = useTheme();
   const primary = variant === 'primary';
   const filled = primary || variant === 'danger';
+  const outline = variant === 'dangerOutline';
   return (
     <Pressable
       accessibilityRole="button"
@@ -87,14 +121,19 @@ export function Button({
             ? theme.accent
             : variant === 'danger'
               ? DANGER
-              : theme.backgroundElement,
+              : outline
+                ? 'transparent'
+                : theme.backgroundElement,
+          ...(outline ? { borderWidth: 1.5, borderColor: DANGER } : null),
           opacity: disabled ? 0.5 : pressed ? 0.7 : 1,
         },
       ]}>
       {busy ? (
         <ActivityIndicator color={filled ? theme.onAccent : theme.text} />
       ) : (
-        <ThemedText type="smallBold" style={filled ? { color: theme.onAccent } : undefined}>
+        <ThemedText
+          type="smallBold"
+          style={filled ? { color: theme.onAccent } : outline ? { color: DANGER } : undefined}>
           {title}
         </ThemedText>
       )}
@@ -132,38 +171,60 @@ export function ChipGroup<T extends string>({
   options,
   selected,
   onToggle,
+  oneLine = false,
 }: {
   label?: string;
   options: { value: T; label: string }[];
   selected: T[];
   onToggle: (value: T) => void;
+  /**
+   * Keeps the chips on one line, tighter, as tabs. If they still don't fit
+   * (large text sizes), the line scrolls sideways rather than wrapping.
+   */
+  oneLine?: boolean;
 }) {
   const theme = useTheme();
+  const chips = options.map((option) => {
+    const isSelected = selected.includes(option.value);
+    return (
+      <Pressable
+        key={option.value}
+        accessibilityRole="button"
+        accessibilityState={{ selected: isSelected }}
+        onPress={() => onToggle(option.value)}
+        style={[
+          styles.chip,
+          oneLine && styles.tightChip,
+          {
+            backgroundColor: isSelected ? theme.accent : theme.backgroundElement,
+          },
+        ]}>
+        <ThemedText
+          type="small"
+          numberOfLines={oneLine ? 1 : undefined}
+          style={isSelected ? { color: theme.onAccent } : undefined}>
+          {option.label}
+        </ThemedText>
+      </Pressable>
+    );
+  });
+  if (oneLine) {
+    return (
+      <View style={styles.field}>
+        {label ? <ThemedText type="smallBold">{label}</ThemedText> : null}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.chipLine}>
+          {chips}
+        </ScrollView>
+      </View>
+    );
+  }
   return (
     <View style={styles.field}>
       {label ? <ThemedText type="smallBold">{label}</ThemedText> : null}
-      <View style={styles.chips}>
-        {options.map((option) => {
-          const isSelected = selected.includes(option.value);
-          return (
-            <Pressable
-              key={option.value}
-              accessibilityRole="button"
-              accessibilityState={{ selected: isSelected }}
-              onPress={() => onToggle(option.value)}
-              style={[
-                styles.chip,
-                {
-                  backgroundColor: isSelected ? theme.accent : theme.backgroundElement,
-                },
-              ]}>
-              <ThemedText type="small" style={isSelected ? { color: theme.onAccent } : undefined}>
-                {option.label}
-              </ThemedText>
-            </Pressable>
-          );
-        })}
-      </View>
+      <View style={styles.chips}>{chips}</View>
     </View>
   );
 }
@@ -213,6 +274,20 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     gap: Spacing.one,
   },
+  fill: {
+    flexGrow: 1,
+  },
+  chosen: {
+    // Keeps the edge inside the card's rounded corners.
+    overflow: 'hidden',
+  },
+  chosenEdge: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: 3,
+  },
   button: {
     height: 48,
     borderRadius: 12,
@@ -246,6 +321,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
     borderRadius: 999,
+  },
+  tightChip: {
+    paddingHorizontal: 12,
+  },
+  chipLine: {
+    flexDirection: 'row',
+    gap: Spacing.two,
   },
   confirm: {
     gap: Spacing.three,

@@ -18,7 +18,7 @@ guide doesn't change, because nothing a member sees or does changes.
 | [public-pages/support.md](public-pages/support.md) | Support page | 1 |
 | [public-pages/delete-account.md](public-pages/delete-account.md) | Delete-my-account page | 1 |
 | `apple-privacy-labels.md`, `apple-listing.md` | Apple's privacy questions and listing, age rating, export compliance | 2, Fri 27 Nov |
-| `screenshots/` | Store screenshots and Google's feature graphic, sample people only | 3, Fri 4 Dec |
+| `screenshots/` | Store screenshots and Google's feature graphic, sample people only. HQ runs as an iPad app (`supportsTablet` in `app.json`), so the App Store needs a 13-inch iPad set (2064 × 2752 or 2048 × 2732) as well as the iPhone set, and Play takes 7-inch and 10-inch tablet sets | 3, Fri 4 Dec |
 
 The public pages are published by the small site in the Vantage and Vision repo (`apps/site`,
 work item W9), which copies these Markdown files word for word. They are plain Markdown on
@@ -43,7 +43,7 @@ Change the words here, then the site copies them again.
 | The test project's region (the demo club holds sample people only) | Matt | Step 2 | Data inventory |
 | Whether the record of who opened a child's records stays after the child's account is deleted (open from security audit run 1; today it is deleted) | Matt | Step 2 | Data inventory, delete page |
 | The app's name on each store, if not "FirstPass HQ" | Matt | Thu 19 Nov | Listing |
-| Apple's privacy labels list crash reports: Diagnostics, "Crash data" and "Other diagnostic data", not linked to the user and not used for tracking ([data-inventory.md](data-inventory.md) row 23, matching `ios.privacyManifests` in `app.json`) | Step 2 | Fri 27 Nov | `apple-privacy-labels.md` |
+| Apple's privacy labels list crash reports: Diagnostics, "Crash data" and "Other diagnostic data", not linked to the user and not used for tracking ([data-inventory.md](data-inventory.md) row 26, matching `ios.privacyManifests` in `app.json`) | Step 2 | Fri 27 Nov | `apple-privacy-labels.md` |
 
 The "Last updated" date at the top of the privacy page changes whenever its words change.
 
@@ -62,3 +62,9 @@ to a store:
 When a pull request changes what the app collects, who sees it, how long it's kept or how
 deletion works, it updates `data-inventory.md` and the files that quote it in the same pull
 request.
+
+The same goes for a change to how members talk to each other (messages, questions, chat groups)
+or how that is moderated: the listing's child safety lines, the content rating and target
+audience answers, the review notes and the privacy page's "The app is not social media" all
+describe it. `src/lib/__tests__/store-pack.test.ts` fails if any of them again claims there are
+no replies or that only staff send messages while chat groups exist.

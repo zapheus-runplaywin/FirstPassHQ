@@ -7,6 +7,8 @@
  */
 import { fireEvent, screen, within } from 'expo-router/testing-library';
 
+import * as Clipboard from 'expo-clipboard';
+
 import CalendarsScreen from '@/app/admin/calendars';
 import FixturesScreen from '@/app/admin/fixtures';
 import type { PlayhqCompetition } from '@/lib/playhq';
@@ -16,7 +18,9 @@ import type { Fixture, PlayhqSeason, Team } from '@/lib/types';
 import { openScreen, resetClub, settle, TEAM, TEAM_B } from './helpers/harness';
 import {
   failTableWrite,
+  flip,
   input,
+  isOn,
   isDisabled,
   isSelected,
   recordTables,
@@ -38,6 +42,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
 jest.mock('@/global.css', () => ({}));
+jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(async () => true) }));
 
 // Each test settles a whole screen several times; leave room on a busy machine.
 jest.setTimeout(30000);
@@ -70,9 +75,14 @@ type AudienceRow = { kind: string; role: string | null; post: string | null; tea
 type CalendarRow = {
   id: string;
   name: string;
-  url: string;
+  url: string | null;
   color: string | null;
   calendar_audiences: AudienceRow[];
+  in_hq?: boolean;
+  takes_suggestions?: boolean;
+  moved_in_at?: string | null;
+  moved_in_by_name?: string | null;
+  hq_calendar_events?: { count: number }[];
 };
 
 const everyone: AudienceRow = { kind: 'everyone', role: null, post: null, team_id: null };
@@ -121,13 +131,17 @@ beforeEach(() => {
   globalThis.fetch = fetchMock as unknown as typeof fetch;
 });
 
-async function openCalendars(calendars: CalendarRow[] = [], rpcErrors: Record<string, string> = {}) {
+async function openCalendars(
+  calendars: CalendarRow[] = [],
+  rpcErrors: Record<string, string> = {},
+  rpcs: Record<string, unknown> = {},
+) {
   const recorder = recordTables(['calendars']);
   log = recorder.log;
   await openScreen('admin', { 'admin/calendars': CalendarsScreen }, '/admin/calendars', {
     calendars,
     teams: TEAMS,
-  }, { tableHandlers: recorder.handlers, rpcErrors });
+  }, { tableHandlers: recorder.handlers, rpcErrors, rpcs });
 }
 
 const calendarReads = () =>
@@ -335,6 +349,27 @@ describe('Calendars', () => {
       p_url: 'WEBCAL://outlook.example/committee.ics',
       p_roles: ['committee'],
     });
+  });
+
+  it('offers twelve colours, and says squads and teams take the ones no calendar uses', async () => {
+    await openCalendars();
+    for (const colour of ['Yellow', 'Blue', 'Green', 'Pink', 'Orange', 'Violet', 'Light blue', 'Dark blue', 'Red', 'Lime', 'Teal', 'Magenta']) {
+      expect(screen.getAllByLabelText(colour).length).toBeGreaterThan(0);
+    }
+    expect(
+      screen.getByText(
+        'The colour you pick is kept for this calendar. Squads and teams take theirs from the colours no calendar uses.',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('saves one of the newer colours', async () => {
+    await openCalendars();
+    await type('ICS link', 'https://outlook.example/physio.ics');
+    await fireEvent.press(screen.getByText('Physios'));
+    await fireEvent.press(screen.getAllByLabelText('Teal').at(-1)!);
+    await add();
+    expect(saves()[0]).toMatchObject({ p_color: 'teal', p_roles: ['physio'] });
   });
 
   it('adds a team calendar with its own name and colour, then clears the form and reloads', async () => {
@@ -549,6 +584,360 @@ describe('Calendars', () => {
     await fireEvent.press(screen.getByText('Tap again to delete'));
     await settle();
     expect(screen.getByText('Not allowed')).toBeTruthy();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Calendars kept in the app (user guide section 10, "Calendars")
+
+const SUGGEST = 'Coaches, managers and committee can suggest events';
+const APP_CAL: CalendarRow = {
+  id: 'cal-app',
+  name: 'Club events',
+  url: null,
+  color: 'green',
+  calendar_audiences: [everyone],
+  in_hq: true,
+  takes_suggestions: true,
+  moved_in_at: null,
+  moved_in_by_name: null,
+  hq_calendar_events: [{ count: 3 }],
+};
+const appSaves = () => callsTo('admin_save_hq_calendar');
+const moves = () => callsTo('admin_move_calendar_into_hq');
+const vevent = (uid: string, start: string, end: string, summary: string) =>
+  ['BEGIN:VEVENT', `UID:${uid}`, `DTSTART:${start}`, `DTEND:${end}`, `SUMMARY:${summary}`, 'END:VEVENT'].join('\r\n');
+const feed = (...events: string[]) => ['BEGIN:VCALENDAR', 'VERSION:2.0', ...events, 'END:VCALENDAR'].join('\r\n');
+
+describe('Calendars kept in the app', () => {
+  it('adds one with no link, taking suggestions unless switched off', async () => {
+    await openCalendars();
+    expect(screen.getByText('ICS link')).toBeTruthy();
+    await fireEvent.press(screen.getByText('In the app'));
+    expect(screen.queryByText('ICS link')).toBeNull();
+    expect(screen.getByText(/You add its events here in the app/)).toBeTruthy();
+    expect(isOn(SUGGEST)).toBe(true);
+    expect(screen.getByText(/nobody else sees it until an admin adds it/)).toBeTruthy();
+    await fireEvent.press(screen.getByText('Everyone in the club'));
+    await add();
+    expect(appSaves()).toEqual([
+      {
+        p_id: null,
+        p_name: 'Club calendar',
+        p_color: null,
+        p_everyone: true,
+        p_roles: [],
+        p_team_ids: [],
+        p_posts: [],
+        p_takes_suggestions: true,
+      },
+    ]);
+    // No link, so nothing is downloaded and the link's save isn't used.
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(saves()).toEqual([]);
+  });
+
+  it('adds one only admins add to', async () => {
+    await openCalendars();
+    await fireEvent.press(screen.getByText('In the app'));
+    await flip(SUGGEST, false);
+    expect(screen.getByText('Only admins add events to it.')).toBeTruthy();
+    await type('Name (optional)', 'Committee dates');
+    await fireEvent.press(screen.getAllByText('Committee').at(-1)!);
+    await add();
+    expect(appSaves()).toEqual([
+      expect.objectContaining({ p_name: 'Committee dates', p_roles: ['committee'], p_takes_suggestions: false }),
+    ]);
+  });
+
+  it('still won’t add one shown to nobody', async () => {
+    await openCalendars();
+    await fireEvent.press(screen.getByText('In the app'));
+    await add();
+    expect(screen.getByText('Choose who sees this calendar.')).toBeTruthy();
+    expect(appSaves()).toEqual([]);
+  });
+
+  it('goes back to a link when An Outlook link is picked again', async () => {
+    await openCalendars();
+    await fireEvent.press(screen.getByText('In the app'));
+    await fireEvent.press(screen.getByText('An Outlook link'));
+    expect(screen.getByText('ICS link')).toBeTruthy();
+    expect(screen.queryByLabelText(SUGGEST)).toBeNull();
+  });
+
+  it('keeps the form to add another folded away once calendars are listed', async () => {
+    await openCalendars([CLUB_CAL]);
+    expect(screen.queryByText('Where it’s kept')).toBeNull();
+    expect(screen.queryByText('Add calendar')).toBeNull();
+    await fireEvent.press(screen.getByText('Add another calendar'));
+    expect(screen.getByText('Where it’s kept')).toBeTruthy();
+    await fireEvent.press(screen.getByText('In the app'));
+    await fireEvent.press(screen.getAllByText('Committee').at(-1)!);
+    await add();
+    expect(appSaves()).toHaveLength(1);
+    // Saved, it folds away again.
+    expect(screen.queryByText('Where it’s kept')).toBeNull();
+    expect(screen.getByText('Add another calendar')).toBeTruthy();
+  });
+
+  it('Cancel folds the form away without saving', async () => {
+    await openCalendars([CLUB_CAL]);
+    await fireEvent.press(screen.getByText('Add another calendar'));
+    await fireEvent.press(screen.getByText('Cancel'));
+    expect(screen.queryByText('Where it’s kept')).toBeNull();
+    expect(appSaves()).toEqual([]);
+    expect(saves()).toEqual([]);
+  });
+
+  it('opens the form straight away when there are no calendars yet', async () => {
+    await openCalendars();
+    expect(screen.getByText('Where it’s kept')).toBeTruthy();
+    expect(screen.queryByText('Add another calendar')).toBeNull();
+    expect(screen.queryByText('Cancel')).toBeNull();
+  });
+
+  it('lists it with how many events it holds, not a link, and nothing to move', async () => {
+    await openCalendars([APP_CAL, CLUB_CAL]);
+    expect(screen.getByText('Kept in the app · 3 events · takes suggestions')).toBeTruthy();
+    expect(screen.getByText('Change name or who sees it')).toBeTruthy();
+    // Only the linked calendar offers to move in.
+    expect(screen.getAllByText('Move into the app')).toHaveLength(1);
+  });
+
+  it('says when it was moved in from Outlook, and by whom', async () => {
+    await openCalendars([
+      {
+        ...APP_CAL,
+        takes_suggestions: false,
+        hq_calendar_events: [{ count: 1 }],
+        moved_in_at: '2026-10-12T04:00:00Z',
+        moved_in_by_name: 'Alex Admin',
+      },
+    ]);
+    expect(screen.getByText(/^Kept in the app · 1 event\. Moved in from Outlook on .*Oct.* by Alex Admin$/)).toBeTruthy();
+  });
+
+  it('changes its name, who sees it and whether it takes suggestions, with no link to check', async () => {
+    await openCalendars([APP_CAL]);
+    await fireEvent.press(screen.getByText('Change name or who sees it'));
+    await type('Name', 'Club social');
+    await flip(SUGGEST, false);
+    await fireEvent.press(screen.getByText('Save'));
+    await settle();
+    expect(appSaves()).toEqual([
+      {
+        p_id: 'cal-app',
+        p_name: 'Club social',
+        p_color: 'green',
+        p_everyone: true,
+        p_roles: [],
+        p_team_ids: [],
+        p_posts: [],
+        p_takes_suggestions: false,
+      },
+    ]);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('warns how many events go with it before deleting', async () => {
+    await openCalendars([APP_CAL]);
+    await fireEvent.press(screen.getByText('Delete'));
+    expect(writes(log, 'calendars')).toEqual([]);
+    await fireEvent.press(screen.getByText('Tap again to delete it and its 3 events'));
+    await settle();
+    expect(writes(log, 'calendars')).toEqual([{ method: 'delete', values: undefined, filters: [['id', 'cal-app']] }]);
+  });
+});
+
+describe('Moving a linked calendar into the app', () => {
+  const TWO = feed(
+    vevent('a', '20261020T100000Z', '20261020T113000Z', 'Committee meeting'),
+    vevent('b', '20261205T020000Z', '20261205T040000Z', 'Working bee'),
+  );
+
+  it('reads the link first and says what comes across, changing nothing yet', async () => {
+    feeds[CLUB_CAL.url!] = TWO;
+    await openCalendars([CLUB_CAL]);
+    await fireEvent.press(screen.getByText('Move into the app'));
+    await settle();
+    expect(fetchMock).toHaveBeenCalledWith(CLUB_CAL.url);
+    expect(screen.getByText('Move Club calendar into the app?')).toBeTruthy();
+    expect(screen.getByText(/^The link has 2 events, from .* to .*\. They are copied into the app\.$/)).toBeTruthy();
+    expect(screen.getByText(/the app stops reading Outlook/)).toBeTruthy();
+    expect(screen.getByText(/This can’t be undone/)).toBeTruthy();
+    expect(moves()).toEqual([]);
+  });
+
+  it('moves the events in on the second tap', async () => {
+    feeds[CLUB_CAL.url!] = TWO;
+    await openCalendars([CLUB_CAL]);
+    await fireEvent.press(screen.getByText('Move into the app'));
+    await settle();
+    await fireEvent.press(screen.getByText('Move 2 events into the app'));
+    await settle();
+    expect(moves()).toEqual([
+      {
+        p_id: 'cal-club',
+        p_events: [
+          {
+            title: 'Committee meeting',
+            all_day: false,
+            starts_at: '2026-10-20T10:00:00.000Z',
+            ends_at: '2026-10-20T11:30:00.000Z',
+            location: null,
+            note: null,
+          },
+          {
+            title: 'Working bee',
+            all_day: false,
+            starts_at: '2026-12-05T02:00:00.000Z',
+            ends_at: '2026-12-05T04:00:00.000Z',
+            location: null,
+            note: null,
+          },
+        ],
+      },
+    ]);
+    expect(screen.queryByText('Move Club calendar into the app?')).toBeNull();
+  });
+
+  it('Keep it in Outlook changes nothing', async () => {
+    feeds[CLUB_CAL.url!] = TWO;
+    await openCalendars([CLUB_CAL]);
+    await fireEvent.press(screen.getByText('Move into the app'));
+    await settle();
+    await fireEvent.press(screen.getByText('Keep it in Outlook'));
+    expect(moves()).toEqual([]);
+    expect(screen.getByText('Move into the app')).toBeTruthy();
+    expect(screen.getByText(CLUB_CAL.url!)).toBeTruthy();
+  });
+
+  it('a link with nothing on it starts the calendar empty', async () => {
+    await openCalendars([CLUB_CAL]);
+    await fireEvent.press(screen.getByText('Move into the app'));
+    await settle();
+    expect(screen.getByText(/so the calendar starts empty/)).toBeTruthy();
+    await fireEvent.press(screen.getByText('Move it into the app'));
+    await settle();
+    expect(moves()).toEqual([{ p_id: 'cal-club', p_events: [] }]);
+  });
+
+  it('won’t offer to move a link it can’t read', async () => {
+    feeds[CLUB_CAL.url!] = 500;
+    await openCalendars([CLUB_CAL]);
+    await fireEvent.press(screen.getByText('Move into the app'));
+    await settle();
+    expect(screen.getByText('The link couldn’t be read just now. Check your connection and try again.')).toBeTruthy();
+    expect(screen.queryByText('Move Club calendar into the app?')).toBeNull();
+    expect(moves()).toEqual([]);
+  });
+
+  it('shows why the database refused, and keeps asking', async () => {
+    feeds[CLUB_CAL.url!] = TWO;
+    await openCalendars([CLUB_CAL], { admin_move_calendar_into_hq: 'Only admins move calendars' });
+    await fireEvent.press(screen.getByText('Move into the app'));
+    await settle();
+    await fireEvent.press(screen.getByText('Move 2 events into the app'));
+    await settle();
+    expect(screen.getByText('Only admins move calendars')).toBeTruthy();
+    expect(screen.getByText('Move Club calendar into the app?')).toBeTruthy();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// The phone link of a calendar kept in the app and shown to everyone
+// (user guide section 10, "A phone link"). The database decides who may turn
+// one on and what it gives (supabase/tests/calendar-phone-links.sql).
+
+describe('A calendar’s phone link', () => {
+  const KEY = 'ab12'.repeat(12);
+  const linkOn = { admin_calendar_phone_links: [{ calendar_id: 'cal-app', token: KEY }] };
+  const changes = () => callsTo('admin_set_calendar_phone_link');
+  const copy = Clipboard.setStringAsync as jest.Mock;
+  beforeEach(() => copy.mockClear());
+
+  it('is off to start with, and offered only on a calendar kept in the app and shown to everyone', async () => {
+    await openCalendars([
+      APP_CAL,
+      { ...APP_CAL, id: 'cal-committee-app', name: 'Committee', calendar_audiences: [role('committee')] },
+      CLUB_CAL,
+    ]);
+    expect(screen.getAllByText('Phone link off')).toHaveLength(1);
+    expect(screen.getAllByText('Turn on')).toHaveLength(1);
+    expect(screen.queryByText('Copy the phone link')).toBeNull();
+  });
+
+  it('says what the link shows and to whom before turning it on', async () => {
+    await openCalendars([APP_CAL]);
+    await fireEvent.press(screen.getByText('Turn on'));
+    expect(screen.getByText('Turn on a phone link?')).toBeTruthy();
+    expect(
+      screen.getByText(/Anyone who has the link sees each event’s name, time and place without signing in, so send it only to members\. It never shows notes or suggested events\./),
+    ).toBeTruthy();
+    expect(changes()).toEqual([]);
+    await fireEvent.press(screen.getByText('Not now'));
+    expect(changes()).toEqual([]);
+    expect(screen.getByText('Phone link off')).toBeTruthy();
+  });
+
+  it('turns it on, then loads the calendars again', async () => {
+    await openCalendars([APP_CAL]);
+    const before = calendarReads();
+    await fireEvent.press(screen.getByText('Turn on'));
+    await fireEvent.press(screen.getByText('Turn on the phone link'));
+    await settle();
+    expect(changes()).toEqual([{ p_calendar_id: 'cal-app', p_action: 'on' }]);
+    expect(calendarReads()).toBe(before + 1);
+    expect(screen.queryByTestId('phone-link-confirm')).toBeNull();
+  });
+
+  it('copies the link to the club’s own address, key and all, and says so', async () => {
+    await openCalendars([APP_CAL], {}, linkOn);
+    expect(screen.getByText(/^Phone link on\. Send it to members in a message/)).toBeTruthy();
+    // The key itself is never shown on screen.
+    expect(screen.queryByText(new RegExp(KEY))).toBeNull();
+    await fireEvent.press(screen.getByText('Copy the phone link'));
+    await settle();
+    expect(copy).toHaveBeenCalledWith(`https://example.test/functions/v1/calendar-feed?t=${KEY}`);
+    expect(screen.getByText('Link copied')).toBeTruthy();
+  });
+
+  it('resets it only after saying the old link stops working', async () => {
+    await openCalendars([APP_CAL], {}, linkOn);
+    await fireEvent.press(screen.getByText('Reset link'));
+    expect(screen.getByText(/The link members have now stops working/)).toBeTruthy();
+    expect(changes()).toEqual([]);
+    await fireEvent.press(screen.getByText('Reset the link'));
+    await settle();
+    expect(changes()).toEqual([{ p_calendar_id: 'cal-app', p_action: 'reset' }]);
+  });
+
+  it('turns it off only after asking, and Keep it on changes nothing', async () => {
+    await openCalendars([APP_CAL], {}, linkOn);
+    await fireEvent.press(screen.getByText('Turn off'));
+    expect(screen.getByText(/Phones that have the link stop getting this calendar/)).toBeTruthy();
+    await fireEvent.press(screen.getByText('Keep it on'));
+    expect(changes()).toEqual([]);
+    await fireEvent.press(screen.getByText('Turn off'));
+    await fireEvent.press(screen.getByText('Turn off the phone link'));
+    await settle();
+    expect(changes()).toEqual([{ p_calendar_id: 'cal-app', p_action: 'off' }]);
+  });
+
+  it('shows why the database refused, and keeps asking', async () => {
+    await openCalendars([APP_CAL], { admin_set_calendar_phone_link: 'Only admins can change phone links' });
+    await fireEvent.press(screen.getByText('Turn on'));
+    await fireEvent.press(screen.getByText('Turn on the phone link'));
+    await settle();
+    expect(screen.getByText('Only admins can change phone links')).toBeTruthy();
+    expect(screen.getByText('Turn on a phone link?')).toBeTruthy();
+  });
+
+  it('shows the calendars even when the links can’t be read', async () => {
+    await openCalendars([APP_CAL], { admin_calendar_phone_links: 'function does not exist' });
+    expect(screen.getByText('Club events')).toBeTruthy();
+    expect(screen.getByText('Phone link off')).toBeTruthy();
   });
 });
 

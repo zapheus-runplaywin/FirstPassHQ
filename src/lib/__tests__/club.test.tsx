@@ -17,7 +17,6 @@ import {
   ClubProvider,
   defaultLogo,
   FEATURES,
-  firstPassLogo,
   offByDefault,
   resolveClub,
   useClub,
@@ -39,8 +38,6 @@ let mockChosen: { code: string; name: string } | null = { code: 'THUNDER', name:
 jest.mock('@/lib/club-choice', () => ({ useClubChoice: () => ({ club: mockChosen }) }));
 
 /** The values constantsClubMock gives the logos. */
-const HQ_ON_DARK = 1;
-const HQ_ON_LIGHT = 2;
 const MARK_ON_DARK = 4;
 const MARK_ON_LIGHT = 5;
 
@@ -89,8 +86,8 @@ describe('resolveClub', () => {
     expect(club.squads).toBe(true);
   });
 
-  it('starts every feature on except training load flags, Season KPIs and the registers', () => {
-    const offs = ['trainingLoad', 'kpis', 'registers'];
+  it('starts every feature on except chat groups, squad and team events, training load flags, Season KPIs, the registers and selection assessments', () => {
+    const offs = ['chatGroups', 'teamEvents', 'trainingLoad', 'kpis', 'registers', 'selectionAssessments'];
     const { features } = resolveClub(null);
     for (const f of FEATURES) {
       expect([f.key, features[f.key]]).toEqual([f.key, !offs.includes(f.key)]);
@@ -158,14 +155,13 @@ describe('resolveClub', () => {
   });
 });
 
-describe('the logos for a background', () => {
+describe('the FirstPass mark that stands in for a club logo', () => {
   it.each([
-    ['#0F172A', HQ_ON_DARK, MARK_ON_DARK],
-    ['#000000', HQ_ON_DARK, MARK_ON_DARK],
-    ['#FFFFFF', HQ_ON_LIGHT, MARK_ON_LIGHT],
-    ['#F1C40F', HQ_ON_LIGHT, MARK_ON_LIGHT],
-  ])('on %s', (background, hq, mark) => {
-    expect(firstPassLogo(background)).toBe(hq);
+    ['#0F172A', MARK_ON_DARK],
+    ['#000000', MARK_ON_DARK],
+    ['#FFFFFF', MARK_ON_LIGHT],
+    ['#F1C40F', MARK_ON_LIGHT],
+  ])('on %s', (background, mark) => {
     expect(defaultLogo(background)).toBe(mark);
   });
 });
@@ -247,6 +243,30 @@ describe('ClubProvider', () => {
     });
     expect(result.current.club.name).toBe('After');
     expect(result.current.injuries).toBe(false);
+  });
+
+  it('reload says whether the settings were read, keeping the last ones when they weren’t', async () => {
+    rpcReturns([saved({ club_name: 'Before', logo_path: 'logo-1.png' })]);
+    const { result } = await open(true);
+    let ok: boolean | undefined;
+    rpcReturns(null, { message: 'offline' });
+    await act(async () => {
+      ok = await result.current.club.reload();
+    });
+    expect(ok).toBe(false);
+    expect(result.current.club.hasLogo).toBe(true);
+    client.rpc.mockImplementation(async () => {
+      throw new Error('Network request failed');
+    });
+    await act(async () => {
+      ok = await result.current.club.reload();
+    });
+    expect(ok).toBe(false);
+    rpcReturns([]);
+    await act(async () => {
+      ok = await result.current.club.reload();
+    });
+    expect(ok).toBe(true);
   });
 
   it('the latest settings win over a slower read of the saved ones', async () => {

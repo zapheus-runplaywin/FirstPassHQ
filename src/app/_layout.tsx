@@ -11,6 +11,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 
 import { BrandIntro } from '@/components/brand-intro';
 import { CrashScreen } from '@/components/crash-screen';
+import { iconFonts } from '@/components/icon';
 import { rootStackOptions } from '@/constants/navigation';
 import { BrandFonts, contrastRatio } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -125,11 +126,12 @@ function RootStack() {
   const { club } = useClubChoice();
   // Who can open each member screen: see src/lib/route-access.ts.
   const can = useRouteAccess();
-  // Montserrat; if it fails to load the app carries on in the system font.
+  // Montserrat and the icons; if they fail to load the app carries on in the system font.
   const [fontsLoaded, fontError] = useFonts({
     Montserrat_400Regular,
     Montserrat_700Bold,
     Montserrat_800ExtraBold,
+    ...iconFonts,
   });
   const loading = authLoading || !ready || !(fontsLoaded || fontError);
   const [introDone, setIntroDone] = useState(false);
@@ -149,7 +151,8 @@ function RootStack() {
     <>
       <Stack screenOptions={rootStackOptions}>
         <Stack.Protected guard={!!session}>
-          <Stack.Screen name="index" options={{ headerShown: false }} />
+          {/* Today, Calendar, Messages, the hubs and Me: src/app/(tabs)/_layout.tsx. */}
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Protected guard={can.join}>
             <Stack.Screen name="join" options={{ title: 'Request to join' }} />
           </Stack.Protected>
@@ -160,12 +163,18 @@ function RootStack() {
             <Stack.Screen name="team/captains/[id]" options={{ title: 'Captains' }} />
           </Stack.Protected>
           <Stack.Protected guard={features.calendar && can.open}>
-            <Stack.Screen name="calendar" options={{ title: 'Calendar' }} />
             <Stack.Screen name="event/[id]" options={{ title: 'Event' }} />
+            <Stack.Protected
+              guard={(features.teamEvents && can.addTeamEvents) || can.addCalendarEvents}>
+              <Stack.Screen name="event/edit" options={{ title: 'Event' }} />
+            </Stack.Protected>
           </Stack.Protected>
           <Stack.Protected guard={features.messages && can.readMessages}>
-            <Stack.Screen name="messages/index" options={{ title: 'Messages' }} />
             <Stack.Screen name="messages/[id]" options={{ title: 'Message' }} />
+            <Stack.Protected guard={features.chatGroups}>
+              <Stack.Screen name="messages/group/[id]" options={{ title: 'Group' }} />
+              <Stack.Screen name="messages/blocked" options={{ title: 'Blocked people' }} />
+            </Stack.Protected>
             <Stack.Protected guard={can.sendMessages}>
               <Stack.Screen name="messages/new" options={{ title: 'New message' }} />
             </Stack.Protected>
@@ -281,6 +290,24 @@ function RootStack() {
           <Stack.Protected guard={can.declareConflicts}>
             <Stack.Screen name="declare-conflicts" options={{ title: 'Conflicts of interest' }} />
           </Stack.Protected>
+          <Stack.Protected guard={can.selectionAudits}>
+            <Stack.Screen name="audits/index" options={{ title: 'Selection audits' }} />
+            <Stack.Screen name="audits/round" options={{ title: 'Selection audit' }} />
+            <Stack.Screen name="audits/athlete" options={{ title: 'Assessment' }} />
+          </Stack.Protected>
+          <Stack.Protected guard={can.assessments}>
+            <Stack.Screen name="assessments/index" options={{ title: 'Selection assessments' }} />
+            <Stack.Screen name="assessments/round" options={{ title: 'Selection round' }} />
+            <Stack.Screen name="assessments/athlete" options={{ title: 'Assessment' }} />
+            <Stack.Screen name="assessments/observe" options={{ title: 'Observation' }} />
+            <Stack.Screen name="assessments/summary" options={{ title: 'Summary' }} />
+            <Stack.Screen name="assessments/feedback" options={{ title: 'Feedback' }} />
+            <Stack.Screen name="assessments/release" options={{ title: 'Release assessment' }} />
+          </Stack.Protected>
+          <Stack.Protected guard={can.selectionInfo}>
+            <Stack.Screen name="selection" options={{ title: 'Selection' }} />
+            <Stack.Screen name="selection-assessment" options={{ title: 'Assessment' }} />
+          </Stack.Protected>
           <Stack.Protected guard={can.open}>
             <Stack.Screen name="declaration" options={{ title: 'Exemption declaration' }} />
             <Stack.Screen name="wwcc-application" options={{ title: 'Check application' }} />
@@ -290,6 +317,7 @@ function RootStack() {
           <Stack.Screen name="concern/new" options={{ title: 'Raise a concern' }} />
           <Stack.Protected guard={can.family}>
             <Stack.Screen name="children" options={{ title: 'Your children' }} />
+            <Stack.Screen name="child/[id]" options={{ title: 'Your child' }} />
             <Stack.Screen name="consent/[id]" options={{ title: 'Consent' }} />
             <Stack.Screen name="records/[id]" options={{ title: 'Who has viewed their records' }} />
             <Stack.Screen name="activity/[id]" options={{ title: 'What’s changed' }} />
@@ -306,6 +334,9 @@ function RootStack() {
             <Stack.Screen name="concerns/report" options={{ title: 'Concerns register' }} />
             <Stack.Screen name="concerns/wellbeing" options={{ title: 'Wellbeing flags' }} />
             <Stack.Screen name="concerns/load" options={{ title: 'Training load patterns' }} />
+            <Stack.Protected guard={features.chatGroups}>
+              <Stack.Screen name="concerns/blocks" options={{ title: 'Blocks in chat groups' }} />
+            </Stack.Protected>
             <Stack.Screen
               name="concerns/message-access/index"
               options={{ title: 'Message access' }}
@@ -324,6 +355,7 @@ function RootStack() {
             <Stack.Screen name="tasks/new" options={{ title: 'Add a task' }} />
             <Stack.Screen name="tasks/[id]" options={{ title: 'Task' }} />
             <Stack.Screen name="my-details" options={{ title: 'Your details' }} />
+            <Stack.Screen name="my-account" options={{ title: 'My account' }} />
           </Stack.Protected>
           <Stack.Screen name="delete-account" options={{ title: 'Delete account' }} />
           {/* Reports admins share with committee members who have a current check, read only. */}
@@ -349,7 +381,7 @@ function RootStack() {
             </Stack.Protected>
           </Stack.Protected>
           <Stack.Protected guard={isAdmin}>
-            <Stack.Screen name="administration" options={{ title: 'Administration' }} />
+            <Stack.Screen name="administration" options={{ title: 'Everything, A to Z' }} />
             <Stack.Screen name="admin/index" options={{ title: 'Members' }} />
             <Stack.Screen name="admin/[id]" options={{ title: 'Member' }} />
             <Stack.Screen name="admin/wwcc-receipt" options={{ title: 'Application receipt' }} />
@@ -358,6 +390,7 @@ function RootStack() {
             <Stack.Screen name="admin/club/options" options={{ title: 'Club options' }} />
             <Stack.Screen name="admin/club/records" options={{ title: 'Record keeping' }} />
             <Stack.Screen name="admin/safeguarding" options={{ title: 'Safeguarding' }} />
+            <Stack.Screen name="admin/concern-times" options={{ title: 'Concern times' }} />
             <Stack.Screen name="admin/conduct" options={{ title: 'Code of conduct' }} />
             <Stack.Screen name="admin/club-password" options={{ title: 'Club password' }} />
             <Stack.Screen name="admin/invite" options={{ title: 'Invite members' }} />
@@ -369,9 +402,14 @@ function RootStack() {
             <Stack.Protected guard={features.messages}>
               <Stack.Screen name="admin/captains" options={{ title: 'Club captains' }} />
             </Stack.Protected>
+            <Stack.Protected guard={features.messages && features.chatGroups}>
+              <Stack.Screen name="admin/chat-groups/index" options={{ title: 'Chat groups' }} />
+              <Stack.Screen name="admin/chat-groups/edit" options={{ title: 'Chat group' }} />
+            </Stack.Protected>
             <Stack.Screen name="admin/reports/under-18s" options={{ title: 'Under 18s' }} />
             <Stack.Protected guard={features.calendar}>
               <Stack.Screen name="admin/calendars" options={{ title: 'Calendars' }} />
+              <Stack.Screen name="admin/event-suggestions" options={{ title: 'Suggested events' }} />
             </Stack.Protected>
             <Stack.Protected guard={features.injuries}>
               <Stack.Screen name="admin/injuries" options={{ title: 'Injury report' }} />
@@ -393,6 +431,15 @@ function RootStack() {
             <Stack.Protected guard={features.integrity}>
               <Stack.Screen name="admin/training/index" options={{ title: 'Integrity training' }} />
               <Stack.Screen name="admin/training/edit" options={{ title: 'Training' }} />
+            </Stack.Protected>
+            <Stack.Protected guard={features.selectionAssessments}>
+              <Stack.Screen name="admin/assessments/index" options={{ title: 'Selection assessments' }} />
+              <Stack.Screen name="admin/assessments/criteria" options={{ title: 'Criteria set' }} />
+              <Stack.Screen name="admin/assessments/round" options={{ title: 'Selection round' }} />
+              <Stack.Screen name="admin/assessments/milestone" options={{ title: 'Selection date' }} />
+              <Stack.Screen name="admin/assessments/audit" options={{ title: 'Selection audit report' }} />
+              <Stack.Screen name="admin/assessments/register" options={{ title: 'Selection register' }} />
+              <Stack.Screen name="admin/assessments/summaries" options={{ title: 'Summaries signed' }} />
             </Stack.Protected>
             <Stack.Protected guard={features.kpis}>
               <Stack.Screen name="admin/reports/kpis" options={{ title: 'Season KPIs report' }} />

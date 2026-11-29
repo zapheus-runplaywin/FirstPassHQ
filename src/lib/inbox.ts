@@ -8,16 +8,36 @@
  * Nothing is ever deleted. Archiving moves only the member's own copy: the
  * sender, the other recipients and parents' copies are untouched.
  */
-import type { InboxMessage } from '@/lib/types';
+import type { InboxMessage, Message } from '@/lib/types';
 
-/** The three tabs at the top of Messages. Sent shows only for members who can send. */
-export type MessageBox = 'inbox' | 'sent' | 'archived';
+/**
+ * The note on a group post a coach hid, for the few who still see it. Others
+ * in the group, and their parents, no longer get it at all.
+ */
+export function hiddenNote(message: Pick<Message, 'removed_at' | 'removed_by_name'>) {
+  return message.removed_at
+    ? `Hidden from the group by ${message.removed_by_name ?? 'a coach'}. Only its author, the group’s coaches and the author’s parents see it.`
+    : null;
+}
 
-export function messageBoxes(canSend: boolean): { value: MessageBox; label: string }[] {
+/**
+ * The boxes across the top of Messages, each with its unread count. Sent
+ * shows only for members who can send, and Groups only while the club has
+ * chat groups on.
+ */
+export type MessageBox = 'inbox' | 'sent' | 'archived' | 'groups';
+
+export function messageBoxes(
+  canSend: boolean,
+  groupsOn = false,
+  groupsUnread = 0,
+  inboxUnread = 0,
+): { value: MessageBox; label: string; count?: number }[] {
   return [
-    { value: 'inbox', label: 'Inbox' },
+    { value: 'inbox', label: 'Inbox', count: inboxUnread },
     ...(canSend ? [{ value: 'sent' as const, label: 'Sent' }] : []),
     { value: 'archived', label: 'Archived' },
+    ...(groupsOn ? [{ value: 'groups' as const, label: 'Groups', count: groupsUnread }] : []),
   ];
 }
 

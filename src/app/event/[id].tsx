@@ -1,21 +1,28 @@
 import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
+import { CardGrid } from '@/components/columns';
+import { FeatureCard } from '@/components/home/feature-card';
 import { Screen } from '@/components/screen';
+import { StatusLine } from '@/components/status-line';
+import { TeamEventManage } from '@/components/team-event-manage';
 import { ThemedText } from '@/components/themed-text';
 import { Card } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatDay, formatEventTime } from '@/lib/format';
-import { useEvent } from '@/lib/use-events';
+import { useEvent, weeksWaiting } from '@/lib/use-events';
+import { useSessionActions } from '@/lib/use-session-actions';
 
 export default function EventScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const event = useEvent(id);
   const theme = useTheme();
+  // What this member can do about the session: each opens a screen with its own rule.
+  const actions = useSessionActions(event);
 
   if (event === undefined) return <Screen>{null}</Screen>;
   if (event === null) {
@@ -29,22 +36,77 @@ export default function EventScreen() {
   }
 
   const notes = event.description?.trim();
+  // An event over several days says its last day too.
+  const lastDay = event.allDay ? new Date(event.end.getTime() - 1) : event.start;
+  const when =
+    event.allDay && lastDay.toDateString() !== event.start.toDateString()
+      ? `${formatDay(event.start)} to ${formatDay(lastDay)}`
+      : `${formatDay(event.start)}, ${formatEventTime(event)}`;
+
+  // A weekly suggestion says how many weeks the answer covers.
+  const weeks = weeksWaiting(event);
+  const weekly = weeks > 1 ? `, every week for ${weeks} weeks` : '';
 
   return (
     <Screen>
       <View style={styles.header}>
-        <ThemedText type="subtitle" selectable>
+        <ThemedText
+          type="subtitle"
+          selectable
+          style={event.cancelled || event.pending === 'declined' ? styles.cancelled : undefined}>
           {event.title}
         </ThemedText>
         <ThemedText type="smallBold" style={{ color: event.color }}>
           {event.calendarName}
         </ThemedText>
+        {event.cancelled ? (
+          <StatusLine
+            tone="attention"
+            text={
+              event.teamEvent?.cancelledByName
+                ? `Cancelled by ${event.teamEvent.cancelledByName}`
+                : 'Cancelled'
+            }
+          />
+        ) : null}
+        {event.pending === 'suggested' ? (
+          <StatusLine
+            tone="attention"
+            text={
+              event.teamEvent?.mine
+                ? `Suggested by you${weekly}. Waiting for an admin`
+                : `Suggested by ${event.teamEvent?.createdByName ?? 'a member'}${weekly}. Not on the calendar yet`
+            }
+          />
+        ) : null}
+        {event.pending === 'declined' ? (
+          <StatusLine
+            tone="attention"
+            text={
+              event.teamEvent?.decidedByName
+                ? `Not added to the calendar by ${event.teamEvent.decidedByName}`
+                : 'Not added to the calendar'
+            }
+          />
+        ) : null}
+        {event.teamEvent?.staffOnly ? (
+          <ThemedText type="small" themeColor="textSecondary">
+            Coaches and managers only
+          </ThemedText>
+        ) : null}
       </View>
 
+      {event.pending === 'declined' && event.teamEvent?.declineReason ? (
+        <Card>
+          <ThemedText type="smallBold">Why it wasn’t added</ThemedText>
+          <ThemedText type="small" selectable>
+            {event.teamEvent.declineReason}
+          </ThemedText>
+        </Card>
+      ) : null}
+
       <Card>
-        <Detail label="When">
-          {formatDay(event.start)}, {formatEventTime(event)}
-        </Detail>
+        <Detail label="When">{when}</Detail>
         {event.location ? (
           <View style={styles.whereRow}>
             <View style={styles.whereText}>
@@ -62,6 +124,22 @@ export default function EventScreen() {
           </View>
         ) : null}
       </Card>
+
+      {actions.length > 0 ? (
+        <View style={styles.actions} testID="session-actions">
+          <CardGrid gap={Spacing.two}>
+            {actions.map((action) => (
+              <FeatureCard
+                key={action.key}
+                icon={action.icon}
+                title={action.title}
+                detail={action.detail}
+                onPress={() => router.push(action.href)}
+              />
+            ))}
+          </CardGrid>
+        </View>
+      ) : null}
 
       {notes ? (
         <Card>
@@ -82,6 +160,14 @@ export default function EventScreen() {
             )}
           </ThemedText>
         </Card>
+      ) : null}
+
+      <TeamEventManage event={event} />
+      {event.teamEvent?.createdByName ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          {event.pending || event.teamEvent.decidedByName ? 'Suggested by' : 'Added by'}{' '}
+          {event.teamEvent.createdByName}
+        </ThemedText>
       ) : null}
     </Screen>
   );
@@ -149,8 +235,14 @@ function linkify(text: string) {
 }
 
 const styles = StyleSheet.create({
+  cancelled: {
+    textDecorationLine: 'line-through',
+  },
   header: {
     gap: Spacing.one,
+  },
+  actions: {
+    gap: Spacing.two,
   },
   detail: {
     gap: Spacing.half,

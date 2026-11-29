@@ -25,6 +25,7 @@ import {
   setClubFeatures,
   settle,
   TEAM,
+  toneOf,
   type Persona,
   type PersonaName,
   type QueryInfo,
@@ -130,8 +131,8 @@ const rpcNames = () => ((supabase.rpc as jest.Mock).mock.calls as [string][]).ma
  * the member could see everything: the screen must still only show what
  * their role allows.
  */
-async function openCheckIns(who: Who, rpcs: Record<string, unknown> = {}) {
-  await openScreen(who, { 'check-ins/index': CheckInsScreen }, '/check-ins', { teams: [TEAM] }, {
+async function openCheckIns(who: Who, rpcs: Record<string, unknown> = {}, url = '/check-ins') {
+  await openScreen(who, { 'check-ins/index': CheckInsScreen }, url, { teams: [TEAM] }, {
     rpcs: {
       check_in_summary: SUMMARY,
       check_in_board: BOARD,
@@ -175,6 +176,8 @@ describe('the check-ins screen', () => {
     expect(shownParts()).toEqual(['dayByDay', 'athleteNames', 'notes']);
     expect(screen.getByText(/^2 of 3 checked in · 1 flagged\./)).toBeTruthy();
     expect(screen.getByText('Check in with')).toBeTruthy();
+    expect(toneOf(screen.getByText('Check in with'))).toBe('attention');
+    expect(toneOf(screen.getByText('Low sleep'))).toBe('attention');
     expect(screen.getByText('Low sleep')).toBeTruthy();
     expect(screen.getByText('Feeling good')).toBeTruthy();
     expect(screen.getByText('Fine Athlete')).toBeTruthy();
@@ -195,6 +198,7 @@ describe('the check-ins screen', () => {
     expect(shownParts()).toEqual(['overview', 'averages']);
     expect(screen.getByText('Team · 9 of 12 checked in')).toBeTruthy();
     expect(screen.getByText('2 flagged')).toBeTruthy();
+    expect(toneOf(screen.getByText('2 flagged'))).toBe('attention');
     expect(screen.getByText('Scores show once 3 athletes have checked in')).toBeTruthy();
     expect(screen.queryByText('Fine Athlete')).toBeNull();
     expect(screen.queryByText('Not Yet')).toBeNull();
@@ -283,6 +287,26 @@ describe('the check-ins screen', () => {
     setClubFeatures({ squads: false });
     await openCheckIns('committee');
     expect(screen.getByText(/^Average scores out of 5 for each team\./)).toBeTruthy();
+  });
+});
+
+
+describe('opened from a session on the calendar', () => {
+  const SECOND = { ...SUMMARY[0], team_id: 'team-second', team_name: 'Second team' };
+  const boardTeams = () =>
+    ((supabase.rpc as jest.Mock).mock.calls as [string, { p_team_id?: string }][])
+      .filter(([name]) => name === 'check_in_board')
+      .map(([, args]) => args.p_team_id);
+
+  it('starts on the session’s squad or team when the coach has it', async () => {
+    await openCheckIns('coach', { check_in_summary: [SUMMARY[0], SECOND] }, '/check-ins?team=team-second');
+    expect(boardTeams().pop()).toBe('team-second');
+  });
+
+  it('starts on their first as usual for a team that isn’t theirs', async () => {
+    await openCheckIns('coach', { check_in_summary: [SUMMARY[0], SECOND] }, '/check-ins?team=someone-elses');
+    expect(boardTeams()).toEqual(expect.arrayContaining([TEAM.id]));
+    expect(boardTeams()).not.toContain('someone-elses');
   });
 });
 

@@ -43,8 +43,12 @@ type FeatureCase = {
 };
 
 const FEATURE_ROUTES: FeatureCase[] = [
-  { feature: 'calendar', routes: ['calendar', 'event/[id]', 'admin/calendars'] },
-  { feature: 'messages', routes: ['messages/index', 'messages/new', 'messages/[id]'] },
+  {
+    feature: 'calendar',
+    // event/edit also needs Squad and team events, which starts off: its own row, and the test below.
+    routes: ['(tabs)/calendar', 'event/[id]', 'event/edit', 'admin/calendars', 'admin/event-suggestions'],
+  },
+  { feature: 'messages', routes: ['(tabs)/messages', 'messages/new', 'messages/[id]'] },
   {
     feature: 'surveys',
     routes: ['surveys/index', 'surveys/new', 'surveys/[id]', 'surveys/results'],
@@ -123,6 +127,42 @@ const FEATURE_ROUTES: FeatureCase[] = [
       'declare-conflicts',
     ],
   },
+  {
+    feature: 'chatGroups',
+    offByDefault: true,
+    routes: [
+      'messages/group/[id]',
+      'messages/blocked',
+      'concerns/blocks',
+      'admin/chat-groups/index',
+      'admin/chat-groups/edit',
+    ],
+  },
+  {
+    feature: 'selectionAssessments',
+    offByDefault: true,
+    routes: [
+      'assessments/index',
+      'assessments/round',
+      'assessments/athlete',
+      'assessments/observe',
+      'assessments/summary',
+      'assessments/feedback',
+      'assessments/release',
+      'audits/index',
+      'audits/round',
+      'audits/athlete',
+      'admin/assessments/index',
+      'admin/assessments/criteria',
+      'admin/assessments/round',
+      'admin/assessments/audit',
+      'admin/assessments/register',
+      'admin/assessments/milestone',
+      'admin/assessments/summaries',
+      'selection',
+      'selection-assessment',
+    ],
+  },
 ];
 
 /**
@@ -141,6 +181,11 @@ const OPENED_BY: Record<string, PersonaName> = {
   'goals/game': 'athlete',
   'goals/team': 'coach',
   'declare-conflicts': 'committee',
+  selection: 'athlete',
+  'selection-assessment': 'athlete',
+  'audits/index': 'committee',
+  'audits/round': 'committee',
+  'audits/athlete': 'committee',
 };
 const openerOf = (route: string): PersonaName => OPENED_BY[route] ?? 'admin';
 
@@ -156,14 +201,14 @@ describe.each(FEATURE_ROUTES)('the $feature switch', ({ feature, routes, offByDe
 
   it.each(cases)('off: an admin can’t open $route', async ({ route }) => {
     setClubFeatures({ [feature]: false });
-    await expectTurnedAway('admin', route, 'index');
+    await expectTurnedAway('admin', route, '(tabs)/index');
   });
 
   const memberOnly = cases.filter(({ who }) => who !== 'admin');
   if (memberOnly.length > 0) {
     it.each(memberOnly)('off: the $who who uses $route can’t open it', async ({ route, who }) => {
       setClubFeatures({ [feature]: false });
-      await expectTurnedAway(who, route, 'index');
+      await expectTurnedAway(who, route, '(tabs)/index');
     });
   }
 
@@ -176,21 +221,41 @@ describe.each(FEATURE_ROUTES)('the $feature switch', ({ feature, routes, offByDe
   if (memberRoutes.length > 0) {
     it.each(memberRoutes)('off: a coach can’t open $route either', async ({ route }) => {
       setClubFeatures({ [feature]: false });
-      await expectTurnedAway('coach', route, 'index');
+      await expectTurnedAway('coach', route, '(tabs)/index');
     });
   }
 
   it(offByDefault ? 'starts off until an admin turns it on' : 'starts on', async () => {
     setClubFeatures({});
-    if (offByDefault) await expectTurnedAway(openerOf(routes[0]), routes[0], 'index');
+    if (offByDefault) await expectTurnedAway(openerOf(routes[0]), routes[0], '(tabs)/index');
     else await expectReaches(openerOf(routes[0]), routes[0]);
+  });
+});
+
+describe('adding an event', () => {
+  it('needs the calendar on as well as Squad and team events', async () => {
+    setClubFeatures({ calendar: false, teamEvents: true });
+    await expectTurnedAway('admin', 'event/edit', '(tabs)/index');
+    await expectTurnedAway('coach', 'event/edit', '(tabs)/index');
+  });
+
+  // The form also adds to, or suggests for, a calendar kept in the app, so
+  // it no longer closes with Squad and team events. The form itself offers
+  // only what the member may add to (team-events-screens, hq-calendar-screens).
+  it('still opens with Squad and team events off, for a calendar kept in the app', async () => {
+    setClubFeatures({ teamEvents: false });
+    await expectReaches('admin', 'event/edit');
+    await expectReaches('coach', 'event/edit');
+    await expectReaches('committee', 'event/edit');
+    await expectTurnedAway('athlete', 'event/edit', '(tabs)/index');
+    await expectTurnedAway('guardian', 'event/edit', '(tabs)/index');
   });
 });
 
 describe('fixtures', () => {
   it('can’t be opened once calendar, awards and game goals are all off', async () => {
     setClubFeatures({ calendar: false, awards: false, goals: false });
-    await expectTurnedAway('admin', 'admin/fixtures', 'index');
+    await expectTurnedAway('admin', 'admin/fixtures', '(tabs)/index');
   });
 
   it.each(['calendar', 'awards', 'goals'])('open while %s alone is on', async (feature) => {
@@ -199,7 +264,7 @@ describe('fixtures', () => {
   });
 
   it('stay admin-only while every feature is on', async () => {
-    await expectTurnedAway('coach', 'admin/fixtures', 'index');
+    await expectTurnedAway('coach', 'admin/fixtures', '(tabs)/index');
   });
 });
 
@@ -215,13 +280,13 @@ describe('features that are off never open for anyone', () => {
   describe.each(everyone)('%s', (who) => {
     it.each(gated)('can’t open %s', async (route) => {
       setClubFeatures(ALL_OFF);
-      await expectTurnedAway(who, route, 'index');
+      await expectTurnedAway(who, route, '(tabs)/index');
     });
   });
 
   it('still leaves the screens that no switch controls', async () => {
     setClubFeatures(ALL_OFF);
-    for (const route of ['index', 'concern/new', 'tasks/index', 'my-details', 'administration']) {
+    for (const route of ['(tabs)/index', 'concern/new', 'tasks/index', 'my-details', 'administration']) {
       await expectReaches('admin', route);
     }
   });

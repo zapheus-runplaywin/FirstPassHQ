@@ -14,14 +14,18 @@ import {
   ScrollView,
   StyleSheet,
   TextInput,
+  View,
   type ScrollViewInstance,
 } from 'react-native';
 import { useFocusEffect, useIsFocused } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { PoweredByFirstPass } from '@/components/firstpass-logo';
+import { AppVersion } from '@/components/app-version';
 import { ThemedView } from '@/components/themed-view';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { MaxContentWidth, MaxWideContentWidth, Spacing } from '@/constants/theme';
+
+/** A tab screen's safe edges: the tab bar looks after the bottom. */
+const TAB_EDGES = ['top', 'left', 'right'] as const;
 
 /** Space left above a focused field when it is scrolled into view. */
 const FOCUS_MARGIN = 96;
@@ -47,6 +51,10 @@ export function Screen({
   gap = Spacing.four,
   stickyHeaderIndices,
   showVersion = false,
+  wide = false,
+  tab = false,
+  header,
+  floating,
 }: {
   children: ReactNode;
   refreshing?: boolean;
@@ -57,8 +65,29 @@ export function Screen({
   gap?: number;
   /** Children (by position) that stay pinned to the top while scrolling past them. */
   stickyHeaderIndices?: number[];
-  /** Shows the app's version and build under "Powered by" (src/components/app-version.tsx). */
+  /** Shows the app's version and build in small print at the foot (src/components/app-version.tsx). */
   showVersion?: boolean;
+  /**
+   * Lets the screen use a tablet's width, for screens laid out with Columns or
+   * CardGrid (src/components/columns.tsx). Other screens stay MaxContentWidth.
+   */
+  wide?: boolean;
+  /**
+   * Set on the screens inside the tab bar (src/app/(tabs)). They have no
+   * navigation header, so they keep clear of the status bar themselves; the
+   * tab bar already keeps clear of the bottom of the phone; and the version,
+   * where one shows, goes to the end of what scrolls, so it doesn't sit on top
+   * of the tab bar.
+   */
+  tab?: boolean;
+  /** Stays at the top while the rest scrolls, such as a tab's title bar. */
+  header?: ReactNode;
+  /**
+   * Floats over the foot of the screen, at the right, while the rest scrolls
+   * under it: the New message button in Messages. It steps aside for the
+   * keyboard. Leave room for it at the end of what scrolls.
+   */
+  floating?: ReactNode;
 }) {
   const scrollRef = useRef<ScrollViewInstance>(null);
   // Screens stay mounted underneath the one on top, and keyboard events reach
@@ -132,8 +161,9 @@ export function Screen({
       <RevealFocusedInput value={revealFocusedInput}>
         <ThemedView style={styles.container}>
           <SafeAreaView
-            style={styles.safeArea}
-            edges={withTopInset ? undefined : ['bottom', 'left', 'right']}>
+            style={[styles.safeArea, wide && styles.wide]}
+            edges={tab ? TAB_EDGES : withTopInset ? undefined : ['bottom', 'left', 'right']}>
+            {header ? <View style={styles.header}>{header}</View> : null}
             <ScrollView
               ref={scrollRef}
               contentContainerStyle={[
@@ -169,9 +199,25 @@ export function Screen({
                 ) : undefined
               }>
               {children}
+              {tab && showVersion ? <AppVersion /> : null}
             </ScrollView>
-            {/* FirstPass stays at the foot of every screen; it steps aside for the keyboard. */}
-            {keyboardHeight > 0 ? null : <PoweredByFirstPass showVersion={showVersion} />}
+            {/*
+              No FirstPass logo inside the app: the app icon and the opening
+              screen carry the brand (Matt, 26 November 2026). The version
+              stays at the foot of the few screens that show it, and steps
+              aside for the keyboard.
+            */}
+            {showVersion && !tab && keyboardHeight === 0 ? (
+              <View style={styles.version}>
+                <AppVersion />
+              </View>
+            ) : null}
+            {floating && keyboardHeight === 0 ? (
+              // Only the button takes touches; the list under the rest still scrolls.
+              <View style={styles.floating} pointerEvents="box-none">
+                {floating}
+              </View>
+            ) : null}
           </SafeAreaView>
         </ThemedView>
       </RevealFocusedInput>
@@ -189,7 +235,23 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: MaxContentWidth,
   },
+  wide: {
+    maxWidth: MaxWideContentWidth,
+  },
+  header: {
+    paddingHorizontal: Spacing.four,
+    paddingTop: Spacing.three,
+    paddingBottom: Spacing.two,
+  },
   content: {
     padding: Spacing.four,
+  },
+  version: {
+    paddingVertical: Spacing.two,
+  },
+  floating: {
+    position: 'absolute',
+    right: Spacing.four,
+    bottom: Spacing.three,
   },
 });

@@ -1,11 +1,25 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { calendarColorHex } from '@/constants/calendar-colors';
+import { calendarColorHex, type CalendarColor } from '@/constants/calendar-colors';
 import { useAuth } from '@/lib/auth';
 import { parseIcs, type CalendarEvent } from '@/lib/calendar';
-import { colourAudience, shownToFromRows, type AudienceRow } from '@/lib/calendar-audience';
+import {
+  colourAudience,
+  isForGroupsOnly,
+  shownToFromRows,
+  type AudienceRow,
+} from '@/lib/calendar-audience';
+import { useFeature } from '@/lib/club';
+import { groupColourHex, groupColours, reservedColours } from '@/lib/group-colours';
 import { supabase } from '@/lib/supabase';
+import {
+  hqToCalendarEvent,
+  toCalendarEvent,
+  type HqCalendarChoice,
+  type HqEventRow,
+  type TeamEventRow,
+} from '@/lib/team-events';
 import type { GroupKind } from '@/lib/types';
 
 /** How many months ahead the app shows events at first. */
@@ -19,12 +33,45 @@ const CACHE_PREFIX = 'ics-cache:';
 /** The most recently loaded events, so the details screen opens instantly. */
 const loadedEvents = new Map<string, CalendarEvent>();
 
+/**
+ * Screens showing events, told to load again when a coach adds, changes,
+ * cancels or removes one, so the calendar and Today never show a stale list.
+ */
+const listeners = new Set<() => void>();
+
+/** Call after changing an event in the app: every open list loads again. */
+export function refreshEvents(removedId?: string) {
+  if (removedId) loadedEvents.delete(removedId);
+  for (const listener of [...listeners]) listener();
+}
+
+function useRefresh(listener: () => void) {
+  useEffect(() => {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  }, [listener]);
+}
+
+/**
+ * Calendar files fetched in the last little while, so loading again after a
+ * coach saves an event doesn't download every Outlook calendar a second time.
+ * Pulling down to refresh always downloads.
+ */
+const RECENT_MS = 60 * 1000;
+const recentIcs = new Map<string, { at: number; text: string }>();
+
 type CalendarRow = {
   id: string;
   name: string;
-  url: string;
+  /** The Microsoft 365 link, or null for a calendar kept in the app. */
+  url: string | null;
   clubWide: boolean;
   color: string;
+  /** The squads and teams the calendar is for. */
+  teamIds: string[];
+  forAthletes: boolean;
 };
 
 /**
@@ -43,20 +90,28 @@ export function useEvents() {
   const [loadingMore, setLoadingMore] = useState(false);
 
   const approved = profile?.status === 'approved';
+  const teamEvents = useFeature('teamEvents');
 
   const load = useCallback(
-    () =>
-      fetchEvents(approved, withPast ? MAX_MONTHS_BACK : 0, monthsAhead).then((result) => {
-        setEvents(result.events);
-        setFailed(result.failed);
-        setLoadingMore(false);
-      }),
-    [approved, withPast, monthsAhead],
+    (fresh = true) =>
+      fetchEvents(approved, withPast ? MAX_MONTHS_BACK : 0, monthsAhead, teamEvents, fresh).then(
+        (result) => {
+          setEvents(result.events);
+          setFailed(result.failed);
+          setLoadingMore(false);
+        },
+      ),
+    [approved, withPast, monthsAhead, teamEvents],
   );
 
   useEffect(() => {
     load();
   }, [load]);
+
+  const loadAfterChange = useCallback(() => {
+    load(false);
+  }, [load]);
+  useRefresh(loadAfterChange);
 
   /** Shows events up to at least `months` ahead, up to the maximum. */
   const showMonthsAhead = useCallback(
@@ -74,8 +129,13 @@ export function useEvents() {
 
   return {
     events,
+    /**
+     * The same without cancelled events and without suggestions an admin
+     * hasn't accepted, for Today and for picking a session.
+     */
+    eventsOn: useMemo(() => events?.filter((e) => !e.cancelled && !e.pending) ?? null, [events]),
     failed,
-    reload: load,
+    reload: () => load(),
     /** The last day events are loaded for. */
     loadedUntil: monthsFromToday(monthsAhead),
     monthsAhead,
@@ -84,6 +144,35 @@ export function useEvents() {
     showMonthsAhead,
     showPast,
   };
+}
+
+/**
+ * The calendars kept in the app that this member may add to (admins) or
+ * suggest an event for (coaches, managers and committee members, where the
+ * admin lets them). The database decides. Empty until loaded.
+ */
+export function useHqCalendarChoices() {
+  const { profile } = useAuth();
+  const calendarOn = useFeature('calendar');
+  const [choices, setChoices] = useState<HqCalendarChoice[] | null>(null);
+  const approved = profile?.status === 'approved';
+
+  const allowed = approved && calendarOn;
+
+  const load = useCallback(() => {
+    if (!allowed) return;
+    supabase
+      .rpc('hq_calendars_to_add_to')
+      .then(({ data }) => setChoices((data as HqCalendarChoice[] | null) ?? []));
+  }, [allowed]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+  useRefresh(load);
+
+  if (!allowed) return { choices: [] as HqCalendarChoice[], loaded: true };
+  return { choices: choices ?? [], loaded: choices !== null };
 }
 
 /**
@@ -97,13 +186,23 @@ export function useEvent(id: string | undefined) {
   );
 
   const approved = profile?.status === 'approved';
+  const teamEvents = useFeature('teamEvents');
 
   useEffect(() => {
     if (!id || loadedEvents.has(id)) return;
-    fetchEvents(approved, MAX_MONTHS_BACK, MAX_MONTHS_AHEAD).then(() =>
+    fetchEvents(approved, MAX_MONTHS_BACK, MAX_MONTHS_AHEAD, teamEvents).then(() =>
       setEvent(loadedEvents.get(id) ?? null),
     );
-  }, [id, approved]);
+  }, [id, approved, teamEvents]);
+
+  // After the event is changed, cancelled or brought back, show it as it is now.
+  const reload = useCallback(() => {
+    if (!id) return;
+    fetchEvents(approved, MAX_MONTHS_BACK, MAX_MONTHS_AHEAD, teamEvents, false).then(() =>
+      setEvent(loadedEvents.get(id) ?? null),
+    );
+  }, [id, approved, teamEvents]);
+  useRefresh(reload);
 
   return event;
 }
@@ -112,18 +211,23 @@ async function fetchEvents(
   approved: boolean,
   monthsBack: number,
   monthsAhead: number,
+  teamEvents = false,
+  fresh = true,
 ): Promise<{ events: CalendarEvent[]; failed: string[] }> {
   if (!approved) return { events: [], failed: [] };
-  const { data } = await supabase
-    .from('calendars')
-    .select(
-      'id, name, url, color, team:teams (name, kind), calendar_audiences (kind, role, post, team_id, team:teams (kind))',
-    )
-    .order('created_at');
+  const [{ data }, groupColour] = await Promise.all([
+    supabase
+      .from('calendars')
+      .select(
+        'id, name, url, in_hq, color, team:teams (id, name, kind), calendar_audiences (kind, role, post, team_id, team:teams (kind))',
+      )
+      .order('created_at'),
+    fetchGroupColours(),
+  ]);
   const calendars: CalendarRow[] = (data ?? []).map((row) => {
     // A squad's or team's calendar added before calendars had audiences shows
     // under the squad's or team's name.
-    const team = row.team as unknown as { name: string; kind: GroupKind } | null;
+    const team = row.team as unknown as { id?: string; name: string; kind: GroupKind } | null;
     const rows = (row.calendar_audiences ?? []) as unknown as (AudienceRow & {
       team: { kind: GroupKind } | null;
     })[];
@@ -133,11 +237,20 @@ async function fetchEvents(
       .map((r) => ({ id: r.team_id as string, kind: r.team!.kind }));
     return {
       id: row.id,
-      url: row.url,
+      // A calendar kept in the app has no link: its events come from the database.
+      url: row.in_hq ? null : row.url,
       name: team?.name ?? row.name,
       // Calendars not shown to everyone get their own colour and filter, like a squad's.
       clubWide: shownTo.everyone,
-      color: calendarColorHex(row.color, colourAudience(shownTo, teamKinds)),
+      // The colour an admin picked; with none picked, a squad's or team's own
+      // calendar takes that squad's or team's colour.
+      color:
+        (row.color || !isForGroupsOnly(shownTo)
+          ? undefined
+          : shownTo.teamIds.map((teamId) => groupColour(teamId)).find(Boolean)) ??
+        calendarColorHex(row.color, colourAudience(shownTo, teamKinds)),
+      teamIds: [...new Set([...shownTo.teamIds, ...(team?.id ? [team.id] : [])])],
+      forAthletes: shownTo.roles.includes('athlete'),
     };
   });
 
@@ -147,7 +260,8 @@ async function fetchEvents(
 
   const perCalendar = await Promise.all(
     calendars.map(async (calendar) => {
-      const text = await fetchIcs(calendar.url);
+      if (!calendar.url) return [];
+      const text = await fetchIcs(calendar.url, fresh);
       if (text) {
         try {
           return parseIcs(text, calendar, rangeStart, rangeEnd);
@@ -160,13 +274,102 @@ async function fetchEvents(
     }),
   );
 
-  const fixtures = await fetchFixtures(rangeStart, rangeEnd);
+  const inApp = calendars.filter((calendar) => !calendar.url);
+  const [fixtures, added, kept] = await Promise.all([
+    fetchFixtures(rangeStart, rangeEnd, groupColour),
+    teamEvents ? fetchTeamEvents(rangeStart, rangeEnd, groupColour) : [],
+    inApp.length > 0 ? fetchHqEvents(rangeStart, rangeEnd, inApp) : [],
+  ]);
 
-  const events = dedupe([...perCalendar.flat(), ...fixtures]).sort(
+  const events = dedupe([...perCalendar.flat(), ...fixtures, ...added, ...kept]).sort(
     (a, b) => a.start.getTime() - b.start.getTime(),
   );
   for (const event of events) loadedEvents.set(event.id, event);
   return { events, failed };
+}
+
+type GroupColour = (teamId: string | null | undefined) => string | undefined;
+
+/**
+ * The colour of each of this season's squads and teams: the ones no calendar
+ * uses, shared out in squad and team order (src/lib/group-colours.ts).
+ */
+async function fetchGroupColours(): Promise<GroupColour> {
+  const [teams, reserved] = await Promise.all([
+    supabase
+      .from('teams')
+      .select('id, kind')
+      .eq('archived', false)
+      .order('season', { ascending: false })
+      .order('sort_order')
+      .order('name'),
+    supabase.rpc('reserved_calendar_colours'),
+  ]);
+  const colours: Map<string, CalendarColor> = groupColours(
+    (teams.data as { id: string; kind: GroupKind }[] | null) ?? [],
+    reservedColours(reserved.data),
+  );
+  return (teamId) => groupColourHex(colours, teamId);
+}
+
+/** How many events the database hands over at a time. */
+const PAGE = 1000;
+
+/**
+ * Events the squads' and teams' coaches and managers added in the app, as far
+ * as this member may see them. The database decides which rows come back.
+ */
+async function fetchTeamEvents(
+  rangeStart: Date,
+  rangeEnd: Date,
+  groupColour: GroupColour,
+): Promise<CalendarEvent[]> {
+  const rows: TeamEventRow[] = [];
+  // An admin of a busy club looking 12 months each way can pass one page.
+  for (let from = 0; ; from += PAGE) {
+    const { data } = await supabase
+      .rpc('team_events_between', { p_from: rangeStart.toISOString(), p_to: rangeEnd.toISOString() })
+      .range(from, from + PAGE - 1);
+    const page = (data as TeamEventRow[] | null) ?? [];
+    rows.push(...page);
+    if (page.length < PAGE) break;
+  }
+  return rows.map((row) =>
+    toCalendarEvent(row, groupColour(row.team_id) ?? calendarColorHex(null, row.team_kind)),
+  );
+}
+
+/**
+ * Events on the calendars kept in the app, as far as this member may see
+ * them: the ones on the calendar, their own suggestions, and for admins every
+ * suggestion. The database decides which rows come back.
+ */
+async function fetchHqEvents(
+  rangeStart: Date,
+  rangeEnd: Date,
+  calendars: CalendarRow[],
+): Promise<CalendarEvent[]> {
+  const rows: HqEventRow[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data } = await supabase
+      .rpc('hq_events_between', { p_from: rangeStart.toISOString(), p_to: rangeEnd.toISOString() })
+      .range(from, from + PAGE - 1);
+    const page = (data as HqEventRow[] | null) ?? [];
+    rows.push(...page);
+    if (page.length < PAGE) break;
+  }
+  const looks = new Map(calendars.map((c) => [c.id, c]));
+  // A declined suggestion is shown to the person who made it, to read why. An
+  // admin has answered it, so it leaves their calendar.
+  return rows.filter((row) => row.status !== 'declined' || row.mine).map((row) => {
+    const calendar = looks.get(row.calendar_id);
+    return hqToCalendarEvent(row, {
+      color: calendar?.color ?? calendarColorHex(null, 'club'),
+      clubWide: calendar?.clubWide ?? false,
+      teamIds: calendar?.teamIds ?? [],
+      forAthletes: calendar?.forAthletes ?? false,
+    });
+  });
 }
 
 /** How long a match is shown for in the calendar. */
@@ -176,7 +379,11 @@ const MATCH_MINUTES = 60;
  * Matches imported from PlayHQ for the squads and teams the member can see,
  * shown in that team's calendar.
  */
-async function fetchFixtures(rangeStart: Date, rangeEnd: Date): Promise<CalendarEvent[]> {
+async function fetchFixtures(
+  rangeStart: Date,
+  rangeEnd: Date,
+  groupColour: GroupColour,
+): Promise<CalendarEvent[]> {
   const { data } = await supabase
     .from('fixtures')
     .select(
@@ -202,19 +409,23 @@ async function fetchFixtures(rangeStart: Date, rangeEnd: Date): Promise<Calendar
       calendarId: `fixtures:${f.team_id ?? 'none'}`,
       calendarName: f.team_name,
       clubWide: false,
-      color: calendarColorHex(null, team?.kind ?? 'team'),
+      color: groupColour(f.team_id) ?? calendarColorHex(null, team?.kind ?? 'team'),
+      teamIds: f.team_id ? [f.team_id] : [],
     };
   });
 }
 
-async function fetchIcs(url: string): Promise<string | null> {
+async function fetchIcs(url: string, fresh = true): Promise<string | null> {
   const cacheKey = CACHE_PREFIX + url;
+  const recent = recentIcs.get(url);
+  if (!fresh && recent && Date.now() - recent.at < RECENT_MS) return recent.text;
   try {
     const response = await fetch(url.replace(/^webcal:\/\//i, 'https://'));
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const text = await response.text();
     if (!text.includes('BEGIN:VCALENDAR')) throw new Error('Not a calendar file');
     AsyncStorage.setItem(cacheKey, text).catch(() => {});
+    recentIcs.set(url, { at: Date.now(), text });
     return text;
   } catch {
     return AsyncStorage.getItem(cacheKey).catch(() => null);
@@ -253,4 +464,18 @@ function monthsFromToday(months: number) {
 function startOfToday() {
   const now = new Date();
   return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+/**
+ * How many weeks of a weekly suggestion still wait for an admin, from the
+ * events already loaded: 1 for a one-off, or when the others aren't loaded.
+ */
+export function weeksWaiting(event: CalendarEvent) {
+  const series = event.teamEvent?.seriesId;
+  if (!series || event.pending !== 'suggested') return 1;
+  let weeks = 0;
+  for (const other of loadedEvents.values()) {
+    if (other.pending === 'suggested' && other.teamEvent?.seriesId === series) weeks += 1;
+  }
+  return Math.max(weeks, 1);
 }

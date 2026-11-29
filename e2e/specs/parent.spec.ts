@@ -1,9 +1,9 @@
-import { openApp } from '../support/app';
+import { openApp, openTab, tab } from '../support/app';
 import { eq, type Handler } from '../support/fake-supabase';
 import { samplePeople, u17Squad, uuid } from '../support/people';
 import { expect, test } from '../support/test';
 
-/** The club's absence reasons, from Administration. */
+/** The club's absence reasons, from Club setup. */
 const reasons = [
   { id: uuid(601), name: 'Planned event', active: true, sort_order: 1 },
   { id: uuid(602), name: 'Illness', active: true, sort_order: 2 },
@@ -20,7 +20,7 @@ function guardianOf(child: { id: string; full_name: string }): Handler {
   };
 }
 
-test('a guardian sees their child on Home and reports them away tomorrow', async ({ page }) => {
+test('a guardian sees their child in Family and reports them away tomorrow', async ({ page }) => {
   const { guardian, minor } = samplePeople();
   const absences: object[] = [];
   const family = guardianOf(minor);
@@ -53,9 +53,14 @@ test('a guardian sees their child on Home and reports them away tomorrow', async
   });
 
   await expect(page.getByText(`Hi ${guardian.full_name}`)).toBeVisible();
-  await expect(page.getByText('Guardian of', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: `${minor.full_name} Game goals and reflections` })).toBeVisible();
-  await page.getByRole('button', { name: `${minor.full_name} Their sessions, and tell their coaches if they’ll be away` }).click();
+  // Their children are in the Family tab.
+  await openTab(page, 'Family');
+  // One card for each child, which opens the child's own page.
+  await expect(page.getByRole('button', { name: /^Add another child/ })).toBeVisible();
+  await page.getByRole('button', { name: new RegExp(`^${minor.full_name}`) }).click();
+  await expect(page).toHaveURL(new RegExp(`/child/${minor.id}`));
+  await expect(page.getByRole('button', { name: 'Game goals Goals and reflections' })).toBeVisible();
+  await page.getByRole('button', { name: 'Attendance Their sessions and absences' }).click();
 
   // Their child's attendance, where they report and withdraw absences.
   await expect(page.getByText('None coming up.')).toBeVisible();
@@ -130,22 +135,33 @@ test('a guardian reads the copy of a message to their child, with no way to repl
   });
 
   await expect(page.getByText(`Hi ${guardian.full_name}`)).toBeVisible();
-  await expect(page.getByText('Guardian of', { exact: true })).toBeVisible();
-  // Nothing for coaches, admins or the concerns register.
-  for (const card of [/^Administration/, /^Attendance Take attendance/, /^Concerns/, /^Check-ins/, /^Session plans Add/]) {
+  // No Team or Club tab, and nothing for coaches, admins or the concerns
+  // register on Today or in Family.
+  await expect(tab(page, 'Team')).toHaveCount(0);
+  await expect(tab(page, 'Club')).toHaveCount(0);
+  const staffCards = [/^People/, /^Club setup/, /^Attendance\.? Take attendance/, /^Concerns/, /^Check-ins/, /^Session plans Add/];
+  for (const card of staffCards) {
+    await expect(page.getByRole('button', { name: card })).toHaveCount(0);
+  }
+  await openTab(page, 'Family');
+  await expect(page.getByRole('button', { name: /^Add another child/ })).toBeVisible();
+  for (const card of staffCards) {
     await expect(page.getByRole('button', { name: card })).toHaveCount(0);
   }
   expect(backend.called('rpc/absences_to_review')).toBe(false);
 
-  await page.getByRole('button', { name: 'Messages 1 1 new message' }).click();
+  await expect(tab(page, 'Messages')).toContainText('1');
+  await openTab(page, 'Messages');
   // Guardians can't send messages.
-  await expect(page.getByText(`Copied to you as ${minor.full_name}’s parent or guardian`)).toBeVisible();
+  await expect(page.getByText(`Your copy, for ${minor.full_name}`)).toBeVisible();
   await expect(page.getByRole('button', { name: 'New message', exact: true })).toHaveCount(0);
   expect(backend.called('rpc/my_sent_messages')).toBe(false);
   await page.getByRole('button', { name: new RegExp(`^Unread ${message.sender_name}`) }).click();
 
   await expect(page).toHaveURL(new RegExp(`/messages/${message.id}$`));
   await expect(page.getByText(message.body, { exact: true }).filter({ visible: true })).toBeVisible();
+  // The open message says in full why the parent got it.
+  await expect(page.getByText(`Copied to you as ${minor.full_name}’s parent or guardian`)).toBeVisible();
   await expect.poll(() => backend.rpcCalls('mark_message_read')).toEqual([{ p_message_id: message.id }]);
   expect(backend.called('rpc/message_receipts')).toBe(false);
   // Nowhere to type, and nothing that replies or messages the coach.

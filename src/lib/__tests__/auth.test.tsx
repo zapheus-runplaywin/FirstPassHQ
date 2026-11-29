@@ -144,6 +144,8 @@ type Rows = {
   submission?: MyWwccSubmission | null;
   isSafeguardingOfficer?: unknown;
   safeguardingPosts?: unknown;
+  actingPosts?: unknown;
+  hasEscalatedConcerns?: unknown;
   committeeSeesInjuries?: unknown;
   committeeChecksFrom?: unknown;
   linkCode?: unknown;
@@ -182,6 +184,7 @@ beforeEach(() => {
     recent: [],
     choose: jest.fn(),
     switchClub: jest.fn(),
+    remove: jest.fn(),
   });
   jest.mocked(unregisterForPush).mockReset().mockResolvedValue(undefined);
 
@@ -210,6 +213,8 @@ beforeEach(() => {
     if (fn === 'my_wwcc_submission') return query({ data: rows.submission ?? null });
     if (fn === 'is_safeguarding_officer') return query({ data: rows.isSafeguardingOfficer ?? false });
     if (fn === 'my_safeguarding_posts') return query({ data: rows.safeguardingPosts ?? null });
+    if (fn === 'my_acting_safeguarding_posts') return query({ data: rows.actingPosts ?? null });
+    if (fn === 'has_escalated_concerns') return query({ data: rows.hasEscalatedConcerns ?? false });
     if (fn === 'my_committee_sees_injuries') return query({ data: rows.committeeSeesInjuries ?? true });
     if (fn === 'committee_checks_from') return query({ data: rows.committeeChecksFrom ?? null });
     if (fn === 'my_link_code') return query({ data: rows.linkCode ?? null });
@@ -259,6 +264,7 @@ describe('loading the member', () => {
       recent: [],
       choose: jest.fn(),
       switchClub: jest.fn(),
+      remove: jest.fn(),
     });
     const { result } = await renderHook(() => useAuth(), { wrapper });
     await act(async () => {});
@@ -277,6 +283,7 @@ describe('loading the member', () => {
       recent: [],
       choose: jest.fn(),
       switchClub: jest.fn(),
+      remove: jest.fn(),
     });
     rows = { profile: profile('athlete') };
     jest.mocked(useClubChoice).mockReturnValue(choice(null));
@@ -346,12 +353,37 @@ describe('loading the member', () => {
       },
     });
     expect(auth.safeguardingPosts).toEqual(['child_safety_officer', 'wwc_registration_officer']);
+    expect(auth.actingSafeguardingPosts).toEqual([]);
     expect(supabase.rpc).toHaveBeenCalledWith('my_safeguarding_posts');
+  });
+
+  it('marks the posts an admin acts in because nobody named can act', async () => {
+    const auth = await authFor({
+      profile: profile('admin'),
+      safeguardingPosts: {
+        child_safety_officer: false,
+        complaints_manager: true,
+        wwc_registration_officer: false,
+      },
+      actingPosts: {
+        child_safety_officer: true,
+        complaints_manager: false,
+        wwc_registration_officer: true,
+      },
+    });
+    expect(auth.safeguardingPosts).toEqual([
+      'child_safety_officer',
+      'complaints_manager',
+      'wwc_registration_officer',
+    ]);
+    expect(auth.actingSafeguardingPosts).toEqual(['child_safety_officer', 'wwc_registration_officer']);
+    expect(supabase.rpc).toHaveBeenCalledWith('my_acting_safeguarding_posts');
   });
 
   it('holds no safeguarding posts when the club has none set', async () => {
     const auth = await authFor({ profile: profile('coach'), safeguardingPosts: null });
     expect(auth.safeguardingPosts).toEqual([]);
+    expect(auth.actingSafeguardingPosts).toEqual([]);
   });
 
   it('shows no member, groups or safeguarding contacts while loading', async () => {
@@ -361,6 +393,7 @@ describe('loading the member', () => {
       isClubCaptain: true,
       isSafeguardingOfficer: true,
       safeguardingPosts: { child_safety_officer: true },
+      actingPosts: { complaints_manager: true },
       committeeSeesInjuries: false,
       exemption: exemption(),
       committeeChecksFrom: '2027-01-11',
@@ -385,6 +418,7 @@ describe('loading the member', () => {
     expect(result.current.isClubCaptain).toBe(false);
     expect(result.current.isSafeguardingOfficer).toBe(false);
     expect(result.current.safeguardingPosts).toEqual([]);
+    expect(result.current.actingSafeguardingPosts).toEqual([]);
     expect(result.current.exemption).toBeNull();
     expect(result.current.committeeChecksFrom).toBeNull();
     await act(async () => release());
@@ -444,6 +478,7 @@ describe('loading the member', () => {
       isClubCaptain: true,
       isSafeguardingOfficer: true,
       safeguardingPosts: { complaints_manager: true },
+      hasEscalatedConcerns: true,
       committeeSeesInjuries: false,
       exemption: exemption(),
       application: application(),
@@ -456,6 +491,7 @@ describe('loading the member', () => {
     expect(result.current.auth.wwccSubmission).toEqual(submission());
     expect(result.current.auth.committeeChecksFrom).toBe('2027-01-11');
     expect(result.current.auth.safeguardingPosts).toEqual(['complaints_manager']);
+    expect(result.current.auth.hasEscalatedConcerns).toBe(true);
 
     await act(async () => {
       authListener?.('SIGNED_OUT', null);
@@ -469,6 +505,7 @@ describe('loading the member', () => {
     expect(result.current.auth.isClubCaptain).toBe(false);
     expect(result.current.auth.isSafeguardingOfficer).toBe(false);
     expect(result.current.auth.safeguardingPosts).toEqual([]);
+    expect(result.current.auth.hasEscalatedConcerns).toBe(false);
     expect(result.current.auth.committeeSeesInjuries).toBe(true);
   });
 
@@ -1053,6 +1090,17 @@ describe('club captains and safeguarding contacts', () => {
   ])('isSafeguardingOfficer when the database says %j → %s', async (value, expected) => {
     const auth = await authFor({ profile: profile('committee'), isSafeguardingOfficer: value });
     expect(auth.isSafeguardingOfficer).toBe(expected);
+  });
+
+  test.each([
+    [true, true],
+    [false, false],
+    [null, false],
+    ['true', false],
+  ])('hasEscalatedConcerns when the database says %j → %s', async (value, expected) => {
+    const auth = await authFor({ profile: profile('coach'), hasEscalatedConcerns: value });
+    expect(auth.hasEscalatedConcerns).toBe(expected);
+    expect(supabase.rpc).toHaveBeenCalledWith('has_escalated_concerns');
   });
 
   test.each([

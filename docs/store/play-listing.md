@@ -27,9 +27,10 @@ name.
 > • Attendance at training and games, and absences athletes report ahead of time
 > • Injured athletes in your team and their current restrictions
 > • Session plans, game goals and athletes' training load
+> • Team chat groups with your managers, captains and physios, if your club turns them on
 >
 > FOR ATHLETES AND PARENTS
-> • The club calendar and your team's events on the home screen
+> • What's next on your calendar, the moment you open the app
 > • A to-do list: check-ins, surveys, clearances and training to complete
 > • Report an injury, upload the clearance letter and follow it to return to play
 > • Report an absence before the session
@@ -45,7 +46,9 @@ name.
 > BUILT FOR CHILD SAFETY
 > • Athletes under 18 stay locked until a verified parent or guardian is linked
 > • Parents get a copy of every message to or from their child
-> • No direct messages, replies, feeds, profile pictures or likes
+> • No direct messages, feeds, profile pictures, likes or following
+> • Chat groups only if your club turns them on. Under 18s post only in their own team's
+>   coach-led group, coaches can hide any post, and parents get a copy of every post
 > • Parents see who opened their child's records
 > • Anyone can raise a concern with the club's Child Safety Officer
 >
@@ -54,7 +57,7 @@ name.
 > FirstPass HQ needs a club code from your club. To bring FirstPass HQ to your club, contact us
 > through the support page.
 
-The full description is about 1,870 characters. Google doesn't allow emoji or "best", "#1" or
+The full description is about 2,100 characters. Google doesn't allow emoji or "best", "#1" or
 price claims in these fields; the text has none.
 
 ## Categorisation
@@ -81,3 +84,6 @@ price claims in these fields; the text has none.
 - App icon: 512 × 512 PNG, from the brand kit's HQ mark.
 - Feature graphic: 1024 × 500.
 - Phone screenshots: at least 2, sample people only, made with `thunder/screenshots`.
+- Tablet screenshots: HQ runs as a tablet app (see "Using HQ on a tablet" in the user guide), so
+  add at least 4 for 7-inch and 4 for 10-inch tablets, between 1,080 and 7,680 px. Play shows them
+  to people on tablets. Made with `thunder/screenshots` at tablet widths (`fixtures/tablet.mjs`).

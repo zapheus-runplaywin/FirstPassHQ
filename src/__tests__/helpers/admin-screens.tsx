@@ -6,12 +6,24 @@
  * Jest treats every file under __tests__ as a suite, so this file checks its
  * own helpers at the bottom, and only when Jest runs it directly.
  */
-import { act, fireEvent, screen } from 'expo-router/testing-library';
+import { act, configure, fireEvent, screen } from 'expo-router/testing-library';
 import type { TestInstance } from 'test-renderer';
 
 import { supabase } from '@/lib/supabase';
 
 import { type QueryCall, type QueryInfo, type TableHandler } from './harness';
+
+/**
+ * A member's page for admins is in tabs, and every tab's content stays on the
+ * page while another shows. Call this at the top of a suite about what the
+ * page holds and what it sends, so its tests find a control whichever tab it
+ * is on. Which tab holds what, and what shows on each, is checked in
+ * member-tabs.test.tsx, which doesn't use this.
+ */
+export function onEveryTab() {
+  beforeAll(() => configure({ defaultIncludeHiddenElements: true }));
+  afterAll(() => configure({ defaultIncludeHiddenElements: false }));
+}
 
 /** The smallest element holding `from` and something `has` finds in it. */
 function closest(from: TestInstance, has: (node: TestInstance) => boolean) {
@@ -36,6 +48,17 @@ export async function typeInto(label: string, text: string) {
 /** Presses the control showing this text and lets the screen's calls finish. */
 export async function press(text: string | RegExp) {
   await fireEvent.press(screen.getByText(text));
+  await untilQuiet();
+}
+
+/**
+ * A join request opens on its summary: opens the full record behind it, for
+ * the tests about the full record. Does nothing on any other member's page.
+ */
+export async function openFullRecord() {
+  const button = screen.queryByText('Full record') ?? screen.queryByText('Open the full record');
+  if (!button) return;
+  await fireEvent.press(button);
   await untilQuiet();
 }
 

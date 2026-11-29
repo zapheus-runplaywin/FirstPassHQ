@@ -1,4 +1,11 @@
-import { marksToSave, percent, presentLabel } from '@/lib/attendance';
+import {
+  attendanceCountLabel,
+  filledFromAbsences,
+  marksToSave,
+  percent,
+  presentLabel,
+  withReportedAbsences,
+} from '@/lib/attendance';
 
 // The modules load auth and club context, which need native storage.
 jest.mock('@/lib/auth', () => ({ useAuth: jest.fn() }));
@@ -40,5 +47,61 @@ describe('marksToSave', () => {
 
   it('is empty when nobody was marked', () => {
     expect(marksToSave([{ profile_id: 'a', full_name: null, present: null }])).toEqual([]);
+  });
+});
+
+describe('reported absences in a new register', () => {
+  const register = [
+    { profile_id: 'a1', full_name: 'Alice', present: null },
+    { profile_id: 'a2', full_name: 'Bea', present: null },
+    { profile_id: 'a3', full_name: 'Cal', present: true },
+    { profile_id: 'a4', full_name: 'Dee', present: false },
+  ];
+
+  it('marks an unmarked athlete who was reported away as Absent', () => {
+    expect(withReportedAbsences(register, ['a2']).map((m) => m.present)).toEqual([
+      null,
+      false,
+      true,
+      false,
+    ]);
+    expect(filledFromAbsences(register, ['a2'])).toEqual(['a2']);
+  });
+
+  it('never changes a mark made by hand', () => {
+    expect(withReportedAbsences(register, ['a3', 'a4']).map((m) => m.present)).toEqual([
+      null,
+      null,
+      true,
+      false,
+    ]);
+    expect(filledFromAbsences(register, ['a3', 'a4'])).toEqual([]);
+  });
+
+  it('leaves the register alone with nobody away, or only people outside it', () => {
+    expect(withReportedAbsences(register, [])).toEqual(register);
+    expect(withReportedAbsences(register, ['someone-else'])).toEqual(register);
+    expect(filledFromAbsences(register, ['someone-else'])).toEqual([]);
+  });
+
+  it('does not change the register it was given', () => {
+    const before = JSON.stringify(register);
+    withReportedAbsences(register, ['a1', 'a2']);
+    expect(JSON.stringify(register)).toBe(before);
+  });
+});
+
+describe('the attendance count on a card', () => {
+  it('counts the sessions the athlete was at', () => {
+    expect(attendanceCountLabel([{ present: true }, { present: true }, { present: false }])).toBe(
+      'At 2 of 3 sessions in 4 weeks',
+    );
+    expect(attendanceCountLabel([{ present: false }])).toBe('At 0 of 1 session in 4 weeks');
+  });
+
+  it('says nothing with no sessions to count, so the card says what it opens', () => {
+    expect(attendanceCountLabel([])).toBeNull();
+    expect(attendanceCountLabel(null)).toBeNull();
+    expect(attendanceCountLabel(undefined)).toBeNull();
   });
 });

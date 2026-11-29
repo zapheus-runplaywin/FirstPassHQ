@@ -15,6 +15,52 @@ export type CalendarEvent = {
   clubWide: boolean;
   /** The calendar's colour, as a hex string. */
   color: string;
+  /**
+   * The squads and teams the calendar is for, when it is for any: a squad's
+   * or team's own calendar, or a match. Empty for the club calendar and for
+   * calendars shown by role. Only used to offer the right shortcuts on a
+   * session (src/lib/session.ts); it gives nobody access to anything.
+   */
+  teamIds?: string[];
+  /** Whether the calendar is shown to every athlete, by their role. Used as `teamIds` is. */
+  forAthletes?: boolean;
+  /** Called off: still listed, struck through, so families see it isn't on. */
+  cancelled?: boolean;
+  /**
+   * Not on the calendar: suggested and waiting for an admin, or declined. Only
+   * the person who suggested it and admins are ever given one.
+   */
+  pending?: 'suggested' | 'declined';
+  /** Set on an event added in the app, for a squad or team or on a calendar kept in the app (src/lib/team-events.ts). */
+  teamEvent?: TeamEventDetails;
+};
+
+/** What the app keeps about an event added in it, beyond what every event has. */
+export type TeamEventDetails = {
+  /** The row's id in `calendar_events`, or in `hq_calendar_events` for a calendar kept in the app. */
+  id: string;
+  /** The squad or team it's for, or null on a calendar kept in the app. */
+  teamId: string | null;
+  /** The calendar kept in the app that it's on, when it isn't a squad's or team's. */
+  hqCalendarId?: string;
+  /** A suggestion: whether the signed-in member made it, and the admin's answer. */
+  mine?: boolean;
+  decidedByName?: string | null;
+  declineReason?: string | null;
+  kind: string;
+  /** The club's own day and clock times, as the form shows them: "2026-12-01", "18:00". */
+  day: string;
+  endDay: string;
+  startTime: string;
+  endTime: string;
+  /** Seen by the squad's or team's coaches and managers only. */
+  staffOnly: boolean;
+  /** Shared by the events of one weekly repeat. */
+  seriesId: string | null;
+  cancelledByName: string | null;
+  createdByName: string | null;
+  /** Whether the signed-in member may change, cancel or remove it. */
+  canManage: boolean;
 };
 
 /** Stops a runaway rule (e.g. an endless daily event) from freezing the app. */
@@ -31,7 +77,14 @@ const MAX_STEPS_PER_EVENT = 20000;
  */
 export function parseIcs(
   icsText: string,
-  calendar: { id: string; name: string; clubWide: boolean; color: string },
+  calendar: {
+    id: string;
+    name: string;
+    clubWide: boolean;
+    color: string;
+    teamIds?: string[];
+    forAthletes?: boolean;
+  },
   rangeStart: Date,
   rangeEnd: Date,
 ): CalendarEvent[] {
@@ -84,6 +137,8 @@ export function parseIcs(
       calendarName: calendar.name,
       clubWide: calendar.clubWide,
       color: calendar.color,
+      teamIds: calendar.teamIds ?? [],
+      forAthletes: calendar.forAthletes ?? false,
     });
     return true;
   };

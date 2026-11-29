@@ -1,9 +1,11 @@
+import type { SelectionTodo } from '@/lib/assessments';
 import { formatDateString, type LoggedInjury } from '@/lib/injuries';
 import type { KpiReviewTodo } from '@/lib/kpis';
 import type { MedicalReview } from '@/lib/medical';
 import type { MyConflictDeclaration, PolicyReview } from '@/lib/registers';
 import type { MySurvey } from '@/lib/surveys';
-import { buildTodos, dueAlert, sortByAlert, type Todo, URGENT } from '@/lib/todos';
+import type { ConcernClock } from '@/lib/concerns';
+import { buildTodos, concernClockTodo, dueAlert, sortByAlert, type Todo, URGENT } from '@/lib/todos';
 import type { MyTraining } from '@/lib/training';
 import type { AwardSlot, CoachTeamGame, GoalGame, Injury, MyWwccSubmission } from '@/lib/types';
 import type { SafetyTodos } from '@/lib/use-pending-requests';
@@ -318,7 +320,65 @@ describe('buildTodos', () => {
     expect(sorted.slice(1).map((t) => t.alert?.level)).toEqual(['red', 'red']);
   });
 
+  describe('concern clocks', () => {
+    const clock = (extra: Partial<ConcernClock> = {}): ConcernClock => ({
+      concern_id: 'c1',
+      reference: 'C-0007',
+      stage: 'important',
+      clock_from: '2026-11-01T00:00:00Z',
+      escalated: false,
+      ...extra,
+    });
+
+    it('chases each stage by reference only, opening the concern', () => {
+      expect(concernClockTodo(clock({ stage: 'new_late' }))).toEqual({
+        key: 'concern-clock-c1',
+        title: 'Nothing recorded on C-0007 yet',
+        detail: 'You lead this concern',
+        href: '/concerns/c1',
+        alert: { level: 'red', label: 'Late' },
+      });
+      expect(concernClockTodo(clock({ stage: 'refer' }))).toMatchObject({
+        title: 'Refer C-0007 or record why not',
+        alert: URGENT,
+      });
+      expect(concernClockTodo(clock({ stage: 'important' }))).toMatchObject({
+        title: 'C-0007 has had nothing recorded for a while',
+        alert: { level: 'amber', label: 'Important' },
+      });
+      expect(concernClockTodo(clock({ stage: 'urgent' }))).toMatchObject({
+        title: 'C-0007 is urgent: nothing recorded for too long',
+        alert: URGENT,
+      });
+    });
+
+    it('says when it was escalated to the member', () => {
+      expect(concernClockTodo(clock({ escalated: true })).detail).toBe('Escalated to you');
+    });
+
+    it('lists every clock, after new concerns and before message requests', () => {
+      const list = todos({
+        newConcerns: 1,
+        concernClocks: [clock(), clock({ concern_id: 'c2', stage: 'urgent' })],
+        messageAccess: { to_decide: 1, open_access: 0, only_one_admin: false },
+      });
+      expect(keys(list)).toEqual(['concerns', 'concern-clock-c1', 'concern-clock-c2', 'message-access-decide']);
+    });
+
+    it('adds nothing without clocks', () => {
+      expect(todos({ concernClocks: [] })).toEqual([]);
+    });
+  });
+
   describe('message access requests', () => {
+    it('marks a request waiting too long Important, then Urgent', () => {
+      const late = (l: 'important' | 'urgent' | null) =>
+        todos({ messageAccess: { to_decide: 1, open_access: 0, only_one_admin: false, late: l } })[0].alert;
+      expect(late('important')).toEqual({ level: 'red', label: 'Important' });
+      expect(late('urgent')).toEqual(URGENT);
+      expect(late(null)).toEqual({ level: 'red', label: 'Waiting' });
+    });
+
     const access = (extra: Partial<{ to_decide: number; open_access: number; only_one_admin: boolean }>) => ({
       to_decide: 0,
       open_access: 0,
@@ -349,6 +409,7 @@ describe('buildTodos', () => {
       expect(todos({ messageAccess: access({ only_one_admin: true }) })[0]).toMatchObject({
         key: 'second-admin',
         title: 'Add a second admin',
+        detail: "A backup when you're away, and someone to verify your own check",
         alert: { level: 'amber' },
       });
     });
@@ -551,6 +612,46 @@ describe('buildTodos', () => {
         detail: 'Ankle · waiting for your sign-off',
         href: { pathname: '/injuries/[id]', params: { id: 'i1' } },
       });
+    });
+
+    it('marks a clearance waiting past the club’s times Important, then Urgent', () => {
+      const waiting = (sent: string, times?: { clearance_important_days: number; clearance_urgent_days: number }) =>
+        only(todos({ injuries: [injury({ waiting_for_me: true, last_update_at: sent })], concernTimes: times })).alert;
+      // TODAY is 18 October, midday in Perth: 04:00 UTC.
+      expect(waiting('2026-10-17T04:00:00Z')).toBeUndefined();
+      expect(waiting('2026-10-15T04:00:00Z')).toEqual({ level: 'amber', label: 'Important' });
+      expect(waiting('2026-10-11T04:00:00Z')).toEqual({ level: 'red', label: 'Urgent' });
+      // The club's own times.
+      expect(waiting('2026-10-17T04:00:00Z', { clearance_important_days: 1, clearance_urgent_days: 2 })).toEqual({
+        level: 'amber',
+        label: 'Important',
+      });
+    });
+
+    it('counts from when the injury was logged when nothing was added since', () => {
+      expect(only(todos({ injuries: [injury({ waiting_for_me: true, created_at: '2026-10-17T04:00:00Z' })] })).alert).toBeUndefined();
+    });
+
+    it('marks several clearances by the latest one', () => {
+      const todo = only(
+        todos({
+          injuries: [
+            injury({ waiting_for_me: true, last_update_at: '2026-10-17T04:00:00Z' }),
+            injury({ id: 'i2', waiting_for_me: true, last_update_at: '2026-10-14T04:00:00Z' }),
+          ],
+        }),
+      );
+      expect(todo.alert).toEqual({ level: 'amber', label: 'Important' });
+      expect(
+        only(
+          todos({
+            injuries: [
+              injury({ waiting_for_me: true, last_update_at: '2026-10-17T04:00:00Z' }),
+              injury({ id: 'i2', waiting_for_me: true, last_update_at: '2026-10-01T04:00:00Z' }),
+            ],
+          }),
+        ).alert,
+      ).toEqual({ level: 'red', label: 'Urgent' });
     });
 
     it('groups several clearances and names each athlete once', () => {
@@ -814,6 +915,26 @@ describe('buildTodos', () => {
         '1 athlete turns 18 this month',
         'Old records are kept forever',
         '3 members have had no team or role for 2 years',
+      ]);
+    });
+
+    it('asks for an empty safeguarding post to be named, saying admins act meanwhile', () => {
+      const list = todos({
+        safety: safety({ child_safety_officer_missing: 1, complaints_manager_missing: 1 }),
+      });
+      expect(list.map((t) => [t.key, t.title, t.detail, t.href])).toEqual([
+        [
+          'child-safety-officer',
+          'Name a Child Safety Officer',
+          'Nobody with a current check holds it, so admins act in it. Under Safeguarding',
+          '/admin/safeguarding',
+        ],
+        [
+          'complaints-manager',
+          'Name a Complaints Manager',
+          'Nobody with a current check holds it, so admins act in it. Under Safeguarding',
+          '/admin/safeguarding',
+        ],
       ]);
     });
 
@@ -1175,5 +1296,146 @@ describe('policy reviews and conflicts of interest', () => {
     expect(todos({ conflictDeclaration: declaration({ declared_at: '2026-10-01T00:00:00Z', has_conflict: false }) })).toEqual([]);
     expect(todos({ conflictDeclaration: declaration({ required: false }) })).toEqual([]);
     expect(todos({ conflictDeclaration: null })).toEqual([]);
+  });
+});
+
+describe('selection rounds', () => {
+  const date = (extra: Partial<SelectionTodo> = {}): SelectionTodo => ({
+    kind: 'date',
+    round_id: 'r1',
+    round_name: '2027 selection phase',
+    milestone_id: 'm1',
+    title: 'Teams named',
+    due_on: '2026-10-24',
+    athletes: null,
+    for_admin: false,
+    ...extra,
+  });
+  const thin = (extra: Partial<SelectionTodo> = {}): SelectionTodo =>
+    date({ kind: 'thin', milestone_id: null, title: null, due_on: '2026-10-30', athletes: 3, ...extra });
+
+  it('reminds a panel member of a date, opening the round’s athletes', () => {
+    expect(only(todos({ selectionTodos: [date()] }))).toEqual({
+      key: 'selection-date-m1',
+      title: 'Teams named: 2027 selection phase',
+      detail: `Due ${formatDateString('2026-10-24')}`,
+      href: { pathname: '/assessments/round', params: { id: 'r1' } },
+      dueOn: '2026-10-24',
+    });
+  });
+
+  it('sends an admin who isn’t on the panel to the round’s set-up, to mark it done', () => {
+    expect(only(todos({ selectionTodos: [date({ for_admin: true })] }))).toMatchObject({
+      detail: `Due ${formatDateString('2026-10-24')}. Mark it done when it is`,
+      href: { pathname: '/admin/assessments/round', params: { id: 'r1' } },
+    });
+  });
+
+  it('says a date was due once its day has passed, in red, and amber in the last three days', () => {
+    const overdue = only(todos({ selectionTodos: [date({ due_on: '2026-10-17' })] }));
+    expect(overdue.detail).toBe(`Was due ${formatDateString('2026-10-17')}`);
+    expect(overdue.alert).toEqual({ level: 'red', label: 'Overdue' });
+    const today = only(todos({ selectionTodos: [date({ due_on: '2026-10-18' })] }));
+    expect(today.detail).toBe(`Due ${formatDateString('2026-10-18')}`);
+    expect(today.alert).toEqual({ level: 'amber', label: 'Due soon' });
+    expect(only(todos({ selectionTodos: [date()] })).alert).toBeUndefined();
+  });
+
+  it('falls back to a plain name for a date without one', () => {
+    expect(only(todos({ selectionTodos: [date({ title: null })] })).title).toBe('Selection date: 2027 selection phase');
+  });
+
+  it('counts the athletes with nothing written as a round runs out, and never names them', () => {
+    expect(only(todos({ selectionTodos: [thin()] }))).toEqual({
+      key: 'selection-thin-r1',
+      title: '3 athletes have nothing written yet: 2027 selection phase',
+      detail: `The round ends ${formatDateString('2026-10-30')}`,
+      href: { pathname: '/assessments/round', params: { id: 'r1' } },
+      dueOn: '2026-10-30',
+    });
+    expect(only(todos({ selectionTodos: [thin({ athletes: 1 })] })).title).toBe(
+      '1 athlete has nothing written yet: 2027 selection phase',
+    );
+    expect(only(todos({ selectionTodos: [thin({ athletes: null })] })).title).toBe(
+      '0 athletes have nothing written yet: 2027 selection phase',
+    );
+  });
+
+  const summaries = (extra: Partial<SelectionTodo> = {}): SelectionTodo =>
+    date({ kind: 'summaries', milestone_id: null, title: null, due_on: '2026-10-24', athletes: 4, ...extra });
+
+  it('counts the summaries a selector still has to sign as the round ends, and never names anyone', () => {
+    expect(only(todos({ selectionTodos: [summaries()] }))).toEqual({
+      key: 'selection-summaries-r1',
+      title: 'Sign your 4 summaries: 2027 selection phase',
+      detail: `The round ends ${formatDateString('2026-10-24')}`,
+      href: { pathname: '/assessments/round', params: { id: 'r1' } },
+      dueOn: '2026-10-24',
+    });
+    expect(only(todos({ selectionTodos: [summaries({ athletes: 1 })] })).title).toBe(
+      'Sign your summary: 2027 selection phase',
+    );
+    expect(only(todos({ selectionTodos: [summaries({ athletes: null })] })).title).toBe(
+      'Sign your 0 summaries: 2027 selection phase',
+    );
+  });
+
+  it('keeps the summaries to-do, in red, once the round’s last day has passed', () => {
+    const late = only(todos({ selectionTodos: [summaries({ due_on: '2026-10-17' })] }));
+    expect(late.detail).toBe(`The round ended ${formatDateString('2026-10-17')}`);
+    expect(late.alert).toEqual({ level: 'red', label: 'Overdue' });
+    expect(only(todos({ selectionTodos: [summaries({ due_on: '2026-10-18' })] })).detail).toBe(
+      `The round ends ${formatDateString('2026-10-18')}`,
+    );
+  });
+
+  it('leaves out a kind of selection to-do this version doesn’t know', () => {
+    const unknown = { ...date(), kind: 'feedback' } as unknown as SelectionTodo;
+    expect(todos({ selectionTodos: [unknown] })).toEqual([]);
+    expect(keys(todos({ selectionTodos: [unknown, thin(), summaries()] }))).toEqual([
+      'selection-thin-r1',
+      'selection-summaries-r1',
+    ]);
+  });
+
+  it('has one to-do per date and one per round, and none without any', () => {
+    expect(
+      keys(todos({ selectionTodos: [date(), date({ milestone_id: 'm2' }), thin(), thin({ round_id: 'r2' })] })),
+    ).toEqual(['selection-date-m1', 'selection-date-m2', 'selection-thin-r1', 'selection-thin-r2']);
+    expect(todos({ selectionTodos: [] })).toEqual([]);
+    expect(todos()).toEqual([]);
+  });
+});
+
+describe('suggested events', () => {
+  it('asks an admin to answer the ones waiting, by how many', () => {
+    const todo = only(todos({ eventSuggestions: 1 }));
+    expect(todo).toMatchObject({
+      key: 'event-suggestions',
+      title: 'Answer 1 suggested event',
+      detail: 'Add them to the calendar, or decline with a reason',
+      href: '/admin/event-suggestions',
+    });
+    expect(only(todos({ eventSuggestions: 3 })).title).toBe('Answer 3 suggested events');
+  });
+
+  it('asks nothing when none wait', () => {
+    expect(todos({ eventSuggestions: 0 })).toEqual([]);
+    expect(todos()).toEqual([]);
+  });
+
+  it('tells the member each suggestion of theirs that wasn’t added, and opens it', () => {
+    const list = todos({
+      declinedEvents: [
+        { id: 'hq-event:a', title: 'Trivia night' },
+        { id: 'hq-event:b', title: 'Working bee' },
+      ],
+    });
+    expect(keys(list)).toEqual(['event-declined-hq-event:a', 'event-declined-hq-event:b']);
+    expect(list[0]).toMatchObject({
+      title: '“Trivia night” wasn’t added to the calendar',
+      detail: 'See why, then clear it away',
+      href: { pathname: '/event/[id]', params: { id: 'hq-event:a' } },
+    });
   });
 });

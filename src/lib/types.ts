@@ -331,7 +331,8 @@ export type RosterEntry = {
 
 /** Who a group message went to: everyone, one role, or a squad or team. */
 /** 'notice' is the club telling a family about a change, such as a guardian linked. */
-export type MessageAudience = 'club' | 'role' | 'group' | 'notice';
+/** 'chat' is a post in a chat group; audience_label names the group. */
+export type MessageAudience = 'club' | 'role' | 'group' | 'notice' | 'chat';
 
 export type Message = {
   id: string;
@@ -345,6 +346,9 @@ export type Message = {
   created_at: string;
   /** The answers to the question it asks, or null when it asks none. */
   answer_options?: string[] | null;
+  /** A chat group post one of the group's coaches removed. Its text isn't shown. */
+  removed_at?: string | null;
+  removed_by_name?: string | null;
 };
 
 /** A message in the member's inbox. */
@@ -363,6 +367,8 @@ export type InboxMessage = {
   /** For a guardian's copy: the children it was sent for. Null when it's the member's own. */
   for_children: string[] | null;
   for_child_names: string[] | null;
+  /** Set on a member's own copy of a chat group post, which lives in Groups. */
+  chat_group_id?: string | null;
   message: Message;
 };
 
@@ -608,6 +614,8 @@ export type Award = {
   season: number;
   name: string;
   description: string;
+  // When voting opens; null means as soon as the award is saved.
+  opens_at: string | null;
   closes_at: string;
   club_wide: boolean;
   per_group: boolean;
@@ -798,6 +806,9 @@ export type CoachTeamGame = {
   reviewed_count: number;
 };
 
+/** One person in a safeguarding post, from `safeguarding_contacts`. */
+export type SafeguardingContactPerson = { id: string; name: string; acting?: boolean };
+
 /** Who to talk to about a child's safety, from `safeguarding_contacts`. */
 export type SafeguardingContacts = {
   child_safety_officer_id: string | null;
@@ -808,10 +819,13 @@ export type SafeguardingContacts = {
   governing_body_phone: string | null;
   governing_body_url: string | null;
   policy_url: string | null;
-  /** Every Child Safety Officer who can act now (a club can name up to 5). */
-  child_safety_officers?: { id: string; name: string }[];
-  /** Every Complaints Manager who can act now. */
-  complaints_managers?: { id: string; name: string }[];
+  /**
+   * Every Child Safety Officer who can act now (a club can name up to 5), or,
+   * when none can, the admins acting in the post (`acting: true`).
+   */
+  child_safety_officers?: SafeguardingContactPerson[];
+  /** Every Complaints Manager who can act now, or the admins acting. */
+  complaints_managers?: SafeguardingContactPerson[];
 };
 
 export type ConcernStatus = 'received' | 'referred' | 'under_review' | 'closed';

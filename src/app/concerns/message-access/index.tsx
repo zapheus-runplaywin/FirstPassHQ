@@ -3,13 +3,14 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/screen';
+import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
 import { PressableCard } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { formatDateString } from '@/lib/injuries';
 import {
   type MessageAccessRequest,
-  postLabels,
+  requestedPostLabel,
   requestStatusLine,
   splitRequests,
 } from '@/lib/message-access';
@@ -92,12 +93,13 @@ function Section({
               {formatDateString(r.to_date)}
             </ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
-              Asked by {r.requested_by_name} ({postLabels[r.requested_post]}){' '}
+              Asked by {r.requested_by_name} ({requestedPostLabel(r)}){' '}
               {localDay(r.created_at)}
             </ThemedText>
-            <ThemedText type="small" themeColor={r.can_decide ? 'tint' : 'textSecondary'}>
-              {r.can_decide ? 'For you to answer' : requestStatusLine(r)}
-            </ThemedText>
+            <StatusLine
+              text={r.can_decide ? 'For you to answer' : requestStatusLine(r)}
+              tone={r.can_decide ? 'attention' : 'quiet'}
+            />
           </PressableCard>
         ))
       )}

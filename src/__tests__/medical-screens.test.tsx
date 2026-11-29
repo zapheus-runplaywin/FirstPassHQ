@@ -13,7 +13,9 @@
 import { fireEvent, screen } from 'expo-router/testing-library';
 import { Linking } from 'react-native';
 
-import HomeScreen from '@/app/index';
+import FamilyScreen from '@/app/(tabs)/family';
+import ChildScreen from '@/app/child/[id]';
+import TodayScreen from '@/app/(tabs)/index';
 import MedicalScreen from '@/app/medical/[id]';
 import TeamMedicalScreen from '@/app/medical/team/[id]';
 import MyDetailsScreen from '@/app/my-details';
@@ -24,14 +26,21 @@ import type { MedicalProfile, MedicalReview, MedicalView, TeamMedicalRow } from 
 import { supabase } from '@/lib/supabase';
 
 import {
+  inTabs,
   openScreen,
   personas,
   resetClub,
   settle,
   TEAM,
+  toneOf,
   type Persona,
   type PersonaName,
 } from './helpers/harness';
+
+/** Today, with what the tabs share loaded around it. */
+const HomeScreen = inTabs(TodayScreen);
+/** The Family hub, where a parent's children are. */
+const FamilyHub = inTabs(FamilyScreen);
 
 jest.mock('@/lib/club', () => jest.requireActual('./helpers/harness').clubModuleMock());
 jest.mock('@/lib/club-choice', () => jest.requireActual('./helpers/harness').clubChoiceModuleMock());
@@ -136,6 +145,22 @@ describe('an athlete 18 or over, their own details', () => {
     await fireEvent.press(screen.getByLabelText('Call Sam Sample'));
     expect(open).toHaveBeenCalledWith('tel:0400000001');
     open.mockRestore();
+  });
+
+  it('shows each number spaced for reading, local or from overseas (25 November 2026)', async () => {
+    await openMedical(
+      'athlete',
+      medical({
+        emergency_contacts: [
+          { name: 'Sam Sample', relationship: 'Aunt', phone: '0400000001' },
+          { name: 'Ali Sample', relationship: 'Dad', phone: '(08)91234567' },
+          { name: 'Kim Sample', relationship: 'Mum', phone: '+6491234567' },
+        ],
+      }),
+    );
+    expect(screen.getByText('0400 000 001')).toBeTruthy();
+    expect(screen.getByText('(08) 9123 4567')).toBeTruthy();
+    expect(screen.getByText('+64 9 123 4567')).toBeTruthy();
   });
 
   it('changes and saves every section, leaving out blank contacts', async () => {
@@ -376,19 +401,26 @@ describe('a squad or team’s page', () => {
   });
 });
 
-describe('Home for a parent or guardian', () => {
-  it('lists each child’s medical and emergency details once verified', async () => {
-    await openScreen('guardian', { index: HomeScreen, 'medical/[id]': MedicalScreen }, '/', { guardianships: [] }, {
+describe('A child’s page for a parent or guardian', () => {
+  it('has the child’s medical and emergency details once verified', async () => {
+    await openScreen('guardian', { 'child/[id]': ChildScreen, 'medical/[id]': MedicalScreen }, '/child/child-1', { guardianships: [] }, {
       rpcs: { medical_profile: medical({ athlete_id: 'child-1', role: 'guardian' }) },
     });
     expect(screen.getByText('Medical and emergency')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Emergency contacts, allergies, conditions, medications and an action plan'));
+    await fireEvent.press(screen.getByText('Emergency contacts and medical details'));
     await settle();
     expect(callsTo('medical_profile')).toEqual([{ p_athlete_id: 'child-1' }]);
   });
 
   it('doesn’t until an admin has verified them', async () => {
-    await openScreen({ ...personas.guardian, profile: { ...personas.guardian.profile!, verified_at: null } }, { index: HomeScreen }, '/');
+    await openScreen({ ...personas.guardian, profile: { ...personas.guardian.profile!, verified_at: null } }, { 'child/[id]': ChildScreen }, '/child/child-1');
+    expect(screen.getByText('Consent')).toBeTruthy();
+    expect(screen.queryByText('Medical and emergency')).toBeNull();
+  });
+
+  it('Family shows the child’s card, not their medical details', async () => {
+    await openScreen('guardian', { family: FamilyHub }, '/family');
+    expect(screen.getByText('Sample Child')).toBeTruthy();
     expect(screen.queryByText('Medical and emergency')).toBeNull();
   });
 });
@@ -411,6 +443,7 @@ describe('the yearly check', () => {
       rpcs: { confirm_medical_profile: null },
     });
     expect(screen.getByText(`The yearly check ${words} ${formatDateString('2026-10-30')}.`)).toBeTruthy();
+    expect(toneOf(screen.getByText(`The yearly check ${words} ${formatDateString('2026-10-30')}.`))).toBe('attention');
     await fireEvent.press(screen.getByText('Still correct'));
     await settle();
     expect(callsTo('confirm_medical_profile')).toEqual([{ p_athlete_id: 'athlete' }]);
