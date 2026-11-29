@@ -81,7 +81,11 @@ select pg_temp.works('standing an admin down',
 select pg_temp.as_member('41');
 select pg_temp.ok('a stood-down admin is not an admin', public.is_admin(), false);
 
--- Committee rule unchanged.
+-- Since 29 November 2026 a new committee member can be approved with no
+-- check and is treated as missing one (approve-without-wwcc.sql); a new
+-- admin still can't (above).
 select pg_temp.as_member('01');
-select pg_temp.fails('a new committee member still needs a check',
+select pg_temp.works('a new committee member can be approved with no check',
   $s$ select public.admin_save_member('00000000-0000-0000-0000-000000000032', 'committee', 'approved', '[]', false, '{}', null, '{athlete}') $s$);
+select pg_temp.ok('and the admin to-dos ask for their check',
+  (select wwcc_missing > 0 from public.admin_safety_todos()), true);

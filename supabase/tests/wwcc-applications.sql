@@ -294,8 +294,12 @@ select pg_temp.fails_with('a stopped application can''t be accepted',
 
 -- Approving a new coach with an application.
 select pg_temp.as_member('01');
-select pg_temp.fails_with('a new coach with nothing can''t be approved',
-  $s$ select public.admin_save_member(pg_temp.id('61'), 'coach', 'approved') $s$, 'application they''ve lodged');
+-- Since 29 November 2026 a coach can be approved with nothing recorded, and
+-- the role stays paused as for a missing card.
+select pg_temp.works('a new coach with nothing can be approved',
+  $s$ select public.admin_save_member(pg_temp.id('61'), 'coach', 'approved') $s$);
+select pg_temp.ok('but can''t coach while nothing is recorded', pg_temp.has('61', 'coach'), false);
+update public.profiles set status = 'pending' where id = pg_temp.id('61');
 select pg_temp.works('with an application recorded, they''re approved',
   $s$ select pg_temp.record('61', public.club_today() - 1);
       select public.admin_save_member(pg_temp.id('61'), 'coach', 'approved') $s$);
@@ -306,16 +310,20 @@ select pg_temp.ok('and can coach', pg_temp.has('61', 'coach'), true);
 select pg_temp.as_member('01');
 update public.wwcc_applications set checked_at = now() - interval '100 days' where profile_id = pg_temp.id('61');
 update public.profiles set status = 'pending', role = 'coach', extra_roles = '{}' where id = pg_temp.id('61');
-select pg_temp.fails_with('or a coach again',
-  $s$ select public.admin_save_member(pg_temp.id('61'), 'coach', 'approved') $s$, 'application they''ve lodged');
-select pg_temp.fails_with('a stopped application doesn''t approve a coach',
+select pg_temp.works('approving a coach again with a lapsed application works',
+  $s$ select public.admin_save_member(pg_temp.id('61'), 'coach', 'approved') $s$);
+select pg_temp.ok('but the lapsed application doesn''t let them coach', pg_temp.has('61', 'coach'), false);
+select pg_temp.works('a physio with a stopped application can be approved',
   $s$ update public.profiles set status = 'pending' where id = pg_temp.id('14');
-      select public.admin_save_member(pg_temp.id('14'), 'physio', 'approved') $s$, 'application they''ve lodged');
+      select public.admin_save_member(pg_temp.id('14'), 'physio', 'approved') $s$);
+select pg_temp.ok('but the stopped application doesn''t let them work as a physio', pg_temp.has('14', 'physio'), false);
 
 -- Making someone a committee member or an admin.
 select pg_temp.as_member('01');
-select pg_temp.fails_with('a new committee member needs a check, an application or an exemption',
-  $s$ select public.admin_save_member(pg_temp.id('32'), 'athlete', 'approved', '[]', false, '{}', null, '{committee}') $s$, 'before making them a committee member');
+select pg_temp.works('a new committee member can be added with no check, application or exemption',
+  $s$ select public.admin_save_member(pg_temp.id('32'), 'athlete', 'approved', '[]', false, '{}', null, '{committee}') $s$);
+select pg_temp.works('and taken off again',
+  $s$ select public.admin_save_member(pg_temp.id('32'), 'athlete', 'approved') $s$);
 select pg_temp.works('an application they''ve lodged is enough',
   $s$ select pg_temp.record('32', public.club_today());
       select public.admin_save_member(pg_temp.id('32'), 'athlete', 'approved', '[]', false, '{}', null, '{committee}') $s$);

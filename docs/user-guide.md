@@ -44,12 +44,12 @@ each of their roles can.
 | ------------- | ---------------------------------------------------------------------------------------------------- |
 | **Athlete**   | Registered players aged 13 and over (nobody under 13 signs in to the app this year). Some are club captains, or captains or vice captains of a team. They see their own attendance and can report an absence. An athlete under 18 can't use the app until a verified parent or guardian is linked to them: until then they see only a link code to share with one (see [Ask to join the club](#ask-to-join-the-club)). A child with no phone, or who won't use the app, can be added by an admin with no sign-in of their own, at any age under 18, and their parent or guardian does everything for them (see [A child who won't use the app](#a-child-who-wont-use-the-app)). |
 | **Guardian**  | Parents and guardians of athletes under 18. They ask to be linked to their child by entering the link code from their child's app, or ask the club to add a child who won't use the app (later children from **Add another child** in the Family tab), and follow their children into and out of their squads and teams. They see their child's attendance and can report an absence for them, and see what has changed around their child. If the club asks, they accept the club's code of conduct for their child each season. |
-| **Coach**     | Head coaches and assistant coaches. Both have the same permissions, except that a head coach sets Season KPIs for the group's assistant coaches; otherwise the title only shows who is who. The app gives each coach a title from their team, or their squad until they're in a team, such as "Head Coach, Open A". Need a current Working With Children Check; the role pauses while it's expired, and they add the renewed card from Today for an admin to check (see [Sending in your own check](#sending-in-your-own-check)). Someone who has applied for one, new or a renewal, can work while it's assessed (see [Checks applied for](#checks-applied-for)). A parent volunteering at their child's club, a volunteer under 18, or a short-term visitor or national event helper from outside WA has an exemption instead (see [Volunteer exemptions](#volunteer-exemptions)). |
-| **Manager**   | Squad and team managers. The app gives each manager a title from their team, or their squad until they're in a team, such as "Manager, 17 & Under". Need a current Working With Children Check; the role pauses while it's expired, and they add the renewed card from Today for an admin to check (see [Sending in your own check](#sending-in-your-own-check)). Someone who has applied for one, new or a renewal, can work while it's assessed (see [Checks applied for](#checks-applied-for)). A parent volunteering at their child's club, a volunteer under 18, or a short-term visitor or national event helper from outside WA has an exemption instead (see [Volunteer exemptions](#volunteer-exemptions)). |
-| **Committee** | Club committee members. Each can add a title, such as President or Secretary, shown with their role. Only committee members and admins can add their own title. Need a current Working With Children Check, or an application being assessed, unless an admin exempts them with a reason (not if they also coach, manage or physio); the role pauses if a recorded check expires or was recorded without an expiry date, and they add the renewed card from Today for an admin to check. Committee members approved before checks were needed keep the role without one only until the club's **committee checks date**. Those with a current check, an application in force or a volunteer exemption also read most of the club's governance reports. |
+| **Coach**     | Head coaches and assistant coaches. Both have the same permissions, except that a head coach sets Season KPIs for the group's assistant coaches; otherwise the title only shows who is who. The app gives each coach a title from their team, or their squad until they're in a team, such as "Head Coach, Open A". Need a current Working With Children Check; the role pauses while it's missing or expired, and they add the card from Today for an admin to check (see [Sending in your own check](#sending-in-your-own-check)). An admin can approve them before a card is recorded, with the role paused until it is. Someone who has applied for one, new or a renewal, can work while it's assessed (see [Checks applied for](#checks-applied-for)). A parent volunteering at their child's club, a volunteer under 18, or a short-term visitor or national event helper from outside WA has an exemption instead (see [Volunteer exemptions](#volunteer-exemptions)). |
+| **Manager**   | Squad and team managers. The app gives each manager a title from their team, or their squad until they're in a team, such as "Manager, 17 & Under". Need a current Working With Children Check; the role pauses while it's missing or expired, and they add the card from Today for an admin to check (see [Sending in your own check](#sending-in-your-own-check)). An admin can approve them before a card is recorded, with the role paused until it is. Someone who has applied for one, new or a renewal, can work while it's assessed (see [Checks applied for](#checks-applied-for)). A parent volunteering at their child's club, a volunteer under 18, or a short-term visitor or national event helper from outside WA has an exemption instead (see [Volunteer exemptions](#volunteer-exemptions)). |
+| **Committee** | Club committee members. Each can add a title, such as President or Secretary, shown with their role. Only committee members and admins can add their own title. Need a current Working With Children Check, or an application being assessed, unless an admin exempts them with a reason (not if they also coach, manage or physio); the role pauses if a recorded check expires or was recorded without an expiry date, and they add the renewed card from Today for an admin to check. Committee members approved without a check keep the role without one only until the club's **committee checks date**, and are asked for their card. Those with a current check, an application in force or a volunteer exemption also read most of the club's governance reports. |
 | **Physio**    | The club's physiotherapists. A physio can be placed in squads or teams to look after their athletes, and one can be the **Head Physio**, who looks after every athlete. Need a current Working With Children Check; the role pauses while it's expired, and they add the renewed card from Today for an admin to check (see [Sending in your own check](#sending-in-your-own-check)). Someone who has applied for one, new or a renewal, can work while it's assessed (see [Checks applied for](#checks-applied-for)). A parent volunteering at their child's club, a volunteer under 18, or a short-term visitor or national event helper from outside WA has an exemption instead (see [Volunteer exemptions](#volunteer-exemptions)). |
 | **Guest**     | Anyone else the club lets in, such as partners and sponsors. Guests must be 18 or over. They see the club calendar and any calendar an admin shares with guests, keep their own tasks and can raise a concern. They aren't in squads or teams, get no messages, don't vote and aren't asked for a Working With Children Check or the code of conduct. A guest can add a check if they have one, which is optional, and a guest with a current check can be named Child Safety Officer or Complaints Manager. |
-| **Statistician** | The people who record live game stats on a tablet in FirstPass Vantage, which coaches watch live in FirstPass Vision. Statisticians see every game the club records; a game's coaches and managers see their own squad's or team's, and a squad's coaches and managers also see the games of its teams. Any member can hold it alongside another role, such as a manager or an athlete who isn't playing. Need a current Working With Children Check, an application being assessed, or a volunteer exemption such as a parent at their child's games, unless an admin exempts them with a reason, such as only recording opens games; the role pauses if a recorded check expires. Statisticians approved before checks were needed keep the role without one only until the club's **statistician checks date**. The role pauses while a member is stood down. |
+| **Statistician** | The people who record live game stats on a tablet in FirstPass Vantage, which coaches watch live in FirstPass Vision. Statisticians see every game the club records; a game's coaches and managers see their own squad's or team's, and a squad's coaches and managers also see the games of its teams. Any member can hold it alongside another role, such as a manager or an athlete who isn't playing. Need a current Working With Children Check, an application being assessed, or a volunteer exemption such as a parent at their child's games, unless an admin exempts them with a reason, such as only recording opens games; the role pauses if a recorded check expires. Statisticians approved without a check keep the role without one only until the club's **statistician checks date**, and are asked for their card. The role pauses while a member is stood down. |
 | **Studio** | The people who run the club's live streams in FirstPass Studio, which shows the club's live game stats on screen. Studio signs in to the club with this person's own Google account and reads only the stats the club records for its PlayHQ games, live and finished, and the line-ups for them; it can't change anything. Someone whose only role is Studio, such as a streamer from outside the club, isn't a club member: they see none of the club's features, members or messages. A member can also hold it alongside their own roles. No Working With Children Check is needed, because a Studio operator isn't with the team and never sees contact details, injuries or anything else sensitive. The role pauses while a member is stood down (see [Studio](#studio)). |
 | **Temporary helper** | Someone helping for a day or a short time, such as at a carnival, clinic or tournament, paid or unpaid. Not necessarily a member of the club: this is only a role so the app can onboard them. The app screens them: a Working With Children Check or an exemption covering every day they help, and the club's code of conduct and safeguarding policy accepted. They see none of the club's features or messages, and their time ends by itself after their last day (see [Temporary helpers](#temporary-helpers)). |
 | **Admin**     | The people who run the app. Admin is granted by another admin, never requested; only a new club's first admin is made with a one-time setup code from FirstPass (see [Setting up a new club](#setting-up-a-new-club)). Admins can add a title too. Need a current Working With Children Check, or an application being assessed, unless another admin exempts them. An expired check doesn't pause the admin role, so the club is never locked out, but it stays on the admins' to-do list until it's renewed, and 30 days after it expired (or after the club's committee checks date, if none is recorded) the admin stops seeing under 18s' injuries until a check, an application or a parent volunteer exemption is recorded. Admins set how long the club keeps records, and are warned when the nightly removal of old records stops. |
@@ -2234,9 +2234,11 @@ tools, then each squad or team with its people: an athlete with a current injury
 **Clearance asked for** or **Clearance to review** beside their name, and tapping them opens the
 injury (see [Squads and teams](#squads-and-teams)).
 
-Coaches and managers need a current Working With Children Check, recorded by an admin, before
-they're approved (or an exemption or a lodged application recorded for them; the role stays paused
-until they accept its declaration). The check is looked at every time you use the app: once the expiry date has
+Coaches and managers need a current Working With Children Check, recorded by an admin (or an
+exemption or a lodged application recorded for them; the role stays paused until they accept its
+declaration). An admin can approve you before your card is recorded: you're in the club, but your
+coach or manager role stays paused, and **Today** asks you to **Add your card**, until it is
+recorded. The check is looked at every time you use the app: once the expiry date has
 passed, your coach or manager role pauses and **Today** says so. You keep your squad and
 team places, though the **Team** tab goes until the role comes back, along with
 Messages, Attendance and Check-ins, so you can't read messages while paused; the
@@ -3182,8 +3184,8 @@ the committee role pauses until the renewed one is recorded. Add the renewed car
 for an admin to check (see [Sending in your own check](#sending-in-your-own-check)); the
 card about the committee checks date has **Add your card** too.
 
-Committee members approved before checks were needed keep their role without one until the
-club's **committee checks date**, set under Safeguarding as **Committee checks required from** (90
+Committee members approved without a check, whether before checks were needed or by an admin
+who hasn't recorded their card yet, keep their role without one until the club's **committee checks date**, set under Safeguarding as **Committee checks required from** (90
 days after the rule started, unless an admin brought it forward). Until then **Today**
 says when the role will pause, and admins' to-do list already counts them as missing a check. From
 that day, a committee member with no check and no exemption has their committee role paused until
@@ -3509,9 +3511,10 @@ club messages** in [Club options](#club-options).
 
 ### Physios
 
-Physios need a current Working With Children Check, recorded by an admin, before they're approved,
-or a [volunteer exemption](#volunteer-exemptions) if they volunteer unpaid at their child's club or
-are under 18. Like a coach's, the physio role pauses once the check's expiry date has passed and comes back when an admin
+Physios need a current Working With Children Check, recorded by an admin, or a [volunteer
+exemption](#volunteer-exemptions) if they volunteer unpaid at their child's club or are under 18.
+An admin can approve a physio before their card is recorded; the physio role stays paused, and
+**Today** asks them to **Add your card**, until it is. Like a coach's, the physio role pauses once the check's expiry date has passed and comes back when an admin
 accepts the renewed card you send in, or records it (see [Sending in your own check](#sending-in-your-own-check)).
 
 Some clubs have one physio, and some have a physio for each team. An admin can place a physio in
@@ -3938,8 +3941,15 @@ it:
     ("Approving links them"), or that their child is still waiting and is approved first, or that
     they haven't entered a code yet.
   - **Working With Children Check**, for a coach, manager, physio, statistician, committee member
-    or admin: the card on record and when it expires, or an exemption. With none, record their
-    card, an application or an exemption in the full record first.
+    or admin: the card on record and when it expires, or an exemption. With none, you can still
+    approve a coach, manager, physio, statistician or committee member (an **i** line says what
+    follows), and they're treated like anyone whose card is missing: a coach, manager or physio
+    can't use that role until you record their card, an application or a volunteer exemption;
+    committee and statistician roles pause from the club's checks dates; they're asked to **Add
+    your card** on **Today**, and your to-do list and the Working With Children Checks report
+    count them as missing. There's no need to type a made-up card to get them in. A new admin
+    still needs their card, an application or an exemption in the full record first, because an
+    admin role never pauses for a missing card.
 - **What approving gives them**: their role, the squad or team they asked for (a coach starts as
   **Head Coach** there), their preferred name, sign-in email and PlayHQ email.
 - **Approve**, with their name, such as **Approve Robin**. It saves exactly what the full record
@@ -3960,6 +3970,7 @@ A temporary helper's request opens on the full record, because they're set up th
 <img src="user-guide/join-request.png" width="210" alt="A join request on one screen: Asked to join as an athlete, the checks with the date of birth they gave and the locked-until-a-parent rule, then their role and squad. Approve, Don't approve and Full record follow">
 <img src="user-guide/join-request-parent.png" width="210" alt="A parent's request: not verified yet in bold with Their code and Check code under the checks, and Open the full record in place of Approve">
 <img src="user-guide/join-request-decline.png" width="210" alt="The foot of a request after Don't approve: the reasons to choose from, which the member sees, above Approve, Don't approve and Full record">
+<img src="user-guide/join-request-no-wwcc.png" width="210" alt="A coach's request with no Working With Children Check: an i line says they can still be approved, can't act as a coach and are asked to add their card until it is recorded, with Approve Jamie below">
 
 Nobody under 13 can be approved this year, whatever role they asked for. The app turns away a
 date of birth under 13 when someone asks to join, but if either the date they gave or the date
@@ -5491,7 +5502,7 @@ the Screening Unit and receives its notices. They're named on the Working With C
 (every one, if there are several), and your to-do list asks you to choose one until you do.
 
 **Committee checks required from** is the day from which every committee member needs a current
-check or an exemption. It starts 90 days after the rule came in. Committee members without a check keep their role until then; from that day their committee role
+check or an exemption. It starts 90 days after the rule came in. Committee members without a check, including any you approve before their card is recorded, keep their role until then; from that day their committee role
 pauses until you record a check or exempt them. You can bring the date forward, for example to
 today, but not push it back, so the club can't keep putting it off. Exempt anyone who never works
 with children, such as a treasurer who works from home, with the reason, on their member page.
@@ -6338,8 +6349,15 @@ Working With Children Check, and another admin must do it.
   be replied to, and each sharing and taking back is kept (see [Selection
   assessments](#selection-assessments)).
 - **A check before you start.** Coaches, managers and physios need a current Working With Children
-  Check before they're approved, and new committee members, admins and statisticians need one or
-  an exemption with a reason (a statistician who only records opens games, for example). An admin validates the card, online or by
+  Check before they can use their role, and committee members, admins and statisticians need one or
+  an exemption with a reason (a statistician who only records opens games, for example). An admin
+  can approve a coach, manager, physio, statistician or committee member before their card is
+  recorded, so nobody types a made-up card to get them in: until a card, an application or an
+  exemption is recorded they are treated as missing a check. A coach, manager or physio can't use
+  that role or see any child's records through it; committee and statistician roles pause from the
+  club's checks dates and never count as cleared; and the person, the admins' to-do list and the
+  Working With Children Checks report all show the check as missing. A new admin and a temporary
+  helper still need their check or exemption before they're approved. An admin validates the card, online or by
   sighting it, at least once a year and whenever it's renewed, and registers it with the club
   through the Screening Unit, so the club hears if the card's status changes.
 - **Applied, and waiting for the card.** In WA someone who has applied for a check, new or a

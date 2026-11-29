@@ -149,8 +149,12 @@ where id = '00000000-0000-0000-0000-000000000051';
 update public.profiles set full_name = 'Oak Helper', date_of_birth = public.club_today() - interval '30 years', status = 'pending'
 where id = '00000000-0000-0000-0000-000000000052';
 select pg_temp.as_member('01');
-select pg_temp.fails('new coach with no check or exemption refused',
-  $s$ select public.admin_save_member('00000000-0000-0000-0000-000000000052', 'coach', 'approved') $s$);
+-- Since 29 November 2026 a new coach with no check or exemption is approved
+-- and paused as for a missing card.
+select public.admin_save_member('00000000-0000-0000-0000-000000000052', 'coach', 'approved');
+select pg_temp.as_member('52');
+select pg_temp.ok('new coach with no check or exemption approved but paused', public.has_role('coach'), false);
+select pg_temp.as_member('01');
 select public.admin_set_volunteer_exemption('00000000-0000-0000-0000-000000000051', 'under_18_volunteer');
 select public.admin_save_member('00000000-0000-0000-0000-000000000051', 'coach', 'approved');
 select pg_temp.ok('new under-18 coach approved with an exemption', (select status = 'approved' from public.profiles where id = '00000000-0000-0000-0000-000000000051'), true);
