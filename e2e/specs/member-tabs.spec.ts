@@ -41,18 +41,19 @@ test('an admin changes a role on one tab, looks at another, and saves both from 
   await expect(page.getByTestId('needs-attention')).toHaveText(/Nothing needs attention/);
   await expect(page.getByTestId('member-paused')).toHaveCount(0);
   // Only one tab's part of the page shows at a time.
-  await expect(page.getByText('Other roles', { exact: true })).toBeHidden();
+  await expect(page.getByText('Roles they hold', { exact: true })).toBeHidden();
   await expect(page.getByText('Card number', { exact: true })).toBeHidden();
 
   // Roles: they're also a parent.
   await memberTab(page, 'Roles').click();
   await expect(memberTab(page, 'Roles')).toHaveAttribute('aria-selected', 'true');
-  // Guardian is offered twice: as their main role, then under Other roles.
-  await page.getByText('Other roles', { exact: true }).locator('xpath=following::*[@role="button"][.="Guardian"][1]').click();
+  // Ticking Guardian adds it: they stay a coach.
+  await page.getByText('Roles they hold', { exact: true }).locator('xpath=following::*[@role="button"][.="Guardian"][1]').click();
+  await expect(page.getByText('Main role', { exact: true })).toBeVisible();
 
   // Checks: their card is still there, and a new expiry is typed.
   await memberTab(page, 'Checks').click();
-  await expect(page.getByText('Other roles', { exact: true })).toBeHidden();
+  await expect(page.getByText('Roles they hold', { exact: true })).toBeHidden();
   const expires = page.getByText('Expires', { exact: true }).locator('xpath=following::input[1]');
   await expect(expires).toHaveValue('30/05/2028');
   await expires.fill('30/05/2029');

@@ -14,6 +14,7 @@ import { fireEvent, screen } from 'expo-router/testing-library';
 
 import MemberScreen from '@/app/admin/[id]';
 import type { NoAppChildRequest } from '@/lib/no-app-child';
+import { roleLabels } from '@/lib/labels';
 import { localDay } from '@/lib/reports';
 import { supabase } from '@/lib/supabase';
 import type {
@@ -32,6 +33,7 @@ import {
   inSection,
   isChosen,
   onEveryTab,
+  optionsUnder,
   openFullRecord,
   press,
   pressInSection,
@@ -353,7 +355,7 @@ describe('saving a member', () => {
     await openMember(p('athlete'), {
       placements: [{ team_id: SQUAD.id, team_role: 'athlete', coach_title: null, selection: null }],
     });
-    await pressInSection('Other roles', 'Coach');
+    await pressInSection('Roles they hold', 'Coach');
     expect(screen.getByText('Role in Open Squad')).toBeTruthy();
     await pressInSection('Role in Open Squad', 'Coach');
     // A coach needs a check: the card fields appear.
@@ -367,10 +369,62 @@ describe('saving a member', () => {
     ]);
   });
 
+  describe('a committee member who holds another role', () => {
+    it.each<[string, AppRole]>([
+      ['coaches', 'coach'],
+      ['manages a team', 'manager'],
+      ['plays', 'athlete'],
+      ['is a parent', 'guardian'],
+    ])('stays on the committee when they also %s', async (_l, extra) => {
+      await openMember(p('committee'));
+      await pressInSection('Roles they hold', roleLabels[extra]);
+      expect(isChosen(inSection('Roles they hold', 'Committee'))).toBe(true);
+      expect(isChosen(inSection('Roles they hold', roleLabels[extra]))).toBe(true);
+      await press('Save changes');
+      expect(savedMember()).toMatchObject({ p_role: 'committee', p_extra_roles: [extra] });
+    });
+
+    it('puts a committee member who coaches in a squad as its coach', async () => {
+      await openMember(p('committee'));
+      await pressInSection('Roles they hold', 'Coach');
+      await pressInSection('Squads', 'Open Squad');
+      await press('Save changes');
+      expect(savedMember()).toMatchObject({
+        p_role: 'committee',
+        p_extra_roles: ['coach'],
+        p_teams: [{ team_id: SQUAD.id, team_role: 'coach', coach_title: 'head_coach', selection: null }],
+      });
+    });
+
+    it('offers Main role only once they hold two, and keeps both when it changes', async () => {
+      await openMember(p('committee'));
+      expect(screen.queryByText('Main role')).toBeNull();
+      await pressInSection('Roles they hold', 'Coach');
+      expect(optionsUnder('Main role')).toEqual(['Committee', 'Coach']);
+      await pressInSection('Main role', 'Coach');
+      await press('Save changes');
+      expect(savedMember()).toMatchObject({ p_role: 'coach', p_extra_roles: ['committee'] });
+    });
+
+    it('takes the committee role away only when it is unticked', async () => {
+      await openMember({ ...p('committee'), extra_roles: ['coach'] });
+      await pressInSection('Roles they hold', 'Committee');
+      await press('Save changes');
+      expect(savedMember()).toMatchObject({ p_role: 'coach', p_extra_roles: [] });
+    });
+  });
+
+  it('makes a guest a coach in one tick, since a guest’s role is held alone', async () => {
+    await openMember({ ...p('guest'), extra_roles: [] });
+    await pressInSection('Roles they hold', 'Coach');
+    expect(isChosen(inSection('Roles they hold', 'Guest'))).toBe(false);
+    expect(screen.queryByText('Guests can’t have another role.')).toBeNull();
+  });
+
   it('refuses a role combination the club doesn’t allow before sending anything', async () => {
     await openMember(p('athlete'));
-    await pressInSection('Other roles', 'Manager');
-    // Shown under Other roles, and in Overview's Needs attention.
+    await pressInSection('Roles they hold', 'Manager');
+    // Shown under Roles they hold, and in Overview's Needs attention.
     expect(screen.getAllByText('Athletes can’t also be managers.')).toHaveLength(2);
     await press('Save changes');
     // And now above the buttons too.
@@ -379,10 +433,9 @@ describe('saving a member', () => {
     expect(back).not.toHaveBeenCalled();
   });
 
-  it('refuses a guest with another role', async () => {
-    await openMember({ ...p('guest'), extra_roles: [] });
-    await pressInSection('Role', 'Coach');
-    await pressInSection('Other roles', 'Guest');
+  it('refuses a guest saved with another role', async () => {
+    // Ticking can't make this (a guest's role is held alone), but older records might hold it.
+    await openMember({ ...p('guest'), extra_roles: ['coach'] });
     await press('Save changes');
     expect(screen.getAllByText('Guests can’t have another role.').length).toBeGreaterThan(0);
     expect(adminWrites()).toEqual([]);
@@ -495,7 +548,8 @@ describe('saving a member', () => {
 
   it('ends Head Physio when the member is no longer a physio', async () => {
     await openMember(morePersonas.headPhysio.profile);
-    await pressInSection('Role', 'Coach');
+    await pressInSection('Roles they hold', 'Coach');
+    await pressInSection('Roles they hold', 'Physio');
     expect(screen.queryByText('Physio title')).toBeNull();
     await press('Save changes');
     expect(rpcsNamed('admin_set_head_physio')[0][1]).toEqual({ p_profile_id: 'head-physio', p_on: false });
@@ -528,7 +582,7 @@ const PENDING_CHILD: Profile = {
 describe('approving a request', () => {
   it('starts from what they asked for and approves a child with their checked date of birth and a verified guardian', async () => {
     await openMember(PENDING_CHILD, { people: [GUARDIAN, UNVERIFIED_GUARDIAN] });
-    expect(isChosen(inSection('Role', 'Athlete'))).toBe(true);
+    expect(isChosen(inSection('Roles they hold', 'Athlete'))).toBe(true);
     expect(isChosen(inSection('Squads', 'Open Squad'))).toBe(true);
     // The field starts from the date they entered at Join, marked as not yet checked.
     expect(fieldFor('Date of birth').props.value).toBe('01/04/2012');
@@ -651,7 +705,8 @@ describe('approving a request', () => {
   it('starts from the date they entered once an admin makes them an athlete', async () => {
     await openMember({ ...PENDING_CHILD, id: 'asked-as-parent', requested_role: 'guardian', requested_team_id: null });
     expect(screen.queryByText('Date of birth')).toBeNull();
-    await pressInSection('Role', 'Athlete');
+    await pressInSection('Roles they hold', 'Athlete');
+    await pressInSection('Roles they hold', 'Guardian');
     expect(fieldFor('Date of birth').props.value).toBe('01/04/2012');
   });
 
@@ -1093,7 +1148,7 @@ describe('volunteer exemptions for coaches, managers and physios', () => {
 
   it('ends the exemption when they no longer hold a role that needs one', async () => {
     await openWithExemption();
-    await pressInSection('Role', 'Guardian');
+    await pressInSection('Roles they hold', 'Coach');
     await press('Save changes');
     expect(rpcsNamed('admin_end_volunteer_exemption')[0][1]).toEqual({
       p_profile_id: 'coach-guardian',
