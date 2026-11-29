@@ -41,3 +41,27 @@ export function roleCombinationProblem(
   }
   return null;
 }
+
+/** Roles that are held alone: ticking one replaces every other role, and ticking another replaces it. */
+const SOLE_ROLES: AppRole[] = ['guest', 'volunteer'];
+
+/**
+ * The roles a member holds after an admin ticks or unticks one, main role
+ * first. Ticking adds the role and keeps the main role, so a committee member
+ * who starts coaching stays on the committee. Unticking the main role makes
+ * the next one main. The last role can't be unticked: a member always holds
+ * one. Guests and temporary helpers hold their role alone.
+ */
+export function toggleHeldRole(roles: AppRole[], role: AppRole): AppRole[] {
+  const held = [...new Set(roles)];
+  if (held.includes(role)) return held.length > 1 ? held.filter((r) => r !== role) : held;
+  if (SOLE_ROLES.includes(role)) return [role];
+  if (held.length > 0 && held.every((r) => SOLE_ROLES.includes(r))) return [role];
+  return [...held, role];
+}
+
+/** The same roles with `role` as the main one, the others in the order they were. */
+export function withMainRole(roles: AppRole[], role: AppRole): AppRole[] {
+  const held = [...new Set(roles)];
+  return held.includes(role) ? [role, ...held.filter((r) => r !== role)] : held;
+}

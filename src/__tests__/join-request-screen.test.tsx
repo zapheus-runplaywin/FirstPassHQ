@@ -212,7 +212,7 @@ describe('a join request, opened by an admin', () => {
       'PlayHQ email: robin.playhq@example.test',
     ]);
     // Nothing from the full record crowds the decision.
-    expect(screen.queryByText('Other roles')).toBeNull();
+    expect(screen.queryByText('Roles they hold')).toBeNull();
     expect(screen.queryByText('Delete member')).toBeNull();
     expect(screen.queryByText('Reason if not approving')).toBeNull();
 
@@ -417,7 +417,7 @@ describe('a parent or guardian asking to join', () => {
     expect(check('child')).toMatch(/^Needs sorting out: They haven’t entered a child’s link code yet\./);
     await press('Open the full record');
     expect(onSummary()).toBe(false);
-    expect(screen.getByText('Role')).toBeTruthy();
+    expect(screen.getByText('Roles they hold')).toBeTruthy();
   });
 });
 
@@ -461,7 +461,7 @@ describe('coaches, managers, physios, the committee, statisticians and admins as
   it('shows what the admin changed in the full record once they come back to the summary', async () => {
     await openRequest(asking('committee', CARD));
     await press('Full record');
-    await pressInSection('Other roles', 'Coach');
+    await pressInSection('Roles they hold', 'Coach');
     await press('Back to the request’s summary');
     expect(answers()[0]).toBe('Roles: Committee, Coach');
     await press('Approve Robin');
@@ -503,7 +503,7 @@ describe('who opens on the full record instead', () => {
     await openRequest(target);
     expect(onSummary()).toBe(false);
     expect(screen.queryByText('Back to the request’s summary')).toBeNull();
-    expect(screen.getByText('Role')).toBeTruthy();
+    expect(screen.getByText('Roles they hold')).toBeTruthy();
   });
 
   it('a request an admin has already saved places for', async () => {

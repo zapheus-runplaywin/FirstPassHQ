@@ -225,8 +225,8 @@ const PARTS = {
   removal: 'Reason if removing access',
   removeAccess: 'Remove access',
   deleteMember: 'Delete member',
-  role: 'Role',
-  otherRoles: 'Other roles',
+  role: 'Roles they hold',
+  mainRole: 'Main role',
   squads: 'Squads',
   wwcc: 'Working With Children Check',
   notices: 'Screening Unit notices',
@@ -312,7 +312,7 @@ describe('what each tab holds', () => {
   it('Roles holds their roles, squads and teams, and nothing about checks', async () => {
     await openMember(p('coach'));
     await openTab('Roles');
-    expect(inView()).toEqual(['role', 'otherRoles', 'squads']);
+    expect(inView()).toEqual(['role', 'squads']);
     expect(screen.getByText('Save changes')).toBeTruthy();
   });
 
@@ -721,7 +721,7 @@ describe('saving from any tab', () => {
     await fireEvent.changeText(fieldFor('Card number'), '7654321b');
     await fireEvent.changeText(fieldFor('Expires'), '01/02/2029');
     await openTab('Roles');
-    await fireEvent.press(within(screen.getByTestId('member-pane-roles')).getAllByText('Guardian')[1]);
+    await fireEvent.press(within(screen.getByTestId('member-pane-roles')).getAllByText('Guardian')[0]);
     await untilQuiet();
     await openTab('Checks');
     expect(fieldFor('Card number').props.value).toBe('7654321b');
@@ -768,7 +768,7 @@ describe('saving from any tab', () => {
   it('roles that can’t be held together send the admin back to Roles', async () => {
     await openMember(p('athlete'));
     await openTab('Roles');
-    await fireEvent.press(within(screen.getByTestId('member-pane-roles')).getAllByText('Manager')[1]);
+    await fireEvent.press(within(screen.getByTestId('member-pane-roles')).getAllByText('Manager')[0]);
     await untilQuiet();
     await openTab('Overview');
     // Overview says it too, and its line opens Roles.

@@ -71,7 +71,7 @@ import {
 } from '@/lib/member-todos';
 import { logRecordView } from '@/lib/record-access';
 import { ageOn, localDay } from '@/lib/reports';
-import { hasRole, roleCombinationProblem } from '@/lib/roles';
+import { hasRole, roleCombinationProblem, toggleHeldRole, withMainRole } from '@/lib/roles';
 import {
   canBeExempt,
   exemptionStatus,
@@ -485,19 +485,19 @@ export default function MemberScreen() {
     });
   }
 
-  function changeRole(newRole: AppRole) {
-    const extras = extraRoles.filter((r) => r !== newRole);
-    setRole(newRole);
-    setExtraRoles(extras);
-    fitPlacements([newRole, ...extras].filter(isTeamRole));
+  /** Sets every role they hold, main role first, and keeps their places in step. */
+  function setHeldRoles(next: AppRole[]) {
+    setRole(next[0]);
+    setExtraRoles(next.slice(1));
+    fitPlacements(next.filter(isTeamRole));
   }
 
-  function toggleExtraRole(extra: AppRole) {
-    const extras = extraRoles.includes(extra)
-      ? extraRoles.filter((r) => r !== extra)
-      : [...extraRoles, extra];
-    setExtraRoles(extras);
-    fitPlacements([role, ...extras].filter(isTeamRole));
+  function toggleRole(r: AppRole) {
+    setHeldRoles(toggleHeldRole(roles, r));
+  }
+
+  function chooseMainRole(r: AppRole) {
+    setHeldRoles(withMainRole(roles, r));
   }
 
   async function verify() {
@@ -1136,30 +1136,33 @@ export default function MemberScreen() {
       </MemberPane>
 
       <MemberPane tab="roles" current={current}>
+        {/* One list to tick, so adding a role never takes one away (Matt, 29 November 2026). */}
         <ChipGroup
-          label="Role"
+          label="Roles they hold"
           options={allRoles.map((r) => ({ value: r, label: roleLabels[r] }))}
-          selected={[role]}
-          onToggle={changeRole}
+          selected={roles}
+          onToggle={toggleRole}
         />
+        {comboProblem ? (
+          <ErrorText>{comboProblem}</ErrorText>
+        ) : (
+          <ThemedText type="small" themeColor="textSecondary">
+            Tick every role they hold, such as Committee and Coach for a committee member who also
+            coaches, or Coach and Guardian for a coach who is also a parent.
+          </ThemedText>
+        )}
 
-        {(role !== 'guest' && role !== 'volunteer') || extraRoles.length > 0 ? (
+        {roles.length > 1 ? (
           <View style={styles.group}>
             <ChipGroup
-              label="Other roles"
-              options={allRoles
-                .filter((r) => r !== role)
-                .map((r) => ({ value: r, label: roleLabels[r] }))}
-              selected={extraRoles.filter((r) => r !== role)}
-              onToggle={toggleExtraRole}
+              label="Main role"
+              options={roles.map((r) => ({ value: r, label: roleLabels[r] }))}
+              selected={[role]}
+              onToggle={chooseMainRole}
             />
-            {comboProblem ? (
-              <ErrorText>{comboProblem}</ErrorText>
-            ) : (
-              <ThemedText type="small" themeColor="textSecondary">
-                For someone with more than one role, such as a coach who is also a parent.
-              </ThemedText>
-            )}
+            <ThemedText type="small" themeColor="textSecondary">
+              Shown first beside their name, and picks the tab the app opens on for them.
+            </ThemedText>
           </View>
         ) : null}
 

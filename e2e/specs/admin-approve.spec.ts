@@ -45,7 +45,7 @@ test('an admin approves a member waiting for approval from Club > People > Membe
   await expect(page.getByTestId('join-answers')).toContainText('Mixed Open Squad');
   // The full record is one tap away, and not in the way.
   await expect(request.getByRole('button', { name: 'Full record', exact: true })).toBeVisible();
-  await expect(page.getByText('Other roles', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Roles they hold', { exact: true })).toHaveCount(0);
   await request.getByRole('button', { name: 'Approve Jordan', exact: true }).click();
 
   await expect.poll(() => backend.rpcCalls('admin_save_member').length).toBe(1);
@@ -153,9 +153,9 @@ test('the full record opens at its top from the foot of a request’s summary, a
   await expect(back).toBeInViewport();
   // It opens on Overview; their roles are a tab away.
   await expect(memberTab(page, 'Overview')).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByText('Other roles', { exact: true })).toBeHidden();
+  await expect(page.getByText('Roles they hold', { exact: true })).toBeHidden();
   await memberTab(page, 'Roles').click();
-  await expect(page.getByText('Other roles', { exact: true })).toBeVisible();
+  await expect(page.getByText('Roles they hold', { exact: true })).toBeVisible();
   await memberTab(page, 'Overview').click();
   await back.click();
   await expect(request.getByText('Asked to join as an athlete · Mixed Open Squad')).toBeInViewport();

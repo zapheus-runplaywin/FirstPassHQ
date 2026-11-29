@@ -1,4 +1,4 @@
-import { hasRole, roleCombinationProblem, rolesOf } from '@/lib/roles';
+import { hasRole, roleCombinationProblem, rolesOf, toggleHeldRole, withMainRole } from '@/lib/roles';
 
 beforeEach(() => {
   jest.useFakeTimers().setSystemTime(new Date(2026, 9, 18, 12));
@@ -161,5 +161,55 @@ describe('roleCombinationProblem', () => {
     );
     jest.setSystemTime(new Date(2026, 9, 18, 12));
     expect(roleCombinationProblem(['guardian'], '2008-10-18', false)).toBeNull();
+  });
+});
+
+describe('toggleHeldRole', () => {
+  it('adds a role and keeps the main one, so a committee member who coaches stays on the committee', () => {
+    expect(toggleHeldRole(['committee'], 'coach')).toEqual(['committee', 'coach']);
+    expect(toggleHeldRole(['committee', 'coach'], 'guardian')).toEqual(['committee', 'coach', 'guardian']);
+    expect(toggleHeldRole(['committee'], 'athlete')).toEqual(['committee', 'athlete']);
+    expect(toggleHeldRole(['committee'], 'manager')).toEqual(['committee', 'manager']);
+  });
+
+  it('takes a role away, and the next one becomes main when the main one goes', () => {
+    expect(toggleHeldRole(['committee', 'coach'], 'coach')).toEqual(['committee']);
+    expect(toggleHeldRole(['committee', 'coach', 'guardian'], 'committee')).toEqual(['coach', 'guardian']);
+  });
+
+  it('never leaves a member with no role', () => {
+    expect(toggleHeldRole(['committee'], 'committee')).toEqual(['committee']);
+  });
+
+  it('keeps guests and temporary helpers on their own, both ways', () => {
+    expect(toggleHeldRole(['committee', 'coach'], 'guest')).toEqual(['guest']);
+    expect(toggleHeldRole(['coach'], 'volunteer')).toEqual(['volunteer']);
+    expect(toggleHeldRole(['guest'], 'committee')).toEqual(['committee']);
+    expect(toggleHeldRole(['volunteer'], 'coach')).toEqual(['coach']);
+  });
+
+  it('never gives a combination the club refuses from guests or helpers alone', () => {
+    const all = ['admin', 'coach', 'manager', 'athlete', 'committee', 'physio', 'guardian', 'guest', 'volunteer', 'statistician', 'studio'] as const;
+    for (const start of all) {
+      for (const tick of all) {
+        const next = toggleHeldRole([start], tick);
+        expect(next.length).toBeGreaterThan(0);
+        expect(roleCombinationProblem(next, ADULT, false) ?? '').not.toMatch(/Guests|Temporary helpers/);
+      }
+    }
+  });
+
+  it('ignores repeats in what it is given', () => {
+    expect(toggleHeldRole(['committee', 'committee'], 'coach')).toEqual(['committee', 'coach']);
+  });
+});
+
+describe('withMainRole', () => {
+  it('moves the chosen role first and keeps the rest in order', () => {
+    expect(withMainRole(['committee', 'coach', 'guardian'], 'guardian')).toEqual(['guardian', 'committee', 'coach']);
+  });
+
+  it('leaves the roles alone when they don’t hold the one chosen', () => {
+    expect(withMainRole(['committee', 'coach'], 'athlete')).toEqual(['committee', 'coach']);
   });
 });

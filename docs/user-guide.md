@@ -84,8 +84,9 @@ managers and physios can be in more than one team. A club that doesn't use squad
 [Club options](#club-options): members then join a **team** straight away, as a final team athlete
 or training partner, and the app talks about teams wherever it would say squad.
 
-**Combining roles.** An admin adds other roles from the member's page. Some roles can't go
-together:
+**Combining roles.** An admin ticks every role a member holds under **Roles they hold** on the
+member's page. A committee member can also be a coach, manager, athlete, physio, guardian,
+statistician or admin. Some roles can't go together:
 
 - **Guests** and **temporary helpers** can't have any other role.
 - **Admins** can also be a coach, manager, physio, committee member or guardian, but not an athlete.
@@ -3854,7 +3855,7 @@ long scroll:
   name, sign-in email, PlayHQ email, how they were verified, the date of birth and guardian email
   they gave and what they asked for. **Remove access** (or **Don't approve**) and **Delete
   member** are at the end of Overview, under the save button.
-- **Roles** has their **Role**, **Other roles**, a temporary helper's task and dates, their
+- **Roles** has **Roles they hold** (and **Main role** when they hold more than one), a temporary helper's task and dates, their
   **Title** or **Physio title**, and their **Squads** and **Teams** with their role, head or
   assistant coach and selection in each.
 - **Checks** has **Verify who they are**, their **Date of birth**, their **Working With Children
@@ -4218,8 +4219,14 @@ you can make them the **Head Physio**; it shows as "Head Physio" on their **Toda
 Members list. **Overview** shows their **Preferred
 name** if they've set one.
 
-**Other roles** adds roles on top of their main one, such as Coach for an athlete who also coaches
-juniors, or Guardian for a coach whose child plays. The rules in
+**Roles they hold** is one list: tick every role the member holds. Ticking a role adds it and keeps
+the others, so a committee member who also coaches, manages a team, plays or is a parent stays on
+the committee and gets what each role can do; untick a role to take it away. Someone always holds
+at least one role. Guests and temporary helpers hold their role on its own, so ticking Guest or
+Temporary helper replaces the others, and ticking another role for a guest replaces Guest. When
+they hold more than one, **Main role** picks which comes first beside their name and which tab the
+app opens on for them (Club for a committee member or admin, Family for a parent, Team for the
+others). The rules in
 [Combining roles](#1-roles-at-a-glance) apply, and the page says what's wrong before you save. When
 someone has more than one squad or team role, each squad shows **Role in** so you can pick which
 role they're there as; its teams follow the squad. Coaches, managers and physios need a current
@@ -4265,10 +4272,11 @@ teams you changed, so their parents' **What's changed** lists only real moves.
   them. The member is only told to contact an admin. In the attendance report and a message's read receipts they show with "(deleted)" after
   their name.
 
-<img src="user-guide/member-title.png" width="210" alt="A committee member's Roles tab with their other roles and title">
+<img src="user-guide/member-committee-coach.png" width="210" alt="A committee member who also coaches: Committee and Coach ticked under Roles they hold, and Main role">
+<img src="user-guide/member-title.png" width="210" alt="A committee member's Roles tab: the roles they hold and their title">
 <img src="user-guide/member-coach-title.png" width="210" alt="A coach's teams on Roles, head or assistant coach in each, and the title the app gives them">
 <img src="user-guide/members-titles.png" width="210" alt="Members list with committee and coach titles">
-<img src="user-guide/member-roles.png" width="210" alt="An athlete who also coaches, on Roles: other roles and their role in each squad">
+<img src="user-guide/member-roles.png" width="210" alt="An athlete who also coaches, on Roles: the roles they hold, main role and their role in each squad">
 <img src="user-guide/delete-member.png" width="210" alt="Delete member confirmation, at the end of Overview">
 <img src="user-guide/member-stand-down.png" width="210" alt="Standing a coach down on Checks, with the reasons to choose from">
 <img src="user-guide/member-stood-down.png" width="210" alt="A stood-down coach's Checks tab, with the line above the tabs, Lift stand-down and an earlier stand-down">
