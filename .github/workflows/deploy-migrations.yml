@@ -1,7 +1,8 @@
 name: Deploy migrations
 
 # Applies new files in supabase/migrations after they merge to main: first to
-# the test project, then to the live one only if that worked. Stops before
+# the test project, then to the live one only if that worked (and to the demo
+# club's own project, which the live deploy doesn't wait for). Stops before
 # anything that can lose data, unless Matt put the data-loss-approved label on
 # the pull request that added it. See docs/environments.md.
 on:
@@ -166,6 +167,67 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets[format('SUPABASE_TEST_{0}_ACCESS_TOKEN', matrix.club)] }}
           SUPABASE_DB_PASSWORD: ${{ secrets[format('SUPABASE_TEST_{0}_DB_PASSWORD', matrix.club)] }}
           # A new project has no migrations yet, so it gets all of them.
+          FIRST_RUN_OK: 'true'
+          ALLOW_DATA_LOSS: ${{ inputs.allow_data_loss == true }}
+          GH_TOKEN: ${{ github.token }}
+
+  # The demo club's own project (docs/environments.md, "The demo club"), a
+  # free project in a Supabase account of its own. It follows the test
+  # project, and the live deploy doesn't wait for it, so a paused demo project
+  # never holds up the live club. Until its secrets are added this only says
+  # so.
+  deploy-demo:
+    needs: [approve-data-loss, deploy-test]
+    if: ${{ !cancelled() && (needs.approve-data-loss.result == 'success' || needs.approve-data-loss.result == 'skipped') && needs.deploy-test.result == 'success' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check the demo project is set up
+        id: demo
+        env:
+          DEMO_PROJECT_ID: ${{ secrets.SUPABASE_DEMO_PROJECT_ID }}
+          DEMO_TOKEN: ${{ secrets.SUPABASE_DEMO_ACCESS_TOKEN }}
+          TEST_PROJECT_ID: ${{ secrets.SUPABASE_TEST_PROJECT_ID }}
+          LIVE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+        run: |
+          if [ -z "$DEMO_PROJECT_ID" ]; then
+            echo "There is no demo project yet (SUPABASE_DEMO_PROJECT_ID), so there's nothing to do. See docs/environments.md, \"The demo club\"."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$DEMO_PROJECT_ID" = "$LIVE_PROJECT_ID" ] || [ "$DEMO_PROJECT_ID" = "$TEST_PROJECT_ID" ]; then
+            echo "::error::SUPABASE_DEMO_PROJECT_ID is the live or test project's id. It must be the demo project's own."
+            exit 1
+          fi
+          if [ -z "$DEMO_TOKEN" ]; then
+            echo "::error::SUPABASE_DEMO_ACCESS_TOKEN is missing. See docs/environments.md, \"The demo club\"."
+            exit 1
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - if: steps.demo.outputs.ready == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # to find the pull request that added each migration
+      - if: steps.demo.outputs.ready == 'true'
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 2.121.0
+      - if: steps.demo.outputs.ready == 'true'
+        name: Link the demo project
+        run: |
+          if ! supabase link --project-ref "$SUPABASE_PROJECT_ID"; then
+            echo "::error::Couldn't reach the demo project. If it's paused, restore it in the demo account's Supabase dashboard and re-run this job. The live database isn't affected."
+            exit 1
+          fi
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_DEMO_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DEMO_DB_PASSWORD }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_DEMO_PROJECT_ID }}
+      - if: steps.demo.outputs.ready == 'true'
+        run: scripts/deploy-migrations.sh
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_DEMO_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DEMO_DB_PASSWORD }}
+          # A new demo project has no migrations yet, so it gets all of them.
           FIRST_RUN_OK: 'true'
           ALLOW_DATA_LOSS: ${{ inputs.allow_data_loss == true }}
           GH_TOKEN: ${{ github.token }}

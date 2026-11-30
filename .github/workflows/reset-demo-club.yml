@@ -1,18 +1,22 @@
 name: Reset demo club
 
-# Puts the DEMO club back on the TEST Supabase project (supabase/demo-club.sql):
+# Puts the DEMO club back on its own Supabase project, a free project in a
+# Supabase account of its own since 30 November 2026 (supabase/demo-club.sql):
 # the club's own name, colours and logo (the Perth Pumpkins, a made-up club),
 # the 20 demo accounts with the shared password from
 # the DEMO_PASSWORD secret, their roles, squads, teams and guardian links, and
-# the 20 & Under pilot. Then it signs in once as admin@ through the test
-# project's Auth API (scripts/check-demo-sign-in.sh), so a reset proves a demo
-# account really signs in. Run it after setting DEMO_PASSWORD, after each review
-# round or test pass, or when a reviewer has deleted an account. See
-# docs/environments.md, "The demo club".
+# the 20 & Under pilot. On a brand-new demo project it first adds the sample
+# people from supabase/test-data.sql (supabase/demo-project-setup.sql). Then it
+# signs in once as admin@ through the demo project's Auth API
+# (scripts/check-demo-sign-in.sh), so a reset proves a demo account really
+# signs in. Run it after setting DEMO_PASSWORD, after each review round or test
+# pass, or when a reviewer has deleted an account. See docs/environments.md,
+# "The demo club".
 #
-# By hand only: it never runs on its own. It only ever reads the test
-# project's secrets, refuses when they name the live project, and the script
-# itself runs only where test-data.sql's sample people are.
+# By hand only: it never runs on its own. It only ever reads the demo
+# project's secrets (SUPABASE_DEMO_*), refuses when they name the live or the
+# test project, and the scripts themselves run only on a brand-new project or
+# where test-data.sql's sample people are.
 on:
   workflow_dispatch:
 
@@ -28,20 +32,27 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_TEST_ACCESS_TOKEN || secrets.SUPABASE_ACCESS_TOKEN }}
-      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_TEST_DB_PASSWORD }}
-      SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_TEST_PROJECT_ID }}
+      # The demo project is in its own Supabase account, so it has its own
+      # access token, and never falls back to the token that reaches live.
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_DEMO_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DEMO_DB_PASSWORD }}
+      SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_DEMO_PROJECT_ID }}
       LIVE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+      TEST_PROJECT_ID: ${{ secrets.SUPABASE_TEST_PROJECT_ID }}
       DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
     steps:
       - name: Check the secrets
         run: |
-          if [ -z "$SUPABASE_PROJECT_ID" ] || [ -z "$SUPABASE_DB_PASSWORD" ]; then
-            echo "::error::There is no test project id or database password in the repository secrets. See docs/environments.md."
+          if [ -z "$SUPABASE_PROJECT_ID" ] || [ -z "$SUPABASE_DB_PASSWORD" ] || [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
+            echo "::error::Add the demo project's SUPABASE_DEMO_PROJECT_ID, SUPABASE_DEMO_DB_PASSWORD and SUPABASE_DEMO_ACCESS_TOKEN repository secrets first. See docs/environments.md, \"The demo club\"."
             exit 1
           fi
           if [ "$SUPABASE_PROJECT_ID" = "$LIVE_PROJECT_ID" ]; then
-            echo "::error::The test project id is the live project's. The demo club only ever goes on the test project."
+            echo "::error::SUPABASE_DEMO_PROJECT_ID is the live project's id. The demo club only ever goes on its own demo project."
+            exit 1
+          fi
+          if [ "$SUPABASE_PROJECT_ID" = "$TEST_PROJECT_ID" ]; then
+            echo "::error::SUPABASE_DEMO_PROJECT_ID is the test project's id. The demo club has its own project now: see docs/environments.md, \"The demo club\"."
             exit 1
           fi
           if [ ${#DEMO_PASSWORD} -lt 12 ]; then
@@ -52,16 +63,23 @@ jobs:
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
           version: 2.121.0
-      - name: Link the test project
+      - name: Link the demo project
         run: |
           if ! supabase link --project-ref "$SUPABASE_PROJECT_ID"; then
-            echo "::error::Couldn't reach the test project. If it's paused, restore it in the Supabase dashboard and run this again."
+            echo "::error::Couldn't reach the demo project. If it's paused, restore it in the demo account's Supabase dashboard and run this again."
+            exit 1
+          fi
+      - name: Add the sample people to a new demo project
+        run: |
+          # supabase link saves the project's connection pooler address. Use
+          # its session mode (port 5432) so the script's settings stay with it.
+          url=$(sed -E 's/:6543\//:5432\//' supabase/.temp/pooler-url)
+          if ! PGPASSWORD="$SUPABASE_DB_PASSWORD" psql -X -q -v ON_ERROR_STOP=1 -f supabase/demo-project-setup.sql "$url"; then
+            echo "::error::The demo project isn't ready. If it says relation does not exist, run Deploy migrations first so the new project has every migration."
             exit 1
           fi
       - name: Reset the demo club
         run: |
-          # supabase link saves the project's connection pooler address. Use
-          # its session mode (port 5432) so the script's settings stay with it.
           url=$(sed -E 's/:6543\//:5432\//' supabase/.temp/pooler-url)
           # The name the club's logo is stored under, made from the file.
           logo=$(scripts/demo-club-logo.sh name)
@@ -72,5 +90,5 @@ jobs:
         run: scripts/check-demo-sign-in.sh
       - name: Give the demo club its logo
         # Uploaded as the demo club's admin, the way Club settings does, when
-        # the test project doesn't have this logo yet.
+        # the demo project doesn't have this logo yet.
         run: scripts/demo-club-logo.sh upload
