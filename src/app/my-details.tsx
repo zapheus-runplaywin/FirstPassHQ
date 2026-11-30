@@ -10,7 +10,13 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { canHoldTitle, staffTitle } from '@/lib/labels';
-import { openNotificationSettings, useTodoNotifications } from '@/lib/push';
+import { useClub } from '@/lib/club';
+import {
+  openNotificationSettings,
+  useMessageNotifications,
+  useTodoNotifications,
+  type MessageNotificationKind,
+} from '@/lib/push';
 import { supabase } from '@/lib/supabase';
 import { hasRole, rolesOf } from '@/lib/roles';
 import { wwccStatus } from '@/lib/safety';
@@ -121,43 +127,60 @@ export default function MyDetailsScreen() {
   );
 }
 
-/** The to-do notification switch. It saves as soon as it's changed. */
+/**
+ * The notification switches: to-dos, messages and, while the club uses them,
+ * chat group posts. Each saves as soon as it's changed.
+ */
 function Notifications() {
-  const theme = useTheme();
   const { on, permission, save } = useTodoNotifications();
+  const messages = useMessageNotifications();
+  const { features } = useClub();
   const [error, setError] = useState<string | null>(null);
 
-  async function change(next: boolean) {
+  async function change(saving: Promise<void>) {
     setError(null);
     try {
-      await save(next);
+      await saving;
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Couldn’t save that. Try again.');
     }
   }
+  const changeMessages = (kind: MessageNotificationKind) => (next: boolean) =>
+    change(messages.save(kind, next));
+  const anyOn =
+    (on ?? true) ||
+    (features.messages && (messages.settings?.messages ?? true)) ||
+    (features.chatGroups && (messages.settings?.chat ?? true));
 
   return (
     <View style={styles.section}>
       <ThemedText type="smallBold">Notifications</ThemedText>
-      <Card style={styles.row}>
-        <View style={styles.rowText}>
-          <ThemedText type="smallBold">To-do notifications</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            A notification on your phone when something new is on your to-do list. None are sent
-            between 8 pm and 7 am.
-          </ThemedText>
-        </View>
-        <Switch
-          accessibilityLabel="To-do notifications"
-          value={on ?? true}
-          disabled={on === null}
-          onValueChange={change}
-          trackColor={{ true: theme.accent, false: theme.backgroundSelected }}
-          thumbColor={theme.text}
-          {...(Platform.OS === 'web' ? { activeThumbColor: theme.onAccent } : {})}
+      <NotificationSwitch
+        title="To-do notifications"
+        detail="A notification on your phone when something new is on your to-do list."
+        value={on}
+        onChange={(next) => change(save(next))}
+      />
+      {features.messages ? (
+        <NotificationSwitch
+          title="Messages"
+          detail="When a message comes to you, or a copy of one sent to your child. It says who it’s from, never what it says."
+          value={messages.settings?.messages ?? null}
+          onChange={changeMessages('messages')}
         />
-      </Card>
-      {on && permission === 'denied' ? (
+      ) : null}
+      {features.chatGroups ? (
+        <NotificationSwitch
+          title="Chat group posts"
+          detail="When someone posts in one of your chat groups. Groups you hide stay quiet."
+          value={messages.settings?.chat ?? null}
+          onChange={changeMessages('chat')}
+        />
+      ) : null}
+      <ThemedText type="small" themeColor="textSecondary">
+        None are sent between 8 pm and 7 am club time; they arrive at 7 am instead.
+      </ThemedText>
+      {anyOn && permission === 'denied' ? (
         <>
           <ThemedText type="small" themeColor="textSecondary">
             Your phone is blocking notifications from this app. Allow them in your phone’s
@@ -168,6 +191,41 @@ function Notifications() {
       ) : null}
       <ErrorText>{error}</ErrorText>
     </View>
+  );
+}
+
+/** One notification switch, with what it covers. */
+function NotificationSwitch({
+  title,
+  detail,
+  value,
+  onChange,
+}: {
+  title: string;
+  detail: string;
+  /** Null while loading. */
+  value: boolean | null;
+  onChange: (next: boolean) => void;
+}) {
+  const theme = useTheme();
+  return (
+    <Card style={styles.row}>
+      <View style={styles.rowText}>
+        <ThemedText type="smallBold">{title}</ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">
+          {detail}
+        </ThemedText>
+      </View>
+      <Switch
+        accessibilityLabel={title}
+        value={value ?? true}
+        disabled={value === null}
+        onValueChange={onChange}
+        trackColor={{ true: theme.accent, false: theme.backgroundSelected }}
+        thumbColor={theme.text}
+        {...(Platform.OS === 'web' ? { activeThumbColor: theme.onAccent } : {})}
+      />
+    </Card>
   );
 }
 

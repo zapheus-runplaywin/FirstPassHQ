@@ -141,6 +141,7 @@ What each role can see and do:
 | Suggest an event for a calendar kept in the app (where an admin allows it, for calendars you see) |         |                 |      ✓       |     ✓      |       ✓       |               |         | Answers them  |
 | Turn on, copy, reset or turn off a calendar's phone link |         |                 |              |            |               |               |         |       ✓       |
 | To-do notifications on your phone      |    ✓    |        ✓        |      ✓       |     ✓      |       ✓       |       ✓       |    ✓    |       ✓       |
+| Message and chat group notifications on your phone |    ✓    | ✓, and for copies of their child's |      ✓       |     ✓      |       ✓       |       ✓*      |         |       ✓       |
 | My squads and teams                    |    ✓    |        ✓        |      ✓       |     ✓      |  If in one    |       ✓       | Heading only |   If in one   |
 | Injury status beside an athlete's name in a squad or team |         |                 |  Own groups  |            |               |  Own groups   |         |               |
 | Read and archive messages, mark read or unread |    ✓    |        ✓        |      ✓       |     ✓      |       ✓       |       ✓*      |         |       ✓       |
@@ -848,7 +849,7 @@ Titles come from what admins and coaches set, so there's nothing to fill in.
 
 <img src="user-guide/today-titles.png" width="210" alt="Today for a statistician with Child Safety Officer and WWC Registration Officer under their role, and the Safeguarding panel at the top">
 
-<img src="user-guide/your-details.png" width="210" alt="Your details: preferred name, title and to-do notifications">
+<img src="user-guide/your-details.png" width="210" alt="Your details: preferred name, title and the notification switches">
 <img src="user-guide/your-details-coach.png" width="210" alt="Your details for a coach: the title the app sets from their teams">
 
 ### To-do notifications
@@ -876,6 +877,29 @@ To stop them, tap **Your details** in the **Me** tab and turn off **To-do
 notifications**. It saves straight away and only changes your own notifications. If your phone is
 blocking notifications from the app, Your details says so and **Open phone settings** takes you
 there to allow them.
+
+### Message and chat group notifications
+
+On an installed app, your phone also gets a notification when a message comes to you in
+[Messages](#messages) and, if your club uses [chat groups](#chat-groups), when someone posts in one
+of your groups. Tap it to open the message or the group.
+
+- It says who the message is from, or which group the post is in and who posted it, and never
+  what it says, because notifications can show on a locked phone. A message with a question to
+  answer says so.
+- A parent or guardian is told about their copy of a message sent to their child, naming the
+  child, the same as the copy in their inbox.
+- The same quiet hours apply: nothing between 8 pm and 7 am club time. A message sent then is in
+  Messages straight away, and its notification arrives at 7 am.
+- Several new messages come as one notification, such as "3 new messages, from Casey Coach and
+  Alex Admin".
+- You aren't told about a message you've already opened or archived, a post a coach hid, a post
+  by someone you blocked, or a group you've hidden. You're never told about your own messages.
+- If you're under 18, your squad's and team's group posts reach you, and their notifications,
+  only once a verified parent or guardian is linked, as in the app.
+
+In **Your details**, **Messages** and **Chat group posts** turn each kind off on their own,
+separately from to-dos. **Chat group posts** shows only while your club uses chat groups.
 
 ### Messages
 
@@ -5845,6 +5869,7 @@ once saved, only replaced or removed, and anyone who gets it wrong five times in
 | Preferred name and title | You and admins; your preferred name then shows wherever your name does.                                                 |
 | Searching the club's members by name or email | Admins only: from the search at the top of their Club tab, and in the Members list. Nobody else can search the club's members, and the Club tab's search only looks through what is in the admin's own tab. |
 | To-do notifications     | Only you, on the phones you're signed in on. They name the to-do but never injury details or reviewers' notes. Your on/off choice is yours alone. |
+| Message and chat group notifications | Only you, on the phones you're signed in on, and for a child's messages their parents and guardians, about their own copies. They name the sender or the group, never what a message says. Your on/off choices are yours alone. |
 | Your own personal tasks | Only you. Not your parents or guardians, coaches, the committee or admins. They can't be shared or sent to anyone. |
 | The user guides         | Anyone: they're on the web, and every person in them is made up. Nobody at the club sees which guide you open, or that you opened one. |
 | Captains                | Club captains: every member. A team's captains: the people in it, and admins. Squads have none.                                     |
@@ -6198,9 +6223,15 @@ Working With Children Check, and another admin must do it.
   [Your child's surveys](#your-childs-surveys)).
 - **You read what the coaches share with your child.** Any session plan a coach shares with your
   child's squad or team, you can read too (see [Your child's session plans](#your-childs-session-plans)).
-- **Your child's phone isn't woken at night.** Notifications about to-dos and session plans
-  aren't sent between 8 pm and 7 am club time, to children or to adults. A plan a coach shares late is there
-  to read straight away, and its notification arrives at 7 am.
+- **Your child's phone isn't woken at night.** Notifications about to-dos, session plans,
+  messages and chat group posts aren't sent between 8 pm and 7 am club time, to children or to
+  adults. Anything sent late is there to read straight away, and its notification arrives at 7 am.
+- **You're told when your child gets a message.** Your phone gets a notification for your copy
+  of each message sent to your child, naming your child, as soon as your child's does. Neither
+  notification shows what the message says, so nothing private shows on a locked phone (see
+  [Message and chat group notifications](#message-and-chat-group-notifications)). Your child gets
+  no notifications from chat groups until a verified parent or guardian is linked, and a block
+  your child makes never stops yours.
 - **The club keeps an eye on training load, calmly.** If the club uses Training load flags, a
   coach gets a prompt to check in when your child's logged training stands out, and you see a card
   once they have, never alarming numbers (see [Your child's training load](#your-childs-training-load)).
@@ -6285,8 +6316,8 @@ Working With Children Check, and another admin must do it.
 - **Session plans are read only.** Plans your coaches share can't be replied to, liked or passed
   on, and your parents or guardians can read them too.
 - **No notifications at night.** The app doesn't send notifications to your phone between 8 pm
-  and 7 am, for your to-dos or for a session plan a coach shares late. Anything from the night
-  arrives at 7 am.
+  and 7 am, for your to-dos, a session plan a coach shares late, a message or a group post.
+  Anything from the night arrives at 7 am. Notifications never show what a message says.
 - **Your training sessions stay private.** Only you, your coaches and your parents or guardians
   see them. If the club uses Training load flags and you have a big week, your coach may check in
   with you: it's not a warning, just a chance to talk. There's no leaderboard or team total.

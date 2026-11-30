@@ -60,6 +60,7 @@ jest.mock('@/lib/push', () => ({
     permission: 'granted',
     save: jest.fn(),
   })),
+  useMessageNotifications: jest.fn(() => ({ settings: { messages: true, chat: true }, save: jest.fn() })),
   openNotificationSettings: jest.fn(),
   unregisterForPush: jest.fn(async () => {}),
 }));

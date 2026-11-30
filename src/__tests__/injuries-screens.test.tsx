@@ -39,6 +39,7 @@ jest.mock('@/constants/club', () => jest.requireActual('./helpers/harness').cons
 jest.mock('@/lib/push', () => ({
   usePushNotifications: jest.fn(),
   useTodoNotifications: jest.fn(() => ({ on: true, permission: 'granted', save: jest.fn() })),
+  useMessageNotifications: jest.fn(() => ({ settings: { messages: true, chat: true }, save: jest.fn() })),
   openNotificationSettings: jest.fn(),
   unregisterForPush: jest.fn(async () => {}),
 }));
