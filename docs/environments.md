@@ -273,9 +273,11 @@ feature is off.
 7. Once the phones show the demo club from its new project, turn **Email** off again in the test
    project.
 
-Free projects pause after a week with nobody using them. Run **Reset demo club** the day before
-each store submission: it says so if the project is paused, and you restore it in the demo
-account's Supabase dashboard.
+Free projects pause after a week with nobody using them. **Check demo club** signs in as
+`admin@` every Monday and Thursday morning (Perth), which keeps the project awake; a red run
+(GitHub emails you) means a reviewer couldn't get in either, so run **Reset demo club**, or restore
+the project in the demo account's Supabase dashboard if it's paused. Run **Reset demo club** the
+day before each store submission too.
 
 **Resetting it.** Run **Reset demo club** after each review round or test pass, after changing
 `DEMO_PASSWORD`, or when an account was deleted. It puts back every account, password, role,

@@ -11,7 +11,9 @@ For every workflow it checks that:
   paused demo project never holds up the live club;
 - Deploy migrations runs deploy-demo only after the test project took the
   migrations, and Deploy game stats function and Deploy calendar feed function
-  deploy to the demo project too.
+  deploy to the demo project too;
+- Check demo club (twice a week, with Matt's yes on 30 November 2026) only
+  checks its setup and signs in, with the demo project's secrets alone.
 
 It also checks a few broken workflows are caught. Run by the "Tests"
 workflow."""
@@ -23,6 +25,7 @@ from pathlib import Path
 WORKFLOWS = Path(__file__).resolve().parent.parent / '.github' / 'workflows'
 JOB = 'deploy-demo'
 RESET = 'reset-demo-club.yml'
+CHECK = 'check-demo-club.yml'
 DEMO_SECRET = re.compile(r'secrets\.SUPABASE_DEMO_')
 # Another project's token or database password: live, test or a test club.
 OTHER_ACCESS = re.compile(r'secrets(\.SUPABASE_(TEST_)?(ACCESS_TOKEN|DB_PASSWORD)\b|\[format\()')
@@ -52,7 +55,7 @@ def problems(file: str, text: str) -> list[str]:
         if needs and re.search(rf'\b{JOB}\b', needs.group(1)):
             found.append(f'{name} waits for {JOB}')
         if name != JOB:
-            if DEMO_SECRET.search(job) and file != RESET:
+            if DEMO_SECRET.search(job) and file not in (RESET, CHECK):
                 found.append(f"{name} reads the demo project's secrets")
             continue
         if OTHER_ACCESS.search(job):
@@ -68,6 +71,14 @@ def problems(file: str, text: str) -> list[str]:
                 found.append(f'{JOB} runs before the test project took the migrations')
             if "needs.deploy-test.result == 'success'" not in job:
                 found.append(f'{JOB} runs when the test deploy failed')
+    if file == CHECK:
+        job = all_jobs.get('sign-in', '')
+        if OTHER_ACCESS.search(job):
+            found.append(f"{CHECK} reads another project's token or database password")
+        if '"$SUPABASE_PROJECT_ID" = "$LIVE_PROJECT_ID"' not in job or '"$SUPABASE_PROJECT_ID" = "$TEST_PROJECT_ID"' not in job:
+            found.append(f"{CHECK} doesn't refuse the live and test project ids")
+        if 'run: scripts/check-demo-sign-in.sh' not in job or len(re.findall(r'^\s+(- )?run:', job, re.M)) != 2:
+            found.append(f'{CHECK} does more than check its setup and sign in')
     if file in NEEDS_DEMO and JOB not in all_jobs:
         found.append(f'{file} has no {JOB} job')
     return found
@@ -145,6 +156,18 @@ expect(
 expect(
     'a function workflow without deploy-demo is caught',
     problems('game-stats-function.yml', GOOD.replace('deploy-demo:', 'deploy-other:')),
+    True,
+)
+
+CHECK_TEXT = (WORKFLOWS / CHECK).read_text(encoding='utf-8')
+expect(
+    'a demo check that falls back to the live token is caught',
+    problems(CHECK, CHECK_TEXT.replace('secrets.SUPABASE_DEMO_ACCESS_TOKEN }}', 'secrets.SUPABASE_DEMO_ACCESS_TOKEN || secrets.SUPABASE_ACCESS_TOKEN }}')),
+    True,
+)
+expect(
+    'a demo check that runs something else is caught',
+    problems(CHECK, CHECK_TEXT + '      - run: scripts/demo-club-logo.sh upload\n'),
     True,
 )
 
