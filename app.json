@@ -25,7 +25,8 @@
       },
       "predictiveBackGestureEnabled": false,
       "allowBackup": false,
-      "package": "au.pivt.firstpass.hq"
+      "package": "au.pivt.firstpass.hq",
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "output": "static",

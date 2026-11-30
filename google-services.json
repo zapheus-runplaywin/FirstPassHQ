@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "321748188226",
+    "project_id": "firstpass-hq",
+    "storage_bucket": "firstpass-hq.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:321748188226:android:53634d67ce286cf13341db",
+        "android_client_info": {
+          "package_name": "au.pivt.firstpass.hq"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDMCtwG3P6NMEq6j_xfWs45QIoE7uxvbaA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

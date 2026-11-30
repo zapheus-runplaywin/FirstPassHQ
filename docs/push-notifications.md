@@ -55,7 +55,9 @@ Apple Push Notifications service key". EAS keeps the key. To do it without build
    an Android app with the package name `au.pivt.firstpass.hq`.
 2. Download its `google-services.json`, put it in the repository root and add
    `"googleServicesFile": "./google-services.json"` under `android` in `app.json`. It holds public
-   identifiers only, so it can be committed.
+   identifiers only, so it can be committed. Done for FirstPass HQ on 30 November 2026 (Firebase
+   project `firstpass-hq`); `scripts/test-build-upload.py` checks the file is in the repository
+   and in every build's upload.
 3. In Firebase, open **Project settings > Service accounts**, click **Generate new private key** and
    keep the JSON file safe. Never commit it.
 4. Upload that key to EAS: `npx eas-cli@latest credentials`, then **Android > production > Google

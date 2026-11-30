@@ -12,7 +12,10 @@ Before a build, EAS copies the project folder to its build servers. When an
 - nothing a build reads is left out: app.json, eas.json, package.json,
   package-lock.json, tsconfig.json, .gitignore (it is part of the runtime
   version's fingerprint), scripts/check-build-settings.js (the build's first
-  step runs it) and everything under src/ and assets/;
+  step runs it), google-services.json (Android push notifications) and
+  everything under src/ and assets/;
+- the Firebase file app.json names (android.googleServicesFile) is in the
+  repository, or Android builds fail;
 - nothing in src/ or app.json loads a file from a folder that is left out;
 - what is left stays small, so the next large folder is noticed.
 
@@ -36,6 +39,9 @@ NEEDED_FILES = [
     'app.json', 'eas.json', 'package.json', 'package-lock.json', 'tsconfig.json', '.gitignore',
     # package.json's eas-build-pre-install script: without the file every build fails.
     'scripts/check-build-settings.js',
+    # Firebase's public settings for the Android app: Android push notifications
+    # (docs/push-notifications.md). Holds identifiers only, never the private key.
+    'google-services.json',
 ]
 NEEDED_FOLDERS = ['src/', 'assets/']
 # Folders no build uses. EAS warns above 150 MiB; the upload is about 10 MB.
@@ -120,6 +126,17 @@ def problems(gitignore: str, easignore: str, tracked: list[str]) -> list[str]:
     return found + size_problems(kept, MAX_UPLOAD_BYTES)
 
 
+def firebase_file_problems(app_json: str, tracked: list[str]) -> list[str]:
+    """The Firebase file app.json names must be in the repository."""
+    path = json.loads(app_json).get('expo', {}).get('android', {}).get('googleServicesFile')
+    if path is None:
+        return []
+    path = path.removeprefix('./')
+    if path not in tracked:
+        return [f'app.json names {path} for Android push notifications, but it is not in the repository']
+    return []
+
+
 def app_sources(tracked: list[str]) -> dict[str, str]:
     sources = {'app.json': (ROOT / 'app.json').read_text()}
     for path in tracked:
@@ -137,7 +154,11 @@ def main() -> int:
     easignore = EASIGNORE.read_text()
     tracked = git('ls-files')
 
-    found = problems(gitignore, easignore, tracked) + loads_from(LEFT_OUT_FOLDERS, app_sources(tracked))
+    found = (
+        problems(gitignore, easignore, tracked)
+        + loads_from(LEFT_OUT_FOLDERS, app_sources(tracked))
+        + firebase_file_problems((ROOT / 'app.json').read_text(), tracked)
+    )
     for problem in found:
         print(f'FAIL: {problem}')
         failures += 1
@@ -161,6 +182,7 @@ def main() -> int:
         'app.json left out': easignore + '*.json\n',
         '.gitignore left out': easignore + '.gitignore\n',
         "the build's settings check left out": easignore + '/scripts\n',
+        "the Firebase file left out": easignore + 'google-services.json\n',
     }
     for name, broken in cases.items():
         if rules(broken) == rules(easignore):
@@ -188,6 +210,18 @@ def main() -> int:
         failures += 1
     else:
         print('PASS: a docs folder inside src/ and a comment are not mistaken for docs/')
+
+    named = json.dumps({'expo': {'android': {'googleServicesFile': './google-services.json'}}})
+    if firebase_file_problems(named, [p for p in tracked if p != 'google-services.json']):
+        print('PASS: catches app.json naming a Firebase file that is not in the repository')
+    else:
+        print('FAIL: does not catch app.json naming a missing Firebase file')
+        failures += 1
+    if firebase_file_problems(named, tracked + ['google-services.json']):
+        print('FAIL: refuses a Firebase file that is in the repository')
+        failures += 1
+    else:
+        print('PASS: a Firebase file in the repository is fine')
 
     if size_problems(tracked[:50], 1):
         print('PASS: catches an upload over the size limit')
