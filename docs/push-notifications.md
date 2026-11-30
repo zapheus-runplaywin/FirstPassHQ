@@ -1,7 +1,9 @@
 # Push notifications
 
-Members get a push notification when something new appears on their to-do list on Today or a
-session plan is first shared with them, and admins get one for each new join request. Members turn to-do notifications off in **Your details**.
+Members get a push notification when something new appears on their to-do list on Today, a
+session plan is first shared with them, a message comes to them (or a copy of one sent to their
+child) or someone posts in one of their chat groups, and admins get one for each new join request.
+Members turn to-dos, messages and chat group posts off separately in **Your details**.
 
 ## How it works
 
@@ -23,7 +25,19 @@ session plan is first shared with them, and admins get one for each new join req
 - Each to-do is sent once (`push_todo_log`). The first time a member's list is checked, or when they
   turn notifications back on, what's already on it is noted and not sent.
 - `member_todos` mirrors `buildTodos` in `src/lib/todos.ts`. A new or changed to-do needs both, the
-  database side in a new migration.
+  database side in a new migration. `src/lib/__tests__/todo-push-parity.test.ts` fails when a
+  to-do key in `buildTodos` has no `todo_key` in any migration.
+- Messages (`20261130100000_message_push_notifications.sql`): every new copy of a message
+  (`message_recipients`) starts with `push_due` true. A `pg_cron` job (`send-message-pushes`, every
+  minute) runs `send_message_pushes`, which sends one notification per member for what's new and
+  clears `push_due`. It keeps the quiet hours, drops anything older than 13 hours, and skips a
+  copy that is read or archived, a post a coach removed, a post by someone the member blocked (not
+  a parent's copy), a group the member hid, a member whose switch is off, and anything
+  `is_message_recipient` wouldn't show them (`message_push_allowed` works this out as the member).
+  The text names the sender or group and, for a parent's copy, the child; never the message's
+  words. Android shows them in a **Messages** channel. Switches: `push_settings.messages` and
+  `push_settings.chat`, read with `my_notification_settings()` and set with
+  `set_message_notifications(kind, on)`.
 
 ## What has to be set up once
 
@@ -56,7 +70,7 @@ the database works out what to send.
 
 ## Checking it
 
-In the Supabase SQL editor, `select * from cron.job where jobname = 'send-todo-pushes';` shows the
-job, and `select * from cron.job_run_details order by start_time desc limit 5;` its last runs.
+In the Supabase SQL editor, `select * from cron.job where jobname in ('send-todo-pushes',
+'send-message-pushes');` shows the jobs, and `select * from cron.job_run_details order by start_time desc limit 5;` its last runs.
 `select * from net._http_response order by created desc limit 5;` shows Expo's replies, including
 any error about missing credentials.

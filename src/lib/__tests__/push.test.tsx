@@ -1,7 +1,7 @@
 /**
  * Push notifications (src/lib/push.ts): every approved member's phone
- * registers for to-do notifications with its club, unless they've turned
- * them off. Tapping one opens its screen, switching club first when it came
+ * registers for notifications with its club, unless they've turned every
+ * kind off (to-dos, messages and chat group posts). Tapping one opens its screen, switching club first when it came
  * from another club. The Your details switch saves the choice. Signing out
  * removes this phone's token, so it stops getting the club's notifications.
  */
@@ -10,7 +10,12 @@ import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { Platform } from 'react-native';
 
-import { unregisterForPush, usePushNotifications, useTodoNotifications } from '@/lib/push';
+import {
+  unregisterForPush,
+  useMessageNotifications,
+  usePushNotifications,
+  useTodoNotifications,
+} from '@/lib/push';
 import { supabase } from '@/lib/supabase';
 
 jest.mock('@/global.css', () => ({}));
@@ -43,8 +48,10 @@ const useAuth = jest.requireMock('@/lib/auth').useAuth as jest.Mock;
 const useClubChoice = jest.requireMock('@/lib/club-choice').useClubChoice as jest.Mock;
 const choose = jest.fn();
 
-/** The member's saved switch, as `my_push_settings` returns it. */
+/** The member's saved switches, as `my_push_settings` and `my_notification_settings` return them. */
 let todosOn: boolean | null = true;
+let messagesOn = true;
+let chatOn = true;
 
 /** Lets the registration's awaits finish. */
 async function flush() {
@@ -60,10 +67,15 @@ const response = (data: Record<string, unknown>) => ({
 beforeEach(() => {
   jest.clearAllMocks();
   todosOn = true;
+  messagesOn = true;
+  chatOn = true;
   rpc.mockImplementation(() => {
     const result = Promise.resolve({ data: null, error: null });
     return Object.assign(result, {
-      maybeSingle: async () => ({ data: todosOn === null ? null : { todos: todosOn }, error: null }),
+      maybeSingle: async () => ({
+        data: todosOn === null ? null : { todos: todosOn, messages: messagesOn, chat: chatOn },
+        error: null,
+      }),
     });
   });
   device.isDevice = true;
@@ -110,13 +122,43 @@ describe('registering', () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 
-  it('a member who turned to-do notifications off doesn’t register', async () => {
+  it('a member who turned every kind of notification off doesn’t register', async () => {
     todosOn = false;
+    messagesOn = false;
+    chatOn = false;
     await renderHook(() => usePushNotifications(true));
     await flush();
-    expect(rpc).toHaveBeenCalledWith('my_push_settings');
+    expect(rpc).toHaveBeenCalledWith('my_notification_settings');
     expect(N.getPermissionsAsync).not.toHaveBeenCalled();
     expect(rpc).not.toHaveBeenCalledWith('register_push_device', expect.anything());
+  });
+
+  it.each([
+    ['messages only', { todos: false, messages: true, chat: false }],
+    ['chat group posts only', { todos: false, messages: false, chat: true }],
+    ['to-dos only', { todos: true, messages: false, chat: false }],
+  ])('a member with %s on still registers', async (_, on) => {
+    todosOn = on.todos;
+    messagesOn = on.messages;
+    chatOn = on.chat;
+    await renderHook(() => usePushNotifications(true));
+    await flush();
+    expect(rpc).toHaveBeenCalledWith('register_push_device', expect.objectContaining({ p_club: 'THUNDER' }));
+  });
+
+  it('makes a Messages channel on Android', async () => {
+    const os = Platform.OS;
+    Platform.OS = 'android';
+    try {
+      await renderHook(() => usePushNotifications(true));
+      await flush();
+      expect(N.setNotificationChannelAsync).toHaveBeenCalledWith(
+        'messages',
+        expect.objectContaining({ name: 'Messages' }),
+      );
+    } finally {
+      Platform.OS = os;
+    }
   });
 
   it('asks for permission first, and registers nothing when refused', async () => {
@@ -260,6 +302,49 @@ describe('the Your details switch', () => {
     rpc.mockImplementationOnce(async () => ({ data: null, error: new Error('offline') }));
     await expect(result.current.save(false)).rejects.toThrow('offline');
     expect(result.current.on).toBe(true);
+  });
+});
+
+describe('the Messages and Chat group posts switches', () => {
+  it('start with the saved choices, on when nothing is saved', async () => {
+    todosOn = null;
+    const { result } = await renderHook(() => useMessageNotifications());
+    await act(flush);
+    expect(result.current.settings).toEqual({ messages: true, chat: true });
+  });
+
+  it('show what was saved', async () => {
+    chatOn = false;
+    const { result } = await renderHook(() => useMessageNotifications());
+    await act(flush);
+    expect(result.current.settings).toEqual({ messages: true, chat: false });
+  });
+
+  it('turning one off saves that kind only, without registering', async () => {
+    const { result } = await renderHook(() => useMessageNotifications());
+    await act(flush);
+    await act(() => result.current.save('chat', false));
+    expect(rpc).toHaveBeenCalledWith('set_message_notifications', { p_kind: 'chat', p_on: false });
+    expect(result.current.settings).toEqual({ messages: true, chat: false });
+    expect(rpc).not.toHaveBeenCalledWith('register_push_device', expect.anything());
+  });
+
+  it('turning one on registers this phone again', async () => {
+    messagesOn = false;
+    const { result } = await renderHook(() => useMessageNotifications());
+    await act(flush);
+    await act(() => result.current.save('messages', true));
+    expect(rpc).toHaveBeenCalledWith('set_message_notifications', { p_kind: 'messages', p_on: true });
+    expect(rpc).toHaveBeenCalledWith('register_push_device', expect.objectContaining({ p_club: 'THUNDER' }));
+    expect(result.current.settings?.messages).toBe(true);
+  });
+
+  it('a failed save keeps the switch as it was', async () => {
+    const { result } = await renderHook(() => useMessageNotifications());
+    await act(flush);
+    rpc.mockImplementationOnce(async () => ({ data: null, error: new Error('offline') }));
+    await expect(result.current.save('messages', false)).rejects.toThrow('offline');
+    expect(result.current.settings?.messages).toBe(true);
   });
 });
 

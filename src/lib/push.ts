@@ -13,6 +13,10 @@ import { supabase } from '@/lib/supabase';
 /** Android groups notifications into channels people can mute separately. */
 const TODOS_CHANNEL = 'todos';
 const JOIN_REQUESTS_CHANNEL = 'join-requests';
+const MESSAGES_CHANNEL = 'messages';
+
+/** The member's three notification switches, as `my_notification_settings` returns them. */
+export type NotificationSettings = { todos: boolean; messages: boolean; chat: boolean };
 
 // Show notifications that arrive while the app is open, too.
 Notifications.setNotificationHandler({
@@ -34,8 +38,8 @@ let waitingHref: { club: string; href: string } | null = null;
 const handled = new Set<string>();
 
 /**
- * Registers this phone for to-do notifications while an approved member who
- * hasn't turned them off is signed in, and opens the right club and screen
+ * Registers this phone for notifications while an approved member is signed
+ * in who hasn't turned every kind off (to-dos, messages, chat group posts), and opens the right club and screen
  * when one is tapped. Screens open once the app has loaded (`ready`).
  */
 export function usePushNotifications(ready: boolean) {
@@ -47,8 +51,10 @@ export function usePushNotifications(ready: boolean) {
   useEffect(() => {
     if (!approved || !canGetPush) return;
     (async () => {
-      const { data } = await supabase.rpc('my_push_settings').maybeSingle<{ todos: boolean }>();
-      if (data?.todos === false) return;
+      const { data } = await supabase
+        .rpc('my_notification_settings')
+        .maybeSingle<NotificationSettings>();
+      if (data && !data.todos && !data.messages && !data.chat) return;
       await registerForPush(clubCode);
     })().catch((error) => console.warn('Push registration failed', error));
   }, [approved, clubCode]);
@@ -133,6 +139,43 @@ export function useTodoNotifications() {
   return { on, permission, save };
 }
 
+/** A message or chat group notification switch. */
+export type MessageNotificationKind = 'messages' | 'chat';
+
+/**
+ * The member's message and chat group notification switches, saved with their
+ * club. Both are on until changed. Turning one on registers this phone again,
+ * in case every kind was off before.
+ */
+export function useMessageNotifications() {
+  const { club } = useClubChoice();
+  const [settings, setSettings] = useState<Record<MessageNotificationKind, boolean> | null>(null);
+
+  useEffect(() => {
+    supabase
+      .rpc('my_notification_settings')
+      .maybeSingle<NotificationSettings>()
+      .then(({ data }) =>
+        setSettings({ messages: data?.messages ?? true, chat: data?.chat ?? true }),
+      );
+  }, []);
+
+  const save = useCallback(
+    async (kind: MessageNotificationKind, next: boolean) => {
+      const { error } = await supabase.rpc('set_message_notifications', {
+        p_kind: kind,
+        p_on: next,
+      });
+      if (error) throw error;
+      setSettings((current) => ({ messages: true, chat: true, ...current, [kind]: next }));
+      if (next && canGetPush) await registerForPush(club?.code ?? null);
+    },
+    [club],
+  );
+
+  return { settings, save };
+}
+
 /** Opens this app's page in the phone's settings, where notifications are allowed. */
 export function openNotificationSettings() {
   Linking.openSettings().catch(() => {});
@@ -152,6 +195,14 @@ async function registerForPush(clubCode: string | null): Promise<PushPermission>
     await Notifications.setNotificationChannelAsync(TODOS_CHANNEL, {
       name: 'To-dos',
       description: 'New things on your to-do list',
+      // SDK 58 builds this enum in a way eslint-plugin-import can't read; it's exported.
+      // eslint-disable-next-line import/namespace
+      importance: Notifications.AndroidImportance.HIGH,
+      lightColor: Colors.accent,
+    });
+    await Notifications.setNotificationChannelAsync(MESSAGES_CHANNEL, {
+      name: 'Messages',
+      description: 'New messages, and posts in your chat groups',
       // SDK 58 builds this enum in a way eslint-plugin-import can't read; it's exported.
       // eslint-disable-next-line import/namespace
       importance: Notifications.AndroidImportance.HIGH,

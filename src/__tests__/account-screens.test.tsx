@@ -37,6 +37,7 @@ import {
   openScreen,
   personas,
   resetClub,
+  setClubFeatures,
   settle,
   type BackendOptions,
   type QueryInfo,
@@ -50,6 +51,7 @@ jest.mock('@/constants/club', () => jest.requireActual('./helpers/harness').cons
 jest.mock('@/lib/push', () => ({
   usePushNotifications: jest.fn(),
   useTodoNotifications: jest.fn(() => ({ on: true, permission: 'granted', save: jest.fn() })),
+  useMessageNotifications: jest.fn(() => ({ settings: { messages: true, chat: true }, save: jest.fn() })),
   openNotificationSettings: jest.fn(),
   unregisterForPush: jest.fn(async () => {}),
 }));
@@ -848,5 +850,103 @@ describe('adding and changing a task', () => {
     await openScreen('athlete', { 'tasks/[id]': EditTaskScreen }, '/tasks/gone', {}, { tableHandlers: { personal_tasks: t.handler } });
     expect(screen.getByText('This task has been deleted.')).toBeTruthy();
     expect(screen.queryByText('Save')).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Notification switches in Your details
+
+describe('notification switches', () => {
+  const push = jest.requireMock('@/lib/push') as {
+    useTodoNotifications: jest.Mock;
+    useMessageNotifications: jest.Mock;
+  };
+  const saveMessages = jest.fn(async () => {});
+  const saveTodos = jest.fn(async () => {});
+
+  beforeEach(() => {
+    saveMessages.mockClear();
+    saveTodos.mockClear();
+    push.useTodoNotifications.mockReturnValue({ on: true, permission: 'granted', save: saveTodos });
+    push.useMessageNotifications.mockReturnValue({
+      settings: { messages: true, chat: true },
+      save: saveMessages,
+    });
+  });
+
+  async function open(who: Who) {
+    await openScreen(who, { 'my-details': MyDetailsScreen }, '/my-details');
+  }
+
+  it.each<[string, Who]>([
+    ['athlete', 'athlete'],
+    ['under-18 athlete', 'minorAthlete'],
+    ['guardian', 'guardian'],
+    ['coach', 'coach'],
+    ['admin', 'admin'],
+  ])('gives a %s switches for to-dos and messages, saying no words are shown', async (_l, who) => {
+    await open(who);
+    expect(screen.getByLabelText('To-do notifications')).toBeTruthy();
+    expect(screen.getByLabelText('Messages')).toBeTruthy();
+    expect(screen.getByText(/It says who it’s from, never what it says\./)).toBeTruthy();
+    expect(screen.getByText(/None are sent between 8 pm and 7 am club time/)).toBeTruthy();
+  });
+
+  it('has no chat group switch while the club doesn’t use chat groups', async () => {
+    await open('coach');
+    expect(screen.queryByLabelText('Chat group posts')).toBeNull();
+  });
+
+  it('has one once chat groups are on', async () => {
+    setClubFeatures({ chatGroups: true });
+    await open('coach');
+    expect(screen.getByLabelText('Chat group posts')).toBeTruthy();
+  });
+
+  it('has no message switch while Messages is off', async () => {
+    setClubFeatures({ messages: false });
+    await open('athlete');
+    expect(screen.queryByLabelText('Messages')).toBeNull();
+    expect(screen.getByLabelText('To-do notifications')).toBeTruthy();
+  });
+
+  it('saves the Messages switch on its own', async () => {
+    await open('guardian');
+    await fireEvent(screen.getByLabelText('Messages'), 'valueChange', false);
+    await settle();
+    expect(saveMessages).toHaveBeenCalledWith('messages', false);
+    expect(saveTodos).not.toHaveBeenCalled();
+  });
+
+  it('saves the chat group switch on its own', async () => {
+    setClubFeatures({ chatGroups: true });
+    await open('coach');
+    await fireEvent(screen.getByLabelText('Chat group posts'), 'valueChange', false);
+    await settle();
+    expect(saveMessages).toHaveBeenCalledWith('chat', false);
+  });
+
+  it('shows why a save failed', async () => {
+    saveMessages.mockRejectedValueOnce(new Error('Couldn’t reach the club'));
+    await open('athlete');
+    await fireEvent(screen.getByLabelText('Messages'), 'valueChange', false);
+    await settle();
+    expect(screen.getByText('Couldn’t reach the club')).toBeTruthy();
+  });
+
+  it('points to phone settings when the phone blocks notifications and any kind is on', async () => {
+    push.useTodoNotifications.mockReturnValue({ on: false, permission: 'denied', save: saveTodos });
+    await open('athlete');
+    expect(screen.getByText('Open phone settings')).toBeTruthy();
+  });
+
+  it('says nothing about phone settings when every kind is off', async () => {
+    push.useTodoNotifications.mockReturnValue({ on: false, permission: 'denied', save: saveTodos });
+    push.useMessageNotifications.mockReturnValue({
+      settings: { messages: false, chat: false },
+      save: saveMessages,
+    });
+    await open('athlete');
+    expect(screen.queryByText('Open phone settings')).toBeNull();
   });
 });
