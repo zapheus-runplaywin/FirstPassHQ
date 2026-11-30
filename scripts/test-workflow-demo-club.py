@@ -6,11 +6,12 @@ of its own since 30 November 2026.
 For every workflow it checks that:
 - only a job named deploy-demo, or the Reset demo club workflow, reads the
   demo project's secrets (SUPABASE_DEMO_...);
-- a deploy-demo job refuses the live and test project ids, reads no other
-  project's token or database password, and no other job waits for it, so a
-  paused demo project never holds up the live club;
+- a deploy-demo job refuses the live and test project ids and reads no other
+  project's token or database password;
 - Deploy migrations runs deploy-demo only after the test project took the
-  migrations, and Deploy game stats function and Deploy calendar feed function
+  migrations, and the live deploy only after deploy-demo did, so with no test
+  project a migration is tried on the demo project first; in the function
+  workflows nothing waits for deploy-demo; and Deploy game stats function and Deploy calendar feed function
   deploy to the demo project too;
 - Check demo club (twice a week, with Matt's yes on 30 November 2026) only
   checks its setup and signs in, with the demo project's secrets alone.
@@ -52,7 +53,11 @@ def problems(file: str, text: str) -> list[str]:
     all_jobs = jobs(text)
     for name, job in all_jobs.items():
         needs = re.search(r'^    needs:\s*(.+)$', job, re.M)
-        if needs and re.search(rf'\b{JOB}\b', needs.group(1)):
+        waits = bool(needs and re.search(rf'\b{JOB}\b', needs.group(1)))
+        if file == 'deploy-migrations.yml' and name == 'deploy':
+            if not waits or f"needs.{JOB}.result == 'success'" not in job:
+                found.append(f'the live deploy goes ahead without {JOB}')
+        elif waits:
             found.append(f'{name} waits for {JOB}')
         if name != JOB:
             if DEMO_SECRET.search(job) and file not in (RESET, CHECK):
@@ -115,7 +120,8 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_DEMO_ACCESS_TOKEN }}
           SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_DEMO_PROJECT_ID }}
   deploy:
-    needs: [approve-data-loss, deploy-test]
+    needs: [approve-data-loss, deploy-test, deploy-demo]
+    if: ${{ !cancelled() && needs.deploy-test.result == 'success' && needs.deploy-demo.result == 'success' }}
     steps:
       - env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -124,8 +130,18 @@ F = 'deploy-migrations.yml'
 
 expect('a workflow with a well-kept deploy-demo job passes', problems(F, GOOD), False)
 expect(
-    'a live deploy that waits for the demo project is caught',
-    problems(F, GOOD.replace('  deploy:\n    needs: [approve-data-loss, deploy-test]', '  deploy:\n    needs: [approve-data-loss, deploy-test, deploy-demo]')),
+    "a live deploy that doesn't wait for the demo project is caught",
+    problems(F, GOOD.replace('needs: [approve-data-loss, deploy-test, deploy-demo]', 'needs: [approve-data-loss, deploy-test]')),
+    True,
+)
+expect(
+    'a live deploy that goes ahead when the demo deploy failed is caught',
+    problems(F, GOOD.replace(" && needs.deploy-demo.result == 'success'", '')),
+    True,
+)
+expect(
+    'a function deploy that waits for the demo project is caught',
+    problems('game-stats-function.yml', GOOD.replace('  deploy:\n', '  deploy-live:\n')),
     True,
 )
 expect(

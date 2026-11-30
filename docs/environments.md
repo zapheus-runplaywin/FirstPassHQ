@@ -233,8 +233,8 @@ the demo accounts left behind there can't sign in once the test project's Email 
 and nothing reads them. The demo project's secrets are `SUPABASE_DEMO_PROJECT_ID`,
 `SUPABASE_DEMO_DB_PASSWORD` and `SUPABASE_DEMO_ACCESS_TOKEN` (a token from the demo account,
 since the live token can't reach it). **Deploy migrations** gives it each new migration after the
-test project, and the live deploy never waits for it; **Deploy game stats function** and **Deploy
-calendar feed function** deploy to it too. No other function is needed there: the demo club has no
+test project and before the live one, so a migration that fails on the demo project never reaches
+live; **Deploy game stats function** and **Deploy calendar feed function** deploy to it too. No other function is needed there: the demo club has no
 PlayHQ link, no Apple sign-in and no nightly purge.
 
 The accounts are `<name>@demo.firstpass.example`, listed with what each one is for in
@@ -271,7 +271,7 @@ feature is off.
    usually `preview` and `production`. A build without them has no demo club. Installed apps keep
    the old address until a new build, or an update (**OTA update**) made after the change.
 7. Once the phones show the demo club from its new project, turn **Email** off again in the test
-   project.
+   project, or delete it ([Removing the test project](#removing-the-test-project)).
 
 Free projects pause after a week with nobody using them. **Check demo club** signs in as
 `admin@` every Monday and Thursday morning (Perth), which keeps the project awake; a red run
@@ -299,6 +299,33 @@ only when the channel's EAS environment has it, and refuses one pointing at the 
 A build stops before it starts (`scripts/check-build-settings.js`) when only one of the two
 variables is set, when the key is a secret or `service_role` key, or when the demo club is the
 live club's own project.
+
+## Removing the test project
+
+Matt decided on 30 November 2026 to delete the test project and keep only the live one (moving it
+to a paid Supabase account). The demo project then takes the test project's place as the first
+stop for migrations: it holds sample people only, and **Deploy migrations** stops before the live
+database when a migration fails there. Do these first, in this order, so nothing breaks:
+
+1. Set up the demo project and run **Reset demo club** green ([The demo club](#the-demo-club),
+   steps 1 to 5).
+2. Point the EAS `EXPO_PUBLIC_DEMO_CLUB_URL` and `EXPO_PUBLIC_DEMO_CLUB_ANON_KEY` at the demo
+   project, then make a new build or run **OTA update**. Until then installed apps open `DEMO` on
+   the test project, which stops working the moment it's deleted.
+3. Delete the repository secrets `SUPABASE_TEST_PROJECT_ID`, `SUPABASE_TEST_DB_PASSWORD` and
+   `SUPABASE_TEST_ACCESS_TOKEN`. Without them every workflow skips the test project with a note;
+   with them left pointing at a deleted project, **Deploy migrations** fails at the test step and
+   never reaches live.
+4. Delete the test project in the Supabase dashboard, and remove its
+   `https://<test-ref>.supabase.co/auth/v1/callback` from the Google OAuth client.
+5. Your computer's `.env` pointed Expo Go at the test project. Never point it at the live
+   project. Point it at the demo project instead (and turn Google on there, with the same client,
+   adding the demo project's callback to the Google client), or try changes in a preview build.
+
+Moving the live project to a paid account: use **Transfer project** (Project Settings > General)
+into the paid organisation. The project keeps its address, keys and data, so no secret, EAS
+variable or app changes, unless the paid organisation belongs to another Supabase login, in which
+case replace `SUPABASE_ACCESS_TOKEN` with a token from that login.
 
 ## Trying a feature as another role
 
