@@ -317,13 +317,13 @@ tablet](#using-hq-on-a-tablet).
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 968**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 989**, and so do Find your club, the sign-in screen and the foot of
 the **Me** tab (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 968** is the build of the club's app code. It matches the "build 968" on the guides and
+- **Build 989** is the build of the club's app code. It matches the "build 989" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -2712,7 +2712,7 @@ shows as read. Nobody else reads your messages, admins included, unless an admin
 Safety Officer or Complaints Manager read them for a concern.
 
 <img src="user-guide/new-message-coach.png" width="210" alt="New message">
-<img src="user-guide/messages-sent.png" width="210" alt="Sent messages, each with a bar and a count of how many have read it">
+<img src="user-guide/messages-sent.png" width="210" alt="The Inbox showing only Sent: each message with a bar and a count of how many have read it">
 <img src="user-guide/read-receipts.png" width="210" alt="Read receipts for one message: Not read yet first, then Read with times">
 
 #### Asking a question
