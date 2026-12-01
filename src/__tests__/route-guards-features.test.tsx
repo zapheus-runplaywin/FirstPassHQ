@@ -49,7 +49,11 @@ const FEATURE_ROUTES: FeatureCase[] = [
     // event/edit also needs Squad and team events, which starts off: its own row, and the test below.
     routes: ['(tabs)/calendar', 'event/[id]', 'event/edit', 'admin/calendars', 'admin/event-suggestions'],
   },
-  { feature: 'messages', routes: ['(tabs)/messages', 'messages/new', 'messages/[id]'] },
+  {
+    feature: 'messages',
+    // Club setup > Chat groups is where chat groups are turned on, so it needs only Messages.
+    routes: ['(tabs)/messages', 'messages/new', 'messages/[id]', 'admin/chat-groups/index'],
+  },
   {
     feature: 'surveys',
     routes: ['surveys/index', 'surveys/new', 'surveys/[id]', 'surveys/results'],
@@ -135,7 +139,6 @@ const FEATURE_ROUTES: FeatureCase[] = [
       'messages/group/[id]',
       'messages/blocked',
       'concerns/blocks',
-      'admin/chat-groups/index',
       'admin/chat-groups/edit',
     ],
   },
@@ -230,6 +233,18 @@ describe.each(FEATURE_ROUTES)('the $feature switch', ({ feature, routes, offByDe
     setClubFeatures({});
     if (offByDefault) await expectTurnedAway(openerOf(routes[0]), routes[0], '(tabs)/index');
     else await expectReaches(openerOf(routes[0]), routes[0]);
+  });
+});
+
+describe('Club setup › Chat groups', () => {
+  it('opens for an admin while chat groups are off, since that’s where they’re turned on', async () => {
+    setClubFeatures({ chatGroups: false });
+    await expectReaches('admin', 'admin/chat-groups/index');
+  });
+
+  it('is closed to everyone but admins', async () => {
+    setClubFeatures({ chatGroups: true });
+    await expectTurnedAway('coach', 'admin/chat-groups/index', '(tabs)/index');
   });
 });
 

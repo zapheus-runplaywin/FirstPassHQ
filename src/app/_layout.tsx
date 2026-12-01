@@ -375,9 +375,12 @@ function RootStack() {
             <Stack.Protected guard={features.messages}>
               <Stack.Screen name="admin/captains" options={{ title: 'Club captains' }} />
             </Stack.Protected>
-            <Stack.Protected guard={features.messages && features.chatGroups}>
+            <Stack.Protected guard={features.messages}>
+              {/* Where Chat groups is turned on, so it opens while they're off. */}
               <Stack.Screen name="admin/chat-groups/index" options={{ title: 'Chat groups' }} />
-              <Stack.Screen name="admin/chat-groups/edit" options={{ title: 'Chat group' }} />
+              <Stack.Protected guard={features.chatGroups}>
+                <Stack.Screen name="admin/chat-groups/edit" options={{ title: 'Chat group' }} />
+              </Stack.Protected>
             </Stack.Protected>
             <Stack.Screen name="admin/reports/under-18s" options={{ title: 'Under 18s' }} />
             <Stack.Protected guard={features.calendar}>

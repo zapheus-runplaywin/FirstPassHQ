@@ -6,7 +6,7 @@ import { isHexColour } from '@/constants/theme';
  * react (supabase/migrations/20261201200000_chat_reactions.sql); these are the
  * words and sums the screens use.
  *
- * Two club switches, under Chat groups in Club features: reactions on (off
+ * Two club switches, in Club setup > Chat groups: reactions on (off
  * until an admin turns it on), and whether to leave them out of groups with a
  * member under 18 (left out until an admin chooses otherwise). Parents and
  * guardians are adults and never count as a child in a group. Members under
@@ -228,11 +228,11 @@ export function reactionStatusNote(status: ReactionStatus | null): string | null
 /** How to react, under "About this group". */
 export const HOW_TO_REACT = 'To react to a post, press and hold it.';
 
-/** The Reactions switch in Club features. */
+/** The Reactions switch in Club setup > Chat groups. */
 export const REACTIONS_DETAIL =
   'Members react to posts with one of seven emoji: 👍 👎 ❤️ 😂 😮 👏 🔥, plus the club’s own if you choose one. The heart is the coloured heart nearest the club’s Hero colour, or red. One each per post, no written replies. Turning it off hides reactions and deletes none.';
 
-/** The club reaction picker in Club features. */
+/** The club reaction picker in Club setup > Chat groups. */
 export const CLUB_REACTION_DETAIL =
   'An extra reaction of the club’s own, shown first, such as a lightning bolt for a club called Thunder.';
 

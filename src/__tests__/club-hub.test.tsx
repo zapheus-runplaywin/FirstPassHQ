@@ -255,7 +255,8 @@ const LINKS: AdminLink[] = [
   { title: 'Club options', area: 'Club setup', route: 'admin/club/options' },
   { title: 'Club brand', area: 'Club setup', route: 'admin/club/brand' },
   { title: 'Calendars', area: 'Club setup', route: 'admin/calendars', needs: ['calendar'] },
-  { title: 'Chat groups', area: 'Club setup', route: 'admin/chat-groups/index', needs: ['chatGroups'] },
+  // Where chat groups are turned on, so it shows with Messages alone.
+  { title: 'Chat groups', area: 'Club setup', route: 'admin/chat-groups/index', needs: ['messages'] },
   { title: 'Absence reasons', area: 'Club setup', route: 'admin/absence-reasons', needs: ['attendance'] },
   { title: 'Record keeping', area: 'Club setup', route: 'admin/club/records' },
   { title: 'Club password', area: 'Club setup', route: 'admin/club-password' },
@@ -303,8 +304,7 @@ describe('every link an admin has', () => {
 
   describe.each(LINKS.filter((l) => l.needs))('$title', ({ title, area, needs }) => {
     it.each(needs!)('shows while only %s is on', async (feature) => {
-      // Chat groups sit inside Messages.
-      const on = feature === 'chatGroups' ? { messages: true, chatGroups: true } : { [feature]: true };
+      const on = { [feature]: true };
       setClubFeatures({ ...EVERYTHING_OFF, ...on });
       await openClub('admin');
       // With little switched on, an area may hold one thing and show it as itself.

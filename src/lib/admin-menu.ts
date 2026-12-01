@@ -182,15 +182,17 @@ export function adminMenuItems({ features, squads, membersDetail }: MenuOptions)
       short: 'captains',
       keywords: [],
     },
-    features.messages &&
-      features.chatGroups && {
-        title: 'Chat groups',
-        detail: 'Set up chat groups for roles, squads and teams, or named people',
-        href: '/admin/chat-groups',
-        icon: 'message-square',
-        short: 'chat groups',
-        keywords: ['posts'],
-      },
+    // Shown while Chat groups is off too: it's where they're turned on (Matt, 1 December 2026).
+    features.messages && {
+      title: 'Chat groups',
+      detail: features.chatGroups
+        ? 'Set up chat groups for roles, squads and teams, or named people, and reactions'
+        : 'Turn on chat groups, and reactions in them',
+      href: '/admin/chat-groups',
+      icon: 'message-square',
+      short: 'chat groups',
+      keywords: ['posts', 'reactions', 'emoji'],
+    },
     features.awards && {
       title: 'Awards',
       detail: 'Create award votes, see results and copy annual awards',

@@ -16,6 +16,7 @@
 import { fireEvent, screen, within } from 'expo-router/testing-library';
 import * as DocumentPicker from 'expo-document-picker';
 
+import AdminChatGroupsScreen from '@/app/admin/chat-groups/index';
 import ClubBrandScreen from '@/app/admin/club/brand';
 import ClubFeaturesScreen from '@/app/admin/club/features';
 import ClubOptionsScreen from '@/app/admin/club/options';
@@ -23,6 +24,7 @@ import RecordKeepingScreen from '@/app/admin/club/records';
 import { RecordRetention } from '@/components/record-retention';
 import { Screen } from '@/components/screen';
 import { NOT_LOADED_ERROR } from '@/lib/club-settings';
+import { SAVES_AS_YOU_GO } from '@/lib/feature-settings';
 import { supabase } from '@/lib/supabase';
 
 import { openScreen, settle, TODAY } from './helpers/harness';
@@ -105,12 +107,21 @@ const PAGES = {
   features: ClubFeaturesScreen,
   options: ClubOptionsScreen,
   records: RecordKeepingScreen,
+  /** Club setup > Chat groups, where chat groups and reactions are switched. */
+  chats: AdminChatGroupsScreen,
 };
 type Page = keyof typeof PAGES;
+const ROUTE: Record<Page, string> = {
+  brand: 'admin/club/brand',
+  features: 'admin/club/features',
+  options: 'admin/club/options',
+  records: 'admin/club/records',
+  chats: 'admin/chat-groups/index',
+};
 
-const SAVE_BUTTON: Record<Exclude<Page, 'records'>, string> = {
+/** Pages with a Save button. Club features and Chat groups save each change as it's made. */
+const SAVE_BUTTON: Partial<Record<Page, string>> = {
   brand: 'Save club brand',
-  features: 'Save club features',
   options: 'Save club options',
 };
 
@@ -125,8 +136,8 @@ async function openClub(
   openPage = page;
   await openScreen(
     'admin',
-    { [`admin/club/${page}`]: PAGES[page] },
-    `/admin/club/${page}`,
+    { [ROUTE[page]]: PAGES[page] },
+    `/${ROUTE[page].replace(/\/index$/, '')}`,
     tables,
     { rpcs: { physios_get_club_messages: false, admins_can_be_athletes: false, ...RETENTION_RPCS, ...rpcs }, rpcErrors },
   );
@@ -134,11 +145,15 @@ async function openClub(
 
 /** Presses the open page's save button. */
 async function save() {
-  await fireEvent.press(screen.getByText(SAVE_BUTTON[openPage as Exclude<Page, 'records'>]));
+  await fireEvent.press(screen.getByText(SAVE_BUTTON[openPage]!));
   await settle();
 }
 
 const savedProfile = () => callsTo('admin_update_club_profile');
+/** The features the last save sent. */
+const lastFeatures = () => savedProfile().at(-1)?.p_features;
+/** Whether a switch can't be changed. */
+const switchDisabled = (label: string) => screen.getByLabelText(label).props.disabled === true;
 
 /** A club with its own look, some switches changed, and no squads. */
 const CUSTOM_CLUB = {
@@ -178,7 +193,7 @@ describe('each settings page', () => {
     for (const label of hidden) expect(has(label)).toBe(false);
   });
 
-  it.each(['brand', 'features', 'options'] as Page[])(
+  it.each(['brand', 'options'] as Page[])(
     '%s sends back everything it doesn’t change exactly as saved',
     async (page) => {
       setSavedClub(CUSTOM_CLUB);
@@ -188,7 +203,27 @@ describe('each settings page', () => {
     },
   );
 
-  it.each(['brand', 'features', 'options'] as Page[])(
+  it.each([
+    ['features', 'Injuries', false, { injuries: false }],
+    ['chats', 'Chat groups', true, { chatGroups: true }],
+  ] as [Page, string, boolean, Record<string, boolean>][])(
+    '%s saves a switch the moment it changes, sending everything else exactly as saved',
+    async (page, label, on, change) => {
+      setSavedClub(CUSTOM_CLUB);
+      await openClub(page);
+      expect(screen.getByText(SAVES_AS_YOU_GO)).toBeTruthy();
+      expect(screen.queryByText(/^Save club/)).toBeNull();
+      await flip(label, on);
+      await settle();
+      expect(savedProfile()).toEqual([
+        { ...CUSTOM_SAVED, p_features: { ...CUSTOM_SAVED.p_features, ...change } },
+      ]);
+      expect(screen.getByText(/^Saved\./)).toBeTruthy();
+      expect(clubReload).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it.each(['brand', 'features', 'options', 'chats'] as Page[])(
     '%s loads the latest saved settings before filling the form',
     async (page) => {
       await openClub(page);
@@ -199,21 +234,39 @@ describe('each settings page', () => {
   // Every save sends the name, colours and logo as well, so a page that saved
   // without the latest of them could wipe the club's logo (the demo club's
   // pumpkin, 26 November 2026).
-  it.each(['brand', 'features', 'options'] as Page[])(
+  it.each(['brand', 'options'] as Page[])(
     '%s can’t save when the club’s settings didn’t load, and says why',
     async (page) => {
       setSavedClub(CUSTOM_CLUB);
       clubReload.mockResolvedValueOnce(false as never);
       await openClub(page);
       expect(screen.getByText(NOT_LOADED_ERROR)).toBeTruthy();
-      expect(isDisabled(SAVE_BUTTON[page as Exclude<Page, 'records'>])).toBe(true);
+      expect(isDisabled(SAVE_BUTTON[page]!)).toBe(true);
       await save();
       expect(savedProfile()).toEqual([]);
       expect(screen.queryByText(/^Saved\./)).toBeNull();
     },
   );
 
-  it.each(['brand', 'features', 'options'] as Page[])(
+  it.each([
+    ['features', 'Injuries', false],
+    ['chats', 'Chat groups', true],
+  ] as [Page, string, boolean][])(
+    '%s can’t change a switch when the club’s settings didn’t load, and says why',
+    async (page, label, on) => {
+      setSavedClub(CUSTOM_CLUB);
+      clubReload.mockResolvedValueOnce(false as never);
+      await openClub(page);
+      expect(screen.getByText(NOT_LOADED_ERROR)).toBeTruthy();
+      expect(switchDisabled(label)).toBe(true);
+      await flip(label, on);
+      await settle();
+      expect(savedProfile()).toEqual([]);
+      expect(screen.queryByText(/^Saved\./)).toBeNull();
+    },
+  );
+
+  it.each(['brand', 'options'] as Page[])(
     '%s can’t save while the club’s settings are still loading',
     async (page) => {
       setSavedClub(CUSTOM_CLUB);
@@ -222,14 +275,39 @@ describe('each settings page', () => {
         () => new Promise<boolean>((resolve) => (finish = resolve)) as never,
       );
       await openClub(page);
-      expect(isDisabled(SAVE_BUTTON[page as Exclude<Page, 'records'>])).toBe(true);
+      expect(isDisabled(SAVE_BUTTON[page]!)).toBe(true);
       await save();
       expect(savedProfile()).toEqual([]);
       finish(true);
       await settle();
-      expect(isDisabled(SAVE_BUTTON[page as Exclude<Page, 'records'>])).toBe(false);
+      expect(isDisabled(SAVE_BUTTON[page]!)).toBe(false);
       await save();
       expect(savedProfile()).toEqual([CUSTOM_SAVED]);
+    },
+  );
+
+  it.each([
+    ['features', 'Injuries', false, { injuries: false }],
+    ['chats', 'Chat groups', true, { chatGroups: true }],
+  ] as [Page, string, boolean, Record<string, boolean>][])(
+    '%s can’t change a switch while the club’s settings are still loading',
+    async (page, label, on, change) => {
+      setSavedClub(CUSTOM_CLUB);
+      let finish: (ok: boolean) => void = () => {};
+      clubReload.mockImplementationOnce(
+        () => new Promise<boolean>((resolve) => (finish = resolve)) as never,
+      );
+      await openClub(page);
+      expect(switchDisabled(label)).toBe(true);
+      await flip(label, on);
+      await settle();
+      expect(savedProfile()).toEqual([]);
+      finish(true);
+      await settle();
+      expect(switchDisabled(label)).toBe(false);
+      await flip(label, on);
+      await settle();
+      expect(lastFeatures()).toEqual({ ...CUSTOM_SAVED.p_features, ...change });
     },
   );
 
@@ -240,8 +318,8 @@ describe('each settings page', () => {
     expect(rpcNames()).not.toContain('admin_set_physios_get_club_messages');
 
     rpc().mockClear();
-    await openClub('features');
-    await save();
+    await openClub('features', {}, {}, TEAMS);
+    await choose('Injuries', 'Pilot teams only');
     expect(rpcNames()).toContain('admin_set_pilot');
     expect(rpcNames()).not.toContain('admin_set_physios_get_club_messages');
 
@@ -252,7 +330,7 @@ describe('each settings page', () => {
     expect(rpcNames()).toContain('admin_set_physios_get_club_messages');
   });
 
-  it.each(['brand', 'features', 'options'] as Page[])(
+  it.each(['brand', 'options'] as Page[])(
     '%s shows the database’s refusal and saves nothing more',
     async (page) => {
       await openClub(page, {}, { admin_update_club_profile: 'Only admins can change club settings' });
@@ -261,6 +339,24 @@ describe('each settings page', () => {
       expect(screen.getByText('Only admins can change club settings')).toBeTruthy();
       expect(rpcNames()).not.toContain('admin_set_pilot');
       expect(rpcNames()).not.toContain('admin_set_physios_get_club_messages');
+      expect(clubReload).not.toHaveBeenCalled();
+      expect(screen.queryByText(/^Saved\./)).toBeNull();
+    },
+  );
+
+  it.each([
+    ['features', 'Injuries', false],
+    ['chats', 'Chat groups', true],
+  ] as [Page, string, boolean][])(
+    '%s shows the database’s refusal, puts the switch back and saves nothing more',
+    async (page, label, on) => {
+      await openClub(page, {}, { admin_update_club_profile: 'Only admins can change club settings' });
+      clubReload.mockClear();
+      await flip(label, on);
+      await settle();
+      expect(screen.getByText('Only admins can change club settings')).toBeTruthy();
+      expect(isOn(label)).toBe(!on);
+      expect(rpcNames()).not.toContain('admin_set_pilot');
       expect(clubReload).not.toHaveBeenCalled();
       expect(screen.queryByText(/^Saved\./)).toBeNull();
     },
@@ -392,8 +488,11 @@ describe('Club features', () => {
     // Off by default: switching on is saved.
     await flip('Season KPIs', true);
     await flip('Policy and conflict registers', true);
-    await save();
-    expect(savedProfile()).toEqual([
+    await settle();
+    // One save for each switch, each with the ones before it.
+    expect(savedProfile()).toHaveLength(5);
+    expect(savedProfile()[0].p_features).toEqual({ messages: false });
+    expect(savedProfile().at(-1)).toEqual(
       {
         p_club_name: '',
         p_short_name: '',
@@ -409,7 +508,7 @@ describe('Club features', () => {
           registers: true,
         },
       },
-    ]);
+    );
     expect(screen.getByText('Saved. Members see the changes next time they open the app.')).toBeTruthy();
   });
 
@@ -430,7 +529,7 @@ describe('Club features', () => {
       ),
     ).toBeTruthy();
     expect(screen.getByText(/Registers keep showing “Injured”/)).toBeTruthy();
-    // Back on before saving: the warning goes.
+    // Back on: the warning goes.
     await flip('Injuries', true);
     expect(screen.queryByText(/injuries are open/)).toBeNull();
   });
@@ -447,8 +546,8 @@ describe('Club features', () => {
     expect(
       screen.getByText(/no longer see the question about their child’s stats on live streams/),
     ).toBeTruthy();
-    await save();
-    expect(savedProfile()[0].p_features).toEqual({
+    await settle();
+    expect(lastFeatures()).toEqual({
       checkIns: false,
       liveStreams: false,
     });
@@ -472,9 +571,11 @@ describe('Club features', () => {
     // Affiliation was removed on 7 November 2026: no switch, and saving clears it.
     expect(screen.queryByText('Affiliation records')).toBeNull();
     expect(screen.queryByText(/association/i)).toBeNull();
-    await save();
+    await flip('Awards', true);
+    await flip('Awards', false);
+    await settle();
     // Squads stay off: they're on Club options, and this page sends them back as saved.
-    expect(savedProfile()[0].p_features).toEqual({
+    expect(lastFeatures()).toEqual({
       calendar: false,
       awards: false,
       kpis: true,
@@ -488,8 +589,8 @@ describe('Club features', () => {
     await flip('Messages', true);
     await flip('Season KPIs', false);
     await flip('Policy and conflict registers', false);
-    await save();
-    expect(savedProfile()[0].p_features).toEqual({});
+    await settle();
+    expect(lastFeatures()).toEqual({});
   });
 });
 
@@ -714,11 +815,13 @@ describe('Team pilot', () => {
     await choose('Injuries', 'Pilot teams only');
     await choose('Surveys', 'Pilot teams only');
     await pickGroup('20 & Under (squad)');
-    await save();
-    expect(savedProfile()[0].p_features).toEqual({});
-    expect(savedPilot()).toEqual([{ p_features: ['injuries', 'surveys'], p_team_ids: ['sq-20'] }]);
-    const names = rpcNames();
-    expect(names.indexOf('admin_update_club_profile')).toBeLessThan(names.indexOf('admin_set_pilot'));
+    // The pilot saves on its own: the switches aren't sent again.
+    expect(savedProfile()).toEqual([]);
+    expect(savedPilot()).toEqual([
+      { p_features: ['injuries'], p_team_ids: [] },
+      { p_features: ['injuries', 'surveys'], p_team_ids: [] },
+      { p_features: ['injuries', 'surveys'], p_team_ids: ['sq-20'] },
+    ]);
     expect(screen.getByText(/^Saved\./)).toBeTruthy();
   });
 
@@ -733,8 +836,9 @@ describe('Team pilot', () => {
     expect(audienceIs('Calendar', 'Everyone')).toBe(true);
     expect(isSelected('20 & Under A (team)')).toBe(true);
     expect(isSelected('20 & Under (squad)')).toBe(false);
-    await save();
-    expect(savedPilot()).toEqual([{ p_features: ['messages'], p_team_ids: ['t-20a'] }]);
+    await pickGroup('Open (squad)');
+    await pickGroup('Open (squad)');
+    expect(savedPilot().at(-1)).toEqual({ p_features: ['messages'], p_team_ids: ['t-20a'] });
   });
 
   it('puts a feature back to everyone and takes a team out of the pilot', async () => {
@@ -746,8 +850,7 @@ describe('Team pilot', () => {
     );
     await choose('Messages', 'Everyone');
     await pickGroup('Open (squad)');
-    await save();
-    expect(savedPilot()).toEqual([{ p_features: ['injuries'], p_team_ids: ['t-20a'] }]);
+    expect(savedPilot().at(-1)).toEqual({ p_features: ['injuries'], p_team_ids: ['t-20a'] });
   });
 
   it('drops a pilot-only feature that is switched off, since off is off for everyone', async () => {
@@ -759,9 +862,11 @@ describe('Team pilot', () => {
     );
     await flip('Injuries', false);
     expect(screen.queryByLabelText('Who sees Injuries')).toBeNull();
-    await save();
+    await settle();
     expect(savedProfile()[0].p_features).toEqual({ injuries: false });
     expect(savedPilot()).toEqual([{ p_features: [], p_team_ids: ['t-20a'] }]);
+    const names = rpcNames();
+    expect(names.indexOf('admin_update_club_profile')).toBeLessThan(names.indexOf('admin_set_pilot'));
   });
 
   it('says who sees pilot features, and warns when no squad or team is in the pilot', async () => {
@@ -782,16 +887,17 @@ describe('Team pilot', () => {
   it('shows a refused pilot save, saves nothing after it and doesn’t say it saved', async () => {
     await openClub('features', {}, { admin_set_pilot: 'A squad or team in the pilot no longer exists' }, TEAMS);
     await choose('Injuries', 'Pilot teams only');
-    await save();
     expect(screen.getByText('A squad or team in the pilot no longer exists')).toBeTruthy();
     expect(screen.queryByText(/^Saved\./)).toBeNull();
+    // Back as saved.
+    expect(audienceIs('Injuries', 'Everyone')).toBe(true);
   });
 
   it('starts with no pilot when the pilot can’t be read', async () => {
     await openClub('features', {}, { admin_pilot_settings: 'Only admins can see the pilot settings' }, TEAMS);
     expect(audienceIs('Injuries', 'Everyone')).toBe(true);
-    await save();
-    expect(savedPilot()).toEqual([{ p_features: [], p_team_ids: [] }]);
+    await choose('Injuries', 'Pilot teams only');
+    expect(savedPilot()).toEqual([{ p_features: ['injuries'], p_team_ids: [] }]);
   });
 });
 
@@ -1222,14 +1328,98 @@ describe('Keeping records: the nightly removal', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Reactions in chat groups (Matt, 1 December 2026): two switches inside the
-// Chat groups card, stored with the features but never pilot-only. Reactions
+// Club setup > Chat groups (Matt, 1 December 2026: "move Chat Groups toggle
+// on/off and reactions into the Chat Groups admin item"): the Chat groups
+// switch, its pilot choice and the reaction settings sit beside the groups,
+// and each change saves at once. Club features links there instead.
+
+describe('Chat groups settings', () => {
+  it('Club features has no Chat groups or reaction switches, and links to Chat groups', async () => {
+    setSavedClub({ features: { chatGroups: true, chatReactions: true } });
+    await openClub('features');
+    expect(screen.queryByLabelText('Chat groups')).toBeNull();
+    expect(screen.queryByLabelText('Reactions')).toBeNull();
+    expect(screen.queryByLabelText('Who sees Chat groups')).toBeNull();
+    expect(screen.getByText(/^On, with reactions\. Turn off, or set up groups and reactions, in Club setup › Chat groups\./)).toBeTruthy();
+  });
+
+  it('Club features says Chat groups is off, and drops the link while Messages is off', async () => {
+    await openClub('features');
+    expect(screen.getByText(/^Off\. Turn on, and set up groups and reactions, in Club setup › Chat groups\./)).toBeTruthy();
+    await flip('Messages', false);
+    expect(screen.queryByText(/in Club setup › Chat groups/)).toBeNull();
+  });
+
+  it('switching another feature on Club features keeps the chat switches as saved', async () => {
+    const chat = { chatGroups: true, chatReactions: true, chatReactionsUnder18: true };
+    setSavedClub({ features: chat });
+    await openClub('features');
+    await flip('Injuries', false);
+    await settle();
+    expect(lastFeatures()).toEqual({ ...chat, injuries: false });
+  });
+
+  it('shows only the Chat groups switch while it’s off, with no groups', async () => {
+    await openClub('chats', { admin_chat_groups: [] });
+    expect(isOn('Chat groups')).toBe(false);
+    expect(screen.queryByText('New group')).toBeNull();
+    expect(screen.queryByLabelText('Reactions')).toBeNull();
+    expect(screen.queryByLabelText('Who sees Chat groups')).toBeNull();
+  });
+
+  it('turning Chat groups on saves it and shows the groups, who sees them and reactions', async () => {
+    await openClub('chats', { admin_chat_groups: [] });
+    await flip('Chat groups', true);
+    await settle();
+    expect(lastFeatures()).toEqual({ chatGroups: true });
+    expect(screen.getByText('New group')).toBeTruthy();
+    expect(screen.getByText('No groups set up yet.')).toBeTruthy();
+    expect(audienceIs('Chat groups', 'Everyone')).toBe(true);
+    expect(isOn('Reactions')).toBe(false);
+  });
+
+  it('keeps every other feature as saved when Chat groups changes', async () => {
+    setSavedClub({ features: { calendar: false, kpis: true, chatGroups: true } });
+    await openClub('chats');
+    await flip('Chat groups', false);
+    await settle();
+    expect(lastFeatures()).toEqual({ calendar: false, kpis: true });
+  });
+
+  it('puts Chat groups on pilot teams only, keeping the rest of the pilot', async () => {
+    setSavedClub({ features: { chatGroups: true } });
+    await openClub('chats', {
+      admin_pilot_settings: [{ pilot_features: ['injuries'], pilot_team_ids: ['t-20a'] }],
+    });
+    await choose('Chat groups', 'Pilot teams only');
+    expect(savedProfile()).toEqual([]);
+    expect(savedPilot()).toEqual([{ p_features: ['injuries', 'chatGroups'], p_team_ids: ['t-20a'] }]);
+    expect(screen.getByText('Choose the pilot squads and teams in Club features.')).toBeTruthy();
+    await choose('Chat groups', 'Everyone');
+    expect(savedPilot().at(-1)).toEqual({ p_features: ['injuries'], p_team_ids: ['t-20a'] });
+  });
+
+  it('saves two quick changes one after the other, the second with the first', async () => {
+    await openClub('chats');
+    await fireEvent(screen.getByLabelText('Chat groups'), 'valueChange', true);
+    await fireEvent(screen.getByLabelText('Reactions'), 'valueChange', true);
+    await settle();
+    expect(savedProfile().map((p) => p.p_features)).toEqual([
+      { chatGroups: true },
+      { chatGroups: true, chatReactions: true },
+    ]);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Reactions in chat groups (Matt, 1 December 2026): switches under Chat groups
+// in Club setup, stored with the features but never pilot-only. Reactions
 // start off; "Leave out groups with under 18s" starts on, so a group with a
 // child in it has no reactions until an admin chooses otherwise.
 
 describe('Reactions in chat groups', () => {
   it('shows the Reactions switch only while Chat groups is on, and starts it off', async () => {
-    await openClub('features');
+    await openClub('chats');
     expect(screen.queryByText('Reactions')).toBeNull();
     await flip('Chat groups', true);
     expect(isOn('Reactions')).toBe(false);
@@ -1242,19 +1432,20 @@ describe('Reactions in chat groups', () => {
 
   it('saves reactions on, still left out of groups with under 18s', async () => {
     setSavedClub({ features: { chatGroups: true } });
-    await openClub('features');
+    await openClub('chats');
     await flip('Reactions', true);
-    await save();
-    expect(savedProfile()[0].p_features).toEqual({ chatGroups: true, chatReactions: true });
+    await settle();
+    expect(savedProfile()).toHaveLength(1);
+    expect(lastFeatures()).toEqual({ chatGroups: true, chatReactions: true });
   });
 
   it('saves reactions in groups with under 18s only when the admin turns leaving them out off', async () => {
     setSavedClub({ features: { chatGroups: true, chatReactions: true } });
-    await openClub('features');
+    await openClub('chats');
     expect(isOn('Reactions')).toBe(true);
     await flip('Leave out groups with under 18s', false);
-    await save();
-    expect(savedProfile()[0].p_features).toEqual({
+    await settle();
+    expect(lastFeatures()).toEqual({
       chatGroups: true,
       chatReactions: true,
       chatReactionsUnder18: true,
@@ -1263,44 +1454,48 @@ describe('Reactions in chat groups', () => {
 
   it('turning reactions off stores nothing for them', async () => {
     setSavedClub({ features: { chatGroups: true, chatReactions: true, chatReactionsUnder18: true } });
-    await openClub('features');
+    await openClub('chats');
     expect(isOn('Leave out groups with under 18s')).toBe(false);
     await flip('Leave out groups with under 18s', true);
     await flip('Reactions', false);
-    await save();
-    expect(savedProfile()[0].p_features).toEqual({ chatGroups: true });
+    await settle();
+    expect(lastFeatures()).toEqual({ chatGroups: true });
   });
 
-  it('chooses the club’s own reaction, such as a lightning bolt, and saves only a change', async () => {
+  it('saves the club’s own reaction, such as a lightning bolt, as soon as it’s picked', async () => {
     setSavedClub({ features: { chatGroups: true, chatReactions: true } });
-    await openClub('features', { chat_club_reaction: null });
+    await openClub('chats', { chat_club_reaction: null });
     expect(screen.getByText('Club reaction')).toBeTruthy();
     expect(isSelected('None')).toBe(true);
-    await save();
+    // Picking the one already chosen saves nothing.
+    await fireEvent.press(screen.getByText('None'));
+    await settle();
     expect(callsTo('admin_set_chat_club_reaction')).toEqual([]);
     await fireEvent.press(screen.getByText('⚡'));
+    await settle();
     expect(isSelected('⚡')).toBe(true);
-    await save();
     expect(callsTo('admin_set_chat_club_reaction')).toEqual([{ p_emoji: '⚡' }]);
+    expect(savedProfile()).toEqual([]);
   });
 
   it('starts from the club’s saved reaction and can take it away', async () => {
     setSavedClub({ features: { chatGroups: true, chatReactions: true } });
-    await openClub('features', { chat_club_reaction: '🏆' });
+    await openClub('chats', { chat_club_reaction: '🏆' });
     expect(isSelected('🏆')).toBe(true);
     await fireEvent.press(screen.getByText('None'));
-    await save();
+    await settle();
     expect(callsTo('admin_set_chat_club_reaction')).toEqual([{ p_emoji: null }]);
   });
 
-  it('shows the database’s refusal of a club reaction', async () => {
+  it('shows the database’s refusal of a club reaction and keeps the one saved', async () => {
     setSavedClub({ features: { chatGroups: true, chatReactions: true } });
-    await openClub('features', { chat_club_reaction: null }, {
+    await openClub('chats', { chat_club_reaction: null }, {
       admin_set_chat_club_reaction: 'Choose one of the club reactions',
     });
     await fireEvent.press(screen.getByText('⚡'));
-    await save();
+    await settle();
     expect(screen.getByText('Choose one of the club reactions')).toBeTruthy();
+    expect(isSelected('None')).toBe(true);
   });
 
   it.each(['options', 'brand'] as const)(

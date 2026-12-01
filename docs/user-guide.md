@@ -275,7 +275,7 @@ club and Delete account links, with a User guide link once an admin has approved
 join the club](#ask-to-join-the-club)).
 
 Admins can turn off Messages, Calendar, Daily check-ins, Injuries, Attendance, Session plans,
-Surveys, Captains' polls, Awards, Live streams, Game goals and Integrity training for the whole club in **Club features**, and turn on Chat groups and Squad and team events, which start off. A feature that's off disappears for every role.
+Surveys, Captains' polls, Awards, Live streams, Game goals and Integrity training for the whole club in **Club features**, and turn on Squad and team events, which start off. Chat groups also start off, and are turned on in **Club setup › Chat groups**. A feature that's off disappears for every role.
 A feature that's on can also be on for **pilot teams only**, to try it with one squad or team
 first: it then shows for the people in the pilot squads and teams (and the teams of a pilot squad),
 the parents and guardians of their athletes, admins and committee, and for nobody else (see
@@ -4896,9 +4896,14 @@ Admins can also choose any team's captains and vice captains, the same way coach
 
 ### Chat groups for admins
 
-Switch on **Chat groups** in [Club features](#club-settings) (it starts off). Every squad and team
-then gets its automatic groups (see [Chat groups](#chat-groups)), and **Club › Club setup › Chat
-groups** lists the groups admins set up.
+Chat groups are turned on and set up in **Club › Club setup › Chat groups**, which shows while
+**Messages** is on. Switch on **Chat groups** at the top (it starts off). The switch saves as soon
+as you change it, like the rest of this page; the line at the top says **Saved**, or why a change
+didn't save. Every squad and team then gets its automatic groups (see [Chat groups](#chat-groups)),
+and the page lists the groups admins set up under **Groups**. Under the switch, choose who sees
+chat groups: **Everyone**, or **Pilot teams only** (the pilot squads and teams are chosen in [Club
+features](#club-features)). Switching chat groups off hides Groups and stops new posts, and keeps
+every post (parents' copies stay in their inbox).
 
 Tap **New group** (it's also at the top of **Messages › Groups** for admins), give it a name, and
 choose who is in it. Everything you choose adds together:
@@ -4929,12 +4934,12 @@ You see each group's members and how many posts it has, never the posts, unless 
 **Close the group** keeps every post but stops new ones; **Open the group again** undoes it.
 Groups are never deleted.
 
-**Reactions.** Under **Chat groups** in [Club features](#club-settings), switch on **Reactions** to
+**Reactions.** On the same page, with Chat groups on, switch on **Reactions** to
 let members react to posts with one of seven emoji (it starts off). The heart is the built-in
 coloured heart emoji nearest the club's **Hero colour** in [Club brand](#club-brand), such as 💛 for
 a yellow club or 💙 for a navy one, or ❤️ when none is close (grey, black) or no colour is set. Under
 **Club reaction**, pick one more emoji of the club's own from a set list, such as ⚡ for Thunder,
-or **None**; it shows first on the reaction bar. Changing it changes every reaction already given
+or **None**; it shows first on the reaction bar, and saves as soon as you tap it. Changing it changes every reaction already given
 with it, and **None** hides them (nothing is deleted). It also brings a second switch,
 **Leave out groups with under 18s**, which starts on: then no group with a member under 18 in it
 has reactions at all, from anyone. Parents and guardians don't count as under 18, so a group of
@@ -4944,7 +4949,8 @@ reacted, and their parents see their reactions. Switching either off hides react
 and switching back on brings them back; nothing is deleted. Neither switch can be set for pilot
 teams only; they follow Chat groups.
 
-<img src="user-guide/admin-chat-reactions.png" width="210" alt="Reactions, Club reaction and Leave out groups with under 18s under Chat groups in Club features">
+<img src="user-guide/admin-chat-groups-settings.png" width="210" alt="Club setup › Chat groups: the Chat groups switch, who sees it, and Reactions">
+<img src="user-guide/admin-chat-reactions.png" width="210" alt="Reactions, Club reaction and Leave out groups with under 18s on the Chat groups page">
 
 <img src="user-guide/admin-groups-tab.png" width="210" alt="New group at the top of Messages › Groups, for admins">
 <img src="user-guide/admin-chat-group.png" width="210" alt="Setting up a chat group: club roles, club posts, and a squad">
@@ -5129,7 +5135,9 @@ addresses, so keep them somewhere only the committee can reach.
 
 ### Club settings
 
-The club's settings are on four pages in **Club > Club setup**, each with its own **Save**:
+The club's settings are on four pages in **Club > Club setup**. Club brand, Club options and
+Record keeping each have their own **Save**; Club features saves each switch as soon as you change
+it:
 
 - [Club brand](#club-brand): the club's name, logo and colours.
 - [Club features](#club-features): which features are on, who sees each one, and the training
@@ -5139,9 +5147,9 @@ The club's settings are on four pages in **Club > Club setup**, each with its ow
 - [Record keeping](#record-keeping): how long the club keeps records, and removing old ones.
 
 Saving one page leaves the others exactly as they were. Members see the changes the next time
-they open the app. **Save** on Club brand, Club features and Club options works once the page has
-read the club's latest settings. If they can't be read (no signal, say), the page says so and won't
-save, so a save can never put the club's name, colours or logo back to the built-in look by
+they open the app. Club brand, Club features, Club options and Chat groups save only once the page has
+read the club's latest settings (Club features' switches can't be changed until then). If they
+can't be read (no signal, say), the page says so and won't save, so a save can never put the club's name, colours or logo back to the built-in look by
 mistake: check your connection, go back and open the page again.
 
 #### Club brand
@@ -5172,14 +5180,16 @@ icon (FirstPass HQ) and the splash screen are part of the app build and don't ch
 
 #### Club features
 
-**Club features** switches features on and off for the whole club, or for pilot teams only.
+**Club features** switches features on and off for the whole club, or for pilot teams only. There's
+no Save button: each switch, **Who sees it** choice and pilot squad or team saves the moment you
+change it, one after another, and the line at the top of the page says **Saving…**, then **Saved**. If
+the club refuses a change, the line says why and the switch goes back to how it was saved.
 
 - **Features**: switch off any of Messages, Calendar, Daily check-ins, Injuries, Attendance,
   Session plans, Surveys, Captains' polls, Awards, Live streams, Game goals, Integrity training,
-  Season KPIs and the policy and conflict registers (see below). **Chat groups** start off; switching
-  them off hides Groups and stops new posts, and keeps every post (parents' copies stay in their
-  inbox). With Chat groups on, **Reactions** and **Leave out groups with under 18s** sit inside
-  its card (see [Chat groups for admins](#chat-groups-for-admins)). **Squad and team events** start off too; switching them off hides the events
+  Season KPIs and the policy and conflict registers (see below). **Chat groups**, and their
+  reactions, are switched in **Club setup › Chat groups** instead: a card under Messages says
+  whether they're on and opens that page (see [Chat groups for admins](#chat-groups-for-admins)). **Squad and team events** start off too; switching them off hides the events
   coaches and managers added and the **Add an event** button, and keeps every event. They need
   **Calendar** on. Switching
   off **Captains' polls** stops captains sending new polls and leaves the rest of Surveys on; polls
@@ -5191,7 +5201,7 @@ icon (FirstPass HQ) and the splash screen are part of the app build and don't ch
   update, document and clearance is kept; while it's off nobody can see, report or sign off an
   injury, a clearance waiting for sign-off just waits, and nobody gets injury to-dos. Registers
   still show **Injured** and the expected return for athletes with an open injury, so whoever takes
-  attendance knows. When you switch Injuries off, before you save, the screen says how many
+  attendance knows. When you switch Injuries off, the screen says how many
   injuries are open and how many clearances are waiting. The club's **Record keeping** periods
   keep running while a feature is off.
 - **Parents' consent follows the switches.** Parents of athletes under 18 are asked for check-in
@@ -5226,11 +5236,11 @@ icon (FirstPass HQ) and the splash screen are part of the app build and don't ch
   gives coaches prompts to talk with an athlete from the sessions they log (see [Training
   load](#training-load)), parents a calm card once a coach has checked in, and the Child Safety
   Officer patterns for under 18s (see [Training load patterns](#training-load-patterns)). Once it's
-  on, **Training load flags**, below **Save club features**, lets you choose when a rise in load flags:
+  on, **Training load flags**, at the foot of the page, lets you choose when a rise in load flags:
   **1.5 or more** (the default, Gabbett 2016's "danger zone"), **above 1.3** (above the 0.8 to 1.3
   "sweet spot") or **Off**, and whether to flag **Hours over age (under 18s)** (on to start,
   Jayanthi et al. 2015). Only values from published studies are offered, and **Sources** links
-  them. Tap **Save training load flags**.
+  them. These have their own button: tap **Save training load flags**.
 - **Policy and conflict registers**: off unless you turn it on. It adds **Registers** to the **Club**
   tab for the committee and admins, policy review to-dos for policy owners, and a to-do each
   season for the committee and coaches to declare conflicts of interest (see [Policy and conflict
@@ -5239,8 +5249,6 @@ icon (FirstPass HQ) and the splash screen are part of the app build and don't ch
   the admin's Season area, and **Selection assessments** to **Today** for anyone you put on a selection round's panel (see
   [Selection assessments](#selection-assessments-for-admins)). Like other features it can be on
   for pilot squads and teams only.
-
-Tap **Save club features**.
 
 <img src="user-guide/club-settings-features.png" width="210" alt="Club features: turning features on and off, and who sees each">
 <img src="user-guide/club-settings-pilot.png" width="210" alt="Club features: pilot squads and teams">
@@ -6768,7 +6776,8 @@ to-do list, only on the other admins'.
   stats. An admin can stand the person down or remove the role to cut Studio off at once. Children
   are named with their own stats only with a parent's consent, and only while they still have a
   verified parent or guardian (see [Studio](#studio)).
-- **Turning a feature off pauses it.** Switching a feature off in Club features deletes and
+- **Turning a feature off pauses it.** Switching a feature off in Club features (or Chat groups in
+  Club setup › Chat groups) deletes and
   cancels nothing: injuries, clearances and consents stay as they were and carry on when it's
   switched back on, and registers keep showing which children are injured. Parents' consent
   questions follow the switches: an unanswered check-in or stream question goes when its feature is

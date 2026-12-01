@@ -85,6 +85,23 @@ describe('adminMenuItems', () => {
     ]);
   });
 
+  it('shows Chat groups with Messages on, even while chat groups are off, to turn them on there', () => {
+    const item = (chatGroups: boolean, messages = true) =>
+      adminMenuItems({
+        features: { ...allFeatures(false), messages, chatGroups },
+        squads: true,
+        membersDetail: '',
+      }).find((i) => i.title === 'Chat groups');
+    expect(item(false)).toMatchObject({
+      href: '/admin/chat-groups',
+      detail: 'Turn on chat groups, and reactions in them',
+    });
+    expect(item(true)?.detail).toBe(
+      'Set up chat groups for roles, squads and teams, or named people, and reactions',
+    );
+    expect(item(true, false)).toBeUndefined();
+  });
+
   it('sorts Teams by its own name in a club without squads', () => {
     const list = titles(allFeatures(false), false);
     expect(list).not.toContain('Squads and teams');
