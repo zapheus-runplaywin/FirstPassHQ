@@ -400,61 +400,65 @@ again.
 ### Ask to join the club
 
 The first time you sign in, the app opens on one screen that asks you to request to join. Until
-you're approved the app is this one screen; the tabs come once you're in. Tap **Request to join**
-and fill in:
+you're approved the app is this one screen; the tabs come once you're in. Tap **Request to join**.
+The request is asked for in four or five short steps, one screen each, with a bar at the top
+showing how far along you are. **Next** goes on, and says what's missing if a step isn't finished;
+**Back** goes back with everything you typed kept. Nothing is sent until the last step.
 
-- **Your name** is filled in from your Google account, or from the name Apple shared the first
-  time you signed in with Apple; change it if it isn't the name the club knows.
-- **Date of birth** (DD/MM/YYYY): everyone gives it, and it decides whether the club's rules for
-  under 18s apply. For athletes, an admin checks it against PlayHQ or ID before approving them.
-  You need to be 13 or over to join (see [Under 13](#under-13) below).
-- **PlayHQ email**: only if you registered with PlayHQ using a different email to the account
-  you signed in with. If you signed in with Apple and chose **Hide My Email**, it's optional: the
-  form says adding it helps an admin confirm who you are, and without it they use your name and
-  date of birth. Parents and guardians must enter the email they used to register their
-  athlete, so the club can confirm who they are. An admin must verify a guardian before approving
-  them or linking them to a child.
-- **I am a**: the role that best describes you.
-- **Squad**: athletes, coaches, managers and physios pick their squad. In a club without squads
-  this is **Team**. Parents and guardians don't pick one: they follow their children into their
-  squads and teams.
-- **Will your child use the app?**: parents and guardians only. Choose **Yes, they'll ask to
-  join** or **No, they won't use the app**. With No, you give your child's name, date of birth and
-  squad or team instead of a link code (see [A child who won't use the app](#a-child-who-wont-use-the-app)).
-- **Your child's link code**: parents and guardians whose child will use the app. Your child under
-  18 sees a 6-letter code, such as 7KQ-4MD, in their app once they've asked to join. Enter it here,
-  or leave it blank and enter it from the waiting screen later.
-- **Club password**: if the club has set one, ask a club admin for it. Five wrong tries in a row
-  lock you out of asking for 15 minutes.
+1. **About you.** **Your name** is filled in from your Google account, or from the name Apple
+   shared the first time you signed in with Apple; change it if it isn't the name the club knows.
+   **Date of birth** (DD/MM/YYYY): everyone gives it, and it decides whether the club's rules for
+   under 18s apply. For athletes, an admin checks it against PlayHQ or ID before approving them.
+   You need to be 13 or over to join (see [Under 13](#under-13) below).
+2. **Your role.** Tap the one that best describes you; each says what it means. An admin can add
+   other roles later.
+3. **What your role needs.** Only some roles have this step:
+   - Athletes, coaches, managers and physios get **Your squad** (**Your team** in a club without
+     squads) and pick it. Not sure yet? Leave it, and an admin places you. An athlete under 18
+     also gives a **Parent or guardian's email**: the email their parent or guardian will sign in
+     with. A parent or guardian needs to join the club in the app too. Once the child has sent
+     their request, the app gives them a link code to share with that parent or guardian, and the
+     app stays locked for the child until an admin links a verified parent or guardian to them.
+   - Parents and guardians get **Your child**. They don't pick a squad: they follow their children
+     into their squads and teams. Answer **Will your child use the app?** with **Yes, they'll ask
+     to join** or **No, they won't use the app**. With Yes, enter **Your child's link code**: your
+     child under 18 sees a 6-letter code, such as 7KQ-4MD, in their app once they've asked to
+     join. Or leave it blank and enter it from the waiting screen later. With No, you give your
+     child's name, date of birth and squad or team instead (see [A child who won't use the
+     app](#a-child-who-wont-use-the-app)).
+   - A **Temporary helper**, someone helping for a day or a short time, paid or unpaid, who isn't
+     necessarily a club member, gets **Helping out**: what they'll help with, their first and last
+     day, and how they're screened to work with children (see [Temporary
+     helpers](#temporary-helpers)).
+   - Committee members, statisticians, guests and Studio operators skip this step. Someone who
+     runs the club's live streams in FirstPass Studio, and isn't otherwise a member, chooses
+     **Studio**: the role says it only lets Studio read the club's game stats, and that they
+     won't see the club's members, calendar or messages (see [Studio](#studio)).
+4. **Confirm it's you.** **PlayHQ email**: only if you registered with PlayHQ using a different
+   email to the account you signed in with; otherwise leave it and tap **Next**. If you signed in
+   with Apple and chose **Hide My Email**, it's optional: the step says adding it helps an admin
+   confirm who you are, and without it they use your name and date of birth. Parents and guardians
+   must enter the email they used to register their athlete, so the club can confirm who they
+   are. An admin must verify a guardian before approving them or linking them to a child.
+   **Club password**: if the club has set one, ask a club admin for it. Five wrong tries in a row
+   lock you out of asking for 15 minutes.
+5. **Check and send.** The screen reads back what you entered. The club's policies are linked
+   above **Send request**: by joining you agree to them. For an athlete, a note explains what the
+   club keeps about athletes under 18 and who sees it. Tap **Send request**.
 
-The club's policies are linked above **Send request**: by joining you agree to them. If you choose
-**Athlete**, a note explains what the club keeps about athletes under 18 and who sees it.
-
-Someone helping for a day or a short time, paid or unpaid, who isn't necessarily a club
-member, chooses **Temporary helper** and also gives what they'll help with, their first and last
-day, and how they're screened to work with children (see [Temporary helpers](#temporary-helpers)).
-
-Someone who runs the club's live streams in FirstPass Studio, and isn't otherwise a member,
-chooses **Studio**. A note explains that it only lets Studio read the club's game stats, and that
-they won't see the club's members, squads, calendar or messages (see [Studio](#studio)).
-
-An athlete under 18 also gives a **Parent or guardian's email**: the email their parent or guardian
-will sign in with. A parent or guardian needs to join the club in the app too. Once the child has
-sent their request, the app gives them a link code to share with that parent or guardian, and the
-app stays locked for the child until an admin links a verified parent or guardian to them.
-
-Tap **Send request**. A parent or guardian who entered a code that didn't work is told so: the
-request is still sent, and they can enter the code again from the waiting screen.
+A parent or guardian who entered a code that didn't work is told so: the request is still sent,
+and they can enter the code again from the waiting screen. If the club refuses the request, for
+example for a wrong club password, the last step says why; go **Back** to fix it and send again.
 
 #### Under 13
 
 FirstPass HQ is for members aged 13 and over this year. If the date of birth makes you under 13
-today, whatever role you choose, the request isn't sent and the form says: "FirstPass HQ is for
+today, the first step goes no further, before you choose a role, and says: "FirstPass HQ is for
 members aged 13 and over. If you're a parent or guardian, enter your own date of birth." Nothing
 you typed is saved by the club. You can join from your 13th birthday.
 
-- **A parent or guardian who typed their child's date of birth**: everything else you typed stays
-  on the form. Change the date to your own and tap **Send request** again.
+- **A parent or guardian who typed their child's date of birth**: your name stays as you typed
+  it. Change the date to your own and tap **Next**.
 - **A child under 13**: tap **Not joining? Delete account** under the message to remove the
   sign-in you just made (see [Deleting your account](#deleting-your-account)). Until then it's an
   empty account that sees nothing.
@@ -464,17 +468,19 @@ zone (see [Club options](#club-options)). So on your 13th birthday you can join 
 club time.
 
 <img src="user-guide/new-member-home.png" width="210" alt="The first screen, before asking to join">
-<img src="user-guide/join.png" width="210" alt="Request to join form">
-<img src="user-guide/join-under-18.png" width="210" alt="Asking to join as an athlete under 18, with a date of birth and a parent's email">
-<img src="user-guide/join-guardian.png" width="210" alt="Request to join as a guardian, with the child's link code and no squad to pick">
-<img src="user-guide/join-hidden-email.png" width="210" alt="Request to join after signing in with Apple and Hide My Email: the PlayHQ email is optional, and the form says how it helps">
-<img src="user-guide/join-under-13.png" width="210" alt="Request to join with a date of birth under 13: the request isn't sent, the form says the app is for members aged 13 and over and links to Delete account">
+<img src="user-guide/join.png" width="210" alt="Request to join, step 1 of 4, About you: your name and date of birth, then Next">
+<img src="user-guide/join-role.png" width="210" alt="Step 2, Your role: each role with a line saying what it means">
+<img src="user-guide/join-under-18.png" width="210" alt="Step 3 for an athlete under 18, Your squad: the squad and a parent or guardian's email">
+<img src="user-guide/join-guardian.png" width="210" alt="Step 3 for a guardian, Your child: whether the child will use the app, and the child's link code">
+<img src="user-guide/join-hidden-email.png" width="210" alt="Confirm it's you after signing in with Apple and Hide My Email: the PlayHQ email is optional, and the step says how it helps">
+<img src="user-guide/join-send.png" width="210" alt="The last step, Check and send: the request read back, then Send request">
+<img src="user-guide/join-under-13.png" width="210" alt="A date of birth under 13 on the first step: it goes no further, says the app is for members aged 13 and over and links to Delete account">
 
 #### Setting up a new club
 
 A brand-new club has no admin to approve anyone, so FirstPass gives the person setting the club
-up a one-time **setup code**. While the club has no admin and a code is waiting, **Request to
-join** shows **Setting up this club?** under your name. Enter your name and the 12-character code,
+up a one-time **setup code**. While the club has no admin and a code is waiting, the first step
+of **Request to join** shows **Setting up this club?** under your name and date of birth. Enter your name and the 12-character code,
 such as 7KQ4-MD2P-XY9Z, and tap **Become the club's admin**. You go back as an
 approved admin, with the admin's areas in the **Club** tab, and approve everyone else from **People > Members** there, including
 other admins.
@@ -485,7 +491,7 @@ admin is only ever granted by an admin. Five wrong codes in an hour and the app 
 before trying again. If your code has run out, ask FirstPass for a new one. Everyone else ignores
 the box and asks to join as usual.
 
-<img src="user-guide/join-first-admin.png" width="210" alt="Request to join in a new club with no admin: Setting up this club?, with a setup code typed in and Become the club's admin">
+<img src="user-guide/join-first-admin.png" width="210" alt="The first step of Request to join in a new club with no admin: Setting up this club?, with a setup code typed in and Become the club's admin">
 
 ### Wait for approval
 
@@ -1960,7 +1966,7 @@ If your child under 18 has no phone, or won't use the app, the club can add them
 of their own. They're still in their squads and teams, on the registers and in the club's records,
 and you do everything for them.
 
-1. When you ask to join as **Guardian**, answer **Will your child use the app?** with **No, they
+1. When you ask to join as **Guardian**, on the **Your child** step answer **Will your child use the app?** with **No, they
    won't use the app**, and give your child's name, date of birth and squad or team instead of a
    link code. Already in the club? Tap **Add another child** in the **Family** tab (**Guardian of** until
    a child is linked), then **Add a child who won't use the app**.
@@ -1985,7 +1991,7 @@ act for them until an admin links another, and the delete screen tells you so, n
 When your child turns 18 your access ends as it does for any child, and they join with their own
 account if they want to keep using the app.
 
-<img src="user-guide/no-app-child-join.png" width="210" alt="A parent asking to join, with their child who won't use the app">
+<img src="user-guide/no-app-child-join.png" width="210" alt="A parent asking to join, on the Your child step, with their child who won't use the app">
 <img src="user-guide/no-app-child-home.png" width="210" alt="A parent's waiting screen showing the child they asked the club to add">
 
 ### Giving consent
@@ -3749,7 +3755,7 @@ messages. The short-term visitor and national event exemptions can each be used 
 months (see [Volunteer exemptions](#volunteer-exemptions)). Joining this way doesn't make them a
 member, and doesn't replace the club's own membership or registration process.
 
-1. Sign in, tap **Request to join** and choose **Temporary helper**. Say **What you'll help
+1. Sign in, tap **Request to join** and choose **Temporary helper** on the **Your role** step. On the next step, **Helping out**, say **What you'll help
    with**, your **First day** and **Last day** (up to 12 months), and how you're screened: **I have
    a WA Working With Children Check** (with the card number), **I'm visiting WA from interstate or
    overseas**, **I'm in WA for a national event or tour**, **I'm a parent of an athlete at the
@@ -3770,7 +3776,7 @@ member, and doesn't replace the club's own membership or registration process.
 **Raise a concern** is on that screen the whole time. At its foot, **User guide** opens the guide
 for temporary helpers in your browser.
 
-<img src="user-guide/join-volunteer.png" width="210" alt="Asking to join as a temporary helper, with the task, dates and how they're screened">
+<img src="user-guide/join-volunteer.png" width="210" alt="Asking to join as a temporary helper, on the Helping out step, with the task, dates and how they're screened">
 <img src="user-guide/volunteer-home.png" width="210" alt="A temporary helper's screen with the steps before they help">
 <img src="user-guide/volunteer-policies.png" width="210" alt="Accepting the declaration and the club's policies">
 <img src="user-guide/volunteer-approved.png" width="210" alt="A temporary helper's screen once approved">
@@ -6188,7 +6194,7 @@ before.
   squads and teams with them, so they see the same calendar and people. Athletes approved before
 dates of birth were needed show under **Needs checking** until an admin adds one.
 
-<img src="user-guide/join-under-18.png" width="210" alt="Asking to join as an athlete under 18, with a date of birth and a parent's email">
+<img src="user-guide/join-under-18.png" width="210" alt="Step 3 for an athlete under 18, Your squad: the squad and a parent or guardian's email">
 <img src="user-guide/member-date-checked.png" width="210" alt="An admin checking the date of birth a child gave, on the Checks tab of the child's request">
 <img src="user-guide/locked-child.png" width="210" alt="An approved athlete under 18 with no verified parent or guardian linked yet: only their link code, who can help and the links to leave">
 

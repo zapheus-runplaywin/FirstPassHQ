@@ -2,12 +2,16 @@
  * Asking to join the club (src/app/join.tsx), from "Ask to join the club" in
  * section 2 of docs/user-guide.md.
  *
- * Everyone gives their name and date of birth and picks a role. An athlete
- * under 18 also gives a parent or guardian's email, a guardian gives their
- * PlayHQ email and, if they have it, their child's link code, a temporary helper says what they'll help with, when, and how
- * they're screened, and the club password is asked for only when the club has
- * set one. The database counts wrong passwords, so a refusal comes back as
- * the RPC's message, not an error: the screen shows it and stays put.
+ * The request is asked for in short steps: About you (name and date of
+ * birth), Your role, a step for what that role needs (a squad or team, and a
+ * parent or guardian's email for an athlete under 18; a guardian's child; what
+ * a temporary helper will help with, when, and how they're screened), Confirm
+ * it's you (the PlayHQ email, and the club password when the club has set
+ * one), then Check and send, which reads it back. A step with something
+ * missing stays put and says what. The database counts wrong passwords, so a
+ * refusal comes back as the RPC's message, not an error: the screen shows it
+ * and stays put. The rules of the steps are tested in
+ * src/lib/__tests__/join-steps.test.ts.
  */
 import { router } from 'expo-router';
 import { fireEvent, screen } from 'expo-router/testing-library';
@@ -93,14 +97,67 @@ async function openJoin(who: Persona = newcomer, options: BackendOptions = {}) {
   });
 }
 
-async function send() {
-  await fireEvent.press(screen.getByText('Send request'));
+/** Which step is showing, such as "Step 2 of 5". */
+function stepLine() {
+  return String(screen.getByText(/^Step \d of \d$/).props.children);
+}
+
+function shown(what: string | RegExp) {
+  return screen.queryAllByText(what).length > 0;
+}
+
+/** Taps Next. Says whether the step changed: a step with something missing stays put. */
+async function next() {
+  const before = stepLine();
+  await fireEvent.press(screen.getByText('Next'));
+  await settle();
+  return stepLine() !== before;
+}
+
+/**
+ * Goes to the step that shows this text: on through the steps while each
+ * lets it, then back. Tests name what they fill in, not which step it is on.
+ */
+async function goTo(what: string | RegExp, there: () => boolean = () => shown(what)) {
+  while (!there() && shown('Next') && (await next()));
+  while (!there() && shown('Back')) {
+    await fireEvent.press(screen.getByText('Back'));
+    await settle();
+  }
+}
+
+async function tap(what: string | RegExp) {
+  await goTo(what);
+  await fireEvent.press(screen.getByText(what));
   await settle();
 }
 
+/** Whether this step has a field with this label (the last step reads some labels back). */
+function hasField(label: string | RegExp) {
+  try {
+    return !!field(label);
+  } catch {
+    return false;
+  }
+}
+
+async function enter(label: string | RegExp, value: string) {
+  await goTo(label, () => hasField(label));
+  await type(label, value);
+}
+
+/** Goes on through the steps and sends the request, or stops at the step with something missing. */
+async function send() {
+  while (!shown('Send request') && (await next()));
+  if (shown('Send request')) {
+    await fireEvent.press(screen.getByText('Send request'));
+    await settle();
+  }
+}
+
 async function fillBasics(name = 'Sample Newcomer', dob = '05/05/1990') {
-  await type('Your name', name);
-  await type('Date of birth', dob);
+  await enter('Your name', name);
+  await enter('Date of birth', dob);
 }
 
 describe('what everyone must give', () => {
@@ -110,19 +167,22 @@ describe('what everyone must give', () => {
     ['a date of birth that isn’t a real day', 'Sample Newcomer', '31/02/2010', 'Athlete', 'Please enter your date of birth as DD/MM/YYYY.'],
     ['a date of birth in the wrong format', 'Sample Newcomer', '2010-03-14', 'Athlete', 'Please enter your date of birth as DD/MM/YYYY.'],
     ['no role', 'Sample Newcomer', '05/05/1990', null, 'Please choose what best describes you.'],
-  ])('refuses %s, and sends nothing', async (_l, name, dob, role, message) => {
+  ])('refuses %s, and sends nothing', async (_l, name, dob, _role, message) => {
     await openJoin();
-    await type('Your name', name);
-    await type('Date of birth', dob);
-    if (role) await fireEvent.press(screen.getByText(role));
+    await enter('Your name', name);
+    await enter('Date of birth', dob);
     await send();
     expect(screen.getByText(message)).toBeTruthy();
     expect(rpcNames()).not.toContain('submit_join_request');
     expect(back).not.toHaveBeenCalled();
   });
 
-  it('offers every role a member can ask for, and never Admin', async () => {
+  it('offers every role a member can ask for, each with what it means, and never Admin', async () => {
     await openJoin();
+    await fillBasics();
+    await goTo('Athlete');
+    expect(stepLine()).toBe('Step 2 of 4');
+    expect(screen.getByText('A parent or guardian of an athlete under 18.')).toBeTruthy();
     for (const label of [
       'Athlete',
       'Guardian',
@@ -143,9 +203,9 @@ describe('what everyone must give', () => {
   it('sends an adult athlete’s request with their squad and goes back', async () => {
     await openJoin();
     await fillBasics();
-    await type('PlayHQ email', 'me@playhq.test');
-    await fireEvent.press(screen.getByText('Athlete'));
-    await fireEvent.press(screen.getByText(TEAM.name));
+    await tap('Athlete');
+    await tap(TEAM.name);
+    await enter('PlayHQ email', 'me@playhq.test');
     await send();
     expect(argsOf('submit_join_request')).toEqual([
       {
@@ -165,8 +225,10 @@ describe('what everyone must give', () => {
 
   it('only offers this season’s squads, never last season’s or a team inside a squad', async () => {
     await openJoin();
-    await fireEvent.press(screen.getByText('Coach'));
-    expect(screen.getByText('Squad')).toBeTruthy();
+    await fillBasics();
+    await tap('Coach');
+    await goTo('Squad');
+    expect(screen.getByText('Your squad')).toBeTruthy();
     expect(screen.getByText(TEAM.name)).toBeTruthy();
     expect(screen.getByText(TEAM_B.name)).toBeTruthy();
     expect(screen.queryByText(OLD_SEASON.name)).toBeNull();
@@ -176,8 +238,10 @@ describe('what everyone must give', () => {
   it('calls it Team in a club without squads', async () => {
     setClubFeatures({ squads: false });
     await openJoin();
-    await fireEvent.press(screen.getByText('Manager'));
-    expect(screen.getByText('Team')).toBeTruthy();
+    await fillBasics();
+    await tap('Manager');
+    await goTo('Team');
+    expect(screen.getByText('Your team')).toBeTruthy();
     expect(screen.queryByText('Squad')).toBeNull();
   });
 
@@ -186,9 +250,9 @@ describe('what everyone must give', () => {
     async (role) => {
       await openJoin();
       await fillBasics();
-      await fireEvent.press(screen.getByText('Coach'));
-      await fireEvent.press(screen.getByText(TEAM.name));
-      await fireEvent.press(screen.getByText(role));
+      await tap('Coach');
+      await tap(TEAM.name);
+      await tap(role);
       expect(screen.queryByText(TEAM.name)).toBeNull();
       await send();
       expect(argsOf('submit_join_request')[0]).toMatchObject({ p_requested_team_id: null });
@@ -198,10 +262,10 @@ describe('what everyone must give', () => {
   it('tapping the chosen squad again unpicks it', async () => {
     await openJoin();
     await fillBasics();
-    await fireEvent.press(screen.getByText('Physio'));
-    await fireEvent.press(screen.getByText(TEAM.name));
+    await tap('Physio');
+    await tap(TEAM.name);
     expect(isSelected(TEAM.name)).toBe(true);
-    await fireEvent.press(screen.getByText(TEAM.name));
+    await tap(TEAM.name);
     expect(isSelected(TEAM.name)).toBe(false);
     await send();
     expect(argsOf('submit_join_request')[0]).toMatchObject({
@@ -212,18 +276,21 @@ describe('what everyone must give', () => {
 });
 
 describe('Studio operators', () => {
-  it('explain Studio only reads game stats, and only for Studio', async () => {
+  it('explain, under the role, that Studio only reads game stats', async () => {
     await openJoin();
-    expect(screen.queryByText(/runs the club’s live streams in FirstPass Studio/)).toBeNull();
-    await fireEvent.press(screen.getByText('Studio'));
-    expect(screen.getByText(/runs the club’s live streams in FirstPass Studio/)).toBeTruthy();
-    expect(screen.getByText(/You won’t see the club’s members, squads, calendar or\s+messages\./)).toBeTruthy();
+    await fillBasics();
+    await goTo('Studio');
+    expect(
+      screen.getByText(
+        /^You run the club’s live streams in FirstPass Studio\. Not a club member: Studio only reads the club’s game stats, and you won’t see its members, calendar or messages\.$/,
+      ),
+    ).toBeTruthy();
   });
 
   it('send the request for the Studio role, with no squad', async () => {
     await openJoin();
     await fillBasics();
-    await fireEvent.press(screen.getByText('Studio'));
+    await tap('Studio');
     await send();
     expect(argsOf('submit_join_request')[0]).toMatchObject({
       p_requested_role: 'studio',
@@ -243,25 +310,16 @@ describe('nobody under 13', () => {
   });
   afterEach(() => push.mockRestore());
 
-  it.each([
-    'Athlete',
-    'Guardian',
-    'Coach',
-    'Manager',
-    'Committee',
-    'Physio',
-    'Statistician',
-    'Studio',
-    'Guest',
-    'Temporary helper',
-  ])('turns away a %s the day before their 13th birthday, and sends nothing', async (role) => {
+  it('turns away anyone the day before their 13th birthday, before they choose a role, and sends nothing', async () => {
     await openJoin();
     // Today is 18 October 2026.
     await fillBasics('Sample Child', '19/10/2013');
-    await fireEvent.press(screen.getByText(role));
     await send();
+    expect(stepLine()).toBe('Step 1 of 4');
     expect(screen.getByText(TOO_YOUNG)).toBeTruthy();
     expect(screen.getByText('Not joining? Delete account')).toBeTruthy();
+    // No role is offered: the request goes no further.
+    expect(screen.queryByText('Athlete')).toBeNull();
     expect(rpcNames()).not.toContain('submit_join_request');
     expect(back).not.toHaveBeenCalled();
   });
@@ -269,7 +327,6 @@ describe('nobody under 13', () => {
   it('turns them away before asking for a parent’s email or the club password', async () => {
     await openJoin(newcomer, { rpcs: { join_password_required: true } });
     await fillBasics('Sample Child', '01/01/2016');
-    await fireEvent.press(screen.getByText('Athlete'));
     await send();
     expect(screen.getByText(TOO_YOUNG)).toBeTruthy();
     expect(screen.queryByText('Please enter the email of a parent or guardian.')).toBeNull();
@@ -277,20 +334,11 @@ describe('nobody under 13', () => {
     expect(rpcNames()).not.toContain('submit_join_request');
   });
 
-  it('doesn’t ask someone under 13 for a parent’s email, since they can’t join', async () => {
-    await openJoin();
-    await fireEvent.press(screen.getByText('Athlete'));
-    await type('Date of birth', '19/10/2013');
-    expect(screen.queryByText('Parent or guardian’s email')).toBeNull();
-    await type('Date of birth', '18/10/2013');
-    expect(screen.getByText('Parent or guardian’s email')).toBeTruthy();
-  });
-
   it('lets them in on their 13th birthday', async () => {
     await openJoin();
     await fillBasics('Sample Teen', '18/10/2013');
-    await fireEvent.press(screen.getByText('Athlete'));
-    await type('Parent or guardian’s email', 'parent@example.test');
+    await tap('Athlete');
+    await enter('Parent or guardian’s email', 'parent@example.test');
     await send();
     expect(screen.queryByText(TOO_YOUNG)).toBeNull();
     expect(argsOf('submit_join_request')[0]).toMatchObject({
@@ -303,18 +351,16 @@ describe('nobody under 13', () => {
   it('keeps the form, so a parent who typed their child’s date can correct it and join', async () => {
     await openJoin();
     await fillBasics('Sample Parent', '02/03/2015');
-    await type('PlayHQ email', 'parent@playhq.test');
-    await fireEvent.press(screen.getByText('Guardian'));
     await send();
     expect(screen.getByText(TOO_YOUNG)).toBeTruthy();
-    // Everything they typed is still there.
+    // What they typed is still there.
     expect(field('Your name').props.value).toBe('Sample Parent');
-    expect(field('PlayHQ email').props.value).toBe('parent@playhq.test');
-    expect(isSelected('Guardian')).toBe(true);
     // Changing the date clears the message.
-    await type('Date of birth', '02/03/1985');
+    await enter('Date of birth', '02/03/1985');
     expect(screen.queryByText(TOO_YOUNG)).toBeNull();
     expect(screen.queryByText('Not joining? Delete account')).toBeNull();
+    await tap('Guardian');
+    await enter('PlayHQ email', 'parent@playhq.test');
     await send();
     expect(argsOf('submit_join_request')).toEqual([
       expect.objectContaining({ p_requested_role: 'guardian', p_date_of_birth: '1985-03-02' }),
@@ -325,9 +371,8 @@ describe('nobody under 13', () => {
   it('links to Delete account, so a child can remove the sign-in they just made', async () => {
     await openJoin();
     await fillBasics('Sample Child', '19/10/2013');
-    await fireEvent.press(screen.getByText('Athlete'));
     await send();
-    await fireEvent.press(screen.getByText('Not joining? Delete account'));
+    await tap('Not joining? Delete account');
     expect(push).toHaveBeenCalledWith('/delete-account');
   });
 
@@ -336,19 +381,22 @@ describe('nobody under 13', () => {
     // database has the final say.
     await openJoin(newcomer, { rpcs: { submit_join_request: TOO_YOUNG } });
     await fillBasics('Sample Teen', '18/10/2013');
-    await fireEvent.press(screen.getByText('Athlete'));
-    await type('Parent or guardian’s email', 'parent@example.test');
+    await tap('Athlete');
+    await enter('Parent or guardian’s email', 'parent@example.test');
     await send();
     expect(argsOf('submit_join_request')).toHaveLength(1);
     expect(screen.getAllByText(TOO_YOUNG)).toHaveLength(1);
     expect(screen.getByText('Not joining? Delete account')).toBeTruthy();
+    // Back at the date of birth, with everything they typed kept.
+    expect(stepLine()).toBe('Step 1 of 5');
+    expect(field('Date of birth').props.value).toBe('18/10/2013');
     expect(back).not.toHaveBeenCalled();
   });
 
   it('another refusal from the database shows no Delete account link', async () => {
     await openJoin(newcomer, { rpcs: { submit_join_request: 'That club password is not right. Ask a club admin for it.' } });
     await fillBasics();
-    await fireEvent.press(screen.getByText('Guest'));
+    await tap('Guest');
     await send();
     expect(screen.getByText('That club password is not right. Ask a club admin for it.')).toBeTruthy();
     expect(screen.queryByText('Not joining? Delete account')).toBeNull();
@@ -358,30 +406,34 @@ describe('nobody under 13', () => {
 describe('athletes under 18', () => {
   it('asks for a parent or guardian’s email once the date of birth is under 18', async () => {
     await openJoin();
-    await fireEvent.press(screen.getByText('Athlete'));
-    await type('Date of birth', '05/05/1990');
+    await fillBasics('Sample Athlete', '05/05/1990');
+    await tap('Athlete');
+    await goTo('Squad');
     expect(screen.queryByText('Parent or guardian’s email')).toBeNull();
-    await type('Date of birth', '02/03/2011');
-    expect(screen.getByText('Parent or guardian’s email')).toBeTruthy();
+    await enter('Date of birth', '02/03/2011');
+    await goTo('Parent or guardian’s email');
+    expect(screen.getByText('Squad')).toBeTruthy();
     expect(screen.getByText(/^You’re under 18, so a parent or guardian needs to join/)).toBeTruthy();
     expect(screen.getByText(/you’ll see a link code to share with them\. The app stays\s+locked/)).toBeTruthy();
   });
 
   it('turns 18 on their birthday, so needs no guardian that day', async () => {
     await openJoin();
-    await fireEvent.press(screen.getByText('Athlete'));
     // Today is 18 October 2026.
-    await type('Date of birth', '18/10/2008');
+    await fillBasics('Sample Athlete', '18/10/2008');
+    await tap('Athlete');
+    await goTo('Squad');
     expect(screen.queryByText('Parent or guardian’s email')).toBeNull();
-    await type('Date of birth', '19/10/2008');
+    await enter('Date of birth', '19/10/2008');
+    await goTo('Squad');
     expect(screen.getByText('Parent or guardian’s email')).toBeTruthy();
   });
 
   it('refuses to send without the parent or guardian’s email', async () => {
     await openJoin();
     await fillBasics('Sample Child', '02/03/2011');
-    await fireEvent.press(screen.getByText('Athlete'));
-    await type('Parent or guardian’s email', '   ');
+    await tap('Athlete');
+    await enter('Parent or guardian’s email', '   ');
     await send();
     expect(screen.getByText('Please enter the email of a parent or guardian.')).toBeTruthy();
     expect(rpcNames()).not.toContain('submit_join_request');
@@ -390,8 +442,8 @@ describe('athletes under 18', () => {
   it('sends the parent or guardian’s email with the request', async () => {
     await openJoin();
     await fillBasics('Sample Child', '02/03/2011');
-    await fireEvent.press(screen.getByText('Athlete'));
-    await type('Parent or guardian’s email', 'parent@example.test');
+    await tap('Athlete');
+    await enter('Parent or guardian’s email', 'parent@example.test');
     await send();
     expect(argsOf('submit_join_request')[0]).toMatchObject({
       p_requested_role: 'athlete',
@@ -404,9 +456,9 @@ describe('athletes under 18', () => {
   it('a child who isn’t an athlete is asked for no guardian’s email, and sends none', async () => {
     await openJoin();
     await fillBasics('Sample Child', '02/03/2011');
-    await fireEvent.press(screen.getByText('Athlete'));
-    await type('Parent or guardian’s email', 'parent@example.test');
-    await fireEvent.press(screen.getByText('Guest'));
+    await tap('Athlete');
+    await enter('Parent or guardian’s email', 'parent@example.test');
+    await tap('Guest');
     expect(screen.queryByText('Parent or guardian’s email')).toBeNull();
     await send();
     expect(argsOf('submit_join_request')[0]).toMatchObject({
@@ -417,9 +469,12 @@ describe('athletes under 18', () => {
 
   it('tells an athlete what the club keeps about under 18s, and only an athlete', async () => {
     await openJoin();
-    await fireEvent.press(screen.getByText('Coach'));
+    await fillBasics();
+    await tap('Coach');
+    await goTo('Send request');
     expect(screen.queryByText(/^If you’re under 18: the club keeps/)).toBeNull();
-    await fireEvent.press(screen.getByText('Athlete'));
+    await tap('Athlete');
+    await goTo('Send request');
     expect(
       screen.getByText(/Your coaches see your check-ins and injuries once a parent or guardian agrees\./),
     ).toBeTruthy();
@@ -430,14 +485,16 @@ describe('parents and guardians', () => {
   it('must give the email they registered their athlete with, and pick no squad', async () => {
     await openJoin();
     await fillBasics();
-    await fireEvent.press(screen.getByText('Guardian'));
-    expect(screen.getByPlaceholderText('Email used to register with PlayHQ')).toBeTruthy();
-    expect(screen.getByText(/^Parents and guardians: enter the email you used/)).toBeTruthy();
+    await tap('Guardian');
+    await goTo('Your child’s link code');
+    expect(screen.getByText('Your child')).toBeTruthy();
     // They follow their children into squads and teams.
     expect(screen.queryByText('Squad')).toBeNull();
     expect(screen.queryByText(TEAM_B.name)).toBeNull();
-    expect(screen.getByText('Your child’s link code')).toBeTruthy();
-    expect(screen.getByText(/you’ll follow them into their squads\.$/)).toBeTruthy();
+    expect(screen.getByText(/you’ll follow them into their\s+squads\.$/)).toBeTruthy();
+    await goTo('PlayHQ email');
+    expect(screen.getByPlaceholderText('Email used to register with PlayHQ')).toBeTruthy();
+    expect(screen.getByText(/^Parents and guardians: enter the email you used/)).toBeTruthy();
     await send();
     expect(screen.getByText('Please enter the email you used to register with PlayHQ.')).toBeTruthy();
     expect(rpcNames()).not.toContain('submit_join_request');
@@ -446,8 +503,8 @@ describe('parents and guardians', () => {
   it('sends the guardian’s PlayHQ email and no squad, and no code when left blank', async () => {
     await openJoin();
     await fillBasics();
-    await fireEvent.press(screen.getByText('Guardian'));
-    await type('PlayHQ email', 'parent@playhq.test');
+    await tap('Guardian');
+    await enter('PlayHQ email', 'parent@playhq.test');
     await send();
     expect(argsOf('submit_join_request')[0]).toMatchObject({
       p_playhq_email: 'parent@playhq.test',
@@ -462,9 +519,9 @@ describe('parents and guardians', () => {
   it('enters the child’s code after sending the request', async () => {
     await openJoin(newcomer, { rpcs: { enter_child_code: null } });
     await fillBasics();
-    await fireEvent.press(screen.getByText('Guardian'));
-    await type('PlayHQ email', 'parent@playhq.test');
-    await type('Your child’s link code', '7kq-4md');
+    await tap('Guardian');
+    await enter('PlayHQ email', 'parent@playhq.test');
+    await enter('Your child’s link code', '7kq-4md');
     await send();
     expect(rpcNames()).toEqual(expect.arrayContaining(['submit_join_request', 'enter_child_code']));
     expect(rpcNames().indexOf('submit_join_request')).toBeLessThan(rpcNames().indexOf('enter_child_code'));
@@ -475,9 +532,9 @@ describe('parents and guardians', () => {
   it('checks the code looks right before sending anything', async () => {
     await openJoin();
     await fillBasics();
-    await fireEvent.press(screen.getByText('Guardian'));
-    await type('PlayHQ email', 'parent@playhq.test');
-    await type('Your child’s link code', '7KQ-4M0');
+    await tap('Guardian');
+    await enter('PlayHQ email', 'parent@playhq.test');
+    await enter('Your child’s link code', '7KQ-4M0');
     await send();
     expect(
       screen.getByText('Enter the 6-letter code from your child’s app, such as 7KQ-4MD, or leave it blank.'),
@@ -491,9 +548,9 @@ describe('parents and guardians', () => {
   ])('says the request is sent when the code %s, and stays put', async (_, options) => {
     await openJoin(newcomer, options);
     await fillBasics();
-    await fireEvent.press(screen.getByText('Guardian'));
-    await type('PlayHQ email', 'parent@playhq.test');
-    await type('Your child’s link code', '7KQ4MD');
+    await tap('Guardian');
+    await enter('PlayHQ email', 'parent@playhq.test');
+    await enter('Your child’s link code', '7KQ4MD');
     await send();
     expect(rpcNames()).toContain('submit_join_request');
     expect(
@@ -507,14 +564,15 @@ describe('parents and guardians', () => {
   it('a parent whose child won’t use the app asks the club to add them, instead of a code', async () => {
     await openJoin(newcomer, { rpcs: { request_no_app_child: 'request-id' } });
     await fillBasics();
-    await fireEvent.press(screen.getByText('Guardian'));
-    await type('PlayHQ email', 'parent@playhq.test');
+    await tap('Guardian');
+    await goTo('Will your child use the app?');
     expect(isSelected('Yes, they’ll ask to join')).toBe(true);
-    await fireEvent.press(screen.getByText('No, they won’t use the app'));
+    await tap('No, they won’t use the app');
     expect(screen.queryByText('Your child’s link code')).toBeNull();
-    await type('Child’s name', 'Sam Small');
-    await type('Child’s date of birth', '04/05/2016');
-    await fireEvent.press(screen.getByText(TEAM_B.name));
+    await enter('Child’s name', 'Sam Small');
+    await enter('Child’s date of birth', '04/05/2016');
+    await tap(TEAM_B.name);
+    await enter('PlayHQ email', 'parent@playhq.test');
     await send();
     expect(rpcNames().indexOf('submit_join_request')).toBeLessThan(rpcNames().indexOf('request_no_app_child'));
     expect(argsOf('request_no_app_child')).toEqual([
@@ -527,10 +585,10 @@ describe('parents and guardians', () => {
   it('checks the child’s details before sending anything', async () => {
     await openJoin();
     await fillBasics();
-    await fireEvent.press(screen.getByText('Guardian'));
-    await type('PlayHQ email', 'parent@playhq.test');
-    await fireEvent.press(screen.getByText('No, they won’t use the app'));
-    await type('Child’s name', 'Sam Small');
+    await tap('Guardian');
+    await enter('PlayHQ email', 'parent@playhq.test');
+    await tap('No, they won’t use the app');
+    await enter('Child’s name', 'Sam Small');
     await send();
     expect(screen.getByText('Enter the child’s date of birth as DD/MM/YYYY.')).toBeTruthy();
     expect(rpcNames()).not.toContain('submit_join_request');
@@ -539,11 +597,11 @@ describe('parents and guardians', () => {
   it('says the request is sent when the child couldn’t be, and stays put', async () => {
     await openJoin(newcomer, { rpcErrors: { request_no_app_child: 'You’ve already asked for Sam Small.' } });
     await fillBasics();
-    await fireEvent.press(screen.getByText('Guardian'));
-    await type('PlayHQ email', 'parent@playhq.test');
-    await fireEvent.press(screen.getByText('No, they won’t use the app'));
-    await type('Child’s name', 'Sam Small');
-    await type('Child’s date of birth', '04/05/2016');
+    await tap('Guardian');
+    await enter('PlayHQ email', 'parent@playhq.test');
+    await tap('No, they won’t use the app');
+    await enter('Child’s name', 'Sam Small');
+    await enter('Child’s date of birth', '04/05/2016');
     await send();
     expect(
       screen.getByText(
@@ -556,7 +614,8 @@ describe('parents and guardians', () => {
   it('other roles may leave the PlayHQ email blank, defaulting to their sign-in email', async () => {
     await openJoin();
     await fillBasics();
-    await fireEvent.press(screen.getByText('Coach'));
+    await tap('Coach');
+    await goTo('PlayHQ email');
     expect(screen.getByPlaceholderText('pending@example.test')).toBeTruthy();
     await send();
     expect(argsOf('submit_join_request')[0]).toMatchObject({ p_playhq_email: '' });
@@ -580,7 +639,8 @@ describe('signed in with Apple', () => {
     async (role) => {
       await openJoin(hidden);
       await fillBasics();
-      await fireEvent.press(screen.getByText(role));
+      await tap(role);
+      await goTo('PlayHQ email');
       expect(screen.getByPlaceholderText('Optional')).toBeTruthy();
       // The private address is never shown back as if it were theirs.
       expect(screen.queryByPlaceholderText('x7q2k9@privaterelay.appleid.com')).toBeNull();
@@ -596,8 +656,8 @@ describe('signed in with Apple', () => {
   it('with Hide My Email, sends the PlayHQ email when one is given', async () => {
     await openJoin(hidden);
     await fillBasics();
-    await fireEvent.press(screen.getByText('Coach'));
-    await type('PlayHQ email', 'me@playhq.test');
+    await tap('Coach');
+    await enter('PlayHQ email', 'me@playhq.test');
     await send();
     expect(argsOf('submit_join_request')[0]).toMatchObject({
       p_playhq_email: 'me@playhq.test',
@@ -608,7 +668,8 @@ describe('signed in with Apple', () => {
   it('with Hide My Email, a guardian must still give their PlayHQ email, with the guardian wording', async () => {
     await openJoin(hidden);
     await fillBasics();
-    await fireEvent.press(screen.getByText('Guardian'));
+    await tap('Guardian');
+    await goTo('PlayHQ email');
     expect(screen.getByPlaceholderText('Email used to register with PlayHQ')).toBeTruthy();
     expect(screen.getByText(/^Parents and guardians: enter the email you used/)).toBeTruthy();
     expect(screen.queryByText(/You hid your email with Apple/)).toBeNull();
@@ -624,7 +685,8 @@ describe('signed in with Apple', () => {
     };
     await openJoin(shared);
     await fillBasics();
-    await fireEvent.press(screen.getByText('Coach'));
+    await tap('Coach');
+    await goTo('PlayHQ email');
     expect(screen.getByPlaceholderText('sample@icloud.com')).toBeTruthy();
     expect(screen.queryByText(/You hid your email with Apple/)).toBeNull();
   });
@@ -666,7 +728,7 @@ describe('setting up a new club', () => {
   }
 
   async function become() {
-    await fireEvent.press(screen.getByText('Become the club’s admin'));
+    await tap('Become the club’s admin');
     await settle();
   }
 
@@ -682,15 +744,15 @@ describe('setting up a new club', () => {
     await openSetup();
     expect(screen.getByText('Setting up this club?')).toBeTruthy();
     expect(screen.getByText('Setup code')).toBeTruthy();
-    expect(screen.getByText('Send request')).toBeTruthy();
+    expect(screen.getByText('Next')).toBeTruthy();
     // Still never a role someone can ask for.
     expect(screen.queryByText('Admin')).toBeNull();
   });
 
   it('sends the name and code, and goes back to a home that now has Administration', async () => {
     await openSetup();
-    await type('Your name', 'Sam First');
-    await type('Setup code', CODE);
+    await enter('Your name', 'Sam First');
+    await enter('Setup code', CODE);
     await become();
     expect(argsOf('claim_first_admin')).toEqual([{ p_code: CODE, p_full_name: 'Sam First' }]);
     expect(rpcNames()).not.toContain('submit_join_request');
@@ -704,8 +766,8 @@ describe('setting up a new club', () => {
     ['a child’s link code', 'Sam First', '7KQ-4MD', 'Enter the 12-character setup code from FirstPass, such as 7KQ4-MD2P-XY9Z.'],
   ])('refuses %s, and asks the database nothing', async (_l, name, code, message) => {
     await openSetup();
-    await type('Your name', name);
-    await type('Setup code', code);
+    await enter('Your name', name);
+    await enter('Setup code', code);
     await become();
     expect(screen.getByText(message)).toBeTruthy();
     expect(rpcNames()).not.toContain('claim_first_admin');
@@ -718,8 +780,8 @@ describe('setting up a new club', () => {
     'This club already has an admin. Ask to join below and they’ll approve you.',
   ])('shows the database’s refusal and stays put: %s', async (message) => {
     await openSetup({ claim_first_admin: message });
-    await type('Your name', 'Sam First');
-    await type('Setup code', CODE);
+    await enter('Your name', 'Sam First');
+    await enter('Setup code', CODE);
     await become();
     expect(screen.getByText(message)).toBeTruthy();
     expect(back).not.toHaveBeenCalled();
@@ -728,9 +790,9 @@ describe('setting up a new club', () => {
   it('a wrong setup code doesn’t stop someone asking to join the usual way', async () => {
     await openSetup({ claim_first_admin: 'That setup code isn’t right, or it has expired. Check it with FirstPass.' });
     await fillBasics();
-    await type('Setup code', CODE);
+    await enter('Setup code', CODE);
     await become();
-    await fireEvent.press(screen.getByText('Guest'));
+    await tap('Guest');
     await send();
     expect(argsOf('submit_join_request')[0]).toMatchObject({ p_requested_role: 'guest' });
     expect(back).toHaveBeenCalledTimes(1);
@@ -740,20 +802,26 @@ describe('setting up a new club', () => {
 describe('the club password', () => {
   it('isn’t asked for when the club has none', async () => {
     await openJoin();
+    await fillBasics();
+    await tap('Guest');
+    await goTo('PlayHQ email');
+    expect(screen.getByText('Confirm it’s you')).toBeTruthy();
     expect(screen.queryByText('Club password')).toBeNull();
     expect(argsOf('join_password_required')).toHaveLength(1);
   });
 
   it('is asked for, hidden as it’s typed, when the club has set one', async () => {
     await openJoin(newcomer, { rpcs: { join_password_required: true } });
-    expect(screen.getByText('Club password')).toBeTruthy();
+    await fillBasics();
+    await tap('Guest');
+    await goTo('Club password');
     expect(field('Club password').props.secureTextEntry).toBe(true);
   });
 
   it('must be given before sending', async () => {
     await openJoin(newcomer, { rpcs: { join_password_required: true } });
     await fillBasics();
-    await fireEvent.press(screen.getByText('Guest'));
+    await tap('Guest');
     await send();
     expect(
       screen.getByText('Please enter the club password. A club admin can give it to you.'),
@@ -764,8 +832,8 @@ describe('the club password', () => {
   it('goes with the request', async () => {
     await openJoin(newcomer, { rpcs: { join_password_required: true } });
     await fillBasics();
-    await fireEvent.press(screen.getByText('Guest'));
-    await type('Club password', 'netball42');
+    await tap('Guest');
+    await enter('Club password', 'netball42');
     await send();
     expect(argsOf('submit_join_request')[0]).toMatchObject({ p_join_password: 'netball42' });
     expect(back).toHaveBeenCalled();
@@ -777,19 +845,23 @@ describe('the club password', () => {
       rpcs: { join_password_required: true, submit_join_request: refused },
     });
     await fillBasics();
-    await fireEvent.press(screen.getByText('Guest'));
-    await type('Club password', 'wrong');
+    await tap('Guest');
+    await enter('Club password', 'wrong');
     await send();
     expect(screen.getByText(refused)).toBeTruthy();
     expect(back).not.toHaveBeenCalled();
-    // The form keeps what they typed, to try again.
+    // It stays on the last step, and keeps what they typed, to try again.
+    expect(stepLine()).toBe('Step 4 of 4');
+    await goTo('Club password');
+    expect(field('Club password').props.value).toBe('wrong');
+    await goTo('Your name');
     expect(field('Your name').props.value).toBe('Sample Newcomer');
   });
 
   it('an error from the database shows its message and stays on the form', async () => {
     await openJoin(newcomer, { rpcErrors: { submit_join_request: 'Too many tries. Wait 15 minutes.' } });
     await fillBasics();
-    await fireEvent.press(screen.getByText('Guest'));
+    await tap('Guest');
     await send();
     expect(screen.getByText('Too many tries. Wait 15 minutes.')).toBeTruthy();
     expect(back).not.toHaveBeenCalled();
@@ -800,12 +872,16 @@ describe('temporary helpers', () => {
   async function asHelper() {
     await openJoin();
     await fillBasics();
+    await goTo('Temporary helper');
     await fireEvent.press(screen.getByText('Temporary helper'));
   }
 
   it('explain the app only onboards them, and ask for no squad', async () => {
     await asHelper();
-    expect(screen.getByText(/It doesn’t make you a member of the club/)).toBeTruthy();
+    expect(screen.getByText(/^You’re helping for a day or a short time.*Not a club member\.$/)).toBeTruthy();
+    await goTo('What you’ll help with');
+    expect(screen.getByText('Helping out')).toBeTruthy();
+    expect(screen.getByText(/^The app is only used to onboard you/)).toBeTruthy();
     expect(screen.queryByText(TEAM.name)).toBeNull();
   });
 
@@ -823,10 +899,10 @@ describe('temporary helpers', () => {
     'refuse to send with %p missing: %s',
     async (given, message) => {
       await asHelper();
-      if (given.task) await type('What you’ll help with', given.task);
-      if (given.from) await type('First day', given.from);
-      if (given.until) await type('Last day', given.until);
-      if (given.screening) await fireEvent.press(screen.getByText(given.screening));
+      if (given.task) await enter('What you’ll help with', given.task);
+      if (given.from) await enter('First day', given.from);
+      if (given.until) await enter('Last day', given.until);
+      if (given.screening) await tap(given.screening);
       await send();
       expect(screen.getByText(message)).toBeTruthy();
       expect(rpcNames()).not.toContain('submit_join_request');
@@ -836,12 +912,12 @@ describe('temporary helpers', () => {
 
   it('send the request, then their task, days, screening and card number', async () => {
     await asHelper();
-    await type('What you’ll help with', 'Bench helper at the State carnival');
-    await type('First day', '24/10/2026');
-    await type('Last day', '25/10/2026');
-    await fireEvent.press(screen.getByText(CARD));
+    await enter('What you’ll help with', 'Bench helper at the State carnival');
+    await enter('First day', '24/10/2026');
+    await enter('Last day', '25/10/2026');
+    await tap(CARD);
     expect(screen.getByText('A club admin checks your card online before you help.')).toBeTruthy();
-    await type('Card number', 'WWC1234567');
+    await enter('Card number', 'WWC1234567');
     await send();
     // The request first, so the details attach to it.
     expect(rpcNames().indexOf('submit_join_request')).toBeLessThan(
@@ -865,12 +941,12 @@ describe('temporary helpers', () => {
 
   it('send no card number when they’re screened another way, even one typed first', async () => {
     await asHelper();
-    await type('What you’ll help with', 'Canteen');
-    await type('First day', '24/10/2026');
-    await type('Last day', '24/10/2026');
-    await fireEvent.press(screen.getByText(CARD));
-    await type('Card number', 'WWC1234567');
-    await fireEvent.press(screen.getByText('I’m a parent of an athlete at the club'));
+    await enter('What you’ll help with', 'Canteen');
+    await enter('First day', '24/10/2026');
+    await enter('Last day', '24/10/2026');
+    await tap(CARD);
+    await enter('Card number', 'WWC1234567');
+    await tap('I’m a parent of an athlete at the club');
     expect(screen.queryByText('Card number')).toBeNull();
     await send();
     expect(argsOf('set_my_volunteer_details')[0]).toMatchObject({
@@ -882,12 +958,12 @@ describe('temporary helpers', () => {
   it('a refused request sends no volunteer details', async () => {
     await openJoin(newcomer, { rpcs: { submit_join_request: 'Not accepting helpers today.' } });
     await fillBasics();
-    await fireEvent.press(screen.getByText('Temporary helper'));
-    await type('What you’ll help with', 'Canteen');
-    await type('First day', '24/10/2026');
-    await type('Last day', '24/10/2026');
-    await fireEvent.press(screen.getByText(CARD));
-    await type('Card number', 'WWC1');
+    await tap('Temporary helper');
+    await enter('What you’ll help with', 'Canteen');
+    await enter('First day', '24/10/2026');
+    await enter('Last day', '24/10/2026');
+    await tap(CARD);
+    await enter('Card number', 'WWC1');
     await send();
     expect(screen.getByText('Not accepting helpers today.')).toBeTruthy();
     expect(rpcNames()).not.toContain('set_my_volunteer_details');
@@ -896,32 +972,141 @@ describe('temporary helpers', () => {
   it('when the details fail to save, shows why and stays on the form', async () => {
     await openJoin(newcomer, { rpcErrors: { set_my_volunteer_details: 'Last day is before the first.' } });
     await fillBasics();
-    await fireEvent.press(screen.getByText('Temporary helper'));
-    await type('What you’ll help with', 'Canteen');
-    await type('First day', '25/10/2026');
-    await type('Last day', '24/10/2026');
-    await fireEvent.press(screen.getByText(CARD));
-    await type('Card number', 'WWC1');
+    await tap('Temporary helper');
+    await enter('What you’ll help with', 'Canteen');
+    await enter('First day', '25/10/2026');
+    await enter('Last day', '24/10/2026');
+    await tap(CARD);
+    await enter('Card number', 'WWC1');
     await send();
     expect(screen.getByText('Last day is before the first.')).toBeTruthy();
     expect(back).not.toHaveBeenCalled();
   });
 });
 
+describe('the steps', () => {
+  it('opens on About you, with no way back and nothing to send yet', async () => {
+    await openJoin();
+    expect(stepLine()).toBe('Step 1 of 4');
+    expect(screen.getByText('About you')).toBeTruthy();
+    expect(screen.queryByText('Back')).toBeNull();
+    expect(screen.queryByText('Send request')).toBeNull();
+  });
+
+  it.each([
+    ['Athlete', 5, 'Your squad'],
+    ['Coach', 5, 'Your squad'],
+    ['Guardian', 5, 'Your child'],
+    ['Temporary helper', 5, 'Helping out'],
+    ['Committee', 4, 'Confirm it’s you'],
+    ['Statistician', 4, 'Confirm it’s you'],
+    ['Studio', 4, 'Confirm it’s you'],
+    ['Guest', 4, 'Confirm it’s you'],
+  ])('a %s has %i steps, and %s comes after the role', async (role, count, title) => {
+    await openJoin();
+    await fillBasics();
+    await tap(role);
+    expect(stepLine()).toBe(`Step 2 of ${count}`);
+    expect(await next()).toBe(true);
+    expect(stepLine()).toBe(`Step 3 of ${count}`);
+    expect(screen.getByText(title)).toBeTruthy();
+  });
+
+  it('Back keeps every answer and clears the last message', async () => {
+    await openJoin();
+    await fillBasics();
+    await goTo('Athlete');
+    expect(await next()).toBe(false);
+    expect(screen.getByText('Please choose what best describes you.')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Back'));
+    await settle();
+    expect(stepLine()).toBe('Step 1 of 4');
+    expect(screen.queryByText('Please choose what best describes you.')).toBeNull();
+    expect(field('Your name').props.value).toBe('Sample Newcomer');
+    expect(field('Date of birth').props.value).toBe('05/05/1990');
+  });
+
+  it('reads the request back before it’s sent', async () => {
+    await openJoin();
+    await fillBasics('Sample Child', '02/03/2011');
+    await tap('Athlete');
+    await tap(TEAM.name);
+    await enter('Parent or guardian’s email', 'parent@example.test');
+    await enter('PlayHQ email', 'child@playhq.test');
+    await goTo('Send request');
+    expect(stepLine()).toBe('Step 5 of 5');
+    expect(screen.getByText('Check and send')).toBeTruthy();
+    for (const value of [
+      'Sample Child',
+      '02/03/2011',
+      'Athlete',
+      TEAM.name,
+      'parent@example.test',
+      'child@playhq.test',
+    ]) {
+      expect(screen.getByText(value)).toBeTruthy();
+    }
+    expect(rpcNames()).not.toContain('submit_join_request');
+  });
+
+  it('says when no squad was chosen and no code entered, since both can wait', async () => {
+    await openJoin();
+    await fillBasics();
+    await tap('Coach');
+    await goTo('Send request');
+    expect(screen.getByText('Not chosen')).toBeTruthy();
+    await tap('Guardian');
+    await enter('PlayHQ email', 'parent@playhq.test');
+    await goTo('Send request');
+    expect(screen.getByText('Not entered yet')).toBeTruthy();
+  });
+
+  it('reads a temporary helper’s task, days and check back', async () => {
+    await openJoin();
+    await fillBasics();
+    await tap('Temporary helper');
+    await enter('What you’ll help with', 'Canteen');
+    await enter('First day', '24/10/2026');
+    await enter('Last day', '25/10/2026');
+    await tap('I’m under 18');
+    await goTo('Send request');
+    expect(screen.getByText('Canteen')).toBeTruthy();
+    expect(screen.getByText('24/10/2026 to 25/10/2026')).toBeTruthy();
+    expect(screen.getByText('I’m under 18')).toBeTruthy();
+  });
+
+  it('reads back the child a parent asks the club to add', async () => {
+    await openJoin();
+    await fillBasics();
+    await tap('Guardian');
+    await tap('No, they won’t use the app');
+    await enter('Child’s name', 'Sam Small');
+    await enter('Child’s date of birth', '04/05/2016');
+    await tap(TEAM_B.name);
+    await enter('PlayHQ email', 'parent@playhq.test');
+    await goTo('Send request');
+    expect(screen.getByText(`Sam Small, ${TEAM_B.name}`)).toBeTruthy();
+  });
+});
+
 describe('editing a request', () => {
   it('fills the form with what they sent before', async () => {
     await openJoin(childWhoAsked);
+    expect(stepLine()).toBe('Step 1 of 5');
     expect(field('Your name').props.value).toBe('Sample Child');
     expect(field('Date of birth').props.value).toBe('02/03/2011');
-    expect(field('PlayHQ email').props.value).toBe('child@playhq.test');
+    await goTo('Athlete');
     expect(isSelected('Athlete')).toBe(true);
+    await goTo('Parent or guardian’s email');
     expect(isSelected(TEAM.name)).toBe(true);
     expect(field('Parent or guardian’s email').props.value).toBe('parent@example.test');
+    await goTo('PlayHQ email');
+    expect(field('PlayHQ email').props.value).toBe('child@playhq.test');
   });
 
   it('sends the changed request', async () => {
     await openJoin(childWhoAsked);
-    await type('Parent or guardian’s email', 'other.parent@example.test');
+    await enter('Parent or guardian’s email', 'other.parent@example.test');
     await send();
     expect(argsOf('submit_join_request')).toEqual([
       {
