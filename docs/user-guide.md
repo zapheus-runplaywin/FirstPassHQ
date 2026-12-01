@@ -602,6 +602,11 @@ the top:
   it** for an athlete, **(your child's name) can't make it** for a parent or guardian, and, on the
   day, **Take attendance** for its coaches and managers. They're the same shortcuts as on the
   session's page (see [A session's page](#a-sessions-page)), which also has its plan and check-ins.
+  Events on at the same time, or starting the moment it finishes, are listed with it under the
+  card, marked **Same time** or **Straight after**, so two sessions at once or a game straight
+  after warm-up show together. An all-day event on that day is listed there too, marked **All
+  day**, under the session rather than in its place. Up to three events show here; any more move
+  to the list below.
 - **Needs you**: your to-do list, with how many things are on it. These are things you need to
   do, such as your daily check-in, the code of conduct to accept, an
   award vote, integrity training due, goals to set or reflect on for a game, an injury past its
@@ -624,12 +629,14 @@ the top:
   red bar, and always sits at the very top, above anything overdue (see [The concerns
   register](#the-concerns-register)).
 - **+ Add a task** and **Your tasks**, under the list (see [Your own tasks](#your-own-tasks)).
-- **Later this week**: up to four more events from the next 7 days. When the week has nothing
+- **Later this week**: up to four more events from the next 7 days. It's called **Later today**
+  when they're all on today (the club's day, in its time zone). When the week has nothing
   else, **Coming up** shows the next two instead. Tap **Full calendar** to see them all.
 
 <img src="user-guide/today-next-up.png" width="210" alt="An athlete's Today with Can't make it under Next up">
 <img src="user-guide/today-next-up-coach.png" width="210" alt="A coach's Today on the day of training, with Take attendance under Next up">
 <img src="user-guide/today-next-up-parent.png" width="210" alt="A parent's Today with a Can't make it shortcut for each child under Next up">
+<img src="user-guide/today-up-next-together.png" width="210" alt="An athlete's Today with Tuesday training under Next up, and a strength session at the same time and a squad meeting straight after listed with it">
 
 While a selection round is running, **Selection assessments** (for the round's panel),
 **Selection audits** (for a committee member an admin has made its auditor) or **Selection** (for

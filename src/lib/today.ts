@@ -3,6 +3,7 @@
  * comes after it this week, from the events the calendar already loads.
  */
 import type { CalendarEvent } from '@/lib/calendar';
+import { clubDay, clubToday } from '@/lib/club-time';
 import type { PersonalTask } from '@/lib/personal-tasks';
 import { dueAlert, sortByAlert, type Todo } from '@/lib/todos';
 
@@ -18,25 +19,116 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export type Upcoming = {
   /** The next event that hasn't finished, or null with nothing ahead. */
   next: CalendarEvent | null;
-  /** The few after it. */
+  /**
+   * Events shown in Up next beside the next one: any that overlap it or start
+   * the moment it ends (and so on down the chain), and any all-day event on
+   * that day. At most UP_NEXT_COUNT - 1 of them.
+   */
+  alongside: CalendarEvent[];
+  /** The few after them. */
   later: CalendarEvent[];
-  /** "Later this week" when they are all within the week, otherwise "Coming up". */
-  laterTitle: 'Later this week' | 'Coming up';
+  /**
+   * "Later today" when they are all on today (the club's day), "Later this
+   * week" when they are all within the week, otherwise "Coming up".
+   */
+  laterTitle: 'Later today' | 'Later this week' | 'Coming up';
 };
 
+/** Up next shows at most this many events: the next one and two beside it. */
+export const UP_NEXT_COUNT = 3;
+
 /**
- * Splits events (sorted by start) into the next one and the few after it.
- * An event that has started but not finished is still the next one; an
- * all-day event lasts until its day is over.
+ * Splits events (sorted by start) into what's up next and the few after it.
+ * An event that has started but not finished is still up next; an all-day
+ * event lasts until its day is over.
+ *
+ * Up next is the first event ahead, with every event that overlaps it or
+ * starts the moment it ends (back to back), so two sessions at once, or a
+ * game straight after warm-up, show together rather than one of them
+ * dropping to "Later this week". An all-day event on that day joins them, and
+ * a timed session leads ahead of an all-day one, so a carnival day never
+ * hides the training that's on it. The rest go under it.
  */
 export function upcoming(events: CalendarEvent[], now: Date): Upcoming {
   const ahead = events.filter((event) => !isOver(event, now));
-  const [next = null, ...rest] = ahead;
+  const group = upNext(ahead, now);
+  const [next = null, ...alongside] = group;
+  const rest = ahead.filter((event) => !group.includes(event));
   const weekEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate() + LATER_DAYS + 1);
   const thisWeek = rest.filter((event) => event.start < weekEnd).slice(0, LATER_COUNT);
-  return thisWeek.length > 0
-    ? { next, later: thisWeek, laterTitle: 'Later this week' }
-    : { next, later: rest.slice(0, COMING_UP_COUNT), laterTitle: 'Coming up' };
+  if (thisWeek.length === 0) {
+    return { next, alongside, later: rest.slice(0, COMING_UP_COUNT), laterTitle: 'Coming up' };
+  }
+  const today = clubToday(now);
+  const allToday = thisWeek.every((event) => eventDay(event) <= today);
+  return {
+    next,
+    alongside,
+    later: thisWeek,
+    laterTitle: allToday ? 'Later today' : 'Later this week',
+  };
+}
+
+/** The events Up next shows, the one to lead with first. */
+function upNext(ahead: CalendarEvent[], now: Date): CalendarEvent[] {
+  const first = ahead[0];
+  if (!first) return [];
+  // The day Up next is about: today, or the day of the first event ahead.
+  const today = clubToday(now);
+  const day = eventDay(first) > today ? eventDay(first) : today;
+
+  // Timed events: the first ahead, if it is on that day (or already under
+  // way), and every one chained to it by overlapping or touching.
+  const timed = ahead.filter((event) => !event.allDay);
+  const chain: CalendarEvent[] = [];
+  const lead = timed[0];
+  if (lead && (lead.start <= now || eventDay(lead) <= day)) {
+    let end = endOf(lead);
+    chain.push(lead);
+    for (const event of timed.slice(1)) {
+      if (event.start > end) break;
+      chain.push(event);
+      if (endOf(event) > end) end = endOf(event);
+    }
+  }
+  // All-day events covering that day.
+  const allDay = ahead.filter((event) => event.allDay && covers(event, day));
+  return [...chain, ...allDay].slice(0, UP_NEXT_COUNT);
+}
+
+/**
+ * How an event beside the next one sits with it, in a word or two: "All day",
+ * "Same time" when it overlaps one before it in Up next, or "Straight after"
+ * when it starts as they finish.
+ */
+export function alongsideNote(event: CalendarEvent, before: CalendarEvent[]): string {
+  if (event.allDay) return 'All day';
+  const timedBefore = before.filter((other) => !other.allDay);
+  return timedBefore.some((other) => event.start < endOf(other)) ? 'Same time' : 'Straight after';
+}
+
+/** When a timed event ends; one with no length ends as it starts. */
+function endOf(event: CalendarEvent) {
+  return event.end > event.start ? event.end : event.start;
+}
+
+/**
+ * The day an event is on, such as "2026-11-23": a timed one on the club's
+ * day (src/lib/club-time.ts), an all-day one on its own date.
+ */
+function eventDay(event: CalendarEvent) {
+  return event.allDay ? localDay(event.start) : clubDay(event.start);
+}
+
+/** Whether an all-day event covers a day, such as "2026-11-23". */
+function covers(event: CalendarEvent, day: string) {
+  const last = event.end > event.start ? new Date(event.end.getTime() - 1) : event.start;
+  return localDay(event.start) <= day && day <= localDay(last);
+}
+
+function localDay(date: Date) {
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 function isOver(event: CalendarEvent, now: Date) {

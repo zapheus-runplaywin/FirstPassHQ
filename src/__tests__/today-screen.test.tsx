@@ -124,6 +124,34 @@ describe('Next up', () => {
     expect(screen.getByText('Next up · Now')).toBeTruthy();
   });
 
+  it('shows a match at the same time or straight after with it, not later in the week', async () => {
+    await openToday('athlete', [
+      match('f1', 'Sharks', at(0, 18)),
+      match('f2', 'Rays', at(0, 18, 30)),
+      match('f3', 'Hawks', at(0, 19, 30)),
+      match('f4', 'Eagles', at(1, 9)),
+    ]);
+    expect(within(screen.getByTestId('next-up')).getByText('Open A v Sharks')).toBeTruthy();
+    const alongside = screen.getByTestId('next-up-alongside');
+    expect(within(alongside).getByText('Open A v Rays')).toBeTruthy();
+    expect(within(alongside).getByText(/^Same time · 6:30/)).toBeTruthy();
+    expect(within(alongside).getByText('Open A v Hawks')).toBeTruthy();
+    expect(within(alongside).getByText(/^Straight after · 7:30/)).toBeTruthy();
+    // Only tomorrow's match is left for the list below.
+    expect(screen.getAllByText('Open A v Rays')).toHaveLength(1);
+    expect(screen.getByText('Later this week')).toBeTruthy();
+    expect(screen.getByText('Open A v Eagles')).toBeTruthy();
+    await fireEvent.press(within(alongside).getByText('Open A v Rays'));
+    expect(push).toHaveBeenCalledWith({ pathname: '/event/[id]', params: { id: 'fixture:f2' } });
+  });
+
+  it('says "Later today" when everything after Up next is today', async () => {
+    await openToday('athlete', [match('f1', 'Sharks', at(0, 15)), match('f2', 'Rays', at(0, 19))]);
+    expect(screen.queryByTestId('next-up-alongside')).toBeNull();
+    expect(screen.getByText('Later today')).toBeTruthy();
+    expect(screen.queryByText('Later this week')).toBeNull();
+  });
+
   it('leaves out where it is when the calendar doesn’t say', async () => {
     await openToday('athlete', [match('f1', 'Sharks', at(0, 18), { venue: null })]);
     const card = screen.getByTestId('next-up');
