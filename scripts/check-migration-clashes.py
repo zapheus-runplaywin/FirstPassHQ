@@ -18,6 +18,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 from pathlib import PurePosixPath
 
@@ -49,6 +50,14 @@ def new_migrations(files: list[dict]) -> list[str]:
         for f in files
         if f.get('status') in ('added', 'renamed', 'copied') and MIGRATION.match(f['filename'])
     ]
+
+
+def added_between(head: list[str], base: list[str]) -> list[str]:
+    """The migrations on a pull request's head that its base doesn't have.
+    Used when GitHub won't list the pull request's files (a 422 "diff is
+    taking too long" on a very large pull request, #358 on 1 December 2026)."""
+    have = set(base)
+    return sorted(p for p in head if MIGRATION.match(p) and p not in have)
 
 
 def get(url: str, token: str) -> list[dict]:
@@ -83,8 +92,17 @@ def main(mine: list[str]) -> int:
     for pr in get(f'{api}/pulls?state=open&per_page=100', token):
         if pr['number'] == me:
             continue
-        files = get(f'{api}/pulls/{pr["number"]}/files?per_page=100', token)
-        others[pr['number']] = new_migrations(files)
+        try:
+            files = get(f'{api}/pulls/{pr["number"]}/files?per_page=100', token)
+            others[pr['number']] = new_migrations(files)
+        except urllib.error.HTTPError as error:
+            if error.code != 422:
+                raise
+            # Too large a diff for GitHub to list: compare the two folders.
+            listing = f'{api}/contents/supabase/migrations?ref='
+            head = [f['path'] for f in get(listing + pr['head']['sha'], token)]
+            base = [f['path'] for f in get(listing + pr['base']['sha'], token)]
+            others[pr['number']] = added_between(head, base)
     found = clashes(mine, others)
     for path, number, other in found:
         print(f'::error file={path}::{PurePosixPath(path).name} has the same version as '

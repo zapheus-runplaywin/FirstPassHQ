@@ -3,46 +3,23 @@ import {
   CLUB_ROLES,
   clubRolesOf,
   groupRuleSummary,
-  groupsUnread,
   lastPostLine,
   mergePosts,
   peopleCount,
   postingNote,
   readOnlyNote,
   hiddenLine,
-  splitHidden,
   SWIPE_ACTION_WIDTH,
   swipeStaysOpen,
   TEAM_ROLES,
   under18Note,
   useChatGroupsOn,
-  type ChatGroup,
   type ChatPost,
 } from '@/lib/chat-groups';
 import { useFeature } from '@/lib/club';
-import { hiddenNote, messageBoxes } from '@/lib/inbox';
+import { hiddenNote } from '@/lib/inbox';
 
 jest.mock('@/lib/club', () => ({ useFeature: jest.fn() }));
-
-function group(id: string, extra: Partial<ChatGroup> = {}): ChatGroup {
-  return {
-    id,
-    kind: 'custom',
-    name: id,
-    team_id: null,
-    is_member: true,
-    can_post: true,
-    read_only_reason: null,
-    can_remove: false,
-    member_count: 3,
-    hidden: false,
-    unread_count: 0,
-    last_post_at: null,
-    last_post: null,
-    last_sender: null,
-    ...extra,
-  };
-}
 
 describe('readOnlyNote', () => {
   it('explains each reason a member can’t post', () => {
@@ -56,28 +33,7 @@ describe('readOnlyNote', () => {
   });
 });
 
-describe('the Groups tab', () => {
-  it('puts hidden groups apart and counts unread only in the others', () => {
-    const groups = [group('a', { unread_count: 2 }), group('b', { hidden: true, unread_count: 5 })];
-    expect(splitHidden(groups).shown.map((g) => g.id)).toEqual(['a']);
-    expect(splitHidden(groups).hidden.map((g) => g.id)).toEqual(['b']);
-    expect(groupsUnread(groups)).toBe(2);
-  });
-
-  it('shows Groups after Archived only while chat groups are on, with the unread count', () => {
-    expect(messageBoxes(true, true).map((b) => b.label)).toEqual([
-      'Inbox',
-      'Sent',
-      'Archived',
-      'Groups',
-    ]);
-    // The count is carried beside the name, to be drawn as a badge.
-    const boxes = messageBoxes(false, true, 3);
-    expect(boxes.map((b) => b.label)).toEqual(['Inbox', 'Archived', 'Groups']);
-    expect(boxes.find((b) => b.value === 'groups')?.count).toBe(3);
-    expect(messageBoxes(true, false, 3).map((b) => b.value)).toEqual(['inbox', 'sent', 'archived']);
-  });
-
+describe('a group’s row', () => {
   it('describes the latest post', () => {
     expect(lastPostLine({ last_post: null, last_sender: null })).toBe('No posts yet');
     expect(lastPostLine({ last_post: 'Hi', last_sender: null })).toBe('Club: Hi');

@@ -59,7 +59,7 @@ function Groups({
       <ThemedText type="small" themeColor="textSecondary">
         Every squad and team also has automatic groups for its coaches and managers, its coaches and
         physios (with any Head Physio), and each team’s coaches and captains, plus one for all
-        managers. Members find them under Messages › Groups and can hide any they don’t need.
+        managers. Members find them in their Messages inbox, and can mute or archive any they don’t need.
       </ThemedText>
       {groups.length === 0 ? (
         <ThemedText type="small" themeColor="textSecondary">

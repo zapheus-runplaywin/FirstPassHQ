@@ -147,7 +147,7 @@ What each role can see and do:
 | Message and chat group notifications on your phone |    ✓    | ✓, and for copies of their child's |      ✓       |     ✓      |       ✓       |       ✓*      |         |       ✓       |
 | My squads and teams                    |    ✓    |        ✓        |      ✓       |     ✓      |  If in one    |       ✓       | Heading only |   If in one   |
 | Injury status beside an athlete's name in a squad or team |         |                 |  Own groups  |            |               |  Own groups   |         |               |
-| Read and archive messages, mark read or unread |    ✓    |        ✓        |      ✓       |     ✓      |       ✓       |       ✓*      |         |       ✓       |
+| Read and archive messages and chat groups, mark read or unread |    ✓    |        ✓        |      ✓       |     ✓      |       ✓       |       ✓*      |         |       ✓       |
 | Send messages                          | Captains† |                 |  Own groups  | Own groups |   Whole club  |               |         |     Anyone    |
 | Chat groups (when switched on)         | Captains‖ |                 |      ✓‖      |     ✓‖     |  If added‖    |      ✓‖       |         | ✓, sets up groups‖ |
 | Block and unblock someone in chat groups | Captains‖ |                 |      ✓‖      |     ✓‖     |  If added‖    |      ✓‖       |         |       ✓‖      |
@@ -925,7 +925,9 @@ of your groups. Tap it to open the message or the group.
 - Several new messages come as one notification, such as "3 new messages, from Casey Coach and
   Alex Admin".
 - You aren't told about a message you've already opened or archived, a post a coach hid, a post
-  by someone you blocked, or a group you've hidden. You're never told about your own messages.
+  by someone you blocked, or a group you've archived or muted. You're never told about your own
+  messages. To quiet one busy group, swipe it left in your Inbox and choose **More** › **Mute
+  notifications**; it stays in your Inbox with its count.
 - If you're under 18, your squad's and team's group posts reach you, and their notifications,
   only once a verified parent or guardian is linked, as in the app.
 
@@ -943,32 +945,52 @@ lines. Unread messages have a dot in the club's colour and their sender in bold,
 **Messages** tab shows how many are new. Opening a message marks it as read, and the
 sender can see that you've read it.
 
-**Inbox**, **Archived** and, if you send messages, **Sent** sit in a bar at the top, with the
-number of unread messages beside **Inbox**. Under the bar:
+**Inbox** and **Archived** sit in a bar at the top, with the number of unread messages and group
+posts beside **Inbox**. The Inbox holds everything together, newest first: messages you got, your
+chat groups (see [Chat groups](#chat-groups)) and, if you send messages, the messages you sent,
+each marked **Sent** with how many people have read it. Under the bar:
 
-- **Search messages** finds a message by who sent it, who it went to or any words in it. It looks
-  through the box you're in (Inbox, Sent, Archived or Groups) and only sifts your own messages:
-  nothing you type there is sent anywhere. **Clear search** brings everything back.
-- **The unread count** (such as **2 unread**) is a filter: tap it to see only unread messages, and
-  again to see them all. **1 to answer** does the same for messages with a question you haven't
-  answered. When nothing is waiting it says **All read** with a green tick.
-- **Mark all read** clears every dot at once. The senders still see those
-  messages as not read, because you didn't open them.
-- A longer inbox is headed by day: **Today**, **Yesterday**, **Earlier this week** and
-  **Earlier**.
+- **Search messages** finds a message by who sent it, who it went to or any words in it, and a
+  group by its name or latest post. It looks through the box you're in (Inbox or Archived) and only
+  sifts your own messages: nothing you type there is sent anywhere. **Clear search** brings
+  everything back.
+- **All**, **Messages**, **Groups** and **Sent** show everything, or only messages you got, only
+  your chat groups, or only what you sent. They show when your Inbox holds more than one of these.
+- **The unread count** (such as **2 unread**) is a filter: tap it to see only unread messages and
+  groups with unread posts, and again to see them all. **1 to answer** does the same for messages
+  with a question you haven't answered. When nothing is waiting it says **All read** with a green
+  tick.
+- **Mark all read** clears every dot and group count at once. The senders still see those
+  messages and posts as not read, because you didn't open them.
+- Groups you pinned sit at the top under **Pinned**. The rest is headed by day: **Today**,
+  **Yesterday**, **Earlier this week** and **Earlier**.
 - The list shows your latest 100 messages; **Show older messages** at the end brings the next 100.
+
+**New** floats at the foot of the list for members who can send. For most it goes straight to
+**New message**; admins choose **New message** or **New group**.
 
 Under an open message, **Mark as unread** puts it back in your inbox with its dot, to
 come back to later. The sender still sees that you read it.
 
-To tidy your inbox,
-swipe a message to the left to archive it (or open it and tap **Archive**). It moves to
-**Archived**, loses its dot, and **Undo** appears for a moment in case you didn't mean it. In
-**Archived**, swipe a message to the left (or open it and tap **Move to inbox**) to bring it back.
+**Swipe a message or a group to the left**, as in WhatsApp or Mail, to show **More** and
+**Archive** behind it. Tap one, swipe back or tap the row to close it, or keep swiping and let go
+to archive it at once.
+
+- **More** opens a short list: **Mark as read** or **Mark as unread** (only in your own Inbox: the
+  sender's read receipt doesn't change), **Open message** or **Open group**, and for a group,
+  **Pin to the top** (up to three groups) and **Mute notifications**. A muted group stays in your
+  Inbox with a bell crossed out and a grey count; only its notifications stop. **Unpin** and
+  **Unmute notifications** undo them. Pins and mutes are yours alone: nobody else sees them.
+- **Archive** moves it to **Archived**, loses its dot, and **Undo** appears for a moment in case
+  you didn't mean it. An archived group's new posts still reach you, already marked read.
+
+In **Archived**, swipe a message or group to the left and tap **Move to inbox** (or open a message
+and tap **Move to inbox**) to bring it back.
 Archiving only moves your own copy: the sender doesn't see it as read, and nobody else's copy
 changes, so a parent's copy of a message to their child stays in the parent's inbox. Messages can't
 be deleted, and messages you sent can't be archived. A question in an archived message can still
-be answered. Screen readers offer **Archive** and **Move to inbox** from each message's actions.
+be answered. Screen readers offer **More**, **Archive** and **Move to inbox** from each row's
+actions.
 
 On a tablet on its side, a message opens beside the list and nothing is marked as read until you
 tap it (see [Using HQ on a tablet](#using-hq-on-a-tablet)). Chat groups open on their own screen.
@@ -983,6 +1005,10 @@ tap one answer. You answer once and can't change it, and there's nothing to type
 and the squad or team's coaches and managers see what you picked; other members never do.
 If the sender shares the totals, you see how many picked each answer, never who. If you're under 18,
 a parent or guardian can answer for you, and the message then says who answered.
+
+Every message you get is a broadcast, tagged **Broadcast** in the inbox: it goes one way, from
+the sender to everyone it went to, and nobody replies to it or reacts to it. Conversations happen
+only in [chat groups](#chat-groups).
 
 Who a message went to is shown under the sender's name, for example "To Mixed Open Squad",
 "To Physios" or "To Everyone in the club". Messages from **Club safeguarding** tell a family about a change, such
@@ -1000,7 +1026,9 @@ didn't send or get. If a concern needs it, the Child Safety Officer or Complaint
 admin to let them read one person's messages for 24 hours (see [Reading a member's messages for a
 concern](#reading-a-members-messages-for-a-concern)). Nobody is told when that happens.
 
-<img src="user-guide/inbox.png" width="210" alt="Messages inbox: Inbox with its unread count and Archived in a bar, Search messages, the unread filter and Mark all read, and messages under Today and Yesterday with each sender's initials">
+<img src="user-guide/inbox.png" width="210" alt="Messages inbox: Inbox with its unread count and Archived in a bar, Search messages, the All, Messages, Groups and Sent chips, a pinned group at the top, and messages tagged Broadcast, groups and a sent message under the days">
+<img src="user-guide/inbox-swipe.png" width="210" alt="A group in the inbox swiped left to show More and Archive">
+<img src="user-guide/inbox-more.png" width="210" alt="More open on a group: Mark as read, Pin to the top, Mute notifications and Open group">
 <img src="user-guide/inbox-search.png" width="210" alt="The inbox searched for a word, showing the one message that has it">
 <img src="user-guide/inbox-empty.png" width="210" alt="An empty inbox, saying what will arrive there">
 <img src="user-guide/inbox-archived.png" width="210" alt="The Archived box, with a message swiped back to the inbox">
@@ -1008,9 +1036,11 @@ concern](#reading-a-members-messages-for-a-concern)). Nobody is told when that h
 
 ### Chat groups
 
-When an admin switches on **Chat groups**, a **Groups** box sits beside Inbox, Sent and Archived in
-Messages, with the number of unread posts. Each group lists its latest post, with its own unread
-count beside it, and **Search groups** finds one by its name or latest post. A group works like a
+When an admin switches on **Chat groups**, your groups sit in your Messages Inbox beside your
+messages, newest first, each with a group icon, its latest post and its own unread count. **Groups**
+at the top of the Inbox shows only them, and **Search messages** finds one by its name or latest
+post. Swipe a group left for **More** (mark read or unread, pin it to the top, mute its
+notifications) and **Archive** (see [Messages](#messages)). A group works like a
 messaging app: it opens at the newest post and marks its posts read, your own posts sit on the
 right and everyone else's on the left with their name (once for a run of posts from the same
 person), each day's posts sit under the day (**Today**, **Yesterday** or the date), and the box to
@@ -1084,20 +1114,22 @@ Reactions never send a notification or count as unread, and there are none on a 
   can't react.
 - Blocking someone hides their reactions from you too, but never from a parent's copy.
 
-**About this group** at the top lists who is in it (not for members under 18) and holds **Hide
-this group**, which moves it to **Hidden groups** at the end of the list. When you can react it
-also says **To react to a post, press and hold it.**
+**About this group** at the top lists who is in it (not for members under 18) and holds **Mute
+notifications** (the group stays in your Inbox; only its notifications stop) and **Archive this
+group**, which moves it to **Archived**. When you can react it also says **To react to a post,
+press and hold it.**
 
 <img src="user-guide/chat-reactions.png" width="210" alt="Reactions under posts in a chat group, with the reactions open on a post">
-New posts still reach you, already marked read, and nobody sees that you hid it; your read receipt
-is only set when you open the group. **Show in my groups** brings it back.
+In an archived group new posts still reach you, already marked read, and nobody sees that you
+archived it; your read receipt is only set when you open the group. **Move to inbox** brings it
+back. Muting, pinning and archiving a group change only your own Inbox: who is in the group, who
+can post, and every parent's copy of their child's group posts stay as they are.
 
 Posts are messages: they can't be deleted, they're kept for the club's keep period for messages,
 and the Child Safety Officer or Complaints Manager can read them under an approved request, like
-any other message. They don't show in your Inbox or Sent, and **Mark all read** in the Inbox
-leaves them alone.
+any other message. A post shows as its group's row in your Inbox rather than on its own.
 
-<img src="user-guide/chat-groups.png" width="210" alt="The Groups box in Messages, with unread counts beside the groups and Hidden groups">
+<img src="user-guide/chat-groups.png" width="210" alt="The Inbox showing only Groups, with unread counts beside the groups and one muted">
 <img src="user-guide/chat-group.png" width="210" alt="A coaches and captains group opened at its newest posts, with a post the coach hid greyed out and the box to write in at the bottom">
 <img src="user-guide/chat-group-swipe.png" width="210" alt="A coach swiping a post left to show Hide">
 <img src="user-guide/chat-block.png" width="210" alt="A group post opened on its own, with Block asking once more and saying who is told">
@@ -1762,14 +1794,14 @@ messages:
 - **Captains and vice captains** can send to their own team, like its coaches. Squads don't have
   captains.
 
-Open **Messages**, tap **New message** at the bottom right, choose who it goes to, write it and tap **Send**. You'll
-see who has read it in **Sent**. If you're under 18, your
+Open **Messages**, tap **New message** at the bottom right, choose who it goes to, write it and tap **Send**. It
+shows in your Inbox marked **Sent**, with who has read it. If you're under 18, your
 parents or guardians get a copy of every message you send.
 
 <img src="user-guide/captain-new-message.png" width="210" alt="A captain writing a message to their team">
 
 If the club uses chat groups, captains and vice captains are also in their team's **coaches and
-captains** group under **Messages › Groups**, to talk things through with the coaches. If you're
+captains** group in your **Messages** inbox, to talk things through with the coaches. If you're
 under 18, you can post there while one of the team's coaches is in the group, and your parents or
 guardians get a copy of every post (see [Chat groups](#chat-groups)).
 
@@ -2658,8 +2690,8 @@ still there when you come back, with a line saying it hasn't been sent and **Sta
 it. It is kept only while the app is open, and only for you.
 
 Everyone else in that squad or team gets it, including the parents and guardians listed in it.
-Parents and guardians of athletes under 18 always get a copy, even if they aren't in the squad. Open
-**Sent** to see how many of them have read each message, with a bar that fills as they do and a
+Parents and guardians of athletes under 18 always get a copy, even if they aren't in the squad. What
+you sent sits in your Inbox marked **Sent** (tap **Sent** at the top to see only those), showing how many of them have read each message, with a bar that fills as they do and a
 green tick once everyone has. Open a message to see exactly who has and hasn't read it: **Not read
 yet** comes first, as those are the people to follow up, then **Read** with the time each person
 opened it (folded away when the message went to more than 12 people). Read means they opened it: someone who clears their inbox with **Mark all
@@ -2691,7 +2723,7 @@ or through a parent, as now.
 <img src="user-guide/message-question-answers.png" width="210" alt="The answers to a question, with Not sure first to follow up">
 
 If the club uses chat groups, you're in your squads' and teams' groups with their managers, captains
-and physios under **Messages › Groups**, and you can hide any post in them by swiping it (see
+and physios in your **Messages** inbox, and you can hide any post in them by swiping it (see
 [Chat groups](#chat-groups)).
 
 ### Choosing captains
@@ -3344,7 +3376,7 @@ the areas for running the club are for admins only.
 Committee members can send a message to everyone in the club (every member except guests,
 temporary helpers and, unless the club turns on **Physios get club messages**, physios). Open
 **Messages**, tap **New message**, write it (up to 4,000 characters) and tap **Send**. Guardians
-of athletes under 18 get a copy, and **Sent** shows who has read it. Only admins can message a
+of athletes under 18 get a copy, and it shows in your Inbox marked **Sent**, with who has read it. Only admins can message a
 single role, such as all coaches. A committee member who also coaches or manages a squad or team,
 or captains a team, can choose **A squad or team** to message it instead.
 
@@ -4920,7 +4952,7 @@ chat groups: **Everyone**, or **Pilot teams only** (the pilot squads and teams a
 features](#club-features)). Switching chat groups off hides Groups and stops new posts, and keeps
 every post (parents' copies stay in their inbox).
 
-Tap **New group** (it's also at the top of **Messages › Groups** for admins), give it a name, and
+Tap **New group** (it's also under **New** in Messages for admins), give it a name, and
 choose who is in it. Everything you choose adds together:
 
 - **Club roles** (optional): everyone in the club with a role, such as all admins or the whole
@@ -4941,7 +4973,7 @@ Working with Children Check is cleared.
 The screen says how many people that is now. If any of them are under 18, a warning says how
 many, and **Save** asks once more (**Save with under 18s in it**) before setting it up. Who is in it is worked out
 each time someone posts, so it follows squad, team and post changes. The group shows in its members'
-**Messages › Groups** straight away; posting starts once someone besides you is in it. Guests and temporary helpers are
+Messages inbox straight away; posting starts once someone besides you is in it. Guests and temporary helpers are
 never in a group, and nor is anyone stood down. Members under 18 read an admin's group but can't post
 in it, and their parents or guardians get a copy of every post.
 
@@ -4967,7 +4999,7 @@ teams only; they follow Chat groups.
 <img src="user-guide/admin-chat-groups-settings.png" width="210" alt="Club setup › Chat groups: the Chat groups switch, who sees it, and Reactions">
 <img src="user-guide/admin-chat-reactions.png" width="210" alt="Reactions, Club reaction and Leave out groups with under 18s on the Chat groups page">
 
-<img src="user-guide/admin-groups-tab.png" width="210" alt="New group at the top of Messages › Groups, for admins">
+<img src="user-guide/admin-groups-tab.png" width="210" alt="New in Messages for admins, offering New message and New group">
 <img src="user-guide/admin-chat-group.png" width="210" alt="Setting up a chat group: club roles, club posts, and a squad">
 <img src="user-guide/admin-chat-group-warning.png" width="210" alt="Who the group takes in, with the warning that it includes members under 18">
 
@@ -6169,6 +6201,7 @@ Pull down to read the club again after doing a step.
 | Messages                | The people they were sent to and the sender. Not admins, unless an admin approved the Child Safety Officer's or Complaints Manager's request to read one member's messages for a concern; then only the person who asked, read only, for 24 hours, with every message opened logged. Archiving moves only the member's own copy, and messages are never deleted by members. A stood-down member doesn't see the messages they sent, or the ones they got as a coach, manager, physio, committee member or admin. Guardians of athletes under 18 get a copy of every message sent to their athlete, and of every message their athlete sends as a captain. Guests don't get messages; physios get messages sent to the Physio role and to their squads and teams, and whole-club messages only if an admin turns that on. |
 | Chat group posts        | The people in the group when it was posted, and the parents and guardians of anyone under 18 in it (a copy naming the child). Admins don't read groups they aren't in; they see an admin's group's members and post count. Someone who joins later doesn't see earlier posts; someone who leaves keeps theirs, read only. A post a coach hid stays only with its author, the group's coaches and the author's parents, greyed out with who hid it; its text is kept like any message, for an approved message access request or a concern. Who is in a group: adults in it; under 18s don't see the list. |
 | Reactions in chat groups | Counts: everyone in the group who sees the post. Who reacted: adults in the group, on the post opened on its own; a member under 18 sees only their own. A parent or guardian sees their own child's reactions on their copy of the post. Not on a hidden post; none in a group with a member under 18 unless the club turns off **Leave out groups with under 18s**. A block hides the blocked member's reactions from the blocker, never from a parent. Kept with the post, and hidden (not deleted) when the club switches reactions off. |
+| Pins and mutes in chat groups | Only the member: nobody else, admins included, sees which groups they pinned or muted. Muting stops only that member's notifications for the group; a parent's copy of their child's posts is never muted by the child. |
 | Blocks in chat groups   | The member who blocked sees their own in Blocked people; the member blocked isn't told. Admins, the Child Safety Officers and the Complaints Managers see who blocked whom, when, in which group, any unblocking and the follow-up, never the posts, and never a block they're part of. Kept until either member's account is deleted. |
 | Read receipts           | The sender. A receipt means the member opened the message: **Mark all read**, **Mark as unread** and archiving change only the member's own inbox, never what the sender sees. A child who doesn't use the app shows as read once one of their parents has read their copy. |
 | Answers to a message's question | Who gave which answer, who answered for a child and when: the sender (a captain too) while not stood down, and the squad or team's coaches and managers. Each member sees their own answer; parents and guardians see their child's, who gave it and when. Other members see nothing, or only how many picked each answer if the sender shares the totals. Answers are kept with the message. |
@@ -6508,7 +6541,7 @@ to-do list, only on the other admins'.
   notification shows what the message says, so nothing private shows on a locked phone (see
   [Message and chat group notifications](#message-and-chat-group-notifications)). Your child gets
   no notifications from chat groups until a verified parent or guardian is linked, and a block
-  your child makes never stops yours.
+  or mute your child makes never stops yours.
 - **The club keeps an eye on training load, calmly.** If the club uses Training load flags, a
   coach gets a prompt to check in when your child's logged training stands out, and you see a card
   once they have, never alarming numbers (see [Your child's training load](#your-childs-training-load)).
@@ -6993,9 +7026,11 @@ to-do list, only on the other admins'.
   never sees who else reacted, and their parents see their reactions. A child can block anyone whose posts they don't want to see, an adult
   can't block a child, a block never hides a parent's copy, and every block is told to the admins,
   the Child Safety Officer and the Complaints Manager to follow up (see [Blocks in chat
-  groups](#blocks-in-chat-groups)). Members can archive a message but never
+  groups](#blocks-in-chat-groups)). Members can archive a message or a group but never
   delete one, and archiving moves only their own copy, so a child archiving a message never takes it
-  from their parents' copy or from the club's records.
+  from their parents' copy or from the club's records. Muting or pinning a group changes only the
+  member's own Inbox: a child who mutes their team's group still gets every post, and their
+  parents' copies and notifications carry on.
 - **Reading someone's messages takes two people and leaves a trail.** Admins don't read messages
   they didn't send or get. For a concern, the Child Safety Officer or Complaints Manager asks to read
   one member's messages for up to 90 days, naming the concern only by its reference; an admin who
