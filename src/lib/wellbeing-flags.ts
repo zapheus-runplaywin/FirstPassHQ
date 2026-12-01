@@ -4,8 +4,9 @@ import { useCallback, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
 /**
- * One flagged check-in, as the Child Safety Officer sees it: the day and the
- * lowest of the four scores, never the answers or the note.
+ * One flagged check-in, as the Child Safety Officer (or a physio the club
+ * sends flags to) sees it: the day and the lowest of the four scores, never
+ * the answers or the note.
  */
 export type WellbeingFlag = {
   athlete_id: string;
@@ -63,8 +64,10 @@ export function groupWellbeingFlags(rows: WellbeingFlag[]): FlaggedAthlete[] {
 }
 
 /**
- * Whether the member is the Child Safety Officer, and how many athletes were
- * flagged on 3 or more days in the last 7. Only asked when `enabled`.
+ * Whether the club sends wellbeing flags to the member (the Child Safety
+ * Officer, or a physio when the club sends flags to physios), and how many of
+ * their athletes were flagged on 3 or more days in the last 7. Only asked
+ * when `enabled`.
  */
 export function useWellbeingFlagAlerts(enabled: boolean) {
   const [alerts, setAlerts] = useState<number | null>(null);
@@ -77,7 +80,59 @@ export function useWellbeingFlagAlerts(enabled: boolean) {
     }, [enabled]),
   );
   return {
-    isOfficer: enabled && alerts !== null,
+    getsFlags: enabled && alerts !== null,
     repeated: enabled ? (alerts ?? 0) : 0,
   };
+}
+
+/** Who gets adults' wellbeing flags (Administration > Club options). */
+export type AdultFlagRoute = 'physios' | 'cso' | 'cso_and_physios';
+
+/**
+ * Where the club sends wellbeing flags. Under 18s' flags always go to the
+ * Child Safety Officer; `includeUnder18` also sends them to whoever gets
+ * adults' flags (Matt, 2 December 2026).
+ */
+export type WellbeingFlagRoutes = { adults: AdultFlagRoute; includeUnder18: boolean };
+
+/** The club's choice before an admin changes it. */
+export const DEFAULT_FLAG_ROUTES: WellbeingFlagRoutes = { adults: 'physios', includeUnder18: false };
+
+export const ADULT_FLAG_ROUTES: { value: AdultFlagRoute; label: string }[] = [
+  { value: 'physios', label: 'Their physios' },
+  { value: 'cso', label: 'Child Safety Officer' },
+  { value: 'cso_and_physios', label: 'Both' },
+];
+
+/** The routes as wellbeing_flag_routes() returns them, or the defaults. */
+export function readFlagRoutes(data: unknown): WellbeingFlagRoutes {
+  const row = (data ?? {}) as { adults?: unknown; include_under_18?: unknown };
+  const adults = ADULT_FLAG_ROUTES.some((r) => r.value === row.adults)
+    ? (row.adults as AdultFlagRoute)
+    : DEFAULT_FLAG_ROUTES.adults;
+  return { adults, includeUnder18: row.include_under_18 === true };
+}
+
+/** Whether physios get anyone's flags under these routes. */
+export function physiosGetFlags(routes: WellbeingFlagRoutes) {
+  return routes.adults !== 'cso';
+}
+
+/** Who gets adults' flags, in words. */
+export function adultFlagsGoTo(routes: WellbeingFlagRoutes) {
+  switch (routes.adults) {
+    case 'physios':
+      return 'Their physios: the physios in their squads and teams, and the Head Physio. If no physio looks after them, the Child Safety Officer.';
+    case 'cso':
+      return 'The Child Safety Officer.';
+    case 'cso_and_physios':
+      return 'The Child Safety Officer and their physios: the physios in their squads and teams, and the Head Physio.';
+  }
+}
+
+/** Who gets under 18s' flags, in words. */
+export function under18FlagsGoTo(routes: WellbeingFlagRoutes) {
+  return routes.includeUnder18 && physiosGetFlags(routes)
+    ? 'The Child Safety Officer and their physios.'
+    : 'The Child Safety Officer.';
 }

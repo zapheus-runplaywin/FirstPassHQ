@@ -18,9 +18,11 @@ import {
 } from '@/lib/wellbeing-flags';
 
 /**
- * Every athlete's check-in flags for the Child Safety Officer: the day and the
- * lowest score, never the answers or the note. Includes athletes who weren't
- * selected, who no coach sees once selections are done.
+ * Athletes' check-in flags for whoever the club sends them to (Club options):
+ * the Child Safety Officer for under 18s, and by default the athlete's
+ * physios for adults. The day and the lowest score, never the answers or the
+ * note. Includes athletes who weren't selected, who no coach sees once
+ * selections are done. The database decides whose flags each member sees.
  */
 export default function WellbeingFlagsScreen() {
   const [athletes, setAthletes] = useState<FlaggedAthlete[] | null>(null);
@@ -65,11 +67,11 @@ export default function WellbeingFlagsScreen() {
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       <ThemedText type="small" themeColor="textSecondary">
-        Athletes who scored 2 or less on a daily check-in in the last {WELLBEING_FLAG_DAYS} days,
-        including those not selected, who no coach sees. You see the day and the lowest score only,
-        never their answers or notes. An under 18 shows once a parent has given consent for
-        check-ins, and each time you open this page it goes in their record access log. Anyone
-        flagged on {REPEAT_FLAGS} days in 7 is on your to-do list.
+        Athletes whose flags the club sends to you who scored 2 or less on a daily check-in in the
+        last {WELLBEING_FLAG_DAYS} days, including those not selected, who no coach sees. You see
+        the day and the lowest score only, never their answers or notes. An under 18 shows once a
+        parent has given consent for check-ins, and each time you open this page it goes in their
+        record access log. Anyone flagged on {REPEAT_FLAGS} days in 7 is on your to-do list.
       </ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         Scores are 1 (bad) to 5 (good). If you’re worried, talk to them or their parent, or record

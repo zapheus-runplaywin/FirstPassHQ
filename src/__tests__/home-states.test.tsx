@@ -1126,6 +1126,20 @@ describe('athletes flagged 3 times in a week', () => {
     expect(screen.queryByText(/flagged 3 times this week/)).toBeNull();
   });
 
+  it('puts them on a physio’s to-do list when the club sends flags to physios', async () => {
+    await openHome('physio', {}, { rpcs: { wellbeing_flag_alerts: 1 } });
+    await fireEvent.press(screen.getByText('Look at 1 athlete flagged 3 times this week'));
+    expect(push).toHaveBeenCalledWith('/concerns/wellbeing');
+    // A physio never gets the Child Safety Officer's training load patterns.
+    expect(rpcNames()).not.toContain('load_pattern_alerts');
+  });
+
+  it('shows a physio nothing when the club sends them no flags', async () => {
+    await openHome('physio', {}, { rpcs: { wellbeing_flag_alerts: null } });
+    expect(rpcNames()).toContain('wellbeing_flag_alerts');
+    expect(screen.queryByText(/flagged 3 times this week/)).toBeNull();
+  });
+
   it('shows admins nothing, as the database gives them no count', async () => {
     await openHome('admin', {}, { rpcs: { wellbeing_flag_alerts: null } });
     expect(rpcNames()).toContain('wellbeing_flag_alerts');

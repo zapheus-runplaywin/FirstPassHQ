@@ -30,10 +30,10 @@ export default function ConcernsScreen() {
   // to them even so. The database returns no concerns to anyone else.
   const handles = isAdmin || isSafeguardingOfficer;
   const accessTodo = useMessageAccessTodo(handles);
-  // Only the Child Safety Officer sees athletes' check-in flags.
+  // Only the Child Safety Officer (and physios, if the club sends them flags) sees athletes' check-in flags.
   const { features } = useClub();
   const wellbeing = useWellbeingFlagAlerts(handles && features.checkIns);
-  const loadOn = wellbeing.isOfficer && features.trainingLoad;
+  const loadOn = wellbeing.getsFlags && features.trainingLoad;
   const loadPatterns = useLoadPatternAlerts(loadOn);
   const blocksWaiting = useChatBlocksWaiting(handles && features.chatGroups);
   const [concerns, setConcerns] = useState<Concern[] | null>(null);
@@ -98,7 +98,7 @@ export default function ConcernsScreen() {
             variant="secondary"
             onPress={() => router.push('/concerns/report')}
           />
-          {wellbeing.isOfficer ? (
+          {wellbeing.getsFlags ? (
             <Button
               title={
                 wellbeing.repeated > 0

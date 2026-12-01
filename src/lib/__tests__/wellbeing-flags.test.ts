@@ -2,7 +2,13 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { supabase } from '@/lib/supabase';
 import {
+  ADULT_FLAG_ROUTES,
+  adultFlagsGoTo,
+  DEFAULT_FLAG_ROUTES,
   groupWellbeingFlags,
+  physiosGetFlags,
+  readFlagRoutes,
+  under18FlagsGoTo,
   REPEAT_FLAGS,
   useWellbeingFlagAlerts,
   WELLBEING_FLAG_DAYS,
@@ -88,21 +94,21 @@ describe('useWellbeingFlagAlerts', () => {
   it('asks the database, and reports the officer and how many were flagged 3 times', async () => {
     answers(2);
     const { result } = await renderHook(() => useWellbeingFlagAlerts(true));
-    await waitFor(() => expect(result.current).toEqual({ isOfficer: true, repeated: 2 }));
+    await waitFor(() => expect(result.current).toEqual({ getsFlags: true, repeated: 2 }));
     expect(rpc).toHaveBeenCalledWith('wellbeing_flag_alerts');
   });
 
   it('reports the officer with nobody flagged 3 times', async () => {
     answers(0);
     const { result } = await renderHook(() => useWellbeingFlagAlerts(true));
-    await waitFor(() => expect(result.current).toEqual({ isOfficer: true, repeated: 0 }));
+    await waitFor(() => expect(result.current).toEqual({ getsFlags: true, repeated: 0 }));
   });
 
   it('treats a null answer as not the officer', async () => {
     answers(null);
     const { result } = await renderHook(() => useWellbeingFlagAlerts(true));
     await waitFor(() => expect(rpc).toHaveBeenCalled());
-    expect(result.current).toEqual({ isOfficer: false, repeated: 0 });
+    expect(result.current).toEqual({ getsFlags: false, repeated: 0 });
   });
 
   it('treats anything but a number as not the officer', async () => {
@@ -110,14 +116,14 @@ describe('useWellbeingFlagAlerts', () => {
     const { result } = await renderHook(() => useWellbeingFlagAlerts(true));
     await waitFor(() => expect(rpc).toHaveBeenCalled());
     await act(async () => {});
-    expect(result.current).toEqual({ isOfficer: false, repeated: 0 });
+    expect(result.current).toEqual({ getsFlags: false, repeated: 0 });
   });
 
   it('never asks, and reports nothing, when not enabled', async () => {
     answers(2);
     const { result } = await renderHook(() => useWellbeingFlagAlerts(false));
     expect(rpc).not.toHaveBeenCalled();
-    expect(result.current).toEqual({ isOfficer: false, repeated: 0 });
+    expect(result.current).toEqual({ getsFlags: false, repeated: 0 });
   });
 
   it('stops reporting when turned off after an answer', async () => {
@@ -127,7 +133,7 @@ describe('useWellbeingFlagAlerts', () => {
     });
     await waitFor(() => expect(result.current.repeated).toBe(3));
     await rerender({ on: false });
-    expect(result.current).toEqual({ isOfficer: false, repeated: 0 });
+    expect(result.current).toEqual({ getsFlags: false, repeated: 0 });
   });
 
   it('asks once it is turned on', async () => {
@@ -137,6 +143,49 @@ describe('useWellbeingFlagAlerts', () => {
     });
     expect(rpc).not.toHaveBeenCalled();
     await rerender({ on: true });
-    await waitFor(() => expect(result.current).toEqual({ isOfficer: true, repeated: 1 }));
+    await waitFor(() => expect(result.current).toEqual({ getsFlags: true, repeated: 1 }));
+  });
+});
+
+describe('where the club sends wellbeing flags', () => {
+  it('reads the database answer', () => {
+    expect(readFlagRoutes({ adults: 'cso_and_physios', include_under_18: true })).toEqual({
+      adults: 'cso_and_physios',
+      includeUnder18: true,
+    });
+    expect(readFlagRoutes({ adults: 'cso', include_under_18: false })).toEqual({
+      adults: 'cso',
+      includeUnder18: false,
+    });
+  });
+
+  it('falls back to the defaults: adults to their physios, under 18s not included', () => {
+    expect(DEFAULT_FLAG_ROUTES).toEqual({ adults: 'physios', includeUnder18: false });
+    expect(readFlagRoutes(null)).toEqual(DEFAULT_FLAG_ROUTES);
+    expect(readFlagRoutes({ adults: 'coaches', include_under_18: 'yes' })).toEqual(DEFAULT_FLAG_ROUTES);
+  });
+
+  it('offers the three choices for adults', () => {
+    expect(ADULT_FLAG_ROUTES.map((r) => r.value)).toEqual(['physios', 'cso', 'cso_and_physios']);
+  });
+
+  it('physios get flags unless everything goes to the Child Safety Officer', () => {
+    expect(physiosGetFlags({ adults: 'physios', includeUnder18: false })).toBe(true);
+    expect(physiosGetFlags({ adults: 'cso_and_physios', includeUnder18: false })).toBe(true);
+    expect(physiosGetFlags({ adults: 'cso', includeUnder18: true })).toBe(false);
+  });
+
+  it('says who gets adults’ flags, with the officer when no physio looks after them', () => {
+    expect(adultFlagsGoTo({ adults: 'physios', includeUnder18: false })).toMatch(/^Their physios.*Head Physio.*If no physio looks after them, the Child Safety Officer\.$/);
+    expect(adultFlagsGoTo({ adults: 'cso', includeUnder18: false })).toBe('The Child Safety Officer.');
+    expect(adultFlagsGoTo({ adults: 'cso_and_physios', includeUnder18: false })).toMatch(/^The Child Safety Officer and their physios/);
+  });
+
+  it('always sends under 18s’ flags to the officer, and to physios too only when ticked', () => {
+    expect(under18FlagsGoTo({ adults: 'physios', includeUnder18: false })).toBe('The Child Safety Officer.');
+    expect(under18FlagsGoTo({ adults: 'physios', includeUnder18: true })).toBe('The Child Safety Officer and their physios.');
+    expect(under18FlagsGoTo({ adults: 'cso_and_physios', includeUnder18: true })).toBe('The Child Safety Officer and their physios.');
+    // With adults' flags to the officer, ticking adds nobody.
+    expect(under18FlagsGoTo({ adults: 'cso', includeUnder18: true })).toBe('The Child Safety Officer.');
   });
 });

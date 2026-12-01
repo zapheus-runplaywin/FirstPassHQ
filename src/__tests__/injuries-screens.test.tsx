@@ -110,6 +110,47 @@ async function openList(who: Who, injuries: Injury[]) {
   });
 }
 
+describe('wellbeing flags on the injuries list (Matt, 2 December 2026)', () => {
+  async function openWithFlags(who: Who, alerts: number | null) {
+    await openScreen(who, { 'injuries/index': InjuriesScreen }, '/injuries', {}, {
+      rpcs: { visible_injuries: [], wellbeing_flag_alerts: alerts },
+    });
+  }
+
+  it.each([
+    ['physio', 'physio' as Who],
+    ['Head Physio', morePersonas.headPhysio],
+  ])('a %s the club sends flags to opens them from here, with the count to look at', async (_name, who) => {
+    await openWithFlags(who, 2);
+    expect(rpcCalls().map(([name]) => name)).toContain('wellbeing_flag_alerts');
+    const push = jest.spyOn(router, 'push').mockImplementation(() => {});
+    await fireEvent.press(screen.getByText('Wellbeing flags (2 to look at)'));
+    expect(push).toHaveBeenCalledWith('/concerns/wellbeing');
+    push.mockRestore();
+  });
+
+  it('with nobody to look at, the button has no count', async () => {
+    await openWithFlags('physio', 0);
+    expect(screen.getByText('Wellbeing flags')).toBeTruthy();
+  });
+
+  it('a physio the club sends no flags to sees no button', async () => {
+    await openWithFlags('physio', null);
+    expect(screen.queryByText(/^Wellbeing flags/)).toBeNull();
+  });
+
+  it.each([
+    ['coach', 'coach' as Who],
+    ['committee', 'committee' as Who],
+    ['admin', 'admin' as Who],
+    ['athlete', 'athlete' as Who],
+  ])('a %s isn’t asked and sees no button', async (_name, who) => {
+    await openWithFlags(who, 3);
+    expect(rpcCalls().map(([name]) => name)).not.toContain('wellbeing_flag_alerts');
+    expect(screen.queryByText(/^Wellbeing flags/)).toBeNull();
+  });
+});
+
 describe('the injuries list', () => {
   // Only athletes and parents or guardians report injuries (section 11 of the guide).
   const REPORTERS: [string, Who][] = [
