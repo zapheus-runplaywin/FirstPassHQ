@@ -1646,7 +1646,10 @@ their role, for example "Casey Coach (coach)". Logging it doesn't change who see
 
 ### Updating an injury
 
-Open the injury to see its details and history. While you're injured:
+Open the injury to see its details, where its clearance is up to and its history. Under the
+details, **Getting cleared to play** lists the four steps in order, ticks the ones that are done
+and says under the next one whose turn it is (see [Getting cleared to play](#getting-cleared-to-play)).
+While you're injured:
 
 - **Add physio update** records what the physio said, any change to restrictions or your expected
   return date (which is required), and optionally a physio report (up to 10 MB). Adults can attach a PDF or a photo.
@@ -1658,7 +1661,7 @@ Open the injury to see its details and history. While you're injured:
 - If your expected return date passes, your to-do list reminds you to ask for clearance or change
   the date.
 
-<img src="user-guide/injury-athlete.png" width="210" alt="An athlete's injury with its history">
+<img src="user-guide/injury-athlete.png" width="210" alt="An athlete's injury: Getting cleared to play shows 1 of 4 done and Your turn on Clearance asked for, above Add physio update and Ask for clearance">
 
 ### Getting cleared to play
 
@@ -1666,7 +1669,20 @@ When you're ready to return, tap **Ask for clearance** and attach **proof of cle
 letter from your physio or doctor. Proof is required. The people who sign it off view it inside the
 app, where they can zoom in to read it.
 
-Two people then sign off, in order:
+The injury shows where it's up to under **Getting cleared to play**, the same for everyone who can
+see the injury:
+
+1. **Injury reported**
+2. **Clearance asked for**
+3. **Endorsed by a coach or physio** ("Endorsed by a physio" when only a physio can)
+4. **Accepted by the committee**
+
+Steps that are done show **Done** with a green tick, and the top of the list says how many are done,
+such as "2 of 4 done". The next step is in bold with a line under it saying who acts, for example
+"Next: one of the athlete's coaches or a physio endorses it." When the next step is yours it says
+**Your turn**, and the buttons for it are right under the list. The list goes once you're cleared.
+
+Two people sign off after you ask, in order:
 
 1. **One of your coaches, or a physio who looks after your squad or team (or the Head Physio),
    endorses it** (status "Waiting for a coach or physio").
@@ -1680,8 +1696,8 @@ Nobody signs off their own clearance or their own child's, so a coach or committ
 also your parent or guardian leaves it to someone else.
 
 When it's accepted, the injury shows **Cleared to play**. If a coach, a physio who looks after
-you or a committee member sends it back, you'll see their note in the history; fix what they ask
-and ask for clearance again.
+you or a committee member sends it back, the list goes back to step 2 and says "It was sent back: the note is in the history
+below"; fix what they ask and ask for clearance again.
 
 Nobody can remove a document once it's sent, so the record can't be altered later. If the club
 removes old records, the files of a cleared injury are removed after the club's keep period: 1
@@ -1714,7 +1730,7 @@ concussion** at the top, and follows
   doctor has said it isn't one. The athlete and their parents or guardians can mark a concussion but
   can't unmark one.
 
-<img src="user-guide/injury-concussion.png" width="210" alt="A possible concussion with its earliest clearance date">
+<img src="user-guide/injury-concussion.png" width="210" alt="A possible concussion with its earliest clearance date, and the steps to being cleared saying a doctor's clearance is needed and only a physio endorses it">
 
 ### Captains
 
@@ -2891,7 +2907,7 @@ separately from opening its documents. On a tablet on its side the injury opens 
 none is open, and no view is recorded, until you tap one (see [Using HQ on a
 tablet](#using-hq-on-a-tablet)).
 
-<img src="user-guide/tablet-injuries.png" width="420" alt="Injuries on an iPad on its side: the list on the left with the clearance waiting for the coach marked, and that injury on the right with Endorse clearance, Send back and its history">
+<img src="user-guide/tablet-injuries.png" width="420" alt="Injuries on an iPad on its side: the list on the left with the clearance waiting for the coach marked, and that injury on the right with the steps to being cleared, Endorse clearance and Send back">
 
 When one of your athletes asks for clearance, it appears under **Waiting for your sign-off** and in
 your to-do list. Open it, check the proof in the history (tap **View**), then:
@@ -2900,6 +2916,9 @@ your to-do list. Open it, check the proof in the history (tap **View**), then:
   on Tuesday", or
 - **Send back** with a note saying what's missing.
 
+On every injury you can see, **Getting cleared to play** shows which of the four steps are done
+and who acts next; it says **Your turn** when the clearance is waiting for you.
+
 A physio who looks after the athlete can endorse a clearance too. Admins can't endorse a clearance unless
 they're also the athlete's coach or a physio; they accept it like the committee. You can't endorse a
 clearance for your own child: another coach or a physio does it. You can't endorse a suspected
@@ -2907,7 +2926,7 @@ concussion's clearance either: only a physio can (see [Concussion](#concussion))
 turned on **Only physios endorse clearances**, every clearance waits for a physio.
 
 <img src="user-guide/injuries-coach.png" width="210" alt="Coach's injuries list">
-<img src="user-guide/endorse-clearance.png" width="210" alt="Endorse or send back a clearance">
+<img src="user-guide/endorse-clearance.png" width="210" alt="A clearance waiting for the coach: 2 of 4 done, Your turn on Endorsed by a coach or physio, with Endorse clearance and Send back">
 
 #### Logging an injury at training or a game
 
@@ -3419,6 +3438,9 @@ the proof, then:
 - **Accept clearance** clears the athlete to train and play, or
 - **Send back** with a note.
 
+**Getting cleared to play** on the injury shows which of the four steps are done and who acts
+next; it says **Your turn** when the clearance is waiting for you.
+
 The committee can also send back a request that no coach or physio has looked at yet, and a
 committee member may send back a request about their own child (only accepting needs someone
 else). Nobody can send back an under 18's clearance before a parent or guardian has given consent
@@ -3431,7 +3453,7 @@ nobody else can save or share documents. Every share is recorded and shown to th
 parents or guardians and admins.
 
 <img src="user-guide/injuries-committee.png" width="210" alt="Committee injuries list">
-<img src="user-guide/accept-clearance.png" width="210" alt="Accept or send back a clearance">
+<img src="user-guide/accept-clearance.png" width="210" alt="A clearance waiting for the committee: Your turn on Accepted by the committee, with Accept clearance, Send back and the proof to View or Share">
 
 ### Checking training certificates
 

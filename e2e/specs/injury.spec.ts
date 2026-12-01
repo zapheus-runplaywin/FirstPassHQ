@@ -253,7 +253,7 @@ test('an athlete’s own injury waiting for clearance is read-only', async ({ pa
 
   await expect(page.getByText('Waiting for a coach or physio', { exact: true }).filter({ visible: true })).toBeVisible();
   await expect(
-    page.getByText('Waiting for one of the athlete’s coaches or a physio to endorse it.').filter({ visible: true }),
+    page.getByText('Next: one of the athlete’s coaches or a physio endorses it.').filter({ visible: true }),
   ).toBeVisible();
   for (const name of ['Add physio update', 'Ask for clearance', 'Endorse clearance', 'Send back']) {
     await expect(page.getByRole('button', { name })).toHaveCount(0);

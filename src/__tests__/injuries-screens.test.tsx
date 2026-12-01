@@ -302,7 +302,7 @@ describe('one injury', () => {
       await openInjury(who, requested);
       expect(shownActions()).toEqual(['Send back']);
       expect(
-        screen.getByText('Waiting for one of the athlete’s coaches or a physio to endorse it.'),
+        screen.getByText('Next: one of the athlete’s coaches or a physio endorses it.'),
       ).toBeTruthy();
     });
 
@@ -319,7 +319,7 @@ describe('one injury', () => {
       await openInjury(who, { ...requested, can_report: own });
       expect(shownActions()).toEqual([]);
       expect(
-        screen.getByText('Waiting for one of the athlete’s coaches or a physio to endorse it.'),
+        screen.getByText('Next: one of the athlete’s coaches or a physio endorses it.'),
       ).toBeTruthy();
     });
 
@@ -346,7 +346,7 @@ describe('one injury', () => {
       await openInjury(who, { ...requested, athlete_id: athleteId, can_report: true });
       expect(shownActions()).toEqual([]);
       expect(
-        screen.getByText('Waiting for one of the athlete’s coaches or a physio to endorse it.'),
+        screen.getByText('Next: one of the athlete’s coaches or a physio endorses it.'),
       ).toBeTruthy();
     });
 
@@ -385,7 +385,7 @@ describe('one injury', () => {
       expect(shownActions()).toEqual([]);
       expect(
         screen.getByText(
-          'Waiting for a committee member to accept it. It has to be someone other than the coach or physio who endorsed it.',
+          'Next: a committee member accepts it. It has to be someone other than the coach or physio who endorsed it.',
         ),
       ).toBeTruthy();
     });
@@ -411,6 +411,139 @@ describe('one injury', () => {
     await openInjury(who, injury({ status: 'cleared', cleared_at: '2026-10-17T00:00:00Z', can_report: who === 'athlete' }));
     expect(shownActions()).toEqual([]);
     expect(screen.getAllByText('Cleared to play').length).toBeGreaterThan(0);
+  });
+
+  describe('where the clearance is up to', () => {
+    /** Each step's mark, such as "Done" or "Your turn"; a step still to come has none. */
+    function marks() {
+      return (['reported', 'asked', 'endorsed', 'accepted'] as const).map((key) => {
+        const mark = screen.queryByTestId(`clearance-${key}`);
+        return mark ? within(mark).getByText(/./).props.children : null;
+      });
+    }
+    const summary = () => within(screen.getByTestId('clearance-summary')).getByText(/./).props.children;
+    const requested = injury({ status: 'clearance_requested' });
+    const endorsed = injury({ status: 'coach_endorsed', coach_endorsed_by: 'coach' });
+
+    it('lists the four steps in order', async () => {
+      await openInjury('coach', injury());
+      expect(screen.getByText('Getting cleared to play')).toBeTruthy();
+      for (const step of [
+        '1. Injury reported',
+        '2. Clearance asked for',
+        '3. Endorsed by a coach or physio',
+        '4. Accepted by the committee',
+      ]) {
+        expect(screen.getByText(step)).toBeTruthy();
+      }
+    });
+
+    it.each<[string, Who]>([
+      ['athlete', 'athlete'],
+      ['guardian', 'guardian'],
+    ])('tells the %s it’s their turn to ask for clearance', async (_label, who) => {
+      await openInjury(who, injury({ can_report: true }));
+      expect(summary()).toBe('1 of 4 done');
+      expect(marks()).toEqual(['Done', 'Your turn', null, null]);
+      expect(toneOf(screen.getByText('Your turn'))).toBe('attention');
+      expect(
+        screen.getByText(
+          'Next: you ask for clearance once the injury has healed, with proof such as a letter from a physio or doctor.',
+        ),
+      ).toBeTruthy();
+    });
+
+    it.each<[string, Who]>([
+      ['coach', 'coach'],
+      ['physio', 'physio'],
+      ['committee', 'committee'],
+      ['admin', 'admin'],
+      ['manager', 'manager'],
+    ])('tells a %s the athlete or a guardian asks next, quietly', async (_label, who) => {
+      await openInjury(who, injury());
+      expect(marks()).toEqual(['Done', 'Next', null, null]);
+      expect(toneOf(screen.getByText('Next'))).toBe('plain');
+      expect(screen.getByText('Next: the athlete or a parent or guardian asks for clearance.')).toBeTruthy();
+    });
+
+    it('tells the coach it waits for that it’s their turn to endorse', async () => {
+      await openInjury('coach', { ...requested, waiting_for_me: true });
+      expect(summary()).toBe('2 of 4 done');
+      expect(marks()).toEqual(['Done', 'Done', 'Your turn', null]);
+      expect(screen.getByText('Next: you endorse it, or send it back.')).toBeTruthy();
+    });
+
+    it.each<[string, Who, boolean]>([
+      ['athlete', 'athlete', true],
+      ['guardian', 'guardian', true],
+      ['committee', 'committee', false],
+      ['coach it isn’t waiting for', 'coach', false],
+    ])('never tells a %s it’s their turn to endorse', async (_label, who, own) => {
+      await openInjury(who, { ...requested, can_report: own });
+      expect(marks()).toEqual(['Done', 'Done', 'Next', null]);
+      expect(screen.queryByText('Your turn')).toBeNull();
+    });
+
+    it('names a physio alone when only a physio can endorse it', async () => {
+      await openInjury('guardian', { ...requested, can_report: true, needs_physio: true });
+      expect(screen.getByText('3. Endorsed by a physio')).toBeTruthy();
+      expect(screen.getByText('Next: one of the athlete’s physios endorses it.')).toBeTruthy();
+    });
+
+    it('tells the committee member it waits for that it’s their turn to accept', async () => {
+      await openInjury('committee', { ...endorsed, waiting_for_me: true });
+      expect(summary()).toBe('3 of 4 done');
+      expect(marks()).toEqual(['Done', 'Done', 'Done', 'Your turn']);
+      expect(
+        screen.getByText('Next: you accept it, or send it back. Accepting it clears the athlete to play.'),
+      ).toBeTruthy();
+    });
+
+    it.each<[string, Who]>([
+      ['coach who endorsed it', 'coach'],
+      ['athlete', 'athlete'],
+      ['guardian', 'guardian'],
+    ])('tells the %s the committee is next', async (_label, who) => {
+      await openInjury(who, endorsed);
+      expect(marks()).toEqual(['Done', 'Done', 'Done', 'Next']);
+      expect(screen.queryByText('Your turn')).toBeNull();
+    });
+
+    it('says when the clearance was sent back, and that asking again is next', async () => {
+      await openInjury('athlete', injury({ can_report: true }), [
+        update({ id: 'u2', kind: 'sent_back', notes: 'Letter is unsigned', created_at: '2026-10-21T08:00:00Z' }),
+        update({ id: 'u1', kind: 'clearance_requested', created_at: '2026-10-20T08:00:00Z' }),
+      ]);
+      expect(marks()).toEqual(['Done', 'Your turn', null, null]);
+      expect(
+        screen.getByText(/^It was sent back: the note is in the history below\. Next: you ask for clearance again/),
+      ).toBeTruthy();
+    });
+
+    it('asks for a doctor’s clearance after a concussion, from its first day', async () => {
+      await openInjury(
+        'guardian',
+        injury({ can_report: true, concussion: true, needs_physio: true, earliest_clearance: '2026-10-31' }),
+      );
+      expect(
+        screen.getByText(
+          /^Next: you ask for clearance, with a doctor’s clearance\. After a concussion that can be from .*31.*2026\.$/,
+        ),
+      ).toBeTruthy();
+    });
+
+    it('steps aside while a form is open, and comes back when it’s cancelled', async () => {
+      await openInjury('athlete', injury({ can_report: true }));
+      await fireEvent.press(screen.getByText('Ask for clearance'));
+      expect(screen.queryByText('Getting cleared to play')).toBeNull();
+      await fireEvent.press(screen.getByText('Cancel'));
+      expect(screen.getByText('Getting cleared to play')).toBeTruthy();
+    });
+
+    it('is gone once cleared: the status and history say so', async () => {
+      await openInjury('athlete', injury({ status: 'cleared', cleared_at: '2026-10-17T00:00:00Z', can_report: true }));
+      expect(screen.queryByText('Getting cleared to play')).toBeNull();
+    });
   });
 
   describe('documents', () => {

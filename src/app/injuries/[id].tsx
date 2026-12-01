@@ -3,6 +3,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 
+import { ClearanceProgress } from '@/components/clearance-progress';
 import { useListChanged, useScreenParams } from '@/components/list-detail';
 import { DateField } from '@/components/date-field';
 import { StatusPill } from '@/components/injury-card';
@@ -14,6 +15,7 @@ import { Button, Card, ChipGroup, ErrorText, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
+import { wasSentBack } from '@/lib/clearance-steps';
 import { formatDateTime } from '@/lib/format';
 import {
   clearanceOpen,
@@ -150,7 +152,10 @@ export default function InjuryScreen() {
           onCancel={() => setAction(null)}
         />
       ) : (
-        <Actions injury={injury} isCommittee={isCommittee} onChoose={setAction} />
+        <>
+          <ClearanceProgress injury={injury} sentBack={wasSentBack(injury.status, updates)} />
+          <Actions injury={injury} isCommittee={isCommittee} onChoose={setAction} />
+        </>
       )}
 
       <View style={styles.section}>
@@ -196,7 +201,7 @@ function Detail({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** The buttons for whatever the member can do next. */
+/** The buttons for whatever the member can do next; the steps above them say whose turn it is. */
 function Actions({
   injury,
   isCommittee,
@@ -225,9 +230,6 @@ function Actions({
       </View>
     );
   }
-  const endorser = injury.needs_physio
-    ? 'Waiting for one of the athlete’s physios to endorse it.'
-    : 'Waiting for one of the athlete’s coaches or a physio to endorse it.';
   if (injury.waiting_for_me && injury.status === 'clearance_requested') {
     return (
       <View style={styles.actions}>
@@ -250,28 +252,12 @@ function Actions({
   if (isCommittee && !injury.can_report && injury.status === 'clearance_requested') {
     return (
       <View style={styles.actions}>
-        <Waiting text={endorser} />
         <Button title="Send back" variant="secondary" onPress={() => onChoose('send_back')} />
       </View>
     );
   }
-  if (injury.status === 'clearance_requested') {
-    return <Waiting text={endorser} />;
-  }
-  if (injury.status === 'coach_endorsed') {
-    return (
-      <Waiting text="Waiting for a committee member to accept it. It has to be someone other than the coach or physio who endorsed it." />
-    );
-  }
+  // Everyone else reads whose turn it is in the steps above.
   return null;
-}
-
-function Waiting({ text }: { text: string }) {
-  return (
-    <ThemedText type="small" themeColor="textSecondary">
-      {text}
-    </ThemedText>
-  );
 }
 
 const actionText: Record<
