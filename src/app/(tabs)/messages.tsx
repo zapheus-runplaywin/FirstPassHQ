@@ -57,6 +57,7 @@ import {
 } from '@/lib/messages';
 import {
   archivedCopy,
+  archivedSent,
   isArchived,
   isUnread,
   markedAllRead,
@@ -64,6 +65,8 @@ import {
   messageBoxes,
   moveBetween,
   movedToInbox,
+  moveSent,
+  sentMovedToInbox,
 } from '@/lib/inbox';
 import { supabase } from '@/lib/supabase';
 import { hasRole } from '@/lib/roles';
@@ -81,7 +84,9 @@ import type { InboxMessage, MessageAudience, SentMessage } from '@/lib/types';
  * Each row swipes left to show More and Archive, as in WhatsApp and Mail
  * (Matt: "Rather than long press use the swipe convention like WhatsApp").
  * More marks it read or unread, and pins or mutes a group. What the member
- * sent has no copy to archive, so it doesn't swipe.
+ * sent swipes to Archive alone, which tidies it into their own Archived
+ * (Matt, 1 December 2026: "Allow author to archive"); everyone who got it
+ * keeps their copy.
  *
  * Messages are still one way. Nobody gets a reply box, a way to message one
  * person, or a picture: the circle beside a sender holds their initials and
@@ -106,6 +111,8 @@ export default function MessagesScreen() {
   const [inbox, setInbox] = useState<InboxMessage[] | null>(null);
   const [archived, setArchived] = useState<InboxMessage[] | null>(null);
   const [sent, setSent] = useState<SentMessage[] | null>(null);
+  // What the member sent and archived, in their Archived.
+  const [sentArchived, setSentArchived] = useState<SentMessage[] | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   // What is typed in the search box. It starts again in each box.
   const [query, setQuery] = useState('');
@@ -131,19 +138,30 @@ export default function MessagesScreen() {
         .select(`${RECIPIENT_COLUMNS}, message:messages (${MESSAGE_COLUMNS})`)
         .eq('profile_id', userId)
         .is('chat_group_id', null);
-    const [inboxResult, archivedResult, sentResult, groupsResult, mutedResult, pinnedResult] =
-      await Promise.all([
+    const [
+      inboxResult,
+      archivedResult,
+      sentResult,
+      sentArchivedResult,
+      groupsResult,
+      mutedResult,
+      pinnedResult,
+    ] = await Promise.all([
       copies().is('archived_at', null).order('created_at', { ascending: false }).limit(inboxLimit),
       copies()
         .not('archived_at', 'is', null)
         .order('created_at', { ascending: false })
         .limit(archivedLimit),
       canSend ? supabase.rpc('my_sent_messages') : Promise.resolve({ data: [] }),
+      canSend
+        ? supabase.rpc('my_archived_sent_messages', { p_limit: archivedLimit })
+        : Promise.resolve({ data: [] }),
       groupsOn ? supabase.rpc('my_chat_groups') : Promise.resolve({ data: [] }),
       groupsOn ? supabase.rpc('my_muted_chat_groups') : Promise.resolve({ data: [] }),
       groupsOn ? supabase.rpc('my_pinned_chat_groups') : Promise.resolve({ data: [] }),
     ]);
     const rows = (data: unknown) => (data as InboxMessage[] | null) ?? [];
+    const sentRows = (data: unknown) => (data as SentMessage[] | null) ?? [];
     // A message the member can no longer read (for example a club message to a
     // physio after the club setting was turned off) comes back without its body.
     const readable = (data: unknown) => rows(data).filter((r) => r.message);
@@ -152,9 +170,12 @@ export default function MessagesScreen() {
     // A full page means there may be older messages still to ask for.
     setOlder({
       inbox: rows(inboxResult.data).length >= inboxLimit,
-      archived: rows(archivedResult.data).length >= archivedLimit,
+      archived:
+        rows(archivedResult.data).length >= archivedLimit ||
+        sentRows(sentArchivedResult.data).length >= archivedLimit,
     });
-    setSent((sentResult.data as SentMessage[] | null) ?? []);
+    setSent(sentRows(sentResult.data));
+    setSentArchived(sentRows(sentArchivedResult.data));
     setGroups((groupsResult.data as ChatGroup[] | null) ?? []);
     const ids = (data: unknown) => ((data as { group_id: string }[] | null) ?? []).map((m) => m.group_id);
     setMuted(new Set(ids(mutedResult.data)));
@@ -193,8 +214,18 @@ export default function MessagesScreen() {
       reloadUnread();
       return;
     }
-    // What the member sent has no copy of theirs to archive.
-    if (row.type === 'sent' || !inbox || !archived) return;
+    // What the member sent moves to their own Archived. Everyone who got it
+    // keeps their copy, and the sender still sees the answers and who read it.
+    if (row.type === 'sent') {
+      if (!sent || !sentArchived) return;
+      const moved = moveSent(sent, sentArchived, row.sent.id, (m) => archivedSent(m));
+      setSent(moved.from);
+      setSentArchived(moved.to);
+      setJustArchived(row);
+      await supabase.rpc('archive_sent_message', { p_message_id: row.sent.id });
+      return;
+    }
+    if (!inbox || !archived) return;
     const messageId = row.copy.message.id;
     const moved = moveBetween(inbox, archived, messageId, (c) => archivedCopy(c));
     setInbox(moved.from);
@@ -211,7 +242,15 @@ export default function MessagesScreen() {
       await supabase.rpc('set_chat_group_hidden', { p_group_id: row.group.id, p_hidden: false });
       return;
     }
-    if (row.type === 'sent' || !inbox || !archived) return;
+    if (row.type === 'sent') {
+      if (!sent || !sentArchived) return;
+      const moved = moveSent(sentArchived, sent, row.sent.id, sentMovedToInbox);
+      setSentArchived(moved.from);
+      setSent(moved.to);
+      await supabase.rpc('move_sent_message_to_inbox', { p_message_id: row.sent.id });
+      return;
+    }
+    if (!inbox || !archived) return;
     const messageId = row.copy.message.id;
     const moved = moveBetween(archived, inbox, messageId, movedToInbox);
     setArchived(moved.from);
@@ -294,9 +333,13 @@ export default function MessagesScreen() {
           { muted, pinned, sent },
         );
   const archivedList =
-    archived === null || groups === null
+    archived === null || groups === null || sentArchived === null
       ? null
-      : inboxRows(archived, allGroups.filter((g) => g.hidden), { muted });
+      : inboxRows(
+          archived,
+          allGroups.filter((g) => g.hidden),
+          { muted, sent: sentArchived },
+        );
 
   // What More offers on a row.
   function menuItems(row: InboxRow): RowMenuItem[] {
@@ -615,9 +658,9 @@ function Inbox({
                 key={row.key}
                 row={row}
                 actions={
-                  // What the member sent has no copy of theirs to archive.
+                  // What the member sent can be archived; read and unread don't apply to it.
                   row.type === 'sent'
-                    ? []
+                    ? [{ label: 'Archive', icon: 'archive', tone: 'archive', onPress: () => onArchive(row) }]
                     : [
                         { label: 'More', icon: 'more-horizontal', tone: 'more', onPress: () => onMore(row) },
                         { label: 'Archive', icon: 'archive', tone: 'archive', onPress: () => onArchive(row) },
@@ -631,9 +674,11 @@ function Inbox({
         ))
       )}
       <OlderMessages hasOlder={hasOlder} onOlder={onOlder} />
-      {shownKind === 'sent' ? null : (
-        <FootNote>Swipe left for More and Archive, or further to archive at once.</FootNote>
-      )}
+      <FootNote>
+        {shownKind === 'sent'
+          ? 'Swipe left to archive, or further to archive at once. Everyone who got it keeps their copy.'
+          : 'Swipe left for More and Archive, or further to archive at once.'}
+      </FootNote>
     </View>
   );
 }
@@ -703,7 +748,8 @@ function Archived({
       <OlderMessages hasOlder={hasOlder} onOlder={onOlder} />
       <FootNote>
         Swipe left to move a message or group back to your inbox. An archived group’s new posts
-        still reach you, already marked read.
+        still reach you, already marked read. Messages you sent and archived still show their
+        answers and who read them.
       </FootNote>
     </View>
   );
@@ -716,15 +762,6 @@ function InboxRowView({
   chosenId,
   onOpen,
 }: { row: InboxRow; actions: SwipeRowAction[] } & Opening) {
-  if (row.type === 'sent') {
-    return (
-      <SentCard
-        message={row.sent}
-        selected={chosenId === null ? undefined : row.sent.id === chosenId}
-        onPress={() => onOpen(row)}
-      />
-    );
-  }
   return (
     <SwipeRow actions={actions}>
       {(swallowTap) => {
@@ -742,7 +779,14 @@ function InboxRowView({
           />
         ) : row.type === 'message' ? (
           <MessageCard copy={row.copy} actions={cardActions} chosenId={chosenId} onPress={press} />
-        ) : null;
+        ) : (
+          <SentCard
+            message={row.sent}
+            actions={cardActions}
+            selected={chosenId === null ? undefined : row.sent.id === chosenId}
+            onPress={press}
+          />
+        );
       }}
     </SwipeRow>
   );
@@ -833,17 +877,19 @@ function audienceIcon(audience: MessageAudience): IconName {
 /** A message the member sent: who it went to, what it said, and how many have read it. */
 function SentCard({
   message,
+  actions,
   selected,
   onPress,
 }: {
   message: SentMessage;
+  actions: { label: string; onPress: () => void }[];
   selected: boolean | undefined;
   onPress: () => void;
 }) {
   const theme = useTheme();
   const allRead = message.recipient_count > 0 && message.read_count >= message.recipient_count;
   return (
-    <PressableCard onPress={onPress} selected={selected}>
+    <PressableCard onPress={onPress} actions={actions} selected={selected}>
       <View style={styles.cardRow}>
         <Monogram icon={audienceIcon(message.audience)} />
         <View style={styles.cardText}>

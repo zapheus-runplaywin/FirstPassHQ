@@ -6,17 +6,20 @@
  */
 import {
   archivedCopy,
+  archivedSent,
   isArchived,
   isUnread,
   markedAllRead,
   messageBoxes,
   moveBetween,
   movedToInbox,
+  moveSent,
+  sentMovedToInbox,
   FULL_SWIPE_EXTRA,
   SWIPE_BUTTON_WIDTH,
   swipeSettle,
 } from '@/lib/inbox';
-import type { InboxMessage, Message } from '@/lib/types';
+import type { InboxMessage, Message, SentMessage } from '@/lib/types';
 
 const MESSAGE: Message = {
   id: 'm1',
@@ -127,6 +130,51 @@ describe('moveBetween', () => {
   it('never shows the same message twice', () => {
     const { to } = moveBetween([middle], [middle], 'mid', movedToInbox);
     expect(to).toHaveLength(1);
+  });
+});
+
+// What the member sent moves between their own Inbox and Archived (Matt,
+// 1 December 2026: "Allow author to archive"). Only the sender's lists change.
+describe('moveSent', () => {
+  const sent = (id: string, created_at: string): SentMessage => ({
+    id,
+    body: `Message ${id}`,
+    audience: 'group',
+    audience_role: null,
+    audience_label: 'Sample Team',
+    created_at,
+    recipient_count: 12,
+    read_count: 9,
+  });
+  const older = sent('old', '2026-11-18T00:00:00Z');
+  const middle = sent('mid', '2026-11-19T00:00:00Z');
+  const newer = sent('new', '2026-11-20T00:00:00Z');
+
+  it('archives one, newest first, keeping its read count', () => {
+    const now = new Date('2026-12-01T10:00:00Z');
+    const { from, to } = moveSent([newer, middle], [older], 'mid', (m) => archivedSent(m, now));
+    expect(from.map((m) => m.id)).toEqual(['new']);
+    expect(to.map((m) => m.id)).toEqual(['mid', 'old']);
+    expect(to[0]).toEqual({ ...middle, archived_at: '2026-12-01T10:00:00.000Z' });
+  });
+
+  it('keeps the first time it was archived', () => {
+    const first = { ...middle, archived_at: '2026-11-25T00:00:00Z' };
+    expect(archivedSent(first).archived_at).toBe('2026-11-25T00:00:00Z');
+  });
+
+  it('moves one back to the Inbox', () => {
+    const archived = { ...middle, archived_at: '2026-11-25T00:00:00Z' };
+    const { from, to } = moveSent([archived], [newer, older], 'mid', sentMovedToInbox);
+    expect(from).toEqual([]);
+    expect(to.map((m) => m.id)).toEqual(['new', 'mid', 'old']);
+    expect(to[1].archived_at).toBeNull();
+  });
+
+  it('leaves both lists alone when the message isn’t there, and never shows one twice', () => {
+    const lists = { from: [older], to: [newer] };
+    expect(moveSent(lists.from, lists.to, 'missing', sentMovedToInbox)).toEqual(lists);
+    expect(moveSent([middle], [middle], 'mid', sentMovedToInbox).to).toHaveLength(1);
   });
 });
 

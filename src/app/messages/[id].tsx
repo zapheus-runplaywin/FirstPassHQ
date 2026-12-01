@@ -42,6 +42,8 @@ export default function MessageScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [markingUnread, setMarkingUnread] = useState(false);
   const [moving, setMoving] = useState(false);
+  // For a message the member sent: whether it is in their own Archived.
+  const [sentArchived, setSentArchived] = useState<boolean | null>(null);
   // Whether the member blocks this post's author in chat groups, once known.
   const [blocked, setBlocked] = useState<boolean | null>(null);
   const [blocking, setBlocking] = useState(false);
@@ -104,8 +106,16 @@ export default function MessageScreen() {
       .then(() => listChanged());
     // Read receipts are for the sender only.
     if (loaded.sender_id === session?.user.id) {
-      const { data: rows } = await supabase.rpc('message_receipts', { p_message_id: id });
+      const [{ data: rows }, { data: archivedNow }] = await Promise.all([
+        supabase.rpc('message_receipts', { p_message_id: id }),
+        loaded.audience === 'chat'
+          ? Promise.resolve({ data: null })
+          : supabase.rpc('sent_message_archived', { p_message_id: id }),
+      ]);
       setReceipts((rows as MessageReceipt[] | null) ?? []);
+      setSentArchived(loaded.audience === 'chat' ? null : !!archivedNow);
+    } else {
+      setSentArchived(null);
     }
   }, [id, session, features.chatGroups, reactionsOn, listChanged]);
 
@@ -132,6 +142,18 @@ export default function MessageScreen() {
     setMoving(true);
     await markedRead.current;
     await supabase.rpc(copy.archived_at ? 'move_message_to_inbox' : 'archive_message', {
+      p_message_id: id,
+    });
+    setMoving(false);
+    leave();
+  }
+
+  // Archives a message the member sent, or moves it back to their Inbox.
+  // Only the sender's own Inbox changes: everyone who got it keeps their copy,
+  // and the answers and who read it still show here.
+  async function toggleSentArchived() {
+    setMoving(true);
+    await supabase.rpc(sentArchived ? 'move_sent_message_to_inbox' : 'archive_sent_message', {
       p_message_id: id,
     });
     setMoving(false);
@@ -224,6 +246,18 @@ export default function MessageScreen() {
             onPress={toggleArchived}
           />
           <Action icon="mail" title="Mark as unread" busy={markingUnread} onPress={markUnread} />
+        </View>
+      ) : null}
+
+      {/* What the member sent, and has no copy of: archived from their own Inbox. */}
+      {!copy && sentArchived !== null ? (
+        <View style={styles.actions}>
+          <Action
+            icon={sentArchived ? 'inbox' : 'archive'}
+            title={sentArchived ? 'Move to inbox' : 'Archive'}
+            busy={moving}
+            onPress={toggleSentArchived}
+          />
         </View>
       ) : null}
 

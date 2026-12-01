@@ -148,7 +148,7 @@ What each role can see and do:
 | My squads and teams                    |    ✓    |        ✓        |      ✓       |     ✓      |  If in one    |       ✓       | Heading only |   If in one   |
 | Injury status beside an athlete's name in a squad or team |         |                 |  Own groups  |            |               |  Own groups   |         |               |
 | Read and archive messages and chat groups, mark read or unread |    ✓    |        ✓        |      ✓       |     ✓      |       ✓       |       ✓*      |         |       ✓       |
-| Send messages                          | Captains† |                 |  Own groups  | Own groups |   Whole club  |               |         |     Anyone    |
+| Send messages, and archive what you sent | Captains† |                 |  Own groups  | Own groups |   Whole club  |               |         |     Anyone    |
 | Chat groups (when switched on)         | Captains‖ |                 |      ✓‖      |     ✓‖     |  If added‖    |      ✓‖       |         | ✓, sets up groups‖ |
 | Block and unblock someone in chat groups | Captains‖ |                 |      ✓‖      |     ✓‖     |  If added‖    |      ✓‖       |         |       ✓‖      |
 | Follow up blocks in chat groups        |         |                 |              |            |               |               |         | ✓, and the safeguarding officers‖ |
@@ -793,7 +793,7 @@ you tap opens on the right, so you can work down a list without going back and f
 
 | List | What opens beside it |
 | --- | --- |
-| **Messages** (Inbox, Archived and Sent) | The message |
+| **Messages** (Inbox and Archived) | The message |
 | **Members**, and the people a member to-do is about (admins) | The member's page, with its tabs |
 | **Injuries** | The injury, with its history and its buttons |
 | The **concerns register** | The concern |
@@ -975,7 +975,8 @@ come back to later. The sender still sees that you read it.
 
 **Swipe a message or a group to the left**, as in WhatsApp or Mail, to show **More** and
 **Archive** behind it. Tap one, swipe back or tap the row to close it, or keep swiping and let go
-to archive it at once.
+to archive it at once. A message you sent shows **Archive** alone, as there's nothing to mark
+read or unread.
 
 - **More** opens a short list: **Mark as read** or **Mark as unread** (only in your own Inbox: the
   sender's read receipt doesn't change), **Open message** or **Open group**, and for a group,
@@ -989,8 +990,15 @@ In **Archived**, swipe a message or group to the left and tap **Move to inbox** 
 and tap **Move to inbox**) to bring it back.
 Archiving only moves your own copy: the sender doesn't see it as read, and nobody else's copy
 changes, so a parent's copy of a message to their child stays in the parent's inbox. Messages can't
-be deleted, and messages you sent can't be archived. A question in an archived message can still
-be answered. Screen readers offer **More**, **Archive** and **Move to inbox** from each row's
+be deleted. A question in an archived message can still be answered.
+
+**Messages you sent, including questions, can be archived too**: swipe one left and tap
+**Archive**, or open it and tap **Archive**. It moves to your **Archived**, marked **Sent**, and
+**Undo** and **Move to inbox** bring it back. This only tidies your own Inbox: everyone it went to,
+and parents' copies, keep it as it was, they can still answer a question in it, and nobody is told
+you archived it. Open it from **Archived** to see how many have read it, who read it and the
+answers, and to close a question, just as before. A chat group post isn't archived on its own; it
+stays in its group. Screen readers offer **More**, **Archive** and **Move to inbox** from each row's
 actions.
 
 On a tablet on its side, a message opens beside the list and nothing is marked as read until you
@@ -1034,6 +1042,9 @@ concern](#reading-a-members-messages-for-a-concern)). Nobody is told when that h
 <img src="user-guide/inbox-empty.png" width="210" alt="An empty inbox, saying what will arrive there">
 <img src="user-guide/inbox-archived.png" width="210" alt="The Archived box, with a message swiped back to the inbox">
 <img src="user-guide/message-mark-unread.png" width="210" alt="An open message with the sender's initials, and Archive and Mark as unread side by side under it">
+<img src="user-guide/inbox-sent-swipe.png" width="210" alt="The Sent chip, with a question the member sent swiped left to show Archive">
+<img src="user-guide/inbox-archived-sent.png" width="210" alt="Archived holding a question the member sent, marked Sent with Read by 4 of 5, above an archived message they got">
+<img src="user-guide/message-sent-archived.png" width="210" alt="A question the member sent, opened from Archived: the answers, Close question, Move to inbox and who has read it">
 
 ### Chat groups
 
@@ -6199,7 +6210,7 @@ Pull down to read the club again after doing a step.
 | A child's parents and guardians on a concern | The Child Safety Officers, the Complaints Managers and admins, on a concern naming that child under 18 (each child's, when it names several): verified parents and guardians only, with their email, never to anyone the concern is about. Each look is kept with the concern for those who handle it, not in the child's record views. |
 | Safeguarding contacts   | Everyone signed in, including guests and people waiting for approval.                                                       |
 | Committee checks date   | Everyone signed in. Only admins change it, and only to bring it forward; who changed it and when is kept. |
-| Messages                | The people they were sent to and the sender. Not admins, unless an admin approved the Child Safety Officer's or Complaints Manager's request to read one member's messages for a concern; then only the person who asked, read only, for 24 hours, with every message opened logged. Archiving moves only the member's own copy, and messages are never deleted by members. A stood-down member doesn't see the messages they sent, or the ones they got as a coach, manager, physio, committee member or admin. Guardians of athletes under 18 get a copy of every message sent to their athlete, and of every message their athlete sends as a captain. Guests don't get messages; physios get messages sent to the Physio role and to their squads and teams, and whole-club messages only if an admin turns that on. |
+| Messages                | The people they were sent to and the sender. Not admins, unless an admin approved the Child Safety Officer's or Complaints Manager's request to read one member's messages for a concern; then only the person who asked, read only, for 24 hours, with every message opened logged. Archiving moves only the member's own copy, and a sender archiving a message they sent moves it only in their own Inbox, so nobody else's copy changes and nobody is told; messages are never deleted by members. A stood-down member doesn't see the messages they sent, or the ones they got as a coach, manager, physio, committee member or admin. Guardians of athletes under 18 get a copy of every message sent to their athlete, and of every message their athlete sends as a captain. Guests don't get messages; physios get messages sent to the Physio role and to their squads and teams, and whole-club messages only if an admin turns that on. |
 | Chat group posts        | The people in the group when it was posted, and the parents and guardians of anyone under 18 in it (a copy naming the child). Admins don't read groups they aren't in; they see an admin's group's members and post count. Someone who joins later doesn't see earlier posts; someone who leaves keeps theirs, read only. A post a coach hid stays only with its author, the group's coaches and the author's parents, greyed out with who hid it; its text is kept like any message, for an approved message access request or a concern. Who is in a group: adults in it; under 18s don't see the list. |
 | Reactions in chat groups | Counts: everyone in the group who sees the post. Who reacted: adults in the group, on the post opened on its own; a member under 18 sees only their own. A parent or guardian sees their own child's reactions on their copy of the post. Not on a hidden post; none in a group with a member under 18 unless the club turns off **Leave out groups with under 18s**. A block hides the blocked member's reactions from the blocker, never from a parent. Kept with the post, and hidden (not deleted) when the club switches reactions off. |
 | Pins and mutes in chat groups | Only the member: nobody else, admins included, sees which groups they pinned or muted. Muting stops only that member's notifications for the group; a parent's copy of their child's posts is never muted by the child. |
