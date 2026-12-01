@@ -15,7 +15,9 @@ import { BrandFonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { blockWarning, canOfferBlock } from '@/lib/chat-blocks';
-import { useClub } from '@/lib/club';
+import { ReactionGlyph } from '@/components/messages/reaction-glyph';
+import { type ClubReaction, reactionPeopleLines, type ReactionPerson } from '@/lib/chat-reactions';
+import { useChatReactionsOn, useClub } from '@/lib/club';
 import { formatDateTime, formatSentAt } from '@/lib/format';
 import {
   audienceLabel,
@@ -45,6 +47,12 @@ export default function MessageScreen() {
   const [blocking, setBlocking] = useState(false);
   const [blockError, setBlockError] = useState<string | null>(null);
   const { features } = useClub();
+  const reactionsOn = useChatReactionsOn();
+  // Who reacted to a group post, as this member may see it: everyone for an
+  // adult in the group, only their own for a member under 18, and their own
+  // children's on a parent's copy.
+  const [reactedBy, setReactedBy] = useState<ReactionPerson[]>([]);
+  const [clubReaction, setClubReaction] = useState<ClubReaction>(null);
   // The "opened" mark, so "Mark as unread" can't land before it.
   const markedRead = useRef<PromiseLike<unknown>>(Promise.resolve());
 
@@ -79,6 +87,16 @@ export default function MessageScreen() {
     } else {
       setBlocked(null);
     }
+    if (reactionsOn && loaded.audience === 'chat') {
+      const [{ data: people }, { data: club }] = await Promise.all([
+        supabase.rpc('chat_post_reactions', { p_message_id: id }),
+        supabase.rpc('chat_club_reaction'),
+      ]);
+      setClubReaction((club as ClubReaction | undefined) ?? null);
+      setReactedBy((people as ReactionPerson[] | null) ?? []);
+    } else {
+      setReactedBy([]);
+    }
     // Opening a message marks it read. Does nothing for its sender.
     // Beside the list, the list then drops the message's unread dot.
     markedRead.current = supabase
@@ -89,7 +107,7 @@ export default function MessageScreen() {
       const { data: rows } = await supabase.rpc('message_receipts', { p_message_id: id });
       setReceipts((rows as MessageReceipt[] | null) ?? []);
     }
-  }, [id, session, features.chatGroups, listChanged]);
+  }, [id, session, features.chatGroups, reactionsOn, listChanged]);
 
   useFocusEffect(
     useCallback(() => {
@@ -209,6 +227,7 @@ export default function MessageScreen() {
         </View>
       ) : null}
 
+      {reactedBy.length ? <ReactedBy people={reactedBy} club={clubReaction} /> : null}
       {receipts ? <Receipts receipts={receipts} /> : null}
       {blocked !== null ? (
         <View style={styles.buttons}>
@@ -279,6 +298,24 @@ function Action({
         </>
       )}
     </Pressable>
+  );
+}
+
+/** Who reacted to a group post, folded away under a count. */
+function ReactedBy({ people, club }: { people: ReactionPerson[]; club: ClubReaction }) {
+  const lines = reactionPeopleLines(people, club);
+  if (!lines.length) return null;
+  return (
+    <FormSection title="Reactions" summary={peopleCount(lines.length)}>
+      {lines.map((line, i) => (
+        <View key={`${i}-${line.who}`} style={styles.receipt}>
+          <ThemedText type="small" style={styles.grow} numberOfLines={1}>
+            {line.who}
+          </ThemedText>
+          <ReactionGlyph reactionKey={line.key} emoji={line.emoji} />
+        </View>
+      ))}
+    </FormSection>
   );
 }
 

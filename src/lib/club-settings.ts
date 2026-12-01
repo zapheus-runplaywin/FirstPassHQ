@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react';
 
-import { FEATURES, offByDefault, type ClubProfile, type Features } from '@/lib/club';
+import {
+  FEATURES,
+  NO_CHAT_REACTIONS,
+  offByDefault,
+  type ChatReactionSettings,
+  type ClubProfile,
+  type Features,
+} from '@/lib/club';
 import { supabase } from '@/lib/supabase';
 
 /**
@@ -35,21 +42,33 @@ export function savedLook(saved: ClubProfile | null | undefined): ClubLook {
 /**
  * The feature switches to store. Only switches away from a feature's default
  * are stored, so most new features start on and the few marked off by default
- * start off. Squads are stored with them, and only when they're off.
+ * start off. Squads are stored with them, and only when they're off; the
+ * chat reaction switches only when they're on.
  */
-export function featuresToSave(features: Features, squads: boolean): Record<string, boolean> {
+export function featuresToSave(
+  features: Features,
+  squads: boolean,
+  chatReactions: ChatReactionSettings = NO_CHAT_REACTIONS,
+): Record<string, boolean> {
   return Object.fromEntries([
     ...FEATURES.filter((f) => !offByDefault(f) && !features[f.key]).map((f) => [f.key, false]),
     ...FEATURES.filter((f) => offByDefault(f) && features[f.key]).map((f) => [f.key, true]),
     ...(squads ? [] : [['squads', false]]),
+    ...(chatReactions.on ? [['chatReactions', true]] : []),
+    ...(chatReactions.under18 ? [['chatReactionsUnder18', true]] : []),
   ]);
 }
 
-/** Saves the look, feature switches and squads switch. Returns the refusal, if any. */
+/**
+ * Saves the look, feature switches, squads switch and chat reaction switches.
+ * Every page that saves passes the club's current reaction switches, so
+ * saving another page never turns them off. Returns the refusal, if any.
+ */
 export async function saveClubProfile(
   look: ClubLook,
   features: Features,
   squads: boolean,
+  chatReactions: ChatReactionSettings = NO_CHAT_REACTIONS,
 ): Promise<string | null> {
   const { error } = await supabase.rpc('admin_update_club_profile', {
     p_club_name: look.clubName,
@@ -58,7 +77,7 @@ export async function saveClubProfile(
     p_text_colour: look.text,
     p_hero_colour: look.hero,
     p_logo_path: look.logoPath,
-    p_features: featuresToSave(features, squads),
+    p_features: featuresToSave(features, squads, chatReactions),
   });
   return error ? error.message : null;
 }

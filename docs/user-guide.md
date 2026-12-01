@@ -217,7 +217,9 @@ while a coach is in them, and read admins' groups; their parents or guardians ge
 post. The group's coaches can hide a post. Anyone in a group can block someone whose posts they
 don't want to see, except that an adult can't block a member under 18; admins, the Child Safety
 Officer and the Complaints Manager are told and follow it up (see [Chat groups](#chat-groups) and
-[Blocks in chat groups](#blocks-in-chat-groups)).
+[Blocks in chat groups](#blocks-in-chat-groups)). If an admin switches on **Reactions**, members
+react to posts with one of seven emoji or the club's own; groups with a member under 18 in them have none unless an
+admin chooses otherwise.
 
 \* Physios get messages sent to the Physio role and to the squads and teams they're in. They get
 messages sent to everyone in the club only when an admin turns on **Physios get club messages** in
@@ -1042,8 +1044,29 @@ Blocked people** and tap **Unblock** beside their name.
 - If someone is bothering you, report the post too (**Report this message**), so the Child Safety
   Officer can look into it.
 
+**Reacting to a post.** If your club has switched on **Reactions**, press and hold a post to pick
+one of seven reactions: 👍 👎 ❤️ 😂 😮 👏 🔥, and first, your club's own reaction if it has one
+(such as a lightning bolt). The heart is the coloured heart (💛, 💙, 💚 and so on) nearest your
+club's colour, or ❤️ if none is close or the club hasn't set one. The count shows under the post, with yours outlined; tap a
+count to add that reaction, or tap yours again to take it away. You have one reaction per post, so
+picking another swaps it. There are no written replies. Open a post on its own to see who reacted.
+Reactions never send a notification or count as unread, and there are none on a post a coach hid.
+
+- **Groups with a member under 18 in them have no reactions** unless your club chooses otherwise:
+  **About this group** then says "Reactions are off in this group because a member under 18 is in
+  it." Parents and guardians don't count as under 18.
+- Where a club lets reactions into groups with under 18s, a member under 18 reacts only where they
+  can post (their own squad's or team's groups while a coach is in them). They see the counts and
+  their own reaction, never who else reacted. Their parents or guardians see the child's reaction
+  when they open their copy of the post. In groups an admin set up, under 18s see the counts but
+  can't react.
+- Blocking someone hides their reactions from you too, but never from a parent's copy.
+
 **About this group** at the top lists who is in it (not for members under 18) and holds **Hide
-this group**, which moves it to **Hidden groups** at the end of the list.
+this group**, which moves it to **Hidden groups** at the end of the list. When you can react it
+also says **To react to a post, press and hold it.**
+
+<img src="user-guide/chat-reactions.png" width="210" alt="Reactions under posts in a chat group, with the reactions open on a post">
 New posts still reach you, already marked read, and nobody sees that you hid it; your read receipt
 is only set when you open the group. **Show in my groups** brings it back.
 
@@ -4854,6 +4877,23 @@ You see each group's members and how many posts it has, never the posts, unless 
 **Close the group** keeps every post but stops new ones; **Open the group again** undoes it.
 Groups are never deleted.
 
+**Reactions.** Under **Chat groups** in [Club features](#club-settings), switch on **Reactions** to
+let members react to posts with one of seven emoji (it starts off). The heart is the built-in
+coloured heart emoji nearest the club's **Hero colour** in [Club brand](#club-brand), such as 💛 for
+a yellow club or 💙 for a navy one, or ❤️ when none is close (grey, black) or no colour is set. Under
+**Club reaction**, pick one more emoji of the club's own from a set list, such as ⚡ for Thunder,
+or **None**; it shows first on the reaction bar. Changing it changes every reaction already given
+with it, and **None** hides them (nothing is deleted). It also brings a second switch,
+**Leave out groups with under 18s**, which starts on: then no group with a member under 18 in it
+has reactions at all, from anyone. Parents and guardians don't count as under 18, so a group of
+coaches and parents still has them. Switch it off and members under 18 can react in their own
+squad's or team's groups while a coach is in them (never in your groups), see counts but not who
+reacted, and their parents see their reactions. Switching either off hides reactions already made,
+and switching back on brings them back; nothing is deleted. Neither switch can be set for pilot
+teams only; they follow Chat groups.
+
+<img src="user-guide/admin-chat-reactions.png" width="210" alt="Reactions, Club reaction and Leave out groups with under 18s under Chat groups in Club features">
+
 <img src="user-guide/admin-groups-tab.png" width="210" alt="New group at the top of Messages › Groups, for admins">
 <img src="user-guide/admin-chat-group.png" width="210" alt="Setting up a chat group: club roles, club posts, and a squad">
 <img src="user-guide/admin-chat-group-warning.png" width="210" alt="Who the group takes in, with the warning that it includes members under 18">
@@ -5086,7 +5126,8 @@ icon (FirstPass HQ) and the splash screen are part of the app build and don't ch
   Session plans, Surveys, Captains' polls, Awards, Live streams, Game goals, Integrity training,
   Season KPIs and the policy and conflict registers (see below). **Chat groups** start off; switching
   them off hides Groups and stops new posts, and keeps every post (parents' copies stay in their
-  inbox). **Squad and team events** start off too; switching them off hides the events
+  inbox). With Chat groups on, **Reactions** and **Leave out groups with under 18s** sit inside
+  its card (see [Chat groups for admins](#chat-groups-for-admins)). **Squad and team events** start off too; switching them off hides the events
   coaches and managers added and the **Add an event** button, and keeps every event. They need
   **Calendar** on. Switching
   off **Captains' polls** stops captains sending new polls and leaves the rest of Surveys on; polls
@@ -6018,6 +6059,7 @@ once saved, only replaced or removed, and anyone who gets it wrong five times in
 | Committee checks date   | Everyone signed in. Only admins change it, and only to bring it forward; who changed it and when is kept. |
 | Messages                | The people they were sent to and the sender. Not admins, unless an admin approved the Child Safety Officer's or Complaints Manager's request to read one member's messages for a concern; then only the person who asked, read only, for 24 hours, with every message opened logged. Archiving moves only the member's own copy, and messages are never deleted by members. A stood-down member doesn't see the messages they sent, or the ones they got as a coach, manager, physio, committee member or admin. Guardians of athletes under 18 get a copy of every message sent to their athlete, and of every message their athlete sends as a captain. Guests don't get messages; physios get messages sent to the Physio role and to their squads and teams, and whole-club messages only if an admin turns that on. |
 | Chat group posts        | The people in the group when it was posted, and the parents and guardians of anyone under 18 in it (a copy naming the child). Admins don't read groups they aren't in; they see an admin's group's members and post count. Someone who joins later doesn't see earlier posts; someone who leaves keeps theirs, read only. A post a coach hid stays only with its author, the group's coaches and the author's parents, greyed out with who hid it; its text is kept like any message, for an approved message access request or a concern. Who is in a group: adults in it; under 18s don't see the list. |
+| Reactions in chat groups | Counts: everyone in the group who sees the post. Who reacted: adults in the group, on the post opened on its own; a member under 18 sees only their own. A parent or guardian sees their own child's reactions on their copy of the post. Not on a hidden post; none in a group with a member under 18 unless the club turns off **Leave out groups with under 18s**. A block hides the blocked member's reactions from the blocker, never from a parent. Kept with the post, and hidden (not deleted) when the club switches reactions off. |
 | Blocks in chat groups   | The member who blocked sees their own in Blocked people; the member blocked isn't told. Admins, the Child Safety Officers and the Complaints Managers see who blocked whom, when, in which group, any unblocking and the follow-up, never the posts, and never a block they're part of. Kept until either member's account is deleted. |
 | Read receipts           | The sender. A receipt means the member opened the message: **Mark all read**, **Mark as unread** and archiving change only the member's own inbox, never what the sender sees. A child who doesn't use the app shows as read once one of their parents has read their copy. |
 | Answers to a message's question | Who gave which answer, who answered for a child and when: the sender (a captain too) while not stood down, and the squad or team's coaches and managers. Each member sees their own answer; parents and guardians see their child's, who gave it and when. Other members see nothing, or only how many picked each answer if the sender shares the totals. Answers are kept with the message. |
@@ -6337,7 +6379,8 @@ to-do list, only on the other admins'.
   chat groups, you also get a copy of every post in your child's groups, your child's own posts
   included. Your child's groups stay hidden from them until a verified parent or guardian is
   linked, and when you're linked you get a copy of every group post they were sent or wrote
-  before then. You can read their daily check-ins and notes, their game
+  before then. If the club lets children react to posts (it's off unless an admin chooses it),
+  you see your child's reaction when you open your copy. You can read their daily check-ins and notes, their game
   goals, their season KPIs and reviews, and their injuries, and whether they were at each session.
 - **You're told when something changes.** A new coach, manager or physio in your child's group,
   your child moving group, a guardian linked or unlinked, a consent changing or an injury document
@@ -6493,7 +6536,8 @@ to-do list, only on the other admins'.
   guardians get a copy of every post. Keep it about the team, and swipe to hide a post that isn't
   right: it goes from everyone but its author, the coaches and the author's parents, and the club
   keeps the text. Raise anything worrying as a concern
-  (see [Chat groups](#chat-groups)).
+  (see [Chat groups](#chat-groups)). Reactions stay out of any group with a child in it unless an
+  admin switches off **Leave out groups with under 18s**; a post you hide loses its reactions too.
 - **Selection assessments are for the panel and the round's auditors.** If the club uses them, you read and write an
   athlete's assessment only while you're on that selection round's panel, approved, not stood down
   and holding a current check, and never for an athlete you're a parent or guardian of. Opening an
@@ -6834,7 +6878,9 @@ to-do list, only on the other admins'.
   and guardians copied on everything to and from a child. The one place a child writes back is a
   chat group of their own squad or team, and only while one of its coaches is in it, with every
   post copied to the child's parents and able to be hidden by the coaches (text kept), so the child is
-  never alone with an adult. A child can block anyone whose posts they don't want to see, an adult
+  never alone with an adult. Reactions to posts (set emoji, no text) are off in any group with a
+  child in it unless an admin chooses otherwise; even then a child reacts only where they can post,
+  never sees who else reacted, and their parents see their reactions. A child can block anyone whose posts they don't want to see, an adult
   can't block a child, a block never hides a parent's copy, and every block is told to the admins,
   the Child Safety Officer and the Complaints Manager to follow up (see [Blocks in chat
   groups](#blocks-in-chat-groups)). Members can archive a message but never
@@ -6894,7 +6940,9 @@ to-do list, only on the other admins'.
 - **Not social media, by design.** The app is a club administration tool: no direct messages or
   replies to messages, feeds, profile pictures, likes or following, and a child's posts never reach
   beyond their own squads and teams. Where a club turns on chat groups, a child writes only in the
-  group of their own squad or team, as set out above. That keeps it outside the under-16 social
+  group of their own squad or team, as set out above. Reactions in chat groups stay inside the group,
+  show children counts rather than who reacted, and are off in groups with children unless an admin
+  chooses otherwise. That keeps it outside the under-16 social
   media ban, and the rule is written into how the app is built. Whether the Privacy Act binds a club
   depends on its turnover and whether keeping injury records makes it a health service provider.
   **Each club should get legal advice on this** and treat injury records as covered until it has;

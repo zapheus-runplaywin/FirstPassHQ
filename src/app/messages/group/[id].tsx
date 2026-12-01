@@ -37,6 +37,23 @@ import {
   readOnlyNote,
   UNDER_18_POSTING_NOTE,
 } from '@/lib/chat-groups';
+import { ReactionGlyph } from '@/components/messages/reaction-glyph';
+import {
+  chipLabel,
+  type ClubReaction,
+  HOW_TO_REACT,
+  myReaction,
+  nextReaction,
+  type PostReactions,
+  reactionChoices,
+  type ReactionCountRow,
+  type ReactionKey,
+  reactionsByPost,
+  reactionStatusNote,
+  type ReactionStatus,
+  withMyReaction,
+} from '@/lib/chat-reactions';
+import { useChatReactionsOn } from '@/lib/club';
 import { formatPastDay, formatSentAt } from '@/lib/format';
 import { sameDay } from '@/lib/message-list';
 import { supabase } from '@/lib/supabase';
@@ -56,6 +73,12 @@ const REFRESH_MS = 15000;
  * coaches swipe a post to hide it from everyone but its author, the coaches
  * and the author's parents (greyed out for them), or to show it again; its
  * text is kept for safeguarding.
+ *
+ * With reactions on, a member presses and holds a post to react with one of
+ * seven emoji (or the club's own), and the counts sit under each post; tapping a count adds or
+ * takes away that reaction. The database says where they work
+ * (chat_group_reaction_status): not in a group with a member under 18 unless
+ * the club allows it, and members under 18 only where they may post.
  */
 export default function ChatGroupScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -75,6 +98,44 @@ export default function ChatGroupScreen() {
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const listRef = useRef<FlatList<ChatPost>>(null);
   const firstLoad = useRef(true);
+  const reactionsOn = useChatReactionsOn();
+  const [reactionStatus, setReactionStatus] = useState<ReactionStatus | null>(null);
+  const [reactions, setReactions] = useState<Map<string, PostReactions>>(new Map());
+  /** The club's own reaction, such as a lightning bolt, when an admin chose one. */
+  const [clubReaction, setClubReaction] = useState<ClubReaction>(null);
+  /** The post whose reaction bar is open. */
+  const [pickerFor, setPickerFor] = useState<string | null>(null);
+  // Every post on screen, for the reactions to load with them.
+  const postIds = useRef<Set<string>>(new Set());
+
+  // The counts under the posts on screen, when reactions show in this group.
+  const loadReactions = useCallback(
+    async (ids: string[]) => {
+      if (!reactionsOn) {
+        setReactionStatus(null);
+        setReactions(new Map());
+        return;
+      }
+      const [{ data: status }, { data: club }] = await Promise.all([
+        supabase.rpc('chat_group_reaction_status', { p_group_id: id }),
+        supabase.rpc('chat_club_reaction'),
+      ]);
+      const known = (status as ReactionStatus | null) ?? 'off';
+      const clubEmoji = (club as ClubReaction | undefined) ?? null;
+      setReactionStatus(known);
+      setClubReaction(clubEmoji);
+      if (known !== 'on' && known !== 'read_only') {
+        setReactions(new Map());
+        return;
+      }
+      const { data } = await supabase.rpc('chat_group_reactions', {
+        p_group_id: id,
+        p_message_ids: ids,
+      });
+      setReactions(reactionsByPost((data as ReactionCountRow[] | null) ?? [], clubEmoji));
+    },
+    [id, reactionsOn],
+  );
 
   // The group, its members and its latest posts, joined with any older posts
   // already loaded.
@@ -89,13 +150,15 @@ export default function ChatGroupScreen() {
     const latest = (postsResult.data as ChatPost[] | null) ?? [];
     setGroup(found ?? null);
     setPosts((shown) => mergePosts(shown, latest));
+    for (const p of latest) postIds.current.add(p.id);
+    await loadReactions([...postIds.current]);
     if (firstLoad.current) {
       firstLoad.current = false;
       setOlderLeft(latest.length >= POSTS_PAGE);
     }
     setMembers((membersResult.data as ChatGroupMember[] | null) ?? []);
     if (found) await supabase.rpc('mark_chat_group_read', { p_group_id: id });
-  }, [id]);
+  }, [id, loadReactions]);
 
   useFocusEffect(
     useCallback(() => {
@@ -115,6 +178,8 @@ export default function ChatGroupScreen() {
     });
     const page = (data as ChatPost[] | null) ?? [];
     setPosts((shown) => mergePosts(shown, page));
+    for (const p of page) postIds.current.add(p.id);
+    await loadReactions([...postIds.current]);
     setOlderLeft(page.length >= POSTS_PAGE);
     setLoadingOlder(false);
   }
@@ -166,6 +231,23 @@ export default function ChatGroupScreen() {
     await load();
   }
 
+  // Reacts, swaps the reaction or (the same one again) takes it away. The
+  // count moves at once, and comes back from the database to be sure.
+  async function react(messageId: string, picked: ReactionKey) {
+    setPickerFor(null);
+    const current = myReaction(reactions.get(messageId));
+    const next = nextReaction(current, picked);
+    setReactions((shown) =>
+      new Map(shown).set(messageId, withMyReaction(shown.get(messageId), next, clubReaction)),
+    );
+    const { error: reactError } = await supabase.rpc('set_chat_reaction', {
+      p_message_id: messageId,
+      p_reaction: next,
+    });
+    if (reactError) setError(reactError.message);
+    await loadReactions([...postIds.current]);
+  }
+
   async function toggleHidden() {
     if (!group) return;
     setHiding(true);
@@ -198,6 +280,8 @@ export default function ChatGroupScreen() {
   // until someone is.
   const alone = group.member_count < 2;
   const canPost = group.can_post && !alone;
+  const canReact = reactionStatus === 'on' && !alone;
+  const reactionNote = reactionStatusNote(reactionStatus);
 
   function renderPost({ item: p, index }: { item: ChatPost; index: number }) {
     // A post a coach hid: only its author, the group's coaches and the
@@ -208,14 +292,28 @@ export default function ChatGroupScreen() {
     const newDay = !before || !sameDay(before.created_at, p.created_at);
     // A run of posts from one person on one day names them once.
     const named = !p.mine && (newDay || before.sender_id !== p.sender_id || !p.sender_id);
+    // No reactions on a post a coach hid, or one whose text the keep period removed.
+    const reactable = canReact && !hidden && !p.body_removed;
+    const counts = hidden || p.body_removed ? undefined : reactions.get(p.id);
+    const picking = pickerFor === p.id && reactable;
     const row = (swiped?: () => boolean) => (
       <View style={[styles.postRow, p.mine ? styles.mineRow : undefined]}>
         <Pressable
           accessibilityRole="button"
           onPress={() => {
             if (swiped?.()) return;
+            if (pickerFor) {
+              setPickerFor(null);
+              return;
+            }
             router.push({ pathname: '/messages/[id]', params: { id: p.id } });
           }}
+          onLongPress={reactable ? () => setPickerFor(picking ? null : p.id) : undefined}
+          accessibilityHint={reactable ? 'Press and hold to react' : undefined}
+          accessibilityActions={reactable ? [{ name: 'longpress', label: 'React' }] : undefined}
+          onAccessibilityAction={
+            reactable ? () => setPickerFor(picking ? null : p.id) : undefined
+          }
           style={({ pressed }) => [
             styles.bubble,
             p.mine ? styles.mineBubble : styles.theirBubble,
@@ -259,6 +357,53 @@ export default function ChatGroupScreen() {
               : ''}
           </ThemedText>
         </Pressable>
+        {picking ? (
+          <View
+            accessibilityLabel="Reactions"
+            style={[styles.picker, { backgroundColor: theme.backgroundElement }]}>
+            {reactionChoices(clubReaction).map((r) => {
+              const chosen = myReaction(counts) === r.key;
+              return (
+                <Pressable
+                  key={r.key}
+                  accessibilityRole="button"
+                  accessibilityLabel={`React with ${r.label}`}
+                  accessibilityState={{ selected: chosen }}
+                  onPress={() => react(p.id, r.key)}
+                  style={({ pressed }) => [
+                    styles.pick,
+                    chosen || pressed ? { backgroundColor: theme.backgroundSelected } : null,
+                  ]}>
+                  <ReactionGlyph reactionKey={r.key} emoji={r.emoji} style={styles.pickEmoji} />
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : null}
+        {counts?.length ? (
+          <View style={[styles.chips, p.mine ? styles.mineChips : undefined]}>
+            {counts.map((r) => (
+              <Pressable
+                key={r.key}
+                accessibilityRole={reactable ? 'button' : 'text'}
+                accessibilityLabel={chipLabel(r)}
+                disabled={!reactable}
+                onPress={() => react(p.id, r.key)}
+                style={[
+                  styles.chip,
+                  {
+                    backgroundColor: theme.backgroundElement,
+                    borderColor: r.mine ? theme.accent : theme.backgroundElement,
+                  },
+                ]}>
+                <View style={styles.chipInner}>
+                  <ReactionGlyph reactionKey={r.key} emoji={r.emoji} style={styles.chipEmoji} />
+                  <ThemedText type="small">{r.count}</ThemedText>
+                </View>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
       </View>
     );
     // The group's coaches swipe a post to hide it, or a hidden one to show it again.
@@ -329,6 +474,11 @@ export default function ChatGroupScreen() {
                 ? 'Hidden: new posts still reach you, already marked read.'
                 : 'Hiding moves it to Hidden groups. New posts still reach you, already marked read.'}
             </ThemedText>
+            {canReact || reactionNote ? (
+              <ThemedText type="small" themeColor="textSecondary">
+                {canReact ? HOW_TO_REACT : reactionNote}
+              </ThemedText>
+            ) : null}
             <RaiseConcernLink label="Worried about a post? Open it and report it, or raise a concern" />
             <Button
               title="Blocked people"
@@ -471,6 +621,50 @@ const styles = StyleSheet.create({
   },
   italic: {
     fontStyle: 'italic',
+  },
+  picker: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    maxWidth: '100%',
+    borderRadius: 22,
+    padding: Spacing.half,
+    gap: Spacing.half,
+  },
+  pick: {
+    width: 38,
+    height: 44,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pickEmoji: {
+    fontSize: 22,
+    lineHeight: 28,
+  },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.one,
+    maxWidth: '85%',
+  },
+  mineChips: {
+    justifyContent: 'flex-end',
+  },
+  chipInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one,
+  },
+  chipEmoji: {
+    fontSize: 16,
+    lineHeight: 22,
+  },
+  chip: {
+    minHeight: 32,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    paddingHorizontal: Spacing.two,
+    justifyContent: 'center',
   },
   hidden: {
     opacity: 0.55,

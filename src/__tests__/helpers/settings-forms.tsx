@@ -210,6 +210,10 @@ export function savedClubModuleMock() {
     useFeature: (key: keyof ReturnType<typeof actual.useClub>['features']) =>
       current().features[key],
     useSquads: () => current().squads,
+    useChatReactionsOn: () => {
+      const club = current();
+      return club.features.messages && club.features.chatGroups && club.chatReactions.on;
+    },
     useClubColors: () => current().colors,
   };
 }

@@ -132,7 +132,7 @@ export default function ClubBrandScreen() {
     setSaving(true);
     setError(null);
     setNotice(null);
-    // The feature and squads switches go back as saved: this page doesn't change them.
+    // The feature, squads and chat reaction switches go back as saved: this page doesn't change them.
     const saveError = await saveClubProfile(
       {
         clubName: name,
@@ -144,6 +144,7 @@ export default function ClubBrandScreen() {
       },
       club.features,
       club.squads,
+      club.chatReactions,
     );
     if (saveError) {
       setSaving(false);
