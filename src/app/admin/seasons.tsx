@@ -3,26 +3,31 @@ import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/screen';
+import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ErrorText, PressableCard } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { changeover, type SeasonRow } from '@/lib/season-steps';
 import { supabase } from '@/lib/supabase';
 import { useSquads } from '@/lib/club';
 import { seasonLabel, topGroups, useTeamList } from '@/lib/use-teams';
 
-type Season = { season: number; archived: boolean; squad_count: number; team_count: number };
+type Season = SeasonRow;
 
 /**
  * Each club sets its own season timing. An admin starts the next season and
  * places returning members in its squads, and later archives the season
- * before once it has finished.
+ * before once it has finished. That takes weeks, so the top of the screen
+ * lists the three steps with which are done and which is next.
  */
 export default function SeasonsScreen() {
   const { teams, reload: reloadTeams } = useTeamList();
   const usesSquads = useSquads();
   const word = usesSquads ? 'squad' : 'team';
   const [seasons, setSeasons] = useState<Season[] | null>(null);
+  // Last season's members in no squad or team of the new season yet; null until known.
+  const [toPlace, setToPlace] = useState<number | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,6 +47,27 @@ export default function SeasonsScreen() {
   const current = seasons?.filter((s) => !s.archived) ?? [];
   const newest = current[0]?.season;
   const next = newest === undefined ? null : newest + 1;
+  const steps = changeover(seasons ?? [], toPlace, word);
+
+  // While two seasons run, count who is still to place. The database lists the
+  // same people for every squad or team of the new season, so ask for one.
+  const firstNewGroup =
+    current.length > 1 ? topGroups(teams).find((t) => t.season === newest)?.id : undefined;
+  useFocusEffect(
+    useCallback(() => {
+      if (!firstNewGroup) {
+        setToPlace(null);
+        return;
+      }
+      let stale = false;
+      supabase.rpc('returning_members', { p_squad_id: firstNewGroup }).then(({ data }) => {
+        if (!stale) setToPlace(Array.isArray(data) ? data.length : null);
+      });
+      return () => {
+        stale = true;
+      };
+    }, [firstNewGroup]),
+  );
 
   async function run(action: PromiseLike<{ error: { message: string } | null }>) {
     setBusy(true);
@@ -62,9 +88,48 @@ export default function SeasonsScreen() {
   return (
     <Screen>
       <ThemedText type="small" themeColor="textSecondary">
-        Start the next season and place returning members in its {word}s. Last season keeps running
-        until you archive it. Nothing is deleted when a season is archived.
+        Last season keeps running until you archive it. Nothing is deleted when a season is
+        archived.
       </ThemedText>
+
+      {steps ? (
+        <Card style={styles.confirm}>
+          <View style={styles.row}>
+            <ThemedText type="smallBold" style={styles.grow}>
+              Changing over to {seasonLabel(steps.to)}
+            </ThemedText>
+            <View testID="changeover-summary">
+              <StatusLine inline text={steps.summary} />
+            </View>
+          </View>
+          {steps.steps.map((step, i) => (
+            <View key={step.key} style={styles.step}>
+              <View style={styles.row}>
+                <ThemedText
+                  type={step.state === 'next' ? 'smallBold' : 'small'}
+                  themeColor={step.state === 'later' ? 'textSecondary' : undefined}
+                  style={styles.grow}>
+                  {`${i + 1}. ${step.title}`}
+                </ThemedText>
+                {step.status ? (
+                  <View testID={`changeover-${step.key}`}>
+                    <StatusLine
+                      inline
+                      tone={step.state === 'done' ? 'done' : 'quiet'}
+                      text={step.status}
+                    />
+                  </View>
+                ) : null}
+              </View>
+              {step.detail ? (
+                <ThemedText type="small" themeColor="textSecondary">
+                  {step.detail}
+                </ThemedText>
+              ) : null}
+            </View>
+          ))}
+        </Card>
+      ) : null}
 
       {/* One season at a time: archive last season before starting another. */}
       {next !== null && current.length === 1 ? (
@@ -199,4 +264,7 @@ const styles = StyleSheet.create({
   link: {
     paddingVertical: Spacing.one,
   },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  grow: { flex: 1 },
+  step: { gap: 2 },
 });
