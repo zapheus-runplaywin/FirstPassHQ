@@ -992,6 +992,10 @@ and the squad or team's coaches and managers see what you picked; other members 
 If the sender shares the totals, you see how many picked each answer, never who. If you're under 18,
 a parent or guardian can answer for you, and the message then says who answered.
 
+Every message you get is a broadcast, tagged **Broadcast** in the inbox: it goes one way, from
+the sender to everyone it went to, and nobody replies to it or reacts to it. Conversations happen
+only in [chat groups](#chat-groups).
+
 Who a message went to is shown under the sender's name, for example "To Mixed Open Squad",
 "To Physios" or "To Everyone in the club". Messages from **Club safeguarding** tell a family about a change, such
 as a parent or guardian linked to or unlinked from a child.
@@ -1008,7 +1012,7 @@ didn't send or get. If a concern needs it, the Child Safety Officer or Complaint
 admin to let them read one person's messages for 24 hours (see [Reading a member's messages for a
 concern](#reading-a-members-messages-for-a-concern)). Nobody is told when that happens.
 
-<img src="user-guide/inbox.png" width="210" alt="Messages inbox: Inbox with its unread count and Archived in a bar, Search messages, the All, Messages, Groups and Sent chips, a pinned group at the top, and messages, groups and a sent message under the days">
+<img src="user-guide/inbox.png" width="210" alt="Messages inbox: Inbox with its unread count and Archived in a bar, Search messages, the All, Messages, Groups and Sent chips, a pinned group at the top, and messages tagged Broadcast, groups and a sent message under the days">
 <img src="user-guide/inbox-swipe.png" width="210" alt="A group in the inbox swiped left to show More and Archive">
 <img src="user-guide/inbox-more.png" width="210" alt="More open on a group: Mark as read, Pin to the top, Mute notifications and Open group">
 <img src="user-guide/inbox-search.png" width="210" alt="The inbox searched for a word, showing the one message that has it">

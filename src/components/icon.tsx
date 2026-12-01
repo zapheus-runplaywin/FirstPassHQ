@@ -55,6 +55,7 @@ const GLYPHS = {
   phone: 61878,
   plus: 61888,
   'plus-circle': 61889,
+  radio: 61894,
   repeat: 61897,
   search: 61904,
   send: 61905,

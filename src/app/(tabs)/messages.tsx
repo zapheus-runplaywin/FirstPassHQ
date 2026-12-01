@@ -808,6 +808,17 @@ function MessageCard({
               tone={questionTagTone(for_children, answer ?? null)}
             />
           ) : null}
+          {/* A message outside a group goes one way: no replies or reactions (Matt, 1 December 2026). */}
+          <View
+            style={styles.tag}
+            accessible
+            accessibilityLabel="Broadcast, no replies"
+            testID="broadcast-tag">
+            <Icon name="radio" size={12} color={theme.textSecondary} />
+            <ThemedText type="small" themeColor="textSecondary">
+              Broadcast
+            </ThemedText>
+          </View>
         </View>
       </View>
     </PressableCard>

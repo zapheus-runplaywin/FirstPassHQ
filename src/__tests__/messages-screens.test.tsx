@@ -228,6 +228,20 @@ describe('the messages list', () => {
     expect(screen.queryByText('Bring a water bottle')).toBeNull();
     expect(screen.getByText('Newer news')).toBeTruthy();
   });
+
+  // Matt, 1 December 2026: a message outside a group is a broadcast, with no replies or reactions.
+  it('tags every message it got Broadcast, and nothing it sent', async () => {
+    await openList('coach', [
+      inboxRow(),
+      inboxRow({ message: { ...MESSAGE, id: 'msg-3', body: 'Second' } }),
+    ]);
+    expect(screen.getByText('Bring a water bottle')).toBeTruthy();
+    expect(screen.getAllByTestId('broadcast-tag')).toHaveLength(2);
+    expect(screen.getAllByLabelText('Broadcast, no replies')).toHaveLength(2);
+    await fireEvent.press(screen.getByHintText('Shows only messages you sent'));
+    expect(screen.queryByTestId('broadcast-tag')).toBeNull();
+    noTextBoxes();
+  });
 });
 
 // ---------------------------------------------------------------------------
