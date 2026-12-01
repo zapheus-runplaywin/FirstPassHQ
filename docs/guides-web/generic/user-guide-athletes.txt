@@ -1,6 +1,6 @@
 # FirstPass HQ: user guide for athletes
 
-Build 968 · App 1.0.0 · 1 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 989 · App 1.0.0 · 1 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
@@ -32,13 +32,13 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 968**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 989**, and so do Find your club, the sign-in screen and the foot of
 the **Me** tab (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 968** is the build of the club's app code. It matches the "build 968" on the guides and
+- **Build 989** is the build of the club's app code. It matches the "build 989" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -506,7 +506,7 @@ you tap opens on the right, so you can work down a list without going back and f
 
 | List | What opens beside it |
 | --- | --- |
-| **Messages** (Inbox, Archived and Sent) | The message |
+| **Messages** (Inbox and Archived) | The message |
 | **Members**, and the people a member to-do is about (admins) | The member's page, with its tabs |
 | **Injuries** | The injury, with its history and its buttons |
 | The **concerns register** | The concern |
@@ -639,7 +639,9 @@ of your groups. Tap it to open the message or the group.
 - Several new messages come as one notification, such as "3 new messages, from Casey Coach and
   Alex Admin".
 - You aren't told about a message you've already opened or archived, a post a coach hid, a post
-  by someone you blocked, or a group you've hidden. You're never told about your own messages.
+  by someone you blocked, or a group you've archived or muted. You're never told about your own
+  messages. To quiet one busy group, swipe it left in your Inbox and choose **More** › **Mute
+  notifications**; it stays in your Inbox with its count.
 - If you're under 18, your squad's and team's group posts reach you, and their notifications,
   only once a verified parent or guardian is linked, as in the app.
 
@@ -657,32 +659,60 @@ lines. Unread messages have a dot in the club's colour and their sender in bold,
 **Messages** tab shows how many are new. Opening a message marks it as read, and the
 sender can see that you've read it.
 
-**Inbox**, **Archived** and, if you send messages, **Sent** sit in a bar at the top, with the
-number of unread messages beside **Inbox**. Under the bar:
+**Inbox** and **Archived** sit in a bar at the top, with the number of unread messages and group
+posts beside **Inbox**. The Inbox holds everything together, newest first: messages you got, your
+chat groups (see Chat groups) and, if you send messages, the messages you sent,
+each marked **Sent** with how many people have read it. Under the bar:
 
-- **Search messages** finds a message by who sent it, who it went to or any words in it. It looks
-  through the box you're in (Inbox, Sent, Archived or Groups) and only sifts your own messages:
-  nothing you type there is sent anywhere. **Clear search** brings everything back.
-- **The unread count** (such as **2 unread**) is a filter: tap it to see only unread messages, and
-  again to see them all. **1 to answer** does the same for messages with a question you haven't
-  answered. When nothing is waiting it says **All read** with a green tick.
-- **Mark all read** clears every dot at once. The senders still see those
-  messages as not read, because you didn't open them.
-- A longer inbox is headed by day: **Today**, **Yesterday**, **Earlier this week** and
-  **Earlier**.
+- **Search messages** finds a message by who sent it, who it went to or any words in it, and a
+  group by its name or latest post. It looks through the box you're in (Inbox or Archived) and only
+  sifts your own messages: nothing you type there is sent anywhere. **Clear search** brings
+  everything back.
+- **All**, **Messages**, **Groups** and **Sent** show everything, or only messages you got, only
+  your chat groups, or only what you sent. They show when your Inbox holds more than one of these.
+- **The unread count** (such as **2 unread**) is a filter: tap it to see only unread messages and
+  groups with unread posts, and again to see them all. **1 to answer** does the same for messages
+  with a question you haven't answered. When nothing is waiting it says **All read** with a green
+  tick.
+- **Mark all read** clears every dot and group count at once. The senders still see those
+  messages and posts as not read, because you didn't open them.
+- Groups you pinned sit at the top under **Pinned**. The rest is headed by day: **Today**,
+  **Yesterday**, **Earlier this week** and **Earlier**.
 - The list shows your latest 100 messages; **Show older messages** at the end brings the next 100.
+
+**New** floats at the foot of the list for members who can send. For most it goes straight to
+**New message**; admins choose **New message** or **New group**.
 
 Under an open message, **Mark as unread** puts it back in your inbox with its dot, to
 come back to later. The sender still sees that you read it.
 
-To tidy your inbox,
-swipe a message to the left to archive it (or open it and tap **Archive**). It moves to
-**Archived**, loses its dot, and **Undo** appears for a moment in case you didn't mean it. In
-**Archived**, swipe a message to the left (or open it and tap **Move to inbox**) to bring it back.
+**Swipe a message or a group to the left**, as in WhatsApp or Mail, to show **More** and
+**Archive** behind it. Tap one, swipe back or tap the row to close it, or keep swiping and let go
+to archive it at once. A message you sent shows **Archive** alone, as there's nothing to mark
+read or unread.
+
+- **More** opens a short list: **Mark as read** or **Mark as unread** (only in your own Inbox: the
+  sender's read receipt doesn't change), **Open message** or **Open group**, and for a group,
+  **Pin to the top** (up to three groups) and **Mute notifications**. A muted group stays in your
+  Inbox with a bell crossed out and a grey count; only its notifications stop. **Unpin** and
+  **Unmute notifications** undo them. Pins and mutes are yours alone: nobody else sees them.
+- **Archive** moves it to **Archived**, loses its dot, and **Undo** appears for a moment in case
+  you didn't mean it. An archived group's new posts still reach you, already marked read.
+
+In **Archived**, swipe a message or group to the left and tap **Move to inbox** (or open a message
+and tap **Move to inbox**) to bring it back.
 Archiving only moves your own copy: the sender doesn't see it as read, and nobody else's copy
 changes, so a parent's copy of a message to their child stays in the parent's inbox. Messages can't
-be deleted, and messages you sent can't be archived. A question in an archived message can still
-be answered. Screen readers offer **Archive** and **Move to inbox** from each message's actions.
+be deleted. A question in an archived message can still be answered.
+
+**Messages you sent, including questions, can be archived too**: swipe one left and tap
+**Archive**, or open it and tap **Archive**. It moves to your **Archived**, marked **Sent**, and
+**Undo** and **Move to inbox** bring it back. This only tidies your own Inbox: everyone it went to,
+and parents' copies, keep it as it was, they can still answer a question in it, and nobody is told
+you archived it. Open it from **Archived** to see how many have read it, who read it and the
+answers, and to close a question, just as before. A chat group post isn't archived on its own; it
+stays in its group. Screen readers offer **More**, **Archive** and **Move to inbox** from each row's
+actions.
 
 On a tablet on its side, a message opens beside the list and nothing is marked as read until you
 tap it (see Using HQ on a tablet). Chat groups open on their own screen.
@@ -697,6 +727,10 @@ tap one answer. You answer once and can't change it, and there's nothing to type
 and the squad or team's coaches and managers see what you picked; other members never do.
 If the sender shares the totals, you see how many picked each answer, never who. If you're under 18,
 a parent or guardian can answer for you, and the message then says who answered.
+
+Every message you get is a broadcast, tagged **Broadcast** in the inbox: it goes one way, from
+the sender to everyone it went to, and nobody replies to it or reacts to it. Conversations happen
+only in chat groups.
 
 Who a message went to is shown under the sender's name, for example "To Mixed Open Squad",
 "To Physios" or "To Everyone in the club". Messages from **Club safeguarding** tell a family about a change, such
@@ -714,17 +748,24 @@ didn't send or get. If a concern needs it, the Child Safety Officer or Complaint
 admin to let them read one person's messages for 24 hours (see Reading a member's messages for a
 concern). Nobody is told when that happens.
 
-[Screen: Messages inbox: Inbox with its unread count and Archived in a bar, Search messages, the unread filter and Mark all read, and messages under Today and Yesterday with each sender's initials]
+[Screen: Messages inbox: Inbox with its unread count and Archived in a bar, Search messages, the All, Messages, Groups and Sent chips, a pinned group at the top, and messages tagged Broadcast, groups and a sent message under the days]
+[Screen: A group in the inbox swiped left to show More and Archive]
+[Screen: More open on a group: Mark as read, Pin to the top, Mute notifications and Open group]
 [Screen: The inbox searched for a word, showing the one message that has it]
 [Screen: An empty inbox, saying what will arrive there]
 [Screen: The Archived box, with a message swiped back to the inbox]
 [Screen: An open message with the sender's initials, and Archive and Mark as unread side by side under it]
+[Screen: The Sent chip, with a question the member sent swiped left to show Archive]
+[Screen: Archived holding a question the member sent, marked Sent with Read by 4 of 5, above an archived message they got]
+[Screen: A question the member sent, opened from Archived: the answers, Close question, Move to inbox and who has read it]
 
 ### Chat groups
 
-When an admin switches on **Chat groups**, a **Groups** box sits beside Inbox, Sent and Archived in
-Messages, with the number of unread posts. Each group lists its latest post, with its own unread
-count beside it, and **Search groups** finds one by its name or latest post. A group works like a
+When an admin switches on **Chat groups**, your groups sit in your Messages Inbox beside your
+messages, newest first, each with a group icon, its latest post and its own unread count. **Groups**
+at the top of the Inbox shows only them, and **Search messages** finds one by its name or latest
+post. Swipe a group left for **More** (mark read or unread, pin it to the top, mute its
+notifications) and **Archive** (see Messages). A group works like a
 messaging app: it opens at the newest post and marks its posts read, your own posts sit on the
 right and everyone else's on the left with their name (once for a run of posts from the same
 person), each day's posts sit under the day (**Today**, **Yesterday** or the date), and the box to
@@ -798,20 +839,22 @@ Reactions never send a notification or count as unread, and there are none on a 
   can't react.
 - Blocking someone hides their reactions from you too, but never from a parent's copy.
 
-**About this group** at the top lists who is in it (not for members under 18) and holds **Hide
-this group**, which moves it to **Hidden groups** at the end of the list. When you can react it
-also says **To react to a post, press and hold it.**
+**About this group** at the top lists who is in it (not for members under 18) and holds **Mute
+notifications** (the group stays in your Inbox; only its notifications stop) and **Archive this
+group**, which moves it to **Archived**. When you can react it also says **To react to a post,
+press and hold it.**
 
 [Screen: Reactions under posts in a chat group, with the reactions open on a post]
-New posts still reach you, already marked read, and nobody sees that you hid it; your read receipt
-is only set when you open the group. **Show in my groups** brings it back.
+In an archived group new posts still reach you, already marked read, and nobody sees that you
+archived it; your read receipt is only set when you open the group. **Move to inbox** brings it
+back. Muting, pinning and archiving a group change only your own Inbox: who is in the group, who
+can post, and every parent's copy of their child's group posts stay as they are.
 
 Posts are messages: they can't be deleted, they're kept for the club's keep period for messages,
 and the Child Safety Officer or Complaints Manager can read them under an approved request, like
-any other message. They don't show in your Inbox or Sent, and **Mark all read** in the Inbox
-leaves them alone.
+any other message. A post shows as its group's row in your Inbox rather than on its own.
 
-[Screen: The Groups box in Messages, with unread counts beside the groups and Hidden groups]
+[Screen: The Inbox showing only Groups, with unread counts beside the groups and one muted]
 [Screen: A coaches and captains group opened at its newest posts, with a post the coach hid greyed out and the box to write in at the bottom]
 [Screen: A coach swiping a post left to show Hide]
 [Screen: A group post opened on its own, with Block asking once more and saying who is told]
@@ -1474,14 +1517,14 @@ messages:
 - **Captains and vice captains** can send to their own team, like its coaches. Squads don't have
   captains.
 
-Open **Messages**, tap **New message** at the bottom right, choose who it goes to, write it and tap **Send**. You'll
-see who has read it in **Sent**. If you're under 18, your
+Open **Messages**, tap **New message** at the bottom right, choose who it goes to, write it and tap **Send**. It
+shows in your Inbox marked **Sent**, with who has read it. If you're under 18, your
 parents or guardians get a copy of every message you send.
 
 [Screen: A captain writing a message to their team]
 
 If the club uses chat groups, captains and vice captains are also in their team's **coaches and
-captains** group under **Messages › Groups**, to talk things through with the coaches. If you're
+captains** group in your **Messages** inbox, to talk things through with the coaches. If you're
 under 18, you can post there while one of the team's coaches is in the group, and your parents or
 guardians get a copy of every post (see Chat groups).
 
