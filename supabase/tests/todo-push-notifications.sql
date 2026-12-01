@@ -107,13 +107,22 @@ select pg_temp.ok('a coach isn''t', pg_temp.has('11', 'concerns:'), false);
 select pg_temp.ok('the concern''s words never go in a notification', exists (
   select 1 from public.member_todos(pg_temp.id('01')) m where m.title || m.detail like '%Test concern%'), false);
 
--- Athletes flagged on 3 days in 7 reach the Child Safety Officer only.
+-- Athletes flagged on 3 days in 7 reach whoever the club sends flags to.
 insert into public.safeguarding_settings (id) values (true) on conflict (id) do nothing;
 delete from public.safeguarding_post_holders where post = 'child_safety_officer';
 insert into public.safeguarding_post_holders (post, profile_id) values ('child_safety_officer', pg_temp.id('11'));
 insert into public.check_ins (athlete_id, day, sleep, soreness, stress, mood, note)
 select pg_temp.id('32'), public.club_today() - d, 4, 1, 4, 5, 'Private note' from generate_series(1, 3) d
 on conflict (athlete_id, day) do update set soreness = excluded.soreness;
+-- By default an adult's flags go to their physio (20261201500000_wellbeing_flag_routes.sql).
+select pg_temp.ok('by default the adult''s physio is told about the flagged athlete', exists (
+  select 1 from public.member_todos(pg_temp.id('14')) m
+  where m.todo_key like 'wellbeing-flags:%' and m.title = 'Look at 1 athlete flagged 3 times this week'
+    and m.href = '/concerns/wellbeing'), true);
+select pg_temp.ok('and the Child Safety Officer isn''t', pg_temp.has('11', 'wellbeing-flags:'), false);
+-- The club sends adults' flags to the Child Safety Officer for the checks below.
+update public.club_settings set wellbeing_flags_adults = 'cso' where id;
+select pg_temp.ok('then the physio isn''t told', pg_temp.has('14', 'wellbeing-flags:'), false);
 select pg_temp.ok('the Child Safety Officer is told about the flagged athlete', exists (
   select 1 from public.member_todos(pg_temp.id('11')) m
   where m.todo_key like 'wellbeing-flags:%' and m.title = 'Look at 1 athlete flagged 3 times this week'

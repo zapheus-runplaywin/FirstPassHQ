@@ -11,10 +11,12 @@ import { ThemedText } from '@/components/themed-text';
 import { Button, ChipGroup } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
+import { useClub } from '@/lib/club';
 import { useCanLogInjuries, useCanSeeInjuries } from '@/lib/injuries';
 import { supabase } from '@/lib/supabase';
 import type { Injury } from '@/lib/types';
 import { hasRole } from '@/lib/roles';
+import { useWellbeingFlagAlerts } from '@/lib/wellbeing-flags';
 
 export default function InjuriesScreen() {
   const { profile } = useAuth();
@@ -24,6 +26,9 @@ export default function InjuriesScreen() {
   const canReport = hasRole(profile, 'athlete', 'guardian');
   const canLog = useCanLogInjuries();
   const canSee = useCanSeeInjuries();
+  // Physios the club sends wellbeing flags to open them from here too.
+  const { features } = useClub();
+  const flags = useWellbeingFlagAlerts(hasRole(profile, 'physio') && features.checkIns);
 
   const load = useCallback(async () => {
     const { data } = await supabase.rpc('visible_injuries', { p_include_cleared: showCleared });
@@ -69,6 +74,18 @@ export default function InjuriesScreen() {
           Log an injury when it happens at training or a game. It goes to the athlete and their
           parents or guardians, who keep the record from there. Managers don’t see injury records.
         </ThemedText>
+      ) : null}
+
+      {flags.getsFlags ? (
+        <Button
+          title={
+            flags.repeated > 0
+              ? `Wellbeing flags (${flags.repeated} to look at)`
+              : 'Wellbeing flags'
+          }
+          variant="secondary"
+          onPress={() => router.push('/concerns/wellbeing')}
+        />
       ) : null}
 
       <ChipGroup

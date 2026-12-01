@@ -124,10 +124,15 @@ function useHomeData() {
   const chatBlocksWaiting = useChatBlocksWaiting(
     (isAdmin || isSafeguardingOfficer) && features.chatGroups,
   );
-  // The Child Safety Officer sees athletes flagged again and again.
-  const wellbeingFlags = useWellbeingFlagAlerts(handlesConcerns && features.checkIns);
-  // ...and children whose training load shows a pattern.
-  const loadPatterns = useLoadPatternAlerts(wellbeingFlags.isOfficer && features.trainingLoad);
+  // The Child Safety Officer sees athletes flagged again and again, and so do
+  // physios when the club sends flags to them (the database decides whose).
+  const wellbeingFlags = useWellbeingFlagAlerts(
+    (handlesConcerns || hasRole(profile, 'physio')) && features.checkIns,
+  );
+  // The Child Safety Officer also sees children whose training load shows a pattern.
+  const loadPatterns = useLoadPatternAlerts(
+    handlesConcerns && wellbeingFlags.getsFlags && features.trainingLoad,
+  );
   const [refreshing, setRefreshing] = useState(false);
   const approved = profile?.status === 'approved';
   const isGuardian = approved && hasRole(profile, 'guardian');

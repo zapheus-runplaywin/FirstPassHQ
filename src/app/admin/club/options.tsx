@@ -13,12 +13,22 @@ import { CLUB_TIME_ZONES, clubToday, timeZoneLabel } from '@/lib/club-time';
 import { formatDateString } from '@/lib/injuries';
 import { errorText, useSaveOnChange } from '@/lib/save-on-change';
 import { supabase } from '@/lib/supabase';
+import {
+  ADULT_FLAG_ROUTES,
+  adultFlagsGoTo,
+  physiosGetFlags,
+  readFlagRoutes,
+  under18FlagsGoTo,
+  type AdultFlagRoute,
+  type WellbeingFlagRoutes,
+} from '@/lib/wellbeing-flags';
 
 /**
  * Administration > Club options: how the club is set up, apart from its look
  * and features. Whether members join a squad first, whether physios get
  * messages sent to the whole club, and the club's time zone, which decides
- * the club's "today" everywhere. Each setting saves the moment it changes,
+ * the club's "today" everywhere, and who gets wellbeing flags (Matt,
+ * 2 December 2026). Each setting saves the moment it changes,
  * like Club features (Matt, 1 December 2026).
  */
 export default function ClubOptionsScreen() {
@@ -41,6 +51,8 @@ export default function ClubOptionsScreen() {
   const [physioMessages, setPhysioMessages] = useState<boolean | null>(null);
   /** Whether an admin can also be an athlete. Off unless an admin turns it on (Matt, 1 December 2026). Null while loading. */
   const [adminAthletes, setAdminAthletes] = useState<boolean | null>(null);
+  /** Where wellbeing flags go. Null while loading. */
+  const [flagRoutes, setFlagRoutes] = useState<WellbeingFlagRoutes | null>(null);
   /** The squads setting the page opened with, to say what changing it does. */
   const [openedSquads, setOpenedSquads] = useState<boolean | null>(null);
 
@@ -49,6 +61,7 @@ export default function ClubOptionsScreen() {
       .rpc('physios_get_club_messages')
       .then(({ data }) => setPhysioMessages(data === true));
     supabase.rpc('admins_can_be_athletes').then(({ data }) => setAdminAthletes(data === true));
+    supabase.rpc('wellbeing_flag_routes').then(({ data }) => setFlagRoutes(readFlagRoutes(data)));
   }, []);
   const ready = settings === 'loaded';
   if (ready && openedSquads === null) setOpenedSquads(club.squads);
@@ -94,6 +107,21 @@ export default function ClubOptionsScreen() {
     save(
       () => errorText(supabase.rpc('admin_set_admins_can_be_athletes', { p_on: on })),
       () => setAdminAthletes(before),
+    );
+  }
+
+  function changeFlagRoutes(next: WellbeingFlagRoutes) {
+    const before = flagRoutes;
+    setFlagRoutes(next);
+    save(
+      () =>
+        errorText(
+          supabase.rpc('admin_set_wellbeing_flag_routes', {
+            p_adults: next.adults,
+            p_include_under_18: next.includeUnder18,
+          }),
+        ),
+      () => setFlagRoutes(before),
     );
   }
 
@@ -158,6 +186,52 @@ export default function ClubOptionsScreen() {
           />
         </Card>
       </View>
+
+      {club.features.checkIns ? (
+        <View style={styles.section}>
+          <ThemedText type="smallBold">Wellbeing flags</ThemedText>
+          <Card style={styles.zone}>
+            <ThemedText type="small" themeColor="textSecondary">
+              A check-in score of 2 or less flags the athlete. Their coaches always see it. Choose
+              who else gets flags, the day and lowest score only, and a to-do for anyone flagged on
+              3 days in 7.
+            </ThemedText>
+            <ChipGroup<AdultFlagRoute>
+              label="Adults’ flags go to"
+              options={ADULT_FLAG_ROUTES}
+              selected={flagRoutes ? [flagRoutes.adults] : []}
+              onToggle={(adults) => {
+                if (flagRoutes && adults !== flagRoutes.adults) changeFlagRoutes({ ...flagRoutes, adults });
+              }}
+            />
+            {flagRoutes ? (
+              <ThemedText type="small" themeColor="textSecondary">
+                {adultFlagsGoTo(flagRoutes)}
+              </ThemedText>
+            ) : null}
+          </Card>
+          <Card style={styles.row}>
+            <View style={styles.rowText}>
+              <ThemedText type="smallBold">Include under 18s</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                Under 18s’ flags always go to the Child Safety Officer.{' '}
+                {flagRoutes && !physiosGetFlags(flagRoutes)
+                  ? 'Adults’ flags go to the Child Safety Officer too, so there’s nobody to add.'
+                  : 'Tick to send them to whoever gets adults’ flags as well, so both get them.'}{' '}
+                {flagRoutes ? `Now: ${under18FlagsGoTo(flagRoutes)}` : ''}
+              </ThemedText>
+            </View>
+            <SettingSwitch
+              label="Include under 18s"
+              value={flagRoutes?.includeUnder18 ?? false}
+              disabled={flagRoutes === null || !physiosGetFlags(flagRoutes)}
+              onValueChange={(includeUnder18) =>
+                flagRoutes && changeFlagRoutes({ ...flagRoutes, includeUnder18 })
+              }
+            />
+          </Card>
+        </View>
+      ) : null}
 
       <View style={styles.section}>
         <ThemedText type="smallBold">Admins</ThemedText>

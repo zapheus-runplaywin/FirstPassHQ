@@ -174,7 +174,7 @@ describe('consent for a child', () => {
     expect(toggle('Injuries and health information').props.value).toBe(true);
     expect(screen.getByText(/never their check-in answers/)).toBeTruthy();
     expect(
-      screen.getByText(/the club’s Child Safety Officer sees the day and the lowest score, never their answers or note\. Without this, neither sees/),
+      screen.getByText(/the club’s Child Safety Officer sees the day and the lowest score, and so do the physios who look after them if the club chooses, never their answers or note\. Without this, none of them see/),
     ).toBeTruthy();
     expect(screen.getByText(/ Policy version 2026\.1\./)).toBeTruthy();
     expect(argsOf('child_consent_history')).toEqual([{ p_athlete_id: 'child-1' }]);

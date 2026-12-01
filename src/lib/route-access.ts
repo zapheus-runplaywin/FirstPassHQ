@@ -158,6 +158,10 @@ export function useRouteAccess() {
     // Complaints Manager, and anyone a concern was escalated to by name (who
     // sees only that concern).
     concerns: isAdmin || isSafeguardingOfficer || hasEscalatedConcerns,
+    // Wellbeing flags: the Child Safety Officer, and physios when the club
+    // sends flags to them (Club options). The database decides whose flags
+    // each one sees; the concerns register's people open it as before.
+    wellbeingFlags: isAdmin || isSafeguardingOfficer || hasEscalatedConcerns || holds('physio'),
 
     // A child's consents, what's changed around them and who has viewed their
     // records: their parents and guardians, and admins.

@@ -294,11 +294,13 @@ function RootStack() {
           <Stack.Protected guard={can.teamMedical}>
             <Stack.Screen name="medical/team/[id]" options={{ title: 'Medical and emergency' }} />
           </Stack.Protected>
+          <Stack.Protected guard={can.wellbeingFlags}>
+            <Stack.Screen name="concerns/wellbeing" options={{ title: 'Wellbeing flags' }} />
+          </Stack.Protected>
           <Stack.Protected guard={can.concerns}>
             <Stack.Screen name="concerns/index" options={{ title: 'Concerns' }} />
             <Stack.Screen name="concerns/[id]" options={{ title: 'Concern' }} />
             <Stack.Screen name="concerns/report" options={{ title: 'Concerns register' }} />
-            <Stack.Screen name="concerns/wellbeing" options={{ title: 'Wellbeing flags' }} />
             <Stack.Screen name="concerns/load" options={{ title: 'Training load patterns' }} />
             <Stack.Protected guard={features.chatGroups}>
               <Stack.Screen name="concerns/blocks" options={{ title: 'Blocks in chat groups' }} />
