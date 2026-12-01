@@ -16,7 +16,7 @@ export const FEATURES = [
     key: 'chatGroups',
     label: 'Chat groups',
     detail:
-      'Groups in Messages where adults talk back and forth: automatic ones for each squad’s and team’s coaches, managers, captains and physios, and groups admins set up. Members under 18 read only, with parents copied.',
+      'Groups in Messages where adults talk back and forth: automatic ones for each squad’s and team’s coaches, managers, captains and physios, and groups admins set up. Members under 18 post only in their own squad’s or team’s groups while a coach is in them, with parents copied.',
     offByDefault: true,
   },
   { key: 'calendar', label: 'Calendar', detail: 'Club, squad and team calendars and fixtures' },
@@ -94,6 +94,20 @@ export function offByDefault(feature: (typeof FEATURES)[number]) {
 export type FeatureKey = (typeof FEATURES)[number]['key'];
 export type Features = Record<FeatureKey, boolean>;
 
+/**
+ * Reactions in chat groups, a part of Chat groups with its own two switches
+ * (stored with the features, like squads, and never pilot-only): reactions
+ * on, and whether they also work in groups with a member under 18 in them.
+ * Both start off, so a group with a child in it has no reactions until an
+ * admin chooses otherwise.
+ */
+export type ChatReactionSettings = {
+  on: boolean;
+  under18: boolean;
+};
+
+export const NO_CHAT_REACTIONS: ChatReactionSettings = { on: false, under18: false };
+
 /** The club's settings as saved by an admin. Empty values use the build's defaults. */
 export type ClubProfile = {
   club_name: string | null;
@@ -121,6 +135,8 @@ type ClubState = {
   features: Features;
   /** Whether members join a squad before teams are named from it. */
   squads: boolean;
+  /** Reactions in chat groups, and whether they work in groups with under 18s. */
+  chatReactions: ChatReactionSettings;
   /** The club's time zone, such as "Australia/Perth": the zone "today" is worked out in. */
   timeZone: string;
   /**
@@ -173,6 +189,10 @@ export function resolveClub(profile: ClubProfile | null) {
     ) as Features,
     // Stored with the features, but it shapes the club rather than adding a screen.
     squads: profile?.features?.squads !== false,
+    chatReactions: {
+      on: profile?.features?.chatReactions === true,
+      under18: profile?.features?.chatReactionsUnder18 === true,
+    },
     timeZone: profile?.timezone || DEFAULT_CLUB_TIME_ZONE,
   };
 }
@@ -264,6 +284,15 @@ export function useFeature(key: FeatureKey) {
 /** Whether the club uses squads, or selects straight into teams. */
 export function useSquads() {
   return useClub().squads;
+}
+
+/**
+ * Whether reactions are on in chat groups (Messages and Chat groups on too).
+ * Each group still says whether they work in it: chat_group_reaction_status.
+ */
+export function useChatReactionsOn() {
+  const club = useClub();
+  return club.features.messages && club.features.chatGroups && club.chatReactions.on;
 }
 
 /** The club's palette, or the build's default outside ClubProvider. */

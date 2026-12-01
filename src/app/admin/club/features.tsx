@@ -8,7 +8,9 @@ import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ChipGroup, ErrorText } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
-import { FEATURES, useClub, type FeatureKey } from '@/lib/club';
+import { useTheme } from '@/hooks/use-theme';
+import { FEATURES, useClub, type ChatReactionSettings, type FeatureKey } from '@/lib/club';
+import { REACTIONS_DETAIL, REACTIONS_UNDER_18_DETAIL } from '@/lib/chat-reactions';
 import {
   NOT_LOADED_ERROR,
   saveClubProfile,
@@ -44,6 +46,8 @@ export default function ClubFeaturesScreen() {
   const saved = club.profile;
 
   const [features, setFeatures] = useState<Record<FeatureKey, boolean>>(club.features);
+  /** Reactions in chat groups, a part of Chat groups with its own switches. */
+  const [reactions, setReactions] = useState<ChatReactionSettings>(club.chatReactions);
   /** Features that are on for pilot teams only, and the squads and teams in the pilot. */
   const [pilotOnly, setPilotOnly] = useState<FeatureKey[]>([]);
   const [pilotTeams, setPilotTeams] = useState<string[]>([]);
@@ -65,6 +69,7 @@ export default function ClubFeaturesScreen() {
   if (loaded && filledFrom !== saved) {
     setFilledFrom(saved);
     setFeatures(club.features);
+    setReactions(club.chatReactions);
   }
 
   async function save() {
@@ -73,7 +78,7 @@ export default function ClubFeaturesScreen() {
     setError(null);
     setNotice(null);
     // The name, colours, logo and squads switch go back as saved: this page doesn't change them.
-    const saveError = await saveClubProfile(savedLook(saved), features, club.squads);
+    const saveError = await saveClubProfile(savedLook(saved), features, club.squads, reactions);
     if (saveError) {
       setSaving(false);
       setError(saveError);
@@ -133,6 +138,9 @@ export default function ClubFeaturesScreen() {
                 />
               </View>
             ) : null}
+            {f.key === 'chatGroups' && features.chatGroups ? (
+              <ChatReactionSwitches value={reactions} onChange={setReactions} />
+            ) : null}
           </Card>
         ))}
       </View>
@@ -179,6 +187,53 @@ export default function ClubFeaturesScreen() {
 }
 
 /**
+ * The two switches for reactions, inside the Chat groups card: reactions on,
+ * and (while they are) whether to leave them out of groups with a member under
+ * 18. Leaving them out is on until an admin turns it off.
+ */
+function ChatReactionSwitches({
+  value,
+  onChange,
+}: {
+  value: ChatReactionSettings;
+  onChange: (next: ChatReactionSettings) => void;
+}) {
+  const theme = useTheme();
+  return (
+    <View style={[styles.subSettings, { borderTopColor: theme.backgroundSelected }]}>
+      <View style={styles.featureRow}>
+        <View style={styles.featureText}>
+          <ThemedText type="smallBold">Reactions</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {REACTIONS_DETAIL}
+          </ThemedText>
+        </View>
+        <SettingSwitch
+          label="Reactions"
+          value={value.on}
+          onValueChange={(on) => onChange({ ...value, on })}
+        />
+      </View>
+      {value.on ? (
+        <View style={styles.featureRow}>
+          <View style={styles.featureText}>
+            <ThemedText type="smallBold">Leave out groups with under 18s</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              {REACTIONS_UNDER_18_DETAIL}
+            </ThemedText>
+          </View>
+          <SettingSwitch
+            label="Leave out groups with under 18s"
+            value={!value.under18}
+            onValueChange={(leaveOut) => onChange({ ...value, under18: !leaveOut })}
+          />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/**
  * Shown under a switch an admin has just turned off, before they save: what
  * turning it off does to work already under way.
  */
@@ -219,6 +274,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
+  },
+  subSettings: {
+    gap: Spacing.three,
+    paddingTop: Spacing.three,
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
   featureText: {
     flex: 1,

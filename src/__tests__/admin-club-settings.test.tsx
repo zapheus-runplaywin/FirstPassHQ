@@ -1220,3 +1220,65 @@ describe('Keeping records: the nightly removal', () => {
     expect(screen.queryByText(/^Last run|nightly removal|haven’t been removed/)).toBeNull();
   });
 });
+
+// ---------------------------------------------------------------------------
+// Reactions in chat groups (Matt, 1 December 2026): two switches inside the
+// Chat groups card, stored with the features but never pilot-only. Reactions
+// start off; "Leave out groups with under 18s" starts on, so a group with a
+// child in it has no reactions until an admin chooses otherwise.
+
+describe('Reactions in chat groups', () => {
+  it('shows the Reactions switch only while Chat groups is on, and starts it off', async () => {
+    await openClub('features');
+    expect(screen.queryByText('Reactions')).toBeNull();
+    await flip('Chat groups', true);
+    expect(isOn('Reactions')).toBe(false);
+    // The under-18 switch waits until reactions are on.
+    expect(screen.queryByText('Leave out groups with under 18s')).toBeNull();
+    await flip('Reactions', true);
+    expect(isOn('Leave out groups with under 18s')).toBe(true);
+    expect(screen.getByText(/Parents and guardians don’t count as under 18/)).toBeTruthy();
+  });
+
+  it('saves reactions on, still left out of groups with under 18s', async () => {
+    setSavedClub({ features: { chatGroups: true } });
+    await openClub('features');
+    await flip('Reactions', true);
+    await save();
+    expect(savedProfile()[0].p_features).toEqual({ chatGroups: true, chatReactions: true });
+  });
+
+  it('saves reactions in groups with under 18s only when the admin turns leaving them out off', async () => {
+    setSavedClub({ features: { chatGroups: true, chatReactions: true } });
+    await openClub('features');
+    expect(isOn('Reactions')).toBe(true);
+    await flip('Leave out groups with under 18s', false);
+    await save();
+    expect(savedProfile()[0].p_features).toEqual({
+      chatGroups: true,
+      chatReactions: true,
+      chatReactionsUnder18: true,
+    });
+  });
+
+  it('turning reactions off stores nothing for them', async () => {
+    setSavedClub({ features: { chatGroups: true, chatReactions: true, chatReactionsUnder18: true } });
+    await openClub('features');
+    expect(isOn('Leave out groups with under 18s')).toBe(false);
+    await flip('Leave out groups with under 18s', true);
+    await flip('Reactions', false);
+    await save();
+    expect(savedProfile()[0].p_features).toEqual({ chatGroups: true });
+  });
+
+  it.each(['options', 'brand'] as const)(
+    'saving Club %s keeps both reaction switches as saved',
+    async (page) => {
+      const features = { chatGroups: true, chatReactions: true, chatReactionsUnder18: true };
+      setSavedClub({ features });
+      await openClub(page);
+      await save();
+      expect(savedProfile()[0].p_features).toEqual(features);
+    },
+  );
+});

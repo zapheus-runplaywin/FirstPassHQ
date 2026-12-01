@@ -119,15 +119,15 @@ and tied to that purpose:
 | Feature | What members can post | Why it isn't social interaction |
 | --- | --- | --- |
 | Messages | Coaches, managers, the committee, admins and captains send notices to squads, teams, roles or the club, and may ask one question with 2 to 4 answers they set | One way: no replies, no written answers, no direct messages, no threads. A question takes one tap from the answers the sender set, once; only the sender's side (the sender and the group's coaches and managers) and the member's own parents see who answered what. Nobody else reads a message they weren't sent; the Child Safety Officer or Complaints Manager can read one member's messages for an open concern only when an admin who isn't involved approves it, for 24 hours, with every message opened logged. Parents get a copy of every message to or from a child and can answer for their child. |
-| Chat groups (off unless an admin switches them on) | Adults in a group post back and forth. A member under 18 posts only in an automatic group of their own squad or team (its coaches and captains, coaches and managers, or coaches and physios) while one of its coaches is in it; in groups admins set up, they read only | Each group is a fixed set of people the club chose by role, squad or team, not people members find or follow. Every post a child can see or write is copied to the child's parents, and the group's coaches can hide any post from the rest of the group (the text is kept for safeguarding). Members can't make groups, invite anyone, message one person, or see who is in a group while under 18. See "Chat groups" below. |
+| Chat groups (off unless an admin switches them on) | Adults in a group post back and forth. With Reactions on, members react to a post with one of six set emoji; groups with a child in them have none unless an admin chooses otherwise. A member under 18 posts only in an automatic group of their own squad or team (its coaches and captains, coaches and managers, or coaches and physios) while one of its coaches is in it; in groups admins set up, they read only | Each group is a fixed set of people the club chose by role, squad or team, not people members find or follow. Every post a child can see or write is copied to the child's parents, and the group's coaches can hide any post from the rest of the group (the text is kept for safeguarding). Members can't make groups, invite anyone, message one person, or see who is in a group while under 18. A reaction is a count on a post inside the group: it reaches nobody outside it, and a child never sees who reacted. See "Chat groups" and "Reactions in chat groups" below. |
 | Daily check-ins | An athlete's scores and an optional note | Seen only by the athlete, their parents and their coaches (with a parent's consent for under 18s). Never shown to other athletes. |
 | Game goals and reflections | An athlete's own goals and how the game went; coaches comment | Coaching between an athlete and their coaches, read by parents. Other athletes don't see them. |
 | Team goals | Coaches set goals for a game; athletes and coaches in the team comment | Inside one coach-led team, about one game, read by parents. Coaches can remove any comment. No likes, sharing or following. |
 | Injuries | Athletes, parents, physios and coaches record an injury and its clearance | Health records, shown only to the people who look after the athlete. |
 | Raise a concern | Anyone reports a worry | Goes only to the club's safeguarding contacts. |
 
-There are no profiles to browse, no profile pictures, no feeds, no likes, no
-following or friends, no public posts and no way to find or contact a member
+There are no profiles to browse, no profile pictures, no feeds, no likes
+outside a chat group's own posts, no following or friends, no public posts and no way to find or contact a member
 outside your own squads and teams. That places the app with the services the
 Rules exclude (messaging, education, health), alongside services eSafety
 lists as not currently age-restricted, such as Messenger, WhatsApp and Google
@@ -152,7 +152,9 @@ For members under 18, the app must never have:
 - feeds, timelines or stories;
 - profile pictures, or profiles members can browse;
 - following, friends or contacts lists;
-- likes, reactions or sharing;
+- likes, reactions or sharing, except reactions on posts in a chat group
+  they may post in, as set out in "Reactions in chat groups" below, and only
+  where the club has switched them on for groups with under 18s;
 - posts visible outside a member's own squads and teams.
 
 Any comment feature must sit inside a coach-led squad or team, be about a
@@ -212,6 +214,53 @@ feature was built. Built in `20261124600000_chat_groups.sql`, behind the
   Child Safety Officer and the Complaints Manager (never to either member)
   as a to-do until one of them records a follow-up, because a child blocking
   an adult can be the first sign something is wrong.
+
+### Reactions in chat groups (reassessed 1 December 2026)
+
+Matt asked (1 December 2026) for reactions on chat group posts, with an
+admin switch to turn them on and off and a second switch that leaves them
+out of any chat with a minor in it, adding that guardians don't count as a
+minor. Reactions on posts a child can see are "likes" under the design rule
+above, so this section reassesses it before the feature is built. Built in
+`20261201200000_chat_reactions.sql`:
+
+- **Two switches, both safe by default.** **Reactions** starts off. **Leave
+  out groups with under 18s** starts on: then a group with a member under 18
+  in it has no reactions at all, from anyone, and a child never meets them.
+  A parent or guardian is an adult and never makes a group count as one with
+  a child in it. Neither switch can be set for pilot teams only, so a pilot
+  can never let reactions into children's groups for some teams by mistake.
+- **A fixed set, no text.** Six set reactions (thumbs up, heart, laugh, wow,
+  clap, fire), one per member per post. Nothing typed, no pictures, nothing
+  forwarded or shared, no notifications, no unread counts, so reactions add
+  no way to contact or chase anyone.
+- **Where a club lets children in.** A child reacts only where they may post:
+  an automatic group of their own squad or team while one of its coaches is
+  in it, with a verified parent or guardian linked. In groups admins set up
+  they see counts and can't react.
+- **No popularity measure for children.** A child sees counts and their own
+  reaction, never who reacted, just as they don't see who is in a group.
+  Reactions are not added up anywhere outside the post: no totals, rankings
+  or "most liked".
+- **Two-deep.** A child's parents and guardians see the child's own
+  reactions when they open their copy of the post, whatever any block says.
+- **Coaches stay in charge.** A post a coach hides loses its reactions with
+  it, and nobody can react to it. A block hides the blocked member's
+  reactions from the blocker too.
+- **Kept like the post.** Reactions are kept with the post and go with it, or
+  with the member's account. Switching reactions off hides them without
+  deleting any.
+
+**Why it stays inside the rule.** A reaction is an acknowledgement inside a
+coach-led conversation the club set up, like the one-tap answer to a
+question on a message: it reaches nobody outside the group, builds no
+profile, feed or following, and gives a child no measure of how popular
+they are. By default it doesn't reach children at all.
+
+**What would reopen this:** reactions in groups that aren't coach-led for a
+child, showing a child who reacted, totals or rankings of reactions, custom
+or typed reactions, reactions on messages outside chat groups, or
+notifications for reactions.
 
 **Still not an age-restricted social media platform.** The purpose of the
 app is unchanged: a club administration tool. Chat groups are a messaging

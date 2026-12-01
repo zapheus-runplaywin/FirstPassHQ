@@ -67,8 +67,13 @@ export default function ClubOptionsScreen() {
     setSaving(true);
     setError(null);
     setNotice(null);
-    // The name, colours, logo and feature switches go back as saved: this page doesn't change them.
-    const saveError = await saveClubProfile(savedLook(saved), club.features, squads);
+    // The name, colours, logo, feature and chat reaction switches go back as saved: this page doesn't change them.
+    const saveError = await saveClubProfile(
+      savedLook(saved),
+      club.features,
+      squads,
+      club.chatReactions,
+    );
     if (saveError) {
       setSaving(false);
       setError(saveError);
