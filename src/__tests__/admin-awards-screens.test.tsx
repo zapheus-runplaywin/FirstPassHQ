@@ -25,7 +25,7 @@ import { supabase } from '@/lib/supabase';
 import type { Award, AwardResult, AwardTurnout, Team } from '@/lib/types';
 
 import { openScreen, resetClub, settle, TEAM, TEAM_B, toneOf } from './helpers/harness';
-import { isDisabled, isSelected, type } from './helpers/settings-forms';
+import { input, isDisabled, isSelected, type } from './helpers/settings-forms';
 
 jest.mock('@/lib/club', () => jest.requireActual('./helpers/harness').clubModuleMock());
 jest.mock('@/lib/club-choice', () => jest.requireActual('./helpers/harness').clubChoiceModuleMock());
@@ -342,9 +342,39 @@ async function openForm({ url = '/admin/awards/edit', awards = [], turnout = [],
   await settle();
 }
 
-const section = (title: string) => fireEvent.press(screen.getByText(title));
+// A new award is set up in steps; changing one is a single form in folded
+// sections. The same settings sit under these names in both.
+const STEPS = ['The award', 'Who votes', 'Who can be voted for', 'How they vote', 'When voting happens', 'Check and save'];
+const STEP_OF: Record<string, string> = {
+  'Season and voting dates': 'When voting happens',
+  Voters: 'Who votes',
+  Nominees: 'Who can be voted for',
+  'Age restricted': 'Who can be voted for',
+  Ballot: 'How they vote',
+  Check: 'Check and save',
+};
+
+/** The step a new award is on, counted from 0, or -1 on the folded form. */
+function stepNow() {
+  const label = screen.queryByText(/^Step \d of 6$/);
+  return label ? Number(String(label.props.children).slice(5, 6)) - 1 : -1;
+}
+
+/** Walks Next or Back to a step of a new award. Next waits for what the steps before it need. */
+async function goTo(title: string) {
+  const target = STEPS.indexOf(title);
+  for (let i = 0; i < STEPS.length && stepNow() !== target; i++) {
+    await fireEvent.press(screen.getByText(stepNow() < target ? 'Next' : 'Back'));
+  }
+  expect(stepNow()).toBe(target);
+}
+
+/** Opens a part of the form: its step for a new award, its folded section when changing one. */
+const section = (title: string) =>
+  stepNow() >= 0 ? goTo(STEP_OF[title]) : fireEvent.press(screen.getByText(title));
 
 async function saveAward() {
+  if (stepNow() >= 0) await goTo('Check and save');
   await fireEvent.press(screen.getByText('Save award'));
   await settle();
 }
@@ -373,15 +403,17 @@ describe('a new award', () => {
   it('needs a name before it can be saved', async () => {
     await openForm();
     expect(screen.getByText('Still needed: a name.')).toBeTruthy();
-    expect(isDisabled('Save award')).toBe(true);
+    expect(isDisabled('Next')).toBe(true);
     await type('Name', '   ');
-    expect(isDisabled('Save award')).toBe(true);
+    expect(isDisabled('Next')).toBe(true);
+    expect(screen.queryByText('Save award')).toBeNull();
   });
 
   it('saves a whole-club award that closes in 30 days, then opens it', async () => {
     await openForm();
-    expect(screen.getByText(`2026–27 · opens when saved · closes ${formatDateString('2026-11-17')}`)).toBeTruthy();
     await type('Name', 'Volunteer of the year');
+    await section('Check');
+    expect(screen.getByText(`2026–27 · opens when saved · closes ${formatDateString('2026-11-17')}`)).toBeTruthy();
     await saveAward();
     expect(callsTo('admin_save_award')).toEqual([DEFAULT_SAVE]);
     // Open as soon as it's saved: no opening time.
@@ -493,10 +525,13 @@ describe('a new award', () => {
     await fireEvent.press(screen.getByText('A winner for each'));
     await section('Ballot');
     await fireEvent.press(screen.getByText('After every match'));
-    expect(screen.getByText('No PlayHQ games linked to Open Squad')).toBeTruthy();
     expect(
       screen.getByText('Open Squad: no PlayHQ games are linked, so no match votes will open. Link it under Fixtures, or choose the team its games are linked to.'),
     ).toBeTruthy();
+    // It doesn't stop the award: the last step says so again.
+    await section('Check');
+    expect(screen.getByText('No PlayHQ games linked to Open Squad')).toBeTruthy();
+    expect(isDisabled('Save award')).toBe(false);
   });
 
   it('never sends match voting or a preseason share for a single-winner award', async () => {
@@ -510,9 +545,12 @@ describe('a new award', () => {
     await fireEvent.press(screen.getByText('After every match'));
     await fireEvent.press(screen.getByText('25%'));
     // Back to one winner: the match options go.
+    await section('Voters');
     await fireEvent.press(screen.getByText('One winner'));
+    await section('Ballot');
     expect(screen.queryByText('Match votes stay open for')).toBeNull();
     expect(screen.queryByText('Preseason vote closes')).toBeNull();
+    await section('Check');
     expect(screen.getByText(/once, before it closes$/)).toBeTruthy();
     await saveAward();
     expect(callsTo('admin_save_award')[0]).toMatchObject({
@@ -533,11 +571,15 @@ describe('a new award', () => {
     await section('Ballot');
     await fireEvent.press(screen.getByText('After every match'));
     await fireEvent.press(screen.getByText('25%'));
-    expect(screen.getByText(/^Still needed: .*preseason/)).toBeTruthy();
+    expect(screen.getByText('Still needed: when the preseason vote closes.')).toBeTruthy();
+    expect(isDisabled('Next')).toBe(true);
+    await section('Voters');
     await fireEvent.press(screen.getByText('One winner'));
+    await section('Ballot');
+    expect(screen.queryByText(/^Still needed/)).toBeNull();
     // Its closing day is still needed, as for any copy.
-    expect(screen.getByText(/^Still needed: /)).toBeTruthy();
-    expect(screen.queryByText(/^Still needed: .*preseason/)).toBeNull();
+    await section('Season and voting dates');
+    expect(screen.getByText('Still needed: when voting closes.')).toBeTruthy();
   });
 
   it('saves listed names, one per line, trimmed, and has no age limit for them', async () => {
@@ -547,8 +589,10 @@ describe('a new award', () => {
     await fireEvent.press(screen.getByText('Names I list'));
     expect(screen.getByText('Still needed: names to vote for.')).toBeTruthy();
     await type('Names, one per line', ' Jo Smith \n\n Sam Lee\n');
+    expect(screen.queryByText('Nominee age')).toBeNull();
+    await section('Check');
     expect(screen.getByText('2 listed names')).toBeTruthy();
-    expect(screen.queryByText('Age restricted')).toBeNull();
+    expect(screen.queryByText('Nominee age')).toBeNull();
     await saveAward();
     expect(callsTo('admin_save_award')[0]).toMatchObject({ p_nominees: 'listed', p_candidates: ['Jo Smith', 'Sam Lee'] });
     expect(callsTo('admin_set_award_ages')[0]).toMatchObject({ p_min_age: null, p_max_age: null, p_age_on: null });
@@ -572,12 +616,12 @@ describe('a new award', () => {
     ])('refuses minimum “%s” and under “%s”: %s', async (min, max, problem) => {
       await setAges(min, max);
       expect(screen.getByText(`Still needed: ${problem}.`)).toBeTruthy();
-      expect(screen.getByText(`Not finished: ${problem}`)).toBeTruthy();
-      expect(isDisabled('Save award')).toBe(true);
+      expect(isDisabled('Next')).toBe(true);
     });
 
     it('keeps only digits in the ages', async () => {
       await setAges('1a6', '2-1');
+      await section('Check');
       expect(screen.getByText('Aged 16 to 20 on the day voting closes')).toBeTruthy();
     });
 
@@ -594,6 +638,7 @@ describe('a new award', () => {
       ['', '21', 'Under 21 on the day voting closes', null, 21],
     ])('saves just one age (%s, %s)', async (min, max, summary, pMin, pMax) => {
       await setAges(min, max);
+      await section('Check');
       expect(screen.getByText(summary)).toBeTruthy();
       await saveAward();
       expect(callsTo('admin_set_award_ages')[0]).toMatchObject({ p_min_age: pMin, p_max_age: pMax });
@@ -629,14 +674,20 @@ describe('a new award', () => {
     it('needs the day when one is to be chosen, then saves the start of that day after the award', async () => {
       await chooseOpeningDay();
       expect(screen.getByText('Still needed: the day voting opens.')).toBeTruthy();
-      expect(isDisabled('Save award')).toBe(true);
+      expect(isDisabled('Next')).toBe(true);
       expect(
         screen.getByText('Voting opens at the start of that day. Until then members don’t see the award, and the app refuses any vote.'),
       ).toBeTruthy();
       // The opening calendar comes first, then the closing one.
       await fireEvent.press(screen.getAllByLabelText(new Date(2026, 9, 25).toDateString())[0]);
+      await section('Check');
       expect(
         screen.getByText(`2026–27 · opens ${formatDateString('2026-10-25')} · closes ${formatDateString('2026-11-17')}`),
+      ).toBeTruthy();
+      expect(
+        screen.getByText(
+          `Nothing is saved until you tap Save award. Members see the award and can vote from the start of ${formatDateString('2026-10-25')}.`,
+        ),
       ).toBeTruthy();
       await saveAward();
       expect(callsTo('admin_save_award')).toEqual([DEFAULT_SAVE]);
@@ -825,6 +876,130 @@ describe('changing an award', () => {
   });
 });
 
+describe('a new award’s steps', () => {
+  it('opens on the first of six steps, with nothing but the award itself', async () => {
+    await openForm();
+    expect(screen.getByText('Step 1 of 6')).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'The award' })).toBeTruthy();
+    expect(input('Name')).toBeTruthy();
+    expect(screen.queryByText('Who votes')).toBeNull();
+    expect(screen.queryByText('Voting closes')).toBeNull();
+    expect(screen.queryByText('Save award')).toBeNull();
+  });
+
+  it('walks the steps in order, each with its own part of the form', async () => {
+    await openForm();
+    await type('Name', 'Volunteer of the year');
+    const shown: [string, string][] = [];
+    for (const [title, marker] of [
+      ['Who votes', 'Roles that vote'],
+      ['Who can be voted for', 'Nominee age'],
+      ['How they vote', 'Ballot'],
+      ['When voting happens', 'Voting closes'],
+      ['Check and save', 'Save award'],
+    ]) {
+      await fireEvent.press(screen.getByText('Next'));
+      expect(screen.getByRole('header', { name: title })).toBeTruthy();
+      expect(screen.getAllByText(marker).length).toBeGreaterThan(0);
+      shown.push([title, String(screen.getByText(/^Step \d of 6$/).props.children)]);
+    }
+    expect(shown.map(([, step]) => step)).toEqual(['Step 2 of 6', 'Step 3 of 6', 'Step 4 of 6', 'Step 5 of 6', 'Step 6 of 6']);
+    expect(callsTo('admin_save_award')).toEqual([]);
+  });
+
+  it('reads everything back on the last step before anything is saved', async () => {
+    await openForm();
+    await type('Name', ' Volunteer of the year ');
+    await type('Description', 'Think about the whole season');
+    await section('Check');
+    for (const text of [
+      'Volunteer of the year',
+      'Think about the whole season',
+      'Every member across the club',
+      'Any member',
+      'Any age',
+      `2026–27 · opens when saved · closes ${formatDateString('2026-11-17')}`,
+      'Nothing is saved until you tap Save award. Members can vote as soon as you do.',
+    ]) {
+      expect(screen.getByText(text)).toBeTruthy();
+    }
+    expect(callsTo('admin_save_award')).toEqual([]);
+    expect(callsTo('admin_set_award_opens')).toEqual([]);
+    expect(isDisabled('Save award')).toBe(false);
+  });
+
+  it('keeps what was entered when going back', async () => {
+    await openForm();
+    await type('Name', 'Coaches choice');
+    await section('Voters');
+    await fireEvent.press(screen.getByText('Coaches'));
+    await section('Ballot');
+    await fireEvent.press(screen.getByText('3-2-1 votes'));
+    await goTo('The award');
+    expect(input('Name').props.value).toBe('Coaches choice');
+    await section('Voters');
+    expect(isSelected('Coaches')).toBe(true);
+    await saveAward();
+    expect(callsTo('admin_save_award')[0]).toMatchObject({ p_name: 'Coaches choice', p_voter_roles: ['coach'], p_points: [3, 2, 1] });
+  });
+
+  it('holds Next until the step has what it needs, and no later step’s', async () => {
+    // A copy has no closing day: that belongs to the dates step, not the first.
+    await openForm({ url: '/admin/awards/edit?from=aw-1', awards: [award()] });
+    expect(screen.queryByText(/^Still needed/)).toBeNull();
+    expect(isDisabled('Next')).toBe(false);
+    await section('Voters');
+    await fireEvent.press(screen.getByText('Chosen squads and teams'));
+    expect(screen.getByText('Still needed: squads or teams.')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Next'));
+    expect(screen.getByRole('header', { name: 'Who votes' })).toBeTruthy();
+  });
+
+  it('leaves for the awards list from Back on the first step, saving nothing', async () => {
+    await openForm();
+    await type('Name', 'Never saved');
+    await fireEvent.press(screen.getByText('Back'));
+    await settle();
+    expect(screen).toHavePathname('/admin/awards');
+    expect(callsTo('admin_save_award')).toEqual([]);
+  });
+
+  it('chooses the season on the first step, before its squads and teams, and not again with the dates', async () => {
+    const LAST: Team = { ...TEAM, id: 'old-open-a', name: 'Open A (last year)', season: 2025 };
+    await openForm({ teams: [...TEAMS, LAST] });
+    await type('Name', 'Best and fairest');
+    expect(screen.getByText('Season')).toBeTruthy();
+    await fireEvent.press(screen.getByText('2025–26'));
+    await section('Voters');
+    await fireEvent.press(screen.getByText('Chosen squads and teams'));
+    expect(screen.getByText('Open A (last year)')).toBeTruthy();
+    expect(screen.queryByText('17 & Under A')).toBeNull();
+    await fireEvent.press(screen.getByText('Open A (last year)'));
+    await section('Season and voting dates');
+    expect(screen.queryByText('Season')).toBeNull();
+    await saveAward();
+    expect(callsTo('admin_save_award')[0]).toMatchObject({ p_season: 2025, p_group_ids: ['old-open-a'] });
+  });
+
+  it('stays on the last step with the reason when the save is refused', async () => {
+    await openForm({ rpcErrors: { admin_save_award: 'Only admins can manage awards' } });
+    await type('Name', 'Volunteer of the year');
+    await saveAward();
+    expect(screen.getByText('Only admins can manage awards')).toBeTruthy();
+    expect(screen.getByText('Step 6 of 6')).toBeTruthy();
+  });
+
+  it('isn’t used to change an award: that stays one form', async () => {
+    await openForm({ url: '/admin/awards/edit?id=aw-1', awards: [award()] });
+    expect(screen.queryByText(/^Step \d of 6$/)).toBeNull();
+    expect(screen.queryByText('Next')).toBeNull();
+    for (const title of ['Season and voting dates', 'Voters', 'Nominees', 'Age restricted', 'Ballot']) {
+      expect(screen.getByText(title)).toBeTruthy();
+    }
+    expect(screen.getByText('Save award')).toBeTruthy();
+  });
+});
+
 describe('duplicating an award', () => {
   const PAST = award({
     id: 'aw-past',
@@ -847,11 +1022,11 @@ describe('duplicating an award', () => {
     expect(
       screen.getByText(/^Copied from Volunteer of the year \(2025–26\)\. Choose when voting opens and closes, and check the rest before saving\. 1 squad or team has no match by name in 2026–27\.$/),
     ).toBeTruthy();
-    expect(screen.getByText('2026–27 · opens when saved · closing date not chosen')).toBeTruthy();
-    expect(toneOf(screen.getByText('2026–27 · opens when saved · closing date not chosen'))).toBe('attention');
-    expect(screen.getByText('Still needed: when voting closes.')).toBeTruthy();
     expect(callsTo('award_turnout')).toEqual([]);
-    // The closing date section opens by itself.
+    // The copied settings carry through the steps to the dates, which a copy never has.
+    await section('Season and voting dates');
+    expect(screen.getByText('Still needed: when voting closes.')).toBeTruthy();
+    expect(isDisabled('Next')).toBe(true);
     await fireEvent.press(screen.getByLabelText(new Date(2026, 9, 31).toDateString()));
     await saveAward();
     expect(callsTo('admin_save_award')[0]).toMatchObject({
@@ -870,8 +1045,11 @@ describe('duplicating an award', () => {
       awards: [{ ...PAST, opens_at: '2025-10-01T00:00:00Z' }],
       copyGroups: [{ name: 'Open A', kind: 'team' }],
     });
-    expect(screen.getByText('2026–27 · opens when saved · closing date not chosen')).toBeTruthy();
+    await section('Season and voting dates');
+    expect(isSelected('When I save')).toBe(true);
     await fireEvent.press(screen.getByLabelText(new Date(2026, 9, 31).toDateString()));
+    await section('Check');
+    expect(screen.getByText(`2026–27 · opens when saved · closes ${formatDateString('2026-10-31')}`)).toBeTruthy();
     await saveAward();
     expect(callsTo('admin_set_award_opens')[0]).toEqual({ p_award_id: 'aw-new', p_opens_at: null });
   });
