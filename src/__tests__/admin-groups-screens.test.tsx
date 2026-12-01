@@ -12,7 +12,7 @@
  * checks the exact write sent and what the screen says when it's refused.
  * Only admins reach these screens (the route tests cover that).
  */
-import { fireEvent, screen } from 'expo-router/testing-library';
+import { fireEvent, screen, within } from 'expo-router/testing-library';
 import { router } from 'expo-router';
 
 import PlaceMembersScreen from '@/app/admin/place/[id]';
@@ -35,7 +35,7 @@ import {
   typeInto,
   type TableWrite,
 } from './helpers/admin-screens';
-import { openScreen, resetClub, setClubFeatures, settle, type BackendOptions } from './helpers/harness';
+import { openScreen, resetClub, setClubFeatures, settle, toneOf, type BackendOptions } from './helpers/harness';
 
 jest.mock('@/lib/club', () => jest.requireActual('./helpers/harness').clubModuleMock());
 jest.mock('@/lib/club-choice', () => jest.requireActual('./helpers/harness').clubChoiceModuleMock());
@@ -738,11 +738,26 @@ describe('placing returning members', () => {
 
 type SeasonRow = { season: number; archived: boolean; squad_count: number; team_count: number };
 
-async function openSeasons(seasons: SeasonRow[], current: Team[] = [], rpcErrors: BackendOptions['rpcErrors'] = {}) {
+async function openSeasons(
+  seasons: SeasonRow[],
+  current: Team[] = [],
+  rpcErrors: BackendOptions['rpcErrors'] = {},
+  /** Last season's members in no squad or team of the new season yet. */
+  toPlace: { profile_id: string }[] | null = null,
+) {
   await openScreen('admin', { 'admin/seasons': SeasonsScreen }, '/admin/seasons', {}, {
     tableHandlers: { teams: teamsTable(current) },
-    rpcs: { season_list: seasons },
+    rpcs: { season_list: seasons, returning_members: toPlace },
     rpcErrors,
+  });
+  await settle();
+}
+
+/** The change-over card's steps: each one's mark, or null for a step still to come. */
+function changeoverMarks() {
+  return (['start', 'place', 'archive'] as const).map((key) => {
+    const mark = screen.queryByTestId(`changeover-${key}`);
+    return mark ? within(mark).getByText(/./).props.children : null;
   });
 }
 
@@ -824,6 +839,58 @@ describe('Seasons', () => {
     setClubFeatures({ squads: false });
     await openSeasons([{ season: 2026, archived: false, squad_count: 0, team_count: 4 }]);
     expect(screen.getByText('4 teams')).toBeTruthy();
-    expect(screen.getByText(/place returning members in its teams\./)).toBeTruthy();
+    expect(screen.getByText(/^Creates empty 2027–28 teams with the same names and team calendars/)).toBeTruthy();
+  });
+
+  describe('the change-over steps', () => {
+    const NEW_TEAM = group('team-27', 'Open A', { season: 2027, kind: 'team', squad_id: NEW_SQUAD.id });
+    const BOTH: [SeasonRow[], Team[]] = [[{ ...S2026, season: 2027 }, S2026], [NEW_SQUAD, NEW_TEAM, SQUAD]];
+
+    it('lists the three steps, with starting the season next for a club in one season', async () => {
+      await openSeasons([S2026, S2024]);
+      expect(screen.getByText('Changing over to 2027–28')).toBeTruthy();
+      for (const step of ['1. Start the new season', '2. Place returning members', '3. Archive the season before']) {
+        expect(screen.getByText(step)).toBeTruthy();
+      }
+      expect(within(screen.getByTestId('changeover-summary')).getByText('0 of 3 done')).toBeTruthy();
+      expect(changeoverMarks()).toEqual(['Next', null, null]);
+      // Nobody to count yet.
+      expect(rpcsNamed('returning_members')).toEqual([]);
+    });
+
+    it('ticks the start and counts who is still to place while both seasons run', async () => {
+      await openSeasons(...BOTH, {}, [{ profile_id: 'a' }, { profile_id: 'b' }, { profile_id: 'c' }]);
+      expect(screen.getByText('Changing over to 2027–28')).toBeTruthy();
+      expect(within(screen.getByTestId('changeover-summary')).getByText('1 of 3 done')).toBeTruthy();
+      expect(changeoverMarks()).toEqual(['Done', '3 not placed yet', null]);
+      expect(toneOf(screen.getByText('Done'))).toBe('done');
+      expect(
+        screen.getByText('Open each 2027–28 squad below and pick who’s coming back from 2026–27. Anyone not coming back stays unplaced.'),
+      ).toBeTruthy();
+      // Asked once, for the new season's squad: the database lists the same people for each.
+      expect(rpcsNamed('returning_members')).toEqual([['returning_members', { p_squad_id: NEW_SQUAD.id }]]);
+    });
+
+    it('moves on to archiving once everyone from last season is placed', async () => {
+      await openSeasons(...BOTH, {}, []);
+      expect(changeoverMarks()).toEqual(['Done', 'Everyone placed', 'Next']);
+      expect(within(screen.getByTestId('changeover-summary')).getByText('2 of 3 done')).toBeTruthy();
+      expect(
+        screen.getByText('Once 2026–27 has finished, archive it below. Its squads leave everyone’s tabs, and nothing is deleted.'),
+      ).toBeTruthy();
+      expect(screen.getByText('Archive 2026–27')).toBeTruthy();
+    });
+
+    it('just says Next for placing when the count can’t be read', async () => {
+      await openSeasons(...BOTH, { returning_members: 'Only admins can place members' });
+      expect(changeoverMarks()).toEqual(['Done', 'Next', null]);
+    });
+
+    it('starts over for the season after once last season is archived', async () => {
+      await openSeasons([{ ...S2026, season: 2027 }, { ...S2026, archived: true }], [NEW_SQUAD, NEW_TEAM]);
+      expect(screen.getByText('Changing over to 2028–29')).toBeTruthy();
+      expect(changeoverMarks()).toEqual(['Next', null, null]);
+      expect(screen.getByText('Start the 2028–29 season')).toBeTruthy();
+    });
   });
 });

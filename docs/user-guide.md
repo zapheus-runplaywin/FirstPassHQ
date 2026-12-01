@@ -4574,7 +4574,13 @@ With squads on:
 
 ### Seasons
 
-**Seasons** handles the change-over to a new season:
+**Seasons** handles the change-over to a new season. It takes a few weeks, so the top of the screen
+keeps track: **Changing over to 2027–28** lists the three steps, ticks the ones that are done, says
+how many are done (such as "1 of 3 done") and explains the next one. While members are being placed
+it counts who is left, such as "10 not placed yet", and says **Everyone placed** when nobody is. Not
+everyone comes back, so you can archive the old season with some people unplaced.
+
+The three steps:
 
 1. **Start the next season.** This creates empty squads with the same names, and their squad
    calendars, for the new season (for example 2027–28). Nobody is moved, and last season keeps
@@ -4594,8 +4600,8 @@ instead, and you place returning members in each team. Athletes keep being a fin
 training partner, as they were last season. If the club has just switched squads off, the new
 season starts with the teams that were named from last season's squads.
 
-<img src="user-guide/seasons.png" width="210" alt="Seasons, with the new season's squads">
-<img src="user-guide/season-start.png" width="210" alt="Starting a new season">
+<img src="user-guide/seasons.png" width="210" alt="Seasons: Changing over to 2027–28 with 1 of 3 done and 10 not placed yet, above the new season's squads">
+<img src="user-guide/season-start.png" width="210" alt="Starting a new season: the change-over steps with 0 of 3 done, and the question before it starts">
 <img src="user-guide/place-members.png" width="210" alt="Placing returning members">
 <img src="user-guide/season-archive.png" width="210" alt="Archiving last season">
 
