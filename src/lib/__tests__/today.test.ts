@@ -7,6 +7,7 @@
 import * as fc from 'fast-check';
 
 import type { CalendarEvent } from '@/lib/calendar';
+import { setClubTimeZone } from '@/lib/club-time';
 import type { PersonalTask } from '@/lib/personal-tasks';
 import {
   COMING_UP_COUNT,
@@ -14,12 +15,14 @@ import {
   isSafeguardingTodo,
   LATER_COUNT,
   LATER_DAYS,
+  alongsideNote,
   laterLabel,
   needsYouGroups,
   splitSafeguarding,
   startTime,
   todayLabel,
   upcoming,
+  UP_NEXT_COUNT,
   whenLabel,
 } from '@/lib/today';
 import { buildTodos, URGENT, type Todo } from '@/lib/todos';
@@ -130,8 +133,9 @@ describe('upcoming', () => {
   });
 
   it('with nothing ahead, has nothing next and nothing later', () => {
-    expect(upcoming([], NOW)).toEqual({ next: null, later: [], laterTitle: 'Coming up' });
-    expect(upcoming([event(at(-1, 9))], NOW)).toEqual({ next: null, later: [], laterTitle: 'Coming up' });
+    const nothing = { next: null, alongside: [], later: [], laterTitle: 'Coming up' };
+    expect(upcoming([], NOW)).toEqual(nothing);
+    expect(upcoming([event(at(-1, 9))], NOW)).toEqual(nothing);
   });
 
   it('never lists an event that is over, and never lists the next one twice', () => {
@@ -150,18 +154,199 @@ describe('upcoming', () => {
       );
     fc.assert(
       fc.property(anyEvents, (events) => {
-        const { next, later, laterTitle } = upcoming(events, NOW);
+        const { next, alongside, later, laterTitle } = upcoming(events, NOW);
         const stillOn = (e: CalendarEvent) => (e.end > e.start ? e.end > NOW : e.start >= NOW);
         expect(next === null).toBe(!events.some(stillOn));
-        for (const e of later) {
-          expect(stillOn(e)).toBe(true);
-          expect(e).not.toBe(next);
+        expect(alongside.length).toBeLessThan(UP_NEXT_COUNT);
+        if (next === null) expect(alongside).toEqual([]);
+        for (const e of [...alongside, ...later]) expect(stillOn(e)).toBe(true);
+        // No event shows twice.
+        const shown = [next, ...alongside, ...later].filter(Boolean);
+        expect(new Set(shown).size).toBe(shown.length);
+        // Nothing that overlaps or touches Up next waits in the list below,
+        // unless Up next is full.
+        if (next && alongside.length < UP_NEXT_COUNT - 1) {
+          const group = [next, ...alongside];
+          const groupEnd = Math.max(
+            ...group.map((e) => Math.max(e.start.getTime(), e.end.getTime())),
+          );
+          for (const e of later) expect(e.start.getTime()).toBeGreaterThan(groupEnd);
         }
-        expect(later.length).toBeLessThanOrEqual(laterTitle === 'Later this week' ? LATER_COUNT : COMING_UP_COUNT);
+        // Everything still on before the first one listed later is in Up next.
+        if (later.length > 0) {
+          const before = events.filter((e) => stillOn(e) && e.start < later[0].start);
+          for (const e of before) expect([next, ...alongside]).toContain(e);
+        }
+        expect(later.length).toBeLessThanOrEqual(
+          laterTitle === 'Coming up' ? COMING_UP_COUNT : LATER_COUNT,
+        );
         // In the order the calendar has them.
         expect([...later].sort((a, b) => a.start.getTime() - b.start.getTime())).toEqual(later);
       }),
     );
+  });
+});
+
+describe('upcoming: events beside the next one', () => {
+  it('shows an event that overlaps the next one in Up next, not later', () => {
+    const training = event(at(0, 18), 90);
+    const meeting = event(at(0, 18, 30), 60);
+    const tomorrow = event(at(1, 9));
+    const { next, alongside, later } = upcoming([training, meeting, tomorrow], NOW);
+    expect(next).toBe(training);
+    expect(alongside).toEqual([meeting]);
+    expect(later).toEqual([tomorrow]);
+  });
+
+  it('shows two events at the same time together', () => {
+    const a = event(at(0, 18));
+    const b = event(at(0, 18));
+    const { next, alongside, later } = upcoming([a, b], NOW);
+    expect([next, ...alongside]).toEqual([a, b]);
+    expect(later).toEqual([]);
+  });
+
+  it('shows an event that starts the moment the next one ends', () => {
+    const warmUp = event(at(0, 18), 30);
+    const game = event(at(0, 18, 30), 60);
+    expect(upcoming([warmUp, game], NOW).alongside).toEqual([game]);
+  });
+
+  it('follows the chain: each back to back or overlapping with one before it', () => {
+    const a = event(at(0, 18), 60); // 6:00 to 7:00
+    const b = event(at(0, 18, 30), 90); // 6:30 to 8:00, overlaps a
+    const c = event(at(0, 20), 30); // 8:00, straight after b (a ended at 7)
+    expect(upcoming([a, b, c], NOW).alongside).toEqual([b, c]);
+  });
+
+  it('leaves an event with a gap after the next one for later', () => {
+    const training = event(at(0, 18), 60);
+    const afterGap = event(at(0, 19, 1), 60);
+    const { alongside, later, laterTitle } = upcoming([training, afterGap], NOW);
+    expect(alongside).toEqual([]);
+    expect(later).toEqual([afterGap]);
+    expect(laterTitle).toBe('Later today');
+  });
+
+  it('counts an event under way as up next, with whatever overlaps it', () => {
+    const underway = event(at(0, 9, 30), 60); // until 10:30
+    const overlapping = event(at(0, 10, 15), 30);
+    const { next, alongside } = upcoming([underway, overlapping], NOW);
+    expect(next).toBe(underway);
+    expect(alongside).toEqual([overlapping]);
+  });
+
+  it('never counts an event that is over as part of the chain', () => {
+    const over = event(at(0, 8), 60);
+    const next = event(at(0, 9, 30), 60);
+    expect(upcoming([over, next], NOW)).toMatchObject({ next, alongside: [] });
+  });
+
+  it('treats an event with no length as ending when it starts', () => {
+    const reminder = event(at(0, 18), 0);
+    const straightAfter = event(at(0, 18), 60);
+    const later = event(at(0, 18, 1), 60);
+    const result = upcoming([reminder, straightAfter, later], NOW);
+    // The reminder touches the session; the session overlaps the one at 6:01.
+    expect(result.alongside).toEqual([straightAfter, later]);
+  });
+
+  it(`shows at most ${UP_NEXT_COUNT} in Up next and the rest later, in order`, () => {
+    const games = [0, 1, 2, 3, 4].map((i) => event(at(0, 12 + i), 60)); // back to back all afternoon
+    const { next, alongside, later, laterTitle } = upcoming(games, NOW);
+    expect([next, ...alongside]).toEqual(games.slice(0, UP_NEXT_COUNT));
+    expect(later).toEqual(games.slice(UP_NEXT_COUNT));
+    expect(laterTitle).toBe('Later today');
+  });
+
+  it('leads with the session, not the all-day event on the same day', () => {
+    const carnival = allDay(at(0));
+    const training = event(at(0, 18));
+    const { next, alongside } = upcoming([carnival, training], NOW);
+    expect(next).toBe(training);
+    expect(alongside).toEqual([carnival]);
+  });
+
+  it('shows an all-day event alone when no session is on that day', () => {
+    const carnival = allDay(at(1));
+    const nextWeek = event(at(5, 18));
+    const { next, alongside, later } = upcoming([carnival, nextWeek], NOW);
+    expect(next).toBe(carnival);
+    expect(alongside).toEqual([]);
+    expect(later).toEqual([nextWeek]);
+  });
+
+  it('brings in an all-day event that runs over several days, including today', () => {
+    const camp = allDay(at(-1), 3);
+    const training = event(at(0, 18));
+    expect(upcoming([camp, training], NOW)).toMatchObject({ next: training, alongside: [camp] });
+  });
+
+  it('leaves an all-day event on another day for later', () => {
+    const training = event(at(0, 18));
+    const tomorrow = allDay(at(1));
+    const { alongside, later, laterTitle } = upcoming([training, tomorrow], NOW);
+    expect(alongside).toEqual([]);
+    expect(later).toEqual([tomorrow]);
+    expect(laterTitle).toBe('Later this week');
+  });
+
+  it('gathers a later day’s events when nothing is left today', () => {
+    const morning = event(at(2, 9), 60);
+    const overlapping = event(at(2, 9, 30), 60);
+    const carnival = allDay(at(2));
+    const { next, alongside } = upcoming([carnival, morning, overlapping], NOW);
+    expect(next).toBe(morning);
+    expect(alongside).toEqual([overlapping, carnival]);
+  });
+
+  it('says "Later today" only when everything below is on today', () => {
+    const now = event(at(0, 11), 30);
+    const tonight = event(at(0, 19));
+    const tomorrow = event(at(1, 9));
+    expect(upcoming([now, tonight], NOW).laterTitle).toBe('Later today');
+    expect(upcoming([now, tonight, tomorrow], NOW).laterTitle).toBe('Later this week');
+  });
+});
+
+describe('upcoming: the club’s day', () => {
+  afterEach(() => setClubTimeZone(null));
+
+  // 00:30 UTC: mid-afternoon on the 18th at Kiritimati (UTC+14), mid-afternoon
+  // on the 17th at Pago Pago (UTC-11). Whatever zone the phone is in.
+  const now = new Date(Date.UTC(2026, 9, 18, 0, 30));
+  const soon = event(new Date(Date.UTC(2026, 9, 18, 1, 0)), 60);
+  // 10:30 UTC: just after midnight at Kiritimati, just before it at Pago Pago.
+  const late = event(new Date(Date.UTC(2026, 9, 18, 10, 30)), 60);
+
+  it.each([
+    ['Pacific/Kiritimati', 'Later this week'],
+    ['Pacific/Pago_Pago', 'Later today'],
+  ])('works out "Later today" on the club’s day in %s', (zone, title) => {
+    setClubTimeZone(zone);
+    expect(upcoming([soon, late], now)).toMatchObject({
+      next: soon,
+      later: [late],
+      laterTitle: title,
+    });
+  });
+});
+
+describe('alongsideNote', () => {
+  const lead = event(at(0, 18), 60);
+  it.each<[string, CalendarEvent, string]>([
+    ['overlapping', event(at(0, 18, 30)), 'Same time'],
+    ['starting together', event(at(0, 18)), 'Same time'],
+    ['starting as it ends', event(at(0, 19)), 'Straight after'],
+    ['all day', allDay(at(0)), 'All day'],
+  ])('%s', (_, other, note) => {
+    expect(alongsideNote(other, [lead])).toBe(note);
+  });
+
+  it('compares with every timed event before it, not only the first', () => {
+    const second = event(at(0, 18, 30), 60); // to 7:30
+    expect(alongsideNote(event(at(0, 19, 15)), [lead, second])).toBe('Same time');
+    expect(alongsideNote(event(at(0, 19, 30)), [lead, second])).toBe('Straight after');
   });
 });
 

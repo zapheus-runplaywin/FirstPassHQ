@@ -24,7 +24,7 @@ import type { ConcernCounts } from '@/lib/concerns';
 import { formatEventTime, formatShortDay } from '@/lib/format';
 import type { PersonalTask } from '@/lib/personal-tasks';
 import type { SessionAction } from '@/lib/session';
-import { laterLabel, needsYouGroups, startTime, todayLabel, whenLabel } from '@/lib/today';
+import { alongsideNote, laterLabel, needsYouGroups, startTime, todayLabel, whenLabel } from '@/lib/today';
 import { todoIcon } from '@/lib/todo-icons';
 import type { Todo } from '@/lib/todos';
 
@@ -103,10 +103,13 @@ export function Greeting({
  */
 export function NextUp({
   event,
+  alongside = [],
   now,
   actions = [],
 }: {
   event: CalendarEvent | null;
+  /** Events on at the same time or straight after it (src/lib/today.ts, upcoming). */
+  alongside?: CalendarEvent[];
   now: Date;
   /** What the member can do about it from here, such as Can't make it (src/lib/session.ts). */
   actions?: SessionAction[];
@@ -139,7 +142,8 @@ export function NextUp({
           backgroundColor: pressed ? theme.backgroundSelected : theme.backgroundElement,
           borderLeftColor: event.color,
         },
-      ]}>
+      ]}
+    >
       <View style={styles.nextUpText}>
         <ThemedText type="smallBold" style={[styles.eyebrow, { color: theme.tint }]}>
           Next up · {dated}
@@ -153,7 +157,12 @@ export function NextUp({
         {event.location ? (
           <View style={styles.place}>
             <Icon name="map-pin" size={14} color={theme.textSecondary} />
-            <ThemedText type="small" themeColor="textSecondary" numberOfLines={1} style={styles.grow}>
+            <ThemedText
+              type="small"
+              themeColor="textSecondary"
+              numberOfLines={1}
+              style={styles.grow}
+            >
               {event.location}
             </ThemedText>
           </View>
@@ -162,26 +171,84 @@ export function NextUp({
       <Icon name="chevron-right" size={20} color={theme.textSecondary} />
     </Pressable>
   );
-  if (actions.length === 0) return card;
+  if (actions.length === 0 && alongside.length === 0) return card;
   return (
     <View style={styles.nextUpWithActions}>
       {card}
-      <View style={styles.nextUpActions} testID="next-up-actions">
-        {actions.map((action) => (
-          <Pressable
-            key={action.key}
-            accessibilityRole="button"
-            onPress={() => router.push(action.href)}
-            style={({ pressed }) => [
-              styles.nextUpAction,
-              { backgroundColor: pressed ? theme.backgroundSelected : theme.backgroundElement },
-            ]}>
-            <Icon name={action.icon} size={14} color={theme.tint} />
-            <ThemedText type="smallBold">{action.title}</ThemedText>
-          </Pressable>
-        ))}
-      </View>
+      {actions.length > 0 ? (
+        <View style={styles.nextUpActions} testID="next-up-actions">
+          {actions.map((action) => (
+            <Pressable
+              key={action.key}
+              accessibilityRole="button"
+              onPress={() => router.push(action.href)}
+              style={({ pressed }) => [
+                styles.nextUpAction,
+                {
+                  backgroundColor: pressed ? theme.backgroundSelected : theme.backgroundElement,
+                },
+              ]}
+            >
+              <Icon name={action.icon} size={14} color={theme.tint} />
+              <ThemedText type="smallBold">{action.title}</ThemedText>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+      {alongside.length > 0 ? (
+        <Card style={styles.list} testID="next-up-alongside">
+          {alongside.map((other, index) => (
+            <EventRow
+              key={other.id}
+              event={other}
+              when={`${alongsideNote(other, [event, ...alongside.slice(0, index)])} · ${formatEventTime(other)}`}
+              divider={index > 0}
+            />
+          ))}
+        </Card>
+      ) : null}
     </View>
+  );
+}
+
+/** One event in a list on Today: its colour, title, when and where. Opens the event. */
+function EventRow({
+  event,
+  when,
+  divider,
+}: {
+  event: CalendarEvent;
+  when: string;
+  divider: boolean;
+}) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${event.title}, ${formatShortDay(event.start)}, ${formatEventTime(event)}${
+        event.location ? `, ${event.location}` : ''
+      }`}
+      onPress={() => router.push({ pathname: '/event/[id]', params: { id: event.id } })}
+      style={({ pressed }) => [
+        styles.eventRow,
+        divider && {
+          borderTopWidth: 1,
+          borderTopColor: theme.backgroundSelected,
+        },
+        pressed && { backgroundColor: theme.backgroundSelected },
+      ]}
+    >
+      <View style={[styles.eventBar, { backgroundColor: event.color }]} />
+      <View style={styles.rowText}>
+        <ThemedText type="smallBold" numberOfLines={2}>
+          {event.title}
+        </ThemedText>
+        <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
+          {event.location ? `${when} · ${event.location}` : when}
+        </ThemedText>
+      </View>
+      <Icon name="chevron-right" size={18} color={theme.textSecondary} />
+    </Pressable>
   );
 }
 
@@ -210,34 +277,9 @@ export function LaterEvents({
       </View>
       {events.length > 0 ? (
         <Card style={styles.list}>
-          {events.map((event, index) => {
-            const when = laterLabel(event, now);
-            return (
-              <Pressable
-                key={event.id}
-                accessibilityRole="button"
-                accessibilityLabel={`${event.title}, ${formatShortDay(event.start)}, ${formatEventTime(
-                  event,
-                )}${event.location ? `, ${event.location}` : ''}`}
-                onPress={() => router.push({ pathname: '/event/[id]', params: { id: event.id } })}
-                style={({ pressed }) => [
-                  styles.eventRow,
-                  index > 0 && { borderTopWidth: 1, borderTopColor: theme.backgroundSelected },
-                  pressed && { backgroundColor: theme.backgroundSelected },
-                ]}>
-                <View style={[styles.eventBar, { backgroundColor: event.color }]} />
-                <View style={styles.rowText}>
-                  <ThemedText type="smallBold" numberOfLines={2}>
-                    {event.title}
-                  </ThemedText>
-                  <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
-                    {event.location ? `${when} · ${event.location}` : when}
-                  </ThemedText>
-                </View>
-                <Icon name="chevron-right" size={18} color={theme.textSecondary} />
-              </Pressable>
-            );
-          })}
+          {events.map((event, index) => (
+            <EventRow key={event.id} event={event} when={laterLabel(event, now)} divider={index > 0} />
+          ))}
         </Card>
       ) : (
         <ThemedText type="small" themeColor="textSecondary">

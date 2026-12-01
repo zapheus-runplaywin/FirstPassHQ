@@ -98,7 +98,7 @@ function Today() {
   }
   // A tablet on its side: the calendar on the left, what needs you on the right.
   const sideBySide = useWideLayout(COLUMNS_MIN_WIDTH);
-  const { next, later, laterTitle } = upcoming(home.events ?? [], now);
+  const { next, alongside, later, laterTitle } = upcoming(home.events ?? [], now);
   // The two things most people do about a session, one tap from Today. Its
   // plan and check-ins are on the session's own page.
   const { approved, isGuardian, ...basics } = useSessionBasics();
@@ -116,7 +116,7 @@ function Today() {
       : [];
 
   const nextUp = club.features.calendar && home.events !== null ? (
-    <NextUp event={next} now={now} actions={nextActions} />
+    <NextUp event={next} alongside={alongside} now={now} actions={nextActions} />
   ) : null;
   const laterEvents =
     club.features.calendar && home.events !== null && next ? (
