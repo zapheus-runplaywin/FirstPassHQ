@@ -147,7 +147,7 @@ describe('the messages list', () => {
     await openList(who);
     expect(screen.getByText('New message')).toBeTruthy();
     expect(screen.getByText('Inbox')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Sent'));
+    await fireEvent.press(screen.getByHintText('Shows only messages you sent'));
     await settle();
     expect(screen.getByText('Bring a water bottle')).toBeTruthy();
     expect(screen.getByText('Read by 9 of 12')).toBeTruthy();
@@ -191,20 +191,42 @@ describe('the messages list', () => {
     expect(screen.getByText('Your inbox is empty')).toBeTruthy();
     expect(
       screen.getByText(
-        'Messages from your coaches, managers, captains and the club arrive here, with your chat groups. Ones you archive are in Archived.',
+        'Messages from your coaches, managers, captains and the club arrive here, with your chat groups and what you send. Ones you archive are in Archived.',
       ),
     ).toBeTruthy();
     // Nothing to search, filter or write in.
     expect(screen.container.queryAll((n) => n.type === 'TextInput')).toHaveLength(0);
   });
 
-  it('says what Sent is for before anything is sent', async () => {
+  it('says what the inbox holds before anything is sent or received', async () => {
     await openScreen('coach', { 'messages/index': MessagesScreen }, '/messages', { message_recipients: [] }, {
       rpcs: { my_sent_messages: [] },
     });
-    await fireEvent.press(screen.getByText('Sent'));
-    await settle();
-    expect(screen.getByText('Nothing sent yet')).toBeTruthy();
+    expect(screen.getByText('Your inbox is empty')).toBeTruthy();
+    expect(screen.getByText(/with your chat groups and what you send/)).toBeTruthy();
+    // Sent is in the Inbox now, not a box of its own.
+    expect(screen.queryByText('Sent')).toBeNull();
+  });
+
+  it('puts what a sender sent in the Inbox, newest first, tagged Sent, with no swipe to archive', async () => {
+    await openList('coach', [
+      inboxRow({ message: { ...MESSAGE, id: 'm-old', body: 'Older news', created_at: '2026-10-15T07:00:00Z' } }),
+      inboxRow({ message: { ...MESSAGE, id: 'm-new', body: 'Newer news', created_at: '2026-10-17T07:00:00Z' } }),
+    ]);
+    const order = screen
+      .getAllByText(/^(Older news|Newer news|Bring a water bottle)$/)
+      .map((n) => [n.props.children].flat().join(''));
+    expect(order).toEqual(['Newer news', 'Bring a water bottle', 'Older news']);
+    let node = screen.getByText('Bring a water bottle');
+    while (node.parent && node.props.accessibilityRole !== 'button') node = node.parent as typeof node;
+    expect(node.props.accessibilityActions ?? []).toEqual([]);
+    // Sent shows only under its chip.
+    await fireEvent.press(screen.getByHintText('Shows only messages you sent'));
+    expect(screen.queryByText('Newer news')).toBeNull();
+    expect(screen.getByText('Bring a water bottle')).toBeTruthy();
+    await fireEvent.press(screen.getByHintText('Shows only messages you got'));
+    expect(screen.queryByText('Bring a water bottle')).toBeNull();
+    expect(screen.getByText('Newer news')).toBeTruthy();
   });
 });
 
@@ -528,7 +550,7 @@ describe('read controls in the inbox', () => {
 
   it('keeps the read controls off the Sent list', async () => {
     await openList('coach');
-    await fireEvent.press(screen.getByText('Sent'));
+    await fireEvent.press(screen.getByHintText('Shows only messages you sent'));
     await settle();
     expect(screen.queryByText('Mark all read')).toBeNull();
     expect(screen.queryByText('Swipe left for More and Archive, or further to archive at once.')).toBeNull();
@@ -597,17 +619,17 @@ describe('finding a message', () => {
     expect(rpcNames()).toHaveLength(rpcs);
   });
 
-  it('starts the search again in each box, and searches Sent and Archived too', async () => {
+  it('starts the search again in each box, and searches what was sent and Archived too', async () => {
     await openList('coach', [...NEWS, ARCHIVED_ROW('msg-5', 'Kit order closed')]);
-    await fireEvent.changeText(search(), 'bus');
-    await fireEvent.press(screen.getByText('Sent'));
-    await settle();
-    expect(screen.getByLabelText('Search sent messages').props.value).toBe('');
-    await fireEvent.changeText(screen.getByLabelText('Search sent messages'), 'cones');
+    await fireEvent.changeText(search(), 'water bottle');
+    // What the member sent is found in the Inbox.
+    expect(screen.getByText('Bring a water bottle')).toBeTruthy();
+    await fireEvent.changeText(search(), 'cones');
     expect(screen.queryByText('Bring a water bottle')).toBeNull();
     expect(screen.getByText('Nothing found')).toBeTruthy();
     await fireEvent.press(screen.getByText('Archived'));
     await settle();
+    expect(screen.getByLabelText('Search archived messages').props.value).toBe('');
     await fireEvent.changeText(screen.getByLabelText('Search archived messages'), 'kit');
     expect(screen.getByText('Kit order closed')).toBeTruthy();
   });
@@ -752,8 +774,6 @@ describe('finding a message', () => {
         my_sent_messages: [SENT[0], { ...SENT[0], id: 'msg-all', body: 'All read', read_count: 12 }],
       },
     });
-    await fireEvent.press(screen.getByText('Sent'));
-    await settle();
     expect(toneOf(screen.getByText('Read by 12 of 12'))).toBe('done');
     expect(toneOf(screen.getByText('Read by 9 of 12'))).toBe('plain');
   });
@@ -800,9 +820,9 @@ describe('the New message button', () => {
     }
   });
 
-  it('stays on Sent and Archived', async () => {
+  it('stays on Archived and the Inbox', async () => {
     await openList('coach');
-    for (const box of ['Sent', 'Archived', 'Inbox']) {
+    for (const box of ['Archived', 'Inbox']) {
       await fireEvent.press(screen.getByText(box));
       await settle();
       expect(screen.getByText('New message')).toBeTruthy();
@@ -958,7 +978,7 @@ describe('archiving messages', () => {
 
   it('offers no archive on Sent', async () => {
     await openList('coach');
-    await fireEvent.press(screen.getByText('Sent'));
+    await fireEvent.press(screen.getByHintText('Shows only messages you sent'));
     await settle();
     expect(screen.getByText('Bring a water bottle')).toBeTruthy();
     let node = screen.getByText('Bring a water bottle');
@@ -1214,7 +1234,6 @@ describe('the messages list on a tablet', () => {
 
   it('opens a message its sender sent beside the list, with who has read it', async () => {
     await open('coach');
-    await tap('Sent');
     await tap('Bring a water bottle');
     expect(push).not.toHaveBeenCalled();
     expect(beside().getByText('Read by 1 of 2')).toBeTruthy();
@@ -1224,7 +1243,7 @@ describe('the messages list on a tablet', () => {
   it('keeps the open message while another box is looked at, until it is closed', async () => {
     await open('coach');
     await tap('Training moves to 6pm on Thursday');
-    await tap('Sent');
+    await tap('Archived');
     expect(beside().getByText('Training moves to 6pm on Thursday')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText(/^Close /));
     await settle();

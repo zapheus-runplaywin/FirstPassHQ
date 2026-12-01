@@ -32,10 +32,12 @@ import { formatSentAt } from '@/lib/format';
 import { useReloadUnread } from '@/lib/home';
 import {
   filterRows,
+  isPinned,
   type InboxKind,
   type InboxRow,
   inboxRows,
   inboxUnread,
+  rowKind,
   rowNeedsAnswer,
   rowTitle,
   rowUnread,
@@ -44,9 +46,7 @@ import {
   daySections,
   guardianCopyShort,
   type InboxFilter,
-  matchesSearch,
   MESSAGES_PAGE,
-  sentSearchTexts,
 } from '@/lib/message-list';
 import { questionTag, questionTagTone } from '@/lib/message-questions';
 import {
@@ -70,15 +70,18 @@ import { hasRole } from '@/lib/roles';
 import type { InboxMessage, MessageAudience, SentMessage } from '@/lib/types';
 
 /**
- * Messages, laid out as a mail app: Inbox, Sent and Archived across the top
- * with the Inbox's unread count, a search box, quick filters, and the
- * member's messages and chat groups together under day headings, newest
- * first (Matt, 1 December 2026: "Do the group messages need to be outside of
- * the inbox?"). A New button floats at the foot for those who can send.
+ * Messages, laid out as a chat app: Inbox and Archived across the top with
+ * the Inbox's unread count, a search box, quick filters, and the member's
+ * messages, chat groups and the messages they sent together under day
+ * headings, newest first, with pinned groups at the top (Matt, 1 December
+ * 2026: "Do the group messages need to be outside of the inbox?", then
+ * "2 and 3 are also good ideas"). A New button floats at the foot for those
+ * who can send.
  *
  * Each row swipes left to show More and Archive, as in WhatsApp and Mail
  * (Matt: "Rather than long press use the swipe convention like WhatsApp").
- * More marks it read or unread, and mutes a group's notifications.
+ * More marks it read or unread, and pins or mutes a group. What the member
+ * sent has no copy to archive, so it doesn't swipe.
  *
  * Messages are still one way. Nobody gets a reply box, a way to message one
  * person, or a picture: the circle beside a sender holds their initials and
@@ -96,6 +99,10 @@ export default function MessagesScreen() {
   const [box, setBox] = useState<MessageBox>('inbox');
   const [groups, setGroups] = useState<ChatGroup[] | null>(null);
   const [muted, setMuted] = useState<ReadonlySet<string>>(new Set());
+  // Pinned groups' ids, first pinned first.
+  const [pinned, setPinned] = useState<string[]>([]);
+  // Why a pin or a mute didn't save, shown over the list.
+  const [notice, setNotice] = useState<string | null>(null);
   const [inbox, setInbox] = useState<InboxMessage[] | null>(null);
   const [archived, setArchived] = useState<InboxMessage[] | null>(null);
   const [sent, setSent] = useState<SentMessage[] | null>(null);
@@ -124,7 +131,8 @@ export default function MessagesScreen() {
         .select(`${RECIPIENT_COLUMNS}, message:messages (${MESSAGE_COLUMNS})`)
         .eq('profile_id', userId)
         .is('chat_group_id', null);
-    const [inboxResult, archivedResult, sentResult, groupsResult, mutedResult] = await Promise.all([
+    const [inboxResult, archivedResult, sentResult, groupsResult, mutedResult, pinnedResult] =
+      await Promise.all([
       copies().is('archived_at', null).order('created_at', { ascending: false }).limit(inboxLimit),
       copies()
         .not('archived_at', 'is', null)
@@ -133,6 +141,7 @@ export default function MessagesScreen() {
       canSend ? supabase.rpc('my_sent_messages') : Promise.resolve({ data: [] }),
       groupsOn ? supabase.rpc('my_chat_groups') : Promise.resolve({ data: [] }),
       groupsOn ? supabase.rpc('my_muted_chat_groups') : Promise.resolve({ data: [] }),
+      groupsOn ? supabase.rpc('my_pinned_chat_groups') : Promise.resolve({ data: [] }),
     ]);
     const rows = (data: unknown) => (data as InboxMessage[] | null) ?? [];
     // A message the member can no longer read (for example a club message to a
@@ -147,9 +156,9 @@ export default function MessagesScreen() {
     });
     setSent((sentResult.data as SentMessage[] | null) ?? []);
     setGroups((groupsResult.data as ChatGroup[] | null) ?? []);
-    setMuted(
-      new Set(((mutedResult.data as { group_id: string }[] | null) ?? []).map((m) => m.group_id)),
-    );
+    const ids = (data: unknown) => ((data as { group_id: string }[] | null) ?? []).map((m) => m.group_id);
+    setMuted(new Set(ids(mutedResult.data)));
+    setPinned(ids(pinnedResult.data));
   }, [userId, canSend, groupsOn, inboxLimit, archivedLimit]);
 
   useFocusEffect(
@@ -184,7 +193,8 @@ export default function MessagesScreen() {
       reloadUnread();
       return;
     }
-    if (!inbox || !archived) return;
+    // What the member sent has no copy of theirs to archive.
+    if (row.type === 'sent' || !inbox || !archived) return;
     const messageId = row.copy.message.id;
     const moved = moveBetween(inbox, archived, messageId, (c) => archivedCopy(c));
     setInbox(moved.from);
@@ -201,7 +211,7 @@ export default function MessagesScreen() {
       await supabase.rpc('set_chat_group_hidden', { p_group_id: row.group.id, p_hidden: false });
       return;
     }
-    if (!inbox || !archived) return;
+    if (row.type === 'sent' || !inbox || !archived) return;
     const messageId = row.copy.message.id;
     const moved = moveBetween(archived, inbox, messageId, movedToInbox);
     setArchived(moved.from);
@@ -214,7 +224,7 @@ export default function MessagesScreen() {
     if (row.type === 'group') {
       changeGroup(row.group.id, (g) => ({ ...g, unread_count: read ? 0 : Math.max(1, g.unread_count) }));
       await supabase.rpc('set_chat_group_inbox_read', { p_group_id: row.group.id, p_read: read });
-    } else {
+    } else if (row.type === 'message') {
       changeCopy(row.copy.message.id, (c) => ({ ...c, unread: !read }));
       await supabase.rpc('set_message_inbox_read', {
         p_message_id: row.copy.message.id,
@@ -227,13 +237,29 @@ export default function MessagesScreen() {
 
   // Mutes a group's notifications for the member alone. It stays in the Inbox.
   async function setGroupMuted(groupId: string, mute: boolean) {
-    setMuted((now) => {
-      const next = new Set(now);
-      if (mute) next.add(groupId);
-      else next.delete(groupId);
-      return next;
-    });
-    await supabase.rpc('set_chat_group_muted', { p_group_id: groupId, p_muted: mute });
+    setNotice(null);
+    const was = muted;
+    const next = new Set(muted);
+    if (mute) next.add(groupId);
+    else next.delete(groupId);
+    setMuted(next);
+    const { error } = await supabase.rpc('set_chat_group_muted', { p_group_id: groupId, p_muted: mute });
+    if (error) {
+      setMuted(was);
+      setNotice(error.message);
+    }
+  }
+
+  // Pins a group to the top of the member's own Inbox, or unpins it.
+  async function setGroupPinned(groupId: string, pin: boolean) {
+    setNotice(null);
+    const was = pinned;
+    setPinned(pin ? [...pinned.filter((id) => id !== groupId), groupId] : pinned.filter((id) => id !== groupId));
+    const { error } = await supabase.rpc('set_chat_group_pinned', { p_group_id: groupId, p_pinned: pin });
+    if (error) {
+      setPinned(was);
+      setNotice(error.message);
+    }
   }
 
   async function onRefresh() {
@@ -251,8 +277,7 @@ export default function MessagesScreen() {
   const open = (row: InboxRow) =>
     row.type === 'group'
       ? router.push({ pathname: '/messages/group/[id]', params: { id: row.group.id } })
-      : detail.open({ id: row.copy.message.id });
-  const openSent = (id: string) => detail.open({ id });
+      : detail.open({ id: row.type === 'sent' ? row.sent.id : row.copy.message.id });
 
   const canMakeGroups = isAdmin && groupsOn;
   const composing = canSend || canMakeGroups;
@@ -261,13 +286,17 @@ export default function MessagesScreen() {
 
   const allGroups = groups ?? [];
   const inboxList =
-    inbox === null || groups === null
+    inbox === null || groups === null || sent === null
       ? null
-      : inboxRows(inbox, allGroups.filter((g) => !g.hidden), muted);
+      : inboxRows(
+          inbox,
+          allGroups.filter((g) => !g.hidden),
+          { muted, pinned, sent },
+        );
   const archivedList =
     archived === null || groups === null
       ? null
-      : inboxRows(archived, allGroups.filter((g) => g.hidden), muted);
+      : inboxRows(archived, allGroups.filter((g) => g.hidden), { muted });
 
   // What More offers on a row.
   function menuItems(row: InboxRow): RowMenuItem[] {
@@ -279,6 +308,9 @@ export default function MessagesScreen() {
     ];
     if (row.type === 'group') {
       items.push(
+        row.pinned
+          ? { label: 'Unpin', icon: 'map-pin', onPress: () => setGroupPinned(row.group.id, false) }
+          : { label: 'Pin to the top', icon: 'map-pin', onPress: () => setGroupPinned(row.group.id, true) },
         row.muted
           ? {
               label: 'Unmute notifications',
@@ -319,7 +351,7 @@ export default function MessagesScreen() {
         ) : undefined
       }>
       <Segments
-        options={messageBoxes(canSend, inboxUnread(inbox ?? [], allGroups))}
+        options={messageBoxes(inboxUnread(inbox ?? [], allGroups))}
         selected={box}
         onSelect={(next) => {
           setBox(next);
@@ -345,10 +377,23 @@ export default function MessagesScreen() {
         </View>
       ) : null}
 
+      {notice ? (
+        <View style={[styles.undo, { backgroundColor: theme.backgroundElement }]}>
+          <Icon name="info" size={16} color={theme.textSecondary} />
+          <ThemedText type="small" style={styles.grow}>
+            {notice}
+          </ThemedText>
+          <Pressable accessibilityRole="button" onPress={() => setNotice(null)} hitSlop={8}>
+            <ThemedText type="smallBold" style={{ color: theme.tint }}>
+              OK
+            </ThemedText>
+          </Pressable>
+        </View>
+      ) : null}
+
       {box === 'inbox' ? (
         <Inbox
           rows={inboxList}
-          hasGroups={groupsOn && allGroups.length > 0}
           query={query}
           onQuery={setQuery}
           onMarkAllRead={markAllRead}
@@ -359,7 +404,7 @@ export default function MessagesScreen() {
           chosenId={chosenId}
           onOpen={open}
         />
-      ) : box === 'archived' ? (
+      ) : (
         <Archived
           rows={archivedList}
           query={query}
@@ -369,14 +414,6 @@ export default function MessagesScreen() {
           onOlder={() => setArchivedLimit((limit) => limit + MESSAGES_PAGE)}
           chosenId={chosenId}
           onOpen={open}
-        />
-      ) : (
-        <Sent
-          messages={sent}
-          query={query}
-          onQuery={setQuery}
-          chosenId={chosenId}
-          onOpen={openSent}
         />
       )}
       {/* Room for New to float over, so it never covers the last row. */}
@@ -452,14 +489,22 @@ function FootNote({ children }: { children: string }) {
 }
 
 const KINDS: { value: InboxKind; label: string; hint: string }[] = [
-  { value: 'all', label: 'All', hint: 'Shows messages and groups' },
-  { value: 'messages', label: 'Messages', hint: 'Shows only messages' },
+  { value: 'all', label: 'All', hint: 'Shows everything' },
+  { value: 'messages', label: 'Messages', hint: 'Shows only messages you got' },
   { value: 'groups', label: 'Groups', hint: 'Shows only chat groups' },
+  { value: 'sent', label: 'Sent', hint: 'Shows only messages you sent' },
 ];
+
+/** What an empty chip says. */
+const NOTHING: Record<InboxKind, string> = {
+  all: 'Nothing here.',
+  messages: 'No messages here.',
+  groups: 'No groups here.',
+  sent: 'Nothing sent yet. Messages you send show here, with how many people have read each one.',
+};
 
 function Inbox({
   rows,
-  hasGroups,
   query,
   onQuery,
   onMarkAllRead,
@@ -471,8 +516,6 @@ function Inbox({
   onOpen,
 }: {
   rows: InboxRow[] | null;
-  /** Whether to offer All, Messages and Groups: only while the member has groups. */
-  hasGroups: boolean;
   onMarkAllRead: () => void;
   onArchive: (row: InboxRow) => void;
   onMore: (row: InboxRow) => void;
@@ -488,11 +531,16 @@ function Inbox({
       <EmptyState
         icon="inbox"
         title="Your inbox is empty"
-        text="Messages from your coaches, managers, captains and the club arrive here, with your chat groups. Ones you archive are in Archived."
+        text="Messages from your coaches, managers, captains and the club arrive here, with your chat groups and what you send. Ones you archive are in Archived."
       />
     );
   }
-  const shownKind: InboxKind = hasGroups ? kind : 'all';
+  // The chips show only for the kinds the member has, and only when there's more than one.
+  const kinds = KINDS.filter(
+    (k) => k.value === 'all' || rows.some((row) => rowKind(row) === k.value),
+  );
+  const chips = kinds.length > 2 ? kinds : [];
+  const shownKind: InboxKind = chips.some((k) => k.value === kind) ? kind : 'all';
   const ofKind = filterRows(rows, shownKind, 'all');
   const unreadCount = ofKind.filter((r) => rowUnread(r) > 0).length;
   const toAnswerCount = ofKind.filter(rowNeedsAnswer).length;
@@ -507,9 +555,9 @@ function Inbox({
   return (
     <View style={styles.list}>
       <SearchField label="Search messages" value={query} onChangeText={onQuery} />
-      {hasGroups ? (
+      {chips.length ? (
         <View style={styles.filters}>
-          {KINDS.map((k) => (
+          {chips.map((k) => (
             <FilterChip
               key={k.value}
               label={k.label}
@@ -555,21 +603,26 @@ function Inbox({
           <NothingFound query={query} onQuery={onQuery} />
         ) : (
           <ThemedText type="small" themeColor="textSecondary">
-            {shownKind === 'groups' ? 'No groups here.' : 'No messages here.'}
+            {NOTHING[shownKind]}
           </ThemedText>
         )
       ) : (
-        daySections(shown, (row) => row.at ?? '').map((section) => (
+        sections(shown).map((section) => (
           <View key={section.title} style={styles.list}>
             {section.title ? <ListHeading>{section.title}</ListHeading> : null}
             {section.items.map((row) => (
               <InboxRowView
                 key={row.key}
                 row={row}
-                actions={[
-                  { label: 'More', icon: 'more-horizontal', tone: 'more', onPress: () => onMore(row) },
-                  { label: 'Archive', icon: 'archive', tone: 'archive', onPress: () => onArchive(row) },
-                ]}
+                actions={
+                  // What the member sent has no copy of theirs to archive.
+                  row.type === 'sent'
+                    ? []
+                    : [
+                        { label: 'More', icon: 'more-horizontal', tone: 'more', onPress: () => onMore(row) },
+                        { label: 'Archive', icon: 'archive', tone: 'archive', onPress: () => onArchive(row) },
+                      ]
+                }
                 chosenId={chosenId}
                 onOpen={onOpen}
               />
@@ -578,9 +631,24 @@ function Inbox({
         ))
       )}
       <OlderMessages hasOlder={hasOlder} onOlder={onOlder} />
-      <FootNote>Swipe left for More and Archive, or further to archive at once.</FootNote>
+      {shownKind === 'sent' ? null : (
+        <FootNote>Swipe left for More and Archive, or further to archive at once.</FootNote>
+      )}
     </View>
   );
+}
+
+/** Pinned groups under their own heading, then the rest under day headings. */
+function sections(rows: InboxRow[]) {
+  const pinnedRows = rows.filter(isPinned);
+  const rest = daySections(
+    rows.filter((row) => !isPinned(row)),
+    (row) => row.at ?? '',
+  );
+  if (!pinnedRows.length) return rest;
+  // With pinned groups above, the rest always gets a heading, so the two parts read apart.
+  const named = rest.length === 1 && !rest[0].title ? [{ ...rest[0], title: 'Everything else' }] : rest;
+  return [{ title: 'Pinned', items: pinnedRows }, ...named.filter((s) => s.items.length)];
 }
 
 function Archived({
@@ -648,6 +716,15 @@ function InboxRowView({
   chosenId,
   onOpen,
 }: { row: InboxRow; actions: SwipeRowAction[] } & Opening) {
+  if (row.type === 'sent') {
+    return (
+      <SentCard
+        message={row.sent}
+        selected={chosenId === null ? undefined : row.sent.id === chosenId}
+        onPress={() => onOpen(row)}
+      />
+    );
+  }
   return (
     <SwipeRow actions={actions}>
       {(swallowTap) => {
@@ -656,10 +733,16 @@ function InboxRowView({
         };
         const cardActions = actions.map((a) => ({ label: a.label, onPress: a.onPress }));
         return row.type === 'group' ? (
-          <GroupCard group={row.group} muted={row.muted} actions={cardActions} onPress={press} />
-        ) : (
+          <GroupCard
+            group={row.group}
+            muted={row.muted}
+            pinned={row.pinned}
+            actions={cardActions}
+            onPress={press}
+          />
+        ) : row.type === 'message' ? (
           <MessageCard copy={row.copy} actions={cardActions} chosenId={chosenId} onPress={press} />
-        );
+        ) : null;
       }}
     </SwipeRow>
   );
@@ -736,66 +819,50 @@ function audienceIcon(audience: MessageAudience): IconName {
   return audience === 'club' ? 'home' : audience === 'role' ? 'user-check' : 'users';
 }
 
-function Sent({
-  messages,
-  query,
-  onQuery,
-  chosenId,
-  onOpen,
+/** A message the member sent: who it went to, what it said, and how many have read it. */
+function SentCard({
+  message,
+  selected,
+  onPress,
 }: {
-  messages: SentMessage[] | null;
-  chosenId: string | null;
-  onOpen: (messageId: string) => void;
-} & Searching) {
-  if (messages === null) return null;
-  if (messages.length === 0) {
-    return (
-      <EmptyState
-        icon="send"
-        title="Nothing sent yet"
-        text="Messages you send show here, with how many people have read each one."
-      />
-    );
-  }
-  const shown = messages.filter((message) => matchesSearch(sentSearchTexts(message), query));
+  message: SentMessage;
+  selected: boolean | undefined;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  const allRead = message.recipient_count > 0 && message.read_count >= message.recipient_count;
   return (
-    <View style={styles.list}>
-      <SearchField label="Search sent messages" value={query} onChangeText={onQuery} />
-      {shown.length === 0 ? <NothingFound query={query} onQuery={onQuery} /> : null}
-      {shown.map((message) => {
-        const allRead = message.recipient_count > 0 && message.read_count >= message.recipient_count;
-        return (
-          <PressableCard
-            key={message.id}
-            onPress={() => onOpen(message.id)}
-            selected={chosenId === null ? undefined : message.id === chosenId}>
-            <View style={styles.cardRow}>
-              <Monogram icon={audienceIcon(message.audience)} />
-              <View style={styles.cardText}>
-                <View style={styles.row}>
-                  <ThemedText type="smallBold" style={styles.grow} numberOfLines={1}>
-                    {audienceLabel(message.audience, message.audience_role, message.audience_label)}
-                  </ThemedText>
-                  <ThemedText type="small" themeColor="textSecondary">
-                    {formatSentAt(new Date(message.created_at))}
-                  </ThemedText>
-                </View>
-                <ThemedText type="small" numberOfLines={2}>
-                  {message.body}
-                </ThemedText>
-                <View style={styles.readLine}>
-                  <ReadBar read={message.read_count} of={message.recipient_count} />
-                  <StatusLine
-                    text={`Read by ${message.read_count} of ${message.recipient_count}`}
-                    tone={allRead ? 'done' : 'quiet'}
-                  />
-                </View>
-              </View>
-            </View>
-          </PressableCard>
-        );
-      })}
-    </View>
+    <PressableCard onPress={onPress} selected={selected}>
+      <View style={styles.cardRow}>
+        <Monogram icon={audienceIcon(message.audience)} />
+        <View style={styles.cardText}>
+          <View style={styles.row}>
+            <ThemedText type="smallBold" style={styles.grow} numberOfLines={1}>
+              {audienceLabel(message.audience, message.audience_role, message.audience_label)}
+            </ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              {formatSentAt(new Date(message.created_at))}
+            </ThemedText>
+          </View>
+          <ThemedText type="small" numberOfLines={2}>
+            {message.body}
+          </ThemedText>
+          <View style={styles.readLine}>
+            <ReadBar read={message.read_count} of={message.recipient_count} />
+            <StatusLine
+              text={`Read by ${message.read_count} of ${message.recipient_count}`}
+              tone={allRead ? 'done' : 'quiet'}
+            />
+          </View>
+          <View style={styles.tag}>
+            <Icon name="send" size={12} color={theme.textSecondary} />
+            <ThemedText type="small" themeColor="textSecondary">
+              Sent
+            </ThemedText>
+          </View>
+        </View>
+      </View>
+    </PressableCard>
   );
 }
 
@@ -803,11 +870,13 @@ function Sent({
 function GroupCard({
   group,
   muted,
+  pinned,
   actions,
   onPress,
 }: {
   group: ChatGroup;
   muted: boolean;
+  pinned: boolean;
   actions: { label: string; onPress: () => void }[];
   onPress: () => void;
 }) {
@@ -822,6 +891,11 @@ function GroupCard({
             <ThemedText type={isNew ? 'smallBold' : 'small'} style={styles.grow} numberOfLines={1}>
               {group.name}
             </ThemedText>
+            {pinned ? (
+              <View accessible accessibilityLabel="Pinned" testID="pinned">
+                <Icon name="map-pin" size={14} color={theme.textSecondary} />
+              </View>
+            ) : null}
             {muted ? (
               <View accessible accessibilityLabel="Muted" testID="muted">
                 <Icon name="bell-off" size={14} color={theme.textSecondary} />

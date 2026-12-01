@@ -7,6 +7,7 @@ import type { ChatGroup } from '@/lib/chat-groups';
 import {
   filterRows,
   inboxRows,
+  isPinned,
   inboxUnread,
   rowNeedsAnswer,
   rowTitle,
@@ -76,7 +77,7 @@ describe('inboxRows', () => {
   });
 
   it('marks the groups the member muted', () => {
-    const rows = inboxRows([], [group('a', null), group('b', null)], new Set(['b']));
+    const rows = inboxRows([], [group('a', null), group('b', null)], { muted: new Set(['b']) });
     expect(rows.map((r) => r.type === 'group' && r.muted)).toEqual([false, true]);
   });
 
@@ -86,6 +87,50 @@ describe('inboxRows', () => {
       [group('Staff', '2026-11-21T00:00:00Z')],
     );
     expect(rows.map(rowTitle)).toEqual(['Staff', 'Casey Coach', 'Club']);
+  });
+});
+
+describe('pinned groups and what was sent', () => {
+  const sent = {
+    id: 's1',
+    body: 'Bring a water bottle',
+    audience: 'group' as const,
+    audience_role: null,
+    audience_label: 'Open A',
+    created_at: '2026-11-21T12:00:00Z',
+    recipient_count: 12,
+    read_count: 9,
+  };
+
+  it('puts pinned groups first, in the order they were pinned, however old', () => {
+    const rows = inboxRows(
+      [copy('m', '2026-11-25T00:00:00Z')],
+      [group('old', '2026-11-01T00:00:00Z'), group('empty', null), group('new', '2026-11-24T00:00:00Z')],
+      { pinned: ['empty', 'old'] },
+    );
+    expect(keys(rows)).toEqual(['g:empty', 'g:old', 'm:m', 'g:new']);
+    expect(rows.filter(isPinned).length).toBe(2);
+  });
+
+  it('puts what the member sent among the rest, by date, as never unread', () => {
+    const rows = inboxRows(
+      [copy('m', '2026-11-22T00:00:00Z')],
+      [group('g', '2026-11-20T00:00:00Z')],
+      { sent: [sent] },
+    );
+    expect(keys(rows)).toEqual(['m:m', 's:s1', 'g:g']);
+    expect(rowTitle(rows[1])).toBe('You');
+    expect(rowUnread(rows[1])).toBe(0);
+    expect(rowNeedsAnswer(rows[1])).toBe(false);
+  });
+
+  it('shows what was sent only under All and Sent, and finds it by its words or who it went to', () => {
+    const rows = inboxRows([copy('m', '2026-11-22T00:00:00Z')], [], { sent: [sent] });
+    expect(keys(filterRows(rows, 'sent', 'all'))).toEqual(['s:s1']);
+    expect(keys(filterRows(rows, 'messages', 'all'))).toEqual(['m:m']);
+    expect(keys(filterRows(rows, 'all', 'unread'))).toEqual([]);
+    expect(keys(filterRows(rows, 'all', 'all', 'water'))).toEqual(['s:s1']);
+    expect(keys(filterRows(rows, 'all', 'all', 'open a'))).toEqual(['s:s1']);
   });
 });
 
@@ -112,7 +157,7 @@ describe('unread', () => {
   });
 
   it('still counts a muted group’s posts: muting stops only notifications', () => {
-    const [g] = inboxRows([], [group('g', null, { unread_count: 2 })], new Set(['g']));
+    const [g] = inboxRows([], [group('g', null, { unread_count: 2 })], { muted: new Set(['g']) });
     expect(rowUnread(g)).toBe(2);
   });
 });

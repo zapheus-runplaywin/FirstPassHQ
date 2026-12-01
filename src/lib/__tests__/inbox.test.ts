@@ -53,26 +53,15 @@ describe('isUnread', () => {
 });
 
 describe('messageBoxes', () => {
-  it('gives senders Inbox, Sent and Archived, in that order', () => {
-    expect(messageBoxes(true).map((b) => b.label)).toEqual(['Inbox', 'Sent', 'Archived']);
+  it('gives everyone Inbox and Archived: chat groups and Sent are in the Inbox', () => {
+    expect(messageBoxes().map((b) => b.value)).toEqual(['inbox', 'archived']);
+    expect(messageBoxes().map((b) => b.label)).toEqual(['Inbox', 'Archived']);
   });
 
-  it('gives everyone else Inbox and Archived, with no Sent', () => {
-    expect(messageBoxes(false).map((b) => b.value)).toEqual(['inbox', 'archived']);
-  });
-
-  it('has no Groups box: chat groups are in the Inbox', () => {
-    expect(messageBoxes(true, 4).map((b) => b.value)).toEqual(['inbox', 'sent', 'archived']);
-  });
-
-  it('carries the Inbox’s unread count, and none for Sent or Archived', () => {
-    const boxes = messageBoxes(true, 5);
-    const count = (value: string) => boxes.find((b) => b.value === value)?.count;
-    expect(count('inbox')).toBe(5);
-    expect(count('sent')).toBeUndefined();
-    expect(count('archived')).toBeUndefined();
-    // The names stay plain: the count is drawn as a badge beside them.
-    expect(boxes.map((b) => b.label)).toEqual(['Inbox', 'Sent', 'Archived']);
+  it('carries the Inbox’s unread count, and none for Archived', () => {
+    const boxes = messageBoxes(5);
+    expect(boxes.find((b) => b.value === 'inbox')?.count).toBe(5);
+    expect(boxes.find((b) => b.value === 'archived')?.count).toBeUndefined();
   });
 });
 

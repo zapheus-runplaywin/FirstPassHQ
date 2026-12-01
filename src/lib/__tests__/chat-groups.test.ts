@@ -14,33 +14,12 @@ import {
   TEAM_ROLES,
   under18Note,
   useChatGroupsOn,
-  type ChatGroup,
   type ChatPost,
 } from '@/lib/chat-groups';
 import { useFeature } from '@/lib/club';
 import { hiddenNote } from '@/lib/inbox';
 
 jest.mock('@/lib/club', () => ({ useFeature: jest.fn() }));
-
-function group(id: string, extra: Partial<ChatGroup> = {}): ChatGroup {
-  return {
-    id,
-    kind: 'custom',
-    name: id,
-    team_id: null,
-    is_member: true,
-    can_post: true,
-    read_only_reason: null,
-    can_remove: false,
-    member_count: 3,
-    hidden: false,
-    unread_count: 0,
-    last_post_at: null,
-    last_post: null,
-    last_sender: null,
-    ...extra,
-  };
-}
 
 describe('readOnlyNote', () => {
   it('explains each reason a member can’t post', () => {

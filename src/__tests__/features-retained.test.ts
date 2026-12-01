@@ -80,8 +80,10 @@ describe('everything the app had before the redesign is still in it', () => {
     // 370 before; admin_team_games left with the admin view of team goals (Matt, 27 November 2026).
     // admin_assessment_criteria and admin_save_assessment_criteria gave way to criteria sets
     // (admin_criteria_sets and admin_save_criteria_set, 27 November 2026); the database keeps
-    // them for an app that hasn't updated.
-    expect(before.databaseFunctions).toHaveLength(367);
+    // them for an app that hasn't updated. mark_all_messages_read gave way to mark_inbox_read,
+    // which marks chat groups read too now they're in the Inbox (1 December 2026); Mark all read
+    // stays, and the database keeps the old function for an app that hasn't updated.
+    expect(before.databaseFunctions).toHaveLength(366);
     expect(before.tables).toHaveLength(34);
     expect(before.edgeFunctions).toHaveLength(3);
   });

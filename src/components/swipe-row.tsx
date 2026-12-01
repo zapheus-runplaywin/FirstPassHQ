@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { Animated, PanResponder, Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/icon';
@@ -50,36 +50,42 @@ export function SwipeRow({
   const width = actions.length * SWIPE_BUTTON_WIDTH;
   const last = actions[actions.length - 1];
 
-  const [state] = useState(() => ({
-    open: false,
-    moved: false,
-    width,
-    full: () => {},
-  }));
-  state.width = width;
-  state.full = () => last?.onPress();
-
-  const [{ responder, settle }] = useState(() => {
-    const letGo = () => setTimeout(() => (state.moved = false), 300);
+  const [{ responder, settle, swallowTap, update }] = useState(() => {
+    // Kept across drags, and read only when the row is touched.
+    const live = { current: { open: false, moved: false, width, full: () => {} } };
+    const letGo = () => setTimeout(() => (live.current.moved = false), 300);
     const settleTo = (to: 'full' | 'open' | 'closed') => {
-      state.open = to === 'open';
+      live.current.open = to === 'open';
       setShown(to === 'open');
       if (to === 'full') {
         Animated.timing(x, { toValue: -600, duration: 150, useNativeDriver: false }).start(() => {
-          state.full();
+          live.current.full();
           x.setValue(0);
         });
         return;
       }
       Animated.spring(x, {
-        toValue: to === 'open' ? -state.width : 0,
+        toValue: to === 'open' ? -live.current.width : 0,
         useNativeDriver: false,
         bounciness: 0,
       }).start();
     };
-    const from = () => (state.open ? -state.width : 0);
+    const from = () => (live.current.open ? -live.current.width : 0);
     return {
       settle: settleTo,
+      update: (nextWidth: number, full: () => void) => {
+        live.current.width = nextWidth;
+        live.current.full = full;
+      },
+      // True when a tap closed the open row or was the release of a swipe.
+      swallowTap: () => {
+        if (live.current.moved) return true;
+        if (live.current.open) {
+          settleTo('closed');
+          return true;
+        }
+        return false;
+      },
       responder: PanResponder.create({
         // Only a sideways drag swipes; an up-and-down one scrolls the list.
         // Taken in the capture phase, so the row under the finger isn't
@@ -88,31 +94,27 @@ export function SwipeRow({
           Math.abs(g.dx) > 10 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
         onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: () => {
-          state.moved = true;
+          live.current.moved = true;
         },
         onPanResponderMove: (_e, g) => {
           x.setValue(Math.min(0, from() + g.dx));
         },
         onPanResponderRelease: (_e, g) => {
-          settleTo(swipeSettle(from() + g.dx, g.vx, state.width / SWIPE_BUTTON_WIDTH));
+          settleTo(swipeSettle(from() + g.dx, g.vx, live.current.width / SWIPE_BUTTON_WIDTH));
           letGo();
         },
         onPanResponderTerminate: () => {
-          settleTo(state.open ? 'open' : 'closed');
+          settleTo(live.current.open ? 'open' : 'closed');
           letGo();
         },
       }),
     };
   });
 
-  function swallowTap() {
-    if (state.moved) return true;
-    if (state.open) {
-      settle('closed');
-      return true;
-    }
-    return false;
-  }
+  // The row's width and last button can change between renders.
+  useEffect(() => {
+    update(width, () => last?.onPress());
+  });
 
   // The buttons show only as the row slides away from them.
   const buttonsOpacity = x.interpolate({

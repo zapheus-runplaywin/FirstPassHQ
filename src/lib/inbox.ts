@@ -21,20 +21,16 @@ export function hiddenNote(message: Pick<Message, 'removed_at' | 'removed_by_nam
 }
 
 /**
- * The boxes across the top of Messages: Inbox (messages and chat groups
- * together), Sent and Archived. Sent shows only for members who can send.
- * Chat groups used to have a box of their own (Matt, 1 December 2026: "Do the
- * group messages need to be outside of the inbox?").
+ * The boxes across the top of Messages: Inbox (messages, chat groups and what
+ * the member sent, together) and Archived. Chat groups and Sent used to have
+ * boxes of their own (Matt, 1 December 2026: "Do the group messages need to
+ * be outside of the inbox?", then "2 and 3 are also good ideas").
  */
-export type MessageBox = 'inbox' | 'sent' | 'archived';
+export type MessageBox = 'inbox' | 'archived';
 
-export function messageBoxes(
-  canSend: boolean,
-  inboxUnread = 0,
-): { value: MessageBox; label: string; count?: number }[] {
+export function messageBoxes(inboxUnread = 0): { value: MessageBox; label: string; count?: number }[] {
   return [
     { value: 'inbox', label: 'Inbox', count: inboxUnread },
-    ...(canSend ? [{ value: 'sent' as const, label: 'Sent' }] : []),
     { value: 'archived', label: 'Archived' },
   ];
 }

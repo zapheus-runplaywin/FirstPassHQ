@@ -1,5 +1,6 @@
 -- Tests for 20261201300000_chat_group_mute_and_inbox.sql: chat groups in the
--- Inbox. A member mutes a group's notifications for themselves, and marks a
+-- Inbox. A member mutes a group's notifications for themselves, pins up to
+-- three groups to the top of their Inbox, and marks a
 -- message or a group read or unread from the Inbox. Run on a database with
 -- the migrations and seed-members.sql loaded. Prints one line per check.
 --
@@ -7,6 +8,7 @@
 --   - a muted group's posts send that member no notification, but still
 --     arrive unread; others in the group are still told; a message (not a
 --     post) still is; a parent's copy of their child's post still is;
+--   - pins are the member's own, at most three, first pinned first;
 --   - read and unread from the Inbox change only the member's own list, never
 --     the sender's receipt or anyone else's copy; an archived copy stays
 --     archived; a post a coach hid is never the one marked unread;
@@ -83,6 +85,12 @@ select pg_temp.ok('anon mutes nothing', has_function_privilege('anon', 'public.s
 select pg_temp.ok('anon marks no message', has_function_privilege('anon', 'public.set_message_inbox_read(uuid, boolean)', 'execute'), false);
 select pg_temp.ok('anon marks no group', has_function_privilege('anon', 'public.set_chat_group_inbox_read(uuid, boolean)', 'execute'), false);
 select pg_temp.ok('anon marks no inbox', has_function_privilege('anon', 'public.mark_inbox_read()', 'execute'), false);
+select pg_temp.ok('members can list their pinned groups', has_function_privilege('authenticated', 'public.my_pinned_chat_groups()', 'execute'), true);
+select pg_temp.ok('members can pin a group', has_function_privilege('authenticated', 'public.set_chat_group_pinned(uuid, boolean)', 'execute'), true);
+select pg_temp.ok('anon lists no pins', has_function_privilege('anon', 'public.my_pinned_chat_groups()', 'execute'), false);
+select pg_temp.ok('anon pins nothing', has_function_privilege('anon', 'public.set_chat_group_pinned(uuid, boolean)', 'execute'), false);
+select pg_temp.ok('the app can''t read the pin table', has_table_privilege('authenticated', 'public.chat_group_pinned', 'select'), false);
+select pg_temp.ok('or write to it', has_table_privilege('authenticated', 'public.chat_group_pinned', 'insert'), false);
 select pg_temp.ok('the app can''t read the mute table', has_table_privilege('authenticated', 'public.chat_group_muted', 'select'), false);
 select pg_temp.ok('or write to it', has_table_privilege('authenticated', 'public.chat_group_muted', 'insert'), false);
 select pg_temp.ok('still nobody may ask whether someone else may be told', has_function_privilege('authenticated', 'public.message_push_allowed(uuid, uuid, uuid)', 'execute'), false);
@@ -164,6 +172,33 @@ select pg_temp.ok('Emery is told again', pg_temp.got('ExponentPushToken[13]') is
 
 -- Muting changes nobody else's rows and no stored post.
 select pg_temp.eq('only the muters have rows', (select string_agg(right(profile_id::text, 2), ',' order by profile_id) from public.chat_group_muted), '31,41');
+
+-- ---------------------------------------------------------------------------
+-- Pin
+-- ---------------------------------------------------------------------------
+select pg_temp.as_member('');
+select pg_temp.fails('signed out can''t pin', $$select public.set_chat_group_pinned(pg_temp.group_id('team_staff', 'a1'), true)$$, '%Sign in%');
+select pg_temp.as_member('11');
+select pg_temp.fails('a group that isn''t there is refused', $$select public.set_chat_group_pinned(gen_random_uuid(), true)$$, '%doesn''t exist%');
+select pg_temp.fails('a missing choice is refused', $$select public.set_chat_group_pinned(pg_temp.group_id('team_staff', 'a1'), null)$$, '%pinned or not%');
+select pg_temp.ok('nothing pinned to start with', exists (select 1 from public.my_pinned_chat_groups()), false);
+select pg_temp.works('Casey pins the squad staff group', $$select public.set_chat_group_pinned(pg_temp.group_id('team_staff', 'a1'), true)$$);
+select pg_temp.works('pinning twice is fine', $$select public.set_chat_group_pinned(pg_temp.group_id('team_staff', 'a1'), true)$$);
+select pg_temp.as_member('');
+update public.chat_group_pinned set pinned_at = now() - interval '1 hour';
+select pg_temp.as_member('11');
+select pg_temp.works('and two more', $$select public.set_chat_group_pinned(pg_temp.group_id('team_captains', 'a2'), true)$$);
+select pg_temp.works('a third', $$select public.set_chat_group_pinned(pg_temp.group_id('team_staff', 'a2'), true)$$);
+select pg_temp.eq('first pinned first', (select group_id::text from public.my_pinned_chat_groups() limit 1), pg_temp.group_id('team_staff', 'a1')::text);
+select pg_temp.fails('a fourth is refused', $$select public.set_chat_group_pinned((select id from public.chat_groups where kind = 'managers'), true)$$, '%up to 3%');
+select pg_temp.works('pinning one already pinned is still fine at three', $$select public.set_chat_group_pinned(pg_temp.group_id('team_staff', 'a1'), true)$$);
+select pg_temp.as_member('13');
+select pg_temp.ok('Emery, in the same group, sees nothing pinned', exists (select 1 from public.my_pinned_chat_groups()), false);
+select pg_temp.as_member('11');
+select pg_temp.works('Casey unpins one', $$select public.set_chat_group_pinned(pg_temp.group_id('team_captains', 'a2'), false)$$);
+select pg_temp.eq('two left', (select count(*)::text from public.my_pinned_chat_groups()), '2');
+select pg_temp.as_member('');
+select pg_temp.eq('pins are Casey''s alone', (select string_agg(distinct right(profile_id::text, 2), ',') from public.chat_group_pinned), '11');
 
 -- ---------------------------------------------------------------------------
 -- Read and unread from the Inbox, with nobody's receipt changing

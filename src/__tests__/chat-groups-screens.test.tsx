@@ -157,7 +157,9 @@ async function openList(
   {
     messages = [],
     muted = [],
-  }: { messages?: InboxMessage[]; muted?: string[] } = {},
+    pinned = [],
+    errors,
+  }: { messages?: InboxMessage[]; muted?: string[]; pinned?: string[]; errors?: Record<string, string> } = {},
 ) {
   await openScreen(
     who,
@@ -169,7 +171,9 @@ async function openList(
         my_sent_messages: [],
         my_chat_groups: groups,
         my_muted_chat_groups: muted.map((group_id) => ({ group_id })),
+        my_pinned_chat_groups: pinned.map((group_id) => ({ group_id })),
       },
+      rpcErrors: errors,
     },
   );
 }
@@ -214,13 +218,13 @@ describe('groups in the Inbox', () => {
     expect(rpcCalls('my_muted_chat_groups')).toHaveLength(0);
   });
 
-  it('has no Groups box: Inbox, Sent and Archived only, on one line', async () => {
+  it('has no Groups or Sent box: Inbox and Archived only, on one line', async () => {
     await openList('coach', [group({ unread_count: 12 })]);
     const line = screen.container.queryAll(
       (n) => n.props.horizontal === true && n.props.contentContainerStyle?.flexDirection === 'row',
     );
     expect(line).toHaveLength(1);
-    for (const tab of ['Inbox', 'Sent', 'Archived']) {
+    for (const tab of ['Inbox', 'Archived']) {
       expect(screen.getByText(tab).props.numberOfLines).toBe(1);
     }
     // The group's unread posts count on the Inbox.
@@ -254,10 +258,10 @@ describe('groups in the Inbox', () => {
     await fireEvent.press(screen.getByHintText('Shows only chat groups'));
     expect(screen.getByText(STAFF)).toBeTruthy();
     expect(screen.queryByText('Club news')).toBeNull();
-    await fireEvent.press(screen.getByHintText('Shows only messages'));
+    await fireEvent.press(screen.getByHintText('Shows only messages you got'));
     expect(screen.queryByText(STAFF)).toBeNull();
     expect(screen.getByText('Club news')).toBeTruthy();
-    await fireEvent.press(screen.getByHintText('Shows messages and groups'));
+    await fireEvent.press(screen.getByHintText('Shows everything'));
     expect(screen.getByText(STAFF)).toBeTruthy();
     expect(screen.getByText('Club news')).toBeTruthy();
   });
@@ -333,6 +337,54 @@ describe('groups in the Inbox', () => {
     expect(screen.getByLabelText('Muted')).toBeTruthy();
     expect(screen.getByText(STAFF)).toBeTruthy();
     expect(screen.getByTestId('quiet-badge')).toBeTruthy();
+  });
+
+  it('puts pinned groups at the top under Pinned, whatever their age', async () => {
+    await openList(
+      'coach',
+      [group({ last_post_at: '2026-11-20T07:00:00Z' }), group({ id: 'g-m', name: 'All managers', last_post_at: '2026-11-24T07:00:00Z' })],
+      { messages: [message('m1', '2026-11-25T07:00:00Z', 'Club news')], pinned: ['g-captains'] },
+    );
+    const order = screen
+      .getAllByText(/^(Pinned|Everything else|Club news|All managers|.* coaches and captains)$/)
+      .map((n) => [n.props.children].flat().join(''));
+    expect(order).toEqual(['Pinned', STAFF, 'Everything else', 'Club news', 'All managers']);
+    expect(screen.getByLabelText('Pinned')).toBeTruthy();
+  });
+
+  it('pins and unpins a group from More', async () => {
+    await openList('coach', [group()]);
+    await rowAction(STAFF, 'More');
+    await fireEvent.press(screen.getByText('Pin to the top'));
+    await settle();
+    expect(rpcCalls('set_chat_group_pinned')).toEqual([{ p_group_id: 'g-captains', p_pinned: true }]);
+    expect(screen.getByLabelText('Pinned')).toBeTruthy();
+    await rowAction(STAFF, 'More');
+    await fireEvent.press(screen.getByText('Unpin'));
+    await settle();
+    expect(rpcCalls('set_chat_group_pinned')).toEqual([
+      { p_group_id: 'g-captains', p_pinned: true },
+      { p_group_id: 'g-captains', p_pinned: false },
+    ]);
+    expect(screen.queryByLabelText('Pinned')).toBeNull();
+  });
+
+  it('says why a fourth pin is refused, and leaves the group where it was', async () => {
+    await openList('coach', [group()], {
+      errors: { set_chat_group_pinned: 'You can pin up to 3 groups. Unpin one first.' },
+    });
+    await rowAction(STAFF, 'More');
+    await fireEvent.press(screen.getByText('Pin to the top'));
+    await settle();
+    expect(screen.getByText('You can pin up to 3 groups. Unpin one first.')).toBeTruthy();
+    expect(screen.queryByLabelText('Pinned')).toBeNull();
+  });
+
+  it('offers no pin or mute on a message', async () => {
+    await openList('athlete', [group()], { messages: [message('m1', '2026-11-25T07:00:00Z', 'Club news')] });
+    await rowAction('Club news', 'More');
+    expect(screen.queryByText('Pin to the top')).toBeNull();
+    expect(screen.queryByText('Mute notifications')).toBeNull();
   });
 
   it('unmutes a muted group from More', async () => {
