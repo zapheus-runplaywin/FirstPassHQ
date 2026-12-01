@@ -388,7 +388,7 @@ describe('after a concussion', () => {
 
   it('only waits for a physio to endorse it', async () => {
     await openInjury('guardian', { ...concussed, status: 'clearance_requested' });
-    expect(screen.getByText('Waiting for one of the athlete’s physios to endorse it.')).toBeTruthy();
+    expect(screen.getByText('Next: one of the athlete’s physios endorses it.')).toBeTruthy();
   });
 
   it('shows a clearance confirmed as a doctor’s in the history', async () => {
