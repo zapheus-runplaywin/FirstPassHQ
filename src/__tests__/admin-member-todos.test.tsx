@@ -262,6 +262,21 @@ describe('a member to-do with one person', () => {
     expect(screen).toHaveSearchParams({ id, todo: kind });
   });
 
+  it('leaves the signed-in admin’s own card off the list, for another admin (Matt, 1 December 2026)', async () => {
+    const me = { ...personas.admin.profile!, wwcc_number: null, wwcc_expires_on: null };
+    const other: Profile = { ...me, id: 'other-admin', full_name: 'Olly Other' };
+    await openTodo('wwcc', [me, other]);
+    expect(screen).toHavePathname('/admin/other-admin');
+    expect(screen).toHaveSearchParams({ id: 'other-admin', todo: 'wwcc' });
+  });
+
+  it('says all done when only the admin’s own card is left', async () => {
+    const me = { ...personas.admin.profile!, wwcc_number: null, wwcc_expires_on: null };
+    await openTodo('wwcc', [me]);
+    expect(screen).toHavePathname('/admin');
+    expect(screen.getByText('All done')).toBeTruthy();
+  });
+
   it('opens a single join request straight at its approval', async () => {
     await openTodo('join', [M.newChild, M.signedIn, M.adult]);
     expect(screen).toHavePathname('/admin/m-new-child');

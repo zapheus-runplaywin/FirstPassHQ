@@ -17,8 +17,9 @@ grant select on public.screening_notices to authenticated;
 
 -- Current checks for 01 (admin), 11 (coach), 13 (manager), 14 (physio) and 42 (coach), none validated.
 select pg_temp.as_member('01');
-select pg_temp.ok('to-dos: five cards to validate, five to link, an officer to choose',
-  (select wwcc_to_validate = 5 and wwcc_to_link = 5 and notices_to_report = 0 and wwc_officer_missing = 1
+-- Alex's own card is another admin's to-do (20261201100000), so Alex counts four.
+select pg_temp.ok('to-dos: four cards to validate, four to link, an officer to choose',
+  (select wwcc_to_validate = 4 and wwcc_to_link = 4 and notices_to_report = 0 and wwc_officer_missing = 1
    from public.admin_safety_todos()), true);
 
 -- Expiry.
@@ -51,10 +52,10 @@ select pg_temp.ok('the validation is kept with who and when',
 select pg_temp.works('admin validates a sighted card, not yet linked',
   $s$ select public.admin_validate_wwcc('00000000-0000-0000-0000-000000000013', 'Emery Manager', 'card_sighted', false) $s$);
 select pg_temp.ok('to-dos count what is left',
-  (select wwcc_to_validate = 3 and wwcc_to_link = 4 from public.admin_safety_todos()), true);
+  (select wwcc_to_validate = 2 and wwcc_to_link = 3 from public.admin_safety_todos()), true);
 update public.profiles set wwcc_validated_at = now() - interval '13 months' where id = '00000000-0000-0000-0000-000000000013';
 select pg_temp.ok('a validation over a year old needs doing again',
-  (select wwcc_to_validate = 4 from public.admin_safety_todos()), true);
+  (select wwcc_to_validate = 3 from public.admin_safety_todos()), true);
 select pg_temp.works('saving the same card keeps the validation',
   $s$ select public.admin_set_member_details('00000000-0000-0000-0000-000000000011', null, 'wwc0011', public.club_today() + 400) $s$);
 select pg_temp.ok('the validation is still there',

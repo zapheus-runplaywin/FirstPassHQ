@@ -52,7 +52,7 @@ each of their roles can.
 | **Statistician** | The people who record live game stats on a tablet in FirstPass Vantage, which coaches watch live in FirstPass Vision. Statisticians see every game the club records; a game's coaches and managers see their own squad's or team's, and a squad's coaches and managers also see the games of its teams. Any member can hold it alongside another role, such as a manager or an athlete who isn't playing. Need a current Working With Children Check, an application being assessed, or a volunteer exemption such as a parent at their child's games, unless an admin exempts them with a reason, such as only recording opens games; the role pauses if a recorded check expires. Statisticians approved without a check keep the role without one only until the club's **statistician checks date**, and are asked for their card. The role pauses while a member is stood down. |
 | **Studio** | The people who run the club's live streams in FirstPass Studio, which shows the club's live game stats on screen. Studio signs in to the club with this person's own Google account and reads only the stats the club records for its PlayHQ games, live and finished, and the line-ups for them; it can't change anything. Someone whose only role is Studio, such as a streamer from outside the club, isn't a club member: they see none of the club's features, members or messages. A member can also hold it alongside their own roles. No Working With Children Check is needed, because a Studio operator isn't with the team and never sees contact details, injuries or anything else sensitive. The role pauses while a member is stood down (see [Studio](#studio)). |
 | **Temporary helper** | Someone helping for a day or a short time, such as at a carnival, clinic or tournament, paid or unpaid. Not necessarily a member of the club: this is only a role so the app can onboard them. The app screens them: a Working With Children Check or an exemption covering every day they help, and the club's code of conduct and safeguarding policy accepted. They see none of the club's features or messages, and their time ends by itself after their last day (see [Temporary helpers](#temporary-helpers)). |
-| **Admin**     | The people who run the app. Admin is granted by another admin, never requested; only a new club's first admin is made with a one-time setup code from FirstPass (see [Setting up a new club](#setting-up-a-new-club)). Admins can add a title too. Need a current Working With Children Check, or an application being assessed, unless another admin exempts them. An expired check doesn't pause the admin role, so the club is never locked out, but it stays on the admins' to-do list until it's renewed, and 30 days after it expired (or after the club's committee checks date, if none is recorded) the admin stops seeing under 18s' injuries until a check, an application or a parent volunteer exemption is recorded. Admins set how long the club keeps records, and are warned when the nightly removal of old records stops. |
+| **Admin**     | The people who run the app. Admin is granted by another admin, never requested; only a new club's first admin is made with a one-time setup code from FirstPass (see [Setting up a new club](#setting-up-a-new-club)). Admins can add a title too. Need a current Working With Children Check, or an application being assessed, unless another admin exempts them. An admin with no current card is asked for it on their to-do list and sends it in from there for another admin to check; their own card is on the other admins' to-do lists, not their own (see [Sending in your own check](#sending-in-your-own-check)). An expired check doesn't pause the admin role, so the club is never locked out, but it stays on the other admins' to-do lists until it's renewed, and 30 days after it expired (or after the club's committee checks date, if none is recorded) the admin stops seeing under 18s' injuries until a check, an application or a parent volunteer exemption is recorded. Admins set how long the club keeps records, and are warned when the nightly removal of old records stops. |
 
 **Safeguarding contacts.** An admin names members as the club's **Child Safety Officer** and
 its **Complaints Manager** (a larger club can name up to 5 people in each, and nobody can hold
@@ -85,11 +85,14 @@ managers and physios can be in more than one team. A club that doesn't use squad
 or training partner, and the app talks about teams wherever it would say squad.
 
 **Combining roles.** An admin ticks every role a member holds under **Roles they hold** on the
-member's page. A committee member can also be a coach, manager, athlete, physio, guardian,
+member's page. Admins can't add or remove their own roles: another admin does, so the club always
+keeps at least one admin. A committee member can also be a coach, manager, athlete, physio, guardian,
 statistician or admin. Some roles can't go together:
 
 - **Guests** and **temporary helpers** can't have any other role.
-- **Admins** can also be a coach, manager, physio, committee member or guardian, but not an athlete.
+- **Admins** can also be a coach, manager, physio, committee member or guardian. An admin can be
+  an athlete only if the club turns on **Admins can also be athletes** in [Club options](#club-options),
+  and only from 18.
 - **Athletes** can't also be a manager or a physio. An athlete can coach, but not the squad they
   play in, a team named from it, or the squad a team they play in belongs to. Anyone but a guest or temporary helper can also be a statistician, including an athlete 18 or over helping at a game they aren't playing in, or hold Studio.
 - **Athletes under 18** can only add Coach. Parents and guardians must be 18 or over, by their date
@@ -2280,8 +2283,8 @@ When your role is paused because your check has expired or isn't recorded, the p
 **Today** has **Add your card**, and your to-do list has **Add your Working With Children
 Check** in red. Both open **Your Working With Children Check**: enter the **Card number**, the
 **Expires** date (DD/MM/YYYY) and the **Name on the card** as it appears on the card, and tap
-**Send to a club admin**. The same goes for a committee member, statistician or admin who needs a
-check, and when your card expires within 60 days you get **Add your renewed Working With Children
+**Send to a club admin**. The same goes for a committee member or statistician who needs a check,
+and when your card expires within 60 days you get **Add your renewed Working With Children
 Check** in amber, so you can send the new card before your role pauses.
 
 The card you send counts for nothing yet: your role stays paused. A club admin checks it with the
@@ -2290,6 +2293,20 @@ role comes back straight away. **Today** shows the card you sent while it waits;
 **Change what you sent** to correct it. If the admin sends it back, for example because the Screening
 Unit shows a different expiry, you get a to-do, **Send your Working With Children Check again**,
 with their note. An expired card, or an expiry more than three years away, is refused.
+
+**Admins.** An admin role never pauses, so an admin with no card recorded, or an expired one,
+gets **Add your Working With Children Check** in red on their to-do list ("Admins need a current
+check. Another admin checks your card."), without needing another role. It opens the same screen,
+where the button is **Send to another admin**: nobody records, validates or accepts their own card.
+Your own page in **Members** shows your card on **Checks** with **Add your card** instead of the
+fields to type it in, and your own card never appears on your own **Sort out Working With Children
+Checks** or **Check N Working With Children Checks members sent in** to-dos, only on the other
+admins'. A club with one admin also gets **Add a second admin**, because someone else has to
+check that admin's card.
+
+<img src="user-guide/admin-own-wwcc-todo.png" width="210" alt="An admin's Today with Add your Working With Children Check in red, marked Missing: Admins need a current check. Another admin checks your card.">
+<img src="user-guide/admin-own-checks.png" width="210" alt="An admin's own Checks tab: their card number and expiry, Another admin records and checks your card, and Add your card">
+<img src="user-guide/admin-own-roles.png" width="210" alt="An admin's own Roles tab: Roles you hold, Admin and Committee, with Another admin adds or removes your roles, and Main role">
 
 A guest can send in a card too, though they never need one (see [Guests](#guests)).
 
@@ -3775,7 +3792,10 @@ clearance nobody can endorse. Every card problem shares one to-do, **Sort out Wo
 Checks**, which counts each person once and says underneath how many are missing or expired,
 expiring within 60 days, waiting to be validated and waiting to be registered with the club. It
 is marked like an overdue to-do: red (**Missing**) and at the top of the list when anyone's check
-is missing or expired, otherwise amber (**Expiring**, **Validate** or **Register**).
+is missing or expired, otherwise amber (**Expiring**, **Validate** or **Register**). Your own
+check is left out of it, and of the cards sent in and check applications to confirm: only another
+admin can sort those out, so they're on the other admins' lists, and you get **Add your Working
+With Children Check** instead (see [Sending in your own check](#sending-in-your-own-check)).
 
 Tapping a to-do about members takes you to the job, not the whole member list. When it's about one
 person, such as one join request or one athlete with no date of birth, their page opens straight
@@ -4143,7 +4163,7 @@ guardian until they're verified), in person or over a channel you already trust,
 it under **Their code** and tap **Check code**. Or, under **How you checked**, choose **Matched to
 PlayHQ** (their PlayHQ email matches the parent on the registration) or **ID sighted**, write what
 you checked under **What you checked**, and tap **Record check**. The member then shows as
-"Verified", with how and, under **What was checked**, your note. You can't verify yourself, change your own date of birth or card details, or exempt yourself; ask another admin. An admin can't approve a member who hasn't given their name.
+"Verified", with how and, under **What was checked**, your note. You can't verify yourself, change your own date of birth, card details or roles, or exempt yourself; ask another admin. An admin can't approve a member who hasn't given their name.
 
 **Cards members send in.** A coach, manager, physio, committee member, statistician or admin who
 needs a check can send in their own card from **Today** (see [Sending in your own
@@ -4253,6 +4273,10 @@ shows under their squads and teams as "Their title in the app"; choose **Head Co
 you can make them the **Head Physio**; it shows as "Head Physio" on their **Today** and in the
 Members list. **Overview** shows their **Preferred
 name** if they've set one.
+
+On your own page, **Roles** shows **Roles you hold** instead, without the list to tick: another
+admin adds or removes your roles, including taking away your admin role. You can still pick your
+**Main role**.
 
 **Roles they hold** is one list: tick every role the member holds. Ticking a role adds it and keeps
 the others, so a committee member who also coaches, manages a team, plays or is a parent stays on
@@ -5049,6 +5073,11 @@ Tap **Save club features**.
   the teams. Squads the club already has stay until that season ends, and nobody is moved.
 - **Physios get club messages**: when on, messages sent to everyone in the club also go to
   physios. Physios always get messages sent to the Physio role. It starts off.
+- **Admins can also be athletes**: off unless the club turns it on, and then nobody can be both an
+  admin and an athlete. On, another admin can give an admin the Athlete role, or an adult athlete
+  the Admin role; an athlete under 18 still can't be an admin. An admin who plays can read every
+  member's records, their teammates' included, so it's one for the club to decide. It can't be
+  turned off while anyone is both: take one of those roles off them first.
 - **Time zone**: where the club is. The club's day starts at midnight there, and it decides
   "today" everywhere in the app, for every member wherever their phone is: the day a check-in or
   training session is for, due dates and reminders, when Working With Children Checks, volunteer
@@ -5062,6 +5091,7 @@ Tap **Save club options**.
 
 <img src="user-guide/club-settings-squads.png" width="210" alt="Club options: switching squads off">
 <img src="user-guide/club-settings-physios.png" width="210" alt="Club options: physios get club messages">
+<img src="user-guide/club-settings-admin-athletes.png" width="210" alt="Club options: Admins can also be athletes, off, with what it allows">
 <img src="user-guide/club-settings-time-zone.png" width="210" alt="Club options: choosing the club's time zone">
 
 ### Policy and conflict registers
@@ -6143,8 +6173,10 @@ images to stay inside the club. So for athletes under 18:
 
 Athletes who are 18 or over attach a PDF or a photo, and see who opened their documents too.
 
-Nobody checks themselves: an admin can't verify themselves or record their own date of birth or
-Working With Children Check, and another admin must do it.
+Nobody checks themselves: an admin can't verify themselves, record their own date of birth or
+Working With Children Check, or add or remove their own roles, and another admin must do it. An
+admin sends their own card in for another admin to check, and their own card is never on their own
+to-do list, only on the other admins'.
 
 <img src="user-guide/injury-letter-photo.png" width="210" alt="An athlete under 18 confirming a photo shows the physio's letter">
 <img src="user-guide/injury-photo-consent.png" width="210" alt="A guardian choosing The injury and confirming consent before adding a photo">

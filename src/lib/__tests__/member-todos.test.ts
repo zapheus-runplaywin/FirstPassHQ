@@ -238,6 +238,32 @@ describe('memberMatchesTodo', () => {
     });
   });
 
+  describe('the admin’s own check (Matt, 1 December 2026)', () => {
+    // Nobody records, validates, registers or accepts their own card.
+    const self = { self: true };
+    it('is never on the admin’s own list, whatever is wrong with their card', () => {
+      expect(matches('wwcc', profile({ role: 'admin' }), self)).toBe(false);
+      expect(matches('wwcc', profile({ role: 'admin', ...goodCard, wwcc_validated_at: null }), self)).toBe(false);
+      expect(matches('wwcc-sent', profile({ role: 'admin' }), { ...self, submitted: true })).toBe(false);
+      expect(matches('wwcc-application', profile({ role: 'admin' }), { ...self, application: application({ status: 'lapsed' }) })).toBe(false);
+      expect(
+        matches('exemption-ending', profile({ role: 'coach', extra_roles: ['admin'] }), { ...self, exemption: exemption({ ends_on: '2026-11-01' }) }),
+      ).toBe(false);
+    });
+
+    it('is on another admin’s list', () => {
+      expect(matches('wwcc', profile({ role: 'admin' }))).toBe(true);
+      expect(matches('wwcc', profile({ role: 'admin' }), { self: false })).toBe(true);
+      expect(matches('wwcc-sent', profile({ role: 'admin' }), { submitted: true })).toBe(true);
+      expect(matches('wwcc-application', profile({ role: 'admin' }), { application: application({ status: 'lapsed' }) })).toBe(true);
+    });
+
+    it('still lists the admin for to-dos they can act on themselves', () => {
+      expect(matches('join', profile({ status: 'pending', join_requested_at: '2026-10-10T00:00:00Z' }), self)).toBe(true);
+      expect(matches('unendorsable', profile({ role: 'physio' }), self)).toBe(true);
+    });
+  });
+
   describe('Working With Children Checks', () => {
     it('is about someone who needs a check and has none, an expired one or one without an expiry', () => {
       expect(matches('wwcc', profile({ role: 'coach' }))).toBe(true);

@@ -128,7 +128,7 @@ async function openClub(
     { [`admin/club/${page}`]: PAGES[page] },
     `/admin/club/${page}`,
     tables,
-    { rpcs: { physios_get_club_messages: false, ...RETENTION_RPCS, ...rpcs }, rpcErrors },
+    { rpcs: { physios_get_club_messages: false, admins_can_be_athletes: false, ...RETENTION_RPCS, ...rpcs }, rpcErrors },
   );
 }
 
@@ -168,7 +168,7 @@ describe('each settings page', () => {
   it.each([
     ['brand', ['Club name', 'Background', 'Choose logo'], ['Injuries', 'Members join a squad first', 'Remove old records']],
     ['features', ['Injuries', 'Pilot squads and teams'], ['Club name', 'Members join a squad first', 'Remove old records']],
-    ['options', ['Members join a squad first', 'Physios get club messages'], ['Club name', 'Injuries', 'Remove old records']],
+    ['options', ['Members join a squad first', 'Physios get club messages', 'Admins can also be athletes'], ['Club name', 'Injuries', 'Remove old records']],
     ['records', ['Remove old records', 'Save keep periods'], ['Club name', 'Injuries', 'Members join a squad first']],
   ] as [Page, string[], string[]][])('%s shows only its own settings', async (page, shown, hidden) => {
     await openClub(page);
@@ -553,6 +553,40 @@ describe('Club options', () => {
     );
     expect(callsTo('admin_set_physios_get_club_messages')).toEqual([{ p_on: true }]);
     expect(screen.getByText('Saved. Members see the changes next time they open the app.')).toBeTruthy();
+  });
+
+  describe('admins who are also athletes (Matt, 1 December 2026)', () => {
+    it('is off unless the club turned it on', async () => {
+      await openClub('options');
+      expect(isOn('Admins can also be athletes')).toBe(false);
+    });
+
+    it('starts from what the club saved', async () => {
+      await openClub('options', { admins_can_be_athletes: true });
+      expect(isOn('Admins can also be athletes')).toBe(true);
+    });
+
+    it('saves it when it changes, and only then', async () => {
+      await openClub('options');
+      await save();
+      expect(callsTo('admin_set_admins_can_be_athletes')).toEqual([]);
+      await flip('Admins can also be athletes', true);
+      await save();
+      expect(callsTo('admin_set_admins_can_be_athletes')).toEqual([{ p_on: true }]);
+      expect(screen.getByText('Saved. Members see the changes next time they open the app.')).toBeTruthy();
+    });
+
+    it('shows why it can’t be turned off, and doesn’t say it saved', async () => {
+      await openClub(
+        'options',
+        { admins_can_be_athletes: true },
+        { admin_set_admins_can_be_athletes: 'Kai Senior is an admin and an athlete. Take one of those roles off them first' },
+      );
+      await flip('Admins can also be athletes', false);
+      await save();
+      expect(screen.getByText('Kai Senior is an admin and an athlete. Take one of those roles off them first')).toBeTruthy();
+      expect(screen.queryByText(/^Saved\./)).toBeNull();
+    });
   });
 
   it('shows a failed physio setting and doesn’t say it saved', async () => {

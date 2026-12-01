@@ -183,7 +183,7 @@ export function buildTodos({
    * role paused for want of one, or their card expiring soon. Null when they
    * needn't, or can't (stood down, or no role that needs one).
    */
-  ownCheck?: 'paused' | 'expiring' | null;
+  ownCheck?: 'paused' | 'admin-missing' | 'expiring' | null;
   /** The card the member sent in themselves, waiting for an admin or sent back. */
   wwccSubmission?: MyWwccSubmission | null;
   /** Concerns nobody has acted on yet, for the people who handle them. */
@@ -356,6 +356,15 @@ export function buildTodos({
       detail: 'Your role is paused until a club admin checks it',
       href: '/wwcc',
       alert: { level: 'red', label: 'Paused' },
+    });
+  } else if (!wwccSubmission && ownCheck === 'admin-missing') {
+    // An admin keeps every admin power without a card, so only this asks.
+    todos.push({
+      key: 'wwcc-send',
+      title: 'Add your Working With Children Check',
+      detail: 'Admins need a current check. Another admin checks your card.',
+      href: '/wwcc',
+      alert: { level: 'red', label: 'Missing' },
     });
   } else if (!wwccSubmission && ownCheck === 'expiring') {
     todos.push({

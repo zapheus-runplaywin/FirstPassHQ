@@ -138,6 +138,9 @@ select pg_temp.works('an admin with no card sends theirs in', $s$ select public.
 update t set sub = (select id from public.wwcc_submissions where profile_id = '00000000-0000-0000-0000-000000000002' and status = 'waiting');
 select pg_temp.fails('they cannot accept it themselves', format('select public.admin_accept_wwcc_submission(%L, %L, %L, false)', (select sub from t), 'Blair Admin', 'online'));
 select pg_temp.fails('they cannot send it back themselves', format('select public.admin_return_wwcc_submission(%L, %L)', (select sub from t), 'No'));
+-- Not in their own list of cards to check (20261201100000), but in another admin's.
+select pg_temp.ok('their own card isn''t in their list of cards to check', exists (select 1 from public.admin_wwcc_submissions() where profile_id = '00000000-0000-0000-0000-000000000002'), false);
+select pg_temp.as_member('01');
 select pg_temp.ok('their own card shows in the admin list for another admin to check', exists (select 1 from public.admin_wwcc_submissions() where profile_id = '00000000-0000-0000-0000-000000000002'), true);
 
 -- A card the admin records by hand closes the waiting one.

@@ -67,8 +67,13 @@ export async function viewReceiptUrl(path: string) {
  * still being assessed, and ones that lapsed because nobody did. One waiting
  * for the member's declaration is the member's to-do, not the admin's.
  */
-export function applicationsToConfirm(applications: WwccApplication[], today: string) {
-  const open = applications.filter((a) => !a.ended_at);
+export function applicationsToConfirm(
+  applications: WwccApplication[],
+  today: string,
+  /** The admin looking: their own application is another admin's to confirm. */
+  myId?: string,
+) {
+  const open = applications.filter((a) => !a.ended_at && (!myId || a.profile_id !== myId));
   return {
     due: open.filter((a) => a.status === 'in_force' && a.check_due_on <= today).length,
     lapsed: open.filter((a) => a.status === 'lapsed').length,

@@ -53,7 +53,8 @@ select pg_temp.as_member('41');
 select pg_temp.ok('exemption waiting for the declaration: role still paused', public.has_role('manager'), false);
 select pg_temp.ok('member sees their exemption waiting', (select declared_at is null and not valid and declaration_text like '%Jordan Junior%' from public.my_volunteer_exemption()), true);
 select pg_temp.as_member('02');
-select pg_temp.ok('waiting exemption counts as missing for admins (plus Blair, an admin with no check)', (select wwcc_missing from public.admin_safety_todos()) = 5, true);
+-- Blair (an admin with no check) doesn't count their own: another admin does (20261201100000).
+select pg_temp.ok('waiting exemption counts as missing for admins', (select wwcc_missing from public.admin_safety_todos()) = 4, true);
 
 -- Accepted: the role works.
 select pg_temp.as_member('41');
@@ -64,7 +65,7 @@ select pg_temp.ok('accepted exemption lets them message the squad', public.can_m
 select pg_temp.ok('declaration words are kept', (select declaration_text like 'I volunteer at this club because my child, Jordan Junior,%overnight camps.' from public.volunteer_exemptions where profile_id = '00000000-0000-0000-0000-000000000041' and ended_at is null), true);
 select pg_temp.ok('ends on the child''s 18th birthday', (select ends_on = (public.club_today() - interval '14 years' + interval '18 years')::date from public.my_volunteer_exemption()), true);
 select pg_temp.as_member('02');
-select pg_temp.ok('accepted exemption no longer counts as missing', (select wwcc_missing from public.admin_safety_todos()) = 4, true);
+select pg_temp.ok('accepted exemption no longer counts as missing', (select wwcc_missing from public.admin_safety_todos()) = 3, true);
 select pg_temp.ok('nothing ending soon yet', (select exemptions_ending from public.admin_safety_todos()) = 0, true);
 
 -- Other members can't see it.
@@ -86,7 +87,7 @@ update public.profiles set date_of_birth = public.club_today() - interval '18 ye
 select pg_temp.as_member('41');
 select pg_temp.ok('child turned 18: role paused again', public.has_role('manager'), false);
 select pg_temp.as_member('02');
-select pg_temp.ok('lapsed exemption counts as missing', (select wwcc_missing from public.admin_safety_todos()) = 5, true);
+select pg_temp.ok('lapsed exemption counts as missing', (select wwcc_missing from public.admin_safety_todos()) = 4, true);
 reset role;
 update public.profiles set date_of_birth = public.club_today() - interval '14 years' where id = '00000000-0000-0000-0000-000000000031';
 

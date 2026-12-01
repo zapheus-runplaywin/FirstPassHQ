@@ -21,12 +21,16 @@ export function roleCombinationProblem(
   roles: AppRole[],
   dateOfBirth: string | null | undefined,
   under18: boolean,
+  /** The club lets an admin also be an athlete (Club options, off by default). */
+  adminsCanBeAthletes = false,
 ): string | null {
   roles = [...new Set(roles)];
   const has = (r: AppRole) => roles.includes(r);
   if (has('guest') && roles.length > 1) return 'Guests can’t have another role.';
   if (has('volunteer') && roles.length > 1) return 'Temporary helpers can’t have another role.';
-  if (has('admin') && has('athlete')) return 'Admins can’t also be athletes.';
+  if (has('admin') && has('athlete') && !adminsCanBeAthletes) {
+    return 'Admins can’t also be athletes. Club options can allow it.';
+  }
   if (has('athlete') && has('manager')) return 'Athletes can’t also be managers.';
   if (has('athlete') && has('physio')) return 'Athletes can’t also be physios.';
   if (

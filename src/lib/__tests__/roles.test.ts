@@ -88,10 +88,31 @@ describe('roleCombinationProblem', () => {
     );
   });
 
-  it('stops admins being athletes', () => {
+  it('stops admins being athletes unless the club allows it', () => {
     expect(roleCombinationProblem(['admin', 'athlete'], ADULT, false)).toBe(
-      'Admins can’t also be athletes.',
+      'Admins can’t also be athletes. Club options can allow it.',
     );
+    expect(roleCombinationProblem(['admin', 'athlete'], ADULT, false, false)).toBe(
+      'Admins can’t also be athletes. Club options can allow it.',
+    );
+  });
+
+  it('lets an adult admin be an athlete when the club allows it (Matt, 1 December 2026)', () => {
+    expect(roleCombinationProblem(['admin', 'athlete'], ADULT, false, true)).toBeNull();
+    expect(roleCombinationProblem(['athlete', 'admin', 'committee'], ADULT, false, true)).toBeNull();
+  });
+
+  it('still stops an athlete under 18 being an admin when the club allows admins to be athletes', () => {
+    expect(roleCombinationProblem(['admin', 'athlete'], CHILD, false, true)).toBe(
+      'Athletes under 18 can only also be a coach.',
+    );
+  });
+
+  it('allowing admin athletes changes no other rule', () => {
+    expect(roleCombinationProblem(['athlete', 'manager', 'admin'], ADULT, false, true)).toBe(
+      'Athletes can’t also be managers.',
+    );
+    expect(roleCombinationProblem(['guest', 'admin'], ADULT, false, true)).toBe('Guests can’t have another role.');
   });
 
   it('stops athletes being managers', () => {

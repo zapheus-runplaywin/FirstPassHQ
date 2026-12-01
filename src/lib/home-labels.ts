@@ -7,7 +7,7 @@ import { formatDateString } from '@/lib/injuries';
 import type { KpiPerson } from '@/lib/kpis';
 import { rolesLabel, staffTitle } from '@/lib/labels';
 import { hasRole, rolesOf } from '@/lib/roles';
-import { isDatedExemption } from '@/lib/safety';
+import { isDatedExemption, wwccStatus } from '@/lib/safety';
 import { isOutstanding, type MyTraining } from '@/lib/training';
 import type { AppRole, Profile, TeamMembership } from '@/lib/types';
 import { canSendOwnCheck, isGuest, ownCheckExpiring } from '@/lib/wwcc-submissions';
@@ -110,18 +110,29 @@ export function pausedReason(paused: NonNullable<Auth['paused']>, what: string):
 /**
  * Why the member should send in their own card, for the to-do list: a role
  * paused for want of a check (not a stand-down, and not waiting on a
- * declaration they can accept), or their card expiring soon.
+ * declaration they can accept), an admin's card missing or expired (an admin
+ * role never pauses, so nothing else asks them), or their card expiring soon.
+ * Same items as `public.member_todos` (push).
  */
 export function ownCheckReason(
   profile: Profile | null,
   paused: Auth['paused'],
   exemption: Auth['exemption'],
   application: Auth['wwccApplication'],
-): 'paused' | 'expiring' | null {
+): 'paused' | 'admin-missing' | 'expiring' | null {
   if (!canSendOwnCheck(profile, paused?.roles)) return null;
   // A guest's card is optional, so it never becomes a to-do.
   if (isGuest(profile, paused?.roles)) return null;
   if (paused) return waitsOnDeclaration(exemption, application) ? null : 'paused';
+  if (
+    profile &&
+    hasRole(profile, 'admin') &&
+    ['missing', 'expired'].includes(wwccStatus(profile).kind) &&
+    !application?.valid &&
+    !exemption?.valid
+  ) {
+    return 'admin-missing';
+  }
   return ownCheckExpiring(profile) ? 'expiring' : null;
 }
 

@@ -7,13 +7,14 @@ import {
   awardsLabel,
   consentSummary,
   kpisLabel,
+  ownCheckReason,
   sortMemberships,
   trainingLabel,
   waitsOnDeclaration,
 } from '@/lib/home-labels';
 import type { KpiPerson } from '@/lib/kpis';
 import type { MyTraining } from '@/lib/training';
-import type { TeamMembership } from '@/lib/types';
+import type { MyVolunteerExemption, MyWwccApplication, Profile, TeamMembership } from '@/lib/types';
 
 // The modules these words come from load auth and club context, which need native storage.
 jest.mock('@/lib/auth', () => ({ useAuth: jest.fn() }));
@@ -151,5 +152,65 @@ describe('consentSummary', () => {
     [child({ canConsent: false, health: true }), 'Check-ins: not given · Injuries: yes'],
   ])('%j reads "%s"', (a, summary) => {
     expect(consentSummary(a)).toBe(summary);
+  });
+});
+
+describe('ownCheckReason', () => {
+  // Fixed so 'expired' and 'expiring' don't move with the calendar.
+  beforeAll(() => {
+    jest.useFakeTimers({ now: new Date('2026-12-01T04:00:00Z') });
+  });
+  afterAll(() => {
+    jest.useRealTimers();
+  });
+
+  const member = (overrides: Partial<Profile> = {}) =>
+    ({
+      id: 'me',
+      status: 'approved',
+      role: 'admin',
+      extra_roles: [],
+      wwcc_number: null,
+      wwcc_expires_on: null,
+      wwcc_exempt_reason: null,
+      stood_down_at: null,
+      ...overrides,
+    }) as Profile;
+  const paused = (roles: Profile['role'][]) =>
+    ({ roles, stoodDown: false, exemption: null, application: null }) as never;
+
+  it('asks an admin with no card, or an expired one, for theirs (Matt, 1 December 2026)', () => {
+    expect(ownCheckReason(member(), null, null, null)).toBe('admin-missing');
+    expect(ownCheckReason(member({ wwcc_number: 'WWC1', wwcc_expires_on: '2026-11-30' }), null, null, null)).toBe(
+      'admin-missing',
+    );
+    expect(ownCheckReason(member({ extra_roles: ['committee'] }), null, null, null)).toBe('admin-missing');
+  });
+
+  it('asks nothing of an admin with a current card, an exemption or an application that counts', () => {
+    expect(ownCheckReason(member({ wwcc_number: 'WWC1', wwcc_expires_on: '2028-01-01' }), null, null, null)).toBeNull();
+    expect(ownCheckReason(member({ wwcc_exempt_reason: 'Office only' }), null, null, null)).toBeNull();
+    expect(
+      ownCheckReason(member(), null, null, { valid: true } as MyWwccApplication),
+    ).toBeNull();
+    expect(
+      ownCheckReason(member({ extra_roles: ['coach'] }), null, { valid: true } as MyVolunteerExemption, null),
+    ).toBeNull();
+  });
+
+  it('still asks for the renewed card when an admin’s card expires soon', () => {
+    expect(ownCheckReason(member({ wwcc_number: 'WWC1', wwcc_expires_on: '2026-12-20' }), null, null, null)).toBe(
+      'expiring',
+    );
+  });
+
+  it('gives a paused role first, and nothing for a stood-down admin', () => {
+    expect(ownCheckReason(member({ extra_roles: [] }), paused(['coach']), null, null)).toBe('paused');
+    expect(ownCheckReason(member({ stood_down_at: '2026-11-01T00:00:00Z' }), null, null, null)).toBeNull();
+  });
+
+  it('asks nothing new of someone who isn’t an admin and whose roles carry on', () => {
+    expect(ownCheckReason(member({ role: 'committee' }), null, null, null)).toBeNull();
+    expect(ownCheckReason(member({ role: 'athlete' }), null, null, null)).toBeNull();
   });
 });

@@ -12,7 +12,7 @@ import { Spacing } from '@/constants/theme';
 import { formatDate, isMinor } from '@/lib/age';
 import { clubToday } from '@/lib/club-time';
 import { formatMonth } from '@/lib/format';
-import { PROFILE_COLUMNS } from '@/lib/auth';
+import { PROFILE_COLUMNS, useAuth } from '@/lib/auth';
 import { athletesWithVerifiedGuardian } from '@/lib/guardian-links';
 import { rejectionReasonLabels, roleLabels, rolesLabel, staffTitle } from '@/lib/labels';
 import {
@@ -53,6 +53,7 @@ type StaffRow = {
 export default function MembersScreen() {
   // Opened from a home screen to-do: only the people it is about.
   const params = useLocalSearchParams<{ todo?: string }>();
+  const { session } = useAuth();
   const todo = isMemberTodoKind(params.todo) ? params.todo : null;
   // On a tablet a member's page opens beside the list; otherwise on its own screen.
   const detail = useListDetail<MemberParams>((chosen) =>
@@ -220,6 +221,7 @@ export default function MembersScreen() {
             submitted: submitted.has(m.id),
             inactive: inactive.has(m.id),
             today,
+            self: m.id === session?.user.id,
           }),
         )
         .sort((a, b) =>

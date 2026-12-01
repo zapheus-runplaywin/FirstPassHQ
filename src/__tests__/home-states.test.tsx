@@ -628,6 +628,20 @@ describe('sending in your own check', () => {
     expect(push).toHaveBeenCalledWith('/wwcc');
   });
 
+  it('asks an admin with an expired card for theirs, though the admin role carries on (Matt, 1 December 2026)', async () => {
+    await openHome('adminExpiredCheck');
+    expect(screen.getByText('Add your Working With Children Check')).toBeTruthy();
+    expect(screen.getByText('Admins need a current check. Another admin checks your card.')).toBeTruthy();
+    push.mockClear();
+    await fireEvent.press(screen.getByText('Add your Working With Children Check'));
+    expect(push).toHaveBeenCalledWith('/wwcc');
+  });
+
+  it('asks an admin with a current card for nothing', async () => {
+    await openHome('admin');
+    expect(screen.queryByText('Add your Working With Children Check')).toBeNull();
+  });
+
   it('offers nothing to a stood-down coach, whose card isn’t the reason', async () => {
     await openHome('stoodDownCoach');
     expect(screen.queryByText('Add your card')).toBeNull();

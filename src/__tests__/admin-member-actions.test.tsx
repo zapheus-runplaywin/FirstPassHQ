@@ -146,6 +146,8 @@ async function openMember(
     // Cards members sent in themselves, waiting for an admin.
     submissions = [] as WwccSubmission[],
     teams = [SQUAD, SQUAD_TEAM] as Team[],
+    // The club lets admins also be athletes (Club options).
+    adminsCanBeAthletes = false,
   } = {},
 ) {
   await openScreen(
@@ -181,6 +183,7 @@ async function openMember(
         admin_date_of_birth_record: dobRecord,
         admin_no_app_child_requests: noAppRequests,
         admin_wwcc_submissions: submissions,
+        admins_can_be_athletes: adminsCanBeAthletes,
       },
       rpcErrors,
     },
@@ -247,13 +250,56 @@ describe('saving a member', () => {
     expect(back).toHaveBeenCalledTimes(1);
   });
 
-  it('sends an admin’s own changed card details, and shows why they’re refused', async () => {
-    await openMember(p('admin'), { rpcErrors: { admin_set_member_details: 'Ask another admin to change your date of birth or card details' } });
-    await typeInto('Card number', '7654321B');
+  it('shows an admin their own card to send in, not fields to change it (Matt, 1 December 2026)', async () => {
+    const admin = p('admin');
+    await openMember(admin);
+    expect(
+      screen.getByText('Another admin records and checks your card. Send them your new or renewed card from here.'),
+    ).toBeTruthy();
+    expect(screen.getByText('Add your card')).toBeTruthy();
+    expect(screen.queryByPlaceholderText('DD/MM/YYYY', { exact: false })).toBeNull();
     await press('Save changes');
-    expect(adminWrites().map(([name]) => name)).toEqual(['admin_set_member_details']);
-    expect(screen.getByText('Ask another admin to change your date of birth or card details')).toBeTruthy();
-    expect(back).not.toHaveBeenCalled();
+    expect(adminWrites().map(([name]) => name)).toEqual(['admin_save_member']);
+  });
+
+  it('shows an admin their own roles without letting them add or remove one (Matt, 1 December 2026)', async () => {
+    const admin = { ...p('admin'), extra_roles: ['committee' as const] };
+    await openMember(admin);
+    await press('Roles');
+    expect(screen.getByText('Roles you hold')).toBeTruthy();
+    expect(screen.getByText('Another admin adds or removes your roles. You can still choose which one shows first.')).toBeTruthy();
+    expect(screen.queryByText('Roles they hold')).toBeNull();
+    expect(screen.queryByText('Coach')).toBeNull();
+    // Which role shows first is still theirs.
+    expect(screen.getByText('Main role')).toBeTruthy();
+    await press('Committee');
+    await press('Save changes');
+    expect(rpcsNamed('admin_save_member')[0][1]).toMatchObject({
+      p_profile_id: admin.id,
+      p_role: 'committee',
+      p_extra_roles: ['admin'],
+    });
+  });
+
+  it('says an athlete can’t also be an admin unless the club allows it', async () => {
+    await openMember(p('athlete'));
+    await press('Roles');
+    await press('Admin');
+    expect(screen.getAllByText('Admins can’t also be athletes. Club options can allow it.').length).toBeGreaterThan(0);
+  });
+
+  it('lets another admin make an adult athlete an admin when the club allows it (Matt, 1 December 2026)', async () => {
+    await openMember(p('athlete'), { adminsCanBeAthletes: true });
+    await press('Roles');
+    await press('Admin');
+    expect(screen.queryByText(/Admins can’t also be athletes/)).toBeNull();
+  });
+
+  it('still lets an admin tick roles for someone else', async () => {
+    await openMember(p('coach'));
+    await press('Roles');
+    expect(screen.getByText('Roles they hold')).toBeTruthy();
+    expect(screen.queryByText('Roles you hold')).toBeNull();
   });
 
   it('sends the coach title chosen for each group', async () => {
@@ -1319,11 +1365,14 @@ describe('a card a paused coach sent in', () => {
     expect(screen.queryByText('Card they sent in')).toBeNull();
   });
 
-  it('asks another admin to check an admin’s own card', async () => {
+  it('never offers an admin their own card to accept', async () => {
+    // The database leaves an admin's own card out of the cards to check; the
+    // page doesn't look for one on their own record either.
     const admin = p('admin');
     await openMember(admin, { submissions: [sent({ profile_id: admin.id })] });
-    expect(screen.getByText('Another admin needs to check your card.')).toBeTruthy();
+    expect(screen.queryByText('Card they sent in')).toBeNull();
     expect(screen.queryByText('Accept and validate')).toBeNull();
+    expect(screen.getByText('Add your card')).toBeTruthy();
   });
 });
 

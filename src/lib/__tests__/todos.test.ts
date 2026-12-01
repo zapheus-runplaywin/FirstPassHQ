@@ -474,6 +474,17 @@ describe('buildTodos', () => {
       });
     });
 
+    it('asks an admin with no current card for theirs, in red (Matt, 1 December 2026)', () => {
+      expect(only(todos({ ownCheck: 'admin-missing' }))).toEqual({
+        key: 'wwcc-send',
+        title: 'Add your Working With Children Check',
+        detail: 'Admins need a current check. Another admin checks your card.',
+        href: '/wwcc',
+        alert: { level: 'red', label: 'Missing' },
+      });
+      expect(todos({ ownCheck: 'admin-missing', wwccSubmission: sent() })).toEqual([]);
+    });
+
     it('asks a member whose card expires soon for the renewed one, in amber', () => {
       expect(only(todos({ ownCheck: 'expiring' }))).toEqual({
         key: 'wwcc-send',

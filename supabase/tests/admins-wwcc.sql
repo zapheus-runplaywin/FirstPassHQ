@@ -64,8 +64,16 @@ select pg_temp.ok('and they are counted again',
 -- An expired check never locks the club out.
 update public.profiles set wwcc_expires_on = public.club_today() - 1 where id = '00000000-0000-0000-0000-000000000001';
 select pg_temp.ok('an admin whose check expired is still an admin', public.is_admin(), true);
-select pg_temp.ok('and shows on the to-do list',
-  (select wwcc_missing = 5 from public.admin_safety_todos()), true);
+-- Their own card is another admin's to-do (20261201100000): Alex is asked to
+-- add their card instead, and Blair's list counts it.
+select pg_temp.ok('and isn''t on their own to-do list',
+  (select wwcc_missing = 4 from public.admin_safety_todos()), true);
+select pg_temp.ok('they are asked to add their own card',
+  exists (select 1 from public.member_todos('00000000-0000-0000-0000-000000000001') where todo_key like 'wwcc-send-admin:%'), true);
+select pg_temp.as_member('02');
+select pg_temp.ok('and shows on another admin''s to-do list',
+  (select wwcc_missing = 4 from public.admin_safety_todos()), true);
+select pg_temp.as_member('01');
 select pg_temp.fails('they cannot record their own renewed card',
   $s$ select public.admin_set_member_details('00000000-0000-0000-0000-000000000001', null, 'WWC0001B', public.club_today() + 700) $s$);
 select pg_temp.as_member('02');
