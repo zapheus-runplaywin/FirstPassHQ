@@ -364,6 +364,7 @@ function RootStack() {
             <Stack.Screen name="admin/safeguarding" options={{ title: 'Safeguarding' }} />
             <Stack.Screen name="admin/concern-times" options={{ title: 'Concern times' }} />
             <Stack.Screen name="admin/conduct" options={{ title: 'Code of conduct' }} />
+            <Stack.Screen name="admin/setup" options={{ title: 'Set up your club' }} />
             <Stack.Screen name="admin/club-password" options={{ title: 'Club password' }} />
             <Stack.Screen name="admin/invite" options={{ title: 'Invite members' }} />
             <Stack.Screen name="admin/squads" options={{ title: 'Squads and teams' }} />

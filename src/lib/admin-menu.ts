@@ -256,6 +256,14 @@ export function adminMenuItems({ features, squads, membersDetail }: MenuOptions)
       keywords: ['can’t make it'],
     },
     {
+      title: 'Set up your club',
+      detail: 'What a new club needs, in order, ticked as it’s done',
+      href: '/admin/setup',
+      icon: 'check-square',
+      short: 'the set-up list',
+      keywords: ['setup', 'getting started', 'first admin', 'new club', 'checklist', 'what to do first'],
+    },
+    {
       title: 'Club password',
       detail: 'New members need it to ask to join',
       href: '/admin/club-password',

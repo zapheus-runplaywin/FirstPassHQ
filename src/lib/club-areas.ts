@@ -70,6 +70,8 @@ export const AREA_ENTRIES: Record<ClubAreaName, string[]> = {
     '/admin/absence-reasons',
     '/admin/club/records',
     '/admin/club-password',
+    // Last: a club needs it once, and its first admin is taken there on their own.
+    '/admin/setup',
   ],
 };
 

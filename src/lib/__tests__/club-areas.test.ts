@@ -157,6 +157,7 @@ describe('the five areas', () => {
       'Absence reasons',
       'Record keeping',
       'Club password',
+      'Set up your club',
     ]);
   });
 
@@ -228,7 +229,7 @@ describe('what an area says', () => {
       'Concerns, safeguarding contacts, code of conduct and 3 more',
     );
     expect(areas.find((a) => a.name === 'setup')?.summary).toBe(
-      'Features, options, brand and 5 more',
+      'Features, options, brand and 6 more',
     );
     const committee = clubAreas({ cards: ['attendance', 'checkIns', 'injuries', 'surveys'], links: [] });
     expect(committee[0].summary).toBe('Check-ins, attendance, injuries and 1 more');

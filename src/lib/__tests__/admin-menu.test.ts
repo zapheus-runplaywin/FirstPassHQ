@@ -60,6 +60,7 @@ describe('adminMenuItems', () => {
       'Season KPI reviews',
       'Seasons',
       'Selection rounds and criteria',
+      'Set up your club',
       'Squads and teams',
     ]);
   });
@@ -79,6 +80,7 @@ describe('adminMenuItems', () => {
       'Safeguarding',
       'Screening Unit notice',
       'Seasons',
+      'Set up your club',
       'Squads and teams',
     ]);
   });
