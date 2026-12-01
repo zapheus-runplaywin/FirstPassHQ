@@ -310,8 +310,30 @@ check('Publish guides may read the code and publish to Pages, nothing more',
       workflow.get('permissions') == {'contents': 'read', 'pages': 'write', 'id-token': 'write'})
 steps = workflow['jobs']['publish']['steps']
 gated = [step for step in steps if step.get('id') != 'pages']
+GATE = "steps.pages.outputs.on == 'true'"
+FAILED_ONCE = GATE + " && steps.deploy.outcome == 'failure'"
 check('every step after the Pages check waits for it',
-      steps[0].get('id') == 'pages' and all(step.get('if') == "steps.pages.outputs.on == 'true'" for step in gated))
+      steps[0].get('id') == 'pages' and all(step.get('if') in (GATE, FAILED_ONCE) for step in gated))
+# Publishing straight after the upload found no upload on two merges (28 November and 1 December
+# 2026), so the publish waits, and tries once more in the same run if the first try fails.
+upload = next(i for i, step in enumerate(steps) if 'upload-pages-artifact' in step.get('uses', ''))
+first = next(i for i, step in enumerate(steps) if step.get('id') == 'deploy')
+second = next((i for i, step in enumerate(steps) if step.get('id') == 'again'), None)
+publishes = [step for step in steps if 'deploy-pages' in step.get('uses', '')]
+check('the publish waits a moment after the upload',
+      first == upload + 2 and re.fullmatch(r'sleep [1-9]\d', steps[upload + 1].get('run', '')) is not None
+      and steps[upload + 1].get('if') == GATE)
+check('a publish that fails is tried once more in the same run, after a wait',
+      second == first + 2 and len(publishes) == 2
+      and steps[first].get('continue-on-error') is True and steps[first].get('if') == GATE
+      and steps[first + 1].get('if') == FAILED_ONCE and re.search(r'^sleep [1-9]\d$', steps[first + 1].get('run', ''), re.M)
+      and steps[second].get('if') == FAILED_ONCE and steps[second]['uses'] == steps[first]['uses'])
+check('a second try that fails still fails the run', 'continue-on-error' not in steps[second])
+check('only the wait and the second try depend on the first try failing',
+      [step.get('if') for step in gated].count(FAILED_ONCE) == 2)
+check('the run reports the address from whichever try published',
+      text.count('steps.deploy.outputs.page_url || steps.again.outputs.page_url') == 2
+      and 'steps.deploy.outputs.page_url }}' not in text)
 check('a run by hand fails when Pages is off', 'exit 1' in steps[0]['run'] and 'BY_HAND' in steps[0]['run'])
 check('the workflow lays the guides out with the script',
       any(step.get('run') == 'python3 scripts/build-guides-site.py _site' for step in steps))
