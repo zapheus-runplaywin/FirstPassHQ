@@ -903,6 +903,18 @@ describe('notification switches', () => {
     expect(screen.getByLabelText('Chat group posts')).toBeTruthy();
   });
 
+  it.each<[string, Who]>([
+    ['guest', 'guest'],
+    ['temporary helper', 'volunteer'],
+  ])('gives a %s only the to-do switch, as they get no messages or chat group posts', async (_l, who) => {
+    setClubFeatures({ chatGroups: true });
+    await open(who);
+    expect(screen.getByLabelText('To-do notifications')).toBeTruthy();
+    expect(screen.queryByLabelText('Messages')).toBeNull();
+    expect(screen.queryByLabelText('Chat group posts')).toBeNull();
+    expect(screen.queryByText(/It says who it’s from/)).toBeNull();
+  });
+
   it('has no message switch while Messages is off', async () => {
     setClubFeatures({ messages: false });
     await open('athlete');
