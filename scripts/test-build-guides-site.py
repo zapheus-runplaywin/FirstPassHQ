@@ -1,13 +1,20 @@
 #!/usr/bin/env python3
 """Checks the guides are published whole, under the names the app links to.
 
-scripts/build-guides-site.py lays out the role guides from docs/pdfs/ for the
-"Publish guides" workflow. This checks:
+scripts/build-guides-site.py lays out the role guides from docs/pdfs/ and
+their phone pages and text copies from docs/guides-web/ for the "Publish
+guides" workflow. This checks:
 
-- the real docs/pdfs lays out: every role for both published editions, from
-  one build, each file the same bytes as its source;
+- the real docs/pdfs and docs/guides-web lay out: every role for both
+  published editions, from one build, as a phone page, a PDF and text, each
+  file the same bytes as its source, with every screen a page shows;
+- the phone pages are made for a phone: a viewport, text that follows the
+  reader's own size, nothing wider than the screen by design, nothing loaded
+  from another site, a link to the print version and to the text;
 - a set with a hole in it is refused (a missing role, two of one, an unknown
-  role, a file that isn't a PDF, mixed builds, a missing edition);
+  role, a file that isn't a PDF, mixed builds, a missing edition, a phone
+  page or text copy that is missing or from another build, a page showing a
+  screen that isn't there or loading something from elsewhere);
 - the Warriors edition, a pitch, is never published;
 - the roles and editions match the app's links (src/lib/guides.ts), so a
   guide the app offers is always one that is published;
@@ -50,9 +57,31 @@ def fake_pdfs(folder: Path, build=850, editions=('generic', 'thunder'), roles=No
     return folder
 
 
+def fake_web(folder: Path, build=850, editions=('generic', 'thunder'), roles=None):
+    """A docs/guides-web look-alike: a small phone page and text copy for each role."""
+    for edition in editions:
+        (folder / edition / 'img').mkdir(parents=True, exist_ok=True)
+        (folder / edition / 'img' / 'today.webp').write_bytes(b'RIFF')
+        for role in roles if roles is not None else site.ROLES:
+            (folder / edition / f'user-guide-{role}.html').write_text(
+                f'<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1">'
+                f'<meta name="guide-build" content="{build}"><img src="img/today.webp">'
+                f'<a href="user-guide-{role}.pdf">Print</a><a href="user-guide-{role}.txt">Text</a>')
+            (folder / edition / f'user-guide-{role}.txt').write_text(f'# Guide for {role}\n\nBuild {build} · App\n')
+    return folder
+
+
 def refused(pdfs: Path, *words: str) -> bool:
     try:
         site.find_guides(pdfs)
+    except site.GuidesError as error:
+        return all(word in str(error) for word in words)
+    return False
+
+
+def web_refused(web: Path, *words: str, build=850) -> bool:
+    try:
+        site.find_web(web, build)
     except site.GuidesError as error:
         return all(word in str(error) for word in words)
     return False
@@ -67,10 +96,68 @@ with tempfile.TemporaryDirectory() as tmp:
     published = sorted(str(p.relative_to(out)) for p in out.rglob('*') if p.is_file())
     expected = sorted(
         ['index.html', 'guides/index.json']
-        + [f'guides/{edition}/user-guide-{role}.pdf' for edition in site.EDITIONS for role in site.ROLES])
-    check('docs/pdfs lays out as every role for both editions, an index and nothing else',
-          published == expected)
+        + [f'guides/{edition}/user-guide-{role}.{kind}'
+           for edition in site.EDITIONS for role in site.ROLES for kind in ('html', 'pdf', 'txt')])
+    screens = [p for p in published if '/img/' in p]
+    check('docs/pdfs and docs/guides-web lay out as every role for both editions three ways, an index, the screens and nothing else',
+          sorted(p for p in published if '/img/' not in p) == expected
+          and all(re.fullmatch(r'guides/(generic|thunder)/img/[\w.-]+\.(webp|png|svg)', p) for p in screens))
     check('20 guides are published', len([p for p in published if p.endswith('.pdf')]) == 20)
+    check('each has a phone page and a text copy',
+          len([p for p in published if p.endswith('.html') and p != 'index.html']) == 20
+          and len([p for p in published if p.endswith('.txt')]) == 20)
+
+    # The phone pages themselves.
+    phone_ok = {'viewport': True, 'own size': True, 'nothing wider': True, 'self-contained': True,
+                'screens': True, 'print and text': True, 'ai ready': True, 'wraps': True, 'build': True, 'no page furniture': True, 'small': True}
+    wrapped = 0
+    for edition in site.EDITIONS:
+        for role in site.ROLES:
+            content = (out / 'guides' / edition / f'user-guide-{role}.html').read_text()
+            style = re.search(r'<style>(.*?)</style>', content, re.S)[1]
+            phone_ok['viewport'] &= '<meta name="viewport" content="width=device-width, initial-scale=1">' in content
+            # Text sizes follow the reader's own setting: rem, never a fixed pixel or point size,
+            # and the body text is at least the phone's default size.
+            phone_ok['own size'] &= (not re.search(r'font(?:-size)?:[^;]*\d(px|pt|mm)\b', style)
+                                     and re.search(r'body \{[^}]*font: 1\.0625rem/1\.6 ', style) is not None
+                                     and 'user-scalable' not in content and 'maximum-scale' not in content)
+            phone_ok['nothing wider'] &= ('.shot img { display: block; width: 100%; height: auto; }' in style
+                                          and 'overflow-wrap: break-word' in style
+                                          and '@media (max-width: 719px)' in style and '.table td { display: block;' in style)
+            phone_ok['self-contained'] &= not site.ELSEWHERE.search(content) and 'referrer" content="no-referrer"' in content
+            shown = set(site.PAGE_IMAGE.findall(content))
+            phone_ok['screens'] &= bool(shown) and all((out / 'guides' / edition / image).is_file() for image in shown)
+            phone_ok['print and text'] &= (f'href="user-guide-{role}.pdf"' in content and f'href="user-guide-{role}.txt"' in content)
+            # The text copy is called the AI-ready version (Matt, 1 December 2026), on the page and in itself.
+            phone_ok['ai ready'] &= (f'<a class="pdf" href="user-guide-{role}.txt">AI-ready version</a>' in content
+                                     and 'This is the AI-ready version of the FirstPass HQ user guide' in
+                                     (out / 'guides' / edition / f'user-guide-{role}.txt').read_text()[:400])
+            # A screen on its own sits beside the words it follows, which wrap around it.
+            phone_ok['wraps'] &= ('.beside { float: right; clear: right; width: min(42%, 190px);' in style
+                                  and 'class="shots one"' not in content.split('<main>')[1].replace('<div class="shots one"><figure class="shot wide">', ''))
+            wrapped += content.count('<div class="beside">')
+            phone_ok['build'] &= f'<meta name="guide-build" content="{build}">' in content and f'Build {build} ' in content
+            phone_ok['no page furniture'] &= 'user-guide/' not in content.replace(f'user-guide-{role}', '') and '@@' not in content
+            text = (out / 'guides' / edition / f'user-guide-{role}.txt').read_text()
+            phone_ok['small'] &= (len(text) < 600_000 and '<img' not in text and '](' not in text
+                                  and '[Screen: ' in text and text.startswith('# ') and 'made up' in text[:900])
+    check('every phone page is sized to the phone', phone_ok['viewport'])
+    check('every phone page uses the reader\'s own text size and never blocks zoom', phone_ok['own size'])
+    check('screens and tables never run wider than the phone', phone_ok['nothing wider'])
+    check('every phone page loads nothing from another site', phone_ok['self-contained'])
+    check('every screen a phone page shows is published with it', phone_ok['screens'])
+    check('every phone page links its print version and its text', phone_ok['print and text'])
+    check('the text copy is called the AI-ready version, on the page and in itself', phone_ok['ai ready'])
+    check('text wraps beside a screen on its own, on every phone page', phone_ok['wraps'] and wrapped > 200)
+    check('every phone page says the build of the PDFs', phone_ok['build'])
+    check('no phone page has left-over image paths or markers', phone_ok['no page furniture'])
+    check('every text copy is plain text, with captions for the screens', phone_ok['small'])
+    used = set()
+    for edition in site.EDITIONS:
+        for role in site.ROLES:
+            used |= {f'guides/{edition}/{image}' for image in site.PAGE_IMAGE.findall(
+                (out / 'guides' / edition / f'user-guide-{role}.html').read_text())}
+    check('only the screens the pages show are published', set(screens) == used)
     index = json.loads((out / 'guides' / 'index.json').read_text())
     check('index.json gives the build in the file names', index['build'] == build and build > 0)
     check('index.json lists every role for both editions',
@@ -86,11 +173,17 @@ with tempfile.TemporaryDirectory() as tmp:
           'warriors' not in site.EDITIONS and not any('arriors' in name for name in published))
     page = (out / 'index.html').read_text()
     links = re.findall(r'href="(guides/[^"]+)"', page)
-    check('the list links every published guide once',
-          sorted(links) == sorted(p for p in published if p.endswith('.pdf')))
+    check('the list links every published guide once, each way',
+          sorted(links) == sorted(p for p in published if p.startswith('guides/') and '/img/' not in p and not p.endswith('.json')))
     check('the list says which build the guides describe', f'build {build}.' in page)
     check('the list runs no scripts and loads nothing from elsewhere',
           '<script' not in page and 'src=' not in page and '@import' not in page)
+
+    same = True
+    for edition in site.EDITIONS:
+        for source in (ROOT / 'docs' / 'guides-web' / edition).glob('user-guide-*.*'):
+            same = same and (out / 'guides' / edition / source.name).read_bytes() == source.read_bytes()
+    check('each published phone page and text copy is its source, unchanged', same)
 
     # Laying out again replaces what was there.
     (out / 'guides' / 'generic' / 'left-over.pdf').write_bytes(b'%PDF-old')
@@ -128,11 +221,48 @@ with tempfile.TemporaryDirectory() as tmp:
     (stray / 'generic' / 'user-guides' / 'notes.pdf').write_bytes(b'%PDF-1.7')
     check('refuses a PDF that is not named like a role guide', refused(stray, 'notes.pdf'))
 
+    # Phone pages and text copies that must not go out.
+    web = fake_web(tmp / 'web')
+    check('a whole sample set of phone pages is accepted', len(site.find_web(web, 850)['generic']['files']) == 21)
+
+    no_page = fake_web(tmp / 'no-page')
+    (no_page / 'thunder' / 'user-guide-coaches.html').unlink()
+    check('refuses a set with a phone page missing', web_refused(no_page, 'thunder has no phone page for coaches'))
+
+    no_text = fake_web(tmp / 'no-text')
+    (no_text / 'generic' / 'user-guide-admins.txt').unlink()
+    check('refuses a set with a text copy missing', web_refused(no_text, 'generic has no text copy for admins'))
+
+    old_page = fake_web(tmp / 'old-page', build=849)
+    check('refuses phone pages from another build than the PDFs',
+          web_refused(old_page, 'phone page for athletes is from build 849, not 850', 'text copy for athletes is not from build 850'))
+
+    no_screen = fake_web(tmp / 'no-screen')
+    (no_screen / 'generic' / 'img' / 'today.webp').unlink()
+    check('refuses a page that shows a screen that is not there', web_refused(no_screen, 'img/today.webp, which is missing'))
+
+    tracker = fake_web(tmp / 'tracker')
+    with (tracker / 'generic' / 'user-guide-guests.html').open('a') as handle:
+        handle.write('<script src="https://example.com/t.js"></script>')
+    check('refuses a page that loads something from another site', web_refused(tracker, 'guests loads something from another site'))
+
+    desktop = fake_web(tmp / 'desktop')
+    page_file = desktop / 'thunder' / 'user-guide-physios.html'
+    page_file.write_text(page_file.read_text().replace('name="viewport"', 'name="x"'))
+    check('refuses a page not set up for a phone', web_refused(desktop, 'physios is not set up for a phone'))
+
+    one_web = fake_web(tmp / 'one-web', editions=('generic',))
+    check('refuses a missing edition of phone pages', web_refused(one_web, 'thunder', 'is missing'))
+
     # The command itself: a refused set publishes nothing and exits 1.
     target = tmp / 'refused-out'
-    check('the command exits 1 on a refused set', site.main([str(target), '--pdfs', str(missing)]) == 1)
+    check('the command exits 1 on a refused set',
+          site.main([str(target), '--pdfs', str(missing), '--web', str(web)]) == 1)
     check('and writes nothing', not target.exists())
-    check('the command exits 0 on a whole set', site.main([str(tmp / 'ok-out'), '--pdfs', str(whole)]) == 0)
+    check('the command exits 1 when only the phone pages are short',
+          site.main([str(target), '--pdfs', str(whole), '--web', str(no_page)]) == 1 and not target.exists())
+    check('the command exits 0 on a whole set',
+          site.main([str(tmp / 'ok-out'), '--pdfs', str(whole), '--web', str(web)]) == 0)
 
 # The app's links (src/lib/guides.ts) and this script name the same guides.
 app = (ROOT / 'src' / 'lib' / 'guides.ts').read_text()
@@ -141,18 +271,26 @@ check('the app links the roles this script publishes', sorted(app_files) == sort
 branded = re.search(r'BRANDED_EDITIONS[^=]*=\s*\{([^}]*)\}', app)
 app_editions = set(re.findall(r":\s*'([a-z-]+)'", branded.group(1) if branded else '')) | {'generic'}
 check('the app links only editions this script publishes', app_editions == set(site.EDITIONS))
-check('the app builds addresses as guides/<edition>/user-guide-<role>.pdf',
-      "`${GUIDES_URL}/${guideEdition(clubCode)}/user-guide-${file}.pdf`" in app
+check('the app builds addresses as guides/<edition>/user-guide-<role>.<html, pdf or txt>',
+      "`${GUIDES_URL}/${guideEdition(clubCode)}/user-guide-${file}.${kind}`" in app
+      and "export type GuideKind = 'html' | 'pdf' | 'txt';" in app
       and re.search(r"GUIDES_URL =\s*'https://[a-z0-9.-]+/FirstPassHQ/guides'", app) is not None
-      and site.published_name('athletes') == 'user-guide-athletes.pdf')
+      and [site.published_name('athletes', kind) for kind in ('html', 'pdf', 'txt')]
+      == ['user-guide-athletes.html', 'user-guide-athletes.pdf', 'user-guide-athletes.txt'])
+check('the app opens the phone page unless another kind is asked for', "kind: GuideKind = 'html'" in app)
 
 # The workflow.
 text = (ROOT / '.github' / 'workflows' / 'publish-guides.yml').read_text()
 workflow = yaml.safe_load(text)
 on = workflow.get('on', workflow.get(True)) or {}
 push = on.get('push') or {}
-check('Publish guides runs on merges to main that change the PDFs',
-      push.get('branches') == ['main'] and 'docs/pdfs/**' in (push.get('paths') or []))
+check('Publish guides runs on merges to main that change the PDFs or the phone pages',
+      push.get('branches') == ['main'] and 'docs/pdfs/**' in (push.get('paths') or [])
+      and 'docs/guides-web/**' in (push.get('paths') or []))
+checkout = next(step for step in workflow['jobs']['publish']['steps'] if 'checkout' in step.get('uses', ''))
+check('the workflow checks out the phone pages of both published editions',
+      {'docs/guides-web/generic', 'docs/guides-web/thunder', 'docs/pdfs/generic/user-guides',
+       'docs/pdfs/thunder/user-guides', 'scripts'} == set(checkout['with']['sparse-checkout'].split()))
 check('Publish guides can be run by hand', 'workflow_dispatch' in on)
 check('Publish guides never runs on pull requests or a schedule',
       'pull_request' not in on and 'pull_request_target' not in on and 'schedule' not in on)

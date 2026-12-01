@@ -58,6 +58,8 @@ const LINKS_AND_BUTTONS: Record<string, number> = {
   'app/concerns/message-access/[id].tsx': 1,
   // The links under the one-screen views, with the user guide among them.
   'app/(tabs)/index.tsx': 4,
+  // The link to a guide's AI-ready version, under Help.
+  'app/(tabs)/me.tsx': 1,
   'app/(tabs)/messages.tsx': 2,
   // Start again, on a message kept from earlier.
   'app/messages/new.tsx': 1,

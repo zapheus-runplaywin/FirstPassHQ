@@ -3,14 +3,16 @@ name: Publish guides
 # Puts the user guides for each role on GitHub Pages, at addresses that stay
 # the same from one build to the next:
 #
-#   https://zapheus-runplaywin.github.io/FirstPassHQ/guides/<edition>/user-guide-<role>.pdf
+#   https://zapheus-runplaywin.github.io/FirstPassHQ/guides/<edition>/user-guide-<role>.html
+#   (a page made for a phone, which the app opens; the same address ending
+#   .pdf is the print version and .txt its words as plain text)
 #
 # The app's Help links (src/lib/guides.ts) and the guides page on the public
 # site (firstpass-hq.expo.app/guides) point at them. Two editions go out: the
 # FirstPass HQ one and West Coast Thunder's. See docs/pdfs/README.md,
 # "Published guides".
 #
-# Runs when new PDFs merge to main, so the published guides are always the
+# Runs when new PDFs or phone pages merge to main, so the published guides are always the
 # latest build, and by hand from Actions.
 #
 # One setting first, once: Settings > Pages > Build and deployment > Source:
@@ -22,6 +24,7 @@ on:
     branches: [main]
     paths:
       - 'docs/pdfs/**'
+      - 'docs/guides-web/**'
       - 'scripts/build-guides-site.py'
       - '.github/workflows/publish-guides.yml'
   workflow_dispatch:
@@ -70,6 +73,8 @@ jobs:
           sparse-checkout: |
             docs/pdfs/generic/user-guides
             docs/pdfs/thunder/user-guides
+            docs/guides-web/generic
+            docs/guides-web/thunder
             scripts
       - name: Lay out the guides under fixed names
         if: steps.pages.outputs.on == 'true'
@@ -94,6 +99,6 @@ jobs:
             echo "### Published the guides from build $build"
             echo ""
             echo "- $PAGE_URL"
-            echo "- ${PAGE_URL}guides/generic/user-guide-athletes.pdf (and the other roles)"
-            echo "- ${PAGE_URL}guides/thunder/user-guide-athletes.pdf (and the other roles)"
+            echo "- ${PAGE_URL}guides/generic/user-guide-athletes.html (and the other roles; .pdf to print, .txt as text)"
+            echo "- ${PAGE_URL}guides/thunder/user-guide-athletes.html (and the other roles; .pdf to print, .txt as text)"
           } >> "$GITHUB_STEP_SUMMARY"

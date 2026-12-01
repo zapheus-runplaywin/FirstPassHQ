@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { CardGrid } from '@/components/columns';
 import { HomeCardView, SECTION_CARDS } from '@/components/home/cards';
@@ -8,7 +8,10 @@ import { SectionTitle, TabHeader } from '@/components/home/tab-header';
 import { SafeguardingContactsCard } from '@/components/safeguarding';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
+import { Card } from '@/components/ui';
 import { BrandFonts, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { isMinor } from '@/lib/age';
 import { useAuth } from '@/lib/auth';
 import { useClubChoice } from '@/lib/club-choice';
 import { guideLinks } from '@/lib/guides';
@@ -29,6 +32,10 @@ export default function MeScreen() {
   const guides = profile
     ? guideLinks(club?.code, [...rolesOf(profile), ...(paused?.roles ?? [])])
     : [];
+  // The tip about AI assistants is for adults: most assistants are for people
+  // 18 and over, and the app doesn't send a child to another service.
+  const adult = !!profile && !isMinor(profile.date_of_birth, profile.under_17);
+  const theme = useTheme();
   const cards = home.cards('me');
   const tiles = cards.filter((card) => !SECTION_CARDS.includes(card));
   const sections = cards.filter((card) => SECTION_CARDS.includes(card));
@@ -95,13 +102,37 @@ export default function MeScreen() {
                 key={guide.role}
                 icon="book-open"
                 title={guide.title}
-                detail="The user guide, as a PDF. Opens in your browser."
+                detail="Made for reading on your phone. Opens in your browser, with a version to print."
                 onPress={() => {
                   Linking.openURL(guide.url).catch(() => {});
                 }}
               />
             ))}
           </CardGrid>
+          {adult ? (
+            <Card>
+              <ThemedText type="smallBold">Ask an AI assistant</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                Rather ask than read? Give the AI-ready version of your guide to an AI assistant
+                you use, and ask it how to do something in the app. Keep real names and details
+                out of your questions.
+              </ThemedText>
+              {guides.map((guide) => (
+                <Pressable
+                  key={guide.role}
+                  accessibilityRole="link"
+                  accessibilityLabel={`${guide.title}, AI-ready version. Opens in your browser`}
+                  onPress={() => {
+                    Linking.openURL(guide.textUrl).catch(() => {});
+                  }}
+                  style={styles.textLink}>
+                  <ThemedText type="small" style={{ color: theme.tint }}>
+                    Get the AI-ready guide for {guide.readers}
+                  </ThemedText>
+                </Pressable>
+              ))}
+            </Card>
+          ) : null}
         </View>
       ) : null}
 
@@ -135,5 +166,10 @@ const styles = StyleSheet.create({
   },
   section: {
     gap: Spacing.two,
+  },
+  // Tall enough to tap.
+  textLink: {
+    minHeight: 44,
+    justifyContent: 'center',
   },
 });

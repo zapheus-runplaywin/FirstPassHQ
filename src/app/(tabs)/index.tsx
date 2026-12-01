@@ -299,7 +299,7 @@ function OneScreen({ which }: { which: SingleScreen }) {
         {guide ? (
           <Pressable
             accessibilityRole="link"
-            accessibilityLabel={`${guide.title}, a PDF that opens in your browser`}
+            accessibilityLabel={`${guide.title}. Opens in your browser`}
             onPress={() => {
               Linking.openURL(guide.url).catch(() => {});
             }}
