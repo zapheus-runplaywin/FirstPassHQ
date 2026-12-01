@@ -113,21 +113,21 @@ export default function MeScreen() {
             <Card>
               <ThemedText type="smallBold">Ask an AI assistant</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
-                Rather ask than read? Give your guide’s text to an AI assistant you use, and ask
-                it how to do something in the app. Keep real names and details out of your
-                questions.
+                Rather ask than read? Give the AI-ready version of your guide to an AI assistant
+                you use, and ask it how to do something in the app. Keep real names and details
+                out of your questions.
               </ThemedText>
               {guides.map((guide) => (
                 <Pressable
                   key={guide.role}
                   accessibilityRole="link"
-                  accessibilityLabel={`${guide.title}, as text for an AI assistant. Opens in your browser`}
+                  accessibilityLabel={`${guide.title}, AI-ready version. Opens in your browser`}
                   onPress={() => {
                     Linking.openURL(guide.textUrl).catch(() => {});
                   }}
                   style={styles.textLink}>
                   <ThemedText type="small" style={{ color: theme.tint }}>
-                    Get the guide for {guide.readers} as text
+                    Get the AI-ready guide for {guide.readers}
                   </ThemedText>
                 </Pressable>
               ))}

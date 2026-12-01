@@ -1,0 +1,432 @@
+# West Coast Thunder: user guide for temporary helpers
+
+Build 968 · App 1.0.0 · 1 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+
+If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
+
+Someone helping for a day or a short time, such as at a carnival, clinic or tournament, paid or unpaid. Not necessarily a member of the club: this is only a role so the app can onboard them. The app screens them: a Working With Children Check or an exemption covering every day they help, and the club's code of conduct and safeguarding policy accepted. They see none of the club's features or messages, and their time ends by itself after their last day (see Temporary helpers).
+
+## 1. Getting started
+
+### Install the app
+
+The club sends a link to install the app. On iPhone it comes through TestFlight. On Android the
+club either adds your Google account to its test group in the Google Play Store, and sends a
+link where you tap **Become a tester** and then install from the Play Store, or sends a link to
+install the app directly. Use the Google account that's signed in to the Play Store on your
+phone. The app is called FirstPass HQ, made by FirstPass. Its icon is the FirstPass 1P HQ mark on deep navy, and it opens on
+the same mark. The first time, before it knows which club you're in, it asks for your club and then
+shows the sign-in screen.
+Once you pick your club and sign in it switches to West Coast Thunder's logo and colours and
+remembers them. From then on, each time the app opens, the 1P HQ mark appears in the middle, then
+rises to make room for the Thunder logo beneath it.
+
+Inside the app the look is the club's own. The FirstPass HQ name and mark show on the app's icon
+and the opening screen, and on Find your club before a club is picked, and nowhere else.
+
+HQ also works on an iPad or an Android tablet, installed the same way. See Using HQ on a
+tablet.
+
+[Screen: Opening screen: FirstPass 1P HQ mark with the club logo beneath, and the app's version and build at the foot]
+
+#### Which version you have
+
+The opening screen shows the app's version and build in small print at the foot, such as
+**Version 1.0.0 (23) · Build 968**, and so do Find your club, the sign-in screen and the foot of
+the **Me** tab (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
+a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
+club asks which version you're testing, read these lines out or send a screenshot of them.
+
+- **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
+- **Build 968** is the build of the club's app code. It matches the "build 968" on the guides and
+  PDFs made from the same code.
+- **Update** appears only while an over-the-air update is running, with when it was made.
+
+### Find your club
+
+FirstPass HQ is one app for several clubs, and each club keeps its own members and records
+separate from every other club. So the first time it opens, the app asks for your **club code**.
+West Coast Thunder's is `THUNDER`. Type it in, check the club's name that appears, and tap
+**Continue to West Coast Thunder**. If the club gives you a QR code, scan it with your phone's
+camera instead, or open the club's invite link: either one opens the app with the club already
+picked. The app remembers your club after that. If the app is already set up for a club and you open
+another club's link, it asks **Switch to (that club)?** first; tap **Stay with** your club if you
+didn't expect it. A link for a club the app doesn't know shows **Club not found**.
+
+[Screen: Find your club: the club code screen]
+
+Builds made for app store review and for testers also know the code `DEMO`, the **Perth Pumpkins**, a made-up demo club. It holds sample people
+only, kept apart from every real club, for app store reviewers and testers trying the app in
+different roles. It's the one club that signs in with an email and password, which the club
+gives each tester; every other club uses the buttons below. If you're joining a real club, use
+its own code.
+
+### Signing in
+
+There are no passwords to remember: you sign in with an account you already have. The same
+buttons are used whether you're new or coming back. (The demo club above is the one exception.)
+
+- **On Android**, tap the white **Continue with Google** button, with Google's coloured **G**,
+  and choose your Google account.
+- **On iPhone or iPad**, you can also tap **Continue with Apple**, above the Google button, and
+  confirm with Face ID, Touch ID or your passcode. Apple asks whether to share your email or
+  **Hide My Email**. Either works.
+
+**Use the same one every time.** If you sign in with Google on one phone and with Apple's
+**Hide My Email** on another, the club sees two different people and you'd have to ask to join
+twice. A member who joined with Apple can't sign in on an Android phone, so pick Google if you
+might use one.
+
+If you choose **Hide My Email**, the club sees a private Apple address instead of yours. That's
+fine: the club matches you by your name and date of birth. You can also add your PlayHQ email on
+the join form if you like (see Ask to join the club). The first time you
+sign in with Apple, the app keeps the name Apple shares and fills it in on the join form for you.
+
+If you picked the wrong club, tap **Change club** under the buttons.
+
+[Screen: Sign-in screen on Android, with Continue with Google, and the app's version at the foot]
+
+The picture shows the Android screen; on iPhone, Apple's white **Continue with Apple** button sits
+above **Continue with Google**. The two buttons match: both white, the same size, each with its
+company's logo beside the words.
+
+### Belonging to more than one club
+
+If you're in two clubs that both use FirstPass HQ, tap **Switch club** in the **Me** tab (at the
+foot of the screen while you're waiting to join) and enter the other club's code. You ask to join each club separately, and each club only
+sees what you do in that club. After that, **Switch club** lists **Your clubs**: tap one to go
+straight back to it. The app stays signed in to each club, so switching doesn't need another
+sign-in.
+
+Each club in the list shows its logo beside its name, so you can pick the right one at a glance.
+The logo is the one the club's admin set in **Club brand**, as the app last saw it when you
+were in that club, so it shows even without a connection. A club you haven't signed in to on this
+phone yet, or one with no logo, shows its initials in a circle instead (such as **PP** for the
+Perth Pumpkins).
+
+[Screen: Switch club: your clubs, each with its logo, and another club's code]
+
+To take a club off the list, swipe it to the left and tap **Remove**. (With VoiceOver or
+TalkBack, **Remove** is in the club's actions.) It only changes this phone: the app signs out of
+that club here and forgets the logo it saved, and a note says so. Your membership and everything
+at the club stay as they were. To add it back, enter its code under **Another club** and sign in
+again.
+
+[Screen: Your clubs with one club swiped left to show Remove]
+
+### Ask to join the club
+
+The first time you sign in, the app opens on one screen that asks you to request to join. Until
+you're approved the app is this one screen; the tabs come once you're in. Tap **Request to join**.
+The request is asked for in four or five short steps, one screen each, with a bar at the top
+showing how far along you are. **Next** goes on, and says what's missing if a step isn't finished;
+**Back** goes back with everything you typed kept. Nothing is sent until the last step.
+
+1. **About you.** **Your name** is filled in from your Google account, or from the name Apple
+   shared the first time you signed in with Apple; change it if it isn't the name the club knows.
+   **Date of birth** (DD/MM/YYYY): everyone gives it, and it decides whether the club's rules for
+   under 18s apply. For athletes, an admin checks it against PlayHQ or ID before approving them.
+   You need to be 13 or over to join (see Under 13 below).
+2. **Your role.** Tap the one that best describes you; each says what it means. An admin can add
+   other roles later.
+3. **What your role needs.** Only some roles have this step:
+   - Athletes, coaches, managers and physios get **Your squad** (**Your team** in a club without
+     squads) and pick it. Not sure yet? Leave it, and an admin places you. An athlete under 18
+     also gives a **Parent or guardian's email**: the email their parent or guardian will sign in
+     with. A parent or guardian needs to join the club in the app too. Once the child has sent
+     their request, the app gives them a link code to share with that parent or guardian, and the
+     app stays locked for the child until an admin links a verified parent or guardian to them.
+   - Parents and guardians get **Your child**. They don't pick a squad: they follow their children
+     into their squads and teams. Answer **Will your child use the app?** with **Yes, they'll ask
+     to join** or **No, they won't use the app**. With Yes, enter **Your child's link code**: your
+     child under 18 sees a 6-letter code, such as 7KQ-4MD, in their app once they've asked to
+     join. Or leave it blank and enter it from the waiting screen later. With No, you give your
+     child's name, date of birth and squad or team instead (see A child who won't use the
+     app).
+   - A **Temporary helper**, someone helping for a day or a short time, paid or unpaid, who isn't
+     necessarily a club member, gets **Helping out**: what they'll help with, their first and last
+     day, and how they're screened to work with children (see Temporary
+     helpers).
+   - Committee members, statisticians, guests and Studio operators skip this step. Someone who
+     runs the club's live streams in FirstPass Studio, and isn't otherwise a member, chooses
+     **Studio**: the role says it only lets Studio read the club's game stats, and that they
+     won't see the club's members, calendar or messages (see Studio).
+4. **Confirm it's you.** **PlayHQ email**: only if you registered with PlayHQ using a different
+   email to the account you signed in with; otherwise leave it and tap **Next**. If you signed in
+   with Apple and chose **Hide My Email**, it's optional: the step says adding it helps an admin
+   confirm who you are, and without it they use your name and date of birth. Parents and guardians
+   must enter the email they used to register their athlete, so the club can confirm who they
+   are. An admin must verify a guardian before approving them or linking them to a child.
+   **Club password**: if the club has set one, ask a club admin for it. Five wrong tries in a row
+   lock you out of asking for 15 minutes.
+5. **Check and send.** The screen reads back what you entered. The club's policies are linked
+   above **Send request**: by joining you agree to them. For an athlete, a note explains what the
+   club keeps about athletes under 18 and who sees it. Tap **Send request**.
+
+A parent or guardian who entered a code that didn't work is told so: the request is still sent,
+and they can enter the code again from the waiting screen. If the club refuses the request, for
+example for a wrong club password, the last step says why; go **Back** to fix it and send again.
+
+#### Under 13
+
+FirstPass HQ is for members aged 13 and over this year. If the date of birth makes you under 13
+today, the first step goes no further, before you choose a role, and says: "FirstPass HQ is for
+members aged 13 and over. If you're a parent or guardian, enter your own date of birth." Nothing
+you typed is saved by the club. You can join from your 13th birthday.
+
+- **A parent or guardian who typed their child's date of birth**: your name stays as you typed
+  it. Change the date to your own and tap **Next**.
+- **A child under 13**: tap **Not joining? Delete account** under the message to remove the
+  sign-in you just made (see Deleting your account). Until then it's an
+  empty account that sees nothing.
+
+The club checks too, on the same day: the club's, which starts at midnight in the club's time
+zone (see Club options). So on your 13th birthday you can join from midnight,
+club time.
+
+[Screen: The first screen, before asking to join]
+[Screen: Request to join, step 1 of 4, About you: your name and date of birth, then Next]
+[Screen: Step 2, Your role: each role with a line saying what it means]
+[Screen: Step 3 for an athlete under 18, Your squad: the squad and a parent or guardian's email]
+[Screen: Step 3 for a guardian, Your child: whether the child will use the app, and the child's link code]
+[Screen: Confirm it's you after signing in with Apple and Hide My Email: the PlayHQ email is optional, and the step says how it helps]
+[Screen: The last step, Check and send: the request read back, then Send request]
+[Screen: A date of birth under 13 on the first step: it goes no further, says the app is for members aged 13 and over and links to Delete account]
+
+#### Setting up a new club
+
+A brand-new club has no admin to approve anyone, so FirstPass gives the person setting the club
+up a one-time **setup code**. While the club has no admin and a code is waiting, the first step
+of **Request to join** shows **Setting up this club?** under your name and date of birth. Enter your name and the 12-character code,
+such as 7KQ4-MD2P-XY9Z, and tap **Become the club's admin**. You're an approved admin straight
+away, and the app opens **Set up your club**: the list of what a new club needs, in order (see
+Set up your club). The admin's areas are in the **Club** tab, and you approve everyone else from **People > Members** there, including
+other admins.
+
+The code works once, lasts 7 days unless FirstPass says otherwise, and stops working the moment
+the club has an admin. After that the box is gone and nobody can become an admin with a code:
+admin is only ever granted by an admin. Five wrong codes in an hour and the app asks you to wait
+before trying again. If your code has run out, ask FirstPass for a new one. Everyone else ignores
+the box and asks to join as usual.
+
+[Screen: The first step of Request to join in a new club with no admin: Setting up this club?, with a setup code typed in and Become the club's admin]
+
+### Wait for approval
+
+An admin checks your request against the club's PlayHQ registrations, sets your role and adds you
+to your squad. Pull down on the waiting screen to check again, or tap **Edit request** to change
+what you sent.
+
+If the admin can't match you to a registration, they may ask you for the **6-digit code** shown on
+your waiting screen. The code proves who you are, so the admin needs to get it from you in person or
+over a channel they already trust. Only ever give it to a club admin, and never share it with
+anyone else.
+
+**Athletes under 18: your link code.** An athlete under 18 also sees **Waiting for your parent or
+guardian**, with their **link code**, such as 7KQ-4MD, and the people they can talk to if anything
+worries them: the club's Child Safety Officer and Complaints Manager, the governing body and
+helplines. Tap **Share code** to send your parent or guardian a message with the code and how to
+use it, or **Copy code**. They sign in, ask to join as a parent or guardian and enter it. Each code
+works once, for 7 days; **Make a new code** gives you a new one and stops the old one working, and
+a new code is made by itself when the old one runs out. Once a parent or guardian has entered it,
+the card says so. Only share it with your parent or guardian.
+
+Until an admin approves you and links a verified parent or guardian to you, the app is locked: it
+shows only your link code, the people who can help, **Raise a concern**, and **Sign out**, **Switch
+club** and **Delete account**. That stays true after an admin approves you, and again later if your
+last verified parent or guardian leaves the club or is unlinked: you get a new code to share. Once
+you're approved, a **User guide** link opens the athletes' guide. The app opens as soon as a verified parent or guardian is linked, or on
+your 18th birthday.
+
+**Parents and guardians: your child's code.** While you wait, the waiting screen has **Enter your
+child's code**. Type the code from your child's app and tap **Enter code**. The card then lists
+each child whose code you've entered, until an admin links you. After five wrong codes in an hour,
+you have to wait before trying again. An admin verifies who you are, checks you're the child's
+parent or guardian and approves you once your child is approved, and approving you links you to
+the child whose code you entered.
+
+If your request isn't approved, the screen says why and you can tap **Request again** after
+fixing your details.
+
+[Screen: Waiting for approval with a verification code]
+[Screen: An athlete under 18 waiting for approval, with their link code to share with a parent or guardian]
+[Screen: An approved athlete under 18 with no verified parent or guardian linked yet: only their link code, who can help and the links to leave]
+[Screen: A parent waiting for approval, who has entered their child's code]
+[Screen: Request not approved, with the reason]
+
+## 2. Temporary helpers
+
+### Temporary helpers
+
+In WA there's no exemption for helping for only a few hours or a day, and being supervised by
+someone with a check doesn't count, so everyone who works with children at the club needs a
+Working With Children Check or an exemption. **Temporary helper** is for people helping for a
+day or a short time, paid or unpaid, such as a bench helper at a carnival or a visiting coach at
+a clinic. A paid helper needs a Working With Children Check or the national event exemption; the
+parent, under-18 and short-term visitor exemptions are for people who aren't paid.
+
+**A temporary helper isn't necessarily a member of the club.** It's only a role, and the app is
+only their onboarding process: the club uses it to check they're cleared to work with children,
+record the policies they've accepted, and keep that record for governance and reporting. The
+helper gets nothing else from the app. They don't see squads and teams (beyond their names on
+the join form), the calendar, awards, training, check-ins or messages, and can't be sent
+messages. The short-term visitor and national event exemptions can each be used once in any 12
+months (see Volunteer exemptions). Joining this way doesn't make them a
+member, and doesn't replace the club's own membership or registration process.
+
+1. Sign in, tap **Request to join** and choose **Temporary helper** on the **Your role** step. On the next step, **Helping out**, say **What you'll help
+   with**, your **First day** and **Last day** (up to 12 months), and how you're screened: **I have
+   a WA Working With Children Check** (with the card number), **I'm visiting WA from interstate or
+   overseas**, **I'm in WA for a national event or tour**, **I'm a parent of an athlete at the
+   club**, **I'm under 18**, or **I don't have a check yet**.
+2. The app then shows one screen, **Before you help**, with each step and where it's up to:
+   - **Your details**, which you can edit until you're approved.
+   - **Who you are**: an admin may ask for the code shown.
+   - **Working With Children Check**: an admin checks your card online, or records your exemption,
+     and you tap **Read the declaration** and **I agree** (see Volunteer
+     exemptions).
+   - **Club policies**: read the club's code of conduct and child safeguarding policy, and tap
+     **I agree**. The club keeps the words you agreed to and the policy version.
+   - **Approved by a club admin**.
+3. Once approved, that screen says what you're helping with and when. After your last day it
+   says your time has finished; ask an admin to change your dates if you help again. Your account
+   stays until an admin removes it, and you can still be named in a concern.
+
+**Raise a concern** is on that screen the whole time. At its foot, **User guide** opens the guide
+for temporary helpers in your browser.
+
+[Screen: Asking to join as a temporary helper, on the Helping out step, with the task, dates and how they're screened]
+[Screen: A temporary helper's screen with the steps before they help]
+[Screen: Accepting the declaration and the club's policies]
+[Screen: A temporary helper's screen once approved]
+
+## 3. Child safety and safeguarding
+
+### Raising a concern
+
+Anyone signed in can raise a concern, and can hide their name (see Raising a
+concern). **Raise a concern** is at the top of every tab, so it is one tap
+away wherever a member is, and it is also under **Safety** in the Me tab, on the one screen people
+have before they're approved, on the check-in screen, and on any injury or message. The club's
+safeguarding contacts and the helplines are listed under **Safety** in the Me tab too, without
+opening the form. It goes to the
+club's Child Safety Officers, Complaints Managers and admins, never to anyone it's about when
+they were named from the list (a concern can name up to 10 people). A reported message is copied into the concern by the club's
+database, from the message itself, so it can't be altered on the way and survives the message
+being removed later. Those handling a concern can name anyone in the club as who it's about,
+children included, while the form members use to raise one lists only adults with club roles. Police
+(000), Kids Helpline, the Safe Sport Hotline and the governing body's contacts are shown on the same
+screen; the governing body's number must be a real phone number (an email address can't be saved
+there) and is shown spaced so it's easy to read and call. Every concern and every step taken is kept in the concerns
+register, which prints as a PDF. Each concern has a short reference, such
+as C-0007, so it can be named without its details. A concern about a child shows those
+handling it the child's verified parents and guardians, so they reach the right parent. Who looked
+is kept with the concern, not in the child's record views, so a parent the concern may be about
+is never tipped off. The Child Safety Officer, Complaints Manager and WWC Registration Officer
+each see their post as a title on their own **Today**, so they always know the post is theirs
+and while they can act in it. A post is never left empty: while nobody named in it can act, each
+admin with a current check acts in it with its full powers, marked "(acting)" on
+**Today**, in the contacts members see and on any request to read messages they make, until the club
+names someone (see Acting in an empty post).
+
+No concern can sit untouched. Each has a clock: nothing recorded within 24 hours chases the post
+that leads it (the Child Safety Officer for a child's safety), a child's concern not referred or
+explained within 48 hours is marked Urgent, and an open concern with no step for 7 days is
+Important, then Urgent at 14. An Urgent concern then goes, one step at a time, along the club's
+escalation chain and finally to the admins, never to anyone named in it and never round in a
+loop. Every step reached or passed over is kept with the concern, and anyone it reaches by name
+sees only that concern, with each look recorded. Requests to read messages and injury clearances
+waiting to be signed off are marked Important, then Urgent, the same way. The club sets the times
+(see Concern clocks and escalation).
+
+### Who counts as a child
+
+Everyone gives their date of birth when they ask to join. It's never taken on trust: an admin
+checks it against PlayHQ or ID and records it, and the app keeps who recorded it and when. An
+athlete can't be approved without a checked date of birth, so a missed field can never approve a
+child as an adult. A child also gives a parent's or guardian's email, and while they wait they're
+shown a link code to give that parent or guardian and who they can talk to.
+
+Every age and every check is worked out on the same day: the club's, which starts at midnight in
+the time zone an admin chooses in Club options. So a child becomes an adult in
+the app at midnight on their 18th birthday club time, a Working With Children Check that ends
+today still counts until midnight club time, and the app and the club's database never disagree
+by a day because a phone is set to another zone or it's late in the evening.
+
+### For coaches, managers, physios and volunteers
+
+- **Chat groups with children are yours to lead.** An under 18 can post in your squad's or team's
+  groups only while you (or another of its coaches) are in the group, and their parents or
+  guardians get a copy of every post. Keep it about the team, and swipe to hide a post that isn't
+  right: it goes from everyone but its author, the coaches and the author's parents, and the club
+  keeps the text. Raise anything worrying as a concern
+  (see Chat groups). Reactions stay out of any group with a child in it unless an
+  admin switches off **Leave out groups with under 18s**; a post you hide loses its reactions too.
+- **Selection assessments are for the panel and the round's auditors.** If the club uses them, you read and write an
+  athlete's assessment only while you're on that selection round's panel, approved, not stood down
+  and holding a current check, and never for an athlete you're a parent or guardian of. Opening an
+  under 18's assessment or your summary of them is recorded in their record views. Your summary
+  stays yours alone until you sign it, and you see the other selectors' only after that. The PDF of
+  a completed sheet holds a child's assessment: keep it with the panel. Write what you saw, never a score, and
+  raise any worry about a child's safety as a concern, not as an observation. Feedback the head
+  coach shares with an athlete under 18 is read by their verified parents and guardians too, can't
+  be replied to, and each sharing and taking back is kept (see Selection
+  assessments).
+- **A check before you start.** Coaches, managers and physios need a current Working With Children
+  Check before they can use their role, and committee members, admins and statisticians need one or
+  an exemption with a reason (a statistician who only records opens games, for example). An admin
+  can approve a coach, manager, physio, statistician or committee member before their card is
+  recorded, so nobody types a made-up card to get them in: until a card, an application or an
+  exemption is recorded they are treated as missing a check. A coach, manager or physio can't use
+  that role or see any child's records through it; committee and statistician roles pause from the
+  club's checks dates and never count as cleared; and the person, the admins' to-do list and the
+  Working With Children Checks report all show the check as missing. A new admin and a temporary
+  helper still need their check or exemption before they're approved. An admin validates the card, online or by
+  sighting it, at least once a year and whenever it's renewed, and registers the holder with
+  the Screening Unit (the state government department), under the club or its association, so whoever registered them hears if the card's status changes. The app walks the
+  admin through it in four steps (the card, checking it, registering them, confirm), each saying
+  what is needed, and records nothing until the last one (see Checking a
+  card). Whether someone needs a card at all is chosen the same way: short
+  steps list only the rules that can apply to someone in their roles (a card, a lodged
+  application, a volunteer exemption, or exempt with a reason), each saying who it is for, so
+  an exemption isn't given to someone it can't cover (see Which rule
+  applies). Nobody chooses their own.
+- **Applied, and waiting for the card.** In WA someone who has applied for a check, new or a
+  renewal, can work while it's assessed, with the receipt, unless they've had a negative or
+  interim negative notice, been charged with or convicted of a Class 1 offence as an adult, or
+  withdrawn it. An admin records the application and the receipt, the person accepts a
+  declaration saying so, and an admin confirms with the Screening Unit every 30 days that it's
+  still being assessed. Without that it lapses after 90 days and the role pauses. A Screening Unit
+  notice stops it at once, and recording the card ends it (see Checks applied
+  for).
+- **Parent and under-18 volunteers.** In WA a parent volunteering at their child's club, or a
+  volunteer under 18, is exempt instead and accepts a declaration in the app (see Volunteer
+  exemptions). The exemption ends by itself when the child or volunteer
+  turns 18. A parent's exemption doesn't cover overnight camps or trips, and the app doesn't mark
+  events as overnight, so the club makes sure a parent volunteer has a check before a tour.
+- **Your role pauses the day after your check expires**, and comes back when an admin records the
+  renewed check. You add the renewed card yourself from **Today**, and it counts only once
+  an admin has checked it with the Screening Unit and accepted it, which records their validation
+  at the same time (see Sending in your own check). While it's paused the database closes your groups' rosters, calendars, fixtures,
+  attendance, plans, team goals and the athletes' comments on them; they aren't only hidden on the
+  screen. Messages are hidden from the screen
+  while your check has lapsed, and closed at the database too while you're stood down. Admins are
+  reminded 60 days ahead, and 60 days before a parent or under-18 exemption ends.
+- **Helping for a day still needs a check.** WA has no exemption for a few hours or a day, and
+  being supervised by a cardholder doesn't count. Someone helping briefly joins as a **Temporary
+  helper**: they can't be approved until they've accepted the club's code of conduct and
+  safeguarding policy and a check or an accepted exemption covers every day they help, and they see
+  nothing else in the app (see Temporary helpers).
+- **The code of conduct, every season.** If the club asks for it in the app, every coach,
+  manager, physio, committee member and admin accepts the club's code of conduct once a season, and the club can add Sport Integrity
+  Australia's Child Safeguarding in Sport Induction to integrity training in one tap.
+- **A record of what was coached.** Session plans, written before or after each session, show
+  what each squad or team did and who ran it (see Session plans). Photos are of
+  the plan, not of athletes.
+- **Opening a child's records is recorded.** If your role lets you open an under 18's injuries,
+  injury documents, check-ins, game goals, season KPIs or medical and emergency details, the app records it when you do, and their verified parents
+  and guardians can see who looked and when. Opening an adult athlete's medical and emergency
+  details is recorded too, and they see it.
+- **Visitors from outside WA.** The short-term visitor exemption (two weeks from arrival) and the
+  national event or tour exemption (up to 30 days at the event) each record their dates, end by
+  themselves, and can be used only once between them in any 12 months; the app refuses a second.

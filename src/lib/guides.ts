@@ -6,8 +6,8 @@ import type { AppRole } from '@/lib/types';
  * next (scripts/build-guides-site.py; docs/pdfs/README.md, "Published
  * guides"). Each guide is there three ways: a page made for reading on a
  * phone (docs/guides-web/), which is what the app opens; the PDF, for
- * printing (docs/pdfs/); and its words as plain text, for someone who wants
- * to give it to an AI assistant and ask questions.
+ * printing (docs/pdfs/); and the AI-ready version, its words as plain text,
+ * for someone who wants to give it to an AI assistant and ask questions.
  */
 export const GUIDES_URL = 'https://zapheus-runplaywin.github.io/FirstPassHQ/guides';
 
@@ -48,7 +48,7 @@ export type GuideLink = {
   url: string;
   /** The address of the PDF, the print version. */
   pdfUrl: string;
-  /** The address of the guide as plain text, for an AI assistant. */
+  /** The address of the AI-ready version: the guide as plain text. */
   textUrl: string;
 };
 

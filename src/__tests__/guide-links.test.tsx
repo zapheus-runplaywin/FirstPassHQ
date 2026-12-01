@@ -129,17 +129,17 @@ describe.each(IN_ME)('$who, in Me', ({ who, guides }) => {
     it('is not offered the AI assistant tip, being under 18', async () => {
       await open(who, '/me');
       expect(screen.queryByText('Ask an AI assistant')).toBeNull();
-      expect(screen.queryByLabelText(/as text for an AI assistant/)).toBeNull();
+      expect(screen.queryByLabelText(/AI-ready version/)).toBeNull();
     });
   } else {
-    it('is offered each guide as text for an AI assistant', async () => {
+    it('is offered the AI-ready version of each guide', async () => {
       await open(who, '/me');
       expect(screen.getByText('Ask an AI assistant')).toBeTruthy();
-      expect(screen.getAllByLabelText(/as text for an AI assistant/)).toHaveLength(guides.length);
+      expect(screen.getAllByLabelText(/AI-ready version/)).toHaveLength(guides.length);
       for (const [title, file] of guides) {
         openURL.mockClear();
         await fireEvent.press(
-          screen.getByLabelText(`${title}, as text for an AI assistant. Opens in your browser`),
+          screen.getByLabelText(`${title}, AI-ready version. Opens in your browser`),
         );
         expect(openURL).toHaveBeenCalledTimes(1);
         expect(openURL).toHaveBeenCalledWith(`${BASE}/user-guide-${file}.txt`);

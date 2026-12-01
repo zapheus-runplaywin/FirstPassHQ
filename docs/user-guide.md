@@ -317,13 +317,13 @@ tablet](#using-hq-on-a-tablet).
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 964**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 968**, and so do Find your club, the sign-in screen and the foot of
 the **Me** tab (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 964** is the build of the club's app code. It matches the "build 964" on the guides and
+- **Build 968** is the build of the club's app code. It matches the "build 968" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -736,11 +736,12 @@ role.
 - **To print or keep**: at the foot of the page, **Print version (PDF)** opens the same guide as
   a PDF, laid out for paper, which you can save or print.
 - **Ask an AI assistant**: if you're 18 or over, Help also has **Ask an AI assistant**. Tap **Get
-  the guide for (your role) as text** to open the guide's words as plain text, give that to an AI
-  assistant you use (save or share it from your browser, or copy it in), and ask it how to do
-  something in the app. The text has made-up people only; keep real names and details out of your
-  questions, and check an answer against the app. The same link is at the foot of the guide's
-  page as **Text version, for an AI assistant**. Members under 18 aren't shown this.
+  the AI-ready guide for (your role)** to open the AI-ready version: the guide's words as plain
+  text, with each screen replaced by a line saying what it shows. Give that to an AI assistant you
+  use (save or share it from your browser, or copy it in), and ask it how to do something in the
+  app. It has made-up people only; keep real names and details out of your questions, and check
+  an answer against the app. The same link is at the foot of the guide's page as **AI-ready
+  version**. Members under 18 aren't shown this.
 - **Your club's own guide**: where the club has guides in its own name and colours, those are the
   ones you get. Otherwise you get the FirstPass HQ ones, which use a made-up club.
 - **Always the latest**: the guides are replaced when new ones are made, so the card always opens
@@ -754,7 +755,7 @@ role.
 Every person in the guides is made up, and opening one tells nobody at the club: the app sends
 nothing about you with it, and records nothing.
 
-<img src="user-guide/me-help.png" width="210" alt="Help in the Me tab for a coach who is also a parent: a guide for each of their roles, then Ask an AI assistant with each guide as text">
+<img src="user-guide/me-help.png" width="210" alt="Help in the Me tab for a coach who is also a parent: a guide for each of their roles, then Ask an AI assistant with the AI-ready version of each">
 
 ### Using HQ on a tablet
 

@@ -109,7 +109,8 @@ with tempfile.TemporaryDirectory() as tmp:
 
     # The phone pages themselves.
     phone_ok = {'viewport': True, 'own size': True, 'nothing wider': True, 'self-contained': True,
-                'screens': True, 'print and text': True, 'build': True, 'no page furniture': True, 'small': True}
+                'screens': True, 'print and text': True, 'ai ready': True, 'wraps': True, 'build': True, 'no page furniture': True, 'small': True}
+    wrapped = 0
     for edition in site.EDITIONS:
         for role in site.ROLES:
             content = (out / 'guides' / edition / f'user-guide-{role}.html').read_text()
@@ -127,6 +128,14 @@ with tempfile.TemporaryDirectory() as tmp:
             shown = set(site.PAGE_IMAGE.findall(content))
             phone_ok['screens'] &= bool(shown) and all((out / 'guides' / edition / image).is_file() for image in shown)
             phone_ok['print and text'] &= (f'href="user-guide-{role}.pdf"' in content and f'href="user-guide-{role}.txt"' in content)
+            # The text copy is called the AI-ready version (Matt, 1 December 2026), on the page and in itself.
+            phone_ok['ai ready'] &= (f'<a class="pdf" href="user-guide-{role}.txt">AI-ready version</a>' in content
+                                     and 'This is the AI-ready version of the FirstPass HQ user guide' in
+                                     (out / 'guides' / edition / f'user-guide-{role}.txt').read_text()[:400])
+            # A screen on its own sits beside the words it follows, which wrap around it.
+            phone_ok['wraps'] &= ('.beside { float: right; clear: right; width: min(42%, 190px);' in style
+                                  and 'class="shots one"' not in content.split('<main>')[1].replace('<div class="shots one"><figure class="shot wide">', ''))
+            wrapped += content.count('<div class="beside">')
             phone_ok['build'] &= f'<meta name="guide-build" content="{build}">' in content and f'Build {build} ' in content
             phone_ok['no page furniture'] &= 'user-guide/' not in content.replace(f'user-guide-{role}', '') and '@@' not in content
             text = (out / 'guides' / edition / f'user-guide-{role}.txt').read_text()
@@ -138,6 +147,8 @@ with tempfile.TemporaryDirectory() as tmp:
     check('every phone page loads nothing from another site', phone_ok['self-contained'])
     check('every screen a phone page shows is published with it', phone_ok['screens'])
     check('every phone page links its print version and its text', phone_ok['print and text'])
+    check('the text copy is called the AI-ready version, on the page and in itself', phone_ok['ai ready'])
+    check('text wraps beside a screen on its own, on every phone page', phone_ok['wraps'] and wrapped > 200)
     check('every phone page says the build of the PDFs', phone_ok['build'])
     check('no phone page has left-over image paths or markers', phone_ok['no page furniture'])
     check('every text copy is plain text, with captions for the screens', phone_ok['small'])

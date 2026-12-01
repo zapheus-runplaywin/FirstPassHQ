@@ -174,7 +174,7 @@ def index_page(build: int) -> str:
         links = '\n'.join(
             f'<li><a href="guides/{edition}/{published_name(role, "html")}">{html.escape(readers)}</a>'
             f' <span class="small">(<a href="guides/{edition}/{published_name(role)}">PDF to print</a>,'
-            f' <a href="guides/{edition}/{published_name(role, "txt")}">text</a>)</span></li>'
+            f' <a href="guides/{edition}/{published_name(role, "txt")}">AI-ready version</a>)</span></li>'
             for role, readers in ROLES.items()
         )
         sections.append(f'<h2>{html.escape(name)}</h2>\n<ul>\n{links}\n</ul>')
@@ -198,7 +198,7 @@ li {{ margin-bottom: 10px; }}
 </head>
 <body>
 <h1>FirstPass HQ user guides</h1>
-<p>FirstPass HQ is a club administration app for netball clubs. There is one guide for each role: a page made for reading on a phone, a PDF to print, and its words as plain text, which you can give to an AI assistant to ask how to do something. Someone with more than one role reads each of their roles' guides.</p>
+<p>FirstPass HQ is a club administration app for netball clubs. There is one guide for each role: a page made for reading on a phone, a PDF to print, and an AI-ready version, its words as plain text, which you can give to an AI assistant to ask how to do something. Someone with more than one role reads each of their roles' guides.</p>
 {body}
 <p class="small">These guides describe the app at build {build}. Every person in them is made up.</p>
 <p class="small"><a href="https://firstpass-hq.expo.app/support">Support</a> · <a href="https://firstpass-hq.expo.app/privacy">Privacy policy</a></p>
