@@ -929,7 +929,9 @@ of your groups. Tap it to open the message or the group.
   only once a verified parent or guardian is linked, as in the app.
 
 In **Your details**, **Messages** and **Chat group posts** turn each kind off on their own,
-separately from to-dos. **Chat group posts** shows only while your club uses chat groups.
+separately from to-dos. **Chat group posts** shows only while your club uses chat groups. Guests
+and temporary helpers get no messages or chat group posts, so they have only **To-do
+notifications**.
 
 ### Messages
 
@@ -3686,7 +3688,8 @@ role is for adults: an admin can't approve a guest under 18, because guests get 
 protections the app gives children. They are
 never in a squad or team, so **My squads and teams** in their **Me** tab always says "You are
 not in a squad yet." Their to-do list holds only their own tasks, and Your details is a
-preferred name and an optional check. Guests can't be stood down and need no Working With
+preferred name, an optional check and the **To-do notifications** switch (guests get no
+messages, so there's no **Messages** switch). Guests can't be stood down and need no Working With
 Children Check.
 
 **A guest in a safeguarding post.** Guest is a level of access in the app, not a statement about

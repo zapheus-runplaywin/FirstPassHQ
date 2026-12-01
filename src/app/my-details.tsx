@@ -11,6 +11,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { canHoldTitle, staffTitle } from '@/lib/labels';
 import { useClub } from '@/lib/club';
+import { useGetsMessages } from '@/lib/messages';
 import {
   openNotificationSettings,
   useMessageNotifications,
@@ -129,12 +130,19 @@ export default function MyDetailsScreen() {
 
 /**
  * The notification switches: to-dos, messages and, while the club uses them,
- * chat group posts. Each saves as soon as it's changed.
+ * chat group posts. Each saves as soon as it's changed. Guests and temporary
+ * helpers get no messages or chat group posts, so they see only to-dos (Matt,
+ * 1 December 2026).
  */
 function Notifications() {
   const { on, permission, save } = useTodoNotifications();
   const messages = useMessageNotifications();
-  const { features } = useClub();
+  const club = useClub();
+  const getsMessages = useGetsMessages();
+  const features = {
+    messages: getsMessages && club.features.messages,
+    chatGroups: getsMessages && club.features.chatGroups,
+  };
   const [error, setError] = useState<string | null>(null);
 
   async function change(saving: Promise<void>) {
