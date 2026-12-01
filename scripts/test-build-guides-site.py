@@ -109,7 +109,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     # The phone pages themselves.
     phone_ok = {'viewport': True, 'own size': True, 'nothing wider': True, 'self-contained': True,
-                'screens': True, 'print and text': True, 'ai ready': True, 'wraps': True, 'build': True, 'no page furniture': True, 'small': True}
+                'screens': True, 'print and text': True, 'ai ready': True, 'one tap': True, 'wraps': True, 'build': True, 'no page furniture': True, 'small': True}
     wrapped = 0
     for edition in site.EDITIONS:
         for role in site.ROLES:
@@ -132,6 +132,17 @@ with tempfile.TemporaryDirectory() as tmp:
             phone_ok['ai ready'] &= (f'<a class="pdf" href="user-guide-{role}.txt">AI-ready version</a>' in content
                                      and 'This is the AI-ready version of the FirstPass HQ user guide' in
                                      (out / 'guides' / edition / f'user-guide-{role}.txt').read_text()[:400])
+            # A text file is hard to copy from a phone's browser (Matt, 1 December 2026), so the page
+            # copies the AI-ready version in one tap, or shares it as a file, from its own address.
+            script = content.split('<script>')[1]
+            phone_ok['one tap'] &= (f'<section class="ai" id="ai" data-text="user-guide-{role}.txt">' in content
+                                    and '<button type="button" id="ai-copy">Copy the guide</button>' in content
+                                    and '<button type="button" class="other" id="ai-share" hidden>Share the guide</button>' in content
+                                    and '<p id="ai-said" role="status"></p>' in content
+                                    and '<a href="#ai">ask an AI assistant</a>' in content
+                                    and "ai.getAttribute('data-text')" in script and 'fetch(file)' in script
+                                    and 'clip.writeText(text)' in script and 'navigator.share(what)' in script
+                                    and 'if (navigator.share) {' in script)
             # A screen on its own sits beside the words it follows, which wrap around it.
             phone_ok['wraps'] &= ('.beside { float: right; clear: right; width: min(42%, 190px);' in style
                                   and 'class="shots one"' not in content.split('<main>')[1].replace('<div class="shots one"><figure class="shot wide">', ''))
@@ -148,6 +159,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check('every screen a phone page shows is published with it', phone_ok['screens'])
     check('every phone page links its print version and its text', phone_ok['print and text'])
     check('the text copy is called the AI-ready version, on the page and in itself', phone_ok['ai ready'])
+    check('every phone page copies or shares its AI-ready version in one tap', phone_ok['one tap'])
     check('text wraps beside a screen on its own, on every phone page', phone_ok['wraps'] and wrapped > 200)
     check('every phone page says the build of the PDFs', phone_ok['build'])
     check('no phone page has left-over image paths or markers', phone_ok['no page furniture'])
