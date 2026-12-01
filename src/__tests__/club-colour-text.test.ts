@@ -43,6 +43,8 @@ const LINKS_AND_BUTTONS: Record<string, number> = {
   'app/admin/calendars.tsx': 3,
   'app/admin/seasons.tsx': 1,
   'app/admin/squads.tsx': 9,
+  // The link to the Screening Unit's online services.
+  'app/admin/wwcc-check.tsx': 1,
   'app/admin/place/[id].tsx': 1,
   'app/admin/club/brand.tsx': 2,
   'app/training/index.tsx': 2,

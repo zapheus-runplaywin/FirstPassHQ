@@ -154,7 +154,7 @@ describe('an admin’s Club tab', () => {
     for (const area of AREAS) expect(isOpen(area)).toBe(false);
     expect(screen.getByText('Members, check-ins, attendance and 5 more')).toBeTruthy();
     expect(
-      screen.getByText('Concerns, safeguarding contacts, code of conduct and 2 more'),
+      screen.getByText('Concerns, safeguarding contacts, code of conduct and 3 more'),
     ).toBeTruthy();
     expect(screen.getByText('Reports, registers')).toBeTruthy();
     // Nothing inside an area shows until it is opened.
@@ -242,6 +242,7 @@ const LINKS: AdminLink[] = [
   { title: 'Club captains', area: 'People', route: 'admin/captains', needs: ['messages'] },
   { title: 'Safeguarding', area: 'Safety and conduct', route: 'admin/safeguarding' },
   { title: 'Code of conduct', area: 'Safety and conduct', route: 'admin/conduct' },
+  { title: 'Screening Unit notice', area: 'Safety and conduct', route: 'admin/screening-notice' },
   { title: 'Integrity training courses', area: 'Safety and conduct', route: 'admin/training/index', needs: ['integrity'] },
   { title: 'Seasons', area: 'Season', route: 'admin/seasons' },
   { title: 'Fixtures', area: 'Season', route: 'admin/fixtures', needs: ['calendar', 'awards', 'goals'] },

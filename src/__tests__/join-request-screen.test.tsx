@@ -20,7 +20,6 @@ import type { AppRole, Profile, Team } from '@/lib/types';
 
 import {
   adminWrites,
-  fieldFor,
   inSection,
   isChosen,
   onEveryTab,
@@ -444,7 +443,8 @@ describe('coaches, managers, physios, the committee, statisticians and admins as
     expect(approve()).toBeNull();
     await press('Open the full record');
     expect(screen.getByText('Working With Children Check')).toBeTruthy();
-    expect(fieldFor('Card number')).toBeTruthy();
+    // The steps that record and check a card, before they can be approved.
+    expect(screen.getByText('Add and check their card')).toBeTruthy();
   });
 
   it.each(STAFF)('approves a %s whose card is on record', async (role) => {

@@ -77,14 +77,14 @@ export const memberTodoCopy: Record<
   wwcc: {
     heading: 'Checks to sort out',
     action:
-      'Record, renew, validate or register their Working With Children Check under Working With Children Check.',
+      'Tap the button under Working With Children Check and follow the steps: the card, checking it, registering it with the club, then confirm.',
     empty: 'No Working With Children Check needs sorting out now.',
     section: 'wwcc',
   },
   'wwcc-sent': {
     heading: 'Cards members sent in',
     action:
-      'Check the card they sent in with the Screening Unit, then accept it or send it back under Working With Children Check.',
+      'Tap Check the card they sent in under Working With Children Check and follow the steps to accept it, or send it back.',
     empty: 'No card is waiting to be checked now. Another admin may have already checked it.',
     section: 'wwcc',
   },
@@ -105,7 +105,7 @@ export const memberTodoCopy: Record<
   'exemption-ending': {
     heading: 'Exemptions ending soon',
     action:
-      'Their volunteer exemption ends soon. Record their Working With Children Check before it does, or their role pauses.',
+      'Their volunteer exemption ends soon. Before it does, choose Has a check, add and check their card, then Save changes, or their role pauses.',
     empty: 'No volunteer exemption ends soon.',
     section: 'wwcc',
   },

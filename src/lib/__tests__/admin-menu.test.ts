@@ -56,6 +56,7 @@ describe('adminMenuItems', () => {
       'Record keeping',
       'Reports',
       'Safeguarding',
+      'Screening Unit notice',
       'Season KPI reviews',
       'Seasons',
       'Selection rounds and criteria',
@@ -76,6 +77,7 @@ describe('adminMenuItems', () => {
       'Record keeping',
       'Reports',
       'Safeguarding',
+      'Screening Unit notice',
       'Seasons',
       'Squads and teams',
     ]);

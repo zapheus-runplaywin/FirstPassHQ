@@ -40,7 +40,14 @@ export const AREA_ENTRIES: Record<ClubAreaName, string[]> = {
     '/admin/invite',
     '/admin/captains',
   ],
-  safety: ['concerns', '/admin/safeguarding', '/admin/conduct', 'integrity', '/admin/training'],
+  safety: [
+    'concerns',
+    '/admin/safeguarding',
+    '/admin/conduct',
+    '/admin/screening-notice',
+    'integrity',
+    '/admin/training',
+  ],
   season: [
     'selectionAssessments',
     'selectionAudits',

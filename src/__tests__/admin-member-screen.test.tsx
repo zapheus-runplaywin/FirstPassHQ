@@ -238,7 +238,8 @@ describe('a member’s page for an admin', () => {
       screen.getByText(/^Guests don’t need a check\. Record one only if they’ll be a Child Safety Officer or\s+Complaints Manager/),
     ).toBeTruthy();
     expect(screen.queryByText(/need a current check\. Temporary helpers and new admins/)).toBeNull();
-    expect(screen.getByText('Card number')).toBeTruthy();
+    // The way into the steps that record and check a card.
+    expect(screen.getByText('Add and check their card')).toBeTruthy();
   });
 
   it('shows an athlete no check section', async () => {
