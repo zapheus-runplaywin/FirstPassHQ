@@ -94,6 +94,9 @@ export default function ChatGroupScreen() {
   const [body, setBody] = useState('');
   const [posting, setPosting] = useState(false);
   const [hiding, setHiding] = useState(false);
+  // Whether the member muted this group's notifications, once known.
+  const [muted, setMuted] = useState<boolean | null>(null);
+  const [muting, setMuting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const listRef = useRef<FlatList<ChatPost>>(null);
@@ -159,6 +162,14 @@ export default function ChatGroupScreen() {
     setMembers((membersResult.data as ChatGroupMember[] | null) ?? []);
     if (found) await supabase.rpc('mark_chat_group_read', { p_group_id: id });
   }, [id, loadReactions]);
+
+  // Muting is the member's own choice and changes only here or in the Inbox,
+  // so it is read once rather than with every refresh.
+  useEffect(() => {
+    supabase.rpc('my_muted_chat_groups').then(({ data }) => {
+      setMuted(((data as { group_id: string }[] | null) ?? []).some((m) => m.group_id === id));
+    });
+  }, [id]);
 
   useFocusEffect(
     useCallback(() => {
@@ -262,6 +273,18 @@ export default function ChatGroupScreen() {
       return;
     }
     await load();
+  }
+
+  async function toggleMuted() {
+    setMuting(true);
+    const next = !muted;
+    const { error: muteError } = await supabase.rpc('set_chat_group_muted', {
+      p_group_id: id,
+      p_muted: next,
+    });
+    setMuting(false);
+    if (muteError) setError(muteError.message);
+    else setMuted(next);
   }
 
   if (group === undefined) return null;
@@ -449,7 +472,9 @@ export default function ChatGroupScreen() {
         <View style={[styles.details, { borderBottomColor: theme.backgroundElement }]}>
           <FormSection
             title="About this group"
-            summary={members.length ? peopleCount(members.length) : 'Hide it, or report a post'}>
+            summary={
+              members.length ? peopleCount(members.length) : 'Mute it, archive it, or report a post'
+            }>
             {members.map((m) => (
               <View key={m.profile_id} style={styles.row}>
                 <ThemedText type="small" style={styles.grow} numberOfLines={1}>
@@ -463,16 +488,31 @@ export default function ChatGroupScreen() {
                 ) : null}
               </View>
             ))}
+            {muted === null ? null : (
+              <>
+                <Button
+                  title={muted ? 'Unmute notifications' : 'Mute notifications'}
+                  variant="secondary"
+                  busy={muting}
+                  onPress={toggleMuted}
+                />
+                <ThemedText type="small" themeColor="textSecondary">
+                  {muted
+                    ? 'Muted: no notifications for this group. New posts still show in your Inbox.'
+                    : 'Muting stops this group’s notifications for you alone. It stays in your Inbox.'}
+                </ThemedText>
+              </>
+            )}
             <Button
-              title={group.hidden ? 'Show in my groups' : 'Hide this group'}
+              title={group.hidden ? 'Move to inbox' : 'Archive this group'}
               variant="secondary"
               busy={hiding}
               onPress={toggleHidden}
             />
             <ThemedText type="small" themeColor="textSecondary">
               {group.hidden
-                ? 'Hidden: new posts still reach you, already marked read.'
-                : 'Hiding moves it to Hidden groups. New posts still reach you, already marked read.'}
+                ? 'Archived: new posts still reach you, already marked read.'
+                : 'Archiving moves it to Archived. New posts still reach you, already marked read.'}
             </ThemedText>
             {canReact || reactionNote ? (
               <ThemedText type="small" themeColor="textSecondary">

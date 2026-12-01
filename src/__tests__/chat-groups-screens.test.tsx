@@ -13,7 +13,10 @@
  *   24 November 2026);
  * - the group's coaches swipe a post to hide it (or show it again); nobody
  *   else is offered it;
- * - members can hide a group, and hidden groups fold away;
+ * - a member's groups sit in their Inbox beside their messages, newest
+ *   first, with All / Messages / Groups chips; each row swipes to show More
+ *   (read or unread, mute) and Archive (Matt, 1 December 2026);
+ * - members can mute a group, or archive it to Archived;
  * - admins set up groups by roles, squads and teams, and people.
  */
 import { router } from 'expo-router';
@@ -34,6 +37,7 @@ import {
   POSTS_PAGE,
 } from '@/lib/chat-groups';
 import { supabase } from '@/lib/supabase';
+import type { InboxMessage } from '@/lib/types';
 
 import {
   morePersonas,
@@ -145,115 +149,280 @@ const MEMBERS: ChatGroupMember[] = [
 ];
 
 // ---------------------------------------------------------------------------
-// The Groups tab
+// Groups in the Inbox
 
-async function openList(who: Who, groups: ChatGroup[]) {
+async function openList(
+  who: Who,
+  groups: ChatGroup[],
+  {
+    messages = [],
+    muted = [],
+  }: { messages?: InboxMessage[]; muted?: string[] } = {},
+) {
   await openScreen(
     who,
     { 'messages/index': MessagesScreen },
     '/messages',
-    { message_recipients: [] },
+    { message_recipients: messages },
     {
-      rpcs: { my_sent_messages: [], my_chat_groups: groups },
+      rpcs: {
+        my_sent_messages: [],
+        my_chat_groups: groups,
+        my_muted_chat_groups: muted.map((group_id) => ({ group_id })),
+      },
     },
   );
 }
 
-describe('the Groups tab', () => {
-  it('isn’t there while the club has chat groups off', async () => {
+/** Uses a row's swipe button the way a screen reader does, from its actions menu. */
+async function rowAction(text: string, action: string) {
+  let node = screen.getByText(text);
+  while (node.parent && !node.props.accessibilityActions?.length) node = node.parent as typeof node;
+  await fireEvent(node, 'accessibilityAction', { nativeEvent: { actionName: action } });
+  await settle();
+}
+
+const STAFF = `${TEAM.name} coaches and captains`;
+
+function message(id: string, at: string, body: string, unread = false): InboxMessage {
+  return {
+    read_at: unread ? null : at,
+    unread,
+    archived_at: null,
+    for_children: null,
+    for_child_names: null,
+    message: {
+      id,
+      sender_id: 'admin',
+      sender_name: 'Sample admin',
+      body,
+      audience: 'club',
+      audience_role: null,
+      audience_label: null,
+      created_at: at,
+    },
+  } as InboxMessage;
+}
+
+describe('groups in the Inbox', () => {
+  it('aren’t there while the club has chat groups off', async () => {
     setClubFeatures({});
     await openList('coach', [group()]);
-    expect(screen.queryByText(/^Groups/)).toBeNull();
+    expect(screen.queryByText(STAFF)).toBeNull();
+    expect(screen.queryByText('Groups')).toBeNull();
     expect(rpcCalls('my_chat_groups')).toHaveLength(0);
+    expect(rpcCalls('my_muted_chat_groups')).toHaveLength(0);
   });
 
-  it('lists the member’s groups, with unread counts, and folds hidden ones away', async () => {
-    await openList('coach', [
-      group({ unread_count: 2 }),
-      group({
-        id: 'g-hidden',
-        name: 'All managers',
-        hidden: true,
-        last_post: null,
-      }),
-    ]);
-    // The count sits in a badge on the Groups box, and is read out with it.
-    expect(screen.getByLabelText('Groups, 2 unread')).toBeTruthy();
-    expect(within(screen.getByLabelText('Groups, 2 unread')).getByText('2')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Groups'));
-    await settle();
-    expect(screen.getByText(`${TEAM.name} coaches and captains`)).toBeTruthy();
-    expect(screen.getByText('Sample coach: Warm-up at 5:30')).toBeTruthy();
-    // And beside the group itself.
-    expect(screen.getByLabelText('2 unread')).toBeTruthy();
-    expect(screen.getByText('Hidden groups')).toBeTruthy();
-    expect(screen.queryByText('All managers')).toBeNull();
-    await fireEvent.press(screen.getByText('Hidden groups'));
-    expect(screen.getByText('All managers')).toBeTruthy();
-  });
-
-  it('marks a group the member can’t post in as read only', async () => {
-    await openList(morePersonas.under18Athlete, [
-      group({
-        can_post: false,
-        read_only_reason: 'under_18',
-        name: 'Selectors',
-      }),
-    ]);
-    await fireEvent.press(screen.getByText('Groups'));
-    await settle();
-    expect(screen.getByText('Read only')).toBeTruthy();
-  });
-
-  it('offers admins a New group button, even when they’re in no groups', async () => {
-    const push = jest.spyOn(router, 'push').mockImplementation(() => {});
-    await openList('admin', []);
-    await fireEvent.press(screen.getByText('Groups'));
-    await settle();
-    expect(screen.getByText(/You’re not in any chat groups yet/)).toBeTruthy();
-    await fireEvent.press(screen.getByText('New group'));
-    expect(push).toHaveBeenCalledWith('/admin/chat-groups/edit');
-    push.mockRestore();
-  });
-
-  it('shows the New group button above an admin’s groups too', async () => {
-    await openList('admin', [group()]);
-    await fireEvent.press(screen.getByText('Groups'));
-    await settle();
-    expect(screen.getByText('New group')).toBeTruthy();
-  });
-
-  it.each(['coach', 'manager', 'guardian', 'athlete'] as const)(
-    'gives a %s no New group button',
-    async (who) => {
-      await openList(who, [group()]);
-      await fireEvent.press(screen.getByText('Groups'));
-      await settle();
-      expect(screen.queryByText('New group')).toBeNull();
-    },
-  );
-
-  it('keeps Inbox, Sent, Archived and Groups on one line', async () => {
+  it('has no Groups box: Inbox, Sent and Archived only, on one line', async () => {
     await openList('coach', [group({ unread_count: 12 })]);
     const line = screen.container.queryAll(
       (n) => n.props.horizontal === true && n.props.contentContainerStyle?.flexDirection === 'row',
     );
     expect(line).toHaveLength(1);
-    for (const tab of ['Inbox', 'Sent', 'Archived', 'Groups']) {
+    for (const tab of ['Inbox', 'Sent', 'Archived']) {
       expect(screen.getByText(tab).props.numberOfLines).toBe(1);
     }
-    expect(screen.getByLabelText('Groups, 12 unread')).toBeTruthy();
+    // The group's unread posts count on the Inbox.
+    expect(screen.getByLabelText('Inbox, 12 unread')).toBeTruthy();
   });
 
-  it('keeps New message off the Groups box: a group has its own box to write in', async () => {
+  it('lists groups beside messages, newest first, with their latest post and unread count', async () => {
+    await openList(
+      'coach',
+      [group({ unread_count: 2, last_post_at: '2026-11-24T07:00:00Z' })],
+      {
+        messages: [
+          message('m-new', '2026-11-25T07:00:00Z', 'Newer club news'),
+          message('m-old', '2026-11-23T07:00:00Z', 'Older club news'),
+        ],
+      },
+    );
+    const order = screen
+      .getAllByText(/^(Newer club news|Older club news|.* coaches and captains)$/)
+      .map((n) => [n.props.children].flat().join(""));
+    expect(order).toEqual(['Newer club news', STAFF, 'Older club news']);
+    expect(screen.getByText('Sample coach: Warm-up at 5:30')).toBeTruthy();
+    expect(within(screen.getByLabelText('2 unread')).getByText('2')).toBeTruthy();
+    expect(screen.getByText('Group')).toBeTruthy();
+  });
+
+  it('filters to messages or groups with the chips, and back to all', async () => {
+    await openList('coach', [group()], {
+      messages: [message('m1', '2026-11-25T07:00:00Z', 'Club news')],
+    });
+    await fireEvent.press(screen.getByHintText('Shows only chat groups'));
+    expect(screen.getByText(STAFF)).toBeTruthy();
+    expect(screen.queryByText('Club news')).toBeNull();
+    await fireEvent.press(screen.getByHintText('Shows only messages'));
+    expect(screen.queryByText(STAFF)).toBeNull();
+    expect(screen.getByText('Club news')).toBeTruthy();
+    await fireEvent.press(screen.getByHintText('Shows messages and groups'));
+    expect(screen.getByText(STAFF)).toBeTruthy();
+    expect(screen.getByText('Club news')).toBeTruthy();
+  });
+
+  it('offers no chips to a member in no groups', async () => {
+    await openList('coach', [], { messages: [message('m1', '2026-11-25T07:00:00Z', 'Club news')] });
+    expect(screen.queryByText('Groups')).toBeNull();
+    expect(screen.queryByText('All')).toBeNull();
+  });
+
+  it('counts a group’s unread posts in the unread filter', async () => {
+    await openList('coach', [group({ unread_count: 3 }), group({ id: 'g-m', name: 'All managers' })], {
+      messages: [message('m1', '2026-11-25T07:00:00Z', 'Club news')],
+    });
+    await fireEvent.press(screen.getByText('1 unread'));
+    expect(screen.getByText(STAFF)).toBeTruthy();
+    expect(screen.queryByText('All managers')).toBeNull();
+    expect(screen.queryByText('Club news')).toBeNull();
+  });
+
+  it('keeps archived groups in Archived, and moves one back to the inbox', async () => {
+    await openList('coach', [group(), group({ id: 'g-hidden', name: 'All managers', hidden: true })]);
+    expect(screen.getByText(STAFF)).toBeTruthy();
+    expect(screen.queryByText('All managers')).toBeNull();
+    await fireEvent.press(screen.getByText('Archived'));
+    await settle();
+    expect(screen.getByText('All managers')).toBeTruthy();
+    expect(screen.queryByText(STAFF)).toBeNull();
+    await rowAction('All managers', 'Move to inbox');
+    expect(rpcCalls('set_chat_group_hidden')).toEqual([{ p_group_id: 'g-hidden', p_hidden: false }]);
+    expect(screen.getByText('Nothing archived')).toBeTruthy();
+  });
+
+  it('archives a group from its row, with Undo', async () => {
+    await openList('coach', [group({ unread_count: 2 })]);
+    await rowAction(STAFF, 'Archive');
+    expect(rpcCalls('set_chat_group_hidden')).toEqual([{ p_group_id: 'g-captains', p_hidden: true }]);
+    expect(screen.queryByText(STAFF)).toBeNull();
+    expect(screen.getByText('Moved to Archived')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Undo'));
+    await settle();
+    expect(rpcCalls('set_chat_group_hidden')).toEqual([
+      { p_group_id: 'g-captains', p_hidden: true },
+      { p_group_id: 'g-captains', p_hidden: false },
+    ]);
+    expect(screen.getByText(STAFF)).toBeTruthy();
+  });
+
+  it('offers More and Archive on every row, messages and groups alike', async () => {
+    await openList('athlete', [group()], {
+      messages: [message('m1', '2026-11-25T07:00:00Z', 'Club news')],
+    });
+    for (const text of [STAFF, 'Club news']) {
+      let node = screen.getByText(text);
+      while (node.parent && !node.props.accessibilityActions?.length) node = node.parent as typeof node;
+      expect(node.props.accessibilityActions.map((a: { label: string }) => a.label)).toEqual([
+        'More',
+        'Archive',
+      ]);
+    }
+    // And the buttons behind the row, for a finger.
+    expect(screen.getAllByText('More').length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('mutes a group from More, and shows it muted, still in the Inbox with its count', async () => {
+    await openList('coach', [group({ unread_count: 2 })]);
+    expect(screen.queryByLabelText('Muted')).toBeNull();
+    await rowAction(STAFF, 'More');
+    expect(screen.getByTestId('row-menu')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Mute notifications'));
+    await settle();
+    expect(rpcCalls('set_chat_group_muted')).toEqual([{ p_group_id: 'g-captains', p_muted: true }]);
+    expect(screen.getByLabelText('Muted')).toBeTruthy();
+    expect(screen.getByText(STAFF)).toBeTruthy();
+    expect(screen.getByTestId('quiet-badge')).toBeTruthy();
+  });
+
+  it('unmutes a muted group from More', async () => {
+    await openList('coach', [group()], { muted: ['g-captains'] });
+    expect(screen.getByLabelText('Muted')).toBeTruthy();
+    await rowAction(STAFF, 'More');
+    await fireEvent.press(screen.getByText('Unmute notifications'));
+    await settle();
+    expect(rpcCalls('set_chat_group_muted')).toEqual([{ p_group_id: 'g-captains', p_muted: false }]);
+    expect(screen.queryByLabelText('Muted')).toBeNull();
+  });
+
+  it('marks a group read or unread from More, without a read receipt', async () => {
+    await openList('coach', [group({ unread_count: 2 })]);
+    await rowAction(STAFF, 'More');
+    await fireEvent.press(screen.getByText('Mark as read'));
+    await settle();
+    expect(rpcCalls('set_chat_group_inbox_read')).toEqual([{ p_group_id: 'g-captains', p_read: true }]);
+    expect(rpcCalls('mark_chat_group_read')).toEqual([]);
+  });
+
+  it('marks a message unread from More, without touching the receipt', async () => {
+    await openList('athlete', [group()], {
+      messages: [message('m1', '2026-11-25T07:00:00Z', 'Club news')],
+    });
+    await rowAction('Club news', 'More');
+    // A message has no mute.
+    expect(screen.queryByText('Mute notifications')).toBeNull();
+    await fireEvent.press(screen.getByText('Mark as unread'));
+    await settle();
+    expect(rpcCalls('set_message_inbox_read')).toEqual([{ p_message_id: 'm1', p_read: false }]);
+    expect(rpcCalls('mark_message_unread')).toEqual([]);
+  });
+
+  it('closes More with Cancel, doing nothing', async () => {
     await openList('coach', [group()]);
-    expect(screen.getByText('New message')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Groups'));
+    await rowAction(STAFF, 'More');
+    await fireEvent.press(screen.getByText('Cancel'));
     await settle();
+    expect(screen.queryByTestId('row-menu')).toBeNull();
+    expect(rpcCalls('set_chat_group_muted')).toEqual([]);
+  });
+
+  it('marks messages and groups read together with Mark all read', async () => {
+    await openList('coach', [group({ unread_count: 2 })], {
+      messages: [message('m1', '2026-11-25T07:00:00Z', 'Club news', true)],
+    });
+    expect(screen.getByText('2 unread')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Mark all read'));
+    await settle();
+    expect(rpcCalls('mark_inbox_read')).toHaveLength(1);
+    expect(rpcCalls('mark_chat_group_read')).toEqual([]);
+  });
+
+  it('gives admins one New button for a message or a group', async () => {
+    const push = jest.spyOn(router, 'push').mockImplementation(() => {});
+    await openList('admin', []);
+    await fireEvent.press(screen.getByText('New'));
+    expect(screen.getByText('New message')).toBeTruthy();
+    await fireEvent.press(screen.getByText('New group'));
+    expect(push).toHaveBeenCalledWith('/admin/chat-groups/edit');
+    push.mockClear();
+    await fireEvent.press(screen.getByText('New'));
+    await fireEvent.press(screen.getByText('New message'));
+    expect(push).toHaveBeenCalledWith('/messages/new');
+    push.mockRestore();
+  });
+
+  it.each(['coach', 'manager'] as const)(
+    'gives a %s New message, with no New group',
+    async (who) => {
+      await openList(who, [group()]);
+      expect(screen.getByText('New message')).toBeTruthy();
+      expect(screen.queryByText('New group')).toBeNull();
+      expect(screen.queryByText('New')).toBeNull();
+    },
+  );
+
+  it.each(['guardian', 'athlete'] as const)('gives a %s no New button', async (who) => {
+    await openList(who, [group()]);
     expect(screen.queryByText('New message')).toBeNull();
-    await fireEvent.press(screen.getByText('Inbox'));
-    await settle();
-    expect(screen.getByText('New message')).toBeTruthy();
+    expect(screen.queryByText('New group')).toBeNull();
+    expect(screen.queryByText('New')).toBeNull();
+  });
+
+  it('marks a group the member can’t post in as read only', async () => {
+    await openList(morePersonas.under18Athlete, [
+      group({ can_post: false, read_only_reason: 'under_18', name: 'Selectors' }),
+    ]);
+    expect(screen.getByText('Read only')).toBeTruthy();
   });
 
   it('finds a group by its name or its latest post', async () => {
@@ -261,47 +430,37 @@ describe('the Groups tab', () => {
       group(),
       group({ id: 'g-managers', name: 'All managers', last_post: 'Scorer roster is up', last_sender: 'Sample manager' }),
     ]);
-    await fireEvent.press(screen.getByText('Groups'));
-    await settle();
-    const search = screen.getByLabelText('Search groups');
+    const search = screen.getByLabelText('Search messages');
     expect(search.props.role).toBe('searchbox');
     await fireEvent.changeText(search, 'roster');
     expect(screen.getByText('All managers')).toBeTruthy();
-    expect(screen.queryByText(`${TEAM.name} coaches and captains`)).toBeNull();
+    expect(screen.queryByText(STAFF)).toBeNull();
     await fireEvent.changeText(search, 'captains');
-    expect(screen.getByText(`${TEAM.name} coaches and captains`)).toBeTruthy();
+    expect(screen.getByText(STAFF)).toBeTruthy();
     expect(screen.queryByText('All managers')).toBeNull();
     await fireEvent.changeText(search, 'zebra');
     expect(screen.getByText('Nothing found')).toBeTruthy();
   });
 
   it('shows a group with unread posts in bold, with its count beside it', async () => {
-    await openList('coach', [
-      group({ unread_count: 3 }),
-      group({ id: 'g-managers', name: 'All managers' }),
-    ]);
-    await fireEvent.press(screen.getByText('Groups'));
-    await settle();
+    await openList('coach', [group({ unread_count: 3 }), group({ id: 'g-managers', name: 'All managers' })]);
     const family = (text: string) =>
       (StyleSheet.flatten(screen.getByText(text).props.style) as { fontFamily?: string }).fontFamily;
-    expect(family(`${TEAM.name} coaches and captains`)).toBe(BrandFonts.bold);
+    expect(family(STAFF)).toBe(BrandFonts.bold);
     expect(family('All managers')).toBe(BrandFonts.regular);
     expect(within(screen.getByLabelText('3 unread')).getByText('3')).toBeTruthy();
   });
 
-  it('says so when the member is in no groups', async () => {
+  it('says the inbox is empty, groups included, when there is nothing', async () => {
     await openList('athlete', []);
-    await fireEvent.press(screen.getByText('Groups'));
-    await settle();
-    expect(screen.getByText(/You’re not in any chat groups yet/)).toBeTruthy();
+    expect(screen.getByText('Your inbox is empty')).toBeTruthy();
+    expect(screen.getByText(/with your chat groups/)).toBeTruthy();
   });
 
   it('opens a group', async () => {
     const push = jest.spyOn(router, 'push').mockImplementation(() => {});
     await openList('coach', [group()]);
-    await fireEvent.press(screen.getByText('Groups'));
-    await settle();
-    await fireEvent.press(screen.getByText(`${TEAM.name} coaches and captains`));
+    await fireEvent.press(screen.getByText(STAFF));
     expect(push).toHaveBeenCalledWith({
       pathname: '/messages/group/[id]',
       params: { id: 'g-captains' },
@@ -315,9 +474,7 @@ describe('the Groups tab', () => {
     it('still opens a group on its own screen, not beside the list', async () => {
       const push = jest.spyOn(router, 'push').mockImplementation(() => {});
       await openList('coach', [group()]);
-      await fireEvent.press(screen.getByText('Groups'));
-      await settle();
-      await fireEvent.press(screen.getByText(`${TEAM.name} coaches and captains`));
+      await fireEvent.press(screen.getByText(STAFF));
       expect(push).toHaveBeenCalledWith({
         pathname: '/messages/group/[id]',
         params: { id: 'g-captains' },
@@ -423,8 +580,8 @@ describe('a chat group', () => {
     expect(
       screen.getByText(/Your parents or guardians get a copy of everything posted here/),
     ).toBeTruthy();
-    // No list of who else is in it, only a way to hide it or report a post.
-    expect(screen.getByText('Hide it, or report a post')).toBeTruthy();
+    // No list of who else is in it, only a way to mute or archive it, or report a post.
+    expect(screen.getByText('Mute it, archive it, or report a post')).toBeTruthy();
     expect(screen.queryByText('Hide')).toBeNull();
   });
 
@@ -477,11 +634,11 @@ describe('a chat group', () => {
     expect(screen.queryByText('Show')).toBeNull();
   });
 
-  it('hides the group and goes back, or shows a hidden one again', async () => {
+  it('archives the group and goes back, or moves an archived one back to the inbox', async () => {
     const back = jest.spyOn(router, 'back').mockImplementation(() => {});
     await openGroup('coach', group());
     await fireEvent.press(screen.getByText('About this group'));
-    await fireEvent.press(screen.getByText('Hide this group'));
+    await fireEvent.press(screen.getByText('Archive this group'));
     await settle();
     expect(rpcCalls('set_chat_group_hidden')).toEqual([
       { p_group_id: 'g-captains', p_hidden: true },
@@ -491,11 +648,55 @@ describe('a chat group', () => {
     (supabase.rpc as jest.Mock).mockClear();
     await openGroup('coach', group({ hidden: true }));
     await fireEvent.press(screen.getByText('About this group'));
-    await fireEvent.press(screen.getByText('Show in my groups'));
+    await fireEvent.press(screen.getByText('Move to inbox'));
     await settle();
     expect(rpcCalls('set_chat_group_hidden')).toEqual([
       { p_group_id: 'g-captains', p_hidden: false },
     ]);
+  });
+
+  it('mutes and unmutes the group’s notifications for the member alone', async () => {
+    await openGroup('coach', group());
+    await fireEvent.press(screen.getByText('About this group'));
+    expect(screen.getByText(/Muting stops this group’s notifications for you alone/)).toBeTruthy();
+    await fireEvent.press(screen.getByText('Mute notifications'));
+    await settle();
+    expect(rpcCalls('set_chat_group_muted')).toEqual([{ p_group_id: 'g-captains', p_muted: true }]);
+    expect(screen.getByText(/Muted: no notifications for this group/)).toBeTruthy();
+    await fireEvent.press(screen.getByText('Unmute notifications'));
+    await settle();
+    expect(rpcCalls('set_chat_group_muted')).toEqual([
+      { p_group_id: 'g-captains', p_muted: true },
+      { p_group_id: 'g-captains', p_muted: false },
+    ]);
+  });
+
+  it('shows a group the member muted as muted', async () => {
+    await openScreen(
+      'coach',
+      { 'messages/group/[id]': ChatGroupScreen },
+      '/messages/group/g-captains',
+      {},
+      {
+        rpcs: {
+          my_chat_groups: [group()],
+          chat_group_posts: POSTS,
+          chat_group_members: MEMBERS,
+          my_muted_chat_groups: [{ group_id: 'g-captains' }],
+        },
+      },
+    );
+    await fireEvent.press(screen.getByText('About this group'));
+    expect(screen.getByText('Unmute notifications')).toBeTruthy();
+  });
+
+  it('shows the database’s refusal to mute', async () => {
+    await openGroup('coach', group(), { errors: { set_chat_group_muted: 'Chat groups are turned off for the club' } });
+    await fireEvent.press(screen.getByText('About this group'));
+    await fireEvent.press(screen.getByText('Mute notifications'));
+    await settle();
+    expect(screen.getByText('Chat groups are turned off for the club')).toBeTruthy();
+    expect(screen.getByText('Mute notifications')).toBeTruthy();
   });
 
   it('shows a group an admin set up with nobody else in it yet, without a box to post in', async () => {

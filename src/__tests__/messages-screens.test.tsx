@@ -191,7 +191,7 @@ describe('the messages list', () => {
     expect(screen.getByText('Your inbox is empty')).toBeTruthy();
     expect(
       screen.getByText(
-        'Messages from your coaches, managers, captains and the club arrive here. Ones you archive are in Archived.',
+        'Messages from your coaches, managers, captains and the club arrive here, with your chat groups. Ones you archive are in Archived.',
       ),
     ).toBeTruthy();
     // Nothing to search, filter or write in.
@@ -474,7 +474,7 @@ describe('read controls in the inbox', () => {
     expect(screen.getByText('Archived')).toBeTruthy();
     expect(screen.getByText('Mark all read')).toBeTruthy();
     expect(screen.getByText('1 unread')).toBeTruthy();
-    expect(screen.getByText('Swipe a message to the left to archive it.')).toBeTruthy();
+    expect(screen.getByText('Swipe left for More and Archive, or further to archive at once.')).toBeTruthy();
     expect(screen.queryByText('Hide read')).toBeNull();
   });
 
@@ -497,7 +497,7 @@ describe('read controls in the inbox', () => {
     ];
     await openScreen('athlete', { 'messages/index': MessagesScreen }, '/messages', { message_recipients: inbox }, {
       rpcHandlers: {
-        mark_all_messages_read: () => {
+        mark_inbox_read: () => {
           inbox.forEach((row) => (row.unread = false));
           return 2;
         },
@@ -506,7 +506,7 @@ describe('read controls in the inbox', () => {
     expect(screen.getAllByLabelText('Unread')).toHaveLength(2);
     await fireEvent.press(screen.getByText('Mark all read'));
     await settle();
-    expect(rpcNames()).toContain('mark_all_messages_read');
+    expect(rpcNames()).toContain('mark_inbox_read');
     expect(screen.queryAllByLabelText('Unread')).toHaveLength(0);
     expect(screen.getByText('All read')).toBeTruthy();
     expect(screen.queryByText('Mark all read')).toBeNull();
@@ -523,7 +523,7 @@ describe('read controls in the inbox', () => {
   it('shows no controls in an empty inbox', async () => {
     await openList('athlete', []);
     expect(screen.queryByText('Mark all read')).toBeNull();
-    expect(screen.queryByText('Swipe a message to the left to archive it.')).toBeNull();
+    expect(screen.queryByText('Swipe left for More and Archive, or further to archive at once.')).toBeNull();
   });
 
   it('keeps the read controls off the Sent list', async () => {
@@ -531,7 +531,7 @@ describe('read controls in the inbox', () => {
     await fireEvent.press(screen.getByText('Sent'));
     await settle();
     expect(screen.queryByText('Mark all read')).toBeNull();
-    expect(screen.queryByText('Swipe a message to the left to archive it.')).toBeNull();
+    expect(screen.queryByText('Swipe left for More and Archive, or further to archive at once.')).toBeNull();
   });
 });
 
@@ -649,7 +649,7 @@ describe('finding a message', () => {
     const inbox = [NEWS[0], NEWS[1]].map((row) => ({ ...row }));
     await openScreen('athlete', { 'messages/index': MessagesScreen }, '/messages', { message_recipients: inbox }, {
       rpcHandlers: {
-        mark_all_messages_read: () => {
+        mark_inbox_read: () => {
           inbox.forEach((row) => (row.unread = false));
           return 1;
         },
@@ -904,7 +904,7 @@ describe('archiving messages', () => {
     await settle();
     expect(screen.getByText('Kit order closed')).toBeTruthy();
     expect(screen.queryByText('Training moves to 6pm on Thursday')).toBeNull();
-    expect(screen.getByText('Swipe left to move a message back to your inbox.')).toBeTruthy();
+    expect(screen.getByText(/Swipe left to move a message or group back to your inbox./)).toBeTruthy();
   });
 
   it('archives a message from its card, and asks the database to move only this copy', async () => {
@@ -948,7 +948,7 @@ describe('archiving messages', () => {
     expect(screen.getByText('Nothing archived')).toBeTruthy();
     expect(
       screen.getByText(
-        'Swipe a message to the left in your inbox to archive it. Archiving tidies it away; nothing is deleted.',
+        'Swipe a message or a group to the left in your inbox to archive it. Archiving tidies it away; nothing is deleted.',
       ),
     ).toBeTruthy();
     await fireEvent.press(screen.getByText('Inbox'));

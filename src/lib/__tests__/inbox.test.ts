@@ -12,8 +12,9 @@ import {
   messageBoxes,
   moveBetween,
   movedToInbox,
-  SWIPE_TO_ARCHIVE,
-  swipeArchives,
+  FULL_SWIPE_EXTRA,
+  SWIPE_BUTTON_WIDTH,
+  swipeSettle,
 } from '@/lib/inbox';
 import type { InboxMessage, Message } from '@/lib/types';
 
@@ -60,20 +61,18 @@ describe('messageBoxes', () => {
     expect(messageBoxes(false).map((b) => b.value)).toEqual(['inbox', 'archived']);
   });
 
-  it('adds Groups last while the club has chat groups on', () => {
-    expect(messageBoxes(true, true).map((b) => b.label)).toEqual(['Inbox', 'Sent', 'Archived', 'Groups']);
-    expect(messageBoxes(false, false).map((b) => b.value)).not.toContain('groups');
+  it('has no Groups box: chat groups are in the Inbox', () => {
+    expect(messageBoxes(true, 4).map((b) => b.value)).toEqual(['inbox', 'sent', 'archived']);
   });
 
-  it('carries the unread counts for Inbox and Groups, and none for Sent or Archived', () => {
-    const boxes = messageBoxes(true, true, 3, 5);
+  it('carries the Inbox’s unread count, and none for Sent or Archived', () => {
+    const boxes = messageBoxes(true, 5);
     const count = (value: string) => boxes.find((b) => b.value === value)?.count;
     expect(count('inbox')).toBe(5);
-    expect(count('groups')).toBe(3);
     expect(count('sent')).toBeUndefined();
     expect(count('archived')).toBeUndefined();
     // The names stay plain: the count is drawn as a badge beside them.
-    expect(boxes.map((b) => b.label)).toEqual(['Inbox', 'Sent', 'Archived', 'Groups']);
+    expect(boxes.map((b) => b.label)).toEqual(['Inbox', 'Sent', 'Archived']);
   });
 });
 
@@ -142,16 +141,30 @@ describe('moveBetween', () => {
   });
 });
 
-describe('swipeArchives', () => {
-  it.each<[number, boolean]>([
-    [-SWIPE_TO_ARCHIVE - 1, true],
-    [-SWIPE_TO_ARCHIVE, true],
-    [-SWIPE_TO_ARCHIVE + 1, false],
-    [-20, false],
-    [0, false],
-    [200, false],
-  ])('a swipe of %i archives: %s', (dx, expected) => {
-    expect(swipeArchives(dx)).toBe(expected);
+describe('swipeSettle', () => {
+  const two = 2 * SWIPE_BUTTON_WIDTH;
+  it.each<[string, number, number, 'full' | 'open' | 'closed']>([
+    ['a short drag closes again', -20, 0, 'closed'],
+    ['just under half its buttons closes', -two / 2 + 1, 0, 'closed'],
+    ['past half its buttons stays open', -two / 2 - 1, 0, 'open'],
+    ['all its buttons stays open', -two, 0, 'open'],
+    ['a flick left opens, however short', -15, -0.8, 'open'],
+    ['a flick right closes, even from open', -two, 0.8, 'closed'],
+    ['just short of a full swipe stays open', -(two + FULL_SWIPE_EXTRA) + 1, 0, 'open'],
+    ['a full swipe does the last button', -(two + FULL_SWIPE_EXTRA), 0, 'full'],
+    ['further still does too', -600, 0, 'full'],
+    ['a drag to the right closes', 40, 0, 'closed'],
+  ])('%s', (_l, offset, vx, expected) => {
+    expect(swipeSettle(offset, vx, 2)).toBe(expected);
+  });
+
+  it('works out a full swipe from how many buttons a row has', () => {
+    expect(swipeSettle(-(SWIPE_BUTTON_WIDTH + FULL_SWIPE_EXTRA), 0, 1)).toBe('full');
+    expect(swipeSettle(-(SWIPE_BUTTON_WIDTH + FULL_SWIPE_EXTRA), 0, 2)).toBe('open');
+  });
+
+  it('never opens a row with no buttons', () => {
+    expect(swipeSettle(-600, -1, 0)).toBe('closed');
   });
 });
 

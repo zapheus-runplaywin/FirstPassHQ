@@ -134,19 +134,6 @@ export function swipeStaysOpen(dx: number, vx: number) {
   return dx < -SWIPE_ACTION_WIDTH / 2 || vx < -0.5;
 }
 
-/** The groups shown in the Groups tab, and the ones the member hid. */
-export function splitHidden(groups: ChatGroup[]) {
-  return {
-    shown: groups.filter((g) => !g.hidden),
-    hidden: groups.filter((g) => g.hidden),
-  };
-}
-
-/** Unread posts across the groups the member hasn't hidden. */
-export function groupsUnread(groups: ChatGroup[]) {
-  return groups.filter((g) => !g.hidden).reduce((sum, g) => sum + g.unread_count, 0);
-}
-
 /** "3 people", "1 person". */
 export function peopleCount(n: number) {
   return `${n} ${n === 1 ? 'person' : 'people'}`;
@@ -247,7 +234,7 @@ export function under18Note(count: number): string | null {
   return `${count === 1 ? '1 member is' : `${count} members are`} under 18. They can read the group but not post in an admin’s group, and their parents or guardians get a copy of every post, so write as you would to their parents. Check that a child needs to be in it.`;
 }
 
-/** The Groups tab's line about a group's latest post. */
+/** The line under a group in the Inbox about its latest post. */
 export function lastPostLine(group: Pick<ChatGroup, 'last_post' | 'last_sender'>) {
   if (!group.last_post) return 'No posts yet';
   return `${group.last_sender ?? 'Club'}: ${group.last_post}`;

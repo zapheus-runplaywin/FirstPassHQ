@@ -3,7 +3,6 @@ import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import MessageScreen from '@/app/messages/[id]';
-import { FormSection } from '@/components/form-section';
 import { TabHeader } from '@/components/home/tab-header';
 import { Icon, type IconName } from '@/components/icon';
 import { ListDetail, useListDetail } from '@/components/list-detail';
@@ -19,31 +18,34 @@ import {
   SearchField,
   Segments,
 } from '@/components/messages/parts';
+import { RowMenu, type RowMenuItem } from '@/components/messages/row-menu';
 import { Screen } from '@/components/screen';
-import { SwipeRow } from '@/components/swipe-row';
+import { SwipeRow, type SwipeRowAction } from '@/components/swipe-row';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
 import { Button, PressableCard } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
-import {
-  type ChatGroup,
-  groupsUnread,
-  lastPostLine,
-  splitHidden,
-  useChatGroupsOn,
-} from '@/lib/chat-groups';
+import { type ChatGroup, lastPostLine, useChatGroupsOn } from '@/lib/chat-groups';
 import { formatSentAt } from '@/lib/format';
 import { useReloadUnread } from '@/lib/home';
 import {
+  filterRows,
+  type InboxKind,
+  type InboxRow,
+  inboxRows,
+  inboxUnread,
+  rowNeedsAnswer,
+  rowTitle,
+  rowUnread,
+} from '@/lib/inbox-rows';
+import {
   daySections,
-  filterInbox,
   guardianCopyShort,
   type InboxFilter,
   matchesSearch,
   MESSAGES_PAGE,
-  needsAnswer,
   sentSearchTexts,
 } from '@/lib/message-list';
 import { questionTag, questionTagTone } from '@/lib/message-questions';
@@ -68,25 +70,32 @@ import { hasRole } from '@/lib/roles';
 import type { InboxMessage, MessageAudience, SentMessage } from '@/lib/types';
 
 /**
- * Messages, laid out as a mail app: Inbox, Sent, Archived and Groups across
- * the top with their unread counts, a search box, quick filters for what is
- * unread or still to answer, messages under day headings, and New message
- * floating at the foot for those who can send.
+ * Messages, laid out as a mail app: Inbox, Sent and Archived across the top
+ * with the Inbox's unread count, a search box, quick filters, and the
+ * member's messages and chat groups together under day headings, newest
+ * first (Matt, 1 December 2026: "Do the group messages need to be outside of
+ * the inbox?"). A New button floats at the foot for those who can send.
  *
- * It is still one way. Nobody gets a reply box, a way to message one person,
- * or a picture: the circle beside a sender holds their initials and opens
- * nothing (AGENTS.md, "No social media features for children"). Search and
- * the filters only sift the messages already on the member's phone.
+ * Each row swipes left to show More and Archive, as in WhatsApp and Mail
+ * (Matt: "Rather than long press use the swipe convention like WhatsApp").
+ * More marks it read or unread, and mutes a group's notifications.
+ *
+ * Messages are still one way. Nobody gets a reply box, a way to message one
+ * person, or a picture: the circle beside a sender holds their initials and
+ * opens nothing (AGENTS.md, "No social media features for children"). A
+ * group has its own box to write in, under the rules for chat groups. Search
+ * and the filters only sift what is already on the member's phone.
  */
 export default function MessagesScreen() {
   const { session, profile } = useAuth();
-  // Admins set up groups from the Club tab (Club setup); the Groups tab offers it too.
+  // Admins set up groups from Club setup; New offers it here too.
   const isAdmin = !!profile && hasRole(profile, 'admin');
   const canSend = useCanSendMessages();
   const groupsOn = useChatGroupsOn();
   const theme = useTheme();
   const [box, setBox] = useState<MessageBox>('inbox');
   const [groups, setGroups] = useState<ChatGroup[] | null>(null);
+  const [muted, setMuted] = useState<ReadonlySet<string>>(new Set());
   const [inbox, setInbox] = useState<InboxMessage[] | null>(null);
   const [archived, setArchived] = useState<InboxMessage[] | null>(null);
   const [sent, setSent] = useState<SentMessage[] | null>(null);
@@ -97,23 +106,25 @@ export default function MessagesScreen() {
   const [inboxLimit, setInboxLimit] = useState(MESSAGES_PAGE);
   const [archivedLimit, setArchivedLimit] = useState(MESSAGES_PAGE);
   const [older, setOlder] = useState({ inbox: false, archived: false });
-  // The message just archived, so it can be put back straight away.
-  const [justArchived, setJustArchived] = useState<string | null>(null);
+  // The message or group just archived, so it can be put back straight away.
+  const [justArchived, setJustArchived] = useState<InboxRow | null>(null);
+  // The row whose More menu is open, or the New menu.
+  const [menu, setMenu] = useState<InboxRow | 'new' | null>(null);
   const userId = session?.user.id;
   // The Messages tab's count, which a message read beside the list changes.
   const reloadUnread = useReloadUnread();
 
   const load = useCallback(async () => {
     if (!userId) return;
-    // Posts in the member's own chat groups show in Groups, not here. A
-    // parent's copy of a post to their child does show here.
+    // Posts in the member's own chat groups show as their group's row. A
+    // parent's copy of a post to their child is a message of its own.
     const copies = () =>
       supabase
         .from('message_recipients')
         .select(`${RECIPIENT_COLUMNS}, message:messages (${MESSAGE_COLUMNS})`)
         .eq('profile_id', userId)
         .is('chat_group_id', null);
-    const [inboxResult, archivedResult, sentResult, groupsResult] = await Promise.all([
+    const [inboxResult, archivedResult, sentResult, groupsResult, mutedResult] = await Promise.all([
       copies().is('archived_at', null).order('created_at', { ascending: false }).limit(inboxLimit),
       copies()
         .not('archived_at', 'is', null)
@@ -121,6 +132,7 @@ export default function MessagesScreen() {
         .limit(archivedLimit),
       canSend ? supabase.rpc('my_sent_messages') : Promise.resolve({ data: [] }),
       groupsOn ? supabase.rpc('my_chat_groups') : Promise.resolve({ data: [] }),
+      groupsOn ? supabase.rpc('my_muted_chat_groups') : Promise.resolve({ data: [] }),
     ]);
     const rows = (data: unknown) => (data as InboxMessage[] | null) ?? [];
     // A message the member can no longer read (for example a club message to a
@@ -135,6 +147,9 @@ export default function MessagesScreen() {
     });
     setSent((sentResult.data as SentMessage[] | null) ?? []);
     setGroups((groupsResult.data as ChatGroup[] | null) ?? []);
+    setMuted(
+      new Set(((mutedResult.data as { group_id: string }[] | null) ?? []).map((m) => m.group_id)),
+    );
   }, [userId, canSend, groupsOn, inboxLimit, archivedLimit]);
 
   useFocusEffect(
@@ -143,34 +158,82 @@ export default function MessagesScreen() {
     }, [load]),
   );
 
-  // Clears the unread dots in the member's own inbox. Senders' read receipts
-  // don't change: these messages weren't opened.
+  const changeGroup = (groupId: string, change: (group: ChatGroup) => ChatGroup) =>
+    setGroups((all) => all?.map((g) => (g.id === groupId ? change(g) : g)) ?? all);
+  const changeCopy = (messageId: string, change: (copy: InboxMessage) => InboxMessage) =>
+    setInbox((all) => all?.map((c) => (c.message.id === messageId ? change(c) : c)) ?? all);
+
+  // Clears every unread mark in the member's own inbox, messages and groups.
+  // Senders' read receipts don't change: these weren't opened.
   async function markAllRead() {
     setInbox((rows) => (rows ? markedAllRead(rows) : rows));
-    await supabase.rpc('mark_all_messages_read');
+    setGroups((all) => all?.map((g) => ({ ...g, unread_count: 0 })) ?? all);
+    await supabase.rpc('mark_inbox_read');
     await load();
     reloadUnread();
   }
 
   // Moves the member's own copy to Archived. Nothing is deleted, and nobody
   // else's copy changes.
-  async function archive(messageId: string) {
+  async function archive(row: InboxRow) {
+    if (row.type === 'group') {
+      changeGroup(row.group.id, (g) => ({ ...g, hidden: true, unread_count: 0 }));
+      setJustArchived(row);
+      // An archived group's posts still arrive, already marked read.
+      await supabase.rpc('set_chat_group_hidden', { p_group_id: row.group.id, p_hidden: true });
+      reloadUnread();
+      return;
+    }
     if (!inbox || !archived) return;
+    const messageId = row.copy.message.id;
     const moved = moveBetween(inbox, archived, messageId, (c) => archivedCopy(c));
     setInbox(moved.from);
     setArchived(moved.to);
-    setJustArchived(messageId);
+    setJustArchived(row);
     await supabase.rpc('archive_message', { p_message_id: messageId });
     reloadUnread();
   }
 
-  async function moveToInbox(messageId: string) {
+  async function moveToInbox(row: InboxRow) {
+    setJustArchived(null);
+    if (row.type === 'group') {
+      changeGroup(row.group.id, (g) => ({ ...g, hidden: false }));
+      await supabase.rpc('set_chat_group_hidden', { p_group_id: row.group.id, p_hidden: false });
+      return;
+    }
     if (!inbox || !archived) return;
+    const messageId = row.copy.message.id;
     const moved = moveBetween(archived, inbox, messageId, movedToInbox);
     setArchived(moved.from);
     setInbox(moved.to);
-    setJustArchived(null);
     await supabase.rpc('move_message_to_inbox', { p_message_id: messageId });
+  }
+
+  // Read or unread in the member's own list only: nobody's receipt changes.
+  async function setRead(row: InboxRow, read: boolean) {
+    if (row.type === 'group') {
+      changeGroup(row.group.id, (g) => ({ ...g, unread_count: read ? 0 : Math.max(1, g.unread_count) }));
+      await supabase.rpc('set_chat_group_inbox_read', { p_group_id: row.group.id, p_read: read });
+    } else {
+      changeCopy(row.copy.message.id, (c) => ({ ...c, unread: !read }));
+      await supabase.rpc('set_message_inbox_read', {
+        p_message_id: row.copy.message.id,
+        p_read: read,
+      });
+    }
+    await load();
+    reloadUnread();
+  }
+
+  // Mutes a group's notifications for the member alone. It stays in the Inbox.
+  async function setGroupMuted(groupId: string, mute: boolean) {
+    setMuted((now) => {
+      const next = new Set(now);
+      if (mute) next.add(groupId);
+      else next.delete(groupId);
+      return next;
+    });
+    await supabase.rpc('set_chat_group_muted', { p_group_id: groupId, p_muted: mute });
   }
 
   async function onRefresh() {
@@ -185,8 +248,57 @@ export default function MessagesScreen() {
     router.push({ pathname: '/messages/[id]', params }),
   );
   const chosenId = detail.chosen?.id ?? null;
-  const openMessage = (id: string) => detail.open({ id });
-  const composing = canSend && box !== 'groups';
+  const open = (row: InboxRow) =>
+    row.type === 'group'
+      ? router.push({ pathname: '/messages/group/[id]', params: { id: row.group.id } })
+      : detail.open({ id: row.copy.message.id });
+  const openSent = (id: string) => detail.open({ id });
+
+  const canMakeGroups = isAdmin && groupsOn;
+  const composing = canSend || canMakeGroups;
+  const newMessage = () => router.push('/messages/new');
+  const newGroup = () => router.push('/admin/chat-groups/edit');
+
+  const allGroups = groups ?? [];
+  const inboxList =
+    inbox === null || groups === null
+      ? null
+      : inboxRows(inbox, allGroups.filter((g) => !g.hidden), muted);
+  const archivedList =
+    archived === null || groups === null
+      ? null
+      : inboxRows(archived, allGroups.filter((g) => g.hidden), muted);
+
+  // What More offers on a row.
+  function menuItems(row: InboxRow): RowMenuItem[] {
+    const unread = rowUnread(row) > 0;
+    const items: RowMenuItem[] = [
+      unread
+        ? { label: 'Mark as read', icon: 'check', onPress: () => setRead(row, true) }
+        : { label: 'Mark as unread', icon: 'mail', onPress: () => setRead(row, false) },
+    ];
+    if (row.type === 'group') {
+      items.push(
+        row.muted
+          ? {
+              label: 'Unmute notifications',
+              icon: 'bell',
+              onPress: () => setGroupMuted(row.group.id, false),
+            }
+          : {
+              label: 'Mute notifications',
+              icon: 'bell-off',
+              onPress: () => setGroupMuted(row.group.id, true),
+            },
+      );
+    }
+    items.push({
+      label: row.type === 'group' ? 'Open group' : 'Open message',
+      icon: row.type === 'group' ? 'users' : 'mail',
+      onPress: () => open(row),
+    });
+    return items;
+  }
 
   const list = (
     <Screen
@@ -196,19 +308,18 @@ export default function MessagesScreen() {
       refreshing={refreshing}
       onRefresh={onRefresh}
       floating={
-        // Not over Groups: a group has its own box to write in, and New message
-        // goes to a squad, a role or the club, not to a group.
         composing ? (
-          <ComposeButton title="New message" onPress={() => router.push('/messages/new')} />
+          canSend && canMakeGroups ? (
+            <ComposeButton title="New" icon="plus" onPress={() => setMenu('new')} />
+          ) : canSend ? (
+            <ComposeButton title="New message" onPress={newMessage} />
+          ) : (
+            <ComposeButton title="New group" icon="plus" onPress={newGroup} />
+          )
         ) : undefined
       }>
       <Segments
-        options={messageBoxes(
-          canSend,
-          groupsOn,
-          groupsUnread(groups ?? []),
-          (inbox ?? []).filter(isUnread).length,
-        )}
+        options={messageBoxes(canSend, inboxUnread(inbox ?? [], allGroups))}
         selected={box}
         onSelect={(next) => {
           setBox(next);
@@ -236,40 +347,52 @@ export default function MessagesScreen() {
 
       {box === 'inbox' ? (
         <Inbox
-          messages={inbox}
+          rows={inboxList}
+          hasGroups={groupsOn && allGroups.length > 0}
           query={query}
           onQuery={setQuery}
           onMarkAllRead={markAllRead}
           onArchive={archive}
+          onMore={setMenu}
           hasOlder={older.inbox}
           onOlder={() => setInboxLimit((limit) => limit + MESSAGES_PAGE)}
           chosenId={chosenId}
-          onOpen={openMessage}
+          onOpen={open}
         />
       ) : box === 'archived' ? (
         <Archived
-          messages={archived}
+          rows={archivedList}
           query={query}
           onQuery={setQuery}
           onMoveToInbox={moveToInbox}
           hasOlder={older.archived}
           onOlder={() => setArchivedLimit((limit) => limit + MESSAGES_PAGE)}
           chosenId={chosenId}
-          onOpen={openMessage}
+          onOpen={open}
         />
-      ) : box === 'groups' && groupsOn ? (
-        <Groups groups={groups} canSetUp={isAdmin} query={query} onQuery={setQuery} />
       ) : (
         <Sent
           messages={sent}
           query={query}
           onQuery={setQuery}
           chosenId={chosenId}
-          onOpen={openMessage}
+          onOpen={openSent}
         />
       )}
-      {/* Room for New message to float over, so it never covers the last row. */}
+      {/* Room for New to float over, so it never covers the last row. */}
       {composing ? <View style={styles.composeRoom} /> : null}
+      {menu === 'new' ? (
+        <RowMenu
+          title="New"
+          items={[
+            { label: 'New message', icon: 'edit-3', onPress: newMessage },
+            { label: 'New group', icon: 'users', onPress: newGroup },
+          ]}
+          onClose={() => setMenu(null)}
+        />
+      ) : menu ? (
+        <RowMenu title={rowTitle(menu)} items={menuItems(menu)} onClose={() => setMenu(null)} />
+      ) : null}
     </Screen>
   );
   return (
@@ -293,8 +416,8 @@ export default function MessagesScreen() {
   );
 }
 
-/** How a list of messages opens one: `chosenId` is the message open beside the list, if one is. */
-type Opening = { chosenId: string | null; onOpen: (messageId: string) => void };
+/** How a list opens a row: `chosenId` is the message open beside the list, if one is. */
+type Opening = { chosenId: string | null; onOpen: (row: InboxRow) => void };
 
 /** The search box over a list, and what is typed in it. */
 type Searching = { query: string; onQuery: (text: string) => void };
@@ -308,7 +431,7 @@ function NothingFound({ query, onQuery }: Searching) {
     <EmptyState
       icon="search"
       title="Nothing found"
-      text={`Nothing here matches “${query.trim()}”. Search looks at who sent a message, who it went to and what it says.`}>
+      text={`Nothing here matches “${query.trim()}”. Search looks at who sent a message, who it went to, what it says, and group names.`}>
       <Button title="Clear search" variant="secondary" onPress={() => onQuery('')} />
     </EmptyState>
   );
@@ -328,37 +451,51 @@ function FootNote({ children }: { children: string }) {
   );
 }
 
+const KINDS: { value: InboxKind; label: string; hint: string }[] = [
+  { value: 'all', label: 'All', hint: 'Shows messages and groups' },
+  { value: 'messages', label: 'Messages', hint: 'Shows only messages' },
+  { value: 'groups', label: 'Groups', hint: 'Shows only chat groups' },
+];
+
 function Inbox({
-  messages,
+  rows,
+  hasGroups,
   query,
   onQuery,
   onMarkAllRead,
   onArchive,
+  onMore,
   hasOlder,
   onOlder,
   chosenId,
   onOpen,
 }: {
-  messages: InboxMessage[] | null;
+  rows: InboxRow[] | null;
+  /** Whether to offer All, Messages and Groups: only while the member has groups. */
+  hasGroups: boolean;
   onMarkAllRead: () => void;
-  onArchive: (messageId: string) => void;
+  onArchive: (row: InboxRow) => void;
+  onMore: (row: InboxRow) => void;
 } & Opening &
   Searching &
   Paging) {
   const theme = useTheme();
+  const [kind, setKind] = useState<InboxKind>('all');
   const [chosenFilter, setFilter] = useState<InboxFilter>('all');
-  if (messages === null) return null;
-  if (messages.length === 0) {
+  if (rows === null) return null;
+  if (rows.length === 0) {
     return (
       <EmptyState
         icon="inbox"
         title="Your inbox is empty"
-        text="Messages from your coaches, managers, captains and the club arrive here. Ones you archive are in Archived."
+        text="Messages from your coaches, managers, captains and the club arrive here, with your chat groups. Ones you archive are in Archived."
       />
     );
   }
-  const unreadCount = messages.filter(isUnread).length;
-  const toAnswerCount = messages.filter(needsAnswer).length;
+  const shownKind: InboxKind = hasGroups ? kind : 'all';
+  const ofKind = filterRows(rows, shownKind, 'all');
+  const unreadCount = ofKind.filter((r) => rowUnread(r) > 0).length;
+  const toAnswerCount = ofKind.filter(rowNeedsAnswer).length;
   // A filter with nothing left to show (the last unread message was read) lets go.
   const filter: InboxFilter =
     (chosenFilter === 'unread' && unreadCount === 0) ||
@@ -366,10 +503,23 @@ function Inbox({
       ? 'all'
       : chosenFilter;
   const toggle = (next: InboxFilter) => setFilter(filter === next ? 'all' : next);
-  const shown = filterInbox(messages, filter, query);
+  const shown = filterRows(rows, shownKind, filter, query);
   return (
     <View style={styles.list}>
       <SearchField label="Search messages" value={query} onChangeText={onQuery} />
+      {hasGroups ? (
+        <View style={styles.filters}>
+          {KINDS.map((k) => (
+            <FilterChip
+              key={k.value}
+              label={k.label}
+              selected={shownKind === k.value}
+              onPress={() => setKind(k.value)}
+              hint={k.hint}
+            />
+          ))}
+        </View>
+      ) : null}
       <View style={styles.row}>
         <View style={styles.filters}>
           {unreadCount === 0 && toAnswerCount === 0 ? (
@@ -380,7 +530,7 @@ function Inbox({
               label={`${unreadCount} unread`}
               selected={filter === 'unread'}
               onPress={() => toggle('unread')}
-              hint="Shows only unread messages"
+              hint="Shows only what you haven’t read"
             />
           ) : null}
           {toAnswerCount > 0 ? (
@@ -401,35 +551,40 @@ function Inbox({
         ) : null}
       </View>
       {shown.length === 0 ? (
-        <NothingFound query={query} onQuery={onQuery} />
+        query.trim() ? (
+          <NothingFound query={query} onQuery={onQuery} />
+        ) : (
+          <ThemedText type="small" themeColor="textSecondary">
+            {shownKind === 'groups' ? 'No groups here.' : 'No messages here.'}
+          </ThemedText>
+        )
       ) : (
-        daySections(shown, (copy) => copy.message.created_at).map((section) => (
+        daySections(shown, (row) => row.at ?? '').map((section) => (
           <View key={section.title} style={styles.list}>
             {section.title ? <ListHeading>{section.title}</ListHeading> : null}
-            {section.items.map((copy) => (
-              <SwipeRow
-                key={copy.message.id}
-                actionLabel="Archive"
-                onSwipe={() => onArchive(copy.message.id)}>
-                <MessageCard
-                  copy={copy}
-                  actions={[{ label: 'Archive', onPress: () => onArchive(copy.message.id) }]}
-                  chosenId={chosenId}
-                  onOpen={onOpen}
-                />
-              </SwipeRow>
+            {section.items.map((row) => (
+              <InboxRowView
+                key={row.key}
+                row={row}
+                actions={[
+                  { label: 'More', icon: 'more-horizontal', tone: 'more', onPress: () => onMore(row) },
+                  { label: 'Archive', icon: 'archive', tone: 'archive', onPress: () => onArchive(row) },
+                ]}
+                chosenId={chosenId}
+                onOpen={onOpen}
+              />
             ))}
           </View>
         ))
       )}
       <OlderMessages hasOlder={hasOlder} onOlder={onOlder} />
-      <FootNote>Swipe a message to the left to archive it.</FootNote>
+      <FootNote>Swipe left for More and Archive, or further to archive at once.</FootNote>
     </View>
   );
 }
 
 function Archived({
-  messages,
+  rows,
   query,
   onQuery,
   onMoveToInbox,
@@ -438,50 +593,75 @@ function Archived({
   chosenId,
   onOpen,
 }: {
-  messages: InboxMessage[] | null;
-  onMoveToInbox: (messageId: string) => void;
+  rows: InboxRow[] | null;
+  onMoveToInbox: (row: InboxRow) => void;
 } & Opening &
   Searching &
   Paging) {
-  if (messages === null) return null;
-  if (messages.length === 0) {
+  if (rows === null) return null;
+  if (rows.length === 0) {
     return (
       <EmptyState
         icon="archive"
         title="Nothing archived"
-        text="Swipe a message to the left in your inbox to archive it. Archiving tidies it away; nothing is deleted."
+        text="Swipe a message or a group to the left in your inbox to archive it. Archiving tidies it away; nothing is deleted."
       />
     );
   }
-  const shown = filterInbox(messages, 'all', query);
+  const shown = filterRows(rows, 'all', 'all', query);
   return (
     <View style={styles.list}>
       <SearchField label="Search archived messages" value={query} onChangeText={onQuery} />
       {shown.length === 0 ? (
         <NothingFound query={query} onQuery={onQuery} />
       ) : (
-        shown.map((copy) => (
-          <SwipeRow
-            key={copy.message.id}
-            actionLabel="Move to inbox"
-            onSwipe={() => onMoveToInbox(copy.message.id)}>
-            <MessageCard
-              copy={copy}
-              actions={[
-                {
-                  label: 'Move to inbox',
-                  onPress: () => onMoveToInbox(copy.message.id),
-                },
-              ]}
-              chosenId={chosenId}
-              onOpen={onOpen}
-            />
-          </SwipeRow>
+        shown.map((row) => (
+          <InboxRowView
+            key={row.key}
+            row={row}
+            actions={[
+              {
+                label: 'Move to inbox',
+                icon: 'inbox',
+                tone: 'archive',
+                onPress: () => onMoveToInbox(row),
+              },
+            ]}
+            chosenId={chosenId}
+            onOpen={onOpen}
+          />
         ))
       )}
       <OlderMessages hasOlder={hasOlder} onOlder={onOlder} />
-      <FootNote>Swipe left to move a message back to your inbox.</FootNote>
+      <FootNote>
+        Swipe left to move a message or group back to your inbox. An archived group’s new posts
+        still reach you, already marked read.
+      </FootNote>
     </View>
+  );
+}
+
+/** One row of the Inbox or Archived: a message or a group, that swipes to show its buttons. */
+function InboxRowView({
+  row,
+  actions,
+  chosenId,
+  onOpen,
+}: { row: InboxRow; actions: SwipeRowAction[] } & Opening) {
+  return (
+    <SwipeRow actions={actions}>
+      {(swallowTap) => {
+        const press = () => {
+          if (!swallowTap()) onOpen(row);
+        };
+        const cardActions = actions.map((a) => ({ label: a.label, onPress: a.onPress }));
+        return row.type === 'group' ? (
+          <GroupCard group={row.group} muted={row.muted} actions={cardActions} onPress={press} />
+        ) : (
+          <MessageCard copy={row.copy} actions={cardActions} chosenId={chosenId} onPress={press} />
+        );
+      }}
+    </SwipeRow>
   );
 }
 
@@ -489,18 +669,20 @@ function MessageCard({
   copy,
   actions,
   chosenId,
-  onOpen,
+  onPress,
 }: {
   copy: InboxMessage;
   actions: { label: string; onPress: () => void }[];
-} & Opening) {
+  chosenId: string | null;
+  onPress: () => void;
+}) {
   const theme = useTheme();
   const { message, read_at, unread, for_children, for_child_names, answer } = copy;
   const isNew = isUnread({ read_at, unread });
   const copyLine = guardianCopyShort(message.sender_id, for_children, for_child_names);
   return (
     <PressableCard
-      onPress={() => onOpen(message.id)}
+      onPress={onPress}
       actions={actions}
       selected={chosenId === null ? undefined : message.id === chosenId}>
       <View style={styles.cardRow}>
@@ -560,7 +742,11 @@ function Sent({
   onQuery,
   chosenId,
   onOpen,
-}: { messages: SentMessage[] | null } & Opening & Searching) {
+}: {
+  messages: SentMessage[] | null;
+  chosenId: string | null;
+  onOpen: (messageId: string) => void;
+} & Searching) {
   if (messages === null) return null;
   if (messages.length === 0) {
     return (
@@ -613,70 +799,22 @@ function Sent({
   );
 }
 
-function Groups({
-  groups,
-  canSetUp,
-  query,
-  onQuery,
-}: { groups: ChatGroup[] | null; canSetUp: boolean } & Searching) {
-  if (groups === null) return null;
-  const setUp = canSetUp ? (
-    <Button
-      title="New group"
-      variant="secondary"
-      onPress={() => router.push('/admin/chat-groups/edit')}
-    />
-  ) : null;
-  if (groups.length === 0) {
-    return (
-      <EmptyState
-        icon="users"
-        title="You’re not in any chat groups yet"
-        text="Each squad’s and team’s coaches, managers, captains and physios get groups of their own, and admins can set up others.">
-        {setUp}
-      </EmptyState>
-    );
-  }
-  const matching = groups.filter((group) =>
-    matchesSearch([group.name, group.last_post, group.last_sender], query),
-  );
-  const { shown, hidden } = splitHidden(matching);
-  return (
-    <View style={styles.list}>
-      {setUp}
-      <SearchField label="Search groups" value={query} onChangeText={onQuery} />
-      {matching.length === 0 ? (
-        <NothingFound query={query} onQuery={onQuery} />
-      ) : shown.length === 0 && !query.trim() ? (
-        <ThemedText type="small" themeColor="textSecondary">
-          You’ve hidden all your groups. They’re under Hidden groups.
-        </ThemedText>
-      ) : (
-        shown.map((group) => <GroupCard key={group.id} group={group} />)
-      )}
-      {hidden.length > 0 ? (
-        <FormSection
-          title="Hidden groups"
-          summary={`${hidden.length} hidden. Posts still reach you, marked read.`}>
-          {hidden.map((group) => (
-            <GroupCard key={group.id} group={group} />
-          ))}
-        </FormSection>
-      ) : null}
-    </View>
-  );
-}
-
-function GroupCard({ group }: { group: ChatGroup }) {
+/** A chat group's row: its name, its latest post, its unread count, and whether it's muted. */
+function GroupCard({
+  group,
+  muted,
+  actions,
+  onPress,
+}: {
+  group: ChatGroup;
+  muted: boolean;
+  actions: { label: string; onPress: () => void }[];
+  onPress: () => void;
+}) {
+  const theme = useTheme();
   const isNew = group.unread_count > 0;
   return (
-    <PressableCard
-      onPress={() =>
-        router.push({
-          pathname: '/messages/group/[id]',
-          params: { id: group.id },
-        })
-      }>
+    <PressableCard onPress={onPress} actions={actions}>
       <View style={styles.cardRow}>
         <Monogram icon="users" />
         <View style={styles.cardText}>
@@ -684,6 +822,11 @@ function GroupCard({ group }: { group: ChatGroup }) {
             <ThemedText type={isNew ? 'smallBold' : 'small'} style={styles.grow} numberOfLines={1}>
               {group.name}
             </ThemedText>
+            {muted ? (
+              <View accessible accessibilityLabel="Muted" testID="muted">
+                <Icon name="bell-off" size={14} color={theme.textSecondary} />
+              </View>
+            ) : null}
             {group.last_post_at ? (
               <ThemedText type="small" themeColor="textSecondary">
                 {formatSentAt(new Date(group.last_post_at))}
@@ -698,16 +841,26 @@ function GroupCard({ group }: { group: ChatGroup }) {
               style={styles.grow}>
               {lastPostLine(group)}
             </ThemedText>
-            <CountBadge count={group.unread_count} label={`${group.unread_count} unread`} />
+            <CountBadge
+              count={group.unread_count}
+              label={`${group.unread_count} unread`}
+              quiet={muted}
+            />
           </View>
-          {group.can_post ? null : (
-            <View style={styles.tag}>
-              <Icon name="lock" size={12} />
-              <ThemedText type="small" themeColor="textSecondary">
-                Read only
-              </ThemedText>
-            </View>
-          )}
+          <View style={styles.tag}>
+            <Icon name="users" size={12} color={theme.textSecondary} />
+            <ThemedText type="small" themeColor="textSecondary">
+              Group
+            </ThemedText>
+            {group.can_post ? null : (
+              <>
+                <Icon name="lock" size={12} color={theme.textSecondary} />
+                <ThemedText type="small" themeColor="textSecondary">
+                  Read only
+                </ThemedText>
+              </>
+            )}
+          </View>
         </View>
       </View>
     </PressableCard>

@@ -21,23 +21,21 @@ export function hiddenNote(message: Pick<Message, 'removed_at' | 'removed_by_nam
 }
 
 /**
- * The boxes across the top of Messages, each with its unread count. Sent
- * shows only for members who can send, and Groups only while the club has
- * chat groups on.
+ * The boxes across the top of Messages: Inbox (messages and chat groups
+ * together), Sent and Archived. Sent shows only for members who can send.
+ * Chat groups used to have a box of their own (Matt, 1 December 2026: "Do the
+ * group messages need to be outside of the inbox?").
  */
-export type MessageBox = 'inbox' | 'sent' | 'archived' | 'groups';
+export type MessageBox = 'inbox' | 'sent' | 'archived';
 
 export function messageBoxes(
   canSend: boolean,
-  groupsOn = false,
-  groupsUnread = 0,
   inboxUnread = 0,
 ): { value: MessageBox; label: string; count?: number }[] {
   return [
     { value: 'inbox', label: 'Inbox', count: inboxUnread },
     ...(canSend ? [{ value: 'sent' as const, label: 'Sent' }] : []),
     { value: 'archived', label: 'Archived' },
-    ...(groupsOn ? [{ value: 'groups' as const, label: 'Groups', count: groupsUnread }] : []),
   ];
 }
 
@@ -96,10 +94,24 @@ export function moveBetween(
   return { from: from.filter((m) => m.message.id !== messageId), to: next };
 }
 
-/** How far a row must be swiped left, in points, before letting go archives it. */
-export const SWIPE_TO_ARCHIVE = 96;
+/** How wide each button behind a swiped row is, in points. */
+export const SWIPE_BUTTON_WIDTH = 80;
 
-/** Whether a swipe that ended this far (negative is left) archives the message. */
-export function swipeArchives(dx: number) {
-  return dx <= -SWIPE_TO_ARCHIVE;
+/** How much further than its buttons a row is swiped before letting go does the last one. */
+export const FULL_SWIPE_EXTRA = 96;
+
+/**
+ * Where a row swiped left settles when let go, as in WhatsApp and Mail:
+ * - `full`: swiped well past its buttons, so the last one (Archive) happens;
+ * - `open`: past half its buttons, or flicked left, so they stay showing;
+ * - `closed`: back where it was, or flicked right.
+ * `offset` is how far it is from rest (negative is left) and `vx` how fast it
+ * was moving, in points per millisecond.
+ */
+export function swipeSettle(offset: number, vx: number, buttons: number): 'full' | 'open' | 'closed' {
+  const width = buttons * SWIPE_BUTTON_WIDTH;
+  if (buttons > 0 && offset <= -(width + FULL_SWIPE_EXTRA)) return 'full';
+  if (vx > 0.5) return 'closed';
+  if (buttons > 0 && (offset < -width / 2 || vx < -0.5)) return 'open';
+  return 'closed';
 }

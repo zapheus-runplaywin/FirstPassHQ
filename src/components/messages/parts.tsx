@@ -9,7 +9,7 @@ import { initials, readShare } from '@/lib/message-list';
 
 /**
  * The pieces the Messages screens share: the circle beside each sender, the
- * Inbox / Sent / Archived / Groups bar, the search box, the quick filters,
+ * Inbox / Sent / Archived bar, the search box, the quick filters,
  * the "nothing here" panel, the read bar and the New message button.
  */
 
@@ -64,16 +64,30 @@ export function Monogram({
   );
 }
 
-/** A count in a small pill, such as unread posts beside a group. */
-export function CountBadge({ count, label }: { count: number; label: string }) {
+/**
+ * A count in a small pill, such as unread posts beside a group. `quiet` greys
+ * it, for a group the member muted.
+ */
+export function CountBadge({
+  count,
+  label,
+  quiet = false,
+}: {
+  count: number;
+  label: string;
+  quiet?: boolean;
+}) {
   const theme = useTheme();
   if (count <= 0) return null;
   return (
     <View
       accessible
       accessibilityLabel={label}
-      style={[styles.badge, { backgroundColor: theme.accent }]}>
-      <ThemedText allowFontScaling={false} style={[styles.badgeText, { color: theme.onAccent }]}>
+      testID={quiet ? 'quiet-badge' : undefined}
+      style={[styles.badge, { backgroundColor: quiet ? theme.backgroundSelected : theme.accent }]}>
+      <ThemedText
+        allowFontScaling={false}
+        style={[styles.badgeText, { color: quiet ? theme.text : theme.onAccent }]}>
         {count > 99 ? '99+' : count}
       </ThemedText>
     </View>
@@ -81,7 +95,7 @@ export function CountBadge({ count, label }: { count: number; label: string }) {
 }
 
 /**
- * Inbox, Sent, Archived and Groups as one bar across the top, each with its
+ * Inbox, Sent and Archived as one bar across the top, each with its
  * unread count. They share the width when they fit and scroll sideways when
  * they don't (large text sizes), rather than wrapping.
  */
@@ -303,7 +317,15 @@ export function ReadBar({ read, of }: { read: number; of: number }) {
  * New message, floating over the foot of the list where a thumb reaches it,
  * as in a mail app. Goes in Screen's `floating`.
  */
-export function ComposeButton({ title, onPress }: { title: string; onPress: () => void }) {
+export function ComposeButton({
+  title,
+  onPress,
+  icon = 'edit-3',
+}: {
+  title: string;
+  onPress: () => void;
+  icon?: IconName;
+}) {
   const theme = useTheme();
   return (
     <Pressable
@@ -313,7 +335,7 @@ export function ComposeButton({ title, onPress }: { title: string; onPress: () =
         styles.compose,
         { backgroundColor: theme.accent, opacity: pressed ? 0.85 : 1 },
       ]}>
-      <Icon name="edit-3" size={18} color={theme.onAccent} />
+      <Icon name={icon} size={18} color={theme.onAccent} />
       <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
         {title}
       </ThemedText>
