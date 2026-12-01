@@ -161,12 +161,15 @@ export function useFeatureSettings() {
 }
 
 /** The line at the top of the page: saving, saved, or why a change didn't save. */
-export function saveStateText(state: SaveState): { text: string; failed: boolean } {
+export function saveStateText(
+  state: SaveState,
+  savedText: string = SAVED_NOTICE,
+): { text: string; failed: boolean } {
   switch (state.kind) {
     case 'saving':
       return { text: SAVING, failed: false };
     case 'saved':
-      return { text: SAVED_NOTICE, failed: false };
+      return { text: savedText, failed: false };
     case 'failed':
       return { text: state.message, failed: true };
     default:

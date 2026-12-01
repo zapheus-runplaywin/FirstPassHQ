@@ -1,26 +1,27 @@
 import { useEffect, useState } from 'react';
-import { Platform, StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { SaveStateLine } from '@/components/chat-group-settings';
 import { WhyThisFlag } from '@/components/load-monitoring';
+import { SettingSwitch } from '@/components/setting-switch';
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card, ChipGroup, ErrorText } from '@/components/ui';
+import { Card, ChipGroup } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
 import { LOAD_CAVEAT, RATIO_CHOICES, type RatioChoice } from '@/lib/load-monitoring';
+import { errorText, useSaveOnChange } from '@/lib/save-on-change';
 import { supabase } from '@/lib/supabase';
+
+export const LOAD_FLAGS_SAVED = 'Training load flags saved.';
 
 /**
  * Club features > Training load flags. Admins pick only between published
  * values, each with its source (Matt, 28 October 2026): no numbers of the
- * club's own.
+ * club's own. Like the rest of Club features, each choice saves as it's made.
  */
 export function LoadMonitoringSettings() {
-  const theme = useTheme();
   const [ratio, setRatio] = useState<RatioChoice | null>(null);
   const [hours, setHours] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const { state, save } = useSaveOnChange();
 
   useEffect(() => {
     supabase
@@ -33,21 +34,27 @@ export function LoadMonitoringSettings() {
       });
   }, []);
 
-  async function save() {
+  /** Shows the flags at once and saves them both, as the database takes them together. */
+  function change(next: { ratio?: RatioChoice; hours?: boolean }) {
     if (!ratio) return;
-    setSaving(true);
-    setError(null);
-    setNotice(null);
-    const { error: saveError } = await supabase.rpc('admin_set_load_monitoring', {
-      p_ratio_flag: ratio,
-      p_hours_flag: hours,
-    });
-    setSaving(false);
-    if (saveError) {
-      setError(saveError.message);
-      return;
-    }
-    setNotice('Training load flags saved.');
+    const before = { ratio, hours };
+    const after = { ratio, hours, ...next };
+    if (after.ratio === before.ratio && after.hours === before.hours) return;
+    setRatio(after.ratio);
+    setHours(after.hours);
+    save(
+      () =>
+        errorText(
+          supabase.rpc('admin_set_load_monitoring', {
+            p_ratio_flag: after.ratio,
+            p_hours_flag: after.hours,
+          }),
+        ),
+      () => {
+        setRatio(before.ratio);
+        setHours(before.hours);
+      },
+    );
   }
 
   if (!ratio) return null;
@@ -65,7 +72,7 @@ export function LoadMonitoringSettings() {
         label="Flag a rise in load (last 7 days against the last 28)"
         options={RATIO_CHOICES.map((c) => ({ value: c.value, label: c.label }))}
         selected={[ratio]}
-        onToggle={(value) => setRatio(value)}
+        onToggle={(value) => change({ ratio: value })}
       />
       {chosen ? (
         <ThemedText type="small" themeColor="textSecondary">
@@ -81,26 +88,17 @@ export function LoadMonitoringSettings() {
             in years (Jayanthi et al. 2015).
           </ThemedText>
         </View>
-        <Switch
-          accessibilityLabel="Hours over age (under 18s)"
+        <SettingSwitch
+          label="Hours over age (under 18s)"
           value={hours}
-          onValueChange={setHours}
-          trackColor={{ true: theme.accent, false: theme.backgroundSelected }}
-          thumbColor={theme.text}
-          {...(Platform.OS === 'web' ? { activeThumbColor: theme.onAccent } : {})}
+          onValueChange={(on) => change({ hours: on })}
         />
       </Card>
       <WhyThisFlag sources={['jayanthi2015']} label="Source" />
       <ThemedText type="small" themeColor="textSecondary">
         {LOAD_CAVEAT}
       </ThemedText>
-      <ErrorText>{error}</ErrorText>
-      {notice ? (
-        <ThemedText type="small" themeColor="textSecondary">
-          {notice}
-        </ThemedText>
-      ) : null}
-      <Button title="Save training load flags" variant="secondary" onPress={save} busy={saving} />
+      {state.kind === 'idle' ? null : <SaveStateLine state={state} savedText={LOAD_FLAGS_SAVED} />}
     </View>
   );
 }

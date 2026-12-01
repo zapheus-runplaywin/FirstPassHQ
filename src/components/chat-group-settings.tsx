@@ -26,13 +26,17 @@ import { supabase } from '@/lib/supabase';
  */
 export function SaveStateLine({
   state,
-  settings,
+  settings = 'loaded',
+  savedText,
 }: {
   state: SaveState;
-  settings: 'loading' | 'loaded' | 'failed';
+  /** Whether the club's settings loaded, on a page that saves them. */
+  settings?: 'loading' | 'loaded' | 'failed';
+  /** Said once a change has saved, in place of the usual line. */
+  savedText?: string;
 }) {
   if (settings === 'failed') return <StatusLine text={NOT_LOADED_ERROR} tone="attention" />;
-  const { text, failed } = saveStateText(state);
+  const { text, failed } = saveStateText(state, savedText);
   return <StatusLine text={text} tone={failed ? 'attention' : 'quiet'} />;
 }
 

@@ -119,10 +119,9 @@ const ROUTE: Record<Page, string> = {
   chats: 'admin/chat-groups/index',
 };
 
-/** Pages with a Save button. Club features and Chat groups save each change as it's made. */
+/** Pages with a Save button. Club features, Club options and Chat groups save each change as it's made. */
 const SAVE_BUTTON: Partial<Record<Page, string>> = {
   brand: 'Save club brand',
-  options: 'Save club options',
 };
 
 let openPage: Page = 'brand';
@@ -193,7 +192,7 @@ describe('each settings page', () => {
     for (const label of hidden) expect(has(label)).toBe(false);
   });
 
-  it.each(['brand', 'options'] as Page[])(
+  it.each(['brand'] as Page[])(
     '%s sends back everything it doesn’t change exactly as saved',
     async (page) => {
       setSavedClub(CUSTOM_CLUB);
@@ -234,7 +233,7 @@ describe('each settings page', () => {
   // Every save sends the name, colours and logo as well, so a page that saved
   // without the latest of them could wipe the club's logo (the demo club's
   // pumpkin, 26 November 2026).
-  it.each(['brand', 'options'] as Page[])(
+  it.each(['brand'] as Page[])(
     '%s can’t save when the club’s settings didn’t load, and says why',
     async (page) => {
       setSavedClub(CUSTOM_CLUB);
@@ -251,6 +250,7 @@ describe('each settings page', () => {
   it.each([
     ['features', 'Injuries', false],
     ['chats', 'Chat groups', true],
+    ['options', 'Members join a squad first', true],
   ] as [Page, string, boolean][])(
     '%s can’t change a switch when the club’s settings didn’t load, and says why',
     async (page, label, on) => {
@@ -266,7 +266,7 @@ describe('each settings page', () => {
     },
   );
 
-  it.each(['brand', 'options'] as Page[])(
+  it.each(['brand'] as Page[])(
     '%s can’t save while the club’s settings are still loading',
     async (page) => {
       setSavedClub(CUSTOM_CLUB);
@@ -325,12 +325,13 @@ describe('each settings page', () => {
 
     rpc().mockClear();
     await openClub('options');
-    await save();
+    await flip('Physios get club messages', true);
+    await settle();
     expect(rpcNames()).not.toContain('admin_set_pilot');
     expect(rpcNames()).toContain('admin_set_physios_get_club_messages');
   });
 
-  it.each(['brand', 'options'] as Page[])(
+  it.each(['brand'] as Page[])(
     '%s shows the database’s refusal and saves nothing more',
     async (page) => {
       await openClub(page, {}, { admin_update_club_profile: 'Only admins can change club settings' });
@@ -347,6 +348,7 @@ describe('each settings page', () => {
   it.each([
     ['features', 'Injuries', false],
     ['chats', 'Chat groups', true],
+    ['options', 'Members join a squad first', false],
   ] as [Page, string, boolean][])(
     '%s shows the database’s refusal, puts the switch back and saves nothing more',
     async (page, label, on) => {
@@ -611,20 +613,42 @@ describe('Club options', () => {
     expect(isOn('Physios get club messages')).toBe(false);
   });
 
-  it('saves squads off with the club’s look and other switches as saved', async () => {
+  it('saves squads off the moment it changes, with the club’s look and other switches as saved', async () => {
     setSavedClub({ ...CUSTOM_CLUB, features: { calendar: false, kpis: true } });
     await openClub('options');
+    expect(screen.getByText(SAVES_AS_YOU_GO)).toBeTruthy();
+    expect(screen.queryByText(/^Save club/)).toBeNull();
     await flip('Members join a squad first', false);
-    await save();
+    await settle();
     expect(savedProfile()).toEqual([CUSTOM_SAVED]);
+    expect(screen.getByText('Saved. Members see the changes next time they open the app.')).toBeTruthy();
+    // The club's settings are read again, so other pages show the change.
+    expect(clubReload).toHaveBeenCalledTimes(2);
   });
 
   it('turning squads back on stores nothing for them', async () => {
     setSavedClub({ features: { squads: false } });
     await openClub('options');
     await flip('Members join a squad first', true);
-    await save();
+    await settle();
     expect(savedProfile()[0].p_features).toEqual({});
+  });
+
+  it('can’t change squads while the club’s settings are still loading', async () => {
+    let finish: (ok: boolean) => void = () => {};
+    clubReload.mockImplementationOnce(
+      () => new Promise<boolean>((resolve) => (finish = resolve)) as never,
+    );
+    await openClub('options');
+    expect(switchDisabled('Members join a squad first')).toBe(true);
+    await flip('Members join a squad first', false);
+    await fireEvent.press(screen.getByRole('button', { name: 'Sydney' }));
+    await settle();
+    expect(savedProfile()).toEqual([]);
+    expect(rpcNames()).not.toContain('admin_set_club_timezone');
+    finish(true);
+    await settle();
+    expect(switchDisabled('Members join a squad first')).toBe(false);
   });
 
   it('explains what changes when squads are switched off or back on', async () => {
@@ -644,16 +668,29 @@ describe('Club options', () => {
     expect(screen.getByText(/From now on, new teams are named from a squad\. Teams you already have keep their members\./)).toBeTruthy();
   });
 
-  it('saves the physio switch after the club settings', async () => {
+  it('saves the physio switch on its own, the moment it changes', async () => {
     await openClub('options');
     await flip('Physios get club messages', true);
-    await save();
-    const names = rpcNames();
-    expect(names.indexOf('admin_update_club_profile')).toBeLessThan(
-      names.indexOf('admin_set_physios_get_club_messages'),
-    );
+    await settle();
     expect(callsTo('admin_set_physios_get_club_messages')).toEqual([{ p_on: true }]);
+    expect(savedProfile()).toEqual([]);
     expect(screen.getByText('Saved. Members see the changes next time they open the app.')).toBeTruthy();
+  });
+
+  it('saves quick changes one after another, ending as the admin left them', async () => {
+    await openClub('options');
+    await flip('Physios get club messages', true);
+    await flip('Admins can also be athletes', true);
+    await flip('Physios get club messages', false);
+    await settle();
+    expect(rpcNames().filter((n) => n.startsWith('admin_set_'))).toEqual([
+      'admin_set_physios_get_club_messages',
+      'admin_set_admins_can_be_athletes',
+      'admin_set_physios_get_club_messages',
+    ]);
+    expect(callsTo('admin_set_physios_get_club_messages')).toEqual([{ p_on: true }, { p_on: false }]);
+    expect(isOn('Physios get club messages')).toBe(false);
+    expect(isOn('Admins can also be athletes')).toBe(true);
   });
 
   describe('admins who are also athletes (Matt, 1 December 2026)', () => {
@@ -667,12 +704,13 @@ describe('Club options', () => {
       expect(isOn('Admins can also be athletes')).toBe(true);
     });
 
-    it('saves it when it changes, and only then', async () => {
+    it('saves it the moment it changes, and only then', async () => {
       await openClub('options');
-      await save();
+      await flip('Physios get club messages', true);
+      await settle();
       expect(callsTo('admin_set_admins_can_be_athletes')).toEqual([]);
       await flip('Admins can also be athletes', true);
-      await save();
+      await settle();
       expect(callsTo('admin_set_admins_can_be_athletes')).toEqual([{ p_on: true }]);
       expect(screen.getByText('Saved. Members see the changes next time they open the app.')).toBeTruthy();
     });
@@ -684,17 +722,21 @@ describe('Club options', () => {
         { admin_set_admins_can_be_athletes: 'Kai Senior is an admin and an athlete. Take one of those roles off them first' },
       );
       await flip('Admins can also be athletes', false);
-      await save();
+      await settle();
       expect(screen.getByText('Kai Senior is an admin and an athlete. Take one of those roles off them first')).toBeTruthy();
       expect(screen.queryByText(/^Saved\./)).toBeNull();
+      // Back on, as saved.
+      expect(isOn('Admins can also be athletes')).toBe(true);
     });
   });
 
-  it('shows a failed physio setting and doesn’t say it saved', async () => {
+  it('shows a failed physio setting, puts it back and doesn’t say it saved', async () => {
     await openClub('options', {}, { admin_set_physios_get_club_messages: 'Not allowed' });
-    await save();
+    await flip('Physios get club messages', true);
+    await settle();
     expect(screen.getByText('Not allowed')).toBeTruthy();
     expect(screen.queryByText(/^Saved\./)).toBeNull();
+    expect(isOn('Physios get club messages')).toBe(false);
   });
   it('shows the club’s time zone, Perth unless changed', async () => {
     await openClub('options');
@@ -717,29 +759,32 @@ describe('Club options', () => {
     expect(screen.getByRole('button', { name: 'Pacific/Fiji', selected: true })).toBeTruthy();
   });
 
-  it('doesn’t save the time zone when it hasn’t changed', async () => {
+  it('doesn’t save the time zone when the one already chosen is picked', async () => {
     await openClub('options');
-    await save();
+    await fireEvent.press(screen.getByRole('button', { name: 'Perth' }));
+    await settle();
     expect(rpcNames()).not.toContain('admin_set_club_timezone');
   });
 
-  it('saves a new time zone after the club settings', async () => {
+  it('saves a new time zone the moment it’s picked, on its own', async () => {
     await openClub('options');
+    clubReload.mockClear();
     await fireEvent.press(screen.getByRole('button', { name: 'Sydney' }));
     expect(screen.getByText(/^Sydney \(New South Wales and the ACT\)\. Today there is /)).toBeTruthy();
-    await save();
-    const names = rpcNames();
-    expect(names.indexOf('admin_update_club_profile')).toBeLessThan(names.indexOf('admin_set_club_timezone'));
+    await settle();
     expect(callsTo('admin_set_club_timezone')).toEqual([{ p_timezone: 'Australia/Sydney' }]);
+    expect(savedProfile()).toEqual([]);
+    expect(clubReload).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Saved. Members see the changes next time they open the app.')).toBeTruthy();
   });
 
-  it('shows a refused time zone and doesn’t say it saved', async () => {
+  it('shows a refused time zone, puts the saved one back and doesn’t say it saved', async () => {
     await openClub('options', {}, { admin_set_club_timezone: 'Choose a time zone from the list' });
     await fireEvent.press(screen.getByRole('button', { name: 'Adelaide' }));
-    await save();
+    await settle();
     expect(screen.getByText('Choose a time zone from the list')).toBeTruthy();
     expect(screen.queryByText(/^Saved\./)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Perth', selected: true })).toBeTruthy();
   });
 });
 
@@ -1498,14 +1543,20 @@ describe('Reactions in chat groups', () => {
     expect(isSelected('None')).toBe(true);
   });
 
-  it.each(['options', 'brand'] as const)(
-    'saving Club %s keeps both reaction switches as saved',
-    async (page) => {
-      const features = { chatGroups: true, chatReactions: true, chatReactionsUnder18: true };
-      setSavedClub({ features });
-      await openClub(page);
-      await save();
-      expect(savedProfile()[0].p_features).toEqual(features);
-    },
-  );
+  it('saving Club brand keeps both reaction switches as saved', async () => {
+    const features = { chatGroups: true, chatReactions: true, chatReactionsUnder18: true };
+    setSavedClub({ features });
+    await openClub('brand');
+    await save();
+    expect(savedProfile()[0].p_features).toEqual(features);
+  });
+
+  it('changing squads in Club options keeps both reaction switches as saved', async () => {
+    const features = { chatGroups: true, chatReactions: true, chatReactionsUnder18: true };
+    setSavedClub({ features });
+    await openClub('options');
+    await flip('Members join a squad first', false);
+    await settle();
+    expect(savedProfile()[0].p_features).toEqual({ ...features, squads: false });
+  });
 });
