@@ -6,9 +6,9 @@
 import {
   CLUB_REACTION_CHOICES,
   chipLabel,
+  CLUB_HEARTS,
+  clubHeart,
   HEART,
-  HEART_RED,
-  heartColour,
   reactionChoices,
   myReaction,
   nextReaction,
@@ -49,12 +49,12 @@ describe('the reactions', () => {
     // The table and set_chat_reaction take the same keys, and 'club'.
     const list = [...keys, 'club'].map((k) => `'${k}'`).join(', ');
     expect(migration.split(list).length - 1).toBe(2);
-    expect(REACTIONS.map((r) => r.emoji).join(' ')).toBe(`👍 👎 ${HEART} 😂 😮 👏 🔥`);
+    expect(REACTIONS.map((r) => r.emoji).join(' ')).toBe('👍 👎 ❤️ 😂 😮 👏 🔥');
     expect(REACTIONS_DETAIL).toContain('👍 👎 ❤️ 😂 😮 👏 🔥');
   });
 
-  it('draws the heart as a plain heart, so it can take the club’s colour', () => {
-    expect(HEART).toBe('\u2665\uFE0E');
+  it('starts the heart as the red heart emoji', () => {
+    expect(HEART).toBe('❤️');
   });
 
   it('offers admins the same club reactions the database accepts', () => {
@@ -84,20 +84,41 @@ describe('the reactions', () => {
   });
 });
 
-describe('heartColour', () => {
-  it('is the club’s brand colour when it has one that shows up', () => {
-    expect(heartColour('#FF6414', '#1C1C1E')).toBe('#FF6414');
+describe('clubHeart', () => {
+  it.each([
+    ['#FFCD00', 'yellow'], // Thunder
+    ['#FF6414', 'orange'],
+    ['#E10600', 'red'],
+    ['#C2185B', 'red'], // magenta
+    ['#FF3EA5', 'red'], // hot pink: no pink heart on older phones
+    ['#8E44AD', 'purple'],
+    ['#B39DDB', 'purple'], // lavender
+    ['#1E5BFF', 'blue'],
+    ['#29B6F6', 'blue'],
+    ['#12213E', 'blue'], // navy
+    ['#00A19A', 'green'], // teal
+    ['#00A651', 'green'],
+    ['#0B4D2C', 'green'], // bottle green
+    ['#9BE22D', 'green'], // lime
+    ['#C9A227', 'yellow'], // gold
+    ['#7B1E2B', 'red'], // maroon
+    ['#6B3E1E', 'brown'],
+    ['#FFFFFF', 'white'],
+    ['#C0C0C0', 'red'], // silver: no grey heart on older phones
+    ['#2B2B2B', 'red'], // charcoal
+    ['#000000', 'red'],
+  ] as const)('gives %s the %s heart', (brand, heart) => {
+    expect(clubHeart(brand)).toBe(CLUB_HEARTS[heart]);
   });
 
   it('is red with no brand colour, or one that is not a colour', () => {
-    expect(heartColour(null, '#1C1C1E')).toBe(HEART_RED);
-    expect(heartColour(undefined, '#1C1C1E')).toBe(HEART_RED);
-    expect(heartColour('orange', '#1C1C1E')).toBe(HEART_RED);
-    expect(HEART_RED).toBe('#E5243B');
+    expect(clubHeart(null)).toBe('❤️');
+    expect(clubHeart(undefined)).toBe('❤️');
+    expect(clubHeart('orange')).toBe('❤️');
   });
 
-  it('is red when the brand colour would vanish against the chip', () => {
-    expect(heartColour('#1E1E20', '#1C1C1E')).toBe(HEART_RED);
+  it('uses only hearts every phone in use can show', () => {
+    expect(Object.values(CLUB_HEARTS)).toEqual(['❤️', '🧡', '💛', '💚', '💙', '💜', '🤍', '🤎']);
   });
 });
 

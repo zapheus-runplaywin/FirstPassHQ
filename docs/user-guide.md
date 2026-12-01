@@ -1040,8 +1040,8 @@ Blocked people** and tap **Unblock** beside their name.
 
 **Reacting to a post.** If your club has switched on **Reactions**, press and hold a post to pick
 one of seven reactions: 👍 👎 ❤️ 😂 😮 👏 🔥, and first, your club's own reaction if it has one
-(such as a lightning bolt). The heart shows in your club's colour, or red if the club hasn't set
-one. The count shows under the post, with yours outlined; tap a
+(such as a lightning bolt). The heart is the coloured heart (💛, 💙, 💚 and so on) nearest your
+club's colour, or ❤️ if none is close or the club hasn't set one. The count shows under the post, with yours outlined; tap a
 count to add that reaction, or tap yours again to take it away. You have one reaction per post, so
 picking another swaps it. There are no written replies. Open a post on its own to see who reacted.
 Reactions never send a notification or count as unread, and there are none on a post a coach hid.
@@ -4843,8 +4843,9 @@ You see each group's members and how many posts it has, never the posts, unless 
 Groups are never deleted.
 
 **Reactions.** Under **Chat groups** in [Club features](#club-settings), switch on **Reactions** to
-let members react to posts with one of seven emoji (it starts off). The heart takes the club's
-brand colour from [Club brand](#club-brand) (its **Hero colour**), or red if none is set. Under
+let members react to posts with one of seven emoji (it starts off). The heart is the built-in
+coloured heart emoji nearest the club's **Hero colour** in [Club brand](#club-brand), such as 💛 for
+a yellow club or 💙 for a navy one, or ❤️ when none is close (grey, black) or no colour is set. Under
 **Club reaction**, pick one more emoji of the club's own from a set list, such as ⚡ for Thunder,
 or **None**; it shows first on the reaction bar. Changing it changes every reaction already given
 with it, and **None** hides them (nothing is deleted). It also brings a second switch,

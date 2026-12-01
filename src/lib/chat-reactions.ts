@@ -1,4 +1,4 @@
-import { contrastRatio, isHexColour } from '@/constants/theme';
+import { isHexColour } from '@/constants/theme';
 
 /**
  * Reactions in chat groups: a member reacts to a post with one of seven set
@@ -26,11 +26,8 @@ export type ReactionKey =
 
 type Reaction = { key: ReactionKey; emoji: string; label: string };
 
-/**
- * The heart, drawn as a plain heart in the club's colour (heartColour) rather
- * than the red emoji, which can't take a colour.
- */
-export const HEART = '\u2665\uFE0E';
+/** The heart: red, or the coloured heart emoji nearest the club's colour (clubHeart). */
+export const HEART = '❤️';
 
 /** The seven set reactions, in the order the bar shows them after the club's own. */
 export const REACTIONS: Reaction[] = [
@@ -72,16 +69,55 @@ export function reactionChoices(club: ClubReaction): Reaction[] {
   return club ? [reactionOf('club', club)!, ...REACTIONS] : REACTIONS;
 }
 
-/** Red, for a heart when the club has no brand colour that shows up. */
-export const HEART_RED = '#E5243B';
+/**
+ * The built-in coloured hearts, each with the hue range of club colours it
+ * stands for (Matt, 1 December 2026: "use the built in emoji heart colours and
+ * match if it can, otherwise use red"). Pink, light blue and grey hearts are
+ * left out: phones from before 2023 show them as an empty box. The black
+ * heart is left out too, as it vanishes on a dark chip.
+ */
+export const CLUB_HEARTS = {
+  red: '❤️',
+  orange: '🧡',
+  yellow: '💛',
+  green: '💚',
+  blue: '💙',
+  purple: '💜',
+  white: '🤍',
+  brown: '🤎',
+} as const;
+
+/** Hue (0 to 360), saturation and lightness (0 to 1) of a colour like #FFCD00. */
+function hsl(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const d = max - min;
+  if (d === 0) return { h: 0, s: 0, l };
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const h =
+    max === r ? 60 * (((g - b) / d + 6) % 6) : max === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4);
+  return { h, s, l };
+}
 
 /**
- * The heart's colour: the club's brand colour (its hero colour) when an admin
- * has set one and it shows against the chip behind it, otherwise red.
+ * The heart for a club: the built-in coloured heart nearest its brand colour
+ * (its Hero colour), or red when it has none or none is near, such as a grey
+ * or near-black colour.
  */
-export function heartColour(brand: string | null | undefined, behind: string): string {
-  if (brand && isHexColour(brand) && contrastRatio(brand, behind) >= 2) return brand;
-  return HEART_RED;
+export function clubHeart(brand: string | null | undefined): string {
+  if (!brand || !isHexColour(brand)) return CLUB_HEARTS.red;
+  const { h, s, l } = hsl(brand);
+  if (s < 0.15 || l < 0.08) return l >= 0.8 ? CLUB_HEARTS.white : CLUB_HEARTS.red;
+  if (l > 0.92) return CLUB_HEARTS.white;
+  if (h >= 15 && h < 45 && l < 0.35) return CLUB_HEARTS.brown;
+  if (h < 15 || h >= 315) return CLUB_HEARTS.red;
+  if (h < 40) return CLUB_HEARTS.orange;
+  if (h < 70) return CLUB_HEARTS.yellow;
+  if (h < 180) return CLUB_HEARTS.green;
+  if (h < 250) return CLUB_HEARTS.blue;
+  return CLUB_HEARTS.purple;
 }
 
 /**
@@ -194,7 +230,7 @@ export const HOW_TO_REACT = 'To react to a post, press and hold it.';
 
 /** The Reactions switch in Club features. */
 export const REACTIONS_DETAIL =
-  'Members react to posts with one of seven emoji: 👍 👎 ❤️ 😂 😮 👏 🔥, plus the club’s own if you choose one. The heart takes the club’s colour. One each per post, no written replies. Turning it off hides reactions and deletes none.';
+  'Members react to posts with one of seven emoji: 👍 👎 ❤️ 😂 😮 👏 🔥, plus the club’s own if you choose one. The heart is the coloured heart nearest the club’s Hero colour, or red. One each per post, no written replies. Turning it off hides reactions and deletes none.';
 
 /** The club reaction picker in Club features. */
 export const CLUB_REACTION_DETAIL =
