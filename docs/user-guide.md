@@ -317,13 +317,13 @@ tablet](#using-hq-on-a-tablet).
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 910**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 968**, and so do Find your club, the sign-in screen and the foot of
 the **Me** tab (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 910** is the build of the club's app code. It matches the "build 910" on the guides and
+- **Build 968** is the build of the club's app code. It matches the "build 968" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -710,17 +710,18 @@ Me holds your own things, whatever your role:
   squad or team is in a selection round.
 - **Your tasks** (see [Your own tasks](#your-own-tasks)).
 - **Safety**: **Raise a concern**, then the club's safeguarding contacts and the helplines.
-- **Help**: the user guide for each of your roles (see [The user guides](#the-user-guides)).
+- **Help**: the user guide for each of your roles and, if you're 18 or over, **Ask an AI
+  assistant** (see [The user guides](#the-user-guides)).
 - **Account**: **My account** (how you sign in, and deleting your account), then **Switch club**
   and **Sign out**.
 
 Someone with no fourth tab, such as a guest, finds **My squads and teams** here too.
 
-<img src="user-guide/me-safety.png" width="210" alt="The end of the Me tab: helplines under Safety, the guide for the member's role under Help, then My account, Switch club and Sign out under Account">
+<img src="user-guide/me-safety.png" width="210" alt="The end of the Me tab: Ask an AI assistant at the end of Help, then My account, Switch club and Sign out under Account">
 
 ### The user guides
 
-There's a user guide for each role, as a PDF: athletes, parents and guardians, coaches, managers,
+There's a user guide for each role: athletes, parents and guardians, coaches, managers,
 physios, statisticians, committee members, admins, temporary helpers and guests. Each has getting
 started, what everyone can do, that role's own part and the child-safety parts written for that
 role.
@@ -728,13 +729,24 @@ role.
 - **Where**: under **Help** in the **Me** tab there's a card for each role you hold, such as
   **Guide for coaches**. A coach who is also a parent has two. If your roles are paused, the cards
   are still for the roles you hold. A guest has the **Guide for guests**.
-- **Opening one**: tap the card. The guide opens in your phone's browser, where you can read it,
-  save it or print it. It needs the internet.
+- **Opening one**: tap the card. The guide opens in your phone's browser as a page made for
+  reading on a phone: the text is at your phone's own reading size, each topic is folded under its
+  heading until you tap it, **Search this guide** finds the topics that mention a word, and a
+  screen opens full size when you tap it. It needs the internet.
+- **To print or keep**: at the foot of the page, **Print version (PDF)** opens the same guide as
+  a PDF, laid out for paper, which you can save or print.
+- **Ask an AI assistant**: if you're 18 or over, Help also has **Ask an AI assistant**. Tap **Get
+  the AI-ready guide for (your role)** to open the AI-ready version: the guide's words as plain
+  text, with each screen replaced by a line saying what it shows. Give that to an AI assistant you
+  use (save or share it from your browser, or copy it in), and ask it how to do something in the
+  app. It has made-up people only; keep real names and details out of your questions, and check
+  an answer against the app. The same link is at the foot of the guide's page as **AI-ready
+  version**. Members under 18 aren't shown this.
 - **Your club's own guide**: where the club has guides in its own name and colours, those are the
   ones you get. Otherwise you get the FirstPass HQ ones, which use a made-up club.
 - **Always the latest**: the guides are replaced when new ones are made, so the card always opens
-  the current guide. The cover says which build of the app it describes (see [Which version you
-  have](#which-version-you-have)).
+  the current guide. The foot of the page, and the PDF's cover, say which build of the app it
+  describes (see [Which version you have](#which-version-you-have)).
 - **With no tabs**: a temporary helper, and an athlete under 18 who is approved but waiting for a
   parent or guardian, have a **User guide** link at the foot of their one screen.
 - **On the web**: every guide is also listed at **firstpass-hq.expo.app/guides**, for anyone, with
@@ -743,7 +755,7 @@ role.
 Every person in the guides is made up, and opening one tells nobody at the club: the app sends
 nothing about you with it, and records nothing.
 
-<img src="user-guide/me-help.png" width="210" alt="Help in the Me tab for a coach who is also a parent: a guide for each of their roles">
+<img src="user-guide/me-help.png" width="210" alt="Help in the Me tab for a coach who is also a parent: a guide for each of their roles, then Ask an AI assistant with the AI-ready version of each">
 
 ### Using HQ on a tablet
 
@@ -920,7 +932,9 @@ of your groups. Tap it to open the message or the group.
   only once a verified parent or guardian is linked, as in the app.
 
 In **Your details**, **Messages** and **Chat group posts** turn each kind off on their own,
-separately from to-dos. **Chat group posts** shows only while your club uses chat groups.
+separately from to-dos. **Chat group posts** shows only while your club uses chat groups. Guests
+and temporary helpers get no messages or chat group posts, so they have only **To-do
+notifications**.
 
 ### Messages
 
@@ -3707,7 +3721,8 @@ role is for adults: an admin can't approve a guest under 18, because guests get 
 protections the app gives children. They are
 never in a squad or team, so **My squads and teams** in their **Me** tab always says "You are
 not in a squad yet." Their to-do list holds only their own tasks, and Your details is a
-preferred name and an optional check. Guests can't be stood down and need no Working With
+preferred name, an optional check and the **To-do notifications** switch (guests get no
+messages, so there's no **Messages** switch). Guests can't be stood down and need no Working With
 Children Check.
 
 **A guest in a safeguarding post.** Guest is a level of access in the app, not a statement about

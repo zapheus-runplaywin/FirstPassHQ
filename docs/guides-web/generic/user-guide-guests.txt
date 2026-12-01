@@ -1,0 +1,667 @@
+# FirstPass HQ: user guide for guests
+
+Build 968 · App 1.0.0 · 1 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+
+If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
+
+Anyone else the club lets in, such as partners and sponsors. Guests must be 18 or over. They see the club calendar and any calendar an admin shares with guests, keep their own tasks and can raise a concern. They aren't in squads or teams, get no messages, don't vote and aren't asked for a Working With Children Check or the code of conduct. A guest can add a check if they have one, which is optional, and a guest with a current check can be named Child Safety Officer or Complaints Manager.
+
+## 1. Getting started
+
+### Install the app
+
+The club sends a link to install the app. On iPhone it comes through TestFlight. On Android the
+club either adds your Google account to its test group in the Google Play Store, and sends a
+link where you tap **Become a tester** and then install from the Play Store, or sends a link to
+install the app directly. Use the Google account that's signed in to the Play Store on your
+phone. The app is called FirstPass HQ, made by FirstPass. Its icon is the FirstPass 1P HQ mark on deep navy, and it opens on
+the same mark. The first time, before it knows which club you're in, it asks for your club and then
+shows the sign-in screen.
+Once you pick your club and sign in it switches to Bayside Netball Club's logo and colours and
+remembers them. From then on, each time the app opens, the 1P HQ mark appears in the middle, then
+rises to make room for the club's logo beneath it.
+
+Inside the app the look is the club's own. The FirstPass HQ name and mark show on the app's icon
+and the opening screen, and on Find your club before a club is picked, and nowhere else.
+
+HQ also works on an iPad or an Android tablet, installed the same way. See Using HQ on a
+tablet.
+
+[Screen: Opening screen: FirstPass 1P HQ mark with the club logo beneath, and the app's version and build at the foot]
+
+#### Which version you have
+
+The opening screen shows the app's version and build in small print at the foot, such as
+**Version 1.0.0 (23) · Build 968**, and so do Find your club, the sign-in screen and the foot of
+the **Me** tab (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
+a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
+club asks which version you're testing, read these lines out or send a screenshot of them.
+
+- **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
+- **Build 968** is the build of the club's app code. It matches the "build 968" on the guides and
+  PDFs made from the same code.
+- **Update** appears only while an over-the-air update is running, with when it was made.
+
+### Find your club
+
+FirstPass HQ is one app for several clubs, and each club keeps its own members and records
+separate from every other club. So the first time it opens, the app asks for your **club code**.
+Bayside Netball Club's is `BAYSIDE`. Type it in, check the club's name that appears, and tap
+**Continue to Bayside Netball Club**. If the club gives you a QR code, scan it with your phone's
+camera instead, or open the club's invite link: either one opens the app with the club already
+picked. The app remembers your club after that. If the app is already set up for a club and you open
+another club's link, it asks **Switch to (that club)?** first; tap **Stay with** your club if you
+didn't expect it. A link for a club the app doesn't know shows **Club not found**.
+
+[Screen: Find your club: the club code screen]
+
+Builds made for app store review and for testers also know the code `DEMO`, the **Perth Pumpkins**, a made-up demo club. It holds sample people
+only, kept apart from every real club, for app store reviewers and testers trying the app in
+different roles. It's the one club that signs in with an email and password, which the club
+gives each tester; every other club uses the buttons below. If you're joining a real club, use
+its own code.
+
+### Signing in
+
+There are no passwords to remember: you sign in with an account you already have. The same
+buttons are used whether you're new or coming back. (The demo club above is the one exception.)
+
+- **On Android**, tap the white **Continue with Google** button, with Google's coloured **G**,
+  and choose your Google account.
+- **On iPhone or iPad**, you can also tap **Continue with Apple**, above the Google button, and
+  confirm with Face ID, Touch ID or your passcode. Apple asks whether to share your email or
+  **Hide My Email**. Either works.
+
+**Use the same one every time.** If you sign in with Google on one phone and with Apple's
+**Hide My Email** on another, the club sees two different people and you'd have to ask to join
+twice. A member who joined with Apple can't sign in on an Android phone, so pick Google if you
+might use one.
+
+If you choose **Hide My Email**, the club sees a private Apple address instead of yours. That's
+fine: the club matches you by your name and date of birth. You can also add your PlayHQ email on
+the join form if you like (see Ask to join the club). The first time you
+sign in with Apple, the app keeps the name Apple shares and fills it in on the join form for you.
+
+If you picked the wrong club, tap **Change club** under the buttons.
+
+[Screen: Sign-in screen on Android, with Continue with Google, and the app's version at the foot]
+
+The picture shows the Android screen; on iPhone, Apple's white **Continue with Apple** button sits
+above **Continue with Google**. The two buttons match: both white, the same size, each with its
+company's logo beside the words.
+
+### Belonging to more than one club
+
+If you're in two clubs that both use FirstPass HQ, tap **Switch club** in the **Me** tab (at the
+foot of the screen while you're waiting to join) and enter the other club's code. You ask to join each club separately, and each club only
+sees what you do in that club. After that, **Switch club** lists **Your clubs**: tap one to go
+straight back to it. The app stays signed in to each club, so switching doesn't need another
+sign-in.
+
+Each club in the list shows its logo beside its name, so you can pick the right one at a glance.
+The logo is the one the club's admin set in **Club brand**, as the app last saw it when you
+were in that club, so it shows even without a connection. A club you haven't signed in to on this
+phone yet, or one with no logo, shows its initials in a circle instead (such as **PP** for the
+Perth Pumpkins).
+
+[Screen: Switch club: your clubs, each with its logo, and another club's code]
+
+To take a club off the list, swipe it to the left and tap **Remove**. (With VoiceOver or
+TalkBack, **Remove** is in the club's actions.) It only changes this phone: the app signs out of
+that club here and forgets the logo it saved, and a note says so. Your membership and everything
+at the club stay as they were. To add it back, enter its code under **Another club** and sign in
+again.
+
+[Screen: Your clubs with one club swiped left to show Remove]
+
+### Ask to join the club
+
+The first time you sign in, the app opens on one screen that asks you to request to join. Until
+you're approved the app is this one screen; the tabs come once you're in. Tap **Request to join**.
+The request is asked for in four or five short steps, one screen each, with a bar at the top
+showing how far along you are. **Next** goes on, and says what's missing if a step isn't finished;
+**Back** goes back with everything you typed kept. Nothing is sent until the last step.
+
+1. **About you.** **Your name** is filled in from your Google account, or from the name Apple
+   shared the first time you signed in with Apple; change it if it isn't the name the club knows.
+   **Date of birth** (DD/MM/YYYY): everyone gives it, and it decides whether the club's rules for
+   under 18s apply. For athletes, an admin checks it against PlayHQ or ID before approving them.
+   You need to be 13 or over to join (see Under 13 below).
+2. **Your role.** Tap the one that best describes you; each says what it means. An admin can add
+   other roles later.
+3. **What your role needs.** Only some roles have this step:
+   - Athletes, coaches, managers and physios get **Your squad** (**Your team** in a club without
+     squads) and pick it. Not sure yet? Leave it, and an admin places you. An athlete under 18
+     also gives a **Parent or guardian's email**: the email their parent or guardian will sign in
+     with. A parent or guardian needs to join the club in the app too. Once the child has sent
+     their request, the app gives them a link code to share with that parent or guardian, and the
+     app stays locked for the child until an admin links a verified parent or guardian to them.
+   - Parents and guardians get **Your child**. They don't pick a squad: they follow their children
+     into their squads and teams. Answer **Will your child use the app?** with **Yes, they'll ask
+     to join** or **No, they won't use the app**. With Yes, enter **Your child's link code**: your
+     child under 18 sees a 6-letter code, such as 7KQ-4MD, in their app once they've asked to
+     join. Or leave it blank and enter it from the waiting screen later. With No, you give your
+     child's name, date of birth and squad or team instead (see A child who won't use the
+     app).
+   - A **Temporary helper**, someone helping for a day or a short time, paid or unpaid, who isn't
+     necessarily a club member, gets **Helping out**: what they'll help with, their first and last
+     day, and how they're screened to work with children (see Temporary
+     helpers).
+   - Committee members, statisticians, guests and Studio operators skip this step. Someone who
+     runs the club's live streams in FirstPass Studio, and isn't otherwise a member, chooses
+     **Studio**: the role says it only lets Studio read the club's game stats, and that they
+     won't see the club's members, calendar or messages (see Studio).
+4. **Confirm it's you.** **PlayHQ email**: only if you registered with PlayHQ using a different
+   email to the account you signed in with; otherwise leave it and tap **Next**. If you signed in
+   with Apple and chose **Hide My Email**, it's optional: the step says adding it helps an admin
+   confirm who you are, and without it they use your name and date of birth. Parents and guardians
+   must enter the email they used to register their athlete, so the club can confirm who they
+   are. An admin must verify a guardian before approving them or linking them to a child.
+   **Club password**: if the club has set one, ask a club admin for it. Five wrong tries in a row
+   lock you out of asking for 15 minutes.
+5. **Check and send.** The screen reads back what you entered. The club's policies are linked
+   above **Send request**: by joining you agree to them. For an athlete, a note explains what the
+   club keeps about athletes under 18 and who sees it. Tap **Send request**.
+
+A parent or guardian who entered a code that didn't work is told so: the request is still sent,
+and they can enter the code again from the waiting screen. If the club refuses the request, for
+example for a wrong club password, the last step says why; go **Back** to fix it and send again.
+
+#### Under 13
+
+FirstPass HQ is for members aged 13 and over this year. If the date of birth makes you under 13
+today, the first step goes no further, before you choose a role, and says: "FirstPass HQ is for
+members aged 13 and over. If you're a parent or guardian, enter your own date of birth." Nothing
+you typed is saved by the club. You can join from your 13th birthday.
+
+- **A parent or guardian who typed their child's date of birth**: your name stays as you typed
+  it. Change the date to your own and tap **Next**.
+- **A child under 13**: tap **Not joining? Delete account** under the message to remove the
+  sign-in you just made (see Deleting your account). Until then it's an
+  empty account that sees nothing.
+
+The club checks too, on the same day: the club's, which starts at midnight in the club's time
+zone (see Club options). So on your 13th birthday you can join from midnight,
+club time.
+
+[Screen: The first screen, before asking to join]
+[Screen: Request to join, step 1 of 4, About you: your name and date of birth, then Next]
+[Screen: Step 2, Your role: each role with a line saying what it means]
+[Screen: Step 3 for an athlete under 18, Your squad: the squad and a parent or guardian's email]
+[Screen: Step 3 for a guardian, Your child: whether the child will use the app, and the child's link code]
+[Screen: Confirm it's you after signing in with Apple and Hide My Email: the PlayHQ email is optional, and the step says how it helps]
+[Screen: The last step, Check and send: the request read back, then Send request]
+[Screen: A date of birth under 13 on the first step: it goes no further, says the app is for members aged 13 and over and links to Delete account]
+
+#### Setting up a new club
+
+A brand-new club has no admin to approve anyone, so FirstPass gives the person setting the club
+up a one-time **setup code**. While the club has no admin and a code is waiting, the first step
+of **Request to join** shows **Setting up this club?** under your name and date of birth. Enter your name and the 12-character code,
+such as 7KQ4-MD2P-XY9Z, and tap **Become the club's admin**. You're an approved admin straight
+away, and the app opens **Set up your club**: the list of what a new club needs, in order (see
+Set up your club). The admin's areas are in the **Club** tab, and you approve everyone else from **People > Members** there, including
+other admins.
+
+The code works once, lasts 7 days unless FirstPass says otherwise, and stops working the moment
+the club has an admin. After that the box is gone and nobody can become an admin with a code:
+admin is only ever granted by an admin. Five wrong codes in an hour and the app asks you to wait
+before trying again. If your code has run out, ask FirstPass for a new one. Everyone else ignores
+the box and asks to join as usual.
+
+[Screen: The first step of Request to join in a new club with no admin: Setting up this club?, with a setup code typed in and Become the club's admin]
+
+### Wait for approval
+
+An admin checks your request against the club's PlayHQ registrations, sets your role and adds you
+to your squad. Pull down on the waiting screen to check again, or tap **Edit request** to change
+what you sent.
+
+If the admin can't match you to a registration, they may ask you for the **6-digit code** shown on
+your waiting screen. The code proves who you are, so the admin needs to get it from you in person or
+over a channel they already trust. Only ever give it to a club admin, and never share it with
+anyone else.
+
+**Athletes under 18: your link code.** An athlete under 18 also sees **Waiting for your parent or
+guardian**, with their **link code**, such as 7KQ-4MD, and the people they can talk to if anything
+worries them: the club's Child Safety Officer and Complaints Manager, the governing body and
+helplines. Tap **Share code** to send your parent or guardian a message with the code and how to
+use it, or **Copy code**. They sign in, ask to join as a parent or guardian and enter it. Each code
+works once, for 7 days; **Make a new code** gives you a new one and stops the old one working, and
+a new code is made by itself when the old one runs out. Once a parent or guardian has entered it,
+the card says so. Only share it with your parent or guardian.
+
+Until an admin approves you and links a verified parent or guardian to you, the app is locked: it
+shows only your link code, the people who can help, **Raise a concern**, and **Sign out**, **Switch
+club** and **Delete account**. That stays true after an admin approves you, and again later if your
+last verified parent or guardian leaves the club or is unlinked: you get a new code to share. Once
+you're approved, a **User guide** link opens the athletes' guide (see The user
+guides). The app opens as soon as a verified parent or guardian is linked, or on
+your 18th birthday.
+
+**Parents and guardians: your child's code.** While you wait, the waiting screen has **Enter your
+child's code**. Type the code from your child's app and tap **Enter code**. The card then lists
+each child whose code you've entered, until an admin links you. After five wrong codes in an hour,
+you have to wait before trying again. An admin verifies who you are, checks you're the child's
+parent or guardian and approves you once your child is approved, and approving you links you to
+the child whose code you entered.
+
+If your request isn't approved, the screen says why and you can tap **Request again** after
+fixing your details.
+
+[Screen: Waiting for approval with a verification code]
+[Screen: An athlete under 18 waiting for approval, with their link code to share with a parent or guardian]
+[Screen: An approved athlete under 18 with no verified parent or guardian linked yet: only their link code, who can help and the links to leave]
+[Screen: A parent waiting for approval, who has entered their child's code]
+[Screen: Request not approved, with the reason]
+
+## 2. Things everyone can do
+
+### The tabs
+
+Once you're approved, the app has a row of tabs along the bottom (down the left side on a tablet).
+Everyone has **Today** and **Me**. A guest also has **Calendar** when the club uses it:
+
+| Tab | What's in it | Who has it |
+| --- | --- | --- |
+| **Today** | What's next on your calendar and what needs you | Everyone |
+| **Calendar** | Your calendars (see Calendar) | Everyone, when the club uses the calendar |
+| **Me** | Your own things, safety and your account | Everyone |
+
+- **Raise a concern** is at the top right of every tab, for anyone signed in (see Raising a
+  concern).
+- Opening something from a tab, such as an event, covers the tabs until
+  you go back.
+- Pull down on any tab and most lists to refresh them.
+- People with one job to do have one screen and no tabs: someone waiting to join, an athlete
+  under 18 waiting for a parent or guardian, a temporary helper, and someone whose only role is
+  Studio. That screen has **Raise a concern** and the Sign out, Switch club and Delete account
+  links at its foot, with Your details for everyone but the athlete under 18.
+
+#### Today
+
+Today is where the app opens. It answers two questions: what's next, and what needs you. From
+the top:
+
+- **The club's logo, the date and Raise a concern.**
+- **Hi, and your name**, with your roles and any titles under it (see Your preferred
+  name).
+- **Next up**: the next event on your calendars that hasn't finished, with when it is (Now, Today,
+  Tonight, Tomorrow, or its day), its start time, name and place. Tap it to open the event. With
+  nothing ahead it says "Nothing on the calendar yet." It shows when the club uses the calendar.
+  Events on at the same time, or starting the moment it finishes, are listed with it under the
+  card, marked **Same time** or **Straight after**, so two sessions at once or a game straight
+  after warm-up show together. An all-day event on that day is listed there too, marked **All
+  day**, under the session rather than in its place. Up to three events show here; any more move
+  to the list below.
+- **Needs you**: your to-do list, with how many things are on it. These are things you need to
+  do, which for a guest is only your own personal tasks.
+  Tap an item to go straight to it. Each item disappears once it's done. When there's nothing,
+  it says "You're set for today. Nothing needs you right now." Your own personal
+  tasks are in the same list, marked **Personal**.
+  Anything overdue has a **red circle with !**, a red **Overdue** label and a red bar down its
+  left edge, and moves to the top of the list. Anything due today or in the next 3 days has an
+  **amber triangle with !**, an amber **Due soon** label and an amber bar, and comes next. This
+  covers your own tasks.
+  A list of six or more with warnings in it is split in two: **Now**, for anything urgent, overdue
+  or due soon, and **When you can**, for the rest.
+- **+ Add a task** and **Your tasks**, under the list (see Your own tasks).
+- **Later this week**: up to four more events from the next 7 days. It's called **Later today**
+  when they're all on today (the club's day, in its time zone). When the week has nothing
+  else, **Coming up** shows the next two instead. Tap **Full calendar** to see them all.
+
+[Screen: An athlete's Today with Tuesday training under Next up, and a strength session at the same time and a squad meeting straight after listed with it]
+
+If an admin puts you on a selection round's panel, **Selection assessments** also sits on Today,
+just above Needs you, while the round is running.
+
+#### Me
+
+Me holds your own things, whatever your role:
+
+- **Your name and roles**, then **Your details** (see Your preferred name).
+- **Your tasks** (see Your own tasks).
+- **Safety**: **Raise a concern**, then the club's safeguarding contacts and the helplines.
+- **Help**: the user guide for each of your roles and, if you're 18 or over, **Ask an AI
+  assistant** (see The user guides).
+- **Account**: **My account** (how you sign in, and deleting your account), then **Switch club**
+  and **Sign out**.
+
+**My squads and teams** is here too. For a guest it only ever says "You are not in a squad yet."
+
+[Screen: The end of the Me tab: Ask an AI assistant at the end of Help, then My account, Switch club and Sign out under Account]
+
+### The user guides
+
+There's a user guide for each role: athletes, parents and guardians, coaches, managers,
+physios, statisticians, committee members, admins, temporary helpers and guests. Each has getting
+started, what everyone can do, that role's own part and the child-safety parts written for that
+role.
+
+- **Where**: under **Help** in the **Me** tab there's a card for each role you hold, such as
+  **Guide for coaches**. A coach who is also a parent has two. If your roles are paused, the cards
+  are still for the roles you hold. A guest has the **Guide for guests**.
+- **Opening one**: tap the card. The guide opens in your phone's browser as a page made for
+  reading on a phone: the text is at your phone's own reading size, each topic is folded under its
+  heading until you tap it, **Search this guide** finds the topics that mention a word, and a
+  screen opens full size when you tap it. It needs the internet.
+- **To print or keep**: at the foot of the page, **Print version (PDF)** opens the same guide as
+  a PDF, laid out for paper, which you can save or print.
+- **Ask an AI assistant**: if you're 18 or over, Help also has **Ask an AI assistant**. Tap **Get
+  the AI-ready guide for (your role)** to open the AI-ready version: the guide's words as plain
+  text, with each screen replaced by a line saying what it shows. Give that to an AI assistant you
+  use (save or share it from your browser, or copy it in), and ask it how to do something in the
+  app. It has made-up people only; keep real names and details out of your questions, and check
+  an answer against the app. The same link is at the foot of the guide's page as **AI-ready
+  version**. Members under 18 aren't shown this.
+- **Your club's own guide**: where the club has guides in its own name and colours, those are the
+  ones you get. Otherwise you get the FirstPass HQ ones, which use a made-up club.
+- **Always the latest**: the guides are replaced when new ones are made, so the card always opens
+  the current guide. The foot of the page, and the PDF's cover, say which build of the app it
+  describes (see Which version you have).
+- **With no tabs**: a temporary helper, and an athlete under 18 who is approved but waiting for a
+  parent or guardian, have a **User guide** link at the foot of their one screen.
+- **On the web**: every guide is also listed at **firstpass-hq.expo.app/guides**, for anyone, with
+  no sign-in.
+
+Every person in the guides is made up, and opening one tells nobody at the club: the app sends
+nothing about you with it, and records nothing.
+
+[Screen: Help in the Me tab for a coach who is also a parent: a guide for each of their roles, then Ask an AI assistant with the AI-ready version of each]
+
+### Using HQ on a tablet
+
+HQ runs on iPads and Android tablets as a full tablet app. Everything works the same as on a phone; screens
+just use the extra room so there's less scrolling:
+
+- **The tabs** run down the left side instead of along the bottom.
+- **Upright**, Today is one column, as on a phone, and the cards in Me sit two a row.
+- **On its side**, Today puts Next up and the rest of the week on the left and Needs you on the
+  right, and the cards in Me sit three a row.
+- **Forms** stay a comfortable reading width in the middle of the screen.
+
+The layout follows the window, not the device: turn the tablet and it changes straight away. On an
+iPad sharing the screen with another app, a narrow window gets the phone layout. Phones always stay
+upright.
+
+### Your own tasks
+
+You can add your own tasks to your to-do list, such as "Wash my training kit" or "Book a physio
+follow-up". They sit under what the club needs from you, marked **Personal**, soonest due first.
+A task that's overdue or due within 3 days gets the red or amber warning and moves up the list
+with the club's items (see Today).
+
+- **Add one**: tap **+ Add a task** under your to-do list on Today and say what it is. To give
+  it a due date, tap a day in the week (the arrows move a week at a time); leave it for no due
+  date, or tap **Remove due date** to take one off. Then tap **Add task**.
+- **Tick it off**: tap the circle next to it. It leaves your list, and **Undo** puts it back if
+  you tapped by mistake.
+- **Change it or mark it done**: tap the task, change it and tap **Save**, or tap **Mark as done**
+  when you've finished it. The note under the button says it: marking it done there deletes the
+  task, so it won't come back.
+- **See them all**: tap **Your tasks**, on Today or in the Me tab, for everything still to do and the last 30 you ticked off.
+  Tap a ticked-off task's circle to put it back on your list, or **Delete done tasks** (then
+  **Delete them**) to clear them. **Add a task** is at the top of this screen too.
+
+Only you can see your tasks. Your coaches, parents or guardians, the committee and the club's
+admins can't, and a task can't be shared, assigned or sent to anyone. Members under 18 can add
+tasks too, with the same privacy. You can have up to 100 tasks still to do. They're kept until you
+mark them done from the task, clear your done tasks, or delete your account.
+
+[Screen: To-do list with an overdue task in red at the top, tasks due soon in amber, then club items and other tasks]
+[Screen: Adding a personal task with a due date]
+[Screen: Your tasks: to do and done]
+[Screen: Changing a personal task, with Mark as done and the note that marking it done deletes it]
+
+### Your preferred name
+
+Today greets you by name. To be called something else, such as a nickname, tap **Your
+details** in the **Me** tab, enter your **Preferred name** and tap **Save**. Leave it
+blank to go back to your full name. Admins still see your full name, with your preferred name on
+your member page, and can search for you by either.
+
+Other titles show on their own line under your roles on Today, so a statistician who is
+the club's Child Safety Officer sees "Statistician" and, beneath it, "Child Safety Officer":
+
+- **Captaincy**: "Club Captain", "Captain, Open A" or "Vice Captain, 20 & Under", for the current
+  season's teams you play in. It goes when the season is archived or you move teams.
+- **Safeguarding posts**: "Child Safety Officer", "Complaints Manager" or "WWC Registration
+  Officer", when an admin names you in **Club > Safety and conduct > Safeguarding**. A post you hold but
+  can't act in right now (your check has lapsed, or you're stood down) isn't shown. An admin
+  acting in a post nobody named can act in sees it with "(acting)", such as "Child Safety Officer
+  (acting)".
+
+Titles come from what admins and coaches set, so there's nothing to fill in.
+
+[Screen: Today for a statistician with Child Safety Officer and WWC Registration Officer under their role, and the Safeguarding panel at the top]
+
+[Screen: Your details: preferred name, title and the notification switches]
+[Screen: Your details for a coach: the title the app sets from their teams]
+
+### Calendar
+
+The calendar shows the club's calendars, which an admin keeps in Outlook or in the app. Each calendar is shared on a need to
+know basis: you see the ones an admin has shared with everyone in the club, with one of your roles
+(such as **Physios** or **Guests**), with a safeguarding post you hold (such as **Child Safety
+Officers**), or with one of your squads or teams. Admins see every calendar. A role whose check
+has lapsed or that is paused doesn't count, and nor does a post you can't act in.
+
+- **List** shows a week strip and the events after it, grouped by day. Use the arrows to move
+  between weeks, and **Load more** at the bottom to see further ahead. The list starts today, or at
+  the week you move to.
+- **Month** shows a month grid with that month's events below it. Dots under a day are events,
+  coloured by calendar. Tap a day to see only its events, and tap it again (or **Show all of** the
+  month) to see the whole month. Days from the months either side are greyed out.
+- Switching from **Month** to **List** keeps the month you were looking at: the list starts at the
+  1st of that month (or today, for this month).
+- You can look back 12 months (to the start of that month) and ahead 12 months. The arrow fades
+  out when you reach either end.
+- The chips (**All**, **Club**, and each of your squads and teams and every other calendar
+  shared with you, by name, with something on in that period) filter which calendars are shown.
+  **Club** is the calendars shared with everyone.
+
+Your teams' matches from PlayHQ appear in the calendar too, for example "Mixed Open A v Rockets"
+with the venue and court. A match with no time yet, which includes most byes, shows as an all-day
+event. Match times follow PlayHQ, so a changed time shows once an admin refreshes the fixtures.
+
+Tap an event to see when and where it is. Tap the location to open it in maps, or **Copy** to copy
+the address.
+
+#### Calendars kept in the app
+
+A club calendar is kept in one place: either in Outlook, where the app shows what Outlook has, or
+in the app, where admins add its events. You don't need to know which: both look the same in your
+calendar, and you see a calendar only if an admin shares it with you. An event on a calendar kept
+in the app can be cancelled: it stays, crossed out and marked
+**Cancelled**.
+
+**A calendar on your phone.** For a calendar shown to everyone in the club, an admin may send you
+a phone link in a message. Add it to your phone's calendar app as a subscribed calendar (on an
+iPhone, **Settings > Apps > Calendar > Calendar Accounts > Add Account > Other > Add Subscribed
+Calendar**; in Google Calendar on a computer, **Other calendars > + > From URL**) and the club's
+events show beside your own, each with its name, time and place. Your phone only reads them and
+checks for changes on its own timetable, often a few hours and up to a day for Google Calendar, so
+the app is always the most up to date. Keep the link to yourself: anyone who has it sees those
+events without signing in. If it stops working, the admin has reset it or turned it off.
+
+[Screen: A cancelled event: the name crossed out and Cancelled by Cam Roberts]
+
+[Screen: Calendar list view]
+[Screen: Calendar month view]
+[Screen: Event details]
+
+#### A session's page
+
+Under when and where it is, a training session, game or club event shows what you can do about
+it. You see only what applies to you, so most members see one or two cards and some see none:
+
+| Card | Who sees it | What it does |
+| --- | --- | --- |
+| **Can't make it** | Athletes in the session's squad or team, until the session ends. For a session on a calendar shared with everyone in the club or with **Athletes**, every athlete. | Opens **Report an absence** with the session's day already chosen (see Your attendance and absences). |
+| **(Your child's name) can't make it** | Parents and guardians, one card for each child, when you're in the session's squad or team, or the session is on a calendar shared with everyone or with **Athletes**. | The same, for that child (see Your child's attendance). |
+| **Take attendance** | The squad's or team's coaches and managers, and admins, on the day of the session and for 7 days after. For a session on a calendar shared with everyone or with **Athletes** and no squad or team of its own, everyone who takes attendance. | Opens the register with the squad or team (or **Whole club**) chosen and the session's name filled in (see Taking attendance). |
+| **Session plan** | Anyone who can already read a plan written for that squad or team on that day: the coach who wrote it and everyone it's shared with. | Opens the plan. |
+| **Add a session plan** | The squad's or team's coaches, and admins, while there's no plan for it that they can read. | Starts a plan with the squad or team, name, day, times and place filled in from the session (see Session plans). |
+| **Check-ins** | The squad's or team's coaches, on the day. | Says how many athletes have checked in today and how many are flagged, and opens that squad's or team's check-ins (see Athletes' check-ins). |
+
+The cards are shortcuts and nothing more: each opens a screen you could already reach from your
+tabs, and that screen's own rules decide what you see and can save. So a card never shows you
+anything new, and a card is missing while the club has its feature switched off (Attendance,
+Session plans or Daily check-ins). **Can't make it** and **Take attendance** are also under
+**Next up** on Today. An event on a calendar shared only with other roles or a safeguarding
+post, such as a committee meeting, isn't a session athletes attend, so it has no cards.
+
+[Screen: A training session as an athlete sees it: when and where, then Can't make it and the session plan shared with them]
+[Screen: The same session as its coach sees it: Take attendance, the session plan and today's check-ins]
+[Screen: The same session as a parent sees it: one Can't make it card for each child, and the session plan]
+[Screen: Matches from PlayHQ in the calendar]
+[Screen: A physio's calendar with the calendar shared with physios and statisticians]
+
+### Raising a concern
+
+**Raise a concern** is at the top of every tab, under **Safety** in the **Me** tab, and on the one
+screen people see before they're approved. It's for anyone signed in: athletes, parents,
+coaches, guests and people still waiting for approval. Use it for anything that worries you about a
+child or about how someone at the club behaves. You don't need to be sure. 
+
+The screen starts with who to talk to: the club's **Child Safety Officer** and **Complaints
+Manager** (every one, if the club has named more than one), the sport's governing body if the club has added it, and services anyone can call
+(Police on 000, Kids Helpline and the Safe Sport Hotline). Tap a number to call it.
+
+Then say what happened, and optionally who it's about. Under **Who is it about?** start typing a
+name and tap a coach, manager, physio, committee member, admin or temporary helper to add them: they
+appear straight away in the box under the search, with a ✕ to take them off. You can name up to 10
+people. The list never shows athletes or parents, so nobody can browse the club's children here;
+describe anyone else under **Anyone else, in your words**. Then say when it happened and whether a
+child's safety is involved. Choose **Show my name** or
+**Don't show my name**. If you hide your name, the people who look into it won't see who you are,
+so they can't ask you more; the app still keeps it with your account so you can follow it. If you
+show your name, say whether they can contact you and how. Tap **Send to the club**.
+
+The Child Safety Officers, the Complaints Managers and admins see it straight away, but nobody
+you named ever does, even if they're one of them. Your list shows the names you gave, never names
+added later by the people looking into it. **Concerns you've raised** on the same screen
+shows each one, its reference (such as C-0007) and where it's up to: Received, Referred, Being
+looked into or Closed. Quote the reference if you talk to the club about it.
+
+[Screen: Raise a concern: who to call first]
+[Screen: The concern form: what happened, two people named under the search, anyone else in your words, and when]
+
+### Deleting your account
+
+**My account**, under **Account** in the **Me** tab, shows the Apple or Google account you sign in
+with and your club. **Delete my account** sits on its own at the bottom of it, in red, so it can't
+be tapped by mistake for **Switch club** or **Sign out**. It opens the **Delete account** screen,
+which permanently deletes your account at the club you're in: your profile, your squad and team places, guardian links, your personal tasks and your
+messages inbox. Messages you sent to a group stay with the people who received them. Tap
+**Delete my account**, then **Delete my account permanently** to confirm. If you signed in with
+Apple and you're on an iPhone or iPad, Apple asks you to confirm once more with Face ID, Touch ID or your passcode; that also stops
+the app using your Apple sign-in (your Apple Account itself isn't changed). Apple's permission is
+for the whole app, so if you belong to another club in FirstPass HQ, your account there stays and
+Apple just asks you to agree again next time you sign in there. Cancelling Apple's sheet keeps
+your account. If Apple can't be reached, your account is still deleted. If the club then can't
+delete your account (see below), your Apple sign-in still works: Apple just asks you to agree again
+next time. If you sign in again
+later, you'll need to ask to join again. Now and then the club has to keep an account for a legal
+matter; then the app says it can't be deleted at the moment and asks you to contact a club admin.
+
+The club keeps your injury records after you leave, where only the committee and admins can see
+them, for its keep period for injuries (7 years unless the club chose 3, 5 or 10), counted from
+when you leave, and then deletes them. Nothing is deleted while the club has **Remove old records**
+switched off. Clearance documents may go sooner, after the club's keep period for injury documents. It also keeps, under your name, your code of conduct acceptances,
+any concerns you raised (unless you hid your name) and, if you coach or manage, your season KPIs
+and their reviews. If you're a parent or guardian and the only verified one linked to a child
+under 18, the screen tells you that your child's app locks again until another parent or guardian
+is linked: they see only a new link code to share, and every admin is told. For a child who doesn't
+use the app, the screen names them instead and says that nobody can act for them until the club
+links another parent or guardian. Deleting your account doesn't
+change your PlayHQ registration or club membership, or your account at any other club in
+FirstPass HQ.
+
+[Screen: My account: the account you sign in with and your club, then Delete my account in red at the bottom] [Screen: Delete account screen]
+
+## 3. Guests
+
+Physios see the squads and teams they're placed in and the club calendar; guests see the club
+calendar. Either also sees any calendar an admin shares with their role (see
+Calendars). Neither votes in club awards, so they have no **Awards** card. Guests don't get messages and have no Messages tab. Physios have the **Messages**
+tab and get messages an admin sends to the Physio role, and messages sent to the squads and teams
+they're in. They also get messages sent to everyone in the club when an admin turns on **Physios get
+club messages** in Club options.
+
+### Guests
+
+Guests, such as the club's partners and sponsors, can only look at the club calendar and any
+calendar an admin shares with **Guests**. The Guest
+role is for adults: an admin can't approve a guest under 18, because guests get none of the
+protections the app gives children. They are
+never in a squad or team, so **My squads and teams** in their **Me** tab always says "You are
+not in a squad yet." Their to-do list holds only their own tasks, and Your details is a
+preferred name, an optional check and the **To-do notifications** switch (guests get no
+messages, so there's no **Messages** switch). Guests can't be stood down and need no Working With
+Children Check.
+
+**A guest in a safeguarding post.** Guest is a level of access in the app, not a statement about
+club membership, so the club's Child Safety Officer or Complaints Manager can be a guest, such as
+an independent person from outside the club. They need a current Working With Children Check,
+like anyone in the post. Most guests have none and don't need one: **Your details** shows
+**Working With Children Check (optional)**, which says "Guests don't need one", and opens the same
+screen as Sending in your own check for a guest who has a card. It
+never shows on **Today** or their to-do list, even when a card they sent is sent back or nears
+its expiry. An admin can also record a guest's card on their member page, under **Working With
+Children Check**, which for a guest reads "Guests don't need a check. Record one only if they'll
+be a Child Safety Officer or Complaints Manager". Once a card is accepted or recorded, the guest is
+offered in Safeguarding contacts. Named, they see the concerns register,
+their post's title and any calendar shared with their post, and lose them if the check lapses, as
+anyone in the post does. A guest can't be the WWC Registration Officer, who must be an admin or
+committee member.
+
+**A guest as an independent selector.** If the club uses selection
+assessments, an admin can put a guest with a current check on a selection
+round's panel, such as a selector from outside the club. They get **Selection assessments** on
+**Today** for that round, and nothing else changes. A guest with no other role in the club
+is shown to admins as **Independent** on the round's panel and in its audit report (see Selection
+assessments for admins for the steps).
+
+[Screen: A guest's Today, with the Today, Calendar and Me tabs]
+[Screen: A guest's Your details with the optional Working With Children Check]
+[Screen: An admin recording an optional check on a guest's Checks tab]
+
+## 4. Child safety and safeguarding
+
+### Raising a concern
+
+Anyone signed in can raise a concern, and can hide their name (see Raising a
+concern). **Raise a concern** is at the top of every tab, so it is one tap
+away wherever a member is, and it is also under **Safety** in the Me tab, on the one screen people
+have before they're approved, on the check-in screen, and on any injury or message. The club's
+safeguarding contacts and the helplines are listed under **Safety** in the Me tab too, without
+opening the form. It goes to the
+club's Child Safety Officers, Complaints Managers and admins, never to anyone it's about when
+they were named from the list (a concern can name up to 10 people). A reported message is copied into the concern by the club's
+database, from the message itself, so it can't be altered on the way and survives the message
+being removed later. Those handling a concern can name anyone in the club as who it's about,
+children included, while the form members use to raise one lists only adults with club roles. Police
+(000), Kids Helpline, the Safe Sport Hotline and the governing body's contacts are shown on the same
+screen; the governing body's number must be a real phone number (an email address can't be saved
+there) and is shown spaced so it's easy to read and call. Every concern and every step taken is kept in the concerns
+register, which prints as a PDF. Each concern has a short reference, such
+as C-0007, so it can be named without its details. A concern about a child shows those
+handling it the child's verified parents and guardians, so they reach the right parent. Who looked
+is kept with the concern, not in the child's record views, so a parent the concern may be about
+is never tipped off. The Child Safety Officer, Complaints Manager and WWC Registration Officer
+each see their post as a title on their own **Today**, so they always know the post is theirs
+and while they can act in it. A post is never left empty: while nobody named in it can act, each
+admin with a current check acts in it with its full powers, marked "(acting)" on
+**Today**, in the contacts members see and on any request to read messages they make, until the club
+names someone (see Acting in an empty post).
+
+No concern can sit untouched. Each has a clock: nothing recorded within 24 hours chases the post
+that leads it (the Child Safety Officer for a child's safety), a child's concern not referred or
+explained within 48 hours is marked Urgent, and an open concern with no step for 7 days is
+Important, then Urgent at 14. An Urgent concern then goes, one step at a time, along the club's
+escalation chain and finally to the admins, never to anyone named in it and never round in a
+loop. Every step reached or passed over is kept with the concern, and anyone it reaches by name
+sees only that concern, with each look recorded. Requests to read messages and injury clearances
+waiting to be signed off are marked Important, then Urgent, the same way. The club sets the times
+(see Concern clocks and escalation).

@@ -34,12 +34,21 @@ describe('guideLinks', () => {
       ['guest', 'Guide for guests', 'guests'],
     ];
     for (const [role, title, file] of expected) {
-      expect(guideLinks('THUNDER', [role])).toEqual([
-        { role, title, url: `${GUIDES_URL}/thunder/user-guide-${file}.pdf` },
-      ]);
-      expect(guideLinks('DEMO', [role])).toEqual([
-        { role, title, url: `${GUIDES_URL}/generic/user-guide-${file}.pdf` },
-      ]);
+      for (const [club, edition] of [
+        ['THUNDER', 'thunder'],
+        ['DEMO', 'generic'],
+      ]) {
+        const base = `${GUIDES_URL}/${edition}/user-guide-${file}`;
+        const [guide] = guideLinks(club, [role]);
+        expect(guideLinks(club, [role])).toHaveLength(1);
+        expect(guide).toMatchObject({ role, title });
+        // The card opens the page made for a phone; the PDF is the print
+        // version and the text is for an AI assistant.
+        expect(guide.url).toBe(`${base}.html`);
+        expect(guide.pdfUrl).toBe(`${base}.pdf`);
+        expect(guide.textUrl).toBe(`${base}.txt`);
+        expect(title).toBe(`Guide for ${guide.readers}`);
+      }
     }
   });
 
@@ -69,8 +78,14 @@ describe('guideLinks', () => {
 
   it('only ever links to the published guides, over https', () => {
     for (const guide of guideLinks('THUNDER', ['athlete', 'coach', 'admin', 'guest'])) {
-      expect(guide.url.startsWith(`${GUIDES_URL}/`)).toBe(true);
-      expect(guide.url).toMatch(/^https:\/\/[a-z0-9.-]+\/[A-Za-z0-9/-]+\.pdf$/);
+      for (const [url, ending] of [
+        [guide.url, 'html'],
+        [guide.pdfUrl, 'pdf'],
+        [guide.textUrl, 'txt'],
+      ]) {
+        expect(url.startsWith(`${GUIDES_URL}/`)).toBe(true);
+        expect(url).toMatch(new RegExp(`^https://[a-z0-9.-]+/[A-Za-z0-9/-]+\\.${ending}$`));
+      }
     }
   });
 });
@@ -87,9 +102,21 @@ describe('the guides the app links to', () => {
     expect([...published(edition)].sort()).toEqual([...GUIDE_FILES].sort());
   });
 
+  // The phone pages and the text copies in docs/guides-web go out beside
+  // them, under the names the app asks for.
+  it.each(['thunder', 'generic'])('each have a phone page and a text copy in docs/guides-web/%s', (edition) => {
+    const files = readdirSync(`docs/guides-web/${edition}`);
+    for (const ending of ['html', 'txt']) {
+      expect(files.filter((name) => name.endsWith(`.${ending}`)).sort()).toEqual(
+        GUIDE_FILES.map((file) => `user-guide-${file}.${ending}`).sort(),
+      );
+    }
+  });
+
   it('are addressed the way scripts/build-guides-site.py names them', () => {
-    expect(guideUrl('THUNDER', 'athletes')).toBe(
-      'https://zapheus-runplaywin.github.io/FirstPassHQ/guides/thunder/user-guide-athletes.pdf',
-    );
+    const base = 'https://zapheus-runplaywin.github.io/FirstPassHQ/guides/thunder/user-guide-athletes';
+    expect(guideUrl('THUNDER', 'athletes')).toBe(`${base}.html`);
+    expect(guideUrl('THUNDER', 'athletes', 'pdf')).toBe(`${base}.pdf`);
+    expect(guideUrl('THUNDER', 'athletes', 'txt')).toBe(`${base}.txt`);
   });
 });

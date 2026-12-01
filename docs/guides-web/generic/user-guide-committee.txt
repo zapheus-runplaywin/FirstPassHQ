@@ -1,0 +1,2246 @@
+# FirstPass HQ: user guide for committee members
+
+Build 968 · App 1.0.0 · 1 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+
+If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
+
+Club committee members. Each can add a title, such as President or Secretary, shown with their role. Only committee members and admins can add their own title. Need a current Working With Children Check, or an application being assessed, unless an admin exempts them with a reason (not if they also coach, manage or physio); the role pauses if a recorded check expires or was recorded without an expiry date, and they add the renewed card from Today for an admin to check. Committee members approved without a check keep the role without one only until the club's **committee checks date**, and are asked for their card. Those with a current check, an application in force or a volunteer exemption also read most of the club's governance reports.
+
+## 1. Getting started
+
+### Install the app
+
+The club sends a link to install the app. On iPhone it comes through TestFlight. On Android the
+club either adds your Google account to its test group in the Google Play Store, and sends a
+link where you tap **Become a tester** and then install from the Play Store, or sends a link to
+install the app directly. Use the Google account that's signed in to the Play Store on your
+phone. The app is called FirstPass HQ, made by FirstPass. Its icon is the FirstPass 1P HQ mark on deep navy, and it opens on
+the same mark. The first time, before it knows which club you're in, it asks for your club and then
+shows the sign-in screen.
+Once you pick your club and sign in it switches to Bayside Netball Club's logo and colours and
+remembers them. From then on, each time the app opens, the 1P HQ mark appears in the middle, then
+rises to make room for the club's logo beneath it.
+
+Inside the app the look is the club's own. The FirstPass HQ name and mark show on the app's icon
+and the opening screen, and on Find your club before a club is picked, and nowhere else.
+
+HQ also works on an iPad or an Android tablet, installed the same way. See Using HQ on a
+tablet.
+
+[Screen: Opening screen: FirstPass 1P HQ mark with the club logo beneath, and the app's version and build at the foot]
+
+#### Which version you have
+
+The opening screen shows the app's version and build in small print at the foot, such as
+**Version 1.0.0 (23) · Build 968**, and so do Find your club, the sign-in screen and the foot of
+the **Me** tab (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
+a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
+club asks which version you're testing, read these lines out or send a screenshot of them.
+
+- **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
+- **Build 968** is the build of the club's app code. It matches the "build 968" on the guides and
+  PDFs made from the same code.
+- **Update** appears only while an over-the-air update is running, with when it was made.
+
+### Find your club
+
+FirstPass HQ is one app for several clubs, and each club keeps its own members and records
+separate from every other club. So the first time it opens, the app asks for your **club code**.
+Bayside Netball Club's is `BAYSIDE`. Type it in, check the club's name that appears, and tap
+**Continue to Bayside Netball Club**. If the club gives you a QR code, scan it with your phone's
+camera instead, or open the club's invite link: either one opens the app with the club already
+picked. The app remembers your club after that. If the app is already set up for a club and you open
+another club's link, it asks **Switch to (that club)?** first; tap **Stay with** your club if you
+didn't expect it. A link for a club the app doesn't know shows **Club not found**.
+
+[Screen: Find your club: the club code screen]
+
+Builds made for app store review and for testers also know the code `DEMO`, the **Perth Pumpkins**, a made-up demo club. It holds sample people
+only, kept apart from every real club, for app store reviewers and testers trying the app in
+different roles. It's the one club that signs in with an email and password, which the club
+gives each tester; every other club uses the buttons below. If you're joining a real club, use
+its own code.
+
+### Signing in
+
+There are no passwords to remember: you sign in with an account you already have. The same
+buttons are used whether you're new or coming back. (The demo club above is the one exception.)
+
+- **On Android**, tap the white **Continue with Google** button, with Google's coloured **G**,
+  and choose your Google account.
+- **On iPhone or iPad**, you can also tap **Continue with Apple**, above the Google button, and
+  confirm with Face ID, Touch ID or your passcode. Apple asks whether to share your email or
+  **Hide My Email**. Either works.
+
+**Use the same one every time.** If you sign in with Google on one phone and with Apple's
+**Hide My Email** on another, the club sees two different people and you'd have to ask to join
+twice. A member who joined with Apple can't sign in on an Android phone, so pick Google if you
+might use one.
+
+If you choose **Hide My Email**, the club sees a private Apple address instead of yours. That's
+fine: the club matches you by your name and date of birth. You can also add your PlayHQ email on
+the join form if you like (see Ask to join the club). The first time you
+sign in with Apple, the app keeps the name Apple shares and fills it in on the join form for you.
+
+If you picked the wrong club, tap **Change club** under the buttons.
+
+[Screen: Sign-in screen on Android, with Continue with Google, and the app's version at the foot]
+
+The picture shows the Android screen; on iPhone, Apple's white **Continue with Apple** button sits
+above **Continue with Google**. The two buttons match: both white, the same size, each with its
+company's logo beside the words.
+
+### Belonging to more than one club
+
+If you're in two clubs that both use FirstPass HQ, tap **Switch club** in the **Me** tab (at the
+foot of the screen while you're waiting to join) and enter the other club's code. You ask to join each club separately, and each club only
+sees what you do in that club. After that, **Switch club** lists **Your clubs**: tap one to go
+straight back to it. The app stays signed in to each club, so switching doesn't need another
+sign-in.
+
+Each club in the list shows its logo beside its name, so you can pick the right one at a glance.
+The logo is the one the club's admin set in **Club brand**, as the app last saw it when you
+were in that club, so it shows even without a connection. A club you haven't signed in to on this
+phone yet, or one with no logo, shows its initials in a circle instead (such as **PP** for the
+Perth Pumpkins).
+
+[Screen: Switch club: your clubs, each with its logo, and another club's code]
+
+To take a club off the list, swipe it to the left and tap **Remove**. (With VoiceOver or
+TalkBack, **Remove** is in the club's actions.) It only changes this phone: the app signs out of
+that club here and forgets the logo it saved, and a note says so. Your membership and everything
+at the club stay as they were. To add it back, enter its code under **Another club** and sign in
+again.
+
+[Screen: Your clubs with one club swiped left to show Remove]
+
+### Ask to join the club
+
+The first time you sign in, the app opens on one screen that asks you to request to join. Until
+you're approved the app is this one screen; the tabs come once you're in. Tap **Request to join**.
+The request is asked for in four or five short steps, one screen each, with a bar at the top
+showing how far along you are. **Next** goes on, and says what's missing if a step isn't finished;
+**Back** goes back with everything you typed kept. Nothing is sent until the last step.
+
+1. **About you.** **Your name** is filled in from your Google account, or from the name Apple
+   shared the first time you signed in with Apple; change it if it isn't the name the club knows.
+   **Date of birth** (DD/MM/YYYY): everyone gives it, and it decides whether the club's rules for
+   under 18s apply. For athletes, an admin checks it against PlayHQ or ID before approving them.
+   You need to be 13 or over to join (see Under 13 below).
+2. **Your role.** Tap the one that best describes you; each says what it means. An admin can add
+   other roles later.
+3. **What your role needs.** Only some roles have this step:
+   - Athletes, coaches, managers and physios get **Your squad** (**Your team** in a club without
+     squads) and pick it. Not sure yet? Leave it, and an admin places you. An athlete under 18
+     also gives a **Parent or guardian's email**: the email their parent or guardian will sign in
+     with. A parent or guardian needs to join the club in the app too. Once the child has sent
+     their request, the app gives them a link code to share with that parent or guardian, and the
+     app stays locked for the child until an admin links a verified parent or guardian to them.
+   - Parents and guardians get **Your child**. They don't pick a squad: they follow their children
+     into their squads and teams. Answer **Will your child use the app?** with **Yes, they'll ask
+     to join** or **No, they won't use the app**. With Yes, enter **Your child's link code**: your
+     child under 18 sees a 6-letter code, such as 7KQ-4MD, in their app once they've asked to
+     join. Or leave it blank and enter it from the waiting screen later. With No, you give your
+     child's name, date of birth and squad or team instead (see A child who won't use the
+     app).
+   - A **Temporary helper**, someone helping for a day or a short time, paid or unpaid, who isn't
+     necessarily a club member, gets **Helping out**: what they'll help with, their first and last
+     day, and how they're screened to work with children (see Temporary
+     helpers).
+   - Committee members, statisticians, guests and Studio operators skip this step. Someone who
+     runs the club's live streams in FirstPass Studio, and isn't otherwise a member, chooses
+     **Studio**: the role says it only lets Studio read the club's game stats, and that they
+     won't see the club's members, calendar or messages (see Studio).
+4. **Confirm it's you.** **PlayHQ email**: only if you registered with PlayHQ using a different
+   email to the account you signed in with; otherwise leave it and tap **Next**. If you signed in
+   with Apple and chose **Hide My Email**, it's optional: the step says adding it helps an admin
+   confirm who you are, and without it they use your name and date of birth. Parents and guardians
+   must enter the email they used to register their athlete, so the club can confirm who they
+   are. An admin must verify a guardian before approving them or linking them to a child.
+   **Club password**: if the club has set one, ask a club admin for it. Five wrong tries in a row
+   lock you out of asking for 15 minutes.
+5. **Check and send.** The screen reads back what you entered. The club's policies are linked
+   above **Send request**: by joining you agree to them. For an athlete, a note explains what the
+   club keeps about athletes under 18 and who sees it. Tap **Send request**.
+
+A parent or guardian who entered a code that didn't work is told so: the request is still sent,
+and they can enter the code again from the waiting screen. If the club refuses the request, for
+example for a wrong club password, the last step says why; go **Back** to fix it and send again.
+
+#### Under 13
+
+FirstPass HQ is for members aged 13 and over this year. If the date of birth makes you under 13
+today, the first step goes no further, before you choose a role, and says: "FirstPass HQ is for
+members aged 13 and over. If you're a parent or guardian, enter your own date of birth." Nothing
+you typed is saved by the club. You can join from your 13th birthday.
+
+- **A parent or guardian who typed their child's date of birth**: your name stays as you typed
+  it. Change the date to your own and tap **Next**.
+- **A child under 13**: tap **Not joining? Delete account** under the message to remove the
+  sign-in you just made (see Deleting your account). Until then it's an
+  empty account that sees nothing.
+
+The club checks too, on the same day: the club's, which starts at midnight in the club's time
+zone (see Club options). So on your 13th birthday you can join from midnight,
+club time.
+
+[Screen: The first screen, before asking to join]
+[Screen: Request to join, step 1 of 4, About you: your name and date of birth, then Next]
+[Screen: Step 2, Your role: each role with a line saying what it means]
+[Screen: Step 3 for an athlete under 18, Your squad: the squad and a parent or guardian's email]
+[Screen: Step 3 for a guardian, Your child: whether the child will use the app, and the child's link code]
+[Screen: Confirm it's you after signing in with Apple and Hide My Email: the PlayHQ email is optional, and the step says how it helps]
+[Screen: The last step, Check and send: the request read back, then Send request]
+[Screen: A date of birth under 13 on the first step: it goes no further, says the app is for members aged 13 and over and links to Delete account]
+
+#### Setting up a new club
+
+A brand-new club has no admin to approve anyone, so FirstPass gives the person setting the club
+up a one-time **setup code**. While the club has no admin and a code is waiting, the first step
+of **Request to join** shows **Setting up this club?** under your name and date of birth. Enter your name and the 12-character code,
+such as 7KQ4-MD2P-XY9Z, and tap **Become the club's admin**. You're an approved admin straight
+away, and the app opens **Set up your club**: the list of what a new club needs, in order (see
+Set up your club). The admin's areas are in the **Club** tab, and you approve everyone else from **People > Members** there, including
+other admins.
+
+The code works once, lasts 7 days unless FirstPass says otherwise, and stops working the moment
+the club has an admin. After that the box is gone and nobody can become an admin with a code:
+admin is only ever granted by an admin. Five wrong codes in an hour and the app asks you to wait
+before trying again. If your code has run out, ask FirstPass for a new one. Everyone else ignores
+the box and asks to join as usual.
+
+[Screen: The first step of Request to join in a new club with no admin: Setting up this club?, with a setup code typed in and Become the club's admin]
+
+### Wait for approval
+
+An admin checks your request against the club's PlayHQ registrations, sets your role and adds you
+to your squad. Pull down on the waiting screen to check again, or tap **Edit request** to change
+what you sent.
+
+If the admin can't match you to a registration, they may ask you for the **6-digit code** shown on
+your waiting screen. The code proves who you are, so the admin needs to get it from you in person or
+over a channel they already trust. Only ever give it to a club admin, and never share it with
+anyone else.
+
+**Athletes under 18: your link code.** An athlete under 18 also sees **Waiting for your parent or
+guardian**, with their **link code**, such as 7KQ-4MD, and the people they can talk to if anything
+worries them: the club's Child Safety Officer and Complaints Manager, the governing body and
+helplines. Tap **Share code** to send your parent or guardian a message with the code and how to
+use it, or **Copy code**. They sign in, ask to join as a parent or guardian and enter it. Each code
+works once, for 7 days; **Make a new code** gives you a new one and stops the old one working, and
+a new code is made by itself when the old one runs out. Once a parent or guardian has entered it,
+the card says so. Only share it with your parent or guardian.
+
+Until an admin approves you and links a verified parent or guardian to you, the app is locked: it
+shows only your link code, the people who can help, **Raise a concern**, and **Sign out**, **Switch
+club** and **Delete account**. That stays true after an admin approves you, and again later if your
+last verified parent or guardian leaves the club or is unlinked: you get a new code to share. Once
+you're approved, a **User guide** link opens the athletes' guide (see The user
+guides). The app opens as soon as a verified parent or guardian is linked, or on
+your 18th birthday.
+
+**Parents and guardians: your child's code.** While you wait, the waiting screen has **Enter your
+child's code**. Type the code from your child's app and tap **Enter code**. The card then lists
+each child whose code you've entered, until an admin links you. After five wrong codes in an hour,
+you have to wait before trying again. An admin verifies who you are, checks you're the child's
+parent or guardian and approves you once your child is approved, and approving you links you to
+the child whose code you entered.
+
+If your request isn't approved, the screen says why and you can tap **Request again** after
+fixing your details.
+
+[Screen: Waiting for approval with a verification code]
+[Screen: An athlete under 18 waiting for approval, with their link code to share with a parent or guardian]
+[Screen: An approved athlete under 18 with no verified parent or guardian linked yet: only their link code, who can help and the links to leave]
+[Screen: A parent waiting for approval, who has entered their child's code]
+[Screen: Request not approved, with the reason]
+
+## 2. Things everyone can do
+
+### The tabs
+
+Once you're approved, the app has a row of tabs along the bottom (down the left side on a tablet).
+Everyone has **Today** and **Me**. The others depend on your role and what the club has switched
+on:
+
+| Tab | What's in it | Who has it |
+| --- | --- | --- |
+| **Today** | What's next on your calendar and what needs you | Everyone |
+| **Calendar** | Your calendars (see Calendar) | Everyone, when the club uses the calendar |
+| **Messages** | Your inbox, what you've sent and your chat groups, with the number of unread messages on the tab | Everyone who gets messages (not guests), when the club uses messages |
+| **Team** | Your squads and teams, and the work of looking after them | Athletes, coaches, managers and physios |
+| **Family** | Your children, with the number of changes since you last looked on the tab | Parents and guardians |
+| **Club** | Running the club, in areas, with the number of things waiting for you on the tab | Committee members and admins |
+| **Me** | Your own things, safety and your account | Everyone |
+
+Team, Family and Club share the fourth place in the row. If you have more than one, such as a
+coach who is also a parent, the tab opens the one for your main role, and a switch at its top
+(such as **Team** and **Family**) swaps between them. The app remembers the one you used last.
+
+- **Raise a concern** is at the top right of every tab, for anyone signed in (see Raising a
+  concern).
+- Opening something from a tab, such as a message, an event or an injury, covers the tabs until
+  you go back.
+- Pull down on any tab and most lists to refresh them.
+- People with one job to do have one screen and no tabs: someone waiting to join, an athlete
+  under 18 waiting for a parent or guardian, a temporary helper, and someone whose only role is
+  Studio. That screen has **Raise a concern** and the Sign out, Switch club and Delete account
+  links at its foot, with Your details for everyone but the athlete under 18.
+
+[Screen: An athlete's Today: the next event, one thing that needs them, and later this week, with the tabs along the bottom]
+[Screen: A coach's Team tab: Check-ins, Attendance and Injuries as tiles that lead with their number, Surveys, then their team and its people]
+[Screen: An athlete's Me tab: Your details, Daily check-in, My attendance, Injuries and Your tasks]
+
+#### Today
+
+Today is where the app opens. It answers two questions: what's next, and what needs you. From
+the top:
+
+- **The club's logo, the date and Raise a concern.**
+- **Hi, and your name**, with your roles and any titles under it (see Your preferred
+  name).
+- **Anything that can't wait.** A notice when one of your roles is paused or about to pause, with
+  **Add your card**; **Confirm who you are**, with your 6-digit code, for a parent or guardian not
+  yet verified; and, for the people who handle concerns, the **Safeguarding** panel: the concerns
+  register's three counts, then every piece of safeguarding work that is waiting, most pressing
+  first (a new concern, a concern with nothing recorded for too long, a request to read messages,
+  a block in a chat group, athletes flagged again and again, a child's training load). It shows
+  counts and references only, never what a concern says. Tap its heading for the register, or a
+  line for that piece of work. With nothing waiting it says so in one line. This work isn't
+  repeated under **Needs you** (see The concerns register).
+- **Next up**: the next event on your calendars that hasn't finished, with when it is (Now, Today,
+  Tonight, Tomorrow, or its day), its start time, name and place. Tap it to open the event. With
+  nothing ahead it says "Nothing on the calendar yet." It shows when the club uses the calendar.
+  Under it are the one or two things you're most likely to do about that session: **Can't make
+  it** for an athlete, **(your child's name) can't make it** for a parent or guardian, and, on the
+  day, **Take attendance** for its coaches and managers. They're the same shortcuts as on the
+  session's page (see A session's page), which also has its plan and check-ins.
+  Events on at the same time, or starting the moment it finishes, are listed with it under the
+  card, marked **Same time** or **Straight after**, so two sessions at once or a game straight
+  after warm-up show together. An all-day event on that day is listed there too, marked **All
+  day**, under the session rather than in its place. Up to three events show here; any more move
+  to the list below.
+- **Needs you**: your to-do list, with how many things are on it. These are things you need to
+  do, such as your daily check-in, the code of conduct to accept, an
+  award vote, integrity training due, goals to set or reflect on for a game, an injury past its
+  expected return date, an injury a coach, manager or physio logged for you or your child, a KPI review to confirm or, for coaches, physios and the committee, an
+  injury clearance to sign off, and, for coaches and managers, new or changed absences to review.
+  Tap an item to go straight to it: a to-do about a member opens that member's page at the job
+  (see Admins). Each item disappears once it's done. When there's nothing,
+  it says "You're set for today. Nothing needs you right now." Your own personal
+  tasks are in the same list, marked **Personal**.
+  Anything overdue has a **red circle with !**, a red **Overdue** label and a red bar down its
+  left edge, and moves to the top of the list. Anything due today or in the next 3 days has an
+  **amber triangle with !**, an amber **Due soon** label and an amber bar, and comes next. This
+  covers every to-do with a due date: your own tasks, integrity training, KPI reviews you write, game
+  goals (due on game day) and an injury past its expected return date. For admins, Working With
+  Children Checks work the same way (see Admins).
+  A list of six or more with warnings in it is split in two: **Now**, for anything urgent, overdue
+  or due soon, and **When you can**, for the rest.
+  A new concern is more urgent than anything else: for the Child Safety Officer, the Complaints
+  Manager and admins, **Look at N new concerns** has the red circle, a red **Urgent** label and the
+  red bar, and always sits at the very top, above anything overdue (see The concerns
+  register).
+- **+ Add a task** and **Your tasks**, under the list (see Your own tasks).
+- **Later this week**: up to four more events from the next 7 days. It's called **Later today**
+  when they're all on today (the club's day, in its time zone). When the week has nothing
+  else, **Coming up** shows the next two instead. Tap **Full calendar** to see them all.
+
+[Screen: An athlete's Today with Can't make it under Next up]
+[Screen: A coach's Today on the day of training, with Take attendance under Next up]
+[Screen: A parent's Today with a Can't make it shortcut for each child under Next up]
+[Screen: An athlete's Today with Tuesday training under Next up, and a strength session at the same time and a squad meeting straight after listed with it]
+
+While a selection round is running, **Selection assessments** (for the round's panel),
+**Selection audits** (for a committee member an admin has made its auditor) or **Selection** (for
+an athlete in the round and their parents) also sits on Today, just above Needs you.
+
+#### Team, Family and Club
+
+Each holds the cards for that part of what you do. A number in the club's colour on a card means
+something new or waiting for you. Under a card's name, one short line says where things stand,
+such as "9 of 12 checked in today" or "At 11 of 12 sessions in 4 weeks". A line in bold with a
+**!** in a circle beside it needs you, and a green tick means done. Neither uses the club's
+colour, which is kept for buttons, links and the tab you're on, so what needs you looks the same
+in every club and is never mistaken for a link.
+
+The same goes for the lists and pages a card opens. A line in bold with the **!** in a circle is
+something to sort out or look at, such as "Waiting for your sign-off" on an injury, "Stood down"
+under a member's name, a concern nobody has picked up yet or an athlete flagged at check-in. A
+green tick, or green words such as **Present**, means done or fine. Anything else is plain.
+
+- **Team**, for coaches, managers and physios, starts with up to three tiles that lead with the
+  number that matters: **Check-ins** ("10/12 checked in today", and how many are flagged),
+  **Attendance** ("88% at sessions in 4 weeks", and any new or changed absences) and **Injuries**
+  ("2 current injuries", and how many are waiting for you). A coach has them in that order, a
+  physio has Injuries first, and a manager has Attendance first. Each tile opens the screen its
+  card always opened, and only shows a number you could already see there: a manager's tiles say
+  what they open, because managers take attendance and log injuries but don't see the records.
+  At large text sizes the tiles stack one under another. Then come **Session plans**, **Surveys**
+  (to send one and see results) and **Season KPIs** (for the people they set them for), and while
+  you're on a selection round's panel, **Selection assessments**, which is on Today as well.
+- **Team** ends with **My squads and teams** (**My teams** in a club without squads). If you're
+  in more than one, tap its name to switch; when you're in a squad and a team the names say which
+  is which, such as "20 & Under · Team" and "20 & Under · Squad". Under the name is a short list of
+  what you can do there, each one tap away: a team's game goals for its athletes
+  and coaches, **Medical and emergency details** for its coaches, managers and physios, and
+  **Choose captains** for its coaches. Then comes everyone in it, once: athletes first, then
+  coaches, managers and physios, each with their position
+  (see Squads and teams). There is no second page to open. For athletes this is the whole tab, with **Session
+  plans** above it once a coach has shared one, and **Surveys** for captains to send a poll.
+- **Family** starts with one card for each of your children. The card says where things stand
+  for that child (consent, a current injury, medical details to add or check, changes since you
+  last looked) and opens the child's own page, which has **Attendance**, **Game goals**,
+  **Check-ins**, **Injuries**, **Consent**, **Medical and emergency**, **What's changed** and
+  **Who has viewed their records** for that child, always in that order. Under the children come
+  **Injuries**, plus **Session plans**, **Season KPIs** and **Selection** when there's something
+  in them, then **My squads and teams**, and **Add another child** at the end (see
+  Parents and guardians).
+- **Club** groups what you look after into up to five areas, each a row that names what's inside
+  and opens where it is when you tap it (tap again to close it):
+  **People** (**Check-ins** (the club's averages), **Attendance**, **Injuries** and **Surveys**),
+  **Safety and conduct** (**Concerns**, for the people who handle them, and **Integrity
+  training**), **Season** (**Session plans** once one is shared with you, **Season KPIs**,
+  **Selection assessments** while you're on a round's panel and **Selection audits** while you
+  audit one) and **Reports and registers**
+  (**Reports**, for committee members with a current check, and **Registers**). Admins have more
+  in each area, and a fifth, **Club setup** (see The Club tab for admins).
+  An area shows only what you have: one with a single thing in it shows that thing in its place,
+  and if you have five things or fewer they're simply listed, with no areas. A number on an
+  area's row counts what's waiting for you inside it, and whatever is waiting shows under the row
+  without opening it; the **Club** tab's button carries the total. Committee members and admins
+  see **My squads and teams** only when they're in a squad or team, for example as a coach too,
+  and then it's in their Team tab.
+
+#### Me
+
+Me holds your own things, whatever your role:
+
+- **Your name and roles**, then **Your details** (see Your preferred name).
+- **Your own cards**: **Daily check-in**, **My attendance** and **Injuries** for athletes,
+  **Surveys** when you have one to answer or have answered one, **Awards** while an award vote is
+  open to you, your own **Integrity training** and **Season KPIs**, and **Selection** while your
+  squad or team is in a selection round.
+- **Your tasks** (see Your own tasks).
+- **Safety**: **Raise a concern**, then the club's safeguarding contacts and the helplines.
+- **Help**: the user guide for each of your roles and, if you're 18 or over, **Ask an AI
+  assistant** (see The user guides).
+- **Account**: **My account** (how you sign in, and deleting your account), then **Switch club**
+  and **Sign out**.
+
+Someone with no fourth tab, such as a guest, finds **My squads and teams** here too.
+
+[Screen: The end of the Me tab: Ask an AI assistant at the end of Help, then My account, Switch club and Sign out under Account]
+
+### The user guides
+
+There's a user guide for each role: athletes, parents and guardians, coaches, managers,
+physios, statisticians, committee members, admins, temporary helpers and guests. Each has getting
+started, what everyone can do, that role's own part and the child-safety parts written for that
+role.
+
+- **Where**: under **Help** in the **Me** tab there's a card for each role you hold, such as
+  **Guide for coaches**. A coach who is also a parent has two. If your roles are paused, the cards
+  are still for the roles you hold. A guest has the **Guide for guests**.
+- **Opening one**: tap the card. The guide opens in your phone's browser as a page made for
+  reading on a phone: the text is at your phone's own reading size, each topic is folded under its
+  heading until you tap it, **Search this guide** finds the topics that mention a word, and a
+  screen opens full size when you tap it. It needs the internet.
+- **To print or keep**: at the foot of the page, **Print version (PDF)** opens the same guide as
+  a PDF, laid out for paper, which you can save or print.
+- **Ask an AI assistant**: if you're 18 or over, Help also has **Ask an AI assistant**. Tap **Get
+  the AI-ready guide for (your role)** to open the AI-ready version: the guide's words as plain
+  text, with each screen replaced by a line saying what it shows. Give that to an AI assistant you
+  use (save or share it from your browser, or copy it in), and ask it how to do something in the
+  app. It has made-up people only; keep real names and details out of your questions, and check
+  an answer against the app. The same link is at the foot of the guide's page as **AI-ready
+  version**. Members under 18 aren't shown this.
+- **Your club's own guide**: where the club has guides in its own name and colours, those are the
+  ones you get. Otherwise you get the FirstPass HQ ones, which use a made-up club.
+- **Always the latest**: the guides are replaced when new ones are made, so the card always opens
+  the current guide. The foot of the page, and the PDF's cover, say which build of the app it
+  describes (see Which version you have).
+- **With no tabs**: a temporary helper, and an athlete under 18 who is approved but waiting for a
+  parent or guardian, have a **User guide** link at the foot of their one screen.
+- **On the web**: every guide is also listed at **firstpass-hq.expo.app/guides**, for anyone, with
+  no sign-in.
+
+Every person in the guides is made up, and opening one tells nobody at the club: the app sends
+nothing about you with it, and records nothing.
+
+[Screen: Help in the Me tab for a coach who is also a parent: a guide for each of their roles, then Ask an AI assistant with the AI-ready version of each]
+
+### Using HQ on a tablet
+
+HQ runs on iPads and Android tablets as a full tablet app, so a coach can take attendance or
+look over a squad on a bigger screen at training. Everything works the same as on a phone; screens
+just use the extra room so there's less scrolling:
+
+- **The tabs** run down the left side instead of along the bottom.
+- **Upright**, Today is one column, as on a phone, and the cards in Team, Family, Club and Me sit
+  two a row.
+- **On its side**, Today puts Next up and the rest of the week on the left and Needs you on the
+  right, and the cards in Team, Family, Club and Me sit three a row.
+- **Lists of cards** sit two or three a row: a squad or team's people and its games, and, on an
+  upright tablet, injuries, past attendance sessions and athletes' attendance.
+- **On its side, a list keeps its place and what you tap opens beside it**: a message beside
+  **Messages**, a member's page beside **Members**, an injury beside **Injuries**, a concern beside
+  the concerns register and a session's register beside **Attendance**. See A list with what you
+  open beside it, below.
+- **Taking attendance**, the register shows two or three athletes a row, each with Present and
+  Absent, so a whole squad fits on the screen.
+- **Forms and messages** stay a comfortable reading width in the middle of the screen.
+
+The layout follows the window, not the device: turn the tablet and it changes straight away. On an
+iPad sharing the screen with another app, a narrow window gets the phone layout. Phones always stay
+upright.
+
+[Screen: A manager's Today on an iPad on its side: the tabs down the left, Next up and Later this week in one column and Needs you in the other]
+[Screen: A coach's Team tab on an upright iPad: the tabs down the left, the three tiles in a row, then their team and its people]
+
+#### A list with what you open beside it
+
+On a tablet on its side (and on the biggest iPad upright), five lists stay on the left while what
+you tap opens on the right, so you can work down a list without going back and forth:
+
+| List | What opens beside it |
+| --- | --- |
+| **Messages** (Inbox, Archived and Sent) | The message |
+| **Members**, and the people a member to-do is about (admins) | The member's page, with its tabs |
+| **Injuries** | The injury, with its history and its buttons |
+| The **concerns register** | The concern |
+| **Attendance**, under **Sessions** | The session's register |
+
+- **Nothing is open until you tap.** The right side says "Choose a message to read it here" (or a
+  member, an injury, a concern or a session). So nothing is marked as read, no record view is
+  noted and nothing shows on a tablet at the court that nobody asked to see.
+- **What opens is the same screen as on a phone**, with the same buttons, shown to the same
+  people. Its name is above it, and the card you tapped is marked in the list with the club's
+  colour down its edge.
+- **The list keeps up.** Open a message and its dot goes; record a step on a concern, save a
+  register or add an injury update and the list shows it straight away, with the item still open.
+- **Finishing closes it.** Saving a member's page, archiving a message or marking it unread closes
+  the right side and leaves you in the list, ready for the next one. The cross at the top right
+  closes it without doing anything else.
+- **Everything else opens on its own screen**, as on a phone: a chat group, an athlete's attendance
+  record, a new message, a new injury, the concerns report.
+
+A member to-do about one person, such as **Add a date of birth for 1 athlete**, opens that person
+beside the list straight away, because that is what you tapped. On an upright tablet or a phone,
+or in a narrow window, the list is the whole screen and each item opens on its own screen.
+
+[Screen: Messages on an iPad on its side: the tabs down the left, the inbox in the middle with the open message marked, and the message on the right with Archive, Mark as unread and Report this message]
+[Screen: Members on an iPad on its side: the list on the left with one member marked, and their page on the right on Overview, with Needs attention and Save changes]
+
+### Your own tasks
+
+You can add your own tasks to your to-do list, such as "Wash my training kit" or "Book a physio
+follow-up". They sit under what the club needs from you, marked **Personal**, soonest due first.
+A task that's overdue or due within 3 days gets the red or amber warning and moves up the list
+with the club's items (see Today).
+
+- **Add one**: tap **+ Add a task** under your to-do list on Today and say what it is. To give
+  it a due date, tap a day in the week (the arrows move a week at a time); leave it for no due
+  date, or tap **Remove due date** to take one off. Then tap **Add task**.
+- **Tick it off**: tap the circle next to it. It leaves your list, and **Undo** puts it back if
+  you tapped by mistake.
+- **Change it or mark it done**: tap the task, change it and tap **Save**, or tap **Mark as done**
+  when you've finished it. The note under the button says it: marking it done there deletes the
+  task, so it won't come back.
+- **See them all**: tap **Your tasks**, on Today or in the Me tab, for everything still to do and the last 30 you ticked off.
+  Tap a ticked-off task's circle to put it back on your list, or **Delete done tasks** (then
+  **Delete them**) to clear them. **Add a task** is at the top of this screen too.
+
+Only you can see your tasks. Your coaches, parents or guardians, the committee and the club's
+admins can't, and a task can't be shared, assigned or sent to anyone. Members under 18 can add
+tasks too, with the same privacy. You can have up to 100 tasks still to do. They're kept until you
+mark them done from the task, clear your done tasks, or delete your account.
+
+[Screen: To-do list with an overdue task in red at the top, tasks due soon in amber, then club items and other tasks]
+[Screen: Adding a personal task with a due date]
+[Screen: Your tasks: to do and done]
+[Screen: Changing a personal task, with Mark as done and the note that marking it done deletes it]
+
+### Your preferred name
+
+Today greets you by name. To be called something else, such as a nickname, tap **Your
+details** in the **Me** tab, enter your **Preferred name** and tap **Save**. Leave it
+blank to go back to your full name. Admins still see your full name, with your preferred name on
+your member page, and can search for you by either.
+
+Committee members and admins also see a **Title** field, for a position such as President,
+Secretary or Treasurer. It shows under your name with your role, like "Committee · President".
+Nobody else can set a title.
+
+Coaches and managers get a title from the app instead, shown on **Your details** and under your
+name, like "Coach · Head Coach, Open A" or "Manager · Manager, 17 & Under". It names the teams you
+coach or manage. Until you're in a team, it names your squad. If you coach more than one team, it
+lists them all, like "Assistant Coach, Open A and Open". Only an admin can change whether you're a
+head or assistant coach.
+
+Other titles show on their own line under your roles on Today, so a statistician who is
+the club's Child Safety Officer sees "Statistician" and, beneath it, "Child Safety Officer":
+
+- **Captaincy**: "Club Captain", "Captain, Open A" or "Vice Captain, 20 & Under", for the current
+  season's teams you play in. It goes when the season is archived or you move teams.
+- **Safeguarding posts**: "Child Safety Officer", "Complaints Manager" or "WWC Registration
+  Officer", when an admin names you in **Club > Safety and conduct > Safeguarding**. A post you hold but
+  can't act in right now (your check has lapsed, or you're stood down) isn't shown. An admin
+  acting in a post nobody named can act in sees it with "(acting)", such as "Child Safety Officer
+  (acting)".
+
+Titles come from what admins and coaches set, so there's nothing to fill in.
+
+[Screen: Today for a statistician with Child Safety Officer and WWC Registration Officer under their role, and the Safeguarding panel at the top]
+
+[Screen: Your details: preferred name, title and the notification switches]
+[Screen: Your details for a coach: the title the app sets from their teams]
+
+### To-do notifications
+
+On an installed app, your phone gets a notification when something new appears on your
+to-do list, such as a clearance to sign off, a survey to answer, an award vote opening, training
+to complete or, for athletes, the day's check-in. Tap the notification to go straight to it. The
+first time, your phone asks whether the app may send notifications: tap **Allow**.
+
+- Notifications aren't sent between 8 pm and 7 am, club time. Anything still on your list at 7 am arrives
+  then, with several to-dos in one notification.
+- Each to-do is sent once. Daily items, such as the check-in, come once a day while they're
+  still to do; admins' child-safety and records follow-ups come once a month. A new concern or
+  a newly reported absence sends again even if the earlier one is still on your list.
+- Your own personal tasks stay on Today and aren't sent.
+- A session plan shared with you for the first time sends its own notification (see Session
+  plans from your coaches). It keeps the same quiet hours: a
+  plan shared between 8 pm and 7 am is there to read straight away, and its notification arrives
+  at 7 am, with several plans in one notification.
+- Notifications can show on a locked phone, so they never include injury details or reviewers'
+  notes. Open the app to see those.
+- If you belong to more than one club, tapping a notification opens the club it came from.
+
+To stop them, tap **Your details** in the **Me** tab and turn off **To-do
+notifications**. It saves straight away and only changes your own notifications. If your phone is
+blocking notifications from the app, Your details says so and **Open phone settings** takes you
+there to allow them.
+
+### Message and chat group notifications
+
+On an installed app, your phone also gets a notification when a message comes to you in
+Messages and, if your club uses chat groups, when someone posts in one
+of your groups. Tap it to open the message or the group.
+
+- It says who the message is from, or which group the post is in and who posted it, and never
+  what it says, because notifications can show on a locked phone. A message with a question to
+  answer says so.
+- A parent or guardian is told about their copy of a message sent to their child, naming the
+  child, the same as the copy in their inbox.
+- The same quiet hours apply: nothing between 8 pm and 7 am club time. A message sent then is in
+  Messages straight away, and its notification arrives at 7 am.
+- Several new messages come as one notification, such as "3 new messages, from Casey Coach and
+  Alex Admin".
+- You aren't told about a message you've already opened or archived, a post a coach hid, a post
+  by someone you blocked, or a group you've hidden. You're never told about your own messages.
+- If you're under 18, your squad's and team's group posts reach you, and their notifications,
+  only once a verified parent or guardian is linked, as in the app.
+
+In **Your details**, **Messages** and **Chat group posts** turn each kind off on their own,
+separately from to-dos. **Chat group posts** shows only while your club uses chat groups. Guests
+and temporary helpers get no messages or chat group posts, so they have only **To-do
+notifications**.
+
+### Messages
+
+Messages from your coaches, managers, captains, the committee and the club arrive in
+**Messages**. Each message shows who sent it, with their initials in a circle (letters only: nobody
+has a picture, and the circle doesn't open anything), who it went to, when, and its first two
+lines. Unread messages have a dot in the club's colour and their sender in bold, and the
+**Messages** tab shows how many are new. Opening a message marks it as read, and the
+sender can see that you've read it.
+
+**Inbox**, **Archived** and, if you send messages, **Sent** sit in a bar at the top, with the
+number of unread messages beside **Inbox**. Under the bar:
+
+- **Search messages** finds a message by who sent it, who it went to or any words in it. It looks
+  through the box you're in (Inbox, Sent, Archived or Groups) and only sifts your own messages:
+  nothing you type there is sent anywhere. **Clear search** brings everything back.
+- **The unread count** (such as **2 unread**) is a filter: tap it to see only unread messages, and
+  again to see them all. **1 to answer** does the same for messages with a question you haven't
+  answered. When nothing is waiting it says **All read** with a green tick.
+- **Mark all read** clears every dot at once. The senders still see those
+  messages as not read, because you didn't open them.
+- A longer inbox is headed by day: **Today**, **Yesterday**, **Earlier this week** and
+  **Earlier**.
+- The list shows your latest 100 messages; **Show older messages** at the end brings the next 100.
+
+Under an open message, **Mark as unread** puts it back in your inbox with its dot, to
+come back to later. The sender still sees that you read it.
+
+To tidy your inbox,
+swipe a message to the left to archive it (or open it and tap **Archive**). It moves to
+**Archived**, loses its dot, and **Undo** appears for a moment in case you didn't mean it. In
+**Archived**, swipe a message to the left (or open it and tap **Move to inbox**) to bring it back.
+Archiving only moves your own copy: the sender doesn't see it as read, and nobody else's copy
+changes, so a parent's copy of a message to their child stays in the parent's inbox. Messages can't
+be deleted, and messages you sent can't be archived. A question in an archived message can still
+be answered. Screen readers offer **Archive** and **Move to inbox** from each message's actions.
+
+On a tablet on its side, a message opens beside the list and nothing is marked as read until you
+tap it (see Using HQ on a tablet). Chat groups open on their own screen.
+
+**Report this message** on any message raises a concern
+about it, and the concern keeps a copy of the message (see Raising a concern).
+
+Some messages ask a question, such as "Extra session Friday?", with answers to pick from, such as
+**Yes**, **No** and **Not sure**. The inbox says **Question: tap to answer** in bold with a **!**
+in a circle, and **Question: answered** with a green tick once you have. Open the message and
+tap one answer. You answer once and can't change it, and there's nothing to type. Whoever sent it
+and the squad or team's coaches and managers see what you picked; other members never do.
+If the sender shares the totals, you see how many picked each answer, never who. If you're under 18,
+a parent or guardian can answer for you, and the message then says who answered.
+
+Who a message went to is shown under the sender's name, for example "To Mixed Open Squad",
+"To Physios" or "To Everyone in the club". Messages from **Club safeguarding** tell a family about a change, such
+as a parent or guardian linked to or unlinked from a child.
+
+Guests and temporary helpers don't get messages. Physios get messages sent to the Physio role and to the squads and teams
+they're in, and messages sent to everyone in the club only when an admin turns that on.
+
+If the club removes old records, the text of a message older than the club's keep period for
+messages (a longer one when a child sent or received it) is replaced with "This message was removed after the club's keep period." Who sent it, who it went to
+and who read it stay (see Record keeping).
+
+Only the people a message went to and its sender can read it. Admins can't read messages they
+didn't send or get. If a concern needs it, the Child Safety Officer or Complaints Manager can ask an
+admin to let them read one person's messages for 24 hours (see Reading a member's messages for a
+concern). Nobody is told when that happens.
+
+[Screen: Messages inbox: Inbox with its unread count and Archived in a bar, Search messages, the unread filter and Mark all read, and messages under Today and Yesterday with each sender's initials]
+[Screen: The inbox searched for a word, showing the one message that has it]
+[Screen: An empty inbox, saying what will arrive there]
+[Screen: The Archived box, with a message swiped back to the inbox]
+[Screen: An open message with the sender's initials, and Archive and Mark as unread side by side under it]
+
+### Chat groups
+
+When an admin switches on **Chat groups**, a **Groups** box sits beside Inbox, Sent and Archived in
+Messages, with the number of unread posts. Each group lists its latest post, with its own unread
+count beside it, and **Search groups** finds one by its name or latest post. A group works like a
+messaging app: it opens at the newest post and marks its posts read, your own posts sit on the
+right and everyone else's on the left with their name (once for a run of posts from the same
+person), each day's posts sit under the day (**Today**, **Yesterday** or the date), and the box to
+write in stays at the bottom. Scroll up for older posts; they load as you go, back to **Start of the group**. New posts
+show while you have the group open. Type in **Write a message** and tap **Post**: everyone in the
+group sees it. Tap a post to open it on its own, where **Report this message** raises a concern
+about it and, for your own posts, you see who has read it (the count also shows under the post).
+
+You're put in groups automatically:
+
+- **Coaches and managers** of each squad and team you coach or manage.
+- **Coaches and captains** of each team you coach, captain or vice captain.
+- **Coaches and physios** of each squad and team you coach or look after as its physio, with every
+  **Head Physio**. It shows once the squad or team has a physio, or the club has a Head Physio.
+- **All managers**, for everyone managing a current squad or team.
+
+Admins can set up other groups too, such as a selectors' group or one for a squad's athletes. You
+come and go with your squads and teams: when you join one, you see what's posted from then on, and
+when you leave, you keep what was posted while you were in it, read only. Coaches and managers are
+in their groups only while they hold a current check (or an exemption or application) and aren't
+stood down, as for their other messages.
+
+**Members under 18** post only in their own squad's or team's automatic groups, such as their
+team's coaches and captains, and only while one of its coaches is in the group. In groups an admin
+set up, they read only. Their parents or guardians get a copy of every post in their groups, their
+own posts included, in their inbox. Under 18s don't see the list of who else is in a group. A
+member under 18 with no verified parent or guardian linked has their groups hidden, and can't
+post, until one is. Posts still reach them meanwhile, and when a parent or guardian is linked they
+get a copy of every group post the child was sent or wrote, so nothing went unseen.
+
+**The group's coaches can hide a post**: swipe it left and tap **Hide**. It then disappears for
+everyone else in the group, and from the copies their parents got. Only the post's author, the
+group's coaches and the author's own parents still see it, greyed out with "Hidden by" and the
+coach's name. Swipe a hidden post and tap **Show** to put it back for everyone. Nothing is deleted:
+the text is kept like every message, for the Child Safety Officer or Complaints Manager if a concern
+needs it. In a group an admin set up, its coaches and admins can hide posts.
+
+**Blocking someone.** If you don't want to see someone's posts, open one of their posts and tap
+**Block** with their name, then **Block** again. Their posts then disappear from all your groups,
+with the last post and unread count. It only changes what you see: they aren't told, they still see
+your posts, everyone else still sees theirs, and nothing is deleted. Club messages from them still
+reach your Inbox. **Your club's admins, Child Safety Officer and Complaints Manager are told** that
+you blocked them, so someone can check you're OK; they see who blocked whom and in which group, never
+the posts. To unblock, open one of their posts and tap **Unblock**, or open **About this group ›
+Blocked people** and tap **Unblock** beside their name.
+
+- A member under 18 can block anyone, adults included.
+- An adult can't block a member under 18, because what a child writes must stay in front of the
+  adults in their group. If a child's posts worry you, ask the group's coach to hide the post, or
+  raise a concern.
+- Blocking never hides a parent's or guardian's copy of a post to or from their child: parents
+  always see everything in their child's groups.
+- If someone is bothering you, report the post too (**Report this message**), so the Child Safety
+  Officer can look into it.
+
+**Reacting to a post.** If your club has switched on **Reactions**, press and hold a post to pick
+one of seven reactions: 👍 👎 ❤️ 😂 😮 👏 🔥, and first, your club's own reaction if it has one
+(such as a lightning bolt). The heart is the coloured heart (💛, 💙, 💚 and so on) nearest your
+club's colour, or ❤️ if none is close or the club hasn't set one. The count shows under the post, with yours outlined; tap a
+count to add that reaction, or tap yours again to take it away. You have one reaction per post, so
+picking another swaps it. There are no written replies. Open a post on its own to see who reacted.
+Reactions never send a notification or count as unread, and there are none on a post a coach hid.
+
+- **Groups with a member under 18 in them have no reactions** unless your club chooses otherwise:
+  **About this group** then says "Reactions are off in this group because a member under 18 is in
+  it." Parents and guardians don't count as under 18.
+- Where a club lets reactions into groups with under 18s, a member under 18 reacts only where they
+  can post (their own squad's or team's groups while a coach is in them). They see the counts and
+  their own reaction, never who else reacted. Their parents or guardians see the child's reaction
+  when they open their copy of the post. In groups an admin set up, under 18s see the counts but
+  can't react.
+- Blocking someone hides their reactions from you too, but never from a parent's copy.
+
+**About this group** at the top lists who is in it (not for members under 18) and holds **Hide
+this group**, which moves it to **Hidden groups** at the end of the list. When you can react it
+also says **To react to a post, press and hold it.**
+
+[Screen: Reactions under posts in a chat group, with the reactions open on a post]
+New posts still reach you, already marked read, and nobody sees that you hid it; your read receipt
+is only set when you open the group. **Show in my groups** brings it back.
+
+Posts are messages: they can't be deleted, they're kept for the club's keep period for messages,
+and the Child Safety Officer or Complaints Manager can read them under an approved request, like
+any other message. They don't show in your Inbox or Sent, and **Mark all read** in the Inbox
+leaves them alone.
+
+[Screen: The Groups box in Messages, with unread counts beside the groups and Hidden groups]
+[Screen: A coaches and captains group opened at its newest posts, with a post the coach hid greyed out and the box to write in at the bottom]
+[Screen: A coach swiping a post left to show Hide]
+[Screen: A group post opened on its own, with Block asking once more and saying who is told]
+[Screen: Blocked people, with Unblock beside each name]
+
+### Surveys
+
+The committee and admins send surveys to everyone, a role, or a squad or team. Coaches and
+managers send surveys and quick polls to their own squads and teams, and captains and vice captains
+send polls to their own team, for example to find a night everyone is free. A survey you need
+to answer shows in your to-do list until you answer it or it closes, and the **Surveys** card in
+the **Me** tab counts how many are waiting.
+
+[Screen: Today with a survey to answer under Needs you]
+
+Each survey says at the top how your answers are kept:
+
+- **Anonymous**: nobody can see who gave which answers, not whoever sent it and not admins. The app
+  records only that you've answered, so you aren't reminded again, and never which answers were
+  yours. Once sent, even you can't see them again.
+- **Named**: your name goes with your answers, and you can read them back after you send them.
+- **Name optional**: you choose **Give my name** or **Don't give my name** before you send.
+
+Answer each question and tap **Send answers**. Questions marked (optional) can be skipped. You
+can't change your answers once they're sent, and you can answer each survey once. The survey says
+who sees answers, and it's never other members:
+
+- a survey from the committee or an admin: whoever sent it, the committee and admins;
+- a survey from a coach or manager: whoever sent it, plus admins for anything longer than a quick
+  poll or with a written answer, and the committee too if the coach shared it;
+- a poll from a captain: the captain who sent it and the team's coaches and managers.
+
+A survey marked **Everyone must answer** says so at the top and in your to-do list. A coach,
+manager or captain can also share a poll's totals with the squad or team. Then everyone it went to,
+and their parents or guardians, sees **Results for the team** on the survey once results show: how
+many picked each choice and the average rating. It never shows names, written answers or who has
+answered.
+
+[Screen: Results for the team on a coach's poll]
+
+Athletes under 18 see a reminder on anonymous and name-optional surveys: nobody can reply to
+something written without a name, so if something is worrying them they should tell a coach or
+parent, or use **Raise a concern**.
+
+[Screen: Answering an anonymous survey] [Screen: After sending anonymous answers]
+
+Guests and temporary helpers don't get surveys. Physios get surveys sent to the Physio role and to
+the squads and teams they're in, and surveys sent to everyone only when Physios get club messages
+is on.
+
+### Calendar
+
+The calendar shows the club's calendars, which an admin keeps in Outlook or in the app, and, when
+the club switches them on, the events your coaches and managers add for your squads and teams (see
+Events your coaches and managers add). Each calendar is shared on a need to
+know basis: you see the ones an admin has shared with everyone in the club, with one of your roles
+(such as **Physios** or **Guests**), with a safeguarding post you hold (such as **Child Safety
+Officers**), or with one of your squads or teams. Admins see every calendar. A role whose check
+has lapsed or that is paused doesn't count, and nor does a post you can't act in.
+
+- **List** shows a week strip and the events after it, grouped by day. Use the arrows to move
+  between weeks, and **Load more** at the bottom to see further ahead. The list starts today, or at
+  the week you move to.
+- **Month** shows a month grid with that month's events below it. Dots under a day are events,
+  coloured by calendar. Tap a day to see only its events, and tap it again (or **Show all of** the
+  month) to see the whole month. Days from the months either side are greyed out.
+- Switching from **Month** to **List** keeps the month you were looking at: the list starts at the
+  1st of that month (or today, for this month).
+- You can look back 12 months (to the start of that month) and ahead 12 months. The arrow fades
+  out when you reach either end.
+- The chips (**All**, **Club**, and each of your squads and teams and every other calendar
+  shared with you, by name, with something on in that period) filter which calendars are shown.
+  **Club** is the calendars shared with everyone.
+
+Your teams' matches from PlayHQ appear in the calendar too, for example "Mixed Open A v Rockets"
+with the venue and court. A match with no time yet, which includes most byes, shows as an all-day
+event. Match times follow PlayHQ, so a changed time shows once an admin refreshes the fixtures.
+
+Tap an event to see when and where it is. Tap the location to open it in maps, or **Copy** to copy
+the address.
+
+#### Events your coaches and managers add
+
+When the club switches on **Squad and team events**, a squad's or team's coaches and managers add
+its events in the app: training, games, meetings, social events and anything else. They sit in the
+calendar beside everything else, in that squad's or team's colour, with its name under the time,
+and they work like any other session: **Next up** on Today, **Can't make it**, **Take attendance**
+and session plans (see A session's page).
+
+- **Who sees them**: everyone in that squad or team, which is its athletes, their parents and
+  guardians, its coaches, managers and physios, plus admins. Nobody else in the club does. An event
+  marked for coaches and managers only, such as a selection meeting, is seen by that squad's or
+  team's coaches and managers and admins alone.
+- **A cancelled event stays on the calendar**, crossed out and marked **Cancelled**, so you can
+  see it's off instead of wondering where it went. Its page says who cancelled it. A cancelled
+  event has no **Can't make it** or **Take attendance**, and isn't offered as **Next up**.
+- The event's page shows any note your coach wrote, and who added it.
+- You only read these events: there's nothing to answer or reply to.
+
+Each squad and team has its own colour, which the app chooses. Colours an admin picked for the
+club's calendars are kept for those calendars, so a team never looks like the club calendar. A
+squad and a team can share a colour, because a squad's work ends as its teams start.
+
+#### Calendars kept in the app
+
+A club calendar is kept in one place: either in Outlook, where the app shows what Outlook has, or
+in the app, where admins add its events. You don't need to know which: both look the same in your
+calendar, and you see a calendar only if an admin shares it with you. An event on a calendar kept
+in the app can be cancelled like a squad's or team's: it stays, crossed out and marked
+**Cancelled**. Coaches, managers and committee members can suggest an event for one (see
+Suggesting an event for a club calendar); a suggestion
+isn't on anyone's calendar until an admin adds it.
+
+**A calendar on your phone.** For a calendar shown to everyone in the club, an admin may send you
+a phone link in a message. Add it to your phone's calendar app as a subscribed calendar (on an
+iPhone, **Settings > Apps > Calendar > Calendar Accounts > Add Account > Other > Add Subscribed
+Calendar**; in Google Calendar on a computer, **Other calendars > + > From URL**) and the club's
+events show beside your own, each with its name, time and place. Your phone only reads them and
+checks for changes on its own timetable, often a few hours and up to a day for Google Calendar, so
+the app is always the most up to date. Keep the link to yourself: anyone who has it sees those
+events without signing in. If it stops working, the admin has reset it or turned it off.
+
+[Screen: A coach's calendar with Add an event, their team's events in the team's colour, a cancelled event crossed out and a club event in the club's colour]
+[Screen: A training session a coach added, as an athlete sees it: when and where, Can't make it, the coach's note and who added it]
+[Screen: A cancelled event: the name crossed out and Cancelled by Cam Roberts]
+
+[Screen: Calendar list view]
+[Screen: Calendar month view]
+[Screen: Event details]
+
+#### A session's page
+
+Under when and where it is, a training session, game or club event shows what you can do about
+it. You see only what applies to you, so most members see one or two cards and some see none:
+
+| Card | Who sees it | What it does |
+| --- | --- | --- |
+| **Can't make it** | Athletes in the session's squad or team, until the session ends. For a session on a calendar shared with everyone in the club or with **Athletes**, every athlete. | Opens **Report an absence** with the session's day already chosen (see Your attendance and absences). |
+| **(Your child's name) can't make it** | Parents and guardians, one card for each child, when you're in the session's squad or team, or the session is on a calendar shared with everyone or with **Athletes**. | The same, for that child (see Your child's attendance). |
+| **Take attendance** | The squad's or team's coaches and managers, and admins, on the day of the session and for 7 days after. For a session on a calendar shared with everyone or with **Athletes** and no squad or team of its own, everyone who takes attendance. | Opens the register with the squad or team (or **Whole club**) chosen and the session's name filled in (see Taking attendance). |
+| **Session plan** | Anyone who can already read a plan written for that squad or team on that day: the coach who wrote it and everyone it's shared with. | Opens the plan. |
+| **Add a session plan** | The squad's or team's coaches, and admins, while there's no plan for it that they can read. | Starts a plan with the squad or team, name, day, times and place filled in from the session (see Session plans). |
+| **Check-ins** | The squad's or team's coaches, on the day. | Says how many athletes have checked in today and how many are flagged, and opens that squad's or team's check-ins (see Athletes' check-ins). |
+
+The cards are shortcuts and nothing more: each opens a screen you could already reach from your
+tabs, and that screen's own rules decide what you see and can save. So a card never shows you
+anything new, and a card is missing while the club has its feature switched off (Attendance,
+Session plans or Daily check-ins). **Can't make it** and **Take attendance** are also under
+**Next up** on Today. An event on a calendar shared only with other roles or a safeguarding
+post, such as a committee meeting, isn't a session athletes attend, so it has no cards.
+
+[Screen: A training session as an athlete sees it: when and where, then Can't make it and the session plan shared with them]
+[Screen: The same session as its coach sees it: Take attendance, the session plan and today's check-ins]
+[Screen: The same session as a parent sees it: one Can't make it card for each child, and the session plan]
+[Screen: Matches from PlayHQ in the calendar]
+[Screen: A physio's calendar with the calendar shared with physios and statisticians]
+
+### Squads and teams
+
+**My squads and teams** in the **Team** tab shows everyone in your squad or team, with their
+position: Head Coach, Assistant Coach, Manager, Physio, Athlete, Final team athlete or Training
+partner. Athletes come first, then the coaches, managers and physios, and a line above the list
+counts them, such as "12 athletes · 3 staff". Captains, vice captains and club captains are
+marked next to their position. If you're in more than one squad or team, tap a name at the top to
+switch. When you're in a squad and a team, each name says which it is ("20 & Under · Team",
+"20 & Under · Squad") unless the name already does ("20 & Under Squad"), and your team comes
+first. A line under the names says your own place in
+the one you've chosen, such as "Team · Final team athlete". It is names and positions only:
+there are no photos and no profile pages, and tapping a name does nothing (a team's coach opens
+an athlete's game goals that way).
+
+The squad or team's coaches and physios, who already see its athletes' injuries, also see a
+status beside an athlete with a current injury: **Injured**, **Clearance asked for**, or
+**Clearance to review** when it is waiting for them. Tapping that athlete opens the injury, and a
+line above the list says how many have one. Athletes, parents and managers never see a status
+beside a name, not even their own.
+
+Above the people is a short list of what you can do in that squad or team, and each row opens
+its screen in one tap: a team's game goals for its athletes and coaches when Game
+goals is switched on, **Medical and emergency details** for its coaches, managers and physios,
+and **Choose captains** for a team's coaches. You only see the rows that are yours. Everything is
+on this one screen: there is no separate page for a squad or team to open.
+In a club without squads the list is called **My teams**.
+
+[Screen: An athlete's Team tab: the switch between their team and squad, My game goals and Played games, and everyone in the team by name and position]
+
+### Club awards
+
+If the club has turned on awards, when it runs an award vote that includes you, it appears in your to-do list and on the
+**Awards** card once voting opens. An admin can set a day for voting to open; until then you don't
+see the award at all, and the app won't take a vote for it. Who can vote depends on the award: for example, every member votes for Volunteer
+of the year, and athletes vote for their own team's Players' player. When an award has a winner for
+each squad or team, you only see and vote for members of your own squad or team, even if it is open to
+every member; committee members and admins vote in every squad's and team's part of such an award when it names them. Club-wide awards are open to everyone, or to the roles the club chose. Parents and
+guardians, physios, statisticians, guests and temporary helpers don't vote, because they needn't be
+club members. Someone with one of those roles who is also an athlete, coach, manager, committee
+member or admin votes in that role.
+
+1. Tap the vote. It shows the award, what to think about, and when voting closes.
+2. Tap who you're voting for. For a 3-2-1 vote, tap three people in order: first place gets 3
+   votes, second 2 and third 1. Tap someone again to take them off.
+3. Tap **Vote**.
+
+You can't vote for yourself. You can change your vote until it closes: open it again, change your
+picks and tap **Change my vote**. Votes are secret. Nobody, admins included, can see who you voted
+for, and only admins see the results.
+
+Match awards, such as a coach's MVP, open for voting when each match starts and stay open for
+the time the club set for that award (two days unless the club changed it), never past the
+award's closing date. If the award has a day voting opens, only matches from that day on get a
+vote. Each vote shows when it closes.
+
+[Screen: Award votes open to you]
+[Screen: A 3-2-1 vote]
+
+### Integrity training
+
+If the club has turned on integrity training, each season it lists the integrity training its members must complete, such as Sports
+Integrity Australia's Safeguarding in Sport or anti-doping courses, with a due date. Training is
+set for roles (for example athletes and coaches), across the whole club or only some squads and
+teams, so junior and senior athletes can have different courses.
+
+Training you still need to complete shows in your to-do list on Today with its due date, and on the
+**Integrity training** card. If you have more than two courses outstanding, the to-do list shows
+them as one item with the soonest due date that says whose they are, such as "Complete 3
+integrity training courses for you and Jordan"; open it to see each course. To complete it:
+
+1. Tap **Open the course** and do the course on the provider's website. Download or photograph
+   the certificate of completion at the end.
+2. In the app, tap the to-do item or **Add a certificate** on the Integrity training screen.
+3. Under **Certificate achieved**, tick each course the certificate shows you completed (or, for a
+   parent uploading for their child, that the child completed). If one
+   PDF holds several certificates or badges, tick them all and attach it once: each ticked course
+   is checked with that file.
+4. Choose the day you completed it, attach the certificate (a PDF or photo, up to 10 MB), add a
+   note if you like and tap **Send for checking**.
+
+The training then shows **Waiting to be checked** until a committee member or admin approves it
+(**✓ Approved**). If they send it back, you'll see their note and the to-do comes back so you can
+upload a new certificate. Certificates can't be removed once they're sent, so the club keeps a
+record. Overdue training says **Overdue since** its due date.
+
+[Screen: Integrity training in an athlete's to-do list]
+[Screen: An athlete's integrity training]
+[Screen: One certificate ticked for three courses]
+
+### The code of conduct
+
+If the club asks members to accept its code of conduct in the app, every member accepts it once a
+season. Clubs that already have members sign it another way, such as in their PlayHQ registration,
+can leave this off. When it's on, your to-do list says **Accept the code of conduct** until you have. Open it, tap **Read the code of conduct**,
+then tap **I agree** to accept the words shown:
+
+> I've read the club's code of conduct and I'll follow it at training, at games and online.
+
+The club keeps your name, the date, the words and the policy version as its record, and keeps it
+if you later delete your account. Each season's
+acceptance is listed under **Accepted** on the same screen. When the club starts a new season, the
+to-do comes back.
+
+Athletes under 18 with a parent or guardian linked don't accept it themselves: a verified parent or
+guardian goes through it with them and accepts it for them (see The code of conduct for your
+child). Until an admin has verified one of their parents or
+guardians, nobody can accept it for them: the athlete's code of conduct screen and the admin's
+list both say **Waiting for verification**. Guests aren't asked, and temporary helpers accept it
+when they join.
+
+[Screen: Accepting the code of conduct, with last season's acceptance below]
+
+### Season KPIs
+
+When the club turns on **Season KPIs**, coaches, managers and athletes can be given measures of
+what they're working to achieve by the end of the season. They're different from game goals, which
+are about one game. Each belongs to one person in one squad or team for that season.
+
+**A development plan for assistant coaches.** Season KPIs are how a head coach works with each
+assistant coach on their coaching development: the head coach sets their KPIs or OKRs for the
+season, they record progress, and the two talk through each review. The committee and admins see
+every assistant coach's plan, its progress and its reviews, can add to it, and admins can save them
+all as a PDF for the board.
+
+- **Who sets them.** The committee and admins set them for the coaches and managers of any squad
+  or team. A head coach sets them for the assistant coaches of their squad or team. The coaches of a
+  squad or team set them for its athletes.
+- **KPI or OKR.** Whoever sets one chooses each time. A **KPI** is one measure with a target, such as
+  "Squad attendance of 85%". An **OKR** is an objective, such as "Become a reliable goal shooter",
+  with up to 5 **key results** that show it's been achieved. Each measure is either **a number**
+  with a target and an optional unit and starting point (marked **Lower is better** for something
+  like turnovers), or **done or not done**. A person can have up to 10 KPIs and OKRs in a squad or
+  team.
+- **Progress.** The person and whoever can set their KPIs both record where each measure is up to
+  during the season: a number, or **Mark as done**. A bar shows how close it is to the target, and
+  the last update shows who made it and when.
+- **Results.** At the end of the season, whoever sets the KPIs records each one's **Result**:
+  **Met**, **Partly met** or **Not met**, with an optional note. The person can't record their own
+  result.
+- **Reviews.** An admin sets the season's review dates, such as a mid-season and an
+  end-of-season review (see Season KPI reviews). From a week before each
+  date, whoever set a person's KPIs has **Write …'s KPI review** on their to-do list until they
+  write it. Each reviewer writes their own note (a head coach and the committee can both review an
+  assistant coach), and the person sees every note. The person then has **Confirm your KPI review was
+  done** on theirs, and taps **Confirm this review was done** once they've talked it through. If a
+  note is changed afterwards, they confirm that one again. The person can also add **Your own view** at each review; whoever sets their KPIs
+  can remove it if it shouldn't be there.
+- **Past seasons.** When an admin archives a season, its KPIs, results and reviews stay, under
+  **Past seasons**, and can be read but not changed. KPIs don't carry over to the next season.
+
+Open **Season KPIs**: it's in **Me** for your own, in **Team** for the people you set them for, in
+**Family** for your children's and in **Club** for the committee. **Yours** lists your own KPIs in each squad or team you're
+in; below are the people you set KPIs for, by squad or team, with how many results and reviews are
+in.
+
+Who sees them: an athlete's KPIs are seen by the athlete, their coaches, their parents or
+guardians if they're under 18, and admins. Teammates never see each other's, and the committee
+doesn't see athletes'. A coach's or manager's KPIs are seen by them, the committee and admins, and
+an assistant coach's by their head coach too. Athletes and parents never see coaches' or
+managers'.
+
+[Screen: Season KPIs: your own, and the athletes and assistant coaches you set them for]
+[Screen: An athlete's OKR with progress towards each key result]
+[Screen: A KPI review waiting for the athlete to confirm it was done]
+
+### Raising a concern
+
+**Raise a concern** is at the top of every tab, under **Safety** in the **Me** tab, and on the one
+screen people see before they're approved. It's for anyone signed in: athletes, parents,
+coaches, guests and people still waiting for approval. Use it for anything that worries you about a
+child or about how someone at the club behaves. You don't need to be sure. The same link is on the
+daily check-in screen, on every injury and, as **Report this message**, on every message, so the
+concern notes where it came from. When you report a message, the screen shows the message you're
+reporting, and the concern keeps its own copy of it: what it said, who sent it and when. The people
+who look into it can read the message even if it's later removed under the club's keep periods.
+Only a message you received or sent can be reported this way.
+
+The screen starts with who to talk to: the club's **Child Safety Officer** and **Complaints
+Manager** (every one, if the club has named more than one), the sport's governing body if the club has added it, and services anyone can call
+(Police on 000, Kids Helpline and the Safe Sport Hotline). Tap a number to call it.
+
+Then say what happened, and optionally who it's about. Under **Who is it about?** start typing a
+name and tap a coach, manager, physio, committee member, admin or temporary helper to add them: they
+appear straight away in the box under the search, with a ✕ to take them off. You can name up to 10
+people. The list never shows athletes or parents, so nobody can browse the club's children here;
+describe anyone else under **Anyone else, in your words**. Then say when it happened and whether a
+child's safety is involved. Choose **Show my name** or
+**Don't show my name**. If you hide your name, the people who look into it won't see who you are,
+so they can't ask you more; the app still keeps it with your account so you can follow it. If you
+show your name, say whether they can contact you and how. Tap **Send to the club**.
+
+The Child Safety Officers, the Complaints Managers and admins see it straight away, but nobody
+you named ever does, even if they're one of them. Your list shows the names you gave, never names
+added later by the people looking into it. **Concerns you've raised** on the same screen
+shows each one, its reference (such as C-0007) and where it's up to: Received, Referred, Being
+looked into or Closed. Quote the reference if you talk to the club about it.
+
+[Screen: Raise a concern: who to call first]
+[Screen: The concern form: what happened, two people named under the search, anyone else in your words, and when]
+[Screen: Reporting a message: the message is shown on the form and a copy is kept]
+
+### Deleting your account
+
+**My account**, under **Account** in the **Me** tab, shows the Apple or Google account you sign in
+with and your club. **Delete my account** sits on its own at the bottom of it, in red, so it can't
+be tapped by mistake for **Switch club** or **Sign out**. It opens the **Delete account** screen,
+which permanently deletes your account at the club you're in: your profile, your squad and team places, guardian links, your personal tasks and your
+messages inbox. Messages you sent to a group stay with the people who received them. Tap
+**Delete my account**, then **Delete my account permanently** to confirm. If you signed in with
+Apple and you're on an iPhone or iPad, Apple asks you to confirm once more with Face ID, Touch ID or your passcode; that also stops
+the app using your Apple sign-in (your Apple Account itself isn't changed). Apple's permission is
+for the whole app, so if you belong to another club in FirstPass HQ, your account there stays and
+Apple just asks you to agree again next time you sign in there. Cancelling Apple's sheet keeps
+your account. If Apple can't be reached, your account is still deleted. If the club then can't
+delete your account (see below), your Apple sign-in still works: Apple just asks you to agree again
+next time. If you sign in again
+later, you'll need to ask to join again. Now and then the club has to keep an account for a legal
+matter; then the app says it can't be deleted at the moment and asks you to contact a club admin.
+
+The club keeps your injury records after you leave, where only the committee and admins can see
+them, for its keep period for injuries (7 years unless the club chose 3, 5 or 10), counted from
+when you leave, and then deletes them. Nothing is deleted while the club has **Remove old records**
+switched off. Clearance documents may go sooner, after the club's keep period for injury documents. It also keeps, under your name, your code of conduct acceptances,
+any concerns you raised (unless you hid your name) and, if you coach or manage, your season KPIs
+and their reviews. If you're a parent or guardian and the only verified one linked to a child
+under 18, the screen tells you that your child's app locks again until another parent or guardian
+is linked: they see only a new link code to share, and every admin is told. For a child who doesn't
+use the app, the screen names them instead and says that nobody can act for them until the club
+links another parent or guardian. Deleting your account doesn't
+change your PlayHQ registration or club membership, or your account at any other club in
+FirstPass HQ.
+
+[Screen: My account: the account you sign in with and your club, then Delete my account in red at the bottom] [Screen: Delete account screen]
+
+## 3. Committee
+
+Committee members oversee the club's athletes without seeing anyone's private check-in answers.
+Like coaches, they need a current Working With Children Check, recorded by an admin, unless an
+admin exempts them with a reason. A committee member who also coaches, manages or is a physio
+can't be exempted. If a check an admin recorded expires, or was recorded without an expiry date,
+the committee role pauses until the renewed one is recorded. Add the renewed card from **Today**
+for an admin to check (see Sending in your own check); the
+card about the committee checks date has **Add your card** too.
+
+Committee members approved without a check, whether before checks were needed or by an admin
+who hasn't recorded their card yet, keep their role without one until the club's **committee checks date**, set under Safeguarding as **Committee checks required from** (90
+days after the rule started, unless an admin brought it forward). Until then **Today**
+says when the role will pause, and admins' to-do list already counts them as missing a check. From
+that day, a committee member with no check and no exemption has their committee role paused until
+an admin records a check or exempts them.
+
+When you ask to join, choose **Committee**; no squad, team or card number is asked for. Add your
+title later under **Your details** (such as President, Secretary or Treasurer), or an admin adds
+it on your member page. **Today** lists every role you hold under your name, then your title, then
+any coach or manager title, such as "Coach, Committee · President · Head Coach, Open A". While the
+committee role is paused it reads "Committee (paused)" without the title (the title is
+kept), and the Messages, Check-ins, Injuries, Attendance, Season KPIs, certificate-checking and
+Reports cards, the committee calendar and club-wide messaging go until an admin records a check or an
+exemption. The code of conduct, your own integrity training, award votes, personal tasks and
+**Raise a concern** stay.
+
+[Screen: A committee member's Today saying when they need a check]
+
+Any committee member with a current check (or a volunteer exemption, not an exemption with a
+reason) can be named by an admin as the club's Child Safety Officer, Complaints Manager or WWC
+Registration Officer. If you're the Child Safety Officer or Complaints Manager, **Today** leads with
+the **Safeguarding** panel and your **Club** tab, if you have one, has **Concerns** (see The
+concerns register), with red, orange and
+green counts for new, in progress and recently closed concerns: the register, each
+concern's notes and steps (**Referred to** the governing body or Police, **Being looked into**,
+**Closed** with a note), and **Export the register as a PDF**. A concern about a child shows the
+child's verified parents and guardians, with their email. A concern about you is never shown
+to you. Whichever post you hold shows as a title under your roles on **Today**. While nobody
+named in a post can act, the club's admins act in it, shown as "(acting)" (see Acting in an empty
+post). The Child Safety Officer also has **Wellbeing flags** (see Wellbeing
+flags). If your check lapses, Concerns, wellbeing flags and their to-dos go
+until a renewed check is recorded.
+
+Your **Club** tab groups what you look after into areas (see Team, Family and
+Club): **People** holds **Check-ins**, **Attendance**, **Injuries** and
+**Surveys**; **Integrity training** and **Reports** follow, each inside its own area once there's
+more than one thing in it (**Reports and registers** when the club uses the registers). Tap an
+area to open it where it is. With five things or fewer, the tab simply lists them. The search and
+the areas for running the club are for admins only.
+
+[Screen: A committee member's Today with nothing waiting]
+[Screen: A committee member's Club tab with four things, listed as they are: Check-ins, Attendance, Injuries and Surveys]
+
+### Messages to the club
+
+Committee members can send a message to everyone in the club (every member except guests,
+temporary helpers and, unless the club turns on **Physios get club messages**, physios). Open
+**Messages**, tap **New message**, write it (up to 4,000 characters) and tap **Send**. Guardians
+of athletes under 18 get a copy, and **Sent** shows who has read it. Only admins can message a
+single role, such as all coaches. A committee member who also coaches or manages a squad or team,
+or captains a team, can choose **A squad or team** to message it instead.
+
+[Screen: New message from a committee member]
+
+### Surveys for the club
+
+Committee members and admins make surveys and read their results. Coaches' and managers' quick
+polls and captains' polls stay with the team, so they don't show here. Admins also see every
+coach or manager survey that's longer than 5 questions or has a written answer, and the committee
+sees the ones a coach shares with them. Open **Surveys** from the
+**Club** tab and tap **New survey**.
+
+1. Give it a title, and an introduction if you like.
+2. Choose how answers are kept: **Anonymous**, **Named** or **Name optional**. This can't be
+   changed once it's sent.
+3. Choose who gets it: **Everyone**, **A role** (such as all coaches or all guardians) or **A
+   squad or team**. Parents and guardians of athletes under 18 get a copy of their child's survey,
+   but only the child answers.
+4. Choose the day it opens and the day it closes. It closes at the end of that day.
+5. For a **Named** survey, choose when results show: **From 3 answers**, once **20%**, **50%** or
+   **80%** have answered, or **Everyone must answer**. For an anonymous or name-optional survey,
+   choose **Optional** or **Everyone must answer** under **Answering**. Results always show when
+   it closes.
+6. Add questions. Each is **One choice**, **Several choices**, **Rating** (1 to 5 or 1 to 10) or
+   **Written answer**, and can be **Must answer** or **Can skip**. Up to 30 questions.
+7. Tap **Send survey**. Questions can't be changed once it's sent, so everyone answers the same
+   survey.
+
+[Screen: Making a new survey] [Screen: Choosing when a named survey's results show] [Screen: Adding questions to a survey]
+
+**Club surveys** lists the committee's and admins' surveys and the coach and manager surveys you
+can see, with who it went to, when it opens or closes, and how many have answered. Open one and tap
+**See results**. The person who made a survey, or an admin, can tap **Close it now** to stop more
+answers. While results are waiting, the results page shows how many have answered and a **Close
+now and see results** button, so a survey that won't reach its target, such as one everyone must
+answer, can be closed and its answers accepted as they are.
+
+[Screen: A poll everyone must answer, waiting for the rest]
+
+[Screen: The committee's list of surveys]
+
+Results show how many picked each choice or rating, the average rating, and every written answer.
+
+- **Named surveys** show each person's answers with their name once the survey reaches its target:
+  3 answers, the percentage you chose, or everyone when everyone must answer. Until then you see
+  how many have answered, the percentage, and who hasn't answered yet, so you can remind them.
+- **Anonymous and name-optional surveys** show results only once the survey has closed, or once
+  everyone has answered, **and** at least 3 people have answered. That way nobody can work out who said what by watching the results
+  change as each person answers, or by sending a survey to one or two people. Written answers are
+  listed in alphabetical order, not the order they came in, and you see how many have answered but
+  never who. In a name-optional survey, answers given with a name show it.
+
+[Screen: Results of an anonymous survey] [Screen: An anonymous survey's results waiting for it to close] [Screen: Results of a named survey]
+
+When you open results that name an athlete under 18, the app records it in that child's record
+views, which their parents or guardians can see. Opening an anonymous survey's results is never
+recorded against anyone, because nothing in it says who answered.
+
+Once results show, two buttons at the bottom download them:
+
+- **Download PDF summary**: the title, who it went to and when, how many answered, each question's
+  counts and percentages, average ratings, every written answer, and for a named survey who hasn't
+  answered.
+- **Download spreadsheet**: an Excel file with a **Summary** tab, an **All answers** tab with one
+  row for each set of answers, a tab for each question, and for a named survey a **Not answered
+  yet** tab. Anonymous answers have no names or times, and are listed in order of their answers,
+  not the order they came in. Answers given with a name show it.
+
+[Screen: Download buttons under a survey's results]
+
+On a phone, each opens the share sheet so you can save or send the file. Files with members' names
+leave the app, so keep them safe and delete them when you're done. Every download that names an
+athlete under 18 is recorded in their record views, even straight after you viewed the results.
+
+### Check-in averages
+
+**Check-ins** shows average scores for each squad, and for each team once its squad phase is
+complete, plus how many checked in and how many are flagged. **Trends** graphs the
+averages for one group or the whole club, each day averaging that day and the two before it.
+Scores only show once at least 3 athletes in a group have checked in (over the three days, in
+Trends), and the overview never says who checked in, so the scores can't point to one person.
+Athletes under 18 count only once a parent or guardian has given consent for their check-ins.
+Individual answers are only for the athlete, their guardians and their coaches.
+
+[Screen: Committee check-in overview]
+[Screen: Whole-club check-in trends]
+
+### Accepting clearances
+
+Your club may choose which committee members see injuries, under **Injuries are seen by** in
+Safeguarding settings (see Safeguarding contacts). If it has and you
+aren't one of them, you have no **Injuries** card or screen, no clearance to-dos, and can't accept,
+send back or share a clearance. Everything below is for committee members who see injuries, which is
+the whole committee unless the club has chosen.
+
+The committee sees every athlete's injuries, except an athlete under 18 whose parents haven't yet
+given consent for injuries (admins can see those, but nobody can endorse or accept a clearance
+until a parent gives consent). An under 18's injuries, and accepting or sending back their
+clearances, are only for committee members cleared to work with children: a current Working With
+Children Check, or a parent volunteer exemption. A committee member with any other exemption, or
+with no check yet before the club's **Committee checks required from** date, sees adults' injuries
+only. Admins see every injury, unless their own check has been missing or expired for over 30
+days (see Approving members): then they see adults' injuries only. Athletes who have left the club stay listed under **Including
+cleared** for 12 months. When a coach or physio endorses a clearance, it appears under **Waiting
+for your sign-off** and in the to-do list of every committee member who sees injuries and every admin, except the person
+who endorsed it and the athlete's own parents or guardians. The to-do turns amber **Important**
+once a clearance has waited 3 days since its last update, and red **Urgent** after 7 (the club can
+change both under Concern clocks and escalation). Open it, check
+the proof, then:
+
+- **Accept clearance** clears the athlete to train and play, or
+- **Send back** with a note.
+
+**Getting cleared to play** on the injury shows which of the four steps are done and who acts
+next; it says **Your turn** when the clearance is waiting for you.
+
+The committee can also send back a request that no coach or physio has looked at yet, and a
+committee member may send back a request about their own child (only accepting needs someone
+else). Nobody can send back an under 18's clearance before a parent or guardian has given consent
+for injuries. Tap **View**
+on a document to read it in the app (see Viewing proof documents).
+While a clearance is waiting for the committee, every committee member or admin who could accept
+it also gets **Share**, to save its documents to the club's records, such as OneDrive (on the web,
+Share opens the document in a new tab). Share disappears once it's accepted or sent back, and
+nobody else can save or share documents. Every share is recorded and shown to the athlete, their
+parents or guardians and admins.
+
+[Screen: Committee injuries list]
+[Screen: A clearance waiting for the committee: Your turn on Accepted by the committee, with Accept clearance, Send back and the proof to View or Share]
+
+### Checking training certificates
+
+When someone uploads an integrity training certificate, every committee member and admin who can
+check it gets a **Check training certificates** to-do (if the club uses Integrity training). Open **Integrity training** › **Check certificates** to see
+each one with the member, the course, the day they completed it and who uploaded it. Tap the
+📎 file to read the certificate in the app, then:
+
+- **Approve** marks that training complete for the member, or
+- **Send back** with a note saying what to fix, such as a cut-off name. The member sees the note
+  and uploads a new certificate.
+
+Nobody checks their own certificate or their own child's; those wait for someone else.
+
+**Everyone's progress** lists one season's training (with season chips once there are two), with
+how many members are approved and how many certificates are waiting. Open one to see every member
+who must complete it, filter to **Still to do**, **Waiting** or **Approved**, and **Export CSV**
+for Sports Integrity Australia or the club's records.
+
+[Screen: A committee member's Today with certificates to check]
+[Screen: Certificates waiting to be checked]
+[Screen: Sending a certificate back with a note]
+[Screen: Everyone's progress on each course]
+[Screen: Who has completed Safeguarding in Sport]
+
+### Attendance
+
+Committee members can take attendance for any whole squad or the whole club (or any team, in a
+club without squads), and see every session, every athlete's attendance and everyone's reported
+absences under **Away in the next 4 weeks** (see Taking attendance). You
+can change a whole-club session anyone took, or a session you took yourself, but not another
+person's squad session. Reviewing new absences stays with the group's coaches and managers.
+
+[Screen: Taking whole-club attendance]
+
+### Season KPIs for coaches and managers
+
+If the club uses Season KPIs, the committee sets the KPIs and OKRs for every squad
+and team's coaches and managers. Open **Season KPIs** in the **Club** tab: each squad or team lists
+its coaches and managers. Tap one to add a KPI or OKR, follow their progress, write their reviews
+and record the results, the same way coaches do for athletes (see Setting season
+KPIs); never for yourself. That includes each assistant coach's development
+plan set by their head coach: you see its KPIs, progress and reviews, and can add to, change or
+remove them. A to-do such as **Write Alex's KPI review** comes for each person whose KPIs you set.
+Your review note is separate from the head coach's; the person sees both.
+You don't see athletes' KPIs. Admins can save every coach's and
+manager's KPIs as a PDF for the board (see Reports).
+
+[Screen: Season KPIs for a squad's coaches and manager]
+
+### Reports for the committee
+
+A committee member with a current check, a check application in force or a volunteer exemption has
+**Reports** in the **Club** tab. It opens the same reports admins use (see Reports), to
+read and save as PDFs for a committee or board meeting:
+
+- **Working With Children Checks**, with exemptions, check applications (never the receipts),
+  Screening Unit notices and stand-downs
+- **Medical details checks** (who has checked, never the details themselves)
+- **Integrity training**, **Attendance** and **Award results**, when those features are on
+
+They're read only: nothing in them changes a member, a check or a setting, and admins still make
+every change. **Under 18s and their guardians**, **Injuries**, **Session plans** and **Season KPIs**
+stay with admins. The reports name children and hold adults' dates of birth and
+card numbers, so a committee member exempted with a reason (such as a treasurer who never works
+with children), one still to get a check before the committee checks date, and one whose role is
+paused or stood down sees no Reports card. The reports give names, not email addresses.
+
+[Screen: A committee member's Club tab with more in it: People, then Integrity training and the Reports card]
+[Screen: Reports for a committee member with a current check]
+
+### The registers
+
+If the club turns on the policy and conflict registers, committee members have **Registers** in
+the **Club** tab. **Policies** lists each club policy with its owner, version and next review date,
+soonest first, marked **Overdue for review** or **Review due within 30 days**, with **Open** for
+its link. **Conflicts of interest** shows this season's declarations from the committee and
+coaches: who declared a conflict and what it is, who declared none, and who still has to declare.
+Earlier seasons are kept and chosen at the top. Both are read only for the committee; admins make
+the changes (see Policy and conflict registers). Like coaches,
+you declare your own conflicts of interest each season from your to-do list (see Declaring
+conflicts of interest). A paused committee member has no
+Registers card.
+
+[Screen: The registers: policies and conflicts of interest]
+[Screen: The policy register with review dates]
+[Screen: This season's conflict-of-interest register]
+
+### Reviewing a policy you own
+
+An admin can make any adult club official (a committee member, coach, manager, physio,
+statistician or admin) the **owner** of a policy. Thirty days before its review date, the owner
+gets a to-do, **Review the** (policy's name), which turns amber in the last three days and red once
+it's overdue. Read the policy, update it if needed, then tap the to-do (or **Record a review** on
+the policy), check the version and link, choose when it's next reviewed (a year ahead is
+suggested) and tap **Record review**. The register shows when and by whom it was last reviewed,
+and the to-do goes.
+
+[Screen: Recording a policy review]
+
+### Committee calendar
+
+Calendars an admin shares with the **Committee** appear only for committee members (and anyone
+else the admin shared them with) and admins, with their own colour and filter in the calendar. A
+paused committee member doesn't see them.
+
+Where an admin keeps a calendar in the app and lets it take suggestions, **Suggest an event** in
+the **Calendar** tab sends one to the admins for a calendar you see, such as a committee meeting
+or a fundraiser. Only you and admins see it until an admin adds it (see
+Suggesting an event for a club calendar).
+
+### Auditing a selection round
+
+If the club uses selection assessments, an admin can make you the auditor of a selection round.
+**Selection audits** then shows on **Today** (and in **Club**, under Season): it names the round
+if you audit one, or counts them and opens the list. You can read everything in the rounds you
+audit and change nothing.
+
+1. Tap **Selection audits**, then the round.
+2. **Athletes** lists each athlete with how many observations and selectors they have, how many
+   summaries are signed, and whether feedback was shared. Tap an athlete to read their
+   **Picture**, every **Observation**, the signed **Summaries** with their signing history, and
+   **Feedback** once the head coach has shared it (a draft only shows that one exists), and
+   **Released**: which parts of the head coach's summary were released to the athlete, when, by
+   whom, when it was first read, and every release and taking back. Each signed summary shows the
+   selector's internal notes beside the criteria.
+3. **Report** builds the round's Selection audit report, including which criteria set and version
+   the round used, every change to the round, and its auditors, and **Panel** shows who has been on the
+   panel and auditing, with who added or removed each and when.
+
+You never see your own child's assessment: they aren't listed, and the round says how many are
+left out. Opening an under 18's assessment is recorded in their record views. You lose access as
+soon as an admin takes you off, or if your check lapses.
+
+[Screen: An auditor's round: athletes with their counts, and the read-only line]
+[Screen: An athlete's signed summaries, as the round's auditor reads them]
+
+## 4. Coaches
+
+### Sending in your own check
+
+When your role is paused because your check has expired or isn't recorded, the paused card on
+**Today** has **Add your card**, and your to-do list has **Add your Working With Children
+Check** in red. Both open **Your Working With Children Check**: enter the **Card number**, the
+**Expires** date (DD/MM/YYYY) and the **Name on the card** as it appears on the card, and tap
+**Send to a club admin**. The same goes for a committee member or statistician who needs a check,
+and when your card expires within 60 days you get **Add your renewed Working With Children
+Check** in amber, so you can send the new card before your role pauses.
+
+The card you send counts for nothing yet: your role stays paused. A club admin checks it with the
+Working with Children Screening Unit (online, or by sighting the card) and accepts it, and your
+role comes back straight away. **Today** shows the card you sent while it waits; tap
+**Change what you sent** to correct it. If the admin sends it back, for example because the Screening
+Unit shows a different expiry, you get a to-do, **Send your Working With Children Check again**,
+with their note. An expired card, or an expiry more than three years away, is refused.
+
+A guest can send in a card too, though they never need one (see Guests).
+
+Still waiting for your card? Show a club admin the receipt instead (see Checks applied
+for). If you never work with children, ask a club admin whether you can be
+exempted, with the reason (only committee members, admins and statisticians who hold no coach,
+manager or physio role can be). A stood-down member can't send a card in: the stand-down, not the
+card, is why their role is paused.
+
+[Screen: A paused coach entering their Working With Children Check card number, expiry and name on the card]
+[Screen: Today for a paused coach whose card is waiting for a club admin to check it]
+
+### Declaring conflicts of interest
+
+If the club uses the policy and conflict registers, each season
+every coach (and every committee member) declares any conflict of interest: anything that could
+affect, or look like it affects, a decision you make for the club, such as your child trialling
+for a team you coach or select. A to-do, **Declare any conflicts of interest**, stays on your list
+until you do, even if you have none. Tap it, choose **No conflicts of interest** or **A conflict
+to declare** (and say what it is and how it's managed), and tap **Declare**. You can change it
+during the season from the same screen. The committee and admins read what you declare; other
+coaches, athletes and parents don't. Declaring a conflict doesn't stop you coaching.
+
+[Screen: Declaring conflicts of interest for the season]
+
+If an admin makes you the owner of a club policy, you also get a to-do 30 days before its review
+date (see Reviewing a policy you own).
+
+### Checks applied for
+
+In WA you can start or keep doing child-related work while your Working With Children Check
+application, new or a renewal, is being assessed, as long as you have the receipt. That stops if
+you get a negative notice or an interim negative notice, if you're charged with or convicted of a
+Class 1 offence as an adult, or if you withdraw the application. Show a club admin the receipt and
+they record the application, and you get a to-do: **Confirm your Working With Children Check
+application**. It opens a declaration naming the application and the day you lodged it, which
+says none of those things applies and that you'll tell a club admin straight away if that
+changes, and when your card arrives. Tap **I agree** if it's true; if it isn't, don't agree and
+talk to a club admin. Your coach, manager, physio or committee role starts, or carries on, once
+you agree, and the club keeps the words you agreed to.
+
+It counts as your check until an admin records your card, which ends it. An admin confirms with
+the Screening Unit every 30 days that it's still being assessed; if nobody does for 90 days it
+lapses, your role pauses and **Today** says so. A notice from the Screening Unit stops it
+straight away.
+
+[Screen: The declaration a coach accepts for their lodged Working With Children Check application]
+
+## 5. Who can see what
+
+| Information             | Who can see it                                                                                                              |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Your profile and squads | You, the people in your squads and teams (names and positions only), and admins. Your name also shows to anyone choosing who a concern is about if you're a coach, manager, physio, committee member, admin or temporary helper, and on absences you report. The committee and admins see every athlete's name on the whole-club register, attendance histories and absences, every coach's and manager's name under Season KPIs, and the name of everyone who must complete a training course. |
+| Preferred name and title | You and admins; your preferred name then shows wherever your name does.                                                 |
+| Searching the club's members by name or email | Admins only: from the search at the top of their Club tab, and in the Members list. Nobody else can search the club's members, and the Club tab's search only looks through what is in the admin's own tab. |
+| To-do notifications     | Only you, on the phones you're signed in on. They name the to-do but never injury details or reviewers' notes. Your on/off choice is yours alone. |
+| Message and chat group notifications | Only you, on the phones you're signed in on, and for a child's messages their parents and guardians, about their own copies. They name the sender or the group, never what a message says. Your on/off choices are yours alone. |
+| Your own personal tasks | Only you. Not your parents or guardians, coaches, the committee or admins. They can't be shared or sent to anyone. |
+| The user guides         | Anyone: they're on the web, and every person in them is made up. Nobody at the club sees which guide you open, or that you opened one. |
+| Captains                | Club captains: every member. A team's captains: the people in it, and admins. Squads have none.                                     |
+| Pilot features and pilot squads and teams | Admins only, in Club features. Members just see whether a feature is in their app. |
+| Date of birth, Working With Children Check and exemption | You and admins. Committee members with a current check also read them, for everyone who needs a check, in the Working With Children Checks report. Awards with an age limit use it to decide who can be voted for, without showing it. |
+| Date of birth given at Join, and a child's parent or guardian email | You and admins. Admins also see who recorded your checked date of birth and when. |
+| How a member was verified | You and admins: the method, and what the admin checked. |
+| Guardian link history   | Admins only: every link and unlink, by whom, when and the reason. The child's guardians, and the child from 13, get a message about each change, without the reason. |
+| A child's link code     | Only the child, in their own app. Nobody else can read it, admins included. It works once, for 7 days, and a new one stops the old one working. |
+| A request to add a child who won't use the app | The parent or guardian who made it, and admins. It's removed once the child is added or the request is turned down or withdrawn. |
+| Who entered a child's code | The parent or guardian who entered it, and admins. The child sees the names of parents and guardians who entered their code. |
+| Stand-downs             | Admins, and committee members with a current check in the Working With Children Checks report (read only). The member sees that their role is paused, not the reason. |
+| Screening Unit notices and card validations | Admins, and committee members with a current check in the Working With Children Checks report (read only). |
+| Cards members send in | The member (their own) and admins. A card counts only once an admin accepts it; the member sees an admin's note if it's sent back. |
+| Check applications, receipts and declarations | The member (their own application and declaration, not the receipt) and admins. Committee members with a current check read the applications in the Working With Children Checks report, never the receipts. Kept, with the receipt, if the member deletes their account. |
+| Volunteer exemptions and declarations | The volunteer (their own) and admins, and committee members with a current check in the Working With Children Checks report (read only). Kept under the member's name if they delete their account; the exemption ends that day. |
+| Temporary helpers' task, dates and policy acceptance | The volunteer and admins. Temporary helpers see nothing of the club's members, squads, calendar or messages. If a helper deletes their account, their policy acceptance and any exemption declaration are kept under their name; their task and dates go with the account. |
+| Concerns                | The Child Safety Officers, the Complaints Managers and admins, never anyone a concern is about when they were named from the list (a concern can name up to 10 people, and none of them sees it) (a concern that only describes someone in words is not hidden from anyone who handles concerns). Whoever raised it sees its status. A hidden name is never shown to them. The traffic-light counts on the Concerns card follow the same rule: counts only, and never a concern about the person looking. Someone a concern was escalated to by name sees that concern only, while it's open, and each look is kept with it. Escalation never reaches anyone the concern is about. |
+| Escalation chains and concern times | Admins set them. Each concern's **Escalation** steps are seen by those who handle it. To-dos and pushes about a late concern give its reference only. |
+| Requests to read a member's messages, and who read what | The person who asked, admins and the Child Safety Officers and Complaints Managers (including admins acting in an empty post, whose requests say "(acting)"), never the member whose messages were asked for or anyone the concern is about. Approval opens the messages to the person who asked only, for 24 hours. Every list and message opened is logged with the request, apart from the record views parents read. Never removed. |
+| A child's parents and guardians on a concern | The Child Safety Officers, the Complaints Managers and admins, on a concern naming that child under 18 (each child's, when it names several): verified parents and guardians only, with their email, never to anyone the concern is about. Each look is kept with the concern for those who handle it, not in the child's record views. |
+| Safeguarding contacts   | Everyone signed in, including guests and people waiting for approval.                                                       |
+| Committee checks date   | Everyone signed in. Only admins change it, and only to bring it forward; who changed it and when is kept. |
+| Messages                | The people they were sent to and the sender. Not admins, unless an admin approved the Child Safety Officer's or Complaints Manager's request to read one member's messages for a concern; then only the person who asked, read only, for 24 hours, with every message opened logged. Archiving moves only the member's own copy, and messages are never deleted by members. A stood-down member doesn't see the messages they sent, or the ones they got as a coach, manager, physio, committee member or admin. Guardians of athletes under 18 get a copy of every message sent to their athlete, and of every message their athlete sends as a captain. Guests don't get messages; physios get messages sent to the Physio role and to their squads and teams, and whole-club messages only if an admin turns that on. |
+| Chat group posts        | The people in the group when it was posted, and the parents and guardians of anyone under 18 in it (a copy naming the child). Admins don't read groups they aren't in; they see an admin's group's members and post count. Someone who joins later doesn't see earlier posts; someone who leaves keeps theirs, read only. A post a coach hid stays only with its author, the group's coaches and the author's parents, greyed out with who hid it; its text is kept like any message, for an approved message access request or a concern. Who is in a group: adults in it; under 18s don't see the list. |
+| Reactions in chat groups | Counts: everyone in the group who sees the post. Who reacted: adults in the group, on the post opened on its own; a member under 18 sees only their own. A parent or guardian sees their own child's reactions on their copy of the post. Not on a hidden post; none in a group with a member under 18 unless the club turns off **Leave out groups with under 18s**. A block hides the blocked member's reactions from the blocker, never from a parent. Kept with the post, and hidden (not deleted) when the club switches reactions off. |
+| Blocks in chat groups   | The member who blocked sees their own in Blocked people; the member blocked isn't told. Admins, the Child Safety Officers and the Complaints Managers see who blocked whom, when, in which group, any unblocking and the follow-up, never the posts, and never a block they're part of. Kept until either member's account is deleted. |
+| Read receipts           | The sender. A receipt means the member opened the message: **Mark all read**, **Mark as unread** and archiving change only the member's own inbox, never what the sender sees. A child who doesn't use the app shows as read once one of their parents has read their copy. |
+| Answers to a message's question | Who gave which answer, who answered for a child and when: the sender (a captain too) while not stood down, and the squad or team's coaches and managers. Each member sees their own answer; parents and guardians see their child's, who gave it and when. Other members see nothing, or only how many picked each answer if the sender shares the totals. Answers are kept with the message. |
+| Survey answers          | Whoever sent the survey. The committee and admins for their own surveys and ones a coach or manager shared with them. A coach or manager's survey to their own squad or team is seen by them while they still coach or manage it, by admins unless it's a quick poll (up to 5 questions with choices or ratings), and by the committee if they shared it. A captain's poll is seen by the captain while they're captain, and by the squad or team's coaches and managers. Named answers show the member's name; parents and guardians of an athlete under 18 also read their child's named answers. Anonymous answers, and name-optional answers given without a name, are kept with no name, no member and no time, so nobody can see who gave them, admins included; their results show only once the survey has closed, or everyone has answered, and at least 3 people have answered. Named results show once 3 people have answered, a club survey's chosen 20%, 50% or 80%, or everyone when everyone must answer; every survey's results show once it closes. Members never see each other's answers. Whoever sees the results can download them as a PDF or spreadsheet, except captains. |
+| Survey totals shared with a team | When a coach, manager or captain shares a poll's results with the squad or team: everyone it went to and their parents or guardians, once results show. Only how many picked each choice and average ratings: never names, written answers or who has answered. |
+| Who has answered a survey | Named surveys: whoever can see the results sees who hasn't answered yet. Anonymous and name-optional surveys: only how many have answered. Each member sees whether they've answered themselves. |
+| Daily check-in answers, notes and training sessions | The athlete, their guardians and their coaches. For an athlete under 18, their coaches only once a parent or guardian consents, and until then their check-ins count in no average. The committee, physios and admins see only group averages of check-in answers, hidden below 3 check-ins (over three days, in Trends), and nothing of training sessions; teammates see none. |
+| Training load flags (when turned on) | The athlete (their own flags, gently worded) and their coaches, who also see the numbers and each other's notes. For an athlete under 18, coaches only once a parent or guardian consents to check-ins. Parents and guardians see only that a coach talked with their child, when and what about, never the flags, numbers or note. The Child Safety Officer (or admins acting in the post) sees patterns for under 18s, not numbers or notes. The committee, managers, physios and admins see none. |
+| Wellbeing flags | Only the Child Safety Officer (or, while nobody named can act, admins acting in the post): for every athlete, selected or not, the day and lowest score of each check-in scoring 2 or less in the last 14 days, never the answers or notes. Under 18s only once a parent or guardian consents to check-ins. |
+| Injuries and documents  | For an athlete under 18 whose parents haven't given consent for injuries: only the athlete, their guardians and admins. Otherwise the athlete, their guardians, their coaches, the physios who look after them (the Head Physio and physios in their squad or team), the committee (or only the committee members the club chose under **Injuries are seen by**) and admins. For an athlete under 18, only committee members with a current Working With Children Check or a parent volunteer exemption, and admins unless their own check has been missing or expired for over 30 days. Managers don't see injuries, including ones they log. A coach, manager or physio who logs an injury sees it only as their role already allows. Whoever takes attendance (coaches, managers, the committee and admins) sees only that an athlete is **Injured** and their expected return date, whatever the consent. In the **Team** tab, a squad or team's coaches and physios see **Injured** or a clearance status beside the names of athletes whose injuries they can already see; nobody else sees a status beside a name. While a clearance waits for the committee, any committee member or admin who could accept it can share its documents; everyone else views them in the app. |
+| Medical and emergency details | The athlete; an under 18's verified parents and guardians, who keep them (an athlete 18 or over keeps their own); and the coaches, managers and physios of the athlete's current squads and teams (the Head Physio for every athlete), for an under 18 only once a parent or guardian has given consent for injuries and health information. Not admins or the committee. Each view by a coach, manager or physio is recorded, and the athlete 18 or over, or an under 18's parents and guardians, see who and when. Checked once a year by whoever keeps them; admins see who has checked and when, but not the details. Removed when nobody has checked them for the club's chosen time (Record keeping), and deleted with the athlete's account. |
+| Who opened injury documents | The athlete, their guardians and admins: every view and share, by whom, their role and when, and each photo consent. |
+| Who has viewed a child's records | For an athlete under 18: their verified parents or guardians (until the athlete turns 18) and admins. Lists every time someone other than the athlete or their guardians opened the athlete's injuries, injury documents, check-ins, game goals, season KPIs, named survey answers, selection assessment (and a selector's summary of them) or member record, and every time an admin built a selection audit report, or opened the list of signed summaries, for a round they are in. Opening a child's records is recorded whoever you are; nobody can switch it off or delete entries by hand, and old entries are removed only under the club's Record keeping settings. |
+| Selection assessments | Only the panel of the athlete's selection round, while each is approved, not stood down and holds a current check: every observation, its ratings and evidence. Each selector's summary of an athlete is theirs alone until they sign it; a selector sees the other selectors' signed summaries of that athlete only once their own is signed, and can then save the completed sheet as a PDF. The head coach of the squad or team, or an admin, can reopen a signed summary, and every reopening is kept. A panel member never sees or writes the assessment or summary of an athlete they are a parent or guardian of, or their own. Admins see the criteria sets and each set's history, the rounds, the panels and counts, and see who has signed which summaries and when, and build the Selection audit report (counts and dates, never a rating, evidence, recommendation or criterion) and the season's Selection register (counts, dates and the names of selectors and auditors; no athlete named); an admin reads an assessment or a summary only if they're on that panel. A round's auditors (committee members with a current check, chosen for that round by an admin and never on its panel) read everything in it, read only, never their own child's, and each opening of an under 18's is in their record views; admins still read no assessment unless they are on the panel. Other committee members, managers, physios and other coaches see nothing of them. An athlete in an open round, and the verified parents of one under 18, see the round's phase and round number, its criteria, the name of the criteria set it uses and the dates the club chooses to share, never an observation, a count or who is on the panel. Feedback is written by the head coach of the round's squad or team only (never for their own child) and is theirs alone while a draft; once shared it is read by the athlete, the verified parents and guardians of an athlete under 18, and the round's panel, in open and closed rounds, until the head coach takes it back. Nobody can reply to it. Admins see who was given feedback, when, by whom and whether it was read, never what it says. The head coach (never for their own child) can release chosen parts of their own signed summary of an athlete: the steps for the criteria groups they pick, strengths, development priorities, and, only if ticked, comments and recommendation; never an observation, evidence or another selector's summary. It is read by the athlete and the verified parents and guardians of one under 18, at the same moment, in open and closed rounds, until the head coach takes it back or reopens the summary. Nobody can reply to it. The panel and the round's auditors see what was released; admins see whose was released, when, which parts and whether it was read, never what it says. Each selector can keep internal notes beside the criteria in their summary: read by the selector, by the other selectors once they have signed their own, and by the round's auditors; never by admins (who see one count per round), the athlete or parents, never released and never in the PDF. The panel also sees the round's description, if an admin wrote one; athletes and parents don't. The panel also sees two attendance counts for each athlete (sessions held in the round and sessions marked at), never an absence or its reason, and each selector who can assess an athlete sees that athlete's own stats from recorded games played between the round's first and last day. |
+| Consents for a child    | The athlete, their parents or guardians and admins, with every consent given and withdrawn. Only a verified parent or guardian can give or withdraw one. FirstPass Studio sees only whether an athlete of a streamed game may be named with their own stats. |
+| Club policies           | Everyone signed in, including people asking to join.                                                                        |
+| App version and build   | Everyone, signed in or not: it's the app's own version, not anything about you or the club. |
+| Code of conduct acceptances | The member, their parents or guardians and admins: each season's acceptance, who accepted it, when, the words and the policy version. Kept under the member's name if they delete their account. |
+| Game goals and reflections | The athlete, their guardians and their coaches. Only the athlete and their coaches set goals, and only the athlete reflects; guardians just read them. The committee, managers, physios and admins don't see them. |
+| An athlete's own stats from a recorded game | The athlete's current coaches only, on the played game's goals page, once the recording is finished. Only that athlete's own figures: time on court and positions, shooting, feeds, gains, turnovers, rebounds and Net Points. Not the athlete, their parents or guardians, team mates, other parents, managers, physios, statisticians, the committee or admins. Nothing is shown when a team mate has the same name. The figures are worked out when the page opens and aren't stored with the goals. |
+| The list of recorded games | Admins only, under **Club > Season > Games**: each game's teams, round, status, who recorded it and how many events it holds. No stats and no athletes. |
+| Season KPIs, progress and reviews | An athlete's: the athlete, their coaches in that squad or team, their parents or guardians (read only, until 18) and admins (read only). Not teammates, the committee or physios. A coach's or manager's: them, the committee and admins, and an assistant coach's head coach. Only those who set KPIs change them, record results and write reviews; the person records progress, confirms reviews and adds their own view. A coach's or manager's KPIs and reviews are kept under their name if they delete their account, and stay on the admin report. |
+| Live game stats         | Admins and statisticians (while their statistician role isn't paused for a check): every game the club records. The coaches and managers of the game's squad or team, and of the squad a team belongs to, see the team's games at every stage and who has opened each, and the stats once they open the game in FirstPass Vision, without a pair code (a shadow statistician still pairs with the code in Vantage). Members with the Studio role (while not stood down), through FirstPass Studio: games with a PlayHQ game that are live or finished, their setup, the recorded stats and the athletes of the game's squad or team, never a shadow statistician's stats, pair codes or who paired. The same people can save a game's report or its video markers file from Vision or Vantage, and coaches and managers see their team's season so far in Vision, with PlayHQ's score and shooting for games nobody recorded. At a venue streaming with FirstPass Studio, a statistician's tablet that someone at the Studio Mac has allowed can also send the game's stats to Studio over the venue link; it shows nobody anything they couldn't already see. Athletes, guardians, physios and the committee don't see any of it; an athlete's own figures after the game show only to their coaches, and to the selectors on the panel of a selection round the game was played in (see the row above and Selection assessments). |
+| Team goals              | The team's athletes, their guardians and its coaches (while their check is current and they aren't stood down). Only its coaches set and review them. Athletes and coaches in the team can comment; guardians read the comments. Team goals stay with the team: managers and physios placed in it, the committee and admins don't see them or the comments. An admin who also coaches the team, or is the parent of one of its athletes, sees them as that coach or parent. |
+| Integrity training courses | The committee and admins see every course and who it's set for. Each member sees the courses set for them, and parents and guardians their child's. |
+| Integrity training certificates | The member, their parents or guardians, the committee and admins. Coaches, managers and physios don't see them. Certificates can't be changed or removed once sent. |
+| Attendance records      | The committee and admins see every session. Coaches and managers see their own groups' sessions, whole-club sessions and any they took themselves, while their check is current and they aren't stood down. An athlete sees their own marks, and their parents or guardians see them until the athlete turns 18; neither sees other athletes on the register. |
+| What's changed for a child | Their parents or guardians (until the child turns 18) and admins: adults joining or leaving the child's squads and teams, the child's own group changes, guardian links, consents and shared injury documents. A stand-down shows only as the adult leaving. |
+| Session plans           | The coach or admin who added the plan (while their check is current and they aren't stood down), and admins. The people the author shares it with: the other coaches of its squad or team, its athletes and the parents and guardians of those under 18, and coaches of other groups chosen by name. Read only: nobody can reply or react. Only the author and admins change it; only admins delete it. Managers, physios and the committee don't see plans unless they also coach. |
+| Reported absences       | The athlete, their parents or guardians, the coaches and managers of the athlete's squads and teams, the committee and admins, with the reason and details. Physios don't see them. The Attendance report counts reasons only, never the details. |
+| Absence reasons         | Every approved member sees the list. Only admins switch reasons off or add them.                                             |
+| Calendars               | Admins see every calendar and its link. Members see a calendar, and its link, only if an admin shared it with everyone in the club, one of their usable roles, a safeguarding post they can act in, or one of their squads or teams. Temporary helpers see none. |
+| Committee calendar      | Committee members (and anyone else the admin shared it with) and admins.                                                    |
+| Events on a calendar kept in the app | Whoever the calendar is shown to, and admins. Only admins add, change, cancel or remove them. |
+| Suggested events        | Only the person who suggested it and admins, until an admin adds it to the calendar. A declined suggestion and the admin's reason: only the person who suggested it (and admins, in the database). Coaches, managers and committee members suggest, for a calendar they see that takes suggestions; a role paused for a lapsed check or a stand-down can't. Athletes, parents and guardians, physios, statisticians, guests and temporary helpers can't suggest. |
+| A calendar's phone link | Off unless an admin turns it on, and only for a calendar kept in the app and shown to everyone in the club. Only admins see, copy, reset or turn off the link. Anyone who has the link sees each event's name, time, place and whether it's cancelled, without signing in; never notes, who added an event, or suggestions. |
+| Squad and team events added in the app | The squad's or team's athletes, their parents and guardians, its coaches, managers and physios, and admins. An event kept to coaches and managers: that squad's or team's coaches and managers, and admins. Only its coaches and managers, and admins, add, change, cancel or remove them. A role paused for a lapsed check or a stand-down sees and adds none. Temporary helpers and guests see none. |
+| Award votes             | Only the voter sees their own ballot. Nobody, admins included, can see who someone voted for. Who cast each vote is removed after the club's keep period (1 year recommended). |
+| Awards and their settings | Admins, and committee members who read the Award results report. Voters see only the votes open to them and who they can vote for, while voting is open. |
+| Award results           | Admins: standings and how many people have voted, and once voting closes, how many votes each nominee got at each place. Committee members with a current check read the same results once voting closes. |
+| Policy register         | The committee and admins, when the club turns the registers on. A policy's owner also sees the policies they own. Only admins add, change or remove policies; the owner or an admin records a review. |
+| Conflict-of-interest declarations | The member (their own), the committee and admins, when the club turns the registers on. Coaches, athletes and parents don't see anyone else's. Only the member declares; admins can correct an entry, and the register shows they did. |
+| Reports and their PDFs  | Admins read every report. Committee members with a current check, a check application in force or a volunteer exemption read the Working With Children Checks, Medical details checks, Integrity training, Attendance and Award results reports, read only; never Under 18s and their guardians, Injuries, Session plans or Season KPIs, and none if they're exempted with a reason or have no check yet. A saved PDF is a copy outside the app, so whoever it's shared with can read it. |
+| Match fixtures          | The members of each squad or team, statisticians and admins.                                                                |
+| How long records are kept | Admins: the keep periods, whether old records are removed, who last changed them, and when the nightly removal last ran or where it stopped. |
+| Club name, colours and logo | Every signed-in member. The logo file is public so it can show before sign-in. Only admins can change them.            |
+| The club's time zone    | Every signed-in member's app uses it for "today". Only admins change it, in Club options.                                   |
+| Other clubs' members and records | Nobody in this club. Each club's members, messages, injuries and documents are kept in that club's own database, which other clubs can't reach. |
+
+When someone leaves, their injury records are visible only to the committee and admins. Once an
+admin switches on **Remove old records**, they go after the club's period for cleared injuries (7
+years recommended), counted from when the athlete left, and
+check-ins (with training sessions and training load reviews), game goals, athletes' season KPIs from archived seasons, attendance, session plans and
+training certificates go after 1 year, message text after 3 years (7 years when a child sent or
+received it), record views after 7 years, the files of a cleared injury 1 year after
+clearance and the injury 7 years after, medical and emergency details nobody has checked for 2 years, safeguarding records 30 years after they end, who voted
+for whom in awards after 1 year and awards with their results after 10 years, unless the club
+chooses other periods (see Record keeping). Join requests then go 90 days after they're turned down or left unanswered, and temporary
+helpers with no other role a year after their last day. Deleting a member keeps the club's safeguarding records about them for their own periods.
+Concerns are never removed, and nothing about a member a concern names is removed while it names
+them.
+
+## 6. Child safety and safeguarding
+
+### Raising a concern
+
+Anyone signed in can raise a concern, and can hide their name (see Raising a
+concern). **Raise a concern** is at the top of every tab, so it is one tap
+away wherever a member is, and it is also under **Safety** in the Me tab, on the one screen people
+have before they're approved, on the check-in screen, and on any injury or message. The club's
+safeguarding contacts and the helplines are listed under **Safety** in the Me tab too, without
+opening the form. It goes to the
+club's Child Safety Officers, Complaints Managers and admins, never to anyone it's about when
+they were named from the list (a concern can name up to 10 people). A reported message is copied into the concern by the club's
+database, from the message itself, so it can't be altered on the way and survives the message
+being removed later. Those handling a concern can name anyone in the club as who it's about,
+children included, while the form members use to raise one lists only adults with club roles. Police
+(000), Kids Helpline, the Safe Sport Hotline and the governing body's contacts are shown on the same
+screen; the governing body's number must be a real phone number (an email address can't be saved
+there) and is shown spaced so it's easy to read and call. Every concern and every step taken is kept in the concerns
+register, which prints as a PDF. Each concern has a short reference, such
+as C-0007, so it can be named without its details. A concern about a child shows those
+handling it the child's verified parents and guardians, so they reach the right parent. Who looked
+is kept with the concern, not in the child's record views, so a parent the concern may be about
+is never tipped off. The Child Safety Officer, Complaints Manager and WWC Registration Officer
+each see their post as a title on their own **Today**, so they always know the post is theirs
+and while they can act in it. A post is never left empty: while nobody named in it can act, each
+admin with a current check acts in it with its full powers, marked "(acting)" on
+**Today**, in the contacts members see and on any request to read messages they make, until the club
+names someone (see Acting in an empty post).
+
+No concern can sit untouched. Each has a clock: nothing recorded within 24 hours chases the post
+that leads it (the Child Safety Officer for a child's safety), a child's concern not referred or
+explained within 48 hours is marked Urgent, and an open concern with no step for 7 days is
+Important, then Urgent at 14. An Urgent concern then goes, one step at a time, along the club's
+escalation chain and finally to the admins, never to anyone named in it and never round in a
+loop. Every step reached or passed over is kept with the concern, and anyone it reaches by name
+sees only that concern, with each look recorded. Requests to read messages and injury clearances
+waiting to be signed off are marked Important, then Urgent, the same way. The club sets the times
+(see Concern clocks and escalation).
+
+### Who counts as a child
+
+Everyone gives their date of birth when they ask to join. It's never taken on trust: an admin
+checks it against PlayHQ or ID and records it, and the app keeps who recorded it and when. An
+athlete can't be approved without a checked date of birth, so a missed field can never approve a
+child as an adult. A child also gives a parent's or guardian's email, and while they wait they're
+shown a link code to give that parent or guardian and who they can talk to.
+
+Every age and every check is worked out on the same day: the club's, which starts at midnight in
+the time zone an admin chooses in Club options. So a child becomes an adult in
+the app at midnight on their 18th birthday club time, a Working With Children Check that ends
+today still counts until midnight club time, and the app and the club's database never disagree
+by a day because a phone is set to another zone or it's late in the evening.
+
+### Who can become an admin
+
+Admins see and decide the most about children, so the app never lets anyone ask for the role.
+An admin grants it to another member. The one exception is a brand-new club, which has nobody to
+grant it: FirstPass gives the person setting the club up a one-time setup code (see Setting up a
+new club). The club's own database checks it. It works once, runs out
+after 7 days, locks out guessing after five wrong tries in an hour, and can't be made or used
+once the club has an admin, so a code that leaks later can never add an admin to a running club.
+
+### Nobody under 13 signs in
+
+Children under 13 hold no account in FirstPass HQ this year. Apple's sign-in isn't open to under
+13s, and the app stores' rules for apps used by young children don't fit an app whose only ways in
+are Google and Apple sign-in, so both stores are told the app is for people aged 13 and over.
+
+- **At join.** A date of birth under 13 is turned away, whatever role is asked for, and the club
+  saves nothing from the request: no name, date of birth or parent's email. The club's own
+  database makes the check, after the club password, so it can't be stepped around. The form
+  stays, so a parent who typed their child's date by mistake can enter their own, and links to
+  **Delete account** so a child can remove the sign-in they made.
+- **At approval.** An admin can't approve anyone the date they gave or the date the admin checked
+  makes under 13; the app tells them to decline the request.
+- **Dates can be typed falsely**, so the second check is the one approval already has: an admin
+  checks every athlete's date of birth against PlayHQ or ID before approving them.
+- **Nobody already approved is removed.** A person can join from their 13th birthday.
+
+Athletes under 13 can still be in the club's records through a parent, with no sign-in of their
+own (see Children who don't use the app).
+
+### Children who don't use the app
+
+A child under 18 with no phone, or who won't use the app, can be added by an admin with no sign-in
+of their own, so their parent can give consent, report absences and injuries, and answer surveys
+for them. Every protection for children still applies, and:
+
+- **Only an admin adds one, only for a verified parent.** A parent asks; an admin verifies the
+  parent and checks the child's details against PlayHQ before adding the child. The child is linked
+  to that parent in the same step, so they're never without a verified parent. Nobody claims a
+  child: there's no code to guess, and an admin can't add their own child.
+- **The child can't sign in.** Their record has no email and no Google or Apple sign-in, and
+  sign-in is blocked on the record itself by the club's database. Nobody can take it over.
+- **Under 13s may be added this way**, because they never sign in. The join rule still turns away
+  anyone under 13 who signs in.
+- **They're only ever an athlete.** The club's database refuses any other role for them.
+- **Their parents are copied on everything,** as for any child. Read receipts show the child as
+  read once a parent has read their copy. A parent can answer a survey for them, marked as
+  answered by that parent; other parents can't.
+- **If their last parent goes,** by being unlinked or deleting their account, the child stays in
+  the club's records and their teams, and every admin is told in Messages and on their
+  to-do list. Nobody can report their absences or injuries, give consent or answer surveys
+  for them until an admin links another verified parent from the child's page in Members: there's
+  no app to lock and no link code. A parent deleting their account is warned about this first,
+  naming the child.
+- **At 18** their parents' access ends, as for any child, and they join with their own account if
+  they want to keep using the app.
+
+### Locked until a parent or guardian is linked
+
+An athlete under 18 can't use the app until a verified parent or guardian is linked to them. The
+lock is kept by the club's database, not just the app's screens, so a locked child can't read or
+change any club information however they try: no squads or teams, calendar, messages, surveys,
+check-ins, logged training, medical details, injuries, goals or attendance. Until then they see only their link code, the club's
+safeguarding contacts and helplines, **Raise a concern**, and how to sign out or delete their
+account. Coaches, managers, admins and parents still see the child on registers and rosters as
+before.
+
+- **The parent links with the child's code.** The child shares a 6-letter code from their app. It
+  works once, for 7 days; a new code stops the old one, and five wrong codes in an hour stop a
+  parent trying for a while, so codes can't be guessed. Entering a code only asks to be linked.
+- **An admin checks every link.** The admin verifies who the parent is and approves them, or links
+  an approved, verified parent from the child's page. Only then does the child's app open. An admin
+  can't link themselves to a child.
+- **The admin sees it before approving.** A child's join request lists its checks above
+  **Approve**: the date of birth the child gave, to check against PlayHQ or ID, and that their app
+  stays locked until a verified parent or guardian is linked, with who has entered their code so
+  far. A parent's request can't be approved until they're verified and one of their children is.
+- **It locks again if the last parent goes.** If a child's last verified parent or guardian is
+  unlinked, loses access or deletes their account, the child is locked again with a new code, and
+  every admin gets a **Club safeguarding** message.
+- **It opens at 18.** On their 18th birthday a child no longer needs a parent or guardian linked.
+- **Parents follow their children.** A linked parent or guardian joins and leaves their child's
+  squads and teams with them, so they see the same calendar and people. Athletes approved before
+dates of birth were needed show under **Needs checking** until an admin adds one.
+
+[Screen: Step 3 for an athlete under 18, Your squad: the squad and a parent or guardian's email]
+[Screen: An admin checking the date of birth a child gave, on the Checks tab of the child's request]
+[Screen: An approved athlete under 18 with no verified parent or guardian linked yet: only their link code, who can help and the links to leave]
+
+### Injury documents and photos
+
+Netball's image rules ask for a parent's consent before a club keeps a photo of a child, and for
+images to stay inside the club. So for athletes under 18:
+
+- **Proof is the letter, not the injury.** The athlete or their guardian attaches the physio's or
+  doctor's letter or report, as a PDF or a photo of the letter. Before a photo is sent, whoever adds
+  it switches on **This is a photo of the letter or report, not of the injury**. That confirmation
+  is kept with the photo, with their name and when, and shown under the document. A photo without
+  it is refused, including one renamed to look like a PDF.
+- **Photos of injuries only with consent.** If an admin allows them under Safeguarding, a verified
+  parent or guardian can choose **The injury** and add one after switching on **I consent**. The
+  consent is kept with the photo and shown with the document. Athletes under 18 can never add one.
+- **Every view is recorded.** A document can only be opened after the app records who is opening
+  it, their role and when. The athlete, their parents or guardians and admins see the list under
+  each document.
+- **Sharing is limited.** Only a committee member or admin who could accept a clearance can share its documents,
+  while it's waiting for them, and each share is recorded in the same list.
+- **Documents don't stay forever.** Once the club removes old records, a cleared injury's letters,
+  reports and photos are removed 1 year after clearance (or the club's chosen period: 90 days or
+  3 years). The record that they were added, checked and viewed stays (see
+  Record keeping).
+- **Physios see only their own athletes.** A physio sees the injuries of the athletes in their own
+  squads and teams. Only the Head Physio sees every athlete; a physio in no squad or team sees none
+  until an admin places them.
+- **A squad's list of people gives nothing away.** The people in a squad or team are listed by
+  name and position, with no photos and no profile pages. The squad or team's coaches and physios
+  see **Injured** or a clearance status beside an athlete whose injury they can already open, and
+  nothing about the injury itself; athletes, parents and managers never see a status beside
+  anyone's name. The app works this out from the injuries the database already gives that member,
+  so a child whose parents haven't given consent for injuries has no status shown to coaches or
+  physios either.
+- **A clearance can't wait unseen.** If an athlete asks to be cleared and nobody can endorse it
+  (their squad's phase is complete, and the club has no Head Physio and no physio in their squad or
+  team), every admin's to-do list says so until an admin names a Head Physio or places a physio.
+  Admins still can't endorse it themselves, and nobody's access to the injury changes.
+
+Athletes who are 18 or over attach a PDF or a photo, and see who opened their documents too.
+
+Nobody checks themselves: an admin can't verify themselves, record their own date of birth or
+Working With Children Check, or add or remove their own roles, and another admin must do it. An
+admin sends their own card in for another admin to check, and their own card is never on their own
+to-do list, only on the other admins'.
+
+[Screen: An athlete under 18 confirming a photo shows the physio's letter]
+[Screen: A guardian choosing The injury and confirming consent before adding a photo]
+
+### Injuries, concussion and return to play
+
+- **Parents hear about an injury straight away.** When a coach, manager or physio logs an injury
+  at training or a game, the athlete and their parents or guardians get a to-do until they open it,
+  and it shows under **What's changed** with who logged it. Logging an injury gives the person who
+  logged it no extra access: a manager never sees injury records, and an under 18's injury still
+  shows to their coaches and physios only once a parent has consented.
+- **Switching Injuries off pauses, never loses, an injury.** If an admin turns Injuries off, every
+  injury and clearance is kept exactly where it was and picks up from there when it's turned back
+  on; the admin is shown how many are open before saving. Registers keep showing that a child is
+  injured and when they're expected back, so nobody takes a child with restrictions for granted.
+  Consent for injuries and health information is still asked, because it covers medical and
+  emergency details too.
+- **Physios write their own updates.** A physio who looks after the athlete adds updates directly,
+  labelled with their role, so the record is the physio's own words. Only the athlete or a parent
+  or guardian asks for clearance.
+- **A concussion pathway.** A suspected concussion follows
+  Netball Australia's concussion policy: if in doubt, sit them
+  out; no clearance can be asked for until 21 days after the injury (12 for an elite program, if the
+  club chooses); clearance needs a doctor's clearance, confirmed by whoever sends it; and only a
+  physio can endorse it. Only a physio can say it isn't a concussion. See Concussion.
+- **Physio-only clearances, if the club wants.** An admin can turn on **Only physios endorse
+  clearances**, so no coach signs off a return to play. A clearance that nobody can endorse shows
+  on every admin's to-do list.
+- **Only screened committee members handle children's injuries.** A committee member sees an under
+  18's injuries, and accepts or sends back their clearances, only with a current Working With
+  Children Check or a parent volunteer exemption. A committee member exempted for another reason,
+  such as a treasurer who never works with children, or one with no check before the club's
+  **Committee checks required from** date, sees adults' injuries only.
+- **Fewer people see injuries, if the club wants.** An admin can choose which committee members see
+  injuries and sign off returns to play, such as the president and whoever looks after player
+  welfare. The rest of the committee then sees no injury at all, adult or child.
+- **Admins lose children's injuries when their check lapses.** An admin keeps every admin power
+  when their check expires, so the club is never locked out, but 30 days after it expired, or after
+  the committee checks date if none is recorded, they stop seeing under 18s' injuries and
+  accepting their clearances until a check, an application or a parent volunteer exemption is
+  recorded. An exemption with a reason doesn't count.
+- **A child's injuries stay protected after they leave.** When a child's account is deleted,
+  their injury records are kept for the club's period, and their date of birth is kept with them.
+  The same rules still apply: only screened committee members and admins with a current check see
+  them, and coaches and physios don't. If the app can't tell how old a departed athlete was, it
+  treats them as under 18.
+
+### For committees, boards and admins
+
+> **Get legal advice on the Privacy Act.** A club with a turnover of $3 million or less is usually
+> exempt, but keeping injury records, physio updates and medical letters may make the club a
+> "health service provider", and then the Act applies to that information whatever the club's
+> size. Ask a lawyer whether it applies to your club. Until you have an answer, treat injury
+> records as covered by the Act. The app is built to the Act's standards either way, and the
+> reasons are in the privacy and social media
+> assessment.
+
+- **Team goals stay with the team.** A team's goals for a game, and the comments its athletes
+  (children included) write on them, are read by the team's athletes, its coaches with a current
+  check and the athletes' parents or guardians. Admins and the committee don't read them, in the
+  app or in the database, unless they are also that team's coach or an athlete's parent.
+- **Selection assessments: admins audit, selectors assess.** When the club turns them on, only an
+  admin can put someone on a selection round's panel, the person must be an approved adult coach,
+  admin or guest with a current check, and every change to a panel is kept with who made it and
+  when. Only the panel, and the round's auditors (committee members with a current check an admin
+  chooses, read only, never on the panel), read what is written about an athlete; neither can open
+  their own child's assessment, and every auditor opening of an under 18's is in their record views; and a stood-down member or one whose check lapses loses access at once.
+  Admins who aren't on the panel see counts only, and the **Selection audit report** shows how the
+  work was done (who wrote how much, about whom, when, and with or without evidence) without a
+  rating, a line of evidence, a recommendation or a criterion's name. At the end of a round each
+  selector signs their own summary of each athlete before seeing anyone else's; a signed summary is
+  locked, only the head coach or an admin can reopen it, and each reopening is kept with who did
+  it. Only a selector who has signed can save an athlete's completed sheet as a PDF, and admins
+  see who signed and when, never what. There are no scores or rankings, and nothing
+  from check-ins, training load or injuries shows there. The panel sees an athlete's own game
+  stats for games played during the round, and nobody off the panel gains them. Opening a child's assessment or a summary
+  of them, building an audit report, and opening the list of signed summaries all go in that
+  child's record views. A
+  child in a round, and their verified parents, are shown the criteria, the dates you
+  choose to share, and feedback only when the head coach shares it: the child's verified parents
+  read that feedback at the same moment, a draft is never shown, the head coach can't write it
+  for their own child, and there is nothing for a child to answer, send or comment on. You see
+  who was given feedback, when, by whom and whether it was read, never the words. The head coach
+  can also release parts of their own signed summary to a child: the child's verified parents
+  read it at the same moment, it never holds an observation, evidence or another selector's
+  words, nothing can be answered, and taking it back or reopening the summary hides it at once;
+  every release is kept, and you see when and which parts, never the words. Selectors may keep
+  internal notes about a child beside the criteria in their summary: the panel (once each has
+  signed) and the round's auditors read them, they are never shown to the child or their parents
+  in the app or released, and they are kept and removed with the round like the rest of the
+  assessment; each opening of a child's assessment is already in their record views. Attendance reaches the panel as two counts, never an absence or its reason.
+  Rounds are removed under Record keeping a year after they end unless you choose longer, and
+  stay while a concern names anyone assessed in them (see
+  Selection assessments).
+- **An athlete's game stats stay with their coaches and selectors.** Stats recorded on game day are about
+  children. In HQ an athlete's own figures from a finished game show only to their current
+  coaches, beside the game's goals, and, when you use selection assessments, to the selectors you
+  put on the panel of a round the game was played in, on the athlete's assessment; the athlete, their parents or guardians and team mates don't
+  see them. A selector also sees that athlete's own moments in the game (what they did, the quarter and the time on the clock), with no video and nobody else named. The app's server checks who is asking each time and sends only that one athlete's
+  figures and moments, and a lapsed or stood-down coach or selector gets none. A selector sees figures only for games between the
+  round's first and last day, never for their own child, and loses them when taken off the panel. Admins
+  see which games were recorded (**Club > Season > Games**), not the stats.
+- **Copies of game stats that leave the app.** A game report saved or printed from FirstPass
+  Vision, and a video markers file saved from Vision or Vantage, name players beside their stats.
+  Only someone who can already see that game can make one, and each carries a line saying it is
+  for the coaching team. Once saved it is an ordinary file the apps can no longer protect, so
+  treat it like a team sheet: keep it within the coaching team and don't post it. The season so
+  far in Vision shows only to the team's coaches and managers, statisticians and admins, and
+  can't be saved as a file. For a game nobody recorded it reads the score and your own team's
+  shooting from PlayHQ, where the public can already see them: the app's server checks who is
+  asking each time, sends only your team's side, leaves out any player PlayHQ hides from the
+  public, and keeps nothing.
+- **Game stats on a venue's network.** At a venue streaming with FirstPass Studio, a
+  statistician's tablet can also send a game's stats straight to the Studio Mac (the venue link).
+  They cross the venue's network only over an encrypted link, a person at the Studio Mac allows
+  each tablet and can remove it, and an allowed tablet reaches that game's stats and nothing
+  else. The link carries athletes' ids, not names, and Studio still names an athlete under 18 on
+  a stream only with a parent's or guardian's consent.
+- **Stand-downs.** An admin can stand someone down straight away, for example on an interim
+  negative notice from the Working with Children Screening Unit. Their coach, manager, physio,
+  committee, admin, statistician, Studio and temporary helper roles stop and they leave the squads and teams they lead. A
+  statistician stood down in the middle of a game can't save another stat to it. They no longer
+  see attendance they took, their session plans, the messages they sent or the messages they got in
+  those roles. Every stand-down is
+  kept (see Changing or removing members).
+- **Streams read only what they show.** FirstPass Studio signs in to the club with the Studio role,
+  given by an admin to a named person, and reads only the stats of live and finished PlayHQ games
+  and their line-ups, never members' details, injuries, practice games or a shadow statistician's
+  stats. An admin can stand the person down or remove the role to cut Studio off at once. Children
+  are named with their own stats only with a parent's consent, and only while they still have a
+  verified parent or guardian (see Studio).
+- **Turning a feature off pauses it.** Switching a feature off in Club features (or Chat groups in
+  Club setup › Chat groups) deletes and
+  cancels nothing: injuries, clearances and consents stay as they were and carry on when it's
+  switched back on, and registers keep showing which children are injured. Parents' consent
+  questions follow the switches: an unanswered check-in or stream question goes when its feature is
+  off and comes back only for parents who never gave it (see Club features).
+- **Committee checks have a deadline.** Committee members approved before checks were needed
+  keep their role without one only until the club's committee checks date. From that day their
+  committee role pauses unless a check is recorded, an application they've lodged is in force, or
+  an admin exempts them with a reason. Admins
+  can bring the date forward but never push it back. Statisticians, who often sit courtside at
+  junior games, have their own date that works the same way; from it, their role pauses in HQ and
+  in Vantage without a check, an application, a volunteer exemption or an exemption with a reason.
+- **Only screened committee members read the reports.** Committee members read the Working With
+  Children Checks, Medical details checks, Integrity training, Attendance and Award results
+  reports only while they have a current check, a check application in force or a volunteer
+  exemption, and aren't stood down. A committee member exempted with a reason, or still without a
+  check before the committee checks date, reads none of them. The reports are read only, give no
+  email addresses or check receipts, and the reports about under 18s' guardians, injuries, session
+  plans and Season KPIs stay with admins.
+- **Policies stay current, and conflicts are declared.** When the club uses the registers, each
+  policy, the child safeguarding policy included, has an owner who gets a to-do 30 days before
+  its review date, and the committee sees which reviews are overdue. Every committee member and
+  coach declares any conflict of interest each season, such as a child in a team they select,
+  and the committee sees who still has to (see Policy and conflict
+  registers).
+- **Admins are screened too.** Admins can read every child's records, so they need a current
+  check (or an application being assessed), or an exemption with a reason that another admin records; nobody exempts themselves. An
+  admin's role doesn't pause when the check expires, so the club can't be locked out of its own
+  app, but it stays on every admin's to-do list until renewed, and an admin can be stood down. After
+  30 days without one they stop seeing under 18s' injuries.
+- **Safeguarding contacts.** Name a Child Safety Officer and a Complaints Manager (a larger club
+  can name up to 5 of each, and nobody can be both), each an adult with a current check, a check
+  application in force or a volunteer exemption, whatever their role, guests included but not
+  temporary helpers (an exemption with a reason doesn't count;
+  an officer whose check lapses loses the register until it's renewed, and the to-do to name one
+  comes back once nobody in the post can act), and add the governing body's contacts and the
+  club's policy (see Safeguarding contacts). Name a WWC Registration
+  Officer (up to 5) to keep the club's check records.
+- **Calendars are need to know.** Training times and venues tell someone where children will be,
+  so each calendar is shown only to the roles, safeguarding posts, squads and teams an admin
+  chooses, and a new one to nobody but admins until they choose (see Calendars).
+  Temporary helpers see none, and a role paused for a lapsed check or a stand-down stops showing
+  its calendars.
+- **Events coaches add stay inside the squad or team.** An event a coach or manager adds in the
+  app is seen only by that squad's or team's own members, their parents and guardians, and admins,
+  never the whole club, and the database enforces it. Members only read events: there are no
+  replies or comments. Every event records who added it, who last changed it and who cancelled it.
+- **Suggested events are checked by an admin first.** Only coaches, managers and committee
+  members can suggest an event for a club calendar, never athletes, parents or guests, and a role
+  paused for a lapsed check or a stand-down can't. Nobody but admins and the person who suggested
+  it sees a suggestion until an admin adds it, so no event reaches children or their families
+  without an admin's yes. A decline carries one reason from the admin to that adult and can't be
+  answered: there are no replies or comments. Every event records who suggested it and who
+  answered.
+- **A calendar's phone link is off unless an admin turns it on.** It exists only for a calendar
+  already shown to everyone in the club, never one kept to a squad, a team or a role, so it can't
+  reveal where one group of children trains. Whoever holds the link sees only each event's name,
+  time and place, never a person's name, a note or a suggestion. Only admins can see or copy it,
+  the app tells them to send it only to members, and **Reset link** or **Turn off** stops it at
+  once if it reaches someone it shouldn't (see Calendars).
+- **Screening Unit notices.** Record every notice in steps, from the Club tab or the member's
+  page: who it's about, what it says, when it arrived and what the club did, then a screen that
+  says what recording will do. An interim negative notice, negative notice, interstate decision
+  or cancelled card stands them down at once, from their coach, manager, physio, committee, admin,
+  statistician, Studio and temporary helper roles, and stays on your to-do list until you record
+  telling the governing body in writing.
+- **Check-ins are only ever averages.** The committee, physios and admins never see who checked in
+  or any one athlete's answers, only a group's average scores, and only once at least 3 athletes in
+  the group have checked in. The one exception is below. The training sessions athletes log beside
+  their check-ins follow the same rules, and nobody but their coaches and parents sees them, not
+  even as an average.
+- **The Child Safety Officer sees repeated low check-ins.** A low score flags an athlete to their
+  coaches, but athletes who aren't selected drop out of every coach's check-ins. So the Child
+  Safety Officer sees every athlete's flags, the day and lowest score only, never answers or
+  notes, and gets a to-do when the same athlete is flagged on 3 days in 7. A child's flags show
+  only with the parent's consent for check-ins, which says so, and every look is recorded in the
+  child's record views.
+- **Training load prompts a conversation, never a decision.** When the club turns on Training load
+  flags, coaches get prompts from the sessions athletes log, each linked to the published study it
+  rests on: a jump on the last 4 weeks (Gabbett 2016, from adult professional athletes), more
+  hours of sport in a week than a child's age (Jayanthi et al. 2015), training while an injury has
+  restrictions (only with a parent's consent for injuries), and low check-ins alongside (Saw et
+  al. 2016). The app says everywhere that load is self-reported, can't predict
+  injury and must not be relied on for selection, medical or return-to-play decisions. Parents see
+  that a coach checked in, and the Child Safety Officer sees children whose hours stay over their
+  age, whose flags come with low check-ins, or whose flags no coach followed up within a week (see
+  Training load patterns). Every look is recorded in the child's record
+  views. It's off unless an admin turns it on.
+- **Screens only for those who use them.** Each screen opens only for the roles it's for, even
+  from a shared link or a typed web address: for example, only coaches, the committee, physios and
+  admins open Check-ins, only an athlete's coaches and parents or guardians open their check-ins,
+  and only the Child Safety Officer, the Complaints Manager and admins open the concerns register.
+  Someone waiting for approval, a guest, a temporary helper, or someone whose role is paused or
+  stood down is taken back to Today, or to the one screen they have. What each screen shows is still decided by the
+  club's database.
+- **Record views are logged.** Every time someone other than a child or their guardians opens an
+  under 18's injuries, injury documents, check-ins, game goals, season KPIs, named survey answers or member record, it's recorded.
+  Admins see the list on the child's member page, and parents and guardians on their child's page in the Family tab.
+- **Medical details are checked every year.** Each athlete 18 or over, and a verified parent or
+  guardian for each under 18, is reminded to check their medical and emergency details once a year.
+  The **Medical details checks** report shows admins who is up to date, due, overdue or has nothing
+  saved, and which under 18s have no verified parent to keep them, without showing the details.
+  Details nobody checks for the club's chosen time (2 years recommended) are removed under
+  Record keeping, so stale emergency contacts aren't relied on.
+- **Admins see what coaches ask children.** Only a coach or manager's quick poll, up to 5
+  questions with choices or ratings, can stay within the team. Any longer survey, or any survey
+  with a written answer, is always seen by admins too.
+- **Downloads of children's answers are recorded.** Downloading a survey's results as a PDF or
+  spreadsheet is recorded in the record views of every athlete under 18 it names. Captains read
+  their polls' results in the app but can't download them.
+- **Anonymous surveys protect children.** An anonymous answer is stored with no name, member or
+  time, its results show only after the survey closes and once at least 3 people have answered,
+  and children are reminded to raise a concern rather than write a worry nobody can reply to.
+  Parents and guardians get a copy of every survey sent to their child and read their child's named
+  answers. Captains can send their own team polls with choices only, no written answers,
+  the team's coaches and managers see each poll and its results and can close it, and a captain
+  under 18's parents or guardians get a copy. Surveys and their answers are removed under
+  Record keeping, with their own periods.
+- **Records aren't kept forever.** Set how long the club keeps check-ins, game goals, message text,
+  surveys, attendance, training certificates, record views, injury documents, medical details
+  nobody checks, cleared injuries, safeguarding records and award votes under Record keeping, and switch on
+  **Remove old records**. The text of messages
+  sent by or to a child is kept at least 3 years (7 recommended) and never less than other
+  messages, and who viewed a child's records at least 3 years (7 recommended); concerns are never
+  removed.
+- **Guardian changes leave a trail.** Every guardian link and unlink is kept with who made it,
+  when and why, and the family is told. An admin can't change their own child's guardians.
+- **Policies and consent.** Link the club's safeguarding policy, privacy policy and code of
+  conduct under Safeguarding; templates are in docs/policies. The under 18s
+  report shows which children still need a parent's consent. Clubs that don't already have members
+  sign the code of conduct, for example in PlayHQ, can turn on **Code of conduct each season**:
+  every member then accepts it in the app each season, a verified parent or guardian for an under
+  18, and **Club > Safety and conduct > Code of conduct** shows who still has to.
+- **Safeguarding education.** **Add the safeguarding induction** in Integrity training sets Sport
+  Integrity Australia's Child Safeguarding in Sport Induction for coaches, managers, physios and
+  the committee, and the committee checks each certificate.
+- **Images of children.** Photos of under 18s' injuries are off unless you turn them on under
+  Safeguarding, and then need a verified guardian's consent. Only a committee member or admin who
+  could accept a clearance can share its documents, while it waits for the committee.
+- **Temporary helpers are cleared, not just let in.** Each one's task, dates, check or exemption
+  and policy acceptance are recorded before an admin can approve them, and the Working With Children
+  Checks report lists them all. The admin's member page links to the Act and the Screening Unit's
+  fact sheets so exemptions can be checked at the source.
+- **Your to-do list does the chasing**, and each to-do about a member opens that member's page
+  at the job, or a list of just the people it's about: new concerns (marked **Urgent** and always
+  first), missing or expiring checks (missing or
+  expired checks in red at the top, checks to validate, register or renew in amber), volunteer
+  exemptions ending, declarations not yet accepted (counted with missing checks), cards members sent
+  in to check, cards to validate or holders to register with the Screening Unit, notices to report to the governing body, no WWC Registration Officer,
+  no cleared Child Safety Officer or Complaints Manager, athletes with no date of birth, athletes under 18 locked out with no verified parent or guardian, athletes turning 18 in the
+  next 30 days, and old records kept
+  forever while **Remove old records** is off.
+- **Session plans for every session.** The Session plans report shows which squads and teams have
+  a plan for which days, who added each one and who ran it, with groups that have none in red.
+- **Reports for your records.** The Working With Children Checks report follows the Screening
+  Unit's record layout: every check with the name on the card, date of birth, card number, expiry
+  and validation, plus every exemption, notice and stand-down. The under 18s report lists every child, their guardians and how often their records were viewed in the last 12 months. Each saves as a PDF.
+  The concerns register, opened from the Safeguarding panel on Today by the Child Safety Officer,
+  Complaints Manager and admins, exports as a PDF listing every concern and what was done, except any about the person exporting it.
+- **Nothing raised sits unseen.** Safeguarding leads Today for the Child Safety Officer, the
+  Complaints Manager and admins: a panel above the calendar and every other to-do. A new concern
+  is marked **Urgent** in red there until someone acts on it, and while any safeguarding work is
+  waiting Today never says "You're set for today". The
+  panel's traffic lights show at a glance how many are new (red), in progress (orange) and
+  closed in the last 4 weeks (green). They're counts only, and never include a concern about the
+  person looking.
+
+## 7. Your club's data
+
+For boards and committees: where the club's data is, who can read it, what happens if something
+goes wrong, and how the club gets it all back. The full statement is in
+data-handling.md.
+
+- **Its own database, in Sydney.** Each club has its own Supabase project, hosted on Amazon Web
+  Services in Sydney, encrypted on disk and on the way to and from the app. No other club's data
+  is in it.
+- **No automatic backups yet.** The projects are on Supabase's free plan, which keeps no backups
+  FirstPass can restore. A record that is deleted, or removed under Record
+  keeping, can't be brought back. The club can ask for a full copy at any time
+  and keep it as its own backup.
+- **Who can read it.** Members see only what their roles allow (see section 11), checked by the
+  database. FirstPass, which runs the app, owns each club's project and so can read everything in
+  it; it opens a club's data only to fix a fault, make a copy the club asked for, or when the law
+  requires it, and tells the club's admins when it has. Supabase staff only under Supabase's own
+  terms. Nobody else, and the app has no advertising or tracking.
+- **If something goes wrong**, FirstPass tells the club's admins within 72 hours of finding out
+  what happened and whose data it affected, and helps the club decide who else to tell.
+- **Getting all your data.** An admin asks FirstPass in writing, and within 14 days gets a full
+  copy, every table as a spreadsheet and a database file plus every stored file, through an
+  encrypted link. There's no download button in the app, because one would let any single admin
+  take every child's records at once. When a club leaves, FirstPass deletes the club's project and
+  its own copies once the club has its copy.
+
+## 8. Not in the app yet
+
+Things clubs have asked for that FirstPass HQ doesn't do today, so nobody expects them. Each is
+decided on its own; until then the club keeps doing it the way it does now.
+
+- **Selection records**: appeals, and the selection decision itself (who was selected and why).
+  The criteria sets, the panel and auditors,
+  selectors' observations, each selector's signed summary of each athlete, the round's dates with reminders, what athletes and parents see of the
+  criteria and dates, feedback and released assessments the head coach shares with athletes and parents with when each was
+  shared and read, an audit report and a season register are in the app when the club turns on selection
+  assessments; admins name teams in the app (see Squads, teams
+  and selections), and coaches and the committee declare conflicts of
+  interest each season when the club uses the registers (see Policy and conflict
+  registers); the rest stays with the club's own selection policy
+  and the governing body's complaints process.
+- **Risk and incident registers, and the AGM pack**: the club's risk register, a register of
+  incidents that aren't injuries or concerns, and an annual general meeting pack. The policy and
+  conflict registers are in the app; these stay with the club.
+- **Strava and testing results**: linking Strava or a watch, and fitness testing results. Athletes
+  log their sessions' minutes and effort by hand under the check-in (see Training
+  sessions).
+- **Community hours**: a tracker of volunteer hours, with extra hours for AUSTEAM athletes.
+- **Qualifications**: coaching accreditation, first aid and CPR, sports trainer, umpire badges and
+  bench officials, with numbers, expiry dates and reminders, and which roles need which. Integrity
+  training tracks courses each season (see Integrity training); the club
+  keeps other qualifications itself.
+- **KNEE warm-up tracking**: marking which sessions include Netball Australia's KNEE warm-up.
+- **Media and photo consent**: a register of whether the club may use each athlete's photo in club
+  media. The club keeps it the way it does now, under Netball WA's photography policy.
+- **Travel and tour forms**: permission, medical and travel forms for camps and tours.
+- **Microsoft Forms**: sending a form to chosen roles. Surveys do this inside the app,
+  with results kept with the club; a Forms link can go in a message.
+- **Written replies**: members can't reply to a message in words. A message can ask a question
+  with answers to tap (see Asking a question), but anything longer goes
+  through training, a parent or a survey with a written answer.
+- **Overnight events**: events can't be marked as overnight, so the app doesn't warn that a parent
+  volunteer's exemption doesn't cover a camp or tour. Admins check this themselves (see Volunteer
+  exemptions).
+- **Sign in with Apple on Android or the web**: Apple is offered on iPhone and iPad only (see
+  Signing in).
+- **A sign-in for athletes under 13**: nobody under 13 signs in this year (see Nobody under 13
+  signs in). A parent can ask the club to add a younger child with no
+  sign-in of their own (see A child who won't use the app).
