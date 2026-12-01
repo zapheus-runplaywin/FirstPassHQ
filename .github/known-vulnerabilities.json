@@ -1,10 +1,4 @@
 {
-  "_about": "High or critical npm advisories with no fixed release yet. scripts/check-cves.py lets these through and fails on any other. Remove an entry as soon as a fix ships. Checked 2026-11-18.",
-  "advisories": [
-    {
-      "id": "GHSA-fc5q-39xc-vjpf",
-      "package": "picomatch <=4.0.7",
-      "reason": "No fixed release: 4.0.7 is the newest picomatch, and npm's only offer is a major downgrade of Expo. Picomatch matches file paths in Jest, Metro, the Expo CLI and React Native's build tools, on a developer's computer, CI or Expo's build servers, against patterns in our own config; it isn't in the app on phones, and no member's input reaches it. The risk is a slow pattern (ReDoS) in a build. Remove once a fixed picomatch ships and the tools take it."
-    }
-  ]
+  "_about": "High or critical npm advisories with no fixed release yet. scripts/check-cves.py lets these through and fails on any other. Remove an entry as soon as a fix ships. Checked 2026-12-01.",
+  "advisories": []
 }

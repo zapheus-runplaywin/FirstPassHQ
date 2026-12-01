@@ -47,6 +47,12 @@ describe('package versions in package-lock.json', () => {
     expect(versionsOf('test-exclude').filter((v) => !atLeast(v, '8.0.0'))).toEqual([]);
   });
 
+  it('has cross-spawn 7.1.0 or newer (GHSA-ghv9-86vm-4v8m, command injection on Windows)', () => {
+    const versions = versionsOf('cross-spawn');
+    expect(versions.length).toBeGreaterThan(0);
+    expect(versions.filter((v) => !atLeast(v, '7.1.0'))).toEqual([]);
+  });
+
   it('keeps the atLeast check honest', () => {
     expect(atLeast('13.0.6', '13.0.0')).toBe(true);
     expect(atLeast('10.5.0', '13.0.0')).toBe(false);
