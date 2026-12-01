@@ -37,15 +37,17 @@ import {
   readOnlyNote,
   UNDER_18_POSTING_NOTE,
 } from '@/lib/chat-groups';
+import { ReactionGlyph } from '@/components/messages/reaction-glyph';
 import {
   chipLabel,
+  type ClubReaction,
   HOW_TO_REACT,
   myReaction,
   nextReaction,
   type PostReactions,
+  reactionChoices,
   type ReactionCountRow,
   type ReactionKey,
-  REACTIONS,
   reactionsByPost,
   reactionStatusNote,
   type ReactionStatus,
@@ -73,7 +75,7 @@ const REFRESH_MS = 15000;
  * text is kept for safeguarding.
  *
  * With reactions on, a member presses and holds a post to react with one of
- * six emoji, and the counts sit under each post; tapping a count adds or
+ * seven emoji (or the club's own), and the counts sit under each post; tapping a count adds or
  * takes away that reaction. The database says where they work
  * (chat_group_reaction_status): not in a group with a member under 18 unless
  * the club allows it, and members under 18 only where they may post.
@@ -99,6 +101,8 @@ export default function ChatGroupScreen() {
   const reactionsOn = useChatReactionsOn();
   const [reactionStatus, setReactionStatus] = useState<ReactionStatus | null>(null);
   const [reactions, setReactions] = useState<Map<string, PostReactions>>(new Map());
+  /** The club's own reaction, such as a lightning bolt, when an admin chose one. */
+  const [clubReaction, setClubReaction] = useState<ClubReaction>(null);
   /** The post whose reaction bar is open. */
   const [pickerFor, setPickerFor] = useState<string | null>(null);
   // Every post on screen, for the reactions to load with them.
@@ -112,11 +116,14 @@ export default function ChatGroupScreen() {
         setReactions(new Map());
         return;
       }
-      const { data: status } = await supabase.rpc('chat_group_reaction_status', {
-        p_group_id: id,
-      });
+      const [{ data: status }, { data: club }] = await Promise.all([
+        supabase.rpc('chat_group_reaction_status', { p_group_id: id }),
+        supabase.rpc('chat_club_reaction'),
+      ]);
       const known = (status as ReactionStatus | null) ?? 'off';
+      const clubEmoji = (club as ClubReaction | undefined) ?? null;
       setReactionStatus(known);
+      setClubReaction(clubEmoji);
       if (known !== 'on' && known !== 'read_only') {
         setReactions(new Map());
         return;
@@ -125,7 +132,7 @@ export default function ChatGroupScreen() {
         p_group_id: id,
         p_message_ids: ids,
       });
-      setReactions(reactionsByPost((data as ReactionCountRow[] | null) ?? []));
+      setReactions(reactionsByPost((data as ReactionCountRow[] | null) ?? [], clubEmoji));
     },
     [id, reactionsOn],
   );
@@ -230,7 +237,9 @@ export default function ChatGroupScreen() {
     setPickerFor(null);
     const current = myReaction(reactions.get(messageId));
     const next = nextReaction(current, picked);
-    setReactions((shown) => new Map(shown).set(messageId, withMyReaction(shown.get(messageId), next)));
+    setReactions((shown) =>
+      new Map(shown).set(messageId, withMyReaction(shown.get(messageId), next, clubReaction)),
+    );
     const { error: reactError } = await supabase.rpc('set_chat_reaction', {
       p_message_id: messageId,
       p_reaction: next,
@@ -352,7 +361,7 @@ export default function ChatGroupScreen() {
           <View
             accessibilityLabel="Reactions"
             style={[styles.picker, { backgroundColor: theme.backgroundElement }]}>
-            {REACTIONS.map((r) => {
+            {reactionChoices(clubReaction).map((r) => {
               const chosen = myReaction(counts) === r.key;
               return (
                 <Pressable
@@ -365,7 +374,7 @@ export default function ChatGroupScreen() {
                     styles.pick,
                     chosen || pressed ? { backgroundColor: theme.backgroundSelected } : null,
                   ]}>
-                  <ThemedText style={styles.pickEmoji}>{r.emoji}</ThemedText>
+                  <ReactionGlyph reactionKey={r.key} emoji={r.emoji} style={styles.pickEmoji} />
                 </Pressable>
               );
             })}
@@ -387,9 +396,10 @@ export default function ChatGroupScreen() {
                     borderColor: r.mine ? theme.accent : theme.backgroundElement,
                   },
                 ]}>
-                <ThemedText type="small">
-                  {r.emoji} {r.count}
-                </ThemedText>
+                <View style={styles.chipInner}>
+                  <ReactionGlyph reactionKey={r.key} emoji={r.emoji} style={styles.chipEmoji} />
+                  <ThemedText type="small">{r.count}</ThemedText>
+                </View>
               </Pressable>
             ))}
           </View>
@@ -614,20 +624,22 @@ const styles = StyleSheet.create({
   },
   picker: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    maxWidth: '100%',
     borderRadius: 22,
     padding: Spacing.half,
     gap: Spacing.half,
   },
   pick: {
-    width: 44,
+    width: 38,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
   },
   pickEmoji: {
-    fontSize: 24,
-    lineHeight: 30,
+    fontSize: 22,
+    lineHeight: 28,
   },
   chips: {
     flexDirection: 'row',
@@ -637,6 +649,15 @@ const styles = StyleSheet.create({
   },
   mineChips: {
     justifyContent: 'flex-end',
+  },
+  chipInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one,
+  },
+  chipEmoji: {
+    fontSize: 16,
+    lineHeight: 22,
   },
   chip: {
     minHeight: 32,

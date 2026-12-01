@@ -15,7 +15,8 @@ import { BrandFonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { blockWarning, canOfferBlock } from '@/lib/chat-blocks';
-import { reactionPeopleLines, type ReactionPerson } from '@/lib/chat-reactions';
+import { ReactionGlyph } from '@/components/messages/reaction-glyph';
+import { type ClubReaction, reactionPeopleLines, type ReactionPerson } from '@/lib/chat-reactions';
 import { useChatReactionsOn, useClub } from '@/lib/club';
 import { formatDateTime, formatSentAt } from '@/lib/format';
 import {
@@ -51,6 +52,7 @@ export default function MessageScreen() {
   // adult in the group, only their own for a member under 18, and their own
   // children's on a parent's copy.
   const [reactedBy, setReactedBy] = useState<ReactionPerson[]>([]);
+  const [clubReaction, setClubReaction] = useState<ClubReaction>(null);
   // The "opened" mark, so "Mark as unread" can't land before it.
   const markedRead = useRef<PromiseLike<unknown>>(Promise.resolve());
 
@@ -86,7 +88,11 @@ export default function MessageScreen() {
       setBlocked(null);
     }
     if (reactionsOn && loaded.audience === 'chat') {
-      const { data: people } = await supabase.rpc('chat_post_reactions', { p_message_id: id });
+      const [{ data: people }, { data: club }] = await Promise.all([
+        supabase.rpc('chat_post_reactions', { p_message_id: id }),
+        supabase.rpc('chat_club_reaction'),
+      ]);
+      setClubReaction((club as ClubReaction | undefined) ?? null);
       setReactedBy((people as ReactionPerson[] | null) ?? []);
     } else {
       setReactedBy([]);
@@ -221,7 +227,7 @@ export default function MessageScreen() {
         </View>
       ) : null}
 
-      {reactedBy.length ? <ReactedBy people={reactedBy} /> : null}
+      {reactedBy.length ? <ReactedBy people={reactedBy} club={clubReaction} /> : null}
       {receipts ? <Receipts receipts={receipts} /> : null}
       {blocked !== null ? (
         <View style={styles.buttons}>
@@ -296,15 +302,18 @@ function Action({
 }
 
 /** Who reacted to a group post, folded away under a count. */
-function ReactedBy({ people }: { people: ReactionPerson[] }) {
-  const lines = reactionPeopleLines(people);
+function ReactedBy({ people, club }: { people: ReactionPerson[]; club: ClubReaction }) {
+  const lines = reactionPeopleLines(people, club);
   if (!lines.length) return null;
   return (
     <FormSection title="Reactions" summary={peopleCount(lines.length)}>
       {lines.map((line, i) => (
-        <ThemedText key={`${i}-${line}`} type="small">
-          {line}
-        </ThemedText>
+        <View key={`${i}-${line.who}`} style={styles.receipt}>
+          <ThemedText type="small" style={styles.grow} numberOfLines={1}>
+            {line.who}
+          </ThemedText>
+          <ReactionGlyph reactionKey={line.key} emoji={line.emoji} />
+        </View>
       ))}
     </FormSection>
   );

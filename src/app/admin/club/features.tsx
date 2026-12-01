@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { LoadMonitoringSettings } from '@/components/load-monitoring-settings';
 import { Screen } from '@/components/screen';
@@ -10,7 +10,13 @@ import { Button, Card, ChipGroup, ErrorText } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { FEATURES, useClub, type ChatReactionSettings, type FeatureKey } from '@/lib/club';
-import { REACTIONS_DETAIL, REACTIONS_UNDER_18_DETAIL } from '@/lib/chat-reactions';
+import {
+  CLUB_REACTION_CHOICES,
+  CLUB_REACTION_DETAIL,
+  type ClubReaction,
+  REACTIONS_DETAIL,
+  REACTIONS_UNDER_18_DETAIL,
+} from '@/lib/chat-reactions';
 import {
   NOT_LOADED_ERROR,
   saveClubProfile,
@@ -48,6 +54,9 @@ export default function ClubFeaturesScreen() {
   const [features, setFeatures] = useState<Record<FeatureKey, boolean>>(club.features);
   /** Reactions in chat groups, a part of Chat groups with its own switches. */
   const [reactions, setReactions] = useState<ChatReactionSettings>(club.chatReactions);
+  /** The club's own reaction: as saved, and as chosen on this page. */
+  const [savedClubReaction, setSavedClubReaction] = useState<ClubReaction>(null);
+  const [clubReaction, setClubReaction] = useState<ClubReaction>(null);
   /** Features that are on for pilot teams only, and the squads and teams in the pilot. */
   const [pilotOnly, setPilotOnly] = useState<FeatureKey[]>([]);
   const [pilotTeams, setPilotTeams] = useState<string[]>([]);
@@ -63,6 +72,11 @@ export default function ClubFeaturesScreen() {
     loadPilot().then((pilot) => {
       setPilotOnly(pilot.features);
       setPilotTeams(pilot.teamIds);
+    });
+    supabase.rpc('chat_club_reaction').then(({ data }) => {
+      const emoji = (data as ClubReaction | undefined) ?? null;
+      setSavedClubReaction(emoji);
+      setClubReaction(emoji);
     });
   }, []);
   const [filledFrom, setFilledFrom] = useState<typeof saved | undefined>(undefined);
@@ -89,6 +103,17 @@ export default function ClubFeaturesScreen() {
       setSaving(false);
       setError(pilotError);
       return;
+    }
+    if (clubReaction !== savedClubReaction) {
+      const { error: reactionError } = await supabase.rpc('admin_set_chat_club_reaction', {
+        p_emoji: clubReaction,
+      });
+      if (reactionError) {
+        setSaving(false);
+        setError(reactionError.message);
+        return;
+      }
+      setSavedClubReaction(clubReaction);
     }
     await club.reload();
     setSaving(false);
@@ -139,7 +164,12 @@ export default function ClubFeaturesScreen() {
               </View>
             ) : null}
             {f.key === 'chatGroups' && features.chatGroups ? (
-              <ChatReactionSwitches value={reactions} onChange={setReactions} />
+              <ChatReactionSwitches
+                value={reactions}
+                onChange={setReactions}
+                clubReaction={clubReaction}
+                onClubReaction={setClubReaction}
+              />
             ) : null}
           </Card>
         ))}
@@ -186,6 +216,12 @@ export default function ClubFeaturesScreen() {
   );
 }
 
+const NO_CLUB_REACTION = 'None';
+const CLUB_REACTION_OPTIONS: { value: string; label: string }[] = [
+  { value: NO_CLUB_REACTION, label: NO_CLUB_REACTION },
+  ...CLUB_REACTION_CHOICES.map((emoji) => ({ value: emoji, label: emoji })),
+];
+
 /**
  * The two switches for reactions, inside the Chat groups card: reactions on,
  * and (while they are) whether to leave them out of groups with a member under
@@ -194,9 +230,13 @@ export default function ClubFeaturesScreen() {
 function ChatReactionSwitches({
   value,
   onChange,
+  clubReaction,
+  onClubReaction,
 }: {
   value: ChatReactionSettings;
   onChange: (next: ChatReactionSettings) => void;
+  clubReaction: ClubReaction;
+  onClubReaction: (emoji: ClubReaction) => void;
 }) {
   const theme = useTheme();
   return (
@@ -214,6 +254,42 @@ function ChatReactionSwitches({
           onValueChange={(on) => onChange({ ...value, on })}
         />
       </View>
+      {value.on ? (
+        <View accessibilityLabel="Club reaction" style={styles.featureText}>
+          <ThemedText type="smallBold">Club reaction</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {CLUB_REACTION_DETAIL}
+          </ThemedText>
+          <View style={styles.emojiGrid}>
+            {CLUB_REACTION_OPTIONS.map((option) => {
+              const chosen = (clubReaction ?? NO_CLUB_REACTION) === option.value;
+              return (
+                <Pressable
+                  key={option.value}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: chosen }}
+                  onPress={() =>
+                    onClubReaction(option.value === NO_CLUB_REACTION ? null : option.value)
+                  }
+                  style={[
+                    styles.emojiChoice,
+                    option.value === NO_CLUB_REACTION ? styles.noneChoice : null,
+                    {
+                      borderColor: chosen ? theme.accent : 'transparent',
+                      backgroundColor: chosen ? theme.backgroundSelected : 'transparent',
+                    },
+                  ]}>
+                  <ThemedText
+                    type={option.value === NO_CLUB_REACTION ? 'small' : undefined}
+                    style={option.value === NO_CLUB_REACTION ? undefined : styles.emoji}>
+                    {option.label}
+                  </ThemedText>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      ) : null}
       {value.on ? (
         <View style={styles.featureRow}>
           <View style={styles.featureText}>
@@ -274,6 +350,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
+  },
+  emojiGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.one,
+  },
+  emojiChoice: {
+    minWidth: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  noneChoice: {
+    paddingHorizontal: Spacing.three,
+  },
+  emoji: {
+    fontSize: 22,
+    lineHeight: 28,
   },
   subSettings: {
     gap: Spacing.three,

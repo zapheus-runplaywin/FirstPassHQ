@@ -1271,6 +1271,38 @@ describe('Reactions in chat groups', () => {
     expect(savedProfile()[0].p_features).toEqual({ chatGroups: true });
   });
 
+  it('chooses the club’s own reaction, such as a lightning bolt, and saves only a change', async () => {
+    setSavedClub({ features: { chatGroups: true, chatReactions: true } });
+    await openClub('features', { chat_club_reaction: null });
+    expect(screen.getByText('Club reaction')).toBeTruthy();
+    expect(isSelected('None')).toBe(true);
+    await save();
+    expect(callsTo('admin_set_chat_club_reaction')).toEqual([]);
+    await fireEvent.press(screen.getByText('⚡'));
+    expect(isSelected('⚡')).toBe(true);
+    await save();
+    expect(callsTo('admin_set_chat_club_reaction')).toEqual([{ p_emoji: '⚡' }]);
+  });
+
+  it('starts from the club’s saved reaction and can take it away', async () => {
+    setSavedClub({ features: { chatGroups: true, chatReactions: true } });
+    await openClub('features', { chat_club_reaction: '🏆' });
+    expect(isSelected('🏆')).toBe(true);
+    await fireEvent.press(screen.getByText('None'));
+    await save();
+    expect(callsTo('admin_set_chat_club_reaction')).toEqual([{ p_emoji: null }]);
+  });
+
+  it('shows the database’s refusal of a club reaction', async () => {
+    setSavedClub({ features: { chatGroups: true, chatReactions: true } });
+    await openClub('features', { chat_club_reaction: null }, {
+      admin_set_chat_club_reaction: 'Choose one of the club reactions',
+    });
+    await fireEvent.press(screen.getByText('⚡'));
+    await save();
+    expect(screen.getByText('Choose one of the club reactions')).toBeTruthy();
+  });
+
   it.each(['options', 'brand'] as const)(
     'saving Club %s keeps both reaction switches as saved',
     async (page) => {

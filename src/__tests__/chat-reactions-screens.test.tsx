@@ -8,19 +8,26 @@
  * its answers:
  * - nothing about reactions while the club has them off, not even a call;
  * - with them on, counts sit under each post, and a member who may react
- *   presses and holds a post for the six reactions, or taps a count;
+ *   presses and holds a post for the reactions, or taps a count;
  * - a group with a member under 18 in it says reactions are off there, and
  *   offers none (AGENTS.md, "No social media features for children");
  * - a member who reads only sees counts and can't react;
  * - no reactions on a post a coach hid;
  * - a post's own page lists who reacted, as the database returns it.
  */
+import { StyleSheet } from 'react-native';
 import { fireEvent, screen } from 'expo-router/testing-library';
 
 import MessageScreen from '@/app/messages/[id]';
 import ChatGroupScreen from '@/app/messages/group/[id]';
 import type { ChatGroup, ChatPost } from '@/lib/chat-groups';
-import type { ReactionCountRow, ReactionPerson, ReactionStatus } from '@/lib/chat-reactions';
+import {
+  HEART,
+  HEART_RED,
+  type ReactionCountRow,
+  type ReactionPerson,
+  type ReactionStatus,
+} from '@/lib/chat-reactions';
 import { supabase } from '@/lib/supabase';
 
 import {
@@ -117,7 +124,12 @@ const COUNTS: ReactionCountRow[] = [
 async function openGroup(
   who: Who,
   status: ReactionStatus,
-  extra: { group?: Partial<ChatGroup>; counts?: ReactionCountRow[]; errors?: Record<string, string> } = {},
+  extra: {
+    group?: Partial<ChatGroup>;
+    counts?: ReactionCountRow[];
+    errors?: Record<string, string>;
+    club?: string | null;
+  } = {},
 ) {
   await openScreen(
     who,
@@ -131,6 +143,7 @@ async function openGroup(
         chat_group_members: [],
         chat_group_reaction_status: status,
         chat_group_reactions: extra.counts ?? COUNTS,
+        chat_club_reaction: extra.club ?? null,
         set_chat_reaction: null,
       },
       rpcErrors: extra.errors,
@@ -157,17 +170,19 @@ describe('a group’s screen', () => {
     });
     expect(screen.getByLabelText('Heart, 2, including yours')).toBeTruthy();
     expect(screen.getByLabelText('Thumbs up, 1')).toBeTruthy();
-    expect(screen.getByText('❤️ 2')).toBeTruthy();
+    // The heart is a plain heart, red while the club has no brand colour.
+    const heart = screen.getAllByText(HEART)[0];
+    expect(StyleSheet.flatten(heart.props.style).color).toBe(HEART_RED);
     // No counts on a post a coach hid.
     expect(screen.queryByLabelText('Fire, 1')).toBeNull();
     await fireEvent.press(screen.getByText('About this group'));
     expect(screen.getByText('To react to a post, press and hold it.')).toBeTruthy();
   });
 
-  it('opens the six reactions on a press and hold, and saves the one picked', async () => {
+  it('opens the seven reactions on a press and hold, and saves the one picked', async () => {
     await openGroup('coach', 'on');
     await fireEvent(screen.getByText('Team sheet is up'), 'longPress');
-    for (const name of ['Thumbs up', 'Heart', 'Laugh', 'Wow', 'Clap', 'Fire']) {
+    for (const name of ['Thumbs up', 'Thumbs down', 'Heart', 'Laugh', 'Wow', 'Clap', 'Fire']) {
       expect(screen.getByLabelText(`React with ${name}`)).toBeTruthy();
     }
     expect(screen.getByLabelText('React with Heart').props.accessibilityState).toMatchObject({
@@ -178,6 +193,32 @@ describe('a group’s screen', () => {
     expect(rpcCalls('set_chat_reaction')).toEqual([{ p_message_id: 'p1', p_reaction: 'clap' }]);
     // The bar closes once a reaction is picked.
     expect(screen.queryByLabelText('React with Clap')).toBeNull();
+  });
+
+  it('puts the club’s own reaction first on the bar, and shows it on posts', async () => {
+    await openGroup('coach', 'on', {
+      club: '⚡',
+      counts: [{ message_id: 'p1', reaction: 'club', reaction_count: 3, mine: false }],
+    });
+    expect(screen.getByLabelText('Club reaction, 3')).toBeTruthy();
+    expect(screen.getAllByText('⚡').length).toBeGreaterThan(0);
+    await fireEvent(screen.getByText('Team sheet is up'), 'longPress');
+    const bar = screen.getAllByLabelText(/^React with /).map((b) => b.props.accessibilityLabel);
+    expect(bar[0]).toBe('React with Club reaction');
+    expect(bar).toHaveLength(8);
+    await fireEvent.press(screen.getByLabelText('React with Club reaction'));
+    await settle();
+    expect(rpcCalls('set_chat_reaction')).toEqual([{ p_message_id: 'p1', p_reaction: 'club' }]);
+  });
+
+  it('has no club reaction while the club hasn’t chosen one', async () => {
+    await openGroup('coach', 'on', {
+      counts: [{ message_id: 'p1', reaction: 'club', reaction_count: 3, mine: false }],
+    });
+    expect(screen.queryByLabelText(/Club reaction/)).toBeNull();
+    await fireEvent(screen.getByText('Team sheet is up'), 'longPress');
+    expect(screen.getAllByLabelText(/^React with /)).toHaveLength(7);
+    expect(screen.getByLabelText('React with Thumbs down')).toBeTruthy();
   });
 
   it('takes the member’s reaction away when they pick it again', async () => {
@@ -275,7 +316,7 @@ describe('a group post opened on its own', () => {
           { read_at: null, for_children: null, for_child_names: null, chat_group_id: 'g-captains', ...copy },
         ],
       },
-      { rpcs: { chat_post_reactions: people, chat_member_blocked: false } },
+      { rpcs: { chat_post_reactions: people, chat_member_blocked: false, chat_club_reaction: '⚡' } },
     );
   }
 
@@ -285,14 +326,20 @@ describe('a group post opened on its own', () => {
       [
         { reaction: 'heart', full_name: 'Sample coach', mine: true, child: false },
         { reaction: 'thumbs_up', full_name: 'Sample manager', mine: false, child: false },
+        { reaction: 'club', full_name: 'Sample physio', mine: false, child: false },
       ],
       {},
     );
     expect(rpcCalls('chat_post_reactions')).toEqual([{ p_message_id: 'msg-1' }]);
     expect(screen.getByText('Reactions')).toBeTruthy();
     await fireEvent.press(screen.getByText('Reactions'));
-    expect(screen.getByText('You ❤️')).toBeTruthy();
-    expect(screen.getByText('Sample manager 👍')).toBeTruthy();
+    expect(screen.getByText('You')).toBeTruthy();
+    expect(screen.getByText(HEART)).toBeTruthy();
+    expect(screen.getByText('Sample manager')).toBeTruthy();
+    expect(screen.getByText('👍')).toBeTruthy();
+    // The club's own reaction, as the club has it now.
+    expect(screen.getByText('Sample physio')).toBeTruthy();
+    expect(screen.getByText('⚡')).toBeTruthy();
   });
 
   it('shows a parent their own child’s reaction on their copy', async () => {
@@ -302,7 +349,8 @@ describe('a group post opened on its own', () => {
       { chat_group_id: null, for_children: ['child'], for_child_names: ['Sample Child'] },
     );
     await fireEvent.press(screen.getByText('Reactions'));
-    expect(screen.getByText('Sample Child (your child) 👏')).toBeTruthy();
+    expect(screen.getByText('Sample Child (your child)')).toBeTruthy();
+    expect(screen.getByText('👏')).toBeTruthy();
   });
 
   it('shows no Reactions section when nobody the member may see reacted', async () => {

@@ -10,7 +10,7 @@
 --     they may post, sees counts and their own reaction but never who
 --     reacted, and their parents see the child's reactions on their copy;
 --   - one reaction per member per post: another swaps it, null takes it away;
---   - only the six set reactions; only posts in the member's own groups; not
+--   - only the set reactions; only posts in the member's own groups; not
 --     on a hidden post; not in a closed group or one they read only;
 --   - a block hides the blocked member's reactions, but not from a parent;
 --   - turning reactions off hides them and deletes nothing.
@@ -125,7 +125,7 @@ select pg_temp.eq('one reaction each: the thumbs up became a clap', pg_temp.coun
 select pg_temp.eq('Emery takes it away', pg_temp.react('staff 1', null), 'reacted');
 select pg_temp.eq('so it''s gone', pg_temp.counts('staff', 'staff 1'), 'heart 1, thumbs_up 1');
 select pg_temp.eq('taking away a reaction that isn''t there does nothing', pg_temp.react('staff 1', null), 'reacted');
-select pg_temp.eq('only the six set reactions', pg_temp.react('staff 1', 'poo'), 'refused: Choose one of the reactions');
+select pg_temp.eq('only the set reactions', pg_temp.react('staff 1', 'poo'), 'refused: Choose one of the reactions');
 select pg_temp.eq('no free text', pg_temp.react('staff 1', 'well done!'), 'refused: Choose one of the reactions');
 
 -- Refusals for people outside the group.
@@ -261,3 +261,39 @@ select pg_temp.ok('off: every reaction still stored', pg_temp.stored() = 6, true
 select pg_temp.features('{"chatReactions": true}');
 select pg_temp.as_member('11');
 select pg_temp.eq('back on: they show again', pg_temp.counts('staff', 'staff 1'), 'heart 1, thumbs_up 1*');
+
+-- ---------------------------------------------------------------------------
+-- Thumbs down, and the club's own reaction (Matt, 1 December 2026)
+-- ---------------------------------------------------------------------------
+select pg_temp.ok('members can read the club reaction', has_function_privilege('authenticated', 'public.chat_club_reaction()', 'execute'), true);
+select pg_temp.ok('anon can''t read or set it', has_function_privilege('anon', 'public.chat_club_reaction()', 'execute')
+  or has_function_privilege('anon', 'public.admin_set_chat_club_reaction(text)', 'execute'), false);
+select pg_temp.as_member('13');
+do $$ begin perform public.unblock_chat_member(pg_temp.id('42')); end $$;
+select pg_temp.eq('Emery gives a thumbs down', pg_temp.react('staff 1', 'thumbs_down'), 'reacted');
+select pg_temp.ok('it counts', pg_temp.counts('staff', 'staff 1') like '%thumbs_down 1*%', true);
+select pg_temp.ok('no club reaction chosen yet', public.chat_club_reaction() is null, true);
+select pg_temp.eq('so nobody can use one', pg_temp.react('staff 1', 'club'), 'refused: The club hasn''t chosen a reaction of its own');
+select pg_temp.fails('Emery, a manager, can''t choose the club reaction', $s$select public.admin_set_chat_club_reaction('⚡')$s$, '%Only admins%');
+select pg_temp.as_member('11');
+select pg_temp.fails('nor can Casey, a coach', $s$select public.admin_set_chat_club_reaction('⚡')$s$, '%Only admins%');
+select pg_temp.as_member('01');
+select pg_temp.fails('an admin can''t choose an emoji outside the list', $s$select public.admin_set_chat_club_reaction('🖕')$s$, '%Choose one of the club reactions%');
+select pg_temp.fails('nor text', $s$select public.admin_set_chat_club_reaction('Go Thunder')$s$, '%Choose one of the club reactions%');
+do $$ begin perform public.admin_set_chat_club_reaction('⚡'); end $$;
+select pg_temp.eq('Alex chooses a lightning bolt', public.chat_club_reaction(), '⚡');
+select pg_temp.as_member('13');
+select pg_temp.eq('every member reads it', public.chat_club_reaction(), '⚡');
+select pg_temp.eq('Emery swaps to the club reaction', pg_temp.react('staff 1', 'club'), 'reacted');
+select pg_temp.ok('it counts', pg_temp.counts('staff', 'staff 1') like '%club 1*%', true);
+select pg_temp.ok('and shows on the post''s page', pg_temp.who('staff 1') like '%Emery Manager:club%', true);
+select pg_temp.as_member('01');
+do $$ begin perform public.admin_set_chat_club_reaction(null); end $$;
+select pg_temp.as_member('13');
+select pg_temp.ok('club reaction taken away: it no longer shows', pg_temp.counts('staff', 'staff 1') like '%club%', false);
+select pg_temp.ok('nor on the post''s page', pg_temp.who('staff 1') like '%:club%', false);
+select pg_temp.ok('but it is kept', pg_temp.stored() = 7, true);
+select pg_temp.as_member('01');
+do $$ begin perform public.admin_set_chat_club_reaction('⚡'); end $$;
+select pg_temp.as_member('13');
+select pg_temp.ok('chosen again: it shows again', pg_temp.counts('staff', 'staff 1') like '%club 1*%', true);

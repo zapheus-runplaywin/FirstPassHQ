@@ -119,7 +119,7 @@ and tied to that purpose:
 | Feature | What members can post | Why it isn't social interaction |
 | --- | --- | --- |
 | Messages | Coaches, managers, the committee, admins and captains send notices to squads, teams, roles or the club, and may ask one question with 2 to 4 answers they set | One way: no replies, no written answers, no direct messages, no threads. A question takes one tap from the answers the sender set, once; only the sender's side (the sender and the group's coaches and managers) and the member's own parents see who answered what. Nobody else reads a message they weren't sent; the Child Safety Officer or Complaints Manager can read one member's messages for an open concern only when an admin who isn't involved approves it, for 24 hours, with every message opened logged. Parents get a copy of every message to or from a child and can answer for their child. |
-| Chat groups (off unless an admin switches them on) | Adults in a group post back and forth. With Reactions on, members react to a post with one of six set emoji; groups with a child in them have none unless an admin chooses otherwise. A member under 18 posts only in an automatic group of their own squad or team (its coaches and captains, coaches and managers, or coaches and physios) while one of its coaches is in it; in groups admins set up, they read only | Each group is a fixed set of people the club chose by role, squad or team, not people members find or follow. Every post a child can see or write is copied to the child's parents, and the group's coaches can hide any post from the rest of the group (the text is kept for safeguarding). Members can't make groups, invite anyone, message one person, or see who is in a group while under 18. A reaction is a count on a post inside the group: it reaches nobody outside it, and a child never sees who reacted. See "Chat groups" and "Reactions in chat groups" below. |
+| Chat groups (off unless an admin switches them on) | Adults in a group post back and forth. With Reactions on, members react to a post with one of seven set emoji or the club's own; groups with a child in them have none unless an admin chooses otherwise. A member under 18 posts only in an automatic group of their own squad or team (its coaches and captains, coaches and managers, or coaches and physios) while one of its coaches is in it; in groups admins set up, they read only | Each group is a fixed set of people the club chose by role, squad or team, not people members find or follow. Every post a child can see or write is copied to the child's parents, and the group's coaches can hide any post from the rest of the group (the text is kept for safeguarding). Members can't make groups, invite anyone, message one person, or see who is in a group while under 18. A reaction is a count on a post inside the group: it reaches nobody outside it, and a child never sees who reacted. See "Chat groups" and "Reactions in chat groups" below. |
 | Daily check-ins | An athlete's scores and an optional note | Seen only by the athlete, their parents and their coaches (with a parent's consent for under 18s). Never shown to other athletes. |
 | Game goals and reflections | An athlete's own goals and how the game went; coaches comment | Coaching between an athlete and their coaches, read by parents. Other athletes don't see them. |
 | Team goals | Coaches set goals for a game; athletes and coaches in the team comment | Inside one coach-led team, about one game, read by parents. Coaches can remove any comment. No likes, sharing or following. |
@@ -230,8 +230,14 @@ above, so this section reassesses it before the feature is built. Built in
   A parent or guardian is an adult and never makes a group count as one with
   a child in it. Neither switch can be set for pilot teams only, so a pilot
   can never let reactions into children's groups for some teams by mistake.
-- **A fixed set, no text.** Six set reactions (thumbs up, heart, laugh, wow,
-  clap, fire), one per member per post. Nothing typed, no pictures, nothing
+- **A fixed set, no text.** Seven set reactions (thumbs up, thumbs down,
+  heart, laugh, wow, clap, fire), and one of the club's own that an admin
+  picks from a set list of sport and mascot emoji (Matt, 1 December 2026: "a
+  lightning bolt" for Thunder), one per member per post. Nobody can add an
+  emoji the club hasn't vetted.
+  Thumbs down (Matt's ask, same day) is a quick "no" to a plan; in a group
+  with a child it shows only where an admin let reactions in, and a child
+  still never sees who gave it. Nothing typed, no pictures, nothing
   forwarded or shared, no notifications, no unread counts, so reactions add
   no way to contact or chase anyone.
 - **Where a club lets children in.** A child reacts only where they may post:

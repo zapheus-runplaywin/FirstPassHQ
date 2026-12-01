@@ -218,7 +218,7 @@ post. The group's coaches can hide a post. Anyone in a group can block someone w
 don't want to see, except that an adult can't block a member under 18; admins, the Child Safety
 Officer and the Complaints Manager are told and follow it up (see [Chat groups](#chat-groups) and
 [Blocks in chat groups](#blocks-in-chat-groups)). If an admin switches on **Reactions**, members
-react to posts with one of six emoji; groups with a member under 18 in them have none unless an
+react to posts with one of seven emoji or the club's own; groups with a member under 18 in them have none unless an
 admin chooses otherwise.
 
 \* Physios get messages sent to the Physio role and to the squads and teams they're in. They get
@@ -1039,7 +1039,9 @@ Blocked people** and tap **Unblock** beside their name.
   Officer can look into it.
 
 **Reacting to a post.** If your club has switched on **Reactions**, press and hold a post to pick
-one of six reactions: 👍 ❤️ 😂 😮 👏 🔥. The count shows under the post, with yours outlined; tap a
+one of seven reactions: 👍 👎 ❤️ 😂 😮 👏 🔥, and first, your club's own reaction if it has one
+(such as a lightning bolt). The heart shows in your club's colour, or red if the club hasn't set
+one. The count shows under the post, with yours outlined; tap a
 count to add that reaction, or tap yours again to take it away. You have one reaction per post, so
 picking another swaps it. There are no written replies. Open a post on its own to see who reacted.
 Reactions never send a notification or count as unread, and there are none on a post a coach hid.
@@ -1058,7 +1060,7 @@ Reactions never send a notification or count as unread, and there are none on a 
 this group**, which moves it to **Hidden groups** at the end of the list. When you can react it
 also says **To react to a post, press and hold it.**
 
-<img src="user-guide/chat-reactions.png" width="210" alt="Reactions under posts in a chat group, with the six reactions open on a post">
+<img src="user-guide/chat-reactions.png" width="210" alt="Reactions under posts in a chat group, with the reactions open on a post">
 New posts still reach you, already marked read, and nobody sees that you hid it; your read receipt
 is only set when you open the group. **Show in my groups** brings it back.
 
@@ -4841,7 +4843,11 @@ You see each group's members and how many posts it has, never the posts, unless 
 Groups are never deleted.
 
 **Reactions.** Under **Chat groups** in [Club features](#club-settings), switch on **Reactions** to
-let members react to posts with one of six emoji (it starts off). It brings a second switch,
+let members react to posts with one of seven emoji (it starts off). The heart takes the club's
+brand colour from [Club brand](#club-brand) (its **Hero colour**), or red if none is set. Under
+**Club reaction**, pick one more emoji of the club's own from a set list, such as ⚡ for Thunder,
+or **None**; it shows first on the reaction bar. Changing it changes every reaction already given
+with it, and **None** hides them (nothing is deleted). It also brings a second switch,
 **Leave out groups with under 18s**, which starts on: then no group with a member under 18 in it
 has reactions at all, from anyone. Parents and guardians don't count as under 18, so a group of
 coaches and parents still has them. Switch it off and members under 18 can react in their own
@@ -4850,7 +4856,7 @@ reacted, and their parents see their reactions. Switching either off hides react
 and switching back on brings them back; nothing is deleted. Neither switch can be set for pilot
 teams only; they follow Chat groups.
 
-<img src="user-guide/admin-chat-reactions.png" width="210" alt="Reactions and Leave out groups with under 18s under Chat groups in Club features">
+<img src="user-guide/admin-chat-reactions.png" width="210" alt="Reactions, Club reaction and Leave out groups with under 18s under Chat groups in Club features">
 
 <img src="user-guide/admin-groups-tab.png" width="210" alt="New group at the top of Messages › Groups, for admins">
 <img src="user-guide/admin-chat-group.png" width="210" alt="Setting up a chat group: club roles, club posts, and a squad">
@@ -6832,7 +6838,7 @@ to-do list, only on the other admins'.
   and guardians copied on everything to and from a child. The one place a child writes back is a
   chat group of their own squad or team, and only while one of its coaches is in it, with every
   post copied to the child's parents and able to be hidden by the coaches (text kept), so the child is
-  never alone with an adult. Reactions to posts (six set emoji, no text) are off in any group with a
+  never alone with an adult. Reactions to posts (set emoji, no text) are off in any group with a
   child in it unless an admin chooses otherwise; even then a child reacts only where they can post,
   never sees who else reacted, and their parents see their reactions. A child can block anyone whose posts they don't want to see, an adult
   can't block a child, a block never hides a parent's copy, and every block is told to the admins,

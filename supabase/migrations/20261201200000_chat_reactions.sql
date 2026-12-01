@@ -3,10 +3,17 @@
 -- chats. Also allow a toggle that excludes the sub feature for chats including
 -- minors. Guardians don't count as a minor.").
 --
--- A member reacts to a post in one of their chat groups with one of six set
--- reactions (thumbs up, heart, laugh, wow, clap, fire), one per post: picking
--- another swaps it, picking the same one again takes it away. No written
--- replies, no pictures, and nothing outside the group.
+-- A member reacts to a post in one of their chat groups with one of seven set
+-- reactions (thumbs up, thumbs down, heart, laugh, wow, clap, fire), or the
+-- club's own reaction when an admin has chosen one (Matt, 1 December 2026:
+-- "add a 'special' club emoji ... For Thunder we want a lightning bolt"), one
+-- per post: picking another swaps it, picking the same one again takes it
+-- away. No written replies, no pictures, and nothing outside the group.
+--
+-- The club's own reaction is stored on a post as 'club' and shows as whatever
+-- emoji the club has now (club_settings.chat_reaction_emoji), picked by an
+-- admin from a set list, so nobody can add an emoji the club hasn't vetted.
+-- With none chosen, 'club' reactions don't show and can't be made.
 --
 -- Two club switches, both stored with the club's features (like "squads"),
 -- both under Chat groups in Club features:
@@ -40,8 +47,8 @@
 -- Reactions are kept with the post and go when it goes (or with the member's
 -- account), like the read receipts.
 --
--- Additive: one new table (reached only through the functions below) and new
--- functions. No stored rows change.
+-- Additive: one new table (reached only through the functions below), one new
+-- nullable column on club_settings, and new functions. No stored rows change.
 
 begin;
 
@@ -53,7 +60,7 @@ create table if not exists public.chat_reactions (
   message_id uuid not null references public.messages (id) on delete cascade,
   profile_id uuid not null references public.profiles (id) on delete cascade,
   reaction text not null
-    check (reaction in ('thumbs_up', 'heart', 'laugh', 'wow', 'clap', 'fire')),
+    check (reaction in ('thumbs_up', 'thumbs_down', 'heart', 'laugh', 'wow', 'clap', 'fire', 'club')),
   created_at timestamptz not null default now(),
   -- One reaction per member per post.
   primary key (message_id, profile_id)
@@ -65,6 +72,56 @@ alter table public.chat_reactions enable row level security;
 -- Reached only through the functions below.
 revoke all on public.chat_reactions from public, anon, authenticated;
 grant all on public.chat_reactions to service_role;
+
+-- The club's own reaction, one of a set list (src/lib/chat-reactions.ts,
+-- CLUB_REACTION_CHOICES, which a test keeps in step with this list).
+alter table public.club_settings
+  add column if not exists chat_reaction_emoji text;
+
+alter table public.club_settings drop constraint if exists club_settings_chat_reaction_emoji;
+alter table public.club_settings add constraint club_settings_chat_reaction_emoji
+  check (chat_reaction_emoji is null or chat_reaction_emoji in (
+    '⚡', '🏆', '🥇', '⭐', '🌟', '💪', '🙌', '🎉', '🎯', '🚀', '🏀', '🏐',
+    '⚽', '🏉', '🏏', '🏑', '🦅', '🐯', '🦁', '🐺', '🦈', '🐝', '🐊', '🌊'
+  ));
+
+-- The club's own reaction, or null when an admin hasn't chosen one. Any
+-- signed-in member reads it, to show it.
+create or replace function public.chat_club_reaction()
+returns text
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select s.chat_reaction_emoji from public.club_settings s where s.id;
+$$;
+
+revoke execute on function public.chat_club_reaction() from public, anon;
+grant execute on function public.chat_club_reaction() to authenticated;
+
+-- An admin chooses the club's own reaction, or (null) takes it away. Posts
+-- that had it keep it, hidden, and show it again if the club chooses one.
+create or replace function public.admin_set_chat_club_reaction(p_emoji text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'Only admins can change club settings';
+  end if;
+  begin
+    update public.club_settings set chat_reaction_emoji = nullif(btrim(p_emoji), ''), updated_at = now() where id;
+  exception when check_violation then
+    raise exception 'Choose one of the club reactions';
+  end;
+end;
+$$;
+
+revoke execute on function public.admin_set_chat_club_reaction(text) from public, anon;
+grant execute on function public.admin_set_chat_club_reaction(text) to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- 2. Where reactions work
@@ -229,8 +286,11 @@ begin
     delete from public.chat_reactions where message_id = p_message_id and profile_id = v_me.id;
     return;
   end if;
-  if p_reaction not in ('thumbs_up', 'heart', 'laugh', 'wow', 'clap', 'fire') then
+  if p_reaction not in ('thumbs_up', 'thumbs_down', 'heart', 'laugh', 'wow', 'clap', 'fire', 'club') then
     raise exception 'Choose one of the reactions';
+  end if;
+  if p_reaction = 'club' and public.chat_club_reaction() is null then
+    raise exception 'The club hasn''t chosen a reaction of its own';
   end if;
   insert into public.chat_reactions (message_id, profile_id, reaction)
   values (p_message_id, v_me.id, p_reaction)
@@ -261,6 +321,7 @@ as $$
     and m.id = any (p_message_ids)
     and public.chat_reactions_allowed(g)
     and public.chat_reaction_post_ok(m.id)
+    and (r.reaction <> 'club' or public.chat_club_reaction() is not null)
     and (
       r.profile_id = auth.uid()
       or not exists (
@@ -312,7 +373,8 @@ as $$
     r.profile_id in (select child_id from my_children)
   from post
   join public.chat_reactions r on r.message_id = post.id
-  where (
+  where (r.reaction <> 'club' or public.chat_club_reaction() is not null)
+  and ((
       -- In the group.
       public.chat_reaction_post_ok(post.id)
       and (
@@ -328,6 +390,7 @@ as $$
     )
     -- A parent's copy: their own children's reactions.
     or r.profile_id in (select child_id from my_children)
+  )
   order by r.profile_id = auth.uid() desc, r.created_at;
 $$;
 
