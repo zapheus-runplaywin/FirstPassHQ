@@ -56,6 +56,16 @@ expect(
 expect('no other open pull requests', cmc.clashes([M + '20261120000000_a.sql'], {}), [])
 
 expect(
+    'a pull request too large to list: its new migrations are the ones its base lacks',
+    cmc.added_between(
+        [M + '20261201000000_a.sql', M + '20261201100000_b.sql', M + 'README.md'],
+        [M + '20261201000000_a.sql'],
+    ),
+    [M + '20261201100000_b.sql'],
+)
+expect('a pull request too large to list, with no new migrations', cmc.added_between([M + 'x.sql'], [M + 'x.sql']), [])
+
+expect(
     'only migrations a pull request adds or renames in count',
     cmc.new_migrations([
         {'filename': M + '20261120000000_new.sql', 'status': 'added'},
