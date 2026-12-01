@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
 """Lays out the user guides for publishing, under names that don't change.
 
-    scripts/build-guides-site.py <out dir> [--pdfs docs/pdfs]
+    scripts/build-guides-site.py <out dir> [--pdfs docs/pdfs] [--web docs/guides-web]
 
 The role guides in docs/pdfs/ carry their build number in the file name, so
 their names change with every rebuild. The app, and the guides page on the
-public site, link to them, so they are published at fixed addresses:
+public site, link to them, so they are published at fixed addresses. Each
+guide goes out three ways:
 
-    <out>/guides/<edition>/user-guide-<role>.pdf
+    <out>/guides/<edition>/user-guide-<role>.html   the page made for a phone,
+                                                    which the app opens
+    <out>/guides/<edition>/img/                     the screens those pages show
+    <out>/guides/<edition>/user-guide-<role>.pdf    the print version
+    <out>/guides/<edition>/user-guide-<role>.txt    its words as plain text, for
+                                                    an AI assistant
     <out>/guides/index.json      the build they describe, and what is there
     <out>/index.html             a plain list of every guide, for anyone who
                                  lands on the address itself
@@ -17,9 +23,14 @@ The "Publish guides" workflow runs this and puts <out> on GitHub Pages
 FirstPass HQ one for every club, and West Coast Thunder's own. The Warriors
 edition is a pitch and is never published.
 
+The PDFs come from docs/pdfs/ and the phone pages, their screens and the text
+copies from docs/guides-web/ (made by the same builder, from the same text).
+
 It stops, publishing nothing, when a guide is missing, isn't a PDF, there are
-two of one, or the guides aren't all from the same build: the app links to
-every one of them, so a set with a hole in it must not go out.
+two of one, the guides aren't all from the same build, a phone page or text
+copy is missing or from another build, or a page shows a screen that isn't
+there or loads something from another site: the app links to every one of
+them, so a set with a hole in it must not go out.
 """
 
 import argparse
@@ -100,15 +111,70 @@ def find_guides(pdfs: Path) -> tuple[int, dict[str, dict[str, Path]]]:
     return builds.pop(), found
 
 
-def published_name(role: str) -> str:
-    return f'user-guide-{role}.pdf'
+def published_name(role: str, kind: str = 'pdf') -> str:
+    return f'user-guide-{role}.{kind}'
+
+
+PAGE_BUILD = re.compile(r'<meta name="guide-build" content="(\d+)">')
+PAGE_IMAGE = re.compile(r'(?:src|href)="(img/[^"]+)"')
+ELSEWHERE = re.compile(r'(?:src|srcset)="(?:https?:)?//|@import|<link[^>]+rel="stylesheet"|url\((?!["\']?data:)', re.I)
+
+
+def find_web(web: Path, build: int) -> dict[str, dict[str, list[Path]]]:
+    """For each edition, the phone pages, text copies and screens to publish."""
+    problems: list[str] = []
+    found: dict[str, dict[str, list[Path]]] = {}
+    for edition in EDITIONS:
+        folder = web / edition
+        files: list[Path] = []
+        images: set[str] = set()
+        if not folder.is_dir():
+            problems.append(f'{folder} is missing')
+            continue
+        for role in ROLES:
+            page = folder / published_name(role, 'html')
+            text = folder / published_name(role, 'txt')
+            if not page.is_file():
+                problems.append(f'{edition} has no phone page for {role}')
+            else:
+                content = page.read_text(encoding='utf-8')
+                made = PAGE_BUILD.search(content)
+                if not made or int(made[1]) != build:
+                    problems.append(
+                        f'the {edition} phone page for {role} is from build {made[1] if made else "?"}, not {build}')
+                if 'name="viewport"' not in content:
+                    problems.append(f'the {edition} phone page for {role} is not set up for a phone')
+                if ELSEWHERE.search(content):
+                    problems.append(f'the {edition} phone page for {role} loads something from another site')
+                for kind in ('pdf', 'txt'):
+                    if f'href="{published_name(role, kind)}"' not in content:
+                        problems.append(f'the {edition} phone page for {role} has no link to its {kind}')
+                images.update(PAGE_IMAGE.findall(content))
+                files.append(page)
+            if not text.is_file() or not text.read_text(encoding='utf-8').startswith('# '):
+                problems.append(f'{edition} has no text copy for {role}')
+            elif f'Build {build} ' not in text.read_text(encoding='utf-8')[:600]:
+                problems.append(f'the {edition} text copy for {role} is not from build {build}')
+            else:
+                files.append(text)
+        for image in sorted(images):
+            if '..' in image or not (folder / image).is_file():
+                problems.append(f'a {edition} phone page shows {image}, which is missing')
+            else:
+                files.append(folder / image)
+        found[edition] = {'files': files}
+    if problems:
+        raise GuidesError('; '.join(problems))
+    return found
 
 
 def index_page(build: int) -> str:
     sections = []
     for edition, name in EDITIONS.items():
         links = '\n'.join(
-            f'<li><a href="guides/{edition}/{published_name(role)}">{html.escape(readers)}</a></li>'
+            f'<li><a href="guides/{edition}/{published_name(role, "html")}">{html.escape(readers)}</a>'
+            f' <span class="small">(<a href="guides/{edition}/{published_name(role)}">PDF to print</a>,'
+            f' <a href="guides/{edition}/{published_name(role, "txt")}">text</a>)</span></li>'
             for role, readers in ROLES.items()
         )
         sections.append(f'<h2>{html.escape(name)}</h2>\n<ul>\n{links}\n</ul>')
@@ -126,13 +192,13 @@ def index_page(build: int) -> str:
 body {{ margin: 0 auto; max-width: 720px; padding: 24px 16px 48px; font: 16px/24px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }}
 h1 {{ font-size: 32px; line-height: 38px; }}
 h2 {{ font-size: 22px; line-height: 28px; margin-top: 32px; }}
-li {{ margin-bottom: 6px; }}
+li {{ margin-bottom: 10px; }}
 .small {{ font-size: 14px; opacity: 0.75; }}
 </style>
 </head>
 <body>
 <h1>FirstPass HQ user guides</h1>
-<p>FirstPass HQ is a club administration app for netball clubs. There is one guide for each role, as a PDF. Someone with more than one role reads each of their roles' guides.</p>
+<p>FirstPass HQ is a club administration app for netball clubs. There is one guide for each role: a page made for reading on a phone, a PDF to print, and its words as plain text, which you can give to an AI assistant to ask how to do something. Someone with more than one role reads each of their roles' guides.</p>
 {body}
 <p class="small">These guides describe the app at build {build}. Every person in them is made up.</p>
 <p class="small"><a href="https://firstpass-hq.expo.app/support">Support</a> · <a href="https://firstpass-hq.expo.app/privacy">Privacy policy</a></p>
@@ -141,9 +207,10 @@ li {{ margin-bottom: 6px; }}
 """
 
 
-def build_site(pdfs: Path, out: Path) -> int:
+def build_site(pdfs: Path, out: Path, web: Path | None = None) -> int:
     """Writes the site into `out` (emptied first) and returns the build number."""
     build, found = find_guides(pdfs)
+    pages = find_web(web if web is not None else ROOT / 'docs' / 'guides-web', build)
     if out.exists():
         shutil.rmtree(out)
     for edition, guides in found.items():
@@ -151,6 +218,11 @@ def build_site(pdfs: Path, out: Path) -> int:
         folder.mkdir(parents=True)
         for role, pdf in guides.items():
             shutil.copyfile(pdf, folder / published_name(role))
+        source = (web if web is not None else ROOT / 'docs' / 'guides-web') / edition
+        for file in pages[edition]['files']:
+            target = folder / file.relative_to(source)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(file, target)
     index = {
         'build': build,
         'editions': {edition: sorted(guides) for edition, guides in found.items()},
@@ -165,14 +237,16 @@ def main(argv: list[str]) -> int:
     parser.add_argument('out', type=Path, help='the folder to write the site into (emptied first)')
     parser.add_argument('--pdfs', type=Path, default=ROOT / 'docs' / 'pdfs',
                         help='the folder holding <edition>/user-guides/ (default: docs/pdfs)')
+    parser.add_argument('--web', type=Path, default=ROOT / 'docs' / 'guides-web',
+                        help='the folder holding <edition>/ phone pages and text copies (default: docs/guides-web)')
     args = parser.parse_args(argv)
     try:
-        build = build_site(args.pdfs, args.out)
+        build = build_site(args.pdfs, args.out, args.web)
     except GuidesError as error:
         print(f'Not publishing the guides: {error}.', file=sys.stderr)
         return 1
     count = len(EDITIONS) * len(ROLES)
-    print(f'Laid out {count} guides from build {build} in {args.out}.')
+    print(f'Laid out {count} guides from build {build} in {args.out}, each as a phone page, a PDF and text.')
     return 0
 
 

@@ -1,10 +1,13 @@
 import type { AppRole } from '@/lib/types';
 
 /**
- * Where the user guide PDFs are published: the "Publish guides" workflow puts
- * the role guides from docs/pdfs/ here under names that don't change from one
- * build to the next (scripts/build-guides-site.py; docs/pdfs/README.md,
- * "Published guides").
+ * Where the user guides are published: the "Publish guides" workflow puts
+ * the role guides here under names that don't change from one build to the
+ * next (scripts/build-guides-site.py; docs/pdfs/README.md, "Published
+ * guides"). Each guide is there three ways: a page made for reading on a
+ * phone (docs/guides-web/), which is what the app opens; the PDF, for
+ * printing (docs/pdfs/); and its words as plain text, for someone who wants
+ * to give it to an AI assistant and ask questions.
  */
 export const GUIDES_URL = 'https://zapheus-runplaywin.github.io/FirstPassHQ/guides';
 
@@ -32,12 +35,21 @@ const ROLE_GUIDES: Partial<Record<AppRole, { file: string; readers: string }>> =
   guest: { file: 'guests', readers: 'guests' },
 };
 
+/** The ways a guide is published, by the ending of its address. */
+export type GuideKind = 'html' | 'pdf' | 'txt';
+
 export type GuideLink = {
   role: AppRole;
   /** The card's name, such as "Guide for coaches". */
   title: string;
-  /** The PDF's address. */
+  /** Who it is for, as the card says it, such as "coaches". */
+  readers: string;
+  /** The address of the page made for reading on a phone. */
   url: string;
+  /** The address of the PDF, the print version. */
+  pdfUrl: string;
+  /** The address of the guide as plain text, for an AI assistant. */
+  textUrl: string;
 };
 
 /** Which edition of the guides a club reads: its own, or the FirstPass HQ one. */
@@ -45,9 +57,16 @@ export function guideEdition(clubCode: string | null | undefined): string {
   return BRANDED_EDITIONS[(clubCode ?? '').trim().toUpperCase()] ?? 'generic';
 }
 
-/** The address of one role's guide in a club's edition. */
-export function guideUrl(clubCode: string | null | undefined, file: string): string {
-  return `${GUIDES_URL}/${guideEdition(clubCode)}/user-guide-${file}.pdf`;
+/**
+ * The address of one role's guide in a club's edition: the phone page unless
+ * another kind is asked for.
+ */
+export function guideUrl(
+  clubCode: string | null | undefined,
+  file: string,
+  kind: GuideKind = 'html',
+): string {
+  return `${GUIDES_URL}/${guideEdition(clubCode)}/user-guide-${file}.${kind}`;
 }
 
 /**
@@ -63,10 +82,13 @@ export function guideLinks(clubCode: string | null | undefined, roles: AppRole[]
     return {
       role,
       title: `Guide for ${guide.readers}`,
+      readers: guide.readers,
       url: guideUrl(clubCode, guide.file),
+      pdfUrl: guideUrl(clubCode, guide.file, 'pdf'),
+      textUrl: guideUrl(clubCode, guide.file, 'txt'),
     };
   });
 }
 
-/** Every guide file name, for the test that keeps them in step with docs/pdfs. */
+/** Every guide file name, for the tests that keep them in step with docs/pdfs and docs/guides-web. */
 export const GUIDE_FILES = Object.values(ROLE_GUIDES).map((guide) => guide.file);

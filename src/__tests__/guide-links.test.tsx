@@ -113,15 +113,39 @@ describe.each(IN_ME)('$who, in Me', ({ who, guides }) => {
     expect(guideCards()).toEqual(guides.map(([title]) => title));
   });
 
-  it('opens each guide’s PDF in the browser', async () => {
+  it('opens each guide’s phone page in the browser', async () => {
     await open(who, '/me');
     for (const [title, file] of guides) {
       openURL.mockClear();
       await fireEvent.press(screen.getByText(title));
       expect(openURL).toHaveBeenCalledTimes(1);
-      expect(openURL).toHaveBeenCalledWith(`${BASE}/user-guide-${file}.pdf`);
+      expect(openURL).toHaveBeenCalledWith(`${BASE}/user-guide-${file}.html`);
     }
   });
+
+  // The tip about AI assistants is for adults only: the app doesn't send a
+  // child to another service.
+  if (who === 'minorAthlete') {
+    it('is not offered the AI assistant tip, being under 18', async () => {
+      await open(who, '/me');
+      expect(screen.queryByText('Ask an AI assistant')).toBeNull();
+      expect(screen.queryByLabelText(/as text for an AI assistant/)).toBeNull();
+    });
+  } else {
+    it('is offered each guide as text for an AI assistant', async () => {
+      await open(who, '/me');
+      expect(screen.getByText('Ask an AI assistant')).toBeTruthy();
+      expect(screen.getAllByLabelText(/as text for an AI assistant/)).toHaveLength(guides.length);
+      for (const [title, file] of guides) {
+        openURL.mockClear();
+        await fireEvent.press(
+          screen.getByLabelText(`${title}, as text for an AI assistant. Opens in your browser`),
+        );
+        expect(openURL).toHaveBeenCalledTimes(1);
+        expect(openURL).toHaveBeenCalledWith(`${BASE}/user-guide-${file}.txt`);
+      }
+    });
+  }
 });
 
 it('leaves the Me tab standing when the phone can’t open the link', async () => {
@@ -139,12 +163,12 @@ const ONE_SCREEN_WITH_GUIDE: {
 }[] = [
   {
     who: 'volunteer',
-    label: 'Guide for temporary helpers, a PDF that opens in your browser',
+    label: 'Guide for temporary helpers. Opens in your browser',
     file: 'temporary-helpers',
   },
   {
     who: 'lockedChild',
-    label: 'Guide for athletes, a PDF that opens in your browser',
+    label: 'Guide for athletes. Opens in your browser',
     file: 'athletes',
   },
 ];
@@ -155,7 +179,7 @@ describe.each(ONE_SCREEN_WITH_GUIDE)('$who, on their one screen', ({ label, file
     expect(screen.getByText('User guide')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText(label));
     expect(openURL).toHaveBeenCalledTimes(1);
-    expect(openURL).toHaveBeenCalledWith(`${BASE}/user-guide-${file}.pdf`);
+    expect(openURL).toHaveBeenCalledWith(`${BASE}/user-guide-${file}.html`);
   });
 });
 
