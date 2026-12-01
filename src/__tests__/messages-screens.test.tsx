@@ -158,6 +158,7 @@ describe('the messages list', () => {
     expect(screen.queryByText('New message')).toBeNull();
     expect(screen.queryByText('Sent')).toBeNull();
     expect(rpcNames()).not.toContain('my_sent_messages');
+    expect(rpcNames()).not.toContain('my_archived_sent_messages');
     expect(screen.getByText('Training moves to 6pm on Thursday')).toBeTruthy();
     noTextBoxes();
   });
@@ -208,7 +209,7 @@ describe('the messages list', () => {
     expect(screen.queryByText('Sent')).toBeNull();
   });
 
-  it('puts what a sender sent in the Inbox, newest first, tagged Sent, with no swipe to archive', async () => {
+  it('puts what a sender sent in the Inbox, newest first, tagged Sent, swiping to Archive alone', async () => {
     await openList('coach', [
       inboxRow({ message: { ...MESSAGE, id: 'm-old', body: 'Older news', created_at: '2026-10-15T07:00:00Z' } }),
       inboxRow({ message: { ...MESSAGE, id: 'm-new', body: 'Newer news', created_at: '2026-10-17T07:00:00Z' } }),
@@ -219,7 +220,8 @@ describe('the messages list', () => {
     expect(order).toEqual(['Newer news', 'Bring a water bottle', 'Older news']);
     let node = screen.getByText('Bring a water bottle');
     while (node.parent && node.props.accessibilityRole !== 'button') node = node.parent as typeof node;
-    expect(node.props.accessibilityActions ?? []).toEqual([]);
+    // Read and unread don't apply to what the member sent, so there's no More.
+    expect((node.props.accessibilityActions ?? []).map((a: { label: string }) => a.label)).toEqual(['Archive']);
     // Sent shows only under its chip.
     await fireEvent.press(screen.getByHintText('Shows only messages you sent'));
     expect(screen.queryByText('Newer news')).toBeNull();
@@ -568,6 +570,11 @@ describe('read controls in the inbox', () => {
     await settle();
     expect(screen.queryByText('Mark all read')).toBeNull();
     expect(screen.queryByText('Swipe left for More and Archive, or further to archive at once.')).toBeNull();
+    expect(
+      screen.getByText(
+        'Swipe left to archive, or further to archive at once. Everyone who got it keeps their copy.',
+      ),
+    ).toBeTruthy();
   });
 });
 
@@ -901,9 +908,9 @@ describe('read receipts', () => {
     expect(screen.getByText('Member 1')).toBeTruthy();
   });
 
-  it('shows the sender no inbox buttons, who has no copy to archive', async () => {
+  it('gives the sender Archive for their own Inbox, and no read controls, which are for copies', async () => {
     await openWithReceipts(RECEIPTS);
-    expect(screen.queryByText('Archive')).toBeNull();
+    expect(screen.getByText('Archive')).toBeTruthy();
     expect(screen.queryByText('Mark as unread')).toBeNull();
   });
 });
@@ -911,7 +918,8 @@ describe('read receipts', () => {
 // ---------------------------------------------------------------------------
 // Archive. Swiping left (or the card's Archive action, for screen readers)
 // moves the member's own copy to Archived; nothing is deleted and nobody
-// else's copy changes. Sent messages can't be archived.
+// else's copy changes. A sender archives what they sent in their own Inbox
+// only (Matt, 1 December 2026: "Allow author to archive").
 
 const ARCHIVED_ROW = (id: string, body: string) =>
   inboxRow({
@@ -990,14 +998,79 @@ describe('archiving messages', () => {
     expect(screen.getByText('Kit order closed')).toBeTruthy();
   });
 
-  it('offers no archive on Sent', async () => {
-    await openList('coach');
-    await fireEvent.press(screen.getByHintText('Shows only messages you sent'));
+  it.each(SENDERS)('lets a %s archive what they sent, and asks the database to move only theirs', async (_l, who) => {
+    await openList(who, []);
+    await cardAction('Bring a water bottle', 'Archive');
+    expect((supabase.rpc as jest.Mock).mock.calls).toContainEqual([
+      'archive_sent_message',
+      { p_message_id: 'msg-2' },
+    ]);
+    // It isn't a copy of theirs: the recipients' archive is never touched, and nothing is deleted.
+    expect(rpcNames()).not.toContain('archive_message');
+    expect(rpcNames().some((n) => /delete/.test(n))).toBe(false);
+    expect(screen.queryByText('Bring a water bottle')).toBeNull();
+    expect(screen.getByText('Moved to Archived')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Archived'));
     await settle();
     expect(screen.getByText('Bring a water bottle')).toBeTruthy();
-    let node = screen.getByText('Bring a water bottle');
-    while (node.parent && !node.props.accessibilityActions) node = node.parent as typeof node;
-    expect(node.props.accessibilityActions ?? []).toEqual([]);
+    // Archived still shows how many read it.
+    expect(screen.getByText('Read by 9 of 12')).toBeTruthy();
+  });
+
+  it('Undo puts what the member sent straight back', async () => {
+    await openList('coach', []);
+    await cardAction('Bring a water bottle', 'Archive');
+    await fireEvent.press(screen.getByText('Undo'));
+    await settle();
+    expect((supabase.rpc as jest.Mock).mock.calls).toContainEqual([
+      'move_sent_message_to_inbox',
+      { p_message_id: 'msg-2' },
+    ]);
+    expect(screen.getByText('Bring a water bottle')).toBeTruthy();
+    expect(screen.queryByText('Moved to Archived')).toBeNull();
+  });
+
+  it('lists what the member sent and archived under Archived, and moves it back', async () => {
+    await openScreen('manager', { 'messages/index': MessagesScreen }, '/messages', { message_recipients: [] }, {
+      rpcs: {
+        my_sent_messages: [],
+        my_archived_sent_messages: [{ ...SENT[0], archived_at: '2026-10-18T09:00:00Z' }],
+      },
+    });
+    expect(screen.queryByText('Bring a water bottle')).toBeNull();
+    expect((supabase.rpc as jest.Mock).mock.calls).toContainEqual([
+      'my_archived_sent_messages',
+      { p_limit: 100 },
+    ]);
+    await fireEvent.press(screen.getByText('Archived'));
+    await settle();
+    expect(screen.getByText('Bring a water bottle')).toBeTruthy();
+    expect(screen.getByText('Read by 9 of 12')).toBeTruthy();
+    expect(screen.getByText(/Messages you sent and archived still show their answers/)).toBeTruthy();
+    await cardAction('Bring a water bottle', 'Move to inbox');
+    expect((supabase.rpc as jest.Mock).mock.calls).toContainEqual([
+      'move_sent_message_to_inbox',
+      { p_message_id: 'msg-2' },
+    ]);
+    expect(screen.getByText('Nothing archived')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Inbox'));
+    await settle();
+    expect(screen.getByText('Bring a water bottle')).toBeTruthy();
+  });
+
+  it('finds what the member sent and archived with the Archived search', async () => {
+    await openScreen('coach', { 'messages/index': MessagesScreen }, '/messages', { message_recipients: [] }, {
+      rpcs: {
+        my_sent_messages: [],
+        my_archived_sent_messages: [{ ...SENT[0], archived_at: '2026-10-18T09:00:00Z' }],
+      },
+    });
+    await fireEvent.press(screen.getByText('Archived'));
+    await settle();
+    await fireEvent.changeText(screen.getByLabelText('Search archived messages'), 'water');
+    expect(screen.getByText('Bring a water bottle')).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('Search archived messages'), 'zebra');
+    expect(screen.queryByText('Bring a water bottle')).toBeNull();
   });
 });
 
@@ -1035,8 +1108,56 @@ describe('archive on an open message', () => {
     ]);
   });
 
-  it('offers nothing to archive to the sender, who has no copy', async () => {
-    await openMessage('coach', MESSAGE);
+  it('lets the sender, who has no copy, archive it from their own Inbox', async () => {
+    const back = jest.spyOn(router, 'back').mockImplementation(() => {});
+    const canGoBack = jest.spyOn(router, 'canGoBack').mockReturnValue(true);
+    try {
+      await openMessage('coach', MESSAGE);
+      expect((supabase.rpc as jest.Mock).mock.calls).toContainEqual([
+        'sent_message_archived',
+        { p_message_id: 'msg-1' },
+      ]);
+      expect(screen.queryByText('Mark as unread')).toBeNull();
+      await fireEvent.press(screen.getByText('Archive'));
+      await settle();
+      expect((supabase.rpc as jest.Mock).mock.calls).toContainEqual([
+        'archive_sent_message',
+        { p_message_id: 'msg-1' },
+      ]);
+      expect(rpcNames()).not.toContain('archive_message');
+      expect(back).toHaveBeenCalled();
+    } finally {
+      back.mockRestore();
+      canGoBack.mockRestore();
+    }
+  });
+
+  it('offers the sender Move to inbox on what they archived, and still shows who read it', async () => {
+    await openScreen('coach', { 'messages/[id]': MessageScreen }, '/messages/msg-1', {
+      messages: [MESSAGE],
+      message_recipients: [],
+    }, {
+      rpcs: { message_receipts: RECEIPTS, sent_message_archived: true },
+    });
+    expect(screen.queryByText('Archive')).toBeNull();
+    expect(screen.getByText('Read by 1 of 2')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Move to inbox'));
+    await settle();
+    expect((supabase.rpc as jest.Mock).mock.calls).toContainEqual([
+      'move_sent_message_to_inbox',
+      { p_message_id: 'msg-1' },
+    ]);
+  });
+
+  it('offers no sender archive on a chat group post, which lives in its group', async () => {
+    await openMessage('coach', { ...MESSAGE, audience: 'chat' });
+    expect(rpcNames()).not.toContain('sent_message_archived');
+    expect(screen.queryByText('Archive')).toBeNull();
+  });
+
+  it('offers no sender archive to someone who didn’t send it and has no copy', async () => {
+    await openMessage('admin', MESSAGE);
+    expect(rpcNames()).not.toContain('sent_message_archived');
     expect(screen.queryByText('Archive')).toBeNull();
     expect(screen.queryByText('Move to inbox')).toBeNull();
   });

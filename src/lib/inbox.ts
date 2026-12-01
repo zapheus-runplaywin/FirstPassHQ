@@ -6,9 +6,11 @@
  * `archived_at` in 20261121100000_message_archive_and_access.sql).
  *
  * Nothing is ever deleted. Archiving moves only the member's own copy: the
- * sender, the other recipients and parents' copies are untouched.
+ * sender, the other recipients and parents' copies are untouched. A sender
+ * archives what they sent in their own Inbox only (message_sender_archived,
+ * 20261201400000_sender_message_archive.sql).
  */
-import type { InboxMessage, Message } from '@/lib/types';
+import type { InboxMessage, Message, SentMessage } from '@/lib/types';
 
 /**
  * The note on a group post a coach hid, for the few who still see it. Others
@@ -88,6 +90,37 @@ export function moveBetween(
     b.message.created_at.localeCompare(a.message.created_at),
   );
   return { from: from.filter((m) => m.message.id !== messageId), to: next };
+}
+
+/**
+ * A message the member sent, once they archive it. Only their own Inbox
+ * changes: everyone who got it keeps their copy, answers and receipts.
+ */
+export function archivedSent(sent: SentMessage, now = new Date()): SentMessage {
+  return { ...sent, archived_at: sent.archived_at ?? now.toISOString() };
+}
+
+/** A message the member sent, moved back to their Inbox. */
+export function sentMovedToInbox(sent: SentMessage): SentMessage {
+  return { ...sent, archived_at: null };
+}
+
+/**
+ * Moves one message the member sent between their Inbox and Archived, as
+ * `moveBetween` does for messages they got.
+ */
+export function moveSent(
+  from: SentMessage[],
+  to: SentMessage[],
+  messageId: string,
+  change: (sent: SentMessage) => SentMessage,
+): { from: SentMessage[]; to: SentMessage[] } {
+  const sent = from.find((m) => m.id === messageId);
+  if (!sent) return { from, to };
+  const next = [...to.filter((m) => m.id !== messageId), change(sent)].sort((a, b) =>
+    b.created_at.localeCompare(a.created_at),
+  );
+  return { from: from.filter((m) => m.id !== messageId), to: next };
 }
 
 /** How wide each button behind a swiped row is, in points. */

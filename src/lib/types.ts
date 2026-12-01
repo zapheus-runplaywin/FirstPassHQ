@@ -379,6 +379,8 @@ export type SentMessage = Pick<
 > & {
   recipient_count: number;
   read_count: number;
+  /** When the sender archived it; only in their own Archived (`my_archived_sent_messages`). */
+  archived_at?: string | null;
 };
 
 export type MessageReceipt = {
