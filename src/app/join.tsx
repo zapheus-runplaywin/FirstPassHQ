@@ -1,19 +1,29 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { PolicyLinks } from '@/components/policy-links';
 import { Screen } from '@/components/screen';
+import { ChoiceRow, StepHeader, SummaryRow } from '@/components/step-flow';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ChipGroup, ErrorText, TextField } from '@/components/ui';
+import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { formatDate, isMinor, isUnder13, parseDate, under13Message } from '@/lib/age';
+import { formatDate, parseDate, under13Message } from '@/lib/age';
 import { looksLikeSetupCode } from '@/lib/first-admin';
-import { looksLikeLinkCode } from '@/lib/guardian-links';
-import { childDetailsProblem } from '@/lib/no-app-child';
 import { useAuth } from '@/lib/auth';
 import { useSquads } from '@/lib/club';
-import { isTeamRole, requestableRoles, roleLabels } from '@/lib/labels';
+import {
+  firstJoinProblem,
+  isChildAthlete,
+  joinRoleHelp,
+  joinsAGroup,
+  joinStepProblem,
+  joinSteps,
+  joinStepTitle,
+  type JoinAnswers,
+} from '@/lib/join-steps';
+import { requestableRoles, roleLabels } from '@/lib/labels';
 import { isHiddenAppleEmail, nameFromSignIn } from '@/lib/sign-in';
 import { supabase } from '@/lib/supabase';
 import { volunteerScreeningLabels } from '@/lib/safety';
@@ -62,13 +72,18 @@ export default function JoinScreen() {
   const [tooYoung, setTooYoung] = useState(false);
   const theme = useTheme();
 
+  // The request is asked for in short steps; which ones depends on the role.
+  const [step, setStep] = useState(0);
+  const steps = joinSteps(role);
+  const current = steps[Math.min(step, steps.length - 1)];
+
   // Parents and guardians follow their children into squads and teams.
-  const showTeams = role !== null && role !== 'guardian' && isTeamRole(role);
+  const showTeams = joinsAGroup(role);
   const dob = parseDate(dateOfBirth);
   const guardian = role === 'guardian';
   // A child athlete needs a parent or guardian linked before the app opens for
   // them. Under 13 they can't join at all, so they aren't asked for a parent.
-  const child = role === 'athlete' && !!dob && isMinor(dob, false) && !isUnder13(dob);
+  const child = isChildAthlete(role, dateOfBirth);
   const volunteer = role === 'volunteer';
   // Apple's "Hide My Email" signs in with a relay address an admin can't
   // match to PlayHQ. Apple's guidelines say not to then insist on a personal
@@ -76,6 +91,24 @@ export default function JoinScreen() {
   const hiddenEmail = isHiddenAppleEmail(session?.user.email);
   const fromDay = parseDate(from);
   const untilDay = parseDate(until);
+  const answers: JoinAnswers = {
+    fullName,
+    dateOfBirth,
+    role,
+    guardianEmail,
+    noApp,
+    childName,
+    childDob,
+    childCode,
+    task,
+    from,
+    until,
+    screening,
+    cardNumber,
+    playhqEmail,
+    needsPassword,
+    password,
+  };
 
   useEffect(() => {
     supabase.rpc('join_password_required').then(({ data }) => setNeedsPassword(data === true));
@@ -108,63 +141,30 @@ export default function JoinScreen() {
     router.back();
   }
 
+  /** Shows what a step still needs: someone under 13 gets the message with Delete account. */
+  function showProblem(problem: string | null) {
+    setTooYoung(problem === under13Message);
+    setError(problem === under13Message ? null : problem);
+  }
+
+  function next() {
+    const problem = joinStepProblem(current, answers);
+    showProblem(problem);
+    if (!problem) setStep(step + 1);
+  }
+
+  function back() {
+    showProblem(null);
+    setStep(Math.max(0, step - 1));
+  }
+
   async function submit() {
-    if (!fullName.trim()) {
-      setError('Please enter your name.');
-      return;
-    }
-    if (!dob) {
-      setError('Please enter your date of birth as DD/MM/YYYY.');
-      return;
-    }
-    // Nobody under 13 joins this year (Matt, 18 November 2026). The database
-    // checks again and has the final say.
-    if (isUnder13(dob)) {
-      setError(null);
-      setTooYoung(true);
-      return;
-    }
-    if (!role) {
-      setError('Please choose what best describes you.');
-      return;
-    }
-    if (child && !guardianEmail.trim()) {
-      setError('Please enter the email of a parent or guardian.');
-      return;
-    }
-    if (guardian && !playhqEmail.trim()) {
-      setError('Please enter the email you used to register with PlayHQ.');
-      return;
-    }
-    if (guardian && noApp) {
-      const problem = childDetailsProblem(childName, childDob);
-      if (problem) {
-        setError(problem);
-        return;
-      }
-    }
-    if (guardian && !noApp && childCode.trim() && !looksLikeLinkCode(childCode)) {
-      setError('Enter the 6-letter code from your child’s app, such as 7KQ-4MD, or leave it blank.');
-      return;
-    }
-    if (volunteer && !task.trim()) {
-      setError('Please say what you’ll help with.');
-      return;
-    }
-    if (volunteer && (!fromDay || !untilDay)) {
-      setError('Please enter your first and last day as DD/MM/YYYY.');
-      return;
-    }
-    if (volunteer && !screening) {
-      setError('Please choose how you’re screened to work with children.');
-      return;
-    }
-    if (volunteer && screening === 'card' && !cardNumber.trim()) {
-      setError('Please enter your Working With Children Check card number.');
-      return;
-    }
-    if (needsPassword && !password.trim()) {
-      setError('Please enter the club password. A club admin can give it to you.');
+    // Each step checked itself on the way here; an edited request may still
+    // have something missing, so go back to the step that needs it.
+    const missing = firstJoinProblem(answers);
+    if (missing) {
+      setStep(steps.indexOf(missing.step));
+      showProblem(missing.problem);
       return;
     }
     setSaving(true);
@@ -183,6 +183,8 @@ export default function JoinScreen() {
     });
     if (refused === under13Message) {
       setSaving(false);
+      // Back to the date of birth, so a parent who typed their child's can correct it.
+      setStep(0);
       setTooYoung(true);
       return;
     }
@@ -241,116 +243,128 @@ export default function JoinScreen() {
     router.back();
   }
 
+  const groupName = (id: string | null) => groups.find((t) => t.id === id)?.name;
+
   return (
     <Screen>
-      <TextField
-        label="Your name"
-        value={fullName}
-        onChangeText={setFullName}
-        autoComplete="name"
-        textContentType="name"
+      <StepHeader
+        step={steps.indexOf(current) + 1}
+        of={steps.length}
+        title={joinStepTitle(current, role, word)}
       />
 
-      {setupOpen ? (
-        <Card>
-          <ThemedText type="smallBold">Setting up this club?</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            This club has no admin yet. If FirstPass gave you a setup code, enter your name above
-            and the code here to become the club’s first admin. The code works once. Everyone else
-            asks to join below.
-          </ThemedText>
+      {current === 'you' ? (
+        <>
           <TextField
-            label="Setup code"
-            value={setupCode}
-            onChangeText={setSetupCode}
-            placeholder="7KQ4-MD2P-XY9Z"
-            autoCapitalize="characters"
-            autoCorrect={false}
-            autoComplete="off"
-            maxLength={20}
+            label="Your name"
+            value={fullName}
+            onChangeText={setFullName}
+            autoComplete="name"
+            textContentType="name"
           />
-          <ErrorText>{setupError}</ErrorText>
-          <Button
-            title="Become the club’s admin"
-            variant="secondary"
-            onPress={becomeFirstAdmin}
-            busy={settingUp}
+          <TextField
+            label="Date of birth"
+            value={dateOfBirth}
+            onChangeText={(text) => {
+              setDateOfBirth(text);
+              setTooYoung(false);
+            }}
+            placeholder="DD/MM/YYYY"
+            keyboardType="numbers-and-punctuation"
+            maxLength={10}
           />
-        </Card>
+          <ThemedText type="small" themeColor="textSecondary">
+            A club admin checks it against PlayHQ or ID. It decides whether the club’s rules for
+            under 18s apply to you.
+          </ThemedText>
+          {setupOpen ? (
+            <Card>
+              <ThemedText type="smallBold">Setting up this club?</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                This club has no admin yet. If FirstPass gave you a setup code, enter your name
+                above and the code here to become the club’s first admin. The code works once.
+                Everyone else taps Next and asks to join.
+              </ThemedText>
+              <TextField
+                label="Setup code"
+                value={setupCode}
+                onChangeText={setSetupCode}
+                placeholder="7KQ4-MD2P-XY9Z"
+                autoCapitalize="characters"
+                autoCorrect={false}
+                autoComplete="off"
+                maxLength={20}
+              />
+              <ErrorText>{setupError}</ErrorText>
+              <Button
+                title="Become the club’s admin"
+                variant="secondary"
+                onPress={becomeFirstAdmin}
+                busy={settingUp}
+              />
+            </Card>
+          ) : null}
+        </>
       ) : null}
 
-      <TextField
-        label="Date of birth"
-        value={dateOfBirth}
-        onChangeText={(text) => {
-          setDateOfBirth(text);
-          setTooYoung(false);
-        }}
-        placeholder="DD/MM/YYYY"
-        keyboardType="numbers-and-punctuation"
-        maxLength={10}
-      />
-      <ThemedText type="small" themeColor="textSecondary">
-        A club admin checks it against PlayHQ or ID. It decides whether the club’s rules for
-        under 18s apply to you.
-      </ThemedText>
-
-      <TextField
-        label="PlayHQ email"
-        value={playhqEmail}
-        onChangeText={setPlayhqEmail}
-        placeholder={
-          role === 'guardian'
-            ? 'Email used to register with PlayHQ'
-            : hiddenEmail
-              ? 'Optional'
-              : (session?.user.email ?? 'Only if different to your sign-in email')
-        }
-        autoCapitalize="none"
-        autoComplete="email"
-        keyboardType="email-address"
-        textContentType="emailAddress"
-      />
-      <ThemedText type="small" themeColor="textSecondary">
-        {role === 'guardian'
-          ? 'Parents and guardians: enter the email you used to register your athlete with PlayHQ, so we can confirm who you are.'
-          : hiddenEmail
-            ? 'Optional. You hid your email with Apple, so the club can’t see the email you registered with PlayHQ. Adding it helps a club admin confirm who you are; without it they use your name and date of birth.'
-            : 'Only needed if you registered with PlayHQ using a different email to the one you signed in with.'}
-      </ThemedText>
-
-      <ChipGroup
-        label="I am a"
-        options={requestableRoles.map((r) => ({ value: r, label: roleLabels[r] }))}
-        selected={role ? [role] : []}
-        onToggle={setRole}
-      />
-
-      {showTeams ? (
-        <ChipGroup
-          label={word === 'squad' ? 'Squad' : 'Team'}
-          options={groups.map((t) => ({ value: t.id, label: t.name }))}
-          selected={teamId ? [teamId] : []}
-          onToggle={(id) => setTeamId(id === teamId ? null : id)}
-        />
-      ) : null}
-
-      {role === 'studio' ? (
-        <ThemedText type="small" themeColor="textSecondary">
-          For someone who runs the club’s live streams in FirstPass Studio. It doesn’t make you a
-          member of the club: it lets Studio read the stats the club records for its games, to show
-          on streams, and nothing else. You won’t see the club’s members, squads, calendar or
-          messages.
-        </ThemedText>
-      ) : null}
-
-      {volunteer ? (
+      {current === 'role' ? (
         <>
           <ThemedText type="small" themeColor="textSecondary">
-            For someone helping for a day or a short time, paid or unpaid, such as at a carnival,
-            clinic or tournament. It doesn’t make you a member of the club: the app is only used to
-            onboard you, so the club can check you’re cleared to work with children and keep a
-            record. You won’t see the club’s squads, calendar or messages.
+            Choose the one that best describes you. A club admin can add other roles later.
+          </ThemedText>
+          <View accessibilityRole="radiogroup" style={styles.choices}>
+            {requestableRoles.map((r) => (
+              <ChoiceRow
+                key={r}
+                title={roleLabels[r]}
+                detail={joinRoleHelp[r]}
+                selected={role === r}
+                onPress={() => setRole(r)}
+              />
+            ))}
+          </View>
+        </>
+      ) : null}
+
+      {current === 'details' && showTeams ? (
+        <>
+          <ChipGroup
+            label={word === 'squad' ? 'Squad' : 'Team'}
+            options={groups.map((t) => ({ value: t.id, label: t.name }))}
+            selected={teamId ? [teamId] : []}
+            onToggle={(id) => setTeamId(id === teamId ? null : id)}
+          />
+          <ThemedText type="small" themeColor="textSecondary">
+            Choose the {word} you’re in this season. Not sure yet? Leave it, and a club admin
+            places you.
+          </ThemedText>
+        </>
+      ) : null}
+
+      {current === 'details' && child ? (
+        <>
+          <TextField
+            label="Parent or guardian’s email"
+            value={guardianEmail}
+            onChangeText={setGuardianEmail}
+            placeholder="The email they’ll sign in with"
+            autoCapitalize="none"
+            autoComplete="off"
+            keyboardType="email-address"
+          />
+          <ThemedText type="small" themeColor="textSecondary">
+            You’re under 18, so a parent or guardian needs to join the club in the app too. Once
+            you’ve sent your request you’ll see a link code to share with them. The app stays
+            locked until a club admin links them to you.
+          </ThemedText>
+        </>
+      ) : null}
+
+      {current === 'details' && volunteer ? (
+        <>
+          <ThemedText type="small" themeColor="textSecondary">
+            The app is only used to onboard you, so the club can check you’re cleared to work with
+            children and keep a record. You won’t see the club’s squads, calendar or messages.
           </ThemedText>
           <TextField
             label="What you’ll help with"
@@ -400,102 +414,161 @@ export default function JoinScreen() {
         </>
       ) : null}
 
-      {needsPassword ? (
-        <TextField
-          label="Club password"
-          value={password}
-          onChangeText={setPassword}
-          placeholder="Ask a club admin for it"
-          autoCapitalize="none"
-          autoCorrect={false}
-          secureTextEntry
-        />
-      ) : null}
-
-      {guardian ? (
-        <ChipGroup
-          label="Will your child use the app?"
-          options={[
-            { value: 'yes', label: 'Yes, they’ll ask to join' },
-            { value: 'no', label: 'No, they won’t use the app' },
-          ]}
-          selected={[noApp ? 'no' : 'yes']}
-          onToggle={(value) => setNoApp(value === 'no')}
-        />
-      ) : null}
-
-      {guardian && noApp ? (
+      {current === 'details' && guardian ? (
         <>
-          <ThemedText type="small" themeColor="textSecondary">
-            The club can add your child under 18 without a sign-in of their own, if they have no
-            phone or won’t use the app. You then do everything for them. A club admin checks these
-            details against PlayHQ and adds them.
-          </ThemedText>
-          <TextField label="Child’s name" value={childName} onChangeText={setChildName} maxLength={80} />
-          <TextField
-            label="Child’s date of birth"
-            value={childDob}
-            onChangeText={setChildDob}
-            placeholder="DD/MM/YYYY"
-            keyboardType="numbers-and-punctuation"
-            maxLength={10}
-          />
           <ChipGroup
-            label={word === 'squad' ? 'Their squad' : 'Their team'}
-            options={groups.map((t) => ({ value: t.id, label: t.name }))}
-            selected={childTeamId ? [childTeamId] : []}
-            onToggle={(id) => setChildTeamId(id === childTeamId ? null : id)}
+            label="Will your child use the app?"
+            options={[
+              { value: 'yes', label: 'Yes, they’ll ask to join' },
+              { value: 'no', label: 'No, they won’t use the app' },
+            ]}
+            selected={[noApp ? 'no' : 'yes']}
+            onToggle={(value) => setNoApp(value === 'no')}
           />
+          {noApp ? (
+            <>
+              <ThemedText type="small" themeColor="textSecondary">
+                The club can add your child under 18 without a sign-in of their own, if they have
+                no phone or won’t use the app. You then do everything for them. A club admin
+                checks these details against PlayHQ and adds them.
+              </ThemedText>
+              <TextField
+                label="Child’s name"
+                value={childName}
+                onChangeText={setChildName}
+                maxLength={80}
+              />
+              <TextField
+                label="Child’s date of birth"
+                value={childDob}
+                onChangeText={setChildDob}
+                placeholder="DD/MM/YYYY"
+                keyboardType="numbers-and-punctuation"
+                maxLength={10}
+              />
+              <ChipGroup
+                label={word === 'squad' ? 'Their squad' : 'Their team'}
+                options={groups.map((t) => ({ value: t.id, label: t.name }))}
+                selected={childTeamId ? [childTeamId] : []}
+                onToggle={(id) => setChildTeamId(id === childTeamId ? null : id)}
+              />
+            </>
+          ) : (
+            <>
+              <TextField
+                label="Your child’s link code"
+                value={childCode}
+                onChangeText={setChildCode}
+                placeholder="7KQ-4MD"
+                autoCapitalize="characters"
+                autoCorrect={false}
+                autoComplete="off"
+                maxLength={9}
+              />
+              <ThemedText type="small" themeColor="textSecondary">
+                Your child under 18 sees this code in their app when they ask to join. If they
+                haven’t yet, leave it blank and enter it later. A club admin checks who you are
+                and links you to the child whose code you enter, and you’ll follow them into their{' '}
+                {word}s.
+              </ThemedText>
+            </>
+          )}
         </>
       ) : null}
 
-      {guardian && !noApp ? (
+      {current === 'club' ? (
         <>
           <TextField
-            label="Your child’s link code"
-            value={childCode}
-            onChangeText={setChildCode}
-            placeholder="7KQ-4MD"
-            autoCapitalize="characters"
-            autoCorrect={false}
-            autoComplete="off"
-            maxLength={9}
-          />
-          <ThemedText type="small" themeColor="textSecondary">
-            Your child under 18 sees this code in their app when they ask to join. If they haven’t
-            yet, leave it blank and enter it later. A club admin checks who you are and
-            links you to the child whose code you enter, and you’ll follow them into their {word}s.
-          </ThemedText>
-        </>
-      ) : null}
-
-      {child ? (
-        <>
-          <TextField
-            label="Parent or guardian’s email"
-            value={guardianEmail}
-            onChangeText={setGuardianEmail}
-            placeholder="The email they’ll sign in with"
+            label="PlayHQ email"
+            value={playhqEmail}
+            onChangeText={setPlayhqEmail}
+            placeholder={
+              guardian
+                ? 'Email used to register with PlayHQ'
+                : hiddenEmail
+                  ? 'Optional'
+                  : (session?.user.email ?? 'Only if different to your sign-in email')
+            }
             autoCapitalize="none"
-            autoComplete="off"
+            autoComplete="email"
             keyboardType="email-address"
+            textContentType="emailAddress"
           />
           <ThemedText type="small" themeColor="textSecondary">
-            You’re under 18, so a parent or guardian needs to join the club in the app too. Once
-            you’ve sent your request you’ll see a link code to share with them. The app stays
-            locked until a club admin links them to you.
+            {guardian
+              ? 'Parents and guardians: enter the email you used to register your athlete with PlayHQ, so we can confirm who you are.'
+              : hiddenEmail
+                ? 'Optional. You hid your email with Apple, so the club can’t see the email you registered with PlayHQ. Adding it helps a club admin confirm who you are; without it they use your name and date of birth.'
+                : 'Only needed if you registered with PlayHQ using a different email to the one you signed in with. Otherwise leave it and tap Next.'}
           </ThemedText>
+          {needsPassword ? (
+            <TextField
+              label="Club password"
+              value={password}
+              onChangeText={setPassword}
+              placeholder="Ask a club admin for it"
+              autoCapitalize="none"
+              autoCorrect={false}
+              secureTextEntry
+            />
+          ) : null}
         </>
       ) : null}
 
-      {role === 'athlete' ? (
-        <ThemedText type="small" themeColor="textSecondary">
-          If you’re under 18: the club keeps your name, date of birth, check-ins, injuries, game
-          goals, attendance and the messages sent to you. Your parents or guardians see them. Your
-          coaches see your check-ins and injuries once a parent or guardian agrees.
-        </ThemedText>
+      {current === 'send' ? (
+        <>
+          <Card style={styles.summary}>
+            <SummaryRow label="Name" value={fullName.trim()} />
+            <SummaryRow label="Date of birth" value={formatDate(dob)} />
+            <SummaryRow label="Role" value={role ? roleLabels[role] : ''} />
+            {showTeams ? (
+              <SummaryRow
+                label={word === 'squad' ? 'Squad' : 'Team'}
+                value={groupName(teamId) ?? 'Not chosen'}
+              />
+            ) : null}
+            {child ? <SummaryRow label="Parent or guardian" value={guardianEmail.trim()} /> : null}
+            {guardian && noApp ? (
+              <SummaryRow
+                label="Child to add"
+                value={[childName.trim(), groupName(childTeamId)].filter(Boolean).join(', ')}
+              />
+            ) : null}
+            {guardian && !noApp ? (
+              <SummaryRow
+                label="Child’s link code"
+                value={childCode.trim() || 'Not entered yet'}
+              />
+            ) : null}
+            {volunteer ? (
+              <>
+                <SummaryRow label="Helping with" value={task.trim()} />
+                <SummaryRow label="Days" value={`${from.trim()} to ${until.trim()}`} />
+                <SummaryRow
+                  label="Check"
+                  value={screening ? volunteerScreeningLabels[screening] : ''}
+                />
+              </>
+            ) : null}
+            {playhqEmail.trim() ? (
+              <SummaryRow label="PlayHQ email" value={playhqEmail.trim()} />
+            ) : null}
+          </Card>
+          <ThemedText type="small" themeColor="textSecondary">
+            A club admin checks your request before you’re let in. You can change it while you
+            wait.
+          </ThemedText>
+          {role === 'athlete' ? (
+            <ThemedText type="small" themeColor="textSecondary">
+              If you’re under 18: the club keeps your name, date of birth, check-ins, injuries,
+              game goals, attendance and the messages sent to you. Your parents or guardians see
+              them. Your coaches see your check-ins and injuries once a parent or guardian agrees.
+            </ThemedText>
+          ) : null}
+          <PolicyLinks intro="By joining you agree to the club’s policies:" />
+        </>
       ) : null}
-      <PolicyLinks intro="By joining you agree to the club’s policies:" />
+
       <ErrorText>{error}</ErrorText>
       {tooYoung ? (
         <>
@@ -507,10 +580,22 @@ export default function JoinScreen() {
           </Pressable>
         </>
       ) : null}
-      <Button title="Send request" onPress={submit} busy={saving} />
+      {current === 'send' ? (
+        <Button title="Send request" onPress={submit} busy={saving} />
+      ) : (
+        <Button title="Next" onPress={next} />
+      )}
+      {step > 0 ? (
+        <Button title="Back" variant="secondary" onPress={back} disabled={saving} />
+      ) : null}
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  choices: { gap: Spacing.two },
+  summary: { gap: Spacing.two },
+});
 
 const volunteerScreenings: VolunteerScreening[] = [
   'card',
