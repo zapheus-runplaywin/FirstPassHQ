@@ -2,21 +2,27 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { ChatGroupSettings, SaveStateLine } from '@/components/chat-group-settings';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Button, PressableCard } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { type AdminChatGroup, groupRuleSummary, peopleCount } from '@/lib/chat-groups';
+import { useFeatureSettings } from '@/lib/feature-settings';
 import { supabase } from '@/lib/supabase';
 import { teamLabel, useTeamList } from '@/lib/use-teams';
 
 /**
- * The chat groups admins set up. Admins see who is in each and how many
- * posts it has, never the posts, unless they're in the group themselves.
+ * Club setup > Chat groups: chat groups on or off, reactions in them, and the
+ * groups admins set up. Admins see who is in each group and how many posts it
+ * has, never the posts, unless they're in the group themselves. The switches
+ * save as they change.
  */
 export default function AdminChatGroupsScreen() {
+  const feature = useFeatureSettings();
   const { teams, reload: reloadTeams } = useTeamList();
   const [groups, setGroups] = useState<AdminChatGroup[] | null>(null);
+  const on = feature.features.chatGroups;
 
   const load = useCallback(async () => {
     const { data } = await supabase.rpc('admin_chat_groups');
@@ -30,10 +36,25 @@ export default function AdminChatGroupsScreen() {
     }, [load, reloadTeams]),
   );
 
-  if (groups === null) return <Screen>{null}</Screen>;
-
   return (
-    <Screen>
+    <Screen header={<SaveStateLine state={feature.state} settings={feature.settings} />}>
+      <ChatGroupSettings feature={feature} />
+      {on && groups !== null ? <Groups groups={groups} teams={teams} /> : null}
+    </Screen>
+  );
+}
+
+/** The groups admins set up, and the button to set up another. */
+function Groups({
+  groups,
+  teams,
+}: {
+  groups: AdminChatGroup[];
+  teams: ReturnType<typeof useTeamList>['teams'];
+}) {
+  return (
+    <View style={styles.list}>
+      <ThemedText type="smallBold">Groups</ThemedText>
       <Button title="New group" onPress={() => router.push('/admin/chat-groups/edit')} />
       <ThemedText type="small" themeColor="textSecondary">
         Every squad and team also has automatic groups for its coaches and managers, its coaches and
@@ -79,7 +100,7 @@ export default function AdminChatGroupsScreen() {
           })}
         </View>
       )}
-    </Screen>
+    </View>
   );
 }
 
