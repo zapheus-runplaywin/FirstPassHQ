@@ -64,7 +64,8 @@ import {
   tabToShow,
   type MemberTab,
 } from '@/lib/member-tabs';
-import { useMemberChanged } from '@/lib/member-changes';
+import { useMemberChanged, useScreeningChanged } from '@/lib/member-changes';
+import { hasScreeningChoice } from '@/lib/screening-choice';
 import {
   isMemberTodoKind,
   memberTodoCopy,
@@ -77,7 +78,6 @@ import {
   canBeExempt,
   exemptionStatus,
   standDownRoles,
-  isDatedExemption,
   pausedRoles,
   safetyIssues,
   verificationMethodLabels,
@@ -98,7 +98,6 @@ import type {
   TeamSelection,
   VerificationMethod,
   VolunteerExemption,
-  VolunteerExemptionBasis,
   WwccApplication,
 } from '@/lib/types';
 import { leaveOtherGroups } from '@/lib/team-placements';
@@ -164,15 +163,6 @@ export default function MemberScreen() {
   // null until the admin types: the field then shows the saved date, or for an
   // athlete with none, the date they entered at Join (see declaredDob below).
   const [typedDateOfBirth, setDateOfBirth] = useState<string | null>(null);
-  const [exempt, setExempt] = useState(false);
-  const [exemptReason, setExemptReason] = useState('');
-  // How a coach, manager or physio is screened: a check, or a volunteer exemption.
-  const [screening, setScreening] = useState<'check' | VolunteerExemptionBasis>('check');
-  const [exemptChild, setExemptChild] = useState<string | null>(null);
-  // A visitor's arrival in WA, or a national event's first day, name and organiser.
-  const [exemptFrom, setExemptFrom] = useState('');
-  const [eventName, setEventName] = useState('');
-  const [organiser, setOrganiser] = useState('');
   // A temporary helper's task and dates.
   const [task, setTask] = useState('');
   const [volunteerFrom, setVolunteerFrom] = useState('');
@@ -201,9 +191,14 @@ export default function MemberScreen() {
     else setMember((current) => current && { ...current, ...changes });
     listChanged();
   });
+  // Their volunteer exemption was recorded, changed or ended in the steps: read them again.
+  useScreeningChanged(id, async () => {
+    const { data } = await supabase.rpc('admin_volunteer_exemptions');
+    setExemptions(((data as VolunteerExemption[] | null) ?? []).filter((e) => e.profile_id === id));
+    listChanged();
+  });
   const [people, setPeople] = useState<Person[]>([]);
   const [guardianSearch, setGuardianSearch] = useState('');
-  const [childSearch, setChildSearch] = useState('');
   const [reason, setReason] = useState<RejectionReason | null>(null);
   const [code, setCode] = useState('');
   const [verifyMethod, setVerifyMethod] = useState<VerificationMethod | null>(null);
@@ -278,18 +273,10 @@ export default function MemberScreen() {
       setUnder18(profile.under_17);
       setDateOfBirth(null);
       setDobRecord((dobResult.data as DobRecord | null) ?? null);
-      setExempt(!!profile.wwcc_exempt_reason);
-      setExemptReason(profile.wwcc_exempt_reason ?? '');
       const theirs = ((exemptionsResult.data as VolunteerExemption[] | null) ?? []).filter(
         (e) => e.profile_id === id,
       );
       setExemptions(theirs);
-      const open = theirs.find((e) => !e.ended_at);
-      setScreening(open?.basis ?? 'check');
-      setExemptChild(open?.child_id ?? null);
-      setExemptFrom(formatDate(open?.starts_on));
-      setEventName(open?.event_name ?? '');
-      setOrganiser(open?.organiser ?? '');
       setTask(profile.volunteer_task ?? '');
       setVolunteerFrom(formatDate(profile.volunteer_from));
       setVolunteerUntil(formatDate(profile.volunteer_until));
@@ -417,12 +404,13 @@ export default function MemberScreen() {
     roles.includes('statistician');
   // Only a committee member, admin or statistician with no coach, manager or physio role can be excused.
   const exemptable = canBeExempt(roles);
-  const isExempt = exemptable && exempt;
+  // Which rule applies is chosen in steps of its own (admin/screening.tsx), not typed here.
+  const isExempt = exemptable && !!member?.wwcc_exempt_reason;
   // Coaches, managers, physios, statisticians and temporary helpers can be screened by an exemption instead.
   const canVolunteer =
     isVolunteer || roles.some((r) => wwccRoles.includes(r) || r === 'statistician');
-  const volunteerBasis = canVolunteer && screening !== 'check' ? screening : null;
   const openExemption = exemptions.find((e) => !e.ended_at);
+  const volunteerBasis = canVolunteer ? (openExemption?.basis ?? null) : null;
   const comboProblem = roleCombinationProblem(roles, dob, under18, adminsCanBeAthletes);
   const isSelf = id === session?.user.id;
   // A parent who is also an admin leaves their child's guardians to another admin.
@@ -592,24 +580,6 @@ export default function MemberScreen() {
       refuse(comboProblem, 'roles');
       return;
     }
-    if (isExempt && !exemptReason.trim()) {
-      refuse('Write why they don’t need a Working With Children Check.', 'checks');
-      return;
-    }
-    if (volunteerBasis === 'parent_volunteer' && !exemptChild) {
-      refuse('Choose the child they volunteer for.', 'checks');
-      return;
-    }
-    const exemptStart = parseDate(exemptFrom);
-    if (volunteerBasis && isDatedExemption(volunteerBasis) && !exemptStart) {
-      refuse(
-        volunteerBasis === 'short_term_visitor'
-          ? 'Enter the day they arrived in WA as DD/MM/YYYY.'
-          : 'Enter the first day of the event or tour as DD/MM/YYYY.',
-        'checks',
-      );
-      return;
-    }
     const firstDay = parseDate(volunteerFrom);
     const lastDay = parseDate(volunteerUntil);
     if (isVolunteer && (firstDay === undefined || lastDay === undefined)) {
@@ -637,12 +607,11 @@ export default function MemberScreen() {
       setError(detailsError.message);
       return;
     }
-    // Also before saving the member: a new committee member or admin needs a check or an exemption.
-    const newReason = isExempt ? exemptReason.trim() : '';
-    if (newReason !== (member?.wwcc_exempt_reason ?? '')) {
+    // An exemption with a reason ends when they take a role that can't be exempt.
+    if (member?.wwcc_exempt_reason && !exemptable) {
       const { error: exemptError } = await supabase.rpc('admin_set_wwcc_exemption', {
         p_profile_id: id,
-        p_reason: newReason,
+        p_reason: '',
       });
       if (exemptError) {
         setSaving(null);
@@ -650,8 +619,8 @@ export default function MemberScreen() {
         return;
       }
     }
-    // Also before saving the member: a new coach or volunteer needs a check or an exemption.
-    const exemptionError = await saveExemption(exemptStart ?? null);
+    // And a volunteer exemption ends when they leave the roles it's for.
+    const exemptionError = await endUnneededExemption();
     if (exemptionError) {
       setSaving(null);
       setError(exemptionError);
@@ -724,38 +693,12 @@ export default function MemberScreen() {
     leave();
   }
 
-  /** Records, changes or ends their volunteer exemption. Returns an error message. */
-  async function saveExemption(startsOn: string | null): Promise<string | null> {
-    if (volunteerBasis) {
-      const child = volunteerBasis === 'parent_volunteer' ? exemptChild : null;
-      const dated = isDatedExemption(volunteerBasis);
-      const event = volunteerBasis === 'national_event' ? eventName.trim() : '';
-      const body = volunteerBasis === 'national_event' ? organiser.trim() : '';
-      if (
-        openExemption?.basis === volunteerBasis &&
-        openExemption.child_id === child &&
-        (openExemption.starts_on ?? null) === (dated ? startsOn : null) &&
-        (openExemption.event_name ?? '') === event &&
-        (openExemption.organiser ?? '') === body
-      ) {
-        return null;
-      }
-      const { error: setError } = await supabase.rpc('admin_set_volunteer_exemption', {
-        p_profile_id: id,
-        p_basis: volunteerBasis,
-        p_child_id: child,
-        p_starts_on: dated ? startsOn : null,
-        p_event_name: event || null,
-        p_organiser: body || null,
-      });
-      return setError?.message ?? null;
-    }
-    if (!openExemption) return null;
+  /** Ends their volunteer exemption once they hold no role it's for. Returns an error message. */
+  async function endUnneededExemption(): Promise<string | null> {
+    if (!openExemption || canVolunteer) return null;
     const { error: endError } = await supabase.rpc('admin_end_volunteer_exemption', {
       p_profile_id: id,
-      p_note: canVolunteer
-        ? 'Changed to a Working With Children Check'
-        : 'No longer in a role that needs one',
+      p_note: 'No longer in a role that needs one',
     });
     return endError?.message ?? null;
   }
@@ -881,17 +824,6 @@ export default function MemberScreen() {
   const anyGuardians = people.some((p) => hasRole(p, 'guardian') && p.id !== id);
   // A temporary helper can't be linked as a guardian, so the admin names their
   // child from the club's athletes under 18 instead.
-  const childrenInClub = isVolunteer
-    ? people.filter((p) => hasRole(p, 'athlete') && isMinor(p.date_of_birth, p.under_17))
-    : [];
-  const childQuery = childSearch.trim().toLowerCase();
-  const childMatches = childrenInClub
-    .filter(
-      (p) =>
-        p.id === exemptChild ||
-        (childQuery.length > 0 && [p.full_name, p.email].some((v) => v?.toLowerCase().includes(childQuery))),
-    )
-    .slice(0, GUARDIAN_MATCHES);
   const selectedIds = Object.keys(selection);
   // Squads, and teams without one (every team, for a club without squads).
   const groups = topGroups(teams);
@@ -1470,7 +1402,7 @@ export default function MemberScreen() {
                 roles pause from the club’s checks dates, and they’re asked to add their card. In WA, a parent volunteering at their
                 child’s club and a volunteer under 18 are exempt instead. So is someone who doesn’t
                 normally live in WA, for two weeks after they arrive or up to 30 days at a national
-                event or tour, once in any 12 months. Record that here, and they accept a declaration in
+                event or tour, once in any 12 months. Choose it under Which rule applies?, and they accept a declaration in
                 the app before their role starts. You can exempt a committee member, admin or
                 statistician with a reason, such as a statistician who only records opens games. Someone who has applied for a check can work while it’s assessed once you record
                 the application below. Being supervised by someone with a check doesn’t count.
@@ -1478,99 +1410,7 @@ export default function MemberScreen() {
               )}
               <WwcSources />
               </Fold>
-              {canVolunteer && !isSelf ? (
-                <ChipGroup
-                  options={[
-                    { value: 'check', label: 'Has a check' },
-                    ...(
-                      [
-                        'parent_volunteer',
-                        'under_18_volunteer',
-                        'short_term_visitor',
-                        'national_event',
-                      ] as const
-                    )
-                      // A parent volunteer needs a child linked; an under-18 volunteer, a date of birth.
-                      .filter(
-                        (basis) =>
-                          basis === screening ||
-                          isDatedExemption(basis) ||
-                          (basis === 'parent_volunteer'
-                            ? guardianOf.length > 0 || childrenInClub.length > 0
-                            : minor),
-                      )
-                      .map((basis) => ({ value: basis, label: volunteerExemptionLabels[basis] })),
-                  ]}
-                  selected={[screening]}
-                  onToggle={(choice) => setScreening(choice as 'check' | VolunteerExemptionBasis)}
-                />
-              ) : null}
-              {volunteerBasis === 'parent_volunteer' && isVolunteer ? (
-                <>
-                  <TextField
-                    label="Their child at the club"
-                    value={childSearch}
-                    onChangeText={setChildSearch}
-                    placeholder="Search the club's athletes under 18 by name"
-                    autoCapitalize="none"
-                  />
-                  <ChipGroup
-                    options={childMatches.map((p) => ({ value: p.id, label: nameOf(p.id) }))}
-                    selected={exemptChild ? [exemptChild] : []}
-                    onToggle={(c) => setExemptChild(c === exemptChild ? null : c)}
-                  />
-                </>
-              ) : volunteerBasis === 'parent_volunteer' ? (
-                <ChipGroup
-                  label="Their child at the club"
-                  options={guardianOf.map((c) => ({ value: c, label: nameOf(c) }))}
-                  selected={exemptChild ? [exemptChild] : []}
-                  onToggle={(c) => setExemptChild(c === exemptChild ? null : c)}
-                />
-              ) : null}
-              {volunteerBasis && isDatedExemption(volunteerBasis) ? (
-                <>
-                  <TextField
-                    label={
-                      volunteerBasis === 'short_term_visitor'
-                        ? 'Day they arrived in WA'
-                        : 'First day of the event or tour'
-                    }
-                    value={exemptFrom}
-                    onChangeText={setExemptFrom}
-                    placeholder="DD/MM/YYYY"
-                    keyboardType="numbers-and-punctuation"
-                    maxLength={10}
-                  />
-                  {volunteerBasis === 'national_event' ? (
-                    <>
-                      <TextField
-                        label="Event or tour"
-                        value={eventName}
-                        onChangeText={setEventName}
-                        placeholder="For example, the national championships"
-                        maxLength={200}
-                      />
-                      <TextField
-                        label="Organised by"
-                        value={organiser}
-                        onChangeText={setOrganiser}
-                        placeholder="The national or state body running it"
-                        maxLength={200}
-                      />
-                    </>
-                  ) : null}
-                  <ThemedText type="small" themeColor="textSecondary">
-                    {volunteerBasis === 'short_term_visitor'
-                      ? 'Only for someone who doesn’t normally live in WA. It covers the two weeks from the day they arrived in WA, and ends by itself.'
-                      : 'Only for someone who doesn’t normally live in WA, and only for child-related work at an event or tour run by a recognised body with children from more than one state, territory or country. It covers 30 days in a row from the first day, and ends by itself.'}{' '}
-                    A person can use one of these two exemptions once in any 12 months, anywhere in WA,
-                    so the app refuses a second one within 12 months and they confirm they haven’t used
-                    one elsewhere.
-                  </ThemedText>
-                </>
-              ) : null}
-              {openExemption && volunteerBasis === openExemption.basis ? (
+              {openExemption && volunteerBasis ? (
                 <StatusLine
                   tone={exemptionStatus(openExemption).problem ? 'attention' : 'quiet'}
                   text={
@@ -1582,54 +1422,20 @@ export default function MemberScreen() {
                   }
                 />
               ) : null}
-              {volunteerBasis && volunteerBasis !== openExemption?.basis ? (
-                <ThemedText type="small" themeColor="textSecondary">
-                  Once you save, they’ll {roles.includes('volunteer') ? 'see Read the declaration in their Before you help steps' : 'get a to-do to accept the exemption declaration'}. Their{' '}
-                  {rolesLabel(
-                    roles.filter((r) => wwccRoles.includes(r) || r === 'volunteer' || r === 'statistician'),
-                  ).toLowerCase()}{' '}
-                  role starts when they do. It ends by itself{' '}
-                  {volunteerBasis === 'parent_volunteer'
-                    ? 'when their child turns 18 or leaves'
-                    : volunteerBasis === 'under_18_volunteer'
-                      ? 'when they turn 18'
-                      : 'after its last day'}
-                  .
-                </ThemedText>
-              ) : null}
-              {exemptable && !(isSelf && !exempt) ? (
-                <ChipGroup
-                  options={[
-                    { value: 'check', label: 'Needs a check' },
-                    { value: 'exempt', label: 'Exempt' },
-                  ]}
-                  selected={[exempt ? 'exempt' : 'check']}
-                  onToggle={(choice) => setExempt(choice === 'exempt')}
-                />
-              ) : null}
-              {exemptable && isSelf && !exempt ? (
+              {exemptable && isSelf && !isExempt ? (
                 <ThemedText type="small" themeColor="textSecondary">
                   Another admin needs to exempt you.
                 </ThemedText>
               ) : null}
               {isExempt ? (
-                <>
-                  <TextField
-                    label="Why they don’t need a check"
-                    value={exemptReason}
-                    onChangeText={setExemptReason}
-                    placeholder="For example, treasurer only, never at training or games"
-                    multiline
-                    maxLength={500}
-                  />
-                  {member.wwcc_exempted_at && exemptReason.trim() === member.wwcc_exempt_reason ? (
-                    <ThemedText type="small" themeColor="textSecondary">
-                      Exempted by{' '}
-                      {member.wwcc_exempted_by ? nameOf(member.wwcc_exempted_by) : 'a former admin'} on{' '}
-                      {new Date(member.wwcc_exempted_at).toLocaleDateString()}
-                    </ThemedText>
-                  ) : null}
-                </>
+                <StatusLine
+                  tone="quiet"
+                  text={
+                    `Exempt, with a reason: ${member.wwcc_exempt_reason}. Exempted by ` +
+                    `${member.wwcc_exempted_by ? nameOf(member.wwcc_exempted_by) : 'a former admin'}` +
+                    (member.wwcc_exempted_at ? ` on ${localDay(member.wwcc_exempted_at)}.` : '.')
+                  }
+                />
               ) : volunteerBasis ? null : isSelf ? (
                 // Nobody records or checks their own card: they send it to another admin.
                 <>
@@ -1652,6 +1458,24 @@ export default function MemberScreen() {
               ) : (
                 <WwccCard member={member} validatorName={nameOf} optional={isGuest} />
               )}
+              {hasScreeningChoice(roles) && !isSelf ? (
+                <>
+                  <Button
+                    title={isExempt || volunteerBasis ? 'Change which rule applies' : 'Which rule applies?'}
+                    variant="secondary"
+                    onPress={() =>
+                      router.push({
+                        pathname: '/admin/screening',
+                        params: { id: member.id, roles: roles.join(',') },
+                      })
+                    }
+                  />
+                  <ThemedText type="small" themeColor="textSecondary">
+                    Not everyone needs a card. Short steps show what can apply to them: a card, a
+                    lodged application, a volunteer exemption or exempt with a reason.
+                  </ThemedText>
+                </>
+              ) : null}
               {showApplication ? (
                 <WwccApplicationSection
                   memberId={member.id}

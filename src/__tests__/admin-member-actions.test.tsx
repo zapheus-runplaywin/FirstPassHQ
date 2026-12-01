@@ -11,11 +11,12 @@
  * the role). Every refusal stops the sequence there and shows why.
  */
 import { router } from 'expo-router';
-import { fireEvent, screen } from 'expo-router/testing-library';
+import { act, fireEvent, screen } from 'expo-router/testing-library';
 
 import MemberScreen from '@/app/admin/[id]';
 import type { NoAppChildRequest } from '@/lib/no-app-child';
 import { roleLabels } from '@/lib/labels';
+import { tellMemberChanged, tellScreeningChanged } from '@/lib/member-changes';
 import { localDay } from '@/lib/reports';
 import { supabase } from '@/lib/supabase';
 import type {
@@ -38,9 +39,11 @@ import {
   openFullRecord,
   press,
   pressInSection,
+  rpcCalls,
   rpcsNamed,
   spyOnBack,
   typeInto,
+  untilQuiet,
 } from './helpers/admin-screens';
 import {
   morePersonas,
@@ -902,201 +905,151 @@ describe('a temporary helper’s task and dates', () => {
 // ---------------------------------------------------------------------------
 // Exemptions from the check
 
-describe('exempting a committee member or admin from the check', () => {
-  it('needs a reason before anything is sent', async () => {
-    await openMember(p('committee'));
-    await pressInSection('Working With Children Check', 'Exempt');
-    expect(screen.queryByText('Card number')).toBeNull();
-    await press('Save changes');
-    expect(screen.getByText('Write why they don’t need a Working With Children Check.')).toBeTruthy();
-    expect(adminWrites()).toEqual([]);
+// Which rule applies is chosen in steps of its own (screening-screen.test.tsx):
+// the member's page shows what their record says and opens those steps.
+describe('which rule applies, on the member’s page', () => {
+  let push: jest.SpyInstance;
+  beforeEach(() => {
+    push = jest.spyOn(router, 'push').mockImplementation(() => {});
+  });
+  afterEach(() => push.mockRestore());
+  const opened = () => push.mock.calls.map(([to]) => to);
+  const OLD_CHIPS = [
+    'Has a check',
+    'Needs a check',
+    'Exempt',
+    'Parent volunteer',
+    'Under-18 volunteer',
+    'Short-term visitor',
+    'National event or tour',
+  ];
+
+  it.each<[string, PersonaName, string]>([
+    ['a coach', 'coach', 'coach'],
+    ['a manager', 'manager', 'manager'],
+    ['a physio', 'physio', 'physio'],
+    ['a statistician', 'statistician', 'statistician'],
+    ['a committee member', 'committee', 'committee'],
+    ['a temporary helper', 'volunteer', 'volunteer'],
+  ])('opens the steps for %s, with their roles', async (_label, persona, roles) => {
+    await openMember(p(persona));
+    // Nothing about exemptions is typed on the page any more.
+    for (const chip of OLD_CHIPS) expect(screen.queryByText(chip)).toBeNull();
+    expect(screen.getByText(/Short steps show what can apply to them/)).toBeTruthy();
+    await press('Which rule applies?');
+    expect(opened()).toEqual([{ pathname: '/admin/screening', params: { id: p(persona).id, roles } }]);
   });
 
-  it('records the reason before saving the member', async () => {
+  it('passes roles changed on the page and not saved yet', async () => {
     await openMember(p('committee'));
-    await pressInSection('Working With Children Check', 'Exempt');
-    await typeInto('Why they don’t need a check', '  Treasurer only, never at training  ');
+    await pressInSection('Roles they hold', 'Statistician');
+    await press('Which rule applies?');
+    expect(opened()[0].params.roles).toBe('committee,statistician');
+  });
+
+  it.each<[string, PersonaName]>([
+    ['an athlete', 'athlete'],
+    ['a parent', 'guardian'],
+    ['a guest', 'guest'],
+  ])('has nothing to choose for %s', async (_label, persona) => {
+    await openMember(p(persona));
+    expect(screen.queryByText('Which rule applies?')).toBeNull();
+  });
+
+  it('leaves an admin’s own to another admin', async () => {
+    await openMember(p('admin'));
+    expect(screen.queryByText('Which rule applies?')).toBeNull();
+    expect(screen.getByText('Another admin needs to exempt you.')).toBeTruthy();
+  });
+
+  it('never sends an exemption when the member is saved', async () => {
+    await openMember(p('committee'));
+    await press('Save changes');
+    expect(writeNames()).toEqual(['admin_set_member_details', 'admin_save_member']);
+  });
+});
+
+describe('a committee member or admin exempt with a reason', () => {
+  const exempted = (): Profile => ({
+    ...p('committee'),
+    wwcc_number: null,
+    wwcc_expires_on: null,
+    wwcc_exempt_reason: 'Treasurer only',
+    wwcc_exempted_by: 'admin',
+    wwcc_exempted_at: '2026-09-01T00:00:00Z',
+  });
+
+  it('shows the reason and who gave it in place of a card, and offers to change it', async () => {
+    await openMember(exempted(), { people: [p('admin')] });
+    expect(
+      screen.getByText(
+        `Exempt, with a reason: Treasurer only. Exempted by Sample admin on ${localDay('2026-09-01T00:00:00Z')}.`,
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText('Add and check their card')).toBeNull();
+    expect(screen.getByText('Change which rule applies')).toBeTruthy();
+    expect(screen.queryByText('Which rule applies?')).toBeNull();
+  });
+
+  it('keeps the exemption when the member is saved', async () => {
+    await openMember(exempted());
+    await press('Save changes');
+    expect(writeNames()).toEqual(['admin_set_member_details', 'admin_save_member']);
+  });
+
+  it('ends the exemption, before saving, when they take a role that can’t be exempt', async () => {
+    await openMember(exempted());
+    await pressInSection('Roles they hold', 'Coach');
+    // A coach is never exempt with a reason: the page asks for their card again.
+    expect(screen.queryByText(/^Exempt, with a reason/)).toBeNull();
     await press('Save changes');
     expect(writeNames()).toEqual(['admin_set_member_details', 'admin_set_wwcc_exemption', 'admin_save_member']);
-    expect(rpcsNamed('admin_set_wwcc_exemption')[0][1]).toEqual({
-      p_profile_id: 'committee',
-      p_reason: 'Treasurer only, never at training',
-    });
-  });
-
-  it('ends an exemption when the admin chooses Needs a check, and shows who gave it', async () => {
-    const exempted: Profile = {
-      ...p('committee'),
-      wwcc_number: null,
-      wwcc_expires_on: null,
-      wwcc_exempt_reason: 'Treasurer only',
-      wwcc_exempted_by: 'admin',
-      wwcc_exempted_at: '2026-09-01T00:00:00Z',
-    };
-    await openMember(exempted, { people: [p('admin')] });
-    expect(screen.getByText(/^Exempted by Sample admin on /)).toBeTruthy();
-    await pressInSection('Working With Children Check', 'Needs a check');
-    await press('Save changes');
     expect(rpcsNamed('admin_set_wwcc_exemption')[0][1]).toEqual({ p_profile_id: 'committee', p_reason: '' });
   });
 
-  it('stops before saving the member when the exemption is refused', async () => {
-    await openMember(p('committee'), { rpcErrors: { admin_set_wwcc_exemption: 'You can’t exempt yourself' } });
-    await pressInSection('Working With Children Check', 'Exempt');
-    await typeInto('Why they don’t need a check', 'Treasurer only');
+  it('stops before saving the member when ending it is refused', async () => {
+    await openMember(exempted(), { rpcErrors: { admin_set_wwcc_exemption: 'Only admins can exempt members from the check' } });
+    await pressInSection('Roles they hold', 'Coach');
     await press('Save changes');
-    expect(screen.getByText('You can’t exempt yourself')).toBeTruthy();
+    expect(screen.getByText('Only admins can exempt members from the check')).toBeTruthy();
     expect(writeNames()).toEqual(['admin_set_member_details', 'admin_set_wwcc_exemption']);
   });
 
-  it('never offers an exemption to a committee member who also coaches', async () => {
-    await openMember({ ...p('committee'), extra_roles: ['coach'] });
-    expect(screen.queryByText('Exempt')).toBeNull();
-    expect(screen.getByText('Has a check')).toBeTruthy();
+  it('shows an exemption recorded in the steps at once, without loading again', async () => {
+    await openMember(p('committee'), { people: [p('admin')] });
+    expect(screen.queryByText(/^Exempt, with a reason/)).toBeNull();
+    await act(async () => {
+      tellMemberChanged('committee', {
+        wwcc_exempt_reason: 'Secretary only',
+        wwcc_exempted_by: 'admin',
+        wwcc_exempted_at: '2026-10-18T02:00:00Z',
+      });
+    });
+    expect(screen.getByText(/^Exempt, with a reason: Secretary only\. Exempted by Sample admin on /)).toBeTruthy();
+    expect(screen.getByText('Change which rule applies')).toBeTruthy();
   });
 });
 
 describe('statisticians and the check', () => {
   const statistician = (): Profile => ({ ...p('statistician'), role: 'statistician', extra_roles: [] });
-  const chips = () =>
-    ['Has a check', 'Parent volunteer', 'Short-term visitor', 'National event or tour', 'Needs a check', 'Exempt'].filter(
-      (l) => screen.queryByText(l),
-    );
 
-  it('asks for a statistician’s check and offers the exemptions', async () => {
+  it('asks for a statistician’s check and explains the rules', async () => {
     await openMember(statistician());
     expect(screen.getByText('Working With Children Check')).toBeTruthy();
     expect(screen.getByText(/Coaches, managers, physios, statisticians, temporary helpers/)).toBeTruthy();
     expect(screen.getByText(/statistician with a reason, such as a statistician who only records opens games/)).toBeTruthy();
-    expect(chips()).toEqual(['Has a check', 'Short-term visitor', 'National event or tour', 'Needs a check', 'Exempt']);
+    expect(screen.getByText(/Choose it under Which rule applies\?, and they accept a declaration/)).toBeTruthy();
+    expect(screen.getByText('Which rule applies?')).toBeTruthy();
   });
 
-  it('records the reason for a statistician who only records opens games', async () => {
-    await openMember(statistician());
-    await pressInSection('Working With Children Check', 'Exempt');
-    expect(screen.queryByText('Card number')).toBeNull();
-    await typeInto('Why they don’t need a check', 'Opens games only, from video');
-    await press('Save changes');
-    expect(writeNames()).toEqual(['admin_set_member_details', 'admin_set_wwcc_exemption', 'admin_save_member']);
-    expect(rpcsNamed('admin_set_wwcc_exemption')[0][1]).toEqual({
-      p_profile_id: 'statistician',
-      p_reason: 'Opens games only, from video',
-    });
-  });
-
-  it('offers a statistician who is a parent of a child here the parent volunteer exemption', async () => {
-    const parent: Profile = { ...morePersonas.coachGuardian.profile, role: 'guardian', extra_roles: ['statistician'] };
-    await openMember(parent, {
-      guardianships: [{ guardian_id: parent.id, athlete_id: CHILD.id }],
-      people: [CHILD],
-    });
-    expect(chips()).toContain('Parent volunteer');
-    await press('Parent volunteer');
-    await pressInSection('Their child at the club', 'Sample Child');
-    expect(screen.getByText(/statistician role starts when they do/)).toBeTruthy();
-    await press('Save changes');
-    expect(rpcsNamed('admin_set_volunteer_exemption')[0][1]).toMatchObject({
-      p_profile_id: parent.id,
-      p_basis: 'parent_volunteer',
-      p_child_id: CHILD.id,
-    });
-  });
-
-  it('never offers the reason exemption to a statistician who also manages', async () => {
-    await openMember({ ...statistician(), extra_roles: ['manager'] });
-    expect(screen.queryByText('Exempt')).toBeNull();
-    expect(screen.getByText('Has a check')).toBeTruthy();
+  it('shows a statistician’s reason in place of a card', async () => {
+    await openMember({ ...statistician(), wwcc_exempt_reason: 'Opens games only, from video' });
+    expect(screen.getByText(/^Exempt, with a reason: Opens games only, from video\./)).toBeTruthy();
+    expect(screen.queryByText('Add and check their card')).toBeNull();
   });
 });
 
 describe('volunteer exemptions for coaches, managers and physios', () => {
-  const chips = () =>
-    ['Has a check', 'Parent volunteer', 'Under-18 volunteer', 'Short-term visitor', 'National event or tour'].filter(
-      (l) => screen.queryByText(l),
-    );
-
-  it('offers an adult coach who isn’t a parent only the visitor and event exemptions', async () => {
-    await openMember(p('coach'));
-    expect(chips()).toEqual(['Has a check', 'Short-term visitor', 'National event or tour']);
-  });
-
-  it('offers a coach who is a parent of a child here the parent volunteer exemption, for that child', async () => {
-    const coachParent = morePersonas.coachGuardian.profile;
-    await openMember(coachParent, {
-      guardianships: [{ guardian_id: coachParent.id, athlete_id: CHILD.id }],
-      people: [CHILD],
-    });
-    expect(chips()).toEqual(['Has a check', 'Parent volunteer', 'Short-term visitor', 'National event or tour']);
-    await press('Parent volunteer');
-    expect(screen.queryByText('Card number')).toBeNull();
-    await press('Save changes');
-    expect(screen.getByText('Choose the child they volunteer for.')).toBeTruthy();
-    expect(adminWrites()).toEqual([]);
-
-    await pressInSection('Their child at the club', 'Sample Child');
-    await press('Save changes');
-    expect(writeNames()).toEqual([
-      'admin_set_member_details',
-      'admin_set_volunteer_exemption',
-      'admin_save_member',
-    ]);
-    expect(rpcsNamed('admin_set_volunteer_exemption')[0][1]).toEqual({
-      p_profile_id: coachParent.id,
-      p_basis: 'parent_volunteer',
-      p_child_id: CHILD.id,
-      p_starts_on: null,
-      p_event_name: null,
-      p_organiser: null,
-    });
-  });
-
-  it('offers an under-18 coach the under-18 volunteer exemption', async () => {
-    const youngCoach: Profile = { ...CHILD, id: 'young-coach', extra_roles: ['coach'] };
-    await openMember(youngCoach);
-    expect(chips()).toEqual(['Has a check', 'Under-18 volunteer', 'Short-term visitor', 'National event or tour']);
-    await press('Under-18 volunteer');
-    expect(screen.getByText(/It ends by itself\s+when they turn 18/)).toBeTruthy();
-  });
-
-  it('needs the day a visitor arrived in WA, then records it', async () => {
-    await openMember(p('coach'));
-    await press('Short-term visitor');
-    await press('Save changes');
-    expect(screen.getByText('Enter the day they arrived in WA as DD/MM/YYYY.')).toBeTruthy();
-    expect(adminWrites()).toEqual([]);
-
-    await typeInto('Day they arrived in WA', '10/10/2026');
-    await press('Save changes');
-    expect(rpcsNamed('admin_set_volunteer_exemption')[0][1]).toEqual({
-      p_profile_id: 'coach',
-      p_basis: 'short_term_visitor',
-      p_child_id: null,
-      p_starts_on: '2026-10-10',
-      p_event_name: null,
-      p_organiser: null,
-    });
-  });
-
-  it('needs a national event’s first day, and sends its name and organiser', async () => {
-    await openMember(p('manager'));
-    await press('National event or tour');
-    await press('Save changes');
-    expect(screen.getByText('Enter the first day of the event or tour as DD/MM/YYYY.')).toBeTruthy();
-
-    await typeInto('First day of the event or tour', '01/11/2026');
-    await typeInto('Event or tour', ' National championships ');
-    await typeInto('Organised by', ' Netball Australia ');
-    await press('Save changes');
-    expect(rpcsNamed('admin_set_volunteer_exemption')[0][1]).toEqual({
-      p_profile_id: 'manager',
-      p_basis: 'national_event',
-      p_child_id: null,
-      p_starts_on: '2026-11-01',
-      p_event_name: 'National championships',
-      p_organiser: 'Netball Australia',
-    });
-  });
-
   const OPEN_EXEMPTION: VolunteerExemption = {
     id: 'ex-1',
     profile_id: 'coach-guardian',
@@ -1143,14 +1096,15 @@ describe('volunteer exemptions for coaches, managers and physios', () => {
     });
   }
 
-  it('shows the open exemption and earlier ones, and sends nothing when it hasn’t changed', async () => {
+  it('shows the open exemption in place of a card, and earlier ones, and sends nothing when saved', async () => {
     await openWithExemption();
-    expect(isChosen(screen.getByText('Parent volunteer'))).toBe(true);
     expect(
       screen.getByText(
         `Parent volunteer for Sample Child: waiting for them to accept the declaration. Recorded by Sample admin on ${localDay('2026-09-01T00:00:00Z')}.`,
       ),
     ).toBeTruthy();
+    expect(screen.queryByText('Card number')).toBeNull();
+    expect(screen.getByText('Change which rule applies')).toBeTruthy();
     expect(
       screen.getByText(
         `Earlier: Short-term visitor, 01/01/2026 to 14/01/2026, recorded ${localDay('2025-12-30T00:00:00Z')}, ended ${localDay('2026-01-15T00:00:00Z')} by Other admin (Ended by itself)`,
@@ -1160,9 +1114,9 @@ describe('volunteer exemptions for coaches, managers and physios', () => {
     expect(writeNames()).toEqual(['admin_set_member_details', 'admin_save_member']);
   });
 
-  it('ends the exemption when the admin records a check instead', async () => {
+  it('ends the exemption when they no longer hold a role that needs one', async () => {
     await openWithExemption();
-    await press('Has a check');
+    await pressInSection('Roles they hold', 'Coach');
     await press('Save changes');
     expect(writeNames()).toEqual([
       'admin_set_member_details',
@@ -1171,30 +1125,52 @@ describe('volunteer exemptions for coaches, managers and physios', () => {
     ]);
     expect(rpcsNamed('admin_end_volunteer_exemption')[0][1]).toEqual({
       p_profile_id: 'coach-guardian',
-      p_note: 'Changed to a Working With Children Check',
-    });
-  });
-
-  it('ends the exemption when they no longer hold a role that needs one', async () => {
-    await openWithExemption();
-    await pressInSection('Roles they hold', 'Coach');
-    await press('Save changes');
-    expect(rpcsNamed('admin_end_volunteer_exemption')[0][1]).toEqual({
-      p_profile_id: 'coach-guardian',
       p_note: 'No longer in a role that needs one',
     });
   });
 
-  it('stops before saving the member when the exemption is refused', async () => {
-    await openMember(p('coach'), {
-      rpcErrors: { admin_set_volunteer_exemption: 'They used a visitor exemption in the last 12 months' },
+  it('stops before saving the member when ending the exemption is refused', async () => {
+    const coachParent = morePersonas.coachGuardian.profile;
+    await openMember(coachParent, {
+      exemptions: [OPEN_EXEMPTION],
+      rpcErrors: { admin_end_volunteer_exemption: 'Only admins can end exemptions' },
     });
-    await press('Short-term visitor');
-    await typeInto('Day they arrived in WA', '10/10/2026');
+    await pressInSection('Roles they hold', 'Coach');
     await press('Save changes');
-    expect(screen.getByText('They used a visitor exemption in the last 12 months')).toBeTruthy();
-    expect(writeNames()).toEqual(['admin_set_member_details', 'admin_set_volunteer_exemption']);
+    expect(screen.getByText('Only admins can end exemptions')).toBeTruthy();
+    expect(writeNames()).toEqual(['admin_set_member_details', 'admin_end_volunteer_exemption']);
     expect(back).not.toHaveBeenCalled();
+  });
+
+  it('reads their exemptions again when the steps record one, keeping what was changed on the page', async () => {
+    const exemptions: VolunteerExemption[] = [];
+    await openMember(p('coach'), { exemptions });
+    expect(screen.getByText('Card number')).toBeTruthy();
+    await pressInSection('Roles they hold', 'Guardian');
+    (supabase.rpc as jest.Mock).mockClear();
+    exemptions.push({
+      ...OPEN_EXEMPTION,
+      profile_id: 'coach',
+      basis: 'short_term_visitor',
+      child_id: null,
+      child_name: null,
+      starts_on: '2026-10-10',
+      ends_on: '2026-10-23',
+    });
+    await act(async () => {
+      tellScreeningChanged('coach');
+    });
+    await untilQuiet();
+    expect(rpcCalls().map(([name]) => name)).toEqual(['admin_volunteer_exemptions']);
+    expect(screen.getByText(/^Short-term visitor exemption: waiting for them to accept the declaration\./)).toBeTruthy();
+    expect(screen.queryByText('Card number')).toBeNull();
+    expect(isChosen(inSection('Roles they hold', 'Guardian'))).toBe(true);
+    // Someone else's change is ignored.
+    (supabase.rpc as jest.Mock).mockClear();
+    await act(async () => {
+      tellScreeningChanged('someone-else');
+    });
+    expect(rpcCalls()).toEqual([]);
   });
 });
 

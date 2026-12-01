@@ -105,7 +105,7 @@ export const memberTodoCopy: Record<
   'exemption-ending': {
     heading: 'Exemptions ending soon',
     action:
-      'Their volunteer exemption ends soon. Before it does, choose Has a check, add and check their card, then Save changes, or their role pauses.',
+      'Their volunteer exemption ends soon. Before it does, tap Change which rule applies, choose Has a card and check their card, or their role pauses.',
     empty: 'No volunteer exemption ends soon.',
     section: 'wwcc',
   },

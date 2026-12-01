@@ -164,10 +164,37 @@ describe('who it’s shown for', () => {
     expect(screen.queryByText(HEADING)).toBeNull();
   });
 
-  it('leaves it out while an exemption is chosen instead', async () => {
-    await openMember(coach());
-    await press('Parent volunteer').catch(() => {});
-    await press('Short-term visitor');
+  it('leaves it out while a volunteer exemption or a reason applies instead', async () => {
+    const target = coach();
+    await openMember(target, [], {
+      rpcs: {
+        admin_volunteer_exemptions: [
+          {
+            id: 'ex-1',
+            profile_id: target.id,
+            basis: 'short_term_visitor',
+            child_id: null,
+            child_name: null,
+            set_by_name: 'Sample admin',
+            set_at: '2026-10-10T00:00:00Z',
+            declared_at: null,
+            declaration_text: null,
+            ended_at: null,
+            ended_by_name: null,
+            end_note: null,
+            valid: true,
+            ends_on: '2026-10-23',
+            starts_on: '2026-10-10',
+            event_name: null,
+            organiser: null,
+          },
+        ],
+      },
+    });
+    expect(screen.getAllByText(/^Short-term visitor exemption: waiting/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(HEADING)).toBeNull();
+    await openMember({ ...personas.committee.profile!, ...NO_CARD, wwcc_exempt_reason: 'Treasurer only' });
+    expect(screen.getByText(/^Exempt, with a reason: Treasurer only\./)).toBeTruthy();
     expect(screen.queryByText(HEADING)).toBeNull();
   });
 
