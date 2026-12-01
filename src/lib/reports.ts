@@ -238,7 +238,7 @@ export function wwccReport(
     { label: 'Card number', width: 1.0 },
     { label: 'Expires', width: 0.8 },
     { label: 'Validated', width: 1.5 },
-    { label: 'Registered with club', width: 0.9 },
+    { label: 'Registered with Unit', width: 0.9 },
     { label: 'Status', width: 1.5 },
   ];
   const count = (kind: string) => people.filter((p) => p.status.kind === kind).length;
@@ -284,7 +284,7 @@ export function wwccReport(
     sections: [
       {
         title: 'Needs attention',
-        note: `Missing, expired or expiring within ${WWCC_WARNING_DAYS} days, never validated or validated over a year ago, or not registered with the club (so the Screening Unit tells the club if the card’s status changes). Their coach, manager and physio roles are paused while a check is missing or expired, and committee roles ${
+        note: `Missing, expired or expiring within ${WWCC_WARNING_DAYS} days, never validated or validated over a year ago, or not registered with the Screening Unit under the club or its association (so the Unit tells them if the card’s status changes). Their coach, manager and physio roles are paused while a check is missing or expired, and committee roles ${
           committeeChecksFrom && !committeeChecksDue(committeeChecksFrom)
             ? `from ${formatDateString(committeeChecksFrom)}`
             : 'too'

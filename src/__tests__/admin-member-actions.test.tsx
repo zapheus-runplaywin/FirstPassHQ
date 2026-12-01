@@ -10,6 +10,7 @@
  * member, and only then a committee title or Head Physio (which depend on
  * the role). Every refusal stops the sequence there and shows why.
  */
+import { router } from 'expo-router';
 import { fireEvent, screen } from 'expo-router/testing-library';
 
 import MemberScreen from '@/app/admin/[id]';
@@ -499,48 +500,29 @@ describe('saving a member', () => {
     expect(adminWrites()).toEqual([]);
   });
 
-  it('refuses a card expiry that isn’t a date', async () => {
+  it('has no card fields to type in: the card is recorded in the steps that check it', async () => {
     await openMember(p('coach'));
-    await typeInto('Expires', '30-06-29');
-    await press('Save changes');
-    expect(screen.getByText('Enter the check expiry date as DD/MM/YYYY.')).toBeTruthy();
-    expect(adminWrites()).toEqual([]);
+    expect(screen.queryByPlaceholderText('As on the card')).toBeNull();
+    // The only dates typed on a coach's page are an exemption's, and none is chosen.
+    expect(screen.queryByPlaceholderText('DD/MM/YYYY')).toBeNull();
+    expect(screen.getByText('1234567A')).toBeTruthy();
+    expect(screen.getByText('30/06/2029')).toBeTruthy();
   });
 
-  it('refuses a new card that expires more than three years from today', async () => {
-    await openMember(p('coach'));
-    await typeInto('Expires', '19/10/2029');
-    await press('Save changes');
-    expect(
-      screen.getByText('A Working With Children Check lasts three years. Check the expiry date on the card.'),
-    ).toBeTruthy();
-    expect(adminWrites()).toEqual([]);
-  });
-
-  it('accepts a new card that expires exactly three years from today', async () => {
-    await openMember(p('coach'));
-    await typeInto('Card number', '7654321b');
-    await typeInto('Expires', '18/10/2029');
+  it('saves with the card as it is on record, even one recorded earlier with a longer expiry', async () => {
+    await openMember({ ...p('coach'), wwcc_expires_on: '2030-03-01' });
     await press('Save changes');
     expect(adminWrites()[0]).toEqual([
       'admin_set_member_details',
-      { p_profile_id: 'coach', p_date_of_birth: '1990-05-05', p_wwcc_number: '7654321b', p_wwcc_expires_on: '2029-10-18' },
+      { p_profile_id: 'coach', p_date_of_birth: '1990-05-05', p_wwcc_number: '1234567A', p_wwcc_expires_on: '2030-03-01' },
     ]);
-    expect(writeNames()).toContain('admin_save_member');
-  });
-
-  it('still saves a card recorded earlier with a longer expiry, as long as it isn’t changed', async () => {
-    await openMember({ ...p('coach'), wwcc_expires_on: '2030-03-01' });
-    await press('Save changes');
     expect(writeNames()).toEqual(['admin_set_member_details', 'admin_save_member']);
   });
 
-  it('asks to save a changed card before it can be validated', async () => {
-    await openMember(p('coach'));
-    expect(screen.getByText('Validation')).toBeTruthy();
-    await typeInto('Card number', '9999999Z');
-    expect(screen.queryByText('Validation')).toBeNull();
-    expect(screen.getByText('Save the new card, then open this page again to validate it.')).toBeTruthy();
+  it('saves someone with no card without one', async () => {
+    await openMember({ ...p('coach'), wwcc_number: null, wwcc_expires_on: null });
+    await press('Save changes');
+    expect(adminWrites()[0][1]).toMatchObject({ p_wwcc_number: '', p_wwcc_expires_on: null });
   });
 
   it.each([
@@ -1217,38 +1199,44 @@ describe('volunteer exemptions for coaches, managers and physios', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Validating a card
+// A member's card on their page, and the button into the steps that check it
+// (the steps themselves: wwcc-check-screen.test.tsx)
 
-describe('validating a coach’s card', () => {
-  it('needs how it was checked, then records the name, method and registration', async () => {
+describe('a coach’s card on their page', () => {
+  let push: jest.SpyInstance;
+  beforeEach(() => {
+    push = jest.spyOn(router, 'push').mockImplementation(() => {});
+  });
+  afterEach(() => push.mockRestore());
+
+  const opened = () => push.mock.calls.map(([to]) => to);
+
+  it('says what is still to do about it, and opens the steps to check it', async () => {
     await openMember(p('coach'), { people: [p('admin')] });
-    expect(screen.getByText('Check not validated. Card not registered with the club.')).toBeTruthy();
-    expect(toneOf(screen.getByText('Check not validated. Card not registered with the club.'))).toBe('attention');
-    expect(fieldFor('Name on the card').props.value).toBe('Sample coach');
-    await press('Record validation');
-    expect(screen.getByText('Choose how you checked the card.')).toBeTruthy();
+    expect(screen.getByText('Check not validated. Not registered with the Screening Unit.')).toBeTruthy();
+    expect(toneOf(screen.getByText('Check not validated. Not registered with the Screening Unit.'))).toBe('attention');
+    // Nothing about the check is typed on the page.
+    expect(screen.queryByText('Name on the card')).toBeNull();
+    expect(screen.queryByText('Record validation')).toBeNull();
+    await press('Check their card again');
+    expect(opened()).toEqual([{ pathname: '/admin/wwcc-check', params: { id: 'coach' } }]);
     expect(rpcsNamed('admin_validate_wwcc')).toEqual([]);
-
-    await typeInto('Name on the card', 'Sam Coach');
-    await press('Card sighted');
-    await fireEvent(screen.getByLabelText('Registered card with Sample Club'), 'valueChange', true);
-    await press('Record validation');
-    expect(rpcsNamed('admin_validate_wwcc')).toEqual([
-      [
-        'admin_validate_wwcc',
-        { p_profile_id: 'coach', p_card_name: 'Sam Coach', p_method: 'card_sighted', p_unit_linked: true },
-      ],
-    ]);
-    // The admin who just did it, not "a former admin".
-    expect(screen.getByText(new RegExp(`^Card sighted on ${localDay(new Date().toISOString())} by Sample admin\. Name on card: Sam Coach`))).toBeTruthy();
-    expect(screen.queryByText('Check not validated. Card not registered with the club.')).toBeNull();
   });
 
-  it('shows the database’s refusal', async () => {
-    await openMember(p('coach'), { rpcErrors: { admin_validate_wwcc: 'Nobody validates their own card' } });
-    await press('Checked online');
-    await press('Record validation');
-    expect(screen.getByText('Nobody validates their own card')).toBeTruthy();
+  it.each<[string, Partial<Profile>, string]>([
+    ['no card', { wwcc_number: null, wwcc_expires_on: null }, 'Add and check their card'],
+    ['an expired card', { wwcc_expires_on: '2025-01-01' }, 'Record their renewed card'],
+    ['a card that runs out within 60 days', { wwcc_expires_on: '2026-11-30' }, 'Record their renewed card'],
+    ['a current card', {}, 'Check their card again'],
+  ])('with %s the button is "%s"', async (_label, card, title) => {
+    await openMember({ ...p('coach'), ...card });
+    await press(title);
+    expect(opened()).toEqual([{ pathname: '/admin/wwcc-check', params: { id: 'coach' } }]);
+  });
+
+  it('says a missing or expired card is a problem', async () => {
+    await openMember(p('coachExpiredCheck'));
+    expect(toneOf(screen.getByText('Working With Children Check expired 01/01/2025.'))).toBe('attention');
   });
 
   it('shows an earlier validation with who did it', async () => {
@@ -1265,15 +1253,24 @@ describe('validating a coach’s card', () => {
     );
     expect(
       screen.getByText(
-        `Checked online on ${localDay('2026-06-01T00:00:00Z')} by Other Admin. Name on card: Sam Coach. Registered with Sample Club on ${localDay('2026-06-02T00:00:00Z')}.`,
+        `Checked online on ${localDay('2026-06-01T00:00:00Z')} by Other Admin. Name on card: Sam Coach. Registered with the Screening Unit on ${localDay('2026-06-02T00:00:00Z')}.`,
       ),
     ).toBeTruthy();
+    expect(screen.queryByText(/Check not validated/)).toBeNull();
   });
 
-  it('asks another admin to validate an admin’s own card', async () => {
+  it('asks another admin to check an admin’s own card, with no way into the steps', async () => {
     await openMember(p('admin'));
-    expect(screen.getByText('Another admin needs to validate your card.')).toBeTruthy();
-    expect(screen.queryByText('Record validation')).toBeNull();
+    expect(screen.getByText('Another admin needs to check your card.')).toBeTruthy();
+    expect(screen.queryByText('Check their card again')).toBeNull();
+    expect(screen.queryByText('Add and check their card')).toBeNull();
+  });
+
+  it('a guest’s optional card is no problem while there is none', async () => {
+    await openMember(p('guest'));
+    expect(screen.queryByText('No Working With Children Check recorded.')).toBeNull();
+    await press('Add and check their card');
+    expect(opened()).toEqual([{ pathname: '/admin/wwcc-check', params: { id: 'guest' } }]);
   });
 });
 
@@ -1293,7 +1290,8 @@ describe('a card a paused coach sent in', () => {
     ...extra,
   });
 
-  it('shows what they sent, and needs how it was checked before accepting', async () => {
+  it('shows what they sent and that it doesn’t count yet, and opens the steps to check it', async () => {
+    const push = jest.spyOn(router, 'push').mockImplementation(() => {});
     await openMember(lapsed, { submissions: [sent()] });
     expect(screen.getByText('Card they sent in')).toBeTruthy();
     expect(
@@ -1301,63 +1299,16 @@ describe('a card a paused coach sent in', () => {
         `WWC7654321, expires 01/10/2029. Name on the card: Sam Lapsed. Sent ${localDay('2026-10-17T00:00:00Z')}.`,
       ),
     ).toBeTruthy();
-    expect(fieldFor('Name on the card').props.value).toBe('Sam Lapsed');
-    await press('Accept and validate');
-    expect(screen.getByText('Choose how you checked the card.')).toBeTruthy();
-    expect(rpcsNamed('admin_accept_wwcc_submission')).toEqual([]);
-  });
-
-  it('accepting records and validates the card in one step, and fills in the card fields', async () => {
-    await openMember(lapsed, { submissions: [sent()] });
-    await typeInto('Name on the card', 'Sam A Lapsed');
-    await press('Checked online');
-    await fireEvent(screen.getByLabelText('Registered card with Sample Club'), 'valueChange', true);
-    await press('Accept and validate');
-    expect(rpcsNamed('admin_accept_wwcc_submission')).toEqual([
-      [
-        'admin_accept_wwcc_submission',
-        { p_submission_id: 'sub-1', p_card_name: 'Sam A Lapsed', p_method: 'online', p_unit_linked: true },
-      ],
+    expect(toneOf(screen.getByText('It doesn’t count until you’ve checked it.'))).toBe('attention');
+    // Accepting it or sending it back happens in the steps, not on the page.
+    expect(screen.queryByText('Accept and validate')).toBeNull();
+    expect(screen.queryByText('Send it back')).toBeNull();
+    await press('Check the card they sent in');
+    expect(push.mock.calls.map(([to]) => to)).toEqual([
+      { pathname: '/admin/wwcc-check', params: { id: lapsed.id } },
     ]);
-    expect(
-      screen.getByText('Card accepted and validated. Their roles that needed it start again now.'),
-    ).toBeTruthy();
-    // A later Save keeps the accepted card, not the expired one.
-    expect(fieldFor('Card number').props.value).toBe('WWC7654321');
-    expect(fieldFor('Expires').props.value).toBe('01/10/2029');
-  });
-
-  it('sending back needs a note the member reads', async () => {
-    await openMember(lapsed, { submissions: [sent()] });
-    await press('Send it back');
-    await typeInto('What they need to fix', 'The Screening Unit shows a different expiry');
-    await press('Send it back');
-    expect(rpcsNamed('admin_return_wwcc_submission')).toEqual([
-      [
-        'admin_return_wwcc_submission',
-        { p_submission_id: 'sub-1', p_note: 'The Screening Unit shows a different expiry' },
-      ],
-    ]);
-    expect(
-      screen.getByText('Sent back. They’ll see your note and a to-do to send it again.'),
-    ).toBeTruthy();
-  });
-
-  it('cancelling a send-back goes back to accepting', async () => {
-    await openMember(lapsed, { submissions: [sent()] });
-    await press('Send it back');
-    await press('Cancel');
-    expect(screen.getByText('Accept and validate')).toBeTruthy();
-  });
-
-  it('shows the database’s refusal', async () => {
-    await openMember(lapsed, {
-      submissions: [sent()],
-      rpcErrors: { admin_accept_wwcc_submission: 'That card has expired. Send it back and ask for the new one' },
-    });
-    await press('Card sighted');
-    await press('Accept and validate');
-    expect(screen.getByText('That card has expired. Send it back and ask for the new one')).toBeTruthy();
+    expect(rpcsNamed('admin_accept_wwcc_submission', 'admin_return_wwcc_submission')).toEqual([]);
+    push.mockRestore();
   });
 
   it('shows nothing when another member sent the card', async () => {
@@ -1371,7 +1322,7 @@ describe('a card a paused coach sent in', () => {
     const admin = p('admin');
     await openMember(admin, { submissions: [sent({ profile_id: admin.id })] });
     expect(screen.queryByText('Card they sent in')).toBeNull();
-    expect(screen.queryByText('Accept and validate')).toBeNull();
+    expect(screen.queryByText('Check the card they sent in')).toBeNull();
     expect(screen.getByText('Add your card')).toBeTruthy();
   });
 });
@@ -1646,68 +1597,27 @@ const NOTICE: ScreeningNotice = {
 };
 
 describe('Screening Unit notices', () => {
-  it('records a barring notice, dated today unless changed, and goes back as it stood them down', async () => {
-    await openMember(p('coach'));
+  // Recording one happens in steps on a screen of its own: screening-notice-screen.test.tsx.
+  it.each<[string, Profile]>([
+    ['a coach', p('coach')],
+    ['a guardian, who has no stand-down section', GUARDIAN],
+  ])('Record a notice opens the steps for %s, with nothing to fill in on the page', async (_label, member) => {
+    const push = jest.spyOn(router, 'push').mockImplementation(() => {});
+    await openMember(member);
+    expect(screen.queryByText('Date it arrived')).toBeNull();
+    expect(screen.queryByText('What the club did')).toBeNull();
     expect(screen.queryByText('Record notice')).toBeNull();
-    await pressInSection('Screening Unit notices', 'Negative notice');
-    expect(fieldFor('Date it arrived').props.value).toBe('18/10/2026');
-    await typeInto('What the club did', 'Removed from coaching the same day');
-    await press('Record notice');
-    expect(rpcsNamed('admin_record_screening_notice')).toEqual([
-      [
-        'admin_record_screening_notice',
-        {
-          p_profile_id: 'coach',
-          p_kind: 'negative_notice',
-          p_received_on: '2026-10-18',
-          p_action: 'Removed from coaching the same day',
-        },
-      ],
+    await press('Record a notice');
+    expect(push.mock.calls.map(([to]) => to)).toEqual([
+      { pathname: '/admin/screening-notice', params: { id: member.id } },
     ]);
-    expect(back).toHaveBeenCalledTimes(1);
-  });
-
-  it('records an Other notice without leaving the page, as it stands nobody down', async () => {
-    await openMember(p('coach'));
-    await pressInSection('Screening Unit notices', 'Other notice');
-    await typeInto('Date it arrived', '12/10/2026');
-    await press('Record notice');
-    expect(rpcsNamed('admin_record_screening_notice')[0][1]).toMatchObject({
-      p_kind: 'other',
-      p_received_on: '2026-10-12',
-    });
-    expect(back).not.toHaveBeenCalled();
-    // The form closes once it's recorded.
-    expect(screen.queryByText('Record notice')).toBeNull();
-  });
-
-  it('refuses a date that isn’t a date', async () => {
-    await openMember(p('coach'));
-    await pressInSection('Screening Unit notices', 'Interim negative notice');
-    await typeInto('Date it arrived', 'yesterday');
-    await press('Record notice');
-    expect(screen.getByText('Enter the date it arrived as DD/MM/YYYY.')).toBeTruthy();
     expect(rpcsNamed('admin_record_screening_notice')).toEqual([]);
+    push.mockRestore();
   });
 
-  it('shows a refused notice and stays on the page', async () => {
-    await openMember(p('coach'), {
-      rpcErrors: { admin_record_screening_notice: 'You can’t record a notice about yourself' },
-    });
-    await pressInSection('Screening Unit notices', 'Card cancelled or suspended');
-    await press('Record notice');
-    expect(screen.getByText('You can’t record a notice about yourself')).toBeTruthy();
-    expect(back).not.toHaveBeenCalled();
-  });
-
-  it('records a notice about a guardian, who has no stand-down section', async () => {
-    await openMember(GUARDIAN);
-    await pressInSection('Screening Unit notices', 'Interstate decision');
-    await press('Record notice');
-    expect(rpcsNamed('admin_record_screening_notice')[0][1]).toMatchObject({
-      p_profile_id: 'guardian',
-      p_kind: 'interstate_decision',
-    });
+  it('offers no notice to record on an admin’s own page', async () => {
+    await openMember(p('admin'));
+    expect(screen.queryByText('Record a notice')).toBeNull();
   });
 
   it('asks for the day the governing body was told of a barring notice, then records it', async () => {

@@ -100,6 +100,23 @@ export function adminMenuItems({ features, squads, membersDetail }: MenuOptions)
       ],
     },
     {
+      title: 'Screening Unit notice',
+      detail: 'Record a notice the Screening Unit sent about a member, step by step',
+      href: '/admin/screening-notice',
+      icon: 'file-text',
+      short: 'Screening Unit notices',
+      keywords: [
+        'working with children',
+        'wwcc',
+        'negative notice',
+        'interim negative notice',
+        'interstate decision',
+        'card cancelled',
+        'stand down',
+        'letter',
+      ],
+    },
+    {
       title: 'Code of conduct',
       detail: 'Who has accepted it this season and who still has to',
       href: '/admin/conduct',

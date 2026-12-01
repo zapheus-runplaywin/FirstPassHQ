@@ -1,19 +1,17 @@
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card, ChipGroup, ErrorText, TextField } from '@/components/ui';
+import { Button, Card, ErrorText, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { formatDate, parseDate } from '@/lib/age';
 import { clubToday } from '@/lib/club-time';
 import { localDay } from '@/lib/reports';
 import { barringNotices, screeningNoticeLabels } from '@/lib/safety';
 import { supabase } from '@/lib/supabase';
-import type { ScreeningNotice, ScreeningNoticeKind } from '@/lib/types';
-
-const kinds = Object.keys(screeningNoticeLabels) as ScreeningNoticeKind[];
+import type { ScreeningNotice } from '@/lib/types';
 
 /** The club's today as DD/MM/YYYY, for date fields. */
 function todayText() {
@@ -22,22 +20,13 @@ function todayText() {
 
 /**
  * Notices from the Working with Children Screening Unit about a member, and
- * what the club did. A notice that bars them from child-related work stands
- * them down at once, and waits until an admin records telling the governing
- * body.
+ * what the club did, on their admin page. A notice is recorded in steps on a
+ * screen of its own (src/app/admin/screening-notice.tsx). One that bars them
+ * from child-related work stands them down at once, and waits here until an
+ * admin records telling the governing body.
  */
-export function ScreeningNotices({
-  memberId,
-  onStandDown,
-}: {
-  memberId: string;
-  /** Called when recording a notice stood them down, so the screen reloads. */
-  onStandDown: () => void;
-}) {
+export function ScreeningNotices({ memberId }: { memberId: string }) {
   const [notices, setNotices] = useState<ScreeningNotice[]>([]);
-  const [kind, setKind] = useState<ScreeningNoticeKind | null>(null);
-  const [received, setReceived] = useState(todayText());
-  const [action, setAction] = useState('');
   const [toldOn, setToldOn] = useState(todayText());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,41 +40,12 @@ export function ScreeningNotices({
     setNotices((data as ScreeningNotice[] | null) ?? []);
   }, [memberId]);
 
+  // Again whenever the page shows, so a notice recorded in the steps is here on the way back.
   useFocusEffect(
     useCallback(() => {
       load();
     }, [load]),
   );
-
-  async function record() {
-    const receivedOn = parseDate(received);
-    if (!kind) {
-      setError('Choose what kind of notice it is.');
-      return;
-    }
-    if (!receivedOn) {
-      setError('Enter the date it arrived as DD/MM/YYYY.');
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    const { error: rpcError } = await supabase.rpc('admin_record_screening_notice', {
-      p_profile_id: memberId,
-      p_kind: kind,
-      p_received_on: receivedOn,
-      p_action: action,
-    });
-    setBusy(false);
-    if (rpcError) {
-      setError(rpcError.message);
-      return;
-    }
-    const barring = barringNotices.includes(kind);
-    setKind(null);
-    setAction('');
-    await load();
-    if (barring) onStandDown();
-  }
 
   async function reported(notice: ScreeningNotice) {
     const on = parseDate(toldOn);
@@ -154,38 +114,17 @@ export function ScreeningNotices({
           ))}
         </>
       ) : null}
+      <ErrorText>{error}</ErrorText>
+      <Button
+        title="Record a notice"
+        variant="secondary"
+        onPress={() => router.push({ pathname: '/admin/screening-notice', params: { id: memberId } })}
+      />
       <ThemedText type="small" themeColor="textSecondary">
-        Record every notice the Screening Unit sends about this member. An interim negative
+        Record every notice the Screening Unit sends about them, in steps. An interim negative
         notice, negative notice, interstate decision or cancelled card stands them down straight
         away.
       </ThemedText>
-      <ChipGroup
-        options={kinds.map((k) => ({ value: k, label: screeningNoticeLabels[k] }))}
-        selected={kind ? [kind] : []}
-        onToggle={(k) => setKind(k === kind ? null : k)}
-      />
-      {kind ? (
-        <>
-          <TextField
-            label="Date it arrived"
-            value={received}
-            onChangeText={setReceived}
-            placeholder="DD/MM/YYYY"
-            keyboardType="numbers-and-punctuation"
-            maxLength={10}
-          />
-          <TextField
-            label="What the club did"
-            value={action}
-            onChangeText={setAction}
-            placeholder="For example, removed from coaching the same day"
-            multiline
-            maxLength={1000}
-          />
-          <Button title="Record notice" variant="secondary" onPress={record} busy={busy} />
-        </>
-      ) : null}
-      <ErrorText>{error}</ErrorText>
     </View>
   );
 }

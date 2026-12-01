@@ -351,6 +351,11 @@ function RootStack() {
             <Stack.Screen name="admin/index" options={{ title: 'Members' }} />
             <Stack.Screen name="admin/[id]" options={{ title: 'Member' }} />
             <Stack.Screen name="admin/wwcc-receipt" options={{ title: 'Application receipt' }} />
+            <Stack.Screen name="admin/wwcc-check" options={{ title: 'Check a card' }} />
+            <Stack.Screen
+              name="admin/screening-notice"
+              options={{ title: 'Screening Unit notice' }}
+            />
             <Stack.Screen name="admin/club/brand" options={{ title: 'Club brand' }} />
             <Stack.Screen name="admin/club/features" options={{ title: 'Club features' }} />
             <Stack.Screen name="admin/club/options" options={{ title: 'Club options' }} />

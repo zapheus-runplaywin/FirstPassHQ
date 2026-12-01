@@ -2299,7 +2299,7 @@ gets **Add your Working With Children Check** in red on their to-do list ("Admin
 check. Another admin checks your card."), without needing another role. It opens the same screen,
 where the button is **Send to another admin**: nobody records, validates or accepts their own card.
 Your own page in **Members** shows your card on **Checks** with **Add your card** instead of the
-fields to type it in, and your own card never appears on your own **Sort out Working With Children
+button that opens the steps to check it, and your own card never appears on your own **Sort out Working With Children
 Checks** or **Check N Working With Children Checks members sent in** to-dos, only on the other
 admins'. A club with one admin also gets **Add a second admin**, because someone else has to
 check that admin's card.
@@ -3790,7 +3790,7 @@ locked out because no verified parent or guardian is linked, Working With Childr
 governing body, no WWC Registration Officer, Child Safety Officer or Complaints Manager, and a
 clearance nobody can endorse. Every card problem shares one to-do, **Sort out Working With Children
 Checks**, which counts each person once and says underneath how many are missing or expired,
-expiring within 60 days, waiting to be validated and waiting to be registered with the club. It
+expiring within 60 days, waiting to be validated and waiting to be registered with the Screening Unit. It
 is marked like an overdue to-do: red (**Missing**) and at the top of the list when anyone's check
 is missing or expired, otherwise amber (**Expiring**, **Validate** or **Register**). Your own
 check is left out of it, and of the cards sent in and check applications to confirm: only another
@@ -3800,7 +3800,7 @@ With Children Check** instead (see [Sending in your own check](#sending-in-your-
 Tapping a to-do about members takes you to the job, not the whole member list. When it's about one
 person, such as one join request or one athlete with no date of birth, their page opens straight
 away on the tab that holds the job, with a **To do** card saying what to do just above the part you need: the date of
-birth, the Working With Children Check or Screening Unit notices on **Checks**, parents and guardians on **Family**, the physio
+birth, the Working With Children Check (with the button that opens the steps to check their card) or Screening Unit notices on **Checks**, parents and guardians on **Family**, the physio
 title on **Roles** or **Delete member** on **Overview** (see [A member's page](#a-members-page)). A join request opens on its summary: the checks, then **Approve** (see
 [Approving members](#approving-members)).
 When it's about several people, it opens a list of just them, with why each is there; tap one to
@@ -3841,7 +3841,7 @@ tap it again to close it.
 | Area | What's inside |
 | --- | --- |
 | **People** | **Members**, **Check-ins**, **Attendance**, **Injuries**, **Surveys**, **Squads and teams** (**Teams** in a club without squads), **Invite members** and **Club captains** |
-| **Safety and conduct** | **Concerns**, **Safeguarding**, **Code of conduct**, **Integrity training** (certificates to check and everyone's progress) and **Integrity training courses** (the courses each role must complete) |
+| **Safety and conduct** | **Concerns**, **Safeguarding**, **Code of conduct**, **Screening Unit notice** (record a notice the Screening Unit sent about a member, step by step), **Integrity training** (certificates to check and everyone's progress) and **Integrity training courses** (the courses each role must complete) |
 | **Season** | **Selection assessments** (while you're on a round's panel), **Session plans**, **Season KPIs**, **Seasons**, **Fixtures**, **Games**, **Selection rounds and criteria**, **Awards** and **Season KPI reviews** |
 | **Reports and registers** | **Reports** and **Registers** |
 | **Club setup** | **Club features**, **Club options**, **Club brand**, **Calendars**, **Chat groups**, **Absence reasons**, **Record keeping** and **Club password** |
@@ -3906,8 +3906,9 @@ long scroll:
   **Title** or **Physio title**, and their **Squads** and **Teams** with their role, head or
   assistant coach and selection in each.
 - **Checks** has **Verify who they are**, their **Date of birth**, their **Working With Children
-  Check** (the card, its validation, a card they sent in, exemptions and a check applied for),
-  **Screening Unit notices** and **Stand down**. The card and the choices come first: who needs a
+  Check** (the card and how it was last checked, a card they sent in, the button that opens the
+  steps to check it, exemptions and a check applied for),
+  **Screening Unit notices** (the notices on record and **Record a notice**) and **Stand down**. The card and the choices come first: who needs a
   check, and the links to the rules, are folded under **Who needs a check, and the rules**.
 - **Family** has an athlete under 18's **Parents and guardians** and the parents who entered
   their link code. For a parent or guardian it has **Children who won't use the app**, **Guardian
@@ -3952,7 +3953,7 @@ confirmed, lapsed or stopped by a notice (a visitor or national event exemption 
 shows once it has ended; a temporary helper shows only between their first and last day), someone who is stood down, an athlete under 18 locked out
 because no verified parent or guardian is linked ("Locked: no verified parent or guardian
 linked"), an athlete with no date of birth, an athlete about to turn 18, a card never validated or
-validated over a year ago, or a card not registered with the club. They also show "Needs checking" in the main list. Open someone to fix it: **Needs
+validated over a year ago, or a card holder not registered with the Screening Unit. They also show "Needs checking" in the main list. Open someone to fix it: **Needs
 attention** on their page lists the same reasons, and each opens the tab where it's sorted out.
 Once saved, they drop off the list.
 
@@ -4050,16 +4051,9 @@ they gave, the guardian email an athlete under 18 gave and what they asked for:
    search started from the email the child gave: tap a guardian to link them (tap ✕ to unlink).
    Each match shows their email, to tell apart two parents with the same name. Only verified
    guardians can be linked; unverified ones show "(not verified)".
-4. On **Checks**, for coaches, managers, physios, temporary helpers, committee members and admins, enter their **Working With Children
-   Check** card number and expiry date. Cards last three years, so a later expiry is refused. Once
-   the card is saved, **Validation** records checking it: enter the **Name on the card**, choose
-   how you checked it (**Checked online** on the Screening Unit's website, **Card sighted** or
-   **Screening Unit letter**), switch on **Registered card with** your club once you've
-   registered the card with the club through the Screening Unit, so the Unit tells the club if the
-   card's status changes, and tap **Record validation**. The
-   page shows who validated it, how and when. Validate every card at least once a year and again
-   when it's renewed: a new card number or expiry needs a new validation. You can't validate your
-   own card. A committee member or admin who doesn't need one, such as a
+4. On **Checks**, for coaches, managers, physios, temporary helpers, committee members and admins, record their **Working With Children
+   Check** by tapping the button under it and following the steps (see [Checking a
+   card](#checking-a-card)). A committee member or admin who doesn't need one, such as a
    treasurer who is never at training or games, can be marked **Exempt** instead: write why, and
    the app records who exempted them and when. Exemptions are for the committee and admin roles
    only; someone who also coaches, manages or is a physio still needs a check. You can't exempt yourself, so ask
@@ -4170,12 +4164,52 @@ needs a check can send in their own card from **Today** (see [Sending in your ow
 check](#sending-in-your-own-check)). Your to-do list shows **Check N Working With Children Checks
 members sent in**, which opens just those members, and **Needs checking** marks them "Sent in a
 card to check". On the member's **Checks** tab, **Card they sent in** shows the card number, expiry, name on
-the card and when they sent it. Check it with the Screening Unit, correct the **Name on the card**
-if needed, choose how you checked it, switch on **Registered card with** your club if you have,
-and tap **Accept and validate**. That records the card and your validation together, so their
-paused role comes back only once you've checked it. Or tap **Send it back** with a note saying
-what to fix; they see the note and a to-do to send it again. You can't accept or send back your
-own card: another admin does. A card you record by hand closes the one they sent.
+the card and when they sent it, and says it doesn't count until you've checked it. Tap **Check the
+card they sent in** and follow the steps below. The first step shows their card as they sent it;
+you can't change the number or expiry there. If something's wrong, tap **Something's wrong: send it
+back**, write what to fix and tap **Send it back**; they see the note and a to-do to send it again.
+Otherwise go on through the steps, correcting the **Name on the card** if needed, and tap **Record
+check** at the end. That records the card and your check together, so their
+paused role comes back only once you've checked it. You can't accept or send back your
+own card: another admin does. A card you record yourself closes the one they sent.
+
+#### Checking a card
+
+Checking a card, which the reports call validating it, is done in four short steps, one screen
+each. Do it when someone joins, when their card is renewed or has expired, and at least once a
+year. On the member's **Checks** tab, under **Working With Children Check**, the page shows the
+card on record, how it was last checked and anything still to do, and one button opens the steps:
+**Add and check their card** when none is recorded, **Record their renewed card** when it has
+expired or expires within 60 days, **Check their card again** otherwise, or **Check the card they
+sent in**. Your to-dos about checks open the member's page at that button.
+
+1. **The card.** Ask them for their card, or a photo of it, and enter the **Card number** and the
+   **Expires** date as printed. Cards last three years, so a later expiry is refused, and so is an
+   expired card. A card already on record is filled in for you: leave it as it is to check the
+   same card again, or type the renewed one over it.
+2. **Check it.** Make sure the card is theirs and still counts: the name, card number and expiry
+   match, and it hasn't been cancelled or suspended. Then choose how you checked: **Checked
+   online** (you used Check WWC Card validity on the Screening Unit's website and it says the card
+   is valid), **Card sighted** (you held the card, or they showed it to you, and it's theirs) or
+   **Screening Unit letter** (the club has the Unit's letter saying their card was issued). **Open
+   the Screening Unit's online services** opens its website. Enter the **Name on the card** as the
+   card or the website shows it, even if the app has a different name for them.
+3. **Register them with the Screening Unit.** Tell the Working with Children Screening Unit, the
+   state government department that issues the checks, that they do child-related work connected
+   with your club. Use Register card holders on its website, signed in as the club or as its
+   association: either is fine. You're registering them with the Screening Unit, not with the club
+   or the association, and the Unit then says if their card stops counting. A renewed card is
+   registered again. Choose **Registered**, or **Not yet** to record the check now; registering
+   them then stays on your to-do list.
+4. **Confirm.** The screen reads back the card number, expiry, name on the card, how you checked
+   and whether they're registered with the Screening Unit. Tap **Record check**. Nothing is saved until you do, so **Back**
+   or leaving the screen changes nothing.
+
+Recording saves the card and your check together, with your name and the date, and the member's
+page shows who checked it, how and when. A new card number or expiry always needs a new check.
+If you have the card's details but can't check it yet, enter them in step 1, go on to step 2 and
+tap **Save the card, check it later**: the card is saved, and checking it stays on your to-do
+list. You can't check your own card: another admin does.
 
 **Linking guardians.** On the child's **Family** tab, linking or unlinking a guardian takes effect when you save. Add a **Reason for
 the change** if there is one, such as a parenting order you've seen; only admins see it. When you
@@ -4223,11 +4257,15 @@ club** or **Other**) and tap **Don't approve**. They see the reason and can requ
 <img src="user-guide/member-verify-id.png" width="210" alt="Recording on Checks that you sighted a guardian's ID, with what you checked">
 <img src="user-guide/member-guardian-history.png" width="210" alt="Unlinking a guardian on the child's Family tab, with a reason">
 <img src="user-guide/member-history.png" width="210" alt="A child's History tab: Who has viewed their records, then the Guardian link history">
-<img src="user-guide/member-wwcc.png" width="210" alt="A coach's Checks tab with the Working With Children Check fields, and the rules folded to one line above them">
+<img src="user-guide/member-wwcc.png" width="210" alt="A coach's Checks tab: no check recorded, the Add and check their card button and the four steps it opens, with the rules folded to one line above">
 <img src="user-guide/member-wwcc-exempt.png" width="210" alt="Committee member exempted from the Working With Children Check, with the reason">
 <img src="user-guide/member-wwcc-admin.png" width="210" alt="An admin who needs a Working With Children Check, with the Exempt choice">
-<img src="user-guide/member-wwcc-validation.png" width="210" alt="Validating a card: name on the card, how it was checked and whether it is registered with the club">
-<img src="user-guide/member-wwcc-sent.png" width="210" alt="A card a paused coach sent in, with Accept and validate and Send it back">
+<img src="user-guide/wwcc-check-card.png" width="210" alt="Step 1 of 4, The card: the card number and the date it expires">
+<img src="user-guide/wwcc-check-how.png" width="210" alt="Step 2 of 4, Check it: Checked online, Card sighted or Screening Unit letter, each saying what it means, then the name on the card">
+<img src="user-guide/wwcc-check-register.png" width="210" alt="Step 3 of 4, Register them with the Screening Unit, under the club or its association: Registered, or Not yet">
+<img src="user-guide/wwcc-check-confirm.png" width="210" alt="Step 4 of 4, Confirm: the card, how it was checked and whether they are registered with the Screening Unit, then Record check">
+<img src="user-guide/member-wwcc-sent.png" width="210" alt="A card a paused coach sent in, which doesn't count until it's checked, with Check the card they sent in">
+<img src="user-guide/wwcc-check-sent.png" width="210" alt="Step 1 for a card a member sent in: their card as they sent it, with Something's wrong: send it back">
 <img src="user-guide/member-volunteer-exempt.png" width="210" alt="A manager recorded as a parent volunteer, waiting to accept the declaration">
 <img src="user-guide/member-volunteer.png" width="210" alt="A temporary helper waiting for approval: their task, dates and what they said">
 <img src="user-guide/member-visitor-exempt.png" width="210" alt="Recording a national event exemption on Checks">
@@ -4312,14 +4350,30 @@ teams you changed, so their parents' **What's changed** lists only real moves.
   squads and teams. Every stand-down is kept on their page and in the Working With Children Checks
   report, with who started and lifted it, even if the member is later deleted. You can't stand
   yourself down.
-- **Screening Unit notices**, on **Checks**, records every notice the Working with Children Screening Unit sends
-  about a member: choose the kind (**Interim negative notice**, **Negative notice**, **Interstate
-  decision**, **Card cancelled or suspended** or **Other notice**), the date it arrived and what
-  the club did, then tap **Record notice**. Any kind but **Other notice** stands them down straight
-  away if they hold a coach, manager, physio, committee or admin role. Tell the governing body in
-  writing, then enter the date and tap **Governing body told**; until you do, it stays on your
-  to-do list. Notices are kept on their page and in the Working With Children Checks report. You
-  can't record a notice about yourself.
+- **Screening Unit notices** records every notice the Working with Children Screening Unit sends
+  about a member, in short steps. Start from **Club > Safety and conduct > Screening Unit notice**
+  when the letter arrives, or from **Record a notice** on the member's **Checks** tab, which skips
+  the first step.
+  1. **Who it's about.** Search for the member the notice names, and check the name and date of
+     birth on the notice against their record.
+  2. **What the notice says.** Choose the kind: **Interim negative notice**, **Negative notice**,
+     **Interstate decision**, **Card cancelled or suspended** or **Other notice**. Each says what
+     it means and whether it stands them down. A letter saying their card was issued or renewed
+     isn't a notice: **Check their card instead** opens the steps for checking a card, with
+     **Screening Unit letter** already chosen.
+  3. **When it arrived.** Enter the **Date it arrived** and **What the club did**.
+  4. **Confirm.** The screen reads it back and says exactly what recording will do. Any kind but
+     **Other notice** stands them down straight away if they hold a coach, manager, physio,
+     committee, admin, statistician, Studio or temporary helper role: those roles stop and they're
+     taken out of this season's squads and teams until an admin lifts the stand-down. Tap **Record
+     notice and stand down** (or **Record notice**). Nothing is saved until you do.
+
+  The next screen is **Next: tell the governing body**, with its name and phone number from
+  Safeguarding. Tell them in writing, then enter the **Date you told them** and tap **Governing
+  body told**, or tap **I'll do this later**: until it's recorded it stays on your to-do list, and
+  the notice on the member's **Checks** tab has the same date and button. Notices are kept on
+  their page and in the Working With Children Checks report. You can't record a notice about
+  yourself.
 - **Delete member**, at the end of **Overview**, permanently deletes their account, details, squad and team places and guardian
   links. The club's safeguarding records about them stay, under the name they had: their
   attendance, training certificates, message receipts, consents, code of conduct acceptances,
@@ -4339,7 +4393,11 @@ teams you changed, so their parents' **What's changed** lists only real moves.
 <img src="user-guide/delete-member.png" width="210" alt="Delete member confirmation, at the end of Overview">
 <img src="user-guide/member-stand-down.png" width="210" alt="Standing a coach down on Checks, with the reasons to choose from">
 <img src="user-guide/member-stood-down.png" width="210" alt="A stood-down coach's Checks tab, with the line above the tabs, Lift stand-down and an earlier stand-down">
-<img src="user-guide/member-screening-notice.png" width="210" alt="A Screening Unit notice on Checks, waiting for the governing body to be told">
+<img src="user-guide/screening-notice-who.png" width="210" alt="Recording a Screening Unit notice from the Club tab, step 1 of 4: finding who it's about">
+<img src="user-guide/screening-notice-kind.png" width="210" alt="What the notice says: each kind of notice, what it means and that it stands them down straight away">
+<img src="user-guide/screening-notice-confirm.png" width="210" alt="Confirm: the notice read back, what recording it will do, and Record notice and stand down">
+<img src="user-guide/screening-notice-told.png" width="210" alt="Next: tell the governing body, with the date you told them and Governing body told">
+<img src="user-guide/member-screening-notice.png" width="210" alt="A Screening Unit notice on Checks, waiting for the governing body to be told, with Record a notice below it">
 
 ### Squads, teams and selections
 
@@ -4860,9 +4918,9 @@ name, the date it was made and page numbers, and anything that needs attention i
 - **Working With Children Checks**: printed across the page, with the WWC Registration Officer
   at the top. Every approved coach, manager, physio, statistician, temporary helper (while helping), committee member and admin with their name on the
   card, date of birth, roles, squads and teams, card number, expiry date, when and how the card was
-  last validated and by whom, when it was registered with the club, and status. Checks that
+  last validated and by whom, when they were registered with the Screening Unit, and status. Checks that
   are missing, have no expiry date, have expired, expire within 60 days, were never validated or
-  were validated over a year ago, or aren't registered with the club are listed first under
+  were validated over a year ago, or whose holders aren't registered with the Screening Unit are listed first under
   **Needs attention**, then the rest under **Current**. Committee members, admins and statisticians exempted with a reason are listed next, under **Exempted with a reason**, with the reason, who
   exempted them and when. **Exempt from a check** lists every exemption of an approved member, and every ended one,
 current ones first, with the child, or the event, organiser and dates, who recorded it, when the declaration was accepted and where
@@ -6421,8 +6479,11 @@ to-do list, only on the other admins'.
   club's checks dates and never count as cleared; and the person, the admins' to-do list and the
   Working With Children Checks report all show the check as missing. A new admin and a temporary
   helper still need their check or exemption before they're approved. An admin validates the card, online or by
-  sighting it, at least once a year and whenever it's renewed, and registers it with the club
-  through the Screening Unit, so the club hears if the card's status changes.
+  sighting it, at least once a year and whenever it's renewed, and registers the holder with
+  the Screening Unit (the state government department), under the club or its association, so whoever registered them hears if the card's status changes. The app walks the
+  admin through it in four steps (the card, checking it, registering them, confirm), each saying
+  what is needed, and records nothing until the last one (see [Checking a
+  card](#checking-a-card)).
 - **Applied, and waiting for the card.** In WA someone who has applied for a check, new or a
   renewal, can work while it's assessed, with the receipt, unless they've had a negative or
   interim negative notice, been charged with or convicted of a Class 1 offence as an adult, or
@@ -6607,9 +6668,12 @@ to-do list, only on the other admins'.
   time and place, never a person's name, a note or a suggestion. Only admins can see or copy it,
   the app tells them to send it only to members, and **Reset link** or **Turn off** stops it at
   once if it reaches someone it shouldn't (see [Calendars](#calendars)).
-- **Screening Unit notices.** Record every notice on the member's page. An interim negative
-  notice, negative notice, interstate decision or cancelled card stands them down at once, and
-  stays on your to-do list until you record telling the governing body in writing.
+- **Screening Unit notices.** Record every notice in steps, from the Club tab or the member's
+  page: who it's about, what it says, when it arrived and what the club did, then a screen that
+  says what recording will do. An interim negative notice, negative notice, interstate decision
+  or cancelled card stands them down at once, from their coach, manager, physio, committee, admin,
+  statistician, Studio and temporary helper roles, and stays on your to-do list until you record
+  telling the governing body in writing.
 - **Check-ins are only ever averages.** The committee, physios and admins never see who checked in
   or any one athlete's answers, only a group's average scores, and only once at least 3 athletes in
   the group have checked in. The one exception is below. The training sessions athletes log beside
@@ -6692,7 +6756,7 @@ to-do list, only on the other admins'.
   first), missing or expiring checks (missing or
   expired checks in red at the top, checks to validate, register or renew in amber), volunteer
   exemptions ending, declarations not yet accepted (counted with missing checks), cards members sent
-  in to check, cards to validate or register with the club, notices to report to the governing body, no WWC Registration Officer,
+  in to check, cards to validate or holders to register with the Screening Unit, notices to report to the governing body, no WWC Registration Officer,
   no cleared Child Safety Officer or Complaints Manager, athletes with no date of birth, athletes under 18 locked out with no verified parent or guardian, athletes turning 18 in the
   next 30 days, and old records kept
   forever while **Remove old records** is off.

@@ -17,8 +17,7 @@ import { Screen } from '@/components/screen';
 import { ScreeningNotices } from '@/components/screening-notices';
 import { StandDownSection } from '@/components/stand-down';
 import { WwccApplicationSection } from '@/components/wwcc-application';
-import { WwccValidation } from '@/components/wwcc-validation';
-import { WwccSubmissionReview } from '@/components/wwcc-submission-review';
+import { WwccCard, WwccCheckRecord } from '@/components/wwcc-card';
 import { SendOwnCheck } from '@/components/home/banners';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
@@ -65,6 +64,7 @@ import {
   tabToShow,
   type MemberTab,
 } from '@/lib/member-tabs';
+import { useMemberChanged } from '@/lib/member-changes';
 import {
   isMemberTodoKind,
   memberTodoCopy,
@@ -164,8 +164,6 @@ export default function MemberScreen() {
   // null until the admin types: the field then shows the saved date, or for an
   // athlete with none, the date they entered at Join (see declaredDob below).
   const [typedDateOfBirth, setDateOfBirth] = useState<string | null>(null);
-  const [wwccNumber, setWwccNumber] = useState('');
-  const [wwccExpires, setWwccExpires] = useState('');
   const [exempt, setExempt] = useState(false);
   const [exemptReason, setExemptReason] = useState('');
   // How a coach, manager or physio is screened: a check, or a volunteer exemption.
@@ -195,6 +193,14 @@ export default function MemberScreen() {
   const [linking, setLinking] = useState<string | null>(null);
   const [linkError, setLinkError] = useState<string | null>(null);
   const [reloads, setReloads] = useState(0);
+  // Checking their card or recording a notice happens on a screen of its own, on top of
+  // this one. What it records shows here at once; a stand-down takes their squads and
+  // teams away too, so the page loads again.
+  useMemberChanged(id, (changes) => {
+    if ('stood_down_at' in changes) setReloads((n) => n + 1);
+    else setMember((current) => current && { ...current, ...changes });
+    listChanged();
+  });
   const [people, setPeople] = useState<Person[]>([]);
   const [guardianSearch, setGuardianSearch] = useState('');
   const [childSearch, setChildSearch] = useState('');
@@ -272,8 +278,6 @@ export default function MemberScreen() {
       setUnder18(profile.under_17);
       setDateOfBirth(null);
       setDobRecord((dobResult.data as DobRecord | null) ?? null);
-      setWwccNumber(profile.wwcc_number ?? '');
-      setWwccExpires(formatDate(profile.wwcc_expires_on));
       setExempt(!!profile.wwcc_exempt_reason);
       setExemptReason(profile.wwcc_exempt_reason ?? '');
       const theirs = ((exemptionsResult.data as VolunteerExemption[] | null) ?? []).filter(
@@ -398,13 +402,9 @@ export default function MemberScreen() {
     formatDate(member?.date_of_birth ?? (hasDateOfBirth ? declaredDob : null));
   const isPhysio = roles.includes('physio');
   const dob = parseDate(dateOfBirth);
-  // The card as saved, and whether the fields still show it.
+  // The card on their record. It changes only in the steps that check it (admin/wwcc-check.tsx).
   const savedCard = member ? wwccStatus(member).kind : 'missing';
   const savedCardCurrent = savedCard === 'current' || savedCard === 'expiring';
-  const cardUnchanged =
-    !!member &&
-    wwccNumber.trim().toUpperCase() === (member.wwcc_number ?? '') &&
-    parseDate(wwccExpires) === (member.wwcc_expires_on ?? null);
   const minor = isMinor(dob, under18);
   const hasGuardians = isAthlete && minor;
   const isVolunteer = roles.includes('volunteer');
@@ -584,20 +584,8 @@ export default function MemberScreen() {
       );
       return;
     }
-    const expires = parseDate(wwccExpires);
     if (dob === undefined) {
       refuse('Enter the date of birth as DD/MM/YYYY.', 'checks');
-      return;
-    }
-    if (expires === undefined) {
-      refuse('Enter the check expiry date as DD/MM/YYYY.', 'checks');
-      return;
-    }
-    if (expires && !cardUnchanged && expires > threeYearsFromToday()) {
-      refuse(
-        'A Working With Children Check lasts three years. Check the expiry date on the card.',
-        'checks',
-      );
       return;
     }
     if (comboProblem && status === 'approved') {
@@ -633,18 +621,16 @@ export default function MemberScreen() {
     // Saved first, because the member rules below depend on them. Admins
     // can't change their own, so their own page only sends them when changed,
     // and the database then says to ask another admin.
-    const detailsChanged =
-      dob !== (member?.date_of_birth ?? null) ||
-      (wwccNumber.trim().toUpperCase() || null) !== (member?.wwcc_number ?? null) ||
-      expires !== (member?.wwcc_expires_on ?? null);
+    const detailsChanged = dob !== (member?.date_of_birth ?? null);
     const { error: detailsError } =
       isSelf && !detailsChanged
         ? { error: null }
         : await supabase.rpc('admin_set_member_details', {
             p_profile_id: id,
             p_date_of_birth: dob,
-            p_wwcc_number: wwccNumber,
-            p_wwcc_expires_on: expires,
+            // Their card as it is on their record: only the steps that check it change it.
+            p_wwcc_number: member?.wwcc_number ?? '',
+            p_wwcc_expires_on: member?.wwcc_expires_on ?? null,
           });
     if (detailsError) {
       setSaving(null);
@@ -1655,59 +1641,16 @@ export default function MemberScreen() {
                   </ThemedText>
                   <SendOwnCheck roleWaits={false} />
                   {savedCardCurrent ? (
-                    <WwccValidation
-                      member={member}
-                      isSelf
-                      validatorName={nameOf}
-                      onSaved={(changes) => {
-                        setMember((current) => current && { ...current, ...changes });
-                        listChanged();
-                      }}
-                    />
+                    <>
+                      <WwccCheckRecord member={member} validatorName={nameOf} />
+                      <ThemedText type="small" themeColor="textSecondary">
+                        Another admin needs to check your card.
+                      </ThemedText>
+                    </>
                   ) : null}
                 </>
               ) : (
-                <>
-                  <WwccSubmissionReview
-                    memberId={member.id}
-                    isSelf={isSelf}
-                    onAccepted={(changes) => {
-                      setMember((current) => current && { ...current, ...changes });
-                      setWwccNumber(changes.wwcc_number ?? '');
-                      setWwccExpires(formatDate(changes.wwcc_expires_on));
-                    }}
-                  />
-                  <TextField
-                    label="Card number"
-                    value={wwccNumber}
-                    onChangeText={setWwccNumber}
-                    autoCapitalize="characters"
-                    maxLength={30}
-                  />
-                  <TextField
-                    label="Expires"
-                    value={wwccExpires}
-                    onChangeText={setWwccExpires}
-                    placeholder="DD/MM/YYYY"
-                    keyboardType="numbers-and-punctuation"
-                    maxLength={10}
-                  />
-                  {savedCardCurrent && cardUnchanged ? (
-                    <WwccValidation
-                      member={member}
-                      isSelf={isSelf}
-                      validatorName={nameOf}
-                      onSaved={(changes) => {
-                        setMember((current) => current && { ...current, ...changes });
-                        listChanged();
-                      }}
-                    />
-                  ) : wwccNumber.trim() && !cardUnchanged ? (
-                    <ThemedText type="small" themeColor="textSecondary">
-                      Save the new card, then open this page again to validate it.
-                    </ThemedText>
-                  ) : null}
-                </>
+                <WwccCard member={member} validatorName={nameOf} optional={isGuest} />
               )}
               {showApplication ? (
                 <WwccApplicationSection
@@ -1722,7 +1665,7 @@ export default function MemberScreen() {
           <FocusAnchor active={section === 'notices'}>{todoCard}</FocusAnchor>
 
           {showNotices ? (
-            <ScreeningNotices memberId={member.id} onStandDown={leave} />
+            <ScreeningNotices memberId={member.id} />
           ) : null}
 
           {showStandDown ? (
@@ -2111,11 +2054,3 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
   },
 });
-
-/** Today plus three years, as YYYY-MM-DD: the latest expiry a card can have. */
-function threeYearsFromToday() {
-  const day = new Date();
-  day.setFullYear(day.getFullYear() + 3);
-  const month = String(day.getMonth() + 1).padStart(2, '0');
-  return `${day.getFullYear()}-${month}-${String(day.getDate()).padStart(2, '0')}`;
-}

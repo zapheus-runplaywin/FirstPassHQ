@@ -133,6 +133,7 @@ describe('the five areas', () => {
       'Concerns',
       'Safeguarding',
       'Code of conduct',
+      'Screening Unit notice',
       'Integrity training',
       'Integrity training courses',
     ]);
@@ -224,7 +225,7 @@ describe('what an area says', () => {
       'Members, check-ins, attendance and 5 more',
     );
     expect(areas.find((a) => a.name === 'safety')?.summary).toBe(
-      'Concerns, safeguarding contacts, code of conduct and 2 more',
+      'Concerns, safeguarding contacts, code of conduct and 3 more',
     );
     expect(areas.find((a) => a.name === 'setup')?.summary).toBe(
       'Features, options, brand and 5 more',
