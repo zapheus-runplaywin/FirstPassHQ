@@ -10,6 +10,7 @@
  * HQ edition; which club reads which edition is checked in guides.test.ts.
  */
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import * as Clipboard from 'expo-clipboard';
 import { Linking } from 'react-native';
 
 import { personas, placeholderScreens, signInAs, TODAY, type PersonaName } from './helpers/harness';
@@ -39,6 +40,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
 jest.mock('@/global.css', () => ({}));
+jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(async () => true) }));
 jest.mock('expo-font', () => ({
   ...jest.requireActual('expo-font'),
   useFonts: () => [true, null],
@@ -66,10 +68,23 @@ async function open(who: PersonaName, url: string) {
 }
 
 let openURL: jest.SpyInstance;
+const setString = Clipboard.setStringAsync as jest.Mock;
+/** The published AI-ready version: plain text at the guide's .txt address. */
+const fetchGuide = jest.fn();
+const realFetch = globalThis.fetch;
 beforeEach(() => {
   openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+  fetchGuide.mockReset();
+  fetchGuide.mockImplementation(async (url: string) => ({
+    ok: true,
+    status: 200,
+    text: async () => `# The ${/user-guide-(.+)\.txt$/.exec(url)?.[1]} guide, as text`,
+  }));
+  globalThis.fetch = fetchGuide as unknown as typeof fetch;
+  setString.mockClear();
 });
 afterEach(() => {
+  globalThis.fetch = realFetch;
   openURL.mockRestore();
   jest.useRealTimers();
 });
@@ -130,19 +145,27 @@ describe.each(IN_ME)('$who, in Me', ({ who, guides }) => {
       await open(who, '/me');
       expect(screen.queryByText('Ask an AI assistant')).toBeNull();
       expect(screen.queryByLabelText(/AI-ready version/)).toBeNull();
+      expect(screen.queryByText(/AI-ready guide/)).toBeNull();
     });
   } else {
-    it('is offered the AI-ready version of each guide', async () => {
+    it('copies the AI-ready version of each guide in one tap', async () => {
       await open(who, '/me');
       expect(screen.getByText('Ask an AI assistant')).toBeTruthy();
-      expect(screen.getAllByLabelText(/AI-ready version/)).toHaveLength(guides.length);
+      expect(screen.getAllByLabelText(/^Copy the AI-ready version/)).toHaveLength(guides.length);
       for (const [title, file] of guides) {
-        openURL.mockClear();
+        fetchGuide.mockClear();
+        setString.mockClear();
         await fireEvent.press(
-          screen.getByLabelText(`${title}, AI-ready version. Opens in your browser`),
+          screen.getByLabelText(`Copy the AI-ready version of the ${title.toLowerCase()}`),
         );
-        expect(openURL).toHaveBeenCalledTimes(1);
-        expect(openURL).toHaveBeenCalledWith(`${BASE}/user-guide-${file}.txt`);
+        await settle();
+        // The text is fetched and copied by the app: nothing opens in the browser.
+        expect(fetchGuide).toHaveBeenCalledWith(`${BASE}/user-guide-${file}.txt`);
+        expect(setString).toHaveBeenCalledWith(`# The ${file} guide, as text`);
+        expect(openURL).not.toHaveBeenCalledWith(`${BASE}/user-guide-${file}.txt`);
+        expect(
+          screen.getByText('Copied. Open your AI assistant, paste, and ask your question.'),
+        ).toBeTruthy();
       }
     });
   }
@@ -154,6 +177,27 @@ it('leaves the Me tab standing when the phone can’t open the link', async () =
   await fireEvent.press(screen.getByText('Guide for athletes'));
   await settle();
   expect(screen.getByText('Guide for athletes')).toBeTruthy();
+});
+
+it.each([
+  ['the guide can’t be fetched', () => fetchGuide.mockRejectedValue(new Error('offline'))],
+  ['the guide isn’t there', () => fetchGuide.mockResolvedValue({ ok: false, status: 404 })],
+  ['the phone refuses the copy', () => setString.mockRejectedValueOnce(new Error('refused'))],
+])('says so, and copies nothing wrong, when %s', async (_why, breakIt) => {
+  await open('athlete', '/me');
+  breakIt();
+  await fireEvent.press(screen.getByLabelText('Copy the AI-ready version of the guide for athletes'));
+  await settle();
+  expect(
+    screen.getByText('Couldn’t copy the guide. Check your connection and try again.'),
+  ).toBeTruthy();
+  expect(screen.queryByText(/^Copied\./)).toBeNull();
+  // Trying again works once the guide can be reached.
+  fetchGuide.mockImplementation(async () => ({ ok: true, status: 200, text: async () => 'guide' }));
+  await fireEvent.press(screen.getByLabelText('Copy the AI-ready version of the guide for athletes'));
+  await settle();
+  expect(setString).toHaveBeenLastCalledWith('guide');
+  expect(screen.getByText(/^Copied\./)).toBeTruthy();
 });
 
 const ONE_SCREEN_WITH_GUIDE: {

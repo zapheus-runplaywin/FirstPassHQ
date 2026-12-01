@@ -93,6 +93,14 @@ th { font-size: .875rem; color: var(--muted); }
 }
 footer { max-width: 44rem; margin: 0 auto; padding: 20px 16px 48px; border-top: 1px solid var(--line); }
 footer .pdf { display: inline-block; font-weight: 700; padding: 10px 0; }
+.ai { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 16px; margin: 0 0 18px; scroll-margin-top: 72px; }
+.ai h2 { font-size: 1.1875rem; line-height: 1.3; margin: 0 0 6px; }
+.ai p { margin: 0 0 8px; }
+.ai ol { margin: 0 0 12px; padding-left: 1.4rem; }
+.ai .go { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 8px; }
+.ai button { font: inherit; font-weight: 700; min-height: 48px; padding: 0 20px; border-radius: 999px; border: 2px solid var(--accent); background: var(--accent); color: var(--on-accent); cursor: pointer; }
+.ai button.other { background: transparent; border-color: var(--line); color: var(--ink); }
+.ai [role=status] { font-weight: 700; min-height: 1.6em; }
 .none { display: none; }
 [hidden] { display: none !important; }
 @media print { .top, .find, .tools { display: none; } .topic > div { display: block; } }
@@ -106,7 +114,7 @@ footer .pdf { display: inline-block; font-weight: 700; padding: 10px 0; }
 <div class="find"><input id="find" type="search" placeholder="Search this guide" aria-label="Search this guide" autocomplete="off"></div>
 <div class="tools"><span class="small" id="count" role="status"></span><button type="button" id="all">Open all topics</button></div>
 <ul class="jump" id="jump"><li><a href="#part-1"><span>01</span>Getting started<i>6 topics</i></a></li><li><a href="#part-2"><span>02</span>Things everyone can do<i>18 topics</i></a></li><li><a href="#part-3"><span>03</span>Admins<i>34 topics</i></a></li><li><a href="#part-4"><span>04</span>Coaches<i>1 topic</i></a></li><li><a href="#part-5"><span>05</span>Who can see what<i>1 topic</i></a></li><li><a href="#part-6"><span>06</span>Child safety and safeguarding<i>13 topics</i></a></li><li><a href="#part-7"><span>07</span>Game day: FirstPass Vantage and Vision<i>5 topics</i></a></li><li><a href="#part-8"><span>08</span>Your club&#x27;s data<i>1 topic</i></a></li><li><a href="#part-9"><span>09</span>Not in the app yet<i>1 topic</i></a></li></ul>
-<p class="small" id="hint">Tap a topic to open it, and a screen to see it full size.</p>
+<p class="small" id="hint">Tap a topic to open it, and a screen to see it full size. Or <a href="#ai">ask an AI assistant</a>.</p>
 <section class="about" id="about"><h2>About this guide</h2><p>The people who run the app. Admin is granted by another admin, never requested; only a new club&#x27;s first admin is made with a one-time setup code from FirstPass (see Setting up a new club). Admins can add a title too. Need a current Working With Children Check, or an application being assessed, unless another admin exempts them. An admin with no current card is asked for it on their to-do list and sends it in from there for another admin to check; their own card is on the other admins&#x27; to-do lists, not their own (see Sending in your own check). An expired check doesn&#x27;t pause the admin role, so the club is never locked out, but it stays on the other admins&#x27; to-do lists until it&#x27;s renewed, and 30 days after it expired (or after the club&#x27;s committee checks date, if none is recorded) the admin stops seeing under 18s&#x27; injuries until a check, an application or a parent volunteer exemption is recorded. Admins set how long the club keeps records, and are warned when the nightly removal of old records stops.</p><p>This guide covers what you can do in West Coast Thunder's FirstPass HQ app as one of the club's admins. If you have more than one role, such as a coach who is also a parent, read each role's guide: you can do everything each of your roles can.</p><p>Every screen shown is from the app itself, filled with made-up sample people.</p></section>
 <section class="part" id="part-1"><header><span>01</span><h2>Getting started</h2></header><details class="topic" id="install-the-app"><summary>Install the app</summary><div><p>The club sends a link to install the app. On iPhone it comes through TestFlight. On Android the
 club either adds your Google account to its test group in the Google Play Store, and sends a
@@ -500,13 +508,14 @@ role.</p>
   screen opens full size when you tap it. It needs the internet.</li>
 <li><strong>To print or keep</strong>: at the foot of the page, <strong>Print version (PDF)</strong> opens the same guide as
   a PDF, laid out for paper, which you can save or print.</li>
-<li><strong>Ask an AI assistant</strong>: if you're 18 or over, Help also has <strong>Ask an AI assistant</strong>. Tap <strong>Get
-  the AI-ready guide for (your role)</strong> to open the AI-ready version: the guide's words as plain
-  text, with each screen replaced by a line saying what it shows. Give that to an AI assistant you
-  use (save or share it from your browser, or copy it in), and ask it how to do something in the
-  app. It has made-up people only; keep real names and details out of your questions, and check
-  an answer against the app. The same link is at the foot of the guide's page as <strong>AI-ready
-  version</strong>. Members under 18 aren't shown this.</li>
+<li><strong>Ask an AI assistant</strong>: if you're 18 or over, Help also has <strong>Ask an AI assistant</strong>. Tap <strong>Copy
+  the AI-ready guide for (your role)</strong> and the app copies the AI-ready version: the guide's words
+  as plain text, with each screen replaced by a line saying what it shows. When it says <strong>Copied</strong>,
+  open an AI assistant you use, paste it into a new chat, and ask how to do something in the app.
+  It needs the internet. The guide has made-up people only; keep real names and details out of
+  your questions, and check an answer against the app. The guide's page has the same thing under
+  <strong>Ask an AI assistant</strong> at its foot: <strong>Copy the guide</strong>, and <strong>Share the guide</strong>, which sends it
+  as a file to an assistant's app or to yourself. Members under 18 aren't shown the tip in the app.</li>
 <li><strong>Your club's own guide</strong>: where the club has guides in its own name and colours, those are the
   ones you get. Otherwise you get the FirstPass HQ ones, which use a made-up club.</li>
 <li><strong>Always the latest</strong>: the guides are replaced when new ones are made, so the card always opens
@@ -517,7 +526,7 @@ role.</p>
 <li><strong>On the web</strong>: every guide is also listed at <strong>firstpass-hq.expo.app/guides</strong>, for anyone, with
   no sign-in.</li>
 </ul>
-<div class="beside"><figure class="shot"><a href="img/me-help.webp"><img loading="lazy" decoding="async" src="img/me-help.webp" width="780" height="1400" alt="Help in the Me tab for a coach who is also a parent: a guide for each of their roles, then Ask an AI assistant with the AI-ready version of each"></a><figcaption>Help in the Me tab for a coach who is also a parent: a guide for each of their roles, then Ask an AI assistant with the AI-ready version of each</figcaption></figure></div><p>Every person in the guides is made up, and opening one tells nobody at the club: the app sends
+<div class="beside"><figure class="shot"><a href="img/me-help.webp"><img loading="lazy" decoding="async" src="img/me-help.webp" width="780" height="1400" alt="Help in the Me tab for a coach who is also a parent: a guide for each of their roles, then Ask an AI assistant, which copies the AI-ready version of each"></a><figcaption>Help in the Me tab for a coach who is also a parent: a guide for each of their roles, then Ask an AI assistant, which copies the AI-ready version of each</figcaption></figure></div><p>Every person in the guides is made up, and opening one tells nobody at the club: the app sends
 nothing about you with it, and records nothing.</p>
 </div></details><details class="topic" id="using-hq-on-a-tablet"><summary>Using HQ on a tablet</summary><div><p>HQ runs on iPads and Android tablets as a full tablet app, so a coach can take attendance or
 look over a squad on a bigger screen at training. Everything works the same as on a phone; screens
@@ -4570,9 +4579,16 @@ decided on its own; until then the club keeps doing it the way it does now.</p>
 </ul></div></details></section>
 </main>
 <footer>
+<section class="ai" id="ai" data-text="user-guide-admins.txt">
+<h2>Ask an AI assistant</h2>
+<p>Rather ask than read? Give the AI-ready version, this guide as plain text, to an AI assistant you use.</p>
+<ol><li>Tap <b>Copy the guide</b>.</li><li>Open your AI assistant and paste it into a new chat.</li><li>Ask how to do something in the app.</li></ol>
+<div class="go"><button type="button" id="ai-copy">Copy the guide</button><button type="button" class="other" id="ai-share" hidden>Share the guide</button></div>
+<p id="ai-said" role="status"></p>
+<p class="small"><b>Share the guide</b> sends it as a file, to an assistant's app or to yourself. Keep real names and details out of your questions; the guide holds no one's real details.</p>
+</section>
 <p><a class="pdf" href="user-guide-admins.pdf">Print version (PDF)</a><br>
-<a class="pdf" href="user-guide-admins.txt">AI-ready version</a></p>
-<p class="small">Want to ask questions instead of reading? Give the AI-ready version, this guide as plain text, to an AI assistant you use and ask it how to do something in the app. It holds no one's real details.</p>
+<a class="pdf" href="user-guide-admins.txt">AI-ready version</a> <span class="small">(open as text)</span></p>
 <p class="small">Build 968 · App 1.0.0 · 1 December 2026. Every person shown is made up.</p>
 <p class="small"><a href="#top">Back to the top</a> · <a href="https://firstpass-hq.expo.app/support">Support</a> · <a href="https://firstpass-hq.expo.app/privacy">Privacy policy</a></p>
 </footer>
@@ -4611,6 +4627,65 @@ decided on its own; until then the club keeps doing it the way it does now.</p>
     ['jump', 'hint', 'about'].forEach(function (id) { document.getElementById(id).hidden = words.length > 0; });
     count.textContent = words.length ? (n === 1 ? '1 topic mentions it' : n + ' topics mention it') : '';
   });
+  // The AI-ready version: copy it or share it as a file in one tap. A text file opened in a
+  // phone's browser is hard to select and copy, so the page fetches it and hands it over.
+  var ai = document.getElementById('ai'), copy = document.getElementById('ai-copy'), share = document.getElementById('ai-share');
+  var said = document.getElementById('ai-said'), file = ai.getAttribute('data-text'), text = null, getting = null;
+  function get() {
+    if (!getting) {
+      getting = fetch(file).then(function (r) { if (!r.ok) throw new Error('guide'); return r.text(); })
+        .then(function (t) { text = t; return t; });
+      getting.catch(function () { getting = null; });
+    }
+    return getting;
+  }
+  function say(words) { said.textContent = words; }
+  function copied() { say('Copied. Open your AI assistant, paste, and ask your question.'); }
+  function notCopied() { say(text === null ? 'Couldn’t get the guide. Check your connection and try again.' : 'Couldn’t copy it here. Tap Share the guide, or open it as text below.'); }
+  function byHand(t) {
+    var box = document.createElement('textarea');
+    box.value = t; box.setAttribute('readonly', ''); box.style.position = 'fixed'; box.style.opacity = '0';
+    document.body.appendChild(box); box.select(); box.setSelectionRange(0, t.length);
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(box);
+    if (ok) copied(); else notCopied();
+  }
+  // Fetched before the tap where it can be, so the copy happens inside the tap (phones insist).
+  ['pointerdown', 'touchstart', 'focusin'].forEach(function (on) { ai.addEventListener(on, function () { get().catch(function () {}); }, { passive: true }); });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (seen, o) { if (seen[0].isIntersecting) { get().catch(function () {}); o.disconnect(); } }).observe(ai);
+  }
+  copy.addEventListener('click', function () {
+    say('Copying…');
+    var clip = navigator.clipboard;
+    if (text !== null) {
+      if (clip && clip.writeText) clip.writeText(text).then(copied, function () { byHand(text); }); else byHand(text);
+    } else if (clip && clip.write && window.ClipboardItem) {
+      var later = get().then(function (t) { return new Blob([t], { type: 'text/plain' }); });
+      clip.write([new ClipboardItem({ 'text/plain': later })]).then(copied, function () { get().then(byHand, notCopied); });
+    } else {
+      get().then(function (t) { return clip && clip.writeText ? clip.writeText(t).then(copied, function () { byHand(t); }) : byHand(t); }, notCopied);
+    }
+  });
+  if (navigator.share) {
+    share.hidden = false;
+    share.addEventListener('click', function () {
+      say('');
+      get().then(function (t) {
+        var name = file.split('/').pop(), title = document.title;
+        var here = document.createElement('a'); here.href = file;
+        var what = { title: title, url: here.href };
+        try {
+          var f = new File([t], name, { type: 'text/plain' });
+          if (navigator.canShare && navigator.canShare({ files: [f] })) what = { title: title, files: [f] };
+        } catch (e) {}
+        return navigator.share(what);
+      }).catch(function (e) {
+        if (e && e.name === 'AbortError') return;
+        say(text === null ? 'Couldn’t get the guide. Check your connection and try again.' : 'Tap Share the guide once more.');
+      });
+    });
+  }
 })();
 </script>
 </body>

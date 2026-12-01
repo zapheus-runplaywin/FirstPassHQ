@@ -448,13 +448,14 @@ role.
   screen opens full size when you tap it. It needs the internet.
 - **To print or keep**: at the foot of the page, **Print version (PDF)** opens the same guide as
   a PDF, laid out for paper, which you can save or print.
-- **Ask an AI assistant**: if you're 18 or over, Help also has **Ask an AI assistant**. Tap **Get
-  the AI-ready guide for (your role)** to open the AI-ready version: the guide's words as plain
-  text, with each screen replaced by a line saying what it shows. Give that to an AI assistant you
-  use (save or share it from your browser, or copy it in), and ask it how to do something in the
-  app. It has made-up people only; keep real names and details out of your questions, and check
-  an answer against the app. The same link is at the foot of the guide's page as **AI-ready
-  version**. Members under 18 aren't shown this.
+- **Ask an AI assistant**: if you're 18 or over, Help also has **Ask an AI assistant**. Tap **Copy
+  the AI-ready guide for (your role)** and the app copies the AI-ready version: the guide's words
+  as plain text, with each screen replaced by a line saying what it shows. When it says **Copied**,
+  open an AI assistant you use, paste it into a new chat, and ask how to do something in the app.
+  It needs the internet. The guide has made-up people only; keep real names and details out of
+  your questions, and check an answer against the app. The guide's page has the same thing under
+  **Ask an AI assistant** at its foot: **Copy the guide**, and **Share the guide**, which sends it
+  as a file to an assistant's app or to yourself. Members under 18 aren't shown the tip in the app.
 - **Your club's own guide**: where the club has guides in its own name and colours, those are the
   ones you get. Otherwise you get the FirstPass HQ ones, which use a made-up club.
 - **Always the latest**: the guides are replaced when new ones are made, so the card always opens
@@ -468,7 +469,7 @@ role.
 Every person in the guides is made up, and opening one tells nobody at the club: the app sends
 nothing about you with it, and records nothing.
 
-[Screen: Help in the Me tab for a coach who is also a parent: a guide for each of their roles, then Ask an AI assistant with the AI-ready version of each]
+[Screen: Help in the Me tab for a coach who is also a parent: a guide for each of their roles, then Ask an AI assistant, which copies the AI-ready version of each]
 
 ### Using HQ on a tablet
 

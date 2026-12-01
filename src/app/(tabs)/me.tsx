@@ -1,4 +1,6 @@
+import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { CardGrid } from '@/components/columns';
@@ -7,6 +9,7 @@ import { FeatureCard } from '@/components/home/feature-card';
 import { SectionTitle, TabHeader } from '@/components/home/tab-header';
 import { SafeguardingContactsCard } from '@/components/safeguarding';
 import { Screen } from '@/components/screen';
+import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
 import { Card } from '@/components/ui';
 import { BrandFonts, Spacing } from '@/constants/theme';
@@ -14,7 +17,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { isMinor } from '@/lib/age';
 import { useAuth } from '@/lib/auth';
 import { useClubChoice } from '@/lib/club-choice';
-import { guideLinks } from '@/lib/guides';
+import { guideLinks, type GuideLink } from '@/lib/guides';
 import { useHome } from '@/lib/home';
 import { rolesOf } from '@/lib/roles';
 
@@ -35,7 +38,6 @@ export default function MeScreen() {
   // The tip about AI assistants is for adults: most assistants are for people
   // 18 and over, and the app doesn't send a child to another service.
   const adult = !!profile && !isMinor(profile.date_of_birth, profile.under_17);
-  const theme = useTheme();
   const cards = home.cards('me');
   const tiles = cards.filter((card) => !SECTION_CARDS.includes(card));
   const sections = cards.filter((card) => SECTION_CARDS.includes(card));
@@ -109,30 +111,7 @@ export default function MeScreen() {
               />
             ))}
           </CardGrid>
-          {adult ? (
-            <Card>
-              <ThemedText type="smallBold">Ask an AI assistant</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                Rather ask than read? Give the AI-ready version of your guide to an AI assistant
-                you use, and ask it how to do something in the app. Keep real names and details
-                out of your questions.
-              </ThemedText>
-              {guides.map((guide) => (
-                <Pressable
-                  key={guide.role}
-                  accessibilityRole="link"
-                  accessibilityLabel={`${guide.title}, AI-ready version. Opens in your browser`}
-                  onPress={() => {
-                    Linking.openURL(guide.textUrl).catch(() => {});
-                  }}
-                  style={styles.textLink}>
-                  <ThemedText type="small" style={{ color: theme.tint }}>
-                    Get the AI-ready guide for {guide.readers}
-                  </ThemedText>
-                </Pressable>
-              ))}
-            </Card>
-          ) : null}
+          {adult ? <AiAssistantTip guides={guides} /> : null}
         </View>
       ) : null}
 
@@ -152,6 +131,69 @@ export default function MeScreen() {
         </CardGrid>
       </View>
     </Screen>
+  );
+}
+
+type Copy = { role: string; state: 'copying' | 'copied' | 'failed' } | null;
+
+/**
+ * The tip to ask an AI assistant: one tap copies the AI-ready version of a
+ * guide (its words as plain text), ready to paste into the assistant. A text
+ * file opened in a phone's browser is hard to select and copy, so the app
+ * fetches it and copies it itself. The guide's phone page has the same
+ * button, and one to share the guide as a file.
+ */
+function AiAssistantTip({ guides }: { guides: GuideLink[] }) {
+  const theme = useTheme();
+  const [copy, setCopy] = useState<Copy>(null);
+
+  const copyGuide = async (guide: GuideLink) => {
+    setCopy({ role: guide.role, state: 'copying' });
+    try {
+      const response = await fetch(guide.textUrl);
+      if (!response.ok) throw new Error(`guide ${response.status}`);
+      await Clipboard.setStringAsync(await response.text());
+      setCopy({ role: guide.role, state: 'copied' });
+    } catch {
+      setCopy({ role: guide.role, state: 'failed' });
+    }
+  };
+
+  return (
+    <Card>
+      <ThemedText type="smallBold">Ask an AI assistant</ThemedText>
+      <ThemedText type="small" themeColor="textSecondary">
+        Rather ask than read? Copy the AI-ready version of your guide, paste it into an AI
+        assistant you use, and ask it how to do something in the app. Keep real names and
+        details out of your questions.
+      </ThemedText>
+      {guides.map((guide) => (
+        <Pressable
+          key={guide.role}
+          accessibilityRole="button"
+          accessibilityLabel={`Copy the AI-ready version of the ${guide.title.toLowerCase()}`}
+          disabled={copy?.state === 'copying'}
+          onPress={() => copyGuide(guide)}
+          style={styles.textLink}>
+          <ThemedText type="small" style={{ color: theme.tint }}>
+            Copy the AI-ready guide for {guide.readers}
+          </ThemedText>
+        </Pressable>
+      ))}
+      {copy?.state === 'copying' ? <StatusLine text="Copying…" /> : null}
+      {copy?.state === 'copied' ? (
+        <StatusLine
+          tone="done"
+          text="Copied. Open your AI assistant, paste, and ask your question."
+        />
+      ) : null}
+      {copy?.state === 'failed' ? (
+        <StatusLine
+          tone="attention"
+          text="Couldn’t copy the guide. Check your connection and try again."
+        />
+      ) : null}
+    </Card>
   );
 }
 
