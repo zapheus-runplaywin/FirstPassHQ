@@ -22,8 +22,15 @@
 --    function is replaced exactly as it stood on main (from
 --    20261129120000_approve_without_wwcc) with only that check changed. Same
 --    signature, so no overload; grants are unchanged.
+-- 5. A club option, off by default, lets an admin also be an athlete (Matt,
+--    1 December 2026: "an Admin could hold another role like athlete ... It's
+--    something for the club to think about and decide"). Adults only: the
+--    under-18 athlete rule still allows only Coach beside Athlete. Another
+--    admin gives the role, as with every role (4). The option can't be turned
+--    off while someone holds both.
 --
--- Additive: functions only. No table, column or row is changed.
+-- Additive: functions, plus one new club_settings column with a default.
+-- No row is changed.
 
 begin;
 
@@ -648,5 +655,91 @@ begin
   end if;
 end;
 $function$;
+
+-- ---------------------------------------------------------------------------
+-- 5. Admins who are also athletes, if the club allows it
+-- ---------------------------------------------------------------------------
+
+alter table public.club_settings
+  add column if not exists admins_can_be_athletes boolean not null default false;
+
+create or replace function public.admins_can_be_athletes()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce((select admins_can_be_athletes from public.club_settings limit 1), false);
+$$;
+revoke execute on function public.admins_can_be_athletes() from public, anon;
+grant execute on function public.admins_can_be_athletes() to authenticated;
+
+create or replace function public.admin_set_admins_can_be_athletes(p_on boolean)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_name text;
+begin
+  if not public.is_admin() then
+    raise exception 'Only admins can change club settings';
+  end if;
+  if not coalesce(p_on, false) then
+    select coalesce(nullif(trim(p.full_name), ''), p.email, 'A member') into v_name
+    from public.profiles p
+    where p.status = 'approved'
+      and 'admin' = any (public.roles_of(p.role, p.extra_roles))
+      and 'athlete' = any (public.roles_of(p.role, p.extra_roles))
+    order by p.full_name
+    limit 1;
+    if v_name is not null then
+      raise exception '% is an admin and an athlete. Take one of those roles off them first', v_name;
+    end if;
+  end if;
+  update public.club_settings set admins_can_be_athletes = coalesce(p_on, false) where id;
+end;
+$$;
+revoke execute on function public.admin_set_admins_can_be_athletes(boolean) from public, anon;
+grant execute on function public.admin_set_admins_can_be_athletes(boolean) to authenticated;
+
+-- As in 20261019230000_role_edge_cases, with admin and athlete allowed
+-- together when the club says so. Same signature; mirrored in
+-- src/lib/roles.ts roleCombinationProblem.
+create or replace function public.role_combination_problem(
+  p_roles public.app_role[],
+  p_date_of_birth date,
+  p_under_18 boolean
+)
+returns text
+language sql
+stable
+set search_path = ''
+as $$
+  with r as (select array(select distinct unnest(p_roles)) as roles)
+  select case
+    when 'partner' = any (r.roles)
+      then 'The Partner role has been removed. Use Guest instead.'
+    when 'guest' = any (r.roles) and cardinality(r.roles) > 1
+      then 'Guests can''t have another role'
+    when 'volunteer' = any (r.roles) and cardinality(r.roles) > 1
+      then 'Temporary helpers can''t have another role'
+    when 'admin' = any (r.roles) and 'athlete' = any (r.roles)
+         and not public.admins_can_be_athletes()
+      then 'Admins can''t also be athletes. Club options can allow it'
+    when 'athlete' = any (r.roles) and 'manager' = any (r.roles)
+      then 'Athletes can''t also be managers'
+    when 'athlete' = any (r.roles) and 'physio' = any (r.roles)
+      then 'Athletes can''t also be physios'
+    when 'athlete' = any (r.roles) and public.is_minor(p_date_of_birth, p_under_18)
+      and not r.roles <@ array['athlete', 'coach']::public.app_role[]
+      then 'Athletes under 18 can only also be a coach'
+    when 'guardian' = any (r.roles) and public.is_minor(p_date_of_birth, p_under_18)
+      then 'Parents and guardians must be 18 or over'
+  end
+  from r;
+$$;
 
 commit;

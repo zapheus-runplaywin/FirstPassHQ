@@ -146,6 +146,8 @@ async function openMember(
     // Cards members sent in themselves, waiting for an admin.
     submissions = [] as WwccSubmission[],
     teams = [SQUAD, SQUAD_TEAM] as Team[],
+    // The club lets admins also be athletes (Club options).
+    adminsCanBeAthletes = false,
   } = {},
 ) {
   await openScreen(
@@ -181,6 +183,7 @@ async function openMember(
         admin_date_of_birth_record: dobRecord,
         admin_no_app_child_requests: noAppRequests,
         admin_wwcc_submissions: submissions,
+        admins_can_be_athletes: adminsCanBeAthletes,
       },
       rpcErrors,
     },
@@ -276,6 +279,20 @@ describe('saving a member', () => {
       p_role: 'committee',
       p_extra_roles: ['admin'],
     });
+  });
+
+  it('says an athlete can’t also be an admin unless the club allows it', async () => {
+    await openMember(p('athlete'));
+    await press('Roles');
+    await press('Admin');
+    expect(screen.getAllByText('Admins can’t also be athletes. Club options can allow it.').length).toBeGreaterThan(0);
+  });
+
+  it('lets another admin make an adult athlete an admin when the club allows it (Matt, 1 December 2026)', async () => {
+    await openMember(p('athlete'), { adminsCanBeAthletes: true });
+    await press('Roles');
+    await press('Admin');
+    expect(screen.queryByText(/Admins can’t also be athletes/)).toBeNull();
   });
 
   it('still lets an admin tick roles for someone else', async () => {

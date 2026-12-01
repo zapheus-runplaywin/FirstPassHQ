@@ -219,6 +219,14 @@ export default function MemberScreen() {
   const [tab, setTab] = useState<MemberTab>(() => tabForSection(section));
   // Their open check application: undefined until its section has asked for it.
   const [application, setApplication] = useState<WwccApplication | null | undefined>(undefined);
+  // Whether the club lets an admin also be an athlete (Club options).
+  const [adminsCanBeAthletes, setAdminsCanBeAthletes] = useState(false);
+
+  useEffect(() => {
+    supabase
+      .rpc('admins_can_be_athletes')
+      .then(({ data }) => setAdminsCanBeAthletes(data === true));
+  }, []);
 
   useEffect(() => {
     (async () => {
@@ -415,7 +423,7 @@ export default function MemberScreen() {
     isVolunteer || roles.some((r) => wwccRoles.includes(r) || r === 'statistician');
   const volunteerBasis = canVolunteer && screening !== 'check' ? screening : null;
   const openExemption = exemptions.find((e) => !e.ended_at);
-  const comboProblem = roleCombinationProblem(roles, dob, under18);
+  const comboProblem = roleCombinationProblem(roles, dob, under18, adminsCanBeAthletes);
   const isSelf = id === session?.user.id;
   // A parent who is also an admin leaves their child's guardians to another admin.
   const myChild = !!session && savedGuardianIds.includes(session.user.id);

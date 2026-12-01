@@ -32,6 +32,9 @@ export default function ClubOptionsScreen() {
   const [timeZone, setTimeZone] = useState(club.timeZone);
   /** Whether physios get messages sent to the whole club. Off unless an admin turns it on. */
   const [physioMessages, setPhysioMessages] = useState(false);
+  /** Whether an admin can also be an athlete. Off unless an admin turns it on (Matt, 1 December 2026). */
+  const [adminAthletes, setAdminAthletes] = useState(false);
+  const [savedAdminAthletes, setSavedAdminAthletes] = useState(false);
   const settings = useLatestClubSettings(club.reload);
   const loaded = settings !== 'loading';
   const [saving, setSaving] = useState(false);
@@ -43,6 +46,10 @@ export default function ClubOptionsScreen() {
     supabase
       .rpc('physios_get_club_messages')
       .then(({ data }) => setPhysioMessages(data === true));
+    supabase.rpc('admins_can_be_athletes').then(({ data }) => {
+      setAdminAthletes(data === true);
+      setSavedAdminAthletes(data === true);
+    });
   }, []);
   const [filledFrom, setFilledFrom] = useState<typeof saved | undefined>(undefined);
   if (loaded && filledFrom !== saved) {
@@ -74,6 +81,17 @@ export default function ClubOptionsScreen() {
       setSaving(false);
       setError(physioError.message);
       return;
+    }
+    if (adminAthletes !== savedAdminAthletes) {
+      const { error: athleteError } = await supabase.rpc('admin_set_admins_can_be_athletes', {
+        p_on: adminAthletes,
+      });
+      if (athleteError) {
+        setSaving(false);
+        setError(athleteError.message);
+        return;
+      }
+      setSavedAdminAthletes(adminAthletes);
     }
     if (timeZone !== club.timeZone) {
       const { error: zoneError } = await supabase.rpc('admin_set_club_timezone', {
@@ -128,6 +146,26 @@ export default function ClubOptionsScreen() {
             label="Physios get club messages"
             value={physioMessages}
             onValueChange={setPhysioMessages}
+          />
+        </Card>
+      </View>
+
+      <View style={styles.section}>
+        <ThemedText type="smallBold">Admins</ThemedText>
+        <Card style={styles.row}>
+          <View style={styles.rowText}>
+            <ThemedText type="smallBold">Admins can also be athletes</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              Off: nobody can be an admin and an athlete. On: another admin can give an admin the
+              Athlete role, or an athlete the Admin role, for members 18 or over. An admin who plays
+              can read every member’s records, including their teammates’, so think about it as a
+              club first.
+            </ThemedText>
+          </View>
+          <SettingSwitch
+            label="Admins can also be athletes"
+            value={adminAthletes}
+            onValueChange={setAdminAthletes}
           />
         </Card>
       </View>

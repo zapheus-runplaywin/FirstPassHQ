@@ -195,6 +195,47 @@ select pg_temp.fails_with('a coach can''t change anyone''s roles',
   $s$ select public.admin_save_member(pg_temp.id('11'), 'admin', 'approved') $s$,
   'Only admins');
 
+-- ---------------------------------------------------------------------------
+-- 5. Admins who are also athletes, if the club allows it
+-- ---------------------------------------------------------------------------
+
+-- 32 Kai Senior is an adult athlete, 31 Jordan Junior a child athlete. Alex
+-- (01) is the only admin now.
+select pg_temp.ok('off by default', public.admins_can_be_athletes(), false);
+select pg_temp.ok('off: admin and athlete together is a problem', public.role_combination_problem('{admin,athlete}', '1990-01-01', false) is not null, true);
+select pg_temp.as_member('01');
+select pg_temp.fails_with('off: Alex can''t make Kai an admin',
+  $s$ select public.admin_save_member(pg_temp.id('32'), 'athlete', 'approved', '[]', false, '{}', null, '{admin}') $s$,
+  'Club options can allow it');
+select pg_temp.as_member('11');
+select pg_temp.fails_with('a coach can''t turn it on',
+  $s$ select public.admin_set_admins_can_be_athletes(true) $s$, 'Only admins');
+select pg_temp.as_member('01');
+select pg_temp.works('Alex turns it on', $s$ select public.admin_set_admins_can_be_athletes(true) $s$);
+select pg_temp.ok('on', public.admins_can_be_athletes(), true);
+select pg_temp.ok('on: an adult admin athlete is fine', public.role_combination_problem('{admin,athlete}', '1990-01-01', false) is null, true);
+select pg_temp.ok('on: a child athlete still can''t be an admin', public.role_combination_problem('{athlete,admin}', (public.club_today() - interval '14 years')::date, false) = 'Athletes under 18 can only also be a coach', true);
+select pg_temp.ok('on: other rules are unchanged', public.role_combination_problem('{athlete,manager,admin}', '1990-01-01', false) = 'Athletes can''t also be managers', true);
+update public.profiles set wwcc_number = 'WWC0032', wwcc_expires_on = public.club_today() + 400 where id = pg_temp.id('32');
+select pg_temp.works('on: Alex makes Kai an admin as well as an athlete',
+  $s$ select public.admin_save_member(pg_temp.id('32'), 'athlete', 'approved', '[]', false, '{}', null, '{admin}') $s$);
+select pg_temp.ok('Kai is an athlete and an admin', (select role = 'athlete' and extra_roles = '{admin}' from public.profiles where id = pg_temp.id('32')), true);
+select pg_temp.fails_with('on: Alex still can''t give themselves the athlete role',
+  $s$ select public.admin_save_member(pg_temp.id('01'), 'admin', 'approved', '[]', false, '{}', null, '{athlete}') $s$,
+  'Another admin needs to change your roles');
+select pg_temp.fails_with('on: a child athlete can''t be made an admin',
+  $s$ select public.admin_save_member(pg_temp.id('31'), 'athlete', 'approved', '[]', true, '{}', null, '{admin}') $s$,
+  'Athletes under 18');
+select pg_temp.fails_with('it can''t be turned off while someone is both',
+  $s$ select public.admin_set_admins_can_be_athletes(false) $s$, 'Kai Senior is an admin and an athlete');
+select pg_temp.ok('still on', public.admins_can_be_athletes(), true);
+select pg_temp.works('Alex takes the admin role off Kai',
+  $s$ select public.admin_save_member(pg_temp.id('32'), 'athlete', 'approved') $s$);
+select pg_temp.works('then it turns off', $s$ select public.admin_set_admins_can_be_athletes(false) $s$);
+select pg_temp.ok('off again', public.admins_can_be_athletes(), false);
+select pg_temp.ok('anon can''t read the option', has_function_privilege('anon', 'public.admins_can_be_athletes()', 'execute'), false);
+select pg_temp.ok('anon can''t set the option', has_function_privilege('anon', 'public.admin_set_admins_can_be_athletes(boolean)', 'execute'), false);
+
 -- Grants are unchanged.
 select pg_temp.ok('anon cannot save members', has_function_privilege('anon', 'public.admin_save_member(uuid, public.app_role, public.member_status, jsonb, boolean, uuid[], public.rejection_reason, public.app_role[], text)', 'execute'), false);
 select pg_temp.ok('signed-in members can call it (it checks admin)', has_function_privilege('authenticated', 'public.admin_save_member(uuid, public.app_role, public.member_status, jsonb, boolean, uuid[], public.rejection_reason, public.app_role[], text)', 'execute'), true);

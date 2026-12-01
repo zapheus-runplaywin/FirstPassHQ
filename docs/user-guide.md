@@ -90,7 +90,9 @@ keeps at least one admin. A committee member can also be a coach, manager, athle
 statistician or admin. Some roles can't go together:
 
 - **Guests** and **temporary helpers** can't have any other role.
-- **Admins** can also be a coach, manager, physio, committee member or guardian, but not an athlete.
+- **Admins** can also be a coach, manager, physio, committee member or guardian. An admin can be
+  an athlete only if the club turns on **Admins can also be athletes** in [Club options](#club-options),
+  and only from 18.
 - **Athletes** can't also be a manager or a physio. An athlete can coach, but not the squad they
   play in, a team named from it, or the squad a team they play in belongs to. Anyone but a guest or temporary helper can also be a statistician, including an athlete 18 or over helping at a game they aren't playing in, or hold Studio.
 - **Athletes under 18** can only add Coach. Parents and guardians must be 18 or over, by their date
@@ -5071,6 +5073,11 @@ Tap **Save club features**.
   the teams. Squads the club already has stay until that season ends, and nobody is moved.
 - **Physios get club messages**: when on, messages sent to everyone in the club also go to
   physios. Physios always get messages sent to the Physio role. It starts off.
+- **Admins can also be athletes**: off unless the club turns it on, and then nobody can be both an
+  admin and an athlete. On, another admin can give an admin the Athlete role, or an adult athlete
+  the Admin role; an athlete under 18 still can't be an admin. An admin who plays can read every
+  member's records, their teammates' included, so it's one for the club to decide. It can't be
+  turned off while anyone is both: take one of those roles off them first.
 - **Time zone**: where the club is. The club's day starts at midnight there, and it decides
   "today" everywhere in the app, for every member wherever their phone is: the day a check-in or
   training session is for, due dates and reminders, when Working With Children Checks, volunteer
@@ -5084,6 +5091,7 @@ Tap **Save club options**.
 
 <img src="user-guide/club-settings-squads.png" width="210" alt="Club options: switching squads off">
 <img src="user-guide/club-settings-physios.png" width="210" alt="Club options: physios get club messages">
+<img src="user-guide/club-settings-admin-athletes.png" width="210" alt="Club options: Admins can also be athletes, off, with what it allows">
 <img src="user-guide/club-settings-time-zone.png" width="210" alt="Club options: choosing the club's time zone">
 
 ### Policy and conflict registers
