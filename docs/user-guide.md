@@ -4057,33 +4057,15 @@ they gave, the guardian email an athlete under 18 gave and what they asked for:
    search started from the email the child gave: tap a guardian to link them (tap ✕ to unlink).
    Each match shows their email, to tell apart two parents with the same name. Only verified
    guardians can be linked; unverified ones show "(not verified)".
-4. On **Checks**, for coaches, managers, physios, temporary helpers, committee members and admins, record their **Working With Children
+4. On **Checks**, for coaches, managers, physios, statisticians, temporary helpers, committee members and admins, record their **Working With Children
    Check** by tapping the button under it and following the steps (see [Checking a
-   card](#checking-a-card)). A committee member or admin who doesn't need one, such as a
-   treasurer who is never at training or games, can be marked **Exempt** instead: write why, and
-   the app records who exempted them and when. Exemptions are for the committee and admin roles
-   only; someone who also coaches, manages or is a physio still needs a check. You can't exempt yourself, so ask
-   another admin.
+   card](#checking-a-card)). Not everyone needs a card. Tap **Which rule applies?** and short
+   steps show what can apply to someone in their roles, each with a line saying what it means
+   (see [Which rule applies](#which-rule-applies)): a card, a lodged application, a volunteer
+   exemption, or, for a committee member, admin or statistician, exempt with a reason. You can't
+   choose your own, so ask another admin.
 
-   A coach, manager or physio who is a parent volunteering at their child's club, or is under 18,
-   doesn't need a check in WA. Choose **Parent volunteer** (and their child, who must be an
-   athlete under 18 they're linked to as a guardian) or **Under-18 volunteer** (which needs their
-   date of birth) instead of **Has a check**. A parent's exemption doesn't cover overnight camps or
-   trips, and the app doesn't mark events as overnight, so a parent volunteer going on a tour or
-   state championships needs a check: record it before they go. A temporary helper can't be linked as a guardian, so
-   for them you search for and name their child from the club's athletes under 18 instead. Once you save, they get a to-do to accept the
-   exemption declaration (a temporary helper sees **Read the declaration** in their steps), and
-   their role starts when they do. The page shows where it's up to and
-   who recorded it. Choosing **Has a check** again ends the exemption; every exemption stays on
-   their page (ended ones under **Earlier exemptions** on **History**) and in the report.
-
-   For someone who doesn't normally live in WA, choose **Short-term visitor** and enter the **Day
-   they arrived in WA**, or **National event or tour** and enter its **First day**, the **Event or
-   tour** and who it's **Organised by**. The exemption covers two weeks from their arrival, or 30
-   days in a row from the event's first day, and ends by itself. The app refuses a visitor or
-   national event exemption for someone who has used either one in the 12 months before or after,
-   counting from when they accepted it and it started; one replaced before its first day doesn't
-   count. Tap **Who needs a check, and the rules**, above the choices, to read the rule in words; under it, **Read the rules at the source** links to the Working with Children (Screening) Act, the
+   Tap **Who needs a check, and the rules** to read the rule in words; under it, **Read the rules at the source** links to the Working with Children (Screening) Act, the
    Screening Unit's guide to who needs a check, and its fact sheets on national events and tours,
    parent volunteers, who can't use an exemption, and sport and recreation, and to its page on
    applying, and working while an application is assessed.
@@ -4179,6 +4161,53 @@ check** at the end. That records the card and your check together, so their
 paused role comes back only once you've checked it. You can't accept or send back your
 own card: another admin does. A card you record yourself closes the one they sent.
 
+#### Which rule applies
+
+Not everyone who works with children at the club needs a card. **Which rule applies?**, on the
+member's **Checks** tab, opens two or three short steps. Nothing is recorded until the last one.
+
+1. **Which rule applies?** Only what can apply to someone in their roles is listed, each with a
+   line saying what it means. Tap one, then **Next**.
+
+   | Choice | Who it's for | What the next step asks |
+   | ------ | ------------ | ----------------------- |
+   | **Has a card** | Anyone who holds a Working With Children Check card, or is getting one. | Nothing: the last step goes on to [Checking a card](#checking-a-card). |
+   | **Has applied for a check** | An adult with no current card who has lodged an application, new or a renewal, and has the receipt. Not offered for a temporary helper. | Nothing: the last step says to record it under **Check applied for** on their Checks tab. |
+   | **Parent volunteer** | A coach, manager, physio, statistician or temporary helper volunteering at the club their own child plays in. | **Their child**: an approved athlete under 18 they're linked to as a guardian. A temporary helper can't be linked as a guardian, so you search for their child among the club's athletes under 18. |
+   | **Under-18 volunteer** | A coach, manager, physio, statistician or temporary helper under 18 (it needs their date of birth). | Nothing. |
+   | **Short-term visitor** | Someone who doesn't normally live in WA, for two weeks. | **Day they arrived in WA**. |
+   | **National event or tour** | Someone who doesn't normally live in WA, for up to 30 days in a row at an event or tour run by a recognised body with children from more than one state, territory or country. | Its **First day**, the **Event or tour** and who it's **Organised by**. |
+   | **Exempt, with a reason** | A committee member, admin or statistician whose role never puts them with children, such as a treasurer who is never at training or games, or a statistician who only records opens games. Never offered to someone who also coaches, manages or is a physio. | **Why they don't need a check**. |
+
+   **Parent volunteer** isn't listed until the parent is linked to their child on the **Family**
+   tab, and the screen says so. Being supervised by someone with a check doesn't count as any of
+   these.
+2. The step for what that choice needs, if it needs anything (the last column above).
+3. **Confirm.** The screen reads back the choice and what you entered, and says what happens
+   next. Tap **Record exemption** (or **Check their card**, which goes on to the card's steps).
+
+A parent volunteer, under-18, visitor or national event exemption starts once the member accepts
+the exemption declaration: they get a to-do for it (a temporary helper sees **Read the
+declaration** in their steps), and their role starts when they do. A parent's exemption ends by
+itself when their child turns 18 or leaves, an under-18's when they turn 18, and a visitor's or
+event's after its last day. A parent's exemption doesn't cover overnight camps or trips, and the
+app doesn't mark events as overnight, so a parent volunteer going on a tour or state
+championships needs a check: record it before they go. The app refuses a visitor or national
+event exemption for someone who has used either one in the 12 months before or after, counting
+from when they accepted it and it started; one replaced before its first day doesn't count.
+
+Their Checks tab then shows the exemption in place of the card: where it's up to and who
+recorded it, or the reason with who exempted them and when. **Change which rule applies** opens
+the steps again, starting from what their record says. Choosing **Has a card** ends an
+exemption; every volunteer exemption stays on their page (ended ones under **Earlier
+exemptions** on **History**) and in the report. An exemption also ends by itself when you save
+them out of the roles it was for: a volunteer exemption when they no longer coach, manage, treat,
+record stats or help, and an exemption with a reason when they take a role that can't be exempt.
+
+<img src="user-guide/screening-which.png" width="210" alt="Which rule applies, step 1: the choices for a coach who is a parent, each with a line saying what it means">
+<img src="user-guide/screening-details.png" width="210" alt="Step 2 for a short-term visitor: the day they arrived in WA">
+<img src="user-guide/screening-confirm.png" width="210" alt="The last step: the choice read back, what happens next, and Record exemption">
+
 #### Checking a card
 
 Checking a card, which the reports call validating it, is done in four short steps, one screen
@@ -4263,9 +4292,9 @@ club** or **Other**) and tap **Don't approve**. They see the reason and can requ
 <img src="user-guide/member-verify-id.png" width="210" alt="Recording on Checks that you sighted a guardian's ID, with what you checked">
 <img src="user-guide/member-guardian-history.png" width="210" alt="Unlinking a guardian on the child's Family tab, with a reason">
 <img src="user-guide/member-history.png" width="210" alt="A child's History tab: Who has viewed their records, then the Guardian link history">
-<img src="user-guide/member-wwcc.png" width="210" alt="A coach's Checks tab: no check recorded, the Add and check their card button and the four steps it opens, with the rules folded to one line above">
+<img src="user-guide/member-wwcc.png" width="210" alt="A coach's Checks tab: no check recorded, the Add and check their card button and the four steps it opens, then Which rule applies?, with the rules folded to one line above">
 <img src="user-guide/member-wwcc-exempt.png" width="210" alt="Committee member exempted from the Working With Children Check, with the reason">
-<img src="user-guide/member-wwcc-admin.png" width="210" alt="An admin who needs a Working With Children Check, with the Exempt choice">
+<img src="user-guide/member-wwcc-admin.png" width="210" alt="An admin who needs a Working With Children Check: the card button, with Which rule applies? under it">
 <img src="user-guide/wwcc-check-card.png" width="210" alt="Step 1 of 4, The card: the card number and the date it expires">
 <img src="user-guide/wwcc-check-how.png" width="210" alt="Step 2 of 4, Check it: Checked online, Card sighted or Screening Unit letter, each saying what it means, then the name on the card">
 <img src="user-guide/wwcc-check-register.png" width="210" alt="Step 3 of 4, Register them with the Screening Unit, under the club or its association: Registered, or Not yet">
@@ -4274,7 +4303,7 @@ club** or **Other**) and tap **Don't approve**. They see the reason and can requ
 <img src="user-guide/wwcc-check-sent.png" width="210" alt="Step 1 for a card a member sent in: their card as they sent it, with Something's wrong: send it back">
 <img src="user-guide/member-volunteer-exempt.png" width="210" alt="A manager recorded as a parent volunteer, waiting to accept the declaration">
 <img src="user-guide/member-volunteer.png" width="210" alt="A temporary helper waiting for approval: their task, dates and what they said">
-<img src="user-guide/member-visitor-exempt.png" width="210" alt="Recording a national event exemption on Checks">
+<img src="user-guide/member-visitor-exempt.png" width="210" alt="A national event exemption on a temporary helper's Checks tab, waiting for them to accept the declaration, with Change which rule applies">
 <img src="user-guide/member-wwcc-application.png" width="210" alt="Recording a coach's lodged Working With Children Check application with its receipt">
 <img src="user-guide/member-wwcc-application-open.png" width="210" alt="A coach's application in force, with Still being assessed and It's ended">
 <img src="user-guide/member-physio.png" width="210" alt="A physio placed in two squads">
@@ -6489,7 +6518,11 @@ to-do list, only on the other admins'.
   the Screening Unit (the state government department), under the club or its association, so whoever registered them hears if the card's status changes. The app walks the
   admin through it in four steps (the card, checking it, registering them, confirm), each saying
   what is needed, and records nothing until the last one (see [Checking a
-  card](#checking-a-card)).
+  card](#checking-a-card)). Whether someone needs a card at all is chosen the same way: short
+  steps list only the rules that can apply to someone in their roles (a card, a lodged
+  application, a volunteer exemption, or exempt with a reason), each saying who it is for, so
+  an exemption isn't given to someone it can't cover (see [Which rule
+  applies](#which-rule-applies)). Nobody chooses their own.
 - **Applied, and waiting for the card.** In WA someone who has applied for a check, new or a
   renewal, can work while it's assessed, with the receipt, unless they've had a negative or
   interim negative notice, been charged with or convicted of a Class 1 offence as an adult, or

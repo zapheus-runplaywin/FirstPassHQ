@@ -49,8 +49,8 @@ export function WwccCheckRecord({
  * A member's Working With Children Check on their admin page: the card on
  * record, how it was last checked, a card they sent in that is waiting, and
  * one button that opens the steps to check it (src/app/admin/wwcc-check.tsx).
- * Nothing is typed here: the card, the check and registering it with the
- * club are recorded together at the end of those steps. Not shown on an
+ * Nothing is typed here: the card, the check and registering them with the
+ * Screening Unit are recorded together at the end of those steps. Not shown on an
  * admin's own page, where they send their card to another admin instead.
  */
 export function WwccCard({

@@ -25,7 +25,7 @@ import type {
   WwccApplication,
 } from '@/lib/types';
 
-import { fieldFor, openFullRecord, rpcsNamed, spyOnBack, untilQuiet } from './helpers/admin-screens';
+import { fieldFor, isChosen, openFullRecord, rpcsNamed, spyOnBack, untilQuiet } from './helpers/admin-screens';
 import {
   morePersonas,
   openScreen,
@@ -714,18 +714,16 @@ describe('the tab a to-do opens', () => {
 });
 
 describe('saving from any tab', () => {
-  it('keeps what was typed on one tab while another shows, and Save sends all of it', async () => {
+  it('keeps what was changed on one tab while another shows, and Save sends all of it', async () => {
     await openMember(p('coach'), {
       placements: [{ team_id: SQUAD.id, team_role: 'coach', coach_title: 'head_coach', selection: null }],
     });
-    await openTab('Checks');
-    await press('Short-term visitor');
-    await fireEvent.changeText(fieldFor('Day they arrived in WA'), '10/10/2026');
     await openTab('Roles');
     await fireEvent.press(within(screen.getByTestId('member-pane-roles')).getAllByText('Guardian')[0]);
     await untilQuiet();
     await openTab('Checks');
-    expect(fieldFor('Day they arrived in WA').props.value).toBe('10/10/2026');
+    await openTab('Roles');
+    expect(isChosen(within(screen.getByTestId('member-pane-roles')).getAllByText('Guardian')[0])).toBe(true);
 
     // Save from a third tab.
     await openTab('Overview');
@@ -737,10 +735,8 @@ describe('saving from any tab', () => {
         { p_profile_id: 'coach', p_date_of_birth: '1990-05-05', p_wwcc_number: '1234567A', p_wwcc_expires_on: '2029-06-30' },
       ],
     ]);
-    expect(rpcsNamed('admin_set_volunteer_exemption')[0][1]).toMatchObject({
-      p_basis: 'short_term_visitor',
-      p_starts_on: '2026-10-10',
-    });
+    // Which rule applies is recorded in steps of its own, never by Save.
+    expect(rpcsNamed('admin_set_volunteer_exemption')).toEqual([]);
     const saved = rpcsNamed('admin_save_member')[0][1]!;
     expect(saved.p_role).toBe('coach');
     expect(saved.p_extra_roles).toEqual(['guardian']);
@@ -760,14 +756,13 @@ describe('saving from any tab', () => {
   });
 
   it('a refusal opens the tab holding what to fix, with why above Save', async () => {
-    await openMember(p('coach'));
+    await openMember(p('athlete'));
     await openTab('Checks');
-    await press('Short-term visitor');
-    await fireEvent.changeText(fieldFor('Day they arrived in WA'), 'soon');
+    await fireEvent.changeText(fieldFor('Date of birth'), 'soon');
     await openTab('Roles');
     await press('Save changes');
     expect(selectedTab()).toBe('Checks');
-    expect(screen.getByText('Enter the day they arrived in WA as DD/MM/YYYY.')).toBeTruthy();
+    expect(screen.getByText('Enter the date of birth as DD/MM/YYYY.')).toBeTruthy();
     expect(rpcsNamed('admin_save_member')).toEqual([]);
     expect(back).not.toHaveBeenCalled();
   });

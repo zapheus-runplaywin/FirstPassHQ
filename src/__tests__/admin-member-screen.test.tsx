@@ -222,12 +222,12 @@ describe('a member’s page for an admin', () => {
     const admin = personas.admin.profile!;
     await openMember(admin);
     expect(screen.getByText('Another admin needs to exempt you.')).toBeTruthy();
-    expect(screen.queryByText('Exempt')).toBeNull();
+    expect(screen.queryByText('Which rule applies?')).toBeNull();
   });
 
-  it('lets an admin exempt another committee member or admin', async () => {
+  it('lets an admin choose which rule applies to another committee member or admin', async () => {
     await openMember(p('committee'));
-    expect(screen.getByText('Exempt')).toBeTruthy();
+    expect(screen.getByText('Which rule applies?')).toBeTruthy();
     expect(screen.queryByText('Another admin needs to exempt you.')).toBeNull();
   });
 

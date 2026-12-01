@@ -35,3 +35,32 @@ export function useMemberChanged(id: string | undefined, apply: (changes: Partia
     };
   }, [id]);
 }
+
+const screeningListeners = new Set<(id: string) => void>();
+
+/**
+ * Says a member's volunteer exemption was just recorded, changed or ended.
+ * Exemptions aren't on the member's own row, so the page underneath reads
+ * them again.
+ */
+export function tellScreeningChanged(id: string) {
+  for (const listener of [...screeningListeners]) listener(id);
+}
+
+/** Hears that another screen changed this member's volunteer exemption, while this one is open. */
+export function useScreeningChanged(id: string | undefined, reload: () => void) {
+  const latest = useRef(reload);
+  useEffect(() => {
+    latest.current = reload;
+  });
+  useEffect(() => {
+    if (!id) return;
+    const listener = (changed: string) => {
+      if (changed === id) latest.current();
+    };
+    screeningListeners.add(listener);
+    return () => {
+      screeningListeners.delete(listener);
+    };
+  }, [id]);
+}
