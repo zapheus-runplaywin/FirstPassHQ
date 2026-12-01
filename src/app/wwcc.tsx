@@ -7,6 +7,7 @@ import { Button, Card, ErrorText, TextField } from '@/components/ui';
 import { formatDate, parseDate } from '@/lib/age';
 import { useAuth } from '@/lib/auth';
 import { localDay } from '@/lib/reports';
+import { hasRole } from '@/lib/roles';
 import { canSendOwnCheck, isGuest, submissionStatusText } from '@/lib/wwcc-submissions';
 import { supabase } from '@/lib/supabase';
 
@@ -25,6 +26,9 @@ export default function SendWwccScreen() {
 
   // A guest's card is optional: no role waits on it.
   const optional = isGuest(profile, paused?.roles);
+  // An admin with no other role waiting on the card keeps every admin power
+  // meanwhile: only another admin can check it.
+  const adminOnly = !optional && !paused && !!profile && hasRole(profile, 'admin');
 
   if (!canSendOwnCheck(profile, paused?.roles)) {
     return (
@@ -68,13 +72,15 @@ export default function SendWwccScreen() {
   return (
     <Screen>
       <ThemedText type="small" themeColor="textSecondary">
-        {optional
+        {adminOnly
+          ? 'Admins need a current Working With Children Check. Enter your card as it appears on the card or on the Screening Unit’s website. Another club admin checks it with the Screening Unit before it counts, because nobody checks their own card. You keep your admin access meanwhile.'
+          : optional
           ? 'Guests don’t need a Working With Children Check. If you have one, enter it as it appears on the card or on the Screening Unit’s website. A club admin checks it with the Screening Unit before it counts. The club needs a current check before it can name you Child Safety Officer or Complaints Manager.'
           : 'Enter your Working With Children Check card as it appears on the card or on the Screening Unit’s website. A club admin checks it with the Screening Unit before it counts, so a paused role stays paused until they accept it.'}
       </ThemedText>
       {submission ? (
         <Card>
-          <ThemedText type="small">{submissionStatusText(submission, optional)}</ThemedText>
+          <ThemedText type="small">{submissionStatusText(submission, optional || adminOnly)}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             Sent {localDay(submission.submitted_at)}
             {submission.decided_at ? `, sent back ${localDay(submission.decided_at)}` : ''}.
@@ -107,7 +113,13 @@ export default function SendWwccScreen() {
       />
       <ErrorText>{error}</ErrorText>
       <Button
-        title={submission?.status === 'waiting' ? 'Send the corrected card' : 'Send to a club admin'}
+        title={
+          submission?.status === 'waiting'
+            ? 'Send the corrected card'
+            : adminOnly
+              ? 'Send to another admin'
+              : 'Send to a club admin'
+        }
         onPress={send}
         busy={busy}
       />

@@ -162,6 +162,25 @@ describe('sending in your own check', () => {
     ]);
   });
 
+  it('an admin with an expired card sends theirs to another admin, keeping admin access (Matt, 1 December 2026)', async () => {
+    await open('adminExpiredCheck');
+    expect(screen.getByText(/^Admins need a current Working With Children Check\./)).toBeTruthy();
+    expect(screen.getByText(/You keep your admin access meanwhile\.$/)).toBeTruthy();
+    expect(screen.queryByText(/paused role/)).toBeNull();
+    clearCalls();
+    await type('Card number', 'WWC0010');
+    await type('Expires', '01/10/2029');
+    await fireEvent.press(screen.getByText('Send to another admin'));
+    await settle();
+    expect(argsOf('submit_my_wwcc')).toEqual([
+      {
+        p_card_number: 'WWC0010',
+        p_expires_on: '2029-10-01',
+        p_card_name: personas.adminExpiredCheck.profile!.full_name,
+      },
+    ]);
+  });
+
   it('a committee member past the checks date can send one', async () => {
     await open('committeePastChecksDate');
     expect(screen.getByText('Send to a club admin')).toBeTruthy();

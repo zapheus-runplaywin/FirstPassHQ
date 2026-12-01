@@ -89,7 +89,8 @@ export type SafetyTodos = {
 
 /** Child-safety follow-ups for admins, refreshed when the screen is shown. */
 export function useSafetyTodos() {
-  const { isAdmin } = useAuth();
+  const { isAdmin, session } = useAuth();
+  const myId = session?.user.id;
   const [safety, setSafety] = useState<SafetyTodos | null>(null);
 
   const load = useCallback(async () => {
@@ -115,6 +116,7 @@ export function useSafetyTodos() {
     const toConfirm = applicationsToConfirm(
       Array.isArray(applications) ? (applications as WwccApplication[]) : [],
       clubToday(),
+      myId,
     );
     const todos = (data as SafetyTodos | null) ?? null;
     const removalOn = (retention as { enabled?: unknown } | null)?.enabled;
@@ -134,7 +136,7 @@ export function useSafetyTodos() {
         wwcc_submitted: Array.isArray(submitted) ? submitted.length : 0,
       },
     );
-  }, [isAdmin]);
+  }, [isAdmin, myId]);
 
   useFocusEffect(
     useCallback(() => {

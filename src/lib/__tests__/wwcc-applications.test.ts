@@ -151,6 +151,14 @@ describe('applicationsToConfirm', () => {
   const application = (overrides: Partial<WwccApplication>) =>
     ({ status: 'in_force', check_due_on: '2026-11-01', ended_at: null, ...overrides }) as WwccApplication;
 
+  it('leaves out the admin’s own application, which another admin confirms (Matt, 1 December 2026)', () => {
+    const mine = application({ profile_id: 'me', status: 'lapsed' });
+    const theirs = application({ profile_id: 'them', check_due_on: '2026-10-01' });
+    expect(applicationsToConfirm([mine, theirs], '2026-10-18', 'me')).toEqual({ due: 1, lapsed: 0 });
+    expect(applicationsToConfirm([mine, theirs], '2026-10-18', 'them')).toEqual({ due: 0, lapsed: 1 });
+    expect(applicationsToConfirm([mine, theirs], '2026-10-18')).toEqual({ due: 1, lapsed: 1 });
+  });
+
   it('counts open applications due to be confirmed from the day they’re due', () => {
     expect(
       applicationsToConfirm(

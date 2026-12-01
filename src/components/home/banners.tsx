@@ -46,12 +46,12 @@ export function PausedRoles() {
  * Where the member's own card is up to, with the button to send it: waiting
  * for an admin, sent back with a note, or not sent yet.
  */
-export function SendOwnCheck() {
+export function SendOwnCheck({ roleWaits = true }: { roleWaits?: boolean } = {}) {
   const { wwccSubmission: submission } = useAuth();
   return (
     <>
       {submission ? (
-        <ThemedText type="small">{submissionStatusText(submission)}</ThemedText>
+        <ThemedText type="small">{submissionStatusText(submission, !roleWaits)}</ThemedText>
       ) : null}
       <Button
         title={

@@ -161,7 +161,15 @@ export type MemberTodoContext = {
   inactive?: boolean;
   /** Today as YYYY-MM-DD, local time. */
   today: string;
+  /**
+   * The member is the admin looking. Nobody records, validates, registers or
+   * accepts their own check, so its to-dos are another admin's.
+   */
+  self?: boolean;
 };
+
+/** To-dos about a member's own check, which only another admin can act on. */
+const ownCheckKinds: MemberTodoKind[] = ['wwcc', 'wwcc-sent', 'wwcc-application', 'exemption-ending'];
 
 /**
  * Whether a member is one of the people a to-do is about. Same rules as the
@@ -175,6 +183,7 @@ export function memberMatchesTodo(
   context: MemberTodoContext,
 ): boolean {
   const { today } = context;
+  if (context.self && ownCheckKinds.includes(kind)) return false;
   if (kind === 'join') return member.status === 'pending' && !!member.join_requested_at;
   // A notice is reported whatever has happened to their membership since.
   if (kind === 'notice') return !!context.noticeToReport;

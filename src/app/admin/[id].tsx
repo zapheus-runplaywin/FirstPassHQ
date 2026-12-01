@@ -19,6 +19,7 @@ import { StandDownSection } from '@/components/stand-down';
 import { WwccApplicationSection } from '@/components/wwcc-application';
 import { WwccValidation } from '@/components/wwcc-validation';
 import { WwccSubmissionReview } from '@/components/wwcc-submission-review';
+import { SendOwnCheck } from '@/components/home/banners';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
 import {
@@ -1136,20 +1137,32 @@ export default function MemberScreen() {
       </MemberPane>
 
       <MemberPane tab="roles" current={current}>
-        {/* One list to tick, so adding a role never takes one away (Matt, 29 November 2026). */}
-        <ChipGroup
-          label="Roles they hold"
-          options={allRoles.map((r) => ({ value: r, label: roleLabels[r] }))}
-          selected={roles}
-          onToggle={toggleRole}
-        />
-        {comboProblem ? (
-          <ErrorText>{comboProblem}</ErrorText>
+        {isSelf ? (
+          // Another admin adds or removes an admin's own roles (Matt, 1 December 2026).
+          <>
+            <Detail label="Roles you hold" value={rolesLabel(roles)} />
+            <ThemedText type="small" themeColor="textSecondary">
+              Another admin adds or removes your roles. You can still choose which one shows first.
+            </ThemedText>
+          </>
         ) : (
-          <ThemedText type="small" themeColor="textSecondary">
-            Tick every role they hold, such as Committee and Coach for a committee member who also
-            coaches, or Coach and Guardian for a coach who is also a parent.
-          </ThemedText>
+          <>
+            {/* One list to tick, so adding a role never takes one away (Matt, 29 November 2026). */}
+            <ChipGroup
+              label="Roles they hold"
+              options={allRoles.map((r) => ({ value: r, label: roleLabels[r] }))}
+              selected={roles}
+              onToggle={toggleRole}
+            />
+            {comboProblem ? (
+              <ErrorText>{comboProblem}</ErrorText>
+            ) : (
+              <ThemedText type="small" themeColor="textSecondary">
+                Tick every role they hold, such as Committee and Coach for a committee member who
+                also coaches, or Coach and Guardian for a coach who is also a parent.
+              </ThemedText>
+            )}
+          </>
         )}
 
         {roles.length > 1 ? (
@@ -1623,7 +1636,29 @@ export default function MemberScreen() {
                     </ThemedText>
                   ) : null}
                 </>
-              ) : volunteerBasis ? null : (
+              ) : volunteerBasis ? null : isSelf ? (
+                // Nobody records or checks their own card: they send it to another admin.
+                <>
+                  <Detail label="Card number" value={member.wwcc_number} />
+                  <Detail label="Expires" value={formatDate(member.wwcc_expires_on)} />
+                  <ThemedText type="small" themeColor="textSecondary">
+                    Another admin records and checks your card. Send them your new or renewed card
+                    from here.
+                  </ThemedText>
+                  <SendOwnCheck roleWaits={false} />
+                  {savedCardCurrent ? (
+                    <WwccValidation
+                      member={member}
+                      isSelf
+                      validatorName={nameOf}
+                      onSaved={(changes) => {
+                        setMember((current) => current && { ...current, ...changes });
+                        listChanged();
+                      }}
+                    />
+                  ) : null}
+                </>
+              ) : (
                 <>
                   <WwccSubmissionReview
                     memberId={member.id}
