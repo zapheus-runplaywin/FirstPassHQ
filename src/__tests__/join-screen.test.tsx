@@ -81,14 +81,19 @@ const IN_SQUAD = { ...TEAM, id: 'team-in-squad', name: 'Open A Gold', squad_id: 
 const TEAMS = [TEAM, TEAM_B, OLD_SEASON, IN_SQUAD];
 
 let back: jest.SpyInstance;
+let replace: jest.SpyInstance;
 
 beforeEach(() => {
   resetClub();
   clearCalls();
   back = jest.spyOn(router, 'back').mockImplementation(() => {});
+  replace = jest.spyOn(router, 'replace').mockImplementation(() => {});
 });
 
-afterEach(() => back.mockRestore());
+afterEach(() => {
+  back.mockRestore();
+  replace.mockRestore();
+});
 
 async function openJoin(who: Persona = newcomer, options: BackendOptions = {}) {
   await openScreen(who, { join: JoinScreen }, '/join', { teams: TEAMS }, {
@@ -749,14 +754,15 @@ describe('setting up a new club', () => {
     expect(screen.queryByText('Admin')).toBeNull();
   });
 
-  it('sends the name and code, and goes back to a home that now has Administration', async () => {
+  it('sends the name and code, then opens the list of what a new club needs', async () => {
     await openSetup();
     await enter('Your name', 'Sam First');
     await enter('Setup code', CODE);
     await become();
     expect(argsOf('claim_first_admin')).toEqual([{ p_code: CODE, p_full_name: 'Sam First' }]);
     expect(rpcNames()).not.toContain('submit_join_request');
-    expect(back).toHaveBeenCalledTimes(1);
+    expect(back).not.toHaveBeenCalled();
+    expect(replace).toHaveBeenCalledWith('/admin/setup');
   });
 
   it.each([

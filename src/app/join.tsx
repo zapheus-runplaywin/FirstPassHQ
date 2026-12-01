@@ -138,7 +138,8 @@ export default function JoinScreen() {
       return;
     }
     await refresh();
-    router.back();
+    // The club's first admin starts at the list of what a new club needs.
+    router.replace('/admin/setup');
   }
 
   /** Shows what a step still needs: someone under 13 gets the message with Delete account. */

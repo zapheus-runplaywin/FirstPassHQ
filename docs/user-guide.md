@@ -481,8 +481,9 @@ club time.
 A brand-new club has no admin to approve anyone, so FirstPass gives the person setting the club
 up a one-time **setup code**. While the club has no admin and a code is waiting, the first step
 of **Request to join** shows **Setting up this club?** under your name and date of birth. Enter your name and the 12-character code,
-such as 7KQ4-MD2P-XY9Z, and tap **Become the club's admin**. You go back as an
-approved admin, with the admin's areas in the **Club** tab, and approve everyone else from **People > Members** there, including
+such as 7KQ4-MD2P-XY9Z, and tap **Become the club's admin**. You're an approved admin straight
+away, and the app opens **Set up your club**: the list of what a new club needs, in order (see
+[Set up your club](#set-up-your-club)). The admin's areas are in the **Club** tab, and you approve everyone else from **People > Members** there, including
 other admins.
 
 The code works once, lasts 7 days unless FirstPass says otherwise, and stops working the moment
@@ -3850,7 +3851,7 @@ tap it again to close it.
 | **Safety and conduct** | **Concerns**, **Safeguarding**, **Code of conduct**, **Screening Unit notice** (record a notice the Screening Unit sent about a member, step by step), **Integrity training** (certificates to check and everyone's progress) and **Integrity training courses** (the courses each role must complete) |
 | **Season** | **Selection assessments** (while you're on a round's panel), **Session plans**, **Season KPIs**, **Seasons**, **Fixtures**, **Games**, **Selection rounds and criteria**, **Awards** and **Season KPI reviews** |
 | **Reports and registers** | **Reports** and **Registers** |
-| **Club setup** | **Club features**, **Club options**, **Club brand**, **Calendars**, **Chat groups**, **Absence reasons**, **Record keeping** and **Club password** |
+| **Club setup** | **Club features**, **Club options**, **Club brand**, **Calendars**, **Chat groups**, **Absence reasons**, **Record keeping**, **Club password** and **Set up your club** |
 
 Anything that belongs to a feature the club has switched off isn't listed, and an area left with
 one thing in it shows that thing in its place (with the registers off, **Reports** sits in the
@@ -5981,6 +5982,31 @@ once saved, only replaced or removed, and anyone who gets it wrong five times in
 15 minutes before trying again.
 
 <img src="user-guide/club-password.png" width="210" alt="Club password">
+
+### Set up your club
+
+**Set up your club**, in the Club tab under **Club setup**, lists what a new club needs in the
+order it's best done. A new club's first admin is taken there as soon as they enter the setup
+code. Each step says what it is and why it matters, shows whether the club has it yet, and opens
+the screen that does it. The first step still to do is marked **Next**, a half-done step says
+what is missing (for example "Still to name: a Complaints Manager and the governing body"), and
+the top says how many are done. Nothing is set on this screen itself, you can do the steps in
+any order, and every one can be changed later.
+
+| Step | Ticked when |
+| ---- | ----------- |
+| 1. **Name, logo and colours** | The club's name and its own logo are saved in **Club brand**. |
+| 2. **Time zone and club options** | A time zone is saved in **Club options**. |
+| 3. **Features to start with** | The club's settings have been saved once. Turn off what you won't use yet in **Club features**. |
+| 4. **Club password** | A club password is set. |
+| 5. **Squads and teams** (or **Teams**) | This season has at least one squad or team. |
+| 6. **Safeguarding contacts** | A Child Safety Officer, a Complaints Manager and the governing body are named in **Safeguarding**. |
+| 7. **A second admin** | The club has two approved admins. Nobody checks their own Working With Children Check or approves their own requests, so one admin isn't enough. |
+| 8. **Invite members** | Anyone other than the admins has joined or asked to. |
+
+Pull down to read the club again after doing a step.
+
+<img src="user-guide/club-setup-list.png" width="210" alt="Set up your club: 3 of 8 done, the first three steps ticked and Club password marked Next">
 
 <div style="page-break-before: always"></div>
 
