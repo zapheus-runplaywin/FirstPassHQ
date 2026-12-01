@@ -11,6 +11,7 @@ import { fireEvent, screen } from 'expo-router/testing-library';
 import { Linking } from 'react-native';
 
 import ClubFeaturesScreen from '@/app/admin/club/features';
+import { LOAD_FLAGS_SAVED } from '@/components/load-monitoring-settings';
 import CheckInScreen from '@/app/check-in';
 import AthleteCheckInsScreen from '@/app/check-ins/athlete/[id]';
 import CheckInsScreen from '@/app/check-ins/index';
@@ -404,31 +405,48 @@ const RETENTION_RPCS = {
 };
 
 describe('Club features: training load flags', () => {
-  it('offers only published values, with their sources, and saves the admin’s choice', async () => {
+  it('offers only published values, with their sources, and saves each choice as it’s made', async () => {
     await openScreen('admin', { 'admin/club/features': ClubFeaturesScreen }, '/admin/club/features', {}, { rpcs: RETENTION_RPCS });
-    expect(screen.getByText('Save training load flags')).toBeTruthy();
+    // No Save button: like the rest of Club features, choices save at once.
+    expect(screen.queryByText(/^Save /)).toBeNull();
     expect(screen.getByText('Gabbett 2016’s “danger zone”. Fewer, clearer prompts. The default.')).toBeTruthy();
     await press('Above 1.3');
+    await settle();
     expect(screen.getByText(RATIO_CHOICES[1].detail)).toBeTruthy();
+    // Both flags go each time, as the database takes them together.
+    expect(argsOf('admin_set_load_monitoring')).toEqual([{ p_ratio_flag: 'above_1_3', p_hours_flag: true }]);
+    expect(screen.getByText(LOAD_FLAGS_SAVED)).toBeTruthy();
     await fireEvent(screen.getByLabelText('Hours over age (under 18s)'), 'valueChange', false);
-    await press('Save training load flags');
-    expect(argsOf('admin_set_load_monitoring')).toEqual([{ p_ratio_flag: 'above_1_3', p_hours_flag: false }]);
-    expect(screen.getByText('Training load flags saved.')).toBeTruthy();
+    await settle();
+    expect(argsOf('admin_set_load_monitoring')).toEqual([
+      { p_ratio_flag: 'above_1_3', p_hours_flag: true },
+      { p_ratio_flag: 'above_1_3', p_hours_flag: false },
+    ]);
   });
 
-  it('shows the database’s refusal', async () => {
+  it('saves nothing when the chosen value is picked again', async () => {
+    await openScreen('admin', { 'admin/club/features': ClubFeaturesScreen }, '/admin/club/features', {}, { rpcs: RETENTION_RPCS });
+    await press(RATIO_CHOICES.find((c) => c.value === 'from_1_5')!.label);
+    await settle();
+    expect(argsOf('admin_set_load_monitoring')).toEqual([]);
+  });
+
+  it('shows the database’s refusal and puts the choice back', async () => {
     await openScreen('admin', { 'admin/club/features': ClubFeaturesScreen }, '/admin/club/features', {}, {
       rpcs: RETENTION_RPCS,
       rpcErrors: { admin_set_load_monitoring: 'Only admins can change training load flags' },
     });
-    await press('Save training load flags');
+    await fireEvent(screen.getByLabelText('Hours over age (under 18s)'), 'valueChange', false);
+    await settle();
     expect(screen.getByText('Only admins can change training load flags')).toBeTruthy();
+    expect(screen.getByLabelText('Hours over age (under 18s)').props.value).toBe(true);
+    expect(screen.queryByText(LOAD_FLAGS_SAVED)).toBeNull();
   });
 
   it('hides the choices until the club turns the feature on', async () => {
     setClubFeatures({});
     await openScreen('admin', { 'admin/club/features': ClubFeaturesScreen }, '/admin/club/features', {}, { rpcs: RETENTION_RPCS });
-    expect(screen.queryByText('Save training load flags')).toBeNull();
+    expect(screen.queryByLabelText('Hours over age (under 18s)')).toBeNull();
     expect(screen.getByLabelText('Training load flags')).toBeTruthy();
   });
 });

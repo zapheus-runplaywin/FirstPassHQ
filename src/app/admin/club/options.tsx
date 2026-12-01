@@ -1,136 +1,139 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { SaveStateLine } from '@/components/chat-group-settings';
 import { Screen } from '@/components/screen';
 import { SettingSwitch } from '@/components/setting-switch';
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card, ChipGroup, ErrorText } from '@/components/ui';
+import { Card, ChipGroup } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useClub } from '@/lib/club';
-import {
-  NOT_LOADED_ERROR,
-  saveClubProfile,
-  SAVED_NOTICE,
-  savedLook,
-  useLatestClubSettings,
-} from '@/lib/club-settings';
+import { saveClubProfile, savedLook, useLatestClubSettings } from '@/lib/club-settings';
 import { CLUB_TIME_ZONES, clubToday, timeZoneLabel } from '@/lib/club-time';
 import { formatDateString } from '@/lib/injuries';
+import { errorText, useSaveOnChange } from '@/lib/save-on-change';
 import { supabase } from '@/lib/supabase';
 
 /**
  * Administration > Club options: how the club is set up, apart from its look
  * and features. Whether members join a squad first, whether physios get
  * messages sent to the whole club, and the club's time zone, which decides
- * the club's "today" everywhere.
+ * the club's "today" everywhere. Each setting saves the moment it changes,
+ * like Club features (Matt, 1 December 2026).
  */
 export default function ClubOptionsScreen() {
   const club = useClub();
-  const saved = club.profile;
-
-  const [squads, setSquads] = useState(club.squads);
-  const [timeZone, setTimeZone] = useState(club.timeZone);
-  /** Whether physios get messages sent to the whole club. Off unless an admin turns it on. */
-  const [physioMessages, setPhysioMessages] = useState(false);
-  /** Whether an admin can also be an athlete. Off unless an admin turns it on (Matt, 1 December 2026). */
-  const [adminAthletes, setAdminAthletes] = useState(false);
-  const [savedAdminAthletes, setSavedAdminAthletes] = useState(false);
   const settings = useLatestClubSettings(club.reload);
-  const loaded = settings !== 'loading';
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const { state, save } = useSaveOnChange();
 
-  // The rest of the form, once; the club's settings load in useLatestClubSettings.
+  // The club's latest settings, for a save that runs after a render.
+  const clubRef = useRef(club);
+  useEffect(() => {
+    clubRef.current = club;
+  }, [club]);
+
+  /** Squads and time zone as changed here, until the club's settings catch up. */
+  const [squads, setSquads] = useState<boolean | null>(null);
+  const [timeZone, setTimeZone] = useState<string | null>(null);
+  const shownSquads = squads ?? club.squads;
+  const shownZone = timeZone ?? club.timeZone;
+  /** Whether physios get messages sent to the whole club. Off unless an admin turns it on. Null while loading. */
+  const [physioMessages, setPhysioMessages] = useState<boolean | null>(null);
+  /** Whether an admin can also be an athlete. Off unless an admin turns it on (Matt, 1 December 2026). Null while loading. */
+  const [adminAthletes, setAdminAthletes] = useState<boolean | null>(null);
+  /** The squads setting the page opened with, to say what changing it does. */
+  const [openedSquads, setOpenedSquads] = useState<boolean | null>(null);
+
   useEffect(() => {
     supabase
       .rpc('physios_get_club_messages')
       .then(({ data }) => setPhysioMessages(data === true));
-    supabase.rpc('admins_can_be_athletes').then(({ data }) => {
-      setAdminAthletes(data === true);
-      setSavedAdminAthletes(data === true);
-    });
+    supabase.rpc('admins_can_be_athletes').then(({ data }) => setAdminAthletes(data === true));
   }, []);
-  const [filledFrom, setFilledFrom] = useState<typeof saved | undefined>(undefined);
-  if (loaded && filledFrom !== saved) {
-    setFilledFrom(saved);
-    setSquads(club.squads);
-    setTimeZone(club.timeZone);
-  }
-  // A zone saved some other way is still shown, so saving keeps it.
+  const ready = settings === 'loaded';
+  if (ready && openedSquads === null) setOpenedSquads(club.squads);
+
+  // A zone saved some other way is still shown, so it stays choosable.
   const zones = CLUB_TIME_ZONES.some((z) => z.value === club.timeZone)
     ? CLUB_TIME_ZONES
     : [...CLUB_TIME_ZONES, { value: club.timeZone, label: timeZoneLabel(club.timeZone) }];
 
-  async function save() {
-    if (settings !== 'loaded') return;
-    setSaving(true);
-    setError(null);
-    setNotice(null);
-    // The name, colours, logo, feature and chat reaction switches go back as saved: this page doesn't change them.
-    const saveError = await saveClubProfile(
-      savedLook(saved),
-      club.features,
-      squads,
-      club.chatReactions,
+  function changeSquads(on: boolean) {
+    if (!ready) return;
+    const before = shownSquads;
+    setSquads(on);
+    save(
+      async () => {
+        const latest = clubRef.current;
+        // The name, colours, logo, feature and chat reaction switches go back as saved: this page doesn't change them.
+        const failure = await saveClubProfile(
+          savedLook(latest.profile),
+          latest.features,
+          on,
+          latest.chatReactions,
+        );
+        if (!failure) await latest.reload();
+        return failure;
+      },
+      () => setSquads(before),
     );
-    if (saveError) {
-      setSaving(false);
-      setError(saveError);
-      return;
-    }
-    const { error: physioError } = await supabase.rpc('admin_set_physios_get_club_messages', {
-      p_on: physioMessages,
-    });
-    if (physioError) {
-      setSaving(false);
-      setError(physioError.message);
-      return;
-    }
-    if (adminAthletes !== savedAdminAthletes) {
-      const { error: athleteError } = await supabase.rpc('admin_set_admins_can_be_athletes', {
-        p_on: adminAthletes,
-      });
-      if (athleteError) {
-        setSaving(false);
-        setError(athleteError.message);
-        return;
-      }
-      setSavedAdminAthletes(adminAthletes);
-    }
-    if (timeZone !== club.timeZone) {
-      const { error: zoneError } = await supabase.rpc('admin_set_club_timezone', {
-        p_timezone: timeZone,
-      });
-      if (zoneError) {
-        setSaving(false);
-        setError(zoneError.message);
-        return;
-      }
-    }
-    await club.reload();
-    setSaving(false);
-    setNotice(SAVED_NOTICE);
+  }
+
+  function changePhysios(on: boolean) {
+    const before = physioMessages;
+    setPhysioMessages(on);
+    save(
+      () => errorText(supabase.rpc('admin_set_physios_get_club_messages', { p_on: on })),
+      () => setPhysioMessages(before),
+    );
+  }
+
+  function changeAdminAthletes(on: boolean) {
+    const before = adminAthletes;
+    setAdminAthletes(on);
+    save(
+      () => errorText(supabase.rpc('admin_set_admins_can_be_athletes', { p_on: on })),
+      () => setAdminAthletes(before),
+    );
+  }
+
+  function changeZone(zone: string) {
+    if (!ready || zone === shownZone) return;
+    const before = shownZone;
+    setTimeZone(zone);
+    save(
+      async () => {
+        const failure = await errorText(supabase.rpc('admin_set_club_timezone', { p_timezone: zone }));
+        if (!failure) await clubRef.current.reload();
+        return failure;
+      },
+      () => setTimeZone(before),
+    );
   }
 
   return (
-    <Screen>
+    <Screen header={<SaveStateLine state={state} settings={settings} />}>
       <View style={styles.section}>
         <ThemedText type="smallBold">Squads</ThemedText>
         <Card style={styles.row}>
           <View style={styles.rowText}>
             <ThemedText type="smallBold">Members join a squad first</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
-              {squads
+              {shownSquads
                 ? 'New members join a squad. At selections, admins name teams from it with final team athletes and training partners.'
                 : 'Members join a team straight away, as a final team athlete or training partner. There are no squads.'}
             </ThemedText>
           </View>
-          <SettingSwitch label="Members join a squad first" value={squads} onValueChange={setSquads} />
+          <SettingSwitch
+            label="Members join a squad first"
+            value={shownSquads}
+            disabled={!ready}
+            onValueChange={changeSquads}
+          />
         </Card>
-        {squads !== club.squads ? (
+        {openedSquads !== null && shownSquads !== openedSquads ? (
           <ThemedText type="small" themeColor="textSecondary">
-            {squads
+            {shownSquads
               ? 'From now on, new teams are named from a squad. Teams you already have keep their members.'
               : 'Squads you already have stay until the season ends, and nobody is moved. From now on you add teams on their own, and the next season starts with this season’s teams.'}
           </ThemedText>
@@ -149,8 +152,9 @@ export default function ClubOptionsScreen() {
           </View>
           <SettingSwitch
             label="Physios get club messages"
-            value={physioMessages}
-            onValueChange={setPhysioMessages}
+            value={physioMessages ?? false}
+            disabled={physioMessages === null}
+            onValueChange={changePhysios}
           />
         </Card>
       </View>
@@ -169,8 +173,9 @@ export default function ClubOptionsScreen() {
           </View>
           <SettingSwitch
             label="Admins can also be athletes"
-            value={adminAthletes}
-            onValueChange={setAdminAthletes}
+            value={adminAthletes ?? false}
+            disabled={adminAthletes === null}
+            onValueChange={changeAdminAthletes}
           />
         </Card>
       </View>
@@ -186,22 +191,14 @@ export default function ClubOptionsScreen() {
           <ChipGroup
             label="Where the club is"
             options={zones.map((z) => ({ value: z.value, label: z.label.split(' (')[0] }))}
-            selected={[timeZone]}
-            onToggle={setTimeZone}
+            selected={[shownZone]}
+            onToggle={changeZone}
           />
           <ThemedText type="small" themeColor="textSecondary">
-            {timeZoneLabel(timeZone)}. Today there is {formatDateString(clubToday(new Date(), timeZone))}.
+            {timeZoneLabel(shownZone)}. Today there is {formatDateString(clubToday(new Date(), shownZone))}.
           </ThemedText>
         </Card>
       </View>
-
-      <ErrorText>{settings === 'failed' ? NOT_LOADED_ERROR : error}</ErrorText>
-      {notice ? (
-        <ThemedText type="small" themeColor="textSecondary">
-          {notice}
-        </ThemedText>
-      ) : null}
-      <Button title="Save club options" onPress={save} busy={saving} disabled={settings !== 'loaded'} />
     </Screen>
   );
 }

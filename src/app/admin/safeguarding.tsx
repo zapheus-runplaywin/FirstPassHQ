@@ -1,14 +1,15 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Platform, StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { SaveStateLine } from '@/components/chat-group-settings';
 import { DateField } from '@/components/date-field';
 import { PeoplePicker } from '@/components/people-picker';
 import { Screen } from '@/components/screen';
+import { SettingSwitch } from '@/components/setting-switch';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ChipGroup, ErrorText, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
 import { isMinor } from '@/lib/age';
 import { PROFILE_COLUMNS } from '@/lib/auth';
 import { formatPhone, phoneProblem, typePhone } from '@/lib/phone';
@@ -19,6 +20,7 @@ import {
 } from '@/lib/people-picker';
 import { memberName } from '@/lib/reports';
 import { hasRole } from '@/lib/roles';
+import { errorText, useSaveOnChange } from '@/lib/save-on-change';
 import { wwccStatus } from '@/lib/safety';
 import { supabase } from '@/lib/supabase';
 import type { ClubPolicies } from '@/lib/consents';
@@ -28,6 +30,11 @@ import type {
   VolunteerExemption,
   WwccApplication,
 } from '@/lib/types';
+
+/** The button that saves the posts, dates, contacts and links. */
+export const SAVE_CONTACTS = 'Save people, contacts and policies';
+/** Said once a switch or choice under Settings has saved. */
+export const SWITCH_SAVED = 'Saved.';
 
 /** The most people in each safeguarding post (the database's limit too). */
 const MAX_PER_POST = 5;
@@ -55,6 +62,9 @@ function samePeople(a: PickablePerson[], b: PickablePerson[]) {
  * on concerns members raise, and the governing body's contact details and the
  * club's safeguarding policy, shown wherever a concern can be raised. A
  * larger club can name up to 5 people in each post.
+ *
+ * The people, dates, contacts and links save together with Save. The switches
+ * and choices after them save the moment they change (Matt, 1 December 2026).
  */
 export default function SafeguardingScreen() {
   const [eligible, setEligible] = useState<Profile[]>([]);
@@ -75,8 +85,6 @@ export default function SafeguardingScreen() {
   const [concussionDays, setConcussionDays] = useState<'21' | '12'>('21');
   const [committee, setCommittee] = useState<Profile[]>([]);
   const [injuryCommittee, setInjuryCommittee] = useState<InjuryCommittee>(WHOLE_COMMITTEE);
-  const [savedInjuryCommittee, setSavedInjuryCommittee] =
-    useState<InjuryCommittee>(WHOLE_COMMITTEE);
   const [conductEachSeason, setConductEachSeason] = useState(false);
   const [committeeFrom, setCommitteeFrom] = useState<string | null>(null);
   const [savedCommitteeFrom, setSavedCommitteeFrom] = useState<string | null>(null);
@@ -85,9 +93,12 @@ export default function SafeguardingScreen() {
   const [privacyUrl, setPrivacyUrl] = useState('');
   const [conductUrl, setConductUrl] = useState('');
   const [policyVersion, setPolicyVersion] = useState('1');
-  const theme = useTheme();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** The switches and choices that save as they change. */
+  const switches = useSaveOnChange();
+  /** Whether those switches have loaded, so none saves a value the page hasn't read. */
+  const [loaded, setLoaded] = useState(false);
 
   const load = useCallback(async () => {
     const [
@@ -141,7 +152,6 @@ export default function SafeguardingScreen() {
       memberIds: chosen?.member_ids ?? [],
     };
     setInjuryCommittee(choice);
-    setSavedInjuryCommittee(choice);
     setConductEachSeason(conductResult.data === true);
     const from = typeof committeeFromResult.data === 'string' ? committeeFromResult.data : null;
     setCommitteeFrom(from);
@@ -182,6 +192,7 @@ export default function SafeguardingScreen() {
         );
       }),
     );
+    setLoaded(true);
   }, []);
 
   useFocusEffect(
@@ -208,49 +219,18 @@ export default function SafeguardingScreen() {
       p_governing_body_url: bodyUrl,
       p_policy_url: policyUrl,
     });
-    const { error: photosError } = rpcError
+    const { error: policiesError } = rpcError
       ? { error: null }
-      : await supabase.rpc('admin_set_minor_injury_photos', { p_allowed: minorPhotos });
-    const { error: policiesError } =
-      rpcError || photosError
-        ? { error: null }
-        : await supabase.rpc('admin_set_policies', {
-            p_privacy_policy_url: privacyUrl,
-            p_code_of_conduct_url: conductUrl,
-            p_policy_version: policyVersion,
-          });
-    const { error: conductError } =
-      rpcError || photosError || policiesError
-        ? { error: null }
-        : await supabase.rpc('admin_set_conduct_each_season', { p_on: conductEachSeason });
-    const { error: injuryError } =
-      rpcError || photosError || policiesError || conductError
-        ? { error: null }
-        : await supabase.rpc('admin_set_injury_rules', {
-            p_physio_only_endorsement: physioOnly,
-            p_concussion_min_days: Number(concussionDays),
-          });
-    const { error: injuryCommitteeError } =
-      rpcError ||
-      photosError ||
-      policiesError ||
-      conductError ||
-      injuryError ||
-      sameChoice(injuryCommittee, savedInjuryCommittee)
-        ? { error: null }
-        : await supabase.rpc('admin_set_injury_committee', {
-            p_chosen: injuryCommittee.chosen,
-            p_member_ids: injuryCommittee.memberIds,
-          });
+      : await supabase.rpc('admin_set_policies', {
+          p_privacy_policy_url: privacyUrl,
+          p_code_of_conduct_url: conductUrl,
+          p_policy_version: policyVersion,
+        });
     // The WWC Registration Officers and committee checks date go last, as they
     // can change who manages these settings.
     const { error: officerError } =
       rpcError ||
-      photosError ||
       policiesError ||
-      conductError ||
-      injuryError ||
-      injuryCommitteeError ||
       samePeople(wwcOfficers, savedWwcOfficers)
         ? { error: null }
         : await supabase.rpc('admin_set_wwc_officers', {
@@ -258,11 +238,7 @@ export default function SafeguardingScreen() {
           });
     const { error: committeeError } =
       rpcError ||
-      photosError ||
       policiesError ||
-      conductError ||
-      injuryError ||
-      injuryCommitteeError ||
       officerError ||
       !committeeFrom ||
       committeeFrom === savedCommitteeFrom
@@ -270,11 +246,7 @@ export default function SafeguardingScreen() {
         : await supabase.rpc('admin_set_committee_checks_from', { p_date: committeeFrom });
     const { error: statisticianError } =
       rpcError ||
-      photosError ||
       policiesError ||
-      conductError ||
-      injuryError ||
-      injuryCommitteeError ||
       officerError ||
       committeeError ||
       !statisticianFrom ||
@@ -283,11 +255,7 @@ export default function SafeguardingScreen() {
         : await supabase.rpc('admin_set_statistician_checks_from', { p_date: statisticianFrom });
     const failed =
       rpcError ??
-      photosError ??
       policiesError ??
-      conductError ??
-      injuryError ??
-      injuryCommitteeError ??
       officerError ??
       committeeError ??
       statisticianError;
@@ -297,6 +265,66 @@ export default function SafeguardingScreen() {
       return;
     }
     router.back();
+  }
+
+  function changeConductEachSeason(on: boolean) {
+    if (!loaded) return;
+    const before = conductEachSeason;
+    setConductEachSeason(on);
+    switches.save(
+      () => errorText(supabase.rpc('admin_set_conduct_each_season', { p_on: on })),
+      () => setConductEachSeason(before),
+    );
+  }
+
+  function changeMinorPhotos(on: boolean) {
+    if (!loaded) return;
+    const before = minorPhotos;
+    setMinorPhotos(on);
+    switches.save(
+      () => errorText(supabase.rpc('admin_set_minor_injury_photos', { p_allowed: on })),
+      () => setMinorPhotos(before),
+    );
+  }
+
+  /** The database takes both injury rules together, so each change sends both. */
+  function changeInjuryRules(next: { physioOnly?: boolean; concussionDays?: '21' | '12' }) {
+    if (!loaded) return;
+    const before = { physioOnly, concussionDays };
+    const after = { ...before, ...next };
+    if (after.physioOnly === before.physioOnly && after.concussionDays === before.concussionDays) return;
+    setPhysioOnly(after.physioOnly);
+    setConcussionDays(after.concussionDays);
+    switches.save(
+      () =>
+        errorText(
+          supabase.rpc('admin_set_injury_rules', {
+            p_physio_only_endorsement: after.physioOnly,
+            p_concussion_min_days: Number(after.concussionDays),
+          }),
+        ),
+      () => {
+        setPhysioOnly(before.physioOnly);
+        setConcussionDays(before.concussionDays);
+      },
+    );
+  }
+
+  function changeInjuryCommittee(next: InjuryCommittee) {
+    if (!loaded) return;
+    const before = injuryCommittee;
+    if (sameChoice(next, before)) return;
+    setInjuryCommittee(next);
+    switches.save(
+      () =>
+        errorText(
+          supabase.rpc('admin_set_injury_committee', {
+            p_chosen: next.chosen,
+            p_member_ids: next.memberIds,
+          }),
+        ),
+      () => setInjuryCommittee(before),
+    );
   }
 
   const choosable = eligible.map(asPickable);
@@ -471,6 +499,13 @@ export default function SafeguardingScreen() {
           force at the time.
         </ThemedText>
       </View>
+      <ErrorText>{error}</ErrorText>
+      <Button title={SAVE_CONTACTS} onPress={save} busy={busy} />
+
+      <View style={styles.group}>
+        <ThemedText type="smallBold">Settings</ThemedText>
+        <SaveStateLine state={switches.state} savedText={SWITCH_SAVED} />
+      </View>
 
       <View style={styles.group}>
         <ThemedText type="smallBold">Code of conduct each season</ThemedText>
@@ -478,13 +513,11 @@ export default function SafeguardingScreen() {
           <ThemedText type="small" style={styles.grow}>
             Ask every member to accept the code of conduct once a season
           </ThemedText>
-          <Switch
-            accessibilityLabel="Ask every member to accept the code of conduct once a season"
+          <SettingSwitch
+            label="Ask every member to accept the code of conduct once a season"
             value={conductEachSeason}
-            onValueChange={setConductEachSeason}
-            trackColor={{ true: theme.accent, false: theme.backgroundSelected }}
-            thumbColor={theme.text}
-            {...(Platform.OS === 'web' ? { activeThumbColor: theme.onAccent } : {})}
+            disabled={!loaded}
+            onValueChange={changeConductEachSeason}
           />
         </Card>
         <ThemedText type="small" themeColor="textSecondary">
@@ -502,13 +535,11 @@ export default function SafeguardingScreen() {
             Allow a verified parent or guardian to add a photo of their child’s injury, after they
             confirm their consent
           </ThemedText>
-          <Switch
-            accessibilityLabel="Allow photos of under 18s’ injuries"
+          <SettingSwitch
+            label="Allow photos of under 18s’ injuries"
             value={minorPhotos}
-            onValueChange={setMinorPhotos}
-            trackColor={{ true: theme.accent, false: theme.backgroundSelected }}
-            thumbColor={theme.text}
-            {...(Platform.OS === 'web' ? { activeThumbColor: theme.onAccent } : {})}
+            disabled={!loaded}
+            onValueChange={changeMinorPhotos}
           />
         </Card>
         <ThemedText type="small" themeColor="textSecondary">
@@ -523,13 +554,11 @@ export default function SafeguardingScreen() {
           <ThemedText type="small" style={styles.grow}>
             Only physios endorse clearances
           </ThemedText>
-          <Switch
-            accessibilityLabel="Only physios endorse clearances"
+          <SettingSwitch
+            label="Only physios endorse clearances"
             value={physioOnly}
-            onValueChange={setPhysioOnly}
-            trackColor={{ true: theme.accent, false: theme.backgroundSelected }}
-            thumbColor={theme.text}
-            {...(Platform.OS === 'web' ? { activeThumbColor: theme.onAccent } : {})}
+            disabled={!loaded}
+            onValueChange={(on) => changeInjuryRules({ physioOnly: on })}
           />
         </Card>
         <ThemedText type="small" themeColor="textSecondary">
@@ -544,7 +573,7 @@ export default function SafeguardingScreen() {
             { value: '12', label: '12 days (elite program)' },
           ]}
           selected={[concussionDays]}
-          onToggle={(value) => setConcussionDays(value)}
+          onToggle={(value) => changeInjuryRules({ concussionDays: value })}
         />
         <ThemedText type="small" themeColor="textSecondary">
           Netball Australia sets at least 21 days before a return after concussion for community
@@ -560,7 +589,9 @@ export default function SafeguardingScreen() {
             { value: 'chosen', label: 'Chosen committee members' },
           ]}
           selected={[injuryCommittee.chosen ? 'chosen' : 'whole']}
-          onToggle={(value) => setInjuryCommittee((c) => ({ ...c, chosen: value === 'chosen' }))}
+          onToggle={(value) =>
+            changeInjuryCommittee({ ...injuryCommittee, chosen: value === 'chosen' })
+          }
         />
         <ThemedText type="small" themeColor="textSecondary">
           The whole committee by default. Choose members to keep injuries to the few who need them,
@@ -578,20 +609,18 @@ export default function SafeguardingScreen() {
                   <ThemedText type="small" style={styles.grow}>
                     {m.title ? `${name}, ${m.title}` : name}
                   </ThemedText>
-                  <Switch
-                    accessibilityLabel={`${name} sees injuries`}
+                  <SettingSwitch
+                    label={`${name} sees injuries`}
                     value={injuryCommittee.memberIds.includes(m.id)}
+                    disabled={!loaded}
                     onValueChange={(on) =>
-                      setInjuryCommittee((c) => ({
-                        ...c,
+                      changeInjuryCommittee({
+                        ...injuryCommittee,
                         memberIds: on
-                          ? [...c.memberIds, m.id]
-                          : c.memberIds.filter((id) => id !== m.id),
-                      }))
+                          ? [...injuryCommittee.memberIds, m.id]
+                          : injuryCommittee.memberIds.filter((id) => id !== m.id),
+                      })
                     }
-                    trackColor={{ true: theme.accent, false: theme.backgroundSelected }}
-                    thumbColor={theme.text}
-                    {...(Platform.OS === 'web' ? { activeThumbColor: theme.onAccent } : {})}
                   />
                 </Card>
               );
@@ -605,8 +634,6 @@ export default function SafeguardingScreen() {
           </>
         ) : null}
       </View>
-      <ErrorText>{error}</ErrorText>
-      <Button title="Save" onPress={save} busy={busy} />
     </Screen>
   );
 }

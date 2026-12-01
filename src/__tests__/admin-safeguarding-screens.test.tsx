@@ -15,7 +15,8 @@ import { act, fireEvent, screen, within } from 'expo-router/testing-library';
 
 import AdministrationScreen from '@/app/administration';
 import ConductStatusScreen from '@/app/admin/conduct';
-import SafeguardingScreen from '@/app/admin/safeguarding';
+import SafeguardingScreen, { SAVE_CONTACTS, SWITCH_SAVED } from '@/app/admin/safeguarding';
+import { SAVES_AS_YOU_GO } from '@/lib/feature-settings';
 import { formatDateString } from '@/lib/injuries';
 import type { ConductStatus } from '@/lib/conduct';
 import { supabase } from '@/lib/supabase';
@@ -188,9 +189,24 @@ async function openSafeguarding(
 }
 
 async function saveSafeguarding() {
-  await fireEvent.press(screen.getByText('Save'));
+  await fireEvent.press(screen.getByText(SAVE_CONTACTS));
   await settle();
 }
+
+/** Flips a switch under Settings and waits for it to save. */
+async function flipAndSave(label: string, on: boolean) {
+  await flip(label, on);
+  await settle();
+}
+
+/** Picks a chip under Settings and waits for it to save. */
+async function pick(text: string) {
+  await fireEvent.press(screen.getByText(text));
+  await settle();
+}
+
+const switchDisabled = (label: string) => screen.getByLabelText(label).props.disabled === true;
+const settingSaves = () => rpcNames().filter((n) => n.startsWith('admin_set_'));
 
 /** The names a picker offers when searched for "Sample". */
 async function offered(picker: string) {
@@ -421,7 +437,7 @@ describe('Safeguarding settings', () => {
     expect(within(fieldGroup('Child Safety Officer')).getByText('+ Sample coach')).toBeTruthy();
   });
 
-  it('saves every setting in order, then goes back', async () => {
+  it('saves the people, contacts and policies with Save, then goes back', async () => {
     await openSafeguarding();
     // Swap the contacts round and change the rest.
     await fireEvent.press(screen.getByText('Sample committee  ✕'));
@@ -433,10 +449,8 @@ describe('Safeguarding settings', () => {
     await type('Privacy policy (link)', 'https://club.example/privacy-2');
     await type('Code of conduct (link)', 'https://club.example/conduct-2');
     await type('Policy version', '2026-2');
-    await flip('Ask every member to accept the code of conduct once a season', false);
-    await flip('Allow photos of under 18s’ injuries', true);
-    await flip('Only physios endorse clearances', true);
-    await fireEvent.press(screen.getByText('12 days (elite program)'));
+    // Typing saves nothing until Save.
+    expect(settingSaves()).toEqual([]);
     await saveSafeguarding();
 
     expect(callsTo('admin_set_safeguarding_contacts')).toEqual([
@@ -449,7 +463,6 @@ describe('Safeguarding settings', () => {
         p_policy_url: 'https://club.example/child-safe',
       },
     ]);
-    expect(callsTo('admin_set_minor_injury_photos')).toEqual([{ p_allowed: true }]);
     expect(callsTo('admin_set_policies')).toEqual([
       {
         p_privacy_policy_url: 'https://club.example/privacy-2',
@@ -457,19 +470,78 @@ describe('Safeguarding settings', () => {
         p_policy_version: '2026-2',
       },
     ]);
+    // The switches and choices aren't Save's: they saved when they changed.
+    expect(settingSaves()).toEqual(['admin_set_safeguarding_contacts', 'admin_set_policies']);
+    expect(screen).toHavePathname('/administration');
+  });
+
+  it('saves each switch and choice the moment it changes, in order, and says so', async () => {
+    await openSafeguarding();
+    expect(screen.getByText(SAVES_AS_YOU_GO)).toBeTruthy();
+    await flipAndSave('Ask every member to accept the code of conduct once a season', false);
     expect(callsTo('admin_set_conduct_each_season')).toEqual([{ p_on: false }]);
+    expect(screen.getByText(SWITCH_SAVED)).toBeTruthy();
+    await flipAndSave('Allow photos of under 18s’ injuries', true);
+    await flipAndSave('Only physios endorse clearances', true);
+    await pick('12 days (elite program)');
+    expect(callsTo('admin_set_minor_injury_photos')).toEqual([{ p_allowed: true }]);
+    // Both injury rules go each time, as the database takes them together.
     expect(callsTo('admin_set_injury_rules')).toEqual([
+      { p_physio_only_endorsement: true, p_concussion_min_days: 21 },
       { p_physio_only_endorsement: true, p_concussion_min_days: 12 },
     ]);
-    const saves = rpcNames().filter((n) => n.startsWith('admin_set_'));
-    expect(saves).toEqual([
-      'admin_set_safeguarding_contacts',
-      'admin_set_minor_injury_photos',
-      'admin_set_policies',
+    expect(settingSaves()).toEqual([
       'admin_set_conduct_each_season',
+      'admin_set_minor_injury_photos',
+      'admin_set_injury_rules',
       'admin_set_injury_rules',
     ]);
-    expect(screen).toHavePathname('/administration');
+    // Nothing else was saved, and the page stays open.
+    expect(callsTo('admin_set_safeguarding_contacts')).toEqual([]);
+    expect(screen).toHavePathname('/admin/safeguarding');
+  });
+
+  it('saves quick changes one after another, ending as the admin left them', async () => {
+    await openSafeguarding();
+    await flip('Allow photos of under 18s’ injuries', true);
+    await flip('Allow photos of under 18s’ injuries', false);
+    await settle();
+    expect(callsTo('admin_set_minor_injury_photos')).toEqual([{ p_allowed: true }, { p_allowed: false }]);
+    expect(isOn('Allow photos of under 18s’ injuries')).toBe(false);
+  });
+
+  it.each([
+    ['admin_set_conduct_each_season', 'Ask every member to accept the code of conduct once a season', false, true],
+    ['admin_set_minor_injury_photos', 'Allow photos of under 18s’ injuries', true, false],
+    ['admin_set_injury_rules', 'Only physios endorse clearances', true, false],
+  ] as const)('a refused %s puts the switch back and says why', async (name, label, on, before) => {
+    await openSafeguarding({}, { [name]: 'Refused for this test' });
+    await flipAndSave(label, on);
+    expect(callsTo(name)).toHaveLength(1);
+    expect(isOn(label)).toBe(before);
+    expect(screen.getByText('Refused for this test')).toBeTruthy();
+    expect(screen.queryByText(SWITCH_SAVED)).toBeNull();
+    expect(screen).toHavePathname('/admin/safeguarding');
+  });
+
+  it('can’t change a switch until the settings have loaded', async () => {
+    await openScreen('admin', { administration: Placeholder, 'admin/safeguarding': SafeguardingScreen }, '/administration', {}, {
+      rpcs: { injury_rules: { physio_only_endorsement: false, concussion_min_days: 21 } },
+    });
+    const answer = rpc().getMockImplementation()!;
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    rpc().mockImplementation((name: string, args: unknown) =>
+      name === 'safeguarding_photo_setting' ? gate.then(() => answer(name, args)) : answer(name, args),
+    );
+    await act(() => router.push('/admin/safeguarding'));
+    await settle();
+    expect(switchDisabled('Only physios endorse clearances')).toBe(true);
+    await flipAndSave('Only physios endorse clearances', true);
+    expect(callsTo('admin_set_injury_rules')).toEqual([]);
+    await act(async () => release());
+    await settle();
+    expect(switchDisabled('Only physios endorse clearances')).toBe(false);
   });
 
   it('starts from the saved injury clearance rules', async () => {
@@ -482,20 +554,25 @@ describe('Safeguarding settings', () => {
     await openSafeguarding({ injury_rules: null });
     expect(isOn('Only physios endorse clearances')).toBe(false);
     expect(isSelected('21 days')).toBe(true);
-    await saveSafeguarding();
+    // Picking the same choice again saves nothing; another saves at once.
+    await pick('21 days');
+    expect(callsTo('admin_set_injury_rules')).toEqual([]);
+    await pick('12 days (elite program)');
     expect(callsTo('admin_set_injury_rules')).toEqual([
-      { p_physio_only_endorsement: false, p_concussion_min_days: 21 },
+      { p_physio_only_endorsement: false, p_concussion_min_days: 12 },
     ]);
   });
 
-  it('stops at a refused injury rule, before the WWC Registration Officer', async () => {
+  it('puts a refused concussion choice back, and Save still saves the rest', async () => {
     await openSafeguarding({}, { admin_set_injury_rules: 'Choose 21 days, or 12 for an elite program' });
+    await pick('12 days (elite program)');
+    expect(screen.getByText('Choose 21 days, or 12 for an elite program')).toBeTruthy();
+    expect(isSelected('21 days')).toBe(true);
     await fireEvent.press(within(fieldGroup('WWC Registration Officer')).getByText('Sample admin  ✕'));
     await pickPerson('WWC Registration Officer', 'committee', 'Sample committee');
     await saveSafeguarding();
-    expect(screen.getByText('Choose 21 days, or 12 for an elite program')).toBeTruthy();
-    expect(callsTo('admin_set_wwc_officers')).toEqual([]);
-    expect(screen).toHavePathname('/admin/safeguarding');
+    expect(callsTo('admin_set_wwc_officers')).toEqual([{ p_profile_ids: ['committee'] }]);
+    expect(screen).toHavePathname('/administration');
   });
 
   it('can leave a contact unnamed', async () => {
@@ -535,14 +612,14 @@ describe('Safeguarding settings', () => {
         ? new Promise((resolve) => held.push(() => resolve(answer(name, args))))
         : answer(name, args),
     );
-    const saving = await pressWithoutWaiting(screen.getByText('Save'));
+    const saving = await pressWithoutWaiting(screen.getByText(SAVE_CONTACTS));
     await settle();
     expect(callsTo('admin_set_wwc_officers')).toHaveLength(1);
-    expect(screen.queryByText('Save')).toBeNull();
+    expect(screen.queryByText(SAVE_CONTACTS)).toBeNull();
     await act(async () => held.shift()!());
     await settle();
     expect(callsTo('admin_set_committee_checks_from')).toHaveLength(1);
-    expect(screen.queryByText('Save')).toBeNull();
+    expect(screen.queryByText(SAVE_CONTACTS)).toBeNull();
     await act(async () => {
       held.shift()!();
       await saving.done;
@@ -590,13 +667,7 @@ describe('Safeguarding settings', () => {
 
   it.each([
     ['admin_set_safeguarding_contacts', 'Choose two different people, so a concern about one of them can go to the other', []],
-    ['admin_set_minor_injury_photos', 'Photos refused', ['admin_set_safeguarding_contacts']],
-    ['admin_set_policies', 'Links must start with https://', ['admin_set_safeguarding_contacts', 'admin_set_minor_injury_photos']],
-    [
-      'admin_set_conduct_each_season',
-      'Conduct refused',
-      ['admin_set_safeguarding_contacts', 'admin_set_minor_injury_photos', 'admin_set_policies'],
-    ],
+    ['admin_set_policies', 'Links must start with https://', ['admin_set_safeguarding_contacts']],
   ])('stops at a refused %s, shows why and stays on the screen', async (name, message, before) => {
     await openSafeguarding({ committee_checks_from: '2026-12-01' }, { [name]: message });
     await fireEvent.press(within(fieldGroup('WWC Registration Officer')).getByText('Sample admin  ✕'));
@@ -743,28 +814,29 @@ describe('Injuries are seen by', () => {
     expect(screen.queryByLabelText(sees('Sample coach'))).toBeNull();
   });
 
-  it('warns while nobody is chosen, and saves the members ticked after the injury rules', async () => {
+  it('warns while nobody is chosen, and saves each change to who’s chosen at once', async () => {
     await openSafeguarding();
-    await fireEvent.press(screen.getByText('Chosen committee members'));
+    await pick('Chosen committee members');
     expect(screen.getByText(/With nobody chosen, no committee member sees injuries and only admins accept/)).toBeTruthy();
-    await flip(sees('Sample committee'), true);
-    await flip(sees('Sample expiring'), true);
-    await flip(sees('Sample expiring'), false);
+    await flipAndSave(sees('Sample committee'), true);
+    await flipAndSave(sees('Sample expiring'), true);
+    await flipAndSave(sees('Sample expiring'), false);
     expect(screen.queryByText(/With nobody chosen/)).toBeNull();
-    await fireEvent.press(within(fieldGroup('WWC Registration Officer')).getByText('Sample admin  ✕'));
-    await pickPerson('WWC Registration Officer', 'committee', 'Sample committee');
+    expect(callsTo('admin_set_injury_committee')).toEqual([
+      { p_chosen: true, p_member_ids: [] },
+      { p_chosen: true, p_member_ids: ['committee'] },
+      { p_chosen: true, p_member_ids: ['committee', 'expiring'] },
+      { p_chosen: true, p_member_ids: ['committee'] },
+    ]);
+    // Save doesn't send it again.
     await saveSafeguarding();
-    expect(callsTo('admin_set_injury_committee')).toEqual([{ p_chosen: true, p_member_ids: ['committee'] }]);
-    const saves = rpcNames().filter((n) => n.startsWith('admin_set_'));
-    expect(saves.indexOf('admin_set_injury_committee')).toBe(saves.indexOf('admin_set_injury_rules') + 1);
-    expect(saves.at(-1)).toBe('admin_set_wwc_officers');
+    expect(callsTo('admin_set_injury_committee')).toHaveLength(4);
     expect(screen).toHavePathname('/administration');
   });
 
-  it('can save chosen members with nobody ticked', async () => {
+  it('saves chosen members with nobody ticked as soon as it’s chosen', async () => {
     await openSafeguarding();
-    await fireEvent.press(screen.getByText('Chosen committee members'));
-    await saveSafeguarding();
+    await pick('Chosen committee members');
     expect(callsTo('admin_set_injury_committee')).toEqual([{ p_chosen: true, p_member_ids: [] }]);
   });
 
@@ -781,46 +853,35 @@ describe('Injuries are seen by', () => {
     expect(screen.getByText(/With nobody chosen/)).toBeTruthy();
   });
 
-  it('saves nothing when the same members end up ticked', async () => {
-    await openSafeguarding({ admin_injury_committee: { chosen: true, member_ids: ['committee', 'expiring'] } });
-    await flip(sees('Sample committee'), false);
-    await flip(sees('Sample committee'), true);
-    await saveSafeguarding();
+  it('saves nothing when the whole committee is picked again', async () => {
+    await openSafeguarding();
+    await pick('Whole committee');
     expect(callsTo('admin_set_injury_committee')).toEqual([]);
   });
 
-  it('saves a different set of the same size', async () => {
+  it('saves a different member at once', async () => {
     await openSafeguarding({ admin_injury_committee: { chosen: true, member_ids: ['committee'] } });
-    await flip(sees('Sample committee'), false);
-    await flip(sees('Sample expiring'), true);
-    await saveSafeguarding();
-    expect(callsTo('admin_set_injury_committee')).toEqual([{ p_chosen: true, p_member_ids: ['expiring'] }]);
+    await flipAndSave(sees('Sample committee'), false);
+    await flipAndSave(sees('Sample expiring'), true);
+    expect(callsTo('admin_set_injury_committee')).toEqual([
+      { p_chosen: true, p_member_ids: [] },
+      { p_chosen: true, p_member_ids: ['expiring'] },
+    ]);
   });
 
   it('keeps the list when switching back to the whole committee', async () => {
     await openSafeguarding({ admin_injury_committee: { chosen: true, member_ids: ['committee'] } });
-    await fireEvent.press(screen.getByText('Whole committee'));
+    await pick('Whole committee');
     expect(screen.queryByLabelText(sees('Sample committee'))).toBeNull();
-    await saveSafeguarding();
     expect(callsTo('admin_set_injury_committee')).toEqual([{ p_chosen: false, p_member_ids: ['committee'] }]);
   });
 
-  it('stops at a refusal, before the WWC Registration Officer', async () => {
+  it('puts a refused choice back and says why', async () => {
     await openSafeguarding({}, { admin_set_injury_committee: 'Only approved committee members can be chosen to see injuries' });
-    await fireEvent.press(screen.getByText('Chosen committee members'));
-    await fireEvent.press(within(fieldGroup('WWC Registration Officer')).getByText('Sample admin  ✕'));
-    await pickPerson('WWC Registration Officer', 'committee', 'Sample committee');
-    await saveSafeguarding();
+    await pick('Chosen committee members');
     expect(screen.getByText('Only approved committee members can be chosen to see injuries')).toBeTruthy();
-    expect(callsTo('admin_set_wwc_officers')).toEqual([]);
+    expect(isSelected('Whole committee')).toBe(true);
     expect(screen).toHavePathname('/admin/safeguarding');
-  });
-
-  it('isn’t saved when an injury rule is refused', async () => {
-    await openSafeguarding({}, { admin_set_injury_rules: 'Choose 21 days, or 12 for an elite program' });
-    await fireEvent.press(screen.getByText('Chosen committee members'));
-    await saveSafeguarding();
-    expect(callsTo('admin_set_injury_committee')).toEqual([]);
   });
 });
 

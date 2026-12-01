@@ -5135,9 +5135,9 @@ addresses, so keep them somewhere only the committee can reach.
 
 ### Club settings
 
-The club's settings are on four pages in **Club > Club setup**. Club brand, Club options and
-Record keeping each have their own **Save**; Club features saves each switch as soon as you change
-it:
+The club's settings are on four pages in **Club > Club setup**. Club brand and Record keeping
+each have their own **Save**; Club features and Club options save each change as soon as you make
+it, and the line at the top of the page says **Saving…** and then **Saved**:
 
 - [Club brand](#club-brand): the club's name, logo and colours.
 - [Club features](#club-features): which features are on, who sees each one, and the training
@@ -5148,7 +5148,8 @@ it:
 
 Saving one page leaves the others exactly as they were. Members see the changes the next time
 they open the app. Club brand, Club features, Club options and Chat groups save only once the page has
-read the club's latest settings (Club features' switches can't be changed until then). If they
+read the club's latest settings (Club features' and Club options' switches can't be changed until
+then). If they
 can't be read (no signal, say), the page says so and won't save, so a save can never put the club's name, colours or logo back to the built-in look by
 mistake: check your connection, go back and open the page again.
 
@@ -5240,7 +5241,8 @@ the club refuses a change, the line says why and the switch goes back to how it 
   **1.5 or more** (the default, Gabbett 2016's "danger zone"), **above 1.3** (above the 0.8 to 1.3
   "sweet spot") or **Off**, and whether to flag **Hours over age (under 18s)** (on to start,
   Jayanthi et al. 2015). Only values from published studies are offered, and **Sources** links
-  them. These have their own button: tap **Save training load flags**.
+  them. Like the rest of the page, each choice saves as you make it, and **Training load flags
+  saved.** shows under them.
 - **Policy and conflict registers**: off unless you turn it on. It adds **Registers** to the **Club**
   tab for the committee and admins, policy review to-dos for policy owners, and a to-do each
   season for the committee and coaches to declare conflicts of interest (see [Policy and conflict
@@ -5281,7 +5283,9 @@ the club refuses a change, the line says why and the switch goes back to how it 
   Brisbane, Sydney, Melbourne or Hobart. Daylight saving is handled for you. The line under the
   list shows the city chosen and today's date there.
 
-Tap **Save club options**.
+Each setting saves the moment you change it: there's no Save button. The line at the top of the
+page says **Saving…** and then **Saved**. If the app can't save a change (no signal, say, or
+**Admins can also be athletes** while someone is both), it puts the setting back and says why.
 
 <img src="user-guide/club-settings-squads.png" width="210" alt="Club options: switching squads off">
 <img src="user-guide/club-settings-physios.png" width="210" alt="Club options: physios get club messages">
@@ -5702,7 +5706,12 @@ take them off, and "2 of 5" beside the heading. Everyone named must be an approv
 Children Check (or an exemption that applies). A guest with a current check can be named, such as
 an independent Child Safety Officer from outside the club (see [Guests](#guests)). Nobody can be both a Child Safety Officer and a Complaints Manager, so a concern about
 one person can always go to another; someone already in one post isn't offered for the other. You
-can't name yourself unless someone else is named too. Changes are saved when you tap **Save**.
+can't name yourself unless someone else is named too. The people in the posts, the checks dates,
+the governing body and the club's policy links are saved together when you tap **Save people,
+contacts and policies**. The switches and choices under **Settings**, below that button (**Code of
+conduct each season**, **Photos of under 18s' injuries**, **Injury clearances** and **Injuries are
+seen by**), save the moment you change them, with **Saving…** then **Saved.** above them; if one
+can't be saved, it goes back and the screen says why.
 The Child Safety Officer is also the club's welfare contact for athletes. Athletes
 who'd like to talk to someone are pointed to the check-in's **Something worrying you? Tell the club safely**,
 which reaches them as a concern, and they see every athlete's wellbeing flags. The app has no
