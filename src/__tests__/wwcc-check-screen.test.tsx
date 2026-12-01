@@ -212,10 +212,19 @@ describe('a new member with no card', () => {
     await typeInto('Name on the card', 'Sam A Coach');
     await press('Next');
 
-    step(3, 'Register it with the club');
-    expect(screen.getByText(/does child-related work for Sample Club, with\s+Register card holders/)).toBeTruthy();
+    step(3, 'Register them with the Screening Unit');
+    // The Screening Unit is who they're registered with; the club or its association does it.
+    expect(
+      screen.getByText(
+        /the state government department that\s+issues the checks, that .* does child-related work connected with Sample Club\./,
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText(/signed in as the club or as its association: either is fine/)).toBeTruthy();
+    expect(
+      screen.getByText(/registering them with the Screening Unit, not with the club or the\s+association/),
+    ).toBeTruthy();
     await press('Next');
-    expect(screen.getByText('Choose whether the card is registered with the club.')).toBeTruthy();
+    expect(screen.getByText('Choose whether they’re registered with the Screening Unit.')).toBeTruthy();
     await press('Not yet');
     await press('Next');
 
@@ -250,7 +259,7 @@ describe('a new member with no card', () => {
       ],
     ]);
     const done = screen.getByText(
-      'Check recorded. Still to do: register the card with Sample Club. It stays on your to-do list until then.',
+      'Check recorded. Still to do: register them with the Screening Unit, under Sample Club or its association. It stays on your to-do list until then.',
     );
     expect(toneOf(done)).toBe('attention');
     expect(screen.queryByText(/^Step /)).toBeNull();
@@ -271,7 +280,7 @@ describe('a new member with no card', () => {
     await openCheck(NO_CARD);
     await toConfirm();
     await press('Back');
-    step(3, 'Register it with the club');
+    step(3, 'Register them with the Screening Unit');
     await press('Back');
     step(2, 'Check it');
     await typeInto('Name on the card', 'Sam Coach');
@@ -548,7 +557,7 @@ describe('opened from a Screening Unit letter', () => {
     await typeInto('Expires', '01/10/2029');
     await press('Next');
     await press('Next');
-    step(3, 'Register it with the club');
+    step(3, 'Register them with the Screening Unit');
   });
 
   it('ignores a way of checking that doesn’t exist', async () => {
@@ -582,7 +591,7 @@ describe('from a member’s page', () => {
   it('the button opens the steps, and the page shows the check when they’re done', async () => {
     await openMember(COACH);
     await fireEvent.press(screen.getByRole('tab', { name: 'Checks' }));
-    expect(screen.getByText('Check not validated. Card not registered with the club.')).toBeTruthy();
+    expect(screen.getByText('Check not validated. Not registered with the Screening Unit.')).toBeTruthy();
     await press('Check their card again');
     expect(screen).toHavePathname('/admin/wwcc-check');
     step(1, 'The card');
@@ -597,7 +606,7 @@ describe('from a member’s page', () => {
     expect(
       screen.getByText(new RegExp(`^Card sighted on ${localDay(new Date().toISOString())} by Sample admin\\.`)),
     ).toBeTruthy();
-    expect(screen.queryByText('Check not validated. Card not registered with the club.')).toBeNull();
+    expect(screen.queryByText('Check not validated. Not registered with the Screening Unit.')).toBeNull();
 
     // Saving the page afterwards sends the new card, not the one it first loaded.
     (supabase.rpc as jest.Mock).mockClear();
@@ -626,6 +635,6 @@ describe('from a member’s page', () => {
     await press('Save the card, check it later');
     await press('Done');
     expect(screen.getByText('7654321B')).toBeTruthy();
-    expect(screen.getByText('Check not validated. Card not registered with the club.')).toBeTruthy();
+    expect(screen.getByText('Check not validated. Not registered with the Screening Unit.')).toBeTruthy();
   });
 });

@@ -241,7 +241,7 @@ describe('the tab an issue is sorted out on', () => {
 
   it('a card not validated or not registered is on Checks', () => {
     const issues = issuesOf({ role: 'coach', wwcc_number: '1', wwcc_expires_on: '2029-01-01' });
-    expect(issues).toEqual(['Check not validated', 'Card not registered with the club']);
+    expect(issues).toEqual(['Check not validated', 'Not registered with the Screening Unit']);
     expect(issues.map(issueTab)).toEqual(['checks', 'checks']);
   });
 
@@ -306,7 +306,7 @@ describe('what Overview lists as needing attention', () => {
     expect(attention({ role: 'coach', wwcc_number: '1', wwcc_expires_on: '2026-11-01' })).toEqual([
       { text: 'Working With Children Check expires 01/11/2026', tab: 'checks' },
       { text: 'Check not validated', tab: 'checks' },
-      { text: 'Card not registered with the club', tab: 'checks' },
+      { text: 'Not registered with the Screening Unit', tab: 'checks' },
     ]);
   });
 

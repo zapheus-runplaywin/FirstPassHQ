@@ -3790,7 +3790,7 @@ locked out because no verified parent or guardian is linked, Working With Childr
 governing body, no WWC Registration Officer, Child Safety Officer or Complaints Manager, and a
 clearance nobody can endorse. Every card problem shares one to-do, **Sort out Working With Children
 Checks**, which counts each person once and says underneath how many are missing or expired,
-expiring within 60 days, waiting to be validated and waiting to be registered with the club. It
+expiring within 60 days, waiting to be validated and waiting to be registered with the Screening Unit. It
 is marked like an overdue to-do: red (**Missing**) and at the top of the list when anyone's check
 is missing or expired, otherwise amber (**Expiring**, **Validate** or **Register**). Your own
 check is left out of it, and of the cards sent in and check applications to confirm: only another
@@ -3953,7 +3953,7 @@ confirmed, lapsed or stopped by a notice (a visitor or national event exemption 
 shows once it has ended; a temporary helper shows only between their first and last day), someone who is stood down, an athlete under 18 locked out
 because no verified parent or guardian is linked ("Locked: no verified parent or guardian
 linked"), an athlete with no date of birth, an athlete about to turn 18, a card never validated or
-validated over a year ago, or a card not registered with the club. They also show "Needs checking" in the main list. Open someone to fix it: **Needs
+validated over a year ago, or a card holder not registered with the Screening Unit. They also show "Needs checking" in the main list. Open someone to fix it: **Needs
 attention** on their page lists the same reasons, and each opens the tab where it's sorted out.
 Once saved, they drop off the list.
 
@@ -4194,12 +4194,15 @@ sent in**. Your to-dos about checks open the member's page at that button.
    **Screening Unit letter** (the club has the Unit's letter saying their card was issued). **Open
    the Screening Unit's online services** opens its website. Enter the **Name on the card** as the
    card or the website shows it, even if the app has a different name for them.
-3. **Register it with the club.** Tell the Screening Unit that they do child-related work for your
-   club, with Register card holders on its website, so the Unit can tell the club if their card
-   stops counting. A renewed card is registered again. Choose **Registered**, or **Not yet** to
-   record the check now; registering the card then stays on your to-do list.
+3. **Register them with the Screening Unit.** Tell the Working with Children Screening Unit, the
+   state government department that issues the checks, that they do child-related work connected
+   with your club. Use Register card holders on its website, signed in as the club or as its
+   association: either is fine. You're registering them with the Screening Unit, not with the club
+   or the association, and the Unit then says if their card stops counting. A renewed card is
+   registered again. Choose **Registered**, or **Not yet** to record the check now; registering
+   them then stays on your to-do list.
 4. **Confirm.** The screen reads back the card number, expiry, name on the card, how you checked
-   and whether it's registered. Tap **Record check**. Nothing is saved until you do, so **Back**
+   and whether they're registered with the Screening Unit. Tap **Record check**. Nothing is saved until you do, so **Back**
    or leaving the screen changes nothing.
 
 Recording saves the card and your check together, with your name and the date, and the member's
@@ -4259,8 +4262,8 @@ club** or **Other**) and tap **Don't approve**. They see the reason and can requ
 <img src="user-guide/member-wwcc-admin.png" width="210" alt="An admin who needs a Working With Children Check, with the Exempt choice">
 <img src="user-guide/wwcc-check-card.png" width="210" alt="Step 1 of 4, The card: the card number and the date it expires">
 <img src="user-guide/wwcc-check-how.png" width="210" alt="Step 2 of 4, Check it: Checked online, Card sighted or Screening Unit letter, each saying what it means, then the name on the card">
-<img src="user-guide/wwcc-check-register.png" width="210" alt="Step 3 of 4, Register it with the club: Registered, or Not yet">
-<img src="user-guide/wwcc-check-confirm.png" width="210" alt="Step 4 of 4, Confirm: the card, how it was checked and whether it is registered, then Record check">
+<img src="user-guide/wwcc-check-register.png" width="210" alt="Step 3 of 4, Register them with the Screening Unit, under the club or its association: Registered, or Not yet">
+<img src="user-guide/wwcc-check-confirm.png" width="210" alt="Step 4 of 4, Confirm: the card, how it was checked and whether they are registered with the Screening Unit, then Record check">
 <img src="user-guide/member-wwcc-sent.png" width="210" alt="A card a paused coach sent in, which doesn't count until it's checked, with Check the card they sent in">
 <img src="user-guide/wwcc-check-sent.png" width="210" alt="Step 1 for a card a member sent in: their card as they sent it, with Something's wrong: send it back">
 <img src="user-guide/member-volunteer-exempt.png" width="210" alt="A manager recorded as a parent volunteer, waiting to accept the declaration">
@@ -4915,9 +4918,9 @@ name, the date it was made and page numbers, and anything that needs attention i
 - **Working With Children Checks**: printed across the page, with the WWC Registration Officer
   at the top. Every approved coach, manager, physio, statistician, temporary helper (while helping), committee member and admin with their name on the
   card, date of birth, roles, squads and teams, card number, expiry date, when and how the card was
-  last validated and by whom, when it was registered with the club, and status. Checks that
+  last validated and by whom, when they were registered with the Screening Unit, and status. Checks that
   are missing, have no expiry date, have expired, expire within 60 days, were never validated or
-  were validated over a year ago, or aren't registered with the club are listed first under
+  were validated over a year ago, or whose holders aren't registered with the Screening Unit are listed first under
   **Needs attention**, then the rest under **Current**. Committee members, admins and statisticians exempted with a reason are listed next, under **Exempted with a reason**, with the reason, who
   exempted them and when. **Exempt from a check** lists every exemption of an approved member, and every ended one,
 current ones first, with the child, or the event, organiser and dates, who recorded it, when the declaration was accepted and where
@@ -6476,9 +6479,9 @@ to-do list, only on the other admins'.
   club's checks dates and never count as cleared; and the person, the admins' to-do list and the
   Working With Children Checks report all show the check as missing. A new admin and a temporary
   helper still need their check or exemption before they're approved. An admin validates the card, online or by
-  sighting it, at least once a year and whenever it's renewed, and registers it with the club
-  through the Screening Unit, so the club hears if the card's status changes. The app walks the
-  admin through it in four steps (the card, checking it, registering it, confirm), each saying
+  sighting it, at least once a year and whenever it's renewed, and registers the holder with
+  the Screening Unit (the state government department), under the club or its association, so whoever registered them hears if the card's status changes. The app walks the
+  admin through it in four steps (the card, checking it, registering them, confirm), each saying
   what is needed, and records nothing until the last one (see [Checking a
   card](#checking-a-card)).
 - **Applied, and waiting for the card.** In WA someone who has applied for a check, new or a
@@ -6753,7 +6756,7 @@ to-do list, only on the other admins'.
   first), missing or expiring checks (missing or
   expired checks in red at the top, checks to validate, register or renew in amber), volunteer
   exemptions ending, declarations not yet accepted (counted with missing checks), cards members sent
-  in to check, cards to validate or register with the club, notices to report to the governing body, no WWC Registration Officer,
+  in to check, cards to validate or holders to register with the Screening Unit, notices to report to the governing body, no WWC Registration Officer,
   no cleared Child Safety Officer or Complaints Manager, athletes with no date of birth, athletes under 18 locked out with no verified parent or guardian, athletes turning 18 in the
   next 30 days, and old records kept
   forever while **Remove old records** is off.

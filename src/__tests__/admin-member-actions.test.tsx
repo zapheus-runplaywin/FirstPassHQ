@@ -1213,8 +1213,8 @@ describe('a coach’s card on their page', () => {
 
   it('says what is still to do about it, and opens the steps to check it', async () => {
     await openMember(p('coach'), { people: [p('admin')] });
-    expect(screen.getByText('Check not validated. Card not registered with the club.')).toBeTruthy();
-    expect(toneOf(screen.getByText('Check not validated. Card not registered with the club.'))).toBe('attention');
+    expect(screen.getByText('Check not validated. Not registered with the Screening Unit.')).toBeTruthy();
+    expect(toneOf(screen.getByText('Check not validated. Not registered with the Screening Unit.'))).toBe('attention');
     // Nothing about the check is typed on the page.
     expect(screen.queryByText('Name on the card')).toBeNull();
     expect(screen.queryByText('Record validation')).toBeNull();
@@ -1253,7 +1253,7 @@ describe('a coach’s card on their page', () => {
     );
     expect(
       screen.getByText(
-        `Checked online on ${localDay('2026-06-01T00:00:00Z')} by Other Admin. Name on card: Sam Coach. Registered with Sample Club on ${localDay('2026-06-02T00:00:00Z')}.`,
+        `Checked online on ${localDay('2026-06-01T00:00:00Z')} by Other Admin. Name on card: Sam Coach. Registered with the Screening Unit on ${localDay('2026-06-02T00:00:00Z')}.`,
       ),
     ).toBeTruthy();
     expect(screen.queryByText(/Check not validated/)).toBeNull();

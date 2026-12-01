@@ -215,11 +215,11 @@ describe('wwccRecordIssues', () => {
   it('lists a card never validated or registered', () => {
     expect(wwccRecordIssues({ wwcc_validated_at: null, wwcc_unit_linked_at: null })).toEqual([
       'Check not validated',
-      'Card not registered with the club',
+      'Not registered with the Screening Unit',
     ]);
     expect(wwccRecordIssues({})).toEqual([
       'Check not validated',
-      'Card not registered with the club',
+      'Not registered with the Screening Unit',
     ]);
   });
 
@@ -714,7 +714,7 @@ describe('safetyIssues', () => {
     ).toEqual([
       'Working With Children Check expires 01/11/2026',
       'Check not validated',
-      'Card not registered with the club',
+      'Not registered with the Screening Unit',
     ]);
   });
 

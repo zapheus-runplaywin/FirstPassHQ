@@ -72,7 +72,7 @@ test('an admin changes a role on one tab, looks at another, and saves both from 
   await expect(page.getByText('Choose how you checked the card.')).toBeVisible();
   await page.getByRole('radio', { name: /^Card sighted/ }).click();
   await next.click();
-  // Step 3: registered with the club or not.
+  // Step 3: registered with the Screening Unit or not.
   await expect(page.getByText('Step 3 of 4', { exact: true })).toBeVisible();
   await page.getByRole('radio', { name: /^Registered/ }).click();
   await next.click();

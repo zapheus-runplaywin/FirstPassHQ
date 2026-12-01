@@ -58,7 +58,7 @@ describe('the steps', () => {
     expect(CHECK_STEPS.map((s) => checkStepTitles[s])).toEqual([
       'The card',
       'Check it',
-      'Register it with the club',
+      'Register them with the Screening Unit',
       'Confirm',
     ]);
   });

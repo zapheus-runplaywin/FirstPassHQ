@@ -37,7 +37,7 @@ export type CheckStep = (typeof CHECK_STEPS)[number];
 export const checkStepTitles: Record<CheckStep, string> = {
   card: 'The card',
   check: 'Check it',
-  register: 'Register it with the club',
+  register: 'Register them with the Screening Unit',
   confirm: 'Confirm',
 };
 
@@ -70,7 +70,7 @@ export const checkButtonTitles: Record<CheckStart, string> = {
 /**
  * Whether the member's card needs an admin now, so the button is the main
  * one on the page: a card sent in, no current card, or a current card never
- * checked, checked over a year ago or not registered with the club.
+ * checked, checked over a year ago or not registered with the Screening Unit.
  */
 export function checkNeeded(
   member: CardFields & Pick<Profile, 'wwcc_validated_at' | 'wwcc_unit_linked_at'>,

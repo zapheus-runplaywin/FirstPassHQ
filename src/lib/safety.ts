@@ -116,8 +116,8 @@ export function applicationStatus(application: ApplicationState): {
 
 /**
  * What still needs doing for a current card: validating it (never, or more
- * than a year ago) and registering it with the club, so the Screening Unit
- * tells the club if its status changes. Same
+ * than a year ago) and registering the card holder with the Screening Unit (under the
+ * club or its association), so the Unit tells them if its status changes. Same
  * rules as `public.admin_safety_todos` in the database.
  */
 export function wwccRecordIssues(
@@ -128,7 +128,7 @@ export function wwccRecordIssues(
   yearAgo.setFullYear(yearAgo.getFullYear() - 1);
   if (!member.wwcc_validated_at) issues.push('Check not validated');
   else if (new Date(member.wwcc_validated_at) < yearAgo) issues.push('Check validated over a year ago');
-  if (!member.wwcc_unit_linked_at) issues.push('Card not registered with the club');
+  if (!member.wwcc_unit_linked_at) issues.push('Not registered with the Screening Unit');
   return issues;
 }
 

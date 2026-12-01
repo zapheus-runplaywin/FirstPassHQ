@@ -7,7 +7,6 @@ import { ThemedText } from '@/components/themed-text';
 import { Button, Card } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { formatDate } from '@/lib/age';
-import { useClub } from '@/lib/club';
 import { localDay } from '@/lib/reports';
 import { wwccRecordIssues, wwccStatus, wwccValidationLabels } from '@/lib/safety';
 import { supabase } from '@/lib/supabase';
@@ -16,7 +15,7 @@ import { checkButtonTitles, checkNeeded, checkStart } from '@/lib/wwcc-check';
 
 /**
  * How a member's recorded card was last checked: how, when and by whom, the
- * name on it and whether it's registered with the club, then what is still
+ * name on it and whether they're registered with the Screening Unit, then what is still
  * to do about it (never checked, checked over a year ago, not registered).
  */
 export function WwccCheckRecord({
@@ -27,7 +26,6 @@ export function WwccCheckRecord({
   /** Who checked the card last, by their member id. */
   validatorName: (id: string) => string;
 }) {
-  const club = useClub();
   const issues = wwccRecordIssues(member);
   return (
     <>
@@ -38,7 +36,7 @@ export function WwccCheckRecord({
           {member.wwcc_validated_by ? validatorName(member.wwcc_validated_by) : 'a former admin'}
           {member.wwcc_card_name ? `. Name on card: ${member.wwcc_card_name}` : ''}.
           {member.wwcc_unit_linked_at
-            ? ` Registered with ${club.name} on ${localDay(member.wwcc_unit_linked_at)}.`
+            ? ` Registered with the Screening Unit on ${localDay(member.wwcc_unit_linked_at)}.`
             : ''}
         </ThemedText>
       ) : null}
@@ -117,8 +115,8 @@ export function WwccCard({
         onPress={() => router.push({ pathname: '/admin/wwcc-check', params: { id: member.id } })}
       />
       <ThemedText type="small" themeColor="textSecondary">
-        Four steps: the card, checking it with the Screening Unit, registering it with the club,
-        then confirm. Do it when they join, when the card is renewed, and at least once a year.
+        Four steps: the card, checking it, registering them with the Screening Unit under the
+        club or its association, then confirm. Do it when they join, when the card is renewed, and at least once a year.
       </ThemedText>
     </View>
   );

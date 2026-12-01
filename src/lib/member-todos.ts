@@ -77,7 +77,7 @@ export const memberTodoCopy: Record<
   wwcc: {
     heading: 'Checks to sort out',
     action:
-      'Tap the button under Working With Children Check and follow the steps: the card, checking it, registering it with the club, then confirm.',
+      'Tap the button under Working With Children Check and follow the steps: the card, checking it, registering them with the Screening Unit, then confirm.',
     empty: 'No Working With Children Check needs sorting out now.',
     section: 'wwcc',
   },

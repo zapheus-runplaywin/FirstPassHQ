@@ -37,7 +37,7 @@ const isMethod = (value: unknown): value is WwccValidationMethod =>
 
 /**
  * An admin checks a member's Working With Children Check in four steps: the
- * card, checking it with the Screening Unit, registering it with the club,
+ * card, checking it with the Screening Unit, registering them with the Screening Unit,
  * and confirming. Nothing is recorded until the last step, which saves the
  * card and the check together with who did it and when. A card the member
  * sent in is accepted the same way, or sent back with a note. Opened from the
@@ -81,7 +81,7 @@ export default function WwccCheckScreen() {
         setNumber(sent?.card_number ?? profile.wwcc_number ?? profile.declared_wwcc_number ?? '');
         setExpires(formatDate(sent?.expires_on ?? profile.wwcc_expires_on));
         setCardName(sent?.card_name ?? profile.wwcc_card_name ?? profile.full_name ?? '');
-        // A card already registered with the club stays registered while it's the same card.
+        // A card holder already registered with the Screening Unit stays registered while it's the same card.
         if (!sent && profile.wwcc_unit_linked_at) setLinked(true);
       }
       setMember(profile);
@@ -140,7 +140,7 @@ export default function WwccCheckScreen() {
         : current === 'check'
           ? checkProblem(cardName, method)
           : current === 'register' && linked === null
-            ? 'Choose whether the card is registered with the club.'
+            ? 'Choose whether they’re registered with the Screening Unit.'
             : null;
     setError(problem);
     if (!problem) setStep((s) => s + 1);
@@ -222,7 +222,7 @@ export default function WwccCheckScreen() {
     setDone({
       text: linked
         ? 'Check recorded. Check the card again within a year, and when it’s renewed.'
-        : `Check recorded. Still to do: register the card with ${club.name}. It stays on your to-do list until then.`,
+        : `Check recorded. Still to do: register them with the Screening Unit, under ${club.name} or its association. It stays on your to-do list until then.`,
       tone: linked ? 'done' : 'attention',
     });
   }
@@ -397,21 +397,23 @@ export default function WwccCheckScreen() {
       {current === 'register' ? (
         <>
           <ThemedText type="small" themeColor="textSecondary">
-            Tell the Screening Unit that {name} does child-related work for {club.name}, with
-            Register card holders on its website. The Unit can then tell the club if their card
-            stops counting. A renewed card is registered again.
+            Tell the Working with Children Screening Unit, the state government department that
+            issues the checks, that {name} does child-related work connected with {club.name}. Use
+            Register card holders on its website, signed in as the club or as its association:
+            either is fine. You’re registering them with the Screening Unit, not with the club or
+            the association. A renewed card is registered again.
           </ThemedText>
           <ServicesLink />
           <View accessibilityRole="radiogroup" style={styles.rows}>
             <ChoiceRow
               title="Registered"
-              detail={`The card is registered with ${club.name}.`}
+              detail={`The Screening Unit has them registered under ${club.name} or its association, and says if their card stops counting.`}
               selected={linked === true}
               onPress={() => setLinked(true)}
             />
             <ChoiceRow
               title="Not yet"
-              detail="Record the check now. Registering the card stays on your to-do list."
+              detail="Record the check now. Registering them stays on your to-do list."
               selected={linked === false}
               onPress={() => setLinked(false)}
             />
@@ -426,7 +428,7 @@ export default function WwccCheckScreen() {
             <SummaryRow label="Expires" value={formatDate(expiresOn)} />
             <SummaryRow label="Name on the card" value={cardName.trim()} />
             <SummaryRow label="Checked" value={method ? wwccValidationLabels[method] : ''} />
-            <SummaryRow label={`Registered with ${club.name}`} value={linked ? 'Yes' : 'Not yet'} />
+            <SummaryRow label="Registered with the Screening Unit" value={linked ? 'Yes' : 'Not yet'} />
           </Card>
           <ThemedText type="small" themeColor="textSecondary">
             {submission

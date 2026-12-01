@@ -295,7 +295,7 @@ describe('wwccReport', () => {
       'Dana Expired': 'Expired',
       'Eli Expiring': 'Expires within 60 days',
       'Finn Unvalidated': 'Current. Check not validated',
-      'Gus OldCheck': 'Current. Check validated over a year ago. Card not registered with the club',
+      'Gus OldCheck': 'Current. Check validated over a year ago. Not registered with the Screening Unit',
       'Kai Uncovered': 'Missing',
     });
     expect(sectionOf(report, 'Needs attention').rows.every((r) => r.flag)).toBe(true);
@@ -318,7 +318,7 @@ describe('wwccReport', () => {
       'Card number',
       'Expires',
       'Validated',
-      'Registered with club',
+      'Registered with Unit',
       'Status',
     ]);
     expect(sectionOf(report, 'Current').rows[0].cells).toEqual([

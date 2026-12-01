@@ -608,7 +608,7 @@ describe('Needs attention on Overview', () => {
     expect(attention().getByText('Needs attention')).toBeTruthy();
     expect(attention().getByText('Check not validated')).toBeTruthy();
     await fireEvent.press(
-      screen.getByLabelText('Card not registered with the club. Opens the Checks tab'),
+      screen.getByLabelText('Not registered with the Screening Unit. Opens the Checks tab'),
     );
     await untilQuiet();
     expect(selectedTab()).toBe('Checks');
