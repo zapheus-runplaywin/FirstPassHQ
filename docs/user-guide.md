@@ -4601,11 +4601,24 @@ season starts with the teams that were named from last season's squads.
 
 ### Awards
 
-**Awards** lists the club's awards by season. Tap **New award**. You can tap one of the club's
-past awards under **Start from a past award** to fill in its settings, then enter the **Name** and
-**Description** (what voters should think about).
+**Awards** lists the club's awards by season. Tap **New award** to set one up in six short steps.
+Each step says what it still needs before **Next** opens, **Back** keeps what you entered, and
+nothing is saved until **Save award** on the last step.
 
-The rest of the form is in sections. Each one shows a one-line summary of what it is set to; tap
+1. **The award**: the **Name** and **Description** (what voters should think about), and the
+   **Season** if the club has more than one. You can tap one of the club's past awards under
+   **Start from a past award** to fill in its settings first.
+2. **Who votes**: the voters, as under **Voters** below.
+3. **Who can be voted for**: the nominees and any age limit, as under **Nominees** and **Age
+   restricted** below.
+4. **How they vote**: the ballot, as under **Ballot** below.
+5. **When voting happens**: when voting opens and closes, as under **Season and voting dates**
+   below.
+6. **Check and save**: everything you chose, read back, and when members can start voting. Tap
+   **Save award**, or **Back** to change something.
+
+To change an award later, open it and tap **Edit**. That is one form with the same settings in
+sections. Each section shows a one-line summary of what it is set to; tap
 it to open it and change the settings. A section opens by itself, with its summary in bold and a
 **!** in a circle, when something in it needs a look. If **Save award** is greyed out, the line above it says what's
 still needed.
@@ -4658,17 +4671,20 @@ chosen squad or team has, and warns in bold, with the same mark, when it has non
 match for each squad or team, or says that none are linked.
 
 **Duplicate** on an award opens a new award with the same settings, ready for this season, so
-you can run it again. It doesn't copy the voting dates: pick when voting opens and closes, check
+you can run it again. It goes through the same six steps with the settings already chosen. It
+doesn't copy the voting dates: pick when voting opens and closes on step 5, check
 the rest and tap **Save award**. It picks the
 squads and teams with the same names in the chosen season. Teams are usually named after the
 season starts, so it says when a team has no match yet: add it once the team is named.
 
 <img src="user-guide/admin-awards.png" width="210" alt="Awards admin">
-<img src="user-guide/award-close-date.png" width="210" alt="Choosing when voting opens and closes">
-<img src="user-guide/new-award.png" width="210" alt="Creating an award">
+<img src="user-guide/new-award.png" width="210" alt="Step 1 of 6 of a new award: its name and description, with past awards to start from">
+<img src="user-guide/award-voters.png" width="210" alt="Step 2 of 6: who votes, with chosen teams, a winner for each and coaches voting">
+<img src="user-guide/award-close-date.png" width="210" alt="Step 5 of 6: choosing when voting opens and closes">
+<img src="user-guide/award-check.png" width="210" alt="Step 6 of 6: the award read back before Save award">
 <img src="user-guide/award-results.png" width="210" alt="Award standings and who has voted">
-<img src="user-guide/award-duplicate.png" width="210" alt="A new award duplicated from a past one">
-<img src="user-guide/award-age-limit.png" width="210" alt="Setting a nominee age limit">
+<img src="user-guide/award-duplicate.png" width="210" alt="A new award duplicated from a past one, on step 1 with its settings copied">
+<img src="user-guide/award-age-limit.png" width="210" alt="Step 3 of 6: setting a nominee age limit">
 <img src="user-guide/award-rising-star.png" width="210" alt="An award with an age limit and missing dates of birth">
 
 ### Fixtures
