@@ -2302,6 +2302,10 @@ Checks** or **Check N Working With Children Checks members sent in** to-dos, onl
 admins'. A club with one admin also gets **Add a second admin**, because someone else has to
 check that admin's card.
 
+<img src="user-guide/admin-own-wwcc-todo.png" width="210" alt="An admin's Today with Add your Working With Children Check in red, marked Missing: Admins need a current check. Another admin checks your card.">
+<img src="user-guide/admin-own-checks.png" width="210" alt="An admin's own Checks tab: their card number and expiry, Another admin records and checks your card, and Add your card">
+<img src="user-guide/admin-own-roles.png" width="210" alt="An admin's own Roles tab: Roles you hold, Admin and Committee, with Another admin adds or removes your roles, and Main role">
+
 A guest can send in a card too, though they never need one (see [Guests](#guests)).
 
 Still waiting for your card? Show a club admin the receipt instead (see [Checks applied
