@@ -183,6 +183,65 @@ describe('finding the club', () => {
     expect(connectToClub).toHaveBeenCalledWith(expect.objectContaining({ code: 'STORM' }));
   });
 
+  describe('Remember my choice', () => {
+    const two = { 'club-codes-used': JSON.stringify(['STORM', 'THUNDER']) };
+    const rememberSwitch = () => screen.getByLabelText('Remember my choice');
+
+    it('shows with more than one club, off at first, with the Me tab note', async () => {
+      await open('/choose-club', two);
+      expect(rememberSwitch().props.value).toBe(false);
+      expect(
+        screen.getByText('Open straight into the club you pick next time, instead of asking.'),
+      ).toBeTruthy();
+      expect(
+        screen.getByText('You can switch clubs any time: tap Switch club in the Me tab.'),
+      ).toBeTruthy();
+    });
+
+    it('is not offered with one club, which opens straight in anyway, but the note is', async () => {
+      await open('/choose-club', { 'club-codes-used': JSON.stringify(['STORM']) });
+      expect(screen.queryByLabelText('Remember my choice')).toBeNull();
+      expect(
+        screen.getByText('You can switch clubs any time: tap Switch club in the Me tab.'),
+      ).toBeTruthy();
+    });
+
+    it('on, a tapped club is remembered for next time', async () => {
+      await open('/choose-club', two);
+      await fireEvent(rememberSwitch(), 'valueChange', true);
+      await fireEvent.press(screen.getByText('West Coast Thunder'));
+      await settle();
+      expect(connected()).toBe('connected:THUNDER');
+      expect(await AsyncStorage.getItem('club-remembered')).toBe('THUNDER');
+    });
+
+    it('on, a club added by its code is remembered too', async () => {
+      await open('/choose-club', { 'club-codes-used': JSON.stringify(['STORM', 'THUNDER']) });
+      await fireEvent(rememberSwitch(), 'valueChange', true);
+      await type('Club code', 'storm');
+      await fireEvent.press(screen.getByText('Continue to Sample Storm'));
+      await settle();
+      expect(await AsyncStorage.getItem('club-remembered')).toBe('STORM');
+    });
+
+    it('starts on when a club is remembered, and turning it off forgets it', async () => {
+      await open('/choose-club', { ...two, 'club-remembered': 'STORM' });
+      expect(rememberSwitch().props.value).toBe(true);
+      await fireEvent(rememberSwitch(), 'valueChange', false);
+      await fireEvent.press(screen.getByText('Sample Storm'));
+      await settle();
+      expect(connected()).toBe('connected:STORM');
+      expect(await AsyncStorage.getItem('club-remembered')).toBeNull();
+    });
+
+    it('left off, picking a club does not remember it', async () => {
+      await open('/choose-club', two);
+      await fireEvent.press(screen.getByText('Sample Storm'));
+      await settle();
+      expect(await AsyncStorage.getItem('club-remembered')).toBeNull();
+    });
+  });
+
   it('tells the member a club can be swiped off the list', async () => {
     await open('/choose-club', {
       'club-codes-used': JSON.stringify(['STORM', 'THUNDER']),

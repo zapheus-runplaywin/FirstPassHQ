@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { ClubBadge } from '@/components/club-badge';
 import { Screen } from '@/components/screen';
+import { SettingSwitch } from '@/components/setting-switch';
 import { SwipeAction } from '@/components/swipe-action';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ErrorText, PressableCard, TextField } from '@/components/ui';
@@ -16,17 +17,23 @@ import { useSavedClubLogos } from '@/lib/club-logos';
 
 /**
  * Finds the member's club by its code. Each club has its own database, so this
- * decides which one the app connects to. Shown on the first open and after
- * Switch club.
+ * decides which one the app connects to. Shown on the first open, on every
+ * open with more than one club saved on the device, and after Switch club.
  */
 export default function ChooseClubScreen() {
   const theme = useTheme();
-  const { choose, recent, remove } = useClubChoice();
+  const { choose, recent, remembered, remove } = useClubChoice();
   const logos = useSavedClubLogos(recent);
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   // The club just taken off the list, named so the member knows it worked.
   const [removed, setRemoved] = useState<string | null>(null);
+  // With more than one club the app asks on every open, unless this is on.
+  const several = recent.length > 1;
+  // Follows the saved choice until the member flips it.
+  const [flipped, setRemember] = useState<boolean | null>(null);
+  const remember = flipped ?? remembered !== null;
+  const pick = (c: string) => choose(c, several ? { remember } : undefined);
   const club = findClub(code);
   const removedNote = removed ? (
     <ThemedText type="small" themeColor="textSecondary" accessibilityLiveRegion="polite">
@@ -40,7 +47,7 @@ export default function ChooseClubScreen() {
   }
 
   function handleContinue() {
-    if (!club || !choose(club.code)) {
+    if (!club || !pick(club.code)) {
       setError('No club has that code. Check it with your club.');
     }
   }
@@ -71,7 +78,7 @@ export default function ChooseClubScreen() {
                 <PressableCard
                   onPress={() => {
                     // The web reports letting go of a swipe as a tap.
-                    if (!swiped()) choose(c.code);
+                    if (!swiped()) pick(c.code);
                   }}
                   actions={[{ label: 'Remove', onPress: () => handleRemove(c) }]}>
                   <View style={styles.clubRow}>
@@ -92,6 +99,20 @@ export default function ChooseClubScreen() {
               Swipe left on a club to remove it.
             </ThemedText>
           )}
+          {several ? (
+            <View style={styles.rememberRow}>
+              <View style={styles.clubText}>
+                <ThemedText type="smallBold">Remember my choice</ThemedText>
+                <ThemedText type="small" themeColor="textSecondary">
+                  Open straight into the club you pick next time, instead of asking.
+                </ThemedText>
+              </View>
+              <SettingSwitch label="Remember my choice" value={remember} onValueChange={setRemember} />
+            </View>
+          ) : null}
+          <ThemedText type="small" themeColor="textSecondary">
+            You can switch clubs any time: tap Switch club in the Me tab.
+          </ThemedText>
           <ThemedText type="smallBold" style={styles.another}>
             Another club
           </ThemedText>
@@ -156,6 +177,12 @@ const styles = StyleSheet.create({
   },
   clubText: {
     flex: 1,
+  },
+  rememberRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+    marginTop: Spacing.two,
   },
   another: {
     marginTop: Spacing.three,

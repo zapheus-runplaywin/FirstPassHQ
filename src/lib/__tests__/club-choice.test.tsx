@@ -12,7 +12,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, render, renderHook } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
-import { ClubChoiceProvider, useClubChoice } from '@/lib/club-choice';
+import { ClubChoiceProvider, clubToOpen, useClubChoice } from '@/lib/club-choice';
 import { connectToClub, signOutOfClub } from '@/lib/supabase';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -70,15 +70,76 @@ describe('on first open', () => {
 });
 
 describe('a club picked before on this device', () => {
-  it('connects straight to it, with the clubs used before', async () => {
+  it('with only that club, connects straight to it', async () => {
     const { result } = await openWith({
       'club-code': 'STORM',
-      'club-codes-used': JSON.stringify(['STORM', 'THUNDER']),
+      'club-codes-used': JSON.stringify(['STORM']),
     });
     expect(result.current.club).toEqual(STORM);
     expect(connectToClub).toHaveBeenCalledTimes(1);
     expect(connectToClub).toHaveBeenCalledWith(STORM);
+    expect(result.current.recent).toEqual([STORM]);
+  });
+
+  it('with more than one club, connects to none so the member picks from Your clubs', async () => {
+    const { result } = await openWith({
+      'club-code': 'STORM',
+      'club-codes-used': JSON.stringify(['STORM', 'THUNDER']),
+    });
+    expect(result.current.ready).toBe(true);
+    expect(result.current.club).toBeNull();
+    expect(connectToClub).not.toHaveBeenCalled();
     expect(result.current.recent).toEqual([STORM, THUNDER]);
+    // The last club stays saved; picking one from the list connects to it.
+    expect(await stored('club-code')).toBe('STORM');
+    await act(async () => {
+      result.current.choose('THUNDER');
+    });
+    expect(connectToClub).toHaveBeenCalledWith(THUNDER);
+    expect(result.current.club).toEqual(THUNDER);
+  });
+
+  it('with one club on the list and none picked (closed on Find your club), goes straight into it', async () => {
+    const { result } = await openWith({ 'club-codes-used': JSON.stringify(['THUNDER']) });
+    expect(result.current.club).toEqual(THUNDER);
+    expect(connectToClub).toHaveBeenCalledWith(THUNDER);
+  });
+
+  it('a picked club missing from the list (an older install) still goes straight in', async () => {
+    const { result } = await openWith({ 'club-code': 'THUNDER' });
+    expect(result.current.club).toEqual(THUNDER);
+    expect(connectToClub).toHaveBeenCalledWith(THUNDER);
+  });
+
+  it('a picked club missing from a list with another club counts as two, so asks', async () => {
+    const { result } = await openWith({
+      'club-code': 'THUNDER',
+      'club-codes-used': JSON.stringify(['STORM']),
+    });
+    expect(result.current.club).toBeNull();
+    expect(connectToClub).not.toHaveBeenCalled();
+  });
+
+  it('a club this build no longer knows does not count towards more than one', async () => {
+    const { result } = await openWith({
+      'club-code': 'THUNDER',
+      'club-codes-used': JSON.stringify(['THUNDER', 'GONE']),
+    });
+    expect(result.current.club).toEqual(THUNDER);
+  });
+
+  it('after removing down to one club, the next open goes straight in', async () => {
+    const first = await openWith({ 'club-codes-used': JSON.stringify(['STORM', 'THUNDER']) });
+    expect(first.result.current.club).toBeNull();
+    await act(async () => {
+      first.result.current.remove('STORM');
+    });
+    await first.unmount();
+    (connectToClub as jest.Mock).mockClear();
+    const { result } = await renderHook(() => useClubChoice(), { wrapper });
+    await act(async () => {});
+    expect(result.current.club).toEqual(THUNDER);
+    expect(connectToClub).toHaveBeenCalledWith(THUNDER);
   });
 
   it('a saved club this build no longer knows connects to nothing', async () => {
@@ -163,6 +224,102 @@ describe('choosing a club', () => {
   });
 });
 
+describe('clubToOpen', () => {
+  it.each([
+    ['nothing saved', null, [], null],
+    ['only a last club', THUNDER, [], THUNDER],
+    ['the last club, alone on the list', THUNDER, [THUNDER], THUNDER],
+    ['the only club on the list, none picked', null, [STORM], STORM],
+    ['two clubs on the list', THUNDER, [THUNDER, STORM], null],
+    ['two clubs on the list, none picked', null, [STORM, THUNDER], null],
+    ['a last club plus another on the list', THUNDER, [STORM], null],
+  ])('%s', (_l, last, used, expected) => {
+    expect(clubToOpen(last, used)).toEqual(expected);
+  });
+
+  it.each([
+    ['two clubs, one remembered', null, [THUNDER, STORM], STORM, STORM],
+    ['remembered club is the last one too', THUNDER, [THUNDER, STORM], THUNDER, THUNDER],
+    ['remembered club not on the list', null, [THUNDER, STORM], { ...STORM, code: 'X' }, null],
+    ['one club: remembered makes no difference', null, [THUNDER], STORM, THUNDER],
+  ])('%s', (_l, last, used, remembered, expected) => {
+    expect(clubToOpen(last, used, remembered)).toEqual(expected);
+  });
+});
+
+describe('Remember my choice', () => {
+  const two = { 'club-codes-used': JSON.stringify(['STORM', 'THUNDER']) };
+
+  it('with more than one club, opens straight into the remembered club', async () => {
+    const { result } = await openWith({ ...two, 'club-code': 'THUNDER', 'club-remembered': 'STORM' });
+    expect(result.current.club).toEqual(STORM);
+    expect(result.current.remembered).toBe('STORM');
+    expect(connectToClub).toHaveBeenCalledTimes(1);
+    expect(connectToClub).toHaveBeenCalledWith(STORM);
+  });
+
+  it('a remembered club no longer on the list (or unknown to this build) asks again', async () => {
+    for (const kept of ['GONE', 'OTHER']) {
+      const { result, unmount } = await openWith({ ...two, 'club-remembered': kept });
+      expect(result.current.club).toBeNull();
+      expect(connectToClub).not.toHaveBeenCalled();
+      await unmount();
+    }
+  });
+
+  it('choose with remember saves it; with remember false forgets it', async () => {
+    const { result } = await openWith(two);
+    await act(async () => {
+      result.current.choose('THUNDER', { remember: true });
+    });
+    expect(result.current.remembered).toBe('THUNDER');
+    expect(await stored('club-remembered')).toBe('THUNDER');
+    await act(async () => {
+      result.current.choose('STORM', { remember: false });
+    });
+    expect(result.current.remembered).toBeNull();
+    expect(await stored('club-remembered')).toBeNull();
+  });
+
+  it('a choice without remember (a notification tap or join link) leaves it as it was', async () => {
+    const { result } = await openWith({ ...two, 'club-remembered': 'THUNDER' });
+    await act(async () => {
+      result.current.choose('STORM');
+    });
+    expect(result.current.club).toEqual(STORM);
+    expect(await stored('club-remembered')).toBe('THUNDER');
+  });
+
+  it('Switch club keeps it, so the next open still goes straight in', async () => {
+    const { result, unmount } = await openWith({ ...two, 'club-remembered': 'THUNDER' });
+    await act(async () => {
+      result.current.switchClub();
+    });
+    expect(result.current.club).toBeNull();
+    expect(await stored('club-remembered')).toBe('THUNDER');
+    await unmount();
+    const next = await renderHook(() => useClubChoice(), { wrapper });
+    await act(async () => {});
+    expect(next.result.current.club).toEqual(THUNDER);
+  });
+
+  it('removing the remembered club forgets it; removing another keeps it', async () => {
+    const { result } = await openWith({
+      'club-codes-used': JSON.stringify(['STORM', 'THUNDER']),
+      'club-remembered': 'THUNDER',
+    });
+    await act(async () => {
+      result.current.remove('STORM');
+    });
+    expect(await stored('club-remembered')).toBe('THUNDER');
+    await act(async () => {
+      result.current.remove('THUNDER');
+    });
+    expect(result.current.remembered).toBeNull();
+    expect(await stored('club-remembered')).toBeNull();
+  });
+});
+
 describe('switching club', () => {
   it('forgets the current club but keeps the clubs used before', async () => {
     const { result } = await openWith({
@@ -223,7 +380,11 @@ describe('removing a club from this device', () => {
   });
 
   it('removing the club the app is using goes back to no club', async () => {
-    const { result } = await openWith({ ...saved, 'club-code': 'STORM' });
+    // Two clubs on the list, so the member picked one on opening.
+    const { result } = await openWith(saved);
+    await act(async () => {
+      result.current.choose('STORM');
+    });
     expect(result.current.club).toEqual(STORM);
     await act(async () => {
       result.current.remove('STORM');
@@ -233,7 +394,10 @@ describe('removing a club from this device', () => {
   });
 
   it('removing another club keeps the one in use', async () => {
-    const { result } = await openWith({ ...saved, 'club-code': 'THUNDER' });
+    const { result } = await openWith(saved);
+    await act(async () => {
+      result.current.choose('THUNDER');
+    });
     await act(async () => {
       result.current.remove('STORM');
     });

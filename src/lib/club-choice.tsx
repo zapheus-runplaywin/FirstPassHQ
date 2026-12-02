@@ -13,8 +13,18 @@ type ClubChoice = {
   club: ClubEntry | null;
   /** Clubs picked on this device before, most recent first, for one-tap switching. */
   recent: ClubEntry[];
-  /** Connects to the club with this code. False when no club has it. */
-  choose: (code: string) => boolean;
+  /**
+   * The club this device opens straight into even with more than one club
+   * saved ("Remember my choice" on Find your club), or null.
+   */
+  remembered: string | null;
+  /**
+   * Connects to the club with this code. False when no club has it.
+   * `remember` true makes it the club to open straight into next time, false
+   * stops opening straight into any club; left out, that stays as it was
+   * (a notification tap or a join link).
+   */
+  choose: (code: string, options?: { remember?: boolean }) => boolean;
   /** Goes back to the club code screen. Every club's sign-in stays saved. */
   switchClub: () => void;
   /**
@@ -27,18 +37,22 @@ type ClubChoice = {
 
 const CHOICE_KEY = 'club-code';
 const RECENT_KEY = 'club-codes-used';
+const REMEMBER_KEY = 'club-remembered';
 const ClubChoiceContext = createContext<ClubChoice | null>(null);
 
 // AsyncStorage is unavailable during static web rendering.
 const canStore = Platform.OS !== 'web' || typeof window !== 'undefined';
 
 /**
- * Which club, and so which club's database, the app is using: the club picked
- * last time on this device, or none until someone enters a club code.
+ * Which club, and so which club's database, the app is using. On opening, a
+ * device with one club goes straight into it; a device with more than one
+ * shows Find your club so the member picks, unless they ticked Remember my
+ * choice; a new device has none until someone enters a club code.
  */
 export function ClubChoiceProvider({ children }: { children: ReactNode }) {
   const [club, setClub] = useState<ClubEntry | null>(null);
   const [recent, setRecent] = useState<ClubEntry[]>([]);
+  const [remembered, setRemembered] = useState<string | null>(null);
   // Not ready on the first render anywhere, including the static web render,
   // so the page the server sends matches the browser's first render (React
   // error #418 otherwise).
@@ -48,17 +62,20 @@ export function ClubChoiceProvider({ children }: { children: ReactNode }) {
     // Effects don't run in the static render, so it stays on the blank page.
     if (!canStore) return;
     let cancelled = false;
-    AsyncStorage.multiGet([CHOICE_KEY, RECENT_KEY])
+    AsyncStorage.multiGet([CHOICE_KEY, RECENT_KEY, REMEMBER_KEY])
       .catch(() => [] as [string, string | null][])
       .then((pairs) => {
         if (cancelled) return;
         const saved = new Map(pairs);
-        const found = findClub(saved.get(CHOICE_KEY));
+        const used = parseRecent(saved.get(RECENT_KEY));
+        const kept = findClub(saved.get(REMEMBER_KEY));
+        const found = clubToOpen(findClub(saved.get(CHOICE_KEY)), used, kept);
         if (found) {
           connectToClub(found);
           setClub(found);
         }
-        setRecent(parseRecent(saved.get(RECENT_KEY)));
+        setRecent(used);
+        setRemembered(kept?.code ?? null);
         setReady(true);
       });
     return () => {
@@ -66,11 +83,21 @@ export function ClubChoiceProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const choose = useCallback((code: string) => {
+  const choose = useCallback((code: string, options?: { remember?: boolean }) => {
     const found = findClub(code);
     if (!found) return false;
     connectToClub(found);
     setClub(found);
+    if (options?.remember !== undefined) {
+      const keep = options.remember ? found.code : null;
+      setRemembered(keep);
+      if (canStore) {
+        (keep
+          ? AsyncStorage.setItem(REMEMBER_KEY, keep)
+          : AsyncStorage.removeItem(REMEMBER_KEY)
+        ).catch(() => {});
+      }
+    }
     setRecent((current) => {
       const next = [found, ...current.filter((c) => c.code !== found.code)];
       if (canStore) {
@@ -97,6 +124,11 @@ export function ClubChoiceProvider({ children }: { children: ReactNode }) {
       if (canStore) AsyncStorage.removeItem(CHOICE_KEY).catch(() => {});
       return null;
     });
+    setRemembered((current) => {
+      if (current !== found.code) return current;
+      if (canStore) AsyncStorage.removeItem(REMEMBER_KEY).catch(() => {});
+      return null;
+    });
     setRecent((current) => {
       const next = current.filter((c) => c.code !== found.code);
       if (canStore) {
@@ -111,10 +143,26 @@ export function ClubChoiceProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <ClubChoiceContext value={{ ready, club, recent, choose, switchClub, remove }}>
+    <ClubChoiceContext value={{ ready, club, recent, remembered, choose, switchClub, remove }}>
       {children}
     </ClubChoiceContext>
   );
+}
+
+/**
+ * The club to open on launch. More than one club on the list: the club the
+ * member chose to remember, if it's still on the list, or none, so the member
+ * picks from Your clubs. Otherwise the club picked last time, or the only club
+ * on the list (say the app was closed on Find your club after Switch club).
+ */
+export function clubToOpen(
+  last: ClubEntry | null,
+  used: ClubEntry[],
+  remembered: ClubEntry | null = null,
+): ClubEntry | null {
+  const clubs = last && !used.some((c) => c.code === last.code) ? [last, ...used] : used;
+  if (clubs.length > 1) return clubs.find((c) => c.code === remembered?.code) ?? null;
+  return clubs[0] ?? null;
 }
 
 /** Saved codes, keeping only clubs the app still knows. */
