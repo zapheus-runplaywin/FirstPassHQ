@@ -33,8 +33,10 @@ const ClubChoiceContext = createContext<ClubChoice | null>(null);
 const canStore = Platform.OS !== 'web' || typeof window !== 'undefined';
 
 /**
- * Which club, and so which club's database, the app is using: the club picked
- * last time on this device, or none until someone enters a club code.
+ * Which club, and so which club's database, the app is using. On opening, a
+ * device with one club goes straight into it; a device with more than one
+ * shows Find your club so the member picks; a new device has none until
+ * someone enters a club code.
  */
 export function ClubChoiceProvider({ children }: { children: ReactNode }) {
   const [club, setClub] = useState<ClubEntry | null>(null);
@@ -53,12 +55,13 @@ export function ClubChoiceProvider({ children }: { children: ReactNode }) {
       .then((pairs) => {
         if (cancelled) return;
         const saved = new Map(pairs);
-        const found = findClub(saved.get(CHOICE_KEY));
+        const used = parseRecent(saved.get(RECENT_KEY));
+        const found = clubToOpen(findClub(saved.get(CHOICE_KEY)), used);
         if (found) {
           connectToClub(found);
           setClub(found);
         }
-        setRecent(parseRecent(saved.get(RECENT_KEY)));
+        setRecent(used);
         setReady(true);
       });
     return () => {
@@ -115,6 +118,18 @@ export function ClubChoiceProvider({ children }: { children: ReactNode }) {
       {children}
     </ClubChoiceContext>
   );
+}
+
+/**
+ * The club to open on launch. More than one club on the list: none, so the
+ * member picks from Your clubs. Otherwise the club picked last time, or the
+ * only club on the list (say the app was closed on Find your club after
+ * Switch club).
+ */
+export function clubToOpen(last: ClubEntry | null, used: ClubEntry[]): ClubEntry | null {
+  const clubs = last && !used.some((c) => c.code === last.code) ? [last, ...used] : used;
+  if (clubs.length > 1) return null;
+  return clubs[0] ?? null;
 }
 
 /** Saved codes, keeping only clubs the app still knows. */

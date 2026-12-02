@@ -330,14 +330,16 @@ club asks which version you're testing, read these lines out or send a screensho
 
 ### Find your club
 
-FirstPass HQ is one app for several clubs, and each club keeps its own members and records
-separate from every other club. So the first time it opens, the app asks for your **club code**.
-West Coast Thunder's is `THUNDER`. Type it in, check the club's name that appears, and tap
-**Continue to West Coast Thunder**. If the club gives you a QR code, scan it with your phone's
-camera instead, or open the club's invite link: either one opens the app with the club already
-picked. The app remembers your club after that. If the app is already set up for a club and you open
-another club's link, it asks **Switch to (that club)?** first; tap **Stay with** your club if you
-didn't expect it. A link for a club the app doesn't know shows **Club not found**.
+FirstPass HQ is one app for several clubs, and each club keeps its own members and records separate
+from every other club. So the first time it opens, the app asks for your **club code**. West Coast
+Thunder's is `THUNDER`. Type it in, check the club's name that appears, and tap **Continue to West
+Coast Thunder**. If the club gives you a QR code, scan it with your phone's camera instead, or open
+the club's invite link: either one opens the app with the club already picked. The app remembers
+your club after that and opens straight into it (if you add a second club, it asks which one each
+time it opens; see [Belonging to more than one club](#belonging-to-more-than-one-club)). If the app
+is already set up for a club and you open another club's link, it asks **Switch to (that club)?**
+first; tap **Stay with** your club if you didn't expect it. A link for a club the app doesn't know
+shows **Club not found**.
 
 <img src="user-guide/club-code.png" width="210" alt="Find your club: the club code screen">
 
@@ -383,6 +385,10 @@ foot of the screen while you're waiting to join) and enter the other club's code
 sees what you do in that club. After that, **Switch club** lists **Your clubs**: tap one to go
 straight back to it. The app stays signed in to each club, so switching doesn't need another
 sign-in.
+
+Once there's more than one club in **Your clubs**, the app opens on **Find your club** each time,
+so you pick which club to go into, with the club you used last at the top. With just one club, it
+goes straight into that club as before. Tapping a notification still opens the club it came from.
 
 Each club in the list shows its logo beside its name, so you can pick the right one at a glance.
 The logo is the one the club's admin set in **Club brand**, as the app last saw it when you

@@ -16,8 +16,8 @@ import { useSavedClubLogos } from '@/lib/club-logos';
 
 /**
  * Finds the member's club by its code. Each club has its own database, so this
- * decides which one the app connects to. Shown on the first open and after
- * Switch club.
+ * decides which one the app connects to. Shown on the first open, on every
+ * open with more than one club saved on the device, and after Switch club.
  */
 export default function ChooseClubScreen() {
   const theme = useTheme();
