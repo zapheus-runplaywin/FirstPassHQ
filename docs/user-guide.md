@@ -3369,7 +3369,8 @@ green counts for new, in progress and recently closed concerns: the register, ea
 concern's notes and steps (**Referred to** the governing body or Police, **Being looked into**,
 **Closed** with a note), and **Export the register as a PDF**. A concern about a child shows the
 child's verified parents and guardians, with their email. A concern about you is never shown
-to you. Whichever post you hold shows as a title under your roles on **Today**. While nobody
+to you, and nor is one naming your child or raised by your child, even when you hold a post or
+are an admin: the club's other contacts and admins handle it. Whichever post you hold shows as a title under your roles on **Today**. While nobody
 named in a post can act, the club's admins act in it, shown as "(acting)" (see [Acting in an empty
 post](#acting-in-an-empty-post)). The Child Safety Officer also has **Wellbeing flags** for under
 18s, and for adults when the club chooses (see [Wellbeing flags](#wellbeing-flags)). If your check lapses, Concerns, wellbeing flags and their to-dos go
@@ -6034,8 +6035,9 @@ them. Everyone reached sees **Escalated to you** on the to-do and keeps being ch
 is recorded. The lead post is still chased too. With no chain set, an Urgent concern goes to the
 admins after 7 days.
 
-- A concern never goes to anyone named in it under **Who it's about**. A step whose people are all
-  named in the concern, or can't act (no current check, or stood down), is passed over straight
+- A concern never goes to anyone named in it under **Who it's about**, nor to the parents and
+  guardians of anyone named or of whoever raised it. A step whose people are all named in the
+  concern, a parent of someone it names or of who raised it, or can't act (no current check, or stood down), is passed over straight
   away and the next step is reached; the concern notes **Passed over** with the reason.
 - A chain can't loop: it can't come back to its own post, name a post or person twice (A to B, B
   to C, C to B), or have anything after Admins. One post can back up the other, such as the Child
@@ -6139,9 +6141,15 @@ someone else sees every athlete's flags too, selected or not. Admins choose who 
 "Their physios" are the physios in the athlete's squads and teams, and the **Head Physio**, who
 looks after everyone. When an athlete's flags should go to physios but no physio who can act looks
 after them (none in their squads or teams and no Head Physio, or the physio is stood down or their
-check has lapsed), they go to the Child Safety Officer instead. Nobody else sees them: not the
-Complaints Manager, other physios or admins, unless one of them is the Child Safety Officer or
-acting in the post.
+check has lapsed), they go to the Child Safety Officer instead.
+
+**A parent never gets their own child's flags**, whatever post they hold. When an athlete's flags
+should go to the Child Safety Officer and every Child Safety Officer is that athlete's parent or
+guardian, they go to the **Complaints Manager**; if they're a parent too, or nobody holds that
+post, to the admins with a current check who aren't the athlete's parent. A physio who is the
+athlete's parent doesn't count as looking after them. Nobody else sees flags: not other physios,
+and not the Complaints Manager or admins unless they're standing in like this, or one of them is
+the Child Safety Officer or acting in the post.
 
 The Child Safety Officer opens **Concerns > Wellbeing flags**; a physio opens **Wellbeing flags**
 at the top of **Injuries**. It lists the last 14 days, one card per athlete, with the day and the
@@ -6236,9 +6244,9 @@ Pull down to read the club again after doing a step.
 | Check applications, receipts and declarations | The member (their own application and declaration, not the receipt) and admins. Committee members with a current check read the applications in the Working With Children Checks report, never the receipts. Kept, with the receipt, if the member deletes their account. |
 | Volunteer exemptions and declarations | The volunteer (their own) and admins, and committee members with a current check in the Working With Children Checks report (read only). Kept under the member's name if they delete their account; the exemption ends that day. |
 | Temporary helpers' task, dates and policy acceptance | The volunteer and admins. Temporary helpers see nothing of the club's members, squads, calendar or messages. If a helper deletes their account, their policy acceptance and any exemption declaration are kept under their name; their task and dates go with the account. |
-| Concerns                | The Child Safety Officers, the Complaints Managers and admins, never anyone a concern is about when they were named from the list (a concern can name up to 10 people, and none of them sees it) (a concern that only describes someone in words is not hidden from anyone who handles concerns). Whoever raised it sees its status. A hidden name is never shown to them. The traffic-light counts on the Concerns card follow the same rule: counts only, and never a concern about the person looking. Someone a concern was [escalated](#concern-clocks-and-escalation) to by name sees that concern only, while it's open, and each look is kept with it. Escalation never reaches anyone the concern is about. |
+| Concerns                | The Child Safety Officers, the Complaints Managers and admins, never anyone a concern is about when they were named from the list (a concern can name up to 10 people, and none of them sees it), nor the parents and guardians of anyone it names or of whoever raised it, even if they hold a post or are an admin (a concern that only describes someone in words is not hidden from anyone who handles concerns). Whoever raised it sees its status. A hidden name is never shown to them. The traffic-light counts on the Concerns card follow the same rule: counts only, and never a concern about the person looking. Someone a concern was [escalated](#concern-clocks-and-escalation) to by name sees that concern only, while it's open, and each look is kept with it. Escalation never reaches anyone the concern is about, or their parents. |
 | Escalation chains and concern times | Admins set them. Each concern's **Escalation** steps are seen by those who handle it. To-dos and pushes about a late concern give its reference only. |
-| Requests to read a member's messages, and who read what | The person who asked, admins and the Child Safety Officers and Complaints Managers (including admins [acting in an empty post](#acting-in-an-empty-post), whose requests say "(acting)"), never the member whose messages were asked for or anyone the concern is about. Approval opens the messages to the person who asked only, for 24 hours. Every list and message opened is logged with the request, apart from the record views parents read. Never removed. |
+| Requests to read a member's messages, and who read what | The person who asked, admins and the Child Safety Officers and Complaints Managers (including admins [acting in an empty post](#acting-in-an-empty-post), whose requests say "(acting)"), never the member whose messages were asked for, their parents and guardians, or anyone the concern is about or their parents. Approval opens the messages to the person who asked only, for 24 hours. Every list and message opened is logged with the request, apart from the record views parents read. Never removed. |
 | A child's parents and guardians on a concern | The Child Safety Officers, the Complaints Managers and admins, on a concern naming that child under 18 (each child's, when it names several): verified parents and guardians only, with their email, never to anyone the concern is about. Each look is kept with the concern for those who handle it, not in the child's record views. |
 | Safeguarding contacts   | Everyone signed in, including guests and people waiting for approval.                                                       |
 | Committee checks date   | Everyone signed in. Only admins change it, and only to bring it forward; who changed it and when is kept. |
@@ -6254,7 +6262,7 @@ Pull down to read the club again after doing a step.
 | Who has answered a survey | Named surveys: whoever can see the results sees who hasn't answered yet. Anonymous and name-optional surveys: only how many have answered. Each member sees whether they've answered themselves. |
 | Daily check-in answers, notes and training sessions | The athlete, their guardians and their coaches. For an athlete under 18, their coaches only once a parent or guardian consents, and until then their check-ins count in no average. The committee, physios and admins see only group averages of check-in answers, hidden below 3 check-ins (over three days, in Trends), and nothing of training sessions; teammates see none. |
 | Training load flags (when turned on) | The athlete (their own flags, gently worded) and their coaches, who also see the numbers and each other's notes. For an athlete under 18, coaches only once a parent or guardian consents to check-ins. Parents and guardians see only that a coach talked with their child, when and what about, never the flags, numbers or note. The Child Safety Officer (or admins acting in the post) sees patterns for under 18s, not numbers or notes. The committee, managers, physios and admins see none. |
-| Wellbeing flags | Under 18s' always go to the Child Safety Officer (or, while nobody named can act, admins [acting in the post](#acting-in-an-empty-post)), and to their physios too if the club ticks **Include under 18s**. Adults' go to their physios unless the club chooses the Child Safety Officer or both, and to the Child Safety Officer when no physio looks after them. Every athlete, selected or not: the day and lowest score of each check-in scoring 2 or less in the last 14 days, never the answers or notes. Under 18s only once a parent or guardian consents to check-ins. |
+| Wellbeing flags | Under 18s' always go to the Child Safety Officer (or, while nobody named can act, admins [acting in the post](#acting-in-an-empty-post)), and to their physios too if the club ticks **Include under 18s**. Adults' go to their physios unless the club chooses the Child Safety Officer or both, and to the Child Safety Officer when no physio looks after them. Never to the athlete's own parents or guardians: when every Child Safety Officer is the athlete's parent, the Complaints Manager, then admins with a check, get them instead. Every athlete, selected or not: the day and lowest score of each check-in scoring 2 or less in the last 14 days, never the answers or notes. Under 18s only once a parent or guardian consents to check-ins. |
 | Injuries and documents  | For an athlete under 18 whose parents haven't given consent for injuries: only the athlete, their guardians and admins. Otherwise the athlete, their guardians, their coaches, the physios who look after them (the Head Physio and physios in their squad or team), the committee (or only the committee members the club chose under **Injuries are seen by**) and admins. For an athlete under 18, only committee members with a current Working With Children Check or a parent volunteer exemption, and admins unless their own check has been missing or expired for over 30 days. Managers don't see injuries, including ones they log. A coach, manager or physio who logs an injury sees it only as their role already allows. Whoever takes attendance (coaches, managers, the committee and admins) sees only that an athlete is **Injured** and their expected return date, whatever the consent. In the **Team** tab, a squad or team's coaches and physios see **Injured** or a clearance status beside the names of athletes whose injuries they can already see; nobody else sees a status beside a name. While a clearance waits for the committee, any committee member or admin who could accept it can share its documents; everyone else views them in the app. |
 | Medical and emergency details | The athlete; an under 18's verified parents and guardians, who keep them (an athlete 18 or over keeps their own); and the coaches, managers and physios of the athlete's current squads and teams (the Head Physio for every athlete), for an under 18 only once a parent or guardian has given consent for injuries and health information. Not admins or the committee. Each view by a coach, manager or physio is recorded, and the athlete 18 or over, or an under 18's parents and guardians, see who and when. Checked once a year by whoever keeps them; admins see who has checked and when, but not the details. Removed when nobody has checked them for the club's chosen time (Record keeping), and deleted with the athlete's account. |
 | Who opened injury documents | The athlete, their guardians and admins: every view and share, by whom, their role and when, and each photo consent. |
@@ -6325,7 +6333,9 @@ have before they're approved, on the check-in screen, and on any injury or messa
 safeguarding contacts and the helplines are listed under **Safety** in the Me tab too, without
 opening the form. It goes to the
 club's Child Safety Officers, Complaints Managers and admins, never to anyone it's about when
-they were named from the list (a concern can name up to 10 people). A reported message is copied into the concern by the club's
+they were named from the list (a concern can name up to 10 people), and never to their parents
+or guardians, or to the parents of the young person who raised it, even when a parent is the
+Child Safety Officer or an admin. The club's other contacts handle it. A reported message is copied into the concern by the club's
 database, from the message itself, so it can't be altered on the way and survives the message
 being removed later. Those handling a concern can name anyone in the club as who it's about,
 children included, while the form members use to raise one lists only adults with club roles. Police
@@ -6953,7 +6963,8 @@ to-do list, only on the other admins'.
   even as an average.
 - **The Child Safety Officer sees repeated low check-ins.** A low score flags an athlete to their
   coaches, but athletes who aren't selected drop out of every coach's check-ins. So the Child
-  Safety Officer always sees every child's flags, the day and lowest score only, never answers or
+  Safety Officer always sees every child's flags (except their own child's, which go to the
+  Complaints Manager, or admins, when no other Child Safety Officer can take them), the day and lowest score only, never answers or
   notes, and gets a to-do when the same child is flagged on 3 days in 7. An admin can't take a
   child's flags away from the Child Safety Officer; they can only add the physios who look after
   the child, by ticking **Include under 18s** in Club options. Adults' flags go to their physios
