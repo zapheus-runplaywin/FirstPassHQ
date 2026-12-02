@@ -336,7 +336,7 @@ Thunder's is `THUNDER`. Type it in, check the club's name that appears, and tap 
 Coast Thunder**. If the club gives you a QR code, scan it with your phone's camera instead, or open
 the club's invite link: either one opens the app with the club already picked. The app remembers
 your club after that and opens straight into it (if you add a second club, it asks which one each
-time it opens; see [Belonging to more than one club](#belonging-to-more-than-one-club)). If the app
+time it opens, unless you tick **Remember my choice**; see [Belonging to more than one club](#belonging-to-more-than-one-club)). If the app
 is already set up for a club and you open another club's link, it asks **Switch to (that club)?**
 first; tap **Stay with** your club if you didn't expect it. A link for a club the app doesn't know
 shows **Club not found**.
@@ -390,13 +390,20 @@ Once there's more than one club in **Your clubs**, the app opens on **Find your 
 so you pick which club to go into, with the club you used last at the top. With just one club, it
 goes straight into that club as before. Tapping a notification still opens the club it came from.
 
+If you'd rather not be asked each time, turn on **Remember my choice** under **Your clubs** before
+you tap a club: the app then opens straight into that club. To change clubs after that, tap
+**Switch club** in the **Me** tab, as the note on the screen says. **Switch club** still shows the
+list with **Remember my choice** on; pick another club with it on to remember that one instead, or
+turn it off before you pick to be asked again each time. Removing the remembered club from the list
+turns it off too.
+
 Each club in the list shows its logo beside its name, so you can pick the right one at a glance.
 The logo is the one the club's admin set in **Club brand**, as the app last saw it when you
 were in that club, so it shows even without a connection. A club you haven't signed in to on this
 phone yet, or one with no logo, shows its initials in a circle instead (such as **PP** for the
 Perth Pumpkins).
 
-<img src="user-guide/your-clubs.png" width="210" alt="Switch club: your clubs, each with its logo, and another club's code">
+<img src="user-guide/your-clubs.png" width="210" alt="Find your club: your clubs, each with its logo, Remember my choice turned on, the note about Switch club in the Me tab, and another club">
 
 To take a club off the list, swipe it to the left and tap **Remove**. (With VoiceOver or
 TalkBack, **Remove** is in the club's actions.) It only changes this phone: the app signs out of
