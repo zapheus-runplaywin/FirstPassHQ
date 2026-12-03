@@ -1,0 +1,122 @@
+# Injuries and medical details
+
+**Rule prefix:** INJ
+
+## Intent
+
+When an athlete is hurt, the club needs a clear, private record of the injury and a safe way back to play: the athlete (or their parent) reports it, the physio records how it heals, and two people sign off the return. Injury records are health information, so few people see them, a child's are held to stricter rules, every look at a child's record is logged (CS-14), and the files go once they're no longer needed. Medical and emergency details are kept by the athlete or their parents and read only by the staff who look after them.
+
+## Rules
+
+### INJ-1 Who sees an injury
+An injury is seen by the athlete, their verified parents, the coaches and physios who look after them (for an under 18, only with a parent's health consent, CS-11), the committee members who see injuries (INJ-8) and admins (INJ-9). Managers never see injuries (ACC-8). Logging an injury gives nobody new access.
+- Decided: Matt, 7 October 2026 (#28); consent #96; logging 22 October 2026 (#168, C3)
+- Code: `db:can_view_athlete_injuries`, `db:can_view_injury_details`, `db:visible_injuries`
+- Tests: `supabase/tests/consents.sql::coach cannot read the injury row directly`, `supabase/tests/consents.sql::coach now sees the injury`, `supabase/tests/messages-and-injuries.sql::manager reads no injuries`, `src/__tests__/injuries-screens.test.tsx`
+- Guide: [Injuries and clearances](../user-guide.md#injuries-and-clearances)
+- Manual: `injuries`, `injury-access`
+
+### INJ-2 Reporting and logging an injury
+An athlete (or their parent) reports their own injury with a body area. A coach, manager or physio of one of the athlete's current squads or teams can log an injury when it happens, as a suspected concussion if need be; the athlete and their parents get a to-do to look at it, and the parents' What's changed list says who logged it. Physios and admins don't report for an athlete; an athlete can't report for another.
+- Decided: Matt, 7 October 2026 (#28); logging 22 October 2026 (#168, C3)
+- Code: `db:report_injury`, `db:log_injury`, `db:injury_loggable_athletes`, `db:my_logged_injuries`, `src/lib/injuries.ts`
+- Tests: `supabase/tests/messages-and-injuries.sql::athlete cannot report for another athlete`, `supabase/tests/messages-and-injuries.sql::admin cannot report for an athlete`, `supabase/tests/injury-records.sql::logged as the manager, a suspected concussion`, `e2e/specs/injury.spec.ts::a coach logs an injury at training for one of their athletes`, `e2e/specs/injury.spec.ts::a coach has Log an injury but no Report an injury`, `src/lib/__tests__/injuries.test.ts`
+- Guide: [Reporting an injury](../user-guide.md#reporting-an-injury)
+- Manual: `injuries`, `logging-injuries`
+
+### INJ-3 Physios write the record
+A physio who looks after the athlete (and may see their injuries) adds updates and documents directly, marked as the physio's in the history.
+- Decided: Matt, 22 October 2026 (#168, C3)
+- Code: `db:add_injury_update`, `db:can_add_injury_update`, `db:physio_writes_for`
+- Tests: `supabase/tests/injury-records.sql::helpers are closed: physio_writes_for`, `supabase/tests/injury-records.sql::physio updates Jordan`, `src/__tests__/injury-records-screens.test.tsx`
+- Guide: [Updating an injury](../user-guide.md#updating-an-injury)
+- Manual: `injuries`
+
+### INJ-4 Clearance takes two sign-offs, and admins never endorse
+The athlete asks for clearance with proof. One of their coaches or a physio endorses it, then a committee member or admin accepts it and the injury is cleared; either can send it back with a note before then. An admin never endorses a clearance as an admin (they may as the athlete's coach), and never both endorses and accepts the same one. A club can turn on "Only physios endorse clearances", off to start. A clearance nobody can endorse (no coach or physio looks after the athlete any more) goes on every admin's to-do list.
+- Decided: Matt, 7 to 8 October 2026 (#28, #52: "the admin should not be able to endorse a clearance"); physio-only switch 22 October 2026 (#168, C5); stuck clearances 20 October 2026 (#164, I4); where it's up to #352
+- Code: `db:request_clearance`, `db:endorse_clearance`, `db:accept_clearance`, `db:send_back_clearance`, `db:could_endorse_clearance`, `db:admin_unendorsable_clearances`, `db:admin_set_injury_rules`, `src/lib/clearance-steps.ts`
+- Tests: `supabase/tests/messages-and-injuries.sql::coach endorses it`, `supabase/tests/messages-and-injuries.sql::committee sends back an endorsed clearance`, `supabase/tests/messages-and-injuries.sql::an admin who does not coach the athlete cannot endorse`, `supabase/tests/injury-records.sql::an admin turns on physio-only endorsement`, `supabase/tests/customer-review-fixes.sql::no physio, no coach: Kai listed`, `src/lib/__tests__/clearance-steps.test.ts::is a committee member’s, and not whoever endorsed it`
+- Guide: [Getting cleared to play](../user-guide.md#getting-cleared-to-play)
+- Manual: `asking-for-clearance`, `clearances`
+
+### INJ-5 The concussion pathway
+An injury can be marked as a suspected concussion by anyone who can add to the record; only a physio can say it isn't one. A concussion's clearance can't be asked for until the club's minimum days after the injury (21, or 12 for a club with an elite program), needs a doctor's clearance, and only a physio can endorse it.
+- Decided: Matt, 22 October 2026 (#168, C4)
+- Code: `db:earliest_concussion_clearance`, `db:endorsement_needs_physio`, `db:injury_rules`
+- Tests: `supabase/tests/injury-records.sql::earliest clearance is day 21`, `supabase/tests/injury-records.sql::with a doctor`, `supabase/tests/injury-records.sql::the physio endorses it`, `supabase/tests/injury-records.sql::everyone reads the rules: 21 days, coaches endorse`
+- Guide: [Concussion](../user-guide.md#concussion)
+- Manual: `concussion`
+
+### INJ-6 Proof documents stay as uploaded and are shared only to accept
+Proof documents are kept in a private bucket and can't be changed or removed by members once uploaded. They are opened in the app, never downloaded. Share is only for the committee member or admin who can accept that clearance, while it waits for them. Every open and share is recorded (who, role, when, which document) before the file opens, and shown to the athlete, their parents and admins.
+- Decided: Matt, 7 October 2026 (#28); in-app proof #52; child-safety finding 4, 12 October 2026 (#95)
+- Code: `db:open_injury_document`, `db:can_share_injury`, `db:log_injury_document_access`, `db:injury_document_log`, `src/components/document-viewer.tsx`
+- Tests: `supabase/tests/injury-documents.sql::coach cannot share`, `supabase/tests/injury-documents.sql::admin cannot share before endorsement`, `supabase/tests/injury-documents.sql::accepting admin shares`, `supabase/tests/injury-documents.sql::a member cannot remove or replace a proof file`, `supabase/tests/record-access.sql::document share logged`, `src/lib/__tests__/injury-documents.test.ts`
+- Guide: [Viewing proof documents](../user-guide.md#viewing-proof-documents)
+- Manual: `viewing-proof`, `injury-documents`
+
+### INJ-7 A child's proof is the letter, not the injury
+For an athlete under 18, proof is the physio's or doctor's letter: a PDF, or a photo of the letter once whoever adds it ticks that it shows the letter and not the injury (the tick is kept). A photo of the injury itself needs an admin to allow it under Safeguarding, and then only a verified parent can add one after confirming consent, kept with the photo. A photo renamed as a PDF can't be attached.
+- Decided: Matt, 12 October 2026, child-safety finding 4 (#95: families photograph the paper letter)
+- Code: `db:injury_document_rule`, `db:minor_injury_photos_allowed`, `db:admin_set_minor_injury_photos`, `db:confirm_injury_photo`
+- Tests: `supabase/tests/injury-documents.sql::under 18: PDF or a photo of the letter`, `supabase/tests/injury-documents.sql::under 18 cannot declare a photo of the injury`, `supabase/tests/injury-documents.sql::guardian cannot upload a photo while off`, `supabase/tests/injury-documents.sql::renamed photo cannot be attached`, `supabase/tests/injury-documents.sql::only admins change the photo setting`
+- Guide: [Injury documents and photos](../user-guide.md#injury-documents-and-photos)
+- Manual: `injury-documents`
+
+### INJ-8 Which committee members see injuries
+Under Safeguarding, "Injuries are seen by" is the whole committee (the default) or chosen committee members. For an under 18, a committee member sees injuries and accepts or sends back clearances only while screened (a current check or a parent volunteer exemption); a member exempted because they don't work with children doesn't.
+- Decided: Matt, 22 to 23 October 2026 (#168, C6; #178, R7 "Whole committee or chosen")
+- Code: `db:admin_set_injury_committee`, `db:committee_member_sees_injuries`, `db:committee_sees_injuries_of`
+- Tests: `supabase/tests/injury-committee.sql::starts as the whole committee`, `supabase/tests/injury-committee.sql::Rowan has no Injuries screen as committee`, `supabase/tests/departed-child-injuries.sql::unscreened committee member reads none of the child`, `supabase/tests/departed-child-injuries.sql::unscreened committee member reads the adult`
+- Guide: [Injury report](../user-guide.md#injury-report)
+- Manual: `injury-access`
+
+### INJ-9 Admins without a check lose children's injuries after 30 days
+An admin keeps seeing injuries, but not those of members under 18 once their check has been lapsed or missing for 30 days. They are told when that will happen.
+- Decided: Matt, 23 October 2026 (#170, C8)
+- Code: `db:admin_sees_children_injuries`, `db:my_admin_sees_children_injuries`
+- Tests: `supabase/tests/departed-child-injuries.sql::admin past the grace period reads none of the child`, `supabase/tests/departed-child-injuries.sql::screened admin reads the child`, `supabase/tests/statistician-checks.sql::helper is closed: admin_sees_children_injuries`, `src/__tests__/home-states.test.tsx::is told they can’t see under 18s’ injuries, and keeps the admin home`
+- Guide: [Injury report](../user-guide.md#injury-report)
+- Manual: `injury-access`
+
+### INJ-10 Injury records outlive the account, under the child's rules
+When an athlete's account is deleted, their injuries, history and documents are kept with their name, email and date of birth, seen only by the committee and admins, and a child's records keep their under-18 rules until the child would turn 18. When the age can't be told, the stricter rules apply.
+- Decided: Matt, 7 October 2026 (#32); security audit run 1, 6 November 2026 (#202)
+- Code: `db:athlete_is_minor`, `db:keep_injuries_of_leaving_athlete`
+- Tests: `supabase/tests/departed-child-injuries.sql::departed child still counts as under 18`, `supabase/tests/departed-child-injuries.sql::unscreened committee member cannot read the document file`, `supabase/tests/departed-child-injuries.sql::member without the committee role reads none of them`
+- Guide: [Record keeping](../user-guide.md#record-keeping)
+- Manual: `keeping-records`
+
+### INJ-11 Injury files and records go on the club's keep periods
+Nothing is removed while "Remove old records" is off (REC-2). Once on, an injury's files go 90 days, 1 year (the default) or 3 years after it was cleared, as the club chooses; archiving the season no longer removes them sooner. The record of each document (name, who added it, the confirmations, who viewed it) stays. A cleared injury goes after the Cleared injuries period, counted from clearing or leaving, whichever is later; one never cleared goes after the same period from when the athlete left. Uncleared injuries keep their files. The nightly `purge-expired-injuries` edge function removes them through the storage API.
+- Decided: Matt, 13 October 2026, child-safety finding 4 (#115); keep period choices 16 October 2026 (#135); 20 October 2026 (#164, I5 and I6: "deletes less than before, never more")
+- Superseded: files removed 30 to 180 days after clearance (default 90) or at season archive (13 October 2026, #115), replaced by 90 days, 1 year or 3 years with no season rule (16 October 2026, #135)
+- Code: `supabase/functions/purge-expired-injuries/index.ts`, `db:purge_expired_injuries`, `db:cleared_injury_documents`, `db:injury_documents_keep_days`, `.github/workflows/purge-expired-injuries.yml`
+- Tests: `supabase/tests/injury-document-removal.sql::nothing listed while removal is off`, `supabase/tests/injury-document-removal.sql::admin reads the default of 1 year`, `supabase/tests/injury-document-removal.sql::admin cannot choose 60 days`, `supabase/tests/injury-document-removal.sql::keeps the files of an injury not yet cleared`, `supabase/tests/injury-document-removal.sql::marked documents keep their name and path`, `supabase/tests/injury-document-removal.sql::no injuries or history removed`, `supabase/tests/customer-review-fixes.sql::the purge can remove injuries`, `supabase/functions/purge-expired-injuries/__tests__/purge.test.ts`
+- Guide: [Injury documents and photos](../user-guide.md#injury-documents-and-photos)
+- Manual: `keeping-records`
+
+### INJ-12 Medical and emergency details
+Each athlete has one medical and emergency profile (up to three emergency contacts, conditions, allergies, medications, an action plan). An adult keeps their own; a child's verified parents keep it and the child reads it. The coaches, managers and physios of the athlete's current squads and teams, and the Head Physio, read it on the same terms as their other access (for an under 18, with health consent). Admins and the committee don't. Every read by anyone else is logged, for adults too, and the athlete or their parents see who looked.
+- Decided: Matt, 23 October 2026 (#173, C10 and R4)
+- Code: `db:medical_profile`, `db:save_medical_profile`, `db:can_edit_medical_profile`, `db:medical_profile_views`, `db:team_medical_profiles`, `src/lib/medical.ts`
+- Tests: `supabase/tests/medical-profiles.sql::with health consent, Casey opens Jordan`, `supabase/tests/medical-profiles.sql::withdrawn health consent closes it again, even with data consent`, `supabase/tests/medical-profiles.sql::a committee member can`, `supabase/tests/medical-profiles.sql::Logan sees who has looked at Jordan`, `src/lib/__tests__/medical.test.ts`, `src/__tests__/medical-screens.test.tsx`
+- Guide: [Medical and emergency details](../user-guide.md#medical-and-emergency-details)
+- Manual: `medical-details`, `medical-for-staff`
+
+### INJ-13 Medical details are checked yearly, and removed if nobody checks
+Whoever keeps the profile checks it once a year (saving counts, as does "Still correct"); a to-do appears 30 days before it's due. Admins get a compliance report of who is current, due, overdue or has nothing, without the details. Details nobody checks for the club's chosen number of years are removed (configurable like other medical records).
+- Decided: Matt, 23 October 2026 (#173; #175: "Medical files require an annual review, if the review is not complete for X years then the data is removed")
+- Code: `db:medical_review_status`, `db:confirm_medical_profile`, `db:medical_review_compliance`, `db:medical_keep_months`, `db:admin_set_medical_keep_months`
+- Tests: `supabase/tests/medical-profiles.sql::checked a year and a day ago is overdue`, `supabase/tests/medical-profiles.sql::nor an admin`, `supabase/tests/retention-gaps.sql`
+- Guide: [Medical and emergency details](../user-guide.md#medical-and-emergency-details)
+- Manual: `medical-check`
+
+### INJ-14 The injury report
+Admins get the club's injury report (every injury, athlete and history count) as a PDF; committee, coaches and parents don't.
+- Decided: Matt, 7 October 2026 (#28); PDF #123
+- Code: `db:injury_report`, `src/app/admin/injuries.tsx`
+- Tests: `supabase/tests/messages-and-injuries.sql::admin report lists all three injuries`, `supabase/tests/messages-and-injuries.sql::committee gets no admin report`
+- Guide: [Injury report](../user-guide.md#injury-report)
+- Manual: `reports`

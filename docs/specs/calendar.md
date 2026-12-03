@@ -1,0 +1,58 @@
+# Calendar
+
+**Rule prefix:** CAL
+
+## Intent
+
+Members see the club's events in one calendar: club and committee calendars, their squad's and team's events, and PlayHQ fixtures. Calendars are shown on a need-to-know basis (Matt, 21 November 2026). Each calendar has one home, either a Microsoft 365 link the app reads or a calendar kept in the app, so the club has a single source of truth.
+
+## Rules
+
+### CAL-1 Twelve months each way
+The calendar reaches back 12 months and no further, and Load more reaches up to 12 months ahead. Up next shows events at the same time or straight after one another together.
+- Decided: Matt, 7 October 2026 (#20, #51 "go back 12 months, and no further"); together 1 December 2026 (#355)
+- Code: `src/lib/calendar.ts`, `src/lib/use-events.ts`, `src/lib/today.ts`
+- Tests: `src/__tests__/calendar-screens.test.tsx::Load more reaches three months further, up to 12 months ahead`, `src/__tests__/calendar-screens.test.tsx::stepping back a month loads the past 12 months`, `src/lib/__tests__/calendar.test.ts`, `src/lib/__tests__/calendar.property.test.ts`, `src/lib/__tests__/today.test.ts::shows two events at the same time together`
+- Guide: [Calendar](../user-guide.md#calendar)
+- Manual: `calendar`
+
+### CAL-2 Who sees each calendar
+An admin picks who sees each calendar from any mix of: everyone in the club (approved members, not temporary helpers), roles (committee, coaches, managers, physios, statisticians, athletes, parents, guests), safeguarding posts, and squads and teams. A member sees it if they match any one; admins see every calendar. A new calendar is shown to nobody but admins until the admin picks. A role counts only while usable, so a coach whose check lapsed sees only club calendars.
+- Decided: Matt, 21 November 2026 (#271: "We should have a need to know basis")
+- Code: `db:can_see_calendar`, `db:calendar_audience_from_columns`, `db:admin_save_calendar`, `src/lib/calendar-audience.ts`
+- Tests: `supabase/tests/calendar-audiences.sql::an old club calendar is shown to nobody until an admin picks`, `supabase/tests/calendar-audiences.sql::a coach whose check lapsed sees only the club calendars (squad calendars need a check)`, `supabase/tests/calendar-audiences.sql::a guest sees the club and guests`, `supabase/tests/calendar-audiences.sql::a temporary helper sees none, as before`, `src/lib/__tests__/calendar-audience.test.ts`
+- Guide: [Calendars](../user-guide.md#calendars)
+- Manual: `calendars-admin`
+
+### CAL-3 Linked calendars are checked when saved
+A linked calendar must be an https:// or webcal:// link that downloads a calendar file the app can read; the link is checked when saved, and Outlook's web page link is named as the wrong one. Each calendar has a colour; squads and teams take the ones no calendar uses.
+- Decided: Matt, 7 October 2026 (#3, #18 colours); link check 21 November 2026 (#267)
+- Code: `src/lib/calendar-url.ts`, `src/lib/group-colours.ts`
+- Tests: `src/lib/__tests__/calendar-url.test.ts::refuses something that isn’t an https:// or webcal:// link without downloading it`, `supabase/tests/calendar-audiences.sql::the link must still be https or webcal`, `src/lib/__tests__/group-colours.test.ts`, `src/__tests__/admin-calendars-fixtures.test.tsx::offers twelve colours, and says squads and teams take the ones no calendar uses`
+- Guide: [Calendars](../user-guide.md#calendars)
+- Manual: `calendars-admin`
+
+### CAL-4 Squad and team events made in the app
+Off until an admin turns on "Squad and team events". Then a squad's or team's coaches and managers (while they may work with children) add, change, cancel, bring back and remove its events, once or weekly; admins can for any group. Everyone in the group sees them (a child with no verified parent sees none); an event can be for coaches and managers only. The committee, other groups, guests and helpers don't see them. Team colours are set by the app, so nobody picks them.
+- Decided: Matt, 27 November 2026 (#328: "admin wouldn't be controlling it, so colours might clash"), design https://claude.ai/artifact/DUJGVLaof21NwHBYKCx4vi
+- Code: `db:save_team_event`, `db:team_events_between`, `db:can_manage_team_events`, `db:team_events_on`, `src/lib/team-events.ts`, `src/components/team-event-manage.tsx`
+- Tests: `supabase/tests/team-events.sql::squad and team events start off`, `supabase/tests/team-events.sql::a coach whose check has lapsed sees none`, `supabase/tests/team-events.sql::the committee sees none`, `supabase/tests/team-events.sql::nobody writes to the table directly`, `src/lib/__tests__/team-events.test.ts`, `src/__tests__/team-events-screens.test.tsx::colours nobody has to pick`
+- Guide: [Adding events for your squad or team](../user-guide.md#adding-events-for-your-squad-or-team)
+- Manual: `team-events`
+
+### CAL-5 Calendars kept in the app, one home each
+An admin can keep a calendar in the app, new or moved in from its link (the link is read one last time, its events copied in, and the link put aside, kept). From then on it's changed in the app only. Admins manage its events. Coaches, managers and committee members who see it can suggest events when it takes suggestions; a suggestion is seen only by its maker and admins until an admin accepts or declines it.
+- Decided: Matt, 27 November 2026 (#329: "an import from ics is a better starting point")
+- Code: `db:admin_save_hq_calendar`, `db:admin_move_calendar_into_hq`, `db:save_hq_event`, `db:decide_event_suggestion`, `db:can_suggest_event`, `src/lib/calendar-import.ts`
+- Tests: `supabase/tests/hq-calendars.sql::a calendar in the app has no link`, `supabase/tests/hq-calendars.sql::a coach suggests for the club calendar`, `supabase/tests/hq-calendars.sql::and a committee member, but not for the calendar that takes none`, `src/lib/__tests__/hq-calendar-events.test.ts`, `src/__tests__/hq-calendar-screens.test.tsx`
+- Guide: [Calendars kept in the app](../user-guide.md#calendars-kept-in-the-app)
+- Manual: `calendar-events-admin`, `suggesting-events`
+
+### CAL-6 A phone link for a club-wide calendar
+An admin can turn on one read-only phone link for a calendar kept in the app and shown to everyone in the club; the link is the key. It gives each event's name, time, place and whether it's cancelled, from 3 months back to 12 months ahead, never a note, who added it or a suggestion. It stops at once when turned off or reset, the calendar stops being club-wide or is deleted, or Calendar is off. The `calendar-feed` edge function serves it. Links for squad and team calendars are for later.
+- Decided: Matt, 27 November 2026 (#331)
+- Code: `supabase/functions/calendar-feed/index.ts`, `supabase/functions/calendar-feed/feed.ts`, `db:calendar_phone_feed`, `db:admin_set_calendar_phone_link`, `src/lib/calendar-phone-link.ts`, `.github/workflows/calendar-feed-function.yml`
+- Tests: `supabase/tests/calendar-phone-links.sql::a calendar shown to the committee only can`, `supabase/tests/calendar-phone-links.sql::never a note, a reason or anyone`, `supabase/tests/calendar-phone-links.sql::the feed reaches 3 months back, no further`, `supabase/tests/calendar-phone-links.sql::the old link stops working at once`, `supabase/tests/calendar-phone-links.sql::with the Calendar feature off the link gives nothing`, `supabase/functions/calendar-feed/__tests__/feed.test.ts`, `src/lib/__tests__/calendar-phone-link.test.ts`
+- Guide: [Calendars kept in the app](../user-guide.md#calendars-kept-in-the-app-1)
+- Manual: `calendar-phone-link`
+- Not built: phone links for squad and team calendars.

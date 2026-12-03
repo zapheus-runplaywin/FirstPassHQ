@@ -81,3 +81,7 @@ reports/stryker-incremental.json
 # The guides, PDFs, screenshots and branding files: about 320 MB that no
 # build uses. The app reads nothing from docs/.
 /docs
+
+# The guide and PDF builders and the screenshot tools (docs/specs/docs-and-pdfs.md).
+# No build uses them, and the app reads nothing from tools/.
+/tools

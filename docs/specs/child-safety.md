@@ -1,0 +1,162 @@
+# Child safety
+
+**Rule prefix:** CS
+
+## Intent
+
+Child safety matters more than anything else in FirstPass HQ. It is what club admins, boards, committees, parents and the sport's governing body care about most, and it is the first thing they will check. The app is a club administration tool, not social media, and it must never become one for members under 18.
+
+The principles:
+
+- **A child is anyone under 18 by their date of birth.** Everyone gives a date of birth when they ask to join, and an admin records the checked one.
+- **A parent or guardian stands behind every child.** A child can't use the app until a verified parent or guardian is linked to them, and that parent sees what the club does with their child: messages, records opened, changes around them.
+- **Nobody under 13 signs in themselves.** A younger child is added by the club and run by their parent.
+- **Consent belongs to verified parents and guardians.** A child can't consent for themselves, and an unverified parent can't consent for them. A consent once given is never quietly cancelled.
+- **No social media features for children:** no replies, direct messages, feeds, profile pictures, browsable profiles, following, likes or sharing, and nothing visible outside their own squads and teams. Chat groups, blocking and reactions exist only inside the tight limits below.
+- **The database enforces these rules, not just the screens.** A rule that only the app checks is not a rule.
+
+The legal background (Western Australian Working With Children law, the National Principles for Child Safe Organisations, privacy law) is in `docs/security/child-safety-legal-research-2026-10-12.md`. The audit the rules came from is `docs/security/child-safety-audit-2026-10-12.md`, and the social media assessment is `docs/security/privacy-and-social-media-assessment-2026-10-13.md`. Screening checks are in [screening-checks.md](screening-checks.md) and concerns in [safeguarding.md](safeguarding.md).
+
+## Rules
+
+### CS-1 A child is anyone under 18 by date of birth
+Whether someone is a child is worked out from their date of birth, never from a tick box. Everyone gives a date of birth when they ask to join. A child must also give a parent or guardian's email. Dates outside 1900 to 2100, and dates in the future, are refused. A member can't change their declared date of birth themselves.
+- Decided: Matt, 12 October 2026, child-safety audit (#97); date limits #160
+- Code: `db:is_minor`, `db:athlete_is_minor`, `src/lib/age.ts`, `db:submit_join_request`
+- Tests: `supabase/tests/date-of-birth.sql::a child must give a guardian email`, `supabase/tests/date-of-birth.sql::a date of birth in the future is refused`, `supabase/tests/date-of-birth.sql::a member cannot change their declared date of birth directly`, `src/lib/__tests__/age.test.ts`, `src/lib/__tests__/age.property.test.ts`
+- Guide: [Who counts as a child](../user-guide.md#who-counts-as-a-child)
+- Manual: `dates-of-birth`
+
+### CS-2 Only admins record a checked date of birth
+An admin records the checked date of birth before approving an athlete, and who recorded it and when is kept. An athlete is not approved, as a child or an adult, without one. The date starts from the one the member gave at Join (#272).
+- Decided: Matt, 12 October 2026 (#97); starting value #272
+- Code: `db:admin_save_member`, `db:admin_date_of_birth_record`
+- Tests: `supabase/tests/date-of-birth.sql::only admins record a date of birth`, `supabase/tests/date-of-birth.sql::who recorded it and when is kept`, `supabase/tests/date-of-birth.sql::an athlete is not approved as an adult without a date of birth`, `supabase/tests/date-of-birth.sql::nor as a child without a date of birth`
+- Guide: [Approving members](../user-guide.md#approving-members)
+- Manual: `dates-of-birth`
+
+### CS-3 Nobody under 13 signs in
+Anyone under 13 is turned away when they ask to join and when an admin approves, whatever role they ask for, and nothing about them is kept. The club password is checked first, so a wrong password says so rather than revealing the age rule. A child under 13 joins the club as a child who won't use the app (CS-10).
+- Decided: Matt, 18 November 2026: nobody under 13 signs in to HQ themselves in 2026, because Sign in with Apple is closed to under 13s and the stores are told 13 and over (#225, design tab D7 of the year-end work plan)
+- Code: `db:is_under_13`, `db:submit_join_request`, `src/lib/join-steps.ts`
+- Tests: `supabase/tests/join-age.sql::is_under_13: the day before the 13th birthday`, `supabase/tests/join-age.sql::turned away: nothing saved (no name, PlayHQ email, role, date of birth or guardian email)`, `supabase/tests/join-age.sql::under 13 with a wrong club password: told about the password, not the age`, `supabase/tests/join-age.sql::an approved under-18 athlete sends a date under 13: turned away`, `src/__tests__/join-screen.test.tsx`
+- Guide: [Nobody under 13 signs in](../user-guide.md#nobody-under-13-signs-in)
+- Manual: `under-13`
+
+### CS-4 A child is locked until a verified parent or guardian is linked
+An approved athlete under 18 with no approved, verified parent or guardian is locked: they see a waiting screen with their link code, hold no role, read no notices, and can't use the app. Coaches still see them on the roster and the register, so they are still looked after at training. When the last verified parent or guardian is unlinked or leaves, the child is locked again, and every admin is told what happened and what to do.
+- Decided: Matt, 1 November 2026 (#201)
+- Code: `db:is_locked_child`, `db:waits_for_guardian`, `src/lib/children.ts`
+- Tests: `supabase/tests/parent-link-codes.sql::Sam is locked`, `supabase/tests/parent-link-codes.sql::locked Sam holds no role`, `supabase/tests/parent-link-codes.sql::the coach sees locked Sam on the squad roster`, `supabase/tests/parent-link-codes.sql::every admin is told Jordan is locked`, `supabase/tests/parent-link-codes.sql::members cannot check who is locked`, `supabase/tests/date-of-birth.sql::and is under 18 and locked`, `src/__tests__/home-states.test.tsx`
+- Guide: [Locked until a parent or guardian is linked](../user-guide.md#locked-until-a-parent-or-guardian-is-linked)
+- Manual: `locked-until-linked`
+
+### CS-5 Parents link to their child with a code
+A child waiting for a parent has a link code: 6 characters with no look-alike letters, lasting 7 days, used once. A parent asking to join enters it. Five wrong codes stop the right one working for an hour. Nobody can read a code, admins included. The parent's request still needs an admin to verify the parent (CS-6) and accept the link. Admins can still link a parent by hand.
+- Decided: Matt, 1 November 2026 (#201)
+- Code: `db:issue_link_code`, `db:new_link_code`, `db:enter_child_code`, `db:admin_accept_guardian_link`, `db:admin_decline_guardian_link`, `src/lib/guardian-links.ts`
+- Tests: `supabase/tests/parent-link-codes.sql::the code is 6 characters with no look-alikes (0, O, 1, I, L)`, `supabase/tests/parent-link-codes.sql::it lasts 7 days`, `supabase/tests/parent-link-codes.sql::after five wrong codes the right one is refused for the hour`, `supabase/tests/parent-link-codes.sql::nobody reads a code, admins included`, `supabase/tests/parent-link-codes.sql::Robin is linked to Sam`, `src/lib/__tests__/guardian-links.test.ts`
+- Guide: [Ask to join the club](../user-guide.md#ask-to-join-the-club)
+- Manual: `verified-guardians`
+
+### CS-6 A parent or guardian is verified before they count
+A parent or guardian counts for consent, unlocking and copies only once an admin has verified them, against PlayHQ, by sighting ID, or by a code checked in person, with what was checked, who checked and when. An admin can't verify themselves, and an existing verification is never overwritten. Only adults can be guardians.
+- Decided: Matt, 7 October 2026 (#19, #38); method and note #100; adults only #160
+- Code: `db:admin_record_verification`, `db:admin_mark_verified`, `db:is_verified_guardian_of`, `src/lib/roles.ts::roleCombinationProblem`
+- Tests: `supabase/tests/guardian-history.sql::the method must be PlayHQ or ID`, `supabase/tests/guardian-history.sql::an admin cannot verify themselves`, `supabase/tests/guardian-history.sql::an existing verification is not overwritten`, `src/lib/__tests__/roles.test.ts::stops guardians under 18`
+- Guide: [Approving members](../user-guide.md#approving-members)
+- Manual: `verified-guardians`
+
+### CS-7 Guardian links are kept as history and families are told
+Every link and unlink is kept with who made it, when and why. The child and their other guardians are told, in a notice from the club that names the admin but never the reason; a child under 13 is not sent it. Guardians and children can't read the history; admins can. An admin who is also a guardian can't add or remove another guardian of their own child.
+- Decided: Matt, 12 October 2026, child-safety audit (#100)
+- Code: `db:guardianship_changed`, `src/components/guardian-history.tsx`
+- Tests: `supabase/tests/guardian-history.sql::the unlink is kept with who, when and why`, `supabase/tests/guardian-history.sql::Logan and Jordan are told, not Morgan`, `supabase/tests/guardian-history.sql::the reason stays out of the notice`, `supabase/tests/guardian-history.sql::a child under 13 is not sent it, the guardians are`, `supabase/tests/guardian-history.sql::Blair cannot unlink the other guardian`
+- Guide: [Your children in the Family tab](../user-guide.md#your-children-in-the-family-tab)
+- Manual: `verified-guardians`
+
+### CS-8 Guardians follow their child into squads and teams
+A parent or guardian is placed in each squad and team their child is in, as a guardian, and leaves when the child leaves. This is what gives them the squad's messages and calendar. A guardian who also coaches keeps their coaching place separately.
+- Decided: Matt, 19 October 2026, parent and guardian guide audit (#157); kept through one team per athlete (#253)
+- Code: `db:place_guardians_with_athlete`, `db:sync_guardian_team_placements`, `db:remove_guardians_left_behind`
+- Tests: `supabase/tests/guardian-views.sql::to start, Logan follows Jordan: placed in Sample Squad and Sample Team as a guardian`, `supabase/tests/guardian-views.sql::the squad Logan follows Jordan into stays when the admin leaves it out`, `supabase/tests/admin-guide-audit.sql::an unlinked guardian leaves the team`, `supabase/tests/guardian-guide-audit.sql::the guardian is a member of the team their child is in`, `supabase/checks/guardian-views.sql`
+- Guide: [Squads and teams](../user-guide.md#squads-and-teams)
+
+### CS-9 A parent's rights end when the child turns 18
+At 18 the child is an adult: their parents stop seeing their records, activity, survey answers and consents, and stop answering for them.
+- Decided: Matt, 12 October 2026 (#90); survey answers #157
+- Code: `db:is_guardian_of`, `db:child_activity`
+- Tests: `supabase/tests/guardian-activity.sql::guardian reads nothing once the child is 18`, `supabase/tests/guardian-activity.sql::guardian of no adult athlete reads nothing for an adult`
+- Guide: [For parents and guardians](../user-guide.md#for-parents-and-guardians)
+
+### CS-10 A child who won't use the app is run by their parent
+A club can hold an athlete with no sign-in of their own, such as a child under 13: a verified parent asks for them, or an admin adds them, with a name, date of birth and team. Only children are added this way, never adults, and an admin can't add their own child. The parent does everything for them in the Family tab.
+- Decided: Matt, 19 November 2026 ("Go", design https://claude.ai/artifact/RrFAtzJjWUZZvM9sSRTofL, #248); last parent leaving #251
+- Code: `db:request_no_app_child`, `db:admin_add_no_app_child`, `db:can_ask_for_child`, `src/lib/no-app-child.ts`
+- Tests: `supabase/tests/no-sign-in-athletes.sql::an adult is refused`, `supabase/tests/no-sign-in-athletes.sql::an admin cannot add their own child`, `supabase/tests/no-sign-in-athletes.sql::not before the parent is verified`, `supabase/tests/no-sign-in-athletes.sql::another parent cannot withdraw it`, `src/lib/__tests__/no-app-child.test.ts`
+- Guide: [Children who don't use the app](../user-guide.md#children-who-dont-use-the-app)
+- Manual: `children-without-app`, `no-app-child`, `adding-no-app-child`
+
+### CS-11 Only verified parents and guardians consent
+Health, data and publish consents for a child are given by a verified parent or guardian, never by the child, a coach or an unverified parent, and are recorded with the policy version. Without health consent a coach can't see the child's injury or endorse its clearance; without data consent the child is left out of check-in boards. Admins see the details whatever the consent.
+- Decided: Matt, 12 October 2026, child-safety audit (#96); what consent changes #138
+- Code: `db:set_child_consent`, `db:has_child_consent`, `src/lib/consents.ts`
+- Tests: `supabase/tests/consents.sql::the child cannot consent for themselves`, `supabase/tests/consents.sql::a coach cannot consent`, `supabase/tests/consents.sql::an unverified guardian cannot consent`, `supabase/tests/consents.sql::coach cannot endorse without consent`, `supabase/tests/consents.sql::coach now sees the injury`, `src/lib/__tests__/consents.test.ts`
+- Guide: [Giving consent](../user-guide.md#giving-consent)
+- Manual: `consent`
+
+### CS-12 Consents follow the club's feature switches and are never cancelled by the app
+A parent is asked only for the consents the club's switched-on features need (no check-in consent while check-ins are off). Turning a feature off never removes or withdraws a consent already given; only the parent withdraws it.
+- Decided: Matt, 19 November 2026 (#243)
+- Code: `db:my_child_consents`, `db:consent_todo_detail`, `db:member_todos`
+- Tests: `supabase/tests/consent-feature-switches.sql::check-ins off for Jordan`, `supabase/tests/consent-feature-switches.sql::Logan has nothing left to give for Jordan`, `supabase/tests/consent-feature-switches.sql::no consent rows added or removed`, `supabase/tests/consent-feature-switches.sql::the unverified parent has no consent to give`
+- Guide: [Giving consent](../user-guide.md#giving-consent)
+- Manual: `consent`
+
+### CS-13 Publish consent counts only while a verified guardian stands behind it
+Studio and the live stream name a child only with publish consent from a parent or guardian who is still verified and approved. If the child loses their last verified guardian, they stop being named, but the consent row is kept, in force, not withdrawn. Adults are named without consent.
+- Decided: Matt, 15 November 2026, cross-product review (#216: publish kind only)
+- Code: `db:has_publish_consent`, `db:set_child_publish_consent`, `db:studio_lineup`
+- Tests: `supabase/tests/publish-consent-guardian.sql::no verified guardian: Studio may not name Jordan`, `supabase/tests/publish-consent-guardian.sql::the publish consent row is still stored and in force`, `supabase/tests/publish-consent-guardian.sql::an adult is shown without consent`, `supabase/tests/publish-consent-guardian.sql::Logan verified again: Jordan shown again`
+- Guide: [Giving consent](../user-guide.md#giving-consent)
+- Manual: `consent`
+
+### CS-14 Every look at a child's records is logged for their parents
+When a coach, manager, physio or admin opens a child's injury, check-ins, goals, documents or member record, the view is logged with who and in what role (repeat opens within 30 minutes count once). The child's verified parents and admins read the log; the log can't be written or read directly. Adults' records, and the child's or their parents' own opens, aren't logged.
+- Decided: Matt, 13 October 2026, child-safety finding 10 (#105)
+- Code: `db:write_record_access`, `db:log_record_view`, `db:record_access_history`, `src/lib/record-access.ts`
+- Tests: `supabase/tests/record-access.sql::coach logs the injury`, `supabase/tests/record-access.sql::repeat open within 30 minutes counts once`, `supabase/tests/record-access.sql::adult not logged`, `supabase/tests/record-access.sql::verified guardian sees the log`, `supabase/tests/record-access.sql::authenticated cannot select the log`, `src/lib/__tests__/record-access.test.ts`
+- Guide: [Who has viewed your child's records](../user-guide.md#who-has-viewed-your-childs-records)
+- Manual: `record-views`
+
+### CS-15 Parents see what has changed around their child
+A parent's What's changed list shows people added to or removed from their child's squads and teams, physios and coaches changing, guardian links, consents and shared documents, newest first, with what's new since they last looked picked out. Coaches and the child can't read it.
+- Decided: Matt, 13 October 2026 (#110); new marker 26 November 2026 (#314)
+- Code: `db:child_activity`, `db:child_activity_new`, `src/lib/child-activity.ts`
+- Tests: `supabase/tests/guardian-activity.sql::child added to a team is listed`, `supabase/tests/guardian-activity.sql::coach cannot read a child activity`, `supabase/tests/guardian-activity.sql::nothing new after looking`, `src/lib/__tests__/child-activity.test.ts`
+- Guide: [What's changed for your child](../user-guide.md#whats-changed-for-your-child)
+- Manual: `whats-changed`
+
+### CS-16 Parents get a copy of every message to their child
+Every message to a child reaches their parents and guardians as a copy that names the child. Neither the child nor the parent can reply to it or message the coach from it.
+- Decided: Matt, 12 October 2026, child-safety audit (#94 to #96); copies naming the child #141
+- Code: `db:send_group_message`, `src/lib/messages.ts`
+- Tests: `supabase/tests/guardian-guide-audit.sql::the guardian in the squad gets a copy naming the child`, `supabase/tests/guardian-guide-audit.sql::the guardian in the squad gets a squad message once, naming their child`, `e2e/specs/minor-message.spec.ts`, `e2e/specs/parent.spec.ts`
+- Guide: [Messages](../user-guide.md#messages)
+- Manual: `safe-messaging`
+
+### CS-17 No social media features for children
+For members under 18 the app never has replies to messages (written answers of any kind), direct messages, feeds, profile pictures or browsable profiles, following or friends, likes or sharing, or posts visible outside their own squads and teams. The only exceptions are the ones below, each assessed and agreed by Matt: questions with set answers (MSG-4), chat groups (MSG-8 to MSG-11), blocking (MSG-12) and reactions (MSG-13). Any other change that would break this needs Matt's explicit yes and the assessment redone first.
+- Decided: Matt, 13 October 2026, child-safety finding 17 (#114, `docs/security/privacy-and-social-media-assessment-2026-10-13.md`)
+- Code: `AGENTS.md::No social media features for children`
+- Tests: `e2e/specs/minor-message.spec.ts::an athlete under 18 reads a message, with no way to reply`, `e2e/specs/tablet-list-detail.spec.ts::on a tablet, an athlete under 18 reads a message beside the inbox, with no way to reply`, `src/__tests__/features-retained.test.ts`
+- Guide: [For children and young people](../user-guide.md#for-children-and-young-people)
+- Manual: `safe-messaging`
+
+### CS-18 Section 12 of the user guide covers every protection
+Any change to how the app protects children also updates section 12 of the user guide, "Child safety and safeguarding", which summarises every protection for admins, boards, committees, parents and the governing body.
+- Decided: Matt, standing rule (`AGENTS.md`, "User guide")
+- Code: `AGENTS.md::Child safety is critically important`
+- Tests: `tools/guides/build-role-guide.py::12. Child safety and safeguarding`
+- Guide: [12. Child safety and safeguarding](../user-guide.md#12-child-safety-and-safeguarding)
+- Manual: `child-safety`

@@ -1,0 +1,14 @@
+club-settings MODE=thunder
+club-settings MODE=zone
+optional-squads
+optional-squads MODE=off
+optional-squads MODE=on
+optional-squads MODE=end
+training-load MODE=admin
+concerns MODE=settings
+concerns MODE=injurycommittee
+consents MODE=admin
+committee-checks MODE=admin
+calendar-audiences MODE=guest
+firstpass
+user-guide MODE=signin

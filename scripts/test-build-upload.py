@@ -7,8 +7,9 @@ Before a build, EAS copies the project folder to its build servers. When an
 
 - every .gitignore rule is repeated in .easignore, or a build would upload
   .env, signing keys and generated folders;
-- the copy of the git history (.git) and docs/ stay out: the history and the
-  guides, PDFs and screenshots were 470 MB of a 473 MB upload;
+- the copy of the git history (.git), docs/ and tools/ stay out: the history
+  and the guides, PDFs and screenshots were 470 MB of a 473 MB upload, and
+  tools/ holds the guide builders and screenshot tools no build uses;
 - nothing a build reads is left out: app.json, eas.json, package.json,
   package-lock.json, tsconfig.json, .gitignore (it is part of the runtime
   version's fingerprint), scripts/check-build-settings.js (the build's first
@@ -45,7 +46,7 @@ NEEDED_FILES = [
 ]
 NEEDED_FOLDERS = ['src/', 'assets/']
 # Folders no build uses. EAS warns above 150 MiB; the upload is about 10 MB.
-LEFT_OUT_FOLDERS = ['docs/']
+LEFT_OUT_FOLDERS = ['docs/', 'tools/']
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 
 LOADS = re.compile(r'''(?:\bfrom\s+|\brequire\(\s*|\bimport\(\s*)['"]([^'"]+)['"]''')
@@ -176,6 +177,7 @@ def main() -> int:
         'a .gitignore rule missing (signing keys)': without('*.p8'),
         'the history uploaded': without('.git'),
         'the guides uploaded': without('/docs'),
+        'the guide builders and screenshot tools uploaded': without('/tools'),
         "the app's code left out": easignore + '/src/lib\n',
         'the icons left out': easignore + '*.png\n',
         'the lockfile left out': easignore + 'package-lock.json\n',

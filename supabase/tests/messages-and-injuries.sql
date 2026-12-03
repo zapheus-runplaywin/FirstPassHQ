@@ -197,6 +197,12 @@ select pg_temp.works('athlete asks again, for the committee', $s$ select pg_temp
 select pg_temp.as_member('22');
 select pg_temp.works('committee sends back a clearance waiting for a coach', format('select public.send_back_clearance(%L, %L)', pg_temp.injury('Knee'), 'Wrong form'));
 select pg_temp.works('athlete asks a fourth time', $s$ select pg_temp.ask_for_clearance('Knee', '32') $s$);
+-- An admin never endorses a clearance as an admin, only accepts one a coach
+-- or physio endorsed (Matt, 8 October 2026,
+-- 20261008130000_no_admin_endorsement.sql; docs/specs/injuries-and-medical.md, INJ-4).
+select pg_temp.as_member('01');
+select pg_temp.fails('an admin who does not coach the athlete cannot endorse', format('select public.endorse_clearance(%L)', pg_temp.injury('Knee')));
+select pg_temp.ok('so the clearance still waits for a coach or physio', (select coach_endorsed_by is null from public.injuries where body_area = 'Knee'), true);
 select pg_temp.as_member('11');
 select pg_temp.works('coach endorses it', format('select public.endorse_clearance(%L)', pg_temp.injury('Knee')));
 select pg_temp.fails('coach cannot send back once endorsed', format('select public.send_back_clearance(%L, %L)', pg_temp.injury('Knee'), 'Changed my mind'));

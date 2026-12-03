@@ -1,0 +1,123 @@
+# Selections
+
+**Rule prefix:** SEL
+
+## Intent
+
+Selection assessments turn a club's paper assessment sheet into a running record: coaches add to an athlete's picture bit by bit during a selection round (Matt, 23 November 2026: "allow coaches to add to the overall assessment bit by bit, building a picture over time"), sign an independent summary, and the head coach decides what an athlete and their parents are told. Selections affect children's sport and are often disputed, so the process is auditable without exposing what selectors wrote: admins see how the work was done, never what was said; committee auditors may read everything in the rounds they audit; athletes and parents see only what the head coach releases, and can't reply.
+
+Matt asked for it to be quick for coaches to get around (#284, #288), and accepted every decision in the plan https://claude.ai/artifact/9EmvFeHT6CT2jWGa6D29Nf.
+
+## Rules
+
+### SEL-1 Off until an admin turns it on
+Selection assessments are a club feature switch, off by default. With it off, nobody (selectors, auditors or admins) can reach rounds, criteria or game evidence.
+- Decided: Matt, 23 November 2026 (#281)
+- Code: `db:selection_assessments_on`
+- Tests: `supabase/tests/selection-assessments.sql::the feature starts off`, `supabase/tests/selection-criteria-sets.sql::an admin with the switch off is refused the list`, `supabase/tests/selection-auditors.sql::nobody reads with the switch off: auditor`, `supabase/tests/selection-game-evidence.sql::with the feature off a selector is told nothing`
+- Guide: [Selection assessments](../user-guide.md#selection-assessments)
+- Manual: `selection-assessments`
+
+### SEL-2 Rounds, panels and observations
+An admin opens a round for a squad or team, for a year at most, with a phase and round number; two rounds can't cover the same athletes on the same days. The round keeps its own copy of the criteria, so they never change under it. Its panel starts as the group's coaches; an admin can add other coaches, admins, or guests with a current check (never managers, physios, the committee, athletes or parents). Panel members add short observations: where it was seen, the criteria, an optional step on the scale, and a line of evidence (needed when there's no rating), dated inside the round. A selector never assesses their own child.
+- Decided: Matt, 23 November 2026 (#281); phase, round and no overlaps 27 November (#321)
+- Code: `db:admin_save_selection_round`, `db:admin_add_selection_panel_member`, `db:save_assessment_observation`, `db:check_selection_round_overlap`, `db:can_assess_athlete`, `src/lib/assessments.ts`
+- Tests: `supabase/tests/selection-assessments.sql::a round is a year at most`, `supabase/tests/selection-assessments.sql::the panel starts as the squad`, `supabase/tests/selection-assessments.sql::the choices leave out managers, physios, the committee, athletes and parents`, `supabase/tests/selection-assessments.sql::Jordan is left off Morgan`, `supabase/tests/selection-assessments.sql::with no rating it needs evidence`, `supabase/tests/selection-round-rules.sql::moving its dates is refused while it still overlaps`, `src/lib/__tests__/assessments.test.ts`, `src/lib/__tests__/assessments-rounds.test.ts`, `src/__tests__/assessments-screens.test.tsx`
+- Guide: [Selection assessments](../user-guide.md#selection-assessments)
+- Manual: `selection-assessments`, `selection-admin`
+
+### SEL-3 Admins see how the work was done, never what was said
+Admins set rounds up and get an audit report of who wrote how much, about whom and when, with no ratings, evidence, criteria rated, summary words or feedback words; for internal notes they get one count per round. The committee, managers, physios, other coaches, athletes and parents see nothing of a round's assessments.
+- Decided: Matt, 23 November 2026 (#281, #283, #286); admins counts only once auditors exist 27 November (#322)
+- Code: `db:admin_selection_audit`, `db:admin_selection_rounds`, `src/components/selection-audit-report.tsx`
+- Tests: `supabase/tests/selection-assessments.sql::the audit report carries no evidence, ratings or criteria`, `supabase/tests/selection-assessments.sql::the list carries no ratings or evidence`, `supabase/tests/selection-internal-notes.sql::an admin off the panel is refused the summary`, `src/__tests__/selection-audits-screens.test.tsx`
+- Guide: [Selection assessments for admins](../user-guide.md#selection-assessments-for-admins)
+- Manual: `selection-reports`
+
+### SEL-4 Criteria sets
+An admin keeps any number of named criteria sets (names up to 60 characters, unique whatever their capitals), each for every squad and team or for chosen ones. A round picks its set when it opens and keeps its own copy. A set a round has used is archived, never deleted.
+- Decided: Matt, 27 November 2026 (#320)
+- Code: `db:admin_save_criteria_set`, `db:admin_archive_criteria_set`, `db:admin_delete_criteria_set`, `db:criteria_set_fits`
+- Tests: `supabase/tests/selection-criteria-sets.sql::a name another set has is refused, whatever its capitals`, `supabase/tests/selection-criteria-sets.sql::a round opened before sets counts as a use of it`, `supabase/tests/selection-register.sql::a set that is gone is deleted`, `src/__tests__/criteria-sets-screens.test.tsx`
+- Guide: [Selection assessments for admins](../user-guide.md#selection-assessments-for-admins)
+- Manual: `selection-admin`
+
+### SEL-5 Dates and reminders
+An admin gives a round its dates (steps such as "Observations complete" or "Teams named") and marks each done; who marked it and how late is kept, and a date taken off stays in the audit with who took it off. The panel gets a to-do for a date due within 7 days or overdue, and in the last 14 days for athletes with nothing written. The round's athletes and their verified parents see the criteria and the dates the admin chose to share, never observations, ratings or counts. A panel member sees how many of the group's sessions an athlete attended during the round, never an absence reason.
+- Decided: Matt, 23 November 2026 (#282: "If the app can build in process milestones and dates to help remind coaches that might be useful")
+- Code: `db:admin_save_selection_milestone`, `db:selection_round_dates`, `db:athlete_round_attendance`, `db:my_selection_todos`, `src/lib/assessments.ts`
+- Tests: `supabase/tests/selection-dates.sql::dates taken off stay, marked with who took them off`, `supabase/tests/selection-dates.sql::an admin adds a date due in 8 days, kept from athletes`, `supabase/tests/selection-dates.sql::who marked it done is kept, and how late it was`, `src/lib/__tests__/selection-dates.test.ts`, `src/__tests__/selection-dates-screens.test.tsx`
+- Guide: [Your child's selection](../user-guide.md#your-childs-selection)
+- Manual: `selection`
+
+### SEL-6 Signed summaries, independent until signed
+Each selector writes one summary per athlete: a step for the criteria they rate, a recommendation from the club's list, strengths, development priorities, comments, and internal notes beside criteria. Signing locks it. A selector sees the other selectors' summaries of an athlete only once they've signed their own. The head coach or an admin can reopen a signed summary; every signing and reopening is kept. Admins see who signed for whom and when, never the words.
+- Decided: Matt, 23 November 2026 (#283); internal notes 27 November (#325)
+- Code: `db:save_assessment_summary`, `db:reopen_assessment_summary`, `db:selection_round_summaries`, `src/lib/assessments.ts`
+- Tests: `supabase/tests/selection-summaries.sql::nobody may write their own`, `supabase/tests/selection-summaries.sql::it is unsigned, with its words kept`, `supabase/tests/selection-summaries.sql::a step outside 1 to 3 is refused`, `src/lib/__tests__/selection-summaries.test.ts`, `src/__tests__/selection-summaries-screens.test.tsx`
+- Guide: [Selection assessments](../user-guide.md#selection-assessments)
+- Manual: `selection-assessments`
+
+### SEL-7 Internal notes are never released
+Internal notes live in their own column, so nothing that feeds athletes, parents, reports or the register can pick them up. The panel (others only once their own summary is signed) and the round's auditors read them; admins get a count; athletes and parents never see them, even after a release.
+- Decided: Matt, 27 November 2026 (#325: "internal notes never released, panel and auditors read")
+- Code: `db:released_assessment_json`
+- Tests: `supabase/tests/selection-internal-notes.sql::the athlete sees no note anywhere`, `supabase/tests/selection-internal-notes.sql::the parent sees no note anywhere`, `supabase/tests/selection-internal-notes.sql::after release again, the athlete sees no note`, `src/lib/__tests__/selection-internal-notes.test.ts`
+- Guide: [Selection assessments](../user-guide.md#selection-assessments)
+- Manual: `selection-assessments`
+
+### SEL-8 Feedback and released assessments, with no replies
+The head coach of the round's group writes feedback (what went well, what to work on), a draft only they see until they share it. Shared feedback is read by the athlete and, for an under 18, their verified parents at the same time, and by the panel. The head coach can also release an athlete's assessment from their own signed summary: only the parts they tick, never an observation, evidence or another selector's summary. Nobody can reply. The head coach can take either back (reopening the summary takes a release back); every share, release, taking back and first read is kept. Admins and auditors see the record, admins never the words. What an athlete reads is filtered in the database.
+- Decided: Matt, 23 November 2026 (#286); release 27 November (#324)
+- Code: `db:save_assessment_feedback`, `db:withdraw_assessment_feedback`, `db:release_assessment`, `db:withdraw_assessment_release`, `db:my_released_assessments`, `db:my_selection_feedback`, `src/lib/assessments.ts`, `src/components/released-assessment.tsx`
+- Tests: `supabase/tests/selection-feedback.sql::sharing with nothing written is refused`, `supabase/tests/selection-feedback.sql::the first read stays the first`, `supabase/tests/selection-feedback.sql::it is a draft again, unread, with its words kept`, `supabase/tests/selection-release.sql::the head coach releases Jordan`, `supabase/tests/selection-release.sql::releasing again while released is refused`, `src/lib/__tests__/assessment-release.test.ts`, `src/lib/__tests__/selection-feedback.test.ts::names an under 18’s verified parents and guardians as readers`, `src/__tests__/selection-feedback-screens.test.tsx`, `src/__tests__/selection-release-screens.test.tsx`
+- Guide: [Your child's selection](../user-guide.md#your-childs-selection)
+- Manual: `selection`
+
+### SEL-9 Independent selectors
+A guest on a panel, with no other role and in no squad, is marked Independent on the round and in the audit; a guest who also coaches, or is in a squad, is not.
+- Decided: Matt, 23 November 2026 (#289)
+- Code: `db:is_independent_selector`
+- Tests: `supabase/tests/selection-independent.sql::the round: the guest is independent`, `supabase/tests/selection-independent.sql::a guest who is also a coach is not independent (round)`, `supabase/tests/selection-independent.sql::a guest in a squad is not independent (audit)`
+- Guide: [Selection assessments](../user-guide.md#selection-assessments)
+- Manual: `selection-assessments`
+
+### SEL-10 The panel sees game evidence
+The panel sees which games an athlete played during the round, and each selector who can assess the athlete sees the athlete's own figures from games recorded in FirstPass Vantage between the round's first and last day, and the athlete's moments (video markers) in them. This widened "coaches only" for game stats, by Matt's decision. A selector taken off the panel is told nothing; never for their own child; the athlete and parents are told nothing new.
+- Decided: Matt, 23 November 2026 (#287: the whole panel sees an athlete's game stats during the round); video markers 24 November (#290)
+- Code: `db:selection_round_games`, `db:goal_game_stats_access`
+- Tests: `supabase/tests/selection-game-evidence.sql::a selector taken off the panel is told nothing`, `supabase/tests/selection-game-evidence.sql::nor is an admin taken off it`, `src/__tests__/selection-games-screens.test.tsx`
+- Guide: [Selection assessments](../user-guide.md#selection-assessments)
+- Manual: `video-markers`
+
+### SEL-11 Committee auditors
+An admin puts one or more committee members with a current check on a round as its auditors. They read everything in that round (never their own child's or their own assessment) and change nothing. An auditor whose check lapses, who is stood down or leaves the committee reads nothing.
+- Decided: Matt, 27 November 2026 (#322)
+- Code: `db:admin_add_selection_auditor`, `db:audits_selection_round`, `db:auditor_athlete_assessment`, `db:can_audit_athlete`
+- Tests: `supabase/tests/selection-auditors.sql::an athlete under 18 is refused`, `supabase/tests/selection-auditors.sql::an auditor whose check lapsed reads nothing`, `supabase/tests/selection-auditors.sql::a stood-down auditor reads nothing`, `supabase/tests/selection-auditors.sql::an auditor no longer on the committee reads nothing`, `supabase/tests/selection-auditors.sql::a coach on the panel gets none of the auditor`
+- Guide: [Auditing a selection round](../user-guide.md#auditing-a-selection-round)
+- Manual: `selection-auditors`
+
+### SEL-12 The round record and the season's register
+Admins (and a round's auditors) read a round's record: the criteria it used, where the set stands now, and every change. Admins read the season's Selection register: rounds, panels, auditors, counts, criteria sets and deleted rounds. Both carry staff names, counts and dates only, never an athlete's name or anything a selector wrote.
+- Decided: Matt, 27 November 2026 (#323)
+- Code: `db:admin_selection_round_record`, `db:admin_selection_register`
+- Tests: `supabase/tests/selection-register.sql::sets with their round counts`, `supabase/tests/selection-register.sql::released counts current releases: none yet`, `src/lib/__tests__/selection-register.test.ts`, `src/__tests__/selection-register-screens.test.tsx`
+- Guide: [Selection assessments for admins](../user-guide.md#selection-assessments-for-admins)
+- Manual: `selection-reports`
+
+### SEL-13 Editing and deleting rounds
+Admins edit a round's description (up to 500 characters) and squad or team; the group can change only until assessing starts, and the overlap and order rules still apply. A round that isn't running and has nothing written can be deleted; a round with assessments is refused, never cascaded. A short record of a deleted round (names, dates, changes, never an athlete) stays in the register.
+- Decided: Matt, 27 November 2026 (#327)
+- Code: `db:admin_delete_selection_round`, `db:admin_selection_round_deletions`
+- Tests: `supabase/tests/selection-round-edit-delete.sql::a description over 500 characters is refused`, `supabase/tests/selection-round-edit-delete.sql::moving onto overlapping days of the same squad is refused`, `supabase/tests/selection-round-edit-delete.sql::the deleted rounds table has row level security`, `src/lib/__tests__/selection-navigation.test.ts`
+- Guide: [Selection assessments for admins](../user-guide.md#selection-assessments-for-admins)
+- Manual: `selection-admin`
+
+### SEL-14 Rounds are kept a year by default
+A round, with its panel history, dates and observations, is removed a year after it ends unless the club chooses longer (up to 7 years), only while "Remove old records" is on, and never while a concern names anyone assessed in it.
+- Decided: Matt, 23 November 2026 (#282)
+- Code: `db:purge_expired_assessments`, `db:assessment_keep_months`, `db:admin_set_assessment_keep_months`
+- Tests: `supabase/tests/assessment-retention.sql::with Remove old records off the clean-up says so`, `supabase/tests/assessment-retention.sql::turned on, it removes the one round past a year`, `supabase/tests/assessment-retention.sql::kept 2 years, a round that ended 13 months ago stays`
+- Guide: [Record keeping](../user-guide.md#record-keeping)
+- Manual: `keeping-records`

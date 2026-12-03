@@ -2,6 +2,16 @@ This is an Expo/React Native mobile application. Prioritize mobile-first pattern
 
 Building a new FirstPass app, or changing how sign-in, club lookup or access works across products? Follow `docs/new-app-conventions.md`, the one copy of the conventions guideline for every FirstPass repo.
 
+## Specifications: the source of truth
+
+RULE (Matt, 3 December 2026): the specifications in `docs/specs/` are the source of truth for what the app does and why. They record every rule Matt has decided, who decided it and when, the code that carries it out, the tests that hold it, and the user guide section and manual feature that tell members. Nothing a decision depends on lives only in a chat or a project note.
+
+- **Before changing an area, read its spec** (`docs/specs/README.md` lists them). Read `docs/specs/child-safety.md` for anything that touches children, and `docs/specs/roles-and-access.md` for anything that changes who can see or do what.
+- **A change that keeps every rule** adds its new rule, code and tests to the spec in the same pull request.
+- **A change that would break or alter a rule is a decision, not a refactor.** Stop and get Matt's yes first. Then update the rule with the new `Decided` line, keep the old one as `Superseded`, and list it under a **Spec changes** heading in the pull request. A pull request that changes what a spec describes without a Spec changes section is drifting and must not merge.
+- **When the code and a spec disagree, the spec wins:** the code is a bug or an undeclared change. Fix the code or ask Matt; never quietly edit the spec to match the code.
+- `docs/specs/engineering-rules.md` holds the rules below with their reasons and checks. `scripts/check-specs.py` fails a branch when a spec points at a file, test, database function, guide heading or manual feature that no longer exists, when a database test, browser test or edge function is cited by no spec, or when the count of known gaps changes; `scripts/check-guide-builds.py` fails it when the user guide would no longer build into the role guides and manual.
+
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
@@ -101,7 +111,8 @@ RULE: `docs/user-guide.md` is the club's user guide, organised by role, with scr
 
 - Any pull request that adds, removes or changes something a member can see or do updates the matching guide sections, the role tables in sections 1 and 11, and any screenshot that no longer matches, in the same pull request.
 - Child safety is critically important to club admins, boards, committees, parents and the sport's governing body. Any pull request that changes how the app protects children also updates section 12, "Child safety and safeguarding", which summarises every protection for those readers.
-- Make screenshots with the tooling in the project's shared files (`thunder/screenshots/`: `shoot.mjs`, `serve.py`, fixtures; `fixtures/user-guide.mjs` covers screens only the guide uses). Use sample people only, never real club data.
+- Make screenshots with the tooling in `tools/screenshots/` (`shoot.mjs`, `serve.py`, fixtures; `fixtures/user-guide.mjs` covers screens only the guide uses; its README says how). Use sample people only, never real club data.
 - Keep images as relative paths and `<img width="210">` tags so the guide prints to PDF cleanly. Crop screenshots to at most 1400 px tall.
 - The role guides are published on the web by the "Publish guides" workflow, each as a page made for a phone and an AI-ready version in plain text (`docs/guides-web/`) and a PDF to print (`docs/pdfs/`), and the app's Help cards open the phone pages (`src/lib/guides.ts`; `docs/pdfs/README.md`, "Published guides"). A new role or a renamed guide changes all of them, a rebuild of the PDFs rebuilds the phone pages and AI-ready versions too, and `scripts/test-build-guides-site.py` keeps them in step.
+- The PDFs in `docs/pdfs/` (role guides, product manual and brochure, in three editions) are kept at the latest build and built from the guide and `tools/guides/manual.yaml` with `tools/guides/build-all.sh`; the other editions' screens are in `docs/user-guide-editions/`. `scripts/check-guide-builds.py` builds every role guide and the manual on each push, so a guide change that would break the next PDF build fails on its branch (`docs/specs/docs-and-pdfs.md`).
 - Describe what is merged, not what is planned.

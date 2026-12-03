@@ -1,0 +1,371 @@
+absence-reasons
+administration
+assessments
+assessments MODE=admin
+assessments MODE=athlete
+assessments MODE=coach
+assessments MODE=guardian
+assessments MODE=settings
+attendance
+attendance MODE=coach
+attendance MODE=committee
+attendance MODE=manager
+awards
+awards MODE=admin
+awards MODE=athlete
+awards MODE=coach
+calendar-audiences
+calendar-audiences MODE=admin
+calendar-audiences MODE=edit
+calendar-audiences MODE=guest
+calendar-audiences MODE=member
+calendar-audiences MODE=physio
+calendar-history
+calendar-months
+calendar
+captains
+captains MODE=admin
+captains MODE=captain
+captains MODE=coach
+chat-blocks
+chat-blocks MODE=member
+chat-blocks MODE=officer
+chat-groups
+chat-groups MODE=admin
+chat-groups MODE=coach
+check-ins
+check-ins MODE=athlete
+check-ins MODE=coach
+check-ins MODE=committee
+check-ins MODE=done
+check-ins MODE=sessions
+check-ins MODE=sheet
+child-safety
+child-safety MODE=admin
+child-safety MODE=checkin
+club-code
+club-hub
+club-hub MODE=quiet
+club-hub MODE=waiting
+club-password
+club-settings
+club-settings MODE=default
+club-settings MODE=hawks
+club-settings MODE=light
+club-settings MODE=off
+club-settings MODE=pilot
+club-settings MODE=records
+club-settings MODE=stalled
+club-settings MODE=thunder
+club-settings MODE=zone
+code-of-conduct
+code-of-conduct MODE=admin
+code-of-conduct MODE=child
+code-of-conduct MODE=home
+code-of-conduct MODE=hub
+code-of-conduct MODE=self
+colours
+committee-checks
+committee-checks MODE=admin
+committee-checks MODE=home
+committee-checks MODE=lapsed
+committee-checks MODE=statistician
+committee-wwcc
+committee-wwcc MODE=admin
+committee-wwcc MODE=coach
+committee-wwcc MODE=exempt
+committee-wwcc MODE=new
+committee-wwcc MODE=todos
+committee
+concerns
+concerns MODE=about
+concerns MODE=access-answer
+concerns MODE=access-read
+concerns MODE=acting
+concerns MODE=clocks
+concerns MODE=concern
+concerns MODE=escalation
+concerns MODE=guardians
+concerns MODE=home
+concerns MODE=injurycommittee
+concerns MODE=lights
+concerns MODE=raise
+concerns MODE=register
+concerns MODE=report
+concerns MODE=reported
+concerns MODE=settings
+concerns MODE=titles
+concerns MODE=wellbeing
+consents
+consents MODE=admin
+consents MODE=consent
+consents MODE=home
+consents MODE=off
+date-of-birth
+date-of-birth MODE=admin
+date-of-birth MODE=join
+date-of-birth MODE=under13
+date-of-birth MODE=waiting
+delete
+delete MODE=admin
+delete MODE=self
+documents
+documents MODE=athlete
+documents MODE=coach
+documents MODE=committee
+edit-groups
+family-attendance
+family-attendance MODE=guardian
+family-attendance MODE=home
+family
+family MODE=home
+first-admin
+firstpass
+firstpass MODE=athlete
+games
+goals
+goals MODE=athlete
+goals MODE=coach
+goals MODE=guardian
+goals MODE=reflect
+guardian-card
+guardian-card MODE=home
+guardian-history
+guardian-history MODE=history
+guardian-history MODE=notice
+guardian-history MODE=verify
+guardians
+guardians MODE=admin
+guardians MODE=guardian
+guardians MODE=join
+home-fix
+home-header
+home-header MODE=manager
+injuries
+injuries MODE=admin
+injuries MODE=athlete
+injuries MODE=coach
+injuries MODE=committee
+injuries MODE=concussion
+injuries MODE=guardian
+injuries MODE=minor
+injuries MODE=physio
+injuries MODE=removed
+integrity
+integrity MODE=admin
+integrity MODE=athlete
+integrity MODE=committee
+integrity MODE=guardian
+invite
+kpis
+kpis MODE=add
+kpis MODE=admin
+kpis MODE=athlete
+kpis MODE=coach
+kpis MODE=committee
+kpis MODE=home
+kpis MODE=report
+kpis MODE=review
+kpis MODE=settings
+link-codes
+link-codes MODE=admin
+link-codes MODE=guardian
+link-codes MODE=join
+link-codes MODE=linked
+link-codes MODE=locked
+link-codes MODE=parent
+link-codes MODE=waiting
+load-more
+medical
+medical MODE=athlete
+medical MODE=check
+medical MODE=coach
+medical MODE=edit
+medical MODE=team
+member-titles
+member-titles MODE=details
+member-todos
+member-todos MODE=alldone
+member-todos MODE=dob
+member-todos MODE=done
+member-todos MODE=join
+member-todos MODE=list
+message-questions
+message-questions MODE=answers
+message-questions MODE=athlete
+message-questions MODE=coach
+message-questions MODE=guardian
+messages
+messages MODE=admin
+messages MODE=coach
+messages MODE=committee
+messages MODE=empty
+messages MODE=guardian
+messages MODE=member
+no-app-child
+no-app-child MODE=admin
+no-app-child MODE=home
+no-app-child MODE=join
+optional-squads
+optional-squads MODE=end
+optional-squads MODE=off
+optional-squads MODE=on
+personal-tasks
+personal-tasks MODE=clear
+personal-tasks MODE=edit
+personal-tasks MODE=home
+personal-tasks MODE=list
+personal-tasks MODE=new
+playhq-check
+playhq-check MODE=admin
+preferred-name
+preferred-name MODE=admin
+preferred-name MODE=committee
+record-access
+record-access MODE=activity
+record-access MODE=admin
+record-access MODE=guardian
+record-access MODE=home
+registers
+registers MODE=admin
+registers MODE=coach
+registers MODE=committee
+registers MODE=conflict
+registers MODE=owner
+reports
+reports MODE=committee
+reports MODE=pdf
+roles
+roles MODE=home
+roles MODE=member
+seasons
+seasons MODE=start
+selections
+session-plans
+session-plans MODE=admin
+session-plans MODE=athlete
+session-plans MODE=filled
+session-plans MODE=home
+session-plans MODE=mine
+session-plans MODE=new
+session-plans MODE=pdf
+session-plans MODE=plan
+session-plans MODE=report
+session-plans MODE=shared
+session
+session MODE=athlete
+session MODE=coach
+session MODE=parent
+squads
+stand-down
+stand-down MODE=paused
+stand-down MODE=standdown
+stand-down MODE=stooddown
+surveys
+surveys MODE=answer
+surveys MODE=answered
+surveys MODE=captainnew
+surveys MODE=download
+surveys MODE=guardian
+surveys MODE=hidden
+surveys MODE=home
+surveys MODE=list
+surveys MODE=named
+surveys MODE=new
+surveys MODE=results
+surveys MODE=teamresults
+surveys MODE=waiting
+tablet
+tablet MODE=coach
+team-allocation
+team-allocation MODE=name
+team-allocation MODE=squad
+team-physios
+team-physios MODE=committee
+team-physios MODE=head
+team-physios MODE=member
+team-physios MODE=roster
+team-templates
+team-templates MODE=ammna
+team-templates MODE=blank
+team-templates MODE=pick
+team-templates MODE=wanl
+todo-alerts
+todo-alerts MODE=athlete
+todo-alerts MODE=list
+todo-alerts MODE=todos
+todo-push
+todo-push MODE=committee
+todo
+todo MODE=admin
+todo MODE=athlete
+todo MODE=clear
+todo MODE=coach
+training-load
+training-load MODE=admin
+training-load MODE=athlete
+training-load MODE=coach
+training-load MODE=officer
+training-load MODE=parent
+user-guide
+user-guide MODE=athlete
+user-guide MODE=coach
+user-guide MODE=guest
+user-guide MODE=manager
+user-guide MODE=members
+user-guide MODE=new
+user-guide MODE=physio
+user-guide MODE=signin
+verification
+verification MODE=admin
+verification MODE=pending
+verification MODE=rejected
+volunteer-exemption
+volunteer-exemption MODE=admin
+volunteer-exemption MODE=declaration
+volunteers
+volunteers MODE=admin
+volunteers MODE=approved
+volunteers MODE=home
+volunteers MODE=join
+wwcc-application
+wwcc-application MODE=declaration
+wwcc-application MODE=open
+wwcc-application MODE=record
+wwcc-records
+wwcc-records MODE=notice
+wwcc-records MODE=officer
+wwcc-records MODE=validate
+wwcc-send
+wwcc-send MODE=admin
+wwcc-send MODE=paused
+wwcc-send MODE=returned
+wwcc-send MODE=send
+wwcc-send MODE=waiting
+assessments FEEDBACK=1 MODE=athlete
+concerns PHONE=+61891234567 MODE=raise
+awards GUIDE=1 MODE=athlete
+awards GUIDE=1 MODE=coach
+awards GUIDE=1 MODE=admin
+playhq-check GUIDE=1 MODE=admin
+club-password AS_NEW=1
+club-password AS_NEW=apple
+club-code SHOTS=guide
+integrity MULTI=1 MODE=athlete
+attendance REVIEW=1 MODE=coach
+attendance REVIEW=1 MODE=manager
+concerns MODE=chain
+concerns MODE=phoneflag
+concerns MODE=times
+member-titles MODE=member
+member-titles MODE=members
+surveys MODE=coachlist
+surveys MODE=coachnew
+concerns MODE=access-ask
+registers MODE=settings
+date-of-birth MODE=request
+concerns MODE=phonelocal
+concerns MODE=phoneintl
+concerns MODE=phoneemail
+injuries MODE=logger
+club-settings MODE=records

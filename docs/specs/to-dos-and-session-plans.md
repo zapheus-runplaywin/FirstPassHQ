@@ -1,0 +1,65 @@
+# To-dos, personal tasks and session plans
+
+**Rule prefix:** TODO
+
+## Intent
+
+A member's to-do list tells them what needs them, worked out fresh from the club's records each time, so it can't go stale or be forgotten. Each to-do opens exactly where the work is done and says no more than it needs to. Members can add their own tasks, which nobody else ever sees. Coaches keep a plan for each training session and share it with the people who need it.
+
+## Rules
+
+### TODO-1 The to-do list is worked out, never stored
+Each member's to-dos are worked out from what the database says whenever the list is shown: there is no table of to-dos to fall out of date. A to-do goes away when the work is done. The same rules work out the to-dos the database pushes (PUSH-3).
+- Decided: Matt, 7 October 2026 (#31); push to-dos 12 November 2026 (#84)
+- Code: `src/lib/todos.ts`, `src/lib/member-todos.ts`, `db:member_todos`, `db:admin_safety_todos`
+- Tests: `src/lib/__tests__/todos.test.ts::is empty with nothing to do`, `src/lib/__tests__/todos.test.ts::adds nothing when there is nothing to do, or nothing was loaded`, `src/lib/__tests__/todo-push-parity.test.ts::push notifications cover every to-do`
+- Guide: [Today](../user-guide.md#today)
+- Manual: `today`
+
+### TODO-2 What comes first, and red and amber warnings
+New concerns come first, marked Urgent, above everything however overdue. Then a to-do past its day is red, one due from today to 3 days ahead is amber, and the rest follow; within red and amber the earliest due comes first, undated last, and ties keep their order. A to-do only gets more urgent as days pass.
+- Decided: Matt, 16 October 2026 (#133); urgent concerns 19 November 2026 (#244)
+- Code: `src/lib/todos.ts::dueAlert`, `src/lib/todos.ts::sortByAlert`
+- Tests: `src/lib/__tests__/todos.property.test.ts::is red before today, amber from today to 3 days ahead, and nothing after`, `src/lib/__tests__/todos.property.test.ts::only gets more urgent as the days go by`, `src/lib/__tests__/todos.test.ts::puts urgent above every red, even long-overdue ones`, `src/lib/__tests__/todos.test.ts::marks new concerns urgent: a red Urgent warning that goes above every other`
+- Guide: [Today](../user-guide.md#today)
+- Manual: `today`
+
+### TODO-3 A to-do opens at the action
+A to-do opens where the work is done, never a list to search. A member to-do for an admin opens the people it is about, and a member's page at the part that needs doing, with what's needed above it; a single item (one join request, one clearance, one vote) opens straight at it. A to-do that was dealt with in the meantime says so.
+- Decided: Matt, 18 November 2026 (#235)
+- Code: `src/lib/member-todos.ts`, `src/lib/todo-icons.ts`
+- Tests: `src/lib/__tests__/todos.test.ts::opens the people each member to-do is about, never the whole member list`, `src/lib/__tests__/member-todos.test.ts::opens the to-do’s people from the home screen, and a member’s page at the action`, `src/__tests__/admin-member-todos.test.tsx::opens a single join request straight at its approval`, `src/__tests__/admin-member-todos.test.tsx::says what the join request needs, above the request’s summary and above the full record`, `src/lib/__tests__/todo-icons.test.ts::gives a to-do for a screen it doesn’t know a tick, never nothing`
+- Guide: [Approving members](../user-guide.md#approving-members)
+- Manual: `today`, `approving-members`
+
+### TODO-4 A to-do says no more than it needs to
+A to-do names only what the member may already see. Concern clocks chase each stage by the concern's reference, never the people in it. Selection to-dos count the athletes with nothing written, or the summaries still to sign, and never name anyone. Notifications carry even less (PUSH-2).
+- Decided: Matt, 24 November 2026 (#296 concern clocks); selections 23 November 2026 (#282)
+- Code: `src/lib/todos.ts`
+- Tests: `src/lib/__tests__/todos.test.ts::chases each stage by reference only, opening the concern`, `src/lib/__tests__/todos.test.ts::counts the athletes with nothing written as a round runs out, and never names them`, `src/lib/__tests__/todos.test.ts::counts the summaries a selector still has to sign as the round ends, and never names anyone`
+- Guide: [Today](../user-guide.md#today)
+- Manual: `today`
+
+### TODO-5 An admin's own check is for another admin
+An admin with no current card is asked for theirs in red, but their own card is never on their own member to-dos: another admin checks it (ACC-3).
+- Decided: Matt, 1 December 2026 (#345)
+- Code: `src/lib/member-todos.ts`
+- Tests: `src/lib/__tests__/member-todos.test.ts::is never on the admin’s own list, whatever is wrong with their card`, `src/lib/__tests__/member-todos.test.ts::is on another admin’s list`, `src/__tests__/admin-member-todos.test.tsx::leaves the signed-in admin’s own card off the list, for another admin (Matt, 1 December 2026)`, `src/lib/__tests__/todos.test.ts::asks an admin with no current card for theirs, in red (Matt, 1 December 2026)`
+- Guide: [Who can become an admin](../user-guide.md#who-can-become-an-admin)
+- Manual: `committee-admin-checks`
+
+### TODO-6 Personal tasks are the member's alone
+A member, a child included, can add their own tasks with an optional due day; they show in their to-dos and under Your tasks. Only that member sees or changes them: not admins, parents or coaches, and nobody can add one for someone else. A title can't be blank, and a member has at most 100 open. Ticking one off keeps it as done (with Undo) until the member deletes done tasks; Mark as done on the task's own screen deletes it, and says so. Tasks go when the member is deleted.
+- Decided: Matt, 15 October 2026 (#127); Mark as done 20 November 2026 (#259)
+- Code: `src/lib/personal-tasks.ts`, `src/app/tasks`, `db:personal_tasks_limit`
+- Tests: `supabase/tests/personal-tasks.sql`, `src/__tests__/account-screens.test.tsx::a minor’s tasks work the same, and are theirs alone`, `src/__tests__/account-screens.test.tsx::marks a task done, which deletes it, with a note that says so and no delete button`, `src/__tests__/account-screens.test.tsx::deletes only ticked-off tasks, after asking`, `src/__tests__/account-screens.test.tsx::shows the database’s error, such as the 100-task limit, and stays`
+- Guide: [Your own tasks](../user-guide.md#your-own-tasks)
+- Manual: `own-tasks`
+
+### TODO-7 Session plans
+While Session plans is on, a coach who may work with children writes plans for the squads and teams they coach; an admin can for any group, recorded as Admin with who ran the session. A plan is shared with the group's other coaches; with its athletes (and so the parents of those under 18) only when ticked; and with coaches of other groups by name, only coaches. Athletes don't see who it was shared with by name. Each person it's shared with is told once (never the author, or a coach whose check lapsed); editing tells nobody again. Only the author or an admin changes a plan, and only admins delete one. A plan holds up to 5 photos, PDFs or Word documents of up to 10 MB each. Only admins get the session plans report. Plans follow the attendance keep period, and go only when Remove old records is on (REC-2). Sharing in the quiet hours is held (PUSH-1).
+- Decided: Matt, 16 October 2026 (#130); quiet hours 20 November 2026 (#260)
+- Code: `db:save_session_plan`, `db:can_add_session_plan`, `db:can_edit_session_plan`, `db:can_view_session_plan`, `db:admin_delete_session_plan`, `db:notify_session_plan_shared`, `db:session_plan_report`, `db:expired_session_plan_files`, `src/lib/session-plans.ts`
+- Tests: `supabase/tests/session-plans.sql`, `src/__tests__/session-plans-screens.test.tsx::offers a coach only the groups they coach`, `src/__tests__/session-plans-screens.test.tsx::shares it with the group’s athletes and coaches of other groups only when ticked`, `src/__tests__/session-plans-screens.test.tsx::keeps 5 files at most`, `src/__tests__/session-plans-screens.test.tsx::offers nobody Add a session plan while the club has Session plans off`, `src/lib/__tests__/session-plans.test.ts::refuses anything over 10 MB`, `src/__tests__/session-plan-screen.test.tsx`
+- Guide: [Session plans](../user-guide.md#session-plans)
+- Manual: `session-plans`, `reading-session-plans`, `session-plans-admin`

@@ -1,0 +1,89 @@
+# Warriors and generic screens for build 850 (26 November 2026)
+
+417 images in each of `warriors/` and `generic/`, one for every image in the repo's `docs/user-guide/` at build 850,
+each the same size as Thunder's. Sample people only.
+
+How they were made (tools now in `tools/screenshots/`, method in its README under "Build 850"; the one-off scripts in `tools/screenshots/editions/` still name the scratch folders that build used):
+
+1. A web export of main at build 850 per edition (club code and name swapped in the `__common` bundle; a second
+   copy of each with `build:850,commit:"0452160"` for the two screens that show a build line).
+2. Every fixture in every mode shot for each edition with `shoot-ed.mjs` (`editions/harvest-850.sh`, with `editions/shoot-ed-850.mjs` copied in as `shoot-ed.mjs`, job list
+   `editions/jobs-850.txt`, 371 jobs), plus the four guide scripts (`editions/four-850.sh`: `guide-tabs.py`, `member-tabs.py`,
+   `guide-status.py`, `msg-shots.py`, 134 images).
+3. Thunder's 417 guide images were first matched against Thunder's own fresh shots (`editions/matchall850.py`),
+   which is also how 28 out-of-date Thunder guide images were found and replaced. The match (which shot, which
+   row) is kept in `editions/match-thunder-850.out` and `match-thunder-850-extra.out`.
+4. `editions/fill-ed.py <edition>` then filled each edition: 126 images copied from the four guide scripts, 242
+   cropped from the edition's copy of the shot Thunder's image matched, 5 made on their own (`opening`, `sign-in`,
+   `report-pdf` from the edition's `reports MODE=pdf` `wwcc.pdf` at 1560 px wide, `concerns-lights`, `vantage-home`),
+   and 44 kept from `screens-744` (17 Vision and Vantage screens, which don't change with the HQ edition, and 27
+   HQ screens whose Thunder image hasn't changed since build 744 and whose page was checked against a fresh shot).
+5. Checked: every image the same size as Thunder's; the 73 crops that lined up least well with Thunder's looked
+   at side by side in all three editions (`editions/tri850.py`). Two were retaken: Warriors `members-inactive`
+   (the opening screen was still fading out) and `today-guest` in both (shot with `clock` after 6 pm, so a guest's
+   Next up isn't the sample club's committee meeting).
+
+Gotchas: `xargs -L1` joins a job line that ends with a blank to the next one, so job lists must have no trailing
+spaces. `playhq-check GUIDE=1` needs `MODE=admin`. The static servers die between turns.
+
+Build 854 (2026-11-26, HQ PR #313): opening, sign-in and me-safety were retaken in both editions and me-help added (the Me tab gained Help in #312), from copies of one fresh web export with the club code and build number swapped in. The folder keeps its name; `N=854 OUT=out854 build-all-850.sh <edition>` builds from it.
+
+Build 860 (2026-11-26, HQ PR #316): me-safety, me-help, my-account (new), opening and sign-in retaken in both editions. Generic opening fades in too fast to catch cleanly, so its build line was swapped by pasting the footer strip from the fresh generic sign-in shot onto the 854 image (same font, size and background).
+
+## Build 910 (28 November 2026)
+
+72 screens replaced in each edition: the 56 guide images changed between builds 860 and 910 (selection release 2, team tab, team events, in-app calendars, phone link, award voting dates), 16 more found stale in the review (assessment screens with the phase and round name and Release assessment, audit report with Auditors, squads screens' team rows, Club features with Squad and team events, selection feedback), plus opening and sign-in with Build 910.
+How: `screenshots/editions/run-ed.sh <edition> <port> jobs-910.txt four` shoots every fixture and the four guide scripts into one folder per job (about 2 hours an edition at PAR=2; needs a web export per edition with the club code and name swapped). `crop.py <edition> ed-list.txt` cuts each image from the listed shot at the listed y to the Thunder guide image's size; `tri.py` makes three-edition sheets to check by eye. `pairs.py` puts guide images beside fresh shots. Fixture dates follow today's date, so a low match score is usually dates only: look before replacing.
+Generic opening.png comes from `firstpass/intro-thunder-1100.png` (rows 288 to 1688); the other editions use `intro-thunder-1500.png`.
+
+## Build 964 (1 December 2026, HQ PR #358)
+
+- Built at 960 first, then again at 964 because #355 and #356 merged meanwhile: re-check `git rev-list --count origin/main` before installing the PDFs.
+- `manual-960-edits.py` (run on `manual-910.yaml`) then `manual-964-edits.py` give `manual.yaml`. 147 features, 243 pages.
+- Edition screens: about 80 changed or new images per edition, cut with `editions/crop-964.py <edition> <list>` from shots made by `editions/run-ed-964.sh` (pass an ABSOLUTE jobs file). `member-wwcc-validation.png` removed (the screen is gone).
+- The matcher picks wrong sources for some names; these were cut by hand: opening (`jobs/firstpass/intro-thunder-1500.png` y=288), sign-in (`jobs/user-guide__MODE-signin/sign-in-guide.png` y=0), tablet-injuries (`four/tablet-injuries.png` 0), new-award (`jobs/award-steps/new-award.png` 0), club-settings-admin-athletes (`jobs/club-settings__MODE-zone/club-settings-time-zone.png` 900), club-settings-assessments/-registers/-training-load come from `assessments MODE=settings` (5020), `registers MODE=settings` (4400), `training-load MODE=admin` (6250).
+- Generic opening: the frame is caught mid-animation, so the 910 image is kept and only the build-line strip (rows 1280 to 1400) is pasted from `intro-thunder-1100.png` cropped at 288.
+- Your clubs screens need the demo club in the bundle: sed `url:void 0,anonKey:void 0` to `url:"https://demo.supabase.co",anonKey:"x"` in `__common-*.js`. Generic Set up your club uses `fixtures/club-setup-generic.mjs`.
+- `cardstyle.py`: a dense part opener (17 to 20 features) now has a shorter band so part 04 fits one page.
+- `build-role-guide.py`: new trims (an admin's own card out of five role guides; the under-18 group notification note out of the guardians' guide) and "Message and chat group notifications" in the guardians' section-3 list.
+- Stale Thunder guide images found by comparing every guide image with a fresh shot: admin-calendars, club-settings-physios, club-settings-squads, guest-details-check, your-details-coach, members.
+
+## Build 968 (1 December 2026): PDFs, phone pages and AI-ready versions
+
+HQ PR #358. Main moved 964 -> 966 (#357) -> 968 (#359) during the work; each move got its own
+manual edits script (manual-964b-edits.py, manual-966-edits.py, manual-968-edits.py) and jobs file
+(screenshots/editions/jobs-964b.txt, jobs-966*.txt, jobs-968*.txt).
+
+New: every role guide is also built as a phone page and an AI-ready text version.
+- `webguide.py` makes the page (WebP screens, folded topics, search, dark mode, stacked tables,
+  `wrap_screens` floats a screen on its own beside its text).
+- Build them with `BUILD_REF=origin/main WEB=1 ROLE=<role> python3 build-role-guide.py <edition>
+  <repo> <images dir> <out dir>` for editions thunder (images = repo docs/user-guide) and generic
+  (images = screens-850/generic); copy the .html, .txt and img/ into the repo's
+  docs/guides-web/<edition>/. They must be the same build as docs/pdfs or
+  scripts/test-build-guides-site.py fails.
+- Matt's names and wishes: the text copy is the "AI-ready version"; wrap text beside screens on
+  the phone pages; the print PDF stays as it is.
+- Opening screen shots can catch the animation: keep the old opening image and paste only the
+  build-line strip from the new shot.
+- A web export from a non-main commit has build:null in __common-*.js; patch it to the build and
+  commit before shooting opening and sign-in.
+
+## Build 989 (1 December 2026)
+
+HQ PR #364, after One Inbox (#360), one-tap copy of the AI-ready guide (#361) and sender archive
+(#362). manual.yaml = manual-968.yaml + manual-989-edits.py.
+
+- Messages screens for an edition: `run-ed.sh <edition> <port> jobs-989.txt` (fixtures
+  inbox-unified and sent-archive carry their own shots), then crop 1400 rows from y=0, except
+  inbox-more (y=120) and message-sent-archived (y=360). The sent swipe needs `ROW_Y=565`
+  (jobs-989b.txt) to land on the question row; the default 400 swipes the notice above it.
+- inbox-archived, inbox-search, inbox-empty, messages-guardian: `msg-shots.py`; tablet-messages
+  and messages-sent (now height 700, the Sent chip): `guide-tabs.py`.
+- The foot of the Me tab shows the build, so me-safety.png is retaken at every rebuild along with
+  opening and sign-in.
+- shoot-ed.mjs here now handles `drag` and `tap` shots (the copy before 1 December did not).
+- To find stale Thunder screens after a Messages change, lay the tops of every guide image whose
+  name has inbox/messag/chat/group side by side and look for the old bar. Four were stale here.
+- review.py has an 'old messages wording' check; extend it when wording is retired.
+- A rebuild of three editions took about 8 minutes.
