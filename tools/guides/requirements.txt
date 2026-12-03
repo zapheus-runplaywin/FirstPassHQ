@@ -1,0 +1,8 @@
+# Python packages the guide, manual and brochure builders need
+# (docs/specs/docs-and-pdfs.md, DOC-4). scripts/check-guide-builds.py needs
+# only the first three.
+markdown>=3.5,<4
+PyYAML>=6,<7
+pillow>=10
+pypdf>=4
+reportlab>=4

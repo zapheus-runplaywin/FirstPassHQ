@@ -50,4 +50,19 @@ The user guides by role are also on the web, for the app and the public site to 
 
 ## Rebuilding
 
-The builders are in the project's shared files, `thunder/user-guide/manual/`: `make.py` with `build-manual.py` (the manual's content is `manual.yaml`), `build-role-guide.py` (set `ROLE`), `make-problems-brochure.py` (content in `build-problems-brochure.py`) for the brochure, and `print-bleed.py <screen.pdf> <print.pdf>` for its print version. They share one look, `cardstyle.py`. `build-all-850.sh <edition>` builds all thirteen PDFs of one edition. `build-role-guide.py` with `WEB=1` writes the phone page and AI-ready version of a role's guide instead (`webguide.py` holds the page's look), from the same text and trims as the PDF: rebuild `docs/guides-web/` whenever the role guides are rebuilt, so the three stay the same build. Warriors and generic screenshots are in `screens-850/` (its `REPORT.md` says how they were made). `make.py` prints each PDF until the page numbers on its contents page stop moving, then once more without the hidden page markers it uses to find them. Set `BUILD_REF=origin/main` to number the PDFs by the main commit they describe when building from a branch. The builders embed screenshots as JPEG to keep the files small: the 39 PDFs are about 314 MB together. Replace these files with a new build rather than keeping old builds side by side.
+Everything needed to rebuild these PDFs is in this repository (`docs/specs/docs-and-pdfs.md`, DOC-4):
+
+- **The builders**, in `tools/guides/`: `make.py` with `build-manual.py` (the manual's content is `manual.yaml`), `build-role-guide.py` (set `ROLE`), `make-problems-brochure.py` (content in `build-problems-brochure.py`) for the brochure, and `print-bleed.py <screen.pdf> <print.pdf>` for its print version. They share one look, `cardstyle.py`, and the logos in `tools/guides/branding/`. `build-role-guide.py` with `WEB=1` writes a role's phone page and AI-ready version instead (`webguide.py` holds the page's look), from the same text and trims as the PDF.
+- **The screens**: West Coast Thunder's are the guide's own, in `docs/user-guide/`. The Warriors and FirstPass HQ (generic) editions' are in `docs/user-guide-editions/`, one for every guide image, made from the same fixtures with each edition's club code and name (`docs/user-guide-editions/REPORT.md` says how). When a guide screen is added or retaken, take the same screen for both editions before rebuilding; `scripts/check-guide-builds.py` lists any an edition still needs.
+- **The screenshot tools**, in `tools/screenshots/` (its README says how to build the web app with sample data and shoot it).
+
+To rebuild, from a checkout of main with its full history and `npm ci` run (the builders print with the repository's Playwright and Chromium; Python needs `tools/guides/requirements.txt`):
+
+```
+tools/guides/build-all.sh thunder &  tools/guides/build-all.sh warriors &  tools/guides/build-all.sh generic &  wait
+WEB=1 tools/guides/build-all.sh thunder;  WEB=1 tools/guides/build-all.sh generic
+```
+
+The first line builds the thirteen PDFs of each edition (about 8 minutes for all three); the second writes the phone pages and AI-ready text for `docs/guides-web/`. Both number everything by the build of `BUILD_REF` (default `origin/main`), and print where they wrote. `make.py` prints each PDF until the page numbers on its contents page stop moving, then once more without the hidden page markers it uses to find them. The builders embed screenshots as JPEG to keep the files small: the 39 PDFs are about 314 MB together. Replace these files with a new build rather than keeping old builds side by side, update the build number in this file, and set the guide's "Which version you have" example and `manual.yaml`'s opening card to the new number (the opening, sign-in and Me screens show the build, so they are retaken in all three editions at each rebuild).
+
+`scripts/check-guide-builds.py` builds every role guide and the manual (as HTML, without printing) on every push, so a guide change that would break the next rebuild fails on its branch.

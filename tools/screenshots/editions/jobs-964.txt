@@ -1,0 +1,159 @@
+admin-own-record MODE=checks
+admin-own-record MODE=roles
+admin-own-record MODE=today
+approve-without-wwcc
+assessments MODE=settings
+award-steps
+awards
+awards GUIDE=1 MODE=admin
+awards GUIDE=1 MODE=athlete
+awards GUIDE=1 MODE=coach
+awards MODE=admin
+awards MODE=athlete
+awards MODE=coach
+calendar-audiences
+calendar-audiences MODE=admin
+calendar-audiences MODE=edit
+calendar-audiences MODE=guest
+calendar-audiences MODE=member
+calendar-audiences MODE=physio
+chat-groups
+chat-groups MODE=admin
+chat-groups MODE=coach
+chat-reactions MODE=admin
+chat-reactions MODE=coach
+club-code
+club-code SHOTS=guide
+club-hub
+club-hub MODE=quiet
+club-hub MODE=waiting
+club-password
+club-password AS_NEW=1
+club-password AS_NEW=apple
+club-remove
+club-remove MODE=club
+club-settings
+club-settings MODE=default
+club-settings MODE=hawks
+club-settings MODE=light
+club-settings MODE=off
+club-settings MODE=pilot
+club-settings MODE=records
+club-settings MODE=stalled
+club-settings MODE=thunder
+club-settings MODE=zone
+club-setup
+club-setup MODE=part
+committee-roles MODE=member
+committee-wwcc
+committee-wwcc MODE=admin
+committee-wwcc MODE=coach
+committee-wwcc MODE=exempt
+committee-wwcc MODE=new
+committee-wwcc MODE=todos
+date-of-birth
+date-of-birth MODE=admin
+date-of-birth MODE=join
+date-of-birth MODE=request
+date-of-birth MODE=under13
+date-of-birth MODE=waiting
+first-admin
+firstpass
+firstpass MODE=athlete
+injuries
+injuries MODE=admin
+injuries MODE=athlete
+injuries MODE=coach
+injuries MODE=committee
+injuries MODE=concussion
+injuries MODE=guardian
+injuries MODE=logger
+injuries MODE=minor
+injuries MODE=physio
+injuries MODE=removed
+join-steps MODE=child
+join-steps MODE=guardian
+join-steps MODE=helper
+join-steps MODE=hidden
+join-steps MODE=noapp
+join-steps MODE=role
+join-steps MODE=send
+join-steps MODE=setup
+join-steps MODE=under13
+join-steps MODE=you
+link-codes
+link-codes MODE=admin
+link-codes MODE=guardian
+link-codes MODE=join
+link-codes MODE=linked
+link-codes MODE=locked
+link-codes MODE=parent
+link-codes MODE=waiting
+member-titles
+member-titles MODE=details
+member-titles MODE=member
+member-titles MODE=members
+no-app-child
+no-app-child MODE=admin
+no-app-child MODE=home
+no-app-child MODE=join
+optional-squads
+optional-squads MODE=end
+optional-squads MODE=off
+optional-squads MODE=on
+preferred-name
+preferred-name MODE=admin
+preferred-name MODE=committee
+registers MODE=settings
+roles
+roles MODE=home
+roles MODE=member
+screening-choice MODE=exempt
+screening-choice MODE=steps
+seasons
+seasons MODE=start
+stand-down
+stand-down MODE=paused
+stand-down MODE=standdown
+stand-down MODE=stooddown
+todo
+todo MODE=admin
+todo MODE=athlete
+todo MODE=clear
+todo MODE=coach
+training-load MODE=admin
+up-next-together
+user-guide
+user-guide MODE=athlete
+user-guide MODE=coach
+user-guide MODE=guest
+user-guide MODE=manager
+user-guide MODE=members
+user-guide MODE=new
+user-guide MODE=physio
+user-guide MODE=signin
+volunteer-exemption
+volunteer-exemption MODE=admin
+volunteer-exemption MODE=declaration
+volunteers
+volunteers MODE=admin
+volunteers MODE=approved
+volunteers MODE=home
+volunteers MODE=join
+wwcc-application
+wwcc-application MODE=declaration
+wwcc-application MODE=open
+wwcc-application MODE=record
+wwcc-records
+wwcc-records MODE=notice
+wwcc-records MODE=officer
+wwcc-records MODE=validate
+wwcc-send
+wwcc-send MODE=admin
+wwcc-send MODE=paused
+wwcc-send MODE=returned
+wwcc-send MODE=send
+wwcc-send MODE=waiting
+wwcc-steps MODE=check
+wwcc-steps MODE=notice
+wwcc-steps MODE=sent

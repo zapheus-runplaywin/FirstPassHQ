@@ -1,0 +1,28 @@
+concerns MODE=settings
+concerns MODE=reported
+concerns MODE=concern
+concerns MODE=register
+concerns MODE=raise
+concerns MODE=guardians
+concerns MODE=titles
+concerns MODE=about
+concerns MODE=access-ask
+concerns MODE=access-answer
+concerns MODE=access-read
+messages MODE=member
+messages MODE=coach
+messages MODE=guardian
+message-questions MODE=guardian
+message-questions MODE=answers
+guardian-history MODE=notice
+wwcc-records MODE=officer
+date-of-birth MODE=admin
+user-guide MODE=signin
+firstpass
+calendar-audiences MODE=admin
+calendar-audiences MODE=edit
+calendar-audiences MODE=physio
+calendar-audiences MODE=guest
+calendar-audiences MODE=member
+goals MODE=coach
+games

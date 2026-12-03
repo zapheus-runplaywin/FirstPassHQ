@@ -1,0 +1,208 @@
+// Screenshots of the Thunder web build with a signed-in user and sample data.
+// Usage: node shoot.mjs <fixtures.mjs> <outDir> [baseUrl]
+// The fixtures module exports { user, handle(req) -> data | {__error: message} | undefined, ics(url) -> ICS text, shots: [{name, path, wait?, fill?: {placeholder: text} | [placeholder, text][], click?, choose?: {button, file}, then?: {fill?, click?, press?: [accessibility label]}, toggle?: [switch label], to?: text | [text, n], scroll?, settle?, dblclick?: [x, y], drag?: [x1, y1, x2, y2], signedOut?, cachedClub?, noClub?, recentClubs?, savedClubs?, download?}] }.
+// handle can answer with { __file: path, contentType } to send a file (such as a storage download).
+// staticRoutes (optional) maps a URL prefix to a local folder, for CDN files the browser can't fetch here.
+// Supabase must be built with EXPO_PUBLIC_SUPABASE_URL=https://example.supabase.co.
+import { chromium } from 'playwright';
+import path from 'node:path';
+
+const [fixturesPath, outDir, base = 'http://127.0.0.1:8099'] = process.argv.slice(2);
+const fx = await import(path.resolve(fixturesPath));
+// The app's built-in look is FirstPass; screenshots show Thunder's saved
+// Club settings unless the fixture exports its own clubProfile or CLUB=generic.
+const { thunderProfile, brandingDir } = await import('./fixtures/thunder-club.mjs');
+// Editions: ED=warriors|generic re-skins the club (look, name and club code) for the PDF editions.
+const EDS = {
+  thunder: { code: 'THUNDER', name: 'West Coast Thunder', short: 'Thunder', look: null },
+  warriors: { code: 'WARRIORS', name: 'West Coast Warriors', short: 'Warriors', look: { club_name: 'West Coast Warriors', short_name: 'Warriors', background_colour: '#290088', text_colour: '#FFFFFF', hero_colour: '#10A94C', logo_path: 'west-coast-warriors-logo.png' } },
+  generic: { code: 'BAYSIDE', name: 'Bayside Netball Club', short: 'Bayside', look: { club_name: null, short_name: null, background_colour: null, text_colour: null, hero_colour: null, logo_path: null } },
+};
+const ED = EDS[process.env.ED ?? 'thunder'];
+const edText = (s) => ED.code === 'THUNDER' || typeof s !== 'string' ? s : s.replaceAll('West Coast Thunder', ED.name).replaceAll('Thunder', ED.short).replaceAll('THUNDER', ED.code);
+const edFill = (s) => (s === 'thunder' ? ED.code.toLowerCase() : edText(s));
+const edJson = (v) => (ED.code === 'THUNDER' || v == null ? v : JSON.parse(edText(JSON.stringify(v))));
+const baseProfile = 'clubProfile' in fx ? fx.clubProfile : process.env.CLUB === 'generic' ? null : thunderProfile;
+const isThunderLook = (p) => p && (p.club_name === 'West Coast Thunder' || p.club_name == null);
+const clubProfile = ED.look && (baseProfile === null || isThunderLook(baseProfile))
+  ? { ...(baseProfile ?? { features: {}, updated_at: '2026-10-08T03:00:00Z' }), ...ED.look }
+  : baseProfile;
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? '/opt/pw-browsers/chromium' });
+
+const session = {
+  access_token: 'header.' + Buffer.from(JSON.stringify({ sub: fx.user.id, exp: 4102444800, role: 'authenticated' })).toString('base64url') + '.sig',
+  refresh_token: 'refresh',
+  token_type: 'bearer',
+  expires_in: 3600,
+  expires_at: 4102444800,
+  user: { id: fx.user.id, email: fx.user.email, aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} },
+};
+
+for (const shot of fx.shots) {
+  // timezone: the phone's time zone (an IANA name). clock: an ISO time the phone's clock is
+  // pinned to, so a session can be "tonight" whenever the screenshot is taken.
+  const context = await browser.newContext({ viewport: { width: shot.width ?? 390, height: shot.height ?? 844 }, deviceScaleFactor: 2, ...(shot.timezone ? { timezoneId: shot.timezone } : {}) });
+  if (shot.clock) await context.clock.setFixedTime(new Date(shot.clock));
+  // cachedClub: start with the club's settings already saved on the device, as after a first sign-in.
+  if (shot.cachedClub && clubProfile) {
+    // 'club-profile' for builds before the club code screen (PR #71), 'club-profile:THUNDER' after.
+    await context.addInitScript(([c, code]) => {
+      localStorage.setItem('club-profile', JSON.stringify(c));
+      localStorage.setItem('club-profile:' + code, JSON.stringify(c));
+    }, [clubProfile, ED.code]);
+  }
+  // From PR #71 the app asks for a club code first. Shots start with Thunder (the
+  // build's club, at https://example.supabase.co) already picked unless noClub is set.
+  // recentClubs: club codes picked on this device before, shown under "Your clubs".
+  if (shot.recentClubs) {
+    await context.addInitScript((codes) => localStorage.setItem('club-codes-used', JSON.stringify(codes)), edJson(shot.recentClubs));
+  }
+  // savedClubs: { CODE: profile } settings saved on the device for other clubs, as after
+  // signing in to them (their logos show under "Your clubs").
+  if (shot.savedClubs) {
+    await context.addInitScript((clubs) => {
+      for (const [code, profile] of Object.entries(clubs)) localStorage.setItem('club-profile:' + code, JSON.stringify(profile));
+    }, shot.savedClubs);
+  }
+  if (!shot.noClub) {
+    await context.addInitScript((code) => localStorage.setItem('club-code', code), ED.code);
+  }
+  if (!shot.signedOut) {
+    await context.addInitScript((s) => localStorage.setItem('sb-example-auth-token', JSON.stringify(s)), session);
+  }
+  await context.route('https://example.supabase.co/**', async (route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    const body = req.postData() ? JSON.parse(req.postData()) : null;
+    const single = (req.headers()['accept'] ?? '').includes('vnd.pgrst.object');
+    if (url.pathname === '/rest/v1/rpc/club_profile') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(clubProfile ? [clubProfile] : []) });
+    }
+    if (url.pathname.startsWith('/storage/v1/object/public/club-branding/')) {
+      return route.fulfill({ status: 200, path: path.join(brandingDir, path.basename(url.pathname)), headers: { 'access-control-allow-origin': '*' } });
+    }
+    const data = edJson(fx.handle({ method: req.method(), path: url.pathname, params: url.searchParams, body, single }));
+    if (data?.__file) {
+      return route.fulfill({ status: 200, path: data.__file, contentType: data.contentType, headers: { 'access-control-allow-origin': '*' } });
+    }
+    // __error: answer as the database would when a function refuses, such as a record only some people see.
+    if (data?.__error) {
+      return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message: data.__error }) });
+    }
+    if (data === undefined) {
+      console.warn('unhandled', req.method(), url.pathname + url.search);
+      return route.fulfill({ status: 200, contentType: 'application/json', body: single ? 'null' : '[]' });
+    }
+    const count = Array.isArray(data) ? data.length : 1;
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'content-range': `0-${Math.max(count - 1, 0)}/${count}`, 'access-control-expose-headers': 'content-range' },
+      body: JSON.stringify(data),
+    });
+  });
+  // Other clubs' projects (such as the demo club at https://demo.supabase.co): only their
+  // club-branding logos, served from the branding folder like Thunder's.
+  await context.route(/^https:\/\/(?!example\.)[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\/club-branding\//, (route) =>
+    route.fulfill({ status: 200, path: path.join(brandingDir, path.basename(new URL(route.request().url()).pathname)), headers: { 'access-control-allow-origin': '*' } }));
+  for (const [prefix, dir] of Object.entries(fx.staticRoutes ?? {})) {
+    await context.route(prefix + '**', (route) =>
+      route.fulfill({ path: path.join(dir, new URL(route.request().url()).pathname.split('/').pop()), headers: { 'access-control-allow-origin': '*' } }));
+  }
+  if (fx.ics) {
+    await context.route('https://cal.test/**', (route) => route.fulfill({ status: 200, contentType: 'text/calendar', headers: { 'access-control-allow-origin': '*' }, body: edText(fx.ics(route.request().url())) }));
+  }
+  const page = await context.newPage();
+  if (process.env.DEBUG) { page.on('pageerror', (e) => console.log('PAGEERROR', e.message, (e.stack ?? '').split('\n').slice(0, 6).join(' | '))); page.on('console', (m) => m.type() === 'error' && console.log('CONSOLE', m.text().slice(0, 600))); }
+  await page.goto(base + shot.path);
+  await page.waitForTimeout(shot.wait ?? 2800);
+  const fill = async (f) => {
+    for (const [placeholder, value] of Array.isArray(f) ? f : Object.entries(f ?? {})) {
+      // A field without a placeholder is found by its accessibility label instead.
+      const byPlaceholder = page.getByPlaceholder(placeholder);
+      const field = (await byPlaceholder.count()) ? byPlaceholder : page.getByLabel(placeholder);
+      await field.first().fill(edFill(value));
+      await page.waitForTimeout(400);
+    }
+  };
+  await fill(shot.fill);
+  for (const text of shot.click ?? []) {
+    await page.getByText(edText(text), { exact: true }).filter({ visible: true }).first().click();
+    await page.waitForTimeout(400);
+  }
+  // toggle: switch on each switch named by its accessibility label.
+  for (const label of shot.toggle ?? []) {
+    await page.getByRole('switch', { name: label }).first().click();
+    await page.waitForTimeout(400);
+  }
+  // choose: press a button (by its text) that opens a file picker and pick a file, given relative to the fixtures folder.
+  if (shot.choose) {
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByText(shot.choose.button, { exact: true }).first().click()]);
+    await chooser.setFiles(path.resolve(path.dirname(path.resolve(fixturesPath)), shot.choose.file));
+    await page.waitForTimeout(800);
+  }
+  // then: another round of fills and clicks, for fields that appear after the first clicks.
+  await fill(shot.then?.fill);
+  for (const text of shot.then?.click ?? []) {
+    await page.getByText(edText(text), { exact: true }).filter({ visible: true }).first().click();
+    await page.waitForTimeout(400);
+  }
+  // then.press: buttons found by their accessibility label, such as a check-in score ("4: Well").
+  for (const entry of shot.then?.press ?? []) {
+    const [label, nth = 0] = Array.isArray(entry) ? entry : [entry];
+    await page.getByLabel(edText(label), { exact: true }).filter({ visible: true }).nth(nth).click();
+    await page.waitForTimeout(400);
+  }
+  // settle: extra wait after the clicks, for data they load.
+  if (shot.settle) await page.waitForTimeout(shot.settle);
+  // drag: [fromX, fromY, toX, toY] in CSS pixels, pressing the mouse and moving in steps, such as a swipe on a row.
+  if (shot.drag) {
+    const [x1, y1, x2, y2] = shot.drag;
+    await page.mouse.move(x1, y1);
+    await page.mouse.down();
+    await page.mouse.move(x2, y2, { steps: 12 });
+    await page.mouse.up();
+    await page.waitForTimeout(600);
+  }
+  if (shot.hold) {
+    const box = await page.getByText(shot.hold, { exact: true }).filter({ visible: true }).first().boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(900);
+    await page.mouse.up();
+    await page.waitForTimeout(600);
+  }
+  // tap: [x, y] in CSS pixels, one click after the drag, such as the action a swipe shows.
+  if (shot.tap) {
+    await page.mouse.click(...shot.tap);
+    await page.waitForTimeout(800);
+  }
+  if (shot.dblclick) {
+    await page.mouse.dblclick(...shot.dblclick);
+    await page.waitForTimeout(800);
+  }
+  // to: text (or [text, which one, counting from 0]) to bring to the top of what scrolls, such as a
+  // heading part-way down a tab, so a short screenshot starts there.
+  if (shot.to) {
+    const [text, nth = 0] = Array.isArray(shot.to) ? shot.to : [shot.to];
+    await page.getByText(edText(text), { exact: true }).filter({ visible: true }).nth(nth).evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await page.mouse.move(195, 400);
+    await page.mouse.wheel(0, -12);
+    await page.waitForTimeout(800);
+  }
+  if (shot.scroll) {
+    await page.mouse.move(195, 600);
+    await page.mouse.wheel(0, shot.scroll);
+    await page.waitForTimeout(800);
+  }
+  // download: press a button (by its text) that saves a file, such as "Export PDF", and keep the file instead of a screenshot.
+  if (shot.download) {
+    const [file] = await Promise.all([page.waitForEvent('download'), page.getByText(shot.download, { exact: true }).first().click()]);
+    await file.saveAs(path.join(outDir, shot.name + path.extname(file.suggestedFilename())));
+    await context.close();
+    continue;
+  }
+  await page.screenshot({ path: path.join(outDir, shot.name + '.png'), fullPage: shot.fullPage ?? false });
+  await context.close();
+}
+await browser.close();

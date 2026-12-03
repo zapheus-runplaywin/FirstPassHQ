@@ -1,0 +1,7 @@
+firstpass
+user-guide MODE=signin
+inbox-unified
+inbox-unified MODE=admin
+sent-archive MODE=inbox
+sent-archive MODE=archived
+sent-archive MODE=open

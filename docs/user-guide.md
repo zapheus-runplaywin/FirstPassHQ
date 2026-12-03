@@ -7534,10 +7534,10 @@ phone screen at 2× scale. The tabs (Today, Calendar, Messages, Team, Family, Cl
 taken at 390 × 700 or shorter, so the tab bar shows and the image stays within 1400 px. The
 tooling (`shoot.mjs`, `serve.py` and the fixtures, including `user-guide.mjs` for screens only
 this guide uses, and `guide-tabs.py`, which takes every tab screenshot in this guide in one run)
-is kept in the project's shared files under `thunder/screenshots/`.
+is in the repository under `tools/screenshots/`.
 
 Section 14's screens come from the web builds of Vantage (a 1180 × 760 tablet in landscape) and
 Vision (a 390 × 844 phone) in the FirstPassVisionVantage repository, with a made-up game, Hawks v
-Kestrels, and no club database. The scripts are in the project's shared files under
-`thunder/screenshots/game-day/`. When Vantage or Vision changes what a coach or statistician sees,
+Kestrels, and no club database. The scripts are in the repository under
+`tools/screenshots/game-day/`. When Vantage or Vision changes what a coach or statistician sees,
 update section 14 and its screens too.
