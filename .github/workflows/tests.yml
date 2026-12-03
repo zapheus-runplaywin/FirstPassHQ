@@ -134,6 +134,18 @@ jobs:
       - name: The guides are published whole, under the names the app links to
         if: ${{ !cancelled() }}
         run: python3 scripts/test-build-guides-site.py
+      - name: The specs point at code, tests and guide sections that exist
+        if: ${{ !cancelled() }}
+        run: python3 scripts/check-specs.py
+      - name: The spec check catches broken and missing references
+        if: ${{ !cancelled() }}
+        run: python3 scripts/test-check-specs.py
+      - name: The user guide still builds into the role guides and the manual
+        if: ${{ !cancelled() }}
+        run: |
+          python3 -m venv /tmp/guides
+          /tmp/guides/bin/pip install --quiet 'markdown>=3.5,<4' 'PyYAML>=6,<7' 'pillow>=10'
+          /tmp/guides/bin/python scripts/check-guide-builds.py
 
   # The real web build driven through key flows in Chromium at phone size, with
   # Supabase answered by e2e/support/fake-supabase.ts, so a broken build or a

@@ -1,0 +1,79 @@
+# Engineering rules
+
+**Rule prefix:** ENG
+
+## Intent
+
+These are the standing rules for every change to FirstPass HQ, whatever area it touches. They exist because the app holds children's records for real clubs: a migration that loses data, a table left open, or a change that quietly drops a test can't be undone after the fact. Most of them were set after something went wrong, and each is now held by a check that fails on the branch. `AGENTS.md` carries the working detail (commands, how to run things); this spec says what the rules are, who set them and what enforces them. Where the two differ, this spec wins unless Matt says otherwise.
+
+## Rules
+
+### ENG-1 Migrations are safe on production and never lose data without Matt's permission
+Migrations are additive by default: new tables, new nullable columns or columns with defaults, new functions, new policies, run in one transaction and safe to re-run. `drop table`, `drop column`, `drop schema`, `truncate`, a `delete` or `update` that removes or overwrites existing rows, and a column type change that can lose values are written only after Matt says yes to that change; the data is moved or copied first, and the pull request says exactly what would be lost. Only Matt gives that permission, by adding the `data-loss-approved` label to the pull request before he merges it, or by running Deploy migrations by hand with "Allow data loss" ticked. Nobody else adds the label, ticks the box or weakens either check. Every migration is tested against Postgres loaded with realistic data, and row counts are unchanged.
+- Decided: Matt, 7 October 2026 (#22, #23, #36); the label 15 October 2026 (#126); row counts 18 October 2026 (#150)
+- Code: `scripts/check-migrations.py`, `scripts/check-data-loss-approval.py`, `scripts/check-row-counts.sh`, `.github/workflows/check-migrations.yml`, `AGENTS.md::Database migrations (Supabase)`
+- Tests: `scripts/test-check-row-counts.sh`, `scripts/test-deploy-migrations.sh`
+
+### ENG-2 Migrations deploy on merge, to test first
+Deploy migrations runs `supabase db push` after a merge to main: to the test project first and to live only if test worked, and only when the data-loss check passes (ENG-1). A merge while Actions minutes are used up deploys nothing until the workflow is run again.
+- Decided: Matt, 7 October 2026 (#22, #23); test first 8 October 2026 (#50, #53)
+- Code: `.github/workflows/deploy-migrations.yml`, `scripts/deploy-migrations.sh`
+- Tests: `scripts/test-deploy-migrations.sh`
+
+### ENG-3 Every new table grants its access explicitly
+Since 30 October 2026 Supabase gives new tables no access at all. Every new table in `public` grants its own access in the migration that creates it, beside `enable row level security` and its policies: `authenticated` gets what the app needs (never `truncate`), `service_role` all, `anon` nothing; or the table is closed to members with `revoke all` when the app reaches it only through functions (and is listed in the grants test). A `serial` column's sequence is granted to the same roles; `generated always as identity` is preferred. A security check refuses a new table or sequence no grant or revoke names, and functions that expose data.
+- Decided: Matt, 21 and 22 October 2026 (#165, #167)
+- Code: `scripts/check-migration-security.py`
+- Tests: `supabase/tests/table-grants.sql::every table has row level security on`, `supabase/tests/table-grants.sql::tables reached through functions stay closed to signed-in members`, `supabase/tests/table-grants.sql::signed-out visitors get no table`, `scripts/test-check-migration-security.py`
+
+### ENG-4 One version number per migration, and merged migrations are never edited
+Each migration has its own version number (the digits before the first `_`), checked against main and every open pull request, because two files with one number stop every deploy after them. A merged migration is never edited: a fix is a new migration.
+- Decided: Matt, 11 October 2026 (#85); open pull requests 19 November 2026 (#249, #250, after #246 and #247 clashed)
+- Code: `scripts/check-migration-clashes.py`, `.github/workflows/check-migrations.yml::Merged migrations are not edited`
+- Tests: `scripts/test-check-migration-clashes.py`
+
+### ENG-5 One signature per database function
+A function keeps its signature when it changes (`create or replace` with the same arguments), or the old one is dropped in the same migration: a second version with other arguments keeps the old body callable and can get round a new check. Pull requests that change the same functions merge one at a time, with a rebase between, so one never puts back another's older body.
+- Decided: Matt, 12 October 2026 (#103, after #102 put back functions #101 had replaced)
+- Tests: `supabase/tests/game-helper.sql::no overloads of the game functions`, `supabase/tests/game-recording-stand-down.sql::no second append_game_events overload`
+
+### ENG-6 Every change ships tests, and CI runs them on every push
+Every change includes tests that cover it well enough to make a strong regression suite. The Tests workflow runs on every push to every branch: lint, typecheck, Jest with a coverage floor that only goes up, the database tests, the browser smoke tests, the script tests and the spec and guide checks, so a failure shows on the branch before merge. When a change alters a rule a test checks, the pull request updates that test and says which expectations changed and why (and, where a spec rule changes, under Spec changes). A test is never skipped, deleted or weakened to get green. When CI fails, Matt is told what failed and what fixed it.
+- Decided: Matt, 18 October 2026 (#148); every push again 22 November 2026; coverage floor #148
+- Code: `.github/workflows/tests.yml`, `package.json::coverageThreshold`, `docs/testing-strategy.md`
+- Tests: `scripts/test-workflow-triggers.py`, `scripts/test-run-sql-tests.sh`
+
+### ENG-7 Access is tested for every kind of member, both ways
+A new access rule is tested for every kind of member in `docs/testing-strategy.md`, allowed and refused, in the database and on screen. Database tests use the PASS/FAIL style of `record-access.sql` and catch expected errors with `pg_temp.fails`. A change to the child-safety and access rules listed in `stryker.config.json` runs the mutation tests first and reaches 95% or more. The 200-member club and two-saves-at-once tests run by hand before merging a change to the access rules or a save function they cover. Neither the mutation nor the scale tests run on their own without Matt's yes.
+- Decided: Matt, 18 and 19 October 2026 (#150, #156, #158)
+- Code: `stryker.config.json`, `.github/workflows/mutation-tests.yml`, `.github/workflows/scale-tests.yml`, `docs/testing-strategy.md`
+- Tests: `src/__tests__/route-guards-roles.test.tsx::covers every member screen on disk, so a new screen must be placed in it`, `supabase/tests/role-table-access.sql`, `supabase/tests/large-club.sql`, `supabase/tests/concurrency.sql`
+
+### ENG-8 Packages, Expo and native code
+Expo changes every SDK release, so code that touches Expo, EAS or React Native follows the documentation for the SDK in `package.json`, not memory. Packages are added with `npx expo install`. The `ios/` and `android/` folders are generated and never edited; native behaviour is set in `app.json` and config plugins. Dependabot proposes updates weekly; a major update never merges without green Tests. The Security audit fails on any high or critical advisory not listed in `.github/known-vulnerabilities.json`, which takes an advisory only when no fixed release exists, with the reason it can wait, until a fix ships.
+- Decided: Matt, 18 October 2026 (security audit, #148); Dependabot 24 October 2026 (#184), weekly 28 November 2026 (#333); majors after #192 (27 October 2026)
+- Code: `AGENTS.md::Expo has changed`, `scripts/check-cves.py`, `.github/known-vulnerabilities.json`, `.github/dependabot.yml`, `.github/workflows/security-audit.yml`
+- Tests: `scripts/test-dependabot-config.py`, `scripts/test-dependency-floors.py`
+
+### ENG-9 The newest Supabase CLI, pinned the same everywhere
+The workflows run the newest Supabase CLI release, pinned with `version:` on every `supabase/setup-cli` step and bumped together in one pull request when a new release is out, after checking the dry run still lists `migrations` with it. Check migrations alone runs `latest`.
+- Decided: Matt, 15 October 2026 (#125)
+- Code: `AGENTS.md::Supabase CLI version`, `scripts/deploy-migrations.sh`
+- Tests: `scripts/test-supabase-cli-pins.py`
+
+### ENG-10 Dates follow the club, and tests don't depend on the day
+The database and the app use the club's day (CLUB-6), never the UTC day or Perth written in. A test that depends on today's date pins it; CI runs in UTC. The database tests survive a run that crosses midnight by building the database again.
+- Decided: Matt, 22 November 2026 (#278); midnight runs 17 November 2026 (#222)
+- Code: `scripts/run-sql-tests.sh`
+- Tests: `supabase/tests/club-time-zone.sql::no function uses the UTC day or names Perth`, `scripts/test-run-sql-tests.sh::a run on one day does not rebuild`
+
+### ENG-11 No secrets or real club data in a repository
+No key, token, password, `.env` file, signing file or real member's data is committed to any FirstPass repository; screenshots and fixtures use sample people only. Supabase anon keys are public by design, so row level security is what protects each club's data. A build uploads the app, never `.env` or signing files.
+- Decided: Matt, 22 November 2026 (repositories made public after a full secrets scan)
+- Code: `.gitignore`, `.easignore`
+- Tests: none: no secret scan runs on a branch (the build upload test checks only what a build sends to Expo)
+
+### ENG-12 Pull requests say what they change and how it ships
+A pull request describes what changed and why, lists any spec rules it changes under **Spec changes** (docs/specs/README.md), includes screenshots when it changes a screen, updates the user guide for anything a member sees (DOC-1), and says whether the change goes out as an OTA update or needs a new build, and what must run first (REL-1).
+- Decided: Matt, 7 October 2026 (screenshots); 1 December 2026 (OTA or build); 3 December 2026 (specs as the source of truth)
+- Tests: not testable: what a pull request description says

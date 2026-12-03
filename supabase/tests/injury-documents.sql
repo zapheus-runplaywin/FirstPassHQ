@@ -167,3 +167,27 @@ select pg_temp.fails('another athlete does not see the record', format('select *
 -- Nothing about adults changed: their own photos work end to end.
 select pg_temp.works('adult attaches their photo',
   format('select public.add_injury_update(%L, %L, null, null, %L, %L)', (select senior from t), 'Swelling', pg_temp.spath('1-knee.jpg'), 'knee.jpg'));
+
+-- Proof stays as it was uploaded, so the club keeps its record
+-- (20261007120000_injuries.sql; docs/specs/injuries-and-medical.md, INJ-6):
+-- nobody removes or replaces a proof file from the app, not even its owner,
+-- an admin or the coach who opened it. Only the nightly clean-up removes files.
+-- Supabase grants members every privilege on storage.objects and leaves the
+-- policies to decide, so this test does too.
+grant update, delete on storage.objects to authenticated;
+create or replace function pg_temp.proof_changes(statement text) returns bigint language plpgsql as
+$$ declare r bigint;
+   begin set local role authenticated; execute statement; get diagnostics r = row_count; return r;
+   exception when insufficient_privilege then return 0; end $$;
+create or replace function pg_temp.try_to_change_proof(n text) returns bigint language plpgsql as
+$$ begin
+     perform pg_temp.as_member(n);
+     return pg_temp.proof_changes(format('delete from storage.objects where bucket_id = %L and name = %L', 'injury-documents', pg_temp.jpath('2-letter.pdf')))
+          + pg_temp.proof_changes(format('update storage.objects set metadata = %L::jsonb where bucket_id = %L and name = %L', '{"mimetype": "application/pdf", "replaced": true}', 'injury-documents', pg_temp.jpath('2-letter.pdf')));
+   end $$;
+reset role;
+select pg_temp.ok('a member cannot remove or replace a proof file',
+  pg_temp.try_to_change_proof('31') + pg_temp.try_to_change_proof('41') + pg_temp.try_to_change_proof('11') + pg_temp.try_to_change_proof('01') = 0, true);
+reset role;
+select pg_temp.ok('the letter is still there, unchanged',
+  (select count(*) = 1 and bool_and(not coalesce(metadata ? 'replaced', false)) from storage.objects where bucket_id = 'injury-documents' and name = pg_temp.jpath('2-letter.pdf')), true);

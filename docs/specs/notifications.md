@@ -1,0 +1,64 @@
+# Notifications
+
+**Rule prefix:** PUSH
+
+## Intent
+
+Members are told on their phone about what needs them: their to-dos, new messages and chat posts, a shared session plan, a join request for admins. Notifications show on a locked phone and their text leaves the club's database, so they never carry anything private: no message words, injury details, check-in notes or reviewers' notes. And they respect people's nights: nothing between 8 pm and 7 am in the club's time zone. Push notifications are sent through Expo's push service from the club's database (pg_cron and pg_net), with no server of our own.
+
+## Rules
+
+### PUSH-1 Quiet hours, 8 pm to 7 am club time
+Nothing is sent between 8 pm and 7 am in the club's time zone (CLUB-6). To-dos still there at 7 am go out then, in one notification; a session plan shared in the quiet hours is held until 7 am, and nobody it's no longer shared with by then is told; a message waits for 7 am. The quiet hours are worked out in one place.
+- Decided: Matt, 12 November 2026 (#84); session plans 20 November 2026 (#260); messages 30 November (#342)
+- Code: `db:push_quiet_hours`, `db:send_todo_pushes`, `db:send_held_session_plan_pushes`, `db:send_message_pushes`
+- Tests: `supabase/tests/session-plan-quiet-hours.sql::a Sydney club: 6:30 pm in Perth is 8:30 pm there, quiet`, `supabase/tests/session-plan-quiet-hours.sql::the to-do job sends nothing at 9 pm`, `supabase/tests/session-plan-quiet-hours.sql::nothing is sent or forgotten until the quiet hours end`, `supabase/tests/message-push-notifications.sql::at 9 pm nothing is sent`
+- Guide: [To-do notifications](../user-guide.md#to-do-notifications)
+- Manual: `todo-notifications`
+
+### PUSH-2 A notification never carries private words
+Notifications never include a message's words, injury details, check-in notes or reviewers' notes: only who a message is from, the group, and for a parent the child it was sent to. A tapped notification opens the right thing in the right club (every push carries the club's code).
+- Decided: Matt, 12 November 2026 (#84); messages 30 November 2026 (#342)
+- Code: `db:send_message_pushes`, `db:member_todos`, `src/lib/push.ts`
+- Tests: `supabase/tests/message-push-notifications.sql::no notification has the message`, `supabase/tests/message-push-notifications.sql::it opens the message, in the club it came from`, `supabase/tests/todo-push-notifications.sql::the check-in note never goes in a notification`, `supabase/tests/todo-push-notifications.sql::the token carries the club`
+- Guide: [Message and chat group notifications](../user-guide.md#message-and-chat-group-notifications)
+- Manual: `message-notifications`
+
+### PUSH-3 To-do notifications match the app's to-do list
+Every 5 minutes each member's to-do list is worked out with the same rules the app uses, and anything new is pushed. The database's list (`member_todos`) must cover every to-do the app's list (`buildTodos`) shows, apart from a named list of exceptions; a test fails when they drift apart.
+- Decided: Matt, 12 November 2026 (#84); the missing ones added 30 November 2026 (#342)
+- Code: `db:member_todos`, `src/lib/todos.ts`, `src/lib/member-todos.ts`
+- Tests: `src/lib/__tests__/todo-push-parity.test.ts::push notifications cover every to-do`, `src/lib/__tests__/todo-push-parity.test.ts::the exceptions are still to-dos`, `src/lib/__tests__/member-todos.test.ts`, `src/lib/__tests__/todos.test.ts`, `src/lib/__tests__/todos.property.test.ts`, `supabase/tests/todo-push-notifications.sql`
+- Guide: [To-do notifications](../user-guide.md#to-do-notifications)
+- Manual: `todo-notifications`
+
+### PUSH-4 Messages and chat posts
+One notification per member for what's new: their messages, a parent's copies of their child's messages, and chat group posts. Never for a copy already read or archived, a removed post, a post by someone they blocked (a parent's copy still comes), a muted or hidden group, or anything the app wouldn't show them (guests, locked children, stood-down roles). Anything not sent within 13 hours is dropped, so a stopped job never sends a backlog. Reactions send nothing.
+- Decided: Matt, 30 November 2026 (#342: "Let's turn on notifications"); reactions 1 December (#348)
+- Code: `db:send_message_pushes`, `db:message_push_allowed`
+- Tests: `supabase/tests/message-push-notifications.sql::a message waiting more than 13 hours is never sent`, `supabase/tests/message-push-notifications.sql::Emery archived it: not told`, `supabase/tests/message-push-notifications.sql::Emery blocked Casey: not told about Casey`, `supabase/tests/message-push-notifications.sql::everyone but Alex, who sent it`
+- Guide: [Message and chat group notifications](../user-guide.md#message-and-chat-group-notifications)
+- Manual: `message-notifications`
+
+### PUSH-5 Members choose what they're told
+In Your details members turn to-do, message and chat group notifications on or off separately (all on until changed). Guests and temporary helpers have no Messages switch. A member who turned everything off, someone signed out, or a member waiting for approval doesn't register a phone. One phone's token belongs to one member at a time; signing out releases it.
+- Decided: Matt, 12 November 2026 (#84); per kind 30 November (#342); guests and helpers 1 December (#359); tokens #101
+- Code: `db:set_todo_notifications`, `db:set_message_notifications`, `db:my_push_settings`, `db:register_push_device`, `db:unregister_push_token`, `src/lib/push.ts`
+- Tests: `supabase/tests/message-push-notifications.sql::all three on until changed`, `supabase/tests/message-push-notifications.sql::only messages are off`, `supabase/tests/security-follow-ups.sql::another member cannot take it`, `supabase/tests/security-follow-ups.sql::signing out releases it`, `src/lib/__tests__/push.test.tsx::nobody signed out or waiting for approval registers`, `src/lib/__tests__/push.test.tsx::a member who turned every kind of notification off doesn’t register`
+- Guide: [Message and chat group notifications](../user-guide.md#message-and-chat-group-notifications)
+- Manual: `message-notifications`
+
+### PUSH-6 Admins are told about join requests
+Admins are pushed when someone asks to join, unless they turned to-do notifications off.
+- Decided: Matt, 7 October 2026 (#21)
+- Code: `db:notify_admins_of_join_request`
+- Tests: `supabase/tests/todo-push-notifications.sql`
+- Guide: [Approving members](../user-guide.md#approving-members)
+- Manual: `approving-members`
+
+### PUSH-7 Push needs a new build to change; the keys are set up by hand
+Push uses an Apple push key and Android's Firebase settings (`docs/push-notifications.md`). Changing how the app registers for push needs a new build, not an OTA update.
+- Decided: Matt, 30 November 2026 (#342, #343)
+- Code: `docs/push-notifications.md`
+- Tests: `src/lib/__tests__/push.test.tsx::makes a Messages channel on Android`
+- Manual: `message-notifications`

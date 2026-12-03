@@ -1,0 +1,65 @@
+# Integrity, conduct, registers and reports
+
+**Rule prefix:** REG
+
+## Intent
+
+A club has to show its governing body, Sports Integrity Australia and its own board that its people are trained, have agreed to the code of conduct, own their policies and declare their conflicts. The app keeps these records for the club and turns them into reports. Reports name children, so only admins and committee members with a current check read them.
+
+## Rules
+
+### REG-1 Integrity training
+Each club year an admin lists the training members must complete (such as Sports Integrity Australia's safeguarding or anti-doping courses), with a due date and who must do it: roles, across all squads and teams or chosen ones. Guests can't be asked. A member (or a parent for a child under 18) uploads a certificate into their own folder and ticks what it covers; a committee member or admin approves it or sends it back. Nobody approves their own certificate or their own child's. Certificates are seen by the member, their parents, the committee and admins; uploaded files can't be changed or removed.
+- Decided: Matt, 9 October 2026 (#77)
+- Code: `db:submit_training_certificate`, `db:review_training_certificate`, `db:admin_save_training_requirement`, `db:training_applies`, `src/lib/training.ts`
+- Tests: `supabase/tests/integrity-training.sql::committee cannot set training`, `supabase/tests/integrity-training.sql::guests cannot be asked`, `supabase/tests/integrity-training.sql::committee member cannot approve their own`, `supabase/tests/integrity-training.sql::coach sees no certificate files`, `supabase/tests/integrity-training.sql::a file outside a member folder refused`, `src/lib/__tests__/training.test.ts`, `src/__tests__/training-screens.test.tsx`
+- Guide: [Integrity training](../user-guide.md#integrity-training)
+- Manual: `completing-training`, `managing-training`
+
+### REG-2 The code of conduct, each season
+Off by default. Once an admin turns on "Accept the code of conduct each season" and links the code, every approved member accepts it once a season, with the words, link, version and season kept. A verified parent accepts for a child under 18; the child can't accept for themselves, and a child whose parents aren't verified yet is shown as waiting, to them and to admins. Guests and temporary helpers aren't asked. Admins can add Sport Integrity Australia's Child Safeguarding in Sport Induction to a season's training in one tap.
+- Decided: Matt, 13 October 2026, child-safety finding 15 (#112); waiting for verification #140
+- Code: `db:accept_code_of_conduct`, `db:conduct_required`, `db:conduct_waiting_for_guardian`, `db:admin_add_safeguarding_induction`, `src/lib/conduct.ts`
+- Tests: `supabase/tests/code-of-conduct.sql::switch off, nothing to do`, `supabase/tests/code-of-conduct.sql::kept with words, version, season and link`, `supabase/tests/code-of-conduct.sql::child cannot accept for themselves`, `supabase/tests/code-of-conduct.sql::guest is not asked`, `supabase/tests/conduct-waiting-for-verification.sql::admin list: child flagged`, `supabase/tests/conduct-waiting-for-verification.sql::one verified guardian ends the wait`, `src/lib/__tests__/conduct.test.ts`
+- Guide: [The code of conduct](../user-guide.md#the-code-of-conduct)
+- Manual: `code-of-conduct`
+
+### REG-3 Club policies and acknowledgement
+Admins link the club's policies (https links, with a version). Every signed-in member can read the links; members acknowledge them.
+- Decided: Matt, 12 October 2026, child-safety audit (#96)
+- Code: `db:admin_set_policies`, `db:club_policies`, `db:acknowledge_club_policies`, `src/components/policy-links.tsx`
+- Tests: `supabase/tests/consents.sql::only admins set policies`, `supabase/tests/consents.sql::policy links must be https`, `supabase/tests/consents.sql::a version is needed`
+- Guide: [Giving consent](../user-guide.md#giving-consent)
+- Manual: `privacy`
+
+### REG-4 The policy register
+Each club policy has an owner, version, link and next review date. Admins add and change policies; the owner (or an admin) records a review with the new version, link and date, and gets a to-do 30 days before it's due. The committee and admins read the register (admins whatever their check); an owner reads the policies they own.
+- Decided: Matt, 23 October 2026 (#181, R9: "Policies and conflicts")
+- Code: `db:admin_save_policy`, `db:review_policy`, `db:policy_register_list`, `db:can_read_registers`, `db:can_own_policy`, `src/lib/registers.ts`
+- Tests: `supabase/tests/registers.sql::an admin with no check reads them (the admin role never pauses)`, `supabase/tests/registers.sql::a committee member with a check reads them`, `supabase/tests/registers.sql::a coach (even an owner) can`, `src/lib/__tests__/registers.test.ts`, `src/__tests__/registers-screens.test.tsx`
+- Guide: [Policy and conflict registers](../user-guide.md#policy-and-conflict-registers)
+- Manual: `policy-register`, `policy-reviews`
+
+### REG-5 The conflict-of-interest register
+Committee members and coaches declare each season whether they have a conflict of interest (such as a child trialling for a team they select) and what it is. The committee and admins read the register, including who still has to declare; admins can change a declaration; each member reads their own. The declarations can't be read or written directly.
+- Decided: Matt, 23 October 2026 (#181)
+- Code: `db:declare_conflicts`, `db:conflict_register`, `db:declares_conflicts`, `src/components/conflict-form.tsx`
+- Tests: `supabase/tests/registers.sql::signed-in members cannot read declarations directly`, `supabase/tests/registers.sql::signed-in members cannot write declarations directly`, `src/__tests__/registers-screens.test.tsx`
+- Guide: [Declaring conflicts of interest](../user-guide.md#declaring-conflicts-of-interest)
+- Manual: `conflicts-register`
+
+### REG-6 Reports, and who reads them
+Admins get the club's reports as PDFs: Working With Children Checks, under 18s and their guardians, integrity training, attendance, award results, medical details checks, injuries, session plans and season KPIs. Committee members with a current check (not exempt, not in the grace period, not stood down) read the Working With Children Checks, Medical details checks, Integrity training, Attendance and Award results reports, read only. Reports leave out emails, guardian emails, verification notes and rejection reasons.
+- Decided: Matt, 9 October 2026 (#78); committee 23 October 2026 (#177, C14: "Read-only for checked committee")
+- Code: `db:can_read_reports`, `db:report_members`, `src/lib/reports.ts`, `src/lib/report-access.ts`, `src/lib/report-data.ts`, `src/lib/pdf.ts`
+- Tests: `supabase/tests/committee-reports.sql::a committee member whose check lapsed reads no reports`, `supabase/tests/committee-reports.sql::report members leave out what was declared at joining`, `src/lib/__tests__/report-access.test.tsx`, `src/lib/__tests__/reports.test.ts`, `src/lib/__tests__/reports-under-18s.test.ts`, `src/lib/__tests__/reports-wwcc.test.ts`, `src/lib/__tests__/report-folded.test.ts`, `src/lib/__tests__/report-data.test.ts`, `src/lib/__tests__/pdf.test.ts`, `src/__tests__/report-screens.test.tsx`
+- Guide: [Reports for the committee](../user-guide.md#reports-for-the-committee)
+- Manual: `reports`, `committee-reports`, `safeguarding-reports`
+
+### REG-7 The registers in one place
+Admins and checked committee members find the registers (policies, conflicts, concerns for those who handle them, blocks, selection) under Registers.
+- Decided: Matt, 23 October 2026 (#181); Club tab areas 25 November (#304)
+- Code: `src/app/registers`
+- Tests: `src/__tests__/registers-screens.test.tsx`
+- Guide: [The registers](../user-guide.md#the-registers)
+- Manual: `policy-register`

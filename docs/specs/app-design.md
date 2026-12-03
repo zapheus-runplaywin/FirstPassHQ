@@ -1,0 +1,89 @@
+# App design
+
+**Rule prefix:** UI
+
+## Intent
+
+FirstPass HQ is used on the sideline, at training and late at night by volunteers, parents and teenagers, mostly on a phone. Every screen should answer what's next and what needs the member, in plain words, without long scrolling. The club's own look leads inside the app; FirstPass stays in the background. A redesign may change how something looks, never quietly take away something the app could do. These rules come from the HQ redesign Matt approved on 25 November 2026 ("proceed now") and the decisions around it.
+
+## Rules
+
+### UI-1 The tabs
+A signed-in, approved member has a row of tabs (down the left side on a tablet): Today and Me for everyone; Calendar when the club uses it; Messages for everyone who gets messages (not guests) when the club uses them; and Team (athletes, coaches, managers, physios), Family (parents and guardians) or Club (committee and admins) sharing the fourth place, with a switch at the top for a member who has more than one. Raise a concern is at the top right of every tab. People with one job to do have one screen and no tabs: someone waiting to join, an athlete under 18 waiting for a parent, a temporary helper, someone whose only role is Studio. The app calls these the tabs and Today, never "the home screen".
+- Decided: Matt, 25 November 2026, HQ redesign items 1 and 2 (#302)
+- Code: `src/app/(tabs)/_layout.tsx`, `src/lib/home-layout.ts`, `src/lib/home.tsx`
+- Tests: `src/__tests__/home-by-role.test.tsx::has the tabs`, `src/__tests__/home-by-role.test.tsx::keeps one screen with no tab bar, and sees only`, `src/__tests__/home-by-role.test.tsx::a manager who also runs Studio keeps their own tabs`, `src/__tests__/home-by-role.test.tsx::counts on the tabs`
+- Guide: [The tabs](../user-guide.md#the-tabs)
+- Manual: `the-tabs`
+
+### UI-2 Today answers what's next and what needs you
+Today is where the app opens. From the top: the club's logo, the date and Raise a concern; then, for those who handle it, safeguarding work (SG-14); what's next on the calendar, with shortcuts such as Can't make it and Take attendance; and what needs the member. A parent confirming who they are comes before everything.
+- Decided: Matt, 25 November 2026 (#302, #306)
+- Code: `src/app/(tabs)/index.tsx`, `src/lib/today.ts`
+- Tests: `src/__tests__/home-by-role.test.tsx::Today: Raise a concern at the top, then what is next, then what needs you`, `src/__tests__/today-screen.test.tsx::a parent confirming who they are comes before everything`, `src/__tests__/today-screen.test.tsx::safeguarding work comes before the calendar`, `src/__tests__/today-screen.test.tsx::Take attendance opens the register for that team and session`
+- Guide: [Today](../user-guide.md#today)
+- Manual: `today`
+
+### UI-3 Short screens
+Matt dislikes long scrolling screens. A screen leads with its summary, folds groups that aren't needed at once, and puts a long record in tabs. Before a pull request that changes a screen, check it at full height on the narrowest phone.
+- Decided: Matt, 23 November 2026, during selection assessments (#284)
+- Code: `src/components/list-detail.tsx`, `src/lib/club-areas.ts`, `src/lib/member-tabs.ts`
+- Tests: `src/__tests__/club-hub.test.tsx::is five areas, each closed and saying what is inside`, `e2e/specs/member-tabs.spec.ts::on the narrowest phone a child’s five tabs all show at once`
+- Guide: [The tabs](../user-guide.md#the-tabs)
+- Manual: `the-tabs`
+
+### UI-4 Status is never in the club's colour
+A club's colour can be anything, including red or green, so it is used only for links, buttons and codes, never to say how something stands. Status uses `StatusLine`: a mark in the text colour with bold words when it needs the member, a green tick when done, and nothing when quiet. A test lists every place the club's colour may colour text.
+- Decided: Matt, 25 November 2026, HQ redesign item 6 (#303) and the closing sweep (#308)
+- Code: `src/components/status-line.tsx`
+- Tests: `src/__tests__/club-colour-text.test.ts::is only the links, buttons and codes listed here, never a status`, `src/components/__tests__/status-line.test.tsx::is never the club’s colour when %s`, `src/components/__tests__/status-line.test.tsx::that is done has a green tick and green words`
+- Guide: [The tabs](../user-guide.md#the-tabs)
+- Manual: `the-tabs`
+
+### UI-5 No FirstPass logo inside the app
+The FirstPass HQ logo appears only as the app icon and on the opening screen. Inside the app, the club's logo leads; no screen has a FirstPass footer. The app's version and build show in small print at the foot of the opening screen, sign-in and Me, so a member can say which build they have.
+- Decided: Matt, 26 November 2026 (#305); version and build 20 November 2026 (#266)
+- Code: `src/components/app-version.tsx`, `src/lib/app-version.ts`, `docs/branding/1p-hq-mark/README.md`
+- Tests: `src/__tests__/home-by-role.test.tsx::has no FirstPass logo on any tab, and the app’s version and build at the foot of Me only`, `src/__tests__/sign-in-screens.test.tsx::shows the app’s version and build at the foot, and no FirstPass logo`, `src/__tests__/join-request-screen.test.tsx::has no FirstPass logo at its foot`, `src/components/__tests__/app-version.test.tsx::shows each line in small print`
+- Guide: [The tabs](../user-guide.md#the-tabs)
+- Manual: `the-tabs`
+
+### UI-6 A redesign never loses a feature
+Everything the app could do before the redesign is still in it: every screen keeps its address, something still opens every place a link or button went, and every database function, table and edge function is still used. The list of what the app had is kept in the repository and checked on every push; removing something on it is a decision for Matt, recorded in the spec for its area.
+- Decided: Matt, 26 November 2026 (#310 audit: "nothing lost in the redesign")
+- Code: `src/__tests__/data/before-redesign.json`
+- Tests: `src/__tests__/features-retained.test.ts::everything the app had before the redesign is still in it`, `src/__tests__/features-retained.test.ts::every screen still has its address`, `src/__tests__/features-retained.test.ts::every database function is still called`
+- Guide: [The tabs](../user-guide.md#the-tabs)
+- Manual: `the-tabs`
+
+### UI-7 Phones and tablets
+HQ runs on iPads and Android tablets as well as phones. iPhones stay upright; tablets turn. Wide screens use the room rather than stretch: two columns side by side on a tablet on its side, cards two or three a row, and lists with the chosen item open beside them. Everything works the same on every size.
+- Decided: Matt, 23 November 2026 (#285); lists with the item beside them 26 November 2026, redesign item 13 (#308)
+- Code: `src/components/columns.tsx`, `src/components/list-detail.tsx`, `src/hooks/use-layout.ts`, `app.json::supportsTablet`
+- Tests: `src/components/__tests__/columns.test.tsx::sits side by side on an iPad on its side, first on the left`, `src/components/__tests__/columns.test.tsx::stays one column at phone width`, `src/components/__tests__/list-detail.test.tsx::opens the chosen item beside the list, without leaving the list`, `src/__tests__/tablet-layout.test.tsx::on an iPad on its side, puts what is next on the left and what needs you on the right`, `src/hooks/__tests__/use-layout.test.ts::keeps every phone below the tablet width and every iPad at or above it`
+- Guide: [The tabs](../user-guide.md#the-tabs)
+- Manual: `tablet`
+
+### UI-8 The admin's Club tab
+An admin's Club tab is five areas, each closed and saying what is inside: People, Safety and conduct, Season, Reports and registers, and Club setup. An area with work waiting counts it. A search finds a setting by what it does, a card, or a member by name or email. Everything, A to Z opens the whole Administration menu, sorted alphabetically. A committee member's Club tab has only what they are given. A club without squads says Teams.
+- Decided: Matt, 25 November 2026, redesign item 7 (#304); A to Z 19 November 2026 (#239)
+- Code: `src/lib/club-areas.ts`, `src/lib/admin-menu.ts`, `src/app/(tabs)/club.tsx`
+- Tests: `e2e/specs/club.spec.ts::an admin opens an area, then finds a setting and a member from the search`, `src/__tests__/club-hub.test.tsx::finds a setting by what it does, in place of the areas`, `src/__tests__/club-hub.test.tsx::has areas for what they are given, and none of the admin’s`, `src/lib/__tests__/club-areas.test.ts::whatever the switches and cards, everything given is in one area, once, and nothing else is`, `src/__tests__/administration-by-feature.test.tsx::shows the tiles alphabetically with every feature on`, `src/__tests__/administration-by-feature.test.tsx::calls them Teams in a club without squads`
+- Guide: [The tabs](../user-guide.md#the-tabs)
+- Manual: `hubs`, `admin-home`
+
+### UI-9 A member's page in tabs
+An admin opens a member on one page with tabs, starting at Overview, which says what needs attention; each line opens the tab where it is sorted out. A tab shows only when it has something to hold. Changes on several tabs are saved together from Overview. On the narrowest phone a child's five tabs all fit.
+- Decided: Matt, 26 November 2026, redesign item 12 (#308)
+- Code: `src/lib/member-tabs.ts`, `src/app/admin/[id].tsx`
+- Tests: `e2e/specs/member-tabs.spec.ts::an admin changes a role on one tab, looks at another, and saves both from Overview`, `e2e/specs/member-tabs.spec.ts::Overview says what needs attention, and a line opens the tab where it is sorted out`, `src/__tests__/member-tabs.test.tsx::an admin on their own page has no tab that would be empty`, `src/__tests__/member-tabs.test.tsx::a tab appears when a role chosen on Roles gives it something to hold`
+- Guide: [Changing or removing members](../user-guide.md#changing-or-removing-members)
+- Manual: `member-page`
+
+### UI-10 A job with several parts is short steps
+A form with several parts that people found unclear is a few short screens, each saying what it means, ending with one that reads everything back; nothing is saved until the last step. So far: checking a card and recording a Screening Unit notice (#346), choosing which check rule applies (#349), asking to join (#347) and setting up a new award (#353). A longer job that runs over days shows its steps, where it is up to and whose turn it is: a clearance to play (#352), a new club's setup list (#351) and the change-over to a new season (#354).
+- Decided: Matt, 1 December 2026 (#346 to #354), from admins' feedback that validating a check wasn't clear
+- Code: `src/lib/join-steps.ts`, `src/lib/award-steps.ts`, `src/lib/clearance-steps.ts`, `src/lib/season-steps.ts`, `src/lib/screening-choice.ts`
+- Tests: `src/__tests__/wwcc-check-screen.test.tsx::the button opens the steps, and the page shows the check when they’re done`, `src/__tests__/admin-awards-screens.test.tsx::opens on the first of six steps, with nothing but the award itself`, `src/__tests__/injuries-screens.test.tsx::lists the four steps in order`, `src/__tests__/club-setup-screen.test.tsx::lists the eight steps in order, none done, with the first marked as next`, `src/lib/__tests__/join-steps.test.ts`
+- Guide: [Checking a card](../user-guide.md#checking-a-card)
+- Manual: `wwcc`
