@@ -523,16 +523,130 @@ describe('groups in the Inbox', () => {
   describe('on a tablet', () => {
     onATablet();
 
-    it('still opens a group on its own screen, not beside the list', async () => {
-      const push = jest.spyOn(router, 'push').mockImplementation(() => {});
-      await openList('coach', [group()]);
-      await fireEvent.press(screen.getByText(STAFF));
-      expect(push).toHaveBeenCalledWith({
-        pathname: '/messages/group/[id]',
-        params: { id: 'g-captains' },
-      });
-      expect(screen.getByText('Choose a message to read it here.')).toBeTruthy();
-      push.mockRestore();
+    let push: jest.SpyInstance;
+    beforeEach(() => {
+      push = jest.spyOn(router, 'push').mockImplementation(() => {});
+    });
+    afterEach(() => push.mockRestore());
+
+    const beside = () => within(screen.getByTestId('detail-pane'));
+    const list = () => within(screen.getByTestId('list-pane'));
+    const PLAIN = message('m-1', '2026-11-20T01:00:00Z', 'Training moves to 6pm');
+
+    /** The Inbox with a group and a message in it, and what the group's own screen asks for. */
+    async function openSplit(who: Who, groups: ChatGroup[] = [group({ unread_count: 2 })]) {
+      await openScreen(
+        who,
+        { 'messages/index': MessagesScreen },
+        '/messages',
+        { message_recipients: [PLAIN] },
+        {
+          tableHandlers: {
+            // The list asks for the member's copies, a message's screen for one message.
+            messages: (q) => (q.eq('id') === PLAIN.message.id ? [PLAIN.message] : []),
+          },
+          rpcs: {
+            my_sent_messages: [],
+            my_chat_groups: groups,
+            my_muted_chat_groups: [],
+            my_pinned_chat_groups: [],
+            chat_group_posts: POSTS,
+            chat_group_members: MEMBERS,
+          },
+        },
+      );
+    }
+
+    it.each<[string, Who]>([
+      ['coach', 'coach'],
+      ['athlete', 'athlete'],
+      ['under-18 athlete', morePersonas.under18Athlete],
+      ['guardian', 'guardian'],
+      ['admin', 'admin'],
+    ])('opens nothing for a %s, and marks no group read, until one is tapped', async (_l, who) => {
+      await openSplit(who);
+      expect(beside().getByText('Choose a message or group to read it here.')).toBeTruthy();
+      expect(rpcCalls('mark_chat_group_read')).toHaveLength(0);
+      expect(rpcCalls('chat_group_posts')).toHaveLength(0);
+    });
+
+    it('opens a tapped group beside the list, not on a screen of its own, and marks it read', async () => {
+      await openSplit('coach');
+      expect(list().getByLabelText('2 unread')).toBeTruthy();
+      await fireEvent.press(list().getByText(STAFF));
+      await settle();
+      expect(push).not.toHaveBeenCalled();
+      expect(beside().getByText('Warm-up at 5:30')).toBeTruthy();
+      expect(beside().getByPlaceholderText('Write a message')).toBeTruthy();
+      // Its name heads the pane, with a way to close it.
+      expect(beside().getByRole('header', { name: STAFF })).toBeTruthy();
+      expect(rpcCalls('mark_chat_group_read')).toEqual([{ p_group_id: 'g-captains' }]);
+    });
+
+    it('reloads the list once a group beside it is read, so its unread count goes', async () => {
+      await openSplit('coach');
+      const before = rpcCalls('my_chat_groups').length;
+      await fireEvent.press(list().getByText(STAFF));
+      await settle();
+      // The list asks again for its groups after the group marks itself read.
+      expect(rpcCalls('my_chat_groups').length).toBeGreaterThan(before + 1);
+    });
+
+    it('swaps between a group and a message in the one pane', async () => {
+      await openSplit('coach');
+      await fireEvent.press(list().getByText(STAFF));
+      await settle();
+      expect(beside().getByText('Warm-up at 5:30')).toBeTruthy();
+      await fireEvent.press(list().getByText('Training moves to 6pm'));
+      await settle();
+      expect(beside().queryByText('Warm-up at 5:30')).toBeNull();
+      expect(beside().getByText('Training moves to 6pm')).toBeTruthy();
+      expect(push).not.toHaveBeenCalled();
+    });
+
+    it('lets an under-18 athlete read a group beside the list with the same rules as its own screen', async () => {
+      await openSplit(morePersonas.under18Athlete, [
+        group({ can_post: false, read_only_reason: 'under_18' }),
+      ]);
+      await fireEvent.press(list().getByText(STAFF));
+      await settle();
+      expect(beside().getByText('Warm-up at 5:30')).toBeTruthy();
+      // Read only here, as on the group's own screen.
+      expect(beside().queryByPlaceholderText('Write a message')).toBeNull();
+    });
+
+    it('archives the open group: it closes, and the list stays on screen', async () => {
+      const back = jest.spyOn(router, 'back').mockImplementation(() => {});
+      try {
+        await openSplit('coach');
+        await fireEvent.press(list().getByText(STAFF));
+        await settle();
+        await fireEvent.press(beside().getByText('About this group'));
+        await fireEvent.press(beside().getByText('Archive this group'));
+        await settle();
+        expect(rpcCalls('set_chat_group_hidden')).toEqual([
+          { p_group_id: 'g-captains', p_hidden: true },
+        ]);
+        expect(beside().getByText('Choose a message or group to read it here.')).toBeTruthy();
+        expect(back).not.toHaveBeenCalled();
+      } finally {
+        back.mockRestore();
+      }
+    });
+
+    it('closes the open group with its close button', async () => {
+      await openSplit('coach');
+      await fireEvent.press(list().getByText(STAFF));
+      await settle();
+      await fireEvent.press(screen.getByLabelText(`Close ${STAFF}`));
+      await settle();
+      expect(beside().getByText('Choose a message or group to read it here.')).toBeTruthy();
+    });
+
+    it('keeps the plain hint while the club has chat groups off', async () => {
+      setClubFeatures({});
+      await openSplit('coach');
+      expect(beside().getByText('Choose a message to read it here.')).toBeTruthy();
     });
   });
 });

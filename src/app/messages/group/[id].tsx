@@ -1,5 +1,5 @@
-import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -9,21 +9,27 @@ import {
   StyleSheet,
   TextInput,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { FormSection } from '@/components/form-section';
-import { EmptyState } from '@/components/messages/parts';
-import { RaiseConcernLink } from '@/components/safeguarding';
-import { Screen } from '@/components/screen';
-import { SwipeAction } from '@/components/swipe-action';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Button, ErrorText } from '@/components/ui';
-import { BrandFonts, MaxContentWidth, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
-import { isMinor } from '@/lib/age';
-import { useAuth } from '@/lib/auth';
+import { FormSection } from "@/components/form-section";
+import { EmptyState } from "@/components/messages/parts";
+import { RaiseConcernLink } from "@/components/safeguarding";
+import {
+  ScreenTitle,
+  useLeaveScreen,
+  useListChanged,
+  useScreenParams,
+} from "@/components/list-detail";
+import { Screen } from "@/components/screen";
+import { SwipeAction } from "@/components/swipe-action";
+import { ThemedText } from "@/components/themed-text";
+import { ThemedView } from "@/components/themed-view";
+import { Button, ErrorText } from "@/components/ui";
+import { BrandFonts, MaxContentWidth, Spacing } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
+import { isMinor } from "@/lib/age";
+import { useAuth } from "@/lib/auth";
 import {
   type ChatGroup,
   type ChatGroupMember,
@@ -36,8 +42,8 @@ import {
   ALONE_NOTE,
   readOnlyNote,
   UNDER_18_POSTING_NOTE,
-} from '@/lib/chat-groups';
-import { ReactionGlyph } from '@/components/messages/reaction-glyph';
+} from "@/lib/chat-groups";
+import { ReactionGlyph } from "@/components/messages/reaction-glyph";
 import {
   chipLabel,
   type ClubReaction,
@@ -52,11 +58,11 @@ import {
   reactionStatusNote,
   type ReactionStatus,
   withMyReaction,
-} from '@/lib/chat-reactions';
-import { useChatReactionsOn } from '@/lib/club';
-import { formatPastDay, formatSentAt } from '@/lib/format';
-import { sameDay } from '@/lib/message-list';
-import { supabase } from '@/lib/supabase';
+} from "@/lib/chat-reactions";
+import { useChatReactionsOn } from "@/lib/club";
+import { formatPastDay, formatSentAt } from "@/lib/format";
+import { sameDay } from "@/lib/message-list";
+import { supabase } from "@/lib/supabase";
 
 const MAX_LENGTH = 4000;
 /** How often an open group looks for new posts. */
@@ -81,7 +87,10 @@ const REFRESH_MS = 15000;
  * the club allows it, and members under 18 only where they may post.
  */
 export default function ChatGroupScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // On a tablet the group opens beside the Inbox, told which one by the list.
+  const { id } = useScreenParams<{ id: string }>();
+  const leave = useLeaveScreen("/messages");
+  const listChanged = useListChanged();
   const theme = useTheme();
   const { profile } = useAuth();
   const under18 = !!profile && isMinor(profile.date_of_birth, profile.under_17);
@@ -91,7 +100,7 @@ export default function ChatGroupScreen() {
   const [olderLeft, setOlderLeft] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [members, setMembers] = useState<ChatGroupMember[]>([]);
-  const [body, setBody] = useState('');
+  const [body, setBody] = useState("");
   const [posting, setPosting] = useState(false);
   const [hiding, setHiding] = useState(false);
   // Whether the member muted this group's notifications, once known.
@@ -102,8 +111,12 @@ export default function ChatGroupScreen() {
   const listRef = useRef<FlatList<ChatPost>>(null);
   const firstLoad = useRef(true);
   const reactionsOn = useChatReactionsOn();
-  const [reactionStatus, setReactionStatus] = useState<ReactionStatus | null>(null);
-  const [reactions, setReactions] = useState<Map<string, PostReactions>>(new Map());
+  const [reactionStatus, setReactionStatus] = useState<ReactionStatus | null>(
+    null,
+  );
+  const [reactions, setReactions] = useState<Map<string, PostReactions>>(
+    new Map(),
+  );
   /** The club's own reaction, such as a lightning bolt, when an admin chose one. */
   const [clubReaction, setClubReaction] = useState<ClubReaction>(null);
   /** The post whose reaction bar is open. */
@@ -120,22 +133,24 @@ export default function ChatGroupScreen() {
         return;
       }
       const [{ data: status }, { data: club }] = await Promise.all([
-        supabase.rpc('chat_group_reaction_status', { p_group_id: id }),
-        supabase.rpc('chat_club_reaction'),
+        supabase.rpc("chat_group_reaction_status", { p_group_id: id }),
+        supabase.rpc("chat_club_reaction"),
       ]);
-      const known = (status as ReactionStatus | null) ?? 'off';
+      const known = (status as ReactionStatus | null) ?? "off";
       const clubEmoji = (club as ClubReaction | undefined) ?? null;
       setReactionStatus(known);
       setClubReaction(clubEmoji);
-      if (known !== 'on' && known !== 'read_only') {
+      if (known !== "on" && known !== "read_only") {
         setReactions(new Map());
         return;
       }
-      const { data } = await supabase.rpc('chat_group_reactions', {
+      const { data } = await supabase.rpc("chat_group_reactions", {
         p_group_id: id,
         p_message_ids: ids,
       });
-      setReactions(reactionsByPost((data as ReactionCountRow[] | null) ?? [], clubEmoji));
+      setReactions(
+        reactionsByPost((data as ReactionCountRow[] | null) ?? [], clubEmoji),
+      );
     },
     [id, reactionsOn],
   );
@@ -144,12 +159,14 @@ export default function ChatGroupScreen() {
   // already loaded.
   const load = useCallback(async () => {
     const [groupsResult, postsResult, membersResult] = await Promise.all([
-      supabase.rpc('my_chat_groups'),
-      supabase.rpc('chat_group_posts', { p_group_id: id }),
+      supabase.rpc("my_chat_groups"),
+      supabase.rpc("chat_group_posts", { p_group_id: id }),
       // Empty for members under 18, who don't see who else is in a group.
-      supabase.rpc('chat_group_members', { p_group_id: id }),
+      supabase.rpc("chat_group_members", { p_group_id: id }),
     ]);
-    const found = ((groupsResult.data as ChatGroup[] | null) ?? []).find((g) => g.id === id);
+    const found = ((groupsResult.data as ChatGroup[] | null) ?? []).find(
+      (g) => g.id === id,
+    );
     const latest = (postsResult.data as ChatPost[] | null) ?? [];
     setGroup(found ?? null);
     setPosts((shown) => mergePosts(shown, latest));
@@ -160,14 +177,22 @@ export default function ChatGroupScreen() {
       setOlderLeft(latest.length >= POSTS_PAGE);
     }
     setMembers((membersResult.data as ChatGroupMember[] | null) ?? []);
-    if (found) await supabase.rpc('mark_chat_group_read', { p_group_id: id });
-  }, [id, loadReactions]);
+    if (found) {
+      await supabase.rpc("mark_chat_group_read", { p_group_id: id });
+      // Beside the Inbox, the group's unread count there clears too.
+      if (found.unread_count > 0) listChanged();
+    }
+  }, [id, loadReactions, listChanged]);
 
   // Muting is the member's own choice and changes only here or in the Inbox,
   // so it is read once rather than with every refresh.
   useEffect(() => {
-    supabase.rpc('my_muted_chat_groups').then(({ data }) => {
-      setMuted(((data as { group_id: string }[] | null) ?? []).some((m) => m.group_id === id));
+    supabase.rpc("my_muted_chat_groups").then(({ data }) => {
+      setMuted(
+        ((data as { group_id: string }[] | null) ?? []).some(
+          (m) => m.group_id === id,
+        ),
+      );
     });
   }, [id]);
 
@@ -183,7 +208,7 @@ export default function ChatGroupScreen() {
     const oldest = posts[posts.length - 1];
     if (!olderLeft || loadingOlder || !oldest) return;
     setLoadingOlder(true);
-    const { data } = await supabase.rpc('chat_group_posts', {
+    const { data } = await supabase.rpc("chat_group_posts", {
       p_group_id: id,
       p_before: oldest.created_at,
     });
@@ -197,12 +222,14 @@ export default function ChatGroupScreen() {
 
   // The box to write in sits on the keyboard.
   useEffect(() => {
-    const ios = Platform.OS === 'ios';
-    const shown = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', (event) =>
-      setKeyboardHeight(event.endCoordinates.height),
+    const ios = Platform.OS === "ios";
+    const shown = Keyboard.addListener(
+      ios ? "keyboardWillShow" : "keyboardDidShow",
+      (event) => setKeyboardHeight(event.endCoordinates.height),
     );
-    const hidden = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () =>
-      setKeyboardHeight(0),
+    const hidden = Keyboard.addListener(
+      ios ? "keyboardWillHide" : "keyboardDidHide",
+      () => setKeyboardHeight(0),
     );
     return () => {
       shown.remove();
@@ -212,12 +239,12 @@ export default function ChatGroupScreen() {
 
   async function post() {
     if (!body.trim()) {
-      setError('Write a message first.');
+      setError("Write a message first.");
       return;
     }
     setPosting(true);
     setError(null);
-    const { error: postError } = await supabase.rpc('post_to_chat_group', {
+    const { error: postError } = await supabase.rpc("post_to_chat_group", {
       p_group_id: id,
       p_body: body,
     });
@@ -226,15 +253,18 @@ export default function ChatGroupScreen() {
       setError(postError.message);
       return;
     }
-    setBody('');
+    setBody("");
     await load();
     listRef.current?.scrollToOffset({ offset: 0, animated: true });
   }
 
   async function setPostHidden(messageId: string, hide: boolean) {
-    const { error: hideError } = await supabase.rpc(hide ? 'remove_chat_post' : 'show_chat_post', {
-      p_message_id: messageId,
-    });
+    const { error: hideError } = await supabase.rpc(
+      hide ? "remove_chat_post" : "show_chat_post",
+      {
+        p_message_id: messageId,
+      },
+    );
     if (hideError) {
       setError(hideError.message);
       return;
@@ -249,9 +279,12 @@ export default function ChatGroupScreen() {
     const current = myReaction(reactions.get(messageId));
     const next = nextReaction(current, picked);
     setReactions((shown) =>
-      new Map(shown).set(messageId, withMyReaction(shown.get(messageId), next, clubReaction)),
+      new Map(shown).set(
+        messageId,
+        withMyReaction(shown.get(messageId), next, clubReaction),
+      ),
     );
-    const { error: reactError } = await supabase.rpc('set_chat_reaction', {
+    const { error: reactError } = await supabase.rpc("set_chat_reaction", {
       p_message_id: messageId,
       p_reaction: next,
     });
@@ -262,29 +295,32 @@ export default function ChatGroupScreen() {
   async function toggleHidden() {
     if (!group) return;
     setHiding(true);
-    await supabase.rpc('set_chat_group_hidden', {
+    await supabase.rpc("set_chat_group_hidden", {
       p_group_id: id,
       p_hidden: !group.hidden,
     });
     setHiding(false);
     if (!group.hidden) {
-      if (router.canGoBack()) router.back();
-      else router.replace('/messages');
+      leave();
       return;
     }
     await load();
+    listChanged();
   }
 
   async function toggleMuted() {
     setMuting(true);
     const next = !muted;
-    const { error: muteError } = await supabase.rpc('set_chat_group_muted', {
+    const { error: muteError } = await supabase.rpc("set_chat_group_muted", {
       p_group_id: id,
       p_muted: next,
     });
     setMuting(false);
     if (muteError) setError(muteError.message);
-    else setMuted(next);
+    else {
+      setMuted(next);
+      listChanged();
+    }
   }
 
   if (group === undefined) return null;
@@ -303,7 +339,7 @@ export default function ChatGroupScreen() {
   // until someone is.
   const alone = group.member_count < 2;
   const canPost = group.can_post && !alone;
-  const canReact = reactionStatus === 'on' && !alone;
+  const canReact = reactionStatus === "on" && !alone;
   const reactionNote = reactionStatusNote(reactionStatus);
 
   function renderPost({ item: p, index }: { item: ChatPost; index: number }) {
@@ -314,7 +350,8 @@ export default function ChatGroupScreen() {
     const before = posts[index + 1];
     const newDay = !before || !sameDay(before.created_at, p.created_at);
     // A run of posts from one person on one day names them once.
-    const named = !p.mine && (newDay || before.sender_id !== p.sender_id || !p.sender_id);
+    const named =
+      !p.mine && (newDay || before.sender_id !== p.sender_id || !p.sender_id);
     // No reactions on a post a coach hid, or one whose text the keep period removed.
     const reactable = canReact && !hidden && !p.body_removed;
     const counts = hidden || p.body_removed ? undefined : reactions.get(p.id);
@@ -329,11 +366,15 @@ export default function ChatGroupScreen() {
               setPickerFor(null);
               return;
             }
-            router.push({ pathname: '/messages/[id]', params: { id: p.id } });
+            router.push({ pathname: "/messages/[id]", params: { id: p.id } });
           }}
-          onLongPress={reactable ? () => setPickerFor(picking ? null : p.id) : undefined}
-          accessibilityHint={reactable ? 'Press and hold to react' : undefined}
-          accessibilityActions={reactable ? [{ name: 'longpress', label: 'React' }] : undefined}
+          onLongPress={
+            reactable ? () => setPickerFor(picking ? null : p.id) : undefined
+          }
+          accessibilityHint={reactable ? "Press and hold to react" : undefined}
+          accessibilityActions={
+            reactable ? [{ name: "longpress", label: "React" }] : undefined
+          }
           onAccessibilityAction={
             reactable ? () => setPickerFor(picking ? null : p.id) : undefined
           }
@@ -348,42 +389,54 @@ export default function ChatGroupScreen() {
                   ? theme.backgroundSelected
                   : theme.backgroundElement,
             },
-          ]}>
+          ]}
+        >
           {named ? (
             <ThemedText
               type="smallBold"
               style={hidden ? undefined : { color: theme.tint }}
-              themeColor={hidden ? 'textSecondary' : undefined}
-              numberOfLines={1}>
+              themeColor={hidden ? "textSecondary" : undefined}
+              numberOfLines={1}
+            >
               {p.sender_name}
             </ThemedText>
           ) : null}
           <ThemedText
             type="small"
-            themeColor={hidden || p.body_removed ? 'textSecondary' : undefined}
+            themeColor={hidden || p.body_removed ? "textSecondary" : undefined}
             style={p.body_removed ? styles.italic : undefined}
-            selectable>
+            selectable
+          >
             {p.body}
           </ThemedText>
           {hidden ? (
             <ThemedText
               type="small"
               themeColor="textSecondary"
-              style={[styles.meta, styles.italic]}>
+              style={[styles.meta, styles.italic]}
+            >
               {hiddenLine(p.removed_by_name)}
             </ThemedText>
           ) : null}
-          <ThemedText type="small" themeColor="textSecondary" style={styles.meta}>
+          <ThemedText
+            type="small"
+            themeColor="textSecondary"
+            style={styles.meta}
+          >
             {formatSentAt(new Date(p.created_at))}
             {p.mine && p.recipient_count
               ? ` · Read by ${p.read_count ?? 0} of ${p.recipient_count}`
-              : ''}
+              : ""}
           </ThemedText>
         </Pressable>
         {picking ? (
           <View
             accessibilityLabel="Reactions"
-            style={[styles.picker, { backgroundColor: theme.backgroundElement }]}>
+            style={[
+              styles.picker,
+              { backgroundColor: theme.backgroundElement },
+            ]}
+          >
             {reactionChoices(clubReaction).map((r) => {
               const chosen = myReaction(counts) === r.key;
               return (
@@ -395,9 +448,16 @@ export default function ChatGroupScreen() {
                   onPress={() => react(p.id, r.key)}
                   style={({ pressed }) => [
                     styles.pick,
-                    chosen || pressed ? { backgroundColor: theme.backgroundSelected } : null,
-                  ]}>
-                  <ReactionGlyph reactionKey={r.key} emoji={r.emoji} style={styles.pickEmoji} />
+                    chosen || pressed
+                      ? { backgroundColor: theme.backgroundSelected }
+                      : null,
+                  ]}
+                >
+                  <ReactionGlyph
+                    reactionKey={r.key}
+                    emoji={r.emoji}
+                    style={styles.pickEmoji}
+                  />
                 </Pressable>
               );
             })}
@@ -408,7 +468,7 @@ export default function ChatGroupScreen() {
             {counts.map((r) => (
               <Pressable
                 key={r.key}
-                accessibilityRole={reactable ? 'button' : 'text'}
+                accessibilityRole={reactable ? "button" : "text"}
                 accessibilityLabel={chipLabel(r)}
                 disabled={!reactable}
                 onPress={() => react(p.id, r.key)}
@@ -416,11 +476,18 @@ export default function ChatGroupScreen() {
                   styles.chip,
                   {
                     backgroundColor: theme.backgroundElement,
-                    borderColor: r.mine ? theme.accent : theme.backgroundElement,
+                    borderColor: r.mine
+                      ? theme.accent
+                      : theme.backgroundElement,
                   },
-                ]}>
+                ]}
+              >
                 <View style={styles.chipInner}>
-                  <ReactionGlyph reactionKey={r.key} emoji={r.emoji} style={styles.chipEmoji} />
+                  <ReactionGlyph
+                    reactionKey={r.key}
+                    emoji={r.emoji}
+                    style={styles.chipEmoji}
+                  />
                   <ThemedText type="small">{r.count}</ThemedText>
                 </View>
               </Pressable>
@@ -431,7 +498,10 @@ export default function ChatGroupScreen() {
     );
     // The group's coaches swipe a post to hide it, or a hidden one to show it again.
     const post = group?.can_remove ? (
-      <SwipeAction label={hidden ? 'Show' : 'Hide'} onAction={() => setPostHidden(p.id, !hidden)}>
+      <SwipeAction
+        label={hidden ? "Show" : "Hide"}
+        onAction={() => setPostHidden(p.id, !hidden)}
+      >
         {(swiped) => row(swiped)}
       </SwipeAction>
     ) : (
@@ -444,7 +514,8 @@ export default function ChatGroupScreen() {
           type="small"
           themeColor="textSecondary"
           accessibilityRole="header"
-          style={styles.day}>
+          style={styles.day}
+        >
           {formatPastDay(new Date(p.created_at))}
         </ThemedText>
         {post}
@@ -463,26 +534,44 @@ export default function ChatGroupScreen() {
 
   return (
     <ThemedView style={styles.container}>
-      <Stack.Screen options={{ title: group.name }} />
+      <ScreenTitle title={group.name} />
       <SafeAreaView
-        edges={keyboardHeight > 0 ? ['left', 'right'] : ['bottom', 'left', 'right']}
+        edges={
+          keyboardHeight > 0 ? ["left", "right"] : ["bottom", "left", "right"]
+        }
         // The box to write in rides on the keyboard, on both platforms, as in
         // Screen (src/components/screen.tsx).
-        style={[styles.safeArea, keyboardHeight > 0 ? { paddingBottom: keyboardHeight } : null]}>
-        <View style={[styles.details, { borderBottomColor: theme.backgroundElement }]}>
+        style={[
+          styles.safeArea,
+          keyboardHeight > 0 ? { paddingBottom: keyboardHeight } : null,
+        ]}
+      >
+        <View
+          style={[
+            styles.details,
+            { borderBottomColor: theme.backgroundElement },
+          ]}
+        >
           <FormSection
             title="About this group"
             summary={
-              members.length ? peopleCount(members.length) : 'Mute it, archive it, or report a post'
-            }>
+              members.length
+                ? peopleCount(members.length)
+                : "Mute it, archive it, or report a post"
+            }
+          >
             {members.map((m) => (
               <View key={m.profile_id} style={styles.row}>
                 <ThemedText type="small" style={styles.grow} numberOfLines={1}>
-                  {m.full_name ?? 'Unnamed member'}
-                  {m.under_18 ? ' (under 18)' : ''}
+                  {m.full_name ?? "Unnamed member"}
+                  {m.under_18 ? " (under 18)" : ""}
                 </ThemedText>
                 {m.detail ? (
-                  <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
+                  <ThemedText
+                    type="small"
+                    themeColor="textSecondary"
+                    numberOfLines={1}
+                  >
                     {m.detail}
                   </ThemedText>
                 ) : null}
@@ -491,28 +580,28 @@ export default function ChatGroupScreen() {
             {muted === null ? null : (
               <>
                 <Button
-                  title={muted ? 'Unmute notifications' : 'Mute notifications'}
+                  title={muted ? "Unmute notifications" : "Mute notifications"}
                   variant="secondary"
                   busy={muting}
                   onPress={toggleMuted}
                 />
                 <ThemedText type="small" themeColor="textSecondary">
                   {muted
-                    ? 'Muted: no notifications for this group. New posts still show in your Inbox.'
-                    : 'Muting stops this group’s notifications for you alone. It stays in your Inbox.'}
+                    ? "Muted: no notifications for this group. New posts still show in your Inbox."
+                    : "Muting stops this group’s notifications for you alone. It stays in your Inbox."}
                 </ThemedText>
               </>
             )}
             <Button
-              title={group.hidden ? 'Move to inbox' : 'Archive this group'}
+              title={group.hidden ? "Move to inbox" : "Archive this group"}
               variant="secondary"
               busy={hiding}
               onPress={toggleHidden}
             />
             <ThemedText type="small" themeColor="textSecondary">
               {group.hidden
-                ? 'Archived: new posts still reach you, already marked read.'
-                : 'Archiving moves it to Archived. New posts still reach you, already marked read.'}
+                ? "Archived: new posts still reach you, already marked read."
+                : "Archiving moves it to Archived. New posts still reach you, already marked read."}
             </ThemedText>
             {canReact || reactionNote ? (
               <ThemedText type="small" themeColor="textSecondary">
@@ -523,10 +612,11 @@ export default function ChatGroupScreen() {
             <Button
               title="Blocked people"
               variant="secondary"
-              onPress={() => router.push('/messages/blocked')}
+              onPress={() => router.push("/messages/blocked")}
             />
             <ThemedText type="small" themeColor="textSecondary">
-              To block someone, open one of their posts. You stop seeing their posts in your groups.
+              To block someone, open one of their posts. You stop seeing their
+              posts in your groups.
             </ThemedText>
           </FormSection>
         </View>
@@ -546,7 +636,11 @@ export default function ChatGroupScreen() {
           onEndReachedThreshold={0.3}
           ListHeaderComponent={
             footNote ? (
-              <ThemedText type="small" themeColor="textSecondary" style={styles.footNote}>
+              <ThemedText
+                type="small"
+                themeColor="textSecondary"
+                style={styles.footNote}
+              >
                 {footNote}
               </ThemedText>
             ) : undefined
@@ -555,7 +649,11 @@ export default function ChatGroupScreen() {
             loadingOlder ? (
               <ActivityIndicator style={styles.older} />
             ) : posts.length && !olderLeft ? (
-              <ThemedText type="small" themeColor="textSecondary" style={styles.older}>
+              <ThemedText
+                type="small"
+                themeColor="textSecondary"
+                style={styles.older}
+              >
                 Start of the group
               </ThemedText>
             ) : undefined
@@ -568,8 +666,8 @@ export default function ChatGroupScreen() {
                 title="No posts yet"
                 text={
                   canPost
-                    ? 'Start the conversation below.'
-                    : 'Posts in this group will show here.'
+                    ? "Start the conversation below."
+                    : "Posts in this group will show here."
                 }
               />
             </View>
@@ -577,7 +675,12 @@ export default function ChatGroupScreen() {
         />
 
         {canPost ? (
-          <View style={[styles.composer, { borderTopColor: theme.backgroundElement }]}>
+          <View
+            style={[
+              styles.composer,
+              { borderTopColor: theme.backgroundElement },
+            ]}
+          >
             <ErrorText>{error}</ErrorText>
             <View style={styles.row}>
               <TextInput
@@ -591,7 +694,10 @@ export default function ChatGroupScreen() {
                 maxLength={MAX_LENGTH}
                 style={[
                   styles.input,
-                  { backgroundColor: theme.backgroundElement, color: theme.text },
+                  {
+                    backgroundColor: theme.backgroundElement,
+                    color: theme.text,
+                  },
                 ]}
               />
               <Pressable
@@ -601,12 +707,19 @@ export default function ChatGroupScreen() {
                 onPress={post}
                 style={({ pressed }) => [
                   styles.send,
-                  { backgroundColor: theme.accent, opacity: posting || pressed ? 0.7 : 1 },
-                ]}>
+                  {
+                    backgroundColor: theme.accent,
+                    opacity: posting || pressed ? 0.7 : 1,
+                  },
+                ]}
+              >
                 {posting ? (
                   <ActivityIndicator color={theme.onAccent} />
                 ) : (
-                  <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
+                  <ThemedText
+                    type="smallBold"
+                    style={{ color: theme.onAccent }}
+                  >
                     Post
                   </ThemedText>
                 )}
@@ -627,11 +740,11 @@ export default function ChatGroupScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
+    alignItems: "center",
   },
   safeArea: {
     flex: 1,
-    width: '100%',
+    width: "100%",
     maxWidth: MaxContentWidth,
   },
   details: {
@@ -646,26 +759,26 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.three,
   },
   postRow: {
-    alignItems: 'flex-start',
+    alignItems: "flex-start",
     gap: Spacing.one,
   },
   mineRow: {
-    alignItems: 'flex-end',
+    alignItems: "flex-end",
   },
   bubble: {
-    maxWidth: '85%',
+    maxWidth: "85%",
     borderRadius: 16,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
     gap: 2,
   },
   italic: {
-    fontStyle: 'italic',
+    fontStyle: "italic",
   },
   picker: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    maxWidth: '100%',
+    flexDirection: "row",
+    flexWrap: "wrap",
+    maxWidth: "100%",
     borderRadius: 22,
     padding: Spacing.half,
     gap: Spacing.half,
@@ -674,25 +787,25 @@ const styles = StyleSheet.create({
     width: 38,
     height: 44,
     borderRadius: 19,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   pickEmoji: {
     fontSize: 22,
     lineHeight: 28,
   },
   chips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: Spacing.one,
-    maxWidth: '85%',
+    maxWidth: "85%",
   },
   mineChips: {
-    justifyContent: 'flex-end',
+    justifyContent: "flex-end",
   },
   chipInner: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: Spacing.one,
   },
   chipEmoji: {
@@ -704,7 +817,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1.5,
     paddingHorizontal: Spacing.two,
-    justifyContent: 'center',
+    justifyContent: "center",
   },
   hidden: {
     opacity: 0.55,
@@ -713,18 +826,18 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   footNote: {
-    textAlign: 'center',
+    textAlign: "center",
     paddingTop: Spacing.two,
   },
   older: {
-    textAlign: 'center',
+    textAlign: "center",
     paddingVertical: Spacing.two,
   },
   dayGroup: {
     gap: Spacing.two,
   },
   day: {
-    textAlign: 'center',
+    textAlign: "center",
     fontSize: 12,
     lineHeight: 16,
     paddingTop: Spacing.two,
@@ -758,12 +871,12 @@ const styles = StyleSheet.create({
     minWidth: 64,
     borderRadius: 22,
     paddingHorizontal: Spacing.three,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   row: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
+    flexDirection: "row",
+    alignItems: "flex-end",
     gap: Spacing.two,
   },
   grow: {

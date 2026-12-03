@@ -409,6 +409,7 @@ describe('the route table', () => {
   // member's page are both Administration screens (route-guards.test.tsx).
   it.each([
     ['(tabs)/messages', 'messages/[id]'],
+    ['(tabs)/messages', 'messages/group/[id]'],
     ['injuries/index', 'injuries/[id]'],
     ['attendance/index', 'attendance/[id]'],
     ['concerns/index', 'concerns/[id]'],
