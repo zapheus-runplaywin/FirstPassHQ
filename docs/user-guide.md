@@ -785,8 +785,8 @@ just use the extra room so there's less scrolling:
   right, and the cards in Team, Family, Club and Me sit three a row.
 - **Lists of cards** sit two or three a row: a squad or team's people and its games, and, on an
   upright tablet, injuries, past attendance sessions and athletes' attendance.
-- **On its side, a list keeps its place and what you tap opens beside it**: a message beside
-  **Messages**, a member's page beside **Members**, an injury beside **Injuries**, a concern beside
+- **On its side, a list keeps its place and what you tap opens beside it**: a message or a chat
+  group beside **Messages**, a member's page beside **Members**, an injury beside **Injuries**, a concern beside
   the concerns register and a session's register beside **Attendance**. See [A list with what you
   open beside it](#a-list-with-what-you-open-beside-it), below.
 - **Taking attendance**, the register shows two or three athletes a row, each with Present and
@@ -807,25 +807,28 @@ you tap opens on the right, so you can work down a list without going back and f
 
 | List | What opens beside it |
 | --- | --- |
-| **Messages** (Inbox and Archived) | The message |
+| **Messages** (Inbox and Archived) | The message, or the chat group with its posts and the box to write in |
 | **Members**, and the people a member to-do is about (admins) | The member's page, with its tabs |
 | **Injuries** | The injury, with its history and its buttons |
 | The **concerns register** | The concern |
 | **Attendance**, under **Sessions** | The session's register |
 
-- **Nothing is open until you tap.** The right side says "Choose a message to read it here" (or a
-  member, an injury, a concern or a session). So nothing is marked as read, no record view is
+- **Nothing is open until you tap.** The right side says "Choose a message to read it here" (with
+  chat groups on, "Choose a message or group to read it here"; or a member, an injury, a concern or
+  a session). So nothing is marked as read, no record view is
   noted and nothing shows on a tablet at the court that nobody asked to see.
 - **What opens is the same screen as on a phone**, with the same buttons, shown to the same
   people. Its name is above it, and the card you tapped is marked in the list with the club's
   colour down its edge.
-- **The list keeps up.** Open a message and its dot goes; record a step on a concern, save a
-  register or add an injury update and the list shows it straight away, with the item still open.
-- **Finishing closes it.** Saving a member's page, archiving a message or marking it unread closes
-  the right side and leaves you in the list, ready for the next one. The cross at the top right
-  closes it without doing anything else.
-- **Everything else opens on its own screen**, as on a phone: a chat group, an athlete's attendance
-  record, a new message, a new injury, the concerns report.
+- **The list keeps up.** Open a message and its dot goes, and open a group and its unread count
+  goes; record a step on a concern, save a register or add an injury update and the list shows it
+  straight away, with the item still open.
+- **Finishing closes it.** Saving a member's page, archiving a message or a group, or marking a
+  message unread closes the right side and leaves you in the list, ready for the next one. The
+  cross at the top right closes it without doing anything else.
+- **Everything else opens on its own screen**, as on a phone: a post you tap inside a group (to
+  report it or block its author), an athlete's attendance record, a new message, a new injury, the
+  concerns report.
 
 A member to-do about one person, such as **Add a date of birth for 1 athlete**, opens that person
 beside the list straight away, because that is what you tapped. On an upright tablet or a phone,
@@ -833,6 +836,7 @@ or in a narrow window, the list is the whole screen and each item opens on its o
 
 <img src="user-guide/tablet-messages.png" width="420" alt="Messages on an iPad on its side: the tabs down the left, the inbox in the middle with the open message marked, and the message on the right with Archive, Mark as unread and Report this message">
 <img src="user-guide/tablet-members.png" width="420" alt="Members on an iPad on its side: the list on the left with one member marked, and their page on the right on Overview, with Needs attention and Save changes">
+<img src="user-guide/tablet-group.png" width="420" alt="Messages on an iPad on its side: the inbox on the left with a pinned chat group marked, and the group on the right with its posts, About this group and the box to write in">
 
 ### Your own tasks
 
@@ -1015,8 +1019,10 @@ answers, and to close a question, just as before. A chat group post isn't archiv
 stays in its group. Screen readers offer **More**, **Archive** and **Move to inbox** from each row's
 actions.
 
-On a tablet on its side, a message opens beside the list and nothing is marked as read until you
-tap it (see [Using HQ on a tablet](#using-hq-on-a-tablet)). Chat groups open on their own screen.
+On a tablet on its side, a message or a chat group opens beside the list and nothing is marked as
+read until you tap it (see [Using HQ on a tablet](#using-hq-on-a-tablet)). A group beside the list
+is the same as on its own screen: the same posts, the same box to write in for those who may post,
+and the same **About this group**.
 
 **Report this message** on any message raises a concern
 about it, and the concern keeps a copy of the message (see [Raising a concern](#raising-a-concern)).
