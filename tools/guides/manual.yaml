@@ -438,6 +438,23 @@ parts:
     - You're never told about your own messages.
     - A member under 18 gets their squad's and team's group posts, and the notifications for them, only once a verified parent or guardian is linked.
     cards: []
+  - id: event-notifications
+    title: Event change notifications
+    summary: One notification, 15 minutes after the last change, when upcoming events you see are cancelled, put back on, removed or moved.
+    who:
+    - Everyone
+    switch: Part of the Calendar. On by default for each member; turn it off in Your details.
+    body: |
+      On an installed app, your phone gets a notification when an upcoming event you can see on the Calendar is cancelled, put back on, taken off the calendar, or moves to another day, time or place: your squad's and team's events and the calendars kept in the app that you're shown. Tap it to open the event, or the Calendar when several changed.
+
+      It waits 15 minutes after the last change, in case more are on the way, then sends one notification for them all, saying how many were cancelled or moved. A run of changes is never held back more than an hour. It names the kind of event and the day and time, never the event's name or note.
+
+      In Your details, Event changes turns these off on their own.
+    points:
+    - Something cancelled and put straight back on within the 15 minutes sends nothing, nor does a new name or note, a new event, or a change to an event that has started.
+    - You aren't told about your own changes. Admins aren't told about every squad's events just because they can see them.
+    - Nothing between 8 pm and 7 am club time; changes made then arrive at 7 am.
+    cards: []
   - id: preferred-name
     title: Preferred name and title
     summary: Members choose what the app calls them, and committee members can show their position.

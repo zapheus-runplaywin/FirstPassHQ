@@ -12,6 +12,7 @@ import { Platform } from 'react-native';
 
 import {
   unregisterForPush,
+  useEventNotifications,
   useMessageNotifications,
   usePushNotifications,
   useTodoNotifications,
@@ -52,6 +53,8 @@ const choose = jest.fn();
 let todosOn: boolean | null = true;
 let messagesOn = true;
 let chatOn = true;
+/** As `my_event_notifications` returns it; undefined for a database without it. */
+let eventsOn: boolean | undefined = true;
 
 /** Lets the registration's awaits finish. */
 async function flush() {
@@ -69,8 +72,15 @@ beforeEach(() => {
   todosOn = true;
   messagesOn = true;
   chatOn = true;
-  rpc.mockImplementation(() => {
-    const result = Promise.resolve({ data: null, error: null });
+  eventsOn = true;
+  rpc.mockImplementation((name: string) => {
+    const result = Promise.resolve(
+      name === 'my_event_notifications'
+        ? eventsOn === undefined
+          ? { data: null, error: new Error('Could not find the function') }
+          : { data: eventsOn, error: null }
+        : { data: null, error: null },
+    );
     return Object.assign(result, {
       maybeSingle: async () => ({
         data: todosOn === null ? null : { todos: todosOn, messages: messagesOn, chat: chatOn },
@@ -126,9 +136,11 @@ describe('registering', () => {
     todosOn = false;
     messagesOn = false;
     chatOn = false;
+    eventsOn = false;
     await renderHook(() => usePushNotifications(true));
     await flush();
     expect(rpc).toHaveBeenCalledWith('my_notification_settings');
+    expect(rpc).toHaveBeenCalledWith('my_event_notifications');
     expect(N.getPermissionsAsync).not.toHaveBeenCalled();
     expect(rpc).not.toHaveBeenCalledWith('register_push_device', expect.anything());
   });
@@ -141,9 +153,38 @@ describe('registering', () => {
     todosOn = on.todos;
     messagesOn = on.messages;
     chatOn = on.chat;
+    eventsOn = false;
     await renderHook(() => usePushNotifications(true));
     await flush();
     expect(rpc).toHaveBeenCalledWith('register_push_device', expect.objectContaining({ p_club: 'THUNDER' }));
+  });
+
+  it.each([
+    ['event changes only', true],
+    ['the others off, on a database without event changes yet', undefined],
+  ])('a member with %s still registers', async (_, events) => {
+    todosOn = false;
+    messagesOn = false;
+    chatOn = false;
+    eventsOn = events;
+    await renderHook(() => usePushNotifications(true));
+    await flush();
+    expect(rpc).toHaveBeenCalledWith('register_push_device', expect.objectContaining({ p_club: 'THUNDER' }));
+  });
+
+  it('makes a Calendar changes channel on Android', async () => {
+    const os = Platform.OS;
+    Platform.OS = 'android';
+    try {
+      await renderHook(() => usePushNotifications(true));
+      await flush();
+      expect(N.setNotificationChannelAsync).toHaveBeenCalledWith(
+        'calendar',
+        expect.objectContaining({ name: 'Calendar changes' }),
+      );
+    } finally {
+      Platform.OS = os;
+    }
   });
 
   it('makes a Messages channel on Android', async () => {
@@ -345,6 +386,49 @@ describe('the Messages and Chat group posts switches', () => {
     rpc.mockImplementationOnce(async () => ({ data: null, error: new Error('offline') }));
     await expect(result.current.save('messages', false)).rejects.toThrow('offline');
     expect(result.current.settings?.messages).toBe(true);
+  });
+});
+
+describe('the Event changes switch', () => {
+  it('is on when nothing is saved, or the club’s database doesn’t have it yet', async () => {
+    eventsOn = undefined;
+    const { result } = await renderHook(() => useEventNotifications());
+    await act(flush);
+    expect(result.current.on).toBe(true);
+  });
+
+  it('shows what was saved', async () => {
+    eventsOn = false;
+    const { result } = await renderHook(() => useEventNotifications());
+    await act(flush);
+    expect(result.current.on).toBe(false);
+  });
+
+  it('turning it off saves it, without registering', async () => {
+    const { result } = await renderHook(() => useEventNotifications());
+    await act(flush);
+    await act(() => result.current.save(false));
+    expect(rpc).toHaveBeenCalledWith('set_event_notifications', { p_on: false });
+    expect(result.current.on).toBe(false);
+    expect(rpc).not.toHaveBeenCalledWith('register_push_device', expect.anything());
+  });
+
+  it('turning it on registers this phone again', async () => {
+    eventsOn = false;
+    const { result } = await renderHook(() => useEventNotifications());
+    await act(flush);
+    await act(() => result.current.save(true));
+    expect(rpc).toHaveBeenCalledWith('set_event_notifications', { p_on: true });
+    expect(rpc).toHaveBeenCalledWith('register_push_device', expect.objectContaining({ p_club: 'THUNDER' }));
+    expect(result.current.on).toBe(true);
+  });
+
+  it('a failed save keeps the switch as it was', async () => {
+    const { result } = await renderHook(() => useEventNotifications());
+    await act(flush);
+    rpc.mockImplementationOnce(async () => ({ data: null, error: new Error('offline') }));
+    await expect(result.current.save(false)).rejects.toThrow('offline');
+    expect(result.current.on).toBe(true);
   });
 });
 
