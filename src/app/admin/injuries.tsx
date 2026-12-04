@@ -1,12 +1,15 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { Icon } from '@/components/icon';
 
 import { InjuryCard } from '@/components/injury-card';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { Button, ErrorText, TextField } from '@/components/ui';
+import { Button, ErrorText, PressableCard, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import {
   formatDateString,
   injuryStatusLabels,
@@ -23,6 +26,15 @@ import type { InjuryReportRow } from '@/lib/types';
 
 const DEFAULT_MONTHS = 3;
 
+/** Which injuries a tapped figure shows: all of them, those not cleared, or those cleared. */
+type Shown = 'all' | 'open' | 'cleared';
+
+const shownTitles: Record<Shown, string> = {
+  all: 'Injuries',
+  open: 'Not cleared',
+  cleared: 'Cleared',
+};
+
 export default function InjuryReportScreen() {
   const club = useClub();
   const [monthsText, setMonthsText] = useState(String(DEFAULT_MONTHS));
@@ -30,6 +42,8 @@ export default function InjuryReportScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The figures lead; tapping one shows the injuries behind it, each opening the injury.
+  const [shown, setShown] = useState<Shown | null>(null);
 
   const months = Math.min(Math.max(parseInt(monthsText, 10) || DEFAULT_MONTHS, 1), 120);
   const since = new Date();
@@ -123,6 +137,35 @@ export default function InjuryReportScreen() {
   const open = rows?.filter((r) => r.status !== 'cleared').length ?? 0;
   const cleared = (rows?.length ?? 0) - open;
 
+  if (shown && rows) {
+    const list = rows.filter((r) =>
+      shown === 'all' ? true : shown === 'open' ? r.status !== 'cleared' : r.status === 'cleared',
+    );
+    return (
+      <Screen refreshing={refreshing} onRefresh={onRefresh}>
+        <PressableCard onPress={() => setShown(null)}>
+          <View style={styles.back}>
+            <Icon name="chevron-left" size={18} />
+            <ThemedText type="small" themeColor="textSecondary">
+              Back to the injury report
+            </ThemedText>
+          </View>
+        </PressableCard>
+        <ThemedText type="subtitle">{shownTitles[shown]}</ThemedText>
+        {list.length === 0 ? (
+          <ThemedText type="small" themeColor="textSecondary">
+            No injuries.
+          </ThemedText>
+        ) : null}
+        <View style={styles.list}>
+          {list.map((row) => (
+            <InjuryCard key={row.id} injury={row} showAthlete />
+          ))}
+        </View>
+      </Screen>
+    );
+  }
+
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       <TextField
@@ -139,10 +182,15 @@ export default function InjuryReportScreen() {
 
       {rows ? (
         <View style={styles.summary}>
-          <Stat value={rows.length} label="Injuries" />
-          <Stat value={open} label="Not cleared" />
-          <Stat value={cleared} label="Cleared" />
+          <Stat value={rows.length} label="Injuries" onPress={() => setShown('all')} />
+          <Stat value={open} label="Not cleared" onPress={() => setShown('open')} />
+          <Stat value={cleared} label="Cleared" onPress={() => setShown('cleared')} />
         </View>
+      ) : null}
+      {rows ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          Tap a figure to see the injuries behind it.
+        </ThemedText>
       ) : null}
 
       <Button
@@ -168,23 +216,26 @@ export default function InjuryReportScreen() {
           No injuries in this period.
         </ThemedText>
       ) : null}
-      <View style={styles.list}>
-        {rows?.map((row) => (
-          <InjuryCard key={row.id} injury={row} showAthlete />
-        ))}
-      </View>
     </Screen>
   );
 }
 
-function Stat({ value, label }: { value: number; label: string }) {
+function Stat({ value, label, onPress }: { value: number; label: string; onPress: () => void }) {
+  const theme = useTheme();
   return (
-    <View style={styles.stat}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${value} ${label}. Shows the list`}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.stat,
+        { backgroundColor: pressed ? theme.backgroundSelected : theme.backgroundElement },
+      ]}>
       <ThemedText type="subtitle">{value}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         {label}
       </ThemedText>
-    </View>
+    </Pressable>
   );
 }
 
@@ -197,6 +248,13 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     gap: Spacing.half,
+    padding: Spacing.three,
+    borderRadius: 12,
+  },
+  back: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
   },
   list: {
     gap: Spacing.two,

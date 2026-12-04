@@ -576,6 +576,29 @@ describe('the chosen team’s rows', () => {
     expect(push).not.toHaveBeenCalled();
   });
 
+  // Matt, 4 December 2026: on a squad or team page an admin opens each person's member page.
+  it('an admin opens each person’s member page, athletes and staff, and the injury line still opens the injury', async () => {
+    // An admin who is also in the team sees its people on the Team tab.
+    await openTeam({ ...personas.admin, memberships: personas.coach.memberships }, { visible_injuries: [INJURIES[0]] });
+    await fireEvent.press(people().getByText('Alex Nguyen'));
+    expect(push).toHaveBeenLastCalledWith({ pathname: '/admin/[id]', params: { id: 'a1' } });
+    await fireEvent.press(people().getByText('Bo Tran'));
+    expect(push).toHaveBeenLastCalledWith({ pathname: '/admin/[id]', params: { id: 'a2' } });
+    await fireEvent.press(people().getByText('Injured'));
+    expect(push).toHaveBeenLastCalledWith({ pathname: '/injuries/[id]', params: { id: 'inj-1' } });
+    await fireEvent.press(people().getByText('Casey Coach'));
+    expect(push).toHaveBeenLastCalledWith({ pathname: '/admin/[id]', params: { id: 'coach' } });
+  });
+
+  it('a coach, manager or physio gets no member pages from the people list', async () => {
+    for (const persona of ['coach', 'manager', 'physio'] as const) {
+      push.mockClear();
+      await openTeam(persona);
+      await fireEvent.press(people().getByText('Alex Nguyen'));
+      expect(push).not.toHaveBeenCalledWith(expect.objectContaining({ pathname: '/admin/[id]' }));
+    }
+  });
+
   it('a physio sees no goals beside a name, whatever the board says', async () => {
     await openTeam('physio', { goal_board: BOARD, visible_injuries: [INJURIES[0]] });
     expect(people().queryByText(/Sample Storm/)).toBeNull();

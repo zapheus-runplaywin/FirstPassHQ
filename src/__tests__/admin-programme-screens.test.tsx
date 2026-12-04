@@ -653,7 +653,9 @@ describe('Injury report', () => {
     expect(callsTo('injury_report')).toEqual([{ p_since: '2026-07-18' }]);
     expect(input('Months to include').props.value).toBe('3');
     expect(screen.getByText(/^Injuries reported or cleared since .*, and every injury that hasn’t been cleared yet\.$/)).toBeTruthy();
-    expect(screen.getByText('Sample athlete · Left ankle')).toBeTruthy();
+    // The figures lead; no injury is listed until one is tapped.
+    expect(screen.getByText('Tap a figure to see the injuries behind it.')).toBeTruthy();
+    expect(screen.queryByText('Sample athlete · Left ankle')).toBeNull();
     const stat = (label: string) => {
       let node = screen.getByText(label).parent;
       while (node && within(node).queryAllByText(/^\d+$/).length === 0) node = node.parent;
@@ -744,8 +746,26 @@ describe('Injury report', () => {
     expect(screen.getByText('Sharing isn’t available')).toBeTruthy();
   });
 
+  it.each([
+    ['Injuries', ['Sample athlete · Left ankle', 'Left athlete · =Knee'], []],
+    ['Not cleared', ['Sample athlete · Left ankle'], ['Left athlete · =Knee']],
+    ['Cleared', ['Left athlete · =Knee'], ['Sample athlete · Left ankle']],
+  ])('tapping %s lists those injuries, and goes back to the figures', async (label, shown, hidden) => {
+    await openInjuries();
+    await fireEvent.press(screen.getByLabelText(new RegExp(`^\\d+ ${label}\\. Shows the list$`)));
+    await settle();
+    for (const text of shown) expect(screen.getByText(text)).toBeTruthy();
+    for (const text of hidden) expect(screen.queryByText(text)).toBeNull();
+    expect(screen.queryByText('Export PDF')).toBeNull();
+    await fireEvent.press(screen.getByText('Back to the injury report'));
+    await settle();
+    expect(screen.getByText('Export PDF')).toBeTruthy();
+  });
+
   it('opens an injury', async () => {
     await openInjuries();
+    await fireEvent.press(screen.getByLabelText(/^1 Not cleared\. Shows the list$/));
+    await settle();
     await fireEvent.press(screen.getByText('Sample athlete · Left ankle'));
     await settle();
     expect(screen).toHavePathname('/injuries/i1');

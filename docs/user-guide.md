@@ -3603,7 +3603,8 @@ read and save as PDFs for a committee or board meeting:
 - **Integrity training**, **Attendance** and **Award results**, when those features are on
 
 They're read only: nothing in them changes a member, a check or a setting, and admins still make
-every change. **Under 18s and their guardians**, **Injuries**, **Session plans** and **Season KPIs**
+every change. Tap a total to see the people behind it, as admins do; member pages stay with admins,
+so the people in a list don't open. **Under 18s and their guardians**, **Injuries**, **Session plans** and **Season KPIs**
 stay with admins. The reports name children and hold adults' dates of birth and
 card numbers, so a committee member exempted with a reason (such as a treasurer who never works
 with children), one still to get a check before the committee checks date, and one whose role is
@@ -4621,7 +4622,9 @@ first squad or team. Clubs that already had squads or teams don't see this choic
 **Squads and teams** lists the current season's squads with the teams named from each. The note at
 the top says whether the club uses squads and what that means.
 Tap a squad or a team to open its page: everyone in it by name and position, and for a team
-**Change who's in it** and **Choose captains** (which names the captains it has now). A team's
+**Change who's in it** and **Choose captains** (which names the captains it has now). Tap anyone
+in the list to open their member page; an injury line under an athlete's name still opens the
+injury. A team's
 goals aren't there: team goals and the team's comments on them stay with the team, so an admin
 doesn't read them unless they also coach it or are the parent of one of its athletes.
 
@@ -5129,8 +5132,10 @@ them. Opening an under 18's KPIs is recorded for their parents.
 
 ### Injury report
 
-**Injuries** under [Reports](#reports) (when Injuries is on) opens the **Injury report**. It lists injuries reported or cleared in the last few months (3 by default), plus
-every injury not yet cleared, with totals. **Export PDF** saves it as a PDF, like the other
+**Injuries** under [Reports](#reports) (when Injuries is on) opens the **Injury report**. It covers injuries reported or cleared in the last few months (3 by default), plus
+every injury not yet cleared, and leads with the totals: **Injuries**, **Not cleared** and
+**Cleared**. Tap a total to list those injuries, and tap an injury to open it; **Back to the injury
+report** returns to the totals. **Export PDF** saves it as a PDF, like the other
 [Reports](#reports): injuries not yet cleared first, then those cleared, with each one's
 restrictions, expected return and who endorsed and cleared it. Medical documents aren't included.
 **Export CSV** saves the same list for a spreadsheet, with each athlete's email address, when they
@@ -5144,7 +5149,7 @@ OneDrive or attach to an email.
 Admins can add a session plan for any squad or team, for example for a conditioning session the
 club's strength and conditioning partner runs. It works like a coach's plan (see
 [Session plans](#session-plans)), with a **Run by** field for whoever ran the session. The plan
-shows that an admin added it. Admins can open every plan, from the
+shows that an admin added it. Admins can open every plan, from **Plans** in the
 [Session plans report](#reports), and **Delete this plan** removes a plan and its photos and files
 for everyone, for example one added by mistake. It can't be undone.
 
@@ -5156,9 +5161,19 @@ for everyone, for example one added by mistake. It can't be undone.
 current check, a check application in force or a volunteer exemption read the Working With
 Children Checks, Medical details checks, Integrity training, Attendance and Award results reports
 too, from **Reports** in their **Club** tab, read only (see [Reports for the
-committee](#reports-for-the-committee)). Each one shows on screen with its totals, and **Export PDF** saves the same report as a PDF through the share sheet (on a
-computer it downloads), ready for the committee, an audit or OneDrive. On screen, a row that
-needs attention has a **!** in a circle beside its name. The PDF has the club's
+committee](#reports-for-the-committee)). Each one leads on screen with its totals, and **Export PDF** saves the whole report as a PDF through the share sheet (on a
+computer it downloads), ready for the committee, an audit or OneDrive.
+
+On screen, the lists don't run on below the totals. **Tap a total** to see the people or records
+behind it: tap **Expired** on the Working With Children Checks report, for example, to see just
+the people whose check has expired. **Back to** (the report) returns to the totals. Lists no total
+covers, such as **Needs attention** or **Screening Unit notices**, are one line each under the
+totals, saying how many they hold and how many need a look; tap one to open it the same way.
+**Tap a person** in a list to open their member page, with their details, checks and roles; an
+injury opens the injury, an attendance session opens that session, a session plan opens the plan
+and a coach's KPIs open their KPIs. A row that needs attention has a **!** in a circle beside its
+name. Only admins open member pages: committee members reading a report see the same lists, read
+only. The PDF still holds every table, in full. The PDF has the club's
 name, the date it was made and page numbers, and anything that needs attention is in red.
 
 - **Working With Children Checks**: printed across the page, with the WWC Registration Officer
@@ -5220,7 +5235,7 @@ everyone ever stood down, newest first, with the
   red. **Every plan** lists each plan by day with its squad or team, session, who added it and
   their position (head coach, assistant coach, coach or admin), who ran it, whether it holds writing or
   files (empty plans in red), and when it was added and last changed. The plans themselves aren't
-  in the report: tap one under **Open a plan** to read it. Plans aren't matched against the calendar.
+  in the report: tap **Plans**, then a plan, to read it. Plans aren't matched against the calendar.
 - **Season KPIs** (when Season KPIs are on): pick the season. Each squad and team lists its coaches
   and managers with each KPI or OKR, who set it, where each measure is up to against its target, the
   result and each review (written, confirmed or overdue). Anyone with no KPIs, or a review overdue,
@@ -5235,7 +5250,8 @@ The PDFs hold members' personal details, such as dates of birth, check numbers a
 addresses, so keep them somewhere only the committee can reach.
 
 <img src="user-guide/reports.png" width="210" alt="Reports">
-<img src="user-guide/report-wwcc.png" width="210" alt="Working With Children Checks report">
+<img src="user-guide/report-wwcc.png" width="210" alt="Working With Children Checks report: the totals, each one tappable, and one line for each other list">
+<img src="user-guide/report-wwcc-expired.png" width="210" alt="The people behind the Expired total, each opening their member page">
 <img src="user-guide/report-pdf.png" width="420" alt="The Working With Children Checks report saved as a PDF">
 <img src="user-guide/report-under-18s.png" width="210" alt="Under 18s and their guardians report">
 <img src="user-guide/report-medical.png" width="210" alt="The Medical details checks report">

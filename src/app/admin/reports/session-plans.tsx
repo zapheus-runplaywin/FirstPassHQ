@@ -1,17 +1,13 @@
-import { router, useFocusEffect } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 
 import { MonthDateField } from '@/components/month-date-field';
 import { ReportView } from '@/components/report-view';
 import { Screen } from '@/components/screen';
-import { ThemedText } from '@/components/themed-text';
-import { ChipGroup, ErrorText, PressableCard } from '@/components/ui';
-import { Spacing } from '@/constants/theme';
+import { ChipGroup, ErrorText } from '@/components/ui';
 import { clubToday } from '@/lib/club-time';
 import { formatDateString, toDateString } from '@/lib/injuries';
 import { fetchAll, sessionPlanReport, type SessionPlanReportRow } from '@/lib/reports';
-import { formatDate } from '@/lib/age';
 import { supabase } from '@/lib/supabase';
 import { currentSeason } from '@/lib/training';
 import { teamLabel, teamsIn, topGroups, useTeams } from '@/lib/use-teams';
@@ -135,32 +131,15 @@ export default function SessionPlanReportScreen() {
       />
       <ErrorText>{error}</ErrorText>
       {rows ? (
-        <>
-          <ReportView
-            report={sessionPlanReport(
-              `${formatDateString(from)} to ${formatDateString(to)}`,
-              groupsLabel,
-              shown,
-              chosen.map((g) => ({ id: g.id, name: teamLabel(g, teams) })),
-            )}
-          />
-          {shown.length > 0 ? (
-            <View style={styles.list}>
-              <ThemedText type="smallBold">Open a plan</ThemedText>
-              {[...shown].reverse().map((r) => (
-                <PressableCard
-                  key={r.id}
-                  onPress={() =>
-                    router.push({ pathname: '/session-plans/[id]', params: { id: r.id } })
-                  }>
-                  <ThemedText type="small" numberOfLines={1}>
-                    {formatDate(r.session_on)} · {r.team_name} · {r.title}
-                  </ThemedText>
-                </PressableCard>
-              ))}
-            </View>
-          ) : null}
-        </>
+        // Plans opens every plan, and each opens the plan itself.
+        <ReportView
+          report={sessionPlanReport(
+            `${formatDateString(from)} to ${formatDateString(to)}`,
+            groupsLabel,
+            shown,
+            chosen.map((g) => ({ id: g.id, name: teamLabel(g, teams) })),
+          )}
+        />
       ) : null}
     </Screen>
   );
@@ -177,9 +156,3 @@ function monthsAgo(months: number) {
   date.setMonth(date.getMonth() - months);
   return toDateString(date);
 }
-
-const styles = StyleSheet.create({
-  list: {
-    gap: Spacing.two,
-  },
-});

@@ -17,7 +17,7 @@ import {
 } from '@/lib/kpis';
 import { rolesLabel, teamPositionLabel } from '@/lib/labels';
 import { checkStatusLabels, type MedicalCheckStatus, type MedicalComplianceRow } from '@/lib/medical';
-import type { Report, ReportRow, ReportSection } from '@/lib/pdf';
+import type { Report, ReportLink, ReportList, ReportRow, ReportSection } from '@/lib/pdf';
 import { hasRole, rolesOf } from '@/lib/roles';
 import {
   applicationStatus,
@@ -141,6 +141,11 @@ export type Acknowledgement = {
   acknowledged_at: string;
 };
 
+/** A member's page, which a report row opens for admins. */
+export function memberLink(id: string | null | undefined): ReportLink | undefined {
+  return id ? { pathname: '/admin/[id]', params: { id } } : undefined;
+}
+
 /** Today in the phone's time zone, as YYYY-MM-DD. */
 function localIsoDay() {
   const now = new Date();
@@ -226,6 +231,7 @@ export function wwccReport(
         [status.short, ...recordIssues].join('. '),
       ],
       flag: status.problem || recordIssues.length > 0,
+      open: memberLink(member.id),
     };
   };
 
@@ -250,35 +256,202 @@ export function wwccReport(
     { label: 'On', width: 0.8 },
   ];
 
+  const exemptRows: ReportRow[] = exempt.map(({ member, name }) => ({
+    cells: [
+      name,
+      rolesLabel(rolesOf(member)),
+      member.wwcc_exempt_reason?.trim() ?? '',
+      nameOf(member.wwcc_exempted_by),
+      member.wwcc_exempted_at ? localDay(member.wwcc_exempted_at) : '',
+    ],
+    open: memberLink(member.id),
+  }));
+  const exemptionColumns = [
+    { label: 'Name', width: 1.3 },
+    { label: 'Exemption', width: 1.5 },
+    { label: 'Recorded', width: 1.3 },
+    { label: 'Declaration', width: 1.0 },
+    { label: 'Status', width: 2.0 },
+  ];
+  const exemptionRow = (e: VolunteerExemption): ReportRow => {
+    const member = members.find((m) => m.id === e.profile_id);
+    const status = exemptionStatus(e);
+    return {
+      cells: [
+        member ? memberName(member) : 'A former member',
+        `${volunteerExemptionLabels[e.basis]}${e.child_name ? ` for ${e.child_name}` : ''}${e.event_name ? `: ${e.event_name}, run by ${e.organiser ?? 'unknown'}` : ''}${e.starts_on && e.ends_on ? `, ${formatDate(e.starts_on)} to ${formatDate(e.ends_on)}` : ''}`,
+        `${localDay(e.set_at)} by ${e.set_by_name ?? 'a former admin'}`,
+        e.declared_at ? `Accepted ${localDay(e.declared_at)}` : 'Waiting',
+        e.ended_at
+          ? `Ended ${localDay(e.ended_at)} by ${e.ended_by_name ?? 'a former admin'}${e.end_note ? ` (${e.end_note})` : ''}`
+          : status.label,
+      ],
+      flag: !e.ended_at && status.problem,
+      open: memberLink(member?.id),
+    };
+  };
+  const applicationColumns = [
+    { label: 'Name', width: 1.3 },
+    { label: 'Application', width: 1.4 },
+    { label: 'Recorded', width: 1.3 },
+    { label: 'Declaration', width: 1.0 },
+    { label: 'Last confirmed', width: 1.2 },
+    { label: 'Status', width: 2.0 },
+  ];
+  const applicationRow = (a: WwccApplication): ReportRow => {
+    const status = applicationStatus(a);
+    return {
+      cells: [
+        a.member_name,
+        `${a.application_number}, ${applicationKindLabels[a.kind].toLowerCase()}, lodged ${formatDate(a.lodged_on)}`,
+        `${localDay(a.recorded_at)} by ${a.recorded_by_name ?? 'a former admin'}`,
+        a.declared_at ? `Accepted ${localDay(a.declared_at)}` : 'Waiting',
+        a.checked_at ? `${localDay(a.checked_at)} by ${a.checked_by_name ?? 'a former admin'}` : '',
+        a.ended_at
+          ? `Ended ${localDay(a.ended_at)}${a.ended_reason ? `, ${wwccApplicationEndLabels[a.ended_reason]}` : ''}${a.end_note ? ` (${a.end_note})` : ''}`
+          : status.label,
+      ],
+      flag: !a.ended_at && status.problem,
+      open: memberLink(a.profile_id),
+    };
+  };
+  const helperColumns = [
+    { label: 'Name', width: 1.3 },
+    { label: 'Helping with', width: 1.8 },
+    { label: 'Dates', width: 1.3 },
+    { label: 'Screened by', width: 2.0 },
+    { label: 'Policies accepted', width: 1.0 },
+    { label: 'Status', width: 1.0 },
+  ];
+  const helperRow = (m: Profile): ReportRow => {
+    const exemption = exemptions.find((e) => e.profile_id === m.id && !e.ended_at);
+    const card = wwccStatus(m);
+    const accepted = acknowledgements.find((a) => a.profile_id === m.id);
+    const today = localIsoDay();
+    const status = m.stood_down_at
+      ? 'Stood down'
+      : m.volunteer_until && m.volunteer_until < today
+        ? 'Finished'
+        : m.volunteer_from && m.volunteer_from > today
+          ? 'Upcoming'
+          : 'Helping now';
+    return {
+      cells: [
+        memberName(m),
+        m.volunteer_task ?? '',
+        m.volunteer_from && m.volunteer_until
+          ? `${formatDate(m.volunteer_from)} to ${formatDate(m.volunteer_until)}`
+          : '',
+        card.kind === 'current' || card.kind === 'expiring'
+          ? `Card ${m.wwcc_number?.trim() ?? ''}, expires ${formatDate(m.wwcc_expires_on)}`
+          : exemption
+            ? exemptionStatus(exemption).label
+            : card.label,
+        accepted ? localDay(accepted.acknowledged_at) : 'No',
+        status,
+      ],
+      flag: status === 'Helping now' && needsWwcc(m) && card.problem && !exemption?.valid,
+      open: memberLink(m.id),
+    };
+  };
+  const standDownColumns = [
+    { label: 'Name', width: 1.3 },
+    { label: 'Reason', width: 1.6 },
+    { label: 'Stood down', width: 1.3 },
+    { label: 'Lifted', width: 1.3 },
+    { label: 'Notes', width: 1.9 },
+  ];
+  const standDownRow = (s: StandDown): ReportRow => ({
+    cells: [
+      s.member_name,
+      standDownReasonLabels[s.reason],
+      `${localDay(s.started_at)} by ${s.started_by_name ?? 'a former admin'}`,
+      s.lifted_at ? `${localDay(s.lifted_at)} by ${s.lifted_by_name ?? 'a former admin'}` : 'Still stood down',
+      [s.note, s.lift_note].filter(Boolean).join(' · '),
+    ],
+    flag: !s.lifted_at,
+    open: memberLink(s.profile_id),
+  });
+  const ofKind = (kind: string): ReportList => ({
+    columns,
+    rows: people.filter((p) => p.status.kind === kind).map(row),
+    empty: 'Nobody.',
+  });
+  const exemptNow = approved.filter((m) => needsWwcc(m) && screenedByExemption(m));
+  const appliedNow = approved.filter((m) => needsWwcc(m) && screenedByApplication(m));
+  const toValidate = people.filter(
+    (p) => current(p.status) && wwccRecordIssues(p.member).some((i) => i.includes('validated')),
+  );
+  const helpingNow = volunteers.filter((m) => !volunteerTimeOff(m) && !m.stood_down_at);
+
   return {
     title: 'Working With Children Checks',
     subtitle: `Approved coaches, managers, physios, statisticians, temporary helpers, committee members and admins. WWC Registration ${officerName?.includes(' and ') ? 'Officers' : 'Officer'}: ${officerName ?? 'not named yet'}`,
     landscape: true,
     stats: [
-      { label: 'Need a check', value: people.length },
-      { label: 'Current', value: count('current') },
-      { label: `Expire within ${WWCC_WARNING_DAYS} days`, value: count('expiring') },
-      { label: 'Expired', value: count('expired') },
-      { label: 'Missing', value: count('missing') },
-      { label: 'Exempt with a reason', value: exempt.length },
+      {
+        label: 'Need a check',
+        value: people.length,
+        list: { columns, rows: people.map(row), empty: 'Nobody needs a check.' },
+      },
+      { label: 'Current', value: count('current'), list: ofKind('current') },
+      {
+        label: `Expire within ${WWCC_WARNING_DAYS} days`,
+        value: count('expiring'),
+        list: ofKind('expiring'),
+      },
+      { label: 'Expired', value: count('expired'), list: ofKind('expired') },
+      { label: 'Missing', value: count('missing'), list: ofKind('missing') },
+      {
+        label: 'Exempt with a reason',
+        value: exempt.length,
+        list: {
+          columns: exemptColumns,
+          rows: exemptRows,
+          note: 'Excused from the check by another admin, with the reason they gave.',
+          empty: 'Nobody is exempt.',
+        },
+      },
       {
         label: 'Exempt from a check',
-        value: approved.filter((m) => needsWwcc(m) && screenedByExemption(m)).length,
+        value: exemptNow.length,
+        list: {
+          columns: exemptionColumns,
+          rows: exemptNow.map((m) => exemptionRow(openExemption.get(m.id)!)),
+          note: 'An exemption in the app stands in for their check now.',
+          empty: 'Nobody.',
+        },
       },
       {
         label: 'Check applied for',
-        value: approved.filter((m) => needsWwcc(m) && screenedByApplication(m)).length,
+        value: appliedNow.length,
+        list: {
+          columns: applicationColumns,
+          rows: applications
+            .filter((a) => !a.ended_at && appliedNow.some((m) => m.id === a.profile_id))
+            .map(applicationRow),
+          note: 'A lodged application in force stands in for their check until their card is recorded.',
+          empty: 'Nobody.',
+        },
       },
       {
         label: 'To validate',
-        value: people.filter(
-          (p) => current(p.status) && wwccRecordIssues(p.member).some((i) => i.includes('validated')),
-        ).length,
+        value: toValidate.length,
+        list: { columns, rows: toValidate.map(row), empty: 'Every current card is validated.' },
       },
-      { label: 'Stood down now', value: standDowns.filter((s) => !s.lifted_at).length },
+      {
+        label: 'Stood down now',
+        value: standDowns.filter((s) => !s.lifted_at).length,
+        list: {
+          columns: standDownColumns,
+          rows: standDowns.filter((s) => !s.lifted_at).map(standDownRow),
+          empty: 'Nobody is stood down.',
+        },
+      },
       {
         label: 'Temporary helpers helping now',
-        value: volunteers.filter((m) => !volunteerTimeOff(m) && !m.stood_down_at).length,
+        value: helpingNow.length,
+        list: { columns: helperColumns, rows: helpingNow.map(helperRow), empty: 'Nobody is helping now.' },
       },
     ],
     sections: [
@@ -306,122 +479,38 @@ export function wwccReport(
           .filter((p) => !p.status.problem && wwccRecordIssues(p.member).length === 0)
           .map(row),
         empty: 'No current checks recorded.',
+        // The Current and Expire tiles open these, with Needs attention for any to fix.
+        inTiles: true,
       },
       {
         title: 'Exempted with a reason',
         note: 'Excused from the check by another admin, with the reason they gave.',
         columns: exemptColumns,
-        rows: exempt.map(({ member, name }) => ({
-          cells: [
-            name,
-            rolesLabel(rolesOf(member)),
-            member.wwcc_exempt_reason?.trim() ?? '',
-            nameOf(member.wwcc_exempted_by),
-            member.wwcc_exempted_at ? localDay(member.wwcc_exempted_at) : '',
-          ],
-        })),
+        rows: exemptRows,
         empty: 'Nobody is exempt.',
+        inTiles: true,
       },
       {
         title: 'Exempt from a check',
         note: 'Parent volunteers at their child’s club and volunteers under 18 don’t need a check in WA, and nor does someone not ordinarily resident in WA for two weeks after they arrive or up to 30 days at a national event or tour, once in any 12 months. Each accepts a declaration in the app; the exemption ends by itself when the child or volunteer turns 18, the child leaves, or its last day passes. Ended exemptions are listed after current ones.',
-        columns: [
-          { label: 'Name', width: 1.3 },
-          { label: 'Exemption', width: 1.5 },
-          { label: 'Recorded', width: 1.3 },
-          { label: 'Declaration', width: 1.0 },
-          { label: 'Status', width: 2.0 },
-        ],
+        columns: exemptionColumns,
         rows: exemptions
           .filter((e) => e.ended_at || approved.some((m) => m.id === e.profile_id))
-          .map((e) => {
-            const member = members.find((m) => m.id === e.profile_id);
-            const status = exemptionStatus(e);
-            return {
-              cells: [
-                member ? memberName(member) : 'A former member',
-                `${volunteerExemptionLabels[e.basis]}${e.child_name ? ` for ${e.child_name}` : ''}${e.event_name ? `: ${e.event_name}, run by ${e.organiser ?? 'unknown'}` : ''}${e.starts_on && e.ends_on ? `, ${formatDate(e.starts_on)} to ${formatDate(e.ends_on)}` : ''}`,
-                `${localDay(e.set_at)} by ${e.set_by_name ?? 'a former admin'}`,
-                e.declared_at ? `Accepted ${localDay(e.declared_at)}` : 'Waiting',
-                e.ended_at
-                  ? `Ended ${localDay(e.ended_at)} by ${e.ended_by_name ?? 'a former admin'}${e.end_note ? ` (${e.end_note})` : ''}`
-                  : status.label,
-              ],
-              flag: !e.ended_at && status.problem,
-            };
-          }),
+          .map(exemptionRow),
         empty: 'No volunteer exemptions recorded.',
       },
       {
         title: 'Checks applied for',
         note: `Someone who has applied for a check, new or a renewal, can start or keep doing child-related work in WA while it’s assessed, with the receipt, unless they’ve had a negative or interim negative notice, been charged with or convicted of a Class 1 offence as an adult, or withdrawn it. Each accepts a declaration saying so in the app. An admin confirms it’s still being assessed every ${APPLICATION_CHECK_DAYS} days, and it lapses after ${APPLICATION_LAPSE_DAYS} days without that. Recording their card ends it. Applications that ended in the last year are listed after open ones.`,
-        columns: [
-          { label: 'Name', width: 1.3 },
-          { label: 'Application', width: 1.4 },
-          { label: 'Recorded', width: 1.3 },
-          { label: 'Declaration', width: 1.0 },
-          { label: 'Last confirmed', width: 1.2 },
-          { label: 'Status', width: 2.0 },
-        ],
-        rows: applications.map((a) => {
-          const status = applicationStatus(a);
-          return {
-            cells: [
-              a.member_name,
-              `${a.application_number}, ${applicationKindLabels[a.kind].toLowerCase()}, lodged ${formatDate(a.lodged_on)}`,
-              `${localDay(a.recorded_at)} by ${a.recorded_by_name ?? 'a former admin'}`,
-              a.declared_at ? `Accepted ${localDay(a.declared_at)}` : 'Waiting',
-              a.checked_at ? `${localDay(a.checked_at)} by ${a.checked_by_name ?? 'a former admin'}` : '',
-              a.ended_at
-                ? `Ended ${localDay(a.ended_at)}${a.ended_reason ? `, ${wwccApplicationEndLabels[a.ended_reason]}` : ''}${a.end_note ? ` (${a.end_note})` : ''}`
-                : status.label,
-            ],
-            flag: !a.ended_at && status.problem,
-          };
-        }),
+        columns: applicationColumns,
+        rows: applications.map(applicationRow),
         empty: 'No check applications recorded.',
       },
       {
         title: 'Temporary helpers',
         note: 'Everyone approved to help for a day or a short time, newest first. They get no club features. Each was approved only once they accepted the club’s code of conduct and safeguarding policy and a check or accepted exemption covered every day they help.',
-        columns: [
-          { label: 'Name', width: 1.3 },
-          { label: 'Helping with', width: 1.8 },
-          { label: 'Dates', width: 1.3 },
-          { label: 'Screened by', width: 2.0 },
-          { label: 'Policies accepted', width: 1.0 },
-          { label: 'Status', width: 1.0 },
-        ],
-        rows: volunteers.map((m) => {
-          const exemption = exemptions.find((e) => e.profile_id === m.id && !e.ended_at);
-          const card = wwccStatus(m);
-          const accepted = acknowledgements.find((a) => a.profile_id === m.id);
-          const today = localIsoDay();
-          const status = m.stood_down_at
-            ? 'Stood down'
-            : m.volunteer_until && m.volunteer_until < today
-              ? 'Finished'
-              : m.volunteer_from && m.volunteer_from > today
-                ? 'Upcoming'
-                : 'Helping now';
-          return {
-            cells: [
-              memberName(m),
-              m.volunteer_task ?? '',
-              m.volunteer_from && m.volunteer_until
-                ? `${formatDate(m.volunteer_from)} to ${formatDate(m.volunteer_until)}`
-                : '',
-              card.kind === 'current' || card.kind === 'expiring'
-                ? `Card ${m.wwcc_number?.trim() ?? ''}, expires ${formatDate(m.wwcc_expires_on)}`
-                : exemption
-                  ? exemptionStatus(exemption).label
-                  : card.label,
-              accepted ? localDay(accepted.acknowledged_at) : 'No',
-              status,
-            ],
-            flag: status === 'Helping now' && needsWwcc(m) && card.problem && !exemption?.valid,
-          };
-        }),
+        columns: helperColumns,
+        rows: volunteers.map(helperRow),
         empty: 'No temporary helpers.',
       },
       {
@@ -449,6 +538,7 @@ export function wwccReport(
                   : 'Not needed',
             ],
             flag: barring && !n.governing_body_told_on,
+            open: memberLink(n.profile_id),
           };
         }),
         empty: 'No notices recorded.',
@@ -456,23 +546,8 @@ export function wwccReport(
       {
         title: 'Stand-downs',
         note: 'Members an admin stood down from child-related roles, newest first, including ones since lifted.',
-        columns: [
-          { label: 'Name', width: 1.3 },
-          { label: 'Reason', width: 1.6 },
-          { label: 'Stood down', width: 1.3 },
-          { label: 'Lifted', width: 1.3 },
-          { label: 'Notes', width: 1.9 },
-        ],
-        rows: standDowns.map((s) => ({
-          cells: [
-            s.member_name,
-            standDownReasonLabels[s.reason],
-            `${localDay(s.started_at)} by ${s.started_by_name ?? 'a former admin'}`,
-            s.lifted_at ? `${localDay(s.lifted_at)} by ${s.lifted_by_name ?? 'a former admin'}` : 'Still stood down',
-            [s.note, s.lift_note].filter(Boolean).join(' · '),
-          ],
-          flag: !s.lifted_at,
-        })),
+        columns: standDownColumns,
+        rows: standDowns.map(standDownRow),
         empty: 'Nobody has been stood down.',
       },
     ],
@@ -574,6 +649,7 @@ export function under18sReport(
       viewsLabel(accessOf.get(member.id)),
     ],
     flag: guardians.length === 0,
+    open: memberLink(member.id),
   });
 
   const columns = [
@@ -592,28 +668,58 @@ export function under18sReport(
   }).length;
   const withGuardian = athletes.filter((a) => a.guardians.length > 0);
   const noBirthday = athletes.filter((a) => !a.member.date_of_birth).length;
+  const hasFullConsent = (a: (typeof athletes)[number]) => {
+    const c = consentOf.get(a.member.id);
+    return !!c?.data && !!c?.health;
+  };
+  const conductToAccept = (a: (typeof athletes)[number]) => {
+    const c = conductOf.get(a.member.id);
+    return !!c && !c.accepted_at;
+  };
+  const list = (rows: (typeof athletes)[number][], empty = 'Nobody.') => ({
+    columns,
+    rows: rows.map(row),
+    empty,
+  });
 
   return {
     title: 'Under 18s and their guardians',
     subtitle: 'Approved athletes under 18 today',
     landscape: true,
     stats: [
-      { label: 'Athletes under 18', value: athletes.length },
-      { label: 'With a parent or guardian', value: withGuardian.length },
-      { label: 'No parent or guardian', value: athletes.length - withGuardian.length },
-      { label: 'No date of birth', value: noBirthday },
-      { label: 'Full consent given', value: fullConsent },
-      { label: 'Consent missing', value: athletes.length - fullConsent },
+      { label: 'Athletes under 18', value: athletes.length, list: list(athletes, 'No athletes under 18.') },
+      { label: 'With a parent or guardian', value: withGuardian.length, list: list(withGuardian) },
+      {
+        label: 'No parent or guardian',
+        value: athletes.length - withGuardian.length,
+        list: list(
+          athletes.filter((a) => a.guardians.length === 0),
+          'Every athlete under 18 has a parent or guardian linked.',
+        ),
+      },
+      {
+        label: 'No date of birth',
+        value: noBirthday,
+        list: list(athletes.filter((a) => !a.member.date_of_birth)),
+      },
+      { label: 'Full consent given', value: fullConsent, list: list(athletes.filter(hasFullConsent)) },
+      {
+        label: 'Consent missing',
+        value: athletes.length - fullConsent,
+        list: list(athletes.filter((a) => !hasFullConsent(a))),
+      },
       {
         label: 'Code of conduct to accept',
-        value: athletes.filter((a) => {
-          const c = conductOf.get(a.member.id);
-          return !!c && !c.accepted_at;
-        }).length,
+        value: athletes.filter(conductToAccept).length,
+        list: list(athletes.filter(conductToAccept)),
       },
       {
         label: 'Record views (12 months)',
         value: athletes.reduce((n, a) => n + Number(accessOf.get(a.member.id)?.views ?? 0), 0),
+        list: {
+          ...list(athletes.filter((a) => Number(accessOf.get(a.member.id)?.views ?? 0) > 0)),
+          note: 'Athletes whose records someone other than them or their guardians opened. Each athlete’s page lists who.',
+        },
       },
     ],
     sections: [
@@ -622,12 +728,14 @@ export function under18sReport(
         columns,
         rows: athletes.filter((a) => a.guardians.length === 0).map(row),
         empty: 'Every athlete under 18 has a parent or guardian linked.',
+        inTiles: true,
       },
       {
         title: 'With parents or guardians',
         columns,
         rows: withGuardian.map(row),
         empty: 'No athletes under 18 have a parent or guardian linked yet.',
+        inTiles: true,
       },
     ],
     footnote:
@@ -664,10 +772,11 @@ export function integrityReport(
   courses: CourseProgress[],
   today: string,
 ): Report {
-  const people = new Map<string, { name: string; outstanding: string[]; overdue: boolean }>();
+  const people = new Map<string, { id: string; name: string; outstanding: string[]; overdue: boolean }>();
   for (const course of courses) {
     for (const m of course.members) {
       const person = people.get(m.profile_id) ?? {
+        id: m.profile_id,
         name: m.full_name ?? 'Unnamed member',
         outstanding: [],
         overdue: false,
@@ -683,16 +792,53 @@ export function integrityReport(
   }
   const everyone = [...people.values()].sort(byName);
   const outstanding = everyone.filter((p) => p.outstanding.length > 0);
+  const personColumns = [
+    { label: 'Member', width: 1 },
+    { label: 'Courses not yet approved', width: 2 },
+  ];
+  const personRow = (p: (typeof everyone)[number]): ReportRow => ({
+    cells: [p.name, p.outstanding.join('\n') || 'All approved'],
+    flag: p.overdue,
+    open: memberLink(p.id),
+  });
+  const people_ = (list: typeof everyone, empty: string): ReportList => ({
+    columns: personColumns,
+    rows: list.map(personRow),
+    note: 'Red: past the due date for at least one course.',
+    empty,
+  });
 
   return {
     title: 'Integrity training',
     subtitle: `Sports Integrity Australia courses for ${seasonName}`,
     stats: [
       { label: 'Courses', value: courses.length },
-      { label: 'Members who must complete one', value: everyone.length },
-      { label: 'All done', value: everyone.length - outstanding.length },
-      { label: 'Still to finish', value: outstanding.length },
-      { label: 'Past a due date', value: outstanding.filter((p) => p.overdue).length },
+      {
+        label: 'Members who must complete one',
+        value: everyone.length,
+        list: people_(everyone, 'Nobody has to complete a course.'),
+      },
+      {
+        label: 'All done',
+        value: everyone.length - outstanding.length,
+        list: people_(
+          everyone.filter((p) => p.outstanding.length === 0),
+          'Nobody has finished yet.',
+        ),
+      },
+      {
+        label: 'Still to finish',
+        value: outstanding.length,
+        list: people_(outstanding, 'Everyone has finished their training.'),
+      },
+      {
+        label: 'Past a due date',
+        value: outstanding.filter((p) => p.overdue).length,
+        list: people_(
+          outstanding.filter((p) => p.overdue),
+          'Nobody is past a due date.',
+        ),
+      },
     ],
     sections: [
       {
@@ -705,8 +851,10 @@ export function integrityReport(
         rows: outstanding.map((p) => ({
           cells: [p.name, p.outstanding.join('\n')],
           flag: p.overdue,
+          open: memberLink(p.id),
         })),
         empty: 'Everyone has finished their training.',
+        inTiles: true,
       },
       ...courses.map((course) => {
         const approved = course.members.filter((m) => m.status === 'approved').length;
@@ -731,6 +879,7 @@ export function integrityReport(
                   : '',
               ],
               flag: m.status !== 'approved' && course.due_on < today,
+              open: memberLink(m.profile_id),
             })),
           empty: 'Nobody has to complete it.',
         };
@@ -837,81 +986,129 @@ export function attendanceReport(
           rateLabel(here, own.length),
           s.taken_by_name ?? '',
         ],
+        open: { pathname: '/attendance/[id]', params: { id: s.id } },
       };
     });
+  const sessionColumns = [
+    { label: 'Date', width: 1.1 },
+    { label: 'Squad or team', width: 1.2 },
+    { label: 'Session', width: 1.6 },
+    { label: 'Present', width: 0.7 },
+    { label: 'Absent', width: 0.7 },
+    { label: 'Rate', width: 0.6 },
+    { label: 'Taken by', width: 1.2 },
+  ];
+  const tallyColumns = [
+    { label: 'Athlete', width: 2 },
+    { label: 'Present', width: 0.8 },
+    { label: 'Absent', width: 0.8 },
+    { label: 'Attendance', width: 0.9 },
+  ];
+  /** Each athlete's marks in the sessions `include` keeps, by name. */
+  const tallyRows = (include: (session: AttendanceSessionRow) => boolean): ReportRow[] => {
+    const tally = new Map<
+      string,
+      { id: string; name: string; left: boolean; present: number; total: number }
+    >();
+    for (const mark of marks) {
+      const session = sessionById.get(mark.session_id);
+      if (!session || !include(session)) continue;
+      const t = tally.get(mark.profile_id) ?? {
+        id: mark.profile_id,
+        name:
+          names.get(mark.profile_id) ??
+          (mark.member_name ? `${mark.member_name} (deleted)` : 'Unnamed member'),
+        left: false,
+        present: 0,
+        total: 0,
+      };
+      // A mark keeps the member's name only once their account is deleted.
+      if (mark.member_name) t.left = true;
+      t.total += 1;
+      if (mark.present) t.present += 1;
+      tally.set(mark.profile_id, t);
+    }
+    return [...tally.values()].sort(byName).map((t) => ({
+      cells: [t.name, String(t.present), String(t.total - t.present), rateLabel(t.present, t.total)],
+      // A deleted member has no page to open.
+      open: t.left ? undefined : memberLink(t.id),
+    }));
+  };
+  const absenceColumns = [
+    { label: 'Reason', width: 2 },
+    { label: 'Absences', width: 0.8 },
+    { label: 'Athletes', width: 0.8 },
+    { label: 'Days away', width: 0.8 },
+  ];
+  const absenceRows = absences
+    ? absenceBreakdown(absences.rows, absences.from, absences.to).map((row) => ({
+        cells: [row.label, String(row.absences), String(row.athletes), String(row.days)],
+      }))
+    : [];
 
   return {
     title: 'Attendance',
     subtitle: `${periodLabel} · ${groupsLabel}`,
     stats: [
-      { label: 'Sessions', value: sessions.length },
-      { label: 'Athletes', value: new Set(marks.map((m) => m.profile_id)).size },
+      {
+        label: 'Sessions',
+        value: sessions.length,
+        list: { columns: sessionColumns, rows: sessionRows, empty: 'No attendance taken in this period.' },
+      },
+      {
+        label: 'Athletes',
+        value: new Set(marks.map((m) => m.profile_id)).size,
+        list: {
+          columns: tallyColumns,
+          rows: tallyRows(() => true),
+          note: 'Across every squad and team in the report.',
+          empty: 'No athletes marked.',
+        },
+      },
       { label: 'Times present', value: present },
       { label: 'Attendance', value: rateLabel(present, marks.length) || '–' },
-      ...(absences ? [{ label: 'Reported absences', value: absences.rows.length }] : []),
+      ...(absences
+        ? [
+            {
+              label: 'Reported absences',
+              value: absences.rows.length,
+              list: {
+                columns: absenceColumns,
+                rows: absenceRows,
+                note: 'By reason. Absences athletes or their parents or guardians reported, overlapping this period.',
+                empty: 'No absences reported in this period.',
+              },
+            },
+          ]
+        : []),
     ],
     sections: [
       ...groups.map((group) => {
-        const tally = new Map<string, { name: string; present: number; total: number }>();
-        for (const mark of marks) {
-          const session = sessionById.get(mark.session_id);
-          if (!session || groupOf(session) !== group) continue;
-          const t = tally.get(mark.profile_id) ?? {
-            name:
-              names.get(mark.profile_id) ??
-              (mark.member_name ? `${mark.member_name} (deleted)` : 'Unnamed member'),
-            present: 0,
-            total: 0,
-          };
-          t.total += 1;
-          if (mark.present) t.present += 1;
-          tally.set(mark.profile_id, t);
-        }
         const count = sessions.filter((s) => groupOf(s) === group).length;
         return {
           title: group,
           note: `${count} ${count === 1 ? 'session' : 'sessions'}`,
-          columns: [
-            { label: 'Athlete', width: 2 },
-            { label: 'Present', width: 0.8 },
-            { label: 'Absent', width: 0.8 },
-            { label: 'Attendance', width: 0.9 },
-          ],
-          rows: [...tally.values()].sort(byName).map((t) => ({
-            cells: [t.name, String(t.present), String(t.total - t.present), rateLabel(t.present, t.total)],
-          })),
+          columns: tallyColumns,
+          rows: tallyRows((session) => groupOf(session) === group),
           empty: 'No athletes marked.',
         };
       }),
       {
         title: 'Sessions',
-        columns: [
-          { label: 'Date', width: 1.1 },
-          { label: 'Squad or team', width: 1.2 },
-          { label: 'Session', width: 1.6 },
-          { label: 'Present', width: 0.7 },
-          { label: 'Absent', width: 0.7 },
-          { label: 'Rate', width: 0.6 },
-          { label: 'Taken by', width: 1.2 },
-        ],
+        columns: sessionColumns,
         rows: sessionRows,
         empty: 'No attendance taken in this period.',
+        inTiles: true,
       },
       ...(absences
         ? [
             {
               title: 'Reported absences by reason',
               note: 'Absences athletes or their parents or guardians reported, overlapping this period',
-              columns: [
-                { label: 'Reason', width: 2 },
-                { label: 'Absences', width: 0.8 },
-                { label: 'Athletes', width: 0.8 },
-                { label: 'Days away', width: 0.8 },
-              ],
-              rows: absenceBreakdown(absences.rows, absences.from, absences.to).map((row) => ({
-                cells: [row.label, String(row.absences), String(row.athletes), String(row.days)],
-              })),
+              columns: absenceColumns,
+              rows: absenceRows,
               empty: 'No absences reported in this period.',
+              inTiles: true,
             },
           ]
         : []),
@@ -1143,6 +1340,7 @@ export function injuryReport(rows: InjuryReportRow[], sinceDate: string): Report
         .filter(Boolean)
         .join('\n'),
     ],
+    open: { pathname: '/injuries/[id]', params: { id: r.id } },
   });
   const byInjuredOn = (a: InjuryReportRow, b: InjuryReportRow) =>
     b.injured_on.localeCompare(a.injured_on);
@@ -1154,13 +1352,25 @@ export function injuryReport(rows: InjuryReportRow[], sinceDate: string): Report
     subtitle: `Injuries reported or cleared since ${formatDateString(sinceDate)}, and every injury not yet cleared`,
     landscape: true,
     stats: [
-      { label: 'Injuries', value: rows.length },
-      { label: 'Not cleared', value: open.length },
-      { label: 'Cleared', value: cleared.length },
+      {
+        label: 'Injuries',
+        value: rows.length,
+        list: { columns, rows: [...open, ...cleared].map(row), empty: 'No injuries in this period.' },
+      },
+      {
+        label: 'Not cleared',
+        value: open.length,
+        list: { columns, rows: open.map(row), empty: 'No injuries waiting to be cleared.' },
+      },
+      {
+        label: 'Cleared',
+        value: cleared.length,
+        list: { columns, rows: cleared.map(row), empty: 'No injuries cleared in this period.' },
+      },
     ],
     sections: [
-      { title: 'Not cleared', columns, rows: open.map(row), empty: 'No injuries waiting to be cleared.' },
-      { title: 'Cleared', columns, rows: cleared.map(row), empty: 'No injuries cleared in this period.' },
+      { title: 'Not cleared', columns, rows: open.map(row), empty: 'No injuries waiting to be cleared.', inTiles: true },
+      { title: 'Cleared', columns, rows: cleared.map(row), empty: 'No injuries cleared in this period.', inTiles: true },
     ],
     footnote:
       'Medical documents aren’t included. Open an injury in the app to see its updates and documents.',
@@ -1209,6 +1419,44 @@ export function sessionPlanReport(
       .join(', ') || 'Empty';
   const time = (t: string | null) => (t ? ` ${t.slice(0, 5)}` : '');
 
+  const planColumns = [
+    { label: 'Day', width: 1 },
+    { label: 'Squad or team', width: 1.3 },
+    { label: 'Session', width: 1.6 },
+    { label: 'Added by', width: 1.5 },
+    { label: 'Run by', width: 1.1 },
+    { label: 'Holds', width: 1.1 },
+    { label: 'Added', width: 0.9 },
+    { label: 'Last changed', width: 0.9 },
+  ];
+  const planRows: ReportRow[] = [...rows]
+    .sort(
+      (a, b) =>
+        a.session_on.localeCompare(b.session_on) ||
+        a.team_name.localeCompare(b.team_name) ||
+        (a.starts_at ?? '').localeCompare(b.starts_at ?? ''),
+    )
+    .map((r) => ({
+      flag: !r.has_notes && r.file_count === 0,
+      cells: [
+        `${formatDate(r.session_on)}${time(r.starts_at)}`,
+        r.team_name,
+        r.title,
+        `${r.author_name}\n${r.author_position}`,
+        r.run_by ?? '',
+        content(r),
+        formatDate(clubDay(r.created_at)),
+        r.edited_at ? formatDate(clubDay(r.edited_at)) : '',
+      ],
+      open: { pathname: '/session-plans/[id]', params: { id: r.id } },
+    }));
+  const groupColumns = [
+    { label: 'Squad or team', width: 2 },
+    { label: 'Plans', width: 0.7 },
+    { label: 'Days', width: 0.7 },
+    { label: 'Latest session', width: 1 },
+  ];
+
   const byGroup = groups.map((g) => {
     const own = rows.filter((r) => r.team_id === g.id);
     const days = new Set(own.map((r) => r.session_on));
@@ -1224,59 +1472,36 @@ export function sessionPlanReport(
     subtitle: `${periodLabel} · ${groupsLabel}`,
     landscape: true,
     stats: [
-      { label: 'Plans', value: rows.length },
+      {
+        label: 'Plans',
+        value: rows.length,
+        list: { columns: planColumns, rows: planRows, empty: 'No session plans in this period.' },
+      },
       { label: 'Days with a plan', value: new Set(rows.map((r) => r.session_on)).size },
       {
         label: 'Squads and teams with a plan',
         value: new Set(rows.map((r) => r.team_id ?? r.team_name)).size,
+        list: {
+          columns: groupColumns,
+          rows: byGroup.filter((g) => !g.flag),
+          empty: 'No squad or team has a plan in this period.',
+        },
       },
     ],
     sections: [
       {
         title: 'By squad or team',
         note: 'Groups in red have no session plan in this period.',
-        columns: [
-          { label: 'Squad or team', width: 2 },
-          { label: 'Plans', width: 0.7 },
-          { label: 'Days', width: 0.7 },
-          { label: 'Latest session', width: 1 },
-        ],
+        columns: groupColumns,
         rows: byGroup,
         empty: 'No squads or teams chosen.',
       },
       {
         title: 'Every plan',
-        columns: [
-          { label: 'Day', width: 1 },
-          { label: 'Squad or team', width: 1.3 },
-          { label: 'Session', width: 1.6 },
-          { label: 'Added by', width: 1.5 },
-          { label: 'Run by', width: 1.1 },
-          { label: 'Holds', width: 1.1 },
-          { label: 'Added', width: 0.9 },
-          { label: 'Last changed', width: 0.9 },
-        ],
-        rows: [...rows]
-          .sort(
-            (a, b) =>
-              a.session_on.localeCompare(b.session_on) ||
-              a.team_name.localeCompare(b.team_name) ||
-              (a.starts_at ?? '').localeCompare(b.starts_at ?? ''),
-          )
-          .map((r) => ({
-            flag: !r.has_notes && r.file_count === 0,
-            cells: [
-              `${formatDate(r.session_on)}${time(r.starts_at)}`,
-              r.team_name,
-              r.title,
-              `${r.author_name}\n${r.author_position}`,
-              r.run_by ?? '',
-              content(r),
-              formatDate(clubDay(r.created_at)),
-              r.edited_at ? formatDate(clubDay(r.edited_at)) : '',
-            ],
-          })),
+        columns: planColumns,
+        rows: planRows,
         empty: 'No session plans in this period.',
+        inTiles: true,
       },
     ],
     footnote:
@@ -1346,47 +1571,83 @@ export function kpiReport(seasonName: string, rows: KpiReportRow[], today: strin
   const groups = new Map<string, KpiReportRow[]>();
   for (const row of rows) groups.set(row.team_id, [...(groups.get(row.team_id) ?? []), row]);
 
+  const kpiColumns = [
+    { label: 'Person', width: 1.1 },
+    { label: 'KPI or OKR', width: 1.6 },
+    { label: 'Progress', width: 2 },
+    { label: 'Result', width: 1.2 },
+    { label: 'Reviews', width: 1.6 },
+  ];
+  /** One row of the report; `withGroup` names the squad or team, for a list across groups. */
+  const kpiRow = (r: KpiReportRow, withGroup = false): ReportRow => {
+    const person = `${r.full_name}\n${withGroup ? `${r.team_name} · ` : ''}${teamPositionLabel(r.team_role, r.coach_title)}${r.left_at ? `\nLeft the club ${localDay(r.left_at)}` : ''}`;
+    const reviewOverdue = r.reviews.some((v) => !v.written && v.due_on < today);
+    // Their KPIs in that squad or team, where the committee and admins set and review them.
+    const open = r.left_at ? undefined : { pathname: '/kpis/person', params: { profile: r.profile_id, team: r.team_id } };
+    if (!r.kpi_id) {
+      return { cells: [person, 'No KPIs set', '', '', ''], flag: true, open };
+    }
+    return {
+      cells: [
+        person,
+        `${formatLabels[r.format ?? 'kpi']}: ${r.title ?? ''}${r.set_by_name ? `\nSet by ${r.set_by_name}` : ''}`,
+        r.measures.map(measureLine).join('\n'),
+        r.result ? `${resultLabels[r.result]}${r.result_note ? `\n${r.result_note}` : ''}` : 'Not yet',
+        reviewsLine(r.reviews, today),
+      ],
+      flag: reviewOverdue,
+      open,
+    };
+  };
+  const kpiList = (list: KpiReportRow[], empty = 'None.'): ReportList => ({
+    columns: kpiColumns,
+    rows: list.map((r) => kpiRow(r, true)),
+    empty,
+  });
+  const firstOfEach = [...people.values()].map((list) => list[0]);
+
   return {
     title: 'Season KPIs',
     subtitle: `Coaches’ and managers’ KPIs and OKRs for ${seasonName}`,
     landscape: true,
     stats: [
-      { label: 'Coaches and managers', value: people.size },
-      { label: 'Without KPIs', value: withoutKpis },
-      { label: 'KPIs and OKRs', value: kpis.length },
-      { label: resultLabels.met, value: count('met') },
-      { label: resultLabels.partly_met, value: count('partly_met') },
-      { label: resultLabels.not_met, value: count('not_met') },
-      { label: 'No result yet', value: count(null) },
-      { label: 'With a review overdue', value: overdue },
+      {
+        label: 'Coaches and managers',
+        value: people.size,
+        list: kpiList(rows, 'No coaches or managers.'),
+      },
+      {
+        label: 'Without KPIs',
+        value: withoutKpis,
+        list: kpiList(firstOfEach.filter((r) => !r.kpi_id), 'Everyone has KPIs set.'),
+      },
+      { label: 'KPIs and OKRs', value: kpis.length, list: kpiList(kpis, 'No KPIs or OKRs set.') },
+      { label: resultLabels.met, value: count('met'), list: kpiList(kpis.filter((r) => r.result === 'met')) },
+      {
+        label: resultLabels.partly_met,
+        value: count('partly_met'),
+        list: kpiList(kpis.filter((r) => r.result === 'partly_met')),
+      },
+      {
+        label: resultLabels.not_met,
+        value: count('not_met'),
+        list: kpiList(kpis.filter((r) => r.result === 'not_met')),
+      },
+      { label: 'No result yet', value: count(null), list: kpiList(kpis.filter((r) => r.result === null)) },
+      {
+        label: 'With a review overdue',
+        value: overdue,
+        list: kpiList(
+          rows.filter((r) => r.kpi_id && r.reviews.some((v) => !v.written && v.due_on < today)),
+          'No reviews overdue.',
+        ),
+      },
     ],
     sections: [...groups.values()].map((list) => ({
       title: list[0].team_name,
       note: 'Red: no KPIs set, or a review is overdue.',
-      columns: [
-        { label: 'Person', width: 1.1 },
-        { label: 'KPI or OKR', width: 1.6 },
-        { label: 'Progress', width: 2 },
-        { label: 'Result', width: 1.2 },
-        { label: 'Reviews', width: 1.6 },
-      ],
-      rows: list.map((r) => {
-        const person = `${r.full_name}\n${teamPositionLabel(r.team_role, r.coach_title)}${r.left_at ? `\nLeft the club ${localDay(r.left_at)}` : ''}`;
-        const reviewOverdue = r.reviews.some((v) => !v.written && v.due_on < today);
-        if (!r.kpi_id) {
-          return { cells: [person, 'No KPIs set', '', '', ''], flag: true };
-        }
-        return {
-          cells: [
-            person,
-            `${formatLabels[r.format ?? 'kpi']}: ${r.title ?? ''}${r.set_by_name ? `\nSet by ${r.set_by_name}` : ''}`,
-            r.measures.map(measureLine).join('\n'),
-            r.result ? `${resultLabels[r.result]}${r.result_note ? `\n${r.result_note}` : ''}` : 'Not yet',
-            reviewsLine(r.reviews, today),
-          ],
-          flag: reviewOverdue,
-        };
-      }),
+      columns: kpiColumns,
+      rows: list.map((r) => kpiRow(r)),
       empty: 'No coaches or managers.',
     })),
     footnote:
@@ -1439,6 +1700,12 @@ export function medicalCheckReport(
       r.due_on ? formatDateString(r.due_on) : 'Now',
     ],
     flag: r.status === 'overdue' || r.status === 'missing' || noKeeper(r),
+    open: memberLink(r.athlete_id),
+  });
+  const list = (shown: MedicalComplianceRow[], empty = 'Nobody.'): ReportList => ({
+    columns,
+    rows: shown.map(row),
+    empty,
   });
   const section = (status: MedicalCheckStatus, note: string, empty: string): ReportSection => ({
     title: checkStatusLabels[status],
@@ -1446,6 +1713,8 @@ export function medicalCheckReport(
     columns,
     rows: of(status).map(row),
     empty,
+    // The tiles open overdue, missing and due soon.
+    inTiles: status !== 'current',
   });
 
   return {
@@ -1453,16 +1722,37 @@ export function medicalCheckReport(
     subtitle: `Approved athletes${groups ? ` in ${groups}` : ''} on ${formatDateString(toDateString(today))}`,
     landscape: true,
     stats: [
-      { label: 'Athletes', value: sorted.length },
+      { label: 'Athletes', value: sorted.length, list: list(sorted, 'No athletes.') },
       {
         label: 'Checked in the last year',
         value: sorted.length ? `${Math.round((checkedInYear / sorted.length) * 100)}%` : '0%',
+        list: list(sorted.filter((r) => r.status === 'current' || r.status === 'due_soon')),
       },
-      { label: checkStatusLabels.overdue, value: of('overdue').length },
-      { label: checkStatusLabels.missing, value: of('missing').length },
-      { label: checkStatusLabels.due_soon, value: of('due_soon').length },
-      { label: 'No emergency contacts', value: sorted.filter((r) => !r.has_contacts).length },
-      { label: 'Under 18s with no verified parent', value: sorted.filter(noKeeper).length },
+      {
+        label: checkStatusLabels.overdue,
+        value: of('overdue').length,
+        list: list(of('overdue'), 'Nobody is overdue.'),
+      },
+      {
+        label: checkStatusLabels.missing,
+        value: of('missing').length,
+        list: list(of('missing'), 'Every athlete has details saved.'),
+      },
+      {
+        label: checkStatusLabels.due_soon,
+        value: of('due_soon').length,
+        list: list(of('due_soon'), 'Nobody is due in the next 30 days.'),
+      },
+      {
+        label: 'No emergency contacts',
+        value: sorted.filter((r) => !r.has_contacts).length,
+        list: list(sorted.filter((r) => !r.has_contacts)),
+      },
+      {
+        label: 'Under 18s with no verified parent',
+        value: sorted.filter(noKeeper).length,
+        list: list(sorted.filter(noKeeper)),
+      },
     ],
     sections: [
       section(

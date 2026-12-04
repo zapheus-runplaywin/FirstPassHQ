@@ -748,3 +748,76 @@ describe('wwccReport', () => {
     });
   });
 });
+
+// Matt, 4 December 2026: each figure opens the people behind it, and an admin
+// opens a person's member page from the list. The PDF still prints the tables.
+describe('wwccReport figures and their lists', () => {
+  const tile = (report: ReturnType<typeof full>, label: string) => {
+    const found = report.stats!.find((s) => s.label === label);
+    if (!found?.list) throw new Error(`No list behind ${label}`);
+    return found;
+  };
+  const listed = (report: ReturnType<typeof full>, label: string) =>
+    tile(report, label).list!.rows.map((r) => r.cells[0]);
+
+  it('lists exactly as many people as each figure counts', () => {
+    const report = full();
+    for (const stat of report.stats!) {
+      expect(stat.list).toBeDefined();
+      expect([stat.label, stat.list!.rows.length]).toEqual([stat.label, stat.value]);
+    }
+  });
+
+  it('lists the people behind each check status', () => {
+    const report = full();
+    expect(listed(report, 'Expired')).toEqual(['Dana Expired']);
+    expect(listed(report, 'Expire within 60 days')).toEqual(['Eli Expiring']);
+    expect(listed(report, 'Missing')).toContain('Blair Missing');
+    expect(listed(report, 'Current')).toContain('Alex Current');
+    expect(listed(report, 'Current')).not.toContain('Dana Expired');
+    expect(listed(report, 'To validate')).toContain('Finn Unvalidated');
+    expect(listed(report, 'Exempt with a reason')).toEqual(['Ivy Exempt']);
+    // Never anyone who needs no check, or isn't approved.
+    const everyone = report.stats!.flatMap((s) => s.list!.rows.map((r) => r.cells[0]));
+    for (const name of ['Nat Athlete', 'Olly Guardian', 'Quinn Guest', 'Pat Pending', 'Rae Rejected']) {
+      expect(everyone).not.toContain(name);
+    }
+  });
+
+  it('lists only stand-downs not yet lifted, and helpers helping now', () => {
+    const report = full();
+    expect(tile(report, 'Stood down now').list!.rows.every((r) => r.cells[3] === 'Still stood down')).toBe(true);
+    expect(tile(report, 'Temporary helpers helping now').list!.rows.every((r) => r.cells[5] === 'Helping now')).toBe(true);
+    expect(listed(report, 'Temporary helpers helping now')).not.toContain('Lee Upcoming');
+    expect(listed(report, 'Temporary helpers helping now')).not.toContain('Max Finished');
+  });
+
+  it('opens each person’s member page, and nothing for a former member', () => {
+    const report = full();
+    expect(tile(report, 'Expired').list!.rows[0].open).toEqual({ pathname: '/admin/[id]', params: { id: 'dana' } });
+    for (const section of report.sections) {
+      for (const row of section.rows) {
+        if (row.cells[0] === 'A former member') expect(row.open).toBeUndefined();
+      }
+    }
+    // A stand-down keeps the member's name once they've gone, with no page to open.
+    const [current, gone] = sectionOf(report, 'Stand-downs').rows;
+    expect(current.open).toEqual({ pathname: '/admin/[id]', params: { id: 'dana' } });
+    expect(gone.open).toBeUndefined();
+  });
+
+  it('keeps every table for the PDF, marking the two the figures open', () => {
+    const report = full();
+    expect(report.sections.map((s) => s.title)).toEqual([
+      'Needs attention',
+      'Current',
+      'Exempted with a reason',
+      'Exempt from a check',
+      'Checks applied for',
+      'Temporary helpers',
+      'Screening Unit notices',
+      'Stand-downs',
+    ]);
+    expect(report.sections.filter((s) => s.inTiles).map((s) => s.title)).toEqual(['Current', 'Exempted with a reason']);
+  });
+});
