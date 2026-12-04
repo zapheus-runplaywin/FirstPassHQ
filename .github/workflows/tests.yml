@@ -29,6 +29,16 @@ jobs:
       - run: npm ci --no-audit --no-fund
       # The checks below run even when an earlier one fails, so one run shows
       # every problem.
+      # Packages Expo pins to the SDK (react-native-reanimated, worklets and the
+      # expo-* modules) must match the installed expo package, or EAS builds
+      # stop at expo doctor (4 December 2026, after a Dependabot bump of
+      # reanimated). Offline, so it checks against the installed SDK, not
+      # whatever Expo released today.
+      - name: Packages match the Expo SDK
+        if: always()
+        env:
+          EXPO_OFFLINE: '1'
+        run: npx expo install --check
       - name: Lint
         env:
           EXPO_OFFLINE: '1'
