@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { AgendaRow, agendaRows } from '@/components/agenda';
@@ -11,6 +11,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Button, ChipGroup, ErrorText } from '@/components/ui';
 import { WeekStrip } from '@/components/week-strip';
 import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import type { CalendarEvent } from '@/lib/calendar';
 import {
   addDays,
@@ -67,6 +68,19 @@ export default function CalendarScreen() {
   const [monthDay, setMonthDay] = useState<string | null>(null);
   // Where each day starts in the list, reported as rows are laid out.
   const [dayY] = useState(() => new Map<string, number>());
+  // Counts presses of Today, so the list scrolls back to the top each time.
+  const [todayPresses, setTodayPresses] = useState(0);
+
+  /** Back to today, a known place to start from, in whichever view is open. */
+  function goToToday() {
+    const now = new Date();
+    setWeekStart(startOfWeek(now));
+    setListStart(null);
+    setSelectedDay(dayKey(now));
+    setMonth(now);
+    setMonthDay(null);
+    setTodayPresses((n) => n + 1);
+  }
 
   /** Loads far enough back or ahead to include a date, up to the limits. */
   function loadThrough(date: Date) {
@@ -197,15 +211,19 @@ export default function CalendarScreen() {
           : `Couldn't load ${failed.join(', ')}. Pull down to try again.`}
       </ErrorText>
     ) : null,
-    <ChipGroup
-      key="view"
-      options={[
-        { value: 'list', label: 'List' },
-        { value: 'month', label: 'Month' },
-      ]}
-      selected={[view]}
-      onToggle={switchView}
-    />,
+    <View key="view" style={styles.viewRow}>
+      <View style={styles.flex}>
+        <ChipGroup
+          options={[
+            { value: 'list', label: 'List' },
+            { value: 'month', label: 'Month' },
+          ]}
+          selected={[view]}
+          onToggle={switchView}
+        />
+      </View>
+      <TodayButton onPress={goToToday} />
+    </View>,
     toAnswer,
     add,
     calendars.length > 0 ? (
@@ -299,6 +317,7 @@ export default function CalendarScreen() {
       }}
       selectedDay={selectedDay}
       onSelect={setSelectedDay}
+      todayPresses={todayPresses}
     />,
   ];
   const { rows, headingIndexes } = agendaRows(listed, (key, y) => {
@@ -329,6 +348,7 @@ function WeekJump({
   onChangeWeek,
   selectedDay,
   onSelect,
+  todayPresses,
 }: {
   events: CalendarEvent[];
   eventDays: Map<string, string[]>;
@@ -339,8 +359,13 @@ function WeekJump({
   onChangeWeek: (weekStart: Date) => void;
   selectedDay: string | null;
   onSelect: (key: string) => void;
+  todayPresses: number;
 }) {
   const scrollToY = useScrollToY();
+  // Today: the list starts today, so back to the top.
+  useEffect(() => {
+    if (todayPresses > 0) scrollToY(0);
+  }, [todayPresses, scrollToY]);
   return (
     <WeekStrip
       weekStart={weekStart}
@@ -358,6 +383,24 @@ function WeekJump({
         if (y !== undefined) scrollToY(Math.max(0, y - HEADING_HEIGHT));
       }}
     />
+  );
+}
+
+/** Today, beside List and Month, as phone calendars have it. */
+function TodayButton({ onPress }: { onPress: () => void }) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Go to today"
+      hitSlop={8}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.today,
+        { borderColor: theme.textSecondary, opacity: pressed ? 0.6 : 1 },
+      ]}>
+      <ThemedText type="smallBold">Today</ThemedText>
+    </Pressable>
   );
 }
 
@@ -393,5 +436,19 @@ const styles = StyleSheet.create({
   },
   center: {
     textAlign: 'center',
+  },
+  viewRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  flex: {
+    flex: 1,
+  },
+  today: {
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.one,
   },
 });

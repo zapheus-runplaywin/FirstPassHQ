@@ -9,10 +9,10 @@ Members see the club's events in one calendar: club and committee calendars, the
 ## Rules
 
 ### CAL-1 Twelve months each way
-The calendar reaches back 12 months and no further, and Load more reaches up to 12 months ahead. Up next shows events at the same time or straight after one another together.
-- Decided: Matt, 7 October 2026 (#20, #51 "go back 12 months, and no further"); together 1 December 2026 (#355)
+The calendar reaches back 12 months and no further, and Load more reaches up to 12 months ahead. Up next shows events at the same time or straight after one another together. Today, beside List and Month, always takes the calendar back to today (this week in the list, this month in the month view).
+- Decided: Matt, 7 October 2026 (#20, #51 "go back 12 months, and no further"); together 1 December 2026 (#355); Today 4 December 2026 ("add a today button to the calendar so the user can quickly get back to a known reference point")
 - Code: `src/lib/calendar.ts`, `src/lib/use-events.ts`, `src/lib/today.ts`
-- Tests: `src/__tests__/calendar-screens.test.tsx::Load more reaches three months further, up to 12 months ahead`, `src/__tests__/calendar-screens.test.tsx::stepping back a month loads the past 12 months`, `src/lib/__tests__/calendar.test.ts`, `src/lib/__tests__/calendar.property.test.ts`, `src/lib/__tests__/today.test.ts::shows two events at the same time together`
+- Tests: `src/__tests__/calendar-screens.test.tsx::Load more reaches three months further, up to 12 months ahead`, `src/__tests__/calendar-screens.test.tsx::stepping back a month loads the past 12 months`, `src/lib/__tests__/calendar.test.ts`, `src/lib/__tests__/calendar.property.test.ts`, `src/lib/__tests__/today.test.ts::shows two events at the same time together`, `src/__tests__/calendar-screens.test.tsx::is always beside List and Month, and takes the list back to this week from another one`, `src/__tests__/calendar-screens.test.tsx::Today goes back to this month from another one`
 - Guide: [Calendar](../user-guide.md#calendar)
 - Manual: `calendar`
 

@@ -325,6 +325,44 @@ describe('the month view', () => {
       args: ['starts_at', '2025-10-01T00:00:00.000Z'],
     });
   });
+
+  it('Today goes back to this month from another one', async () => {
+    await openCalendar();
+    await fireEvent.press(screen.getByText('Month'));
+    await settle();
+    await fireEvent.press(screen.getByLabelText('Previous month'));
+    await settle();
+    expect(screen.getByText('Last month’s quiz night')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Go to today'));
+    await settle();
+    expect(screen.queryByText('Last month’s quiz night')).toBeNull();
+    expect(screen.getByText('Club AGM')).toBeTruthy();
+  });
+
+  it('Today clears a tapped day, showing the whole of this month', async () => {
+    await openCalendar();
+    await fireEvent.press(screen.getByText('Month'));
+    await settle();
+    await fireEvent.press(screen.getByLabelText(new Date(2026, 9, 22).toDateString()));
+    expect(screen.getByText('Nothing on this day.')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Go to today'));
+    expect(screen.getByText('Open A training')).toBeTruthy();
+  });
+});
+
+describe('Today', () => {
+  it('is always beside List and Month, and takes the list back to this week from another one', async () => {
+    await openCalendar();
+    expect(screen.getByText('Today')).toBeTruthy();
+    const thisWeek = new Date(2026, 9, 18).toDateString();
+    expect(screen.getByLabelText(thisWeek)).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Next week'));
+    await settle();
+    expect(screen.queryByLabelText(thisWeek)).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Go to today'));
+    await settle();
+    expect(screen.getByLabelText(thisWeek)).toBeTruthy();
+  });
 });
 
 describe('one event', () => {

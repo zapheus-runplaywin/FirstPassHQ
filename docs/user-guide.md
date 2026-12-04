@@ -1230,6 +1230,8 @@ has lapsed or that is paused doesn't count, and nor does a post you can't act in
   month) to see the whole month. Days from the months either side are greyed out.
 - Switching from **Month** to **List** keeps the month you were looking at: the list starts at the
   1st of that month (or today, for this month).
+- **Today**, beside **List** and **Month**, takes you back to today from wherever you are: this
+  week in **List**, or this month in **Month**.
 - You can look back 12 months (to the start of that month) and ahead 12 months. The arrow fades
   out when you reach either end.
 - The chips (**All**, **Club**, and each of your squads and teams and every other calendar
