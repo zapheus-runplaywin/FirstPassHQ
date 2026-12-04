@@ -3265,8 +3265,8 @@ to the calendar. Managers do the same, and admins can for any squad or team.
    an event to **Coaches and managers only**, or to add a note such as what to bring.
 
 Events can be up to 12 months back or ahead. Members see a new event the next time their calendar
-loads; the app doesn't send a message about it, so for a late change send a message too (see
-[Sending messages](#sending-messages)).
+loads; the app doesn't send a notification about a new one. A cancelled, moved or removed one does
+send a notification, as below.
 
 To change or call off an event, open it from the calendar:
 
