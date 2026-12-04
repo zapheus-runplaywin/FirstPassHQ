@@ -21,7 +21,16 @@ import EditEventScreen from '@/app/event/edit';
 import type { HqCalendarChoice, HqEventRow } from '@/lib/team-events';
 import { refreshEvents } from '@/lib/use-events';
 
-import { argsOf, clearCalls, field, isSelected, rpcNames, type } from './helpers/forms';
+import {
+  argsOf,
+  chooseTime,
+  clearCalls,
+  field,
+  isSelected,
+  rpcNames,
+  timeShown,
+  type,
+} from './helpers/forms';
 import {
   openScreen,
   resetClub,
@@ -237,7 +246,7 @@ describe('adding to a calendar kept in the app', () => {
     expect(screen.queryByText('Who sees it, and a note')).toBeNull();
     expect(screen.getByText('A note')).toBeTruthy();
     await type('Name', 'Trivia night');
-    await type('Starts', '6pm');
+    await chooseTime('Starts', '6pm');
     await fireEvent.press(screen.getByText('Add to the calendar'));
     await settle();
     expect(saved()).toMatchObject({
@@ -255,7 +264,7 @@ describe('adding to a calendar kept in the app', () => {
   it('an admin picks between a squad or team and the calendar', async () => {
     setClubFeatures({ teamEvents: true });
     await openForm('admin', { choices: [ADDS] });
-    await type('Starts', '6pm');
+    await chooseTime('Starts', '6pm');
     await fireEvent.press(screen.getByText('Add to the calendar'));
     expect(screen.getByText('Choose what it’s for.')).toBeTruthy();
     await fireEvent.press(screen.getByText('Club calendar'));
@@ -268,7 +277,7 @@ describe('adding to a calendar kept in the app', () => {
     setClubFeatures({ teamEvents: true });
     await openForm('admin', { choices: [ADDS] }, '?calendar=cal-1');
     await type('Name', 'Trivia night');
-    await type('Starts', '6pm');
+    await chooseTime('Starts', '6pm');
     await fireEvent.press(screen.getByText('Add to the calendar'));
     await settle();
     expect(saved()).toMatchObject({ p_calendar_id: 'cal-1' });
@@ -278,7 +287,7 @@ describe('adding to a calendar kept in the app', () => {
     await openForm('admin', { choices: [ADDS] });
     expect(isSelected('Other')).toBe(true);
     expect(field('Name').props.value).toBe('');
-    await type('Starts', '6pm');
+    await chooseTime('Starts', '6pm');
     await fireEvent.press(screen.getByText('Add to the calendar'));
     expect(argsOf('save_hq_event')).toHaveLength(0);
   });
@@ -288,7 +297,7 @@ describe('adding to a calendar kept in the app', () => {
     await fireEvent.press(screen.getByText('Social'));
     expect(field('Name').props.value).toBe('Quiz night');
     expect(field('Where').props.value).toBe('Court 3');
-    expect(field('Starts').props.value).toBe('6:00 pm');
+    expect(timeShown('Starts')).toBe('6:00 pm');
   });
 });
 
@@ -301,7 +310,7 @@ describe('suggesting an event', () => {
     );
     expect(screen.queryByText('Add to the calendar')).toBeNull();
     await type('Name', 'Trivia night');
-    await type('Starts', '6pm');
+    await chooseTime('Starts', '6pm');
     await fireEvent.press(screen.getByText('Send to an admin'));
     await settle();
     expect(saved()).toMatchObject({ p_id: null, p_calendar_id: 'cal-1', p_title: 'Trivia night' });
@@ -323,7 +332,7 @@ describe('suggesting an event', () => {
   it('says how many weeks of a weekly one are sent', async () => {
     await openForm('committee', { choices: [SUGGESTS] });
     await type('Name', 'Committee meeting');
-    await type('Starts', '6pm');
+    await chooseTime('Starts', '6pm');
     await fireEvent.press(screen.getByText('Repeats'));
     await fireEvent.press(screen.getByText('Every week'));
     await fireEvent.press(screen.getByText('Send 8 events to an admin'));
@@ -337,7 +346,7 @@ describe('suggesting an event', () => {
       options: { rpcErrors: { save_hq_event: 'This calendar isn’t taking suggestions' } },
     });
     await type('Name', 'Trivia night');
-    await type('Starts', '6pm');
+    await chooseTime('Starts', '6pm');
     await fireEvent.press(screen.getByText('Send to an admin'));
     await settle();
     expect(screen.getByText('This calendar isn’t taking suggestions.')).toBeTruthy();

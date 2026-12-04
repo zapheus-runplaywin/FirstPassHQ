@@ -3230,9 +3230,11 @@ to the calendar. Managers do the same, and admins can for any squad or team.
 4. Pick the **Day** from the week strip, using the arrows for other weeks. A dot under a day means
    the squad or team already has something on, and **Already on that day** names it, so you don't
    book two things at once.
-5. Type when it **Starts** in the empty box, like 6pm or 18:00, then tap **1 hour**, **1½ hours** or **2 hours**,
-   or type when it **Finishes**. For a carnival or a trip switch on **All day** and say how many
-   days (up to 14).
+5. Tap **Starts** and choose the time with your phone's own time picker: the clock on Android, or
+   the wheels under the times on an iPhone (tap **Done** when it's right). Then tap **1 hour**,
+   **1½ hours** or **2 hours**, or tap **Finishes** and choose it the same way. Both start empty. In
+   a web browser you type the times instead, like 6pm or 18:00. For a carnival or a trip switch on
+   **All day** and say how many days (up to 14).
 6. Type **Where**, or tap one of the places your squad or team has used before.
 7. For something that happens every week, choose **Every week** and how many weeks (8 to start
    with, up to 52). The form says the date of the last one, and the button says how many events it
