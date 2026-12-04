@@ -48,6 +48,9 @@ updates:
       # failed expo doctor and the Android build (4 December 2026).
       - dependency-name: "react-native-reanimated"
       - dependency-name: "react-native-worklets"
+      # Same for the date picker: 9.2.2 over SDK 58's 9.2.1 failed "Packages
+      # match the Expo SDK" in Tests (PR #379, 4 December 2026).
+      - dependency-name: "@react-native-community/datetimepicker"
       - dependency-name: "expo"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "expo-*"
