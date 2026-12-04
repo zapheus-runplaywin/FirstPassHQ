@@ -15,10 +15,11 @@ import { useTheme } from '@/hooks/use-theme';
 import type { CalendarEvent } from '@/lib/calendar';
 import {
   addDays,
+  dayFromKey,
   dayKey,
   formatDay,
-  formatMonth,
   monthKey,
+  monthViewDay,
   startOfDay,
   startOfWeek,
 } from '@/lib/format';
@@ -64,8 +65,8 @@ export default function CalendarScreen() {
   const [listStart, setListStart] = useState<Date | null>(null);
   const [month, setMonth] = useState(() => new Date());
   const [selectedDay, setSelectedDay] = useState<string | null>(() => dayKey(new Date()));
-  // The day tapped in month view, or null to show the whole month.
-  const [monthDay, setMonthDay] = useState<string | null>(null);
+  // The day chosen in month view: only its events show under the grid.
+  const [monthDay, setMonthDay] = useState(() => monthViewDay(new Date()));
   // Where each day starts in the list, reported as rows are laid out.
   const [dayY] = useState(() => new Map<string, number>());
   // Counts presses of Today, so the list scrolls back to the top each time.
@@ -78,7 +79,7 @@ export default function CalendarScreen() {
     setListStart(null);
     setSelectedDay(dayKey(now));
     setMonth(now);
-    setMonthDay(null);
+    setMonthDay(dayKey(now));
     setTodayPresses((n) => n + 1);
   }
 
@@ -100,9 +101,7 @@ export default function CalendarScreen() {
   /** Starts a new event on the day being looked at, for the squad or team filtered to. */
   function addEvent() {
     const picked = view === 'month' ? monthDay : selectedDay;
-    // Day keys are year-month-day with the month counted from 0 (dayKey).
-    const [y, m, d] = (picked ?? '').split('-').map(Number);
-    const day = picked ? toDateString(new Date(y, m, d)) : undefined;
+    const day = picked ? toDateString(dayFromKey(picked)) : undefined;
     const team = filter.startsWith('team:') ? filter.slice('team:'.length) : undefined;
     const calendar = addTo.find((c) => c.id === filter)?.id;
     router.push({
@@ -163,8 +162,10 @@ export default function CalendarScreen() {
       setListStart(thisMonth ? null : first);
       setSelectedDay(dayKey(thisMonth ? new Date() : first));
     } else {
-      setMonth(listStart ?? new Date());
-      setMonthDay(null);
+      const next = listStart ?? new Date();
+      setMonth(next);
+      // The day tapped in the week strip stays chosen when it's in the month.
+      setMonthDay(monthViewDay(next, selectedDay));
     }
     setView(next);
   }
@@ -251,11 +252,8 @@ export default function CalendarScreen() {
   }
 
   if (view === 'month') {
-    // Only this month's events: the whole month, or the day tapped.
-    const monthEvents = filtered.filter((e) => monthKey(e.start) === monthKey(month));
-    const shown = monthDay
-      ? monthEvents.filter((e) => dayKey(e.start) === monthDay)
-      : monthEvents;
+    // Only the chosen day's events: List shows them across the weeks.
+    const shown = filtered.filter((e) => dayKey(e.start) === monthDay);
     return (
       <Screen tab header={header} refreshing={refreshing} onRefresh={onRefresh} gap={Spacing.three}>
         {top}
@@ -263,35 +261,24 @@ export default function CalendarScreen() {
           month={month}
           eventDays={eventDays}
           selectedDay={monthDay}
-          onSelect={(date) => setMonthDay(monthDay === dayKey(date) ? null : dayKey(date))}
+          onSelect={(date) => setMonthDay(dayKey(date))}
           earliest={earliest}
           latest={latest}
           onChangeMonth={(next) => {
             setMonth(next);
-            setMonthDay(null);
+            setMonthDay(monthViewDay(next));
             loadThrough(next);
           }}
         />
         {shown.length > 0 ? (
           shown.map((event, i) => (
-            <AgendaRow
-              key={event.id}
-              event={event}
-              showDate={i === 0 || dayKey(event.start) !== dayKey(shown[i - 1].start)}
-            />
+            <AgendaRow key={event.id} event={event} showDate={i === 0} />
           ))
         ) : (
           <ThemedText type="small" themeColor="textSecondary">
-            {monthDay ? 'Nothing on this day.' : `Nothing on in ${formatMonth(month)}.`}
+            {`Nothing on ${nothingOnDay(dayFromKey(monthDay))}.`}
           </ThemedText>
         )}
-        {monthDay ? (
-          <Button
-            title={`Show all of ${formatMonth(month)}`}
-            variant="secondary"
-            onPress={() => setMonthDay(null)}
-          />
-        ) : null}
       </Screen>
     );
   }
@@ -384,6 +371,12 @@ function WeekJump({
       }}
     />
   );
+}
+
+/** "today", "tomorrow" or "Thursday 22 October", for "Nothing on …". */
+function nothingOnDay(date: Date) {
+  const day = formatDay(date);
+  return day === 'Today' || day === 'Tomorrow' ? day.toLowerCase() : day;
 }
 
 /** Today, beside List and Month, as phone calendars have it. */

@@ -1252,13 +1252,14 @@ has lapsed or that is paused doesn't count, and nor does a post you can't act in
 - **List** shows a week strip and the events after it, grouped by day. Use the arrows to move
   between weeks, and **Load more** at the bottom to see further ahead. The list starts today, or at
   the week you move to.
-- **Month** shows a month grid with that month's events below it. Dots under a day are events,
-  coloured by calendar. Tap a day to see only its events, and tap it again (or **Show all of** the
-  month) to see the whole month. Days from the months either side are greyed out.
+- **Month** shows a month grid with the chosen day's events below it: today to start with, or the
+  1st when you move to another month. Tap any day to see its events instead. Dots under a day are
+  events, coloured by calendar, and a day with nothing on says so. Days from the months either side
+  are greyed out. Use **List** to see events across the weeks.
 - Switching from **Month** to **List** keeps the month you were looking at: the list starts at the
   1st of that month (or today, for this month).
 - **Today**, beside **List** and **Month**, takes you back to today from wherever you are: this
-  week in **List**, or this month in **Month**.
+  week in **List**, or this month with today chosen in **Month**.
 - You can look back 12 months (to the start of that month) and ahead 12 months. The arrow fades
   out when you reach either end.
 - The chips (**All**, **Club**, and each of your squads and teams and every other calendar
@@ -1318,7 +1319,7 @@ events without signing in. If it stops working, the admin has reset it or turned
 <img src="user-guide/team-event-cancelled.png" width="210" alt="A cancelled event: the name crossed out and Cancelled by Cam Roberts">
 
 <img src="user-guide/calendar.png" width="210" alt="Calendar list view">
-<img src="user-guide/calendar-month.png" width="210" alt="Calendar month view">
+<img src="user-guide/calendar-month.png" width="210" alt="Calendar month view, with the chosen day's events under the grid">
 <img src="user-guide/event.png" width="210" alt="Event details">
 
 #### A session's page

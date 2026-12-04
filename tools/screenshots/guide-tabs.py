@@ -75,7 +75,8 @@ T = [
    click=['Training moves to Lords Oval tonight, 6:30 start. Bring a light and dark top, and plenty of water. Discs are in the shed if you need one.'])),
  ('tablet-members', 'user-guide.mjs', 'members', dict(path='/admin', width=1180, height=700, settle=800, click=['Jess Patel'])),
  ('calendar', 'committee.mjs', '', dict(path='/calendar', height=700, wait=3500)),
- ('calendar-month', 'calendar-months.mjs', '', dict(path='/calendar', height=700, wait=3500, click=['Month'])),
+ # Month lists only the chosen day's events (4 December 2026). The guide image adds then={'click': [<a day with two events>]} and crops 160-1560 px.
+ ('calendar-month', 'calendar-months.mjs', '', dict(path='/calendar', height=780, wait=3500, click=['Month'])),
  ('calendar-shared', 'calendar-audiences.mjs', 'physio', dict(path='/calendar', height=700, wait=3500)),
  ('calendar-fixtures', 'awards.mjs', 'athlete', dict(path='/calendar', height=700, wait=3500)),
  ('inbox', 'messages.mjs', 'member', dict(path='/messages', height=700)),

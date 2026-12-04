@@ -300,30 +300,62 @@ describe('the calendar list', () => {
 });
 
 describe('the month view', () => {
-  it('shows this month’s events, and a tapped day’s only', async () => {
+  // Matt, 4 December 2026: only the chosen day's events show under the grid,
+  // today to start with; List shows them across the weeks.
+  const longDay = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+
+  it('shows only today’s events to start with, never the rest of the month', async () => {
     await openCalendar();
     await fireEvent.press(screen.getByText('Month'));
     await settle();
-    expect(screen.getByText('Club AGM')).toBeTruthy();
-    expect(screen.getByText('Open A training')).toBeTruthy();
+    expect(screen.getByText('Nothing on today.')).toBeTruthy();
+    expect(screen.queryByText('Club AGM')).toBeNull();
+    expect(screen.queryByText('Open A training')).toBeNull();
+    expect(screen.queryByText(/Show all of/)).toBeNull();
+  });
+
+  it('shows a tapped day’s events only, and says when a day has none', async () => {
+    await openCalendar();
+    await fireEvent.press(screen.getByText('Month'));
+    await settle();
     await fireEvent.press(screen.getByLabelText(new Date(2026, 9, 20).toDateString()));
     expect(screen.getByText('Club AGM')).toBeTruthy();
     expect(screen.queryByText('Open A training')).toBeNull();
+    // Tapping the chosen day again keeps it, rather than widening to the month.
+    await fireEvent.press(screen.getByLabelText(new Date(2026, 9, 20).toDateString()));
+    expect(screen.getByText('Club AGM')).toBeTruthy();
+    expect(screen.queryByText('Open A training')).toBeNull();
+    await fireEvent.press(screen.getByLabelText(new Date(2026, 9, 21).toDateString()));
+    expect(screen.getByText('Open A training')).toBeTruthy();
+    expect(screen.queryByText('Club AGM')).toBeNull();
     await fireEvent.press(screen.getByLabelText(new Date(2026, 9, 22).toDateString()));
-    expect(screen.getByText('Nothing on this day.')).toBeTruthy();
+    expect(screen.getByText(`Nothing on ${longDay.format(new Date(2026, 9, 22))}.`)).toBeTruthy();
   });
 
-  it('stepping back a month loads the past 12 months', async () => {
+  it('keeps the day tapped in the week strip when switching to Month', async () => {
+    await openCalendar();
+    await fireEvent.press(screen.getByLabelText('Next week'));
+    await settle();
+    await fireEvent.press(screen.getByLabelText(new Date(2026, 9, 21).toDateString()));
+    await fireEvent.press(screen.getByText('Month'));
+    await settle();
+    expect(screen.getByText('Open A training')).toBeTruthy();
+    expect(screen.queryByText('Club AGM')).toBeNull();
+  });
+
+  it('stepping back a month loads the past 12 months, and chooses its 1st', async () => {
     await openCalendar();
     await fireEvent.press(screen.getByText('Month'));
     await settle();
     await fireEvent.press(screen.getByLabelText('Previous month'));
     await settle();
-    expect(screen.getByText('Last month’s quiz night')).toBeTruthy();
     expect(fixtures.queries[fixtures.queries.length - 1]).toContainEqual({
       method: 'gte',
       args: ['starts_at', '2025-10-01T00:00:00.000Z'],
     });
+    expect(screen.getByText(`Nothing on ${longDay.format(new Date(2026, 8, 1))}.`)).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText(new Date(2026, 8, 20).toDateString()));
+    expect(screen.getByText('Last month’s quiz night')).toBeTruthy();
   });
 
   it('Today goes back to this month from another one', async () => {
@@ -332,21 +364,23 @@ describe('the month view', () => {
     await settle();
     await fireEvent.press(screen.getByLabelText('Previous month'));
     await settle();
+    await fireEvent.press(screen.getByLabelText(new Date(2026, 8, 20).toDateString()));
     expect(screen.getByText('Last month’s quiz night')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Go to today'));
     await settle();
     expect(screen.queryByText('Last month’s quiz night')).toBeNull();
-    expect(screen.getByText('Club AGM')).toBeTruthy();
+    expect(screen.getByText('Nothing on today.')).toBeTruthy();
   });
 
-  it('Today clears a tapped day, showing the whole of this month', async () => {
+  it('Today chooses today again after another day was tapped', async () => {
     await openCalendar();
     await fireEvent.press(screen.getByText('Month'));
     await settle();
-    await fireEvent.press(screen.getByLabelText(new Date(2026, 9, 22).toDateString()));
-    expect(screen.getByText('Nothing on this day.')).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('Go to today'));
+    await fireEvent.press(screen.getByLabelText(new Date(2026, 9, 21).toDateString()));
     expect(screen.getByText('Open A training')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Go to today'));
+    expect(screen.queryByText('Open A training')).toBeNull();
+    expect(screen.getByText('Nothing on today.')).toBeTruthy();
   });
 });
 

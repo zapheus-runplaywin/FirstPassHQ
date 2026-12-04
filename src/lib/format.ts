@@ -58,6 +58,23 @@ export function monthKey(date: Date) {
   return `${date.getFullYear()}-${date.getMonth()}`;
 }
 
+/** The day a dayKey names, at midnight. */
+export function dayFromKey(key: string) {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m, d);
+}
+
+/**
+ * The day chosen in month view (Matt, 4 December 2026: only the chosen day's
+ * events show under the grid). A day already chosen stays when it's in the
+ * month; otherwise today in this month, or the 1st of any other month.
+ */
+export function monthViewDay(month: Date, keep?: string | null, today = new Date()) {
+  if (keep && keep.startsWith(`${monthKey(month)}-`)) return keep;
+  if (monthKey(month) === monthKey(today)) return dayKey(today);
+  return dayKey(new Date(month.getFullYear(), month.getMonth(), 1));
+}
+
 /** "October 2026". */
 export function formatMonth(date: Date) {
   return monthFormat.format(date);

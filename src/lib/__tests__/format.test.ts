@@ -1,6 +1,7 @@
 import type { CalendarEvent } from '@/lib/calendar';
 import {
   addDays,
+  dayFromKey,
   dayKey,
   formatDateTime,
   formatDay,
@@ -12,6 +13,7 @@ import {
   groupByDay,
   isToday,
   monthKey,
+  monthViewDay,
   startOfDay,
   startOfWeek,
 } from '@/lib/format';
@@ -171,5 +173,41 @@ describe('formatDateTime', () => {
   it('gives the long date and the time', () => {
     const date = new Date(2026, 9, 11, 15, 5);
     expect(formatDateTime(date)).toBe(`${long.format(date)}, ${time.format(date)}`);
+  });
+});
+
+describe('monthViewDay', () => {
+  const today = new Date(2026, 9, 18, 12);
+
+  it('chooses today in this month', () => {
+    expect(monthViewDay(new Date(2026, 9, 3), null, today)).toBe(dayKey(today));
+  });
+
+  it('chooses the 1st of any other month, before or after', () => {
+    expect(monthViewDay(new Date(2026, 8, 20), null, today)).toBe(dayKey(new Date(2026, 8, 1)));
+    expect(monthViewDay(new Date(2027, 0, 9), undefined, today)).toBe(dayKey(new Date(2027, 0, 1)));
+  });
+
+  it('keeps a day already chosen when it is in the month, and only then', () => {
+    const tuesday = dayKey(new Date(2026, 9, 20));
+    expect(monthViewDay(new Date(2026, 9, 1), tuesday, today)).toBe(tuesday);
+    // 1 November is not in October, though its key starts the same way.
+    expect(monthViewDay(new Date(2026, 9, 1), dayKey(new Date(2026, 10, 1)), today)).toBe(dayKey(today));
+    // January's key "2026-0-…" never matches November's "2026-10-…".
+    expect(monthViewDay(new Date(2026, 0, 1), dayKey(new Date(2026, 10, 5)), today)).toBe(
+      dayKey(new Date(2026, 0, 1)),
+    );
+  });
+
+  it('uses the real today when none is given', () => {
+    expect(monthViewDay(new Date())).toBe(dayKey(new Date()));
+  });
+});
+
+describe('dayFromKey', () => {
+  it('reads a dayKey back as that day, at midnight', () => {
+    const day = new Date(2026, 0, 31);
+    expect(dayFromKey(dayKey(day))).toEqual(day);
+    expect(dayFromKey(dayKey(new Date(2026, 11, 4, 15)))).toEqual(new Date(2026, 11, 4));
   });
 });
