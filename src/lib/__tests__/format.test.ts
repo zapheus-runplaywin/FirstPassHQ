@@ -1,6 +1,11 @@
 import type { CalendarEvent } from '@/lib/calendar';
 import {
   addDays,
+  coversDay,
+  dayFromKey,
+  dayOfEvent,
+  eventDates,
+  eventsByDay,
   dayKey,
   formatDateTime,
   formatDay,
@@ -12,6 +17,7 @@ import {
   groupByDay,
   isToday,
   monthKey,
+  monthViewDay,
   startOfDay,
   startOfWeek,
 } from '@/lib/format';
@@ -171,5 +177,105 @@ describe('formatDateTime', () => {
   it('gives the long date and the time', () => {
     const date = new Date(2026, 9, 11, 15, 5);
     expect(formatDateTime(date)).toBe(`${long.format(date)}, ${time.format(date)}`);
+  });
+});
+
+describe('monthViewDay', () => {
+  const today = new Date(2026, 9, 18, 12);
+
+  it('chooses today in this month', () => {
+    expect(monthViewDay(new Date(2026, 9, 3), null, today)).toBe(dayKey(today));
+  });
+
+  it('chooses the 1st of any other month, before or after', () => {
+    expect(monthViewDay(new Date(2026, 8, 20), null, today)).toBe(dayKey(new Date(2026, 8, 1)));
+    expect(monthViewDay(new Date(2027, 0, 9), undefined, today)).toBe(dayKey(new Date(2027, 0, 1)));
+  });
+
+  it('keeps a day already chosen when it is in the month, and only then', () => {
+    const tuesday = dayKey(new Date(2026, 9, 20));
+    expect(monthViewDay(new Date(2026, 9, 1), tuesday, today)).toBe(tuesday);
+    // 1 November is not in October, though its key starts the same way.
+    expect(monthViewDay(new Date(2026, 9, 1), dayKey(new Date(2026, 10, 1)), today)).toBe(dayKey(today));
+    // January's key "2026-0-…" never matches November's "2026-10-…".
+    expect(monthViewDay(new Date(2026, 0, 1), dayKey(new Date(2026, 10, 5)), today)).toBe(
+      dayKey(new Date(2026, 0, 1)),
+    );
+  });
+
+  it('uses the real today when none is given', () => {
+    expect(monthViewDay(new Date())).toBe(dayKey(new Date()));
+  });
+});
+
+describe('dayFromKey', () => {
+  it('reads a dayKey back as that day, at midnight', () => {
+    const day = new Date(2026, 0, 31);
+    expect(dayFromKey(dayKey(day))).toEqual(day);
+    expect(dayFromKey(dayKey(new Date(2026, 11, 4, 15)))).toEqual(new Date(2026, 11, 4));
+  });
+});
+
+describe('events over several days', () => {
+  // An all-day event's end is the start of the day after it, as calendar files have it.
+  const trip = { start: new Date(2027, 1, 5), end: new Date(2027, 1, 8) };
+  const keys = (dates: Date[]) => dates.map(dayKey);
+
+  it('covers every day from the first to the last', () => {
+    expect(keys(eventDates(trip))).toEqual(keys([new Date(2027, 1, 5), new Date(2027, 1, 6), new Date(2027, 1, 7)]));
+    expect(coversDay(trip, dayKey(new Date(2027, 1, 6)))).toBe(true);
+    expect(coversDay(trip, dayKey(new Date(2027, 1, 8)))).toBe(false);
+    expect(coversDay(trip, dayKey(new Date(2027, 1, 4)))).toBe(false);
+  });
+
+  it('a one-day all-day event covers its day only', () => {
+    const day = { start: new Date(2026, 9, 20), end: new Date(2026, 9, 21) };
+    expect(keys(eventDates(day))).toEqual([dayKey(new Date(2026, 9, 20))]);
+    expect(dayOfEvent(day, new Date(2026, 9, 20))).toBeNull();
+  });
+
+  it('a timed event past midnight reaches the next day, one ending at midnight does not', () => {
+    const late = { start: new Date(2026, 9, 20, 22), end: new Date(2026, 9, 21, 1) };
+    expect(eventDates(late)).toHaveLength(2);
+    const toMidnight = { start: new Date(2026, 9, 20, 22), end: new Date(2026, 9, 21) };
+    expect(eventDates(toMidnight)).toHaveLength(1);
+    const noLength = { start: new Date(2026, 9, 20, 18), end: new Date(2026, 9, 20, 18) };
+    expect(eventDates(noLength)).toHaveLength(1);
+  });
+
+  it('crosses a month end', () => {
+    const camp = { start: new Date(2026, 9, 30), end: new Date(2026, 10, 3) };
+    expect(keys(eventDates(camp))).toEqual(
+      keys([new Date(2026, 9, 30), new Date(2026, 9, 31), new Date(2026, 10, 1), new Date(2026, 10, 2)]),
+    );
+  });
+
+  it('never runs past a year, whatever the end date says', () => {
+    expect(eventDates({ start: new Date(2026, 0, 1), end: new Date(2036, 0, 1) })).toHaveLength(366);
+  });
+
+  it('says which day it is', () => {
+    expect(dayOfEvent(trip, new Date(2027, 1, 5))).toBe('Day 1 of 3');
+    expect(dayOfEvent(trip, new Date(2027, 1, 7, 15))).toBe('Day 3 of 3');
+    expect(dayOfEvent(trip, new Date(2027, 1, 9))).toBeNull();
+  });
+
+  it('lays events out by day, each under every day it covers, from a day when given', () => {
+    const quiz = { start: new Date(2027, 1, 6, 19), end: new Date(2027, 1, 6, 21) };
+    const early = { start: new Date(2027, 1, 6, 7), end: new Date(2027, 1, 6, 8) };
+    const laid = eventsByDay([trip, early, quiz]);
+    expect(laid.map((e) => [e.key, e.event])).toEqual([
+      [dayKey(new Date(2027, 1, 5)), trip],
+      [dayKey(new Date(2027, 1, 6)), trip],
+      [dayKey(new Date(2027, 1, 6)), early],
+      [dayKey(new Date(2027, 1, 6)), quiz],
+      [dayKey(new Date(2027, 1, 7)), trip],
+    ]);
+    const fromSixth = eventsByDay([trip, quiz], new Date(2027, 1, 6, 12));
+    expect(fromSixth.map((e) => e.key)).toEqual([
+      dayKey(new Date(2027, 1, 6)),
+      dayKey(new Date(2027, 1, 6)),
+      dayKey(new Date(2027, 1, 7)),
+    ]);
   });
 });

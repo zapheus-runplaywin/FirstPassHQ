@@ -755,7 +755,7 @@ parts:
       When the club switches on Squad and team events, your coaches and managers add your squad''s or team''s training, games, meetings and social events in the app. They sit beside everything else in that squad''s or team''s colour, with its name under the time, and only the people in that squad or team, their parents and guardians, and admins see them.
   
   
-      List shows a week strip and the events after it. Month shows a grid with dots for events, coloured by calendar. Today, beside List and Month, takes you back to today from wherever you are. The chips filter which calendars show: All, Club (the calendars shared with everyone), and each of your squads and teams and every other calendar shared with you, by name. You can look back and ahead 12 months.
+      List shows a week strip and the events after it. Month shows a grid with dots for events, coloured by calendar, and under it only the chosen day''s events: today to start with, or any day you tap. An event over several days, such as a trip, shows on every day it covers, with Day 2 of 3 and so on beside its time. Today, beside List and Month, takes you back to today from wherever you are. The chips filter which calendars show: All, Club (the calendars shared with everyone), and each of your squads and teams and every other calendar shared with you, by name. You can look back and ahead 12 months.
   
   
       Tap an event to see when and where it is, open the location in maps, or copy the address. An event a coach or manager added also shows any note they wrote and who added it.
@@ -773,7 +773,7 @@ parts:
       text: This week's strip and the events after it, filtered by the chips at the top.
     - img: calendar-month.png
       title: Month view
-      text: Dots under each day show its events, coloured by calendar.
+      text: Dots under each day show its events, coloured by calendar, with the chosen day's events below.
     - img: calendar-fixtures.png
       title: Matches from PlayHQ
       text: Fixtures sit beside training and club events, each with its venue and court.

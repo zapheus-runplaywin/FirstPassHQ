@@ -46,7 +46,12 @@ const mixed = [
   vevent('m5', 29, 17, 120, 'Selection trial', 'UWA Sports Park'),
 ];
 
-export const ics = (url) => wrap(url.includes('mixed') ? mixed : club);
+// An all-day trip over three days (the end is the day after), for events over several days.
+const dateOnly = (dayOffset) => stamp(dayOffset, 0).slice(0, 8);
+const trip = ['BEGIN:VEVENT', 'UID:trip', `DTSTART;VALUE=DATE:${dateOnly(6)}`, `DTEND;VALUE=DATE:${dateOnly(9)}`,
+  'SUMMARY:Country trip', 'LOCATION:Albany', 'END:VEVENT'].join('\r\n');
+
+export const ics = (url) => wrap(url.includes('mixed') ? mixed : [...club, trip]);
 
 export function handle({ path }) {
   const table = path.replace('/rest/v1/', '');
