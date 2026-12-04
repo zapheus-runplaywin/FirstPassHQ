@@ -4,23 +4,23 @@
 
 ## Intent
 
-Members are told on their phone about what needs them: their to-dos, new messages and chat posts, a shared session plan, a join request for admins. Notifications show on a locked phone and their text leaves the club's database, so they never carry anything private: no message words, injury details, check-in notes or reviewers' notes. And they respect people's nights: nothing between 8 pm and 7 am in the club's time zone. Push notifications are sent through Expo's push service from the club's database (pg_cron and pg_net), with no server of our own.
+Members are told on their phone about what needs them: their to-dos, new messages and chat posts, a shared session plan, changes to upcoming events they see, a join request for admins. Notifications show on a locked phone and their text leaves the club's database, so they never carry anything private: no message words, injury details, check-in notes or reviewers' notes. And they respect people's nights: nothing between 8 pm and 7 am in the club's time zone. Push notifications are sent through Expo's push service from the club's database (pg_cron and pg_net), with no server of our own.
 
 ## Rules
 
 ### PUSH-1 Quiet hours, 8 pm to 7 am club time
-Nothing is sent between 8 pm and 7 am in the club's time zone (CLUB-6). To-dos still there at 7 am go out then, in one notification; a session plan shared in the quiet hours is held until 7 am, and nobody it's no longer shared with by then is told; a message waits for 7 am. The quiet hours are worked out in one place.
-- Decided: Matt, 12 November 2026 (#84); session plans 20 November 2026 (#260); messages 30 November (#342)
-- Code: `db:push_quiet_hours`, `db:send_todo_pushes`, `db:send_held_session_plan_pushes`, `db:send_message_pushes`
-- Tests: `supabase/tests/session-plan-quiet-hours.sql::a Sydney club: 6:30 pm in Perth is 8:30 pm there, quiet`, `supabase/tests/session-plan-quiet-hours.sql::the to-do job sends nothing at 9 pm`, `supabase/tests/session-plan-quiet-hours.sql::nothing is sent or forgotten until the quiet hours end`, `supabase/tests/message-push-notifications.sql::at 9 pm nothing is sent`
+Nothing is sent between 8 pm and 7 am in the club's time zone (CLUB-6). To-dos still there at 7 am go out then, in one notification; a session plan shared in the quiet hours is held until 7 am, and nobody it's no longer shared with by then is told; a message waits for 7 am; event changes wait for 7 am. The quiet hours are worked out in one place.
+- Decided: Matt, 12 November 2026 (#84); session plans 20 November 2026 (#260); messages 30 November (#342); event changes 4 December 2026
+- Code: `db:push_quiet_hours`, `db:send_todo_pushes`, `db:send_held_session_plan_pushes`, `db:send_message_pushes`, `db:send_event_change_pushes`
+- Tests: `supabase/tests/session-plan-quiet-hours.sql::a Sydney club: 6:30 pm in Perth is 8:30 pm there, quiet`, `supabase/tests/session-plan-quiet-hours.sql::the to-do job sends nothing at 9 pm`, `supabase/tests/session-plan-quiet-hours.sql::nothing is sent or forgotten until the quiet hours end`, `supabase/tests/message-push-notifications.sql::at 9 pm nothing is sent`, `supabase/tests/event-change-pushes.sql::it waits for 7 am`
 - Guide: [To-do notifications](../user-guide.md#to-do-notifications)
 - Manual: `todo-notifications`
 
 ### PUSH-2 A notification never carries private words
-Notifications never include a message's words, injury details, check-in notes or reviewers' notes: only who a message is from, the group, and for a parent the child it was sent to. A tapped notification opens the right thing in the right club (every push carries the club's code).
-- Decided: Matt, 12 November 2026 (#84); messages 30 November 2026 (#342)
-- Code: `db:send_message_pushes`, `db:member_todos`, `src/lib/push.ts`
-- Tests: `supabase/tests/message-push-notifications.sql::no notification has the message`, `supabase/tests/message-push-notifications.sql::it opens the message, in the club it came from`, `supabase/tests/todo-push-notifications.sql::the check-in note never goes in a notification`, `supabase/tests/todo-push-notifications.sql::the token carries the club`
+Notifications never include a message's words, injury details, check-in notes or reviewers' notes, or an event's name or note: only who a message is from, the group, and for a parent the child it was sent to; for an event, its kind, squad, team or calendar, and day and time. A tapped notification opens the right thing in the right club (every push carries the club's code).
+- Decided: Matt, 12 November 2026 (#84); messages 30 November 2026 (#342); events 4 December 2026
+- Code: `db:send_message_pushes`, `db:member_todos`, `db:send_event_change_pushes`, `src/lib/push.ts`
+- Tests: `supabase/tests/event-change-pushes.sql::no notification has an event''s name or note`, `supabase/tests/event-change-pushes.sql::it opens in the club it came from, on the calendar channel`, `supabase/tests/message-push-notifications.sql::no notification has the message`, `supabase/tests/message-push-notifications.sql::it opens the message, in the club it came from`, `supabase/tests/todo-push-notifications.sql::the check-in note never goes in a notification`, `supabase/tests/todo-push-notifications.sql::the token carries the club`
 - Guide: [Message and chat group notifications](../user-guide.md#message-and-chat-group-notifications)
 - Manual: `message-notifications`
 
@@ -41,10 +41,10 @@ One notification per member for what's new: their messages, a parent's copies of
 - Manual: `message-notifications`
 
 ### PUSH-5 Members choose what they're told
-In Your details members turn to-do, message and chat group notifications on or off separately (all on until changed). Guests and temporary helpers have no Messages switch. A member who turned everything off, someone signed out, or a member waiting for approval doesn't register a phone. One phone's token belongs to one member at a time; signing out releases it.
-- Decided: Matt, 12 November 2026 (#84); per kind 30 November (#342); guests and helpers 1 December (#359); tokens #101
-- Code: `db:set_todo_notifications`, `db:set_message_notifications`, `db:my_push_settings`, `db:register_push_device`, `db:unregister_push_token`, `src/lib/push.ts`
-- Tests: `supabase/tests/message-push-notifications.sql::all three on until changed`, `supabase/tests/message-push-notifications.sql::only messages are off`, `supabase/tests/security-follow-ups.sql::another member cannot take it`, `supabase/tests/security-follow-ups.sql::signing out releases it`, `src/lib/__tests__/push.test.tsx::nobody signed out or waiting for approval registers`, `src/lib/__tests__/push.test.tsx::a member who turned every kind of notification off doesn’t register`
+In Your details members turn to-do, message, chat group and event change notifications on or off separately (all on until changed; Event changes shows while the Calendar is on). Guests and temporary helpers have no Messages switch. A member who turned everything off, someone signed out, or a member waiting for approval doesn't register a phone. One phone's token belongs to one member at a time; signing out releases it.
+- Decided: Matt, 12 November 2026 (#84); per kind 30 November (#342); guests and helpers 1 December (#359); event changes 4 December 2026; tokens #101
+- Code: `db:set_todo_notifications`, `db:set_message_notifications`, `db:set_event_notifications`, `db:my_event_notifications`, `db:my_push_settings`, `db:register_push_device`, `db:unregister_push_token`, `src/lib/push.ts`, `src/app/my-details.tsx`
+- Tests: `supabase/tests/event-change-pushes.sql::not to Kai, who turned it off`, `src/lib/__tests__/push.test.tsx::event changes only`, `src/__tests__/account-screens.test.tsx::saves the Event changes switch on its own`, `supabase/tests/message-push-notifications.sql::all three on until changed`, `supabase/tests/message-push-notifications.sql::only messages are off`, `supabase/tests/security-follow-ups.sql::another member cannot take it`, `supabase/tests/security-follow-ups.sql::signing out releases it`, `src/lib/__tests__/push.test.tsx::nobody signed out or waiting for approval registers`, `src/lib/__tests__/push.test.tsx::a member who turned every kind of notification off doesn’t register`
 - Guide: [Message and chat group notifications](../user-guide.md#message-and-chat-group-notifications)
 - Manual: `message-notifications`
 
@@ -62,3 +62,11 @@ Push uses an Apple push key and Android's Firebase settings (`docs/push-notifica
 - Code: `docs/push-notifications.md`
 - Tests: `src/lib/__tests__/push.test.tsx::makes a Messages channel on Android`
 - Manual: `message-notifications`
+
+### PUSH-8 Event changes: one notification, 15 minutes after the last change
+When an upcoming squad, team or in-app calendar event is cancelled, put back on, removed, or moves to another day, time or place, the people who see it in the app are told: the squad's or team's members and its athletes' verified parents (coaches and managers only, for a "coaches and managers only" event), or the calendar's audience. Nothing is sent until 15 minutes pass with no more changes to that squad, team or calendar, or an hour after its first change; then each member gets one notification for everything ready. Cancelled and put back on within the wait sends nothing. A new name, kind or note, a new event, a suggestion, an accepted suggestion and an event that has started send nothing, and neither does an event that has started by the time it would go. The person who made the change isn't told, nor is an admin who sees the event only because they're an admin. Anything not sent within 13 hours is dropped.
+- Decided: Matt, 4 December 2026 ("make sure there is not too many alerts. A push per change is okay, but maybe delay it by 15 mins just in case there are more changes and group if there have been more than one event changed rather than one per change")
+- Code: `db:note_team_event_change`, `db:note_hq_event_change`, `db:event_change_push_allowed`, `db:event_push_when`, `db:send_event_change_pushes`
+- Tests: `supabase/tests/event-change-pushes.sql::5 minutes on, nothing is sent`, `supabase/tests/event-change-pushes.sql::to the squad''s members and Jordan''s parents: not the head coach who cancelled it, the lapsed coach, the admins, the committee or another squad`, `supabase/tests/event-change-pushes.sql::nothing is sent`, `supabase/tests/event-change-pushes.sql::one notification each, saying it all`, `supabase/tests/event-change-pushes.sql::an hour after the first change it goes anyway`, `supabase/tests/event-change-pushes.sql::to the other coach and the manager only`, `supabase/tests/event-change-pushes.sql::14 hours on, it''s too old to send`, `supabase/tests/event-change-pushes.sql::a new name or note notes nothing`, `supabase/tests/event-change-pushes.sql::a suggestion is nobody else''s news`, `supabase/tests/event-change-pushes.sql::to everyone the club calendar is shown to, but the admin who cancelled it`
+- Guide: [Event change notifications](../user-guide.md#event-change-notifications)
+- Manual: `event-notifications`

@@ -899,7 +899,7 @@ Titles come from what admins and coaches set, so there's nothing to fill in.
 
 <img src="user-guide/today-titles.png" width="210" alt="Today for a statistician with Child Safety Officer and WWC Registration Officer under their role, and the Safeguarding panel at the top">
 
-<img src="user-guide/your-details.png" width="210" alt="Your details: preferred name, title and the notification switches">
+<img src="user-guide/your-details.png" width="210" alt="Your details: the title and the notification switches for to-dos, messages and event changes">
 <img src="user-guide/your-details-coach.png" width="210" alt="Your details for a coach: the title the app sets from their teams">
 
 ### To-do notifications
@@ -954,6 +954,30 @@ In **Your details**, **Messages** and **Chat group posts** turn each kind off on
 separately from to-dos. **Chat group posts** shows only while your club uses chat groups. Guests
 and temporary helpers get no messages or chat group posts, so they have only **To-do
 notifications**.
+
+### Event change notifications
+
+On an installed app, your phone gets a notification when an upcoming event you can see on the
+[Calendar](#calendar) is cancelled, put back on, taken off the calendar, or moves to another day,
+time or place. That covers your squad's and team's events and the calendars kept in the app that
+you're shown. Tap it to open the event, or the Calendar when several changed.
+
+- It waits 15 minutes after the last change, in case more are on the way, then sends one
+  notification for them all, such as "Sample Squad: 4 events changed. From Tue 9 Dec at 6:00 pm:
+  1 cancelled and 3 with a new day, time or place." A run of changes is never held back more than
+  an hour.
+- One event says what happened to it, such as "Sample Squad: training cancelled. Tue 9 Dec at
+  6:00 pm is off." It names the kind of event (training, game, meeting, social event) and never the
+  event's name or note, because notifications can show on a locked phone.
+- Something cancelled and put straight back on within the 15 minutes sends nothing. Nor does a new
+  name or note, a new event, or a change to one that has already started.
+- You aren't told about your own changes. Admins aren't told about every squad's events just
+  because they can see them, only about the ones they'd see anyway as a member.
+- The same quiet hours apply: nothing between 8 pm and 7 am club time. Changes made then arrive at
+  7 am, leaving out any event that has started by then.
+
+In **Your details**, **Event changes** turns these off on their own. It shows while your club uses
+the Calendar.
 
 ### Messages
 
@@ -3230,9 +3254,11 @@ to the calendar. Managers do the same, and admins can for any squad or team.
 4. Pick the **Day** from the week strip, using the arrows for other weeks. A dot under a day means
    the squad or team already has something on, and **Already on that day** names it, so you don't
    book two things at once.
-5. Type when it **Starts** in the empty box, like 6pm or 18:00, then tap **1 hour**, **1½ hours** or **2 hours**,
-   or type when it **Finishes**. For a carnival or a trip switch on **All day** and say how many
-   days (up to 14).
+5. Tap **Starts** and choose the time with your phone's own time picker: the clock on Android, or
+   the wheels under the times on an iPhone (tap **Done** when it's right). Then tap **1 hour**,
+   **1½ hours** or **2 hours**, or tap **Finishes** and choose it the same way. Both start empty. In
+   a web browser you type the times instead, like 6pm or 18:00. For a carnival or a trip switch on
+   **All day** and say how many days (up to 14).
 6. Type **Where**, or tap one of the places your squad or team has used before.
 7. For something that happens every week, choose **Every week** and how many weeks (8 to start
    with, up to 52). The form says the date of the last one, and the button says how many events it
@@ -3241,8 +3267,8 @@ to the calendar. Managers do the same, and admins can for any squad or team.
    an event to **Coaches and managers only**, or to add a note such as what to bring.
 
 Events can be up to 12 months back or ahead. Members see a new event the next time their calendar
-loads; the app doesn't send a message about it, so for a late change send a message too (see
-[Sending messages](#sending-messages)).
+loads; the app doesn't send a notification about a new one. A cancelled, moved or removed one does
+send a notification, as below.
 
 To change or call off an event, open it from the calendar:
 
@@ -3267,6 +3293,12 @@ events**.
 - A new last week changes this and following events, or all of them, so **This event** isn't
   offered then. Weeks after the new last one are removed, and new weeks are added like the one
   you opened.
+
+When you cancel an upcoming event, put it back on, remove it, or move it to another day, time or
+place, the people who see it get one notification about it 15 minutes after your last change (see
+[Event change notifications](#event-change-notifications)). Fix a slip straight away and nobody is
+told: cancelled and put back on within the 15 minutes sends nothing. A new name or note sends
+nothing either.
 
 #### Copying or moving an event to another calendar
 

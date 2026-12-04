@@ -6,6 +6,7 @@ import { FormSection } from '@/components/form-section';
 import { Screen } from '@/components/screen';
 import { SettingSwitch } from '@/components/setting-switch';
 import { ThemedText } from '@/components/themed-text';
+import { hasTimePicker, TimeField, TimeWheels } from '@/components/time-field';
 import { Button, Card, ChipGroup, ErrorText, TextField } from '@/components/ui';
 import { WeekStrip } from '@/components/week-strip';
 import { Spacing } from '@/constants/theme';
@@ -55,6 +56,9 @@ const LENGTHS = [
   { minutes: 90, label: '1½ hours' },
   { minutes: 120, label: '2 hours' },
 ];
+
+/** Where the time picker starts while Starts is blank: a usual training time. */
+const DEFAULT_START = '18:00';
 
 /** How long a weekly event usually runs for, offered as one-tap choices. */
 const DEFAULT_REPEAT_WEEKS = 8;
@@ -241,6 +245,8 @@ function EventFormScreen({
   const [endChange, setEndChange] = useState(0);
   const lastWeek = Math.max(0, weeksLater + endChange);
   const [choosing, setChoosing] = useState(false);
+  /** iPhone: the time field whose wheels are showing. */
+  const [picking, setPicking] = useState<'start' | 'end' | null>(null);
   const endMoved = lastWeek !== weeksLater;
 
   const set = (changes: Partial<EventForm>) => setForm((current) => ({ ...current, ...changes }));
@@ -279,6 +285,8 @@ function EventFormScreen({
   const sameHome = (e: CalendarEvent) =>
     form.calendarId ? e.calendarId === form.calendarId : !!form.teamId && !!e.teamIds?.includes(form.teamId);
   const start = form.startText.trim() ? parseTime(form.startText) : null;
+  // Where the picker starts while Finishes is blank: an hour after the start.
+  const finishFrom = (start && timeAfter(start, 60)) || '19:00';
   const places = useMemo(
     () =>
       placeSuggestions(events, form.teamId, 3, form.calendarId ?? null).filter(
@@ -442,28 +450,44 @@ function EventFormScreen({
         <View style={styles.block}>
           <View style={styles.times}>
             <View style={styles.flex}>
-              <TextField
+              <TimeField
                 label="Starts"
                 value={form.startText}
-                autoCapitalize="none"
-                onChangeText={(startText) => {
+                startAt={DEFAULT_START}
+                open={picking === 'start'}
+                onToggle={() => setPicking((p) => (p === 'start' ? null : 'start'))}
+                onChange={(startText) => {
                   setTyped((t) => ({ ...t, times: true }));
                   set({ startText });
                 }}
               />
             </View>
             <View style={styles.flex}>
-              <TextField
+              <TimeField
                 label="Finishes"
                 value={form.endText}
-                autoCapitalize="none"
-                onChangeText={(endText) => {
+                startAt={finishFrom}
+                open={picking === 'end'}
+                onToggle={() => setPicking((p) => (p === 'end' ? null : 'end'))}
+                onChange={(endText) => {
                   setTyped((t) => ({ ...t, times: true }));
                   set({ endText });
                 }}
               />
             </View>
           </View>
+          {picking ? (
+            <TimeWheels
+              label={picking === 'start' ? 'Starts' : 'Finishes'}
+              value={picking === 'start' ? form.startText : form.endText}
+              startAt={picking === 'start' ? DEFAULT_START : finishFrom}
+              onChange={(text) => {
+                setTyped((t) => ({ ...t, times: true }));
+                set(picking === 'start' ? { startText: text } : { endText: text });
+              }}
+              onDone={() => setPicking(null)}
+            />
+          ) : null}
           {start ? (
             <ChipGroup
               options={LENGTHS.filter((l) => timeAfter(start, l.minutes)).map((l) => ({
@@ -480,7 +504,7 @@ function EventFormScreen({
             />
           ) : (
             <ThemedText type="small" themeColor="textSecondary">
-              Write a time like 6pm or 18:00.
+              {hasTimePicker() ? 'Tap Starts to choose a time.' : 'Write a time like 6pm or 18:00.'}
             </ThemedText>
           )}
         </View>

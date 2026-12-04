@@ -438,6 +438,23 @@ parts:
     - You're never told about your own messages.
     - A member under 18 gets their squad's and team's group posts, and the notifications for them, only once a verified parent or guardian is linked.
     cards: []
+  - id: event-notifications
+    title: Event change notifications
+    summary: One notification, 15 minutes after the last change, when upcoming events you see are cancelled, put back on, removed or moved.
+    who:
+    - Everyone
+    switch: Part of the Calendar. On by default for each member; turn it off in Your details.
+    body: |
+      On an installed app, your phone gets a notification when an upcoming event you can see on the Calendar is cancelled, put back on, taken off the calendar, or moves to another day, time or place: your squad's and team's events and the calendars kept in the app that you're shown. Tap it to open the event, or the Calendar when several changed.
+
+      It waits 15 minutes after the last change, in case more are on the way, then sends one notification for them all, saying how many were cancelled or moved. A run of changes is never held back more than an hour. It names the kind of event and the day and time, never the event's name or note.
+
+      In Your details, Event changes turns these off on their own.
+    points:
+    - Something cancelled and put straight back on within the 15 minutes sends nothing, nor does a new name or note, a new event, or a change to an event that has started.
+    - You aren't told about your own changes. Admins aren't told about every squad's events just because they can see them.
+    - Nothing between 8 pm and 7 am club time; changes made then arrive at 7 am.
+    cards: []
   - id: preferred-name
     title: Preferred name and title
     summary: Members choose what the app calls them, and committee members can show their position.
@@ -1593,7 +1610,7 @@ parts:
     body: 'In the Calendar tab tap Add an event. The day you were looking at is already chosen, and so is the squad or team if you were filtering by one. Choose What it is (Training, Game, Meeting, Social or Other); the name starts as that word and you can change it. The form fills in the time, length and place from that squad''s or team''s last event of the same kind, and says so, so most weeks you only check it and tap Add to the calendar.
   
   
-      Pick the Day from the week strip. A dot under a day means the squad or team already has something on, and Already on that day names it. Type when it Starts in the empty box, then tap 1 hour, 1½ hours or 2 hours, or type when it Finishes. For a carnival or a trip, switch on All day and say how many days, up to 14. Type Where, or tap a place the squad or team has used before. For something that happens every week, choose Every week and how many weeks (8 to start with, up to 52): the form says the date of the last one and the button says how many events it adds.
+      Pick the Day from the week strip. A dot under a day means the squad or team already has something on, and Already on that day names it. Tap Starts and choose the time with your phone''s own time picker (the clock on Android, the wheels on an iPhone), then tap 1 hour, 1½ hours or 2 hours, or choose when it Finishes the same way. Both start empty; in a web browser you type them. For a carnival or a trip, switch on All day and say how many days, up to 14. Type Where, or tap a place the squad or team has used before. For something that happens every week, choose Every week and how many weeks (8 to start with, up to 52): the form says the date of the last one and the button says how many events it adds.
   
   
       Who sees it, and a note is folded away because most events don''t need it. Open it to keep an event to Coaches and managers only, such as a selection meeting, or to add a note such as what to bring.

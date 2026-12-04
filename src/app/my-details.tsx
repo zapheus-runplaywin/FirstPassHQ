@@ -14,6 +14,7 @@ import { useClub } from '@/lib/club';
 import { useGetsMessages } from '@/lib/messages';
 import {
   openNotificationSettings,
+  useEventNotifications,
   useMessageNotifications,
   useTodoNotifications,
   type MessageNotificationKind,
@@ -130,18 +131,20 @@ export default function MyDetailsScreen() {
 
 /**
  * The notification switches: to-dos, messages and, while the club uses them,
- * chat group posts. Each saves as soon as it's changed. Guests and temporary
+ * chat group posts and event changes. Each saves as soon as it's changed. Guests and temporary
  * helpers get no messages or chat group posts, so they see only to-dos (Matt,
  * 1 December 2026).
  */
 function Notifications() {
   const { on, permission, save } = useTodoNotifications();
   const messages = useMessageNotifications();
+  const events = useEventNotifications();
   const club = useClub();
   const getsMessages = useGetsMessages();
   const features = {
     messages: getsMessages && club.features.messages,
     chatGroups: getsMessages && club.features.chatGroups,
+    calendar: club.features.calendar,
   };
   const [error, setError] = useState<string | null>(null);
 
@@ -158,7 +161,8 @@ function Notifications() {
   const anyOn =
     (on ?? true) ||
     (features.messages && (messages.settings?.messages ?? true)) ||
-    (features.chatGroups && (messages.settings?.chat ?? true));
+    (features.chatGroups && (messages.settings?.chat ?? true)) ||
+    (features.calendar && (events.on ?? true));
 
   return (
     <View style={styles.section}>
@@ -183,6 +187,14 @@ function Notifications() {
           detail="When someone posts in one of your chat groups. Groups you hide stay quiet."
           value={messages.settings?.chat ?? null}
           onChange={changeMessages('chat')}
+        />
+      ) : null}
+      {features.calendar ? (
+        <NotificationSwitch
+          title="Event changes"
+          detail="When an upcoming event you see is cancelled, put back on, removed, or moves to another day, time or place. Several changes come as one, 15 minutes after the last."
+          value={events.on}
+          onChange={(next) => change(events.save(next))}
         />
       ) : null}
       <ThemedText type="small" themeColor="textSecondary">

@@ -65,6 +65,14 @@ A weekly event added in the app (a squad's or team's, or one on a calendar kept 
 - Guide: [Adding events for your squad or team](../user-guide.md#adding-events-for-your-squad-or-team)
 - Manual: `team-events`, `calendar-events-admin`
 
+### CAL-8 Times are chosen with the phone's own time picker
+An event's Starts and Finishes start empty, with no example time, and are chosen with the phone's own time picker: Android's clock dialog, or iPhone wheels (5-minute steps) under the times with Done, one field at a time. A blank Starts opens on 6:00 pm and a blank Finishes an hour after the start. The 1 hour, 1½ hours and 2 hours buttons stay. In a web browser, which has no picker, the times are typed as before.
+- Decided: Matt, 4 December 2026 (blank fields: "give the event times a blank field instead of having an example as it is confusing"; chose "Phone's own time picker"; "I like the suggested lengths when inputting the start time. That's a time saver")
+- Code: `src/components/time-field.tsx`, `src/app/event/edit.tsx`
+- Tests: `src/__tests__/team-events-screens.test.tsx::starts blank, with no example time`, `src/__tests__/team-events-screens.test.tsx::on an iPhone, tapping Starts shows the wheels on 6:00 pm and takes that time`, `src/__tests__/team-events-screens.test.tsx::on Android, tapping a field opens the clock dialog and takes what’s chosen`, `src/__tests__/team-events-screens.test.tsx::the length buttons still set the finish`, `src/__tests__/team-events-screens.test.tsx::on the web, the times are typed, and a time it can’t read is refused`
+- Guide: [Adding events for your squad or team](../user-guide.md#adding-events-for-your-squad-or-team)
+- Manual: `team-events`
+
 ### CAL-9 Copy or move an event or series to another calendar
 An event made in the app can be copied or moved to a squad, team or calendar kept in the app, for this event, this and following events or all events. A move needs the right to change the event where it is and takes only weeks that haven't started (an event that has started can only be copied); a copy needs only to see the event, can include weeks gone and leaves out cancelled weeks apart from the one opened. The destination must be a squad or team the member may change, or a calendar kept in the app: admins add to it, coaches, managers and committee members who may suggest copy there as a suggestion and can't move there. A calendar linked from Microsoft 365 and PlayHQ fixtures are never destinations (one home each); an Outlook event is copied by opening the add form filled in from it. Several weeks stay one series; "coaches and managers only" carries over between squads and teams and is dropped on a club calendar.
 - Decided: Matt, 4 December 2026 ("Add the ability to copy/move and event or series to another calendar"); the rules above were recommended to him the same day

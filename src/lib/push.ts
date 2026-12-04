@@ -14,6 +14,7 @@ import { supabase } from '@/lib/supabase';
 const TODOS_CHANNEL = 'todos';
 const JOIN_REQUESTS_CHANNEL = 'join-requests';
 const MESSAGES_CHANNEL = 'messages';
+const CALENDAR_CHANNEL = 'calendar';
 
 /** The member's three notification switches, as `my_notification_settings` returns them. */
 export type NotificationSettings = { todos: boolean; messages: boolean; chat: boolean };
@@ -39,7 +40,7 @@ const handled = new Set<string>();
 
 /**
  * Registers this phone for notifications while an approved member is signed
- * in who hasn't turned every kind off (to-dos, messages, chat group posts), and opens the right club and screen
+ * in who hasn't turned every kind off (to-dos, messages, chat group posts, event changes), and opens the right club and screen
  * when one is tapped. Screens open once the app has loaded (`ready`).
  */
 export function usePushNotifications(ready: boolean) {
@@ -51,10 +52,13 @@ export function usePushNotifications(ready: boolean) {
   useEffect(() => {
     if (!approved || !canGetPush) return;
     (async () => {
-      const { data } = await supabase
-        .rpc('my_notification_settings')
-        .maybeSingle<NotificationSettings>();
-      if (data && !data.todos && !data.messages && !data.chat) return;
+      const [{ data }, { data: events }] = await Promise.all([
+        supabase.rpc('my_notification_settings').maybeSingle<NotificationSettings>(),
+        supabase.rpc('my_event_notifications'),
+      ]);
+      // An app talking to a database without event notifications yet gets an
+      // error here: count them as on.
+      if (data && !data.todos && !data.messages && !data.chat && events === false) return;
       await registerForPush(clubCode);
     })().catch((error) => console.warn('Push registration failed', error));
   }, [approved, clubCode]);
@@ -176,6 +180,34 @@ export function useMessageNotifications() {
   return { settings, save };
 }
 
+/**
+ * The member's event change notification switch, saved with their club: one
+ * notification 15 minutes after an upcoming event they see is cancelled, put
+ * back on, removed, or moves. On until changed.
+ */
+export function useEventNotifications() {
+  const { club } = useClubChoice();
+  const [on, setOn] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    supabase
+      .rpc('my_event_notifications')
+      .then(({ data }) => setOn(typeof data === 'boolean' ? data : true));
+  }, []);
+
+  const save = useCallback(
+    async (next: boolean) => {
+      const { error } = await supabase.rpc('set_event_notifications', { p_on: next });
+      if (error) throw error;
+      setOn(next);
+      if (next && canGetPush) await registerForPush(club?.code ?? null);
+    },
+    [club],
+  );
+
+  return { on, save };
+}
+
 /** Opens this app's page in the phone's settings, where notifications are allowed. */
 export function openNotificationSettings() {
   Linking.openSettings().catch(() => {});
@@ -203,6 +235,14 @@ async function registerForPush(clubCode: string | null): Promise<PushPermission>
     await Notifications.setNotificationChannelAsync(MESSAGES_CHANNEL, {
       name: 'Messages',
       description: 'New messages, and posts in your chat groups',
+      // SDK 58 builds this enum in a way eslint-plugin-import can't read; it's exported.
+      // eslint-disable-next-line import/namespace
+      importance: Notifications.AndroidImportance.HIGH,
+      lightColor: Colors.accent,
+    });
+    await Notifications.setNotificationChannelAsync(CALENDAR_CHANNEL, {
+      name: 'Calendar changes',
+      description: 'Events you see that are cancelled, put back on, removed or moved',
       // SDK 58 builds this enum in a way eslint-plugin-import can't read; it's exported.
       // eslint-disable-next-line import/namespace
       importance: Notifications.AndroidImportance.HIGH,
