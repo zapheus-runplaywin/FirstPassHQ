@@ -6,7 +6,7 @@ import { FormSection } from '@/components/form-section';
 import { Screen } from '@/components/screen';
 import { SettingSwitch } from '@/components/setting-switch';
 import { ThemedText } from '@/components/themed-text';
-import { Button, ChipGroup, ErrorText, TextField } from '@/components/ui';
+import { Button, Card, ChipGroup, ErrorText, TextField } from '@/components/ui';
 import { WeekStrip } from '@/components/week-strip';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -21,19 +21,24 @@ import { supabase } from '@/lib/supabase';
 import {
   eventGroups,
   eventKindLabels,
+  eventScopeLabels,
+  eventScopes,
   eventKindTitles,
   eventKinds,
   isEventKind,
   manageErrorMessage,
   MAX_EVENT_DAYS,
   MAX_REPEAT_WEEKS,
+  MAX_WEEKS_AFTER,
   placeSuggestions,
   repeatUntil,
   saveEventArgs,
   shiftDay,
   startedFrom,
   timeAfter,
+  weeksAfter,
   type EventForm,
+  type EventScope,
   type EventKind,
   type HqCalendarChoice,
 } from '@/lib/team-events';
@@ -205,8 +210,22 @@ function EventFormScreen({
   // have, picking a kind or a squad fills them in from last time.
   const [typed, setTyped] = useState({ title: editing, times: editing, place: editing });
   const [filledFrom, setFilledFrom] = useState<EventKind | null>(null);
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState<EventScope | 'save' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // A weekly event: how many weeks after this one it runs, and whether Save
+  // is asking which weeks the change reaches.
+  const seriesId = existing?.teamEvent?.seriesId ?? null;
+  const openedDay = existing?.teamEvent?.day ?? null;
+  // The events may still be loading when the form opens, so this follows them.
+  const weeksLater = useMemo(
+    () => (seriesId && openedDay ? weeksAfter(events, seriesId, openedDay) : 0),
+    [events, seriesId, openedDay],
+  );
+  // Weeks added to (or taken off) the end by the member.
+  const [endChange, setEndChange] = useState(0);
+  const lastWeek = Math.max(0, weeksLater + endChange);
+  const [choosing, setChoosing] = useState(false);
+  const endMoved = lastWeek !== weeksLater;
 
   const set = (changes: Partial<EventForm>) => setForm((current) => ({ ...current, ...changes }));
 
@@ -284,16 +303,26 @@ function EventFormScreen({
   const days = form.allDay && form.endDay ? daysBetween(form.day, form.endDay) + 1 : 1;
   const repeats = form.repeatWeeks > 1;
 
-  async function save() {
-    const result = saveEventArgs(form, existing?.teamEvent?.id ?? null);
+  async function save(scope?: EventScope) {
+    const result = saveEventArgs(
+      form,
+      existing?.teamEvent?.id ?? null,
+      scope ? { scope, repeatUntil: endMoved ? shiftDay(form.day, lastWeek * 7) : null } : undefined,
+    );
     if ('error' in result) {
       setError(result.error);
       return;
     }
-    setSaving(true);
+    // A weekly event asks which weeks first, as Google and Outlook calendars do.
+    if (seriesId && !scope) {
+      setError(null);
+      setChoosing(true);
+      return;
+    }
+    setSaving(scope ?? 'save');
     setError(null);
     const { error: saveError } = await supabase.rpc(result.rpc, result.args);
-    setSaving(false);
+    setSaving(null);
     if (saveError) {
       setError(manageErrorMessage(saveError.message));
       return;
@@ -400,7 +429,6 @@ function EventFormScreen({
               <TextField
                 label="Starts"
                 value={form.startText}
-                placeholder="6:00 pm"
                 autoCapitalize="none"
                 onChangeText={(startText) => {
                   setTyped((t) => ({ ...t, times: true }));
@@ -412,7 +440,6 @@ function EventFormScreen({
               <TextField
                 label="Finishes"
                 value={form.endText}
-                placeholder="7:30 pm"
                 autoCapitalize="none"
                 onChangeText={(endText) => {
                   setTyped((t) => ({ ...t, times: true }));
@@ -475,10 +502,22 @@ function EventFormScreen({
       ) : null}
 
       {editing ? (
-        existing.teamEvent?.seriesId ? (
-          <ThemedText type="small" themeColor="textSecondary">
-            This changes this one only. The other weeks stay as they are.
-          </ThemedText>
+        seriesId ? (
+          <View style={styles.block}>
+            <Stepper
+              label="Every week until"
+              value={formatDateString(shiftDay(form.day, lastWeek * 7))}
+              lessLabel="One week fewer"
+              moreLabel="One week more"
+              canLess={lastWeek > 0}
+              canMore={lastWeek < MAX_WEEKS_AFTER}
+              onLess={() => setEndChange((n) => n - 1)}
+              onMore={() => setEndChange((n) => n + 1)}
+            />
+            <ThemedText type="small" themeColor="textSecondary">
+              When you save, you choose this event, this and following events, or all events.
+            </ThemedText>
+          </View>
         ) : null
       ) : (
         <View style={styles.block}>
@@ -547,23 +586,48 @@ function EventFormScreen({
       </FormSection>
 
       {error ? <ErrorText>{error}</ErrorText> : null}
-      <Button
-        title={
-          accepting
-            ? 'Save and add to the calendar'
-            : editing
-              ? 'Save changes'
-              : suggesting
-                ? repeats
-                  ? `Send ${form.repeatWeeks} events to an admin`
-                  : 'Send to an admin'
-                : repeats
-                  ? `Add ${form.repeatWeeks} events`
-                  : 'Add to the calendar'
-        }
-        onPress={save}
-        busy={saving}
-      />
+      {choosing ? (
+        <Card style={styles.block} testID="event-scope">
+          <ThemedText type="smallBold">Change a repeating event</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {endMoved
+              ? 'A new last week changes this and following events, or all of them. Weeks that have already happened stay as they were.'
+              : 'Other weeks take only what you changed. Weeks that have already happened stay as they were.'}
+          </ThemedText>
+          {eventScopes
+            // A new last week isn't a change to one week.
+            .filter((scope) => !(endMoved && scope === 'one'))
+            .map((scope, i) => (
+              <Button
+                key={scope}
+                title={eventScopeLabels[scope]}
+                variant={i === 0 ? 'primary' : 'secondary'}
+                busy={saving === scope}
+                disabled={saving !== null}
+                onPress={() => save(scope)}
+              />
+            ))}
+          <Button title="Go back" variant="secondary" disabled={saving !== null} onPress={() => setChoosing(false)} />
+        </Card>
+      ) : (
+        <Button
+          title={
+            accepting
+              ? 'Save and add to the calendar'
+              : editing
+                ? 'Save changes'
+                : suggesting
+                  ? repeats
+                    ? `Send ${form.repeatWeeks} events to an admin`
+                    : 'Send to an admin'
+                  : repeats
+                    ? `Add ${form.repeatWeeks} events`
+                    : 'Add to the calendar'
+          }
+          onPress={() => save()}
+          busy={saving === 'save'}
+        />
+      )}
     </Screen>
   );
 }

@@ -9,7 +9,10 @@ import {
   eventKindLabels,
   eventKinds,
   eventKindTitles,
+  eventScopeLabels,
+  eventScopes,
   isEventKind,
+  MAX_WEEKS_AFTER,
   lastEventLike,
   manageErrorMessage,
   placeSuggestions,
@@ -18,6 +21,7 @@ import {
   shiftDay,
   startedFrom,
   teamEventId,
+  weeksAfter,
   timeAfter,
   toCalendarEvent,
   type EventForm,
@@ -285,6 +289,75 @@ describe('saveEventArgs', () => {
     expect(error(form({ allDay: true, endDay: '2026-11-30' }))).toBe('The last day must be on or after the first.');
     expect(error(form({ allDay: true, endDay: '2026-12-14' }))).toBeNull();
     expect(error(form({ allDay: true, endDay: '2026-12-15' }))).toBe('An event can run for up to 14 days.');
+  });
+});
+
+describe('weekly events: this event, this and following, or all events', () => {
+  const change = (f: EventForm, scope: 'one' | 'following' | 'all', repeatUntil: string | null = null) => {
+    const result = saveEventArgs(f, 'e1', { scope, repeatUntil });
+    if ('error' in result) throw new Error(result.error);
+    return result;
+  };
+
+  it('uses the words other calendars use, in their order', () => {
+    expect(eventScopes.map((s) => eventScopeLabels[s])).toEqual([
+      'This event',
+      'This and following events',
+      'All events',
+    ]);
+  });
+
+  it('sends a squad’s or team’s change with the weeks it reaches', () => {
+    const result = change(form({ staffOnly: true }), 'following');
+    expect(result.rpc).toBe('change_team_event');
+    expect(result.args).toEqual({
+      p_id: 'e1',
+      p_scope: 'following',
+      p_kind: 'training',
+      p_title: 'Training',
+      p_day: '2026-12-01',
+      p_end_day: null,
+      p_all_day: false,
+      p_start: '18:00',
+      p_end: '19:30',
+      p_location: 'Court 1',
+      p_note: null,
+      p_staff_only: true,
+      p_repeat_until: null,
+    });
+  });
+
+  it('sends a calendar kept in the app’s change without who sees it', () => {
+    const result = change(form({ teamId: null, calendarId: 'cal-1' }), 'all', '2027-01-05');
+    expect(result.rpc).toBe('change_hq_event');
+    expect(result.args).toMatchObject({ p_scope: 'all', p_repeat_until: '2027-01-05' });
+    expect(result.args).not.toHaveProperty('p_staff_only');
+    expect(result.args).not.toHaveProperty('p_calendar_id');
+  });
+
+  it('never sends a new last week with "this event"', () => {
+    expect(change(form(), 'one', '2027-01-05').args.p_repeat_until).toBeNull();
+  });
+
+  it('checks the form the same way', () => {
+    expect(saveEventArgs(form({ title: ' ' }), 'e1', { scope: 'all', repeatUntil: null })).toEqual({
+      error: 'Give the event a name.',
+    });
+  });
+
+  it('a new event ignores the weeks it reaches: it goes to save as before', () => {
+    expect(saveEventArgs(form(), null, { scope: 'all', repeatUntil: null })).toMatchObject({ rpc: 'save_team_event' });
+  });
+
+  it('counts the weeks after this one from the loaded events of the same series', () => {
+    const at = (day: string, seriesId: string | null) =>
+      ({ teamEvent: { day, seriesId } }) as unknown as CalendarEvent;
+    const events = [at('2026-12-01', 's1'), at('2026-12-08', 's1'), at('2026-12-22', 's1'), at('2027-03-01', 's2'), at('2027-03-01', null)];
+    expect(weeksAfter(events, 's1', '2026-12-01')).toBe(3);
+    expect(weeksAfter(events, 's1', '2026-12-08')).toBe(2);
+    expect(weeksAfter(events, 's1', '2026-12-22')).toBe(0);
+    expect(weeksAfter([], 's1', '2026-12-22')).toBe(0);
+    expect(MAX_WEEKS_AFTER).toBe(51);
   });
 });
 

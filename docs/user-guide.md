@@ -1230,6 +1230,8 @@ has lapsed or that is paused doesn't count, and nor does a post you can't act in
   month) to see the whole month. Days from the months either side are greyed out.
 - Switching from **Month** to **List** keeps the month you were looking at: the list starts at the
   1st of that month (or today, for this month).
+- **Today**, beside **List** and **Month**, takes you back to today from wherever you are: this
+  week in **List**, or this month in **Month**.
 - You can look back 12 months (to the start of that month) and ahead 12 months. The arrow fades
   out when you reach either end.
 - The chips (**All**, **Club**, and each of your squads and teams and every other calendar
@@ -3228,7 +3230,7 @@ to the calendar. Managers do the same, and admins can for any squad or team.
 4. Pick the **Day** from the week strip, using the arrows for other weeks. A dot under a day means
    the squad or team already has something on, and **Already on that day** names it, so you don't
    book two things at once.
-5. Type when it **Starts**, like 6pm or 18:00, then tap **1 hour**, **1½ hours** or **2 hours**,
+5. Type when it **Starts** in the empty box, like 6pm or 18:00, then tap **1 hour**, **1½ hours** or **2 hours**,
    or type when it **Finishes**. For a carnival or a trip switch on **All day** and say how many
    days (up to 14).
 6. Type **Where**, or tap one of the places your squad or team has used before.
@@ -3244,19 +3246,35 @@ loads; the app doesn't send a message about it, so for a late change send a mess
 
 To change or call off an event, open it from the calendar:
 
-- **Change** opens the same form. Changing one week of a weekly event changes that week only.
+- **Change** opens the same form. For a weekly event the form also shows **Every week until**, the
+  last week, with buttons to end it sooner or run it longer (up to a year).
 - **Cancel event** keeps it on the calendar, crossed out and marked **Cancelled** with your name,
-  so everyone can see it's off. For a weekly event you choose **Cancel this one** or **Cancel this
-  and later weeks**. **Put it back on** undoes it.
+  so everyone can see it's off. **Put it back on** undoes it.
 - **Added by mistake? Remove it** takes an event off the calendar altogether. You can only remove
   an event that hasn't started; one that has started stays, so cancel it instead.
+
+For a weekly event, saving a change, cancelling, putting it back on and removing all ask the same
+question as the calendar on your phone: **This event**, **This and following events** or **All
+events**.
+
+- Weeks that have already happened stay as they were, whichever you choose. Only the week you
+  opened changes, if it's one of them.
+- The other weeks take only what you changed. Say you moved one week to the gym on its own, then
+  change the start time for all events: the gym week keeps the gym and takes the new time. A
+  cancelled week stays cancelled.
+- Moving the day moves every week it reaches by the same number of days, such as Tuesday to
+  Thursday.
+- A new last week changes this and following events, or all of them, so **This event** isn't
+  offered then. Weeks after the new last one are removed, and new weeks are added like the one
+  you opened.
 
 You can't choose the colour: the app gives each squad and team one that no club calendar uses.
 
 <img src="user-guide/team-event-add.png" width="210" alt="Adding an event: what it is, the day on a week strip, the times with length buttons and the place, filled in from the team's last training">
 <img src="user-guide/team-event-weekly.png" width="210" alt="The same form set to every week for 8 weeks, with the date of the last one and an Add 8 events button">
 <img src="user-guide/team-event-coach.png" width="210" alt="An event as its coach sees it: Take attendance, Add a session plan, the note, then Change and Cancel event">
-<img src="user-guide/team-event-cancel.png" width="210" alt="Cancelling a weekly event: Cancel this one or Cancel this and later weeks">
+<img src="user-guide/team-event-cancel.png" width="210" alt="Cancelling a weekly event: This event, This and following events or All events">
+<img src="user-guide/team-event-change-weekly.png" width="210" alt="Saving a change to a weekly event: This event, This and following events or All events">
 
 ### Suggesting an event for a club calendar
 
@@ -3273,7 +3291,8 @@ a working bee. An admin checks it before it goes on the calendar.
 
 Until an admin answers, only you and admins see it. It shows in your own calendar, greyed and
 marked **Suggested**, and its page says **Suggested by you. Waiting for an admin**. While it
-waits you can **Change** it or **Take it back**.
+waits you can **Change** it or **Take it back**. For a weekly suggestion either one asks **This
+event**, **This and following events** or **All events**.
 
 - **If an admin adds it**, it goes on the calendar for everyone who sees that calendar, and its
   page says you suggested it. The admin may change it first. From then on only admins change or
@@ -4902,7 +4921,8 @@ then fill it in as for any event (see
 [Adding events for your squad or team](#adding-events-for-your-squad-or-team)). Everyone the
 calendar is shown to sees the event at once. On an event's page, **Change**, **Cancel event**
 (it stays, crossed out, and **Put it back on** undoes it) and **Added by mistake? Remove it** work
-as they do for a squad's or team's event. Only admins do any of this.
+as they do for a squad's or team's event, and a weekly event asks **This event**, **This and
+following events** or **All events** in the same way. Only admins do any of this.
 
 **Moving a linked calendar into the app.** On a linked calendar's card, **Move into the app**
 reads the link one last time and tells you how many events it found, and between which dates:
@@ -4912,6 +4932,10 @@ reading Outlook, so anything changed in Outlook afterwards won't show. The same 
 the same colour. This can't be undone, though the old link is kept on record, and the card says
 when it was moved in and by whom. **Keep it in Outlook** changes nothing. Until you tap it,
 nothing has moved. After moving, stop changing the Outlook calendar, or tell whoever keeps it.
+An event that repeats every week in Outlook stays together as a weekly event in the app, so **This
+and following events** and **All events** reach it. Other repeats, such as every second week or
+every month, come in as separate events. Calendars moved in before December 2026 came in as
+separate events.
 
 **Suggested events.** Each calendar kept in the app has a switch, **Coaches, managers and
 committee can suggest events**, on to start with. While it's on, those members who see the

@@ -323,14 +323,15 @@ describe('an event’s page', () => {
   it('cancels only after asking, and then loads the calendar again', async () => {
     await openEvent('coach', { rows: [row({ can_manage: true })] });
     await fireEvent.press(screen.getByText('Cancel event'));
-    expect(argsOf('cancel_team_event')).toHaveLength(0);
+    expect(argsOf('cancel_team_events')).toHaveLength(0);
     expect(screen.getByText(/It stays on the calendar, marked cancelled/)).toBeTruthy();
-    // A one-off event has no later weeks to offer.
-    expect(screen.queryByText('Cancel this and later weeks')).toBeNull();
+    // A one-off event has no other weeks to offer.
+    expect(screen.queryByText('This and following events')).toBeNull();
+    expect(screen.queryByText('All events')).toBeNull();
     clearCalls();
     await fireEvent.press(screen.getByText('Cancel this one'));
     await settle();
-    expect(argsOf('cancel_team_event')).toEqual([{ p_id: 'e1', p_following: false }]);
+    expect(argsOf('cancel_team_events')).toEqual([{ p_id: 'e1', p_scope: 'one' }]);
     expect(rpcNames()).toContain('team_events_between');
     expect(back).not.toHaveBeenCalled();
     expect(screen.queryByTestId('event-confirm')).toBeNull();
@@ -340,16 +341,50 @@ describe('an event’s page', () => {
     await openEvent('coach', { rows: [row({ can_manage: true })] });
     await fireEvent.press(screen.getByText('Cancel event'));
     await fireEvent.press(screen.getByText('Keep it on'));
-    expect(argsOf('cancel_team_event')).toHaveLength(0);
+    expect(argsOf('cancel_team_events')).toHaveLength(0);
     expect(screen.getByText('Cancel event')).toBeTruthy();
   });
 
-  it('offers this and later weeks for a weekly event', async () => {
+  it('asks which weeks of a weekly event, as other calendars do', async () => {
     await openEvent('manager', { rows: [row({ can_manage: true, series_id: 's1' })] });
     await fireEvent.press(screen.getByText('Cancel event'));
-    await fireEvent.press(screen.getByText('Cancel this and later weeks'));
+    expect(screen.getByText('Cancel a repeating event?')).toBeTruthy();
+    expect(screen.getByText('Weeks that have already happened stay as they were.')).toBeTruthy();
+    expect(screen.getByText('This event')).toBeTruthy();
+    expect(screen.getByText('All events')).toBeTruthy();
+    await fireEvent.press(screen.getByText('This and following events'));
     await settle();
-    expect(argsOf('cancel_team_event')).toEqual([{ p_id: 'e1', p_following: true }]);
+    expect(argsOf('cancel_team_events')).toEqual([{ p_id: 'e1', p_scope: 'following' }]);
+  });
+
+  it('cancels all events of a weekly event', async () => {
+    await openEvent('coach', { rows: [row({ can_manage: true, series_id: 's1' })] });
+    await fireEvent.press(screen.getByText('Cancel event'));
+    await fireEvent.press(screen.getByText('All events'));
+    await settle();
+    expect(argsOf('cancel_team_events')).toEqual([{ p_id: 'e1', p_scope: 'all' }]);
+  });
+
+  it('cancels just this week of a weekly event', async () => {
+    await openEvent('coach', { rows: [row({ can_manage: true, series_id: 's1' })] });
+    await fireEvent.press(screen.getByText('Cancel event'));
+    await fireEvent.press(screen.getByText('This event'));
+    await settle();
+    expect(argsOf('cancel_team_events')).toEqual([{ p_id: 'e1', p_scope: 'one' }]);
+  });
+
+  it('asks which weeks to put back on for a weekly event, and can be talked out of it', async () => {
+    const cancelled = { can_manage: true, series_id: 's1', cancelled_at: '2026-10-19T00:00:00Z', cancelled_by_name: 'Emery Manager' };
+    await openEvent('coach', { rows: [row(cancelled)] });
+    await fireEvent.press(screen.getByText('Put it back on'));
+    expect(argsOf('restore_team_events')).toHaveLength(0);
+    expect(screen.getByText('Put a repeating event back on?')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Leave it cancelled'));
+    expect(screen.queryByTestId('event-confirm')).toBeNull();
+    await fireEvent.press(screen.getByText('Put it back on'));
+    await fireEvent.press(screen.getByText('All events'));
+    await settle();
+    expect(argsOf('restore_team_events')).toEqual([{ p_id: 'e1', p_scope: 'all' }]);
   });
 
   it('shows a cancelled event as cancelled, with who cancelled it, and offers to put it back', async () => {
@@ -361,7 +396,8 @@ describe('an event’s page', () => {
     expect(screen.queryByText('Cancel event')).toBeNull();
     await fireEvent.press(screen.getByText('Put it back on'));
     await settle();
-    expect(argsOf('restore_team_event')).toEqual([{ p_id: 'e1' }]);
+    // A one-off goes straight back on.
+    expect(argsOf('restore_team_events')).toEqual([{ p_id: 'e1', p_scope: 'one' }]);
   });
 
   it('a member sees a cancelled event as cancelled, with no shortcuts for a session that isn’t on', async () => {
@@ -375,19 +411,21 @@ describe('an event’s page', () => {
     await openEvent('coach', { rows: [row({ can_manage: true })] });
     await fireEvent.press(screen.getByText('Added by mistake? Remove it'));
     expect(screen.getByText(/It comes off the calendar altogether/)).toBeTruthy();
-    expect(argsOf('remove_team_event')).toHaveLength(0);
+    expect(argsOf('remove_team_events')).toHaveLength(0);
     await fireEvent.press(screen.getByText('Remove this one'));
     await settle();
-    expect(argsOf('remove_team_event')).toEqual([{ p_id: 'e1', p_following: false }]);
+    expect(argsOf('remove_team_events')).toEqual([{ p_id: 'e1', p_scope: 'one' }]);
     expect(back).toHaveBeenCalled();
   });
 
-  it('removes this and later weeks of a weekly event', async () => {
+  it('removes this and following events of a weekly event', async () => {
     await openEvent('coach', { rows: [row({ can_manage: true, series_id: 's1' })] });
     await fireEvent.press(screen.getByText('Added by mistake? Remove it'));
-    await fireEvent.press(screen.getByText('Remove this and later weeks'));
+    expect(screen.getByText('Remove a repeating event?')).toBeTruthy();
+    await fireEvent.press(screen.getByText('This and following events'));
     await settle();
-    expect(argsOf('remove_team_event')).toEqual([{ p_id: 'e1', p_following: true }]);
+    expect(argsOf('remove_team_events')).toEqual([{ p_id: 'e1', p_scope: 'following' }]);
+    expect(back).toHaveBeenCalled();
   });
 
   it('doesn’t offer to remove an event that has started: it can only be cancelled', async () => {
@@ -401,7 +439,7 @@ describe('an event’s page', () => {
   it('says why when the database refuses, and stays on the question', async () => {
     await openEvent('coach', {
       rows: [row({ can_manage: true })],
-      options: { rpcErrors: { cancel_team_event: 'Squad and team events are turned off' } },
+      options: { rpcErrors: { cancel_team_events: 'Squad and team events are turned off' } },
     });
     await fireEvent.press(screen.getByText('Cancel event'));
     await fireEvent.press(screen.getByText('Cancel this one'));
@@ -662,19 +700,26 @@ describe('changing an event', () => {
     expect(field('Finishes').props.value).toBe('7:30 pm');
     expect(field('Where').props.value).toBe('Court 1');
     expect(screen.getByText('Coaches and managers only · with a note')).toBeTruthy();
-    // A change is to this one event: no repeat is offered.
+    // A change isn't a new repeat: its last week is shown instead.
     expect(screen.queryByText('Every week')).toBeNull();
-    expect(screen.getByText('This changes this one only. The other weeks stay as they are.')).toBeTruthy();
+    expect(screen.getByText('Every week until')).toBeTruthy();
+    expect(screen.getByText('When you save, you choose this event, this and following events, or all events.')).toBeTruthy();
   });
 
-  it('saves the change to that event alone', async () => {
+  it('asks which weeks before saving a change to a weekly event', async () => {
     await openForm('coach', { rows: [weekly] }, '?id=team-event%3Ae1');
     await type('Starts', '5pm');
     await type('Finishes', '6pm');
     await fireEvent.press(screen.getByText('Save changes'));
     await settle();
-    expect(saved()).toMatchObject({
+    expect(argsOf('change_team_event')).toHaveLength(0);
+    expect(screen.getByText('Change a repeating event')).toBeTruthy();
+    expect(screen.getByText(/Other weeks take only what you changed/)).toBeTruthy();
+    await fireEvent.press(screen.getByText('This event'));
+    await settle();
+    expect(argsOf('change_team_event')[0]).toMatchObject({
       p_id: 'e1',
+      p_scope: 'one',
       p_title: 'Tuesday training',
       p_day: '2026-10-20',
       p_start: '17:00',
@@ -683,6 +728,63 @@ describe('changing an event', () => {
       p_note: 'Bring bibs',
       p_repeat_until: null,
     });
+    expect(argsOf('save_team_event')).toHaveLength(0);
+    expect(back).toHaveBeenCalled();
+  });
+
+  it('saves a change to this and following events', async () => {
+    await openForm('coach', { rows: [weekly] }, '?id=team-event%3Ae1');
+    await type('Where', 'Court 2');
+    await fireEvent.press(screen.getByText('Save changes'));
+    await fireEvent.press(screen.getByText('This and following events'));
+    await settle();
+    expect(argsOf('change_team_event')[0]).toMatchObject({ p_scope: 'following', p_location: 'Court 2', p_repeat_until: null });
+  });
+
+  it('can go back from the question without saving', async () => {
+    await openForm('coach', { rows: [weekly] }, '?id=team-event%3Ae1');
+    await fireEvent.press(screen.getByText('Save changes'));
+    await fireEvent.press(screen.getByText('Go back'));
+    expect(screen.queryByTestId('event-scope')).toBeNull();
+    expect(screen.getByText('Save changes')).toBeTruthy();
+    expect(argsOf('change_team_event')).toHaveLength(0);
+  });
+
+  it('checks the form before asking which weeks', async () => {
+    await openForm('coach', { rows: [weekly] }, '?id=team-event%3Ae1');
+    await type('Name', ' ');
+    await fireEvent.press(screen.getByText('Save changes'));
+    expect(screen.getByText('Give the event a name.')).toBeTruthy();
+    expect(screen.queryByTestId('event-scope')).toBeNull();
+  });
+
+  it('a new last week changes this and following events or all of them, never just this one', async () => {
+    const weeks = [
+      weekly,
+      row({ id: 'e2', can_manage: true, series_id: 's1', starts_at: '2026-10-27T10:00:00Z', ends_at: '2026-10-27T11:30:00Z', day: '2026-10-27', end_day: '2026-10-27' }),
+    ];
+    await openForm('coach', { rows: weeks }, '?id=team-event%3Ae1');
+    expect(screen.getByText(formatDateString('2026-10-27'))).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('One week more'));
+    await fireEvent.press(screen.getByLabelText('One week more'));
+    expect(screen.getByText(formatDateString('2026-11-10'))).toBeTruthy();
+    await fireEvent.press(screen.getByText('Save changes'));
+    expect(screen.queryByText('This event')).toBeNull();
+    expect(screen.getByText(/A new last week changes this and following events/)).toBeTruthy();
+    await fireEvent.press(screen.getByText('All events'));
+    await settle();
+    expect(argsOf('change_team_event')[0]).toMatchObject({ p_scope: 'all', p_repeat_until: '2026-11-10' });
+  });
+
+  it('a one-off event saves as before, with no question', async () => {
+    await openForm('coach', { rows: [row({ can_manage: true })] }, '?id=team-event%3Ae1');
+    expect(screen.queryByText('Every week until')).toBeNull();
+    await type('Starts', '5pm');
+    await type('Finishes', '6pm');
+    await fireEvent.press(screen.getByText('Save changes'));
+    await settle();
+    expect(saved()).toMatchObject({ p_id: 'e1', p_start: '17:00', p_repeat_until: null });
+    expect(argsOf('change_team_event')).toHaveLength(0);
     expect(back).toHaveBeenCalled();
   });
 

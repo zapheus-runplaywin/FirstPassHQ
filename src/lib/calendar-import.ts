@@ -20,6 +20,8 @@ export type ImportEvent = {
   end_day?: string;
   location: string | null;
   note: string | null;
+  /** Shared by the weeks of one weekly repeat, which the app keeps together as a series. */
+  series?: string;
 };
 
 /** The most events one calendar can bring in, as the database allows. */
@@ -33,7 +35,12 @@ function dayString(date: Date) {
 /** The events of a calendar file as the database takes them. */
 export function importEvents(events: CalendarEvent[]): ImportEvent[] {
   return events.map((event) => {
-    const base = { title: event.title, location: event.location, note: event.description };
+    const base = {
+      title: event.title,
+      location: event.location,
+      note: event.description,
+      ...(event.seriesKey ? { series: event.seriesKey } : {}),
+    };
     if (!event.allDay) {
       return {
         ...base,

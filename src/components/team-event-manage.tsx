@@ -9,10 +9,10 @@ import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import type { CalendarEvent } from '@/lib/calendar';
 import { supabase } from '@/lib/supabase';
-import { manageErrorMessage } from '@/lib/team-events';
+import { eventScopeLabels, eventScopes, manageErrorMessage, type EventScope } from '@/lib/team-events';
 import { refreshEvents } from '@/lib/use-events';
 
-type Asking = 'cancel' | 'remove' | 'decline' | null;
+type Asking = 'cancel' | 'remove' | 'restore' | 'decline' | null;
 
 /**
  * What can be done with an event added in the app.
@@ -20,8 +20,9 @@ type Asking = 'cancel' | 'remove' | 'decline' | null;
  * A squad's or team's event, by its coaches and managers, and an event on a
  * calendar kept in the app, by admins: change it, cancel it (it stays on the
  * calendar, marked cancelled), put a cancelled one back, or remove one that
- * hasn't started. Each asks once more first, and a weekly event offers "this
- * and later weeks".
+ * hasn't started. Each asks once more first, and a weekly event asks which
+ * weeks, as Google and Outlook calendars do: this event, this and following
+ * events, or all events.
  *
  * A suggestion for a calendar kept in the app: an admin adds it to the
  * calendar, changes it first, or declines it with a reason; the person who
@@ -47,9 +48,9 @@ export function TeamEventManage({ event }: { event: CalendarEvent }) {
   const weekly = details.seriesId !== null;
   const notStarted = event.start.getTime() > now;
   const rpc = {
-    cancel: inApp ? 'cancel_hq_event' : 'cancel_team_event',
-    restore: inApp ? 'restore_hq_event' : 'restore_team_event',
-    remove: inApp ? 'remove_hq_event' : 'remove_team_event',
+    cancel: inApp ? 'cancel_hq_events' : 'cancel_team_events',
+    restore: inApp ? 'restore_hq_events' : 'restore_team_events',
+    remove: inApp ? 'remove_hq_events' : 'remove_team_events',
   } as const;
 
   async function run(key: string, call: () => PromiseLike<{ error: { message: string } | null }>, leave = false) {
@@ -66,15 +67,13 @@ export function TeamEventManage({ event }: { event: CalendarEvent }) {
     if (leave) router.back();
   }
 
-  const cancel = (following: boolean) =>
-    run(following ? 'cancel-later' : 'cancel', () =>
-      supabase.rpc(rpc.cancel, { p_id: details.id, p_following: following }),
-    );
-  const remove = (following: boolean) =>
+  /** Cancels, brings back or removes the weeks `scope` reaches. */
+  const act = (what: 'cancel' | 'restore' | 'remove', scope: EventScope) =>
     run(
-      following ? 'remove-later' : 'remove',
-      () => supabase.rpc(rpc.remove, { p_id: details.id, p_following: following }),
-      true,
+      `${what}-${scope}`,
+      () => supabase.rpc(rpc[what], { p_id: details.id, p_scope: scope }),
+      // Removed, the event's page has nothing left to show.
+      what === 'remove',
     );
   const decide = (accept: boolean) =>
     run(
@@ -123,45 +122,64 @@ export function TeamEventManage({ event }: { event: CalendarEvent }) {
   }
 
   if (asking) {
-    const cancelling = asking === 'cancel';
+    const what = asking;
     // A suggestion was never on the calendar, so taking it back needs fewer words.
     const suggestion = !!event.pending;
+    const heading = {
+      cancel: weekly ? 'Cancel a repeating event?' : 'Cancel this event?',
+      restore: 'Put a repeating event back on?',
+      remove: suggestion
+        ? weekly
+          ? 'Take back a repeating suggestion?'
+          : 'Take this suggestion away?'
+        : weekly
+          ? 'Remove a repeating event?'
+          : 'Remove this event?',
+    }[what];
+    const explain = {
+      cancel: 'It stays on the calendar, marked cancelled, so everyone can see it’s off. You can put it back on later.',
+      restore: 'It goes back on the calendar for everyone who sees it.',
+      remove: suggestion
+        ? 'It was never on the calendar, so nobody else notices.'
+        : 'It comes off the calendar altogether, as if it was never added. Use this for an event added by mistake. To call one off, cancel it instead.',
+    }[what];
+    const single = {
+      cancel: 'Cancel this one',
+      restore: 'Put it back on',
+      remove: suggestion ? 'Take this one away' : 'Remove this one',
+    }[what];
+    const variant = what === 'restore' ? 'primary' : 'danger';
     return (
       <Card style={styles.confirm} testID="event-confirm">
-        <ThemedText type="smallBold">
-          {cancelling ? 'Cancel this event?' : suggestion ? 'Take this suggestion away?' : 'Remove this event?'}
-        </ThemedText>
-        <ThemedText type="small">
-          {cancelling
-            ? 'It stays on the calendar, marked cancelled, so everyone can see it’s off. You can put it back on later.'
-            : suggestion
-              ? 'It was never on the calendar, so nobody else notices.'
-              : 'It comes off the calendar altogether, as if it was never added. Use this for an event added by mistake. To call one off, cancel it instead.'}
-        </ThemedText>
-        <Button
-          title={cancelling ? 'Cancel this one' : suggestion ? 'Take this one away' : 'Remove this one'}
-          variant="danger"
-          busy={busy === asking}
-          disabled={busy !== null}
-          onPress={() => (cancelling ? cancel(false) : remove(false))}
-        />
+        <ThemedText type="smallBold">{heading}</ThemedText>
+        <ThemedText type="small">{explain}</ThemedText>
         {weekly ? (
+          <>
+            <ThemedText type="small" themeColor="textSecondary">
+              Weeks that have already happened stay as they were.
+            </ThemedText>
+            {eventScopes.map((scope, i) => (
+              <Button
+                key={scope}
+                title={eventScopeLabels[scope]}
+                variant={i === 0 ? variant : what === 'restore' ? 'secondary' : 'dangerOutline'}
+                busy={busy === `${what}-${scope}`}
+                disabled={busy !== null}
+                onPress={() => act(what, scope)}
+              />
+            ))}
+          </>
+        ) : (
           <Button
-            title={
-              cancelling
-                ? 'Cancel this and later weeks'
-                : suggestion
-                  ? 'Take away this and later weeks'
-                  : 'Remove this and later weeks'
-            }
-            variant="dangerOutline"
-            busy={busy === `${asking}-later`}
+            title={single}
+            variant={variant}
+            busy={busy === `${what}-one`}
             disabled={busy !== null}
-            onPress={() => (cancelling ? cancel(true) : remove(true))}
+            onPress={() => act(what, 'one')}
           />
-        ) : null}
+        )}
         <Button
-          title={cancelling ? 'Keep it on' : 'Keep it'}
+          title={what === 'cancel' ? 'Keep it on' : what === 'restore' ? 'Leave it cancelled' : 'Keep it'}
           variant="secondary"
           disabled={busy !== null}
           onPress={() => setAsking(null)}
@@ -199,7 +217,7 @@ export function TeamEventManage({ event }: { event: CalendarEvent }) {
         </View>
         {weekly ? (
           <ThemedText type="small" themeColor="textSecondary">
-            Changing it first adds this week only, as you change it. The other weeks keep waiting.
+            Changing it first adds the weeks you change, as you change them. The others keep waiting.
           </ThemedText>
         ) : null}
         {error ? <ErrorText>{error}</ErrorText> : null}
@@ -242,8 +260,8 @@ export function TeamEventManage({ event }: { event: CalendarEvent }) {
             <Button
               title="Put it back on"
               variant="secondary"
-              busy={busy === 'restore'}
-              onPress={() => run('restore', () => supabase.rpc(rpc.restore, { p_id: details.id }))}
+              busy={busy === 'restore-one'}
+              onPress={() => (weekly ? setAsking('restore') : act('restore', 'one'))}
             />
           ) : (
             <Button title="Cancel event" variant="secondary" onPress={() => setAsking('cancel')} />
