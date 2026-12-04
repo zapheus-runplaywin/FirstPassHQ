@@ -15,10 +15,12 @@ import { useTheme } from '@/hooks/use-theme';
 import type { CalendarEvent } from '@/lib/calendar';
 import {
   addDays,
+  coversDay,
   dayFromKey,
   dayKey,
   formatDay,
   monthKey,
+  eventsByDay,
   monthViewDay,
   startOfDay,
   startOfWeek,
@@ -193,13 +195,14 @@ export default function CalendarScreen() {
     [events, filter],
   );
 
-  // The calendar colours with something on, for each day.
+  // The calendar colours with something on, for each day: every day an event
+  // covers, not only its first.
   const eventDays = useMemo(() => {
     const days = new Map<string, string[]>();
-    for (const event of filtered) {
-      const colors = days.get(dayKey(event.start)) ?? [];
+    for (const { event, key } of eventsByDay(filtered)) {
+      const colors = days.get(key) ?? [];
       if (!colors.includes(event.color)) colors.push(event.color);
-      days.set(dayKey(event.start), colors);
+      days.set(key, colors);
     }
     return days;
   }, [filtered]);
@@ -253,7 +256,9 @@ export default function CalendarScreen() {
 
   if (view === 'month') {
     // Only the chosen day's events: List shows them across the weeks.
-    const shown = filtered.filter((e) => dayKey(e.start) === monthDay);
+    // An event over several days shows on each of them.
+    const shown = filtered.filter((e) => coversDay(e, monthDay));
+    const chosen = dayFromKey(monthDay);
     return (
       <Screen tab header={header} refreshing={refreshing} onRefresh={onRefresh} gap={Spacing.three}>
         {top}
@@ -272,11 +277,11 @@ export default function CalendarScreen() {
         />
         {shown.length > 0 ? (
           shown.map((event, i) => (
-            <AgendaRow key={event.id} event={event} showDate={i === 0} />
+            <AgendaRow key={event.id} event={event} day={chosen} showDate={i === 0} />
           ))
         ) : (
           <ThemedText type="small" themeColor="textSecondary">
-            {`Nothing on ${nothingOnDay(dayFromKey(monthDay))}.`}
+            {`Nothing on ${nothingOnDay(chosen)}.`}
           </ThemedText>
         )}
       </Screen>
@@ -307,9 +312,13 @@ export default function CalendarScreen() {
       todayPresses={todayPresses}
     />,
   ];
-  const { rows, headingIndexes } = agendaRows(listed, (key, y) => {
-    dayY.set(key, y);
-  });
+  const { rows, headingIndexes } = agendaRows(
+    listed,
+    (key, y) => {
+      dayY.set(key, y);
+    },
+    listFrom,
+  );
 
   return (
     <Screen
@@ -363,10 +372,11 @@ function WeekJump({
       onChangeWeek={onChangeWeek}
       onSelect={(date) => {
         onSelect(dayKey(date));
-        // Jump to that day, or the next day with something on.
-        const next = events.find((e) => e.start >= date || dayKey(e.start) === dayKey(date));
+        // Jump to that day, or the next day with something on (an event
+        // over several days is listed under each).
+        const next = eventsByDay(events).find((entry) => entry.day >= startOfDay(date));
         if (!next) return;
-        const y = dayY.get(dayKey(next.start));
+        const y = dayY.get(next.key);
         if (y !== undefined) scrollToY(Math.max(0, y - HEADING_HEIGHT));
       }}
     />

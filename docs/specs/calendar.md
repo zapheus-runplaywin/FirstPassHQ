@@ -89,3 +89,11 @@ Under the month grid, Month lists only the chosen day's events, never the rest o
 - Tests: `src/__tests__/calendar-screens.test.tsx::shows only today’s events to start with, never the rest of the month`, `src/__tests__/calendar-screens.test.tsx::shows a tapped day’s events only, and says when a day has none`, `src/__tests__/calendar-screens.test.tsx::keeps the day tapped in the week strip when switching to Month`, `src/lib/__tests__/format.test.ts::monthViewDay`
 - Guide: [Calendar](../user-guide.md#calendar)
 - Manual: `calendar`
+
+### CAL-11 An event over several days shows on every day it covers
+An event that runs over several days (all day, or timed past midnight) shows on each of those days, not only its first: a dot under each day in the month grid and week strip, in the chosen day's list in Month, and under each day in List from the day the list starts. Away from its first day it says which day it is ("Day 2 of 3"). An all-day event ends the day before its end date, as calendar files have it; a timed one ending at midnight stays on its own day. Today's Up next already counted an all-day event on each day it covers.
+- Decided: Matt, 4 December 2026 ("Events that span multiple days only show on the start day. In screenshot Canberra Trip is configured across 3 days from Feb 5-7. But only shows as a dot on Feb 5")
+- Code: `src/lib/format.ts`, `src/components/agenda.tsx`, `src/app/(tabs)/calendar.tsx`, `src/lib/today.ts`
+- Tests: `src/__tests__/calendar-screens.test.tsx::shows on every day it covers in the month view, saying which day it is`, `src/__tests__/calendar-screens.test.tsx::is listed under each day from today, not only the day it began`, `src/lib/__tests__/format.test.ts::events over several days`
+- Guide: [Calendar](../user-guide.md#calendar)
+- Manual: `calendar`

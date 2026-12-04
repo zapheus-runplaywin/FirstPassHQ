@@ -1256,6 +1256,8 @@ has lapsed or that is paused doesn't count, and nor does a post you can't act in
   1st when you move to another month. Tap any day to see its events instead. Dots under a day are
   events, coloured by calendar, and a day with nothing on says so. Days from the months either side
   are greyed out. Use **List** to see events across the weeks.
+- An event over several days, such as a trip, shows on every day it covers, with **Day 2 of 3**
+  and so on beside its time.
 - Switching from **Month** to **List** keeps the month you were looking at: the list starts at the
   1st of that month (or today, for this month).
 - **Today**, beside **List** and **Month**, takes you back to today from wherever you are: this
@@ -1319,7 +1321,7 @@ events without signing in. If it stops working, the admin has reset it or turned
 <img src="user-guide/team-event-cancelled.png" width="210" alt="A cancelled event: the name crossed out and Cancelled by Cam Roberts">
 
 <img src="user-guide/calendar.png" width="210" alt="Calendar list view">
-<img src="user-guide/calendar-month.png" width="210" alt="Calendar month view, with the chosen day's events under the grid">
+<img src="user-guide/calendar-month.png" width="210" alt="Calendar month view, with the chosen day's events under the grid: day 2 of a three-day trip">
 <img src="user-guide/event.png" width="210" alt="Event details">
 
 #### A session's page

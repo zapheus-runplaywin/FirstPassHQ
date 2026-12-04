@@ -384,6 +384,50 @@ describe('the month view', () => {
   });
 });
 
+describe('an event over several days', () => {
+  // Matt, 4 December 2026: "Events that span multiple days only show on the
+  // start day." A trip from Friday 16 to Tuesday 20 October, all day (the end
+  // is the day after, as calendar files have it); today is Sunday 18 October.
+  const TRIP_ICS = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Sample//EN',
+    'BEGIN:VEVENT',
+    'UID:trip',
+    'SUMMARY:Canberra trip',
+    'DTSTART;VALUE=DATE:20261016',
+    'DTEND;VALUE=DATE:20261021',
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n');
+  const feeds = { ...FEEDS, 'https://example.test/club.ics': TRIP_ICS };
+
+  it('shows on every day it covers in the month view, saying which day it is', async () => {
+    await openCalendar('athlete', feeds);
+    await fireEvent.press(screen.getByText('Month'));
+    await settle();
+    // Today is the trip's third day.
+    expect(screen.getByText('Canberra trip')).toBeTruthy();
+    expect(screen.getByText(/Day 3 of 5/)).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText(new Date(2026, 9, 16).toDateString()));
+    expect(screen.getByText(/Day 1 of 5/)).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText(new Date(2026, 9, 20).toDateString()));
+    expect(screen.getByText(/Day 5 of 5/)).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText(new Date(2026, 9, 21).toDateString()));
+    expect(screen.queryByText('Canberra trip')).toBeNull();
+    expect(screen.getByText('Open A training')).toBeTruthy();
+  });
+
+  it('is listed under each day from today, not only the day it began', async () => {
+    await openCalendar('athlete', feeds);
+    // The list starts today, so the 18th, 19th and 20th; not the 16th or 17th.
+    expect(screen.getAllByText('Canberra trip')).toHaveLength(3);
+    expect(screen.getByText(/Day 3 of 5/)).toBeTruthy();
+    expect(screen.getByText(/Day 5 of 5/)).toBeTruthy();
+    expect(screen.queryByText(/Day 2 of 5/)).toBeNull();
+  });
+});
+
 describe('Today', () => {
   it('is always beside List and Month, and takes the list back to this week from another one', async () => {
     await openCalendar();

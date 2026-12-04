@@ -39,6 +39,57 @@ export function formatEventTime(event: CalendarEvent) {
   return `${start} – ${timeFormat.format(event.end)}`;
 }
 
+/** The longest run of days one event is shown on, so a bad end date can't flood the calendar. */
+const MAX_EVENT_DAYS = 366;
+
+/**
+ * Every day an event covers, from its first day to its last (Matt, 4 December
+ * 2026: "Events that span multiple days only show on the start day"). An
+ * all-day event's end is the start of the day after it; a timed one that ends
+ * at midnight doesn't reach the next day.
+ */
+export function eventDates(event: Pick<CalendarEvent, 'start' | 'end'>) {
+  const first = startOfDay(event.start);
+  const lastMoment = event.end > event.start ? new Date(event.end.getTime() - 1) : event.start;
+  const last = startOfDay(lastMoment);
+  const days: Date[] = [];
+  for (let day = first; day <= last && days.length < MAX_EVENT_DAYS; day = addDays(day, 1)) {
+    days.push(day);
+  }
+  return days;
+}
+
+/** Whether an event covers a day, by dayKey. */
+export function coversDay(event: Pick<CalendarEvent, 'start' | 'end'>, key: string) {
+  return eventDates(event).some((day) => dayKey(day) === key);
+}
+
+/** "Day 2 of 3" for an event over several days, or null for a one-day event. */
+export function dayOfEvent(event: Pick<CalendarEvent, 'start' | 'end'>, day: Date) {
+  const days = eventDates(event);
+  if (days.length < 2) return null;
+  const index = days.findIndex((d) => dayKey(d) === dayKey(day));
+  return index < 0 ? null : `Day ${index + 1} of ${days.length}`;
+}
+
+/**
+ * Events (sorted by start) laid out by day: one entry for each day each event
+ * covers, on or after `from` when given, in day order and, within a day, in
+ * the order given.
+ */
+export function eventsByDay<E extends Pick<CalendarEvent, 'start' | 'end'>>(events: E[], from?: Date) {
+  const firstDay = from ? startOfDay(from) : null;
+  const entries: { event: E; day: Date; key: string; order: number }[] = [];
+  events.forEach((event, order) => {
+    for (const day of eventDates(event)) {
+      if (firstDay && day < firstDay) continue;
+      entries.push({ event, day, key: dayKey(day), order });
+    }
+  });
+  entries.sort((a, b) => a.day.getTime() - b.day.getTime() || a.order - b.order);
+  return entries.map(({ event, day, key }) => ({ event, day, key }));
+}
+
 /** Groups events (already sorted) into consecutive days. */
 export function groupByDay(events: CalendarEvent[]) {
   const groups: { key: string; date: Date; events: CalendarEvent[] }[] = [];

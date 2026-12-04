@@ -7,7 +7,8 @@ import { BrandFonts, Spacing, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/hooks/use-theme';
 import type { CalendarEvent } from '@/lib/calendar';
 import {
-  dayKey,
+  dayOfEvent,
+  eventsByDay,
   formatEventTime,
   formatMonth,
   formatWeekday,
@@ -24,24 +25,27 @@ export function agendaRows(
   events: CalendarEvent[],
   /** Reports where each day starts, so the screen can scroll to it. */
   onDayLayout?: (dayKey: string, y: number) => void,
+  /** The first day listed; an event that began before it shows from this day. */
+  from?: Date,
 ) {
   const rows: ReactElement[] = [];
   const headingIndexes: number[] = [];
   let month = '';
   let day = '';
-  for (const event of events) {
-    if (monthKey(event.start) !== month) {
-      month = monthKey(event.start);
+  // An event over several days is listed under each of them.
+  for (const { event, day: date, key } of eventsByDay(events, from)) {
+    if (monthKey(date) !== month) {
+      month = monthKey(date);
       headingIndexes.push(rows.length);
-      rows.push(<MonthHeading key={`month-${month}`} date={event.start} />);
+      rows.push(<MonthHeading key={`month-${month}`} date={date} />);
     }
-    const firstOfDay = dayKey(event.start) !== day;
-    day = dayKey(event.start);
-    const key = day;
+    const firstOfDay = key !== day;
+    day = key;
     rows.push(
       <AgendaRow
-        key={event.id}
+        key={`${event.id}@${key}`}
         event={event}
+        day={date}
         showDate={firstOfDay}
         onLayout={
           firstOfDay && onDayLayout ? (e) => onDayLayout(key, e.nativeEvent.layout.y) : undefined
@@ -65,15 +69,18 @@ function MonthHeading({ date }: { date: Date }) {
 
 export function AgendaRow({
   event,
+  day = event.start,
   showDate,
   onLayout,
 }: {
   event: CalendarEvent;
+  /** The day it's listed under, for an event over several days. */
+  day?: Date;
   showDate: boolean;
   onLayout?: (event: LayoutChangeEvent) => void;
 }) {
   const styles = useThemedStyles(makeStyles);
-  const today = isToday(event.start);
+  const today = isToday(day);
   const status = event.cancelled
     ? 'Cancelled'
     : event.pending === 'suggested'
@@ -81,7 +88,7 @@ export function AgendaRow({
       : event.pending === 'declined'
         ? 'Not added'
         : null;
-  const details = [status, formatEventTime(event), event.location]
+  const details = [status, dayOfEvent(event, day), formatEventTime(event), event.location]
     .filter(Boolean)
     .join(' · ');
   return (
@@ -98,10 +105,10 @@ export function AgendaRow({
               type="small"
               style={[styles.weekday, today && styles.onAccent]}
               themeColor="textSecondary">
-              {today ? 'Today' : formatWeekday(event.start)}
+              {today ? 'Today' : formatWeekday(day)}
             </ThemedText>
             <ThemedText style={[styles.dayNumber, today && styles.onAccent]}>
-              {event.start.getDate()}
+              {day.getDate()}
             </ThemedText>
           </>
         ) : null}
