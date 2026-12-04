@@ -22,6 +22,7 @@ import {
   adminWrites,
   inSection,
   isChosen,
+  optionsUnder,
   onEveryTab,
   press,
   pressInSection,
@@ -124,6 +125,7 @@ async function openRequest(
     others = [] as Profile[],
     placements = [] as { team_id: string; team_role: string; coach_title: string | null; selection: string | null }[],
     rpcErrors = {} as BackendOptions['rpcErrors'],
+    teams = [SQUAD] as Team[],
   } = {},
 ) {
   await openScreen(
@@ -131,7 +133,7 @@ async function openRequest(
     { 'admin/[id]': MemberScreen },
     `/admin/${target.id}${todo ? `?todo=${todo}` : ''}`,
     {
-      teams: [SQUAD],
+      teams,
       guardianships: [],
       guardian_link_requests: requests,
       stand_downs: [],
@@ -466,7 +468,7 @@ describe('coaches, managers, physios, the committee, statisticians and admins as
 
   it('says so when a coach asked for no squad, and still approves them', async () => {
     await openRequest(asking('coach', CARD));
-    expect(answers()[1]).toBe('Squad: None yet: choose one in the full record');
+    expect(answers()[1]).toBe('Squad: None yet: choose one below');
     await press('Approve Robin');
     expect(savedMember()).toMatchObject({ p_teams: [] });
   });
@@ -479,6 +481,147 @@ describe('coaches, managers, physios, the committee, statisticians and admins as
     expect(answers()[0]).toBe('Roles: Committee, Coach');
     await press('Approve Robin');
     expect(savedMember()).toMatchObject({ p_role: 'committee', p_extra_roles: ['coach'] });
+  });
+});
+
+describe('placing them from the summary (Matt, 4 December 2026)', () => {
+  const CARD = { wwcc_number: 'WWC0100001', wwcc_expires_on: '2028-03-01' };
+  const DONE = '2026-10-01T00:00:00Z';
+  const U20_SQUAD: Team = { ...SQUAD, id: 'squad-u20', name: '20 & Under Squad', sort_order: 2 };
+  const team = (id: string, name: string, squad: Team, sort_order = 1): Team => ({
+    ...SQUAD,
+    id,
+    name,
+    kind: 'team',
+    squad_id: squad.id,
+    sort_order,
+  });
+  const OPEN_A = team('team-open-a', 'Open A', SQUAD, 1);
+  const OPEN_B = team('team-open-b', 'Open B', SQUAD, 2);
+  const U20 = team('team-u20', '20 & Under', U20_SQUAD);
+  const doneSquad = { ...SQUAD, selections_completed_at: DONE };
+  const AFTER = [doneSquad, U20_SQUAD, OPEN_A, OPEN_B, U20];
+  const athlete = (extra: Partial<Profile> = {}) =>
+    asking('athlete', { declared_date_of_birth: ADULT, requested_team_id: SQUAD.id, ...extra });
+
+  it('corrects the squad an athlete asked for, moving them to the right one', async () => {
+    await openRequest(athlete(), { teams: [SQUAD, U20_SQUAD] });
+    expect(optionsUnder('Squad to join')).toEqual(['Open Squad', '20 & Under Squad']);
+    expect(isChosen(inSection('Squad to join', 'Open Squad'))).toBe(true);
+    // The squad phase is still on: no team yet.
+    expect(screen.queryByText('Team to join')).toBeNull();
+    await pressInSection('Squad to join', '20 & Under Squad');
+    expect(answers()[1]).toBe('Squad: 20 & Under Squad');
+    await press('Approve Robin');
+    expect(savedMember()).toMatchObject({
+      p_teams: [{ team_id: U20_SQUAD.id, team_role: 'athlete', coach_title: null, selection: null }],
+    });
+  });
+
+  it('places an athlete in a squad when they asked for none', async () => {
+    await openRequest(athlete({ requested_team_id: null }), { teams: [SQUAD, U20_SQUAD] });
+    expect(answers()[1]).toBe('Squad: None yet: choose one below');
+    await pressInSection('Squad to join', 'Open Squad');
+    await press('Approve Robin');
+    expect(savedMember()).toMatchObject({
+      p_teams: [{ team_id: SQUAD.id, team_role: 'athlete', coach_title: null, selection: null }],
+    });
+  });
+
+  it('offers the teams of a squad whose squad phase is complete, and places the athlete in one with its squad', async () => {
+    await openRequest(athlete(), { teams: AFTER });
+    // Only the squad whose phase is over has teams to offer.
+    expect(optionsUnder('Team to join')).toEqual(['Open A', 'Open B']);
+    expect(
+      screen.getByText(
+        'The squad phase is complete, so you can place Robin in a team now. They join its squad with it. An athlete is in one team: choosing another moves them. Leave it, and they join Open Squad only.',
+      ),
+    ).toBeTruthy();
+    await pressInSection('Team to join', 'Open A');
+    // Choosing another team moves them: one team an athlete.
+    await pressInSection('Team to join', 'Open B');
+    expect(isChosen(inSection('Team to join', 'Open A'))).toBe(false);
+    expect(answers()[1]).toBe('Squads and teams: Open Squad, Open B');
+    await press('Approve Robin');
+    expect(savedMember()).toMatchObject({
+      p_teams: [
+        { team_id: SQUAD.id, team_role: 'athlete', coach_title: null, selection: null },
+        { team_id: OPEN_B.id, team_role: 'athlete', coach_title: null, selection: 'touring' },
+      ],
+    });
+  });
+
+  it('puts an athlete who asked for another squad, or none, into the team’s squad instead', async () => {
+    await openRequest(athlete({ requested_team_id: U20_SQUAD.id }), { teams: AFTER });
+    await pressInSection('Team to join', 'Open A');
+    await press('Approve Robin');
+    expect(savedMember()).toMatchObject({
+      p_teams: [
+        { team_id: SQUAD.id, team_role: 'athlete', coach_title: null, selection: null },
+        { team_id: OPEN_A.id, team_role: 'athlete', coach_title: null, selection: 'touring' },
+      ],
+    });
+  });
+
+  it('names each team’s squad when the teams come from more than one', async () => {
+    await openRequest(athlete({ requested_team_id: U20_SQUAD.id }), {
+      teams: [doneSquad, { ...U20_SQUAD, selections_completed_at: DONE }, OPEN_A, OPEN_B, U20],
+    });
+    // The squad they asked for first.
+    expect(optionsUnder('Team to join')).toEqual([
+      '20 & Under (20 & Under Squad)',
+      'Open A (Open Squad)',
+      'Open B (Open Squad)',
+    ]);
+  });
+
+  it('approves into the squad only when no team is chosen', async () => {
+    await openRequest(athlete(), { teams: AFTER });
+    await press('Approve Robin');
+    expect(savedMember()).toMatchObject({
+      p_teams: [{ team_id: SQUAD.id, team_role: 'athlete', coach_title: null, selection: null }],
+    });
+  });
+
+  it.each<AppRole>(['coach', 'manager', 'physio'])(
+    'places a %s in every team chosen, with the squad',
+    async (role) => {
+      await openRequest(asking(role, { ...CARD, requested_team_id: SQUAD.id }), { teams: AFTER });
+      expect(screen.getByText(/Choose every team they’ll be in\./)).toBeTruthy();
+      await pressInSection('Team to join', 'Open A');
+      await pressInSection('Team to join', 'Open B');
+      await press('Approve Robin');
+      const title = role === 'coach' ? 'head_coach' : null;
+      expect(savedMember()).toMatchObject({
+        p_teams: [
+          { team_id: SQUAD.id, team_role: role, coach_title: title, selection: null },
+          { team_id: OPEN_A.id, team_role: role, coach_title: title, selection: null },
+          { team_id: OPEN_B.id, team_role: role, coach_title: title, selection: null },
+        ],
+      });
+    },
+  );
+
+  it('takes a team off again without taking them out of the squad', async () => {
+    await openRequest(athlete(), { teams: AFTER });
+    await pressInSection('Team to join', 'Open A');
+    await pressInSection('Team to join', 'Open A');
+    expect(answers()[1]).toBe('Squad: Open Squad');
+  });
+
+  it.each<AppRole>(['committee', 'statistician', 'guest'])(
+    'offers no squad or team for a %s',
+    async (role) => {
+      await openRequest(asking(role, { ...CARD, declared_date_of_birth: ADULT }), { teams: AFTER });
+      expect(screen.queryByText('Squad to join')).toBeNull();
+      expect(screen.queryByText('Team to join')).toBeNull();
+    },
+  );
+
+  it('offers no squad or team for a parent, who follows their child', async () => {
+    await openRequest(PARENT, { teams: AFTER });
+    expect(screen.queryByText('Squad to join')).toBeNull();
+    expect(screen.queryByText('Team to join')).toBeNull();
   });
 });
 
@@ -537,7 +680,7 @@ describe('who opens on the full record instead', () => {
   it('but the join request to-do opens the summary, saying what to do', async () => {
     await openRequest(asking('athlete', { declared_date_of_birth: ADULT }), { todo: 'join' });
     expect(onSummary()).toBe(true);
-    expect(within(screen.getByTestId('todo-banner')).getByText(/^Read the checks, then Approve/)).toBeTruthy();
+    expect(within(screen.getByTestId('todo-banner')).getByText(/^Read the checks and where they’ll be placed, then Approve/)).toBeTruthy();
   });
 });
 

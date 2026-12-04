@@ -1,4 +1,4 @@
-import { leaveOtherGroups } from '@/lib/team-placements';
+import { leaveOtherGroups, teamsAfterSquadPhase } from '@/lib/team-placements';
 import type { Team, TeamRole } from '@/lib/types';
 
 const group = (
@@ -73,5 +73,40 @@ describe('leaveOtherGroups', () => {
       ...placed,
       gone: { team_role: 'athlete' },
     });
+  });
+});
+
+describe('teamsAfterSquadPhase', () => {
+  const DONE = '2026-11-01T00:00:00Z';
+  const done = (squad: Team): Team => ({
+    ...squad,
+    selections_completed_at: DONE,
+  });
+  const names = (teams: Team[]) => teams.map((t) => t.id);
+
+  it('offers no team while every squad phase is still on', () => {
+    expect(teamsAfterSquadPhase(TEAMS, [])).toEqual([]);
+  });
+
+  it('offers the teams of each squad whose squad phase is complete, and only those', () => {
+    const teams = [done(SQUAD), OPEN_A, OPEN_B, U20_SQUAD, U20, FREE];
+    expect(names(teamsAfterSquadPhase(teams, []))).toEqual([OPEN_A.id, OPEN_B.id]);
+  });
+
+  it('puts the teams of the squad they are in first', () => {
+    const teams = [done(SQUAD), OPEN_A, OPEN_B, done(U20_SQUAD), U20];
+    expect(names(teamsAfterSquadPhase(teams, []))).toEqual([U20.id, OPEN_A.id, OPEN_B.id]);
+    expect(names(teamsAfterSquadPhase(teams, [SQUAD.id]))).toEqual([OPEN_A.id, OPEN_B.id, U20.id]);
+  });
+
+  it('offers only the newest season, the one new members join', () => {
+    const teams = [done(SQUAD), OPEN_A, done(NEXT_SQUAD), NEXT_TEAM];
+    expect(names(teamsAfterSquadPhase(teams, [SQUAD.id]))).toEqual([NEXT_TEAM.id]);
+    // The newest season's squad phase still on: nothing yet, not last season's teams.
+    expect(teamsAfterSquadPhase([done(SQUAD), OPEN_A, NEXT_SQUAD, NEXT_TEAM], [])).toEqual([]);
+  });
+
+  it('offers nothing in a club without squads, where members join a team straight away', () => {
+    expect(teamsAfterSquadPhase([FREE, group('Other Team', 'team')], [])).toEqual([]);
   });
 });

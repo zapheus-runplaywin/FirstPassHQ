@@ -93,3 +93,11 @@ Playing a child up into an older team's squad (play-up placement) was discussed 
 - Decided: Matt, 20 November 2026 (not built; build only when he asks; see [parked-and-not-built.md](parked-and-not-built.md))
 - Tests: `supabase/tests/one-team-per-athlete.sql::there is one current team place per athlete in the squad`
 - Not built: play-up placement across squads.
+
+### TEAM-12 Placing a new member when approving them
+A join request's summary lets an admin correct the squad an athlete, coach, manager or physio asked for (or choose one when they asked for none), and, once a squad's squad phase is complete (TEAM-4), place them straight into one of its teams. Choosing a team puts them in its squad too, since team members come from their squad (TEAM-3). An athlete is in one squad and one team, so choosing another moves them (TEAM-2); a coach, manager or physio can be in several. Only the newest season's squads whose squad phase is complete offer teams; a club without squads joins teams straight away (TEAM-1). Parents follow their child and the other roles have no squad, so they get neither choice. Approve saves through the same checks as the full record.
+- Decided: Matt, 4 December 2026, thread "Let admins place new members in a team" (athletes, coaches, managers and physios; correcting the squad they asked for)
+- Code: `src/lib/team-placements.ts::teamsAfterSquadPhase`, `src/app/admin/[id].tsx`, `src/components/join-request.tsx`, `db:admin_save_member`
+- Tests: `src/lib/__tests__/team-placements.test.ts`, `src/__tests__/join-request-screen.test.tsx::corrects the squad an athlete asked for`, `src/__tests__/join-request-screen.test.tsx::offers the teams of a squad whose squad phase is complete`, `src/__tests__/join-request-screen.test.tsx::places a %s in every team chosen, with the squad`, `src/__tests__/join-request-screen.test.tsx::offers no squad or team for a parent`, `supabase/tests/admin-seasons-and-teams.sql::team members must be in its squad`
+- Guide: [Approving members](../user-guide.md#approving-members)
+- Manual: `approving-members`

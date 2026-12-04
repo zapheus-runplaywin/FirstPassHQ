@@ -2123,6 +2123,7 @@ parts:
     - A new admin and a temporary helper can't be approved without their check or exemption. Anyone else approved without one has that role paused until it's recorded. See the Child safety part.
     - An admin can't approve a member who hasn't given their name.
     - No team or role for 2 years lists members who may have left. The app never deletes them by itself.
+    - An admin corrects the squad a new athlete, coach, manager or physio asked for on the request itself, and once the squad phase is complete puts them straight into a team.
     cards:
     - img: members.png
       title: Members
@@ -2136,6 +2137,9 @@ parts:
     - img: join-request-no-wwcc.png
       title: No check yet
       text: 'A coach''s request with no Working With Children Check: they can still be approved, can''t act as a coach and are asked to add their card until it''s recorded.'
+    - img: join-request-team.png
+      title: Squad and team
+      text: 'Squad to join corrects the squad they asked for. Once a squad''s squad phase is complete, Team to join puts them straight into one of its teams, and its squad with it.'
   - id: member-page
     title: A member's page
     summary: Everything an admin keeps about one member, in tabs, so each job is a tap away and not a long scroll.

@@ -100,8 +100,8 @@ import type {
   VolunteerExemption,
   WwccApplication,
 } from '@/lib/types';
-import { leaveOtherGroups } from '@/lib/team-placements';
-import { teamLabel, topGroups, useTeams } from '@/lib/use-teams';
+import { leaveOtherGroups, teamsAfterSquadPhase } from '@/lib/team-placements';
+import { newestGroups, teamLabel, topGroups, useTeams } from '@/lib/use-teams';
 
 const allRoles = Object.keys(roleLabels) as AppRole[];
 const coachTitles = Object.keys(coachTitleLabels) as CoachTitle[];
@@ -479,6 +479,36 @@ export default function MemberScreen() {
         return leaveOtherGroups(next, teams, teamId);
       }
       return next;
+    });
+  }
+
+  // The role a join request's summary places them in a team as: an athlete,
+  // coach, manager or physio (a parent follows their child instead).
+  const summaryTeamRole = teamRolesHeld.find((r) => r !== 'guardian');
+
+  /**
+   * From a join request's summary, once its squad phase is complete: places
+   * them in a team and its squad together, since team members come from the
+   * team's squad. Choosing it again takes them out of the team, not the squad.
+   */
+  function toggleTeamWithSquad(teamId: string) {
+    setSelection((current) => {
+      if (teamId in current) {
+        const next = { ...current };
+        delete next[teamId];
+        return next;
+      }
+      const squadId = teams.find((t) => t.id === teamId)?.squad_id;
+      const teamRole = (squadId && current[squadId]?.team_role) || summaryTeamRole;
+      if (!squadId || !teamRole) return current;
+      let next = { ...current };
+      if (!(squadId in next)) {
+        next[squadId] = placementFor(squadId, teamRole);
+        next = leaveOtherGroups(next, teams, squadId);
+      }
+      next[teamId] = placementFor(teamId, teamRole, current[teamId]);
+      // An athlete is in one squad and one team a season: picking another moves them.
+      return leaveOtherGroups(next, teams, teamId);
     });
   }
 
@@ -869,7 +899,12 @@ export default function MemberScreen() {
                   : usesSquads
                     ? 'Squad'
                     : 'Team',
-              value: places.length > 0 ? places.join(', ') : 'None yet: choose one in the full record',
+              value:
+                places.length > 0
+                  ? places.join(', ')
+                  : summaryTeamRole && newestGroups(teams).length > 0
+                    ? 'None yet: choose one below'
+                    : 'None yet: choose one in the full record',
             },
           ]
         : []),
@@ -877,6 +912,60 @@ export default function MemberScreen() {
       { label: 'Sign-in email', value: member.email || '—' },
       { label: 'PlayHQ email', value: member.playhq_email || 'Not given' },
     ];
+    // Once a squad phase is complete, new members can go straight into a team.
+    const afterSquadPhase =
+      summaryTeamRole && usesSquads ? teamsAfterSquadPhase(teams, selectedIds) : [];
+    const first = firstNameOf(member);
+    const squadOf = (t: { squad_id: string | null }) => teams.find((s) => s.id === t.squad_id);
+    // A squad's name beside each team only when the teams come from more than one.
+    const severalSquads = new Set(afterSquadPhase.map((t) => t.squad_id)).size > 1;
+    const inSquad = teams.find((t) => t.kind === 'squad' && t.id in selection);
+    const teamChoice =
+      afterSquadPhase.length > 0
+        ? {
+            label: 'Team to join',
+            options: afterSquadPhase.map((t) => ({
+              value: t.id,
+              label: severalSquads
+                ? `${teamLabel(t, teams)} (${squadOf(t)?.name ?? ''})`
+                : teamLabel(t, teams),
+            })),
+            selected: selectedIds,
+            onToggle: toggleTeamWithSquad,
+            hint: [
+              `The squad phase is complete, so you can place ${first || 'them'} in a team now. They join its squad with it.`,
+              summaryTeamRole === 'athlete'
+                ? 'An athlete is in one team: choosing another moves them.'
+                : 'Choose every team they’ll be in.',
+              inSquad && !afterSquadPhase.some((t) => t.id in selection)
+                ? `Leave it, and they join ${teamLabel(inSquad, teams)} only.`
+                : null,
+            ]
+              .filter(Boolean)
+              .join(' '),
+          }
+        : null;
+    // The squad (or team, without squads) they asked for, which the admin can correct.
+    const joinable = newestGroups(teams);
+    const placeChoices = summaryTeamRole
+      ? [
+          ...(joinable.length > 0
+            ? [
+                {
+                  label: usesSquads ? 'Squad to join' : 'Team to join',
+                  options: joinable.map((t) => ({ value: t.id, label: teamLabel(t, teams) })),
+                  selected: selectedIds,
+                  onToggle: toggleTeam,
+                  hint:
+                    summaryTeamRole === 'athlete'
+                      ? `Not the ${usesSquads ? 'squad' : 'team'} they asked for? Choose the right one.`
+                      : `Not the ${usesSquads ? 'squad' : 'team'} they asked for? Choose the right one, or several.`,
+                },
+              ]
+            : []),
+          ...(teamChoice ? [teamChoice] : []),
+        ]
+      : [];
     // Its own key, so the full record opens at its top, not where the summary was scrolled to.
     return (
       <Screen key="summary">
@@ -888,6 +977,7 @@ export default function MemberScreen() {
           firstName={firstNameOf(member)}
           checks={checks}
           answers={answers}
+          placeChoices={placeChoices}
           canApprove={canApproveHere(checks)}
           verify={
             member.verified_at

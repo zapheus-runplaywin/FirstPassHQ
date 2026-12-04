@@ -236,11 +236,11 @@ under a member's name, a concern nobody has picked up yet or an athlete flagged 
   upright tablet, injuries, past attendance sessions and athletes' attendance.""",
          """a squad or team's people and its games, and, on an
   upright tablet, injuries."""),
-        ("""a message beside
-  **Messages**, a member's page beside **Members**, an injury beside **Injuries**, a concern beside
+        ("""a message or a chat
+  group beside **Messages**, a member's page beside **Members**, an injury beside **Injuries**, a concern beside
   the concerns register and a session's register beside **Attendance**.""",
-         """a message beside
-  **Messages** and an injury beside **Injuries**."""),
+         """a message or a chat
+  group beside **Messages** and an injury beside **Injuries**."""),
         TABLET_REGISTER,
         (TABLET_PIC_TODAY, ""),
         (TABLET_PIC_TEAM, ""),
@@ -251,19 +251,24 @@ under a member's name, a concern nobody has picked up yet or an athlete flagged 
         ("""| The **concerns register** | The concern |
 | **Attendance**, under **Sessions** | The session's register |
 """, ""),
-        ("""(or a
-  member, an injury, a concern or a session). So nothing is marked as read, no record view is
-  noted and nothing shows""", """(or an
+        ("""; or a member, an injury, a concern or
+  a session). So nothing is marked as read, no record view is
+  noted and nothing shows""", """; or an
   injury). So nothing is marked as read and nothing shows"""),
-        ("""Open a message and its dot goes; record a step on a concern, save a
-  register or add an injury update and the list shows it straight away""",
-         """Open a message and its dot goes; add an injury update and the list
-  shows it straight away"""),
-        ("""Saving a member's page, archiving a message or marking it unread closes""",
-         """Archiving a message or marking it unread closes"""),
-        ("""as on a phone: a chat group, an athlete's attendance
-  record, a new message, a new injury, the concerns report.""",
-         """as on a phone, such as a chat group or a new injury."""),
+        ("""
+  goes; record a step on a concern, save a register or add an injury update and the list shows it
+  straight away""",
+         """
+  goes; add an injury update and the list shows it straight away"""),
+        ("""Saving a member's page, archiving a message or a group, or marking a
+  message unread closes""",
+         """Archiving a message or a group, or marking a
+  message unread closes"""),
+        ("""as on a phone: a post you tap inside a group (to
+  report it or block its author), an athlete's attendance record, a new message, a new injury, the
+  concerns report.""",
+         """as on a phone: a post you tap inside a group (to
+  report it or block its author), a new message or a new injury."""),
         ("""A member to-do about one person, such as **Add a date of birth for 1 athlete**, opens that person
 beside the list straight away, because that is what you tapped. On an upright""", """On an upright"""),
         (TABLET_PIC_MEMBERS, ""),
