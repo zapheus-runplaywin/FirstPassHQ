@@ -52,6 +52,7 @@ jest.mock('@/lib/push', () => ({
   usePushNotifications: jest.fn(),
   useTodoNotifications: jest.fn(() => ({ on: true, permission: 'granted', save: jest.fn() })),
   useMessageNotifications: jest.fn(() => ({ settings: { messages: true, chat: true }, save: jest.fn() })),
+  useEventNotifications: jest.fn(() => ({ on: true, save: jest.fn() })),
   openNotificationSettings: jest.fn(),
   unregisterForPush: jest.fn(async () => {}),
 }));
@@ -860,13 +861,17 @@ describe('notification switches', () => {
   const push = jest.requireMock('@/lib/push') as {
     useTodoNotifications: jest.Mock;
     useMessageNotifications: jest.Mock;
+    useEventNotifications: jest.Mock;
   };
   const saveMessages = jest.fn(async () => {});
   const saveTodos = jest.fn(async () => {});
+  const saveEvents = jest.fn(async () => {});
 
   beforeEach(() => {
     saveMessages.mockClear();
     saveTodos.mockClear();
+    saveEvents.mockClear();
+    push.useEventNotifications.mockReturnValue({ on: true, save: saveEvents });
     push.useTodoNotifications.mockReturnValue({ on: true, permission: 'granted', save: saveTodos });
     push.useMessageNotifications.mockReturnValue({
       settings: { messages: true, chat: true },
@@ -952,12 +957,49 @@ describe('notification switches', () => {
     expect(screen.getByText('Open phone settings')).toBeTruthy();
   });
 
+  it.each<[string, Who]>([
+    ['athlete', 'athlete'],
+    ['guardian', 'guardian'],
+    ['coach', 'coach'],
+    ['guest', 'guest'],
+  ])('gives a %s an Event changes switch while the Calendar is on', async (_l, who) => {
+    await open(who);
+    expect(screen.getByLabelText('Event changes')).toBeTruthy();
+    expect(screen.getByText(/Several changes come as one, 15 minutes after the last\./)).toBeTruthy();
+  });
+
+  it('has no Event changes switch while the Calendar is off', async () => {
+    setClubFeatures({ calendar: false });
+    await open('athlete');
+    expect(screen.queryByLabelText('Event changes')).toBeNull();
+  });
+
+  it('saves the Event changes switch on its own', async () => {
+    await open('guardian');
+    await fireEvent(screen.getByLabelText('Event changes'), 'valueChange', false);
+    await settle();
+    expect(saveEvents).toHaveBeenCalledWith(false);
+    expect(saveMessages).not.toHaveBeenCalled();
+    expect(saveTodos).not.toHaveBeenCalled();
+  });
+
+  it('points to phone settings when only Event changes is on and the phone blocks them', async () => {
+    push.useTodoNotifications.mockReturnValue({ on: false, permission: 'denied', save: saveTodos });
+    push.useMessageNotifications.mockReturnValue({
+      settings: { messages: false, chat: false },
+      save: saveMessages,
+    });
+    await open('athlete');
+    expect(screen.getByText('Open phone settings')).toBeTruthy();
+  });
+
   it('says nothing about phone settings when every kind is off', async () => {
     push.useTodoNotifications.mockReturnValue({ on: false, permission: 'denied', save: saveTodos });
     push.useMessageNotifications.mockReturnValue({
       settings: { messages: false, chat: false },
       save: saveMessages,
     });
+    push.useEventNotifications.mockReturnValue({ on: false, save: saveEvents });
     await open('athlete');
     expect(screen.queryByText('Open phone settings')).toBeNull();
   });
