@@ -77,7 +77,22 @@ const members = [
   person(1, 'Matt', 'matt@example.com', { role: 'admin' }),
   person(32, null, 'someone@example.com', { status: 'pending', role: 'guest' }),
   person(33, 'Drew Unknown', 'drew@example.com', { status: 'rejected', rejection_reason: 'not_registered', join_requested_at: ago(4) }),
+  // Two athletes under 18 with a verified parent, and the parent, for the filters (`members-filters.png`).
+  person(11, 'Priya Shah', 'priya@example.com', { role: 'athlete', date_of_birth: '2010-04-12', wwcc_number: null, wwcc_expires_on: null }),
+  person(12, 'Bo Tran', 'bo@example.com', { role: 'athlete', date_of_birth: '2011-09-30', wwcc_number: null, wwcc_expires_on: null }),
+  person(34, 'Lee Shah', 'lee@example.com', { role: 'guardian', wwcc_number: null, wwcc_expires_on: null }),
 ];
+// Who is in which squad and team, for the Members list's filters.
+const memberPlaces = [
+  [10, squad], [10, team], [11, squad], [11, team], [12, squad],
+  [2, squad], [2, team], [4, squad],
+].map(([n, group]) => ({
+  profile_id: uuid(n),
+  team_id: group.id,
+  team_role: n === 2 ? 'coach' : n === 4 ? 'manager' : 'athlete',
+  coach_title: n === 2 ? 'head_coach' : null,
+  team: group,
+}));
 
 export function handle({ method, path, single, body, params }) {
   const table = path.replace('/rest/v1/', '');
@@ -101,7 +116,8 @@ export function handle({ method, path, single, body, params }) {
     if (single) return (mode === 'members' && members.find((m) => m.id === id)) || me;
     return mode === 'members' ? members : me;
   }
-  if (table === 'team_members') return memberships;
+  if (table === 'team_members') return mode === 'members' ? memberPlaces : memberships;
+  if (table === 'guardianships' && mode === 'members') return [uuid(11), uuid(12)].map((athlete_id) => ({ guardian_id: uuid(34), athlete_id }));
   if (table === 'teams') return [squad, team];
   if (table === 'calendars') return mode === 'coach' ? [] : calendars;
   if (table === 'message_recipients') return method === 'HEAD' && mode !== 'coach' ? [{}] : [];
@@ -133,5 +149,9 @@ export const shots = {
   guest: [{ name: 'guest-home', path: '/', height: 1300, wait: 3500 }],
   physio: [{ name: 'physio-home', path: '/', height: 1200, wait: 3500 }],
   coach: [{ name: 'coach-home', path: '/', height: 1200, wait: 3500 }],
-  members: [{ name: 'members', path: '/admin', height: 1300 }],
+  members: [
+    { name: 'members', path: '/admin', height: 1300 },
+    // Filters open, with Athletes and Under 18 chosen (`members-filters.png`).
+    { name: 'members-filters', path: '/admin', height: 1300, click: ['Filters', 'Athletes', 'Under 18'], to: 'Filters (2)' },
+  ],
 }[mode];

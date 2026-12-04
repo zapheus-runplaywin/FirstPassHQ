@@ -21,7 +21,7 @@ import type { Profile, VolunteerExemption } from '@/lib/types';
 
 import { typeInto, untilQuiet } from './helpers/admin-screens';
 import { rpcNames } from './helpers/calls';
-import { onATablet, openScreen, personas, resetClub, toneOf } from './helpers/harness';
+import { onATablet, openScreen, personas, resetClub, TEAM, TEAM_B, toneOf } from './helpers/harness';
 
 jest.mock('@/lib/club', () => jest.requireActual('./helpers/harness').clubModuleMock());
 jest.mock('@/lib/club-choice', () => jest.requireActual('./helpers/harness').clubChoiceModuleMock());
@@ -163,12 +163,22 @@ async function openMembers(
             ? [
                 {
                   profile_id: 'm-coach',
+                  team_id: TEAM.id,
                   team_role: 'coach',
                   coach_title: 'head_coach',
                   team: { name: 'Open A', kind: 'team', sort_order: 1 },
                 },
+                // Players are in squads and teams too, for the filters, with no title.
+                ...['m-child', 'm-linked'].map((id) => ({
+                  profile_id: id,
+                  team_id: TEAM_B.id,
+                  team_role: 'athlete',
+                  coach_title: null,
+                  team: { name: TEAM_B.name, kind: 'team', sort_order: 2 },
+                })),
               ]
             : undefined,
+        teams: () => [TEAM, TEAM_B],
       },
       rpcs: {
         admin_volunteer_exemptions: [
@@ -353,6 +363,36 @@ describe('the Members list', () => {
     push.mockRestore();
   });
 
+  it('opens someone under Needs checking at what needs doing, as the to-do on Today would', async () => {
+    const push = jest.spyOn(router, 'push').mockImplementation(() => {});
+    await openMembers();
+    const needs = (name: string) => {
+      // Needs checking comes first, so its card is the first with their name.
+      return screen.getAllByText(name)[0];
+    };
+    await fireEvent.press(needs('Charlie Child'));
+    expect(push).toHaveBeenLastCalledWith({ pathname: '/admin/[id]', params: { id: 'm-child', todo: 'locked' } });
+    await fireEvent.press(needs('Nadia NoDate'));
+    expect(push).toHaveBeenLastCalledWith({ pathname: '/admin/[id]', params: { id: 'm-nodob', todo: 'dob' } });
+    await fireEvent.press(needs('Pat Parent'));
+    expect(push).toHaveBeenLastCalledWith({ pathname: '/admin/[id]', params: { id: 'm-exempt', todo: 'wwcc' } });
+    // Stood down has no to-do of its own: their page opens on Overview, which says why.
+    await fireEvent.press(needs('Sid Stood'));
+    expect(push).toHaveBeenLastCalledWith({ pathname: '/admin/[id]', params: { id: 'm-stood' } });
+    // In the main list, the same person opens on Overview.
+    await fireEvent.press(screen.getAllByText('Charlie Child')[1]);
+    expect(push).toHaveBeenLastCalledWith({ pathname: '/admin/[id]', params: { id: 'm-child' } });
+    push.mockRestore();
+  });
+
+  it('opens a join request at its approval', async () => {
+    const push = jest.spyOn(router, 'push').mockImplementation(() => {});
+    await openMembers();
+    await fireEvent.press(screen.getByText('Nico New'));
+    expect(push).toHaveBeenCalledWith({ pathname: '/admin/[id]', params: { id: 'm-new-child', todo: 'join' } });
+    push.mockRestore();
+  });
+
   it('says when nobody is waiting or approved, and shows no empty Needs checking', async () => {
     await openMembers([]);
     expect(screen.getByText('No requests waiting.')).toBeTruthy();
@@ -369,6 +409,104 @@ describe('the Members list', () => {
     expect(names).toContain('admin_inactive_members');
     expect(supabase.from).toHaveBeenCalledWith('guardianships');
     expect(supabase.from).toHaveBeenCalledWith('guardian_link_requests');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Filters, folded away under the search
+
+describe('the Members list filters', () => {
+  const openFilters = async () => {
+    await fireEvent.press(screen.getByText('Filters'));
+    await untilQuiet();
+  };
+  const chip = async (label: string) => {
+    await fireEvent.press(screen.getByRole('button', { name: label }));
+    await untilQuiet();
+  };
+
+  it('start folded, saying none are on, so the list stays short', async () => {
+    await openMembers();
+    expect(screen.getByText('Filters')).toBeTruthy();
+    expect(screen.getByText('None. By role, squad or team, age or checks')).toBeTruthy();
+    expect(screen.queryByText('Role')).toBeNull();
+    expect(screen.queryByText('Clear filters')).toBeNull();
+  });
+
+  it('offer the roles members hold, the squads and teams with people in them, age and checks', async () => {
+    await openMembers();
+    await openFilters();
+    for (const label of ['Coaches', 'Managers', 'Athletes', 'Committee', 'Guardians']) {
+      expect(screen.getByRole('button', { name: label })).toBeTruthy();
+    }
+    // Nobody approved is an admin or a physio, so those aren't offered.
+    expect(screen.queryByRole('button', { name: 'Admins' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Physios' })).toBeNull();
+    for (const label of ['Open A', '17 & Under A', 'No squad or team', 'Under 18', '18 and over']) {
+      expect(screen.getByRole('button', { name: label })).toBeTruthy();
+    }
+    for (const label of ['Check expires soon', 'Check expired or missing', 'Won’t use the app']) {
+      expect(screen.getByRole('button', { name: label })).toBeTruthy();
+    }
+  });
+
+  it('narrow the Members list by role, saying how many of how many show', async () => {
+    await openMembers();
+    await openFilters();
+    await chip('Coaches');
+    expect(namesUnder('Members')).toEqual(['Casey Coach', 'Sid Stood']);
+    expect(screen.getByText('2 of 11')).toBeTruthy();
+    expect(screen.getByText('Filters (1)')).toBeTruthy();
+    // The chip, and the fold's summary of what is on.
+    expect(screen.getAllByText('Coaches')).toHaveLength(2);
+    // The work at the top is left whole.
+    expect(namesUnder('Waiting for approval')).toEqual(['Pia Parent', 'Nico New']);
+  });
+
+  it('narrow by squad or team, and by being in none', async () => {
+    await openMembers();
+    await openFilters();
+    await chip('17 & Under A');
+    expect(namesUnder('Members')).toEqual(['Charlie Child', 'Lee Linked']);
+    await chip('Open A');
+    expect(namesUnder('Members')).toEqual(['Casey Coach', 'Charlie Child', 'Lee Linked']);
+    await chip('Open A');
+    await chip('17 & Under A');
+    await chip('No squad or team');
+    expect(namesUnder('Members')).not.toContain('Casey Coach');
+    expect(namesUnder('Members')).not.toContain('Charlie Child');
+    expect(namesUnder('Members')).toContain('Terry Treasurer');
+  });
+
+  it('combine filters, so under 18 athletes who need checking are the locked and turning-18 children', async () => {
+    await openMembers();
+    await openFilters();
+    await chip('Under 18');
+    expect(namesUnder('Members')).toEqual(['Charlie Child', 'Lee Linked', 'Taylor Turning']);
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Needs checking' }).at(-1)!);
+    await untilQuiet();
+    expect(namesUnder('Members')).toEqual(['Charlie Child', 'Taylor Turning']);
+  });
+
+  it('say when nobody matches, and clear back to everyone', async () => {
+    await openMembers();
+    await openFilters();
+    await chip('Guardians');
+    await chip('Under 18');
+    expect(screen.getByText('Nobody matches these filters.')).toBeTruthy();
+    expect(screen.getByText('0 of 11')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Clear filters'));
+    await untilQuiet();
+    expect(namesUnder('Members')).toHaveLength(11);
+    expect(screen.queryByText('0 of 11')).toBeNull();
+  });
+
+  it('work with the search', async () => {
+    await openMembers();
+    await openFilters();
+    await chip('Athletes');
+    await typeInto('Search', 'lee');
+    expect(namesUnder('Members')).toEqual(['Lee Linked']);
   });
 });
 

@@ -3,21 +3,39 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 
 import MemberScreen from '@/app/admin/[id]';
+import { FormSection } from '@/components/form-section';
 import { ListDetail, useListDetail } from '@/components/list-detail';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card, PressableCard, TextField } from '@/components/ui';
+import { Button, Card, ChipGroup, PressableCard, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { formatDate, isMinor } from '@/lib/age';
 import { clubToday } from '@/lib/club-time';
 import { formatMonth } from '@/lib/format';
 import { PROFILE_COLUMNS, useAuth } from '@/lib/auth';
+import { useSquads } from '@/lib/club';
 import { athletesWithVerifiedGuardian } from '@/lib/guardian-links';
 import { rejectionReasonLabels, roleLabels, rolesLabel, staffTitle } from '@/lib/labels';
 import {
+  ageFilterLabels,
+  ageFilters,
+  filterCount,
+  filtersSummary,
+  memberMatchesFilters,
+  NO_FILTERS,
+  NO_GROUP,
+  roleFilterOptions,
+  statusFilterLabels,
+  statusFilters,
+  toggleFilter,
+  type MemberFilters,
+} from '@/lib/member-filters';
+import {
+  firstMemberTodo,
   isMemberTodoKind,
   memberMatchesTodo,
+  type MemberTodoContext,
   memberPageHref,
   memberTodoCopy,
   type MemberTodoKind,
@@ -35,6 +53,7 @@ import type {
   WwccSubmission,
 } from '@/lib/types';
 import { rolesOf } from '@/lib/roles';
+import { teamLabel, useTeams } from '@/lib/use-teams';
 
 /** What a member's page is opened with: the member, and the to-do it was opened from. */
 type MemberParams = { id: string; todo?: string };
@@ -42,9 +61,10 @@ type MemberParams = { id: string; todo?: string };
 /** How a list of members opens one: `chosenId` is the member open beside the list, if one is. */
 type Opening = { chosenId: string | null; onOpen: (params: MemberParams) => void };
 
-/** One squad or team a coach or manager is in. */
+/** One squad or team a member is in, in any role. */
 type StaffRow = {
   profile_id: string;
+  team_id: string;
   team_role: TeamRole;
   coach_title: CoachTitle | null;
   team: Pick<Team, 'name' | 'kind' | 'sort_order'>;
@@ -74,6 +94,11 @@ export default function MembersScreen() {
   const [groupTitles, setGroupTitles] = useState<Map<string, string>>(new Map());
   const [inactive, setInactive] = useState<Map<string, string>>(new Map());
   const [search, setSearch] = useState('');
+  const [filters, setFilters] = useState<MemberFilters>(NO_FILTERS);
+  // Ids of the current squads and teams each member is in, for the filters.
+  const [memberGroups, setMemberGroups] = useState<Map<string, string[]>>(new Map());
+  const teams = useTeams();
+  const usesSquads = useSquads();
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
@@ -93,11 +118,11 @@ export default function MembersScreen() {
       supabase.from('profiles').select(PROFILE_COLUMNS).order('full_name', { nullsFirst: false }),
       supabase.from('guardianships').select('guardian_id, athlete_id'),
       supabase.rpc('admin_volunteer_exemptions'),
-      // Coaches and managers in this season's squads and teams, for their titles.
+      // Everyone in this season's squads and teams: coaches' and managers'
+      // titles, and the squad or team filter.
       supabase
         .from('team_members')
-        .select('profile_id, team_role, coach_title, team:teams!inner (name, kind, sort_order)')
-        .in('team_role', ['coach', 'manager'])
+        .select('profile_id, team_id, team_role, coach_title, team:teams!inner (name, kind, sort_order)')
         .eq('team.archived', false),
       // Members with no squad, team or club role for 2 years.
       supabase.rpc('admin_inactive_members'),
@@ -135,7 +160,13 @@ export default function MembersScreen() {
         ),
       ),
     );
-    const staff = (staffResult.data as unknown as StaffRow[] | null) ?? [];
+    const places = (staffResult.data as unknown as StaffRow[] | null) ?? [];
+    const groupsOf = new Map<string, string[]>();
+    for (const row of places) {
+      groupsOf.set(row.profile_id, [...(groupsOf.get(row.profile_id) ?? []), row.team_id]);
+    }
+    setMemberGroups(groupsOf);
+    const staff = places.filter((row) => row.team_role === 'coach' || row.team_role === 'manager');
     const byMember = new Map<string, StaffRow[]>();
     for (const row of staff) byMember.set(row.profile_id, [...(byMember.get(row.profile_id) ?? []), row]);
     setGroupTitles(new Map([...byMember].map(([id, rows]) => [id, staffTitle(rows)])));
@@ -205,25 +236,41 @@ export default function MembersScreen() {
     approved.map((m) => [m.id, safetyIssues(m, withGuardian.has(m.id), exemptions.get(m.id), applications.get(m.id))]),
   );
   const needsChecking = approved.filter((m) => issues.get(m.id)?.length);
+  // The Members list, narrowed by the filters (the sections above it are work to do, so stay whole).
+  const filtering = filterCount(filters) > 0;
+  const shown = filtering
+    ? approved.filter((m) =>
+        memberMatchesFilters(m, filters, {
+          groupIds: memberGroups.get(m.id) ?? [],
+          needsChecking: !!issues.get(m.id)?.length,
+        }),
+      )
+    : approved;
+  const groupOptions = [
+    ...teams
+      .filter((t) => [...memberGroups.values()].some((ids) => ids.includes(t.id)))
+      .map((t) => ({ value: t.id, label: teamLabel(t, teams) })),
+    { value: NO_GROUP, label: usesSquads ? 'No squad or team' : 'No team' },
+  ];
+  const groupName = (id: string) => groupOptions.find((o) => o.value === id)?.label ?? 'A squad or team';
   const gone = approved.filter((m) => inactive.has(m.id));
   const notRequested = matching.filter((m) => m.status === 'pending' && !m.join_requested_at);
   const rejected = matching.filter((m) => m.status === 'rejected');
 
   const today = clubToday();
+  const todoContext = (m: Profile): MemberTodoContext => ({
+    hasVerifiedGuardian: withGuardian.has(m.id),
+    exemption: exemptions.get(m.id),
+    application: applications.get(m.id),
+    noticeToReport: notices.has(m.id),
+    submitted: submitted.has(m.id),
+    inactive: inactive.has(m.id),
+    today,
+    self: m.id === session?.user.id,
+  });
   const focused = todo
     ? members
-        .filter((m) =>
-          memberMatchesTodo(todo, m, {
-            hasVerifiedGuardian: withGuardian.has(m.id),
-            exemption: exemptions.get(m.id),
-            application: applications.get(m.id),
-            noticeToReport: notices.has(m.id),
-            submitted: submitted.has(m.id),
-            inactive: inactive.has(m.id),
-            today,
-            self: m.id === session?.user.id,
-          }),
-        )
+        .filter((m) => memberMatchesTodo(todo, m, todoContext(m)))
         .sort((a, b) =>
           todo === 'join'
             ? (a.join_requested_at ?? '').localeCompare(b.join_requested_at ?? '')
@@ -293,6 +340,8 @@ export default function MembersScreen() {
       />
       <Section
         {...opening}
+        // Opens their page at what needs doing, as the to-do on Today would.
+        todoFor={(m) => firstMemberTodo(m, todoContext(m))}
         title="Needs checking"
         members={needsChecking}
         describe={(m) =>
@@ -304,6 +353,7 @@ export default function MembersScreen() {
       />
       <Section
         {...opening}
+        todoFor={() => 'join'}
         title="Waiting for approval"
         empty="No requests waiting."
         members={waiting}
@@ -328,11 +378,44 @@ export default function MembersScreen() {
         }
         warn
       />
+      {/* Just above the list it narrows, so what it shows is right under it. */}
+      <FormSection
+        title={filtering ? `Filters (${filterCount(filters)})` : 'Filters'}
+        summary={filtersSummary(filters, groupName)}>
+        <ChipGroup
+          label="Role"
+          options={roleFilterOptions(approved)}
+          selected={filters.roles}
+          onToggle={(v) => setFilters((f) => toggleFilter(f, 'roles', v))}
+        />
+        <ChipGroup
+          label={usesSquads ? 'Squad or team' : 'Team'}
+          options={groupOptions}
+          selected={filters.groups}
+          onToggle={(v) => setFilters((f) => toggleFilter(f, 'groups', v))}
+        />
+        <ChipGroup
+          label="Age"
+          options={ageFilters.map((a) => ({ value: a, label: ageFilterLabels[a] }))}
+          selected={filters.age}
+          onToggle={(v) => setFilters((f) => toggleFilter(f, 'age', v))}
+        />
+        <ChipGroup
+          label="Checks and app"
+          options={statusFilters.map((s) => ({ value: s, label: statusFilterLabels[s] }))}
+          selected={filters.status}
+          onToggle={(v) => setFilters((f) => toggleFilter(f, 'status', v))}
+        />
+        {filtering ? (
+          <Button title="Clear filters" variant="secondary" onPress={() => setFilters(NO_FILTERS)} />
+        ) : null}
+      </FormSection>
       <Section
         {...opening}
         title="Members"
-        empty="No approved members yet."
-        members={approved}
+        count={filtering ? `${shown.length} of ${approved.length}` : undefined}
+        empty={filtering ? 'Nobody matches these filters.' : 'No approved members yet.'}
+        members={shown}
         describe={(m) =>
           issues.get(m.id)?.length
             ? `${rolesLabel(rolesOf(m))} · Needs checking`
@@ -458,14 +541,20 @@ function TodoMembers({
 
 function Section({
   title,
+  count,
   empty,
   members,
   describe,
   warn,
+  todoFor,
   chosenId,
   onOpen,
 }: Opening & {
   title: string;
+  /** Said beside the title, such as "4 of 30" while filtered. */
+  count?: string;
+  /** The to-do a member's page opens at, so a tap goes straight to the action. */
+  todoFor?: (member: Profile) => MemberTodoKind | null;
   empty?: string;
   members: Profile[];
   describe: (member: Profile) => string;
@@ -475,7 +564,14 @@ function Section({
   if (members.length === 0 && !empty) return null;
   return (
     <View style={styles.section}>
-      <ThemedText type="smallBold">{title}</ThemedText>
+      <View style={styles.heading}>
+        <ThemedText type="smallBold">{title}</ThemedText>
+        {count ? (
+          <ThemedText type="small" themeColor="textSecondary">
+            {count}
+          </ThemedText>
+        ) : null}
+      </View>
       {members.length === 0 ? (
         <ThemedText type="small" themeColor="textSecondary">
           {empty}
@@ -485,7 +581,10 @@ function Section({
           <PressableCard
             key={m.id}
             selected={chosenId === null ? undefined : m.id === chosenId}
-            onPress={() => onOpen({ id: m.id })}>
+            onPress={() => {
+              const kind = todoFor?.(m);
+              onOpen(kind ? { id: m.id, todo: kind } : { id: m.id });
+            }}>
             <ThemedText type="smallBold">
               {withNoAppLabel(m.full_name || m.email || 'Unnamed member', m.no_sign_in)}
             </ThemedText>
@@ -499,6 +598,12 @@ function Section({
 
 const styles = StyleSheet.create({
   section: {
+    gap: Spacing.two,
+  },
+  heading: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
     gap: Spacing.two,
   },
 });

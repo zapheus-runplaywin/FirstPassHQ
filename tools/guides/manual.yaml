@@ -2104,7 +2104,10 @@ parts:
     who:
     - Admins
     switch: null
-    body: 'Members lists everyone, grouped into Waiting for approval, Parents asking to be linked, Members, No team or role for 2 years, Signed in, no request yet and Not approved. Search by name or email. Needs checking at the top lists members with something to fix, with the reason under each name.
+    body: 'Members lists everyone, grouped into Waiting for approval, Parents asking to be linked, Members, No team or role for 2 years, Signed in, no request yet and Not approved. Search by name or email. Needs checking at the top lists members with something to fix, with the reason under each name; tap one and their page opens at what needs doing, as the to-do on Today would.
+
+
+      Filters, folded away just above the Members list, narrow the Members list by role, squad or team, age (under 18 or 18 and over) and checks (needs checking, check expires soon, check expired or missing, won''t use the app). Members then says how many show, such as 4 of 30, and Clear filters shows everyone again.
   
   
       Open a request and it shows as one decision, in the order you make it. What they asked for is at the top, then the checks that have to be right before you approve them, each with a mark: who they are, their date of birth, the rules for an under 18, their child (for a parent) and their Working With Children Check. A green tick is done, and a bold line with a ! in a circle has to be sorted out first: Approve isn''t offered until it is. A parent or guardian is verified right there, by typing the 6-digit code from their app into Their code. Under the checks is what approving gives them, then Approve with their name, such as Approve Robin.
@@ -2128,6 +2131,9 @@ parts:
     - img: members.png
       title: Members
       text: Needs checking at the top, then requests and members.
+    - img: members-filters.png
+      title: Filters
+      text: Folded away just above the Members list. Under 18 chosen, so Members shows 2 of 8.
     - img: join-request.png
       title: A request on one screen
       text: What they asked for, the checks with the date of birth they gave and the locked-until-a-parent rule, then their role and squad, with Approve, Don't approve and Full record.
