@@ -1,0 +1,356 @@
+{
+  "about": "The hand-kept half of the data model diagrams: which area each table belongs to (and the group each area is drawn in on the overview), one line on what it holds, and the id columns the database does not enforce as links (unenforced_links: \"table.column\" to the table it points at, or \"\" when it points at no one table). scripts/build-data-model.py draws docs/architecture/data-model from this file and the migrations, and fails when a table or an unenforced id column is missing here.",
+  "areas": [
+    {
+      "key": "members",
+      "title": "Members, roles and joining",
+      "group": "People",
+      "spec": "roles-and-access.md",
+      "about": "One row per person in `profiles`, which nearly every other table points at. A person's roles, join request, date of birth and Working With Children Check card all sit on that row.",
+      "tables": {
+        "profiles": "One row per person: name, email, role and extra roles, join request, date of birth, the check card on file, stood-down time. Made on first sign-in; athletes with no sign-in have one too.",
+        "stand_downs": "Each time a member was stood down and when it was lifted, with the squads and teams they were in at the time.",
+        "verification_codes": "The one live code an admin uses to verify a member in person.",
+        "join_password_attempts": "Wrong tries at the club password, to lock out guessing.",
+        "club_setup_codes": "The one-time code that makes a new club's first admin (stored as a hash).",
+        "club_setup_code_attempts": "Wrong tries at the setup code.",
+        "former_partner_roles": "Who was a Partner when that role was removed on 8 October 2026. A one-off record; nothing reads it."
+      }
+    },
+    {
+      "key": "family",
+      "title": "Children, parents and consent",
+      "group": "People",
+      "spec": "child-safety.md",
+      "about": "Who is a parent or guardian of which child, how that link was made, and what a parent has agreed to for their child.",
+      "tables": {
+        "guardianships": "A verified parent or guardian and their child. The row that unlocks a child's account and gives the parent the child's view.",
+        "guardianship_history": "Every link added or removed, with names as they were. Kept after the people are gone.",
+        "guardian_link_codes": "A child's code for a parent to enter.",
+        "guardian_link_code_attempts": "Wrong tries at a child's code.",
+        "guardian_link_requests": "A parent who entered a child's code, waiting for an admin.",
+        "no_app_child_requests": "A parent's request to add a child who won't use the app.",
+        "child_consents": "Each consent a parent gave or withdrew for a child (data, health, publishing), with the policy version.",
+        "child_activity_seen": "When each parent last opened each child's What's changed list."
+      }
+    },
+    {
+      "key": "screening",
+      "title": "Screening checks",
+      "group": "People",
+      "spec": "screening-checks.md",
+      "about": "Working With Children Checks beyond the card on a person's `profiles` row: applications, cards sent in, notices, exemptions and helpers' policy acceptance.",
+      "tables": {
+        "wwcc_applications": "A check application in progress, with its receipt and the member's declaration.",
+        "wwcc_submissions": "A card a member sent in themselves, waiting for an admin to accept or send back.",
+        "screening_notices": "A notice about a member from the Screening Unit, what the club did and when the governing body was told.",
+        "volunteer_exemptions": "Why someone may help without a check (a parent volunteer, a visitor, an event), from when and until when.",
+        "policy_acknowledgements": "A member's acceptance of the club's policies, with the version and words they accepted."
+      }
+    },
+    {
+      "key": "safeguarding",
+      "title": "Safeguarding and concerns",
+      "group": "Keeping people safe",
+      "spec": "safeguarding.md",
+      "about": "Concerns, who handles them and how they escalate, and the logged, time-limited access a safeguarding officer can be given to messages.",
+      "tables": {
+        "concerns": "A concern someone raised: what happened, who raised it (or anonymous), its status and reference number, and a copy of a reported message.",
+        "concern_about_members": "The people a concern is about (up to 10).",
+        "concern_events": "A concern's history: every note, action and change of status.",
+        "concern_escalations": "Each escalation step a concern reached or skipped.",
+        "concern_escalated_views": "Each look at a concern by someone who has it only because it was escalated to them.",
+        "concern_guardian_views": "Each look at a child's verified parents from a concern.",
+        "escalation_steps": "The club's escalation chain: who is next, after how many days.",
+        "safeguarding_post_holders": "Who holds each safeguarding post (up to 5 each).",
+        "safeguarding_settings": "One row: the governing body's details, policy links and version, injury rules and the dates checks start.",
+        "message_access_requests": "A safeguarding officer's request to read one person's messages for a concern, and an uninvolved admin's decision.",
+        "message_access_views": "Every message opened under an approved request."
+      }
+    },
+    {
+      "key": "records",
+      "title": "Records and retention",
+      "group": "Keeping people safe",
+      "spec": "records-and-retention.md",
+      "about": "Who looked at whose sensitive records, and what the nightly clean-up did. Keep periods are settings on `club_settings`.",
+      "tables": {
+        "record_access_log": "Every look at a person's sensitive record: who looked, in what role, at what.",
+        "purge_runs": "Each run of the nightly clean-up: when, whether it finished, and counts of what it removed."
+      }
+    },
+    {
+      "key": "messages",
+      "title": "Messages and chat groups",
+      "group": "Talking to members",
+      "spec": "messages-and-chat.md",
+      "about": "One `messages` table holds both messages and chat group posts. Who received each one is fixed at sending in `message_recipients`.",
+      "tables": {
+        "messages": "A message or a chat group post: sender, text, who it was for, and a question's set answers.",
+        "message_recipients": "Who got each message, taken when it was sent: read time, their answer, Inbox state, and the children a parent got it for.",
+        "message_sender_archived": "Sent messages a sender has archived.",
+        "chat_groups": "A chat group: an automatic squad or team group, or one an admin set up from roles, teams, posts and people.",
+        "chat_group_hidden": "Groups a member has hidden.",
+        "chat_group_muted": "Groups a member has muted.",
+        "chat_group_pinned": "Groups a member has pinned (up to 3).",
+        "chat_reactions": "One reaction per member per post.",
+        "chat_blocks": "Who blocked whom, and the follow-up by admins and safeguarding officers."
+      }
+    },
+    {
+      "key": "notifications",
+      "title": "Notifications",
+      "group": "Talking to members",
+      "spec": "notifications.md",
+      "about": "Where pushes go and what has already been sent. The database sends pushes itself, on a timer, straight to Expo's push service.",
+      "tables": {
+        "push_tokens": "Each device a member gets notifications on.",
+        "push_settings": "A member's notification choices. No row means the defaults.",
+        "push_todo_log": "The to-dos each member has already been told about, so each is pushed once.",
+        "event_change_notices": "Changes to calendar events waiting to be grouped into one push."
+      }
+    },
+    {
+      "key": "attendance",
+      "title": "Attendance",
+      "group": "The season",
+      "spec": "attendance.md",
+      "about": "Sessions, who was there, and absences reported ahead.",
+      "tables": {
+        "attendance_sessions": "A session attendance was taken for, for a squad, a team or the whole club.",
+        "attendance_marks": "Present or absent, one row per person per session.",
+        "attendance_absences": "An absence reported ahead, with its reason and who reported it.",
+        "absence_categories": "The club's own list of absence reasons.",
+        "absence_reviews": "When each member last looked at the absences, to count the new ones."
+      }
+    },
+    {
+      "key": "teams",
+      "title": "Squads, teams and seasons",
+      "group": "The season",
+      "spec": "squads-teams-seasons.md",
+      "about": "Squads and teams share one `teams` table (a team can be named from a squad). A season is a year number on the row, not a table of its own. PlayHQ fixtures hang off teams.",
+      "tables": {
+        "teams": "A squad or a team for one season: kind, season, the squad it came from, archived, in the pilot.",
+        "team_members": "Who is in a squad or team and as what: athlete, coach (head or assistant), manager, physio, guardian.",
+        "team_captains": "A squad or team's captains.",
+        "club_captains": "The club captains for a season.",
+        "group_membership_changes": "Who joined or left each squad or team, kept by name.",
+        "fixtures": "A game from PlayHQ: opponent, round, time, venue and the team that plays it.",
+        "playhq_seasons": "The PlayHQ competition seasons the fixtures come from.",
+        "playhq_teams": "A PlayHQ team and the club squad or team it plays as."
+      }
+    },
+    {
+      "key": "selections",
+      "title": "Selections",
+      "group": "The season",
+      "spec": "selections.md",
+      "about": "A selection round for a squad or team, the people on its panel and auditing it, and each athlete's path from observations to a signed summary to what is released to them. Every step keeps its own history.",
+      "tables": {
+        "selection_rounds": "A selection round, with its own copy of the criteria it started with.",
+        "selection_round_panel": "Who is, or was, on a round's panel.",
+        "selection_round_auditors": "Who audits, or audited, a round.",
+        "selection_round_milestones": "A round's dated steps.",
+        "selection_round_events": "What changed about a round and who changed it.",
+        "selection_round_deletions": "A deleted round, kept so the season's register still shows it.",
+        "assessment_criteria_sets": "A named set of criteria, with its version.",
+        "assessment_criteria_set_groups": "The squads and teams a criteria set is for.",
+        "assessment_criteria_set_events": "Every change to a criteria set.",
+        "assessment_criteria": "The club's single criteria list from before criteria sets (27 November 2026). Copied into a set then; nothing reads it now.",
+        "assessment_observations": "One thing a panel member saw an athlete do.",
+        "assessment_observation_ratings": "The criteria an observation rates.",
+        "assessment_summaries": "A panel member's summary of an athlete for a round: ratings, recommendation, internal notes, signed or not.",
+        "assessment_summary_events": "Every signing and reopening of a summary.",
+        "assessment_feedback": "Feedback written for an athlete: what went well and what to work on.",
+        "assessment_feedback_events": "Every sharing and taking back of feedback.",
+        "assessment_releases": "What the head coach released to an athlete from their signed summary.",
+        "assessment_release_events": "Every release and taking back."
+      }
+    },
+    {
+      "key": "calendar",
+      "title": "Calendar",
+      "group": "The season",
+      "spec": "calendar.md",
+      "about": "Calendars and who sees each one. Events live in two tables: squad and team events made by coaches, and club calendar events kept in the app.",
+      "tables": {
+        "calendars": "A calendar: a link to an outside calendar file, or one kept in the app.",
+        "calendar_audiences": "Who sees a calendar: everyone, roles, squads and teams, or posts.",
+        "calendar_events": "A squad or team event made in the app by its coaches and managers.",
+        "hq_calendar_events": "An event on a club calendar kept in the app, including suggested events an admin answers.",
+        "calendar_phone_links": "The secret key in a calendar's read-only phone link."
+      }
+    },
+    {
+      "key": "todos",
+      "title": "To-dos and session plans",
+      "group": "The season",
+      "spec": "to-dos-and-session-plans.md",
+      "about": "Most to-dos are worked out from other tables when asked for, not stored. Personal tasks and session plans are stored here.",
+      "tables": {
+        "personal_tasks": "A member's own task.",
+        "session_plans": "A coach's plan for a session, and who it is shared with.",
+        "session_plan_files": "Photos and files attached to a plan.",
+        "session_plan_shares": "Coaches of other squads and teams a plan is shared with.",
+        "session_plan_views": "When each member first and last opened a plan.",
+        "session_plan_notices": "Who has been told about a plan, so each person is told once."
+      }
+    },
+    {
+      "key": "injuries",
+      "title": "Injuries and medical",
+      "group": "The athlete",
+      "spec": "injuries-and-medical.md",
+      "about": "An injury from report to clearance, every look at its documents, and an athlete's medical details.",
+      "tables": {
+        "injuries": "An injury: who, where, restrictions, expected return and each sign-off. Keeps the athlete's name and age after they leave.",
+        "injury_updates": "The injury's history: the report, physio updates, documents and each sign-off step.",
+        "injury_document_events": "Every time someone opened or removed an injury document.",
+        "injury_photo_declarations": "What the person adding a photo for a child confirmed it shows.",
+        "injury_log_seen": "Who has seen an injury someone else logged for them or their child.",
+        "medical_profiles": "An athlete's emergency contacts, conditions, allergies, medications and action plan, with its yearly check."
+      }
+    },
+    {
+      "key": "wellbeing",
+      "title": "Wellbeing and load",
+      "group": "The athlete",
+      "spec": "wellbeing-and-load.md",
+      "about": "Daily check-ins and training sessions, and the coach's follow-up when they raise a flag.",
+      "tables": {
+        "check_ins": "An athlete's daily check-in: sleep, soreness, stress, mood and a note.",
+        "session_logs": "A training session an athlete logged: kind, minutes and effort.",
+        "load_flag_reviews": "A coach's \"Talked with them\", which closes an athlete's flags for 7 days."
+      }
+    },
+    {
+      "key": "goals",
+      "title": "Goals, KPIs and game stats",
+      "group": "The athlete",
+      "spec": "goals-kpis-stats.md",
+      "about": "Goals an athlete or a team sets for a game, and KPIs for a season with their review points.",
+      "tables": {
+        "game_goals": "An athlete's goal for a game, its outcome and reflection.",
+        "game_goal_comments": "Coaches' comments on an athlete's goal after the game.",
+        "team_game_goals": "A team's goal for a game and its review.",
+        "team_game_goal_comments": "Comments on a team goal.",
+        "season_kpis": "A KPI or OKR for a person in a squad or team for the season, and its result.",
+        "season_kpi_measures": "A KPI's one measure, or an OKR's key results.",
+        "season_kpi_review_points": "The review dates an admin sets for a season.",
+        "season_kpi_reviews": "A person's review at a review point, with their own review.",
+        "season_kpi_review_notes": "A reviewer's note at a review point."
+      }
+    },
+    {
+      "key": "awards",
+      "title": "Awards",
+      "group": "The club",
+      "spec": "awards.md",
+      "about": "Club awards, who may vote and be voted for, and the ballots.",
+      "tables": {
+        "awards": "An award for a season: who votes, who can be named, points, when voting opens and closes.",
+        "award_groups": "The squads and teams an award is for.",
+        "award_candidates": "Names an admin lists for an award that isn't voted on from the app's members.",
+        "award_ballots": "One member's ballot, for a group and a match or the preseason vote.",
+        "award_votes": "The ranked names on a ballot."
+      }
+    },
+    {
+      "key": "surveys",
+      "title": "Surveys",
+      "group": "The club",
+      "spec": "surveys.md",
+      "about": "A survey, who it went to and what they answered. Answers can be anonymous, so a response is not tied to its recipient row.",
+      "tables": {
+        "surveys": "A survey or poll: who it is for, when it opens and closes, whether answers carry names, who sees results.",
+        "survey_questions": "A survey's questions.",
+        "survey_recipients": "Who it was sent to, taken when it was sent, and whether they have answered.",
+        "survey_responses": "One set of answers. No name or time when anonymous.",
+        "survey_answers": "The answer to each question in a response."
+      }
+    },
+    {
+      "key": "registers",
+      "title": "Integrity training and registers",
+      "group": "The club",
+      "spec": "integrity-and-registers.md",
+      "about": "Courses members must complete, the code of conduct, conflicts of interest and the club's policy register.",
+      "tables": {
+        "training_requirements": "A course members must complete in a season, by role.",
+        "training_requirement_teams": "The squads and teams a course is limited to.",
+        "training_certificates": "A certificate a member uploaded for a course, and its review.",
+        "conduct_acceptances": "A member's acceptance of the code of conduct for a season, with the words accepted.",
+        "conflict_declarations": "A member's conflict of interest declaration for a season.",
+        "policy_register": "The club's policies: owner, version, link and review date."
+      }
+    },
+    {
+      "key": "club",
+      "title": "Club settings",
+      "group": "The club",
+      "spec": "club-settings.md",
+      "about": "One row for the whole club. Because each club has its own database, no table carries a club id.",
+      "tables": {
+        "club_settings": "The club's one row: name, colours, logo, feature switches, pilot switches, time zone, keep periods, concern clocks and the club password (as a hash)."
+      }
+    },
+    {
+      "key": "gameday",
+      "title": "Game day",
+      "group": "Game day",
+      "spec": "game-day.md",
+      "about": "The one record of a game that Vantage writes and Vision, Studio and HQ read. Events are a numbered log; snapshots are worked-out stats at each break.",
+      "tables": {
+        "games": "A game being recorded: its team and fixture, status, recorder, pair code and settings.",
+        "game_members": "Who has paired with or followed a game, and as what.",
+        "game_events": "The log of everything recorded, numbered in order, one writer per stream.",
+        "game_snapshots": "Worked-out stats at each break and full time, with the engine version that made them.",
+        "game_pair_attempts": "Wrong pair codes, for the five-in-ten-minutes limit."
+      }
+    }
+  ],
+  "unenforced_links": {
+    "assessment_criteria_set_events.set_id": "assessment_criteria_sets",
+    "attendance_marks.profile_id": "profiles",
+    "calendar_events.series_id": "",
+    "chat_groups.people": "profiles",
+    "chat_groups.team_ids": "teams",
+    "child_consents.athlete_id": "profiles",
+    "conduct_acceptances.profile_id": "profiles",
+    "event_change_notices.calendar_id": "calendars",
+    "event_change_notices.changed_by": "profiles",
+    "event_change_notices.hq_event_id": "hq_calendar_events",
+    "event_change_notices.team_event_id": "calendar_events",
+    "event_change_notices.team_id": "teams",
+    "game_pair_attempts.profile_id": "profiles",
+    "group_membership_changes.profile_id": "profiles",
+    "group_membership_changes.team_id": "teams",
+    "guardianship_history.athlete_id": "profiles",
+    "guardianship_history.changed_by": "profiles",
+    "guardianship_history.guardian_id": "profiles",
+    "hq_calendar_events.series_id": "",
+    "injuries.athlete_id": "profiles",
+    "message_access_requests.decided_by": "profiles",
+    "message_access_requests.requested_by": "profiles",
+    "message_access_requests.subject_id": "profiles",
+    "message_access_views.message_id": "messages",
+    "message_access_views.viewed_by": "profiles",
+    "message_recipients.for_children": "profiles",
+    "message_recipients.profile_id": "profiles",
+    "policy_acknowledgements.profile_id": "profiles",
+    "record_access_log.record_id": "",
+    "record_access_log.subject_id": "profiles",
+    "safeguarding_settings.injury_committee_ids": "profiles",
+    "season_kpi_review_notes.reviewer_id": "profiles",
+    "season_kpi_reviews.profile_id": "profiles",
+    "season_kpis.profile_id": "profiles",
+    "selection_round_deletions.round_id": "selection_rounds",
+    "session_plan_files.added_by": "profiles",
+    "session_plans.author_id": "profiles",
+    "session_plans.copied_from": "session_plans",
+    "survey_recipients.for_children": "profiles",
+    "training_certificates.profile_id": "profiles",
+    "volunteer_exemptions.profile_id": "profiles"
+  }
+}

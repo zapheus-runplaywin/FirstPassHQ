@@ -150,6 +150,15 @@ jobs:
       - name: The spec check catches broken and missing references
         if: ${{ !cancelled() }}
         run: python3 scripts/test-check-specs.py
+      # Builds a database from every migration again (about 10 seconds) and
+      # compares it with docs/architecture, so a table can't change without
+      # its diagram (docs/specs/docs-and-pdfs.md, DOC-9).
+      - name: The architecture diagrams match the database and the workflows
+        if: ${{ !cancelled() }}
+        run: python3 scripts/build-data-model.py --check
+      - name: The diagram check catches a table, link or workflow the diagrams miss
+        if: ${{ !cancelled() }}
+        run: python3 scripts/test-build-data-model.py
       - name: The user guide still builds into the role guides and the manual
         if: ${{ !cancelled() }}
         run: |
