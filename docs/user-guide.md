@@ -4084,6 +4084,19 @@ private address ending in `privaterelay.appleid.com`: match them by name and dat
 their PlayHQ email if they gave one. **Parents asking to be linked** lists approved parents and guardians who
 entered another child's link code, such as for a younger brother or sister: open them to link them.
 
+**Filters**, just above the **Members** list, is folded away so the list stays short; closed, it says which
+filters are on. Open it to narrow the **Members** list by **Role**, **Squad or team** (or **No
+squad or team**), **Age** (**Under 18** or **18 and over**) and **Checks and app** (**Needs
+checking**, **Check expires soon**, **Check expired or missing** and **Won't use the app**).
+Chips in one row widen the list (Coaches or Managers); rows together narrow it (Athletes, Under 18
+and Open A). **Members** then says how many show, such as "4 of 30", and **Clear filters** shows
+everyone again. Filters work with the search, and leave the lists of work above **Members** whole.
+
+Tap anyone under **Needs checking** and their page opens at what needs doing, with a **To do**
+card saying how, just as the to-do on **Today** would: a locked child at **Parents and
+guardians**, an athlete with no date of birth at their date of birth, a check to sort out at
+**Working With Children Check**. A request under **Waiting for approval** opens at its approval.
+
 **No team or role for 2 years** lists members who may have left the club: they have no place in
 this season's squads and teams, aren't a guardian of anyone who has, hold no club-wide role
 (admin, committee, temporary helper or Head Physio), and haven't signed in or changed groups for 2 years.
@@ -4429,6 +4442,7 @@ To turn someone down from the full record, go to the end of **Overview**, choose
 club** or **Other**) and tap **Don't approve**. They see the reason and can request again.
 
 <img src="user-guide/members.png" width="210" alt="Members list with Needs checking at the top">
+<img src="user-guide/members-filters.png" width="210" alt="Filters open: Role, Squad or team, Age and Checks and app, with Athletes and Under 18 chosen">
 <img src="user-guide/members-inactive.png" width="210" alt="Members list with a member under No team or role for 2 years, showing when they were last active">
 <img src="user-guide/member-approve.png" width="210" alt="A parent's request on the Checks tab of the full record: Verify who they are, Their code and Check code, with Approve underneath">
 <img src="user-guide/member-new.png" width="210" alt="The full record of an athlete's request, on Overview: Back to the request's summary at the top, what needs attention before approving, then their details and Approve">

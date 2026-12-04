@@ -291,3 +291,23 @@ function addDays(day: string, days: number) {
   const [year, month, date] = day.split('-').map(Number);
   return new Date(Date.UTC(year, month - 1, date + days)).toISOString().slice(0, 10);
 }
+
+/**
+ * The to-dos a member under Needs checking can be behind, most pressing first,
+ * so tapping them opens their page at that action (UI-11).
+ */
+const needsCheckingOrder: MemberTodoKind[] = [
+  'notice',
+  'wwcc-sent',
+  'locked',
+  'wwcc',
+  'wwcc-application',
+  'exemption-ending',
+  'dob',
+  'turning-18',
+];
+
+/** The first to-do a member is behind, or null when none is (such as stood down, or their own check). */
+export function firstMemberTodo(member: Profile, context: MemberTodoContext): MemberTodoKind | null {
+  return needsCheckingOrder.find((kind) => memberMatchesTodo(kind, member, context)) ?? null;
+}

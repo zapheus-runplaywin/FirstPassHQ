@@ -5,6 +5,7 @@
  * ways: the member it is about, and the nearest member it isn't.
  */
 import {
+  firstMemberTodo,
   isMemberTodoKind,
   memberMatchesTodo,
   memberPageHref,
@@ -387,5 +388,32 @@ describe('memberTodoDone', () => {
     for (const kind of ['wwcc', 'wwcc-application', 'notice', 'exemption-ending', 'turning-18', 'inactive', 'unendorsable'] as const) {
       expect(memberTodoDone(kind, profile({ role: 'coach', ...goodCard }), none)).toBeNull();
     }
+  });
+});
+
+describe('firstMemberTodo', () => {
+  const none: MemberTodoContext = { hasVerifiedGuardian: false, today: TODAY };
+
+  it('opens a member under Needs checking at the most pressing to-do they are behind', () => {
+    // A child with no date of birth checked and no parent linked: locked comes first.
+    const child = profile({ date_of_birth: '2012-02-02' });
+    expect(firstMemberTodo(child, none)).toBe('locked');
+    expect(firstMemberTodo(child, { ...none, hasVerifiedGuardian: true })).toBeNull();
+    expect(firstMemberTodo(profile({ date_of_birth: null }), none)).toBe('dob');
+    expect(firstMemberTodo(profile({ role: 'coach' }), none)).toBe('wwcc');
+    // A card they sent in comes before the check it would sort out.
+    expect(firstMemberTodo(profile({ role: 'coach' }), { ...none, submitted: true })).toBe('wwcc-sent');
+    // A barring notice to report comes before everything.
+    expect(
+      firstMemberTodo(profile({ role: 'coach' }), { ...none, submitted: true, noticeToReport: true }),
+    ).toBe('notice');
+  });
+
+  it('opens nothing in particular when no to-do fits, such as a stand-down or the admin’s own check', () => {
+    expect(
+      firstMemberTodo(profile({ role: 'coach', ...goodCard, stood_down_at: '2026-10-01T00:00:00Z' }), none),
+    ).toBeNull();
+    expect(firstMemberTodo(profile({ role: 'admin' }), { ...none, self: true })).toBeNull();
+    expect(firstMemberTodo(profile({ role: 'admin' }), none)).toBe('wwcc');
   });
 });
