@@ -6,9 +6,11 @@
  * Jest treats every file under __tests__ as a suite, so this file checks
  * itself at the bottom, only when Jest runs it directly.
  */
-import { fireEvent, screen } from 'expo-router/testing-library';
+import { act, fireEvent, screen } from 'expo-router/testing-library';
+import { Platform } from 'react-native';
 import type { TestInstance } from 'test-renderer';
 
+import { parseTime } from '@/lib/clock';
 import { supabase } from '@/lib/supabase';
 
 import type { QueryCall, QueryInfo, TableHandler } from './harness';
@@ -74,6 +76,29 @@ export function field(label: string | RegExp): TestInstance {
 
 export async function type(label: string | RegExp, value: string) {
   await fireEvent.changeText(field(label), value);
+}
+
+/**
+ * Chooses a time such as "6pm" in a time field (components/time-field.tsx)
+ * the way a member does on an iPhone: tap the field, turn the wheels, tap
+ * Done. On the web, where the field is typed in, it types it.
+ */
+export async function chooseTime(label: string, value: string) {
+  if (Platform.OS === 'web') return type(label, value);
+  const time = parseTime(value);
+  if (!time) throw new Error(`${value} is not a time`);
+  const [h, m] = time.split(':').map(Number);
+  await fireEvent.press(screen.getByLabelText(label));
+  const wheels = screen.getByTestId(`${label} picker`);
+  await act(() => wheels.props.onValueChange({ type: 'set' }, new Date(2026, 0, 1, h, m)));
+  await fireEvent.press(screen.getByText('Done'));
+}
+
+/** What a time field shows: "6:00 pm", or blank. */
+export function timeShown(label: string) {
+  if (Platform.OS === 'web') return field(label).props.value as string;
+  const text = screen.getByLabelText(label).props.accessibilityValue?.text as string;
+  return text === 'Not chosen' ? '' : text;
 }
 
 /** Whether a chip or toggle (accessibilityState.selected) is chosen. */

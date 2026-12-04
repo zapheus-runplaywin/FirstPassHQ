@@ -61,7 +61,8 @@
           "microphonePermission": false
         }
       ],
-      "./plugins/optional-portrait"
+      "./plugins/optional-portrait",
+      "@react-native-community/datetimepicker"
     ],
     "experiments": {
       "typedRoutes": true,

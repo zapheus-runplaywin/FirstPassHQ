@@ -9,7 +9,8 @@
  * offered, what the form sends, and that the calendar shows it afterwards.
  */
 import { router } from 'expo-router';
-import { fireEvent, screen } from 'expo-router/testing-library';
+import { act, fireEvent, screen } from 'expo-router/testing-library';
+import { Platform } from 'react-native';
 
 import CalendarScreen from '@/app/(tabs)/calendar';
 import EventScreen from '@/app/event/[id]';
@@ -20,7 +21,16 @@ import { formatDateString } from '@/lib/injuries';
 import type { TeamEventRow } from '@/lib/team-events';
 import { refreshEvents } from '@/lib/use-events';
 
-import { argsOf, clearCalls, field, isSelected, rpcNames, type } from './helpers/forms';
+import {
+  argsOf,
+  chooseTime,
+  clearCalls,
+  field,
+  isSelected,
+  rpcNames,
+  timeShown,
+  type,
+} from './helpers/forms';
 import {
   colourOf,
   openScreen,
@@ -463,9 +473,9 @@ describe('adding an event', () => {
 
   it('saves a training with just a time and a place, then goes back to a calendar that loads again', async () => {
     await openForm('coach');
-    await type('Starts', '6pm');
+    await chooseTime('Starts', '6pm');
     await fireEvent.press(screen.getByText('1½ hours'));
-    expect(field('Finishes').props.value).toBe('7:30 pm');
+    expect(timeShown('Finishes')).toBe('7:30 pm');
     await type('Where', 'Court 1');
     clearCalls();
     await fireEvent.press(screen.getByText('Add to the calendar'));
@@ -498,7 +508,7 @@ describe('adding an event', () => {
     await type('Name', 'Parents’ night');
     await fireEvent.press(screen.getByText('Social'));
     expect(field('Name').props.value).toBe('Parents’ night');
-    await type('Starts', '7pm');
+    await chooseTime('Starts', '7pm');
     await fireEvent.press(screen.getByText('Add to the calendar'));
     await settle();
     expect(saved()).toMatchObject({ p_kind: 'social', p_title: 'Parents’ night' });
@@ -506,18 +516,18 @@ describe('adding an event', () => {
 
   it('offers a finish time only once the start can be read', async () => {
     await openForm('coach');
-    expect(screen.getByText('Write a time like 6pm or 18:00.')).toBeTruthy();
+    expect(screen.getByText('Tap Starts to choose a time.')).toBeTruthy();
     expect(screen.queryByText('1 hour')).toBeNull();
-    await type('Starts', '18:15');
+    await chooseTime('Starts', '18:15');
     await fireEvent.press(screen.getByText('2 hours'));
-    expect(field('Finishes').props.value).toBe('8:15 pm');
+    expect(timeShown('Finishes')).toBe('8:15 pm');
     expect(isSelected('2 hours')).toBe(true);
     expect(isSelected('1 hour')).toBe(false);
   });
 
   it('doesn’t offer a finish past midnight', async () => {
     await openForm('coach');
-    await type('Starts', '10:30 pm');
+    await chooseTime('Starts', '10:30 pm');
     expect(screen.getByText('1 hour')).toBeTruthy();
     expect(screen.queryByText('1½ hours')).toBeNull();
     expect(screen.queryByText('2 hours')).toBeNull();
@@ -527,10 +537,7 @@ describe('adding an event', () => {
     await openForm('coach');
     await fireEvent.press(screen.getByText('Add to the calendar'));
     expect(screen.getByText('Give a start time, or make it all day.')).toBeTruthy();
-    await type('Starts', 'evening');
-    await fireEvent.press(screen.getByText('Add to the calendar'));
-    expect(screen.getByText('Write times like 6:00 pm or 18:00.')).toBeTruthy();
-    await type('Starts', '6pm');
+    await chooseTime('Starts', '6pm');
     await type('Name', ' ');
     await fireEvent.press(screen.getByText('Add to the calendar'));
     expect(screen.getByText('Give the event a name.')).toBeTruthy();
@@ -544,7 +551,7 @@ describe('adding an event', () => {
     await fireEvent.press(screen.getByLabelText('Next week'));
     await fireEvent.press(screen.getByLabelText(new Date(2026, 9, 27).toDateString()));
     expect(screen.getByTestId('event-day').props.children).toBe(formatDateString('2026-10-27'));
-    await type('Starts', '6pm');
+    await chooseTime('Starts', '6pm');
     await fireEvent.press(screen.getByText('Add to the calendar'));
     await settle();
     expect(saved()).toMatchObject({ p_day: '2026-10-27' });
@@ -563,7 +570,7 @@ describe('adding an event', () => {
 
   it('repeats weekly, for 8 weeks unless changed, and says how many events it adds', async () => {
     await openForm('coach');
-    await type('Starts', '6pm');
+    await chooseTime('Starts', '6pm');
     await fireEvent.press(screen.getByText('Every week'));
     expect(screen.getByText('8 weeks')).toBeTruthy();
     expect(screen.getByText(`The last one is on ${formatDateString('2026-12-06')}.`)).toBeTruthy();
@@ -580,7 +587,7 @@ describe('adding an event', () => {
 
   it('going back to just this once sends no repeat', async () => {
     await openForm('coach');
-    await type('Starts', '6pm');
+    await chooseTime('Starts', '6pm');
     await fireEvent.press(screen.getByText('Every week'));
     await fireEvent.press(screen.getByText('Just this once'));
     await fireEvent.press(screen.getByText('Add to the calendar'));
@@ -621,7 +628,7 @@ describe('adding an event', () => {
     expect(screen.getByText('Only this team’s coaches and managers, and admins, see it.')).toBeTruthy();
     await type('Note (optional)', 'Selection chat');
     expect(screen.getByText('Coaches and managers only · with a note')).toBeTruthy();
-    await type('Starts', '6pm');
+    await chooseTime('Starts', '6pm');
     await fireEvent.press(screen.getByText('Add to the calendar'));
     await settle();
     expect(saved()).toMatchObject({ p_staff_only: true, p_note: 'Selection chat' });
@@ -630,8 +637,8 @@ describe('adding an event', () => {
   it('fills in the times and place of the team’s last training, and says so', async () => {
     await openForm('coach', { rows: [row({ can_manage: true })] });
     expect(field('Name').props.value).toBe('Tuesday training');
-    expect(field('Starts').props.value).toBe('6:00 pm');
-    expect(field('Finishes').props.value).toBe('7:30 pm');
+    expect(timeShown('Starts')).toBe('6:00 pm');
+    expect(timeShown('Finishes')).toBe('7:30 pm');
     expect(field('Where').props.value).toBe('Court 1');
     expect(screen.getByText('Filled in from this team’s last training. Change anything that’s different.')).toBeTruthy();
     // Another kind has nothing to copy, so only the name changes.
@@ -653,7 +660,7 @@ describe('adding an event', () => {
   it('an admin picks which squad or team it’s for', async () => {
     await openForm('admin', { teams: [TEAM, TEAM_B] });
     expect(screen.queryByText(/^For Open A$/)).toBeNull();
-    await type('Starts', '6pm');
+    await chooseTime('Starts', '6pm');
     await fireEvent.press(screen.getByText('Add to the calendar'));
     expect(screen.getByText('Choose what it’s for.')).toBeTruthy();
     await fireEvent.press(screen.getByText('17 & Under A'));
@@ -678,12 +685,96 @@ describe('adding an event', () => {
 
   it('says why when the database refuses, and keeps the form', async () => {
     await openForm('coach', { options: { rpcErrors: { save_team_event: 'Choose a day within 12 months of today' } } });
-    await type('Starts', '6pm');
+    await chooseTime('Starts', '6pm');
     await fireEvent.press(screen.getByText('Add to the calendar'));
     await settle();
     expect(screen.getByText('Choose a day within 12 months of today.')).toBeTruthy();
     expect(back).not.toHaveBeenCalled();
+    expect(timeShown('Starts')).toBe('6:00 pm');
+  });
+});
+
+// ---------------------------------------------------------------------------
+describe('the phone’s own time picker', () => {
+  const android = jest.requireMock('@react-native-community/datetimepicker').DateTimePickerAndroid as {
+    open: jest.Mock;
+  };
+  const os = Platform.OS;
+  afterEach(() => {
+    Platform.OS = os;
+  });
+
+  it('starts blank, with no example time', async () => {
+    await openForm('coach');
+    expect(timeShown('Starts')).toBe('');
+    expect(timeShown('Finishes')).toBe('');
+    expect(screen.getByLabelText('Starts').props.accessibilityValue).toEqual({ text: 'Not chosen' });
+  });
+
+  it('on an iPhone, tapping Starts shows the wheels on 6:00 pm and takes that time', async () => {
+    await openForm('coach');
+    await fireEvent.press(screen.getByLabelText('Starts'));
+    const wheels = screen.getByTestId('Starts picker');
+    expect(wheels.props.mode).toBe('time');
+    expect(wheels.props.display).toBe('spinner');
+    expect(wheels.props.minuteInterval).toBe(5);
+    expect(wheels.props.value.getHours()).toBe(18);
+    expect(timeShown('Starts')).toBe('6:00 pm');
+    // The finish lengths appear as soon as there's a start.
+    expect(screen.getByText('1½ hours')).toBeTruthy();
+    await act(() => wheels.props.onValueChange({ type: 'set' }, new Date(2026, 0, 1, 17, 45)));
+    expect(timeShown('Starts')).toBe('5:45 pm');
+    await fireEvent.press(screen.getByText('Done'));
+    expect(screen.queryByTestId('Starts picker')).toBeNull();
+  });
+
+  it('Finishes opens an hour after the start, and one field’s wheels show at a time', async () => {
+    await openForm('coach');
+    await chooseTime('Starts', '6:30 pm');
+    await fireEvent.press(screen.getByLabelText('Finishes'));
+    expect(screen.getByTestId('Finishes picker').props.value.getHours()).toBe(19);
+    expect(screen.getByTestId('Finishes picker').props.value.getMinutes()).toBe(30);
+    expect(timeShown('Finishes')).toBe('7:30 pm');
+    await fireEvent.press(screen.getByLabelText('Starts'));
+    expect(screen.queryByTestId('Finishes picker')).toBeNull();
+    expect(screen.getByTestId('Starts picker')).toBeTruthy();
+    // Tapping the open field again closes its wheels.
+    await fireEvent.press(screen.getByLabelText('Starts'));
+    expect(screen.queryByTestId('Starts picker')).toBeNull();
+  });
+
+  it('the length buttons still set the finish', async () => {
+    await openForm('coach');
+    await chooseTime('Starts', '6pm');
+    await fireEvent.press(screen.getByText('2 hours'));
+    expect(timeShown('Finishes')).toBe('8:00 pm');
+  });
+
+  it('on Android, tapping a field opens the clock dialog and takes what’s chosen', async () => {
+    Platform.OS = 'android';
+    await openForm('coach');
+    await fireEvent.press(screen.getByLabelText('Starts'));
+    expect(android.open).toHaveBeenCalledWith(expect.objectContaining({ mode: 'time', is24Hour: false }));
+    const { value, onValueChange } = android.open.mock.calls.at(-1)[0];
+    expect(value.getHours()).toBe(18);
+    // Nothing is filled in until a time is chosen in the dialog.
+    expect(timeShown('Starts')).toBe('');
+    await act(() => onValueChange({ type: 'set' }, new Date(2026, 0, 1, 9, 15)));
+    expect(timeShown('Starts')).toBe('9:15 am');
+    expect(screen.queryByTestId('Starts picker')).toBeNull();
+  });
+
+  it('on the web, the times are typed, and a time it can’t read is refused', async () => {
+    Platform.OS = 'web';
+    await openForm('coach');
+    expect(screen.getByText('Write a time like 6pm or 18:00.')).toBeTruthy();
+    await type('Starts', 'evening');
+    await fireEvent.press(screen.getByText('Add to the calendar'));
+    expect(screen.getByText('Write times like 6:00 pm or 18:00.')).toBeTruthy();
+    await type('Starts', '6pm');
     expect(field('Starts').props.value).toBe('6pm');
+    await fireEvent.press(screen.getByText('1 hour'));
+    expect(field('Finishes').props.value).toBe('7:00 pm');
   });
 });
 
@@ -696,8 +787,8 @@ describe('changing an event', () => {
     expect(screen.getByText('For Open A')).toBeTruthy();
     expect(field('Name').props.value).toBe('Tuesday training');
     expect(screen.getByTestId('event-day').props.children).toBe(formatDateString('2026-10-20'));
-    expect(field('Starts').props.value).toBe('6:00 pm');
-    expect(field('Finishes').props.value).toBe('7:30 pm');
+    expect(timeShown('Starts')).toBe('6:00 pm');
+    expect(timeShown('Finishes')).toBe('7:30 pm');
     expect(field('Where').props.value).toBe('Court 1');
     expect(screen.getByText('Coaches and managers only · with a note')).toBeTruthy();
     // A change isn't a new repeat: its last week is shown instead.
@@ -708,8 +799,8 @@ describe('changing an event', () => {
 
   it('asks which weeks before saving a change to a weekly event', async () => {
     await openForm('coach', { rows: [weekly] }, '?id=team-event%3Ae1');
-    await type('Starts', '5pm');
-    await type('Finishes', '6pm');
+    await chooseTime('Starts', '5pm');
+    await chooseTime('Finishes', '6pm');
     await fireEvent.press(screen.getByText('Save changes'));
     await settle();
     expect(argsOf('change_team_event')).toHaveLength(0);
@@ -779,8 +870,8 @@ describe('changing an event', () => {
   it('a one-off event saves as before, with no question', async () => {
     await openForm('coach', { rows: [row({ can_manage: true })] }, '?id=team-event%3Ae1');
     expect(screen.queryByText('Every week until')).toBeNull();
-    await type('Starts', '5pm');
-    await type('Finishes', '6pm');
+    await chooseTime('Starts', '5pm');
+    await chooseTime('Finishes', '6pm');
     await fireEvent.press(screen.getByText('Save changes'));
     await settle();
     expect(saved()).toMatchObject({ p_id: 'e1', p_start: '17:00', p_repeat_until: null });
@@ -792,7 +883,7 @@ describe('changing an event', () => {
     await openForm('coach', { rows: [row({ can_manage: true })] }, '?id=team-event%3Ae1');
     await fireEvent.press(screen.getByText('Game'));
     expect(field('Name').props.value).toBe('Tuesday training');
-    expect(field('Starts').props.value).toBe('6:00 pm');
+    expect(timeShown('Starts')).toBe('6:00 pm');
   });
 
   it('opens an all-day event over several days as it is', async () => {
