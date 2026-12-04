@@ -270,6 +270,34 @@ describe('parseIcs', () => {
       ]);
     });
 
+    it('keeps a weekly repeat together by its day of the week, for moving a calendar into the app', () => {
+      const events = parse(
+        ics(
+          ['UID:twice-weekly', 'DTSTART:20261006T090000Z', 'DTEND:20261006T100000Z', 'RRULE:FREQ=WEEKLY;BYDAY=TU,TH;COUNT=4'],
+          // The second Tuesday moved to the Wednesday: it stays in the Tuesday series.
+          ['UID:twice-weekly', 'RECURRENCE-ID:20261013T090000Z', 'DTSTART:20261014T090000Z', 'DTEND:20261014T100000Z'],
+        ),
+      );
+      expect(events.map((e) => [e.start.toISOString().slice(0, 10), e.seriesKey])).toEqual([
+        ['2026-10-06', 'twice-weekly:3'],
+        ['2026-10-08', 'twice-weekly:5'],
+        ['2026-10-14', 'twice-weekly:3'],
+        ['2026-10-15', 'twice-weekly:5'],
+      ]);
+    });
+
+    it('gives other repeats and one-offs no series', () => {
+      const events = parse(
+        ics(
+          ['UID:fortnightly', 'DTSTART:20261006T090000Z', 'DTEND:20261006T100000Z', 'RRULE:FREQ=WEEKLY;INTERVAL=2'],
+          ['UID:monthly', 'DTSTART:20261002T090000Z', 'DTEND:20261002T100000Z', 'RRULE:FREQ=MONTHLY'],
+          ['UID:once', 'DTSTART:20261003T090000Z', 'DTEND:20261003T100000Z'],
+        ),
+      );
+      expect(events.length).toBeGreaterThan(3);
+      expect(events.every((e) => e.seriesKey === undefined)).toBe(true);
+    });
+
     it('shows a daily event that started more than 500 days before the range', () => {
       const events = parse(
         ics(['UID:old-daily', 'DTSTART:20230101T070000Z', 'DTEND:20230101T080000Z', 'RRULE:FREQ=DAILY']),

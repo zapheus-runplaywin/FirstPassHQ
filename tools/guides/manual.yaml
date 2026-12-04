@@ -1593,13 +1593,16 @@ parts:
     body: 'In the Calendar tab tap Add an event. The day you were looking at is already chosen, and so is the squad or team if you were filtering by one. Choose What it is (Training, Game, Meeting, Social or Other); the name starts as that word and you can change it. The form fills in the time, length and place from that squad''s or team''s last event of the same kind, and says so, so most weeks you only check it and tap Add to the calendar.
   
   
-      Pick the Day from the week strip. A dot under a day means the squad or team already has something on, and Already on that day names it. Type when it Starts, then tap 1 hour, 1½ hours or 2 hours, or type when it Finishes. For a carnival or a trip, switch on All day and say how many days, up to 14. Type Where, or tap a place the squad or team has used before. For something that happens every week, choose Every week and how many weeks (8 to start with, up to 52): the form says the date of the last one and the button says how many events it adds.
+      Pick the Day from the week strip. A dot under a day means the squad or team already has something on, and Already on that day names it. Type when it Starts in the empty box, then tap 1 hour, 1½ hours or 2 hours, or type when it Finishes. For a carnival or a trip, switch on All day and say how many days, up to 14. Type Where, or tap a place the squad or team has used before. For something that happens every week, choose Every week and how many weeks (8 to start with, up to 52): the form says the date of the last one and the button says how many events it adds.
   
   
       Who sees it, and a note is folded away because most events don''t need it. Open it to keep an event to Coaches and managers only, such as a selection meeting, or to add a note such as what to bring.
   
   
-      To change or call off an event, open it from the calendar. Change opens the same form, and changing one week of a weekly event changes that week only. Cancel event keeps it on the calendar, crossed out and marked Cancelled with your name; for a weekly event you choose Cancel this one or Cancel this and later weeks, and Put it back on undoes it. Added by mistake? Remove it takes an event that hasn''t started off the calendar altogether.
+      To change or call off an event, open it from the calendar. Change opens the same form; for a weekly event it also shows Every week until, the last week, to end it sooner or run it longer. Cancel event keeps it on the calendar, crossed out and marked Cancelled with your name, and Put it back on undoes it. Added by mistake? Remove it takes an event that hasn''t started off the calendar altogether.
+
+
+      For a weekly event, saving a change, cancelling, putting it back on and removing all ask the same question as the calendar on your phone: This event, This and following events or All events. Weeks that have already happened stay as they were. The other weeks take only what you changed, so a week changed on its own keeps its other differences and a cancelled week stays cancelled. Moving the day moves every week it reaches by the same number of days.
   
       '
     points:
@@ -1625,7 +1628,10 @@ parts:
       text: Take attendance, Add a session plan, the note, then Change and Cancel event.
     - img: team-event-cancel.png
       title: Cancelling
-      text: 'For a weekly event: this one, or this and later weeks.'
+      text: 'For a weekly event: this event, this and following events, or all events.'
+    - img: team-event-change-weekly.png
+      title: Changing a weekly event
+      text: Saving asks which weeks, and the other weeks take only what you changed.
   - id: suggesting-events
     title: Suggesting an event for a club calendar
     summary: Coaches, managers and committee members suggest an event for a calendar the club keeps in the app, and an admin checks it before anyone else sees it.
@@ -2592,7 +2598,7 @@ parts:
     who:
     - Admins
     switch: Part of Calendar. On by default. Admins can switch it off in Club features.
-    body: 'A calendar kept in the app says so on its card, with how many events it holds. Add its events from Add an event in the Calendar tab: choose the calendar under For, then fill it in as for any event (see Adding events for your squad or team). Everyone the calendar is shown to sees the event at once. On an event''s page, Change, Cancel event (it stays, crossed out, and Put it back on undoes it) and Added by mistake? Remove it work as they do for a squad''s or team''s event. Only admins do any of this.
+    body: 'A calendar kept in the app says so on its card, with how many events it holds. Add its events from Add an event in the Calendar tab: choose the calendar under For, then fill it in as for any event (see Adding events for your squad or team). Everyone the calendar is shown to sees the event at once. On an event''s page, Change, Cancel event (it stays, crossed out, and Put it back on undoes it) and Added by mistake? Remove it work as they do for a squad''s or team''s event, and a weekly event asks This event, This and following events or All events in the same way. Only admins do any of this.
   
   
       Each calendar kept in the app has a switch, Coaches, managers and committee can suggest events, on to start with. While it''s on, those members who see the calendar can suggest an event for it; switch it off and only admins add to it. Today shows Answer N suggested events, and the Calendar tab shows the same count above your calendar. Either opens Suggested events: each one waiting, soonest first, with who suggested it and for which calendar.

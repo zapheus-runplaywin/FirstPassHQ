@@ -97,6 +97,7 @@ const SHOTS = {
     { name: 'event-coach', path: '/calendar', height: 800, click: ['Training'], ...at },
     { name: 'event-cancel', path: '/calendar', height: 1000, click: ['Training', 'Cancel event'], ...at },
     { name: 'event-cancelled', path: '/calendar', height: 640, click: ['Gym session'], ...at },
+    { name: 'event-change-weekly', path: `/event/edit?id=team-event%3A${uuid(900)}`, height: 1400, click: ['Save changes'], ...at },
   ],
   athlete: [
     { name: 'calendar-athlete', path: '/calendar', height: 844, ...at },

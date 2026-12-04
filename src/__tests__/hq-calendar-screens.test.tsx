@@ -367,6 +367,17 @@ describe('suggesting an event', () => {
     expect(saved()).toMatchObject({ p_id: 'h1', p_location: 'Town hall' });
   });
 
+  it('an admin changes all events of a weekly one', async () => {
+    await openForm('admin', { rows: [row({ can_manage: true, series_id: 's1' })], choices: [ADDS] }, `?id=${encodeURIComponent('hq-event:h1')}`);
+    await type('Where', 'Town hall');
+    await fireEvent.press(screen.getByText('Save changes'));
+    await fireEvent.press(screen.getByText('All events'));
+    await settle();
+    expect(argsOf('change_hq_event')[0]).toMatchObject({ p_id: 'h1', p_scope: 'all', p_location: 'Town hall', p_repeat_until: null });
+    expect(argsOf('change_hq_event')[0]).not.toHaveProperty('p_staff_only');
+    expect(saved()).toBeUndefined();
+  });
+
   it('nobody else changes a calendar’s event', async () => {
     await openForm('coach', { rows: [row()], choices: [SUGGESTS] }, `?id=${encodeURIComponent('hq-event:h1')}`);
     expect(screen.getByText('Only admins can change this calendar’s events.')).toBeTruthy();
@@ -395,7 +406,7 @@ describe('a suggestion, as an admin answers it', () => {
 
   it('adds every week of a weekly one, and says what changing it first does', async () => {
     await openEvent('admin', { rows: [forAdmin({ series_id: 's1' })] });
-    expect(screen.getByText(/Changing it first adds this week only/)).toBeTruthy();
+    expect(screen.getByText(/Changing it first adds the weeks you change/)).toBeTruthy();
     await fireEvent.press(screen.getByText('Add every week to the calendar'));
     await settle();
     expect(argsOf('decide_event_suggestion')).toEqual([{ p_id: 'h1', p_accept: true, p_reason: null }]);
@@ -461,16 +472,17 @@ describe('a suggestion, as the person who made it sees it', () => {
     expect(screen.getByText('It was never on the calendar, so nobody else notices.')).toBeTruthy();
     await fireEvent.press(screen.getByText('Take this one away'));
     await settle();
-    expect(argsOf('remove_hq_event')).toEqual([{ p_id: 'h1', p_following: false }]);
+    expect(argsOf('remove_hq_events')).toEqual([{ p_id: 'h1', p_scope: 'one' }]);
     expect(back).toHaveBeenCalled();
   });
 
-  it('takes back this and later weeks of a weekly one', async () => {
+  it('takes back this and following weeks of a weekly one', async () => {
     await openEvent('committee', { rows: [own({ series_id: 's1' })] });
     await fireEvent.press(screen.getByText('Take it back'));
-    await fireEvent.press(screen.getByText('Take away this and later weeks'));
+    expect(screen.getByText('Take back a repeating suggestion?')).toBeTruthy();
+    await fireEvent.press(screen.getByText('This and following events'));
     await settle();
-    expect(argsOf('remove_hq_event')).toEqual([{ p_id: 'h1', p_following: true }]);
+    expect(argsOf('remove_hq_events')).toEqual([{ p_id: 'h1', p_scope: 'following' }]);
   });
 
   it('shows why one wasn’t added, and clears it away', async () => {
@@ -492,7 +504,7 @@ describe('a suggestion, as the person who made it sees it', () => {
     await fireEvent.press(screen.getByText('Clear it away'));
     await fireEvent.press(screen.getByText('Take this one away'));
     await settle();
-    expect(argsOf('remove_hq_event')).toEqual([{ p_id: 'h1', p_following: false }]);
+    expect(argsOf('remove_hq_events')).toEqual([{ p_id: 'h1', p_scope: 'one' }]);
   });
 });
 
@@ -512,11 +524,11 @@ describe('an event on a calendar kept in the app', () => {
   it('an admin cancels it, after being asked', async () => {
     await openEvent('admin', { rows: [row({ can_manage: true })] });
     await fireEvent.press(screen.getByText('Cancel event'));
-    expect(argsOf('cancel_hq_event')).toHaveLength(0);
+    expect(argsOf('cancel_hq_events')).toHaveLength(0);
     await fireEvent.press(screen.getByText('Cancel this one'));
     await settle();
-    expect(argsOf('cancel_hq_event')).toEqual([{ p_id: 'h1', p_following: false }]);
-    expect(argsOf('cancel_team_event')).toHaveLength(0);
+    expect(argsOf('cancel_hq_events')).toEqual([{ p_id: 'h1', p_scope: 'one' }]);
+    expect(argsOf('cancel_team_events')).toHaveLength(0);
   });
 
   it('an admin puts a cancelled one back on', async () => {
@@ -525,15 +537,33 @@ describe('an event on a calendar kept in the app', () => {
     });
     await fireEvent.press(screen.getByText('Put it back on'));
     await settle();
-    expect(argsOf('restore_hq_event')).toEqual([{ p_id: 'h1' }]);
+    expect(argsOf('restore_hq_events')).toEqual([{ p_id: 'h1', p_scope: 'one' }]);
   });
 
-  it('an admin removes one added by mistake, this and later weeks', async () => {
+  it('an admin cancels all events of a weekly one, and puts this and following back on', async () => {
+    await openEvent('admin', { rows: [row({ can_manage: true, series_id: 's1' })] });
+    await fireEvent.press(screen.getByText('Cancel event'));
+    await fireEvent.press(screen.getByText('All events'));
+    await settle();
+    expect(argsOf('cancel_hq_events')).toEqual([{ p_id: 'h1', p_scope: 'all' }]);
+  });
+
+  it('an admin puts this and following weeks back on', async () => {
+    await openEvent('admin', {
+      rows: [row({ can_manage: true, series_id: 's1', cancelled_at: '2026-10-18T00:00:00Z', cancelled_by_name: 'Alex Admin' })],
+    });
+    await fireEvent.press(screen.getByText('Put it back on'));
+    await fireEvent.press(screen.getByText('This and following events'));
+    await settle();
+    expect(argsOf('restore_hq_events')).toEqual([{ p_id: 'h1', p_scope: 'following' }]);
+  });
+
+  it('an admin removes all events of one added by mistake', async () => {
     await openEvent('admin', { rows: [row({ can_manage: true, series_id: 's1' })] });
     await fireEvent.press(screen.getByText('Added by mistake? Remove it'));
-    await fireEvent.press(screen.getByText('Remove this and later weeks'));
+    await fireEvent.press(screen.getByText('All events'));
     await settle();
-    expect(argsOf('remove_hq_event')).toEqual([{ p_id: 'h1', p_following: true }]);
+    expect(argsOf('remove_hq_events')).toEqual([{ p_id: 'h1', p_scope: 'all' }]);
     expect(back).toHaveBeenCalled();
   });
 

@@ -33,6 +33,12 @@ export type CalendarEvent = {
   pending?: 'suggested' | 'declined';
   /** Set on an event added in the app, for a squad or team or on a calendar kept in the app (src/lib/team-events.ts). */
   teamEvent?: TeamEventDetails;
+  /**
+   * From a calendar file: shared by the occurrences of one weekly repeat on
+   * the same day of the week, so moving the calendar into the app keeps them
+   * together as a series (src/lib/calendar-import.ts). Other repeats have none.
+   */
+  seriesKey?: string;
 };
 
 /** What the app keeps about an event added in it, beyond what every event has. */
@@ -118,7 +124,7 @@ export function parseIcs(
 
   const results: CalendarEvent[] = [];
   /** Adds the event when it falls in the range, and says whether it did. */
-  const add = (item: ICAL.Event, start: ICAL.Time, end: ICAL.Time) => {
+  const add = (item: ICAL.Event, start: ICAL.Time, end: ICAL.Time, seriesKey?: string) => {
     if (isCancelled(item)) return false;
     const startDate = start.toJSDate();
     // Events without an end last a day (all-day) or no time at all.
@@ -139,6 +145,7 @@ export function parseIcs(
       color: calendar.color,
       teamIds: calendar.teamIds ?? [],
       forAthletes: calendar.forAthletes ?? false,
+      ...(seriesKey ? { seriesKey } : {}),
     });
     return true;
   };
@@ -148,13 +155,19 @@ export function parseIcs(
       add(event, event.startDate, event.endDate);
       continue;
     }
+    // A weekly repeat (every week, not every second one) is kept together by
+    // the day of the week each occurrence was meant for, so a Tuesday and
+    // Thursday training is two weekly series and a moved week stays in its own.
+    const rule = event.component.getFirstPropertyValue('rrule') as ICAL.Recur | null;
+    const weekly = rule?.freq === 'WEEKLY' && (rule.interval ?? 1) === 1;
     const iterator = event.iterator();
     let count = 0;
     let steps = 0;
     for (let next = iterator.next(); next; next = iterator.next()) {
       if (next.toJSDate() >= rangeEnd || ++steps > MAX_STEPS_PER_EVENT) break;
       const details = event.getOccurrenceDetails(next);
-      if (add(details.item, details.startDate, details.endDate) && ++count >= MAX_OCCURRENCES_PER_EVENT) {
+      const seriesKey = weekly ? `${event.uid}:${details.recurrenceId.dayOfWeek()}` : undefined;
+      if (add(details.item, details.startDate, details.endDate, seriesKey) && ++count >= MAX_OCCURRENCES_PER_EVENT) {
         break;
       }
     }

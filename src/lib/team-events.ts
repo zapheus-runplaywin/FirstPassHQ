@@ -315,15 +315,63 @@ export function repeatUntil(day: string, weeks: number) {
   return shiftDay(day, (weeks - 1) * 7);
 }
 
+// ---------------------------------------------------------------------------
+// Weekly events: this event, this and following, or all events
+// ---------------------------------------------------------------------------
+
+/**
+ * Which weeks of a weekly event a change, cancel, bring back or remove
+ * reaches, in the words Google and Outlook calendars use (Matt, 4 December
+ * 2026). Weeks that have already started stay as they were, except the one
+ * opened (public.change_team_event and the others in
+ * supabase/migrations/20261204100000_repeating_event_choices.sql).
+ */
+export const eventScopes = ['one', 'following', 'all'] as const;
+export type EventScope = (typeof eventScopes)[number];
+
+export const eventScopeLabels: Record<EventScope, string> = {
+  one: 'This event',
+  following: 'This and following events',
+  all: 'All events',
+};
+
+/** The most weeks after the opened one a weekly event can run to: up to a year in all. */
+export const MAX_WEEKS_AFTER = MAX_REPEAT_WEEKS - 1;
+
+/**
+ * How many weeks after `day` the weekly event `seriesId` runs, from the
+ * events the member has loaded: 0 when `day` is its last week.
+ */
+export function weeksAfter(events: CalendarEvent[], seriesId: string, day: string): number {
+  let last = day;
+  for (const event of events) {
+    const details = event.teamEvent;
+    if (details?.seriesId === seriesId && details.day > last) last = details.day;
+  }
+  const days = Math.round((parseDateString(last).getTime() - parseDateString(day).getTime()) / 86400000);
+  return Math.max(0, Math.round(days / 7));
+}
+
+/** What a change to a weekly event reaches, and its new last week ("2026-12-01"), or null to keep it. */
+export type EventChange = { scope: EventScope; repeatUntil: string | null };
+
 /**
  * What `public.save_team_event` takes (or `public.save_hq_event`, for a
  * calendar kept in the app), or what to fix first. `id` is the event being
- * changed, or null for a new one.
+ * changed, or null for a new one. With `change`, a weekly event's change goes
+ * to `public.change_team_event` (or `public.change_hq_event`) with the weeks
+ * it reaches.
  */
 export function saveEventArgs(
   form: EventForm,
   id: string | null,
-): { error: string } | { rpc: 'save_team_event' | 'save_hq_event'; args: Record<string, unknown> } {
+  change?: EventChange,
+):
+  | { error: string }
+  | {
+      rpc: 'save_team_event' | 'save_hq_event' | 'change_team_event' | 'change_hq_event';
+      args: Record<string, unknown>;
+    } {
   const title = form.title.trim();
   if (!id && !form.teamId && !form.calendarId) return { error: 'Choose what it’s for.' };
   if (!title) return { error: 'Give the event a name.' };
@@ -344,6 +392,25 @@ export function saveEventArgs(
     if (end && end <= start) return { error: 'The finish time must be after the start.' };
   }
   const repeat = !id && form.repeatWeeks > 1 ? repeatUntil(form.day, form.repeatWeeks) : null;
+  if (id && change) {
+    const common = {
+      p_id: id,
+      p_scope: change.scope,
+      p_kind: form.kind,
+      p_title: title,
+      p_day: form.day,
+      p_end_day: endDay,
+      p_all_day: form.allDay,
+      p_start: start,
+      p_end: end,
+      p_location: form.location.trim() || null,
+      p_note: form.note.trim() || null,
+    };
+    // A new last week only reaches this and following events, or all of them.
+    const until = change.scope === 'one' ? null : change.repeatUntil;
+    if (form.calendarId) return { rpc: 'change_hq_event', args: { ...common, p_repeat_until: until } };
+    return { rpc: 'change_team_event', args: { ...common, p_staff_only: form.staffOnly, p_repeat_until: until } };
+  }
   if (form.calendarId) {
     return {
       rpc: 'save_hq_event',

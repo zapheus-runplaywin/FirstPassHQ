@@ -355,6 +355,11 @@ describe('moving a linked calendar in', () => {
     expect(importEvents([noLength])[0]).toMatchObject({ day: '2026-12-05', end_day: '2026-12-05' });
   });
 
+  it('hands over a weekly repeat’s series key, so the weeks stay together', () => {
+    expect(importEvents([{ ...base, seriesKey: 'uid-1:4' }])[0]).toMatchObject({ series: 'uid-1:4' });
+    expect(importEvents([base])[0]).not.toHaveProperty('series');
+  });
+
   describe('reading the link', () => {
     const FROM = new Date(2025, 10, 1);
     const TO = new Date(2027, 11, 1);
