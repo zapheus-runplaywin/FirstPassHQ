@@ -2133,7 +2133,7 @@ parts:
       text: Needs checking at the top, then requests and members.
     - img: members-filters.png
       title: Filters
-      text: Folded away just above the Members list. Under 18 chosen, so Members shows 2 of 8.
+      text: Folded away just above the Members list. Role, squad or team, age and checks, with Athletes and Under 18 chosen.
     - img: join-request.png
       title: A request on one screen
       text: What they asked for, the checks with the date of birth they gave and the locked-until-a-parent rule, then their role and squad, with Approve, Don't approve and Full record.

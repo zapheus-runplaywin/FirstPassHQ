@@ -4442,7 +4442,7 @@ To turn someone down from the full record, go to the end of **Overview**, choose
 club** or **Other**) and tap **Don't approve**. They see the reason and can request again.
 
 <img src="user-guide/members.png" width="210" alt="Members list with Needs checking at the top">
-<img src="user-guide/members-filters.png" width="210" alt="Filters open with Under 18 chosen, and Members underneath showing 2 of 8">
+<img src="user-guide/members-filters.png" width="210" alt="Filters open: Role, Squad or team, Age and Checks and app, with Athletes and Under 18 chosen">
 <img src="user-guide/members-inactive.png" width="210" alt="Members list with a member under No team or role for 2 years, showing when they were last active">
 <img src="user-guide/member-approve.png" width="210" alt="A parent's request on the Checks tab of the full record: Verify who they are, Their code and Check code, with Approve underneath">
 <img src="user-guide/member-new.png" width="210" alt="The full record of an athlete's request, on Overview: Back to the request's summary at the top, what needs attention before approving, then their details and Approve">
