@@ -775,7 +775,7 @@ describe('the phone’s own time picker', () => {
     await type('Starts', '6pm');
     expect(field('Starts').props.value).toBe('6pm');
     await fireEvent.press(screen.getByText('1 hour'));
-    expect(field('Finishes').props.value).toBe('7:00 pm');
+    expect(timeShown('Finishes')).toBe('7:00 pm');
   });
 });
 
@@ -1023,8 +1023,8 @@ describe('copying or moving an event', () => {
       `?from=${encodeURIComponent('team-event:e1')}`,
     );
     expect(field('Name').props.value).toBe('Club night');
-    expect(field('Starts').props.value).toBe('5:30 pm');
-    expect(field('Finishes').props.value).toBe('7:00 pm');
+    expect(timeShown('Starts')).toBe('5:30 pm');
+    expect(timeShown('Finishes')).toBe('7:00 pm');
     expect(field('Where').props.value).toBe('Court 1');
     await fireEvent.press(screen.getByText('Add to the calendar'));
     await settle();
