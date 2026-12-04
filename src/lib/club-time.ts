@@ -89,3 +89,24 @@ export function clubDay(at: Date | string | number, timeZone: string | null = cl
 export function clubToday(now: Date = new Date(), timeZone: string | null = clubZone) {
   return clubDay(now, timeZone);
 }
+
+/** The club's clock time at a moment, such as "18:30". */
+export function clubClock(at: Date | string | number, timeZone: string | null = clubZone) {
+  const date = at instanceof Date ? at : new Date(at);
+  const device = () =>
+    `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+  if (!timeZone) return device();
+  try {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone,
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(date);
+    const hour = parts.find((p) => p.type === 'hour')?.value;
+    const minute = parts.find((p) => p.type === 'minute')?.value;
+    return hour && minute ? `${hour}:${minute}` : device();
+  } catch {
+    return device();
+  }
+}

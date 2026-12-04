@@ -969,6 +969,9 @@ you're shown. Tap it to open the event, or the Calendar when several changed.
 - One event says what happened to it, such as "Sample Squad: training cancelled. Tue 9 Dec at
   6:00 pm is off." It names the kind of event (training, game, meeting, social event) and never the
   event's name or note, because notifications can show on a locked phone.
+- An event moved to another squad, team or calendar says where it went, such as "Sample Squad:
+  training moved. Tue 9 Dec at 6:00 pm was moved to 17 & Under." The people of its new home
+  aren't told: it's simply on their calendar.
 - Something cancelled and put straight back on within the 15 minutes sends nothing. Nor does a new
   name or note, a new event, or a change to one that has already started.
 - You aren't told about your own changes. Admins aren't told about every squad's events just
@@ -3300,6 +3303,30 @@ place, the people who see it get one notification about it 15 minutes after your
 told: cancelled and put back on within the 15 minutes sends nothing. A new name or note sends
 nothing either.
 
+#### Copying or moving an event to another calendar
+
+On an event you can change, **Copy or move** puts it on another squad, team or calendar kept in
+the app. Choose **Copy** or **Move**, then where it goes, and for a weekly event **This event**,
+**This and following events** or **All events**.
+
+- **Move** takes the event off where it was. Only weeks that haven't started move; weeks that
+  have already happened stay where they are, with their attendance. An event that has started can
+  be copied but not moved. Those who saw it get one notification saying where it went (see
+  [Event change notifications](#event-change-notifications)).
+- **Copy** leaves the event where it is. It can include weeks that have already happened, and
+  leaves out cancelled weeks. A cancelled event copied on its own comes across as on.
+- The copies keep the name, day, times, place and note, and several weeks stay one weekly event
+  in their new home. **Coaches and managers only** carries over to another squad or team. On a
+  club calendar it doesn't, because the calendar's own audience decides who sees it.
+- You can put it on the squads and teams you coach or manage. A coach or manager can copy it to a
+  club calendar that takes suggestions, as a suggestion for an admin to add, but not move it there.
+  Admins can copy or move between any squad, team and calendar kept in the app.
+- If you can see an event but can't change it, **Copy to another calendar** copies it to somewhere
+  you can add events. On an event from a calendar linked from Outlook, it opens **Add an event**
+  filled in from it. PlayHQ fixtures aren't copied: they already show for their team.
+
+<img src="user-guide/team-event-copy-move.png" width="210" alt="Copy or move: Move chosen, Move it to 17 &amp; Under, All events, and a Move it button">
+
 You can't choose the colour: the app gives each squad and team one that no club calendar uses.
 
 <img src="user-guide/team-event-add.png" width="210" alt="Adding an event: what it is, the day on a week strip, the times with length buttons and the place, filled in from the team's last training">
@@ -4954,7 +4981,9 @@ then fill it in as for any event (see
 calendar is shown to sees the event at once. On an event's page, **Change**, **Cancel event**
 (it stays, crossed out, and **Put it back on** undoes it) and **Added by mistake? Remove it** work
 as they do for a squad's or team's event, and a weekly event asks **This event**, **This and
-following events** or **All events** in the same way. Only admins do any of this.
+following events** or **All events** in the same way. Only admins do any of this. **Copy or move**
+puts an event, or its weeks, on another club calendar, squad or team (see
+[Copying or moving an event to another calendar](#copying-or-moving-an-event-to-another-calendar)).
 
 **Moving a linked calendar into the app.** On a linked calendar's card, **Move into the app**
 reads the link one last time and tells you how many events it found, and between which dates:

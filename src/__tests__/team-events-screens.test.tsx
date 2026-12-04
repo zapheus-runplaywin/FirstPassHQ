@@ -14,6 +14,7 @@ import { Platform } from 'react-native';
 
 import CalendarScreen from '@/app/(tabs)/calendar';
 import EventScreen from '@/app/event/[id]';
+import CopyEventScreen from '@/app/event/copy';
 import EditEventScreen from '@/app/event/edit';
 import { CalendarColors } from '@/constants/calendar-colors';
 import { formatDay } from '@/lib/format';
@@ -774,7 +775,7 @@ describe('the phone’s own time picker', () => {
     await type('Starts', '6pm');
     expect(field('Starts').props.value).toBe('6pm');
     await fireEvent.press(screen.getByText('1 hour'));
-    expect(field('Finishes').props.value).toBe('7:00 pm');
+    expect(timeShown('Finishes')).toBe('7:00 pm');
   });
 });
 
@@ -901,5 +902,132 @@ describe('changing an event', () => {
   it('an event that has gone says so', async () => {
     await openForm('coach', { rows: [] }, '?id=team-event%3Agone');
     expect(screen.getByText('This event is no longer on the calendar.')).toBeTruthy();
+  });
+});
+
+// ---------------------------------------------------------------------------
+describe('copying or moving an event', () => {
+  const weekly = row({ can_manage: true, series_id: 's1' });
+
+  async function openCopy(who: PersonaName, setup: Setup = {}) {
+    const { tables, options } = backend(setup);
+    await openScreen(who, { 'event/copy': CopyEventScreen }, `/event/copy?id=${encodeURIComponent('team-event:e1')}`, tables, options);
+    await settle();
+  }
+
+  it('offers Copy or move to whoever can change the event', async () => {
+    await openEvent('coach', { rows: [weekly] });
+    await fireEvent.press(screen.getByText('Copy or move'));
+    expect(push).toHaveBeenCalledWith({ pathname: '/event/copy', params: { id: 'team-event:e1' } });
+  });
+
+  it.each(['athlete', 'guardian', 'physio'] as const)('offers a %s, who has nowhere to put it, neither', async (who) => {
+    await openEvent(who);
+    expect(screen.queryByText('Copy or move')).toBeNull();
+    expect(screen.queryByText('Copy to another calendar')).toBeNull();
+  });
+
+  it('offers a coach who can’t change it a copy, to somewhere they can add events', async () => {
+    await openEvent('coach', { rows: [row({ team_id: TEAM_B.id, team_name: '17 & Under A' })], teams: [TEAM, TEAM_B] });
+    expect(screen.queryByText('Copy or move')).toBeNull();
+    await fireEvent.press(screen.getByText('Copy to another calendar'));
+    expect(push).toHaveBeenCalledWith({ pathname: '/event/copy', params: { id: 'team-event:e1' } });
+  });
+
+  it('an admin moves all events of a weekly one to another team', async () => {
+    await openCopy('admin', {
+      rows: [weekly],
+      teams: [TEAM, TEAM_B],
+      options: { rpcs: { copy_or_move_events: 3 } },
+    });
+    expect(screen.getByText('Tuesday training')).toBeTruthy();
+    // Copy is chosen first; the squad it's on can be a copy's destination.
+    expect(isSelected('Copy')).toBe(true);
+    expect(screen.getByText('Open A')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Move'));
+    // It can't move to where it already is.
+    expect(screen.queryByText('Open A')).toBeNull();
+    expect(screen.getByText('Only weeks that haven’t started move. Weeks that have already happened stay where they are.')).toBeTruthy();
+    await fireEvent.press(screen.getByText('17 & Under A'));
+    await fireEvent.press(screen.getByText('All events'));
+    await fireEvent.press(screen.getByText('Move it'));
+    await settle();
+    expect(argsOf('copy_or_move_events')[0]).toEqual({
+      p_id: 'e1',
+      p_from_calendar: false,
+      p_scope: 'all',
+      p_move: true,
+      p_team_id: TEAM_B.id,
+      p_calendar_id: null,
+    });
+    expect(screen.getByText('Moved 3 events to 17 & Under A.')).toBeTruthy();
+  });
+
+  it('a coach copies one to a club calendar as a suggestion', async () => {
+    await openCopy('coach', {
+      rows: [row({ can_manage: true })],
+      options: {
+        rpcs: {
+          hq_calendars_to_add_to: [{ id: 'cal-club', name: 'Club', color: null, everyone: true, suggest: true }],
+          copy_or_move_events: 1,
+        },
+      },
+    });
+    // A one-off has no weeks to choose.
+    expect(screen.queryByText('All events')).toBeNull();
+    await fireEvent.press(screen.getByText('Club'));
+    expect(screen.getByText('It goes to an admin as a suggestion, and is on that calendar once they add it.')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Suggest it'));
+    await settle();
+    expect(argsOf('copy_or_move_events')[0]).toMatchObject({ p_scope: 'one', p_move: false, p_team_id: null, p_calendar_id: 'cal-club' });
+    expect(screen.getByText('Suggested the event for Club. An admin adds them to the calendar.')).toBeTruthy();
+  });
+
+  it('a coach can’t move onto a club calendar: it isn’t offered for a move', async () => {
+    await openCopy('coach', {
+      rows: [row({ can_manage: true })],
+      options: { rpcs: { hq_calendars_to_add_to: [{ id: 'cal-club', name: 'Club', color: null, everyone: true, suggest: true }] } },
+    });
+    expect(screen.getByText('Club')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Move'));
+    expect(screen.queryByText('Club')).toBeNull();
+  });
+
+  it('an event that has started can only be copied', async () => {
+    await openCopy('admin', {
+      rows: [row({ can_manage: true, starts_at: '2026-10-17T10:00:00Z', ends_at: '2026-10-17T11:30:00Z', day: '2026-10-17', end_day: '2026-10-17' })],
+      teams: [TEAM, TEAM_B],
+    });
+    expect(screen.queryByText('Move')).toBeNull();
+    expect(screen.getByText('Copy it to')).toBeTruthy();
+  });
+
+  it('says why when the database refuses', async () => {
+    await openCopy('admin', {
+      rows: [weekly],
+      teams: [TEAM, TEAM_B],
+      options: { rpcErrors: { copy_or_move_events: 'An event that has started stays where it is. Copy it instead' } },
+    });
+    await fireEvent.press(screen.getByText('17 & Under A'));
+    await fireEvent.press(screen.getByText('Copy it'));
+    await settle();
+    expect(screen.getByText('An event that has started stays where it is. Copy it instead.')).toBeTruthy();
+  });
+
+  it('an event from another calendar is copied by opening the add form filled in from it', async () => {
+    const start = new Date(2026, 9, 22, 17, 30);
+    const end = new Date(2026, 9, 22, 19, 0);
+    await openForm(
+      'coach',
+      { rows: [row({ starts_at: start.toISOString(), ends_at: end.toISOString(), day: '2026-10-22', end_day: '2026-10-22', title: 'Club night' })] },
+      `?from=${encodeURIComponent('team-event:e1')}`,
+    );
+    expect(field('Name').props.value).toBe('Club night');
+    expect(timeShown('Starts')).toBe('5:30 pm');
+    expect(timeShown('Finishes')).toBe('7:00 pm');
+    expect(field('Where').props.value).toBe('Court 1');
+    await fireEvent.press(screen.getByText('Add to the calendar'));
+    await settle();
+    expect(saved()).toMatchObject({ p_team_id: TEAM.id, p_title: 'Club night', p_day: '2026-10-22', p_start: '17:30', p_end: '19:00', p_location: 'Court 1' });
   });
 });

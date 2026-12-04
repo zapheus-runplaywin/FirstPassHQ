@@ -74,6 +74,9 @@ export function handle({ path, body }) {
   if (table === 'rpc/reserved_calendar_colours') return ['pink', 'yellow'];
   if (table === 'rpc/team_events_between') return visible;
   if (table === 'rpc/save_team_event') return uuid(999);
+  if (table === 'rpc/hq_calendars_to_add_to') return mode === 'admin'
+    ? [{ id: uuid(601), name: 'Club events', color: 'yellow', everyone: true, suggest: false }]
+    : [];
   if (table === 'message_recipients') return [];
   if (table === 'rpc/visible_injuries') return [];
   if (table === 'rpc/my_child_consents') return mode === 'parent'
@@ -107,6 +110,7 @@ const SHOTS = {
   admin: [
     { name: 'calendar-admin', path: '/calendar', height: 1000, ...at },
     { name: 'event-add-admin', path: '/event/edit', height: 1240, ...at },
+    { name: 'event-copy-move', path: `/event/copy?id=team-event%3A${uuid(900)}`, height: 900, click: ['Move', '17 & Under', 'All events'], ...at },
   ],
 };
 export const shots = SHOTS[mode];

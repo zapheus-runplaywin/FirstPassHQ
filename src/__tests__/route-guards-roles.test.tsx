@@ -244,6 +244,7 @@ const WHO_OPENS: Record<string, PersonaName[]> = {
   'session-plans/edit': PLAN_AUTHORS,
 
   'event/edit': EVENT_AUTHORS,
+  'event/copy': EVENT_AUTHORS,
 
   'check-in': ATHLETES,
   'check-ins/index': CHECK_IN_VIEWERS,

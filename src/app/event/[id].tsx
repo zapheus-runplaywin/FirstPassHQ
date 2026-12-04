@@ -10,9 +10,11 @@ import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
 import { TeamEventManage } from '@/components/team-event-manage';
 import { ThemedText } from '@/components/themed-text';
-import { Card } from '@/components/ui';
+import { Button, Card } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import type { CalendarEvent } from '@/lib/calendar';
+import { useEventTargets } from '@/lib/event-targets';
 import { formatDay, formatEventTime } from '@/lib/format';
 import { useEvent, weeksWaiting } from '@/lib/use-events';
 import { useSessionActions } from '@/lib/use-session-actions';
@@ -163,6 +165,7 @@ export default function EventScreen() {
       ) : null}
 
       <TeamEventManage event={event} />
+      <CopyOrMove event={event} />
       {event.teamEvent?.createdByName ? (
         <ThemedText type="small" themeColor="textSecondary">
           {event.pending || event.teamEvent.decidedByName ? 'Suggested by' : 'Added by'}{' '}
@@ -170,6 +173,44 @@ export default function EventScreen() {
         </ThemedText>
       ) : null}
     </Screen>
+  );
+}
+
+/**
+ * Copy or move an event to another squad, team or calendar kept in the app
+ * (Matt, 4 December 2026). Whoever can change the event copies or moves it;
+ * anyone with somewhere to put it copies it. An event from a calendar linked
+ * from Microsoft 365 is copied by opening the add form filled in from it.
+ * PlayHQ fixtures and suggestions waiting for an admin aren't copied.
+ */
+function CopyOrMove({ event }: { event: CalendarEvent }) {
+  const theme = useTheme();
+  const { targets, loaded } = useEventTargets();
+  if (!loaded || event.pending || event.id.startsWith('fixture:')) return null;
+  const details = event.teamEvent;
+  if (details?.canManage) {
+    return (
+      <Button
+        title="Copy or move"
+        variant="secondary"
+        onPress={() => router.push({ pathname: '/event/copy', params: { id: event.id } })}
+      />
+    );
+  }
+  if (targets.length === 0) return null;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      hitSlop={8}
+      onPress={() =>
+        details
+          ? router.push({ pathname: '/event/copy', params: { id: event.id } })
+          : router.push({ pathname: '/event/edit', params: { from: event.id } })
+      }>
+      <ThemedText type="small" style={{ color: theme.tint }}>
+        Copy to another calendar
+      </ThemedText>
+    </Pressable>
   );
 }
 

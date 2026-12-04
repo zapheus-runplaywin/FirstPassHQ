@@ -257,6 +257,33 @@ select pg_temp.ok('it was taken off the calendar, and opens the calendar',
 select pg_temp.works('a cancelled week is removed', format($$select public.remove_team_events(%L, 'one')$$, pg_temp.week(20)));
 select pg_temp.eq('families were told when it was cancelled: no news', pg_temp.waiting()::text, '0');
 
+-- Moved to another squad (copy_or_move_events): worded "moved to", not "taken off".
+select pg_temp.works('a one-off game', format($$select public.save_team_event(null, %L,
+  'game', 'Practice match', %s, null, false, '09:00', '11:00', null, null, false, null)$$, pg_temp.id('a1'), pg_temp.day(10)));
+create temp table moved_when as select pg_temp.when_(10) as w10;
+select pg_temp.as_member('01');
+select pg_temp.works('an admin moves it to the other squad',
+  format($$select public.copy_or_move_events(%L, false, 'one', true, %L, null)$$, pg_temp.week(10), pg_temp.id('b1')));
+select pg_temp.as_member('11');
+select pg_temp.age(16);
+select pg_temp.ok('sent', pg_temp.run() > 0, true);
+select pg_temp.eq('the squad hears where it went, and it opens the calendar',
+  pg_temp.got('32'), 'Sample Squad: game moved|' || (select w10 from moved_when) || ' was moved to Other Squad.|/calendar');
+select pg_temp.ok('the other squad is not told about its new event', pg_temp.got('81') is null, true);
+select pg_temp.works('two more one-off games', format($$select public.save_team_event(null, %L,
+  'game', 'Practice match', %s, null, false, '09:00', '11:00', null, null, false, null)$$, pg_temp.id('a1'), pg_temp.day(11)));
+select pg_temp.works('and another', format($$select public.save_team_event(null, %L,
+  'game', 'Practice match', %s, null, false, '09:00', '11:00', null, null, false, null)$$, pg_temp.id('a1'), pg_temp.day(12)));
+update moved_when set w10 = pg_temp.when_(11);
+select pg_temp.as_member('01');
+select pg_temp.works('both moved', format($$select public.copy_or_move_events(%L, false, 'one', true, %L, null), public.copy_or_move_events(%L, false, 'one', true, %L, null)$$,
+  pg_temp.week(11), pg_temp.id('b1'), pg_temp.week(12), pg_temp.id('b1')));
+select pg_temp.as_member('11');
+select pg_temp.age(16);
+select pg_temp.ok('sent', pg_temp.run() > 0, true);
+select pg_temp.eq('one notification for both',
+  pg_temp.got('32'), 'Sample Squad: 2 events changed|From ' || (select w10 from moved_when) || ': 2 moved to Other Squad.|/calendar');
+
 -- ---------------------------------------------------------------------------
 -- Coaches and managers only
 -- ---------------------------------------------------------------------------

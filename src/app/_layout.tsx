@@ -133,6 +133,7 @@ function RootStack() {
             <Stack.Protected
               guard={(features.teamEvents && can.addTeamEvents) || can.addCalendarEvents}>
               <Stack.Screen name="event/edit" options={{ title: 'Event' }} />
+              <Stack.Screen name="event/copy" options={{ title: 'Copy or move' }} />
             </Stack.Protected>
           </Stack.Protected>
           <Stack.Protected guard={features.messages && can.readMessages}>
