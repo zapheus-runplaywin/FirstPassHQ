@@ -1,18 +1,39 @@
+import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Icon } from '@/components/icon';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ErrorText, PressableCard } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { useAuth } from '@/lib/auth';
 import { useClub } from '@/lib/club';
 import { clubToday } from '@/lib/club-time';
-import { foldedLine, reportPdf, type Report } from '@/lib/pdf';
+import {
+  foldedLine,
+  opensFromTiles,
+  reportPdf,
+  type Report,
+  type ReportColumn,
+  type ReportList,
+  type ReportRow,
+} from '@/lib/pdf';
 import { fileSlug, sharePdf } from '@/lib/reports';
+
+/** A tile's list, or a section under the tiles, opened on its own. */
+type Opened = { kind: 'stat' | 'section'; index: number };
 
 /**
  * A report on screen, with a button that saves the same report as a PDF. Each
  * table row shows as a card: its first column in bold, then the others.
+ *
+ * When the report's figures carry their lists (`ReportStat.list`), the screen
+ * leads with the figures and no tables: tapping a figure opens the people or
+ * records behind it, and the sections no figure covers are one line each that
+ * open the same way. Admins tap a row to open it, such as the member's page.
+ * The PDF is unchanged.
  */
 export function ReportView({
   report,
@@ -32,6 +53,9 @@ export function ReportView({
   action?: { title: string; note: string; disabled?: boolean; onShared: () => Promise<void> | void };
 }) {
   const club = useClub();
+  const theme = useTheme();
+  const { isAdmin } = useAuth();
+  const [opened, setOpened] = useState<Opened | null>(null);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<number | null>(null);
@@ -53,6 +77,32 @@ export function ReportView({
     }
   }
 
+  const drill = !buttonOnly && opensFromTiles(report);
+
+  // A tile's list, or a section, opened on its own: the figures and the PDF button wait behind it.
+  const shown = drill && opened ? openedList(report, opened) : null;
+  if (shown) {
+    return (
+      <View style={styles.report}>
+        <PressableCard onPress={() => setOpened(null)}>
+          <View style={styles.line}>
+            <Icon name="chevron-left" size={18} color={theme.textSecondary} />
+            <ThemedText type="small" themeColor="textSecondary">
+              Back to {report.title}
+            </ThemedText>
+          </View>
+        </PressableCard>
+        <ThemedText type="subtitle">{shown.title}</ThemedText>
+        {shown.note ? (
+          <ThemedText type="small" themeColor="textSecondary">
+            {shown.note}
+          </ThemedText>
+        ) : null}
+        <Rows list={shown} canOpen={isAdmin} />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.report}>
       {report.subtitle && !buttonOnly ? (
@@ -63,15 +113,40 @@ export function ReportView({
 
       {report.stats?.length && !buttonOnly ? (
         <View style={styles.stats}>
-          {report.stats.map((stat) => (
-            <Card key={stat.label} style={styles.stat}>
-              <ThemedText type="subtitle">{stat.value}</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                {stat.label}
-              </ThemedText>
-            </Card>
-          ))}
+          {report.stats.map((stat, i) =>
+            stat.list ? (
+              <Pressable
+                key={stat.label}
+                accessibilityRole="button"
+                accessibilityLabel={`${stat.value} ${stat.label}. Shows the list`}
+                onPress={() => setOpened({ kind: 'stat', index: i })}
+                style={({ pressed }) => [
+                  styles.tile,
+                  styles.stat,
+                  {
+                    backgroundColor: pressed ? theme.backgroundSelected : theme.backgroundElement,
+                  },
+                ]}>
+                <ThemedText type="subtitle">{stat.value}</ThemedText>
+                <ThemedText type="small" themeColor="textSecondary" style={styles.centred}>
+                  {stat.label}
+                </ThemedText>
+              </Pressable>
+            ) : (
+              <Card key={stat.label} style={styles.stat}>
+                <ThemedText type="subtitle">{stat.value}</ThemedText>
+                <ThemedText type="small" themeColor="textSecondary" style={styles.centred}>
+                  {stat.label}
+                </ThemedText>
+              </Card>
+            ),
+          )}
         </View>
+      ) : null}
+      {drill ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          Tap a figure to see who or what is behind it.
+        </ThemedText>
       ) : null}
 
       <Button
@@ -86,63 +161,52 @@ export function ReportView({
       </ThemedText>
       <ErrorText>{error}</ErrorText>
 
-      {(buttonOnly ? [] : report.sections).map((section, s) => {
-        if (folded && open !== s) {
-          return (
-            <PressableCard key={`${section.title}-${s}`} onPress={() => setOpen(s)}>
-              <ThemedText type="smallBold">{section.title}</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                {foldedLine(section)}
-              </ThemedText>
-            </PressableCard>
-          );
-        }
-        return (
-          <View key={`${section.title}-${s}`} style={styles.section}>
-            {folded ? (
-              <PressableCard onPress={() => setOpen(null)}>
+      {drill
+        ? // Under tappable figures, the lists no figure opens are one line each, and open the same way.
+          report.sections.map((section, s) =>
+            section.inTiles ? null : (
+              <PressableCard
+                key={`${section.title}-${s}`}
+                onPress={() => setOpened({ kind: 'section', index: s })}>
                 <ThemedText type="smallBold">{section.title}</ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
-                  Tap to close
+                  {foldedLine(section)}
                 </ThemedText>
               </PressableCard>
-            ) : (
-              <ThemedText type="smallBold">{section.title}</ThemedText>
-            )}
-            {section.note ? (
-              <ThemedText type="small" themeColor="textSecondary">
-                {section.note}
-              </ThemedText>
-            ) : null}
-            {section.rows.length === 0 ? (
-              <ThemedText type="small" themeColor="textSecondary">
-                {section.empty ?? 'Nothing to show.'}
-              </ThemedText>
-            ) : (
-              section.rows.map((row, r) => (
-                <Card key={r}>
-                  {row.flag ? (
-                    // A row that needs a look, such as a check that has run out.
-                    <StatusLine text={row.cells[0]} tone="attention" />
-                  ) : (
-                    <ThemedText type="smallBold">{row.cells[0]}</ThemedText>
-                  )}
-                  {section.columns.slice(1).map((column, c) => {
-                    const value = row.cells[c + 1];
-                    if (!value) return null;
-                    return (
-                      <ThemedText key={column.label} type="small" themeColor="textSecondary">
-                        {column.label ? `${column.label}: ` : ''}
-                        {value.replace(/\n/g, ', ')}
-                      </ThemedText>
-                    );
-                  })}
-                </Card>
-              ))
-            )}
-          </View>
-        );
-      })}
+            ),
+          )
+        : (buttonOnly ? [] : report.sections).map((section, s) => {
+            if (folded && open !== s) {
+              return (
+                <PressableCard key={`${section.title}-${s}`} onPress={() => setOpen(s)}>
+                  <ThemedText type="smallBold">{section.title}</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {foldedLine(section)}
+                  </ThemedText>
+                </PressableCard>
+              );
+            }
+            return (
+              <View key={`${section.title}-${s}`} style={styles.section}>
+                {folded ? (
+                  <PressableCard onPress={() => setOpen(null)}>
+                    <ThemedText type="smallBold">{section.title}</ThemedText>
+                    <ThemedText type="small" themeColor="textSecondary">
+                      Tap to close
+                    </ThemedText>
+                  </PressableCard>
+                ) : (
+                  <ThemedText type="smallBold">{section.title}</ThemedText>
+                )}
+                {section.note ? (
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {section.note}
+                  </ThemedText>
+                ) : null}
+                <Rows list={section} canOpen={isAdmin} />
+              </View>
+            );
+          })}
 
       {report.footnote ? (
         <ThemedText type="small" themeColor="textSecondary">
@@ -150,6 +214,82 @@ export function ReportView({
         </ThemedText>
       ) : null}
     </View>
+  );
+}
+
+/** What a tile or a section opens: its heading, note and rows. */
+export function openedList(
+  report: Report,
+  opened: Opened,
+): (ReportList & { title: string }) | null {
+  if (opened.kind === 'stat') {
+    const stat = report.stats?.[opened.index];
+    return stat?.list ? { ...stat.list, title: stat.label } : null;
+  }
+  return report.sections[opened.index] ?? null;
+}
+
+/**
+ * A table's rows as cards: the first column in bold, then the others. A row
+ * that opens a screen, such as the member's page, is tappable for admins only;
+ * committee members reading a report get no member pages.
+ */
+function Rows({ list, canOpen }: { list: ReportList; canOpen: boolean }) {
+  if (list.rows.length === 0) {
+    return (
+      <ThemedText type="small" themeColor="textSecondary">
+        {list.empty ?? 'Nothing to show.'}
+      </ThemedText>
+    );
+  }
+  return (
+    <>
+      {list.rows.map((row, r) => (
+        <RowCard key={r} row={row} columns={list.columns} canOpen={canOpen} />
+      ))}
+    </>
+  );
+}
+
+function RowCard({
+  row,
+  columns,
+  canOpen,
+}: {
+  row: ReportRow;
+  columns: ReportColumn[];
+  canOpen: boolean;
+}) {
+  const theme = useTheme();
+  const words = (
+    <>
+      {row.flag ? (
+        // A row that needs a look, such as a check that has run out.
+        <StatusLine text={row.cells[0]} tone="attention" />
+      ) : (
+        <ThemedText type="smallBold">{row.cells[0]}</ThemedText>
+      )}
+      {columns.slice(1).map((column, c) => {
+        const value = row.cells[c + 1];
+        if (!value) return null;
+        return (
+          <ThemedText key={column.label} type="small" themeColor="textSecondary">
+            {column.label ? `${column.label}: ` : ''}
+            {value.replace(/\n/g, ', ')}
+          </ThemedText>
+        );
+      })}
+    </>
+  );
+  if (!canOpen || !row.open) return <Card>{words}</Card>;
+  const to = row.open;
+  return (
+    <PressableCard onPress={() => router.push(to as Href)}>
+      <View style={styles.line}>
+        <View style={styles.words}>{words}</View>
+        <Icon name="chevron-right" size={18} color={theme.textSecondary} />
+      </View>
+    </PressableCard>
   );
 }
 
@@ -166,6 +306,24 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     flexBasis: '30%',
     alignItems: 'center',
+  },
+  // A tappable figure looks like the others (Card in src/components/ui.tsx).
+  tile: {
+    padding: Spacing.three,
+    borderRadius: 12,
+    gap: Spacing.one,
+  },
+  centred: {
+    textAlign: 'center',
+  },
+  line: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  words: {
+    flex: 1,
+    gap: Spacing.one,
   },
   section: {
     gap: Spacing.two,

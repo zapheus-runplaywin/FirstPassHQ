@@ -99,6 +99,18 @@ function stat(label: string) {
   return all[at - 1];
 }
 
+/** Taps a figure, which opens the list behind it in place of the report. */
+async function tapTile(label: string) {
+  await fireEvent.press(screen.getByLabelText(new RegExp(`^\\S+ ${label.replace(/[()]/g, '\\$&')}\\. Shows the list$`)));
+  await settle();
+}
+
+/** Back from an opened list to the figures. */
+async function backToReport() {
+  await fireEvent.press(screen.getByText(/^Back to /));
+  await settle();
+}
+
 /** Taps Export PDF and reads back the file it shared. */
 async function exportPdf() {
   await fireEvent.press(screen.getByText('Export PDF'));
@@ -119,8 +131,40 @@ async function chip(label: string) {
 
 const argOf = (q: QueryInfo, method: string) => q.calls.find((c) => c.method === method)?.args;
 
-async function open(route: string, Component: React.ComponentType, tables: Record<string, unknown[]>, options: BackendOptions = {}, url = `/${route}`) {
-  await openScreen('admin', { [route]: Component, 'session-plans/[id]': PlanPlaceholder, 'admin/reports/award': AwardReportScreen }, url, tables, options);
+async function open(
+  route: string,
+  Component: React.ComponentType,
+  tables: Record<string, unknown[]>,
+  options: BackendOptions = {},
+  url = `/${route}`,
+  as: 'admin' | 'committee' = 'admin',
+) {
+  await openScreen(
+    as,
+    {
+      [route]: Component,
+      'session-plans/[id]': PlanPlaceholder,
+      'admin/reports/award': AwardReportScreen,
+      'admin/[id]': MemberPlaceholder,
+      'attendance/[id]': SessionPlaceholder,
+      'kpis/person': KpiPersonPlaceholder,
+    },
+    url,
+    tables,
+    options,
+  );
+}
+
+function MemberPlaceholder() {
+  return <Text>screen:member</Text>;
+}
+
+function SessionPlaceholder() {
+  return <Text>screen:attendance-session</Text>;
+}
+
+function KpiPersonPlaceholder() {
+  return <Text>screen:kpi-person</Text>;
 }
 
 function PlanPlaceholder() {
@@ -220,7 +264,7 @@ describe('Working With Children Checks', () => {
   const athlete = person('a1', { full_name: 'Ari Athlete', role: 'athlete', ...NO_CHECK });
   const OPEN_A = team('t1', 'Open A');
 
-  async function openWwcc(options: BackendOptions = {}) {
+  async function openWwcc(options: BackendOptions = {}, as: 'admin' | 'committee' = 'admin') {
     await open(
       'admin/reports/wwcc',
       WwccReportScreen,
@@ -239,16 +283,35 @@ describe('Working With Children Checks', () => {
           ...options.rpcs,
         },
       },
+      undefined,
+      as,
     );
   }
 
-  it('shows the totals, the officer and each check, problems first', async () => {
+  it('leads with the totals and the officer, and lists nobody until a figure is tapped', async () => {
     await openWwcc();
     expect(screen.getByText(/WWC Registration Officer: Wren Officer$/)).toBeTruthy();
     expect(stat('Need a check')).toBe('2');
     expect(stat('Expired')).toBe('1');
     expect(stat('Current')).toBe('1');
+    expect(screen.getByText('Tap a figure to see who or what is behind it.')).toBeTruthy();
     const all = texts();
+    expect(all).not.toContain('Casey Coach');
+    expect(all).not.toContain('Morgan Manager');
+    // The lists no figure covers are one line each, with how many need a look.
+    expect(all).toContain('Needs attention');
+    expect(all).toContain('1 line · 1 to look at');
+    expect(all).toContain('Screening Unit notices');
+    expect(all).toContain('Stand-downs');
+    // The Current and Exempted with a reason tables are what their figures open.
+    expect(all).not.toContain('Exempted with a reason');
+  });
+
+  it('opens the people behind a figure, problems first, and goes back', async () => {
+    await openWwcc();
+    await tapTile('Need a check');
+    let all = texts();
+    expect(all).toContain('Need a check');
     expect(all.indexOf('Casey Coach')).toBeLessThan(all.indexOf('Morgan Manager'));
     // A check that has run out is marked; a current one is plain.
     expect(toneOf(screen.getByText('Casey Coach'))).toBe('attention');
@@ -256,6 +319,57 @@ describe('Working With Children Checks', () => {
     expect(all).toContain('Squads and teams: Open A');
     expect(all).toContain('Status: Expired');
     expect(all).not.toContain('Ari Athlete');
+    // The figures and the PDF button wait behind the list.
+    expect(screen.queryByText('Export PDF')).toBeNull();
+
+    await backToReport();
+    await tapTile('Expired');
+    all = texts();
+    expect(all).toContain('Casey Coach');
+    expect(all).not.toContain('Morgan Manager');
+
+    await backToReport();
+    await tapTile('Current');
+    all = texts();
+    expect(all).toContain('Morgan Manager');
+    expect(all).not.toContain('Casey Coach');
+
+    await backToReport();
+    await tapTile('Missing');
+    expect(screen.getByText('Nobody.')).toBeTruthy();
+
+    await backToReport();
+    expect(screen.getByText('Export PDF')).toBeTruthy();
+  });
+
+  it('opens a list no figure covers from its line', async () => {
+    await openWwcc();
+    await fireEvent.press(screen.getByText('Needs attention'));
+    await settle();
+    const all = texts();
+    expect(all).toContain('Casey Coach');
+    expect(all).not.toContain('Morgan Manager');
+    expect(all.some((t) => t.startsWith('Missing, expired or expiring within 60 days'))).toBe(true);
+  });
+
+  it('opens a member’s page from a list, for an admin', async () => {
+    await openWwcc();
+    await tapTile('Need a check');
+    await fireEvent.press(screen.getByText('Casey Coach'));
+    await settle();
+    expect(screen.getByText('screen:member')).toBeTruthy();
+    expect(screen).toHavePathname('/admin/c1');
+  });
+
+  it('gives a committee member the lists but no member pages, which are for admins', async () => {
+    await openWwcc({}, 'committee');
+    await tapTile('Need a check');
+    expect(screen.getByText('Casey Coach')).toBeTruthy();
+    // The person's card isn't a button: nothing to tap through to.
+    expect(screen.queryAllByRole('button', { name: /Casey Coach/ })).toHaveLength(0);
+    await fireEvent.press(screen.getByText('Casey Coach'));
+    await settle();
+    expect(screen.queryByText('screen:member')).toBeNull();
   });
 
   it('names every WWC Registration Officer when the club has several', async () => {
@@ -324,13 +438,26 @@ describe('Under 18s and their guardians', () => {
     expect(stat('Athletes under 18')).toBe('2');
     expect(stat('No parent or guardian')).toBe('1');
     expect(stat('Full consent given')).toBe('1');
-    const all = texts();
-    expect(all.indexOf('Lou Child')).toBeLessThan(all.indexOf('Kit Child'));
+    expect(texts()).not.toContain('Kit Child');
+    await tapTile('Athletes under 18');
+    let all = texts();
+    expect(all.indexOf('Kit Child')).toBeLessThan(all.indexOf('Lou Child'));
     expect(all).toContain('Parents and guardians: Pia Parent');
     expect(all).toContain('Guardian email: pia@example.test');
     expect(all).toContain('Squad or team: 15 & Under A');
     expect(all).toContain('Record views (12 months): 2 by 1 person');
     expect(all).not.toContain('Ada Adult');
+    await backToReport();
+    await tapTile('No parent or guardian');
+    all = texts();
+    expect(all).toContain('Lou Child');
+    expect(all).not.toContain('Kit Child');
+    await backToReport();
+    await tapTile('Record views (12 months)');
+    all = texts();
+    expect(all).toContain('Kit Child');
+    expect(all).not.toContain('Lou Child');
+    await backToReport();
 
     const { name, pdf } = await exportPdf();
     expect(name).toBe('sample-under-18s-and-their-guardians-2026-10-18.pdf');
@@ -376,6 +503,35 @@ describe('Integrity training', () => {
     expect(screen.queryByText('Course 2026')).toBeNull();
     expect(stat('All done')).toBe('1');
   });
+
+  it('opens who is still to finish, and a member’s page from it', async () => {
+    await open(
+      'admin/reports/integrity',
+      IntegrityReportScreen,
+      { teams: [team('t1', 'Open A', { season: 2026 })], training_requirements: [{ id: 'r26', name: 'Course 2026', due_on: '2026-12-01', season: 2026, archived: false }] },
+      {
+        rpcHandlers: {
+          training_requirement_members: () => [
+            { profile_id: 'p1', full_name: 'Sam Slow', status: 'to_do', completed_on: null, reviewed_by_name: null, reviewed_at: null },
+            { profile_id: 'p2', full_name: 'Fin Fast', status: 'approved', completed_on: '2026-10-01', reviewed_by_name: 'Admin', reviewed_at: noon('2026-10-02') },
+          ],
+        },
+      },
+    );
+    // The course's own list stays as a line under the figures.
+    expect(screen.getByText('Course 2026')).toBeTruthy();
+    expect(screen.queryByText('Sam Slow')).toBeNull();
+    await tapTile('Still to finish');
+    expect(screen.getByText('Sam Slow')).toBeTruthy();
+    expect(screen.queryByText('Fin Fast')).toBeNull();
+    expect(texts()).toContain('Courses not yet approved: Course 2026');
+    await backToReport();
+    await tapTile('All done');
+    expect(screen.getByText('Fin Fast')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Fin Fast'));
+    await settle();
+    expect(screen).toHavePathname('/admin/p2');
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -413,6 +569,18 @@ describe('Season KPIs', () => {
     await chip('2025–26');
     await settle();
     expect(screen.getByText('Open A 2025')).toBeTruthy();
+  });
+
+  it('opens who has no KPIs, and their KPIs page from it', async () => {
+    await open('admin/reports/kpis', KpiReportScreen, { teams: [{ season: 2026 }] }, {
+      rpcHandlers: { season_kpi_report: () => [kpiRow(2026)] },
+    });
+    await tapTile('Without KPIs');
+    // Across squads and teams, so each person says which one.
+    expect(screen.getByText('Casey Coach\nOpen A 2026 · Head Coach')).toBeTruthy();
+    await fireEvent.press(screen.getByText(/^Casey Coach/));
+    await settle();
+    expect(screen.getByText('screen:kpi-person')).toBeTruthy();
   });
 
   it('shows the database’s message', async () => {
@@ -533,7 +701,11 @@ describe('Attendance', () => {
     await open('admin/reports/attendance', AttendanceReportScreen, { teams: [SQUAD, TEAM_A, U12], attendance_marks: marks }, {
       tableHandlers: {
         attendance_sessions: recordTable(sessions),
-        profiles: recordTable([]),
+        // The signed-in admin's own profile loads as usual; any other read is recorded.
+        profiles: (q) => {
+          seen.push(q);
+          return q.eq('id') === undefined ? [] : undefined;
+        },
       },
       rpcHandlers: {
         // Ben has left the club, so report_members no longer lists him.
@@ -568,6 +740,7 @@ describe('Attendance', () => {
     expect(stat('Attendance')).toBe('75%');
     expect(stat('Reported absences')).toBe('2');
     // A member who has left is shown by the name kept on their mark.
+    await tapTile('Athletes');
     expect(texts()).toContain('Ben Sample');
     // Names come from report_members, never from other members' profiles
     // (which the committee can't read in full); only the signed-in member's own.
@@ -602,9 +775,30 @@ describe('Attendance', () => {
     expect(stat('Sessions')).toBe('1');
     expect(stat('Athletes')).toBe('1');
     expect(stat('Reported absences')).toBe('1');
+    await tapTile('Sessions');
     expect(texts()).not.toContain('Session: Training A');
+    expect(texts()).toContain('Session: Training B');
+    await backToReport();
+    await tapTile('Reported absences');
     expect(screen.getByText('Planned holidays')).toBeTruthy();
     expect(screen.queryByText('Personal illness')).toBeNull();
+  });
+
+  it('opens a session from Sessions', async () => {
+    await openAttendance();
+    await tapTile('Sessions');
+    await fireEvent.press(screen.getByText('Session: Training B'));
+    await settle();
+    expect(screen.getByText('screen:attendance-session')).toBeTruthy();
+  });
+
+  it('opens an athlete’s member page from Athletes, but not one who has left', async () => {
+    await openAttendance();
+    await tapTile('Athletes');
+    expect(screen.queryAllByRole('button', { name: /Ben Sample/ })).toHaveLength(0);
+    await fireEvent.press(screen.getByText('Cal Sample'));
+    await settle();
+    expect(screen.getByText('screen:member')).toBeTruthy();
   });
 
   it('includes a squad’s teams, and club events only when chosen', async () => {
@@ -612,11 +806,15 @@ describe('Attendance', () => {
     await chip('17 & Under Squad');
     await settle();
     expect(stat('Sessions')).toBe('1');
+    await tapTile('Sessions');
     expect(texts()).toContain('Session: Training A');
+    await backToReport();
     await chip('Whole club events');
     await settle();
     expect(stat('Sessions')).toBe('2');
+    await tapTile('Sessions');
     expect(texts()).toContain('Session: Club day');
+    await backToReport();
     expect(screen.getByText(`${day('2026-09-20')} to ${day('2026-10-18')} · Whole club events, 17 & Under Squad`)).toBeTruthy();
     // All starts over.
     await chip('All');
@@ -687,7 +885,11 @@ describe('Session plans', () => {
     expect(screen.getByText(`${day('2026-07-18')} to ${day('2026-10-18')} · All squads and teams`)).toBeTruthy();
     expect(stat('Plans')).toBe('2');
     expect(stat('Squads and teams with a plan')).toBe('2');
-    // The squad itself has no plan of its own.
+    // The squad itself has no plan of its own: its line counts it as one to look at.
+    expect(texts()).toContain('By squad or team');
+    expect(texts()).toContain('3 lines · 1 to look at');
+    await fireEvent.press(screen.getByText('By squad or team'));
+    await settle();
     expect(texts()).toContain('Plans: 0');
   });
 
@@ -703,8 +905,10 @@ describe('Session plans', () => {
     await chip('17 & Under Squad');
     await settle();
     expect(stat('Plans')).toBe('1');
+    await tapTile('Plans');
     expect(texts()).toContain('Session: Plan p1');
     expect(texts().join('\n')).not.toContain('Plan p2');
+    await backToReport();
     const { pdf } = await exportPdf();
     expect(pdf.text).toContain('Plan p1');
     expect(pdf.text).toContain('17 & Under Squad');
@@ -712,9 +916,10 @@ describe('Session plans', () => {
     expect(pdf.text).not.toContain('Under 12');
   });
 
-  it('opens a plan from the list', async () => {
+  it('opens a plan from Plans', async () => {
     await openPlans();
-    await fireEvent.press(screen.getByText('07/10/2026 · Under 12 · Plan p2'));
+    await tapTile('Plans');
+    await fireEvent.press(screen.getByText('07/10/2026'));
     await settle();
     expect(screen.getByText('screen:session-plan')).toBeTruthy();
     expect(screen).toHavePathname('/session-plans/p2');
@@ -780,6 +985,7 @@ describe('Medical details checks', () => {
 
   it('filters by squad, including the teams named from it', async () => {
     await openFiltered();
+    await tapTile('Athletes');
     expect(screen.getByText('Bo Overdue')).toBeTruthy();
     await chip('17 & Under Squad');
     await settle();
@@ -787,26 +993,32 @@ describe('Medical details checks', () => {
     expect(screen.queryByText('Ada Adult')).toBeNull();
     expect(screen.getByText('Cam Child')).toBeTruthy();
     expect(screen.getByText('Dee New')).toBeTruthy();
+    await backToReport();
     expect(screen.getByText(/Approved athletes in 17 & Under Squad on/)).toBeTruthy();
   });
 
   it('filters by a team, and goes back to everyone with All', async () => {
     await openFiltered();
+    // The opened list follows the filter.
+    await tapTile('Athletes');
     await chip('Open A');
     await settle();
     expect(screen.getByText('Bo Overdue')).toBeTruthy();
     expect(screen.queryByText('Cam Child')).toBeNull();
+    await backToReport();
     const { pdf } = await exportPdf();
     expect(pdf.text).toContain('Approved athletes in Open A on');
     expect(pdf.text).not.toContain('Dee New');
     await chip('All');
     await settle();
-    expect(screen.getByText('Cam Child')).toBeTruthy();
     expect(screen.queryByText(/Approved athletes in/)).toBeNull();
+    await tapTile('Athletes');
+    expect(screen.getByText('Cam Child')).toBeTruthy();
   });
 
   it('counts only the chosen squads and teams', async () => {
     await openFiltered();
+    await tapTile('Athletes');
     await chip('17 & Under A');
     await settle();
     expect(screen.getByText('Cam Child')).toBeTruthy();

@@ -16,6 +16,30 @@ export type ReportRow = {
   cells: string[];
   /** Something needs attention, so the row is shown in red. */
   flag?: boolean;
+  /**
+   * Where tapping the row on screen goes, such as the member's page. Only admins
+   * get the tap (src/components/report-view.tsx); the PDF leaves it out.
+   */
+  open?: ReportLink;
+};
+
+/** A screen in the app a report row opens. */
+export type ReportLink = { pathname: string; params?: Record<string, string> };
+
+/** The rows behind a figure, shown on screen when its tile is tapped. The PDF leaves it out. */
+export type ReportList = {
+  columns: ReportColumn[];
+  rows: ReportRow[];
+  note?: string;
+  /** Shown instead of the rows when there are none. */
+  empty?: string;
+};
+
+export type ReportStat = {
+  label: string;
+  value: string | number;
+  /** The people or records behind the figure: its tile opens them on screen. */
+  list?: ReportList;
 };
 
 export type ReportSection = {
@@ -25,13 +49,18 @@ export type ReportSection = {
   rows: ReportRow[];
   /** Shown instead of the table when it has no rows. */
   empty?: string;
+  /**
+   * A tile opens the same rows, so the screen leaves the section out where the
+   * report's tiles open lists. The PDF still prints it.
+   */
+  inTiles?: boolean;
 };
 
 export type Report = {
   title: string;
   /** Such as the period, season or groups the report covers. */
   subtitle?: string;
-  stats?: { label: string; value: string | number }[];
+  stats?: ReportStat[];
   sections: ReportSection[];
   /** A closing note, such as how a figure was worked out. */
   footnote?: string;
@@ -39,8 +68,13 @@ export type Report = {
   landscape?: boolean;
 };
 
+/** The report's tiles open lists on screen, so its sections don't show as tables below them. */
+export function opensFromTiles(report: Report): boolean {
+  return !!report.stats?.some((stat) => stat.list);
+}
+
 /** A folded section's one line: how many rows it has, and how many of them are flagged. */
-export function foldedLine(section: ReportSection): string {
+export function foldedLine(section: Pick<ReportSection, 'rows' | 'empty'>): string {
   const rows = section.rows.length;
   if (rows === 0) return section.empty ?? 'Nothing to show.';
   const flagged = section.rows.filter((row) => row.flag).length;

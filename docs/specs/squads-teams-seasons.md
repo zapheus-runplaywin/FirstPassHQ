@@ -101,3 +101,11 @@ A join request's summary lets an admin correct the squad an athlete, coach, mana
 - Tests: `src/lib/__tests__/team-placements.test.ts`, `src/__tests__/join-request-screen.test.tsx::corrects the squad an athlete asked for`, `src/__tests__/join-request-screen.test.tsx::offers the teams of a squad whose squad phase is complete`, `src/__tests__/join-request-screen.test.tsx::places a %s in every team chosen, with the squad`, `src/__tests__/join-request-screen.test.tsx::offers no squad or team for a parent`, `supabase/tests/admin-seasons-and-teams.sql::team members must be in its squad`
 - Guide: [Approving members](../user-guide.md#approving-members)
 - Manual: `approving-members`
+
+### TEAM-13 An admin opens a member from a squad or team page
+On a squad or team page, an admin taps anyone in its people list (athletes, coaches, managers and physios) to open their member page; an athlete's injury line still opens the injury. Nobody else gets member pages from the list: a coach's athlete rows still open game goals (GOAL-3), and athletes, parents, managers and physios see names and positions.
+- Decided: Matt, 4 December 2026, thread "Click through report tiles to filtered lists" ("under squads and teams allow each member to be clicked on to see their account")
+- Code: `src/components/team/group-page.tsx`
+- Tests: `src/__tests__/team-hub.test.tsx::an admin opens each person’s member page, athletes and staff, and the injury line still opens the injury`, `src/__tests__/team-hub.test.tsx::a coach, manager or physio gets no member pages from the people list`, `src/__tests__/team-screens.test.tsx::an admin who isn’t in the team has no team goals, and the database isn’t asked for any`
+- Guide: [Squads, teams and selections](../user-guide.md#squads-teams-and-selections)
+- Manual: `hubs`

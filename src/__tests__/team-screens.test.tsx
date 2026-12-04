@@ -348,9 +348,11 @@ describe('game goals on a team’s page', () => {
     expect(rpcNames()).not.toContain('admin_team_games');
     expect(rpcNames()).not.toContain('coach_team_games');
     expect(rpcNames()).not.toContain('goal_board');
-    // The athletes are names and positions, not links to goals.
+    // The athletes aren't links to goals: an admin's tap opens the member's page
+    // (Matt, 4 December 2026).
     await fireEvent.press(screen.getByText('Alice Athlete'));
-    expect(push).not.toHaveBeenCalled();
+    expect(push).toHaveBeenCalledTimes(1);
+    expect(push).toHaveBeenCalledWith({ pathname: '/admin/[id]', params: { id: 'a1' } });
   });
 
   it('a coach with no game this week is told when team goals open', async () => {

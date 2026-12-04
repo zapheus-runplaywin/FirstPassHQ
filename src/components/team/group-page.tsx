@@ -289,8 +289,10 @@ function People({
 /**
  * One person. For the team's coach an athlete's row says how their next
  * game's goals stand and opens their goals; an injury status opens the
- * injury, on its own when the row opens goals. Everyone else's rows say a
- * name and a position and open nothing.
+ * injury, on its own when the row opens goals. For an admin every other row
+ * opens the member's page (Matt, 4 December 2026), with an injury status
+ * still opening the injury on its own. Everyone else's rows say a name and a
+ * position and open nothing.
  */
 function PersonRow({
   teamId,
@@ -310,6 +312,7 @@ function PersonRow({
   divider: boolean;
 }) {
   const theme = useTheme();
+  const { isAdmin } = useAuth();
   const line = divider && { borderTopWidth: 1, borderTopColor: theme.backgroundSelected };
   const openInjury = status
     ? () => router.push({ pathname: '/injuries/[id]', params: { id: status.injuryId } })
@@ -376,6 +379,37 @@ function PersonRow({
             </ThemedText>
           </View>
         ) : null}
+        <Icon name="chevron-right" size={18} color={theme.textSecondary} />
+      </Pressable>
+    );
+  }
+
+  if (isAdmin) {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={[name, position, status?.label].filter(Boolean).join('. ')}
+        accessibilityHint="Opens their member page"
+        onPress={() => router.push({ pathname: '/admin/[id]', params: { id } })}
+        style={({ pressed }) => [
+          styles.row,
+          line,
+          pressed && { backgroundColor: theme.backgroundSelected },
+        ]}>
+        <View style={styles.text}>
+          {nameAndPosition}
+          {status ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${name}. ${status.label}`}
+              accessibilityHint="Opens the injury"
+              hitSlop={6}
+              onPress={openInjury}
+              style={styles.statusUnder}>
+              {statusWords}
+            </Pressable>
+          ) : null}
+        </View>
         <Icon name="chevron-right" size={18} color={theme.textSecondary} />
       </Pressable>
     );
