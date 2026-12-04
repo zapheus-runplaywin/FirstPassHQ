@@ -969,6 +969,9 @@ you're shown. Tap it to open the event, or the Calendar when several changed.
 - One event says what happened to it, such as "Sample Squad: training cancelled. Tue 9 Dec at
   6:00 pm is off." It names the kind of event (training, game, meeting, social event) and never the
   event's name or note, because notifications can show on a locked phone.
+- An event moved to another squad, team or calendar says where it went, such as "Sample Squad:
+  training moved. Tue 9 Dec at 6:00 pm was moved to 17 & Under." The people of its new home
+  aren't told: it's simply on their calendar.
 - Something cancelled and put straight back on within the 15 minutes sends nothing. Nor does a new
   name or note, a new event, or a change to one that has already started.
 - You aren't told about your own changes. Admins aren't told about every squad's events just
@@ -3308,7 +3311,8 @@ the app. Choose **Copy** or **Move**, then where it goes, and for a weekly event
 
 - **Move** takes the event off where it was. Only weeks that haven't started move; weeks that
   have already happened stay where they are, with their attendance. An event that has started can
-  be copied but not moved.
+  be copied but not moved. Those who saw it get one notification saying where it went (see
+  [Event change notifications](#event-change-notifications)).
 - **Copy** leaves the event where it is. It can include weeks that have already happened, and
   leaves out cancelled weeks. A cancelled event copied on its own comes across as on.
 - The copies keep the name, day, times, place and note, and several weeks stay one weekly event
