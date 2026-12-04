@@ -50,7 +50,7 @@ const LINKS_AND_BUTTONS: Record<string, number> = {
   'app/training/index.tsx': 2,
   'app/training/review.tsx': 1,
   'app/training/requirement/[id].tsx': 2,
-  'app/event/[id].tsx': 3,
+  'app/event/[id].tsx': 4,
   'app/event/edit.tsx': 1,
   'app/injuries/[id].tsx': 2,
   'app/conduct/[id].tsx': 1,
