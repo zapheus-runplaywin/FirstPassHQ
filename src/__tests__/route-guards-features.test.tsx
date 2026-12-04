@@ -47,7 +47,7 @@ const FEATURE_ROUTES: FeatureCase[] = [
   {
     feature: 'calendar',
     // event/edit also needs Squad and team events, which starts off: its own row, and the test below.
-    routes: ['(tabs)/calendar', 'event/[id]', 'event/edit', 'admin/calendars', 'admin/event-suggestions'],
+    routes: ['(tabs)/calendar', 'event/[id]', 'event/edit', 'event/copy', 'admin/calendars', 'admin/event-suggestions'],
   },
   {
     feature: 'messages',

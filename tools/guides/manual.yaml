@@ -1607,6 +1607,7 @@ parts:
       '
     points:
     - 'Everyone in the squad or team sees the event: its athletes, their parents and guardians, its coaches, managers and physios, plus admins. Nobody else in the club does.'
+    - 'Copy or move puts an event, or this and following or all of its weeks, on another squad, team or calendar kept in the app. A move takes only weeks that haven''t started; a copy leaves out cancelled weeks. Coaches and managers copy to a club calendar as a suggestion. An event from an Outlook calendar is copied through Add an event, filled in from it.'
     - 'These events work like any other session: Next up on Today, Can''t make it, Take attendance and session plans.'
     - The app doesn't send a message about a new or changed event, so for a late change send a message too.
     - Events can be up to 12 months back or ahead.

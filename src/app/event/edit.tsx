@@ -11,15 +11,14 @@ import { WeekStrip } from '@/components/week-strip';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
-import { useFeature } from '@/lib/club';
 import type { CalendarEvent } from '@/lib/calendar';
-import { clubToday } from '@/lib/club-time';
+import { clubClock, clubDay, clubToday } from '@/lib/club-time';
+import { calendarTargetKey, teamTargetKey, useEventTargets, type EventTarget } from '@/lib/event-targets';
 import { addDays, dayKey, formatMonth, startOfWeek } from '@/lib/format';
 import { formatDateString, parseDateString, toDateString } from '@/lib/injuries';
 import { formatTime, parseTime } from '@/lib/session-plans';
 import { supabase } from '@/lib/supabase';
 import {
-  eventGroups,
   eventKindLabels,
   eventScopeLabels,
   eventScopes,
@@ -40,7 +39,6 @@ import {
   type EventForm,
   type EventScope,
   type EventKind,
-  type HqCalendarChoice,
 } from '@/lib/team-events';
 import {
   earliestDay,
@@ -48,9 +46,7 @@ import {
   refreshEvents,
   useEvent,
   useEvents,
-  useHqCalendarChoices,
 } from '@/lib/use-events';
-import { teamLabel, useTeamList } from '@/lib/use-teams';
 import type { Team } from '@/lib/types';
 
 /** How long a session usually runs, offered as one-tap finish times. */
@@ -63,18 +59,7 @@ const LENGTHS = [
 /** How long a weekly event usually runs for, offered as one-tap choices. */
 const DEFAULT_REPEAT_WEEKS = 8;
 
-/** What an event is for: a squad or team, or a calendar kept in the app. */
-type Target = {
-  key: string;
-  teamId: string | null;
-  calendarId: string | null;
-  label: string;
-  /** True when it is sent to an admin as a suggestion. */
-  suggest: boolean;
-};
-
-const teamKey = (id: string) => `team:${id}`;
-const calendarKey = (id: string) => `calendar:${id}`;
+type Target = EventTarget;
 
 /**
  * Adds an event, or changes one (`id`): for a squad or team (its coaches and
@@ -83,15 +68,23 @@ const calendarKey = (id: string) => `calendar:${id}`;
  * `calendar` and `day` start a new one where the member was looking.
  */
 export default function EditEventScreen() {
-  const params = useLocalSearchParams<{ id?: string; team?: string; calendar?: string; day?: string }>();
+  const params = useLocalSearchParams<{
+    id?: string;
+    team?: string;
+    calendar?: string;
+    day?: string;
+    from?: string;
+  }>();
   const existing = useEvent(params.id);
-  const { teams, loaded } = useTeamList();
-  const { memberships, isAdmin } = useAuth();
-  const teamEventsOn = useFeature('teamEvents');
-  const { choices, loaded: choicesLoaded } = useHqCalendarChoices();
+  // An event to copy from, such as one on a calendar linked from Microsoft 365.
+  const from = useEvent(params.from);
+  const { targets, teams, loaded } = useEventTargets();
+  const { isAdmin } = useAuth();
   const { events } = useEvents();
 
-  if (!loaded || !choicesLoaded || (params.id && existing === undefined)) return <Screen>{null}</Screen>;
+  if (!loaded || (params.id && existing === undefined) || (params.from && from === undefined)) {
+    return <Screen>{null}</Screen>;
+  }
 
   if (params.id && (!existing || !existing.teamEvent?.canManage)) {
     return (
@@ -107,22 +100,6 @@ export default function EditEventScreen() {
     );
   }
 
-  const targets: Target[] = [
-    ...(teamEventsOn ? eventGroups(teams, memberships, isAdmin) : []).map((g) => ({
-      key: teamKey(g.id),
-      teamId: g.id,
-      calendarId: null,
-      label: teamLabel(g, teams),
-      suggest: false,
-    })),
-    ...choices.map((c: HqCalendarChoice) => ({
-      key: calendarKey(c.id),
-      teamId: null,
-      calendarId: c.id,
-      label: c.name,
-      suggest: c.suggest,
-    })),
-  ];
   if (!params.id && targets.length === 0) {
     return (
       <Screen>
@@ -141,7 +118,14 @@ export default function EditEventScreen() {
       teams={teams}
       events={events ?? []}
       isAdmin={isAdmin}
-      startKey={params.calendar ? calendarKey(params.calendar) : params.team ? teamKey(params.team) : undefined}
+      startKey={
+        params.calendar
+          ? calendarTargetKey(params.calendar)
+          : params.team
+            ? teamTargetKey(params.team)
+            : undefined
+      }
+      copyOf={from ?? null}
       startDay={params.day}
     />
   );
@@ -166,8 +150,36 @@ function formFrom(existing: CalendarEvent): EventForm {
   };
 }
 
+/**
+ * A new event copied from another one, such as an event on a calendar linked
+ * from Microsoft 365: its name, days, times, place and notes, in the club's
+ * own time. It isn't weekly; copy it again for another week.
+ */
+function formCopiedFrom(source: CalendarEvent, target: Target | null): EventForm {
+  // An all-day event is whole days already; a timed one is put in the club's time.
+  const day = source.allDay ? toDateString(source.start) : clubDay(source.start);
+  const lastDay = source.allDay ? toDateString(addDays(source.end, -1)) : day;
+  const kind = source.teamEvent && isEventKind(source.teamEvent.kind) ? source.teamEvent.kind : 'other';
+  return {
+    teamId: target?.teamId ?? null,
+    calendarId: target?.calendarId ?? null,
+    kind,
+    title: source.title.slice(0, 100),
+    day,
+    allDay: source.allDay,
+    endDay: lastDay !== day ? lastDay : null,
+    startText: source.allDay ? '' : formatTime(clubClock(source.start)),
+    endText: source.allDay ? '' : formatTime(clubClock(source.end)),
+    location: (source.location ?? '').slice(0, 200),
+    note: (source.description ?? '').slice(0, 2000),
+    staffOnly: false,
+    repeatWeeks: 0,
+  };
+}
+
 function EventFormScreen({
   existing,
+  copyOf,
   targets,
   teams,
   events,
@@ -182,11 +194,14 @@ function EventFormScreen({
   isAdmin: boolean;
   startKey: string | undefined;
   startDay: string | undefined;
+  /** Another event this new one starts as a copy of. */
+  copyOf: CalendarEvent | null;
 }) {
   const editing = existing !== null;
   const [form, setForm] = useState<EventForm>(() => {
     if (existing) return formFrom(existing);
     const first = targets.find((t) => t.key === startKey) ?? (targets.length === 1 ? targets[0] : null);
+    if (copyOf) return formCopiedFrom(copyOf, first);
     const day = startDay && /^\d{4}-\d{2}-\d{2}$/.test(startDay) ? startDay : clubToday();
     // A club calendar's events are rarely training, so it starts on Other.
     const kind: EventKind = first?.calendarId ? 'other' : 'training';
@@ -208,7 +223,8 @@ function EventFormScreen({
   });
   // Whether the member has typed their own name, times or place: until they
   // have, picking a kind or a squad fills them in from last time.
-  const [typed, setTyped] = useState({ title: editing, times: editing, place: editing });
+  const copied = !editing && copyOf !== null;
+  const [typed, setTyped] = useState({ title: editing || copied, times: editing || copied, place: editing || copied });
   const [filledFrom, setFilledFrom] = useState<EventKind | null>(null);
   const [saving, setSaving] = useState<EventScope | 'save' | null>(null);
   const [error, setError] = useState<string | null>(null);
