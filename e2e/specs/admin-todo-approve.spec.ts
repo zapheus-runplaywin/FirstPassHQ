@@ -36,7 +36,7 @@ test('an admin taps the join request to-do and lands on that member’s approval
   // The home screen's own To do heading stays mounted underneath, so look in the card.
   const card = page.getByTestId('todo-banner');
   await expect(card.getByText('To do', { exact: true })).toBeVisible();
-  await expect(card.getByText(/^Read the checks, then Approve or Don’t approve/)).toBeVisible();
+  await expect(card.getByText(/^Read the checks and where they’ll be placed, then Approve or Don’t approve/)).toBeVisible();
   await expect(page.getByText('Waiting for approval', { exact: true })).toHaveCount(0);
   expect(new URL(page.url()).pathname).toBe(`/admin/${pending.id}`);
 

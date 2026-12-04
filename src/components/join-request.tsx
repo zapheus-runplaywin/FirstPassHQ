@@ -55,12 +55,27 @@ function CheckRow({ check }: { check: JoinCheck }) {
 
 export type JoinAnswer = { label: string; value: string };
 
+/**
+ * Where to place them: the squad (or team, without squads) they asked for,
+ * which the admin can correct, and a team straight away once its squad phase
+ * is over.
+ */
+export type JoinPlaceChoice = {
+  label: string;
+  options: { value: string; label: string }[];
+  selected: string[];
+  onToggle: (teamId: string) => void;
+  /** What choosing one does, under the choice. */
+  hint: string | null;
+};
+
 export function JoinRequestSummary({
   asked,
   askedOn,
   firstName,
   checks,
   answers,
+  placeChoices,
   canApprove,
   verify,
   reason,
@@ -80,6 +95,8 @@ export function JoinRequestSummary({
   checks: JoinCheck[];
   /** What Approve will give them, and what they told the club. */
   answers: JoinAnswer[];
+  /** Where Approve places them, for an athlete, coach, manager or physio. */
+  placeChoices: JoinPlaceChoice[];
   /** Nothing is in the way of approving them from here. */
   canApprove: boolean;
   /** Their 6-digit code, while they aren't verified. */
@@ -152,6 +169,22 @@ export function JoinRequestSummary({
         ))}
       </Card>
 
+      {placeChoices.map((choice) => (
+        <View key={choice.label} style={styles.lead} testID={`join-place-${choice.label}`}>
+          <ChipGroup
+            label={choice.label}
+            options={choice.options}
+            selected={choice.selected}
+            onToggle={choice.onToggle}
+          />
+          {choice.hint ? (
+            <ThemedText type="small" themeColor="textSecondary">
+              {choice.hint}
+            </ThemedText>
+          ) : null}
+        </View>
+      ))}
+
       {declining ? (
         <View style={styles.lead}>
           <ChipGroup
@@ -199,7 +232,7 @@ export function JoinRequestSummary({
       </View>
       {canApprove ? (
         <ThemedText type="small" themeColor="textSecondary">
-          The full record changes their role, squad or team, date of birth and guardians.
+          The full record changes their role, coach title, date of birth and guardians.
         </ThemedText>
       ) : null}
     </View>

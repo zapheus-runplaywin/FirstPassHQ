@@ -57,7 +57,7 @@ type RequestMember = Pick<
 
 /** What the join request to-do asks for, on the request's summary. */
 export const JOIN_SUMMARY_ACTION =
-  'Read the checks, then Approve or Don’t approve. To change their role, squad or team first, open the full record.';
+  'Read the checks and where they’ll be placed, then Approve or Don’t approve. To change their role first, open the full record.';
 
 /** What they go by: their preferred name, or the first word of their name. */
 export function firstNameOf(member: Pick<Profile, 'full_name' | 'preferred_name'>) {

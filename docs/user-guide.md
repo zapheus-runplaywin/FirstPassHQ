@@ -4144,14 +4144,23 @@ it:
     admin role never pauses for a missing card.
 - **What approving gives them**: their role, the squad or team they asked for (a coach starts as
   **Head Coach** there), their preferred name, sign-in email and PlayHQ email.
+- **Squad to join**, for an athlete, coach, manager or physio: the squad they asked for is
+  chosen. If it's wrong, or they chose none, tap the right one. An athlete is in one squad, so
+  choosing another moves them; a coach, manager or physio can be in several. (In a club without
+  squads this is **Team to join**.)
+- **Team to join**, once an admin has marked a squad's squad phase complete (see [Squads, teams
+  and selections](#squads-teams-and-selections)): that squad's teams, so you can put a new
+  athlete, coach, manager or physio straight into their team. Choosing a team puts them in its
+  squad too. An athlete is in one team, so choosing another moves them; a coach, manager or physio
+  can be in several. Leave it, and they join the squad only. Only the newest season's squads
+  whose squad phase is complete have teams here.
 - **Approve**, with their name, such as **Approve Robin**. It saves exactly what the full record
-  would: their checked date of birth, role and squad. No check is skipped: anything the club's
+  would: their checked date of birth, role, squad and team. No check is skipped: anything the club's
   rules still refuse shows in red and nothing is saved.
 - **Don't approve** shows the reasons. Choose one, which the member sees, and tap **Don't
   approve** again.
 - **Full record** opens the member's whole page, on **Overview** (see [A member's
-  page](#a-members-page)), for anything else: another role, a different
-  squad or team, a different date of birth, linking a parent by hand, a Working With Children
+  page](#a-members-page)), for anything else: another role, a coach's title, a different date of birth, linking a parent by hand, a Working With Children
   Check or exemption, recording that you sighted ID, or deleting the request. **Back to the
   request's summary**, at the top of the full record, returns with what you changed. When a check
   is in the way, the button reads **Open the full record**.
@@ -4163,6 +4172,7 @@ A temporary helper's request opens on the full record, because they're set up th
 <img src="user-guide/join-request-parent.png" width="210" alt="A parent's request: not verified yet in bold with Their code and Check code under the checks, and Open the full record in place of Approve">
 <img src="user-guide/join-request-decline.png" width="210" alt="The foot of a request after Don't approve: the reasons to choose from, which the member sees, above Approve, Don't approve and Full record">
 <img src="user-guide/join-request-no-wwcc.png" width="210" alt="A coach's request with no Working With Children Check: an i line says they can still be approved, can't act as a coach and are asked to add their card until it is recorded, with Approve Jamie below">
+<img src="user-guide/join-request-team.png" width="210" alt="An athlete's request once the squad phase is complete: Squad to join with Open Squad chosen, and Team to join with Open A chosen, above Approve Jordan">
 
 Nobody under 13 can be approved this year, whatever role they asked for. The app turns away a
 date of birth under 13 when someone asks to join, but if either the date they gave or the date
@@ -4658,7 +4668,8 @@ With squads on:
   after everyone in it. So only the squad's physio or the Head Physio can endorse the clearance of an
   athlete left only in the squad; admins can't. If neither exists, every admin's to-do list shows
   **Nobody can endorse Jordan's clearance** until you make a physio Head Physio or place one in the
-  squad. You can **Undo** it.
+  squad. You can **Undo** it. New members still ask to join a squad, and when you approve one
+  you can put them straight into one of its teams (see [Approving members](#approving-members)).
 
 <img src="user-guide/squads-and-teams.png" width="210" alt="Squads and teams">
 <img src="user-guide/name-team.png" width="210" alt="Naming a team from a squad">
