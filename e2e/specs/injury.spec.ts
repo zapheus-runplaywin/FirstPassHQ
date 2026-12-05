@@ -111,6 +111,11 @@ test('an athlete reports their own injury, and it opens with their next steps', 
     p_restrictions: 'No jumping',
     p_expected_return: '2026-11-01',
     p_concussion: false,
+    // Seen a physio about it is left off.
+    p_seen_physio: false,
+    p_seen_club_physio: null,
+    p_seen_physio_name: null,
+    p_seen_physio_practice: null,
   });
 
   // It opens on the new injury, where the athlete adds updates and asks for clearance.
