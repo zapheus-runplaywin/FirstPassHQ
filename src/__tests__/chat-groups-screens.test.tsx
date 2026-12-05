@@ -705,7 +705,7 @@ describe('a chat group', () => {
     expect(screen.getByText(/^Hidden by Sample coach\./)).toBeTruthy();
     expect(rpcCalls('mark_chat_group_read')).toEqual([{ p_group_id: 'g-captains' }]);
     expect(
-      screen.getByText(/Members under 18 are in it, so their parents or guardians get a copy/),
+      screen.getByText(/Members under 18 are in it, so their parents or guardians see every post/),
     ).toBeTruthy();
     await fireEvent.changeText(screen.getByPlaceholderText('Write a message'), 'See you there');
     await fireEvent.press(screen.getByText('Post'));
@@ -740,11 +740,11 @@ describe('a chat group', () => {
     expect(screen.getByText('Captain')).toBeTruthy();
   });
 
-  it('lets an under-18 captain post in their team’s group, telling them their parents get a copy', async () => {
+  it('lets an under-18 captain post in their team’s group, telling them their parents see everything posted', async () => {
     await openGroup(morePersonas.under18Athlete, group(), { members: [] });
     expect(screen.getByPlaceholderText('Write a message')).toBeTruthy();
     expect(
-      screen.getByText(/Your parents or guardians get a copy of everything posted here/),
+      screen.getByText(/Your parents or guardians see everything posted here/),
     ).toBeTruthy();
     // No list of who else is in it, only a way to mute or archive it, or report a post.
     expect(screen.getByText('Mute it, archive it, or report a post')).toBeTruthy();

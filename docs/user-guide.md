@@ -216,7 +216,7 @@ groups automatically, and admins set up others for roles, squads and teams, or n
 admin can also turn on a group for everyone in a squad or team, its athletes included; the verified
 parents and guardians of its under 18s read it (unless the admin leaves them out), and post in it
 only for a child with no account of their own. Adults in a group talk back and forth. Members under 18 post only in their own squad's or team's groups
-while a coach is in them, and read admins' groups; their parents or guardians get a copy of every
+while a coach is in them, and read admins' groups; their parents or guardians see every
 post. The group's coaches can hide a post. Anyone in a group can block someone whose posts they
 don't want to see, except that an adult can't block a member under 18; admins, the Child Safety
 Officer and the Complaints Manager are told and follow it up (see [Chat groups](#chat-groups) and
@@ -1137,8 +1137,8 @@ stood down, as for their other messages.
 
 **Members under 18** post only in their own squad's or team's automatic groups, such as their
 team's coaches and captains or their whole squad, and only while one of its coaches is in the group. In groups an admin
-set up, they read only, and nobody else posts there either until a coach or admin is in the group. Their parents or guardians get a copy of every post in their groups, their
-own posts included, in their inbox. Under 18s don't see the list of who else is in a group. A
+set up, they read only, and nobody else posts there either until a coach or admin is in the group. Their parents or guardians see every post in their groups, their
+own posts included: as a copy in their inbox, or in a whole squad or team group itself. Under 18s don't see the list of who else is in a group. A
 member under 18 with no verified parent or guardian linked has their groups hidden, and can't
 post, until one is. Posts still reach them meanwhile, and when a parent or guardian is linked they
 get a copy of every group post the child was sent or wrote, so nothing went unseen.

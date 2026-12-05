@@ -99,7 +99,7 @@ export function useChatGroupsOn() {
 export function readOnlyNote(reason: ReadOnlyReason | null): string | null {
   switch (reason) {
     case 'under_18':
-      return 'You can read this group. Members under 18 post only in their own squad’s or team’s groups while a coach is in them. Your parents or guardians get a copy of every post.';
+      return 'You can read this group. Members under 18 post only in their own squad’s or team’s groups while a coach is in them. Your parents or guardians see everything posted here.';
     case 'left':
       return 'You’re no longer in this group. You can still read what was posted while you were.';
     case 'closed':
@@ -130,12 +130,12 @@ export const ALONE_NOTE =
 
 /** What a member under 18 is told above the box they post in. */
 export const UNDER_18_POSTING_NOTE =
-  'Your parents or guardians get a copy of everything posted here, your own posts too. The group’s coaches can remove any post.';
+  'Your parents or guardians see everything posted here, your own posts too. The group’s coaches can remove any post.';
 
 /** The note under the box adults post in. */
 export function postingNote(hasUnder18s: boolean) {
   return hasUnder18s
-    ? 'Everyone in the group sees your post. Members under 18 are in it, so their parents or guardians get a copy of every post.'
+    ? 'Everyone in the group sees your post. Members under 18 are in it, so their parents or guardians see every post.'
     : 'Everyone in the group sees your post. Posts are kept like other messages.';
 }
 
@@ -252,7 +252,7 @@ export function groupRuleSummary(
 /** What an admin is told about the under-18s an unsaved group takes in. */
 export function under18Note(count: number): string | null {
   if (count === 0) return null;
-  return `${count === 1 ? '1 member is' : `${count} members are`} under 18. They can read the group but not post in an admin’s group, and their parents or guardians get a copy of every post, so write as you would to their parents. Nobody can post until a coach or admin is in the group. Check that a child needs to be in it.`;
+  return `${count === 1 ? '1 member is' : `${count} members are`} under 18. They can read the group but not post in an admin’s group, and their parents or guardians see every post, so write as you would to their parents. Nobody can post until a coach or admin is in the group. Check that a child needs to be in it.`;
 }
 
 /** The line under a group in the Inbox about its latest post. */

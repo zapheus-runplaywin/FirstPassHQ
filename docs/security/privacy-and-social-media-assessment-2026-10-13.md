@@ -383,6 +383,12 @@ chat rule and decided each:
   posts there.** They are the parents of the same squad or team, it keeps
   every adult who cares for those children able to see what is said to and
   by them, and the admin can still leave parents out of any group.
+- **A parent acts for a no-account child only in whole squad and team
+  groups**, never the coaches and captains group, which is for leadership
+  talk between coaches and captains.
+- **A child is told their parents "see everything posted here"**, which is
+  true in every kind of group, whether parents read in the group or get
+  copies in their inbox.
 
 ### What would change this
 

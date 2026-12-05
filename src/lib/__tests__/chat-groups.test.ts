@@ -33,7 +33,7 @@ describe('readOnlyNote', () => {
     expect(readOnlyNote('under_18')).toMatch(
       /Members under 18 post only in their own squad’s or team’s groups/,
     );
-    expect(readOnlyNote('under_18')).toMatch(/parents or guardians get a copy/);
+    expect(readOnlyNote('under_18')).toMatch(/parents or guardians see everything posted here/);
     expect(readOnlyNote('left')).toMatch(/no longer in this group/);
     expect(readOnlyNote('closed')).toMatch(/closed this group/);
     expect(readOnlyNote('no_coach')).toMatch(/posts start once a coach or admin is in it/);
@@ -57,7 +57,7 @@ describe('notes', () => {
   });
 
   it('tells adults when parents are copied', () => {
-    expect(postingNote(true)).toMatch(/parents or guardians get a copy/);
+    expect(postingNote(true)).toMatch(/parents or guardians see every post/);
     expect(postingNote(false)).not.toMatch(/parents/);
   });
 
