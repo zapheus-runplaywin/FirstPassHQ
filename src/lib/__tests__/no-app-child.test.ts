@@ -1,4 +1,13 @@
-import { childDetailsProblem, newestSeasonGroups, noAppLabel, withNoAppLabel } from '@/lib/no-app-child';
+import {
+  ANOTHER_CHILD,
+  childDetailsProblem,
+  codeForChildOptions,
+  movedOntoAccountNote,
+  movingNote,
+  newestSeasonGroups,
+  noAppLabel,
+  withNoAppLabel,
+} from '@/lib/no-app-child';
 import type { Team } from '@/lib/types';
 
 // Today is pinned: whether a child is under 18 turns on it. CI runs in UTC.
@@ -61,5 +70,27 @@ describe('withNoAppLabel', () => {
     expect(withNoAppLabel('Sam Small', true)).toBe(`Sam Small · ${noAppLabel}`);
     expect(withNoAppLabel('Jordan Junior', false)).toBe('Jordan Junior');
     expect(withNoAppLabel('Jordan Junior', undefined)).toBe('Jordan Junior');
+  });
+});
+
+describe('a no-account child getting their own account', () => {
+  it('offers each no-account child’s new account, then another child', () => {
+    expect(codeForChildOptions([{ id: 'c4', full_name: 'Sam Small' }])).toEqual([
+      { value: 'c4', label: 'Sam Small’s new account' },
+      { value: ANOTHER_CHILD, label: 'Another child' },
+    ]);
+    expect(codeForChildOptions([])).toEqual([{ value: ANOTHER_CHILD, label: 'Another child' }]);
+  });
+
+  it('says before entering the code that it moves at once and the date of birth must match', () => {
+    expect(movingNote('Sam Small')).toMatch(/^Sam Small’s new sign-in moves onto their record straight away/);
+    expect(movingNote('Sam Small')).toMatch(/date of birth they joined with must match/);
+  });
+
+  it('tells the parent the child signs in again and they now read only', () => {
+    const note = movedOntoAccountNote('Sam Small');
+    expect(note).toMatch(/^Sam Small now signs in with their own account/);
+    expect(note).toMatch(/sign in again/);
+    expect(note).toMatch(/read their groups rather than posting for them/);
   });
 });

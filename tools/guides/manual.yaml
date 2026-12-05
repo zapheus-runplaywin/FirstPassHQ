@@ -1153,6 +1153,7 @@ parts:
     points:
     - Children under 13 can be added this way, because they never sign in themselves.
     - A second parent or guardian joins as usual and asks an admin to link them from the child's page.
+    - When your child gets their own account, they join with the same date of birth and show you their link code. Enter it in Your children and pick their name's new account under Whose code is it?. Their sign-in moves onto their record, with squads, teams and records as they were, and you then read their groups rather than posting for them.
     - At 18 your access ends, as for any child, and they join with their own account if they want to keep using the app.
     cards:
     - img: no-app-child-join.png
@@ -3348,6 +3349,7 @@ parts:
     - Nobody claims a child. There's no code to guess, and an admin can't add their own child.
     - Under 13s may be added this way, because they never sign in.
     - A parent deleting their account is warned first, naming the child.
+    - When the child later gets their own account, a verified parent enters its link code and says it's that child. If the date of birth matches, the sign-in moves onto the child's record and admins, the parents and the child are told.
     - At 18 their parents' access ends, as for any child.
     cards: []
   - id: locked-until-linked

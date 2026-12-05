@@ -17,9 +17,15 @@
 --
 -- Decision 4 (Matt, 5 December 2026, "Stop at 18"): a parent acts for a
 -- child with no account only until the child turns 18, then reads only, and
--- only while the child has no account of their own.
+-- only while the child has no account of their own. A parent entering their
+-- child's new link code says it's their child with no account, and the new
+-- sign-in moves onto the child's record (move_child_onto_new_account).
 --
--- Additive: one new function and five replaced ones; no rows change.
+-- Decision 7 is wording in the app only.
+--
+-- Additive: three new functions and five replaced ones; no rows change
+-- here. move_child_onto_new_account, when a parent uses it, removes only the
+-- child's new, empty account record (Matt chose this, 5 December 2026).
 
 begin;
 
@@ -388,5 +394,173 @@ begin
   order by 2;
 end;
 $function$;
+
+-- ---------------------------------------------------------------------------
+-- A child with no account gets one of their own (Matt, 5 December 2026: "a
+-- parent stops acting if the child creates an account"; "Parent links it on
+-- approval": when the parent enters their child's new link code, they say
+-- it's the child already in the club with no account).
+--
+-- Rather than copy the child's history onto a second record, the new sign-in
+-- moves onto the child's existing record: its email, password and Google or
+-- Apple sign-in go across, the new, empty record is removed, and the child
+-- signs in again to find their own squads, teams, records and parents
+-- unchanged. From then the child is no longer "no account", so their parents
+-- stop acting for them (chat_group_acts_for) and read only.
+-- ---------------------------------------------------------------------------
+
+-- The signed-in parent's children with no account, under 18, that a new
+-- account could move onto.
+create or replace function public.my_no_app_children()
+returns table (id uuid, full_name text)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select c.id, public.member_display_name(c.id)
+  from public.guardianships gs
+  join public.profiles me on me.id = gs.guardian_id
+    and me.status = 'approved' and me.verified_at is not null
+  join public.profiles c on c.id = gs.athlete_id
+    and c.no_sign_in and c.status = 'approved'
+    and public.is_minor(c.date_of_birth, c.under_17)
+  where gs.guardian_id = auth.uid()
+  order by 2;
+$$;
+
+revoke execute on function public.my_no_app_children() from public, anon;
+grant execute on function public.my_no_app_children() to authenticated;
+
+-- The parent enters the code their child sees in the app and names which of
+-- their no-account children it is. Returns null when done, or why not.
+create or replace function public.move_child_onto_new_account(p_code text, p_child_id uuid)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_me public.profiles;
+  v_child public.profiles;
+  v_new public.profiles;
+  v_auth auth.users;
+  v_code text := upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g'));
+  v_row public.guardian_link_codes;
+  v_max_failures constant integer := 5;
+  v_window constant interval := interval '1 hour';
+  v_failures integer;
+  v_oldest timestamptz;
+  v_name text;
+  v_message_id uuid;
+  t text;
+begin
+  select * into v_me from public.profiles where id = auth.uid();
+  if v_me.id is null then
+    raise exception 'Not signed in';
+  end if;
+  select * into v_child from public.profiles where id = p_child_id;
+  if v_child.id is null or not v_child.no_sign_in or v_child.status <> 'approved'
+     or not public.is_minor(v_child.date_of_birth, v_child.under_17)
+     or v_me.status <> 'approved' or v_me.verified_at is null
+     or not exists (
+       select 1 from public.guardianships where guardian_id = v_me.id and athlete_id = v_child.id
+     ) then
+    raise exception 'Only a verified parent or guardian of a child with no account can do this';
+  end if;
+  v_name := public.member_display_name(v_child.id);
+
+  select count(*), min(attempted_at) into v_failures, v_oldest
+  from public.guardian_link_code_attempts
+  where profile_id = v_me.id and attempted_at > now() - v_window;
+  if v_failures >= v_max_failures then
+    return 'Too many wrong codes. Try again in '
+      || greatest(1, ceil(extract(epoch from (v_oldest + v_window - now())) / 60))::integer
+      || ' minutes.';
+  end if;
+
+  select c.* into v_row from public.guardian_link_codes c
+  where c.code = v_code and c.used_at is null and c.replaced_at is null and c.expires_at > now()
+    and c.athlete_id not in (v_me.id, v_child.id)
+    and public.waits_for_guardian(c.athlete_id);
+  if v_row.id is null then
+    insert into public.guardian_link_code_attempts (profile_id) values (v_me.id);
+    return 'That code isn’t right, or it has expired. Check it with ' || v_name
+      || ', or ask them to make a new one.';
+  end if;
+
+  select * into v_new from public.profiles where id = v_row.athlete_id;
+  if v_new.no_sign_in or v_new.status not in ('pending', 'approved')
+     or coalesce(v_new.requested_role, v_new.role) <> 'athlete'
+     or v_new.role not in ('athlete', 'guest') or cardinality(coalesce(v_new.extra_roles, '{}')) > 0 then
+    return 'That code isn’t from a new athlete account. Ask a club admin.';
+  end if;
+  if coalesce(v_new.date_of_birth, v_new.declared_date_of_birth) is distinct from v_child.date_of_birth then
+    return 'The date of birth on the new account isn’t ' || v_name
+      || '’s. If it is them, ask a club admin to check their date of birth.';
+  end if;
+  if public.on_legal_hold(v_new.id) then
+    return 'A club admin needs to look at this account first. Ask a club admin.';
+  end if;
+
+  select * into v_auth from auth.users where id = v_new.id;
+  -- Google, Apple and two-step sign-ins move with the account, where the
+  -- database has them.
+  foreach t in array array['identities', 'mfa_factors'] loop
+    if to_regclass('auth.' || t) is not null then
+      execute format('update auth.%I set user_id = $1 where user_id = $2', t)
+        using v_child.id, v_new.id;
+    end if;
+  end loop;
+  -- The new, empty record goes; its sessions end, so the child signs in again.
+  delete from auth.users where id = v_new.id;
+  delete from public.profiles where id = v_new.id;
+
+  update auth.users
+  set email = v_auth.email,
+      email_confirmed_at = v_auth.email_confirmed_at,
+      encrypted_password = v_auth.encrypted_password,
+      raw_app_meta_data = coalesce(v_auth.raw_app_meta_data, '{}'::jsonb) - 'no_sign_in',
+      banned_until = null,
+      updated_at = now()
+  where id = v_child.id;
+  update public.profiles
+  set no_sign_in = false,
+      email = v_new.email
+  where id = v_child.id;
+
+  -- Admins, the child's parents and the child are told.
+  insert into public.messages (sender_id, sender_name, body, audience, audience_label)
+  values (
+    null,
+    'Club safeguarding',
+    v_name || ' now signs in with their own account. '
+      || coalesce(nullif(trim(v_me.full_name), ''), v_me.email) || ', their parent or guardian, confirmed it was them on '
+      || to_char(public.club_today(), 'DD/MM/YYYY') || '. Their squads, teams and records are unchanged, '
+      || 'and their parents now read their groups rather than posting for them. '
+      || 'If this isn''t right, tell the club''s Child Safety Officer or an admin.',
+    'notice',
+    'Parents and guardians of ' || v_name
+  )
+  returning id into v_message_id;
+  insert into public.message_recipients (message_id, profile_id)
+  select v_message_id, r.id
+  from (
+    select p.id from public.profiles p
+    where p.status = 'approved' and p.stood_down_at is null
+      and 'admin' = any (public.roles_of(p.role, p.extra_roles))
+    union
+    select gs.guardian_id from public.guardianships gs where gs.athlete_id = v_child.id
+    union
+    select v_child.id
+  ) r
+  on conflict do nothing;
+
+  return null;
+end;
+$$;
+
+revoke execute on function public.move_child_onto_new_account(text, uuid) from public, anon;
+grant execute on function public.move_child_onto_new_account(text, uuid) to authenticated;
 
 commit;

@@ -120,6 +120,55 @@ describe('your children', () => {
     expect(argsOf('enter_child_code')).toEqual([{ p_code: '7kq4md' }]);
     expect(screen.getByText(/You’ve entered Jordan Sample’s code\./)).toBeTruthy();
   });
+
+  it('moves a no-account child onto their new account when the parent says the code is theirs', async () => {
+    let noApp: unknown[] = [{ id: 'c4', full_name: 'Sam Small' }];
+    await openScreen('guardian', { children: ChildrenScreen }, '/children', {}, {
+      rpcs: { my_child_consents: twoChildren },
+      rpcHandlers: {
+        my_no_app_children: () => noApp,
+        move_child_onto_new_account: () => {
+          noApp = [];
+          return null;
+        },
+      },
+    });
+    expect(screen.getByText('Whose code is it?')).toBeTruthy();
+    expect(screen.getByText('Another child')).toBeTruthy();
+    expect(screen.queryByText(/moves onto their record straight away/)).toBeNull();
+    await fireEvent.press(screen.getByText('Sam Small’s new account'));
+    expect(screen.getByText(/^Sam Small’s new sign-in moves onto their record straight away/)).toBeTruthy();
+    await type('Child’s code', '7kq4md');
+    await fireEvent.press(screen.getByText('Enter code'));
+    await settle();
+    expect(argsOf('move_child_onto_new_account')).toEqual([{ p_code: '7kq4md', p_child_id: 'c4' }]);
+    expect(argsOf('enter_child_code')).toEqual([]);
+    expect(screen.getByText(/Sam Small now signs in with their own account/)).toBeTruthy();
+    expect(screen.queryByText('Whose code is it?')).toBeNull();
+  });
+
+  it('shows why a code from a no-account child’s new account was refused', async () => {
+    await openScreen('guardian', { children: ChildrenScreen }, '/children', {}, {
+      rpcs: {
+        my_child_consents: twoChildren,
+        my_no_app_children: [{ id: 'c4', full_name: 'Sam Small' }],
+        move_child_onto_new_account:
+          'The date of birth on the new account isn’t Sam Small’s. If it is them, ask a club admin to check their date of birth.',
+      },
+    });
+    await fireEvent.press(screen.getByText('Sam Small’s new account'));
+    await type('Child’s code', '7kq4md');
+    await fireEvent.press(screen.getByText('Enter code'));
+    await settle();
+    expect(screen.getByText(/The date of birth on the new account isn’t Sam Small’s/)).toBeTruthy();
+  });
+
+  it('with no children without an account, asks nothing about whose code it is', async () => {
+    await openScreen('guardian', { children: ChildrenScreen }, '/children', {}, {
+      rpcs: { my_child_consents: twoChildren },
+    });
+    expect(screen.queryByText('Whose code is it?')).toBeNull();
+  });
 });
 
 // ---------------------------------------------------------------------------

@@ -6614,6 +6614,16 @@ for them. Every protection for children still applies, and:
   for them until an admin links another verified parent from the child's page in Members: there's
   no app to lock and no link code. A parent deleting their account is warned about this first,
   naming the child.
+- **When they get their own account,** usually once they're 13 and have a phone, they join the
+  club in the app as usual, with the same date of birth, and see a link code. Their parent enters
+  that code in **Your children** and picks **Sam's new account** under **Whose code is it?**. The
+  new sign-in moves onto the child's record at once: their squads, teams, records and parents stay
+  as they were, they sign in again, and admins, the parents and the child are told in Messages. A
+  date of birth that doesn't match is refused; an admin can check it. From then the parent reads
+  their child's groups rather than posting for them.
+
+  <img src="user-guide/no-app-child-account.png" width="210" alt="Your children, with Whose code is it? and the child's new account picked">
+
 - **At 18** their parents' access ends, as for any child, and they join with their own account if
   they want to keep using the app.
 
@@ -6759,7 +6769,7 @@ to-do list, only on the other admins'.
   chat groups, you also get a copy of every post in your child's groups, your child's own posts
   included. If an admin turns on a group for your child's whole squad or team, you're in it and
   read it there instead (unless the admin leaves parents out); you post in it only for a child of
-  yours with no account of their own. Your child's groups stay hidden from them until a verified parent or guardian is
+  yours under 18 with no account of their own, while a coach is in it. Your child's groups stay hidden from them until a verified parent or guardian is
   linked, and when you're linked you get a copy of every group post they were sent or wrote
   before then. If the club lets children react to posts (it's off unless an admin chooses it),
   you see your child's reaction when you open your copy. You can read their daily check-ins and notes, their game
