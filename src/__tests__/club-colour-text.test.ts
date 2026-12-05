@@ -52,7 +52,8 @@ const LINKS_AND_BUTTONS: Record<string, number> = {
   'app/training/requirement/[id].tsx': 2,
   'app/event/[id].tsx': 4,
   'app/event/edit.tsx': 1,
-  'app/injuries/[id].tsx': 2,
+  // View and Share on a document, and the Change who they’ve seen link.
+  'app/injuries/[id].tsx': 3,
   'app/conduct/[id].tsx': 1,
   'app/medical/[id].tsx': 1,
   'app/concerns/message-access/[id].tsx': 1,
