@@ -14,8 +14,9 @@
 -- groups (admin_set_team_chat_group).
 --
 -- Who is in it, worked out afresh for every post (chat_group_people):
---   * the squad's or team's athletes, its coaches and managers with a current
---     check (chat_staff_ok, as in the other automatic groups) and its physios;
+--   * the squad's or team's athletes, and its coaches, managers and physios
+--     with a current check (chat_staff_ok, as in the other automatic groups;
+--     physios too here, as the group has children in it);
 --   * when the admin includes them (on unless they turn it off), the verified
 --     parents and guardians of its athletes under 18. They read every post
 --     but don't post or react (chat_group_reader_only, chat_can_post). A
@@ -165,9 +166,9 @@ AS $function$
       and tm.team_id = p_group.team_id
       and (
         tm.team_role = 'athlete'
-        or (tm.team_role in ('coach', 'manager') and public.chat_staff_ok(tm.profile_id))
-        or (tm.team_role = 'physio' and exists (
-          select 1 from public.profiles p where p.id = tm.profile_id and p.stood_down_at is null))
+        -- Physios too, here only while they could work with children, since
+        -- under 18s are in it (in the staff physio group there are none).
+        or (tm.team_role in ('coach', 'manager', 'physio') and public.chat_staff_ok(tm.profile_id))
       )
     union all
     -- And, when the admin includes them, the verified parents and guardians
