@@ -25,8 +25,8 @@ An athlete (or their parent) reports their own injury with a body area. A coach,
 - Manual: `injuries`, `logging-injuries`
 
 ### INJ-3 Physios write the record
-A physio who looks after the athlete (and may see their injuries) adds updates and documents directly, marked as the physio's in the history.
-- Decided: Matt, 22 October 2026 (#168, C3)
+A physio who looks after the athlete (and may see their injuries) adds updates and documents directly, marked as the physio's in the history. The physio's form speaks to them as the physio: "Your update" and "My report", not the family's "What did the physio say?" and "Physio report".
+- Decided: Matt, 22 October 2026 (#168, C3); physio's own wording 5 December 2026 ("When the physio adds an update they shouldn’t see ‘what did the physio say’ as they are the physio … Physio report should just say ‘my report’ for the physio")
 - Code: `db:add_injury_update`, `db:can_add_injury_update`, `db:physio_writes_for`
 - Tests: `supabase/tests/injury-records.sql::helpers are closed: physio_writes_for`, `supabase/tests/injury-records.sql::physio updates Jordan`, `src/__tests__/injury-records-screens.test.tsx`
 - Guide: [Updating an injury](../user-guide.md#updating-an-injury)

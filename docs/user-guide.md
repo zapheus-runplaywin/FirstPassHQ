@@ -3841,9 +3841,9 @@ their own **Today** and the Members list.
   given consent); the tile in the **Team** tab, which comes first for a physio, reads "N current
   injuries" and "N waiting for you", and the squad's list of people there marks each athlete who
   has one (see [Squads and teams](#squads-and-teams)).
-- **Add physio update** on an injury of an athlete you look after records your notes, restrictions,
-  expected return date and a report (a PDF or photo for adults; for an under 18, the letter or
-  report, never a photo of the injury). It shows in the history as "Your name (physio)". The athlete
+- **Add physio update** on an injury of an athlete you look after records your notes (**Your
+  update**), restrictions, expected return date and **My report** (a PDF or photo for adults; for
+  an under 18, the letter or report, never a photo of the injury). It shows in the history as "Your name (physio)". The athlete
   and their parents or guardians can still add updates, but only they ask for clearance. You can
   mark a **Possible concussion** in an update, and you're the only one who can switch it off once a
   doctor has ruled it out (see [Concussion](#concussion)).
