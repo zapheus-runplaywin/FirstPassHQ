@@ -87,3 +87,38 @@ HQ PR #364, after One Inbox (#360), one-tap copy of the AI-ready guide (#361) an
   name has inbox/messag/chat/group side by side and look for the old bar. Four were stale here.
 - review.py has an 'old messages wording' check; extend it when wording is retired.
 - A rebuild of three editions took about 8 minutes.
+
+## Build 1060 (5 December 2026)
+
+After #371 to #388 (team placement on approval, report click-throughs, Members filters, repeat
+event edits, copy or move, the time picker, the month view's day list, events over several days,
+whole squad and team chat groups, the chat rules review, physios confirming injuries).
+
+- 39 screens retaken in each edition: the 29 guide images changed or added since the edition
+  screens came into the repository (#370), the 3 calendar screens below, `your-clubs` and
+  `your-clubs-remove`, `tablet-group`, `club-settings-wellbeing-flags`, and `opening`, `sign-in`
+  and `me-safety` with Build 1060. `tools/screenshots/editions/ed-list-1060.txt` lists each one's
+  shot and the row it is cut from; `jobs-1060.txt` is the job list.
+- Stale Thunder guide screens found by matching every guide image against a fresh shot
+  (`editions/matchall850.py`) and looking at the weak matches side by side: `calendar`,
+  `calendar-shared` and `calendar-fixtures` had no **Today** button (#374), and
+  `injury-report-new` still said the physio "acknowledges" the injury (#388 made it "confirms").
+  `admin-safety-todos`, `today-admin` and `records-removal-stalled` match weakly only because the
+  fixture's admin now has an **Add your Working With Children Check** to-do; an admin with a
+  check on file sees the guide's image, so they were kept.
+- One web export of main at 1060 (`node scripts/write-build-info.js` first), copied for Warriors
+  and generic with the club code and name swapped in `__common-*.js`, and the demo club's address
+  filled in all three for the Your clubs screens.
+- Five screens no job makes are shot through `fixtures/wrap.mjs`: the three report lists behind a
+  total (`reports.mjs`, `/admin/reports/medical` click 17 & Under Squad then Athletes;
+  `/admin/reports/attendance` click Reported absences; `/admin/reports/wwcc` click Expired; height
+  1500), `calendar-month` (`calendar-months.mjs`, click Month then day 2 of the Country trip, which
+  is today + 7 days) and `join-request-decline` (`date-of-birth.mjs` MODE=request).
+- `shoot-ed.mjs` gained `last` (a round of fills after the `then` clicks), which the injury report
+  form needs for the outside physio's name and practice. `club-remove.mjs` gained
+  `your-clubs-remember`, the guide's `your-clubs.png` with Remember my choice on.
+- Generic `opening.png` is `firstpass/intro-thunder-1100.png` from row 288, as at build 910.
+- The manual had missed five merges from before it came into the repository: wellbeing flags
+  going to physios (#365), parents never handling their own child's concern (#367), Remember my
+  choice (#368), a chat group beside the inbox on a tablet (#369) and the people behind a report
+  total (#373). It also still said a changed event sends nothing (#375 made it send one).

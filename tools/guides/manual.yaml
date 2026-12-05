@@ -30,7 +30,7 @@ parts:
 
       Inside the app the look is the club's own. The FirstPass HQ name and mark show on the app's icon and the opening screen, and on Find your club before a club is picked, and nowhere else.
 
-      The opening screen, Find your club, the sign-in screen and the foot of the Me tab show the app's version and build in small print, such as Version 1.0.0 (23) · Build 989. When the club has sent a fix over the air, a second line names the update and when it was made. If something goes wrong, read these lines out or send a screenshot of them.
+      The opening screen, Find your club, the sign-in screen and the foot of the Me tab show the app's version and build in small print, such as Version 1.0.0 (23) · Build 1060. When the club has sent a fix over the air, a second line names the update and when it was made. If something goes wrong, read these lines out or send a screenshot of them.
     points:
     - The build number matches the build on the guides and PDFs made from the same code.
     - The app's icon and name under the icon are always FirstPass HQ.
@@ -176,6 +176,9 @@ parts:
       After that, Switch club lists Your clubs, each with its logo once you''ve signed in to it on this phone. Tap one to go straight back to it. The app stays signed in to each club, so switching doesn''t need another sign-in.
   
   
+      Once there''s more than one club in Your clubs, the app opens on Find your club each time, so you pick which club to go into, with the club you used last at the top. If you''d rather not be asked, turn on Remember my choice before you tap a club: the app then opens straight into that club, and Switch club in the Me tab still changes clubs. With one club it goes straight in, and tapping a notification always opens the club it came from.
+  
+  
       To take a club off the list, swipe it to the left and tap Remove. It only changes this phone: the app signs out of that club here and forgets the logo it saved. Your membership and everything at the club stay as they were. To add it back, enter its code under Another club and sign in again.
   
       '
@@ -183,7 +186,7 @@ parts:
     cards:
     - img: your-clubs.png
       title: Your clubs
-      text: Each club with its logo. Tap one to switch to it, or enter another club's code to ask to join it.
+      text: Each club with its logo, Remember my choice turned on, and another club's code to ask to join it.
     - img: your-clubs-remove.png
       title: Taking a club off the list
       text: A club swiped left to show Remove. It only changes this phone.
@@ -341,16 +344,16 @@ parts:
     body: 'Everything works the same as on a phone. The tabs run down the left side instead of along the bottom. Upright, Today is one column and the cards in Team, Family, Club and Me sit two a row. On its side, Today puts Next up and the rest of the week on the left and Needs you on the right, and the cards sit three a row. Taking attendance, the register shows two or three athletes a row, each with Present and Absent, so a whole squad fits on the screen.
   
   
-      On a tablet on its side (and on the biggest iPad upright), five lists stay on the left while what you tap opens on the right: a message beside Messages, a member''s page beside Members, an injury beside Injuries, a concern beside the concerns register and a session''s register beside Attendance. Nothing is open until you tap, so nothing is marked as read, no record view is noted and nothing shows on a tablet at the court that nobody asked to see. What opens is the same screen as on a phone, with the same buttons, shown to the same people.
+      On a tablet on its side (and on the biggest iPad upright), five lists stay on the left while what you tap opens on the right: a message or a chat group beside Messages, a member''s page beside Members, an injury beside Injuries, a concern beside the concerns register and a session''s register beside Attendance. Nothing is open until you tap, so nothing is marked as read, no record view is noted and nothing shows on a tablet at the court that nobody asked to see. What opens is the same screen as on a phone, with the same buttons, shown to the same people.
   
   
-      The list keeps up: open a message and its dot goes; record a step on a concern, save a register or add an injury update and the list shows it straight away. Saving a member''s page, archiving a message or marking it unread closes the right side and leaves you in the list, ready for the next one.
+      The list keeps up: open a message and its dot goes, and open a group and its unread count goes; record a step on a concern, save a register or add an injury update and the list shows it straight away. Saving a member''s page, archiving a message or a group, or marking a message unread, closes the right side and leaves you in the list, ready for the next one.
   
       '
     points:
     - The layout follows the window, not the device. On an iPad sharing the screen with another app, a narrow window gets the phone layout.
     - Phones always stay upright.
-    - Everything else opens on its own screen, as on a phone, such as a chat group or a new message.
+    - Everything else opens on its own screen, as on a phone, such as a post you tap inside a group, a new message or a new injury.
     cards:
     - img: today-tablet-sideways.png
       title: Today on its side
@@ -361,6 +364,9 @@ parts:
     - img: tablet-messages.png
       title: A message beside the inbox
       text: The inbox in the middle with the open message marked, and the message on the right.
+    - img: tablet-group.png
+      title: A chat group beside the inbox
+      text: The inbox on the left with a pinned group marked, and the group on the right with its posts and the box to write in.
     - img: tablet-members.png
       title: A member beside the list
       text: An admin's Members list with one member marked, and their page on the right.
@@ -1159,6 +1165,9 @@ parts:
     - img: no-app-child-join.png
       title: Asking to join
       text: 'On the Your child step: No, they won''t use the app, then the child''s name, date of birth and squad or team.'
+    - img: no-app-child-account.png
+      title: Their own account
+      text: Your children, with the child's new account picked under Whose code is it?
     - img: no-app-child-home.png
       title: Waiting for the club
       text: The child you asked the club to add, with Withdraw, until an admin has checked.
@@ -1628,7 +1637,7 @@ parts:
     - 'Everyone in the squad or team sees the event: its athletes, their parents and guardians, its coaches, managers and physios, plus admins. Nobody else in the club does.'
     - 'Copy or move puts an event, or this and following or all of its weeks, on another squad, team or calendar kept in the app. A move takes only weeks that haven''t started; a copy leaves out cancelled weeks. Coaches and managers copy to a club calendar as a suggestion. An event from an Outlook calendar is copied through Add an event, filled in from it.'
     - 'These events work like any other session: Next up on Today, Can''t make it, Take attendance and session plans.'
-    - The app doesn't send a message about a new or changed event, so for a late change send a message too.
+    - The app doesn't send a notification about a new event. A cancelled, moved or removed one sends one, 15 minutes after your last change (see Event change notifications).
     - Events can be up to 12 months back or ahead.
     - The app gives each squad and team its own colour, one that no club calendar uses. Nobody chooses it.
     - Admins can add, change and cancel events for any squad or team, and see every event.
@@ -1652,6 +1661,9 @@ parts:
     - img: team-event-change-weekly.png
       title: Changing a weekly event
       text: Saving asks which weeks, and the other weeks take only what you changed.
+    - img: team-event-copy-move.png
+      title: Copy or move
+      text: Move chosen, to 17 & Under, for all events.
   - id: suggesting-events
     title: Suggesting an event for a club calendar
     summary: Coaches, managers and committee members suggest an event for a calendar the club keeps in the app, and an admin checks it before anyone else sees it.
@@ -1696,6 +1708,10 @@ parts:
       The Head Physio looks after every athlete. A physio in squads or teams looks after the athletes in them. A physio in a squad keeps looking after all its athletes after the squad phase is complete; one picked for a team moves into it and looks after that team's athletes. A physio in no squad or team looks after nobody until an admin places them.
 
       Physios see the injuries of the athletes they look after, add their own updates to them, log injuries, open their medical and emergency details, endorse clearances, and see the same check-in averages as the committee, never an individual's answers.
+
+      When an athlete or parent reports an injury, or a coach or manager logs one, the athlete's physios get a Confirm injury to-do and the injuries list marks it New injury to confirm. The physio confirms it from their own assessment, such as a first look at training, with notes if they like and when they expect the athlete back. The injury then shows who confirmed it and when, and its expected back date becomes the physio's. One confirmation is enough.
+
+      Unless the club chooses otherwise, adult athletes' wellbeing flags go to the physios who look after them: the day and lowest score of each low check-in, never the answers or notes. A physio opens them from Wellbeing flags at the top of Injuries (see Wellbeing flags).
     points:
     - A club with one physio should mark them Head Physio.
     - A physio who is also on the committee never accepts a clearance they endorsed.
@@ -1706,6 +1722,9 @@ parts:
     - img: team-physio.png
       title: A physio's Team tab
       text: Injuries first with one waiting, then Check-ins, then their squad and its people with an injury status beside two names.
+    - img: injury-confirm.png
+      title: Confirming an injury
+      text: A new injury waiting for a physio, with Confirm the injury, the physio's assessment and Expected back in 2 weeks.
     - img: member-head-physio.png
       title: Head Physio
       text: An admin makes one physio the Head Physio, who looks after every athlete.
@@ -2787,6 +2806,8 @@ parts:
     body: |
       Reports, in the Club tab's Reports and registers area, shows each report on screen with its totals, and Export PDF saves it with the club's name, the date and page numbers. On screen, a row that needs attention has a ! in a circle beside its name.
 
+      The lists don't run on below the totals. Tap a total to see the people or records behind it, such as the people whose check has expired, and Back to the report returns to the totals. Tap a person in a list to open their member page.
+
       The safeguarding reports are described in the Child safety part, and Medical details checks under Checking medical details each year. The others: Integrity training; Injuries, with every injury not yet cleared and recent clearances (also as CSV, without medical documents); Attendance, with each athlete's rate for a period and absences counted by reason; Session plans; Season KPIs; and Award results. Each shows only while its feature is on.
     points:
     - The attendance report counts reasons, never the details people typed.
@@ -2795,6 +2816,9 @@ parts:
     - img: reports.png
       title: Reports
       text: Every report in one list.
+    - img: report-wwcc-expired.png
+      title: Behind a total
+      text: The people behind the Expired total, each opening their member page.
     - img: report-attendance.png
       title: Attendance by group
       text: Each athlete's sessions and attendance rate.
@@ -2810,7 +2834,7 @@ parts:
     body: |
       A committee member with a current check, a check application in force or a volunteer exemption has Reports in the Club tab. It opens the same reports admins use, to read and save as PDFs for a committee or board meeting: Working With Children Checks (with exemptions, applications, notices and stand-downs), Medical details checks, and Integrity training, Attendance and Award results when those features are on.
 
-      They're read only: nothing in them changes a member, a check or a setting, and admins still make every change. Under 18s and their guardians, Injuries, Session plans and Season KPIs stay with admins.
+      They're read only: nothing in them changes a member, a check or a setting, and admins still make every change. Tapping a total shows the people behind it, as it does for admins, but member pages stay with admins, so the people in a list don't open. Under 18s and their guardians, Injuries, Session plans and Season KPIs stay with admins.
     points:
     - A committee member exempted with a reason, one still to get a check before the committee checks date, or one whose role is paused or stood down sees no Reports card.
     - The reports give names, not email addresses, and never check receipts.
@@ -2920,14 +2944,17 @@ parts:
       text: The squads and teams trying the pilot features. A squad brings its teams.
   - id: club-options
     title: Club options
-    summary: 'The settings that shape how the club runs: squads, whether physios get club messages, whether an admin can also play, and the club''s time zone.'
+    summary: 'The settings that shape how the club runs: squads, whether physios get club messages, who gets wellbeing flags, whether an admin can also play, and the club''s time zone.'
     who:
     - Admins
     switch: null
-    body: 'Club options holds four settings. Members join a squad first is on unless the club switches it off: then members join a team straight away, and the app talks about teams wherever it would say squad (see Clubs without squads).
+    body: 'Club options holds five settings. Members join a squad first is on unless the club switches it off: then members join a team straight away, and the app talks about teams wherever it would say squad (see Clubs without squads).
   
   
       Physios get club messages, off by default, sends messages for everyone in the club to physios too. Physios always get messages sent to the Physio role.
+  
+  
+      Wellbeing flags, shown while Daily check-ins are on, says who gets athletes'' wellbeing flags besides their coaches. Adults'' flags go to Their physios (the starting choice), the Child Safety Officer, or Both. Under 18s'' flags always go to the Child Safety Officer; tick Include under 18s to send them to whoever gets adults'' flags as well (see Wellbeing flags).
   
   
       Admins can also be athletes is off unless the club turns it on, and then nobody can be both an admin and an athlete. On, another admin can give an admin the Athlete role, or an adult athlete the Admin role; an athlete under 18 still can''t be an admin. An admin who plays can read every member''s records, their teammates'' included, so it''s one for the club to decide.
@@ -2947,6 +2974,9 @@ parts:
     - img: club-settings-time-zone.png
       title: Time zone
       text: The club's city, and today's date there.
+    - img: club-settings-wellbeing-flags.png
+      title: Wellbeing flags
+      text: Adults' flags going to their physios, with Include under 18s ticked.
     - img: club-settings-admin-athletes.png
       title: Admins can also be athletes
       text: Off, with what it allows.
@@ -3075,10 +3105,10 @@ parts:
 
       Export the register as a PDF gives every concern and every step.
     points:
-    - Nobody named on a concern sees it, even an admin or someone who handles concerns, and it's never counted on their card.
+    - Nobody named on a concern sees it, even an admin or someone who handles concerns, and it's never counted on their card. Nor does a parent or guardian see one naming their child or raised by their child, whatever post they hold; the club's other contacts and admins handle it.
     - Every step is kept with who did it and when.
     - Concerns are never removed.
-    - The Child Safety Officer also has Wellbeing flags.
+    - 'The Child Safety Officer also has Wellbeing flags: every under 18''s, and adults'' when the club sends them there or no physio looks after the athlete.'
     cards:
     - img: concerns-urgent-todo.png
       title: Urgent, at the top
@@ -3188,17 +3218,22 @@ parts:
       text: The messages under an approved request, read only, with the time left.
   - id: wellbeing-flags
     title: Wellbeing flags
-    summary: The Child Safety Officer sees every athlete's low check-ins, so no athlete drops out of sight after selections.
+    summary: Someone besides their coaches sees every athlete's low check-ins, so no athlete drops out of sight after selections.
     who:
     - Committee
+    - Physios
     - Admins
     switch: Part of Daily check-ins. On by default. Admins can switch it off in Club features.
     body: |
-      A low check-in flags an athlete to their coaches, but athletes who aren't selected drop out of every coach's check-ins. So the club's Child Safety Officer also sees every athlete's flags, selected or not.
+      A low check-in flags an athlete to their coaches, but athletes who aren't selected drop out of every coach's check-ins. So someone else sees every athlete's flags too, selected or not, and admins choose who in Club options.
 
-      Concerns > Wellbeing flags lists the last 14 days, one card per athlete, with the day and lowest score of each flagged check-in, never the answers or note. Anyone flagged on 3 days in the last 7 is listed first, and the Safeguarding panel on Today says Look at N athletes flagged 3 times this week until the run of low scores stops. If they're worried, the officer talks to the athlete or their parent, or raises a concern from the same page.
+      An under 18's flags always go to the Child Safety Officer. An adult's go to their physios (the starting choice), the Child Safety Officer, or both; with Include under 18s ticked, under 18s' flags go to whoever gets adults' flags as well. Their physios are the physios in the athlete's squads and teams, and the Head Physio. When flags should go to physios but no physio who can act looks after the athlete, they go to the Child Safety Officer, so nobody's flags go unseen.
+
+      A parent never gets their own child's flags, whatever post they hold. If every Child Safety Officer is the athlete's parent or guardian, the flags go to the Complaints Manager, and if they're a parent too, or nobody holds that post, to the admins with a current check who aren't the athlete's parent.
+
+      The Child Safety Officer opens Concerns > Wellbeing flags, and a physio opens Wellbeing flags at the top of Injuries. It lists the last 14 days, one card per athlete, with the day and lowest score of each flagged check-in, never the answers or note. Anyone flagged on 3 days in the last 7 is listed first, and Today says Look at N athletes flagged 3 times this week (in the Safeguarding panel for the officer) until the run of low scores stops. If they're worried, they talk to the athlete or their parent, or raise a concern from the same page.
     points:
-    - 'Only the Child Safety Officer sees them: not the Complaints Manager, and not admins unless one is the officer.'
+    - 'Nobody else sees them: not other physios, and not the Complaints Manager or admins unless one is standing in for a parent, is the Child Safety Officer or is acting in the post.'
     - An under 18 shows only once a parent consents for check-ins, and each look is recorded in that child's record views.
     cards:
     - img: wellbeing-flags.png
@@ -3915,7 +3950,7 @@ parts:
     who:
     - Everyone
     switch: null
-    body: 'Each kind of information has a set audience. Check-in answers and training sessions: the athlete, their parents and their coaches. Wellbeing flags (the day and lowest score only): the Child Safety Officer. Injuries: the athlete, parents, coaches, the physios who look after them, the committee (or the members the club chose) and admins; managers don''t see them. Medical and emergency details: the athlete, parents, and the coaches, managers and physios of their groups, never admins or the committee. Game goals: the athlete, parents and coaches. Team goals: the team''s athletes, their parents and its coaches, never managers, physios, the committee or admins. Athletes'' KPIs: the same, plus admins. Session plans: the author, admins and who they share with. Award votes: only the voter. Survey answers: whoever sent the survey and those it names, never other members; anonymous answers, nobody. Reports, stand-downs and Screening Unit notices: admins, with committee members holding a current check reading the governance reports. Policies and conflict declarations: the committee and admins. Your own tasks: only you. Messages: the people they were sent to and the sender, not admins. Searching the club''s members by name or email: admins only. An athlete''s own stats from a recorded game: that athlete''s coaches and, for games played during a selection round, the selectors on its panel. Selection assessments: only the round''s panel and its auditors (committee members with a current check, chosen by an admin, who change nothing), never the athlete''s own parent or guardian; admins see counts and dates. What the head coach releases from their own signed summary: the athlete and, for an under 18, their verified parents. Chat group posts: the people in the group when it was posted, and the parents and guardians of anyone under 18 in it. Reactions in chat groups: the counts, everyone in the group who sees the post; who reacted, adults in the group, while a member under 18 sees only their own and a parent or guardian sees their own child''s. Blocks in chat groups: admins, the Child Safety Officers and the Complaints Managers, never the posts. Message and chat group notifications: only you, and for a child''s messages their parents and guardians, about their own copies; they name the sender or the group, never what a message says. Calendars: admins, and the members each calendar is shared with. Events a coach or manager adds for a squad or team: that squad''s or team''s members, their parents and guardians, and admins. A suggested event: the person who suggested it and admins, until an admin adds it. A calendar''s phone link: admins only, and anyone they send it to sees each event''s name, time and place. Live game stats: statisticians and admins, and the coaches and managers of the game''s squad or team; FirstPass Studio reads a streamed game''s stats, naming an athlete under 18 only with a parent''s consent.
+    body: 'Each kind of information has a set audience. Check-in answers and training sessions: the athlete, their parents and their coaches. Wellbeing flags (the day and lowest score only): the Child Safety Officer for under 18s, and for adults the physios who look after them, the Child Safety Officer or both, as the club chooses. Injuries: the athlete, parents, coaches, the physios who look after them, the committee (or the members the club chose) and admins; managers don''t see them. Medical and emergency details: the athlete, parents, and the coaches, managers and physios of their groups, never admins or the committee. Game goals: the athlete, parents and coaches. Team goals: the team''s athletes, their parents and its coaches, never managers, physios, the committee or admins. Athletes'' KPIs: the same, plus admins. Session plans: the author, admins and who they share with. Award votes: only the voter. Survey answers: whoever sent the survey and those it names, never other members; anonymous answers, nobody. Reports, stand-downs and Screening Unit notices: admins, with committee members holding a current check reading the governance reports. Policies and conflict declarations: the committee and admins. Your own tasks: only you. Messages: the people they were sent to and the sender, not admins. Searching the club''s members by name or email: admins only. An athlete''s own stats from a recorded game: that athlete''s coaches and, for games played during a selection round, the selectors on its panel. Selection assessments: only the round''s panel and its auditors (committee members with a current check, chosen by an admin, who change nothing), never the athlete''s own parent or guardian; admins see counts and dates. What the head coach releases from their own signed summary: the athlete and, for an under 18, their verified parents. Chat group posts: the people in the group when it was posted, and the parents and guardians of anyone under 18 in it. Reactions in chat groups: the counts, everyone in the group who sees the post; who reacted, adults in the group, while a member under 18 sees only their own and a parent or guardian sees their own child''s. Blocks in chat groups: admins, the Child Safety Officers and the Complaints Managers, never the posts. Message and chat group notifications: only you, and for a child''s messages their parents and guardians, about their own copies; they name the sender or the group, never what a message says. Calendars: admins, and the members each calendar is shared with. Events a coach or manager adds for a squad or team: that squad''s or team''s members, their parents and guardians, and admins. A suggested event: the person who suggested it and admins, until an admin adds it. A calendar''s phone link: admins only, and anyone they send it to sees each event''s name, time and place. Live game stats: statisticians and admins, and the coaches and managers of the game''s squad or team; FirstPass Studio reads a streamed game''s stats, naming an athlete under 18 only with a parent''s consent.
   
   
       For a child under 18, coaches, physios and the committee see check-ins and injuries only after a parent consents.

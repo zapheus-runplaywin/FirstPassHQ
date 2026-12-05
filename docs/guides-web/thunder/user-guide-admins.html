@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<meta name="guide-build" content="989">
+<meta name="guide-build" content="1060">
 <meta name="guide-role" content="admins">
 <meta name="description" content="The West Coast Thunder user guide for admins, for reading on a phone.">
 <title>Guide for admins · West Coast Thunder</title>
@@ -113,7 +113,7 @@ footer .pdf { display: inline-block; font-weight: 700; padding: 10px 0; }
 <p class="safe"><strong>Child safety comes first.</strong> Anyone signed in can <strong>Raise a concern</strong> from the top right of every tab. If a child is in danger now, call 000.</p>
 <div class="find"><input id="find" type="search" placeholder="Search this guide" aria-label="Search this guide" autocomplete="off"></div>
 <div class="tools"><span class="small" id="count" role="status"></span><button type="button" id="all">Open all topics</button></div>
-<ul class="jump" id="jump"><li><a href="#part-1"><span>01</span>Getting started<i>6 topics</i></a></li><li><a href="#part-2"><span>02</span>Things everyone can do<i>18 topics</i></a></li><li><a href="#part-3"><span>03</span>Admins<i>34 topics</i></a></li><li><a href="#part-4"><span>04</span>Coaches<i>1 topic</i></a></li><li><a href="#part-5"><span>05</span>Who can see what<i>1 topic</i></a></li><li><a href="#part-6"><span>06</span>Child safety and safeguarding<i>13 topics</i></a></li><li><a href="#part-7"><span>07</span>Game day: FirstPass Vantage and Vision<i>5 topics</i></a></li><li><a href="#part-8"><span>08</span>Your club&#x27;s data<i>1 topic</i></a></li><li><a href="#part-9"><span>09</span>Not in the app yet<i>1 topic</i></a></li></ul>
+<ul class="jump" id="jump"><li><a href="#part-1"><span>01</span>Getting started<i>6 topics</i></a></li><li><a href="#part-2"><span>02</span>Things everyone can do<i>19 topics</i></a></li><li><a href="#part-3"><span>03</span>Admins<i>34 topics</i></a></li><li><a href="#part-4"><span>04</span>Coaches<i>1 topic</i></a></li><li><a href="#part-5"><span>05</span>Who can see what<i>1 topic</i></a></li><li><a href="#part-6"><span>06</span>Child safety and safeguarding<i>13 topics</i></a></li><li><a href="#part-7"><span>07</span>Game day: FirstPass Vantage and Vision<i>5 topics</i></a></li><li><a href="#part-8"><span>08</span>Your club&#x27;s data<i>1 topic</i></a></li><li><a href="#part-9"><span>09</span>Not in the app yet<i>1 topic</i></a></li></ul>
 <p class="small" id="hint">Tap a topic to open it, and a screen to see it full size. Or <a href="#ai">ask an AI assistant</a>.</p>
 <section class="about" id="about"><h2>About this guide</h2><p>The people who run the app. Admin is granted by another admin, never requested; only a new club&#x27;s first admin is made with a one-time setup code from FirstPass (see Setting up a new club). Admins can add a title too. Need a current Working With Children Check, or an application being assessed, unless another admin exempts them. An admin with no current card is asked for it on their to-do list and sends it in from there for another admin to check; their own card is on the other admins&#x27; to-do lists, not their own (see Sending in your own check). An expired check doesn&#x27;t pause the admin role, so the club is never locked out, but it stays on the other admins&#x27; to-do lists until it&#x27;s renewed, and 30 days after it expired (or after the club&#x27;s committee checks date, if none is recorded) the admin stops seeing under 18s&#x27; injuries until a check, an application or a parent volunteer exemption is recorded. Admins set how long the club keeps records, and are warned when the nightly removal of old records stops.</p><p>This guide covers what you can do in West Coast Thunder's FirstPass HQ app as one of the club's admins. If you have more than one role, such as a coach who is also a parent, read each role's guide: you can do everything each of your roles can.</p><p>Every screen shown is from the app itself, filled with made-up sample people.</p></section>
 <section class="part" id="part-1"><header><span>01</span><h2>Getting started</h2></header><details class="topic" id="install-the-app"><summary>Install the app</summary><div><p>The club sends a link to install the app. On iPhone it comes through TestFlight. On Android the
@@ -133,23 +133,25 @@ tablet</a>.</p>
 
 <h4 id="which-version-you-have">Which version you have</h4>
 <p>The opening screen shows the app's version and build in small print at the foot, such as
-<strong>Version 1.0.0 (23) · Build 989</strong>, and so do Find your club, the sign-in screen and the foot of
+<strong>Version 1.0.0 (23) · Build 1060</strong>, and so do Find your club, the sign-in screen and the foot of
 the <strong>Me</strong> tab (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as <strong>Update 1a2b3c4d · 20 Nov 2026</strong>. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.</p>
 <ul>
 <li><strong>Version 1.0.0 (23)</strong> is the version in the app store and, in brackets, the store build.</li>
-<li><strong>Build 989</strong> is the build of the club's app code. It matches the "build 989" on the guides and
+<li><strong>Build 1060</strong> is the build of the club's app code. It matches the "build 1060" on the guides and
   PDFs made from the same code.</li>
 <li><strong>Update</strong> appears only while an over-the-air update is running, with when it was made.</li>
-</ul></div></details><details class="topic" id="find-your-club"><summary>Find your club</summary><div><div class="beside"><figure class="shot"><a href="img/club-code.webp"><img loading="lazy" decoding="async" src="img/club-code.webp" width="780" height="1220" alt="Find your club: the club code screen"></a><figcaption>Find your club: the club code screen</figcaption></figure></div><p>FirstPass HQ is one app for several clubs, and each club keeps its own members and records
-separate from every other club. So the first time it opens, the app asks for your <strong>club code</strong>.
-West Coast Thunder's is <code>THUNDER</code>. Type it in, check the club's name that appears, and tap
-<strong>Continue to West Coast Thunder</strong>. If the club gives you a QR code, scan it with your phone's
-camera instead, or open the club's invite link: either one opens the app with the club already
-picked. The app remembers your club after that. If the app is already set up for a club and you open
-another club's link, it asks <strong>Switch to (that club)?</strong> first; tap <strong>Stay with</strong> your club if you
-didn't expect it. A link for a club the app doesn't know shows <strong>Club not found</strong>.</p>
+</ul></div></details><details class="topic" id="find-your-club"><summary>Find your club</summary><div><div class="beside"><figure class="shot"><a href="img/club-code.webp"><img loading="lazy" decoding="async" src="img/club-code.webp" width="780" height="1220" alt="Find your club: the club code screen"></a><figcaption>Find your club: the club code screen</figcaption></figure></div><p>FirstPass HQ is one app for several clubs, and each club keeps its own members and records separate
+from every other club. So the first time it opens, the app asks for your <strong>club code</strong>. West Coast
+Thunder's is <code>THUNDER</code>. Type it in, check the club's name that appears, and tap <strong>Continue to West
+Coast Thunder</strong>. If the club gives you a QR code, scan it with your phone's camera instead, or open
+the club's invite link: either one opens the app with the club already picked. The app remembers
+your club after that and opens straight into it (if you add a second club, it asks which one each
+time it opens, unless you tick <strong>Remember my choice</strong>; see <a href="#belonging-to-more-than-one-club">Belonging to more than one club</a>). If the app
+is already set up for a club and you open another club's link, it asks <strong>Switch to (that club)?</strong>
+first; tap <strong>Stay with</strong> your club if you didn't expect it. A link for a club the app doesn't know
+shows <strong>Club not found</strong>.</p>
 
 <p>Builds made for app store review and for testers also know the code <code>DEMO</code>, the <strong>Perth Pumpkins</strong>, a made-up demo club. It holds sample people
 only, kept apart from every real club, for app store reviewers and testers trying the app in
@@ -181,7 +183,16 @@ foot of the screen while you're waiting to join) and enter the other club's code
 sees what you do in that club. After that, <strong>Switch club</strong> lists <strong>Your clubs</strong>: tap one to go
 straight back to it. The app stays signed in to each club, so switching doesn't need another
 sign-in.</p>
-<div class="beside"><figure class="shot"><a href="img/your-clubs.webp"><img loading="lazy" decoding="async" src="img/your-clubs.webp" width="780" height="1400" alt="Switch club: your clubs, each with its logo, and another club's code"></a><figcaption>Switch club: your clubs, each with its logo, and another club's code</figcaption></figure></div><p>Each club in the list shows its logo beside its name, so you can pick the right one at a glance.
+<p>Once there's more than one club in <strong>Your clubs</strong>, the app opens on <strong>Find your club</strong> each time,
+so you pick which club to go into, with the club you used last at the top. With just one club, it
+goes straight into that club as before. Tapping a notification still opens the club it came from.</p>
+<p>If you'd rather not be asked each time, turn on <strong>Remember my choice</strong> under <strong>Your clubs</strong> before
+you tap a club: the app then opens straight into that club. To change clubs after that, tap
+<strong>Switch club</strong> in the <strong>Me</strong> tab, as the note on the screen says. <strong>Switch club</strong> still shows the
+list with <strong>Remember my choice</strong> on; pick another club with it on to remember that one instead, or
+turn it off before you pick to be asked again each time. Removing the remembered club from the list
+turns it off too.</p>
+<div class="beside"><figure class="shot"><a href="img/your-clubs.webp"><img loading="lazy" decoding="async" src="img/your-clubs.webp" width="780" height="1400" alt="Find your club: your clubs, each with its logo, Remember my choice turned on, the note about Switch club in the Me tab, and another club"></a><figcaption>Find your club: your clubs, each with its logo, Remember my choice turned on, the note about Switch club in the Me tab, and another club</figcaption></figure></div><p>Each club in the list shows its logo beside its name, so you can pick the right one at a glance.
 The logo is the one the club's admin set in <strong>Club brand</strong>, as the app last saw it when you
 were in that club, so it shows even without a connection. A club you haven't signed in to on this
 phone yet, or one with no logo, shows its initials in a circle instead (such as <strong>PP</strong> for the
@@ -539,8 +550,8 @@ just use the extra room so there's less scrolling:</p>
   right, and the cards in Team, Family, Club and Me sit three a row.</li>
 <li><strong>Lists of cards</strong> sit two or three a row: a squad or team's people and its games, and, on an
   upright tablet, injuries, past attendance sessions and athletes' attendance.</li>
-<li><strong>On its side, a list keeps its place and what you tap opens beside it</strong>: a message beside
-  <strong>Messages</strong>, a member's page beside <strong>Members</strong>, an injury beside <strong>Injuries</strong>, a concern beside
+<li><strong>On its side, a list keeps its place and what you tap opens beside it</strong>: a message or a chat
+  group beside <strong>Messages</strong>, a member's page beside <strong>Members</strong>, an injury beside <strong>Injuries</strong>, a concern beside
   the concerns register and a session's register beside <strong>Attendance</strong>. See <a href="#a-list-with-what-you-open-beside-it">A list with what you
   open beside it</a>, below.</li>
 <li><strong>Taking attendance</strong>, the register shows two or three athletes a row, each with Present and
@@ -564,7 +575,7 @@ you tap opens on the right, so you can work down a list without going back and f
 <tbody>
 <tr>
 <td data-label="List"><strong>Messages</strong> (Inbox and Archived)</td>
-<td data-label="What opens beside it">The message</td>
+<td data-label="What opens beside it">The message, or the chat group with its posts and the box to write in</td>
 </tr>
 <tr>
 <td data-label="List"><strong>Members</strong>, and the people a member to-do is about (admins)</td>
@@ -585,24 +596,27 @@ you tap opens on the right, so you can work down a list without going back and f
 </tbody>
 </table></div>
 <ul>
-<li><strong>Nothing is open until you tap.</strong> The right side says "Choose a message to read it here" (or a
-  member, an injury, a concern or a session). So nothing is marked as read, no record view is
+<li><strong>Nothing is open until you tap.</strong> The right side says "Choose a message to read it here" (with
+  chat groups on, "Choose a message or group to read it here"; or a member, an injury, a concern or
+  a session). So nothing is marked as read, no record view is
   noted and nothing shows on a tablet at the court that nobody asked to see.</li>
 <li><strong>What opens is the same screen as on a phone</strong>, with the same buttons, shown to the same
   people. Its name is above it, and the card you tapped is marked in the list with the club's
   colour down its edge.</li>
-<li><strong>The list keeps up.</strong> Open a message and its dot goes; record a step on a concern, save a
-  register or add an injury update and the list shows it straight away, with the item still open.</li>
-<li><strong>Finishing closes it.</strong> Saving a member's page, archiving a message or marking it unread closes
-  the right side and leaves you in the list, ready for the next one. The cross at the top right
-  closes it without doing anything else.</li>
-<li><strong>Everything else opens on its own screen</strong>, as on a phone: a chat group, an athlete's attendance
-  record, a new message, a new injury, the concerns report.</li>
+<li><strong>The list keeps up.</strong> Open a message and its dot goes, and open a group and its unread count
+  goes; record a step on a concern, save a register or add an injury update and the list shows it
+  straight away, with the item still open.</li>
+<li><strong>Finishing closes it.</strong> Saving a member's page, archiving a message or a group, or marking a
+  message unread closes the right side and leaves you in the list, ready for the next one. The
+  cross at the top right closes it without doing anything else.</li>
+<li><strong>Everything else opens on its own screen</strong>, as on a phone: a post you tap inside a group (to
+  report it or block its author), an athlete's attendance record, a new message, a new injury, the
+  concerns report.</li>
 </ul>
 <p>A member to-do about one person, such as <strong>Add a date of birth for 1 athlete</strong>, opens that person
 beside the list straight away, because that is what you tapped. On an upright tablet or a phone,
 or in a narrow window, the list is the whole screen and each item opens on its own screen.</p>
-<div class="shots"><figure class="shot wide"><a href="img/tablet-messages.webp"><img loading="lazy" decoding="async" src="img/tablet-messages.webp" width="1280" height="759" alt="Messages on an iPad on its side: the tabs down the left, the inbox in the middle with the open message marked, and the message on the right with Archive, Mark as unread and Report this message"></a><figcaption>Messages on an iPad on its side: the tabs down the left, the inbox in the middle with the open message marked, and the message on the right with Archive, Mark as unread and Report this message</figcaption></figure><figure class="shot wide"><a href="img/tablet-members.webp"><img loading="lazy" decoding="async" src="img/tablet-members.webp" width="1280" height="759" alt="Members on an iPad on its side: the list on the left with one member marked, and their page on the right on Overview, with Needs attention and Save changes"></a><figcaption>Members on an iPad on its side: the list on the left with one member marked, and their page on the right on Overview, with Needs attention and Save changes</figcaption></figure></div></div></details><details class="topic" id="your-own-tasks"><summary>Your own tasks</summary><div><p>You can add your own tasks to your to-do list, such as "Wash my training kit" or "Book a physio
+<div class="shots"><figure class="shot wide"><a href="img/tablet-messages.webp"><img loading="lazy" decoding="async" src="img/tablet-messages.webp" width="1280" height="759" alt="Messages on an iPad on its side: the tabs down the left, the inbox in the middle with the open message marked, and the message on the right with Archive, Mark as unread and Report this message"></a><figcaption>Messages on an iPad on its side: the tabs down the left, the inbox in the middle with the open message marked, and the message on the right with Archive, Mark as unread and Report this message</figcaption></figure><figure class="shot wide"><a href="img/tablet-members.webp"><img loading="lazy" decoding="async" src="img/tablet-members.webp" width="1280" height="759" alt="Members on an iPad on its side: the list on the left with one member marked, and their page on the right on Overview, with Needs attention and Save changes"></a><figcaption>Members on an iPad on its side: the list on the left with one member marked, and their page on the right on Overview, with Needs attention and Save changes</figcaption></figure><figure class="shot wide"><a href="img/tablet-group.webp"><img loading="lazy" decoding="async" src="img/tablet-group.webp" width="1280" height="759" alt="Messages on an iPad on its side: the inbox on the left with a pinned chat group marked, and the group on the right with its posts, About this group and the box to write in"></a><figcaption>Messages on an iPad on its side: the inbox on the left with a pinned chat group marked, and the group on the right with its posts, About this group and the box to write in</figcaption></figure></div></div></details><details class="topic" id="your-own-tasks"><summary>Your own tasks</summary><div><p>You can add your own tasks to your to-do list, such as "Wash my training kit" or "Book a physio
 follow-up". They sit under what the club needs from you, marked <strong>Personal</strong>, soonest due first.
 A task that's overdue or due within 3 days gets the red or amber warning and moves up the list
 with the club's items (see <a href="#today">Today</a>).</p>
@@ -648,7 +662,7 @@ the club's Child Safety Officer sees "Statistician" and, beneath it, "Child Safe
 </ul>
 <div class="beside"><figure class="shot"><a href="img/today-titles.webp"><img loading="lazy" decoding="async" src="img/today-titles.webp" width="780" height="1400" alt="Today for a statistician with Child Safety Officer and WWC Registration Officer under their role, and the Safeguarding panel at the top"></a><figcaption>Today for a statistician with Child Safety Officer and WWC Registration Officer under their role, and the Safeguarding panel at the top</figcaption></figure></div><p>Titles come from what admins and coaches set, so there's nothing to fill in.</p>
 
-<div class="shots"><figure class="shot"><a href="img/your-details.webp"><img loading="lazy" decoding="async" src="img/your-details.webp" width="780" height="1400" alt="Your details: preferred name, title and the notification switches"></a><figcaption>Your details: preferred name, title and the notification switches</figcaption></figure><figure class="shot"><a href="img/your-details-coach.webp"><img loading="lazy" decoding="async" src="img/your-details-coach.webp" width="780" height="1400" alt="Your details for a coach: the title the app sets from their teams"></a><figcaption>Your details for a coach: the title the app sets from their teams</figcaption></figure></div></div></details><details class="topic" id="to-do-notifications"><summary>To-do notifications</summary><div><p>On an installed app, your phone gets a notification when something new appears on your
+<div class="shots"><figure class="shot"><a href="img/your-details.webp"><img loading="lazy" decoding="async" src="img/your-details.webp" width="780" height="1400" alt="Your details: the title and the notification switches for to-dos, messages and event changes"></a><figcaption>Your details: the title and the notification switches for to-dos, messages and event changes</figcaption></figure><figure class="shot"><a href="img/your-details-coach.webp"><img loading="lazy" decoding="async" src="img/your-details-coach.webp" width="780" height="1400" alt="Your details for a coach: the title the app sets from their teams"></a><figcaption>Your details for a coach: the title the app sets from their teams</figcaption></figure></div></div></details><details class="topic" id="to-do-notifications"><summary>To-do notifications</summary><div><p>On an installed app, your phone gets a notification when something new appears on your
 <a href="#today">to-do list</a>, such as a clearance to sign off, a survey to answer, an award vote opening, training
 to complete or, for athletes, the day's check-in. Tap the notification to go straight to it. The
 first time, your phone asks whether the app may send notifications: tap <strong>Allow</strong>.</p>
@@ -693,7 +707,30 @@ of your groups. Tap it to open the message or the group.</p>
 <p>In <strong>Your details</strong>, <strong>Messages</strong> and <strong>Chat group posts</strong> turn each kind off on their own,
 separately from to-dos. <strong>Chat group posts</strong> shows only while your club uses chat groups. Guests
 and temporary helpers get no messages or chat group posts, so they have only <strong>To-do
-notifications</strong>.</p></div></details><details class="topic" id="messages"><summary>Messages</summary><div><p>Messages from your coaches, managers, captains, the committee and the club arrive in
+notifications</strong>.</p></div></details><details class="topic" id="event-change-notifications"><summary>Event change notifications</summary><div><p>On an installed app, your phone gets a notification when an upcoming event you can see on the
+<a href="#calendar">Calendar</a> is cancelled, put back on, taken off the calendar, or moves to another day,
+time or place. That covers your squad's and team's events and the calendars kept in the app that
+you're shown. Tap it to open the event, or the Calendar when several changed.</p>
+<ul>
+<li>It waits 15 minutes after the last change, in case more are on the way, then sends one
+  notification for them all, such as "Sample Squad: 4 events changed. From Tue 9 Dec at 6:00 pm:
+  1 cancelled and 3 with a new day, time or place." A run of changes is never held back more than
+  an hour.</li>
+<li>One event says what happened to it, such as "Sample Squad: training cancelled. Tue 9 Dec at
+  6:00 pm is off." It names the kind of event (training, game, meeting, social event) and never the
+  event's name or note, because notifications can show on a locked phone.</li>
+<li>An event moved to another squad, team or calendar says where it went, such as "Sample Squad:
+  training moved. Tue 9 Dec at 6:00 pm was moved to 17 &amp; Under." The people of its new home
+  aren't told: it's simply on their calendar.</li>
+<li>Something cancelled and put straight back on within the 15 minutes sends nothing. Nor does a new
+  name or note, a new event, or a change to one that has already started.</li>
+<li>You aren't told about your own changes. Admins aren't told about every squad's events just
+  because they can see them, only about the ones they'd see anyway as a member.</li>
+<li>The same quiet hours apply: nothing between 8 pm and 7 am club time. Changes made then arrive at
+  7 am, leaving out any event that has started by then.</li>
+</ul>
+<p>In <strong>Your details</strong>, <strong>Event changes</strong> turns these off on their own. It shows while your club uses
+the Calendar.</p></div></details><details class="topic" id="messages"><summary>Messages</summary><div><p>Messages from your coaches, managers, captains, the committee and the club arrive in
 <strong>Messages</strong>. Each message shows who sent it, with their initials in a circle (letters only: nobody
 has a picture, and the circle doesn't open anything), who it went to, when, and its first two
 lines. Unread messages have a dot in the club's colour and their sender in bold, and the
@@ -750,8 +787,10 @@ you archived it. Open it from <strong>Archived</strong> to see how many have rea
 answers, and to close a question, just as before. A chat group post isn't archived on its own; it
 stays in its group. Screen readers offer <strong>More</strong>, <strong>Archive</strong> and <strong>Move to inbox</strong> from each row's
 actions.</p>
-<p>On a tablet on its side, a message opens beside the list and nothing is marked as read until you
-tap it (see <a href="#using-hq-on-a-tablet">Using HQ on a tablet</a>). Chat groups open on their own screen.</p>
+<p>On a tablet on its side, a message or a chat group opens beside the list and nothing is marked as
+read until you tap it (see <a href="#using-hq-on-a-tablet">Using HQ on a tablet</a>). A group beside the list
+is the same as on its own screen: the same posts, the same box to write in for those who may post,
+and the same <strong>About this group</strong>.</p>
 <p><strong>Report this message</strong> on any message raises a concern
 about it, and the concern keeps a copy of the message (see <a href="#raising-a-concern">Raising a concern</a>).</p>
 <p>Some messages ask a question, such as "Extra session Friday?", with answers to pick from, such as
@@ -795,6 +834,17 @@ about it and, for your own posts, you see who has read it (the count also shows 
 <li><strong>Coaches and physios</strong> of each squad and team you coach or look after as its physio, with every
   <strong>Head Physio</strong>. It shows once the squad or team has a physio, or the club has a Head Physio.</li>
 <li><strong>All managers</strong>, for everyone managing a current squad or team.</li>
+<li><strong>Whole squad</strong> or <strong>Whole team</strong>, such as "20 &amp; Under whole squad", for everyone in a squad or
+  team: its athletes, coaches, managers and physios. These start off; an admin turns them on one
+  squad or team at a time. While one is on, the verified parents and guardians of its athletes
+  under 18 are in it too, reading every post, unless the admin leaves them out (they then get a
+  copy of every post in their inbox instead). Parents and guardians don't post here, with one
+  exception: a parent of a child who has no account of their own (often a younger child with no
+  phone) posts and reacts for them, named as, say, "Pat Smith for Sam", while a coach is in the
+  group. That stops once the child turns 18 or has an account of their own; the parent then reads
+  only, like any other parent. If an admin turns a whole
+  group off, it disappears for everyone and nobody can post; every post is kept, and comes back if
+  it's turned on again.</li>
 </ul>
 <p>Admins can set up other groups too, such as a selectors' group or one for a squad's athletes. You
 come and go with your squads and teams: when you join one, you see what's posted from then on, and
@@ -802,9 +852,9 @@ when you leave, you keep what was posted while you were in it, read only. Coache
 in their groups only while they hold a current check (or an exemption or application) and aren't
 stood down, as for their other messages.</p>
 <p><strong>Members under 18</strong> post only in their own squad's or team's automatic groups, such as their
-team's coaches and captains, and only while one of its coaches is in the group. In groups an admin
-set up, they read only. Their parents or guardians get a copy of every post in their groups, their
-own posts included, in their inbox. Under 18s don't see the list of who else is in a group. A
+team's coaches and captains or their whole squad, and only while one of its coaches is in the group. In groups an admin
+set up, they read only, and nobody else posts there either until a coach or admin is in the group. Their parents or guardians see every post in their groups, their
+own posts included: as a copy in their inbox, or in a whole squad or team group itself. Under 18s don't see the list of who else is in a group. A
 member under 18 with no verified parent or guardian linked has their groups hidden, and can't
 post, until one is. Posts still reach them meanwhile, and when a parent or guardian is linked they
 get a copy of every group post the child was sent or wrote, so nothing went unseen.</p>
@@ -907,11 +957,16 @@ has lapsed or that is paused doesn't count, and nor does a post you can't act in
 <li><strong>List</strong> shows a week strip and the events after it, grouped by day. Use the arrows to move
   between weeks, and <strong>Load more</strong> at the bottom to see further ahead. The list starts today, or at
   the week you move to.</li>
-<li><strong>Month</strong> shows a month grid with that month's events below it. Dots under a day are events,
-  coloured by calendar. Tap a day to see only its events, and tap it again (or <strong>Show all of</strong> the
-  month) to see the whole month. Days from the months either side are greyed out.</li>
+<li><strong>Month</strong> shows a month grid with the chosen day's events below it: today to start with, or the
+  1st when you move to another month. Tap any day to see its events instead. Dots under a day are
+  events, coloured by calendar, and a day with nothing on says so. Days from the months either side
+  are greyed out. Use <strong>List</strong> to see events across the weeks.</li>
+<li>An event over several days, such as a trip, shows on every day it covers, with <strong>Day 2 of 3</strong>
+  and so on beside its time.</li>
 <li>Switching from <strong>Month</strong> to <strong>List</strong> keeps the month you were looking at: the list starts at the
   1st of that month (or today, for this month).</li>
+<li><strong>Today</strong>, beside <strong>List</strong> and <strong>Month</strong>, takes you back to today from wherever you are: this
+  week in <strong>List</strong>, or this month with today chosen in <strong>Month</strong>.</li>
 <li>You can look back 12 months (to the start of that month) and ahead 12 months. The arrow fades
   out when you reach either end.</li>
 <li>The chips (<strong>All</strong>, <strong>Club</strong>, and each of your squads and teams and every other calendar
@@ -960,7 +1015,7 @@ checks for changes on its own timetable, often a few hours and up to a day for G
 the app is always the most up to date. Keep the link to yourself: anyone who has it sees those
 events without signing in. If it stops working, the admin has reset it or turned it off.</p>
 <div class="shots"><figure class="shot"><a href="img/team-events-calendar.webp"><img loading="lazy" decoding="async" src="img/team-events-calendar.webp" width="780" height="1400" alt="A coach's calendar with Add an event, their team's events in the team's colour, a cancelled event crossed out and a club event in the club's colour"></a><figcaption>A coach's calendar with Add an event, their team's events in the team's colour, a cancelled event crossed out and a club event in the club's colour</figcaption></figure><figure class="shot"><a href="img/team-event-athlete.webp"><img loading="lazy" decoding="async" src="img/team-event-athlete.webp" width="780" height="1220" alt="A training session a coach added, as an athlete sees it: when and where, Can't make it, the coach's note and who added it"></a><figcaption>A training session a coach added, as an athlete sees it: when and where, Can't make it, the coach's note and who added it</figcaption></figure><figure class="shot"><a href="img/team-event-cancelled.webp"><img loading="lazy" decoding="async" src="img/team-event-cancelled.webp" width="780" height="1060" alt="A cancelled event: the name crossed out and Cancelled by Cam Roberts"></a><figcaption>A cancelled event: the name crossed out and Cancelled by Cam Roberts</figcaption></figure></div>
-<div class="shots"><figure class="shot"><a href="img/calendar.webp"><img loading="lazy" decoding="async" src="img/calendar.webp" width="780" height="1400" alt="Calendar list view"></a><figcaption>Calendar list view</figcaption></figure><figure class="shot"><a href="img/calendar-month.webp"><img loading="lazy" decoding="async" src="img/calendar-month.webp" width="780" height="1400" alt="Calendar month view"></a><figcaption>Calendar month view</figcaption></figure><figure class="shot wide"><a href="img/event.webp"><img loading="lazy" decoding="async" src="img/event.webp" width="780" height="640" alt="Event details"></a><figcaption>Event details</figcaption></figure></div>
+<div class="shots"><figure class="shot"><a href="img/calendar.webp"><img loading="lazy" decoding="async" src="img/calendar.webp" width="780" height="1400" alt="Calendar list view"></a><figcaption>Calendar list view</figcaption></figure><figure class="shot"><a href="img/calendar-month.webp"><img loading="lazy" decoding="async" src="img/calendar-month.webp" width="780" height="1400" alt="Calendar month view, with the chosen day's events under the grid: day 2 of a three-day trip"></a><figcaption>Calendar month view, with the chosen day's events under the grid: day 2 of a three-day trip</figcaption></figure><figure class="shot wide"><a href="img/event.webp"><img loading="lazy" decoding="async" src="img/event.webp" width="780" height="640" alt="Event details"></a><figcaption>Event details</figcaption></figure></div>
 <h4 id="a-sessions-page">A session's page</h4>
 <p>Under when and where it is, a training session, game or club event shows what you can do about
 it. You see only what applies to you, so most members see one or two cards and some see none:</p>
@@ -1336,6 +1391,17 @@ Search by name or email. A member who signed in with Apple and chose <strong>Hid
 private address ending in <code>privaterelay.appleid.com</code>: match them by name and date of birth, or by
 their PlayHQ email if they gave one. <strong>Parents asking to be linked</strong> lists approved parents and guardians who
 entered another child's link code, such as for a younger brother or sister: open them to link them.</p>
+<p><strong>Filters</strong>, just above the <strong>Members</strong> list, is folded away so the list stays short; closed, it says which
+filters are on. Open it to narrow the <strong>Members</strong> list by <strong>Role</strong>, <strong>Squad or team</strong> (or <strong>No
+squad or team</strong>), <strong>Age</strong> (<strong>Under 18</strong> or <strong>18 and over</strong>) and <strong>Checks and app</strong> (<strong>Needs
+checking</strong>, <strong>Check expires soon</strong>, <strong>Check expired or missing</strong> and <strong>Won't use the app</strong>).
+Chips in one row widen the list (Coaches or Managers); rows together narrow it (Athletes, Under 18
+and Open A). <strong>Members</strong> then says how many show, such as "4 of 30", and <strong>Clear filters</strong> shows
+everyone again. Filters work with the search, and leave the lists of work above <strong>Members</strong> whole.</p>
+<p>Tap anyone under <strong>Needs checking</strong> and their page opens at what needs doing, with a <strong>To do</strong>
+card saying how, just as the to-do on <strong>Today</strong> would: a locked child at <strong>Parents and
+guardians</strong>, an athlete with no date of birth at their date of birth, a check to sort out at
+<strong>Working With Children Check</strong>. A request under <strong>Waiting for approval</strong> opens at its approval.</p>
 <p><strong>No team or role for 2 years</strong> lists members who may have left the club: they have no place in
 this season's squads and teams, aren't a guardian of anyone who has, hold no club-wide role
 (admin, committee, temporary helper or Head Physio), and haven't signed in or changed groups for 2 years.
@@ -1393,21 +1459,30 @@ it:</p>
     admin role never pauses for a missing card.</li>
 <li><strong>What approving gives them</strong>: their role, the squad or team they asked for (a coach starts as
   <strong>Head Coach</strong> there), their preferred name, sign-in email and PlayHQ email.</li>
+<li><strong>Squad to join</strong>, for an athlete, coach, manager or physio: the squad they asked for is
+  chosen. If it's wrong, or they chose none, tap the right one. An athlete is in one squad, so
+  choosing another moves them; a coach, manager or physio can be in several. (In a club without
+  squads this is <strong>Team to join</strong>.)</li>
+<li><strong>Team to join</strong>, once an admin has marked a squad's squad phase complete (see <a href="#squads-teams-and-selections">Squads, teams
+  and selections</a>): that squad's teams, so you can put a new
+  athlete, coach, manager or physio straight into their team. Choosing a team puts them in its
+  squad too. An athlete is in one team, so choosing another moves them; a coach, manager or physio
+  can be in several. Leave it, and they join the squad only. Only the newest season's squads
+  whose squad phase is complete have teams here.</li>
 <li><strong>Approve</strong>, with their name, such as <strong>Approve Robin</strong>. It saves exactly what the full record
-  would: their checked date of birth, role and squad. No check is skipped: anything the club's
+  would: their checked date of birth, role, squad and team. No check is skipped: anything the club's
   rules still refuse shows in red and nothing is saved.</li>
 <li><strong>Don't approve</strong> shows the reasons. Choose one, which the member sees, and tap <strong>Don't
   approve</strong> again.</li>
 <li><strong>Full record</strong> opens the member's whole page, on <strong>Overview</strong> (see <a href="#a-members-page">A member's
-  page</a>), for anything else: another role, a different
-  squad or team, a different date of birth, linking a parent by hand, a Working With Children
+  page</a>), for anything else: another role, a coach's title, a different date of birth, linking a parent by hand, a Working With Children
   Check or exemption, recording that you sighted ID, or deleting the request. <strong>Back to the
   request's summary</strong>, at the top of the full record, returns with what you changed. When a check
   is in the way, the button reads <strong>Open the full record</strong>.</li>
 </ul>
 <p>A temporary helper's request opens on the full record, because they're set up there in steps
 (step 5 below).</p>
-<div class="shots"><figure class="shot"><a href="img/join-request.webp"><img loading="lazy" decoding="async" src="img/join-request.webp" width="780" height="1352" alt="A join request on one screen: Asked to join as an athlete, the checks with the date of birth they gave and the locked-until-a-parent rule, then their role and squad. Approve, Don't approve and Full record follow"></a><figcaption>A join request on one screen: Asked to join as an athlete, the checks with the date of birth they gave and the locked-until-a-parent rule, then their role and squad. Approve, Don't approve and Full record follow</figcaption></figure><figure class="shot"><a href="img/join-request-parent.webp"><img loading="lazy" decoding="async" src="img/join-request-parent.webp" width="780" height="1330" alt="A parent's request: not verified yet in bold with Their code and Check code under the checks, and Open the full record in place of Approve"></a><figcaption>A parent's request: not verified yet in bold with Their code and Check code under the checks, and Open the full record in place of Approve</figcaption></figure><figure class="shot"><a href="img/join-request-decline.webp"><img loading="lazy" decoding="async" src="img/join-request-decline.webp" width="780" height="1400" alt="The foot of a request after Don't approve: the reasons to choose from, which the member sees, above Approve, Don't approve and Full record"></a><figcaption>The foot of a request after Don't approve: the reasons to choose from, which the member sees, above Approve, Don't approve and Full record</figcaption></figure><figure class="shot"><a href="img/join-request-no-wwcc.webp"><img loading="lazy" decoding="async" src="img/join-request-no-wwcc.webp" width="780" height="1400" alt="A coach's request with no Working With Children Check: an i line says they can still be approved, can't act as a coach and are asked to add their card until it is recorded, with Approve Jamie below"></a><figcaption>A coach's request with no Working With Children Check: an i line says they can still be approved, can't act as a coach and are asked to add their card until it is recorded, with Approve Jamie below</figcaption></figure></div>
+<div class="shots"><figure class="shot"><a href="img/join-request.webp"><img loading="lazy" decoding="async" src="img/join-request.webp" width="780" height="1352" alt="A join request on one screen: Asked to join as an athlete, the checks with the date of birth they gave and the locked-until-a-parent rule, then their role and squad. Approve, Don't approve and Full record follow"></a><figcaption>A join request on one screen: Asked to join as an athlete, the checks with the date of birth they gave and the locked-until-a-parent rule, then their role and squad. Approve, Don't approve and Full record follow</figcaption></figure><figure class="shot"><a href="img/join-request-parent.webp"><img loading="lazy" decoding="async" src="img/join-request-parent.webp" width="780" height="1330" alt="A parent's request: not verified yet in bold with Their code and Check code under the checks, and Open the full record in place of Approve"></a><figcaption>A parent's request: not verified yet in bold with Their code and Check code under the checks, and Open the full record in place of Approve</figcaption></figure><figure class="shot"><a href="img/join-request-decline.webp"><img loading="lazy" decoding="async" src="img/join-request-decline.webp" width="780" height="1400" alt="The foot of a request after Don't approve: the reasons to choose from, which the member sees, above Approve, Don't approve and Full record"></a><figcaption>The foot of a request after Don't approve: the reasons to choose from, which the member sees, above Approve, Don't approve and Full record</figcaption></figure><figure class="shot"><a href="img/join-request-no-wwcc.webp"><img loading="lazy" decoding="async" src="img/join-request-no-wwcc.webp" width="780" height="1400" alt="A coach's request with no Working With Children Check: an i line says they can still be approved, can't act as a coach and are asked to add their card until it is recorded, with Approve Jamie below"></a><figcaption>A coach's request with no Working With Children Check: an i line says they can still be approved, can't act as a coach and are asked to add their card until it is recorded, with Approve Jamie below</figcaption></figure><figure class="shot"><a href="img/join-request-team.webp"><img loading="lazy" decoding="async" src="img/join-request-team.webp" width="780" height="1400" alt="An athlete's request once the squad phase is complete: Squad to join with Open Squad chosen, and Team to join with Open A chosen, above Approve Jordan"></a><figcaption>An athlete's request once the squad phase is complete: Squad to join with Open Squad chosen, and Team to join with Open A chosen, above Approve Jordan</figcaption></figure></div>
 <p>Nobody under 13 can be approved this year, whatever role they asked for. The app turns away a
 date of birth under 13 when someone asks to join, but if either the date they gave or the date
 you check makes them under 13 today, the request's summary has no <strong>Approve</strong>, and in the full
@@ -1675,7 +1750,7 @@ parents and guardians see the same list from their <strong>Family</strong> tab.<
 certificates and the cards in their Family tab); the next time you save the athlete the links are removed.</p>
 <p>To turn someone down from the full record, go to the end of <strong>Overview</strong>, choose a reason (<strong>PlayHQ email doesn't match</strong>, <strong>Not registered with the
 club</strong> or <strong>Other</strong>) and tap <strong>Don't approve</strong>. They see the reason and can request again.</p>
-<div class="shots"><figure class="shot"><a href="img/members.webp"><img loading="lazy" decoding="async" src="img/members.webp" width="780" height="1400" alt="Members list with Needs checking at the top"></a><figcaption>Members list with Needs checking at the top</figcaption></figure><figure class="shot"><a href="img/members-inactive.webp"><img loading="lazy" decoding="async" src="img/members-inactive.webp" width="780" height="1060" alt="Members list with a member under No team or role for 2 years, showing when they were last active"></a><figcaption>Members list with a member under No team or role for 2 years, showing when they were last active</figcaption></figure><figure class="shot"><a href="img/member-approve.webp"><img loading="lazy" decoding="async" src="img/member-approve.webp" width="780" height="1400" alt="A parent's request on the Checks tab of the full record: Verify who they are, Their code and Check code, with Approve underneath"></a><figcaption>A parent's request on the Checks tab of the full record: Verify who they are, Their code and Check code, with Approve underneath</figcaption></figure><figure class="shot"><a href="img/member-new.webp"><img loading="lazy" decoding="async" src="img/member-new.webp" width="780" height="1400" alt="The full record of an athlete's request, on Overview: Back to the request's summary at the top, what needs attention before approving, then their details and Approve"></a><figcaption>The full record of an athlete's request, on Overview: Back to the request's summary at the top, what needs attention before approving, then their details and Approve</figcaption></figure></div>
+<div class="shots"><figure class="shot"><a href="img/members.webp"><img loading="lazy" decoding="async" src="img/members.webp" width="780" height="1400" alt="Members list with Needs checking at the top"></a><figcaption>Members list with Needs checking at the top</figcaption></figure><figure class="shot"><a href="img/members-filters.webp"><img loading="lazy" decoding="async" src="img/members-filters.webp" width="780" height="1400" alt="Filters open: Role, Squad or team, Age and Checks and app, with Athletes and Under 18 chosen"></a><figcaption>Filters open: Role, Squad or team, Age and Checks and app, with Athletes and Under 18 chosen</figcaption></figure><figure class="shot"><a href="img/members-inactive.webp"><img loading="lazy" decoding="async" src="img/members-inactive.webp" width="780" height="1060" alt="Members list with a member under No team or role for 2 years, showing when they were last active"></a><figcaption>Members list with a member under No team or role for 2 years, showing when they were last active</figcaption></figure><figure class="shot"><a href="img/member-approve.webp"><img loading="lazy" decoding="async" src="img/member-approve.webp" width="780" height="1400" alt="A parent's request on the Checks tab of the full record: Verify who they are, Their code and Check code, with Approve underneath"></a><figcaption>A parent's request on the Checks tab of the full record: Verify who they are, Their code and Check code, with Approve underneath</figcaption></figure><figure class="shot"><a href="img/member-new.webp"><img loading="lazy" decoding="async" src="img/member-new.webp" width="780" height="1400" alt="The full record of an athlete's request, on Overview: Back to the request's summary at the top, what needs attention before approving, then their details and Approve"></a><figcaption>The full record of an athlete's request, on Overview: Back to the request's summary at the top, what needs attention before approving, then their details and Approve</figcaption></figure></div>
 <div class="shots"><figure class="shot"><a href="img/member-date-of-birth.webp"><img loading="lazy" decoding="async" src="img/member-date-of-birth.webp" width="780" height="1400" alt="The Roles tab of a child's request, with the role and squad they asked for chosen"></a><figcaption>The Roles tab of a child's request, with the role and squad they asked for chosen</figcaption></figure><figure class="shot"><a href="img/member-date-checked.webp"><img loading="lazy" decoding="async" src="img/member-date-checked.webp" width="780" height="1380" alt="The Checks tab of a child's request: Date of birth started from the date the child gave, marked to check against PlayHQ or ID"></a><figcaption>The Checks tab of a child's request: Date of birth started from the date the child gave, marked to check against PlayHQ or ID</figcaption></figure><figure class="shot"><a href="img/member-guardian-search.webp"><img loading="lazy" decoding="async" src="img/member-guardian-search.webp" width="780" height="1080" alt="The Family tab of a child's request, with the guardian search started from the email the child gave"></a><figcaption>The Family tab of a child's request, with the guardian search started from the email the child gave</figcaption></figure><figure class="shot"><a href="img/member-under-18.webp"><img loading="lazy" decoding="async" src="img/member-under-18.webp" width="780" height="880" alt="An athlete under 18's Family tab with their guardian linked"></a><figcaption>An athlete under 18's Family tab with their guardian linked</figcaption></figure><figure class="shot"><a href="img/member-link-request.webp"><img loading="lazy" decoding="async" src="img/member-link-request.webp" width="780" height="1280" alt="A locked child's Family tab, with the parent who entered their code waiting for approval"></a><figcaption>A locked child's Family tab, with the parent who entered their code waiting for approval</figcaption></figure><figure class="shot"><a href="img/member-link-parent.webp"><img loading="lazy" decoding="async" src="img/member-link-parent.webp" width="780" height="1080" alt="A parent's Family tab, with the child whose code they entered, their date of birth and squad"></a><figcaption>A parent's Family tab, with the child whose code they entered, their date of birth and squad</figcaption></figure><figure class="shot wide"><a href="img/member-guardian.webp"><img loading="lazy" decoding="async" src="img/member-guardian.webp" width="780" height="720" alt="A guardian's Family tab, with the child they are linked to under Guardian of"></a><figcaption>A guardian's Family tab, with the child they are linked to under Guardian of</figcaption></figure><figure class="shot"><a href="img/member-verify-id.webp"><img loading="lazy" decoding="async" src="img/member-verify-id.webp" width="780" height="1400" alt="Recording on Checks that you sighted a guardian's ID, with what you checked"></a><figcaption>Recording on Checks that you sighted a guardian's ID, with what you checked</figcaption></figure><figure class="shot"><a href="img/member-guardian-history.webp"><img loading="lazy" decoding="async" src="img/member-guardian-history.webp" width="780" height="1400" alt="Unlinking a guardian on the child's Family tab, with a reason"></a><figcaption>Unlinking a guardian on the child's Family tab, with a reason</figcaption></figure><figure class="shot"><a href="img/member-history.webp"><img loading="lazy" decoding="async" src="img/member-history.webp" width="780" height="1200" alt="A child's History tab: Who has viewed their records, then the Guardian link history"></a><figcaption>A child's History tab: Who has viewed their records, then the Guardian link history</figcaption></figure><figure class="shot"><a href="img/member-wwcc.webp"><img loading="lazy" decoding="async" src="img/member-wwcc.webp" width="780" height="1400" alt="A coach's Checks tab: no check recorded, the Add and check their card button and the four steps it opens, then Which rule applies?, with the rules folded to one line above"></a><figcaption>A coach's Checks tab: no check recorded, the Add and check their card button and the four steps it opens, then Which rule applies?, with the rules folded to one line above</figcaption></figure><figure class="shot"><a href="img/member-wwcc-exempt.webp"><img loading="lazy" decoding="async" src="img/member-wwcc-exempt.webp" width="780" height="1010" alt="Committee member exempted from the Working With Children Check, with the reason"></a><figcaption>Committee member exempted from the Working With Children Check, with the reason</figcaption></figure><figure class="shot"><a href="img/member-wwcc-admin.webp"><img loading="lazy" decoding="async" src="img/member-wwcc-admin.webp" width="780" height="904" alt="An admin who needs a Working With Children Check: the card button, with Which rule applies? under it"></a><figcaption>An admin who needs a Working With Children Check: the card button, with Which rule applies? under it</figcaption></figure><figure class="shot"><a href="img/wwcc-check-card.webp"><img loading="lazy" decoding="async" src="img/wwcc-check-card.webp" width="780" height="1230" alt="Step 1 of 4, The card: the card number and the date it expires"></a><figcaption>Step 1 of 4, The card: the card number and the date it expires</figcaption></figure><figure class="shot"><a href="img/wwcc-check-how.webp"><img loading="lazy" decoding="async" src="img/wwcc-check-how.webp" width="780" height="1400" alt="Step 2 of 4, Check it: Checked online, Card sighted or Screening Unit letter, each saying what it means, then the name on the card"></a><figcaption>Step 2 of 4, Check it: Checked online, Card sighted or Screening Unit letter, each saying what it means, then the name on the card</figcaption></figure><figure class="shot"><a href="img/wwcc-check-register.webp"><img loading="lazy" decoding="async" src="img/wwcc-check-register.webp" width="780" height="1400" alt="Step 3 of 4, Register them with the Screening Unit, under the club or its association: Registered, or Not yet"></a><figcaption>Step 3 of 4, Register them with the Screening Unit, under the club or its association: Registered, or Not yet</figcaption></figure><figure class="shot"><a href="img/wwcc-check-confirm.webp"><img loading="lazy" decoding="async" src="img/wwcc-check-confirm.webp" width="780" height="1330" alt="Step 4 of 4, Confirm: the card, how it was checked and whether they are registered with the Screening Unit, then Record check"></a><figcaption>Step 4 of 4, Confirm: the card, how it was checked and whether they are registered with the Screening Unit, then Record check</figcaption></figure><figure class="shot"><a href="img/member-wwcc-sent.webp"><img loading="lazy" decoding="async" src="img/member-wwcc-sent.webp" width="780" height="1400" alt="A card a paused coach sent in, which doesn't count until it's checked, with Check the card they sent in"></a><figcaption>A card a paused coach sent in, which doesn't count until it's checked, with Check the card they sent in</figcaption></figure><figure class="shot"><a href="img/wwcc-check-sent.webp"><img loading="lazy" decoding="async" src="img/wwcc-check-sent.webp" width="780" height="1310" alt="Step 1 for a card a member sent in: their card as they sent it, with Something's wrong: send it back"></a><figcaption>Step 1 for a card a member sent in: their card as they sent it, with Something's wrong: send it back</figcaption></figure><figure class="shot"><a href="img/member-volunteer-exempt.webp"><img loading="lazy" decoding="async" src="img/member-volunteer-exempt.webp" width="780" height="1400" alt="A manager recorded as a parent volunteer, waiting to accept the declaration"></a><figcaption>A manager recorded as a parent volunteer, waiting to accept the declaration</figcaption></figure><figure class="shot"><a href="img/member-volunteer.webp"><img loading="lazy" decoding="async" src="img/member-volunteer.webp" width="780" height="1400" alt="A temporary helper waiting for approval: their task, dates and what they said"></a><figcaption>A temporary helper waiting for approval: their task, dates and what they said</figcaption></figure><figure class="shot"><a href="img/member-visitor-exempt.webp"><img loading="lazy" decoding="async" src="img/member-visitor-exempt.webp" width="780" height="1400" alt="A national event exemption on a temporary helper's Checks tab, waiting for them to accept the declaration, with Change which rule applies"></a><figcaption>A national event exemption on a temporary helper's Checks tab, waiting for them to accept the declaration, with Change which rule applies</figcaption></figure><figure class="shot"><a href="img/member-wwcc-application.webp"><img loading="lazy" decoding="async" src="img/member-wwcc-application.webp" width="780" height="1400" alt="Recording a coach's lodged Working With Children Check application with its receipt"></a><figcaption>Recording a coach's lodged Working With Children Check application with its receipt</figcaption></figure><figure class="shot"><a href="img/member-wwcc-application-open.webp"><img loading="lazy" decoding="async" src="img/member-wwcc-application-open.webp" width="780" height="1400" alt="A coach's application in force, with Still being assessed and It's ended"></a><figcaption>A coach's application in force, with Still being assessed and It's ended</figcaption></figure><figure class="shot"><a href="img/member-physio.webp"><img loading="lazy" decoding="async" src="img/member-physio.webp" width="780" height="1220" alt="A physio placed in two squads"></a><figcaption>A physio placed in two squads</figcaption></figure><figure class="shot"><a href="img/member-head-physio.webp"><img loading="lazy" decoding="async" src="img/member-head-physio.webp" width="780" height="1040" alt="The Head Physio, who looks after every athlete"></a><figcaption>The Head Physio, who looks after every athlete</figcaption></figure></div></div></details><details class="topic" id="adding-a-child-who-wont-use-the-app"><summary>Adding a child who won&#x27;t use the app</summary><div><p>A child under 18 with no phone, or who won't use the app, can be added with no sign-in of their own.
 Their parent or guardian does everything for them (see
 A child who won't use the app). Only you can add one, and only for
@@ -1794,7 +1869,9 @@ first squad or team. Clubs that already had squads or teams don't see this choic
 <div class="beside"><figure class="shot"><a href="img/team-admin.webp"><img loading="lazy" decoding="async" src="img/team-admin.webp" width="780" height="1400" alt="An admin's page for a team: Change who's in it and Choose captains, then its people"></a><figcaption>An admin's page for a team: Change who's in it and Choose captains, then its people</figcaption></figure></div><p><strong>Squads and teams</strong> lists the current season's squads with the teams named from each. The note at
 the top says whether the club uses squads and what that means.
 Tap a squad or a team to open its page: everyone in it by name and position, and for a team
-<strong>Change who's in it</strong> and <strong>Choose captains</strong> (which names the captains it has now). A team's
+<strong>Change who's in it</strong> and <strong>Choose captains</strong> (which names the captains it has now). Tap anyone
+in the list to open their member page; an injury line under an athlete's name still opens the
+injury. A team's
 goals aren't there: team goals and the team's comments on them stay with the team, so an admin
 doesn't read them unless they also coach it or are the parent of one of its athletes.</p>
 
@@ -1852,7 +1929,8 @@ Everyone in the team joins the squad too and keeps their place in the team.</p>
   after everyone in it. So only the squad's physio or the Head Physio can endorse the clearance of an
   athlete left only in the squad; admins can't. If neither exists, every admin's to-do list shows
   <strong>Nobody can endorse Jordan's clearance</strong> until you make a physio Head Physio or place one in the
-  squad. You can <strong>Undo</strong> it.</li>
+  squad. You can <strong>Undo</strong> it. New members still ask to join a squad, and when you approve one
+  you can put them straight into one of its teams (see <a href="#approving-members">Approving members</a>).</li>
 </ul>
 <div class="shots"><figure class="shot"><a href="img/squads-and-teams.webp"><img loading="lazy" decoding="async" src="img/squads-and-teams.webp" width="780" height="1400" alt="Squads and teams"></a><figcaption>Squads and teams</figcaption></figure><figure class="shot"><a href="img/name-team.webp"><img loading="lazy" decoding="async" src="img/name-team.webp" width="780" height="1400" alt="Naming a team from a squad"></a><figcaption>Naming a team from a squad</figcaption></figure><figure class="shot"><a href="img/selections-complete.webp"><img loading="lazy" decoding="async" src="img/selections-complete.webp" width="780" height="1016" alt="Marking the squad phase complete"></a><figcaption>Marking the squad phase complete</figcaption></figure><figure class="shot"><a href="img/remove-squad.webp"><img loading="lazy" decoding="async" src="img/remove-squad.webp" width="780" height="1400" alt="Removing a squad from this season"></a><figcaption>Removing a squad from this season</figcaption></figure><figure class="shot"><a href="img/teams-no-squads.webp"><img loading="lazy" decoding="async" src="img/teams-no-squads.webp" width="780" height="1400" alt="Teams, for a club without squads"></a><figcaption>Teams, for a club without squads</figcaption></figure><figure class="shot"><a href="img/team-no-squad.webp"><img loading="lazy" decoding="async" src="img/team-no-squad.webp" width="780" height="1400" alt="Choosing who is in a team without a squad"></a><figcaption>Choosing who is in a team without a squad</figcaption></figure></div></div></details><details class="topic" id="seasons"><summary>Seasons</summary><div><p><strong>Seasons</strong> handles the change-over to a new season. It takes a few weeks, so the top of the screen
 keeps track: <strong>Changing over to 2027–28</strong> lists the three steps, ticks the ones that are done, says
@@ -2018,7 +2096,10 @@ then fill it in as for any event (see
 Adding events for your squad or team). Everyone the
 calendar is shown to sees the event at once. On an event's page, <strong>Change</strong>, <strong>Cancel event</strong>
 (it stays, crossed out, and <strong>Put it back on</strong> undoes it) and <strong>Added by mistake? Remove it</strong> work
-as they do for a squad's or team's event. Only admins do any of this.</p>
+as they do for a squad's or team's event, and a weekly event asks <strong>This event</strong>, <strong>This and
+following events</strong> or <strong>All events</strong> in the same way. Only admins do any of this. <strong>Copy or move</strong>
+puts an event, or its weeks, on another club calendar, squad or team (see
+Copying or moving an event to another calendar).</p>
 <p><strong>Moving a linked calendar into the app.</strong> On a linked calendar's card, <strong>Move into the app</strong>
 reads the link one last time and tells you how many events it found, and between which dates:
 everything in the two years the calendar shows, a year back and a year ahead. <strong>Move N events
@@ -2026,7 +2107,11 @@ into the app</strong> copies them in. From then on you change the calendar in th
 reading Outlook, so anything changed in Outlook afterwards won't show. The same people see it, in
 the same colour. This can't be undone, though the old link is kept on record, and the card says
 when it was moved in and by whom. <strong>Keep it in Outlook</strong> changes nothing. Until you tap it,
-nothing has moved. After moving, stop changing the Outlook calendar, or tell whoever keeps it.</p>
+nothing has moved. After moving, stop changing the Outlook calendar, or tell whoever keeps it.
+An event that repeats every week in Outlook stays together as a weekly event in the app, so <strong>This
+and following events</strong> and <strong>All events</strong> reach it. Other repeats, such as every second week or
+every month, come in as separate events. Calendars moved in before December 2026 came in as
+separate events.</p>
 <p><strong>Suggested events.</strong> Each calendar kept in the app has a switch, <strong>Coaches, managers and
 committee can suggest events</strong>, on to start with. While it's on, those members who see the
 calendar can suggest an event for it; switch it off and only admins add to it. A suggestion is
@@ -2107,6 +2192,25 @@ and the page lists the groups admins set up under <strong>Groups</strong>. Under
 chat groups: <strong>Everyone</strong>, or <strong>Pilot teams only</strong> (the pilot squads and teams are chosen in <a href="#club-features">Club
 features</a>). Switching chat groups off hides Groups and stops new posts, and keeps
 every post (parents' copies stay in their inbox).</p>
+<p><strong>Squad and team groups.</strong> With Chat groups on, tap <strong>Squad and team groups</strong> to turn on a group
+for everyone in a squad or team, its athletes included. The page lists every current squad, then
+every team, each with a switch and who would be in it (people, under 18s and parents). Each switch
+saves as you change it, with two warnings first:</p>
+<ul>
+<li><strong>Turning on a group with members under 18 in it</strong> says how many, that athletes will talk to each
+  other there, that under 18s post only while a coach is in it (or that no coach is in it yet, so
+  they'll only read until one is), and whether their parents are in it. Tap <strong>Turn on with under
+  18s in it</strong>, or <strong>Cancel</strong>.</li>
+<li><strong>Turning off a group whose members have unread posts</strong> says how many unread posts for how many
+  people, and that they won't be able to read them once it's off. Tap <strong>Turn off</strong>, or <strong>Cancel</strong>.
+  Turning a group off keeps every post, and turning it on again brings them back.</li>
+</ul>
+<div class="beside"><figure class="shot"><a href="img/admin-team-chat-groups.webp"><img loading="lazy" decoding="async" src="img/admin-team-chat-groups.webp" width="780" height="1400" alt="Squad and team groups: squads and teams each with a switch, and the warning before turning on a group with members under 18"></a><figcaption>Squad and team groups: squads and teams each with a switch, and the warning before turning on a group with members under 18</figcaption></figure></div><p>On a group that's on with under 18s in it, <strong>Parents and guardians in the group</strong> (on to start
+with) puts the verified parents and guardians of its under 18s in it, reading every post. Switch it
+off and they get a copy of every post in their inbox instead. Either way, a parent of a child with
+no account of their own stays in the group and posts for their child. You don't read a whole group
+unless you're in it.</p>
+
 <p>Tap <strong>New group</strong> (it's also under <strong>New</strong> in Messages for admins), give it a name, and
 choose who is in it. Everything you choose adds together:</p>
 <ul>
@@ -2129,7 +2233,9 @@ many, and <strong>Save</strong> asks once more (<strong>Save with under 18s in i
 each time someone posts, so it follows squad, team and post changes. The group shows in its members'
 Messages inbox straight away; posting starts once someone besides you is in it. Guests and temporary helpers are
 never in a group, and nor is anyone stood down. Members under 18 read an admin's group but can't post
-in it, and their parents or guardians get a copy of every post.</p>
+in it, and their parents or guardians get a copy of every post. While a member under 18 is in it,
+nobody can post until a coach (with a current check) or an admin is in the group too; until then
+everyone reads only, and the group says why.</p>
 <p>You see each group's members and how many posts it has, never the posts, unless you're in it.
 <strong>Close the group</strong> keeps every post but stops new ones; <strong>Open the group again</strong> undoes it.
 Groups are never deleted.</p>
@@ -2186,8 +2292,10 @@ review, and the person then confirms it was done.</p>
 <div class="beside"><figure class="shot"><a href="img/admin-kpi-reviews.webp"><img loading="lazy" decoding="async" src="img/admin-kpi-reviews.webp" width="780" height="1400" alt="Season KPI reviews: the season's review dates"></a><figcaption>Season KPI reviews: the season's review dates</figcaption></figure></div><p>Admins set KPIs for coaches and managers the same way the committee does (see Season KPIs for
 coaches and managers), and can read athletes' KPIs once their coaches have set some; only their coaches change
 them. Opening an under 18's KPIs is recorded for their parents.</p>
-</div></details><details class="topic" id="injury-report"><summary>Injury report</summary><div><div class="beside"><figure class="shot"><a href="img/injury-report.webp"><img loading="lazy" decoding="async" src="img/injury-report.webp" width="780" height="1400" alt="Injury report"></a><figcaption>Injury report</figcaption></figure></div><p><strong>Injuries</strong> under <a href="#reports">Reports</a> (when Injuries is on) opens the <strong>Injury report</strong>. It lists injuries reported or cleared in the last few months (3 by default), plus
-every injury not yet cleared, with totals. <strong>Export PDF</strong> saves it as a PDF, like the other
+</div></details><details class="topic" id="injury-report"><summary>Injury report</summary><div><div class="beside"><figure class="shot"><a href="img/injury-report.webp"><img loading="lazy" decoding="async" src="img/injury-report.webp" width="780" height="1400" alt="Injury report"></a><figcaption>Injury report</figcaption></figure></div><p><strong>Injuries</strong> under <a href="#reports">Reports</a> (when Injuries is on) opens the <strong>Injury report</strong>. It covers injuries reported or cleared in the last few months (3 by default), plus
+every injury not yet cleared, and leads with the totals: <strong>Injuries</strong>, <strong>Not cleared</strong> and
+<strong>Cleared</strong>. Tap a total to list those injuries, and tap an injury to open it; <strong>Back to the injury
+report</strong> returns to the totals. <strong>Export PDF</strong> saves it as a PDF, like the other
 <a href="#reports">Reports</a>: injuries not yet cleared first, then those cleared, with each one's
 restrictions, expected return and who endorsed and cleared it. Medical documents aren't included.
 <strong>Export CSV</strong> saves the same list for a spreadsheet, with each athlete's email address, when they
@@ -2196,16 +2304,25 @@ OneDrive or attach to an email.</p>
 </div></details><details class="topic" id="session-plans-for-admins"><summary>Session plans for admins</summary><div><div class="beside"><figure class="shot"><a href="img/session-plan-admin.webp"><img loading="lazy" decoding="async" src="img/session-plan-admin.webp" width="780" height="1400" alt="An admin adding a conditioning session plan with Run by"></a><figcaption>An admin adding a conditioning session plan with Run by</figcaption></figure></div><p>Admins can add a session plan for any squad or team, for example for a conditioning session the
 club's strength and conditioning partner runs. It works like a coach's plan (see
 Session plans), with a <strong>Run by</strong> field for whoever ran the session. The plan
-shows that an admin added it. Admins can open every plan, from the
+shows that an admin added it. Admins can open every plan, from <strong>Plans</strong> in the
 <a href="#reports">Session plans report</a>, and <strong>Delete this plan</strong> removes a plan and its photos and files
 for everyone, for example one added by mistake. It can't be undone.</p>
 </div></details><details class="topic" id="reports"><summary>Reports</summary><div><p><strong>Reports</strong>, in the Club tab's <strong>Reports and registers</strong> area, has governance and compliance reports. Committee members with a
 current check, a check application in force or a volunteer exemption read the Working With
 Children Checks, Medical details checks, Integrity training, Attendance and Award results reports
 too, from <strong>Reports</strong> in their <strong>Club</strong> tab, read only (see Reports for the
-committee). Each one shows on screen with its totals, and <strong>Export PDF</strong> saves the same report as a PDF through the share sheet (on a
-computer it downloads), ready for the committee, an audit or OneDrive. On screen, a row that
-needs attention has a <strong>!</strong> in a circle beside its name. The PDF has the club's
+committee). Each one leads on screen with its totals, and <strong>Export PDF</strong> saves the whole report as a PDF through the share sheet (on a
+computer it downloads), ready for the committee, an audit or OneDrive.</p>
+<p>On screen, the lists don't run on below the totals. <strong>Tap a total</strong> to see the people or records
+behind it: tap <strong>Expired</strong> on the Working With Children Checks report, for example, to see just
+the people whose check has expired. <strong>Back to</strong> (the report) returns to the totals. Lists no total
+covers, such as <strong>Needs attention</strong> or <strong>Screening Unit notices</strong>, are one line each under the
+totals, saying how many they hold and how many need a look; tap one to open it the same way.
+<strong>Tap a person</strong> in a list to open their member page, with their details, checks and roles; an
+injury opens the injury, an attendance session opens that session, a session plan opens the plan
+and a coach's KPIs open their KPIs. A row that needs attention has a <strong>!</strong> in a circle beside its
+name. Only admins open member pages: committee members reading a report see the same lists, read
+only. The PDF still holds every table, in full. The PDF has the club's
 name, the date it was made and page numbers, and anything that needs attention is in red.</p>
 <ul>
 <li><strong>Working With Children Checks</strong>: printed across the page, with the WWC Registration Officer
@@ -2267,7 +2384,7 @@ everyone ever stood down, newest first, with the
   red. <strong>Every plan</strong> lists each plan by day with its squad or team, session, who added it and
   their position (head coach, assistant coach, coach or admin), who ran it, whether it holds writing or
   files (empty plans in red), and when it was added and last changed. The plans themselves aren't
-  in the report: tap one under <strong>Open a plan</strong> to read it. Plans aren't matched against the calendar.</li>
+  in the report: tap <strong>Plans</strong>, then a plan, to read it. Plans aren't matched against the calendar.</li>
 <li><strong>Season KPIs</strong> (when Season KPIs are on): pick the season. Each squad and team lists its coaches
   and managers with each KPI or OKR, who set it, where each measure is up to against its target, the
   result and each review (written, confirmed or overdue). Anyone with no KPIs, or a review overdue,
@@ -2280,7 +2397,7 @@ everyone ever stood down, newest first, with the
 </ul>
 <p>The PDFs hold members' personal details, such as dates of birth, check numbers and email
 addresses, so keep them somewhere only the committee can reach.</p>
-<div class="shots"><figure class="shot"><a href="img/reports.webp"><img loading="lazy" decoding="async" src="img/reports.webp" width="780" height="1400" alt="Reports"></a><figcaption>Reports</figcaption></figure><figure class="shot"><a href="img/report-wwcc.webp"><img loading="lazy" decoding="async" src="img/report-wwcc.webp" width="780" height="1300" alt="Working With Children Checks report"></a><figcaption>Working With Children Checks report</figcaption></figure><figure class="shot wide"><a href="img/report-pdf.webp"><img loading="lazy" decoding="async" src="img/report-pdf.webp" width="1280" height="906" alt="The Working With Children Checks report saved as a PDF"></a><figcaption>The Working With Children Checks report saved as a PDF</figcaption></figure><figure class="shot"><a href="img/report-under-18s.webp"><img loading="lazy" decoding="async" src="img/report-under-18s.webp" width="780" height="1400" alt="Under 18s and their guardians report"></a><figcaption>Under 18s and their guardians report</figcaption></figure><figure class="shot"><a href="img/report-medical.webp"><img loading="lazy" decoding="async" src="img/report-medical.webp" width="780" height="1400" alt="The Medical details checks report"></a><figcaption>The Medical details checks report</figcaption></figure><figure class="shot"><a href="img/report-medical-squad.webp"><img loading="lazy" decoding="async" src="img/report-medical-squad.webp" width="780" height="1216" alt="The Medical details checks report for the 17 &amp; Under Squad"></a><figcaption>The Medical details checks report for the 17 &amp; Under Squad</figcaption></figure><figure class="shot"><a href="img/report-attendance.webp"><img loading="lazy" decoding="async" src="img/report-attendance.webp" width="780" height="1400" alt="Attendance report for the 17 &amp; Under Squad over the last 4 weeks"></a><figcaption>Attendance report for the 17 &amp; Under Squad over the last 4 weeks</figcaption></figure><figure class="shot"><a href="img/report-attendance-absences.webp"><img loading="lazy" decoding="async" src="img/report-attendance-absences.webp" width="780" height="1400" alt="Reported absences by reason in the Attendance report"></a><figcaption>Reported absences by reason in the Attendance report</figcaption></figure><figure class="shot"><a href="img/report-award-results.webp"><img loading="lazy" decoding="async" src="img/report-award-results.webp" width="780" height="1400" alt="Full results of a closed match award"></a><figcaption>Full results of a closed match award</figcaption></figure><figure class="shot"><a href="img/report-session-plans.webp"><img loading="lazy" decoding="async" src="img/report-session-plans.webp" width="780" height="1400" alt="The Session plans report"></a><figcaption>The Session plans report</figcaption></figure><figure class="shot"><a href="img/report-kpis.webp"><img loading="lazy" decoding="async" src="img/report-kpis.webp" width="780" height="1400" alt="The Season KPIs report"></a><figcaption>The Season KPIs report</figcaption></figure></div></div></details><details class="topic" id="club-settings"><summary>Club settings</summary><div><p>The club's settings are on four pages in <strong>Club &gt; Club setup</strong>. Club brand and Record keeping
+<div class="shots"><figure class="shot"><a href="img/reports.webp"><img loading="lazy" decoding="async" src="img/reports.webp" width="780" height="1400" alt="Reports"></a><figcaption>Reports</figcaption></figure><figure class="shot"><a href="img/report-wwcc.webp"><img loading="lazy" decoding="async" src="img/report-wwcc.webp" width="780" height="1400" alt="Working With Children Checks report: the totals, each one tappable, and one line for each other list"></a><figcaption>Working With Children Checks report: the totals, each one tappable, and one line for each other list</figcaption></figure><figure class="shot"><a href="img/report-wwcc-expired.webp"><img loading="lazy" decoding="async" src="img/report-wwcc-expired.webp" width="780" height="1400" alt="The people behind the Expired total, each opening their member page"></a><figcaption>The people behind the Expired total, each opening their member page</figcaption></figure><figure class="shot wide"><a href="img/report-pdf.webp"><img loading="lazy" decoding="async" src="img/report-pdf.webp" width="1280" height="906" alt="The Working With Children Checks report saved as a PDF"></a><figcaption>The Working With Children Checks report saved as a PDF</figcaption></figure><figure class="shot"><a href="img/report-under-18s.webp"><img loading="lazy" decoding="async" src="img/report-under-18s.webp" width="780" height="1400" alt="Under 18s and their guardians report"></a><figcaption>Under 18s and their guardians report</figcaption></figure><figure class="shot"><a href="img/report-medical.webp"><img loading="lazy" decoding="async" src="img/report-medical.webp" width="780" height="1400" alt="The Medical details checks report"></a><figcaption>The Medical details checks report</figcaption></figure><figure class="shot"><a href="img/report-medical-squad.webp"><img loading="lazy" decoding="async" src="img/report-medical-squad.webp" width="780" height="1400" alt="The Medical details checks report for the 17 &amp; Under Squad"></a><figcaption>The Medical details checks report for the 17 &amp; Under Squad</figcaption></figure><figure class="shot"><a href="img/report-attendance.webp"><img loading="lazy" decoding="async" src="img/report-attendance.webp" width="780" height="1400" alt="Attendance report for the 17 &amp; Under Squad over the last 4 weeks"></a><figcaption>Attendance report for the 17 &amp; Under Squad over the last 4 weeks</figcaption></figure><figure class="shot"><a href="img/report-attendance-absences.webp"><img loading="lazy" decoding="async" src="img/report-attendance-absences.webp" width="780" height="1400" alt="Reported absences by reason in the Attendance report"></a><figcaption>Reported absences by reason in the Attendance report</figcaption></figure><figure class="shot"><a href="img/report-award-results.webp"><img loading="lazy" decoding="async" src="img/report-award-results.webp" width="780" height="1400" alt="Full results of a closed match award"></a><figcaption>Full results of a closed match award</figcaption></figure><figure class="shot"><a href="img/report-session-plans.webp"><img loading="lazy" decoding="async" src="img/report-session-plans.webp" width="780" height="1400" alt="The Session plans report"></a><figcaption>The Session plans report</figcaption></figure><figure class="shot"><a href="img/report-kpis.webp"><img loading="lazy" decoding="async" src="img/report-kpis.webp" width="780" height="1400" alt="The Season KPIs report"></a><figcaption>The Season KPIs report</figcaption></figure></div></div></details><details class="topic" id="club-settings"><summary>Club settings</summary><div><p>The club's settings are on four pages in <strong>Club &gt; Club setup</strong>. Club brand and Record keeping
 each have their own <strong>Save</strong>; Club features and Club options save each change as soon as you make
 it, and the line at the top of the page says <strong>Saving…</strong> and then <strong>Saved</strong>:</p>
 <ul>
@@ -2288,7 +2405,7 @@ it, and the line at the top of the page says <strong>Saving…</strong> and then
 <li><a href="#club-features">Club features</a>: which features are on, who sees each one, and the training
   load flags.</li>
 <li><a href="#club-options">Club options</a>: whether members join a squad first, whether physios get club
-  messages, and the club's time zone.</li>
+  messages, who gets wellbeing flags, and the club's time zone.</li>
 <li><a href="#record-keeping">Record keeping</a>: how long the club keeps records, and removing old ones.</li>
 </ul>
 <p>Saving one page leaves the others exactly as they were. Members see the changes the next time
@@ -2402,6 +2519,14 @@ the club refuses a change, the line says why and the switch goes back to how it 
   the teams. Squads the club already has stay until that season ends, and nobody is moved.</li>
 <li><strong>Physios get club messages</strong>: when on, messages sent to everyone in the club also go to
   physios. Physios always get messages sent to the Physio role. It starts off.</li>
+<li><strong>Wellbeing flags</strong> (shown while Daily check-ins are on): who gets athletes' wellbeing flags
+  and the to-do for anyone flagged on 3 days in 7, besides their coaches. <strong>Adults' flags go to</strong>
+  <strong>Their physios</strong> (the physios in their squads and teams, and the Head Physio; the starting
+  choice), the <strong>Child Safety Officer</strong>, or <strong>Both</strong>. An adult no physio looks after goes to the
+  Child Safety Officer, so nobody's flags go unseen. Under 18s' flags always go to the Child Safety
+  Officer; tick <strong>Include under 18s</strong> to send them to whoever gets adults' flags as well, so both
+  get them. It starts off, and does nothing while adults' flags go to the Child Safety Officer. See
+  <a href="#wellbeing-flags">Wellbeing flags</a>.</li>
 <li><strong>Admins can also be athletes</strong>: off unless the club turns it on, and then nobody can be both an
   admin and an athlete. On, another admin can give an admin the Athlete role, or an adult athlete
   the Admin role; an athlete under 18 still can't be an admin. An admin who plays can read every
@@ -2419,7 +2544,7 @@ the club refuses a change, the line says why and the switch goes back to how it 
 <p>Each setting saves the moment you change it: there's no Save button. The line at the top of the
 page says <strong>Saving…</strong> and then <strong>Saved</strong>. If the app can't save a change (no signal, say, or
 <strong>Admins can also be athletes</strong> while someone is both), it puts the setting back and says why.</p>
-<div class="shots"><figure class="shot"><a href="img/club-settings-squads.webp"><img loading="lazy" decoding="async" src="img/club-settings-squads.webp" width="780" height="1100" alt="Club options: switching squads off"></a><figcaption>Club options: switching squads off</figcaption></figure><figure class="shot"><a href="img/club-settings-physios.webp"><img loading="lazy" decoding="async" src="img/club-settings-physios.webp" width="780" height="1100" alt="Club options: physios get club messages"></a><figcaption>Club options: physios get club messages</figcaption></figure><figure class="shot wide"><a href="img/club-settings-admin-athletes.webp"><img loading="lazy" decoding="async" src="img/club-settings-admin-athletes.webp" width="780" height="500" alt="Club options: Admins can also be athletes, off, with what it allows"></a><figcaption>Club options: Admins can also be athletes, off, with what it allows</figcaption></figure><figure class="shot"><a href="img/club-settings-time-zone.webp"><img loading="lazy" decoding="async" src="img/club-settings-time-zone.webp" width="780" height="870" alt="Club options: choosing the club's time zone"></a><figcaption>Club options: choosing the club's time zone</figcaption></figure></div></div></details><details class="topic" id="policy-and-conflict-registers"><summary>Policy and conflict registers</summary><div><p>Turned on in <a href="#club-features">Club features</a>, <strong>Registers</strong> in the <strong>Club</strong> tab holds two
+<div class="shots"><figure class="shot"><a href="img/club-settings-squads.webp"><img loading="lazy" decoding="async" src="img/club-settings-squads.webp" width="780" height="1100" alt="Club options: switching squads off"></a><figcaption>Club options: switching squads off</figcaption></figure><figure class="shot"><a href="img/club-settings-physios.webp"><img loading="lazy" decoding="async" src="img/club-settings-physios.webp" width="780" height="1100" alt="Club options: physios get club messages"></a><figcaption>Club options: physios get club messages</figcaption></figure><figure class="shot wide"><a href="img/club-settings-admin-athletes.webp"><img loading="lazy" decoding="async" src="img/club-settings-admin-athletes.webp" width="780" height="500" alt="Club options: Admins can also be athletes, off, with what it allows"></a><figcaption>Club options: Admins can also be athletes, off, with what it allows</figcaption></figure><figure class="shot"><a href="img/club-settings-wellbeing-flags.webp"><img loading="lazy" decoding="async" src="img/club-settings-wellbeing-flags.webp" width="780" height="1140" alt="Club options: Wellbeing flags, adults' flags to their physios and Include under 18s ticked"></a><figcaption>Club options: Wellbeing flags, adults' flags to their physios and Include under 18s ticked</figcaption></figure><figure class="shot"><a href="img/club-settings-time-zone.webp"><img loading="lazy" decoding="async" src="img/club-settings-time-zone.webp" width="780" height="870" alt="Club options: choosing the club's time zone"></a><figcaption>Club options: choosing the club's time zone</figcaption></figure></div></div></details><details class="topic" id="policy-and-conflict-registers"><summary>Policy and conflict registers</summary><div><p>Turned on in <a href="#club-features">Club features</a>, <strong>Registers</strong> in the <strong>Club</strong> tab holds two
 governance registers for the committee, the board and an audit. Admins change both; the committee
 reads them.</p>
 <div class="beside"><figure class="shot"><a href="img/registers-policy.webp"><img loading="lazy" decoding="async" src="img/registers-policy.webp" width="417" height="1400" alt="Adding a policy to the register"></a><figcaption>Adding a policy to the register</figcaption></figure></div><p><strong>Policies.</strong> Tap <strong>Add a policy</strong> and give its name (such as Child Safeguarding Policy), its
@@ -2776,7 +2901,8 @@ seen by</strong>), save the moment you change them, with <strong>Saving…</stro
 can't be saved, it goes back and the screen says why.
 The Child Safety Officer is also the club's welfare contact for athletes. Athletes
 who'd like to talk to someone are pointed to the check-in's <strong>Something worrying you? Tell the club safely</strong>,
-which reaches them as a concern, and they see every athlete's wellbeing flags. The app has no
+which reaches them as a concern, and they see under 18s' wellbeing flags, and adults' when the club
+chooses (see <a href="#wellbeing-flags">Wellbeing flags</a>). The app has no
 separate Wellbeing Officer; choose a Child Safety Officer who can take on that role.
 If a contact's check lapses or they're stood down, they stop being shown and stop seeing concerns
 until the check is recorded again or the stand-down is lifted. They stay named on this screen,
@@ -3011,8 +3137,9 @@ them. Everyone reached sees <strong>Escalated to you</strong> on the to-do and k
 is recorded. The lead post is still chased too. With no chain set, an Urgent concern goes to the
 admins after 7 days.</p>
 <ul>
-<li>A concern never goes to anyone named in it under <strong>Who it's about</strong>. A step whose people are all
-  named in the concern, or can't act (no current check, or stood down), is passed over straight
+<li>A concern never goes to anyone named in it under <strong>Who it's about</strong>, nor to the parents and
+  guardians of anyone named or of whoever raised it. A step whose people are all named in the
+  concern, a parent of someone it names or of who raised it, or can't act (no current check, or stood down), is passed over straight
   away and the next step is reached; the concern notes <strong>Passed over</strong> with the reason.</li>
 <li>A chain can't loop: it can't come back to its own post, name a post or person twice (A to B, B
   to C, C to B), or have anything after Admins. One post can back up the other, such as the Child
@@ -3080,12 +3207,42 @@ followed up</strong>. The to-do goes for everyone once one of you has followed i
 when is kept. A block that's a worry about a child becomes a concern: raise one.</p>
 </div></details><details class="topic" id="wellbeing-flags"><summary>Wellbeing flags</summary><div><p>A score of 2 or less on any daily check-in question flags the athlete to their coaches. Once a
 squad's selections are done, athletes who weren't selected drop out of every coach's check-ins, so
-the club's <strong>Child Safety Officer</strong> also sees every athlete's flags, selected or not. Only the Child
-Safety Officer does: not the Complaints Manager, and not admins unless one of them is the Child
-Safety Officer.</p>
-<div class="beside"><figure class="shot"><a href="img/wellbeing-flags.webp"><img loading="lazy" decoding="async" src="img/wellbeing-flags.webp" width="780" height="1400" alt="Wellbeing flags: each athlete's flagged days and lowest scores"></a><figcaption>Wellbeing flags: each athlete's flagged days and lowest scores</figcaption></figure></div><p><strong>Concerns &gt; Wellbeing flags</strong> lists the last 14 days, one card per athlete, with the day and the
+someone else sees every athlete's flags too, selected or not. Admins choose who in
+<a href="#club-options">Club options</a>:</p>
+<div class="table cols2"><table>
+<thead>
+<tr>
+<th>Athlete</th>
+<th>Who gets their flags, besides their coaches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Athlete">Under 18</td>
+<td data-label="Who gets their flags, besides their coaches">Always the <strong>Child Safety Officer</strong>. With <strong>Include under 18s</strong> ticked, also whoever gets adults' flags.</td>
+</tr>
+<tr>
+<td data-label="Athlete">18 or over</td>
+<td data-label="Who gets their flags, besides their coaches"><strong>Their physios</strong> (the starting choice), the <strong>Child Safety Officer</strong>, or <strong>Both</strong>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>"Their physios" are the physios in the athlete's squads and teams, and the <strong>Head Physio</strong>, who
+looks after everyone. When an athlete's flags should go to physios but no physio who can act looks
+after them (none in their squads or teams and no Head Physio, or the physio is stood down or their
+check has lapsed), they go to the Child Safety Officer instead.</p>
+<p><strong>A parent never gets their own child's flags</strong>, whatever post they hold. When an athlete's flags
+should go to the Child Safety Officer and every Child Safety Officer is that athlete's parent or
+guardian, they go to the <strong>Complaints Manager</strong>; if they're a parent too, or nobody holds that
+post, to the admins with a current check who aren't the athlete's parent. A physio who is the
+athlete's parent doesn't count as looking after them. Nobody else sees flags: not other physios,
+and not the Complaints Manager or admins unless they're standing in like this, or one of them is
+the Child Safety Officer or acting in the post.</p>
+<div class="beside"><figure class="shot"><a href="img/wellbeing-flags.webp"><img loading="lazy" decoding="async" src="img/wellbeing-flags.webp" width="780" height="1400" alt="Wellbeing flags: each athlete's flagged days and lowest scores"></a><figcaption>Wellbeing flags: each athlete's flagged days and lowest scores</figcaption></figure></div><p>The Child Safety Officer opens <strong>Concerns &gt; Wellbeing flags</strong>; a physio opens <strong>Wellbeing flags</strong>
+at the top of <strong>Injuries</strong>. It lists the last 14 days, one card per athlete, with the day and the
 lowest score of each flagged check-in. The four answers and the athlete's note are never shown.
-Anyone flagged on 3 days in the last 7 is listed first, and the Safeguarding panel on Today says
+Anyone flagged on 3 days in the last 7 is listed first, and the Safeguarding panel on Today (and a
+to-do notification) says
 <strong>Look at N athletes flagged 3 times this week</strong> until the run of low scores stops. An athlete under 18 shows
 only once a parent or guardian has given consent for check-ins, the same consent their coaches
 need, and each time you open the page it's recorded in that child's record views. If you're
@@ -3285,7 +3442,7 @@ card, is why their role is paused.</p>
 </tr>
 <tr>
 <td data-label="Information">Concerns</td>
-<td data-label="Who can see it">The Child Safety Officers, the Complaints Managers and admins, never anyone a concern is about when they were named from the list (a concern can name up to 10 people, and none of them sees it) (a concern that only describes someone in words is not hidden from anyone who handles concerns). Whoever raised it sees its status. A hidden name is never shown to them. The traffic-light counts on the Concerns card follow the same rule: counts only, and never a concern about the person looking. Someone a concern was <a href="#concern-clocks-and-escalation">escalated</a> to by name sees that concern only, while it's open, and each look is kept with it. Escalation never reaches anyone the concern is about.</td>
+<td data-label="Who can see it">The Child Safety Officers, the Complaints Managers and admins, never anyone a concern is about when they were named from the list (a concern can name up to 10 people, and none of them sees it), nor the parents and guardians of anyone it names or of whoever raised it, even if they hold a post or are an admin (a concern that only describes someone in words is not hidden from anyone who handles concerns). Whoever raised it sees its status. A hidden name is never shown to them. The traffic-light counts on the Concerns card follow the same rule: counts only, and never a concern about the person looking. Someone a concern was <a href="#concern-clocks-and-escalation">escalated</a> to by name sees that concern only, while it's open, and each look is kept with it. Escalation never reaches anyone the concern is about, or their parents.</td>
 </tr>
 <tr>
 <td data-label="Information">Escalation chains and concern times</td>
@@ -3293,7 +3450,7 @@ card, is why their role is paused.</p>
 </tr>
 <tr>
 <td data-label="Information">Requests to read a member's messages, and who read what</td>
-<td data-label="Who can see it">The person who asked, admins and the Child Safety Officers and Complaints Managers (including admins <a href="#acting-in-an-empty-post">acting in an empty post</a>, whose requests say "(acting)"), never the member whose messages were asked for or anyone the concern is about. Approval opens the messages to the person who asked only, for 24 hours. Every list and message opened is logged with the request, apart from the record views parents read. Never removed.</td>
+<td data-label="Who can see it">The person who asked, admins and the Child Safety Officers and Complaints Managers (including admins <a href="#acting-in-an-empty-post">acting in an empty post</a>, whose requests say "(acting)"), never the member whose messages were asked for, their parents and guardians, or anyone the concern is about or their parents. Approval opens the messages to the person who asked only, for 24 hours. Every list and message opened is logged with the request, apart from the record views parents read. Never removed.</td>
 </tr>
 <tr>
 <td data-label="Information">A child's parents and guardians on a concern</td>
@@ -3313,7 +3470,7 @@ card, is why their role is paused.</p>
 </tr>
 <tr>
 <td data-label="Information">Chat group posts</td>
-<td data-label="Who can see it">The people in the group when it was posted, and the parents and guardians of anyone under 18 in it (a copy naming the child). Admins don't read groups they aren't in; they see an admin's group's members and post count. Someone who joins later doesn't see earlier posts; someone who leaves keeps theirs, read only. A post a coach hid stays only with its author, the group's coaches and the author's parents, greyed out with who hid it; its text is kept like any message, for an approved message access request or a concern. Who is in a group: adults in it; under 18s don't see the list.</td>
+<td data-label="Who can see it">The people in the group when it was posted, and the parents and guardians of anyone under 18 in it (a copy naming the child, or, in a whole squad or team group that includes them, the group itself). While an admin has a whole squad or team group turned off, nobody sees it; its posts are kept. Admins don't read groups they aren't in; they see an admin's group's members and post count. Someone who joins later doesn't see earlier posts; someone who leaves keeps theirs, read only. A post a coach hid stays only with its author, the group's coaches and the author's parents, greyed out with who hid it; its text is kept like any message, for an approved message access request or a concern. Who is in a group: adults in it; under 18s don't see the list.</td>
 </tr>
 <tr>
 <td data-label="Information">Reactions in chat groups</td>
@@ -3357,11 +3514,11 @@ card, is why their role is paused.</p>
 </tr>
 <tr>
 <td data-label="Information">Wellbeing flags</td>
-<td data-label="Who can see it">Only the Child Safety Officer (or, while nobody named can act, admins <a href="#acting-in-an-empty-post">acting in the post</a>): for every athlete, selected or not, the day and lowest score of each check-in scoring 2 or less in the last 14 days, never the answers or notes. Under 18s only once a parent or guardian consents to check-ins.</td>
+<td data-label="Who can see it">Under 18s' always go to the Child Safety Officer (or, while nobody named can act, admins <a href="#acting-in-an-empty-post">acting in the post</a>), and to their physios too if the club ticks <strong>Include under 18s</strong>. Adults' go to their physios unless the club chooses the Child Safety Officer or both, and to the Child Safety Officer when no physio looks after them. Never to the athlete's own parents or guardians: when every Child Safety Officer is the athlete's parent, the Complaints Manager, then admins with a check, get them instead. Every athlete, selected or not: the day and lowest score of each check-in scoring 2 or less in the last 14 days, never the answers or notes. Under 18s only once a parent or guardian consents to check-ins.</td>
 </tr>
 <tr>
 <td data-label="Information">Injuries and documents</td>
-<td data-label="Who can see it">For an athlete under 18 whose parents haven't given consent for injuries: only the athlete, their guardians and admins. Otherwise the athlete, their guardians, their coaches, the physios who look after them (the Head Physio and physios in their squad or team), the committee (or only the committee members the club chose under <strong>Injuries are seen by</strong>) and admins. For an athlete under 18, only committee members with a current Working With Children Check or a parent volunteer exemption, and admins unless their own check has been missing or expired for over 30 days. Managers don't see injuries, including ones they log. A coach, manager or physio who logs an injury sees it only as their role already allows. Whoever takes attendance (coaches, managers, the committee and admins) sees only that an athlete is <strong>Injured</strong> and their expected return date, whatever the consent. In the <strong>Team</strong> tab, a squad or team's coaches and physios see <strong>Injured</strong> or a clearance status beside the names of athletes whose injuries they can already see; nobody else sees a status beside a name. While a clearance waits for the committee, any committee member or admin who could accept it can share its documents; everyone else views them in the app.</td>
+<td data-label="Who can see it">Includes a physio's confirmation, assessment and prognosis, and whether the athlete has seen a physio (with the name and practice of anyone outside the club). For an athlete under 18 whose parents haven't given consent for injuries: only the athlete, their guardians and admins. Otherwise the athlete, their guardians, their coaches, the physios who look after them (the Head Physio and physios in their squad or team), the committee (or only the committee members the club chose under <strong>Injuries are seen by</strong>) and admins. For an athlete under 18, only committee members with a current Working With Children Check or a parent volunteer exemption, and admins unless their own check has been missing or expired for over 30 days. Managers don't see injuries, including ones they log. A coach, manager or physio who logs an injury sees it only as their role already allows. Whoever takes attendance (coaches, managers, the committee and admins) sees only that an athlete is <strong>Injured</strong> and their expected return date, whatever the consent. In the <strong>Team</strong> tab, a squad or team's coaches and physios see <strong>Injured</strong> or a clearance status beside the names of athletes whose injuries they can already see; nobody else sees a status beside a name. While a clearance waits for the committee, any committee member or admin who could accept it can share its documents; everyone else views them in the app.</td>
 </tr>
 <tr>
 <td data-label="Information">Medical and emergency details</td>
@@ -3537,7 +3694,9 @@ have before they're approved, on the check-in screen, and on any injury or messa
 safeguarding contacts and the helplines are listed under <strong>Safety</strong> in the Me tab too, without
 opening the form. It goes to the
 club's Child Safety Officers, Complaints Managers and admins, never to anyone it's about when
-they were named from the list (a concern can name up to 10 people). A reported message is copied into the concern by the club's
+they were named from the list (a concern can name up to 10 people), and never to their parents
+or guardians, or to the parents of the young person who raised it, even when a parent is the
+Child Safety Officer or an admin. The club's other contacts handle it. A reported message is copied into the concern by the club's
 database, from the message itself, so it can't be altered on the way and survives the message
 being removed later. Those handling a concern can name anyone in the club as who it's about,
 children included, while the form members use to raise one lists only adults with club roles. Police
@@ -3595,7 +3754,7 @@ are Google and Apple sign-in, so both stores are told the app is for people aged
 own (see <a href="#children-who-dont-use-the-app">Children who don't use the app</a>).</p></div></details><details class="topic" id="children-who-dont-use-the-app"><summary>Children who don&#x27;t use the app</summary><div><p>A child under 18 with no phone, or who won't use the app, can be added by an admin with no sign-in
 of their own, so their parent can give consent, report absences and injuries, and answer surveys
 for them. Every protection for children still applies, and:</p>
-<ul>
+<div class="beside"><figure class="shot"><a href="img/no-app-child-account.webp"><img loading="lazy" decoding="async" src="img/no-app-child-account.webp" width="780" height="1400" alt="Your children, with Whose code is it? and the child's new account picked"></a><figcaption>Your children, with Whose code is it? and the child's new account picked</figcaption></figure></div><ul>
 <li><strong>Only an admin adds one, only for a verified parent.</strong> A parent asks; an admin verifies the
   parent and checks the child's details against PlayHQ before adding the child. The child is linked
   to that parent in the same step, so they're never without a verified parent. Nobody claims a
@@ -3614,6 +3773,16 @@ for them. Every protection for children still applies, and:</p>
   for them until an admin links another verified parent from the child's page in Members: there's
   no app to lock and no link code. A parent deleting their account is warned about this first,
   naming the child.</li>
+<li><strong>When they get their own account,</strong> usually once they're 13 and have a phone, they join the
+  club in the app as usual, with the same date of birth, and see a link code. Their parent enters
+  that code in <strong>Your children</strong> and picks <strong>Sam's new account</strong> under <strong>Whose code is it?</strong>. The
+  new sign-in moves onto the child's record at once: their squads, teams, records and parents stay
+  as they were, they sign in again, and admins, the parents and the child are told in Messages. A
+  date of birth that doesn't match is refused; an admin can check it. From then the parent reads
+  their child's groups rather than posting for them.</li>
+</ul>
+
+<ul>
 <li><strong>At 18</strong> their parents' access ends, as for any child, and they join with their own account if
   they want to keep using the app.</li>
 </ul></div></details><details class="topic" id="locked-until-a-parent-or-guardian-is-linked"><summary>Locked until a parent or guardian is linked</summary><div><p>An athlete under 18 can't use the app until a verified parent or guardian is linked to them. The
@@ -3697,6 +3866,12 @@ to-do list, only on the other admins'.</p>
 <li><strong>Physios write their own updates.</strong> A physio who looks after the athlete adds updates directly,
   labelled with their role, so the record is the physio's own words. Only the athlete or a parent
   or guardian asks for clearance.</li>
+<li><strong>A physio confirms each injury.</strong> The athlete's physio at the club confirms a new injury from
+  their own assessment, with optional notes and when they expect the athlete back, and the injury
+  shows who and when. For an under 18 this
+  waits, like every other look at the injury, for a parent's consent for injuries. Whether the
+  athlete has seen a physio, and the name and practice of anyone outside the club, are kept with
+  the injury, seen by the same people and removed with it.</li>
 <li><strong>A concussion pathway.</strong> A suspected concussion follows
   Netball Australia's concussion policy: if in doubt, sit them
   out; no clearance can be asked for until 21 days after the injury (12 for an elite program, if the
@@ -3740,7 +3915,9 @@ to-do list, only on the other admins'.</p>
 <li><strong>You see what your child sees.</strong> You get a copy of every message sent to your child, and of every
   message your child sends as a captain, and each copy names the child it's for. If the club uses
   chat groups, you also get a copy of every post in your child's groups, your child's own posts
-  included. Your child's groups stay hidden from them until a verified parent or guardian is
+  included. If an admin turns on a group for your child's whole squad or team, you're in it and
+  read it there instead (unless the admin leaves parents out); you post in it only for a child of
+  yours under 18 with no account of their own, while a coach is in it. Your child's groups stay hidden from them until a verified parent or guardian is
   linked, and when you're linked you get a copy of every group post they were sent or wrote
   before then. If the club lets children react to posts (it's off unless an admin chooses it),
   you see your child's reaction when you open your copy. You can read their daily check-ins and notes, their game
@@ -3791,7 +3968,9 @@ to-do list, only on the other admins'.</p>
   can withdraw it at any time, even while the feature is off.</li>
 <li><strong>Nothing is shared without your consent.</strong> Your child's check-ins and injuries are seen by
   their coaches, physios and the committee members cleared to work with children only after you consent in the app (see Giving
-  consent), and until then none of them can endorse, accept or send back your
+  consent). Low check-in scores (the day and lowest score, never the answers or
+  note) also go to the club's Child Safety Officer, and to your child's physios if the club ticks
+  <strong>Include under 18s</strong>, and until then none of them can endorse, accept or send back your
   child's clearance. The one exception is the attendance register: whoever takes
   attendance sees that your child is injured and when they're expected back, and nothing else, so
   they know to expect your child at training to support the team. You can withdraw it at any time, and every change is kept.</li>
@@ -3891,8 +4070,8 @@ to-do list, only on the other admins'.</p>
   once a year.</li>
 </ul></div></details><details class="topic" id="for-coaches-managers-physios-and-volunteers"><summary>For coaches, managers, physios and volunteers</summary><div><ul>
 <li><strong>Chat groups with children are yours to lead.</strong> An under 18 can post in your squad's or team's
-  groups only while you (or another of its coaches) are in the group, and their parents or
-  guardians get a copy of every post. Keep it about the team, and swipe to hide a post that isn't
+  groups, including a whole squad or team group an admin turned on, only while you (or another of
+  its coaches) are in the group, and their parents or guardians see every post. Keep it about the team, and swipe to hide a post that isn't
   right: it goes from everyone but its author, the coaches and the author's parents, and the club
   keeps the text. Raise anything worrying as a concern
   (see <a href="#chat-groups">Chat groups</a>). Reactions stay out of any group with a child in it unless an
@@ -4123,10 +4302,14 @@ assessment.</p>
   even as an average.</li>
 <li><strong>The Child Safety Officer sees repeated low check-ins.</strong> A low score flags an athlete to their
   coaches, but athletes who aren't selected drop out of every coach's check-ins. So the Child
-  Safety Officer sees every athlete's flags, the day and lowest score only, never answers or
-  notes, and gets a to-do when the same athlete is flagged on 3 days in 7. A child's flags show
-  only with the parent's consent for check-ins, which says so, and every look is recorded in the
-  child's record views.</li>
+  Safety Officer always sees every child's flags (except their own child's, which go to the
+  Complaints Manager, or admins, when no other Child Safety Officer can take them), the day and lowest score only, never answers or
+  notes, and gets a to-do when the same child is flagged on 3 days in 7. An admin can't take a
+  child's flags away from the Child Safety Officer; they can only add the physios who look after
+  the child, by ticking <strong>Include under 18s</strong> in Club options. Adults' flags go to their physios
+  unless the club chooses otherwise (see <a href="#wellbeing-flags">Wellbeing flags</a>). A child's flags
+  show only with the parent's consent for check-ins, which says who sees them, and every look,
+  by the Child Safety Officer or a physio, is recorded in the child's record views.</li>
 <li><strong>Training load prompts a conversation, never a decision.</strong> When the club turns on Training load
   flags, coaches get prompts from the sessions athletes log, each linked to the published study it
   rests on: a jump on the last 4 weeks (Gabbett 2016, from adult professional athletes), more
@@ -4233,8 +4416,9 @@ assessment.</p>
   report gives the process as counts and dates, as a PDF.</li>
 <li><strong>Two-deep messaging is enforced by the app</strong>, not just by policy: no direct messages or replies,
   and guardians copied on everything to and from a child. The one place a child writes back is a
-  chat group of their own squad or team, and only while one of its coaches is in it, with every
-  post copied to the child's parents and able to be hidden by the coaches (text kept), so the child is
+  chat group of their own squad or team (its staff groups, or the whole squad or team where an
+  admin turns that on, after a warning), and only while one of its coaches is in it, with every
+  post seen by the child's parents and able to be hidden by the coaches (text kept), so the child is
   never alone with an adult. Reactions to posts (set emoji, no text) are off in any group with a
   child in it unless an admin chooses otherwise; even then a child reacts only where they can post,
   never sees who else reacted, and their parents see their reactions. A child can block anyone whose posts they don't want to see, an adult
@@ -4299,7 +4483,8 @@ assessment.</p>
 <li><strong>Not social media, by design.</strong> The app is a club administration tool: no direct messages or
   replies to messages, feeds, profile pictures, likes or following, and a child's posts never reach
   beyond their own squads and teams. Where a club turns on chat groups, a child writes only in the
-  group of their own squad or team, as set out above. Reactions in chat groups stay inside the group,
+  groups of their own squad or team, as set out above; a whole squad or team group holds only its
+  athletes, staff and their parents. Reactions in chat groups stay inside the group,
   show children counts rather than who reacted, and are off in groups with children unless an admin
   chooses otherwise. That keeps it outside the under-16 social
   media ban, and the rule is written into how the app is built. Whether the Privacy Act binds a club
@@ -4630,7 +4815,7 @@ decided on its own; until then the club keeps doing it the way it does now.</p>
 </section>
 <p><a class="pdf" href="user-guide-admins.pdf">Print version (PDF)</a><br>
 <a class="pdf" href="user-guide-admins.txt">AI-ready version</a> <span class="small">(open as text)</span></p>
-<p class="small">Build 989 · App 1.0.0 · 1 December 2026. Every person shown is made up.</p>
+<p class="small">Build 1060 · App 1.0.0 · 5 December 2026. Every person shown is made up.</p>
 <p class="small"><a href="#top">Back to the top</a> · <a href="https://firstpass-hq.expo.app/support">Support</a> · <a href="https://firstpass-hq.expo.app/privacy">Privacy policy</a></p>
 </footer>
 <script>

@@ -9,6 +9,8 @@ const base = { path: '/', signedOut: true, noClub: true, cachedClub: true, recen
 const Y = Number(process.env.ROW_Y ?? 457);
 export const shots = [
   { name: 'your-clubs', ...base },
+  // The guide's your-clubs.png: Remember my choice turned on.
+  { name: 'your-clubs-remember', ...base, toggle: ['Remember my choice'] },
   { name: 'your-clubs-remove', ...base, drag: [330, Y, 230, Y] },
   { name: 'your-clubs-removed', ...base, drag: [330, Y, 230, Y], tap: [326, Y] },
 ];
