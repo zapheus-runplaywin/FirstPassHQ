@@ -1,6 +1,6 @@
 # FirstPass HQ: user guide for managers
 
-Build 989 · App 1.0.0 · 1 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 1060 · App 1.0.0 · 5 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
@@ -32,26 +32,28 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 989**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 1060**, and so do Find your club, the sign-in screen and the foot of
 the **Me** tab (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 989** is the build of the club's app code. It matches the "build 989" on the guides and
+- **Build 1060** is the build of the club's app code. It matches the "build 1060" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
 ### Find your club
 
-FirstPass HQ is one app for several clubs, and each club keeps its own members and records
-separate from every other club. So the first time it opens, the app asks for your **club code**.
-Bayside Netball Club's is `BAYSIDE`. Type it in, check the club's name that appears, and tap
-**Continue to Bayside Netball Club**. If the club gives you a QR code, scan it with your phone's
-camera instead, or open the club's invite link: either one opens the app with the club already
-picked. The app remembers your club after that. If the app is already set up for a club and you open
-another club's link, it asks **Switch to (that club)?** first; tap **Stay with** your club if you
-didn't expect it. A link for a club the app doesn't know shows **Club not found**.
+FirstPass HQ is one app for several clubs, and each club keeps its own members and records separate
+from every other club. So the first time it opens, the app asks for your **club code**. West Coast
+Bayside's is `BAYSIDE`. Type it in, check the club's name that appears, and tap **Continue to West
+Coast Bayside**. If the club gives you a QR code, scan it with your phone's camera instead, or open
+the club's invite link: either one opens the app with the club already picked. The app remembers
+your club after that and opens straight into it (if you add a second club, it asks which one each
+time it opens, unless you tick **Remember my choice**; see Belonging to more than one club). If the app
+is already set up for a club and you open another club's link, it asks **Switch to (that club)?**
+first; tap **Stay with** your club if you didn't expect it. A link for a club the app doesn't know
+shows **Club not found**.
 
 [Screen: Find your club: the club code screen]
 
@@ -98,13 +100,24 @@ sees what you do in that club. After that, **Switch club** lists **Your clubs**:
 straight back to it. The app stays signed in to each club, so switching doesn't need another
 sign-in.
 
+Once there's more than one club in **Your clubs**, the app opens on **Find your club** each time,
+so you pick which club to go into, with the club you used last at the top. With just one club, it
+goes straight into that club as before. Tapping a notification still opens the club it came from.
+
+If you'd rather not be asked each time, turn on **Remember my choice** under **Your clubs** before
+you tap a club: the app then opens straight into that club. To change clubs after that, tap
+**Switch club** in the **Me** tab, as the note on the screen says. **Switch club** still shows the
+list with **Remember my choice** on; pick another club with it on to remember that one instead, or
+turn it off before you pick to be asked again each time. Removing the remembered club from the list
+turns it off too.
+
 Each club in the list shows its logo beside its name, so you can pick the right one at a glance.
 The logo is the one the club's admin set in **Club brand**, as the app last saw it when you
 were in that club, so it shows even without a connection. A club you haven't signed in to on this
 phone yet, or one with no logo, shows its initials in a circle instead (such as **PP** for the
 Perth Pumpkins).
 
-[Screen: Switch club: your clubs, each with its logo, and another club's code]
+[Screen: Find your club: your clubs, each with its logo, Remember my choice turned on, the note about Switch club in the Me tab, and another club]
 
 To take a club off the list, swipe it to the left and tap **Remove**. (With VoiceOver or
 TalkBack, **Remove** is in the club's actions.) It only changes this phone: the app signs out of
@@ -484,8 +497,8 @@ just use the extra room so there's less scrolling:
   right, and the cards in Team, Family, Club and Me sit three a row.
 - **Lists of cards** sit two or three a row: a squad or team's people and its games, and, on an
   upright tablet, injuries, past attendance sessions and athletes' attendance.
-- **On its side, a list keeps its place and what you tap opens beside it**: a message beside
-  **Messages**, a member's page beside **Members**, an injury beside **Injuries**, a concern beside
+- **On its side, a list keeps its place and what you tap opens beside it**: a message or a chat
+  group beside **Messages**, a member's page beside **Members**, an injury beside **Injuries**, a concern beside
   the concerns register and a session's register beside **Attendance**. See A list with what you
   open beside it, below.
 - **Taking attendance**, the register shows two or three athletes a row, each with Present and
@@ -506,25 +519,28 @@ you tap opens on the right, so you can work down a list without going back and f
 
 | List | What opens beside it |
 | --- | --- |
-| **Messages** (Inbox and Archived) | The message |
+| **Messages** (Inbox and Archived) | The message, or the chat group with its posts and the box to write in |
 | **Members**, and the people a member to-do is about (admins) | The member's page, with its tabs |
 | **Injuries** | The injury, with its history and its buttons |
 | The **concerns register** | The concern |
 | **Attendance**, under **Sessions** | The session's register |
 
-- **Nothing is open until you tap.** The right side says "Choose a message to read it here" (or a
-  member, an injury, a concern or a session). So nothing is marked as read, no record view is
+- **Nothing is open until you tap.** The right side says "Choose a message to read it here" (with
+  chat groups on, "Choose a message or group to read it here"; or a member, an injury, a concern or
+  a session). So nothing is marked as read, no record view is
   noted and nothing shows on a tablet at the court that nobody asked to see.
 - **What opens is the same screen as on a phone**, with the same buttons, shown to the same
   people. Its name is above it, and the card you tapped is marked in the list with the club's
   colour down its edge.
-- **The list keeps up.** Open a message and its dot goes; record a step on a concern, save a
-  register or add an injury update and the list shows it straight away, with the item still open.
-- **Finishing closes it.** Saving a member's page, archiving a message or marking it unread closes
-  the right side and leaves you in the list, ready for the next one. The cross at the top right
-  closes it without doing anything else.
-- **Everything else opens on its own screen**, as on a phone: a chat group, an athlete's attendance
-  record, a new message, a new injury, the concerns report.
+- **The list keeps up.** Open a message and its dot goes, and open a group and its unread count
+  goes; record a step on a concern, save a register or add an injury update and the list shows it
+  straight away, with the item still open.
+- **Finishing closes it.** Saving a member's page, archiving a message or a group, or marking a
+  message unread closes the right side and leaves you in the list, ready for the next one. The
+  cross at the top right closes it without doing anything else.
+- **Everything else opens on its own screen**, as on a phone: a post you tap inside a group (to
+  report it or block its author), an athlete's attendance record, a new message, a new injury, the
+  concerns report.
 
 A member to-do about one person, such as **Add a date of birth for 1 athlete**, opens that person
 beside the list straight away, because that is what you tapped. On an upright tablet or a phone,
@@ -532,6 +548,7 @@ or in a narrow window, the list is the whole screen and each item opens on its o
 
 [Screen: Messages on an iPad on its side: the tabs down the left, the inbox in the middle with the open message marked, and the message on the right with Archive, Mark as unread and Report this message]
 [Screen: Members on an iPad on its side: the list on the left with one member marked, and their page on the right on Overview, with Needs attention and Save changes]
+[Screen: Messages on an iPad on its side: the inbox on the left with a pinned chat group marked, and the group on the right with its posts, About this group and the box to write in]
 
 ### Your own tasks
 
@@ -594,7 +611,7 @@ Titles come from what admins and coaches set, so there's nothing to fill in.
 
 [Screen: Today for a statistician with Child Safety Officer and WWC Registration Officer under their role, and the Safeguarding panel at the top]
 
-[Screen: Your details: preferred name, title and the notification switches]
+[Screen: Your details: the title and the notification switches for to-dos, messages and event changes]
 [Screen: Your details for a coach: the title the app sets from their teams]
 
 ### To-do notifications
@@ -649,6 +666,33 @@ In **Your details**, **Messages** and **Chat group posts** turn each kind off on
 separately from to-dos. **Chat group posts** shows only while your club uses chat groups. Guests
 and temporary helpers get no messages or chat group posts, so they have only **To-do
 notifications**.
+
+### Event change notifications
+
+On an installed app, your phone gets a notification when an upcoming event you can see on the
+Calendar is cancelled, put back on, taken off the calendar, or moves to another day,
+time or place. That covers your squad's and team's events and the calendars kept in the app that
+you're shown. Tap it to open the event, or the Calendar when several changed.
+
+- It waits 15 minutes after the last change, in case more are on the way, then sends one
+  notification for them all, such as "Sample Squad: 4 events changed. From Tue 9 Dec at 6:00 pm:
+  1 cancelled and 3 with a new day, time or place." A run of changes is never held back more than
+  an hour.
+- One event says what happened to it, such as "Sample Squad: training cancelled. Tue 9 Dec at
+  6:00 pm is off." It names the kind of event (training, game, meeting, social event) and never the
+  event's name or note, because notifications can show on a locked phone.
+- An event moved to another squad, team or calendar says where it went, such as "Sample Squad:
+  training moved. Tue 9 Dec at 6:00 pm was moved to 17 & Under." The people of its new home
+  aren't told: it's simply on their calendar.
+- Something cancelled and put straight back on within the 15 minutes sends nothing. Nor does a new
+  name or note, a new event, or a change to one that has already started.
+- You aren't told about your own changes. Admins aren't told about every squad's events just
+  because they can see them, only about the ones they'd see anyway as a member.
+- The same quiet hours apply: nothing between 8 pm and 7 am club time. Changes made then arrive at
+  7 am, leaving out any event that has started by then.
+
+In **Your details**, **Event changes** turns these off on their own. It shows while your club uses
+the Calendar.
 
 ### Messages
 
@@ -714,8 +758,10 @@ answers, and to close a question, just as before. A chat group post isn't archiv
 stays in its group. Screen readers offer **More**, **Archive** and **Move to inbox** from each row's
 actions.
 
-On a tablet on its side, a message opens beside the list and nothing is marked as read until you
-tap it (see Using HQ on a tablet). Chat groups open on their own screen.
+On a tablet on its side, a message or a chat group opens beside the list and nothing is marked as
+read until you tap it (see Using HQ on a tablet). A group beside the list
+is the same as on its own screen: the same posts, the same box to write in for those who may post,
+and the same **About this group**.
 
 **Report this message** on any message raises a concern
 about it, and the concern keeps a copy of the message (see Raising a concern).
@@ -781,6 +827,17 @@ You're put in groups automatically:
 - **Coaches and physios** of each squad and team you coach or look after as its physio, with every
   **Head Physio**. It shows once the squad or team has a physio, or the club has a Head Physio.
 - **All managers**, for everyone managing a current squad or team.
+- **Whole squad** or **Whole team**, such as "20 & Under whole squad", for everyone in a squad or
+  team: its athletes, coaches, managers and physios. These start off; an admin turns them on one
+  squad or team at a time. While one is on, the verified parents and guardians of its athletes
+  under 18 are in it too, reading every post, unless the admin leaves them out (they then get a
+  copy of every post in their inbox instead). Parents and guardians don't post here, with one
+  exception: a parent of a child who has no account of their own (often a younger child with no
+  phone) posts and reacts for them, named as, say, "Pat Smith for Sam", while a coach is in the
+  group. That stops once the child turns 18 or has an account of their own; the parent then reads
+  only, like any other parent. If an admin turns a whole
+  group off, it disappears for everyone and nobody can post; every post is kept, and comes back if
+  it's turned on again.
 
 Admins can set up other groups too, such as a selectors' group or one for a squad's athletes. You
 come and go with your squads and teams: when you join one, you see what's posted from then on, and
@@ -789,9 +846,9 @@ in their groups only while they hold a current check (or an exemption or applica
 stood down, as for their other messages.
 
 **Members under 18** post only in their own squad's or team's automatic groups, such as their
-team's coaches and captains, and only while one of its coaches is in the group. In groups an admin
-set up, they read only. Their parents or guardians get a copy of every post in their groups, their
-own posts included, in their inbox. Under 18s don't see the list of who else is in a group. A
+team's coaches and captains or their whole squad, and only while one of its coaches is in the group. In groups an admin
+set up, they read only, and nobody else posts there either until a coach or admin is in the group. Their parents or guardians see every post in their groups, their
+own posts included: as a copy in their inbox, or in a whole squad or team group itself. Under 18s don't see the list of who else is in a group. A
 member under 18 with no verified parent or guardian linked has their groups hidden, and can't
 post, until one is. Posts still reach them meanwhile, and when a parent or guardian is linked they
 get a copy of every group post the child was sent or wrote, so nothing went unseen.
@@ -918,11 +975,16 @@ has lapsed or that is paused doesn't count, and nor does a post you can't act in
 - **List** shows a week strip and the events after it, grouped by day. Use the arrows to move
   between weeks, and **Load more** at the bottom to see further ahead. The list starts today, or at
   the week you move to.
-- **Month** shows a month grid with that month's events below it. Dots under a day are events,
-  coloured by calendar. Tap a day to see only its events, and tap it again (or **Show all of** the
-  month) to see the whole month. Days from the months either side are greyed out.
+- **Month** shows a month grid with the chosen day's events below it: today to start with, or the
+  1st when you move to another month. Tap any day to see its events instead. Dots under a day are
+  events, coloured by calendar, and a day with nothing on says so. Days from the months either side
+  are greyed out. Use **List** to see events across the weeks.
+- An event over several days, such as a trip, shows on every day it covers, with **Day 2 of 3**
+  and so on beside its time.
 - Switching from **Month** to **List** keeps the month you were looking at: the list starts at the
   1st of that month (or today, for this month).
+- **Today**, beside **List** and **Month**, takes you back to today from wherever you are: this
+  week in **List**, or this month with today chosen in **Month**.
 - You can look back 12 months (to the start of that month) and ahead 12 months. The arrow fades
   out when you reach either end.
 - The chips (**All**, **Club**, and each of your squads and teams and every other calendar
@@ -982,7 +1044,7 @@ events without signing in. If it stops working, the admin has reset it or turned
 [Screen: A cancelled event: the name crossed out and Cancelled by Cam Roberts]
 
 [Screen: Calendar list view]
-[Screen: Calendar month view]
+[Screen: Calendar month view, with the chosen day's events under the grid: day 2 of a three-day trip]
 [Screen: Event details]
 
 #### A session's page
@@ -1693,7 +1755,9 @@ have before they're approved, on the check-in screen, and on any injury or messa
 safeguarding contacts and the helplines are listed under **Safety** in the Me tab too, without
 opening the form. It goes to the
 club's Child Safety Officers, Complaints Managers and admins, never to anyone it's about when
-they were named from the list (a concern can name up to 10 people). A reported message is copied into the concern by the club's
+they were named from the list (a concern can name up to 10 people), and never to their parents
+or guardians, or to the parents of the young person who raised it, even when a parent is the
+Child Safety Officer or an admin. The club's other contacts handle it. A reported message is copied into the concern by the club's
 database, from the message itself, so it can't be altered on the way and survives the message
 being removed later. Those handling a concern can name anyone in the club as who it's about,
 children included, while the form members use to raise one lists only adults with club roles. Police
@@ -1759,6 +1823,16 @@ for them. Every protection for children still applies, and:
   for them until an admin links another verified parent from the child's page in Members: there's
   no app to lock and no link code. A parent deleting their account is warned about this first,
   naming the child.
+- **When they get their own account,** usually once they're 13 and have a phone, they join the
+  club in the app as usual, with the same date of birth, and see a link code. Their parent enters
+  that code in **Your children** and picks **Sam's new account** under **Whose code is it?**. The
+  new sign-in moves onto the child's record at once: their squads, teams, records and parents stay
+  as they were, they sign in again, and admins, the parents and the child are told in Messages. A
+  date of birth that doesn't match is refused; an admin can check it. From then the parent reads
+  their child's groups rather than posting for them.
+
+  [Screen: Your children, with Whose code is it? and the child's new account picked]
+
 - **At 18** their parents' access ends, as for any child, and they join with their own account if
   they want to keep using the app.
 
@@ -1810,6 +1884,12 @@ dates of birth were needed show under **Needs checking** until an admin adds one
 - **Physios write their own updates.** A physio who looks after the athlete adds updates directly,
   labelled with their role, so the record is the physio's own words. Only the athlete or a parent
   or guardian asks for clearance.
+- **A physio confirms each injury.** The athlete's physio at the club confirms a new injury from
+  their own assessment, with optional notes and when they expect the athlete back, and the injury
+  shows who and when. For an under 18 this
+  waits, like every other look at the injury, for a parent's consent for injuries. Whether the
+  athlete has seen a physio, and the name and practice of anyone outside the club, are kept with
+  the injury, seen by the same people and removed with it.
 - **A concussion pathway.** A suspected concussion follows
   Netball Australia's concussion policy: if in doubt, sit them
   out; no clearance can be asked for until 21 days after the injury (12 for an elite program, if the
@@ -1840,8 +1920,8 @@ dates of birth were needed show under **Needs checking** until an admin adds one
 ### For coaches, managers, physios and volunteers
 
 - **Chat groups with children are yours to lead.** An under 18 can post in your squad's or team's
-  groups only while you (or another of its coaches) are in the group, and their parents or
-  guardians get a copy of every post. Keep it about the team, and swipe to hide a post that isn't
+  groups, including a whole squad or team group an admin turned on, only while you (or another of
+  its coaches) are in the group, and their parents or guardians see every post. Keep it about the team, and swipe to hide a post that isn't
   right: it goes from everyone but its author, the coaches and the author's parents, and the club
   keeps the text. Raise anything worrying as a concern
   (see Chat groups). Reactions stay out of any group with a child in it unless an

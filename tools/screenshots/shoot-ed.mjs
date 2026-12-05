@@ -153,6 +153,8 @@ for (const shot of fx.shots) {
     await page.getByLabel(edText(label), { exact: true }).filter({ visible: true }).nth(nth).click();
     await page.waitForTimeout(400);
   }
+  // last: one more round of fills, for fields the then clicks show.
+  await fill(shot.last?.fill);
   // settle: extra wait after the clicks, for data they load.
   if (shot.settle) await page.waitForTimeout(shot.settle);
   // drag: [fromX, fromY, toX, toY] in CSS pixels, pressing the mouse and moving in steps, such as a swipe on a row.

@@ -1,0 +1,32 @@
+approve-without-wwcc MODE=coach
+approve-without-wwcc MODE=committee
+club-code
+club-remove
+club-settings MODE=wellbeing
+date-of-birth MODE=admin
+date-of-birth MODE=request
+firstpass
+hq-calendars MODE=admin
+hq-calendars MODE=coach
+inbox-unified
+inbox-unified MODE=admin
+injuries MODE=admin
+injuries MODE=athlete
+injuries MODE=concussion
+injuries MODE=physio
+join-request-team
+kpis MODE=report
+no-app-child MODE=account
+preferred-name MODE=committee
+reports
+session
+session MODE=athlete
+session MODE=coach
+session MODE=parent
+session-plans MODE=report
+team-chat-groups MODE=admin
+team-events MODE=admin
+team-events MODE=coach
+user-guide MODE=athlete
+user-guide MODE=members
+user-guide MODE=signin

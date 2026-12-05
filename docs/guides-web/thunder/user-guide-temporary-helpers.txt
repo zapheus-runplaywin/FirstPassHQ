@@ -1,6 +1,6 @@
 # West Coast Thunder: user guide for temporary helpers
 
-Build 989 · App 1.0.0 · 1 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 1060 · App 1.0.0 · 5 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
@@ -32,26 +32,28 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 989**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 1060**, and so do Find your club, the sign-in screen and the foot of
 the **Me** tab (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 989** is the build of the club's app code. It matches the "build 989" on the guides and
+- **Build 1060** is the build of the club's app code. It matches the "build 1060" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
 ### Find your club
 
-FirstPass HQ is one app for several clubs, and each club keeps its own members and records
-separate from every other club. So the first time it opens, the app asks for your **club code**.
-West Coast Thunder's is `THUNDER`. Type it in, check the club's name that appears, and tap
-**Continue to West Coast Thunder**. If the club gives you a QR code, scan it with your phone's
-camera instead, or open the club's invite link: either one opens the app with the club already
-picked. The app remembers your club after that. If the app is already set up for a club and you open
-another club's link, it asks **Switch to (that club)?** first; tap **Stay with** your club if you
-didn't expect it. A link for a club the app doesn't know shows **Club not found**.
+FirstPass HQ is one app for several clubs, and each club keeps its own members and records separate
+from every other club. So the first time it opens, the app asks for your **club code**. West Coast
+Thunder's is `THUNDER`. Type it in, check the club's name that appears, and tap **Continue to West
+Coast Thunder**. If the club gives you a QR code, scan it with your phone's camera instead, or open
+the club's invite link: either one opens the app with the club already picked. The app remembers
+your club after that and opens straight into it (if you add a second club, it asks which one each
+time it opens, unless you tick **Remember my choice**; see Belonging to more than one club). If the app
+is already set up for a club and you open another club's link, it asks **Switch to (that club)?**
+first; tap **Stay with** your club if you didn't expect it. A link for a club the app doesn't know
+shows **Club not found**.
 
 [Screen: Find your club: the club code screen]
 
@@ -98,13 +100,24 @@ sees what you do in that club. After that, **Switch club** lists **Your clubs**:
 straight back to it. The app stays signed in to each club, so switching doesn't need another
 sign-in.
 
+Once there's more than one club in **Your clubs**, the app opens on **Find your club** each time,
+so you pick which club to go into, with the club you used last at the top. With just one club, it
+goes straight into that club as before. Tapping a notification still opens the club it came from.
+
+If you'd rather not be asked each time, turn on **Remember my choice** under **Your clubs** before
+you tap a club: the app then opens straight into that club. To change clubs after that, tap
+**Switch club** in the **Me** tab, as the note on the screen says. **Switch club** still shows the
+list with **Remember my choice** on; pick another club with it on to remember that one instead, or
+turn it off before you pick to be asked again each time. Removing the remembered club from the list
+turns it off too.
+
 Each club in the list shows its logo beside its name, so you can pick the right one at a glance.
 The logo is the one the club's admin set in **Club brand**, as the app last saw it when you
 were in that club, so it shows even without a connection. A club you haven't signed in to on this
 phone yet, or one with no logo, shows its initials in a circle instead (such as **PP** for the
 Perth Pumpkins).
 
-[Screen: Switch club: your clubs, each with its logo, and another club's code]
+[Screen: Find your club: your clubs, each with its logo, Remember my choice turned on, the note about Switch club in the Me tab, and another club]
 
 To take a club off the list, swipe it to the left and tap **Remove**. (With VoiceOver or
 TalkBack, **Remove** is in the club's actions.) It only changes this phone: the app signs out of
@@ -311,7 +324,9 @@ have before they're approved, on the check-in screen, and on any injury or messa
 safeguarding contacts and the helplines are listed under **Safety** in the Me tab too, without
 opening the form. It goes to the
 club's Child Safety Officers, Complaints Managers and admins, never to anyone it's about when
-they were named from the list (a concern can name up to 10 people). A reported message is copied into the concern by the club's
+they were named from the list (a concern can name up to 10 people), and never to their parents
+or guardians, or to the parents of the young person who raised it, even when a parent is the
+Child Safety Officer or an admin. The club's other contacts handle it. A reported message is copied into the concern by the club's
 database, from the message itself, so it can't be altered on the way and survives the message
 being removed later. Those handling a concern can name anyone in the club as who it's about,
 children included, while the form members use to raise one lists only adults with club roles. Police
@@ -356,8 +371,8 @@ by a day because a phone is set to another zone or it's late in the evening.
 ### For coaches, managers, physios and volunteers
 
 - **Chat groups with children are yours to lead.** An under 18 can post in your squad's or team's
-  groups only while you (or another of its coaches) are in the group, and their parents or
-  guardians get a copy of every post. Keep it about the team, and swipe to hide a post that isn't
+  groups, including a whole squad or team group an admin turned on, only while you (or another of
+  its coaches) are in the group, and their parents or guardians see every post. Keep it about the team, and swipe to hide a post that isn't
   right: it goes from everyone but its author, the coaches and the author's parents, and the club
   keeps the text. Raise anything worrying as a concern
   (see Chat groups). Reactions stay out of any group with a child in it unless an
