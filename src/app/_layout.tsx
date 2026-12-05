@@ -383,6 +383,10 @@ function RootStack() {
               <Stack.Screen name="admin/chat-groups/index" options={{ title: 'Chat groups' }} />
               <Stack.Protected guard={features.chatGroups}>
                 <Stack.Screen name="admin/chat-groups/edit" options={{ title: 'Chat group' }} />
+                <Stack.Screen
+                  name="admin/chat-groups/teams"
+                  options={{ title: 'Squad and team groups' }}
+                />
               </Stack.Protected>
             </Stack.Protected>
             <Stack.Screen name="admin/reports/under-18s" options={{ title: 'Under 18s' }} />

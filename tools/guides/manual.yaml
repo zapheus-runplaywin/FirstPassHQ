@@ -627,7 +627,7 @@ parts:
     body: 'With chat groups on, your groups sit in your Messages Inbox beside your messages, newest first, each with a group icon, its latest post and its own unread count. Groups at the top of the Inbox shows only them, and Search messages finds one by its name or latest post. Swipe a group left for More (mark read or unread, pin it to the top, mute its notifications) and Archive. A group works like a messaging app: it opens at the newest post, your own posts sit on the right and everyone else''s on the left with their name, each day''s posts sit under the day, and the box to write in stays at the bottom. Type in Write a message and tap Post: everyone in the group sees it.
   
   
-      People are put in groups automatically: the coaches and managers of each squad and team; the coaches and captains of each team; the coaches and physios of each squad and team, with every Head Physio; and all managers. Admins can set up other groups too (see Chat groups for admins). You come and go with your squads and teams: when you join one you see what''s posted from then on, and when you leave you keep what was posted while you were in it, read only.
+      People are put in groups automatically: the coaches and managers of each squad and team; the coaches and captains of each team; the coaches and physios of each squad and team, with every Head Physio; and all managers. Where an admin turns one on, there is also a whole squad or whole team group for everyone in it, its athletes included, with the verified parents of its under 18s reading along unless the admin leaves them out; parents post there only for a child with no account of their own, named as, say, Pat Smith for Sam. Admins can set up other groups too (see Chat groups for admins). You come and go with your squads and teams: when you join one you see what''s posted from then on, and when you leave you keep what was posted while you were in it, read only.
   
   
       Members under 18 post only in their own squad''s or team''s automatic groups, such as their team''s coaches and captains, and only while one of its coaches is in the group. In groups an admin set up, they read only. Their parents or guardians get a copy of every post in their groups, their own posts included, in their inbox. A member under 18 with no verified parent or guardian linked has their groups hidden, and can''t post, until one is; when a parent or guardian is linked they get a copy of every group post the child was sent or wrote, so nothing went unseen.
@@ -648,6 +648,7 @@ parts:
     - Under 18s don't see the list of who else is in a group.
     - 'Posts are messages: they can''t be deleted, they''re kept for the club''s keep period for messages, and the Child Safety Officer or Complaints Manager can read them only under an approved request.'
     - Guests and temporary helpers are never in a group, and nor is anyone stood down.
+    - A whole squad or team group an admin turns off disappears for everyone; its posts are kept and come back if it's turned on again.
     cards:
     - img: chat-groups.png
       title: Groups
@@ -2683,6 +2684,9 @@ parts:
       The screen says how many people that is now. If any of them are under 18, a warning says how many, and Save asks once more (Save with under 18s in it) before setting it up. Who is in a group is worked out each time someone posts, so it follows squad, team and post changes.
   
   
+      Squad and team groups, on the same page, turn on a group for everyone in a squad or team, its athletes included, one at a time; each switch saves as you change it. Turning on a group with members under 18 in it warns first (how many, whether a coach is in it, whether parents are in it) and asks you to tap Turn on with under 18s in it. Turning off a group whose members have unread posts warns first with how many, and asks you to tap Turn off. On a group with under 18s, Parents and guardians in the group (on to start with) puts their verified parents in it, reading every post; switched off, they get copies in their inbox instead.
+  
+  
       Reactions are a switch of their own. On the same page, with Chat groups on, switch on Reactions to let members react to posts with one of seven emoji; it starts off. Under Club reaction, pick one more emoji of the club''s own from a set list, or None; it saves as soon as you tap it. A second switch, Leave out groups with under 18s, starts on: then no group with a member under 18 in it has reactions at all, from anyone. Parents and guardians don''t count as under 18, so a group of coaches and parents still has them. Switch it off and members under 18 can react in their own squad''s or team''s groups while a coach is in them, never in an admin''s groups, see counts but not who reacted, and their parents see their reactions (see Reacting to posts in chat groups).
   
       '
@@ -2691,6 +2695,7 @@ parts:
     - Guests and temporary helpers are never in a group, and nor is anyone stood down.
     - Admins see each group's members and how many posts it has, never the posts, unless they're in it.
     - Close the group keeps every post but stops new ones. Groups are never deleted.
+    - Turning a whole squad or team group off keeps every post, and turning it on again brings them back.
     - Switching Reactions off hides the reactions already made and keeps them, and switching it back on brings them back. Nothing is deleted.
     - Switching Chat groups off hides the groups and stops new posts, and keeps every post. Parents' copies stay in their inbox.
     - 'Reactions and Leave out groups with under 18s can''t be set for pilot teams only: they follow Chat groups.'
@@ -2704,6 +2709,9 @@ parts:
     - img: admin-chat-group-warning.png
       title: Under 18s
       text: Who the group takes in, with the warning that it includes members under 18.
+    - img: admin-team-chat-groups.png
+      title: Squad and team groups
+      text: Each squad and team with its switch, and the warning before turning on a group with members under 18.
     - img: admin-chat-groups-settings.png
       title: Switching chat groups on
       text: The Chat groups switch, who sees it, and Reactions, in Club setup > Chat groups.

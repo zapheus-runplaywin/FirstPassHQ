@@ -79,7 +79,7 @@ How to read it: each box is a table, showing only its key and link columns (ever
 | `chat_group_hidden` | Groups a member has hidden. | Functions only |
 | `chat_group_muted` | Groups a member has muted. | Functions only |
 | `chat_group_pinned` | Groups a member has pinned (up to 3). | Functions only |
-| `chat_groups` | A chat group: an automatic squad or team group, or one an admin set up from roles, teams, posts and people. | Functions only |
+| `chat_groups` | A chat group: an automatic squad or team group (staff, captains, physios, or the whole squad or team when an admin turns it on), or one an admin set up from roles, teams, posts and people. | Functions only |
 | `chat_reactions` | One reaction per member per post. | Functions only |
 | `message_recipients` | Who got each message, taken when it was sent: read time, their answer, Inbox state, and the children a parent got it for. | Read rule, and functions |
 | `message_sender_archived` | Sent messages a sender has archived. | Functions only |
@@ -156,7 +156,7 @@ Each column here points at a person. When that person's account is deleted, the 
 
 </details>
 
-<details><summary><code>chat_groups</code>: 14 columns</summary>
+<details><summary><code>chat_groups</code>: 17 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -174,6 +174,9 @@ Each column here points at a person. When that person's account is deleted, the 
 | `closed_at` | timestamptz |  |  |
 | `club_roles` | app_role[] | yes |  |
 | `posts` | text[] | yes |  |
+| `turned_on_at` | timestamptz |  |  |
+| `turned_on_by_name` | text |  |  |
+| `include_guardians` | bool | yes |  |
 
 </details>
 

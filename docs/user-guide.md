@@ -150,7 +150,7 @@ What each role can see and do:
 | Injury status beside an athlete's name in a squad or team |         |                 |  Own groups  |            |               |  Own groups   |         |               |
 | Read and archive messages and chat groups, mark read or unread |    ✓    |        ✓        |      ✓       |     ✓      |       ✓       |       ✓*      |         |       ✓       |
 | Send messages, and archive what you sent | Captains† |                 |  Own groups  | Own groups |   Whole club  |               |         |     Anyone    |
-| Chat groups (when switched on)         | Captains‖ |                 |      ✓‖      |     ✓‖     |  If added‖    |      ✓‖       |         | ✓, sets up groups‖ |
+| Chat groups (when switched on)         | Captains, and whole squad and team groups‖ | Read their athlete's whole squad and team groups; post for a child with no account‖ |      ✓‖      |     ✓‖     |  If added‖    |      ✓‖       |         | ✓, sets up groups and turns on whole squad and team groups‖ |
 | Block and unblock someone in chat groups | Captains‖ |                 |      ✓‖      |     ✓‖     |  If added‖    |      ✓‖       |         |       ✓‖      |
 | Follow up blocks in chat groups        |         |                 |              |            |               |               |         | ✓, and the safeguarding officers‖ |
 | Answer a message's question            |    ✓    | Own, and for their athlete |      ✓       |     ✓      |       ✓       |       ✓       |         |       ✓       |
@@ -212,8 +212,10 @@ their parents or guardians.
 
 ‖ Chat groups, when an admin switches them on: every squad's and team's coaches and managers, its
 coaches and physios (with any Head Physio), each team's coaches and captains, and all managers get
-groups automatically, and admins set up others for roles, squads and teams, or named people. Adults
-in a group talk back and forth. Members under 18 post only in their own squad's or team's groups
+groups automatically, and admins set up others for roles, squads and teams, or named people. An
+admin can also turn on a group for everyone in a squad or team, its athletes included; the verified
+parents and guardians of its under 18s read it (unless the admin leaves them out), and post in it
+only for a child with no account of their own. Adults in a group talk back and forth. Members under 18 post only in their own squad's or team's groups
 while a coach is in them, and read admins' groups; their parents or guardians get a copy of every
 post. The group's coaches can hide a post. Anyone in a group can block someone whose posts they
 don't want to see, except that an adult can't block a member under 18; admins, the Child Safety
@@ -1115,6 +1117,15 @@ You're put in groups automatically:
 - **Coaches and physios** of each squad and team you coach or look after as its physio, with every
   **Head Physio**. It shows once the squad or team has a physio, or the club has a Head Physio.
 - **All managers**, for everyone managing a current squad or team.
+- **Whole squad** or **Whole team**, such as "20 & Under whole squad", for everyone in a squad or
+  team: its athletes, coaches, managers and physios. These start off; an admin turns them on one
+  squad or team at a time. While one is on, the verified parents and guardians of its athletes
+  under 18 are in it too, reading every post, unless the admin leaves them out (they then get a
+  copy of every post in their inbox instead). Parents and guardians don't post here, with one
+  exception: a parent of a child who has no account of their own (often a younger child with no
+  phone) posts and reacts for them, named as, say, "Pat Smith for Sam". If an admin turns a whole
+  group off, it disappears for everyone and nobody can post; every post is kept, and comes back if
+  it's turned on again.
 
 Admins can set up other groups too, such as a selectors' group or one for a squad's athletes. You
 come and go with your squads and teams: when you join one, you see what's posted from then on, and
@@ -1123,7 +1134,7 @@ in their groups only while they hold a current check (or an exemption or applica
 stood down, as for their other messages.
 
 **Members under 18** post only in their own squad's or team's automatic groups, such as their
-team's coaches and captains, and only while one of its coaches is in the group. In groups an admin
+team's coaches and captains or their whole squad, and only while one of its coaches is in the group. In groups an admin
 set up, they read only. Their parents or guardians get a copy of every post in their groups, their
 own posts included, in their inbox. Under 18s don't see the list of who else is in a group. A
 member under 18 with no verified parent or guardian linked has their groups hidden, and can't
@@ -5109,6 +5120,27 @@ chat groups: **Everyone**, or **Pilot teams only** (the pilot squads and teams a
 features](#club-features)). Switching chat groups off hides Groups and stops new posts, and keeps
 every post (parents' copies stay in their inbox).
 
+**Squad and team groups.** With Chat groups on, tap **Squad and team groups** to turn on a group
+for everyone in a squad or team, its athletes included. The page lists every current squad, then
+every team, each with a switch and who would be in it (people, under 18s and parents). Each switch
+saves as you change it, with two warnings first:
+
+- **Turning on a group with members under 18 in it** says how many, that athletes will talk to each
+  other there, that under 18s post only while a coach is in it (or that no coach is in it yet, so
+  they'll only read until one is), and whether their parents are in it. Tap **Turn on with under
+  18s in it**, or **Cancel**.
+- **Turning off a group whose members have unread posts** says how many unread posts for how many
+  people, and that they won't be able to read them once it's off. Tap **Turn off**, or **Cancel**.
+  Turning a group off keeps every post, and turning it on again brings them back.
+
+On a group that's on with under 18s in it, **Parents and guardians in the group** (on to start
+with) puts the verified parents and guardians of its under 18s in it, reading every post. Switch it
+off and they get a copy of every post in their inbox instead. Either way, a parent of a child with
+no account of their own stays in the group and posts for their child. You don't read a whole group
+unless you're in it.
+
+<img src="user-guide/admin-team-chat-groups.png" width="210" alt="Squad and team groups: squads and teams each with a switch, and the warning before turning on a group with members under 18">
+
 Tap **New group** (it's also under **New** in Messages for admins), give it a name, and
 choose who is in it. Everything you choose adds together:
 
@@ -6399,7 +6431,7 @@ Pull down to read the club again after doing a step.
 | Safeguarding contacts   | Everyone signed in, including guests and people waiting for approval.                                                       |
 | Committee checks date   | Everyone signed in. Only admins change it, and only to bring it forward; who changed it and when is kept. |
 | Messages                | The people they were sent to and the sender. Not admins, unless an admin approved the Child Safety Officer's or Complaints Manager's request to read one member's messages for a concern; then only the person who asked, read only, for 24 hours, with every message opened logged. Archiving moves only the member's own copy, and a sender archiving a message they sent moves it only in their own Inbox, so nobody else's copy changes and nobody is told; messages are never deleted by members. A stood-down member doesn't see the messages they sent, or the ones they got as a coach, manager, physio, committee member or admin. Guardians of athletes under 18 get a copy of every message sent to their athlete, and of every message their athlete sends as a captain. Guests don't get messages; physios get messages sent to the Physio role and to their squads and teams, and whole-club messages only if an admin turns that on. |
-| Chat group posts        | The people in the group when it was posted, and the parents and guardians of anyone under 18 in it (a copy naming the child). Admins don't read groups they aren't in; they see an admin's group's members and post count. Someone who joins later doesn't see earlier posts; someone who leaves keeps theirs, read only. A post a coach hid stays only with its author, the group's coaches and the author's parents, greyed out with who hid it; its text is kept like any message, for an approved message access request or a concern. Who is in a group: adults in it; under 18s don't see the list. |
+| Chat group posts        | The people in the group when it was posted, and the parents and guardians of anyone under 18 in it (a copy naming the child, or, in a whole squad or team group that includes them, the group itself). While an admin has a whole squad or team group turned off, nobody sees it; its posts are kept. Admins don't read groups they aren't in; they see an admin's group's members and post count. Someone who joins later doesn't see earlier posts; someone who leaves keeps theirs, read only. A post a coach hid stays only with its author, the group's coaches and the author's parents, greyed out with who hid it; its text is kept like any message, for an approved message access request or a concern. Who is in a group: adults in it; under 18s don't see the list. |
 | Reactions in chat groups | Counts: everyone in the group who sees the post. Who reacted: adults in the group, on the post opened on its own; a member under 18 sees only their own. A parent or guardian sees their own child's reactions on their copy of the post. Not on a hidden post; none in a group with a member under 18 unless the club turns off **Leave out groups with under 18s**. A block hides the blocked member's reactions from the blocker, never from a parent. Kept with the post, and hidden (not deleted) when the club switches reactions off. |
 | Pins and mutes in chat groups | Only the member: nobody else, admins included, sees which groups they pinned or muted. Muting stops only that member's notifications for the group; a parent's copy of their child's posts is never muted by the child. |
 | Blocks in chat groups   | The member who blocked sees their own in Blocked people; the member blocked isn't told. Admins, the Child Safety Officers and the Complaints Managers see who blocked whom, when, in which group, any unblocking and the follow-up, never the posts, and never a block they're part of. Kept until either member's account is deleted. |
@@ -6721,7 +6753,9 @@ to-do list, only on the other admins'.
 - **You see what your child sees.** You get a copy of every message sent to your child, and of every
   message your child sends as a captain, and each copy names the child it's for. If the club uses
   chat groups, you also get a copy of every post in your child's groups, your child's own posts
-  included. Your child's groups stay hidden from them until a verified parent or guardian is
+  included. If an admin turns on a group for your child's whole squad or team, you're in it and
+  read it there instead (unless the admin leaves parents out); you post in it only for a child of
+  yours with no account of their own. Your child's groups stay hidden from them until a verified parent or guardian is
   linked, and when you're linked you get a copy of every group post they were sent or wrote
   before then. If the club lets children react to posts (it's off unless an admin chooses it),
   you see your child's reaction when you open your copy. You can read their daily check-ins and notes, their game
@@ -6878,8 +6912,8 @@ to-do list, only on the other admins'.
 ### For coaches, managers, physios and volunteers
 
 - **Chat groups with children are yours to lead.** An under 18 can post in your squad's or team's
-  groups only while you (or another of its coaches) are in the group, and their parents or
-  guardians get a copy of every post. Keep it about the team, and swipe to hide a post that isn't
+  groups, including a whole squad or team group an admin turned on, only while you (or another of
+  its coaches) are in the group, and their parents or guardians see every post. Keep it about the team, and swipe to hide a post that isn't
   right: it goes from everyone but its author, the coaches and the author's parents, and the club
   keeps the text. Raise anything worrying as a concern
   (see [Chat groups](#chat-groups)). Reactions stay out of any group with a child in it unless an
@@ -7227,8 +7261,9 @@ to-do list, only on the other admins'.
   report gives the process as counts and dates, as a PDF.
 - **Two-deep messaging is enforced by the app**, not just by policy: no direct messages or replies,
   and guardians copied on everything to and from a child. The one place a child writes back is a
-  chat group of their own squad or team, and only while one of its coaches is in it, with every
-  post copied to the child's parents and able to be hidden by the coaches (text kept), so the child is
+  chat group of their own squad or team (its staff groups, or the whole squad or team where an
+  admin turns that on, after a warning), and only while one of its coaches is in it, with every
+  post seen by the child's parents and able to be hidden by the coaches (text kept), so the child is
   never alone with an adult. Reactions to posts (set emoji, no text) are off in any group with a
   child in it unless an admin chooses otherwise; even then a child reacts only where they can post,
   never sees who else reacted, and their parents see their reactions. A child can block anyone whose posts they don't want to see, an adult
@@ -7293,7 +7328,8 @@ to-do list, only on the other admins'.
 - **Not social media, by design.** The app is a club administration tool: no direct messages or
   replies to messages, feeds, profile pictures, likes or following, and a child's posts never reach
   beyond their own squads and teams. Where a club turns on chat groups, a child writes only in the
-  group of their own squad or team, as set out above. Reactions in chat groups stay inside the group,
+  groups of their own squad or team, as set out above; a whole squad or team group holds only its
+  athletes, staff and their parents. Reactions in chat groups stay inside the group,
   show children counts rather than who reacted, and are off in groups with children unless an admin
   chooses otherwise. That keeps it outside the under-16 social
   media ban, and the rule is written into how the app is built. Whether the Privacy Act binds a club

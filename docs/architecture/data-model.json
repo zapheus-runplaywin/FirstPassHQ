@@ -89,7 +89,7 @@
         "messages": "A message or a chat group post: sender, text, who it was for, and a question's set answers.",
         "message_recipients": "Who got each message, taken when it was sent: read time, their answer, Inbox state, and the children a parent got it for.",
         "message_sender_archived": "Sent messages a sender has archived.",
-        "chat_groups": "A chat group: an automatic squad or team group, or one an admin set up from roles, teams, posts and people.",
+        "chat_groups": "A chat group: an automatic squad or team group (staff, captains, physios, or the whole squad or team when an admin turns it on), or one an admin set up from roles, teams, posts and people.",
         "chat_group_hidden": "Groups a member has hidden.",
         "chat_group_muted": "Groups a member has muted.",
         "chat_group_pinned": "Groups a member has pinned (up to 3).",

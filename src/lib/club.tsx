@@ -16,7 +16,7 @@ export const FEATURES = [
     key: 'chatGroups',
     label: 'Chat groups',
     detail:
-      'Groups in Messages where adults talk back and forth: automatic ones for each squad’s and team’s coaches, managers, captains and physios, and groups admins set up. Members under 18 post only in their own squad’s or team’s groups while a coach is in them, with parents copied.',
+      'Groups in Messages where adults talk back and forth: automatic ones for each squad’s and team’s coaches, managers, captains and physios, whole squad and team groups admins turn on, and groups admins set up. Members under 18 post only in their own squad’s or team’s groups while a coach is in them, with parents copied.',
     offByDefault: true,
   },
   { key: 'calendar', label: 'Calendar', detail: 'Club, squad and team calendars and fixtures' },

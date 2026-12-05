@@ -7,7 +7,13 @@ import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Button, PressableCard } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
-import { type AdminChatGroup, groupRuleSummary, peopleCount } from '@/lib/chat-groups';
+import {
+  type AdminChatGroup,
+  type AdminTeamChatGroup,
+  groupRuleSummary,
+  peopleCount,
+  teamGroupsOnLine,
+} from '@/lib/chat-groups';
 import { useFeatureSettings } from '@/lib/feature-settings';
 import { supabase } from '@/lib/supabase';
 import { teamLabel, useTeamList } from '@/lib/use-teams';
@@ -22,11 +28,16 @@ export default function AdminChatGroupsScreen() {
   const feature = useFeatureSettings();
   const { teams, reload: reloadTeams } = useTeamList();
   const [groups, setGroups] = useState<AdminChatGroup[] | null>(null);
+  const [teamGroups, setTeamGroups] = useState<AdminTeamChatGroup[] | null>(null);
   const on = feature.features.chatGroups;
 
   const load = useCallback(async () => {
-    const { data } = await supabase.rpc('admin_chat_groups');
+    const [{ data }, { data: teamData }] = await Promise.all([
+      supabase.rpc('admin_chat_groups'),
+      supabase.rpc('admin_team_chat_groups'),
+    ]);
     setGroups((data as AdminChatGroup[] | null) ?? []);
+    setTeamGroups((teamData as AdminTeamChatGroup[] | null) ?? []);
   }, []);
 
   useFocusEffect(
@@ -39,6 +50,15 @@ export default function AdminChatGroupsScreen() {
   return (
     <Screen header={<SaveStateLine state={feature.state} settings={feature.settings} />}>
       <ChatGroupSettings feature={feature} />
+      {on && teamGroups !== null ? (
+        <PressableCard onPress={() => router.push('/admin/chat-groups/teams')}>
+          <ThemedText type="smallBold">Squad and team groups</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            A group for everyone in a squad or team, athletes too, turned on one at a time.{' '}
+            {teamGroupsOnLine(teamGroups)}.
+          </ThemedText>
+        </PressableCard>
+      ) : null}
       {on && groups !== null ? <Groups groups={groups} teams={teams} /> : null}
     </Screen>
   );
@@ -59,7 +79,8 @@ function Groups({
       <ThemedText type="small" themeColor="textSecondary">
         Every squad and team also has automatic groups for its coaches and managers, its coaches and
         physios (with any Head Physio), and each team’s coaches and captains, plus one for all
-        managers. Members find them in their Messages inbox, and can mute or archive any they don’t need.
+        managers, and the whole squad and team groups you turn on. Members find them in their
+        Messages inbox, and can mute or archive any they don’t need.
       </ThemedText>
       {groups.length === 0 ? (
         <ThemedText type="small" themeColor="textSecondary">

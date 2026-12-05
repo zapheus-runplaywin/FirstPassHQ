@@ -15,6 +15,13 @@ import {
   under18Note,
   useChatGroupsOn,
   type ChatPost,
+  type AdminTeamChatGroup,
+  GUARDIAN_READ_ONLY_NOTE,
+  teamGroupLine,
+  teamGroupsOnLine,
+  turnOffWarning,
+  turnOnWarning,
+  wholeGroupName,
 } from '@/lib/chat-groups';
 import { useFeature } from '@/lib/club';
 import { hiddenNote } from '@/lib/inbox';
@@ -191,5 +198,60 @@ describe('swipeStaysOpen', () => {
     expect(swipeStaysOpen(-10, -0.6)).toBe(true);
     expect(swipeStaysOpen(-10, -0.5)).toBe(false);
     expect(swipeStaysOpen(0, 0)).toBe(false);
+  });
+});
+
+describe('whole squad and team groups', () => {
+  const base: AdminTeamChatGroup = {
+    team_id: 't',
+    team_name: 'Open A',
+    team_kind: 'team',
+    squad_id: null,
+    group_id: null,
+    is_on: false,
+    include_guardians: true,
+    turned_on_at: null,
+    turned_on_by_name: null,
+    member_count: 1,
+    under_18_count: 0,
+    guardian_count: 0,
+    coach_count: 1,
+    post_count: 0,
+    unread_posts: 0,
+    unread_people: 0,
+  };
+
+  it('names the group as members see it', () => {
+    expect(wholeGroupName(base)).toBe('Open A whole team');
+    expect(wholeGroupName({ team_name: '20 & Under', team_kind: 'squad' })).toBe('20 & Under whole squad');
+  });
+
+  it('says who would be in it, and posts only once there are some', () => {
+    expect(teamGroupLine(base)).toBe('1 person');
+    expect(teamGroupLine({ ...base, member_count: 8, under_18_count: 1, guardian_count: 1, post_count: 1 })).toBe(
+      '8 people, 1 under 18, 1 parent · 1 post',
+    );
+  });
+
+  it('counts how many are on', () => {
+    expect(teamGroupsOnLine([])).toBe('No current squads or teams yet');
+    expect(teamGroupsOnLine([base, { ...base, is_on: true }])).toBe('1 of 2 on');
+  });
+
+  it('warns about under 18s only when there are some', () => {
+    expect(turnOnWarning(base)).toBeNull();
+    const left = turnOnWarning({ ...base, under_18_count: 2, include_guardians: false });
+    expect(left).toContain('2 members are under 18.');
+    expect(left).toContain('Under 18s post only while a coach is in it, and its coaches can hide any post.');
+    expect(left).toContain('Their parents and guardians get a copy of every post in their inbox.');
+  });
+
+  it('warns about unread posts only when there are some', () => {
+    expect(turnOffWarning(base)).toBeNull();
+    expect(turnOffWarning({ unread_posts: 1, unread_people: 1 })).toMatch(/^1 unread post for 1 person\./);
+  });
+
+  it('tells a parent who reads only why', () => {
+    expect(readOnlyNote('guardian')).toBe(GUARDIAN_READ_ONLY_NOTE);
   });
 });
