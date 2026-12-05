@@ -91,6 +91,10 @@ describe('an athlete’s own injury', () => {
         p_restrictions: 'No jumping',
         p_expected_return: '2026-11-01',
         p_concussion: false,
+        p_seen_physio: false,
+        p_seen_club_physio: null,
+        p_seen_physio_name: null,
+        p_seen_physio_practice: null,
       },
     ]);
     expect(replace).toHaveBeenCalledWith({ pathname: '/injuries/[id]', params: { id: 'inj-new' } });
@@ -222,5 +226,83 @@ describe('a parent or guardian reporting for their child', () => {
     await send();
     expect(screen.getByText('Choose which athlete is injured.')).toBeTruthy();
     expect(rpcNames()).not.toContain('report_injury');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Seen a physio (INJ-15)
+
+describe('saying whether they’ve seen a physio', () => {
+  it.each<[string, Who]>([
+    ['athlete', 'athlete'],
+    ['guardian', 'guardian'],
+  ])('is asked of an %s, off to start, with nothing more until it’s on', async (_label, who) => {
+    await open(who);
+    expect(screen.getByLabelText('Seen a physio about it').props.value).toBe(false);
+    expect(screen.queryByText('Who did they see?')).toBeNull();
+    expect(screen.queryByText('Their name')).toBeNull();
+  });
+
+  it('the club’s or team’s physio needs no name', async () => {
+    await open('athlete');
+    await fill();
+    await fireEvent(screen.getByLabelText('Seen a physio about it'), 'valueChange', true);
+    expect(screen.queryByText('Their name')).toBeNull();
+    await fireEvent.press(screen.getByText('The club’s or team’s physio'));
+    expect(screen.queryByText('Their name')).toBeNull();
+    await send();
+    expect(argsOf('report_injury')[0]).toMatchObject({
+      p_seen_physio: true,
+      p_seen_club_physio: true,
+      p_seen_physio_name: null,
+      p_seen_physio_practice: null,
+    });
+  });
+
+  it('needs them to say who it was once it’s on', async () => {
+    await open('athlete');
+    await fill();
+    await fireEvent(screen.getByLabelText('Seen a physio about it'), 'valueChange', true);
+    await send();
+    expect(screen.getByText('Say whether it was the club’s or team’s physio.')).toBeTruthy();
+    expect(rpcNames()).not.toContain('report_injury');
+  });
+
+  it('someone else needs their name and practice', async () => {
+    await open('athlete');
+    await fill();
+    await fireEvent(screen.getByLabelText('Seen a physio about it'), 'valueChange', true);
+    await fireEvent.press(screen.getByText('Someone else'));
+    await type('Their name', 'Dr Sam Lee');
+    await send();
+    expect(
+      screen.getByText('Add the name and practice of the physio or doctor they saw.'),
+    ).toBeTruthy();
+    expect(rpcNames()).not.toContain('report_injury');
+    await type('Practice', ' City Sports Physio ');
+    await send();
+    expect(argsOf('report_injury')[0]).toMatchObject({
+      p_seen_physio: true,
+      p_seen_club_physio: false,
+      p_seen_physio_name: 'Dr Sam Lee',
+      p_seen_physio_practice: 'City Sports Physio',
+    });
+  });
+
+  it('turning it off again sends no name', async () => {
+    await open('guardian');
+    await fireEvent.press(screen.getByText('Sample Child'));
+    await fill();
+    await fireEvent(screen.getByLabelText('Seen a physio about it'), 'valueChange', true);
+    await fireEvent.press(screen.getByText('Someone else'));
+    await type('Their name', 'Dr Sam Lee');
+    await fireEvent(screen.getByLabelText('Seen a physio about it'), 'valueChange', false);
+    await send();
+    expect(argsOf('report_injury')[0]).toMatchObject({
+      p_athlete_id: 'child-1',
+      p_seen_physio: false,
+      p_seen_club_physio: null,
+      p_seen_physio_name: null,
+    });
   });
 });

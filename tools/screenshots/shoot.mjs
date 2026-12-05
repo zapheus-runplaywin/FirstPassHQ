@@ -1,6 +1,6 @@
 // Screenshots of the Thunder web build with a signed-in user and sample data.
 // Usage: node shoot.mjs <fixtures.mjs> <outDir> [baseUrl]
-// The fixtures module exports { user, handle(req) -> data | {__error: message} | undefined, ics(url) -> ICS text, shots: [{name, path, wait?, fill?: {placeholder: text} | [placeholder, text][], click?, choose?: {button, file}, then?: {fill?, click?, press?: [accessibility label]}, toggle?: [switch label], to?: text | [text, n], scroll?, settle?, dblclick?: [x, y], drag?: [x1, y1, x2, y2], hold?: text, signedOut?, cachedClub?, noClub?, recentClubs?, savedClubs?, download?}] }.
+// The fixtures module exports { user, handle(req) -> data | {__error: message} | undefined, ics(url) -> ICS text, shots: [{name, path, wait?, fill?: {placeholder: text} | [placeholder, text][], click?, choose?: {button, file}, then?: {fill?, click?, press?: [accessibility label]}, last?: {fill?}, toggle?: [switch label], to?: text | [text, n], scroll?, settle?, dblclick?: [x, y], drag?: [x1, y1, x2, y2], hold?: text, signedOut?, cachedClub?, noClub?, recentClubs?, savedClubs?, download?}] }.
 // handle can answer with { __file: path, contentType } to send a file (such as a storage download).
 // staticRoutes (optional) maps a URL prefix to a local folder, for CDN files the browser can't fetch here.
 // Supabase must be built with EXPO_PUBLIC_SUPABASE_URL=https://example.supabase.co.
@@ -140,6 +140,8 @@ for (const shot of fx.shots) {
     await page.getByLabel(label, { exact: true }).filter({ visible: true }).nth(nth).click();
     await page.waitForTimeout(400);
   }
+  // last: one more round of fills, for fields the then clicks show.
+  await fill(shot.last?.fill);
   // settle: extra wait after the clicks, for data they load.
   if (shot.settle) await page.waitForTimeout(shot.settle);
   // drag: [fromX, fromY, toX, toY] in CSS pixels, pressing the mouse and moving in steps, such as a swipe on a row.

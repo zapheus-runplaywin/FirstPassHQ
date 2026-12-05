@@ -106,8 +106,8 @@ select pg_temp.ok('anon cannot list logged injuries', has_function_privilege('an
 select pg_temp.ok('anon cannot mark a logged injury seen', has_function_privilege('anon', 'public.mark_logged_injury_seen(uuid)', 'execute'), false);
 select pg_temp.ok('anon cannot read the injury rules', has_function_privilege('anon', 'public.injury_rules()', 'execute'), false);
 select pg_temp.ok('anon cannot set the injury rules', has_function_privilege('anon', 'public.admin_set_injury_rules(boolean, integer)', 'execute'), false);
-select pg_temp.ok('members can report with concussion', has_function_privilege('authenticated', 'public.report_injury(uuid, text, text, date, text, date, boolean)', 'execute'), true);
-select pg_temp.ok('anon cannot report', has_function_privilege('anon', 'public.report_injury(uuid, text, text, date, text, date, boolean)', 'execute'), false);
+select pg_temp.ok('members can report with concussion', has_function_privilege('authenticated', 'public.report_injury(uuid, text, text, date, text, date, boolean, boolean, boolean, text, text)', 'execute'), true);
+select pg_temp.ok('anon cannot report', has_function_privilege('anon', 'public.report_injury(uuid, text, text, date, text, date, boolean, boolean, boolean, text, text)', 'execute'), false);
 select pg_temp.ok('members can add updates', has_function_privilege('authenticated', 'public.add_injury_update(uuid, text, text, date, text, text, boolean)', 'execute'), true);
 select pg_temp.ok('anon cannot add updates', has_function_privilege('anon', 'public.add_injury_update(uuid, text, text, date, text, text, boolean)', 'execute'), false);
 select pg_temp.ok('members can ask for clearance', has_function_privilege('authenticated', 'public.request_clearance(uuid, text, text, text, boolean)', 'execute'), true);

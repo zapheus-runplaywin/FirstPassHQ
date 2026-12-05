@@ -6,12 +6,19 @@ import {
   InjuryFields,
   injuryDraftProblem,
   type InjuryDraft,
+  PhysioSeenFields,
 } from '@/components/injury-fields';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Button, ChipGroup, ErrorText } from '@/components/ui';
 import { isMinor } from '@/lib/age';
 import { useAuth } from '@/lib/auth';
+import {
+  emptyPhysioSeen,
+  type PhysioSeen,
+  physioSeenArgs,
+  physioSeenProblem,
+} from '@/lib/injuries';
 import { supabase } from '@/lib/supabase';
 import { hasRole } from '@/lib/roles';
 
@@ -21,6 +28,7 @@ export default function NewInjuryScreen() {
   const [athletes, setAthletes] = useState<{ profile_id: string; full_name: string | null }[]>([]);
   const [athleteId, setAthleteId] = useState<string | null>(null);
   const [draft, setDraft] = useState<InjuryDraft>(emptyInjuryDraft);
+  const [physioSeen, setPhysioSeen] = useState<PhysioSeen>(emptyPhysioSeen);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,7 +54,7 @@ export default function NewInjuryScreen() {
       setError('Choose which athlete is injured.');
       return;
     }
-    const problem = injuryDraftProblem(draft, true);
+    const problem = injuryDraftProblem(draft, true) ?? physioSeenProblem(physioSeen);
     if (problem) {
       setError(problem);
       return;
@@ -61,6 +69,7 @@ export default function NewInjuryScreen() {
       p_restrictions: draft.restrictions,
       p_expected_return: draft.expectedReturn,
       p_concussion: draft.concussion,
+      ...physioSeenArgs(physioSeen),
     });
     setSaving(false);
     if (saveError) {
@@ -97,6 +106,7 @@ export default function NewInjuryScreen() {
         onChange={setDraft}
         describePlaceholder="How it happened and what the doctor or physio said"
       />
+      <PhysioSeenFields value={physioSeen} onChange={setPhysioSeen} />
       <ThemedText type="small" themeColor="textSecondary">
         A best guess is fine. Until cleared, the athlete shows as injured when attendance is taken,
         and is still expected at training to support the team.
@@ -108,7 +118,8 @@ export default function NewInjuryScreen() {
           : hasRole(profile, 'guardian') && !hasRole(profile, 'athlete')
             ? 'Admins see this. For an athlete under 18, their coaches, physios and the committee members cleared to work with children see it once you give consent for injuries.'
             : 'Your coaches, physios and the committee will see this.'}{' '}
-        You can add physio updates as it heals.
+        The athlete’s physio at the club acknowledges it. You can change who they’ve seen later,
+        and add physio updates as it heals.
       </ThemedText>
 
       <ErrorText>{error}</ErrorText>

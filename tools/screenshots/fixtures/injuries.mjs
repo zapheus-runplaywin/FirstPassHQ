@@ -41,10 +41,10 @@ const ago = (days) => new Date(now - days * 86400000).toISOString();
 const day = (days) => ago(-days).slice(0, 10);
 
 const injuries = [
-  { id: uuid(801), athlete_id: uuid(10), athlete_name: 'Alex Nguyen', body_area: 'Left ankle', description: 'Rolled it landing a layout at Sunday training.', injured_on: day(-16), restrictions: 'Light jumping only, no layouts', expected_return: day(5), status: 'injured', coach_endorsed_by: null, cleared_at: null, created_at: ago(16), last_update_at: ago(2) },
+  { id: uuid(801), athlete_id: uuid(10), athlete_name: 'Alex Nguyen', body_area: 'Left ankle', description: 'Rolled it landing a layout at Sunday training.', injured_on: day(-16), restrictions: 'Light jumping only, no layouts', expected_return: day(5), status: 'injured', coach_endorsed_by: null, cleared_at: null, created_at: ago(16), last_update_at: ago(2), seen_physio: true, seen_club_physio: false, seen_physio_name: 'Jo Mitchell', seen_physio_practice: 'Northside Sports Physio', physio_acknowledged_by_name: 'Ria Kaur', physio_acknowledged_at: ago(15.8), has_physio: true },
   { id: uuid(802), athlete_id: uuid(11), athlete_name: 'Priya Shah', body_area: 'Right hamstring', description: 'Strain during sprints.', injured_on: day(-25), restrictions: 'No sprinting', expected_return: day(0), status: 'clearance_requested', coach_endorsed_by: null, cleared_at: null, created_at: ago(25), last_update_at: ago(1) },
   { id: uuid(803), athlete_id: uuid(12), athlete_name: 'Tom Becker', body_area: 'Concussion', description: 'Collision going for a disc.', injured_on: day(-20), restrictions: 'Return-to-play protocol stage 4', expected_return: day(2), status: 'coach_endorsed', coach_endorsed_by: uuid(2), cleared_at: null, created_at: ago(20), last_update_at: ago(0.5) },
-  { id: uuid(804), athlete_id: uuid(13), athlete_name: 'Lena Ortiz', body_area: 'Right shoulder', description: 'Sore after a layout bid.', injured_on: day(-6), restrictions: 'No layouts or overhead throws', expected_return: null, status: 'injured', coach_endorsed_by: null, cleared_at: null, created_at: ago(6), last_update_at: ago(6) },
+  { id: uuid(804), athlete_id: uuid(13), athlete_name: 'Lena Ortiz', body_area: 'Right shoulder', description: 'Sore after a layout bid.', injured_on: day(-6), restrictions: 'No layouts or overhead throws', expected_return: null, status: 'injured', coach_endorsed_by: null, cleared_at: null, created_at: ago(6), last_update_at: ago(6), seen_physio: false, has_physio: true },
   { id: uuid(805), athlete_id: uuid(14), athlete_name: 'Sam Lee', body_area: 'Left knee', description: 'Twisted it cutting.', injured_on: day(-70), restrictions: null, expected_return: day(-30), status: 'cleared', coach_endorsed_by: uuid(2), cleared_at: ago(mode === 'removed' ? 91 : 28), created_at: ago(mode === 'removed' ? 120 : 70), last_update_at: ago(mode === 'removed' ? 91 : 28) },
 ];
 
@@ -59,6 +59,9 @@ function visible() {
   return list.map((i) => ({
     ...i,
     can_report: family(i),
+    // A new report the physio hasn't acknowledged yet (Lena's shoulder).
+    can_acknowledge: mode === 'physio' && i.status === 'injured' && !i.physio_acknowledged_at && i.seen_physio === false,
+    can_update: i.can_update ?? (mode === 'physio' && i.status === 'injured' ? true : undefined),
     waiting_for_me:
       ((mode === 'coach' || mode === 'physio') && i.status === 'clearance_requested') ||
       ((mode === 'committee' || mode === 'admin') && i.status === 'coach_endorsed'),
@@ -70,6 +73,7 @@ const none = { document_path: null, document_name: null, restrictions: null, exp
 const updates = {
   [uuid(801)]: [
     { id: uuid(901), author_name: 'Alex Nguyen', kind: 'physio_update', notes: 'Physio says the ligament is healing well. Two more weeks of balance work, then back to full training.', restrictions: 'Light jumping only, no layouts', expected_return: day(5), ...docs('Physio report 3 Oct.pdf'), created_at: ago(2) },
+    { id: uuid(903), author_name: 'Ria Kaur', author_role: 'physio', kind: 'physio_acknowledged', notes: 'Thanks Alex. Keep seeing Jo, and I’ll check the ankle at Thursday training.', ...none, created_at: ago(15.8) },
     { id: uuid(902), author_name: 'Alex Nguyen', kind: 'reported', notes: 'Rolled it landing a layout at Sunday training. Swollen, saw the physio on Monday.', ...none, restrictions: 'No jumping', created_at: ago(16) },
   ],
   [uuid(802)]: [
@@ -158,6 +162,7 @@ export const shots = {
   athlete: [
     { name: '1-athlete-home', path: '/', height: 700 },
     { name: '2-athlete-report', path: '/injuries/new', height: 1300, click: ['2 weeks'] },
+    { name: '2b-athlete-report-physio', path: '/injuries/new', height: 1700, click: ['2 weeks'], toggle: ['Seen a physio about it'], then: { click: ['Someone else'] }, last: { fill: [['For example, Dr Sam Lee', 'Jo Mitchell'], ['For example, City Sports Physio', 'Northside Sports Physio']] } },
     { name: '3-athlete-injury', path: `/injuries/${uuid(801)}`, height: 1100 },
     { name: '4-ask-for-clearance', path: `/injuries/${uuid(801)}`, height: 900, click: ['Ask for clearance'] },
   ],
@@ -183,6 +188,7 @@ export const shots = {
   physio: [
     { name: 'physio-home', path: '/', height: 1000, wait: 3500 },
     { name: 'physio-injuries', path: '/injuries', height: 1000 },
+    { name: 'injury-acknowledge', path: `/injuries/${uuid(804)}`, height: 1300, click: ['Acknowledge report'], fill: [['For example, seen at training, assessing on Thursday', 'Seen at training. Ice after sessions, I’ll assess on Thursday.']] },
   ],
   removed: [{ name: 'injury-document-removed', path: `/injuries/${uuid(805)}`, height: 1300 }],
   logger: [

@@ -43,6 +43,8 @@ export const injuryUpdateLabels: Record<InjuryUpdateKind, string> = {
   coach_endorsed: 'Endorsed',
   sent_back: 'Sent back',
   cleared: 'Cleared to play',
+  physio_acknowledged: 'Acknowledged the report',
+  physio_seen: 'Changed who they’ve seen',
 };
 
 /**
@@ -173,6 +175,86 @@ export function clearanceOpen(injury: Pick<Injury, 'earliest_clearance'>, today:
 /** What the concussion rules are, in the words the screens use. */
 export function concussionRules(minDays: number) {
   return `After a concussion, clearance can’t be asked for until ${minDays} days after it happened, needs a doctor’s clearance, and only a physio can endorse it.`;
+}
+
+/**
+ * Whether the athlete has seen a physio about the injury, as the report form
+ * holds it: yes or no, then the club's or team's physio or someone else, whose
+ * name and practice are needed.
+ */
+export type PhysioSeen = {
+  seen: boolean;
+  /** The club's or team's physio (true), someone else (false), or not chosen yet. */
+  club: boolean | null;
+  name: string;
+  practice: string;
+};
+
+export const emptyPhysioSeen: PhysioSeen = { seen: false, club: null, name: '', practice: '' };
+
+/** The form's answer, from what an injury holds. */
+export function physioSeenFrom(
+  injury: Pick<Injury, 'seen_physio' | 'seen_club_physio' | 'seen_physio_name' | 'seen_physio_practice'>,
+): PhysioSeen {
+  return {
+    seen: injury.seen_physio === true,
+    club: injury.seen_physio ? (injury.seen_club_physio ?? null) : null,
+    name: injury.seen_physio_name ?? '',
+    practice: injury.seen_physio_practice ?? '',
+  };
+}
+
+/** What's wrong with the answer, in the words shown, or null. Same rules as the database. */
+export function physioSeenProblem(answer: PhysioSeen): string | null {
+  if (!answer.seen) return null;
+  if (answer.club === null) return 'Say whether it was the club’s or team’s physio.';
+  if (answer.club) return null;
+  if (!answer.name.trim() || !answer.practice.trim()) {
+    return 'Add the name and practice of the physio or doctor they saw.';
+  }
+  if (answer.name.trim().length > 200 || answer.practice.trim().length > 200) {
+    return 'Keep the name and practice under 200 characters each.';
+  }
+  return null;
+}
+
+/** The answer as the database functions take it. */
+export function physioSeenArgs(answer: PhysioSeen) {
+  const outside = answer.seen && answer.club === false;
+  return {
+    p_seen_physio: answer.seen,
+    p_seen_club_physio: answer.seen ? answer.club : null,
+    p_seen_physio_name: outside ? answer.name.trim() : null,
+    p_seen_physio_practice: outside ? answer.practice.trim() : null,
+  };
+}
+
+/** The report's "Seen a physio" line. */
+export function physioSeenText(
+  injury: Pick<Injury, 'seen_physio' | 'seen_club_physio' | 'seen_physio_name' | 'seen_physio_practice'>,
+) {
+  if (injury.seen_physio == null) return 'Not said';
+  if (!injury.seen_physio) return 'Not yet';
+  if (injury.seen_club_physio) return 'Yes, the club’s or team’s physio';
+  return ['Yes', injury.seen_physio_name, injury.seen_physio_practice].filter(Boolean).join(', ');
+}
+
+/**
+ * The report's "Physio" line: who acknowledged it, or that it's waiting for
+ * one of the athlete's physios. Null when no physio looks after them.
+ */
+export function acknowledgementText(
+  injury: Pick<
+    Injury,
+    'physio_acknowledged_by_name' | 'physio_acknowledged_at' | 'has_physio' | 'status'
+  >,
+  formatWhen: (at: Date) => string,
+) {
+  if (injury.physio_acknowledged_at) {
+    return `Acknowledged by ${injury.physio_acknowledged_by_name ?? 'a former physio'}, ${formatWhen(new Date(injury.physio_acknowledged_at))}`;
+  }
+  if (injury.status === 'cleared' || !injury.has_physio) return null;
+  return 'Waiting for a physio to acknowledge it';
 }
 
 // ---------------------------------------------------------------------------
