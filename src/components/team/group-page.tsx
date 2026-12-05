@@ -314,13 +314,21 @@ function PersonRow({
   const theme = useTheme();
   const { isAdmin } = useAuth();
   const line = divider && { borderTopWidth: 1, borderTopColor: theme.backgroundSelected };
-  const openInjury = status
-    ? () => router.push({ pathname: '/injuries/[id]', params: { id: status.injuryId } })
+  const injuryId = status?.injuryId;
+  const openInjury = injuryId
+    ? () => router.push({ pathname: '/injuries/[id]', params: { id: injuryId } })
     : undefined;
   const statusWords = status ? (
     <>
-      <Icon name="alert-circle" size={14} color={theme.attention} />
-      <ThemedText type="small" themeColor="attention" style={styles.statusText}>
+      <Icon
+        name={status.cleared ? 'check' : 'alert-circle'}
+        size={14}
+        color={status.cleared ? theme.positive : theme.attention}
+      />
+      <ThemedText
+        type="small"
+        themeColor={status.cleared ? 'positive' : 'attention'}
+        style={styles.statusText}>
         {status.label}
       </ThemedText>
     </>
@@ -360,7 +368,7 @@ function PersonRow({
           {nameAndPosition}
           <ThemedText type="small">{goalsLine}</ThemedText>
           {waitingLine ? <ThemedText type="small">{waitingLine}</ThemedText> : null}
-          {status ? (
+          {status && openInjury ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`${name}. ${status.label}`}
@@ -370,6 +378,9 @@ function PersonRow({
               style={styles.statusUnder}>
               {statusWords}
             </Pressable>
+          ) : status ? (
+            // A marker alone (a manager's): nothing to open.
+            <View style={styles.statusUnder}>{statusWords}</View>
           ) : null}
         </View>
         {waiting > 0 ? (
@@ -398,7 +409,7 @@ function PersonRow({
         ]}>
         <View style={styles.text}>
           {nameAndPosition}
-          {status ? (
+          {status && openInjury ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`${name}. ${status.label}`}
@@ -408,6 +419,9 @@ function PersonRow({
               style={styles.statusUnder}>
               {statusWords}
             </Pressable>
+          ) : status ? (
+            // A marker alone (a manager's): nothing to open.
+            <View style={styles.statusUnder}>{statusWords}</View>
           ) : null}
         </View>
         <Icon name="chevron-right" size={18} color={theme.textSecondary} />
@@ -419,6 +433,18 @@ function PersonRow({
     return (
       <View style={[styles.row, line]}>
         <View style={styles.text}>{nameAndPosition}</View>
+      </View>
+    );
+  }
+  if (!openInjury) {
+    // A marker with no injury this member reads, such as a manager's.
+    return (
+      <View
+        accessible
+        accessibilityLabel={`${name}, ${position}. ${status.label}`}
+        style={[styles.row, line]}>
+        <View style={styles.text}>{nameAndPosition}</View>
+        <View style={styles.statusBeside}>{statusWords}</View>
       </View>
     );
   }

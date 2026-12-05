@@ -70,12 +70,17 @@ export function absencesLabel(count: number) {
   return `${count} new or changed ${count === 1 ? 'absence' : 'absences'}`;
 }
 
-/** What a list of people says beside an athlete with an open injury. */
+/** What a list of people says beside an athlete with an open or recently cleared injury. */
 export type RosterStatus = {
   label: string;
-  /** The injury it opens. */
-  injuryId: string;
+  /** The injury it opens, when this member may read it; a marker alone opens nothing. */
+  injuryId: string | null;
+  /** Cleared in the last 14 days, shown in green. */
+  cleared?: boolean;
 };
+
+/** One athlete's marker from team_injury_markers: no details from the record. */
+export type InjuryMarker = { athlete_id: string; marker: 'injured' | 'cleared'; since: string };
 
 type OpenInjury = Pick<Injury, 'id' | 'athlete_id' | 'status' | 'waiting_for_me'>;
 
@@ -92,12 +97,34 @@ function injuryLabel(injury: OpenInjury) {
 
 /**
  * The members of a squad or team's staff who see injury status beside its
- * athletes' names: its coaches and physios, the people the database shows the
- * team's injuries to. Managers log injuries but don't see them, and athletes
- * see only names and positions.
+ * athletes' names: its coaches, managers and physios (Matt, 5 December 2026,
+ * "Team staff only"). Managers see the marker but not the record, and
+ * athletes see only names and positions.
  */
 export function seesRosterStatus(role: TeamRole | undefined) {
-  return role === 'coach' || role === 'physio';
+  return role === 'coach' || role === 'manager' || role === 'physio';
+}
+
+/**
+ * The statuses from injuries this member reads, with the database's markers
+ * for everyone else: "Injured", or "Cleared" for 14 days after an injury is
+ * cleared. A marker never says more than that.
+ */
+export function withMarkers(
+  statuses: Map<string, RosterStatus>,
+  markers: InjuryMarker[],
+): Map<string, RosterStatus> {
+  const all = new Map(statuses);
+  for (const m of markers) {
+    if (all.has(m.athlete_id)) continue;
+    all.set(
+      m.athlete_id,
+      m.marker === 'injured'
+        ? { label: 'Injured', injuryId: null }
+        : { label: 'Cleared', injuryId: null, cleared: true },
+    );
+  }
+  return all;
 }
 
 /**
@@ -138,7 +165,9 @@ export function rosterCountLabel(roster: RosterEntry[]) {
 
 /** Such as "2 with a current injury", or null when nobody shown has one. */
 export function injuredCountLabel(roster: RosterEntry[], statuses: Map<string, RosterStatus>) {
-  const count = splitRoster(roster).athletes.filter((m) => statuses.has(m.profile_id)).length;
+  const count = splitRoster(roster).athletes.filter(
+    (m) => statuses.has(m.profile_id) && !statuses.get(m.profile_id)!.cleared,
+  ).length;
   return count === 0 ? null : `${count} with a current injury`;
 }
 

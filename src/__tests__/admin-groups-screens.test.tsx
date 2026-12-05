@@ -452,6 +452,7 @@ async function openTeam(
     rosters = {} as Record<string, RosterEntry[]>,
     people = [] as unknown[],
     elsewhere = {} as Record<string, unknown[]>,
+    markers = [] as unknown[],
     rpcErrors = {} as BackendOptions['rpcErrors'],
   } = {},
 ) {
@@ -463,6 +464,7 @@ async function openTeam(
     rpcHandlers: {
       team_roster: (args) => rosters[args.p_team_id as string] ?? [],
       athletes_in_other_teams: (args) => elsewhere[args.p_team_id as string] ?? [],
+      team_injury_markers: () => markers,
     },
     rpcErrors,
   });
@@ -475,6 +477,25 @@ describe('naming a team from its squad', () => {
     // Pip moved out of the squad into Open B, so Open A can pick them from there.
     [TEAM_B.id]: [entry('p2', 'Pip Physio', 'physio')],
   };
+
+  it('marks an injured or recently cleared athlete, with no details (Matt, 5 December 2026)', async () => {
+    await openTeam(TEAM_A.id, {
+      rosters,
+      markers: [
+        { athlete_id: 'a1', marker: 'injured', since: '2026-11-28' },
+        { athlete_id: 'a2', marker: 'cleared', since: '2026-12-03' },
+      ],
+    });
+    expect(rpcsNamed('team_injury_markers')).toEqual([['team_injury_markers', { p_team_id: TEAM_A.id }]]);
+    expect(screen.getByText(/^Injured since /)).toBeTruthy();
+    expect(screen.getByText(/^Cleared /)).toBeTruthy();
+  });
+
+  it('marks nobody when the club has injuries switched off', async () => {
+    setClubFeatures({ injuries: false });
+    await openTeam(TEAM_A.id, { rosters, markers: [{ athlete_id: 'a1', marker: 'injured', since: '2026-11-28' }] });
+    expect(screen.queryByText(/^Injured since /)).toBeNull();
+  });
 
   it('starts from who is in the team, and saves the people picked with their roles', async () => {
     await openTeam(TEAM_A.id, { rosters });

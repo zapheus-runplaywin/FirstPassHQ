@@ -85,6 +85,9 @@ const INJURIES = [
   { id: 'inj-2', athlete_id: 'a3', athlete_name: 'Jordan Kim', status: 'clearance_requested', waiting_for_me: true },
 ];
 
+// What team_injury_markers gives the group's staff: a marker, no details.
+const MARKERS = [{ athlete_id: 'a2', marker: 'injured', since: '2026-12-01' }];
+
 const SUMMARY = [
   { team_id: TEAM.id, team_name: TEAM.name, team_kind: 'team', squad_id: null, athlete_count: 12, checked_in_count: 9, flagged_count: 2 },
 ];
@@ -369,28 +372,49 @@ describe('a squad or team’s people', () => {
     },
   );
 
-  it('a manager sees names and positions only', async () => {
-    await openTeam('manager', { visible_injuries: INJURIES });
+  it('a manager sees an Injured marker, with nothing to open (Matt, 5 December 2026)', async () => {
+    await openTeam('manager', { visible_injuries: INJURIES, team_injury_markers: MARKERS });
     expect(names()).toHaveLength(5);
-    expect(people().queryByText('Injured')).toBeNull();
-    expect(screen.queryByText(/with a current injury/)).toBeNull();
+    expect(argsOf('team_injury_markers')).toContainEqual({ p_team_id: TEAM.id });
+    expect(people().getByLabelText(/^Bo Tran, .*\. Injured$/)).toBeTruthy();
+    expect(screen.getByText('1 with a current injury')).toBeTruthy();
+    expect(people().queryByText('Clearance to review')).toBeNull();
+    await fireEvent.press(people().getByText('Bo Tran'));
+    expect(push).not.toHaveBeenCalled();
   });
 
-  it('a manager who is also an athlete’s parent still sees no status in the team they manage', async () => {
+  it('a manager who is also an athlete’s parent sees only the marker in the team they manage', async () => {
     // As a parent the database gives them their child's injury.
     await openTeam(
       {
         ...personas.manager,
         profile: { ...personas.manager.profile!, extra_roles: ['guardian'] },
       },
-      { visible_injuries: [INJURIES[0]] },
+      { visible_injuries: [INJURIES[0]], team_injury_markers: [] },
     );
     expect(people().queryByText('Injured')).toBeNull();
   });
 
+  it('shows Cleared, in green, for 14 days after an athlete is cleared', async () => {
+    await openTeam('coach', {
+      visible_injuries: [],
+      team_injury_markers: [{ athlete_id: 'a1', marker: 'cleared', since: '2026-12-04' }],
+    });
+    expect(people().getByLabelText(/^Alex Nguyen, .*\. Cleared$/)).toBeTruthy();
+    expect(screen.queryByText(/with a current injury/)).toBeNull();
+  });
+
+  it.each<PersonaName>(['athlete', 'captain'])(
+    'a %s isn’t given markers: the database isn’t asked',
+    async (who) => {
+      await openTeam(who, { team_injury_markers: MARKERS });
+      expect(rpcNames()).not.toContain('team_injury_markers');
+    },
+  );
+
   it('with injuries switched off for the club, nobody sees a status', async () => {
     setClubFeatures({ injuries: false });
-    await openTeam('coach', { visible_injuries: INJURIES });
+    await openTeam('coach', { visible_injuries: INJURIES, team_injury_markers: MARKERS });
     expect(names()).toHaveLength(5);
     expect(people().queryByText('Injured')).toBeNull();
   });

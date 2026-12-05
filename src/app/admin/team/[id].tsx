@@ -3,13 +3,17 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/screen';
+import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ChipGroup, ErrorText } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { useClub } from '@/lib/club';
+import { formatDateString } from '@/lib/injuries';
 import { coachTitleLabels, teamPositionLabel } from '@/lib/labels';
 import { supabase } from '@/lib/supabase';
 import { rolesOf } from '@/lib/roles';
 import type { AppRole, CoachTitle, RosterEntry, Team, TeamRole, TeamSelection } from '@/lib/types';
+import type { InjuryMarker } from '@/lib/team-hub';
 import { TEAM_COLUMNS } from '@/lib/use-teams';
 
 /** An approved member who could be in a team without a squad. */
@@ -41,6 +45,7 @@ const staffOptions: { value: Pick; label: string }[] = [
 
 export default function NameTeamScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const club = useClub();
   const [team, setTeam] = useState<Team | null>(null);
   const [squad, setSquad] = useState<Team | null>(null);
   const [squadMembers, setSquadMembers] = useState<RosterEntry[] | null>(null);
@@ -50,6 +55,9 @@ export default function NameTeamScreen() {
   // squad's other teams each coach is in (as many as the club likes).
   const [otherTeam, setOtherTeam] = useState<Record<string, string>>({});
   const [alsoCoaches, setAlsoCoaches] = useState<Record<string, string[]>>({});
+  // Injured, or Cleared in the last 14 days, beside an athlete's name: a
+  // marker with no details (team_injury_markers).
+  const [markers, setMarkers] = useState<Record<string, InjuryMarker>>({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -65,10 +73,16 @@ export default function NameTeamScreen() {
         setError('Team not found.');
         return;
       }
-      const [{ data: teamRoster }, { data: elsewhere }] = await Promise.all([
+      const [{ data: teamRoster }, { data: elsewhere }, { data: injuryMarkers }] = await Promise.all([
         supabase.rpc('team_roster', { p_team_id: id }),
         supabase.rpc('athletes_in_other_teams', { p_team_id: id }),
+        supabase.rpc('team_injury_markers', { p_team_id: id }),
       ]);
+      setMarkers(
+        Object.fromEntries(
+          ((injuryMarkers as InjuryMarker[] | null) ?? []).map((m) => [m.athlete_id, m]),
+        ),
+      );
       setOtherTeam(
         Object.fromEntries(
           ((elsewhere as AthleteElsewhere[] | null) ?? []).map((e) => [e.profile_id, e.team_name]),
@@ -229,6 +243,16 @@ export default function NameTeamScreen() {
               selected={[picks[member.profile_id] ?? 'out']}
               onToggle={(pick) => setPicks((current) => ({ ...current, [member.profile_id]: pick }))}
             />
+            {club.features.injuries && member.team_role === 'athlete' && markers[member.profile_id] ? (
+              <StatusLine
+                text={
+                  markers[member.profile_id].marker === 'injured'
+                    ? `Injured since ${formatDateString(markers[member.profile_id].since)}`
+                    : `Cleared ${formatDateString(markers[member.profile_id].since)}`
+                }
+                tone={markers[member.profile_id].marker === 'injured' ? 'attention' : 'done'}
+              />
+            ) : null}
             {member.team_role === 'athlete' && otherTeam[member.profile_id] ? (
               <ThemedText type="small" themeColor="textSecondary">
                 {(picks[member.profile_id] ?? 'out') === 'out'

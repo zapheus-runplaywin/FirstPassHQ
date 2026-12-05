@@ -15,6 +15,7 @@ import {
   rosterCountLabel,
   rosterStatuses,
   seesRosterStatus,
+  withMarkers,
   splitRoster,
   staffKind,
 } from '@/lib/team-hub';
@@ -111,8 +112,8 @@ describe('seesRosterStatus', () => {
   it.each<[TeamRole | undefined, boolean]>([
     ['coach', true],
     ['physio', true],
-    // Managers log injuries and don't see them.
-    ['manager', false],
+    // Managers see a marker, not the record (Matt, 5 December 2026).
+    ['manager', true],
     ['athlete', false],
     ['guardian', false],
     [undefined, false],
@@ -169,6 +170,31 @@ const person = (profile_id: string, team_role: TeamRole): RosterEntry => ({
   team_role,
   coach_title: null,
   selection: null,
+});
+
+describe('withMarkers', () => {
+  it('keeps what the member reads, and adds markers for the rest', () => {
+    const statuses = withMarkers(rosterStatuses([injury('i1', 'a1', 'injured')]), [
+      { athlete_id: 'a1', marker: 'cleared', since: '2026-12-01' },
+      { athlete_id: 'a2', marker: 'injured', since: '2026-12-01' },
+      { athlete_id: 'a3', marker: 'cleared', since: '2026-12-04' },
+    ]);
+    expect(statuses.get('a1')).toEqual({ label: 'Injured', injuryId: 'i1' });
+    expect(statuses.get('a2')).toEqual({ label: 'Injured', injuryId: null });
+    expect(statuses.get('a3')).toEqual({ label: 'Cleared', injuryId: null, cleared: true });
+  });
+
+  it('doesn’t count a cleared athlete as currently injured', () => {
+    const roster = [
+      { profile_id: 'a2', full_name: 'B', team_role: 'athlete', coach_title: null, selection: null },
+      { profile_id: 'a3', full_name: 'C', team_role: 'athlete', coach_title: null, selection: null },
+    ] as RosterEntry[];
+    const statuses = withMarkers(new Map(), [
+      { athlete_id: 'a2', marker: 'injured', since: '2026-12-01' },
+      { athlete_id: 'a3', marker: 'cleared', since: '2026-12-04' },
+    ]);
+    expect(injuredCountLabel(roster, statuses)).toBe('1 with a current injury');
+  });
 });
 
 describe('a squad or team’s people', () => {

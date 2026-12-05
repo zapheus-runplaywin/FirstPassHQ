@@ -68,8 +68,9 @@ A coach sees and acts for the athletes in the squads and teams they coach: roste
 - Manual: `coaching`
 
 ### ACC-8 Managers run the team but don't see injuries
-A manager takes attendance, messages and organises their squad or team, and needs a check, but never sees injuries or medical details and can't send back a clearance.
-- Decided: Matt, October 2026 (#28, #143 manager guide audit)
+A manager takes attendance, messages and organises their squad or team, and needs a check, but never sees injuries or medical details and can't send back a clearance. They see only an Injured or Cleared marker beside an athlete's name in their squad or team (INJ-18).
+- Decided: Matt, October 2026 (#28, #143 manager guide audit); the marker, 5 December 2026 ("Team staff only")
+- Superseded: "never sees ... an injury status beside a name" (the Team tab showed managers names and positions only), until 5 December 2026
 - Code: `db:can_view_athlete_injuries`
 - Tests: `supabase/tests/messages-and-injuries.sql::manager reads no injuries`, `supabase/tests/messages-and-injuries.sql::manager cannot send back a clearance`, `supabase/tests/injury-documents.sql::manager cannot open injury documents`, `supabase/tests/manager-guide-audit.sql`
 - Guide: [7. Managers](../user-guide.md#7-managers)
