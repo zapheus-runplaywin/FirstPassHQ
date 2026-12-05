@@ -189,6 +189,7 @@ export const shots = {
     { name: 'physio-home', path: '/', height: 1000, wait: 3500 },
     { name: 'physio-injuries', path: '/injuries', height: 1000 },
     { name: 'injury-confirm', path: `/injuries/${uuid(804)}`, height: 1500, click: ['Confirm injury'], then: { fill: [['For example, seen at training: mild sprain, no swelling', 'Seen at training: AC joint sprain, full range, sore overhead. Ice after sessions.']], click: ['2 weeks'] } },
+    { name: 'physio-update-own', path: `/injuries/${uuid(804)}`, height: 1600, click: ['Add physio update'] },
   ],
   removed: [{ name: 'injury-document-removed', path: `/injuries/${uuid(805)}`, height: 1300 }],
   logger: [

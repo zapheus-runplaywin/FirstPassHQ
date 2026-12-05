@@ -298,7 +298,7 @@ describe('physio updates', () => {
   it('lets a physio mark a possible concussion, sent once', async () => {
     await openInjury('physio', injury({ can_update: true }));
     await fireEvent.press(screen.getByText('Add physio update'));
-    await type('What did the physio say?', 'Headache since the knock');
+    await type('Your update', 'Headache since the knock');
     await fireEvent(screen.getByLabelText('Possible concussion'), 'valueChange', true);
     await fireEvent.press(screen.getByText('Save update'));
     await settle();
@@ -307,6 +307,27 @@ describe('physio updates', () => {
       p_notes: 'Headache since the knock',
       p_concussion: true,
     });
+  });
+
+  it('words the update form for the physio writing it', async () => {
+    await openInjury('physio', injury({ can_update: true }));
+    await fireEvent.press(screen.getByText('Add physio update'));
+    expect(screen.getByText('Your update')).toBeTruthy();
+    expect(screen.getByText('My report (optional)')).toBeTruthy();
+    expect(screen.getByText(/^A PDF or a photo of your report/)).toBeTruthy();
+    expect(screen.queryByText('What did the physio say?')).toBeNull();
+    expect(screen.queryByText('Physio report (optional)')).toBeNull();
+    await fireEvent.press(screen.getByText('Save update'));
+    expect(screen.getByText('Write your update.')).toBeTruthy();
+  });
+
+  it('keeps the family’s wording for the athlete and guardians', async () => {
+    await openInjury('guardian', injury({ can_report: true, can_update: true }));
+    await fireEvent.press(screen.getByText('Add physio update'));
+    expect(screen.getByText('What did the physio say?')).toBeTruthy();
+    expect(screen.getByText('Physio report (optional)')).toBeTruthy();
+    expect(screen.queryByText('Your update')).toBeNull();
+    expect(screen.queryByText('My report (optional)')).toBeNull();
   });
 
   it('sends no concussion change when the switch isn’t touched', async () => {
@@ -322,7 +343,7 @@ describe('physio updates', () => {
     await openInjury('physio', injury({ concussion: true, needs_physio: true, can_update: true }));
     await fireEvent.press(screen.getByText('Add physio update'));
     expect(screen.getByText(/^Still a possible concussion\./)).toBeTruthy();
-    await type('What did the physio say?', 'Doctor ruled out concussion');
+    await type('Your update', 'Doctor ruled out concussion');
     await fireEvent(screen.getByLabelText('Possible concussion'), 'valueChange', false);
     await fireEvent.press(screen.getByText('Save update'));
     await settle();

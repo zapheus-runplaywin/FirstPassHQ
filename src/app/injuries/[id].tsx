@@ -354,7 +354,10 @@ function ActionForm({
   onDone: () => void;
   onCancel: () => void;
 }) {
-  const text = actionText[action];
+  // A physio writing their own update (they add updates but don't report for
+  // the athlete) reads it in their own words, not as if relaying a physio.
+  const byPhysio = action === 'update' && !injury.can_report;
+  const text = byPhysio ? physioUpdateText : actionText[action];
   const [notes, setNotes] = useState('');
   const [restrictions, setRestrictions] = useState(injury.restrictions ?? '');
   const [expectedReturn, setExpectedReturn] = useState(injury.expected_return);
@@ -402,7 +405,11 @@ function ActionForm({
     }
     if ((action === 'update' || action === 'send_back') && !notes.trim()) {
       setError(
-        action === 'update' ? 'Write what the physio said.' : 'Say why it’s being sent back.',
+        action === 'update'
+          ? byPhysio
+            ? 'Write your update.'
+            : 'Write what the physio said.'
+          : 'Say why it’s being sent back.',
       );
       return;
     }
@@ -560,7 +567,9 @@ function ActionForm({
               ? 'Doctor’s clearance'
               : action === 'clearance'
                 ? 'Proof of clearance'
-                : 'Physio report (optional)'}
+                : byPhysio
+                  ? 'My report (optional)'
+                  : 'Physio report (optional)'}
           </ThemedText>
           {attachment ? (
             <ThemedText type="small" numberOfLines={1}>
@@ -568,7 +577,7 @@ function ActionForm({
             </ThemedText>
           ) : (
             <ThemedText type="small" themeColor="textSecondary">
-              {documentHint[rule]} Up to 10 MB. It can’t be removed once it’s sent.
+              {byPhysio ? physioDocumentHint : documentHint[rule]} Up to 10 MB. It can’t be removed once it’s sent.
             </ThemedText>
           )}
           <Button
@@ -579,6 +588,7 @@ function ActionForm({
           {isPhoto && rule !== 'photos' ? (
             <PhotoDeclaration
               athleteName={injury.athlete_name ?? 'my child'}
+              byPhysio={byPhysio}
               canShowInjury={rule === 'consent'}
               shows={shows}
               onShows={(value) => {
@@ -632,6 +642,16 @@ function ToggleRow({
   );
 }
 
+/** The physio's own update: their words and their report, not a relay. */
+const physioUpdateText = {
+  title: 'Physio update',
+  notesLabel: 'Your update',
+  placeholder: 'Your assessment, treatment and what to do next',
+  submit: 'Save update',
+};
+
+const physioDocumentHint = 'A PDF or a photo of your report, not of the injury.';
+
 const documentHint: Record<DocumentRule, string> = {
   photos: 'A PDF or photo.',
   letter: 'A PDF or a photo of the physio’s or doctor’s letter or report, not of the injury.',
@@ -646,6 +666,7 @@ const documentHint: Record<DocumentRule, string> = {
  */
 function PhotoDeclaration({
   athleteName,
+  byPhysio,
   canShowInjury,
   shows,
   onShows,
@@ -653,6 +674,7 @@ function PhotoDeclaration({
   onConfirm,
 }: {
   athleteName: string;
+  byPhysio?: boolean;
   canShowInjury: boolean;
   shows: PhotoShows;
   onShows: (value: PhotoShows) => void;
@@ -677,7 +699,9 @@ function PhotoDeclaration({
         <ThemedText type="small" style={styles.grow}>
           {shows === 'injury'
             ? `I’m ${athleteName}’s parent or guardian. I consent to the club keeping this photo with their injury record, where their coaches, physios, the committee members cleared to work with children and admins can view it in the app. Every view is recorded.`
-            : 'This is a photo of the physio’s or doctor’s letter or report, not of the injury.'}
+            : byPhysio
+              ? 'This is a photo of my report, not of the injury.'
+              : 'This is a photo of the physio’s or doctor’s letter or report, not of the injury.'}
         </ThemedText>
         <Switch
           accessibilityLabel={
