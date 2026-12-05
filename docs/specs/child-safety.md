@@ -12,7 +12,7 @@ The principles:
 - **A parent or guardian stands behind every child.** A child can't use the app until a verified parent or guardian is linked to them, and that parent sees what the club does with their child: messages, records opened, changes around them.
 - **Nobody under 13 signs in themselves.** A younger child is added by the club and run by their parent.
 - **Consent belongs to verified parents and guardians.** A child can't consent for themselves, and an unverified parent can't consent for them. A consent once given is never quietly cancelled.
-- **No social media features for children:** no replies, direct messages, feeds, profile pictures, browsable profiles, following, likes or sharing, and nothing visible outside their own squads and teams. Chat groups, blocking and reactions exist only inside the tight limits below.
+- **No social media features for children:** no replies, direct messages, feeds, profile pictures, browsable profiles, following, likes or sharing, and nothing visible outside their own squads and teams. Chat groups (whole squad and team groups included), blocking and reactions exist only inside the tight limits below.
 - **The database enforces these rules, not just the screens.** A rule that only the app checks is not a rule.
 
 The legal background (Western Australian Working With Children law, the National Principles for Child Safe Organisations, privacy law) is in `docs/security/child-safety-legal-research-2026-10-12.md`. The audit the rules came from is `docs/security/child-safety-audit-2026-10-12.md`, and the social media assessment is `docs/security/privacy-and-social-media-assessment-2026-10-13.md`. Screening checks are in [screening-checks.md](screening-checks.md) and concerns in [safeguarding.md](safeguarding.md).
@@ -146,8 +146,8 @@ Every message to a child reaches their parents and guardians as a copy that name
 - Manual: `safe-messaging`
 
 ### CS-17 No social media features for children
-For members under 18 the app never has replies to messages (written answers of any kind), direct messages, feeds, profile pictures or browsable profiles, following or friends, likes or sharing, or posts visible outside their own squads and teams. The only exceptions are the ones below, each assessed and agreed by Matt: questions with set answers (MSG-4), chat groups (MSG-8 to MSG-11), blocking (MSG-12) and reactions (MSG-13). Any other change that would break this needs Matt's explicit yes and the assessment redone first.
-- Decided: Matt, 13 October 2026, child-safety finding 17 (#114, `docs/security/privacy-and-social-media-assessment-2026-10-13.md`)
+For members under 18 the app never has replies to messages (written answers of any kind), direct messages, feeds, profile pictures or browsable profiles, following or friends, likes or sharing, or posts visible outside their own squads and teams. The only exceptions are the ones below, each assessed and agreed by Matt: questions with set answers (MSG-4), chat groups (MSG-8 to MSG-10), blocking (MSG-11), reactions (MSG-12) and whole squad and team groups (MSG-14). Any other change that would break this needs Matt's explicit yes and the assessment redone first.
+- Decided: Matt, 13 October 2026, child-safety finding 17 (#114, `docs/security/privacy-and-social-media-assessment-2026-10-13.md`); whole squad and team groups 5 December 2026 (assessment section 2, "Whole squad and team groups")
 - Code: `AGENTS.md::No social media features for children`
 - Tests: `e2e/specs/minor-message.spec.ts::an athlete under 18 reads a message, with no way to reply`, `e2e/specs/tablet-list-detail.spec.ts::on a tablet, an athlete under 18 reads a message beside the inbox, with no way to reply`, `src/__tests__/features-retained.test.ts`
 - Guide: [For children and young people](../user-guide.md#for-children-and-young-people)

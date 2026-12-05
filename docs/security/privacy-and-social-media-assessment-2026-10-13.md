@@ -287,6 +287,75 @@ or that span squads and teams, groups members can create or join themselves,
 a member list or profiles shown to under 18s, posts reaching people outside
 the group, removing a post's text for good, or one-to-one chat.
 
+### Whole squad and team groups (reassessed 5 December 2026)
+
+Matt asked (5 December 2026): "Let's add a feature in Chat Groups to turn on
+a chat group per team and per squad. Put it in a submenu under Chat Groups.
+Each squad and team can be turned on and off by admin, with a warning if
+there are unread messages. Ensure groups with under 18s get a warning when
+turned on also, and include their guardian in the chat if enabled." Asked
+whether parents in the group could post, he answered: "Read only unless
+their child doesn't have an account, then they are acting on behalf of. I
+expect this is likely for children under 15 as many do not have phones."
+
+Until now children met only adults in chat groups: their team's coaches and
+captains group, or an admin's group where they read only. Matt had said on
+1 December 2026 that HQ "is not designed for athlete to athlete
+conversations". This feature changes that on purpose, for one squad or team
+at a time, so this section reassesses it before it is built. Built in
+`20261205100000_whole_squad_team_chat_groups.sql`:
+
+- **Off until an admin turns it on, one squad or team at a time**, under
+  Club setup > Chat groups > Squad and team groups, and only while Chat
+  groups is on. Turning on a group with a member under 18 in it warns the
+  admin first (how many, that athletes will talk to each other, whether a
+  coach is in it, whether parents are in it) and needs a second tap.
+- **Inside the child's own squad or team.** The group holds only the
+  athletes, coaches, managers and physios placed in that squad or team, and
+  the parents of its under 18s. Nobody can add anyone, and a child leaves
+  when they leave the squad or team. It never spans squads or teams.
+- **Coach-led, as before.** A child posts only while one of its coaches
+  (cleared, not stood down) is in it, and only with a verified parent or
+  guardian linked; otherwise they read only, or their groups stay hidden.
+  The coaches hide posts with a swipe; blocking works as in other groups
+  (an adult can't block a child); reactions stay out of groups with under
+  18s unless an admin chooses otherwise.
+- **Two-deep, more directly.** The verified parents and guardians of its
+  under 18s are in the group, reading every post as it happens, unless the
+  admin leaves them out; then each still gets a copy of every post in their
+  inbox, naming the child, as in other groups. Either way every post a child
+  sends or receives is in front of their parents. Parents see the posts of
+  other members of their child's squad or team, the same people their child
+  trains with; they don't see who else is in a group beyond the adults'
+  member list, and children never see the member list.
+- **Parents read only, unless they act for their child.** A parent or
+  guardian is in the group because of their child, not to talk to other
+  people's children, so they can't post or react. The one exception Matt
+  set is a child with no account of their own (`profiles.no_sign_in`, often
+  a younger child with no phone): a verified parent of such a child posts
+  and reacts for them, named "Pat Smith for Sam", and, for a child under
+  18, only while a coach is in the group, exactly where the child could
+  have written. An adult writing for a child is no new kind of contact: it
+  is the child's own voice in the team's coach-led group, with the parent
+  named and every other parent reading.
+- **Turning a group off** hides it from everyone and stops posts, after a
+  warning to the admin if members have unread posts. Nothing is deleted:
+  posts stay messages, kept for the keep periods, open to an approved
+  message access request and to concerns, and they come back if the group
+  is turned on again.
+
+**Why it stays inside the rule.** A whole squad or team group is the
+"comment feature inside a coach-led squad or team, readable by parents and
+guardians, removable by coaches" the design rule allows. It reaches nobody
+outside the squad or team and its families, builds no profile, feed or
+following, and adds no way to find or contact anyone the club didn't put
+together. It is a messaging feature between a team the club runs.
+
+**What would reopen this:** children posting in a whole group with no coach
+in it, parents posting for their own sake, groups that span squads or teams
+or that members join or create themselves, a member list shown to children,
+or direct messages between athletes.
+
 ### What would change this
 
 Any feature that breaks the design rule reopens this assessment before it

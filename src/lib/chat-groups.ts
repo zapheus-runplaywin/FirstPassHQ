@@ -15,10 +15,16 @@ import { useFeature } from '@/lib/club';
 import { pluralRoleLabels } from '@/lib/labels';
 import type { AppRole } from '@/lib/types';
 
-export type ChatGroupKind = 'team_staff' | 'team_captains' | 'team_physio' | 'managers' | 'custom';
+export type ChatGroupKind =
+  | 'team_staff'
+  | 'team_captains'
+  | 'team_physio'
+  | 'team_all'
+  | 'managers'
+  | 'custom';
 
 /** Why a member can't post in a group. */
-export type ReadOnlyReason = 'under_18' | 'left' | 'closed';
+export type ReadOnlyReason = 'under_18' | 'left' | 'closed' | 'guardian';
 
 /** One of the signed-in member's groups, from `my_chat_groups`. */
 export type ChatGroup = {
@@ -98,10 +104,16 @@ export function readOnlyNote(reason: ReadOnlyReason | null): string | null {
       return 'You’re no longer in this group. You can still read what was posted while you were.';
     case 'closed':
       return 'An admin closed this group. Its posts are kept, but nobody can add to it.';
+    case 'guardian':
+      return GUARDIAN_READ_ONLY_NOTE;
     default:
       return null;
   }
 }
+
+/** What a parent or guardian is told in a whole squad or team group they read only. */
+export const GUARDIAN_READ_ONLY_NOTE =
+  'You can read this group because your child is in it. Parents and guardians don’t post here, unless their child has no account of their own.';
 
 /** A group an admin set up that nobody else is in yet. */
 export const ALONE_NOTE =
@@ -254,4 +266,84 @@ export function mergePosts(shown: ChatPost[], page: ChatPost[]): ChatPost[] {
   return [...byId.values()].sort(
     (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at) || b.id.localeCompare(a.id),
   );
+}
+
+/**
+ * A squad or team and its whole group, from `admin_team_chat_groups`: whether
+ * it's on, and who would be in it if it were on now.
+ */
+export type AdminTeamChatGroup = {
+  team_id: string;
+  team_name: string;
+  team_kind: 'squad' | 'team';
+  squad_id: string | null;
+  group_id: string | null;
+  is_on: boolean;
+  include_guardians: boolean;
+  turned_on_at: string | null;
+  turned_on_by_name: string | null;
+  member_count: number;
+  under_18_count: number;
+  /** In it only as a parent or guardian, reading or acting for a child with no account. */
+  guardian_count: number;
+  coach_count: number;
+  post_count: number;
+  /** Posts its members haven't read, and how many members have them. */
+  unread_posts: number;
+  unread_people: number;
+};
+
+/** "Sample Squad whole squad", as members see the group's name. */
+export function wholeGroupName(t: Pick<AdminTeamChatGroup, 'team_name' | 'team_kind'>) {
+  return `${t.team_name} whole ${t.team_kind === 'team' ? 'team' : 'squad'}`;
+}
+
+/** The line under a squad or team: who is in its group and how many posts. */
+export function teamGroupLine(t: AdminTeamChatGroup) {
+  const parts = [peopleCount(t.member_count)];
+  if (t.under_18_count > 0) parts.push(`${t.under_18_count} under 18`);
+  if (t.guardian_count > 0) {
+    parts.push(t.guardian_count === 1 ? '1 parent' : `${t.guardian_count} parents`);
+  }
+  const posts = t.post_count === 1 ? '1 post' : `${t.post_count} posts`;
+  return t.post_count > 0 ? `${parts.join(', ')} · ${posts}` : parts.join(', ');
+}
+
+/** How many squads and teams have their whole group on, for the link card. */
+export function teamGroupsOnLine(groups: AdminTeamChatGroup[]) {
+  const on = groups.filter((g) => g.is_on).length;
+  if (groups.length === 0) return 'No current squads or teams yet';
+  return `${on} of ${groups.length} on`;
+}
+
+/**
+ * What an admin is told before turning on a group with members under 18 in
+ * it, or null when there are none.
+ */
+export function turnOnWarning(
+  t: Pick<AdminTeamChatGroup, 'under_18_count' | 'coach_count' | 'include_guardians'>,
+): string | null {
+  if (t.under_18_count === 0) return null;
+  const who = t.under_18_count === 1 ? '1 member is' : `${t.under_18_count} members are`;
+  const parents = t.include_guardians
+    ? 'Their verified parents and guardians will be in it too, reading every post.'
+    : 'Their parents and guardians get a copy of every post in their inbox.';
+  const coach =
+    t.coach_count === 0
+      ? ' No coach is in it yet, so under 18s will only read it until one is.'
+      : ' Under 18s post only while a coach is in it, and its coaches can hide any post.';
+  return `${who} under 18. Athletes will talk to each other here.${coach} ${parents} Write as you would to their parents.`;
+}
+
+/**
+ * What an admin is told before turning off a group whose members have posts
+ * they haven't read, or null when there are none.
+ */
+export function turnOffWarning(
+  t: Pick<AdminTeamChatGroup, 'unread_posts' | 'unread_people'>,
+): string | null {
+  if (t.unread_posts === 0) return null;
+  const posts = t.unread_posts === 1 ? '1 unread post' : `${t.unread_posts} unread posts`;
+  const people = t.unread_people === 1 ? '1 person' : `${t.unread_people} people`;
+  return `${posts} for ${people}. Turning the group off hides it from everyone, so they won’t be able to read them. Every post is kept, and comes back if you turn the group on again.`;
 }

@@ -37,7 +37,7 @@ An admin can't add or take away their own roles, approve or unapprove themselves
 - Manual: `changing-members`
 
 ### ACC-4 Admins run the club, not other people's private records
-Admins sit above squads and teams and run the club's setup, members and safeguarding. They do not read: members' messages (blanket read removed, #268; a concern goes through MSG-7), selection assessments (counts only, SEL-3), team goals (#318), or ballots. "Admin" in the database means the admin role only (`is_admin`); committee-level reads use `is_committee` (committee or admin).
+Admins sit above squads and teams and run the club's setup, members and safeguarding. They do not read: members' messages (blanket read removed, #268; a concern goes through SG-9), selection assessments (counts only, SEL-3), team goals (#318), or ballots. "Admin" in the database means the admin role only (`is_admin`); committee-level reads use `is_committee` (committee or admin).
 - Decided: Matt, 21 November 2026 (#268 messages); 26 November 2026 (#318 team goals); 23 November 2026 (#281 assessments)
 - Code: `db:is_admin`, `db:is_committee`
 - Tests: `supabase/tests/message-archive-and-access.sql`, `supabase/tests/team-goals-stay-with-the-team.sql`, `supabase/tests/selection-assessments.sql`

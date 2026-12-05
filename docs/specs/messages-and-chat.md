@@ -6,7 +6,7 @@
 
 Messages are how a club tells its people things: one-way messages from coaches, managers, captains, the committee and admins to the groups they lead, with read receipts so the sender knows who has seen them. Matt wants Messages good enough to be a standalone app (26 November 2026), laid out like a mail app.
 
-For members under 18 there are no replies and no direct messages (CS-17). The few ways a child can answer or post (questions with set answers, chat groups, blocking, reactions) were each assessed and agreed by Matt in `docs/security/privacy-and-social-media-assessment-2026-10-13.md`, section 2, and are held to the limits below. Every message and post a child receives or writes is copied to their parents (CS-16).
+For members under 18 there are no replies and no direct messages (CS-17). The few ways a child can answer or post (questions with set answers, chat groups, whole squad and team groups, blocking, reactions) were each assessed and agreed by Matt in `docs/security/privacy-and-social-media-assessment-2026-10-13.md`, section 2, and are held to the limits below. Every message and post a child receives or writes is copied to their parents (CS-16).
 
 Nothing is ever deleted from Messages: members archive. Admins don't read members' messages (ACC-4); a concern reaches them only through SG-9.
 
@@ -61,18 +61,19 @@ A captain under 18 who messages their team, or posts in a group, is told that th
 - Manual: `captains`
 
 ### MSG-7 Chat groups are off until an admin turns them on
-Chat groups are off by default, and off whenever Messages is off. When on, each current squad and team gets its automatic groups (team group, staff, physios, captains, all managers), made once; admins also make groups of their own and of club roles and posts. Members with a lapsed check, and stood-down coaches, are in no groups.
-- Decided: Matt, 24 November 2026 (#294, #298, #299)
+Chat groups are off by default, and off whenever Messages is off. When on, each current squad and team gets its automatic staff groups (coaches and managers, coaches and physios, a team's coaches and captains, all managers), made once, and a whole squad or team group where an admin turns one on (MSG-14); admins also make groups of their own and of club roles and posts. Members with a lapsed check, and stood-down coaches, are in no groups.
+- Decided: Matt, 24 November 2026 (#294, #298, #299); whole squad and team groups 5 December 2026 (MSG-14)
 - Code: `db:chat_groups_on`, `db:ensure_automatic_chat_groups`, `db:admin_save_chat_group`, `src/lib/chat-groups.ts`
 - Tests: `supabase/tests/chat-groups.sql::switched off, Casey has no groups`, `supabase/tests/chat-groups.sql::with Messages off, chat groups are off too`, `supabase/tests/chat-groups.sql::automatic groups are made once`, `supabase/tests/chat-groups.sql::staff: coaches and the manager, not Drew (lapsed check)`, `supabase/tests/chat-groups.sql::the stood-down coach has no groups`, `src/lib/__tests__/chat-groups.test.ts`, `src/__tests__/chat-groups-screens.test.tsx`
 - Guide: [Chat groups](../user-guide.md#chat-groups)
 - Manual: `chat-groups`, `chat-groups-admin`
 
 ### MSG-8 Under 18s post only in their own coach-led team group
-A member under 18 posts only in an automatic group of their own squad or team while one of its coaches is in it (a stood-down coach doesn't count). In groups admins set up, under 18s read only, and an admin making such a group is warned. Every post in a group with a child is copied to the child's parents, naming the child.
-- Decided: Matt, 24 November 2026, assessment section 2 "Chat groups" (#294)
+A member under 18 posts only in an automatic group of their own squad or team, a whole squad or team group included, while one of its coaches is in it (a stood-down coach doesn't count). In groups admins set up, under 18s read only, and an admin making such a group is warned. Every post in a group with a child reaches the child's parents: as a copy in their inbox naming the child, or, where they are in a whole squad or team group (MSG-14), in the group itself, once.
+- Decided: Matt, 5 December 2026, assessment section 2 "Whole squad and team groups" (whole squad and team groups count as the child's own automatic groups; parents in one read it there)
+- Superseded: every post copied to the child's parents in their inbox, naming the child (Matt, 24 November 2026, assessment section 2 "Chat groups", #294), replaced 5 December 2026 for parents who are in a whole squad or team group
 - Code: `db:chat_can_post`, `db:chat_group_coach_led`, `db:chat_group_has_minor`, `db:post_to_chat_group`
-- Tests: `supabase/tests/chat-groups.sql::Jordan can post in their own team`, `supabase/tests/chat-groups.sql::Jordan gets it, and both parents get a copy`, `supabase/tests/chat-groups.sql::with the coach stood down, Jordan can`, `supabase/tests/chat-groups.sql::Jordan reads only in an admin`, `src/__tests__/chat-groups-screens.test.tsx::gives an under-18 no box where they read only`
+- Tests: `supabase/tests/chat-groups.sql::Jordan can post in their own team`, `supabase/tests/chat-groups.sql::Jordan gets it, and both parents get a copy`, `supabase/tests/chat-groups.sql::with the coach stood down, Jordan can`, `supabase/tests/chat-groups.sql::Jordan reads only in an admin`, `supabase/tests/whole-squad-team-chat-groups.sql::Jordan, under 18, can post while a coach is in it`, `supabase/tests/whole-squad-team-chat-groups.sql::no parent gets a second copy in their inbox`, `supabase/tests/whole-squad-team-chat-groups.sql::Logan gets a copy in their inbox naming Jordan`, `src/__tests__/chat-groups-screens.test.tsx::gives an under-18 no box where they read only`
 - Guide: [Chat groups](../user-guide.md#chat-groups)
 - Manual: `chat-groups`, `safe-messaging`
 
@@ -115,3 +116,11 @@ A stood-down coach no longer reads messages sent to them as a coach, but still r
 - Tests: `supabase/tests/stand-down-messages.sql::stood-down Casey no longer reads the coaches message`, `supabase/tests/stand-down-messages.sql::stood-down Casey still reads the club message`, `supabase/tests/stand-down-messages.sql::Jordan still reads the Sample Squad message`
 - Guide: [Messages](../user-guide.md#messages)
 - Manual: `messages`
+
+### MSG-14 Whole squad and team groups
+An admin turns on a chat group for everyone in one squad or team, one at a time, in Club setup › Chat groups › Squad and team groups; they all start off. It holds the squad's or team's athletes, its coaches, managers and physios with a current check, and, unless the admin leaves them out, the verified parents and guardians of its athletes under 18. Turning on a group with members under 18 warns first (how many, whether a coach is in it, whether parents are in it) and needs a second tap; turning off a group whose members have unread posts warns first with how many. Parents and guardians read only, except a verified parent of an athlete with no account of their own, who is always in it and posts and reacts for that child, named "Pat for Sam", for a child under 18 only while a coach is in it. Under 18s follow MSG-8 to MSG-12. Turning a group off hides it from everyone and stops posts; every post is kept and comes back when it is turned on again. Admins don't read it unless they're in it.
+- Decided: Matt, 5 December 2026 ("Let's add a feature in Chat Groups to turn on a chat group per team and per squad. Put it in a submenu under Chat Groups. Each squad and team can be turned on and off by admin, with a warning if there are unread messages. Ensure groups with under 18s get a warning when turned on also, and include their guardian in the chat if enabled."; parents: "Read only unless their child doesn't have an account, then they are acting on behalf of"), assessment section 2 "Whole squad and team groups"
+- Code: `db:admin_team_chat_groups`, `db:admin_set_team_chat_group`, `db:chat_group_reader_only`, `db:chat_group_acts_for`, `db:chat_group_in_own_role`, `src/app/admin/chat-groups/teams.tsx`, `src/lib/chat-groups.ts`
+- Tests: `supabase/tests/whole-squad-team-chat-groups.sql::Casey the coach can''t turn a group on`, `supabase/tests/whole-squad-team-chat-groups.sql::squad: coaches, manager, physio, athletes and Jordan''s parent Logan; not Drew (lapsed)`, `supabase/tests/whole-squad-team-chat-groups.sql::Logan reads only in the squad group`, `supabase/tests/whole-squad-team-chat-groups.sql::named as acting for Sam`, `supabase/tests/whole-squad-team-chat-groups.sql::and Logan can''t post for Sam`, `supabase/tests/whole-squad-team-chat-groups.sql::Kai no longer has it`, `supabase/tests/whole-squad-team-chat-groups.sql::turned on again, Kai reads the earlier posts`, `src/__tests__/team-chat-groups-screen.test.tsx::warns before turning on a group with under 18s, and turns it on only when confirmed`, `src/__tests__/team-chat-groups-screen.test.tsx::warns before turning off a group whose members have unread posts`, `src/lib/__tests__/chat-groups.test.ts`
+- Guide: [Chat groups for admins](../user-guide.md#chat-groups-for-admins)
+- Manual: `chat-groups`, `chat-groups-admin`
