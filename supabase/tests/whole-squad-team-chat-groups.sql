@@ -194,6 +194,33 @@ select pg_temp.eq('Logan posts in the team for Sam', pg_temp.post('logan for sam
 select pg_temp.eq('named as acting for Sam',
   (select sender_name from public.messages where id = pg_temp.p('logan for sam')), 'Logan Parent for Sam Small');
 
+-- Decision 4 (Matt, 5 December 2026, "Stop at 18"): from Sam's 18th
+-- birthday Logan stays in the team group but reads only.
+select pg_temp.as_member('');
+update public.profiles set date_of_birth = public.club_today() - interval '18 years' where id = pg_temp.id('35');
+select pg_temp.as_member('41');
+select pg_temp.eq('Sam turns 18: Logan is still in the team group', pg_temp.people('a2'), '11,31,35,41,42');
+select pg_temp.eq('but reads only', (pg_temp.mine('a2')).read_only_reason, 'guardian');
+select pg_temp.eq('and can''t post for Sam once Sam is 18', pg_temp.post('logan for adult sam', 'a2', 'Hello'),
+  'refused: Parents and guardians read this group but don''t post in it');
+select pg_temp.eq('and is no longer named as posting for Sam',
+  (select detail from public.chat_group_members(pg_temp.g('a2')) where profile_id = pg_temp.id('41')), 'Parent or guardian of Jordan Junior, Sam Small');
+select pg_temp.as_member('');
+update public.profiles set date_of_birth = public.club_today() - interval '18 years' + interval '1 day' where id = pg_temp.id('35');
+select pg_temp.as_member('41');
+select pg_temp.ok('the day before Sam turns 18, Logan still acts for Sam', (pg_temp.mine('a2')).can_post, true);
+
+-- Matt, same day: "a parent stops acting if the child creates an account".
+select pg_temp.as_member('');
+update public.profiles set date_of_birth = public.club_today() - interval '10 years', no_sign_in = false where id = pg_temp.id('35');
+select pg_temp.as_member('41');
+select pg_temp.eq('once Sam has an account, Logan reads only', (pg_temp.mine('a2')).read_only_reason, 'guardian');
+select pg_temp.eq('and can''t post for Sam', pg_temp.post('logan for sam with account', 'a2', 'Hello'),
+  'refused: Parents and guardians read this group but don''t post in it');
+select pg_temp.as_member('');
+update public.profiles set no_sign_in = true where id = pg_temp.id('35');
+select pg_temp.as_member('41');
+
 -- Leaving parents out: Logan leaves the squad group but keeps the team group
 -- (Sam has no account); Jordan's parents get copies again.
 select pg_temp.as_member('01');

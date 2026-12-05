@@ -218,3 +218,5 @@ Save on change sweep (1 December 2026, HQ branch claude/project-thread-ltngtm): 
 Wellbeing flag routes PR (2026-12-02): `club-settings.mjs` MODE=wellbeing shoots Club options with Wellbeing flags (adults to their physios, Include under 18s ticked) at height 2600; crop 1030-2170 px to `club-settings-wellbeing-flags.png`.
 
 `fixtures/team-chat-groups.mjs` (MODE=admin|link, 5 December 2026) shoots whole squad and team chat groups: Club setup › Chat groups › Squad and team groups with 20 & Under Squad switched on and the under-18 warning showing (height 1500, crop 0-1400 px to `admin-team-chat-groups.png`), and the Chat groups page with the Squad and team groups card (PR only).
+
+A child with no account gets their own (5 December 2026, thread "Add whole squad and team chat groups"): `fixtures/no-app-child.mjs` MODE=account shoots Your children for a verified parent of Charlie Lee (no account) with **Charlie Lee’s new account** picked under **Whose code is it?** (`4-no-app-child-account`, crop 0-1400 px to `no-app-child-account.png`).

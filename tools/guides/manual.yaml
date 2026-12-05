@@ -627,10 +627,10 @@ parts:
     body: 'With chat groups on, your groups sit in your Messages Inbox beside your messages, newest first, each with a group icon, its latest post and its own unread count. Groups at the top of the Inbox shows only them, and Search messages finds one by its name or latest post. Swipe a group left for More (mark read or unread, pin it to the top, mute its notifications) and Archive. A group works like a messaging app: it opens at the newest post, your own posts sit on the right and everyone else''s on the left with their name, each day''s posts sit under the day, and the box to write in stays at the bottom. Type in Write a message and tap Post: everyone in the group sees it.
   
   
-      People are put in groups automatically: the coaches and managers of each squad and team; the coaches and captains of each team; the coaches and physios of each squad and team, with every Head Physio; and all managers. Where an admin turns one on, there is also a whole squad or whole team group for everyone in it, its athletes included, with the verified parents of its under 18s reading along unless the admin leaves them out; parents post there only for a child with no account of their own, named as, say, Pat Smith for Sam. Admins can set up other groups too (see Chat groups for admins). You come and go with your squads and teams: when you join one you see what''s posted from then on, and when you leave you keep what was posted while you were in it, read only.
+      People are put in groups automatically: the coaches and managers of each squad and team; the coaches and captains of each team; the coaches and physios of each squad and team, with every Head Physio; and all managers. Where an admin turns one on, there is also a whole squad or whole team group for everyone in it, its athletes included, with the verified parents of its under 18s reading along unless the admin leaves them out; parents post there only for a child under 18 with no account of their own, named as, say, Pat Smith for Sam. Admins can set up other groups too (see Chat groups for admins). You come and go with your squads and teams: when you join one you see what''s posted from then on, and when you leave you keep what was posted while you were in it, read only.
   
   
-      Members under 18 post only in their own squad''s or team''s automatic groups, such as their team''s coaches and captains, and only while one of its coaches is in the group. In groups an admin set up, they read only. Their parents or guardians get a copy of every post in their groups, their own posts included, in their inbox. A member under 18 with no verified parent or guardian linked has their groups hidden, and can''t post, until one is; when a parent or guardian is linked they get a copy of every group post the child was sent or wrote, so nothing went unseen.
+      Members under 18 post only in their own squad''s or team''s automatic groups, such as their team''s coaches and captains, and only while one of its coaches is in the group. In groups an admin set up, they read only. Their parents or guardians see every post in their groups, their own posts included: as a copy in their inbox, or in a whole squad or team group itself. A member under 18 with no verified parent or guardian linked has their groups hidden, and can''t post, until one is; when a parent or guardian is linked they get a copy of every group post the child was sent or wrote, so nothing went unseen.
   
   
       The group''s coaches can hide a post: swipe it left and tap Hide. It then disappears for everyone else in the group, and from the copies their parents got. Only the post''s author, the group''s coaches and the author''s own parents still see it, greyed out with "Hidden by" and the coach''s name. Nothing is deleted: the text is kept like every message.
@@ -1153,6 +1153,7 @@ parts:
     points:
     - Children under 13 can be added this way, because they never sign in themselves.
     - A second parent or guardian joins as usual and asks an admin to link them from the child's page.
+    - When your child gets their own account, they join with the same date of birth and show you their link code. Enter it in Your children and pick their name's new account under Whose code is it?. Their sign-in moves onto their record, with squads, teams and records as they were, and you then read their groups rather than posting for them.
     - At 18 your access ends, as for any child, and they join with their own account if they want to keep using the app.
     cards:
     - img: no-app-child-join.png
@@ -2691,7 +2692,8 @@ parts:
   
       '
     points:
-    - Members under 18 read an admin's group but can't post in it, and their parents or guardians get a copy of every post.
+    - Members under 18 read an admin's group but can't post in it, and their parents or guardians see every post.
+    - While a member under 18 is in an admin's group, nobody posts until a coach or admin is in it too.
     - Guests and temporary helpers are never in a group, and nor is anyone stood down.
     - Admins see each group's members and how many posts it has, never the posts, unless they're in it.
     - Close the group keeps every post but stops new ones. Groups are never deleted.
@@ -3347,6 +3349,7 @@ parts:
     - Nobody claims a child. There's no code to guess, and an admin can't add their own child.
     - Under 13s may be added this way, because they never sign in.
     - A parent deleting their account is warned first, naming the child.
+    - When the child later gets their own account, a verified parent enters its link code and says it's that child. If the date of birth matches, the sign-in moves onto the child's record and admins, the parents and the child are told.
     - At 18 their parents' access ends, as for any child.
     cards: []
   - id: locked-until-linked

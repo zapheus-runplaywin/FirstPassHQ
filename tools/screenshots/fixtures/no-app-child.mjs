@@ -3,6 +3,7 @@
 // join: a parent asking to join, saying their child won't use the app (no-app-child-join.png).
 // home: the parent waiting for approval, with the child they asked the club to add (no-app-child-home.png).
 // admin: the admin on the parent's page, checking and adding the child (no-app-child-admin.png).
+// account: the parent, once the child has their own account, saying whose link code it is (no-app-child-account.png).
 // Sample people only.
 const uuid = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const mode = process.env.MODE ?? 'join';
@@ -29,8 +30,10 @@ const request = {
   team_id: squad.id, team_name: squad.name, requested_at: '2026-11-19T02:01:00Z',
 };
 const people = [admin];
+const approvedParent = p(21, 'Sam Lee', 'guardian', { email: 'sam.lee@example.com', verified_at: '2026-11-19T03:00:00Z' });
+const child = { id: uuid(30), full_name: 'Charlie Lee' };
 
-const me = { join: newParent, home: pendingParent, admin }[mode];
+const me = { join: newParent, home: pendingParent, admin, account: approvedParent }[mode];
 export const user = { id: me.id, email: me.email };
 const eq = (params, key) => (params.get(key)?.startsWith('eq.') ? params.get(key).slice(3) : undefined);
 const inList = (params, key) => params.get(key)?.match(/^in\.\((.*)\)$/)?.[1].split(',').map((s) => s.replace(/"/g, ''));
@@ -45,6 +48,10 @@ export function handle({ path, params, single }) {
     return single ? row : [row];
   }
   if (table === 'rpc/my_link_requests') return [];
+  if (table === 'rpc/my_no_app_children') return mode === 'account' ? [child] : [];
+  if (table === 'rpc/my_child_consents') {
+    return mode === 'account' ? [{ athlete_id: child.id, full_name: child.full_name, data: true, health: true, publish: false, can_consent: true }] : [];
+  }
   if (table === 'rpc/my_no_app_child_requests') {
     return me === pendingParent ? [{ id: request.id, full_name: request.full_name, date_of_birth: request.date_of_birth, team_name: request.team_name, requested_at: request.requested_at }] : [];
   }
@@ -82,4 +89,5 @@ export const shots = {
   }],
   home: [{ name: '2-no-app-child-home', path: '/', height: 2400, settle: 800 }],
   admin: [{ name: '3-no-app-child-admin', path: `/admin/${pendingParent.id}`, height: 3600, settle: 800, click: ['Check and add Charlie Lee'] }],
+  account: [{ name: '4-no-app-child-account', path: '/children', height: 2400, settle: 800, click: ['Charlie Lee’s new account'] }],
 }[mode];

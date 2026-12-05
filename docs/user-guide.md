@@ -216,7 +216,7 @@ groups automatically, and admins set up others for roles, squads and teams, or n
 admin can also turn on a group for everyone in a squad or team, its athletes included; the verified
 parents and guardians of its under 18s read it (unless the admin leaves them out), and post in it
 only for a child with no account of their own. Adults in a group talk back and forth. Members under 18 post only in their own squad's or team's groups
-while a coach is in them, and read admins' groups; their parents or guardians get a copy of every
+while a coach is in them, and read admins' groups; their parents or guardians see every
 post. The group's coaches can hide a post. Anyone in a group can block someone whose posts they
 don't want to see, except that an adult can't block a member under 18; admins, the Child Safety
 Officer and the Complaints Manager are told and follow it up (see [Chat groups](#chat-groups) and
@@ -1123,7 +1123,9 @@ You're put in groups automatically:
   under 18 are in it too, reading every post, unless the admin leaves them out (they then get a
   copy of every post in their inbox instead). Parents and guardians don't post here, with one
   exception: a parent of a child who has no account of their own (often a younger child with no
-  phone) posts and reacts for them, named as, say, "Pat Smith for Sam". If an admin turns a whole
+  phone) posts and reacts for them, named as, say, "Pat Smith for Sam", while a coach is in the
+  group. That stops once the child turns 18 or has an account of their own; the parent then reads
+  only, like any other parent. If an admin turns a whole
   group off, it disappears for everyone and nobody can post; every post is kept, and comes back if
   it's turned on again.
 
@@ -1135,8 +1137,8 @@ stood down, as for their other messages.
 
 **Members under 18** post only in their own squad's or team's automatic groups, such as their
 team's coaches and captains or their whole squad, and only while one of its coaches is in the group. In groups an admin
-set up, they read only. Their parents or guardians get a copy of every post in their groups, their
-own posts included, in their inbox. Under 18s don't see the list of who else is in a group. A
+set up, they read only, and nobody else posts there either until a coach or admin is in the group. Their parents or guardians see every post in their groups, their
+own posts included: as a copy in their inbox, or in a whole squad or team group itself. Under 18s don't see the list of who else is in a group. A
 member under 18 with no verified parent or guardian linked has their groups hidden, and can't
 post, until one is. Posts still reach them meanwhile, and when a parent or guardian is linked they
 get a copy of every group post the child was sent or wrote, so nothing went unseen.
@@ -5164,7 +5166,9 @@ many, and **Save** asks once more (**Save with under 18s in it**) before setting
 each time someone posts, so it follows squad, team and post changes. The group shows in its members'
 Messages inbox straight away; posting starts once someone besides you is in it. Guests and temporary helpers are
 never in a group, and nor is anyone stood down. Members under 18 read an admin's group but can't post
-in it, and their parents or guardians get a copy of every post.
+in it, and their parents or guardians get a copy of every post. While a member under 18 is in it,
+nobody can post until a coach (with a current check) or an admin is in the group too; until then
+everyone reads only, and the group says why.
 
 You see each group's members and how many posts it has, never the posts, unless you're in it.
 **Close the group** keeps every post but stops new ones; **Open the group again** undoes it.
@@ -6610,6 +6614,16 @@ for them. Every protection for children still applies, and:
   for them until an admin links another verified parent from the child's page in Members: there's
   no app to lock and no link code. A parent deleting their account is warned about this first,
   naming the child.
+- **When they get their own account,** usually once they're 13 and have a phone, they join the
+  club in the app as usual, with the same date of birth, and see a link code. Their parent enters
+  that code in **Your children** and picks **Sam's new account** under **Whose code is it?**. The
+  new sign-in moves onto the child's record at once: their squads, teams, records and parents stay
+  as they were, they sign in again, and admins, the parents and the child are told in Messages. A
+  date of birth that doesn't match is refused; an admin can check it. From then the parent reads
+  their child's groups rather than posting for them.
+
+  <img src="user-guide/no-app-child-account.png" width="210" alt="Your children, with Whose code is it? and the child's new account picked">
+
 - **At 18** their parents' access ends, as for any child, and they join with their own account if
   they want to keep using the app.
 
@@ -6755,7 +6769,7 @@ to-do list, only on the other admins'.
   chat groups, you also get a copy of every post in your child's groups, your child's own posts
   included. If an admin turns on a group for your child's whole squad or team, you're in it and
   read it there instead (unless the admin leaves parents out); you post in it only for a child of
-  yours with no account of their own. Your child's groups stay hidden from them until a verified parent or guardian is
+  yours under 18 with no account of their own, while a coach is in it. Your child's groups stay hidden from them until a verified parent or guardian is
   linked, and when you're linked you get a copy of every group post they were sent or wrote
   before then. If the club lets children react to posts (it's off unless an admin chooses it),
   you see your child's reaction when you open your copy. You can read their daily check-ins and notes, their game

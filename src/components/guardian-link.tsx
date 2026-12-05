@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card, ErrorText, TextField } from '@/components/ui';
+import { Button, Card, ChipGroup, ErrorText, TextField } from '@/components/ui';
 import { FirstPass } from '@/constants/club';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -11,6 +11,13 @@ import { formatDateString } from '@/lib/injuries';
 import { useAuth } from '@/lib/auth';
 import { useClub } from '@/lib/club';
 import { formatLinkCode, linkCodeMessage, looksLikeLinkCode } from '@/lib/guardian-links';
+import {
+  ANOTHER_CHILD,
+  codeForChildOptions,
+  movedOntoAccountNote,
+  movingNote,
+  type NoAppChild,
+} from '@/lib/no-app-child';
 import { supabase } from '@/lib/supabase';
 
 /**
@@ -102,6 +109,11 @@ type Request = { athlete_id: string; athlete_name: string | null; requested_at: 
 /**
  * A parent or guardian enters their child's link code. A club admin then checks
  * who they are and links them to that child.
+ *
+ * A parent of a child with no account says when the code is from that child's
+ * new account (Matt, 5 December 2026): the new sign-in then moves onto the
+ * child's record at once (`move_child_onto_new_account`), keeping their
+ * squads, teams and records, and the parent stops acting for them.
  */
 export function ChildCodeCard({ title = 'Enter your child’s code' }: { title?: string }) {
   const { refresh } = useAuth();
@@ -109,6 +121,9 @@ export function ChildCodeCard({ title = 'Enter your child’s code' }: { title?:
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [requests, setRequests] = useState<Request[]>([]);
+  const [noAppChildren, setNoAppChildren] = useState<NoAppChild[]>([]);
+  const [forChild, setForChild] = useState<string>(ANOTHER_CHILD);
+  const [moved, setMoved] = useState<string | null>(null);
 
   const loadRequests = useCallback(
     () =>
@@ -118,11 +133,20 @@ export function ChildCodeCard({ title = 'Enter your child’s code' }: { title?:
     [],
   );
 
+  const loadNoAppChildren = useCallback(
+    () =>
+      supabase
+        .rpc('my_no_app_children')
+        .then(({ data }) => setNoAppChildren((data as NoAppChild[] | null) ?? [])),
+    [],
+  );
+
   useEffect(() => {
     supabase
       .rpc('my_link_requests')
       .then(({ data }) => setRequests((data as Request[] | null) ?? []));
-  }, []);
+    loadNoAppChildren();
+  }, [loadNoAppChildren]);
 
   async function enter() {
     if (!looksLikeLinkCode(typed)) {
@@ -131,18 +155,24 @@ export function ChildCodeCard({ title = 'Enter your child’s code' }: { title?:
     }
     setSaving(true);
     setError(null);
+    setMoved(null);
+    const child = noAppChildren.find((c) => c.id === forChild);
     // A wrong code comes back as a message, not an error, so the database can
     // keep count of wrong tries.
-    const { data: refused, error: rpcError } = await supabase.rpc('enter_child_code', {
-      p_code: typed,
-    });
+    const { data: refused, error: rpcError } = child
+      ? await supabase.rpc('move_child_onto_new_account', { p_code: typed, p_child_id: child.id })
+      : await supabase.rpc('enter_child_code', { p_code: typed });
     setSaving(false);
     if (rpcError || refused) {
       setError(rpcError?.message ?? String(refused));
       return;
     }
     setTyped('');
-    await Promise.all([loadRequests(), refresh()]);
+    if (child) {
+      setMoved(movedOntoAccountNote(child.full_name));
+      setForChild(ANOTHER_CHILD);
+    }
+    await Promise.all([loadRequests(), loadNoAppChildren(), refresh()]);
   }
 
   return (
@@ -168,6 +198,24 @@ export function ChildCodeCard({ title = 'Enter your child’s code' }: { title?:
         autoComplete="off"
         maxLength={9}
       />
+      {noAppChildren.length > 0 ? (
+        <ChipGroup
+          label="Whose code is it?"
+          options={codeForChildOptions(noAppChildren)}
+          selected={[forChild]}
+          onToggle={setForChild}
+        />
+      ) : null}
+      {forChild !== ANOTHER_CHILD ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          {movingNote(noAppChildren.find((c) => c.id === forChild)?.full_name ?? 'Your child')}
+        </ThemedText>
+      ) : null}
+      {moved ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          ✓ {moved}
+        </ThemedText>
+      ) : null}
       <ErrorText>{error}</ErrorText>
       <Button title="Enter code" onPress={enter} busy={saving} />
     </Card>
