@@ -615,17 +615,17 @@ describe('buildTodos', () => {
       expect(todos()).toEqual([]);
     });
 
-    it('asks a physio to acknowledge a new injury report, opening it', () => {
+    it('asks a physio to confirm a new injury, opening it', () => {
       const todo = only(todos({ injuries: [injury({ can_acknowledge: true })] }));
       expect(todo).toMatchObject({
         key: 'injury-acknowledge',
-        title: 'Acknowledge Sam Sample’s injury report',
-        detail: 'Ankle · new report',
+        title: 'Confirm Sam Sample’s injury',
+        detail: 'Ankle · new injury',
         href: { pathname: '/injuries/[id]', params: { id: 'i1' } },
       });
     });
 
-    it('counts several reports to acknowledge, naming each athlete once', () => {
+    it('counts several injuries to confirm, naming each athlete once', () => {
       const todo = only(
         todos({
           injuries: [
@@ -637,13 +637,13 @@ describe('buildTodos', () => {
       );
       expect(todo).toMatchObject({
         key: 'injury-acknowledge',
-        title: 'Acknowledge 3 injury reports',
-        detail: 'New reports for Sam Sample and Kai Senior',
+        title: 'Confirm 3 injuries',
+        detail: 'New injuries for Sam Sample and Kai Senior',
         href: '/injuries',
       });
     });
 
-    it('doesn’t ask once the clearance is under way, or for reports nobody asks them about', () => {
+    it('doesn’t ask once the clearance is under way, or for injuries nobody asks them about', () => {
       expect(
         todos({
           injuries: [

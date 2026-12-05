@@ -43,7 +43,7 @@ export const injuryUpdateLabels: Record<InjuryUpdateKind, string> = {
   coach_endorsed: 'Endorsed',
   sent_back: 'Sent back',
   cleared: 'Cleared to play',
-  physio_acknowledged: 'Acknowledged the report',
+  physio_acknowledged: 'Confirmed the injury',
   physio_seen: 'Changed who they’ve seen',
 };
 
@@ -240,8 +240,8 @@ export function physioSeenText(
 }
 
 /**
- * The report's "Physio" line: who acknowledged it, or that it's waiting for
- * one of the athlete's physios. Null when no physio looks after them.
+ * The report's "Physio" line: who confirmed the injury, or that it's waiting
+ * for one of the athlete's physios. Null when no physio looks after them.
  */
 export function acknowledgementText(
   injury: Pick<
@@ -251,10 +251,10 @@ export function acknowledgementText(
   formatWhen: (at: Date) => string,
 ) {
   if (injury.physio_acknowledged_at) {
-    return `Acknowledged by ${injury.physio_acknowledged_by_name ?? 'a former physio'}, ${formatWhen(new Date(injury.physio_acknowledged_at))}`;
+    return `Confirmed by ${injury.physio_acknowledged_by_name ?? 'a former physio'}, ${formatWhen(new Date(injury.physio_acknowledged_at))}`;
   }
   if (injury.status === 'cleared' || !injury.has_physio) return null;
-  return 'Waiting for a physio to acknowledge it';
+  return 'Waiting for a physio to confirm it';
 }
 
 // ---------------------------------------------------------------------------

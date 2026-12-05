@@ -118,7 +118,7 @@ export default function NewInjuryScreen() {
           : hasRole(profile, 'guardian') && !hasRole(profile, 'athlete')
             ? 'Admins see this. For an athlete under 18, their coaches, physios and the committee members cleared to work with children see it once you give consent for injuries.'
             : 'Your coaches, physios and the committee will see this.'}{' '}
-        The athlete’s physio at the club acknowledges it. You can change who they’ve seen later,
+        The athlete’s physio at the club confirms it. You can change who they’ve seen later,
         and add physio updates as it heals.
       </ThemedText>
 

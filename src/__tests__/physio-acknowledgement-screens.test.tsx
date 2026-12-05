@@ -13,6 +13,7 @@ import { fireEvent, screen } from 'expo-router/testing-library';
 import InjuriesScreen from '@/app/injuries/index';
 import InjuryScreen from '@/app/injuries/[id]';
 import { formatDateTime } from '@/lib/format';
+import { formatDateString } from '@/lib/injuries';
 import type { Injury, InjuryUpdate } from '@/lib/types';
 
 import { argsOf, clearCalls, rpcNames, type } from './helpers/forms';
@@ -116,22 +117,35 @@ describe('acknowledging a report', () => {
     ['Head Physio', morePersonas.headPhysio],
   ])('a %s the database lets acknowledge it does, with notes', async (_label, who) => {
     await openInjury(who, injury({ can_acknowledge: true, can_update: true }));
-    await fireEvent.press(screen.getByText('Acknowledge report'));
-    expect(screen.getByText(/^Shows on the report that you’ve seen it\./)).toBeTruthy();
-    await type('Notes (optional)', 'Seen at training, assessing Thursday');
-    await fireEvent.press(screen.getByText('Acknowledge'));
+    await fireEvent.press(screen.getByText('Confirm injury'));
+    expect(screen.getByText(/^Confirms the injury from your own assessment, such as at training\. You don’t need to\s+have seen a report\./)).toBeTruthy();
+    await type('Your assessment (optional)', 'Seen at training, assessing Thursday');
+    await fireEvent.press(screen.getByText('Confirm'));
     await settle();
     expect(argsOf('acknowledge_injury')).toEqual([
-      { p_injury_id: 'inj-1', p_notes: 'Seen at training, assessing Thursday' },
+      { p_injury_id: 'inj-1', p_notes: 'Seen at training, assessing Thursday', p_expected_return: '2026-10-31' },
     ]);
   });
 
   it('notes are optional', async () => {
     await openInjury('physio', injury({ can_acknowledge: true }));
-    await fireEvent.press(screen.getByText('Acknowledge report'));
-    await fireEvent.press(screen.getByText('Acknowledge'));
+    await fireEvent.press(screen.getByText('Confirm injury'));
+    await fireEvent.press(screen.getByText('Confirm'));
     await settle();
-    expect(argsOf('acknowledge_injury')).toEqual([{ p_injury_id: 'inj-1', p_notes: '' }]);
+    expect(argsOf('acknowledge_injury')).toEqual([
+      { p_injury_id: 'inj-1', p_notes: '', p_expected_return: '2026-10-31' },
+    ]);
+  });
+
+  it('sets the prognosis with weeks out, and shows it in the history', async () => {
+    await openInjury('physio', injury({ can_acknowledge: true, expected_return: null }));
+    await fireEvent.press(screen.getByText('Confirm injury'));
+    await fireEvent.press(screen.getByText('4 weeks'));
+    await fireEvent.press(screen.getByText('Confirm'));
+    await settle();
+    expect(argsOf('acknowledge_injury')).toEqual([
+      { p_injury_id: 'inj-1', p_notes: '', p_expected_return: '2026-11-15' },
+    ]);
   });
 
   it('shows the database’s refusal', async () => {
@@ -139,13 +153,13 @@ describe('acknowledging a report', () => {
       rpcs: { visible_injuries: [injury({ can_acknowledge: true })], can_share_injury: false },
       rpcErrors: {
         injury_document_log: 'no',
-        acknowledge_injury: 'Casey Physio already acknowledged this report',
+        acknowledge_injury: 'Casey Physio already confirmed this injury',
       },
     });
-    await fireEvent.press(screen.getByText('Acknowledge report'));
-    await fireEvent.press(screen.getByText('Acknowledge'));
+    await fireEvent.press(screen.getByText('Confirm injury'));
+    await fireEvent.press(screen.getByText('Confirm'));
     await settle();
-    expect(screen.getByText('Casey Physio already acknowledged this report')).toBeTruthy();
+    expect(screen.getByText('Casey Physio already confirmed this injury')).toBeTruthy();
   });
 
   it.each<[string, Who]>([
@@ -157,7 +171,7 @@ describe('acknowledging a report', () => {
     ['physio once it is acknowledged', 'physio'],
   ])('isn’t offered to a %s', async (_label, who) => {
     await openInjury(who, injury({ can_acknowledge: false, can_report: who === 'athlete' }));
-    expect(screen.queryByText('Acknowledge report')).toBeNull();
+    expect(screen.queryByText('Confirm injury')).toBeNull();
   });
 
   it('shows who acknowledged it and when', async () => {
@@ -172,24 +186,26 @@ describe('acknowledging a report', () => {
           author_name: 'Finley Physio',
           author_role: 'physio',
           notes: 'Ice and rest',
+          expected_return: '2026-11-07',
           created_at: at,
         }),
         update(),
       ],
     );
     expect(
-      screen.getByText(`Acknowledged by Finley Physio, ${formatDateTime(new Date(at))}`),
+      screen.getByText(`Confirmed by Finley Physio, ${formatDateTime(new Date(at))}`),
     ).toBeTruthy();
-    expect(screen.getByText('Acknowledged the report')).toBeTruthy();
+    expect(screen.getByText('Confirmed the injury')).toBeTruthy();
     expect(screen.getByText('Finley Physio (physio)')).toBeTruthy();
     expect(screen.getByText('Ice and rest')).toBeTruthy();
+    expect(screen.getByText(`Expected back: ${formatDateString('2026-11-07')}`)).toBeTruthy();
   });
 
   it('says it’s waiting for a physio, or nothing when no physio looks after the athlete', async () => {
     await openInjury('athlete', injury({ can_report: true }));
-    expect(screen.getByText('Waiting for a physio to acknowledge it')).toBeTruthy();
+    expect(screen.getByText('Waiting for a physio to confirm it')).toBeTruthy();
     await openInjury('athlete', injury({ can_report: true, has_physio: false }));
-    expect(screen.queryByText('Waiting for a physio to acknowledge it')).toBeNull();
+    expect(screen.queryByText('Waiting for a physio to confirm it')).toBeNull();
     expect(screen.queryByText('Physio')).toBeNull();
   });
 
@@ -197,7 +213,7 @@ describe('acknowledging a report', () => {
     await openScreen('physio', { 'injuries/index': InjuriesScreen }, '/injuries', {}, {
       rpcs: { visible_injuries: [injury({ can_acknowledge: true })] },
     });
-    expect(screen.getByText('New report to acknowledge')).toBeTruthy();
+    expect(screen.getByText('New injury to confirm')).toBeTruthy();
   });
 });
 

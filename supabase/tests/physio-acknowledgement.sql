@@ -1,6 +1,8 @@
--- Tests for 20261205310000_physio_acknowledgement.sql: saying whether the
--- athlete has seen a physio when reporting an injury, changing it later, and
--- a physio acknowledging the report with optional notes (INJ-15, INJ-16).
+-- Tests for 20261205310000_physio_acknowledgement.sql and
+-- 20261205320000_physio_confirms_injury.sql: saying whether the athlete has
+-- seen a physio when reporting an injury, changing it later, and a physio
+-- confirming the injury with optional notes and a prognosis (INJ-15, INJ-16).
+-- The function keeps its first name, acknowledge_injury.
 -- Run on a fresh database with the migrations and seed-members.sql loaded.
 -- Prints one line per check.
 \set ON_ERROR_STOP 0
@@ -60,8 +62,9 @@ select pg_temp.ok('anon cannot report', has_function_privilege('anon', 'public.r
 select pg_temp.ok('the 7-argument report_injury is gone', to_regprocedure('public.report_injury(uuid, text, text, date, text, date, boolean)') is null, true);
 select pg_temp.ok('members can change who they saw', has_function_privilege('authenticated', 'public.update_injury_physio_seen(uuid, boolean, boolean, text, text)', 'execute'), true);
 select pg_temp.ok('anon cannot change who they saw', has_function_privilege('anon', 'public.update_injury_physio_seen(uuid, boolean, boolean, text, text)', 'execute'), false);
-select pg_temp.ok('members can acknowledge', has_function_privilege('authenticated', 'public.acknowledge_injury(uuid, text)', 'execute'), true);
-select pg_temp.ok('anon cannot acknowledge', has_function_privilege('anon', 'public.acknowledge_injury(uuid, text)', 'execute'), false);
+select pg_temp.ok('members can acknowledge', has_function_privilege('authenticated', 'public.acknowledge_injury(uuid, text, date)', 'execute'), true);
+select pg_temp.ok('anon cannot acknowledge', has_function_privilege('anon', 'public.acknowledge_injury(uuid, text, date)', 'execute'), false);
+select pg_temp.ok('the 2-argument acknowledge_injury is gone', to_regprocedure('public.acknowledge_injury(uuid, text)') is null, true);
 select pg_temp.ok('anon cannot list injuries', has_function_privilege('anon', 'public.visible_injuries(boolean, uuid)', 'execute'), false);
 select pg_temp.ok('members can list injuries', has_function_privilege('authenticated', 'public.visible_injuries(boolean, uuid)', 'execute'), true);
 select pg_temp.ok('helpers are closed: can_acknowledge_injury', has_function_privilege('authenticated', 'public.can_acknowledge_injury(uuid)', 'execute'), false);
@@ -130,7 +133,7 @@ select pg_temp.works('Jordan can change it too', $$select public.update_injury_p
 select pg_temp.as_member('14');
 select pg_temp.ok('Kai''s squad physio can acknowledge his calf', pg_temp.can_ack('Calf'), true);
 select pg_temp.ok('the physio has a to-do for it', (select count(*) = 1 from pg_temp.todos('14') where todo_key = 'injury-acknowledge:' || pg_temp.injury('Calf')), true);
-select pg_temp.ok('the to-do names Kai', (select count(*) = 1 from public.member_todos(pg_temp.id('14')) where todo_key = 'injury-acknowledge:' || pg_temp.injury('Calf') and title = 'Acknowledge Kai Senior’s injury report' and href = '/injuries/' || pg_temp.injury('Calf')), true);
+select pg_temp.ok('the to-do names Kai', (select count(*) = 1 from public.member_todos(pg_temp.id('14')) where todo_key = 'injury-acknowledge:' || pg_temp.injury('Calf') and title = 'Confirm Kai Senior’s injury' and href = '/injuries/' || pg_temp.injury('Calf')), true);
 select pg_temp.ok('the to-do never names the body area', (select count(*) = 0 from public.member_todos(pg_temp.id('14')) where todo_key like 'injury-acknowledge:%' and (title || detail) ilike '%calf%'), true);
 select pg_temp.ok('without health consent, no to-do for Jordan''s knee', (select count(*) = 0 from pg_temp.todos('14') where todo_key = 'injury-acknowledge:' || pg_temp.injury('Knee')), true);
 select pg_temp.fails_with('without health consent, the physio cannot acknowledge Jordan''s knee', $$select public.acknowledge_injury(pg_temp.injury('Knee'))$$, 'physios');
@@ -164,12 +167,17 @@ select pg_temp.works('Finley acknowledges Kai''s calf with notes', $$select publ
 select pg_temp.ok('who and when are recorded', (select physio_acknowledged_by = pg_temp.id('14') and physio_acknowledged_by_name = 'Finley Physio' and physio_acknowledged_at is not null from pg_temp.row('Calf')), true);
 select pg_temp.ok('the notes go in the history as the physio''s', (select count(*) = 1 from public.injury_updates where injury_id = pg_temp.injury('Calf') and kind = 'physio_acknowledged' and author_role = 'physio' and notes = 'Seen at training. Ice and rest, I''ll assess Thursday.'), true);
 select pg_temp.ok('the status doesn''t change', (select status = 'injured' from pg_temp.row('Calf')), true);
+select pg_temp.ok('without a prognosis the expected return is kept', (select expected_return is null from pg_temp.row('Calf')), true);
 select pg_temp.ok('Finley can''t acknowledge it again', pg_temp.can_ack('Calf'), false);
 select pg_temp.ok('Finley''s to-do has gone', (select count(*) = 0 from pg_temp.todos('14') where todo_key = 'injury-acknowledge:' || pg_temp.injury('Calf')), true);
 select pg_temp.as_member('18');
 select pg_temp.ok('the Head Physio''s to-do has gone too', (select count(*) = 0 from pg_temp.todos('18') where todo_key = 'injury-acknowledge:' || pg_temp.injury('Calf')), true);
-select pg_temp.fails_with('a second acknowledgement names the first', $$select public.acknowledge_injury(pg_temp.injury('Calf'))$$, 'Finley Physio already acknowledged');
-select pg_temp.works('the Head Physio acknowledges the hamstring with no notes', $$select public.acknowledge_injury(pg_temp.injury('Hamstring'))$$);
+select pg_temp.fails_with('a second acknowledgement names the first', $$select public.acknowledge_injury(pg_temp.injury('Calf'))$$, 'Finley Physio already confirmed');
+select pg_temp.fails_with('a prognosis before the injury is refused', $$select public.acknowledge_injury(pg_temp.injury('Hamstring'), null, public.club_today() - 1)$$, 'before the day');
+select pg_temp.ok('the refusal confirmed nothing', (select physio_acknowledged_at is null from pg_temp.row('Hamstring')), true);
+select pg_temp.works('the Head Physio confirms the hamstring with no notes, back in 3 weeks', $$select public.acknowledge_injury(pg_temp.injury('Hamstring'), null, public.club_today() + 21)$$);
+select pg_temp.ok('the prognosis sets the expected return', (select expected_return = public.club_today() + 21 from pg_temp.row('Hamstring')), true);
+select pg_temp.ok('and goes in the history with the confirmation', (select expected_return = public.club_today() + 21 from public.injury_updates where injury_id = pg_temp.injury('Hamstring') and kind = 'physio_acknowledged'), true);
 select pg_temp.ok('an acknowledgement without notes has none', (select notes is null from public.injury_updates where injury_id = pg_temp.injury('Hamstring') and kind = 'physio_acknowledged'), true);
 
 -- Everyone who reads the injury reads the acknowledgement and its notes.
