@@ -125,6 +125,13 @@ export function handle({ method, path, single, body, params }) {
   // My attendance in an athlete's Me tab: at 11 of the last 12 sessions.
   if (table === 'rpc/athlete_attendance') return Array.from({ length: 12 }, (_, i) => ({ session_id: `s${i}`, team_name: 'Mixed Open Squad', name: 'Training', held_at: new Date(Date.now() - (i * 2 + 1) * 86400000).toISOString(), present: i !== 4 }));
   if (table === 'rpc/visible_injuries') return mode === 'physio' || mode === 'coach' ? physioInjuries : [];
+  // Injured or Cleared beside a name for the squad's staff (team_injury_markers, 5 December 2026):
+  // Alex and Priya are injured, and Sam (12) was cleared two days ago.
+  if (table === 'rpc/team_injury_markers') return ['coach', 'physio', 'manager'].includes(mode) ? [
+    { athlete_id: uuid(10), marker: 'injured', since: day(-16) },
+    { athlete_id: uuid(11), marker: 'injured', since: day(-25) },
+    { athlete_id: uuid(12), marker: 'cleared', since: day(-2) },
+  ] : [];
   if (table === 'rpc/my_verification_code') return '482917';
   if (table === 'rpc/join_password_required') return true;
   return undefined;

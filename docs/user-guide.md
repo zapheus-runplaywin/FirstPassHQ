@@ -147,7 +147,7 @@ What each role can see and do:
 | To-do notifications on your phone      |    ✓    |        ✓        |      ✓       |     ✓      |       ✓       |       ✓       |    ✓    |       ✓       |
 | Message and chat group notifications on your phone |    ✓    | ✓, and for copies of their child's |      ✓       |     ✓      |       ✓       |       ✓*      |         |       ✓       |
 | My squads and teams                    |    ✓    |        ✓        |      ✓       |     ✓      |  If in one    |       ✓       | Heading only |   If in one   |
-| Injury status beside an athlete's name in a squad or team |         |                 |  Own groups  |            |               |  Own groups   |         |               |
+| Injury status beside an athlete's name in a squad or team |         |                 |  Own groups  | Own groups: Injured or Cleared only |               |  Own groups   |         |               |
 | Read and archive messages and chat groups, mark read or unread |    ✓    |        ✓        |      ✓       |     ✓      |       ✓       |       ✓*      |         |       ✓       |
 | Send messages, and archive what you sent | Captains† |                 |  Own groups  | Own groups |   Whole club  |               |         |     Anyone    |
 | Chat groups (when switched on)         | Captains, and whole squad and team groups‖ | Read their athlete's whole squad and team groups; post for a child with no account‖ |      ✓‖      |     ✓‖     |  If added‖    |      ✓‖       |         | ✓, sets up groups and turns on whole squad and team groups‖ |
@@ -1381,7 +1381,10 @@ an athlete's [game goals](#game-goals-1) that way).
 The squad or team's coaches and physios, who already see its athletes' injuries, also see a
 status beside an athlete with a current injury: **Injured**, **Clearance asked for**, or
 **Clearance to review** when it is waiting for them. Tapping that athlete opens the injury, and a
-line above the list says how many have one. Athletes, parents and managers never see a status
+line above the list says how many have one. For 14 days after an athlete is cleared, a green
+**Cleared** shows instead. Its managers see the same **Injured** or **Cleared** marker, with
+nothing to open and nothing about the injury. For an athlete under 18, no one but an admin sees a
+marker until a parent has given consent for injuries. Athletes and parents never see a status
 beside a name, not even their own.
 
 Above the people is a short list of what you can do in that squad or team, and each row opens
@@ -3442,9 +3445,10 @@ the renewed card you send in, or records it (see [Sending in your own check](#se
 your squad and team places for the season; lifting it puts them back.
 
 A manager's **Team** tab starts with **Attendance**, then **Injuries** (to log one) and
-**Surveys**, then their squads and teams with everyone in them by name and position. Managers
-don't see attendance figures or an injury status beside a name there, because they don't see
-those records.
+**Surveys**, then their squads and teams with everyone in them by name and position. Beside an
+athlete who is injured it says **Injured**, and **Cleared** in green for 14 days after they're
+cleared, so you know who can train; it never says more, and tapping the name opens nothing, as
+managers don't see injury records. Managers don't see attendance figures.
 
 <img src="user-guide/today-manager.png" width="210" alt="A manager's Today">
 <img src="user-guide/team-manager.png" width="210" alt="A manager's Team tab: Attendance and Injuries as tiles, Surveys, then their squad and its people by name and position">
@@ -4766,7 +4770,9 @@ works more simply:
   **Assistant Coach**. An athlete is in one team at a time: one already in another team shows
   "In Open B now.", and selecting them shows "Moves here from Open B when you save." Saving moves
   them, and any captaincy they had there ends. Coaches can be in more than one team. The parents and guardians of an athlete under 18 follow them into and out of
-  the team by themselves.
+  the team by themselves. An athlete who is injured shows **Injured since** the day they were hurt,
+  and one cleared in the last 14 days **Cleared** and the day, so you can pick with that in mind;
+  nothing else about the injury shows there.
 - On a member's page, **Teams** replaces **Squads**, and athletes are picked as a final team athlete
   or training partner for each team.
 - There is no squad phase to mark complete: coaches look after their team's athletes from the start.
@@ -6478,7 +6484,8 @@ Pull down to read the club again after doing a step.
 | Daily check-in answers, notes and training sessions | The athlete, their guardians and their coaches. For an athlete under 18, their coaches only once a parent or guardian consents, and until then their check-ins count in no average. The committee, physios and admins see only group averages of check-in answers, hidden below 3 check-ins (over three days, in Trends), and nothing of training sessions; teammates see none. |
 | Training load flags (when turned on) | The athlete (their own flags, gently worded) and their coaches, who also see the numbers and each other's notes. For an athlete under 18, coaches only once a parent or guardian consents to check-ins. Parents and guardians see only that a coach talked with their child, when and what about, never the flags, numbers or note. The Child Safety Officer (or admins acting in the post) sees patterns for under 18s, not numbers or notes. The committee, managers, physios and admins see none. |
 | Wellbeing flags | Under 18s' always go to the Child Safety Officer (or, while nobody named can act, admins [acting in the post](#acting-in-an-empty-post)), and to their physios too if the club ticks **Include under 18s**. Adults' go to their physios unless the club chooses the Child Safety Officer or both, and to the Child Safety Officer when no physio looks after them. Never to the athlete's own parents or guardians: when every Child Safety Officer is the athlete's parent, the Complaints Manager, then admins with a check, get them instead. Every athlete, selected or not: the day and lowest score of each check-in scoring 2 or less in the last 14 days, never the answers or notes. Under 18s only once a parent or guardian consents to check-ins. |
-| Injuries and documents  | Includes a physio's confirmation, assessment and prognosis, and whether the athlete has seen a physio (with the name and practice of anyone outside the club). For an athlete under 18 whose parents haven't given consent for injuries: only the athlete, their guardians and admins. Otherwise the athlete, their guardians, their coaches, the physios who look after them (the Head Physio and physios in their squad or team), the committee (or only the committee members the club chose under **Injuries are seen by**) and admins. For an athlete under 18, only committee members with a current Working With Children Check or a parent volunteer exemption, and admins unless their own check has been missing or expired for over 30 days. Managers don't see injuries, including ones they log. A coach, manager or physio who logs an injury sees it only as their role already allows. Whoever takes attendance (coaches, managers, the committee and admins) sees only that an athlete is **Injured** and their expected return date, whatever the consent. In the **Team** tab, a squad or team's coaches and physios see **Injured** or a clearance status beside the names of athletes whose injuries they can already see; nobody else sees a status beside a name. While a clearance waits for the committee, any committee member or admin who could accept it can share its documents; everyone else views them in the app. |
+| Injuries and documents  | Includes a physio's confirmation, assessment and prognosis, and whether the athlete has seen a physio (with the name and practice of anyone outside the club). For an athlete under 18 whose parents haven't given consent for injuries: only the athlete, their guardians and admins. Otherwise the athlete, their guardians, their coaches, the physios who look after them (the Head Physio and physios in their squad or team), the committee (or only the committee members the club chose under **Injuries are seen by**) and admins. For an athlete under 18, only committee members with a current Working With Children Check or a parent volunteer exemption, and admins unless their own check has been missing or expired for over 30 days. Managers don't see injuries, including ones they log; in the **Team** tab they see only
+**Injured** or **Cleared** beside a name. A coach, manager or physio who logs an injury sees it only as their role already allows. Whoever takes attendance (coaches, managers, the committee and admins) sees only that an athlete is **Injured** and their expected return date, whatever the consent. In the **Team** tab, a squad or team's coaches and physios see **Injured** or a clearance status beside the names of athletes whose injuries they can already see, and its managers only **Injured** or **Cleared** (for 14 days after clearing); the same marker shows to whoever chooses who is in a team. For an under 18 it waits for a parent's consent for injuries, except for admins. Athletes and parents never see a status beside a name. While a clearance waits for the committee, any committee member or admin who could accept it can share its documents; everyone else views them in the app. |
 | Medical and emergency details | The athlete; an under 18's verified parents and guardians, who keep them (an athlete 18 or over keeps their own); and the coaches, managers and physios of the athlete's current squads and teams (the Head Physio for every athlete), for an under 18 only once a parent or guardian has given consent for injuries and health information. Not admins or the committee. Each view by a coach, manager or physio is recorded, and the athlete 18 or over, or an under 18's parents and guardians, see who and when. Checked once a year by whoever keeps them; admins see who has checked and when, but not the details. Removed when nobody has checked them for the club's chosen time (Record keeping), and deleted with the athlete's account. |
 | Who opened injury documents | The athlete, their guardians and admins: every view and share, by whom, their role and when, and each photo consent. |
 | Who has viewed a child's records | For an athlete under 18: their verified parents or guardians (until the athlete turns 18) and admins. Lists every time someone other than the athlete or their guardians opened the athlete's injuries, injury documents, check-ins, game goals, season KPIs, named survey answers, selection assessment (and a selector's summary of them) or member record, and every time an admin built a selection audit report, or opened the list of signed summaries, for a round they are in. Opening a child's records is recorded whoever you are; nobody can switch it off or delete entries by hand, and old entries are removed only under the club's Record keeping settings. |
@@ -6718,10 +6725,10 @@ images to stay inside the club. So for athletes under 18:
 - **A squad's list of people gives nothing away.** The people in a squad or team are listed by
   name and position, with no photos and no profile pages. The squad or team's coaches and physios
   see **Injured** or a clearance status beside an athlete whose injury they can already open, and
-  nothing about the injury itself; athletes, parents and managers never see a status beside
-  anyone's name. The app works this out from the injuries the database already gives that member,
-  so a child whose parents haven't given consent for injuries has no status shown to coaches or
-  physios either.
+  its managers only **Injured**, or **Cleared** for 14 days after clearing, with nothing about the
+  injury itself; athletes and parents never see a status beside anyone's name, and teammates never
+  learn that someone is injured from the app. A child whose parents haven't given consent for
+  injuries has no status shown to coaches, managers or physios either.
 - **A clearance can't wait unseen.** If an athlete asks to be cleared and nobody can endorse it
   (their squad's phase is complete, and the club has no Head Physio and no physio in their squad or
   team), every admin's to-do list says so until an admin names a Head Physio or places a physio.

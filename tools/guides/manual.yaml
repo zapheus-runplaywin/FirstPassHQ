@@ -3317,6 +3317,7 @@ parts:
     points:
     - A clearance nobody can endorse shows on every admin's to-do list.
     - With nobody chosen, only admins accept clearances, and the screen warns you.
+    - A squad's or team's coaches, managers and physios see Injured, or Cleared for 14 days, beside an athlete's name, with no details; teammates and parents never do, and an under 18's waits for a parent's consent.
     cards:
     - img: admin-injury-committee.png
       title: Chosen committee members

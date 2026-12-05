@@ -8,7 +8,7 @@
  * only: no photos and no profiles.
  */
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { IconSquare, StatusLine } from '@/components/home/feature-card';
@@ -31,8 +31,11 @@ import {
   myPlaceLabel,
   rosterStatuses,
   seesRosterStatus,
+  withMarkers,
+  type InjuryMarker,
   type RosterStatus,
 } from '@/lib/team-hub';
+import { supabase } from '@/lib/supabase';
 import { useAttendanceRate } from '@/lib/use-attendance-rate';
 
 /** Above this text size the tiles stack, one a row, so their words have room. */
@@ -231,8 +234,9 @@ function StatTile({
  * more than one, then the chosen one on this screen (what they can do there
  * and its people, src/components/team/group-page.tsx). Nothing opens a second
  * page that lists the same people again (Matt, 27 November 2026). Its coaches
- * and physios see an injury status beside an athlete who has one; everyone
- * else sees names and positions only.
+ * and physios see an injury status beside an athlete who has one, and its
+ * managers an Injured or Cleared marker (team_injury_markers); everyone else
+ * sees names and positions only.
  */
 export function TeamPeople() {
   const { memberships } = useAuth();
@@ -241,10 +245,30 @@ export function TeamPeople() {
   const groups = sortMemberships(memberships);
   const [chosen, setChosen] = useState<string | null>(null);
   const current = groups.find((m) => m.team.id === chosen) ?? groups[0];
-  const statuses =
-    club.features.injuries && seesRosterStatus(current?.team_role)
-      ? rosterStatuses(openInjuries)
-      : new Map<string, RosterStatus>();
+  const seesStatus = club.features.injuries && seesRosterStatus(current?.team_role);
+  const teamId = current?.team.id;
+  // Injured, or Cleared in the last 14 days, for the athletes whose records
+  // this member doesn't read (a manager's, or an under 18 without consent).
+  const [loaded, setLoaded] = useState<{ teamId: string; rows: InjuryMarker[] } | null>(null);
+  useEffect(() => {
+    if (!seesStatus || !teamId) return;
+    let live = true;
+    supabase.rpc('team_injury_markers', { p_team_id: teamId }).then(({ data }) => {
+      if (live) setLoaded({ teamId, rows: (data as InjuryMarker[] | null) ?? [] });
+    });
+    return () => {
+      live = false;
+    };
+  }, [seesStatus, teamId]);
+  const markers = loaded && loaded.teamId === teamId ? loaded.rows : [];
+  // A manager sees the marker only, never the record, even for their own
+  // child's injury that the database gives them as a parent.
+  const statuses = seesStatus
+    ? withMarkers(
+        current?.team_role === 'manager' ? new Map() : rosterStatuses(openInjuries),
+        markers,
+      )
+    : new Map<string, RosterStatus>();
 
   return (
     <View style={styles.section} testID="team-people">
