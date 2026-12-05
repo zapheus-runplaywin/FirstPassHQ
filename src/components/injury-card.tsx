@@ -61,7 +61,7 @@ export function InjuryCard({
       </ThemedText>
       {injury.waiting_for_me ? <WaitingForYou /> : null}
       {injury.can_acknowledge ? (
-        <StatusLine text="New report to acknowledge" tone="attention" />
+        <StatusLine text="New injury to confirm" tone="attention" />
       ) : null}
     </PressableCard>
   );

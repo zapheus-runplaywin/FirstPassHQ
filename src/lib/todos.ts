@@ -476,21 +476,21 @@ export function buildTodos({
     });
   }
 
-  // A physio acknowledges each new injury report for their athletes.
+  // A physio confirms each new injury of their athletes, from their own assessment.
   const toAcknowledge = injuries.filter((i) => i.can_acknowledge && i.status === 'injured');
   if (toAcknowledge.length === 1) {
     const injury = toAcknowledge[0];
     todos.push({
       key: 'injury-acknowledge',
-      title: `Acknowledge ${injury.athlete_name ?? 'an athlete'}’s injury report`,
-      detail: `${injury.body_area} · new report`,
+      title: `Confirm ${injury.athlete_name ?? 'an athlete'}’s injury`,
+      detail: `${injury.body_area} · new injury`,
       href: { pathname: '/injuries/[id]', params: { id: injury.id } },
     });
   } else if (toAcknowledge.length > 1) {
     todos.push({
       key: 'injury-acknowledge',
-      title: `Acknowledge ${toAcknowledge.length} injury reports`,
-      detail: `New reports for ${joinNames(uniqueNames(toAcknowledge.map((i) => i.athlete_name ?? 'an athlete')))}`,
+      title: `Confirm ${toAcknowledge.length} injuries`,
+      detail: `New injuries for ${joinNames(uniqueNames(toAcknowledge.map((i) => i.athlete_name ?? 'an athlete')))}`,
       href: '/injuries',
     });
   }

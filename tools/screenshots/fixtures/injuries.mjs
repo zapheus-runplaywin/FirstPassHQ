@@ -73,7 +73,7 @@ const none = { document_path: null, document_name: null, restrictions: null, exp
 const updates = {
   [uuid(801)]: [
     { id: uuid(901), author_name: 'Alex Nguyen', kind: 'physio_update', notes: 'Physio says the ligament is healing well. Two more weeks of balance work, then back to full training.', restrictions: 'Light jumping only, no layouts', expected_return: day(5), ...docs('Physio report 3 Oct.pdf'), created_at: ago(2) },
-    { id: uuid(903), author_name: 'Ria Kaur', author_role: 'physio', kind: 'physio_acknowledged', notes: 'Thanks Alex. Keep seeing Jo, and I’ll check the ankle at Thursday training.', ...none, created_at: ago(15.8) },
+    { id: uuid(903), author_name: 'Ria Kaur', author_role: 'physio', kind: 'physio_acknowledged', notes: 'Saw it at training: lateral ligament sprain, mild swelling. Keep seeing Jo for rehab.', ...none, expected_return: day(5), created_at: ago(15.8) },
     { id: uuid(902), author_name: 'Alex Nguyen', kind: 'reported', notes: 'Rolled it landing a layout at Sunday training. Swollen, saw the physio on Monday.', ...none, restrictions: 'No jumping', created_at: ago(16) },
   ],
   [uuid(802)]: [
@@ -188,7 +188,7 @@ export const shots = {
   physio: [
     { name: 'physio-home', path: '/', height: 1000, wait: 3500 },
     { name: 'physio-injuries', path: '/injuries', height: 1000 },
-    { name: 'injury-acknowledge', path: `/injuries/${uuid(804)}`, height: 1300, click: ['Acknowledge report'], then: { fill: [['For example, seen at training, assessing on Thursday', 'Seen at training. Ice after sessions, I’ll assess on Thursday.']] } },
+    { name: 'injury-confirm', path: `/injuries/${uuid(804)}`, height: 1500, click: ['Confirm injury'], then: { fill: [['For example, seen at training: mild sprain, no swelling', 'Seen at training: AC joint sprain, full range, sore overhead. Ice after sessions.']], click: ['2 weeks'] } },
   ],
   removed: [{ name: 'injury-document-removed', path: `/injuries/${uuid(805)}`, height: 1300 }],
   logger: [

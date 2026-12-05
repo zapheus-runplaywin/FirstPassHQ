@@ -176,7 +176,7 @@ export default function InjuryScreen() {
         <>
           <ClearanceProgress injury={injury} sentBack={wasSentBack(injury.status, updates)} />
           {injury.can_acknowledge ? (
-            <Button title="Acknowledge report" onPress={() => setAction('acknowledge')} />
+            <Button title="Confirm injury" onPress={() => setAction('acknowledge')} />
           ) : null}
           <Actions injury={injury} isCommittee={isCommittee} onChoose={setAction} />
         </>
@@ -330,10 +330,10 @@ const actionText: Record<
     submit: 'Send back',
   },
   acknowledge: {
-    title: 'Acknowledge report',
-    notesLabel: 'Notes (optional)',
-    placeholder: 'For example, seen at training, assessing on Thursday',
-    submit: 'Acknowledge',
+    title: 'Confirm the injury',
+    notesLabel: 'Your assessment (optional)',
+    placeholder: 'For example, seen at training: mild sprain, no swelling',
+    submit: 'Confirm',
   },
   physio_seen: {
     title: 'Who they’ve seen',
@@ -473,7 +473,11 @@ function ActionForm({
       case 'send_back':
         return supabase.rpc('send_back_clearance', { p_injury_id, p_notes: notes });
       case 'acknowledge':
-        return supabase.rpc('acknowledge_injury', { p_injury_id, p_notes: notes });
+        return supabase.rpc('acknowledge_injury', {
+          p_injury_id,
+          p_notes: notes,
+          p_expected_return: expectedReturn,
+        });
       case 'physio_seen':
         return supabase.rpc('update_injury_physio_seen', {
           p_injury_id,
@@ -499,9 +503,18 @@ function ActionForm({
       )}
       {action === 'acknowledge' ? (
         <ThemedText type="small" themeColor="textSecondary">
-          Shows on the report that you’ve seen it. Your notes go in the history, which everyone
-          who sees this injury reads.
+          Confirms the injury from your own assessment, such as at training. You don’t need to
+          have seen a report. Your assessment and when they’re expected back go in the history,
+          which everyone who sees this injury reads.
         </ThemedText>
+      ) : null}
+      {action === 'acknowledge' ? (
+        <DateField
+          label="Expected back"
+          value={expectedReturn}
+          onChange={setExpectedReturn}
+          quickPicks={returnQuickPicks}
+        />
       ) : null}
       {action === 'update' ? (
         <>
@@ -753,6 +766,11 @@ function UpdateCard({
       {update.doctor_clearance ? (
         <ThemedText type="small" themeColor="textSecondary">
           Confirmed as a doctor’s clearance.
+        </ThemedText>
+      ) : null}
+      {update.kind === 'physio_acknowledged' && update.expected_return ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          Expected back: {formatDateString(update.expected_return)}
         </ThemedText>
       ) : null}
       {update.kind === 'physio_update' ? (

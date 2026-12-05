@@ -944,7 +944,7 @@ parts:
       Open the injury later to see its details, where its clearance is up to and its history. Under the details, Getting cleared to play lists the four steps in order, ticks the ones that are done and says under the next one whose turn it is. Add physio update records what the physio said, any new restrictions and the expected return date, with an optional report up to 10 MB. For an athlete under 18 the attachment is the letter, as a PDF or a photo of the letter, not a photo of the injury unless the club lets parents add one.
   
   
-      The athlete''s physio at the club acknowledges the report, with notes if they like, and the details show who acknowledged it and when. A physio who looks after the athlete can add their own updates too, shown with "(physio)" after their name. If a coach, manager or physio logs an injury at training or a game, the athlete and their parents are told straight away and keep the record from there.
+      The athlete''s physio at the club confirms the injury from their own assessment, such as at training, with notes and when they expect the athlete back, and the details show who confirmed it and when. A physio who looks after the athlete can add their own updates too, shown with "(physio)" after their name. If a coach, manager or physio logs an injury at training or a game, the athlete and their parents are told straight away and keep the record from there.
   
   
       If the expected return date passes, the to-do list asks you to ask for clearance or change the date.
