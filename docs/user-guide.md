@@ -1777,7 +1777,7 @@ athletes are still expected at training to support the team. Until you're cleare
 attendance sees **Injured** and your expected return date next to your name, and nothing else about
 the injury.
 
-<img src="user-guide/injury-report-new.png" width="210" alt="Report an injury form">
+<img src="user-guide/injury-report-new.png" width="210" alt="Report an injury form: Seen a physio about it switched on, Someone else chosen, with their name and practice">
 
 ### When a coach, manager or physio logs your injury
 
@@ -1804,7 +1804,7 @@ While you're injured:
 - If your expected return date passes, your to-do list reminds you to ask for clearance or change
   the date.
 
-<img src="user-guide/injury-athlete.png" width="210" alt="An athlete's injury: Getting cleared to play shows 1 of 4 done and Your turn on Clearance asked for, above Add physio update and Ask for clearance">
+<img src="user-guide/injury-athlete.png" width="210" alt="An athlete's injury: Seen a physio names the outside physio and practice, Physio says who acknowledged it and when, then Change who they've seen, Getting cleared to play with 1 of 4 done and Your turn on Clearance asked for, and Add physio update">
 
 ### Getting cleared to play
 
@@ -3859,6 +3859,8 @@ their own **Today** and the Members list.
   has acknowledged it, the to-do goes for the others. For an athlete under 18 you see the report,
   and can acknowledge it, once a parent has given consent for injuries. The details also say
   whether the athlete has seen a physio, and who, when it wasn't you or another club physio.
+
+<img src="user-guide/injury-acknowledge.png" width="210" alt="A physio acknowledging a new injury report: the details say Seen a physio Not yet and Waiting for a physio to acknowledge it, above Acknowledge report with optional notes">
 - When an athlete asks for clearance, it appears under **Waiting for your sign-off** and as
   a to-do such as **Review Jordan's clearance** in the physio's to-do list. Open it, check the proof, then **Endorse clearance** to pass it to the committee, or
   **Send back** with a note. A committee member other than the physio then accepts it. A physio

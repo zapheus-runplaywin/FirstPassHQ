@@ -163,7 +163,7 @@ export const shots = {
     { name: '1-athlete-home', path: '/', height: 700 },
     { name: '2-athlete-report', path: '/injuries/new', height: 1300, click: ['2 weeks'] },
     { name: '2b-athlete-report-physio', path: '/injuries/new', height: 1700, click: ['2 weeks'], toggle: ['Seen a physio about it'], then: { click: ['Someone else'] }, last: { fill: [['For example, Dr Sam Lee', 'Jo Mitchell'], ['For example, City Sports Physio', 'Northside Sports Physio']] } },
-    { name: '3-athlete-injury', path: `/injuries/${uuid(801)}`, height: 1100 },
+    { name: '3-athlete-injury', path: `/injuries/${uuid(801)}`, height: 1500 },
     { name: '4-ask-for-clearance', path: `/injuries/${uuid(801)}`, height: 900, click: ['Ask for clearance'] },
   ],
   coach: [
@@ -188,7 +188,7 @@ export const shots = {
   physio: [
     { name: 'physio-home', path: '/', height: 1000, wait: 3500 },
     { name: 'physio-injuries', path: '/injuries', height: 1000 },
-    { name: 'injury-acknowledge', path: `/injuries/${uuid(804)}`, height: 1300, click: ['Acknowledge report'], fill: [['For example, seen at training, assessing on Thursday', 'Seen at training. Ice after sessions, I’ll assess on Thursday.']] },
+    { name: 'injury-acknowledge', path: `/injuries/${uuid(804)}`, height: 1300, click: ['Acknowledge report'], then: { fill: [['For example, seen at training, assessing on Thursday', 'Seen at training. Ice after sessions, I’ll assess on Thursday.']] } },
   ],
   removed: [{ name: 'injury-document-removed', path: `/injuries/${uuid(805)}`, height: 1300 }],
   logger: [
