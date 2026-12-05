@@ -398,7 +398,9 @@ export type InjuryUpdateKind =
   | 'clearance_requested'
   | 'coach_endorsed'
   | 'sent_back'
-  | 'cleared';
+  | 'cleared'
+  | 'physio_acknowledged'
+  | 'physio_seen';
 
 /** An injury the member can see, from `visible_injuries`. */
 export type Injury = {
@@ -429,6 +431,20 @@ export type Injury = {
   can_update?: boolean;
   /** Who logged it for the athlete, when it wasn't the athlete or a guardian. */
   logged_by_role?: InjuryLoggerRole | null;
+  /** The athlete has seen a physio about it (null: not said). */
+  seen_physio?: boolean | null;
+  /** It was the club's or team's physio (true) or someone else (false). */
+  seen_club_physio?: boolean | null;
+  /** Who they saw, when it wasn't the club's or team's physio. */
+  seen_physio_name?: string | null;
+  seen_physio_practice?: string | null;
+  /** The physio who acknowledged the report, and when. */
+  physio_acknowledged_by_name?: string | null;
+  physio_acknowledged_at?: string | null;
+  /** The member is one of the athlete's physios and nobody has acknowledged it yet. */
+  can_acknowledge?: boolean;
+  /** A physio looks after the athlete (or one already acknowledged it). */
+  has_physio?: boolean;
 };
 
 /** The roles that can log an injury for an athlete. */

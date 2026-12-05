@@ -2,11 +2,11 @@ import { Platform, StyleSheet, Switch, View } from 'react-native';
 
 import { DateField } from '@/components/date-field';
 import { ThemedText } from '@/components/themed-text';
-import { Card, TextField } from '@/components/ui';
+import { Card, ChipGroup, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { clubToday } from '@/lib/club-time';
-import { returnQuickPicks } from '@/lib/injuries';
+import { type PhysioSeen, returnQuickPicks } from '@/lib/injuries';
 
 export type InjuryDraft = {
   bodyArea: string;
@@ -119,6 +119,67 @@ export function InjuryFields({
         ) : null}
       </View>
     </>
+  );
+}
+
+/**
+ * Whether the athlete has seen a physio about the injury and, when it wasn't
+ * the club's or team's physio, who: their name and practice.
+ */
+export function PhysioSeenFields({
+  value,
+  onChange,
+}: {
+  value: PhysioSeen;
+  onChange: (value: PhysioSeen) => void;
+}) {
+  const theme = useTheme();
+  const set = (patch: Partial<PhysioSeen>) => onChange({ ...value, ...patch });
+  return (
+    <View style={styles.group}>
+      <Card style={styles.switchRow}>
+        <ThemedText type="small" style={styles.grow}>
+          Seen a physio about it
+        </ThemedText>
+        <Switch
+          accessibilityLabel="Seen a physio about it"
+          value={value.seen}
+          onValueChange={(seen) => set({ seen })}
+          trackColor={{ true: theme.accent, false: theme.backgroundSelected }}
+          thumbColor={theme.text}
+          {...(Platform.OS === 'web' ? { activeThumbColor: theme.onAccent } : {})}
+        />
+      </Card>
+      {value.seen ? (
+        <ChipGroup
+          label="Who did they see?"
+          options={[
+            { value: 'club', label: 'The club’s or team’s physio' },
+            { value: 'other', label: 'Someone else' },
+          ]}
+          selected={value.club === null ? [] : [value.club ? 'club' : 'other']}
+          onToggle={(choice) => set({ club: choice === 'club' })}
+        />
+      ) : null}
+      {value.seen && value.club === false ? (
+        <>
+          <TextField
+            label="Their name"
+            value={value.name}
+            onChangeText={(name) => set({ name })}
+            placeholder="For example, Dr Sam Lee"
+            maxLength={200}
+          />
+          <TextField
+            label="Practice"
+            value={value.practice}
+            onChangeText={(practice) => set({ practice })}
+            placeholder="For example, City Sports Physio"
+            maxLength={200}
+          />
+        </>
+      ) : null}
+    </View>
   );
 }
 

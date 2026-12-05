@@ -6,6 +6,7 @@ import { Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 import { ClearanceProgress } from '@/components/clearance-progress';
 import { useListChanged, useScreenParams } from '@/components/list-detail';
 import { DateField } from '@/components/date-field';
+import { PhysioSeenFields } from '@/components/injury-fields';
 import { StatusPill } from '@/components/injury-card';
 import { RaiseConcernLink } from '@/components/safeguarding';
 import { Screen } from '@/components/screen';
@@ -18,6 +19,7 @@ import { useAuth } from '@/lib/auth';
 import { wasSentBack } from '@/lib/clearance-steps';
 import { formatDateTime } from '@/lib/format';
 import {
+  acknowledgementText,
   clearanceOpen,
   DOCUMENT_TYPES,
   type DocumentRule,
@@ -25,6 +27,10 @@ import {
   injuryAuthor,
   injuryUpdateTitle,
   type PhotoShows,
+  physioSeenArgs,
+  physioSeenFrom,
+  physioSeenProblem,
+  physioSeenText,
   returnQuickPicks,
   shareInjuryDocument,
   uploadInjuryDocument,
@@ -38,7 +44,14 @@ const UPDATE_COLUMNS =
   'id, author_name, author_role, kind, notes, restrictions, expected_return, concussion, doctor_clearance, document_path, document_name, document_removed_at, created_at';
 
 /** What the member is doing on this screen, if anything. */
-type Action = 'update' | 'clearance' | 'endorse' | 'accept' | 'send_back';
+type Action =
+  | 'update'
+  | 'clearance'
+  | 'endorse'
+  | 'accept'
+  | 'send_back'
+  | 'acknowledge'
+  | 'physio_seen';
 
 export default function InjuryScreen() {
   const { id } = useScreenParams<{ id: string }>();
@@ -107,6 +120,7 @@ export default function InjuryScreen() {
 
   const isCommittee =
     profile?.status === 'approved' && hasRole(profile, 'committee', 'admin');
+  const acknowledged = acknowledgementText(injury, formatDateTime);
   const hasDocuments = updates.some((u) => u.document_path && !u.document_removed_at);
 
   return (
@@ -142,6 +156,13 @@ export default function InjuryScreen() {
           label="Expected back"
           value={injury.expected_return ? formatDateString(injury.expected_return) : 'Not sure yet'}
         />
+        {injury.seen_physio != null ? (
+          <Detail label="Seen a physio" value={physioSeenText(injury)} />
+        ) : null}
+        {acknowledged ? <Detail label="Physio" value={acknowledged} /> : null}
+        {injury.can_report && !action ? (
+          <TextLink title="Change who they’ve seen" onPress={() => setAction('physio_seen')} />
+        ) : null}
       </Card>
 
       {action ? (
@@ -154,6 +175,9 @@ export default function InjuryScreen() {
       ) : (
         <>
           <ClearanceProgress injury={injury} sentBack={wasSentBack(injury.status, updates)} />
+          {injury.can_acknowledge ? (
+            <Button title="Acknowledge report" onPress={() => setAction('acknowledge')} />
+          ) : null}
           <Actions injury={injury} isCommittee={isCommittee} onChoose={setAction} />
         </>
       )}
@@ -185,6 +209,17 @@ export default function InjuryScreen() {
         context={`${injury.athlete_name ?? 'An athlete'}’s ${injury.body_area.toLowerCase()} injury`}
       />
     </Screen>
+  );
+}
+
+function TextLink({ title, onPress }: { title: string; onPress: () => void }) {
+  const theme = useTheme();
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={styles.link}>
+      <ThemedText type="smallBold" style={{ color: theme.tint }}>
+        {title}
+      </ThemedText>
+    </Pressable>
   );
 }
 
@@ -294,6 +329,18 @@ const actionText: Record<
     placeholder: 'For example, the letter needs the physio’s signature',
     submit: 'Send back',
   },
+  acknowledge: {
+    title: 'Acknowledge report',
+    notesLabel: 'Notes (optional)',
+    placeholder: 'For example, seen at training, assessing on Thursday',
+    submit: 'Acknowledge',
+  },
+  physio_seen: {
+    title: 'Who they’ve seen',
+    notesLabel: '',
+    placeholder: '',
+    submit: 'Save',
+  },
 };
 
 function ActionForm({
@@ -317,6 +364,7 @@ function ActionForm({
   const [confirmed, setConfirmed] = useState(false);
   const [concussion, setConcussion] = useState(!!injury.concussion);
   const [fromDoctor, setFromDoctor] = useState(false);
+  const [physioSeen, setPhysioSeen] = useState(() => physioSeenFrom(injury));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const allowsDocument = action === 'update' || action === 'clearance';
@@ -347,6 +395,11 @@ function ActionForm({
   }
 
   async function submit() {
+    const seenProblem = action === 'physio_seen' ? physioSeenProblem(physioSeen) : null;
+    if (seenProblem) {
+      setError(seenProblem);
+      return;
+    }
     if ((action === 'update' || action === 'send_back') && !notes.trim()) {
       setError(
         action === 'update' ? 'Write what the physio said.' : 'Say why it’s being sent back.',
@@ -419,20 +472,37 @@ function ActionForm({
         return supabase.rpc('accept_clearance', { p_injury_id, p_notes: notes });
       case 'send_back':
         return supabase.rpc('send_back_clearance', { p_injury_id, p_notes: notes });
+      case 'acknowledge':
+        return supabase.rpc('acknowledge_injury', { p_injury_id, p_notes: notes });
+      case 'physio_seen':
+        return supabase.rpc('update_injury_physio_seen', {
+          p_injury_id,
+          ...physioSeenArgs(physioSeen),
+        });
     }
   }
 
   return (
     <View style={styles.form}>
       <ThemedText type="subtitle">{text.title}</ThemedText>
-      <TextField
-        label={text.notesLabel}
-        value={notes}
-        onChangeText={setNotes}
-        placeholder={text.placeholder}
-        multiline
-        maxLength={4000}
-      />
+      {action === 'physio_seen' ? (
+        <PhysioSeenFields value={physioSeen} onChange={setPhysioSeen} />
+      ) : (
+        <TextField
+          label={text.notesLabel}
+          value={notes}
+          onChangeText={setNotes}
+          placeholder={text.placeholder}
+          multiline
+          maxLength={4000}
+        />
+      )}
+      {action === 'acknowledge' ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          Shows on the report that you’ve seen it. Your notes go in the history, which everyone
+          who sees this injury reads.
+        </ThemedText>
+      ) : null}
       {action === 'update' ? (
         <>
           <TextField

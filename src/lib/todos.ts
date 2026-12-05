@@ -476,6 +476,25 @@ export function buildTodos({
     });
   }
 
+  // A physio acknowledges each new injury report for their athletes.
+  const toAcknowledge = injuries.filter((i) => i.can_acknowledge && i.status === 'injured');
+  if (toAcknowledge.length === 1) {
+    const injury = toAcknowledge[0];
+    todos.push({
+      key: 'injury-acknowledge',
+      title: `Acknowledge ${injury.athlete_name ?? 'an athlete'}’s injury report`,
+      detail: `${injury.body_area} · new report`,
+      href: { pathname: '/injuries/[id]', params: { id: injury.id } },
+    });
+  } else if (toAcknowledge.length > 1) {
+    todos.push({
+      key: 'injury-acknowledge',
+      title: `Acknowledge ${toAcknowledge.length} injury reports`,
+      detail: `New reports for ${joinNames(uniqueNames(toAcknowledge.map((i) => i.athlete_name ?? 'an athlete')))}`,
+      href: '/injuries',
+    });
+  }
+
   // An athlete's own injury that has gone past the day they expected to be back.
   const todayString = toDateString(today);
   for (const injury of injuries) {

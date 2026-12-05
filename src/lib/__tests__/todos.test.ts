@@ -615,6 +615,45 @@ describe('buildTodos', () => {
       expect(todos()).toEqual([]);
     });
 
+    it('asks a physio to acknowledge a new injury report, opening it', () => {
+      const todo = only(todos({ injuries: [injury({ can_acknowledge: true })] }));
+      expect(todo).toMatchObject({
+        key: 'injury-acknowledge',
+        title: 'Acknowledge Sam Sample’s injury report',
+        detail: 'Ankle · new report',
+        href: { pathname: '/injuries/[id]', params: { id: 'i1' } },
+      });
+    });
+
+    it('counts several reports to acknowledge, naming each athlete once', () => {
+      const todo = only(
+        todos({
+          injuries: [
+            injury({ can_acknowledge: true }),
+            injury({ id: 'i2', can_acknowledge: true }),
+            injury({ id: 'i3', athlete_name: 'Kai Senior', can_acknowledge: true }),
+          ],
+        }),
+      );
+      expect(todo).toMatchObject({
+        key: 'injury-acknowledge',
+        title: 'Acknowledge 3 injury reports',
+        detail: 'New reports for Sam Sample and Kai Senior',
+        href: '/injuries',
+      });
+    });
+
+    it('doesn’t ask once the clearance is under way, or for reports nobody asks them about', () => {
+      expect(
+        todos({
+          injuries: [
+            injury({ can_acknowledge: true, status: 'clearance_requested' }),
+            injury({ id: 'i2', can_acknowledge: false }),
+          ],
+        }),
+      ).toEqual([]);
+    });
+
     it('opens a single clearance waiting for the member', () => {
       const todo = only(todos({ injuries: [injury({ waiting_for_me: true })] }));
       expect(todo).toMatchObject({

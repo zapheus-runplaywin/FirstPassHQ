@@ -18,7 +18,7 @@ type InjurySummary = Pick<
   | 'expected_return'
   | 'status'
   | 'cleared_at'
-> & { waiting_for_me?: boolean };
+> & { waiting_for_me?: boolean; can_acknowledge?: boolean };
 
 /** A summary of one injury: who, where, status, restrictions and expected return. */
 export function InjuryCard({
@@ -60,6 +60,9 @@ export function InjuryCard({
             : `Injured ${formatDateString(injury.injured_on)}`}
       </ThemedText>
       {injury.waiting_for_me ? <WaitingForYou /> : null}
+      {injury.can_acknowledge ? (
+        <StatusLine text="New report to acknowledge" tone="attention" />
+      ) : null}
     </PressableCard>
   );
 }
