@@ -16,7 +16,7 @@ import { Button, Card, ChipGroup, ErrorText, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
-import { physioStarted, wasSentBack } from '@/lib/clearance-steps';
+import { awaitsAcceptance, physioStarted, wasSentBack } from '@/lib/clearance-steps';
 import { formatDateTime } from '@/lib/format';
 import {
   acknowledgementText,
@@ -25,6 +25,7 @@ import {
   type DocumentRule,
   formatDateString,
   injuryAuthor,
+  acceptedForRecord,
   injuryUpdateTitle,
   type PhotoShows,
   physioSeenArgs,
@@ -182,7 +183,7 @@ export default function InjuryScreen() {
             injury={{
               ...injury,
               physio_started: physioStarted(injury.status, updates),
-              can_sign_off: canSignOff(injury),
+              can_sign_off: writesAsPhysio(injury),
             }}
             sentBack={wasSentBack(injury.status, updates)}
           />
@@ -199,6 +200,7 @@ export default function InjuryScreen() {
           <UpdateCard
             key={update.id}
             update={update}
+            forRecord={acceptedForRecord(update, updates)}
             canShare={canShare}
             log={
               log && update.document_path
@@ -253,7 +255,16 @@ function Detail({ label, value }: { label: string; value: string }) {
  * asked for; a committee member still accepts it (Matt, 5 December 2026).
  */
 function canSignOff(injury: Injury) {
-  return injury.status === 'injured' && !!injury.can_update && !injury.can_report;
+  return injury.status === 'injured' && writesAsPhysio(injury);
+}
+
+/**
+ * The member is one of the athlete's physios (they add updates but don't
+ * report for the athlete): their sign-off or endorsement clears the athlete
+ * to play at once.
+ */
+function writesAsPhysio(injury: Injury) {
+  return !!injury.can_update && !injury.can_report;
 }
 
 /** The buttons for whatever the member can do next; the steps above them say whose turn it is. */
@@ -285,7 +296,7 @@ function Actions({
         ) : null}
         {canSignOff(injury) ? (
           <Button
-            title="Sign off clearance"
+            title="Clear to play"
             variant="secondary"
             onPress={() => onChoose('sign_off')}
           />
@@ -296,12 +307,15 @@ function Actions({
   if (injury.waiting_for_me && injury.status === 'clearance_requested') {
     return (
       <View style={styles.actions}>
-        <Button title="Endorse clearance" onPress={() => onChoose('endorse')} />
+        <Button
+          title={writesAsPhysio(injury) ? 'Clear to play' : 'Endorse clearance'}
+          onPress={() => onChoose('endorse')}
+        />
         <Button title="Send back" variant="secondary" onPress={() => onChoose('send_back')} />
       </View>
     );
   }
-  if (injury.waiting_for_me && injury.status === 'coach_endorsed') {
+  if (injury.waiting_for_me && (injury.status === 'coach_endorsed' || awaitsAcceptance(injury))) {
     return (
       <View style={styles.actions}>
         <Button title="Accept clearance" onPress={() => onChoose('accept')} />
@@ -364,10 +378,10 @@ const actionText: Record<
     submit: 'Confirm',
   },
   sign_off: {
-    title: 'Sign off clearance',
+    title: 'Clear to play',
     notesLabel: 'Your assessment',
     placeholder: 'For example, full strength and pain-free at training',
-    submit: 'Sign off clearance',
+    submit: 'Clear to play',
   },
   physio_seen: {
     title: 'Who they’ve seen',
@@ -391,7 +405,14 @@ function ActionForm({
   // A physio writing their own update (they add updates but don't report for
   // the athlete) reads it in their own words, not as if relaying a physio.
   const byPhysio = (action === 'update' || action === 'sign_off') && !injury.can_report;
-  const text = action === 'update' && byPhysio ? physioUpdateText : actionText[action];
+  const text =
+    action === 'update' && byPhysio
+      ? physioUpdateText
+      : action === 'accept' && awaitsAcceptance(injury)
+        ? acceptForRecordText
+        : action === 'endorse' && writesAsPhysio(injury)
+          ? physioEndorseText
+          : actionText[action];
   const [notes, setNotes] = useState('');
   const [restrictions, setRestrictions] = useState(injury.restrictions ?? '');
   const [expectedReturn, setExpectedReturn] = useState(injury.expected_return);
@@ -454,7 +475,7 @@ function ActionForm({
     }
     if (action === 'sign_off' && !clearanceOpen(injury, new Date())) {
       setError(
-        `After a concussion, clearance can be signed off from ${formatDateString(injury.earliest_clearance!)}.`,
+        `After a concussion, they can be cleared from ${formatDateString(injury.earliest_clearance!)}.`,
       );
       return;
     }
@@ -576,9 +597,9 @@ function ActionForm({
       )}
       {action === 'sign_off' ? (
         <ThemedText type="small" themeColor="textSecondary">
-          Signs off that they’re fit to play, without the athlete asking. A committee member then
-          accepts it and they’re cleared. Your assessment goes in the history, which everyone who
-          sees this injury reads.
+          Clears them to play straight away, without the athlete asking, so their coaches see them
+          as cleared at once, registers included. A committee member then accepts it for the
+          record. Your assessment goes in the history, which everyone who sees this injury reads.
         </ThemedText>
       ) : null}
       {action === 'acknowledge' ? (
@@ -715,6 +736,22 @@ function ToggleRow({
   );
 }
 
+/** A physio endorsing a clearance the athlete asked for, which clears them. */
+const physioEndorseText = {
+  title: 'Clear to play',
+  notesLabel: 'Your assessment (optional)',
+  placeholder: 'For example, full strength and pain-free at training',
+  submit: 'Clear to play',
+};
+
+/** Accepting a physio's clearance: the athlete is already cleared to play. */
+const acceptForRecordText = {
+  title: 'Accept for the record',
+  notesLabel: 'Notes (optional)',
+  placeholder: 'Anything to record with the clearance',
+  submit: 'Accept',
+};
+
 /** The physio's own update: their words and their report, not a relay. */
 const physioUpdateText = {
   title: 'Physio update',
@@ -806,10 +843,13 @@ const eventLabels: Record<InjuryDocumentEvent['kind'], string> = {
  */
 function UpdateCard({
   update,
+  forRecord,
   canShare,
   log,
 }: {
   update: InjuryUpdate;
+  /** A committee member's acceptance of a physio's clearance, for the record. */
+  forRecord: boolean;
   canShare: boolean;
   log: InjuryDocumentEvent[] | null;
 }) {
@@ -845,10 +885,10 @@ function UpdateCard({
     <Card>
       <View style={styles.row}>
         {update.kind === 'cleared' ? (
-          <StatusLine text={injuryUpdateTitle(update)} tone="done" bold style={styles.grow} />
+          <StatusLine text={injuryUpdateTitle(update, forRecord)} tone="done" bold style={styles.grow} />
         ) : (
           <ThemedText type="smallBold" style={styles.grow}>
-            {injuryUpdateTitle(update)}
+            {injuryUpdateTitle(update, forRecord)}
           </ThemedText>
         )}
         <ThemedText type="small" themeColor="textSecondary">

@@ -337,17 +337,17 @@ describe('physio updates', () => {
     expect(screen.queryByText('My report (optional)')).toBeNull();
   });
 
-  it('lets a physio sign off clearance without it being asked for', async () => {
+  it('lets a physio clear an athlete to play without it being asked for', async () => {
     await openInjury('physio', injury({ can_update: true }));
-    expect(screen.getByText(/^Next: you sign off their clearance/)).toBeTruthy();
-    await fireEvent.press(screen.getByText('Sign off clearance'));
+    expect(screen.getByText(/^Next: you clear them to play once they’re fit/)).toBeTruthy();
+    await fireEvent.press(screen.getByText('Clear to play'));
     expect(screen.getByText('My report (optional)')).toBeTruthy();
-    expect(screen.getByText(/A committee member then accepts it/)).toBeTruthy();
-    await fireEvent.press(screen.getAllByText('Sign off clearance').at(-1)!);
+    expect(screen.getByText(/A committee member then accepts it for the\s+record/)).toBeTruthy();
+    await fireEvent.press(screen.getAllByText('Clear to play').at(-1)!);
     expect(screen.getByText('Write your assessment.')).toBeTruthy();
     expect(rpcNames()).not.toContain('physio_sign_off_clearance');
     await type('Your assessment', 'Full strength and pain-free at training');
-    await fireEvent.press(screen.getAllByText('Sign off clearance').at(-1)!);
+    await fireEvent.press(screen.getAllByText('Clear to play').at(-1)!);
     await settle();
     expect(argsOf('physio_sign_off_clearance')[0]).toEqual({
       p_injury_id: 'inj-1',
@@ -360,10 +360,10 @@ describe('physio updates', () => {
 
   it('asks a physio for the doctor’s clearance after a concussion', async () => {
     await openInjury('physio', injury({ concussion: true, needs_physio: true, can_update: true }));
-    await fireEvent.press(screen.getByText('Sign off clearance'));
+    await fireEvent.press(screen.getByText('Clear to play'));
     expect(screen.getByText('Doctor’s clearance')).toBeTruthy();
     await type('Your assessment', 'Symptom free');
-    await fireEvent.press(screen.getAllByText('Sign off clearance').at(-1)!);
+    await fireEvent.press(screen.getAllByText('Clear to play').at(-1)!);
     expect(screen.getByText('Attach the doctor’s clearance.')).toBeTruthy();
     expect(rpcNames()).not.toContain('physio_sign_off_clearance');
   });
@@ -374,26 +374,40 @@ describe('physio updates', () => {
     ['a coach', 'coach', {}],
     ['the committee', 'committee', {}],
     ['an admin', 'admin', {}],
-  ])('doesn’t offer sign-off to %s', async (_label, who, extra) => {
+  ])('doesn’t offer Clear to play to %s', async (_label, who, extra) => {
     await openInjury(who, injury(extra));
-    expect(screen.queryByText('Sign off clearance')).toBeNull();
+    expect(screen.queryByText('Clear to play')).toBeNull();
   });
 
-  it('doesn’t offer a physio sign-off once clearance is asked for', async () => {
+  it('has a physio clear a clearance the athlete asked for', async () => {
     await openInjury(
       'physio',
-      injury({
-        status: 'clearance_requested',
-        can_update: true,
-        waiting_for_me: true,
-      }),
+      injury({ status: 'clearance_requested', can_update: true, waiting_for_me: true }),
     );
-    expect(screen.queryByText('Sign off clearance')).toBeNull();
-    expect(screen.getByText('Endorse clearance')).toBeTruthy();
+    expect(screen.getByText('Next: you clear them to play, or send it back.')).toBeTruthy();
+    expect(screen.queryByText('Endorse clearance')).toBeNull();
+    await fireEvent.press(screen.getByText('Clear to play'));
+    await type('Your assessment (optional)', 'Grip strength back');
+    await fireEvent.press(screen.getAllByText('Clear to play').at(-1)!);
+    await settle();
+    expect(argsOf('endorse_clearance')[0]).toEqual({ p_injury_id: 'inj-1', p_notes: 'Grip strength back' });
   });
 
-  it('shows a physio’s sign-off in the steps and history', async () => {
-    await openInjury('committee', injury({ status: 'coach_endorsed', waiting_for_me: true }), [
+  it('still has a coach endorse it', async () => {
+    await openInjury('coach', injury({ status: 'clearance_requested', waiting_for_me: true }));
+    expect(screen.getByText('Endorse clearance')).toBeTruthy();
+    expect(screen.queryByText('Clear to play')).toBeNull();
+  });
+
+  it('shows a physio’s clearance as cleared, waiting for the committee to accept it for the record', async () => {
+    const cleared = injury({
+      status: 'cleared',
+      cleared_at: '2026-10-20T08:00:00Z',
+      cleared_by_physio: true,
+      committee_accepted_at: null,
+      waiting_for_me: true,
+    });
+    await openInjury('committee', cleared, [
       update({
         id: 'u2',
         kind: 'coach_endorsed',
@@ -403,10 +417,36 @@ describe('physio updates', () => {
         created_at: '2026-10-20T08:00:00Z',
       }),
     ]);
+    // The status pill and the physio's entry in the history.
+    expect(screen.getAllByText('Cleared to play')).toHaveLength(2);
+    expect(screen.getByText('3 of 4 done')).toBeTruthy();
     expect(screen.getByText('2. Started by their physio')).toBeTruthy();
-    expect(screen.getByText('3. Signed off by their physio')).toBeTruthy();
-    expect(screen.getByText('Signed off clearance')).toBeTruthy();
-    expect(screen.getByText('Accept clearance')).toBeTruthy();
+    expect(screen.getByText('3. Cleared to play by their physio')).toBeTruthy();
+    expect(screen.getByText('4. Accepted by the committee, for the record')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Accept clearance'));
+    expect(screen.getByText('Accept for the record')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Accept'));
+    await settle();
+    expect(argsOf('accept_clearance')[0]).toMatchObject({ p_injury_id: 'inj-1' });
+  });
+
+  it('titles the committee’s acceptance after a physio’s clearance as for the record', async () => {
+    await openInjury(
+      'athlete',
+      injury({
+        athlete_id: 'athlete',
+        can_report: true,
+        status: 'cleared',
+        cleared_by_physio: true,
+        committee_accepted_at: '2026-10-21T08:00:00Z',
+      }),
+      [
+        update({ id: 'u2', kind: 'coach_endorsed', author_name: 'Finley Physio', author_role: 'physio', created_at: '2026-10-20T08:00:00Z' }),
+        update({ id: 'u3', kind: 'cleared', author_name: 'Harper Committee', created_at: '2026-10-21T08:00:00Z' }),
+      ],
+    );
+    expect(screen.getByText('Accepted for the record')).toBeTruthy();
+    expect(screen.queryByText('Getting cleared to play')).toBeNull();
   });
 
   it('sends no concussion change when the switch isn’t touched', async () => {

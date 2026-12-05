@@ -23,10 +23,19 @@ export type ClearanceStep = {
 };
 
 export type ClearanceFacts = Pick<Injury, 'status' | 'can_report' | 'waiting_for_me'> &
-  Partial<Pick<Injury, 'needs_physio' | 'concussion' | 'earliest_clearance'>> & {
+  Partial<
+    Pick<
+      Injury,
+      | 'needs_physio'
+      | 'concussion'
+      | 'earliest_clearance'
+      | 'cleared_by_physio'
+      | 'committee_accepted_at'
+    >
+  > & {
     /** One of the athlete's physios started clearance themselves (`physioStarted`). */
     physio_started?: boolean;
-    /** This member is one of the athlete's physios and can sign off clearance. */
+    /** This member is one of the athlete's physios, so their sign-off clears the athlete. */
     can_sign_off?: boolean;
   };
 
@@ -40,17 +49,28 @@ const doneAt: Record<InjuryStatus, number> = {
   cleared: 4,
 };
 
-function title(key: ClearanceStepKey, needsPhysio: boolean, physioStarted: boolean) {
+/**
+ * One of the athlete's physios cleared them to play, and a committee member
+ * hasn't yet accepted it for the record (Matt, 5 December 2026).
+ */
+export function awaitsAcceptance(
+  facts: Pick<ClearanceFacts, 'status' | 'cleared_by_physio' | 'committee_accepted_at'>,
+) {
+  return facts.status === 'cleared' && !!facts.cleared_by_physio && !facts.committee_accepted_at;
+}
+
+function title(key: ClearanceStepKey, facts: ClearanceFacts) {
+  const byPhysio = facts.status === 'cleared' && !!facts.cleared_by_physio;
   switch (key) {
     case 'reported':
       return 'Injury reported';
     case 'asked':
-      return physioStarted ? 'Started by their physio' : 'Clearance asked for';
+      return facts.physio_started ? 'Started by their physio' : 'Clearance asked for';
     case 'endorsed':
-      if (physioStarted) return 'Signed off by their physio';
-      return needsPhysio ? 'Endorsed by a physio' : 'Endorsed by a coach or physio';
+      if (byPhysio) return 'Cleared to play by their physio';
+      return facts.needs_physio ? 'Endorsed by a physio' : 'Endorsed by a coach or physio';
     case 'accepted':
-      return 'Accepted by the committee';
+      return byPhysio ? 'Accepted by the committee, for the record' : 'Accepted by the committee';
   }
 }
 
@@ -71,18 +91,22 @@ export function wasSentBack(
 
 /**
  * One of the athlete's physios signed off clearance without it being asked
- * for (Matt, 5 December 2026): the latest request or endorsement is a
- * physio's sign-off, which the history marks as the physio's.
+ * for (Matt, 5 December 2026): the latest sign-off is a physio's, with no
+ * request for clearance since the last one was sent back.
  */
 export function physioStarted(
   status: InjuryStatus,
   updates: Pick<InjuryUpdate, 'kind' | 'author_role' | 'created_at'>[],
 ) {
   if (status !== 'coach_endorsed' && status !== 'cleared') return false;
-  const latest = updates
-    .filter((u) => u.kind === 'clearance_requested' || u.kind === 'coach_endorsed')
-    .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
-  return latest?.kind === 'coach_endorsed' && latest.author_role === 'physio';
+  let asked = false;
+  let started = false;
+  for (const u of [...updates].sort((a, b) => a.created_at.localeCompare(b.created_at))) {
+    if (u.kind === 'sent_back') asked = false;
+    if (u.kind === 'clearance_requested') asked = true;
+    if (u.kind === 'coach_endorsed') started = u.author_role === 'physio' && !asked;
+  }
+  return started;
 }
 
 /** Whose turn it is, for the step to do next. */
@@ -91,7 +115,7 @@ function nextDetail(facts: ClearanceFacts, sentBack: boolean, formatDate: (day: 
     case 'injured': {
       const again = sentBack ? 'It was sent back: the note is in the history below. ' : '';
       if (facts.can_sign_off) {
-        return `${again}Next: you sign off their clearance once they’re fit to play, or the athlete or a parent or guardian asks for it.`;
+        return `${again}Next: you clear them to play once they’re fit, or the athlete or a parent or guardian asks for clearance.`;
       }
       if (!facts.can_report) {
         return `${again}Next: the athlete or a parent or guardian asks for clearance${sentBack ? ' again' : ''}.`;
@@ -105,6 +129,9 @@ function nextDetail(facts: ClearanceFacts, sentBack: boolean, formatDate: (day: 
       return `${again}Next: you ask for clearance${sentBack ? ' again' : ''} once the injury has healed, with proof such as a letter from a physio or doctor.`;
     }
     case 'clearance_requested':
+      if (facts.waiting_for_me && facts.can_sign_off) {
+        return 'Next: you clear them to play, or send it back.';
+      }
       if (facts.waiting_for_me) return 'Next: you endorse it, or send it back.';
       return facts.needs_physio
         ? 'Next: one of the athlete’s physios endorses it.'
@@ -113,11 +140,13 @@ function nextDetail(facts: ClearanceFacts, sentBack: boolean, formatDate: (day: 
       if (facts.waiting_for_me) {
         return 'Next: you accept it, or send it back. Accepting it clears the athlete to play.';
       }
-      return facts.physio_started
-        ? 'Next: a committee member accepts it. It has to be someone other than the physio who signed it off.'
-        : 'Next: a committee member accepts it. It has to be someone other than the coach or physio who endorsed it.';
+      return 'Next: a committee member accepts it. It has to be someone other than the coach or physio who endorsed it.';
     case 'cleared':
-      return null;
+      if (!awaitsAcceptance(facts)) return null;
+      if (facts.waiting_for_me) {
+        return 'They’re cleared to play. Next: you accept it for the record, or send it back, which makes them injured again.';
+      }
+      return 'They’re cleared to play. Next: a committee member accepts it for the record. It has to be someone other than the physio who cleared them.';
   }
 }
 
@@ -130,15 +159,16 @@ export function clearanceSteps(
   sentBack = false,
   formatDate: (day: string) => string = (day) => day,
 ): ClearanceStep[] {
-  const done = doneAt[facts.status];
+  const done = awaitsAcceptance(facts) ? 3 : doneAt[facts.status];
   // The athlete or a guardian asks; whoever it waits for endorses or accepts.
   const yours =
     facts.status === 'injured' ? facts.can_report || !!facts.can_sign_off : facts.waiting_for_me;
+  // A physio's endorsement clears the athlete, so step 3 reads that way for them.
   return order.map((key, i) => {
     const state = i < done ? 'done' : i === done ? 'next' : 'later';
     return {
       key,
-      title: title(key, facts.needs_physio === true, facts.physio_started === true),
+      title: title(key, facts),
       state,
       detail: state === 'next' ? nextDetail(facts, sentBack, formatDate) : null,
       yours: state === 'next' && yours,
@@ -147,6 +177,9 @@ export function clearanceSteps(
 }
 
 /** How far along it is, such as "2 of 4 done". */
-export function clearanceSummary(status: InjuryStatus) {
-  return `${doneAt[status]} of ${order.length} done`;
+export function clearanceSummary(
+  facts: InjuryStatus | Pick<ClearanceFacts, 'status' | 'cleared_by_physio' | 'committee_accepted_at'>,
+) {
+  const f = typeof facts === 'string' ? { status: facts } : facts;
+  return `${awaitsAcceptance(f) ? 3 : doneAt[f.status]} of ${order.length} done`;
 }

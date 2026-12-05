@@ -152,13 +152,33 @@ export function injuryAuthor(update: Pick<InjuryUpdate, 'author_name' | 'author_
   return update.author_role ? `${name} (${loggerLabels[update.author_role]})` : name;
 }
 
+/**
+ * Whether a committee member's acceptance came after a physio had already
+ * cleared the athlete, so it was for the record: the sign-off just before it
+ * is a physio's.
+ */
+export function acceptedForRecord(
+  update: Pick<InjuryUpdate, 'kind' | 'created_at'>,
+  updates: Pick<InjuryUpdate, 'kind' | 'author_role' | 'created_at'>[],
+) {
+  if (update.kind !== 'cleared') return false;
+  const before = updates
+    .filter((u) => u.kind === 'coach_endorsed' && u.created_at <= update.created_at)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+  return before?.author_role === 'physio';
+}
+
 /** The heading of an update in the history. */
-export function injuryUpdateTitle(update: Pick<InjuryUpdate, 'kind' | 'concussion' | 'author_role'>) {
+export function injuryUpdateTitle(
+  update: Pick<InjuryUpdate, 'kind' | 'concussion' | 'author_role'>,
+  acceptedForRecord = false,
+) {
   if (update.kind === 'reported' && update.author_role) return 'Logged the injury';
-  // A physio signing off clearance without it being asked for (physio_sign_off_clearance).
+  // A physio's sign-off clears the athlete to play at once (Matt, 5 December 2026).
   if (update.kind === 'coach_endorsed' && update.author_role === 'physio') {
-    return 'Signed off clearance';
+    return 'Cleared to play';
   }
+  if (update.kind === 'cleared' && acceptedForRecord) return 'Accepted for the record';
   if (update.kind === 'physio_update' && update.concussion === true) {
     return 'Marked as a possible concussion';
   }
