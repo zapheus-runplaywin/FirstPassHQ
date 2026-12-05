@@ -253,8 +253,12 @@ select pg_temp.eq('off, nobody is in it', pg_temp.people('a1'), '');
 select pg_temp.as_member('32');
 select pg_temp.ok('Kai no longer has it', pg_temp.mine('a1') is null, true);
 select pg_temp.ok('and can''t read its posts', pg_temp.can_read('kai', 'a1'), false);
+select pg_temp.as_member('13');
+select pg_temp.ok('Emery can''t open Kai''s post on its own either', public.is_message_recipient(pg_temp.p('kai')), false);
 select pg_temp.eq('or post', pg_temp.post('off', 'a1', 'Hello'),
   'refused: An admin turned this group off. Its posts are kept, but nobody can add to it');
+select pg_temp.as_member('41');
+select pg_temp.ok('a parent''s inbox copy of an earlier post stays', public.is_message_recipient(pg_temp.p('kai')), true);
 select pg_temp.as_member('31');
 select pg_temp.ok('Jordan still has the team group', (pg_temp.mine('a2')).is_member, true);
 

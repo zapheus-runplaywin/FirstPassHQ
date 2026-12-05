@@ -704,6 +704,58 @@ end;
 $function$;
 
 -- ---------------------------------------------------------------------------
+create or replace function public.is_message_recipient(p_message_id uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  select exists (
+    select 1 from public.message_recipients
+    where message_id = p_message_id and profile_id = auth.uid()
+  ) and not exists (
+    -- Guests and temporary volunteers never see messages, including ones
+    -- from before. Members who are only physios see messages to their role,
+    -- and whole-club messages only while admins send them those.
+    select 1 from public.profiles
+    where id = auth.uid()
+      and (role in ('guest', 'volunteer') or (
+        public.is_view_only_member(role, extra_roles)
+        and not public.physios_get_club_messages()
+        and not exists (
+          select 1 from public.messages m
+          where m.id = p_message_id
+            and ((m.audience = 'role' and m.audience_role = 'physio')
+              -- Physios in a squad or team get its messages.
+              or m.audience = 'group'
+              -- And the posts of chat groups they're in.
+              or m.audience = 'chat')
+        )
+      ))
+  ) and (
+    not public.is_stood_down() or public.reached_me_outside_paused_roles(p_message_id)
+  ) and not public.is_locked_child(auth.uid())
+    -- Group posts stay hidden from a member under 18 until a verified parent
+    -- or guardian is linked.
+    and not (
+      public.chat_minor_unguarded(auth.uid())
+      and exists (select 1 from public.messages m where m.id = p_message_id and m.audience = 'chat')
+    )
+    -- A group post a coach hid stays only with its author, the group's
+    -- coaches and the author's parents.
+    and not public.chat_post_hidden_from_me(p_message_id)
+    -- A member's own copy of a post in a whole squad or team group an admin
+    -- turned off (20261205100000). A parent's copy in their inbox stays.
+    and not exists (
+      select 1
+      from public.message_recipients r
+      join public.chat_groups g on g.id = r.chat_group_id
+      where r.message_id = p_message_id and r.profile_id = auth.uid()
+        and g.kind = 'team_all' and g.turned_on_at is null
+    );
+$function$;
+
+-- ---------------------------------------------------------------------------
 -- Admins: every current squad and team, whether its whole group is on, who
 -- would be in it, and how many unread posts its members have.
 -- ---------------------------------------------------------------------------

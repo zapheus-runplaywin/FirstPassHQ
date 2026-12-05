@@ -105,7 +105,7 @@ Patterns across a squad's training load (a child over their hours-for-age for tw
 - Manual: `training-load-patterns`
 
 ### SG-13 Every block in a chat group is followed up
-Every block in a chat group (MSG-12) goes to a block register for admins and the Child Safety Officer to follow up. Admins see every block; an officer sees the blocks they aren't part of. The register never carries a post.
+Every block in a chat group (MSG-11) goes to a block register for admins and the Child Safety Officer to follow up. Admins see every block; an officer sees the blocks they aren't part of. The register never carries a post.
 - Decided: Matt, 25 November 2026 (#301)
 - Code: `db:chat_block_register`, `db:follow_up_chat_block`, `db:chat_blocks_waiting`
 - Tests: `supabase/tests/chat-blocks.sql::Alex the admin sees every block`, `supabase/tests/chat-blocks.sql::the register never carries a post`, `supabase/tests/chat-blocks.sql::with every block followed up, nothing waits`, `src/__tests__/chat-blocks-screens.test.tsx`
