@@ -152,9 +152,33 @@ export function injuryAuthor(update: Pick<InjuryUpdate, 'author_name' | 'author_
   return update.author_role ? `${name} (${loggerLabels[update.author_role]})` : name;
 }
 
+/**
+ * Whether a committee member's acceptance came after a physio had already
+ * cleared the athlete, so it was for the record: the sign-off just before it
+ * is a physio's.
+ */
+export function acceptedForRecord(
+  update: Pick<InjuryUpdate, 'kind' | 'created_at'>,
+  updates: Pick<InjuryUpdate, 'kind' | 'author_role' | 'created_at'>[],
+) {
+  if (update.kind !== 'cleared') return false;
+  const before = updates
+    .filter((u) => u.kind === 'coach_endorsed' && u.created_at <= update.created_at)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+  return before?.author_role === 'physio';
+}
+
 /** The heading of an update in the history. */
-export function injuryUpdateTitle(update: Pick<InjuryUpdate, 'kind' | 'concussion' | 'author_role'>) {
+export function injuryUpdateTitle(
+  update: Pick<InjuryUpdate, 'kind' | 'concussion' | 'author_role'>,
+  acceptedForRecord = false,
+) {
   if (update.kind === 'reported' && update.author_role) return 'Logged the injury';
+  // A physio's sign-off clears the athlete to play at once (Matt, 5 December 2026).
+  if (update.kind === 'coach_endorsed' && update.author_role === 'physio') {
+    return 'Cleared to play';
+  }
+  if (update.kind === 'cleared' && acceptedForRecord) return 'Accepted for the record';
   if (update.kind === 'physio_update' && update.concussion === true) {
     return 'Marked as a possible concussion';
   }
@@ -190,7 +214,12 @@ export type PhysioSeen = {
   practice: string;
 };
 
-export const emptyPhysioSeen: PhysioSeen = { seen: false, club: null, name: '', practice: '' };
+export const emptyPhysioSeen: PhysioSeen = {
+  seen: false,
+  club: null,
+  name: '',
+  practice: '',
+};
 
 /** The form's answer, from what an injury holds. */
 export function physioSeenFrom(
@@ -359,7 +388,9 @@ export function isImageDocument(path: string) {
  * first, for the athlete, their guardians and admins to see.
  */
 export async function viewInjuryDocumentUrl(path: string) {
-  const { error: logError } = await supabase.rpc('open_injury_document', { p_path: path });
+  const { error: logError } = await supabase.rpc('open_injury_document', {
+    p_path: path,
+  });
   if (logError) throw new Error('That document couldn’t be opened. Try again.');
   const { data, error } = await supabase.storage.from(INJURY_BUCKET).createSignedUrl(path, 120);
   if (error || !data) throw new Error('That document couldn’t be opened. Try again.');
@@ -386,9 +417,13 @@ export async function shareInjuryDocument(path: string, name: string | null) {
     return;
   }
   const destination = new File(Paths.cache, safeFileName(name ?? path.split('/').pop() ?? 'file'));
-  const file = await File.downloadFileAsync(data.signedUrl, destination, { idempotent: true });
+  const file = await File.downloadFileAsync(data.signedUrl, destination, {
+    idempotent: true,
+  });
   try {
-    await Sharing.shareAsync(file.uri, { dialogTitle: name ?? 'Injury document' });
+    await Sharing.shareAsync(file.uri, {
+      dialogTitle: name ?? 'Injury document',
+    });
   } finally {
     // The copy made for the share sheet isn't left in the app's cache.
     try {

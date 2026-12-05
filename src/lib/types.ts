@@ -445,6 +445,11 @@ export type Injury = {
   can_acknowledge?: boolean;
   /** A physio looks after the athlete (or one already acknowledged it). */
   has_physio?: boolean;
+  /** One of the athlete's physios cleared them; the committee accepts it for the record. */
+  cleared_by_physio?: boolean;
+  /** The committee member or admin who accepted the clearance, and when. */
+  committee_accepted_by_name?: string | null;
+  committee_accepted_at?: string | null;
 };
 
 /** The roles that can log an injury for an athlete. */

@@ -171,7 +171,7 @@ What each role can see and do:
 | Log an injury when it happens          |         |                 | Own athletes | Own athletes |             |  Own athletes‡ |         |               |
 | Add physio updates                     |   Own   | Their athlete's |              |            |               |  Own athletes‡ |         |               |
 | See injuries                           |   Own   | Their athlete's | Own athletes |            |     All¶      |  Own athletes‡ |         |      All      |
-| Sign off injury clearances             |         |                 | Endorse, not concussions◊ |            | Accept, send back¶ |   Endorse‡    |         | Accept, send back |
+| Sign off injury clearances             |         |                 | Endorse, not concussions◊ |            | Accept, send back¶ |   Clear to play, asked or not‡    |         | Accept, send back |
 | See who opened injury documents        |   Own   | Their athlete's |              |            |               |               |         |       ✓       |
 | Medical and emergency details          | Own; keep if 18 or over | Keep their athlete's | Own athletes‖ | Own athletes‖ |               | Own athletes‡‖ |         |               |
 | Check medical details once a year      | Own, if 18 or over | Their athlete's |              |            | See who has (report), if checked |               |         | See who has (report) |
@@ -1838,6 +1838,14 @@ Two people sign off after you ask, in order:
    current Working With Children Check or a parent volunteer exemption.
 
 If the club has turned on **Only physios endorse clearances**, only a physio endorses it.
+
+**When your physio clears you, you're cleared to play straight away.** Your physio at the club can
+clear you without you asking, once you're fit to play (they tap **Clear to play** and write their
+assessment), and when you've asked, their endorsement clears you too. Your status shows **Cleared
+to play** at once, for you, your parents, your coaches and the attendance registers. A committee
+member then accepts it **for the record** (step 4, "Accepted by the committee, for the record"); if
+they send it back, you're shown as injured again. A coach's endorsement still waits for the
+committee before you're cleared.
 
 Nobody signs off their own clearance or their own child's, so a coach or committee member who is
 also your parent or guardian leaves it to someone else.
@@ -3637,6 +3645,13 @@ the proof, then:
 - **Accept clearance** clears the athlete to train and play, or
 - **Send back** with a note.
 
+When one of the athlete's physios cleared them, they're already **Cleared to play**: the physio's
+clearance takes effect at once, so coaches and the attendance registers show them as cleared. It
+still waits for you under **Waiting for your sign-off** and on your to-do list, with step 4 reading
+"Accepted by the committee, for the record". **Accept clearance** then opens **Accept for the
+record**, which records the governance sign-off without changing their status. **Send back** with a
+note makes them injured again. Their history shows your acceptance as **Accepted for the record**.
+
 **Getting cleared to play** on the injury shows which of the four steps are done and who acts
 next; it says **Your turn** when the clearance is waiting for you.
 
@@ -3879,6 +3894,14 @@ their own **Today** and the Members list.
   then only with a doctor's clearance attached; if the club turns on **Only physios endorse
   clearances**, every clearance waits for a physio. A physio who is also on the committee
   can accept clearances, but never one they endorsed.
+- **Clear to play** on an open injury clears the athlete without them asking, for example after
+  you've assessed them at training. Write **Your assessment** (required) and attach **My report** if
+  you have one; after a suspected concussion it waits for the club's minimum days and needs a
+  doctor's clearance attached. When an athlete has asked, the same **Clear to play** button
+  endorses their request. Either way the athlete is **Cleared to play** at once, so coaches and the
+  attendance registers show them as cleared, and the history says **Cleared to play** with your
+  name. A committee member other than you then accepts it for the record. For an under 18 it
+  waits, like everything else, for a parent's consent for injuries.
 
 <img src="user-guide/today-physio.png" width="210" alt="A physio's Today with a clearance to review">
 <img src="user-guide/team-physio.png" width="210" alt="A physio's Team tab: Injuries first with one waiting, then Check-ins, then their squad and its people with an injury status beside two names">
@@ -6758,8 +6781,11 @@ to-do list, only on the other admins'.
   Consent for injuries and health information is still asked, because it covers medical and
   emergency details too.
 - **Physios write their own updates.** A physio who looks after the athlete adds updates directly,
-  labelled with their role, so the record is the physio's own words. Only the athlete or a parent
-  or guardian asks for clearance.
+  labelled with their role, so the record is the physio's own words. The athlete or a parent or
+  guardian asks for clearance, or the athlete's physio clears them without being asked. A physio's
+  clearance takes effect at once, so coaches and registers stop treating the child as injured; a
+  committee member (cleared to work with children, for an under 18) still accepts it for the
+  record, so two people sign off every return to play.
 - **A physio confirms each injury.** The athlete's physio at the club confirms a new injury from
   their own assessment, with optional notes and when they expect the athlete back, and the injury
   shows who and when. For an under 18 this
