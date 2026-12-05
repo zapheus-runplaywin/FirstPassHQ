@@ -35,7 +35,11 @@ jest.mock('@/lib/club-choice', () => jest.requireActual('./helpers/harness').clu
 jest.mock('@/constants/club', () => jest.requireActual('./helpers/harness').constantsClubMock());
 jest.mock('@/lib/push', () => ({
   usePushNotifications: jest.fn(),
-  useTodoNotifications: jest.fn(() => ({ on: true, permission: 'granted', save: jest.fn() })),
+  useTodoNotifications: jest.fn(() => ({
+    on: true,
+    permission: 'granted',
+    save: jest.fn(),
+  })),
   useMessageNotifications: jest.fn(() => ({ settings: { messages: true, chat: true }, save: jest.fn() })),
   openNotificationSettings: jest.fn(),
   unregisterForPush: jest.fn(async () => {}),
@@ -202,7 +206,10 @@ describe('logging an injury', () => {
     expect(screen.getByText(/^If in doubt, sit them out\./)).toBeTruthy();
     await fireEvent.press(screen.getByText('Log injury'));
     await settle();
-    expect(argsOf('log_injury')[0]).toMatchObject({ p_athlete_id: 'child-1', p_concussion: true });
+    expect(argsOf('log_injury')[0]).toMatchObject({
+      p_athlete_id: 'child-1',
+      p_concussion: true,
+    });
     expect(screen.getByText('Injury logged')).toBeTruthy();
     expect(screen.getByText(/^Sample Child and their parents or guardians have been told\./)).toBeTruthy();
   });
@@ -330,13 +337,87 @@ describe('physio updates', () => {
     expect(screen.queryByText('My report (optional)')).toBeNull();
   });
 
+  it('lets a physio sign off clearance without it being asked for', async () => {
+    await openInjury('physio', injury({ can_update: true }));
+    expect(screen.getByText(/^Next: you sign off their clearance/)).toBeTruthy();
+    await fireEvent.press(screen.getByText('Sign off clearance'));
+    expect(screen.getByText('My report (optional)')).toBeTruthy();
+    expect(screen.getByText(/A committee member then accepts it/)).toBeTruthy();
+    await fireEvent.press(screen.getAllByText('Sign off clearance').at(-1)!);
+    expect(screen.getByText('Write your assessment.')).toBeTruthy();
+    expect(rpcNames()).not.toContain('physio_sign_off_clearance');
+    await type('Your assessment', 'Full strength and pain-free at training');
+    await fireEvent.press(screen.getAllByText('Sign off clearance').at(-1)!);
+    await settle();
+    expect(argsOf('physio_sign_off_clearance')[0]).toEqual({
+      p_injury_id: 'inj-1',
+      p_notes: 'Full strength and pain-free at training',
+      p_document_path: null,
+      p_document_name: null,
+      p_doctor_clearance: false,
+    });
+  });
+
+  it('asks a physio for the doctor’s clearance after a concussion', async () => {
+    await openInjury('physio', injury({ concussion: true, needs_physio: true, can_update: true }));
+    await fireEvent.press(screen.getByText('Sign off clearance'));
+    expect(screen.getByText('Doctor’s clearance')).toBeTruthy();
+    await type('Your assessment', 'Symptom free');
+    await fireEvent.press(screen.getAllByText('Sign off clearance').at(-1)!);
+    expect(screen.getByText('Attach the doctor’s clearance.')).toBeTruthy();
+    expect(rpcNames()).not.toContain('physio_sign_off_clearance');
+  });
+
+  it.each<[string, Who, Partial<Injury>]>([
+    ['the athlete', 'athlete', { athlete_id: 'athlete', can_report: true, can_update: true }],
+    ['a guardian', 'guardian', { can_report: true, can_update: true }],
+    ['a coach', 'coach', {}],
+    ['the committee', 'committee', {}],
+    ['an admin', 'admin', {}],
+  ])('doesn’t offer sign-off to %s', async (_label, who, extra) => {
+    await openInjury(who, injury(extra));
+    expect(screen.queryByText('Sign off clearance')).toBeNull();
+  });
+
+  it('doesn’t offer a physio sign-off once clearance is asked for', async () => {
+    await openInjury(
+      'physio',
+      injury({
+        status: 'clearance_requested',
+        can_update: true,
+        waiting_for_me: true,
+      }),
+    );
+    expect(screen.queryByText('Sign off clearance')).toBeNull();
+    expect(screen.getByText('Endorse clearance')).toBeTruthy();
+  });
+
+  it('shows a physio’s sign-off in the steps and history', async () => {
+    await openInjury('committee', injury({ status: 'coach_endorsed', waiting_for_me: true }), [
+      update({
+        id: 'u2',
+        kind: 'coach_endorsed',
+        author_name: 'Finley Physio',
+        author_role: 'physio',
+        notes: 'Pain-free',
+        created_at: '2026-10-20T08:00:00Z',
+      }),
+    ]);
+    expect(screen.getByText('2. Started by their physio')).toBeTruthy();
+    expect(screen.getByText('3. Signed off by their physio')).toBeTruthy();
+    expect(screen.getByText('Signed off clearance')).toBeTruthy();
+    expect(screen.getByText('Accept clearance')).toBeTruthy();
+  });
+
   it('sends no concussion change when the switch isn’t touched', async () => {
     await openInjury('athlete', injury({ athlete_id: 'athlete', can_report: true, can_update: true }));
     await fireEvent.press(screen.getByText('Add physio update'));
     await type('What did the physio say?', 'Two more weeks');
     await fireEvent.press(screen.getByText('Save update'));
     await settle();
-    expect(argsOf('add_injury_update')[0]).toMatchObject({ p_concussion: null });
+    expect(argsOf('add_injury_update')[0]).toMatchObject({
+      p_concussion: null,
+    });
   });
 
   it('lets a physio rule a concussion out', async () => {
@@ -347,7 +428,9 @@ describe('physio updates', () => {
     await fireEvent(screen.getByLabelText('Possible concussion'), 'valueChange', false);
     await fireEvent.press(screen.getByText('Save update'));
     await settle();
-    expect(argsOf('add_injury_update')[0]).toMatchObject({ p_concussion: false });
+    expect(argsOf('add_injury_update')[0]).toMatchObject({
+      p_concussion: false,
+    });
   });
 
   it('doesn’t let the athlete or a guardian rule a concussion out', async () => {
@@ -398,7 +481,10 @@ describe('after a concussion', () => {
   });
 
   it('asks for a doctor’s clearance, and needs it confirmed', async () => {
-    await openInjury('guardian', { ...concussed, earliest_clearance: '2026-10-18' });
+    await openInjury('guardian', {
+      ...concussed,
+      earliest_clearance: '2026-10-18',
+    });
     await fireEvent.press(screen.getByText('Ask for clearance'));
     expect(screen.getByText('Doctor’s clearance')).toBeTruthy();
     await fireEvent.press(screen.getAllByText('Ask for clearance').at(-1)!);
@@ -408,7 +494,10 @@ describe('after a concussion', () => {
   });
 
   it('only waits for a physio to endorse it', async () => {
-    await openInjury('guardian', { ...concussed, status: 'clearance_requested' });
+    await openInjury('guardian', {
+      ...concussed,
+      status: 'clearance_requested',
+    });
     expect(screen.getByText('Next: one of the athlete’s physios endorses it.')).toBeTruthy();
   });
 

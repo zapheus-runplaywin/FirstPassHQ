@@ -155,6 +155,10 @@ export function injuryAuthor(update: Pick<InjuryUpdate, 'author_name' | 'author_
 /** The heading of an update in the history. */
 export function injuryUpdateTitle(update: Pick<InjuryUpdate, 'kind' | 'concussion' | 'author_role'>) {
   if (update.kind === 'reported' && update.author_role) return 'Logged the injury';
+  // A physio signing off clearance without it being asked for (physio_sign_off_clearance).
+  if (update.kind === 'coach_endorsed' && update.author_role === 'physio') {
+    return 'Signed off clearance';
+  }
   if (update.kind === 'physio_update' && update.concussion === true) {
     return 'Marked as a possible concussion';
   }
@@ -190,7 +194,12 @@ export type PhysioSeen = {
   practice: string;
 };
 
-export const emptyPhysioSeen: PhysioSeen = { seen: false, club: null, name: '', practice: '' };
+export const emptyPhysioSeen: PhysioSeen = {
+  seen: false,
+  club: null,
+  name: '',
+  practice: '',
+};
 
 /** The form's answer, from what an injury holds. */
 export function physioSeenFrom(
@@ -359,7 +368,9 @@ export function isImageDocument(path: string) {
  * first, for the athlete, their guardians and admins to see.
  */
 export async function viewInjuryDocumentUrl(path: string) {
-  const { error: logError } = await supabase.rpc('open_injury_document', { p_path: path });
+  const { error: logError } = await supabase.rpc('open_injury_document', {
+    p_path: path,
+  });
   if (logError) throw new Error('That document couldn’t be opened. Try again.');
   const { data, error } = await supabase.storage.from(INJURY_BUCKET).createSignedUrl(path, 120);
   if (error || !data) throw new Error('That document couldn’t be opened. Try again.');
@@ -386,9 +397,13 @@ export async function shareInjuryDocument(path: string, name: string | null) {
     return;
   }
   const destination = new File(Paths.cache, safeFileName(name ?? path.split('/').pop() ?? 'file'));
-  const file = await File.downloadFileAsync(data.signedUrl, destination, { idempotent: true });
+  const file = await File.downloadFileAsync(data.signedUrl, destination, {
+    idempotent: true,
+  });
   try {
-    await Sharing.shareAsync(file.uri, { dialogTitle: name ?? 'Injury document' });
+    await Sharing.shareAsync(file.uri, {
+      dialogTitle: name ?? 'Injury document',
+    });
   } finally {
     // The copy made for the share sheet isn't left in the app's cache.
     try {

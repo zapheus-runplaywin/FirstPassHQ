@@ -1420,6 +1420,7 @@ parts:
     - Nobody signs off their own clearance or their own child's.
     - Whoever endorsed it can't also accept it.
     - Admins accept clearances; they endorse only if they also coach or are a physio.
+    - The athlete's physio can sign off a clearance without it being asked for, with their assessment (and a doctor's clearance after a concussion); a committee member still accepts it.
     - An under 18's injury shows only once a parent consents, and only committee members with a current check or parent volunteer exemption accept it.
     - A club can choose which committee members see injuries and sign off clearances (see Who handles injuries).
     cards:

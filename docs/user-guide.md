@@ -171,7 +171,7 @@ What each role can see and do:
 | Log an injury when it happens          |         |                 | Own athletes | Own athletes |             |  Own athletes‡ |         |               |
 | Add physio updates                     |   Own   | Their athlete's |              |            |               |  Own athletes‡ |         |               |
 | See injuries                           |   Own   | Their athlete's | Own athletes |            |     All¶      |  Own athletes‡ |         |      All      |
-| Sign off injury clearances             |         |                 | Endorse, not concussions◊ |            | Accept, send back¶ |   Endorse‡    |         | Accept, send back |
+| Sign off injury clearances             |         |                 | Endorse, not concussions◊ |            | Accept, send back¶ |   Endorse, or sign off unasked‡    |         | Accept, send back |
 | See who opened injury documents        |   Own   | Their athlete's |              |            |               |               |         |       ✓       |
 | Medical and emergency details          | Own; keep if 18 or over | Keep their athlete's | Own athletes‖ | Own athletes‖ |               | Own athletes‡‖ |         |               |
 | Check medical details once a year      | Own, if 18 or over | Their athlete's |              |            | See who has (report), if checked |               |         | See who has (report) |
@@ -1835,6 +1835,10 @@ Two people sign off after you ask, in order:
    current Working With Children Check or a parent volunteer exemption.
 
 If the club has turned on **Only physios endorse clearances**, only a physio endorses it.
+
+Your physio at the club can also sign off your clearance without you asking, once you're fit to
+play: they tap **Sign off clearance** and write their assessment, and steps 2 and 3 show **Started
+by their physio** and **Signed off by their physio**. A committee member still accepts it, as above.
 
 Nobody signs off their own clearance or their own child's, so a coach or committee member who is
 also your parent or guardian leaves it to someone else.
@@ -3875,6 +3879,12 @@ their own **Today** and the Members list.
   then only with a doctor's clearance attached; if the club turns on **Only physios endorse
   clearances**, every clearance waits for a physio. A physio who is also on the committee
   can accept clearances, but never one they endorsed.
+- **Sign off clearance** on an open injury signs off that the athlete is fit to play without them
+  asking, for example after you've assessed them at training. Write **Your assessment** (required)
+  and attach **My report** if you have one; after a suspected concussion it waits for the club's
+  minimum days and needs a doctor's clearance attached. It goes straight to the committee, shows in
+  the history as **Signed off clearance**, and a committee member other than you accepts it. For an
+  under 18 it waits, like everything else, for a parent's consent for injuries.
 
 <img src="user-guide/today-physio.png" width="210" alt="A physio's Today with a clearance to review">
 <img src="user-guide/team-physio.png" width="210" alt="A physio's Team tab: Injuries first with one waiting, then Check-ins, then their squad and its people with an injury status beside two names">
@@ -6751,8 +6761,10 @@ to-do list, only on the other admins'.
   Consent for injuries and health information is still asked, because it covers medical and
   emergency details too.
 - **Physios write their own updates.** A physio who looks after the athlete adds updates directly,
-  labelled with their role, so the record is the physio's own words. Only the athlete or a parent
-  or guardian asks for clearance.
+  labelled with their role, so the record is the physio's own words. The athlete or a parent or
+  guardian asks for clearance, or the athlete's physio signs it off without being asked; either
+  way a committee member (cleared to work with children, for an under 18) still accepts it, so two
+  people sign off every return to play.
 - **A physio confirms each injury.** The athlete's physio at the club confirms a new injury from
   their own assessment, with optional notes and when they expect the athlete back, and the injury
   shows who and when. For an under 18 this

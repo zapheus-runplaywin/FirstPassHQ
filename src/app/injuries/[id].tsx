@@ -16,7 +16,7 @@ import { Button, Card, ChipGroup, ErrorText, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
-import { wasSentBack } from '@/lib/clearance-steps';
+import { physioStarted, wasSentBack } from '@/lib/clearance-steps';
 import { formatDateTime } from '@/lib/format';
 import {
   acknowledgementText,
@@ -51,7 +51,8 @@ type Action =
   | 'accept'
   | 'send_back'
   | 'acknowledge'
-  | 'physio_seen';
+  | 'physio_seen'
+  | 'sign_off';
 
 export default function InjuryScreen() {
   const { id } = useScreenParams<{ id: string }>();
@@ -67,7 +68,10 @@ export default function InjuryScreen() {
 
   const load = useCallback(async () => {
     const [injuryResult, updatesResult, shareResult, logResult] = await Promise.all([
-      supabase.rpc('visible_injuries', { p_include_cleared: true, p_injury_id: id }),
+      supabase.rpc('visible_injuries', {
+        p_include_cleared: true,
+        p_injury_id: id,
+      }),
       supabase
         .from('injury_updates')
         .select(UPDATE_COLUMNS)
@@ -174,7 +178,14 @@ export default function InjuryScreen() {
         />
       ) : (
         <>
-          <ClearanceProgress injury={injury} sentBack={wasSentBack(injury.status, updates)} />
+          <ClearanceProgress
+            injury={{
+              ...injury,
+              physio_started: physioStarted(injury.status, updates),
+              can_sign_off: canSignOff(injury),
+            }}
+            sentBack={wasSentBack(injury.status, updates)}
+          />
           {injury.can_acknowledge ? (
             <Button title="Confirm injury" onPress={() => setAction('acknowledge')} />
           ) : null}
@@ -236,6 +247,15 @@ function Detail({ label, value }: { label: string; value: string }) {
   );
 }
 
+/**
+ * One of the athlete's physios (who adds updates but doesn't report for the
+ * athlete) signs off clearance while the injury is open, without it being
+ * asked for; a committee member still accepts it (Matt, 5 December 2026).
+ */
+function canSignOff(injury: Injury) {
+  return injury.status === 'injured' && !!injury.can_update && !injury.can_report;
+}
+
 /** The buttons for whatever the member can do next; the steps above them say whose turn it is. */
 function Actions({
   injury,
@@ -247,7 +267,8 @@ function Actions({
   onChoose: (action: Action) => void;
 }) {
   // The athlete, a guardian or one of the athlete's physios adds updates; only
-  // the athlete or a guardian asks for clearance.
+  // the athlete or a guardian asks for clearance, and one of the athlete's
+  // physios can sign it off without it being asked for.
   const canUpdate = injury.can_update ?? injury.can_report;
   if ((canUpdate || injury.can_report) && injury.status === 'injured') {
     return (
@@ -260,6 +281,13 @@ function Actions({
             title="Ask for clearance"
             variant="secondary"
             onPress={() => onChoose('clearance')}
+          />
+        ) : null}
+        {canSignOff(injury) ? (
+          <Button
+            title="Sign off clearance"
+            variant="secondary"
+            onPress={() => onChoose('sign_off')}
           />
         ) : null}
       </View>
@@ -335,6 +363,12 @@ const actionText: Record<
     placeholder: 'For example, seen at training: mild sprain, no swelling',
     submit: 'Confirm',
   },
+  sign_off: {
+    title: 'Sign off clearance',
+    notesLabel: 'Your assessment',
+    placeholder: 'For example, full strength and pain-free at training',
+    submit: 'Sign off clearance',
+  },
   physio_seen: {
     title: 'Who they’ve seen',
     notesLabel: '',
@@ -356,8 +390,8 @@ function ActionForm({
 }) {
   // A physio writing their own update (they add updates but don't report for
   // the athlete) reads it in their own words, not as if relaying a physio.
-  const byPhysio = action === 'update' && !injury.can_report;
-  const text = byPhysio ? physioUpdateText : actionText[action];
+  const byPhysio = (action === 'update' || action === 'sign_off') && !injury.can_report;
+  const text = action === 'update' && byPhysio ? physioUpdateText : actionText[action];
   const [notes, setNotes] = useState('');
   const [restrictions, setRestrictions] = useState(injury.restrictions ?? '');
   const [expectedReturn, setExpectedReturn] = useState(injury.expected_return);
@@ -370,12 +404,13 @@ function ActionForm({
   const [physioSeen, setPhysioSeen] = useState(() => physioSeenFrom(injury));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const allowsDocument = action === 'update' || action === 'clearance';
+  const allowsDocument = action === 'update' || action === 'clearance' || action === 'sign_off';
   const isPhoto = !!attachment && attachment.mimeType !== 'application/pdf';
   // Anyone who adds updates can mark a possible concussion; only a physio
   // (who adds updates but doesn't report for the athlete) can rule one out.
   const showConcussion = action === 'update' && (!injury.concussion || !injury.can_report);
-  const concussionClearance = action === 'clearance' && !!injury.concussion;
+  const concussionClearance =
+    (action === 'clearance' || action === 'sign_off') && !!injury.concussion;
 
   useEffect(() => {
     if (!allowsDocument) return;
@@ -411,6 +446,20 @@ function ActionForm({
             : 'Write what the physio said.'
           : 'Say why it’s being sent back.',
       );
+      return;
+    }
+    if (action === 'sign_off' && !notes.trim()) {
+      setError('Write your assessment.');
+      return;
+    }
+    if (action === 'sign_off' && !clearanceOpen(injury, new Date())) {
+      setError(
+        `After a concussion, clearance can be signed off from ${formatDateString(injury.earliest_clearance!)}.`,
+      );
+      return;
+    }
+    if (action === 'sign_off' && concussionClearance && !attachment) {
+      setError('Attach the doctor’s clearance.');
       return;
     }
     if (action === 'update' && !expectedReturn) {
@@ -473,12 +522,29 @@ function ActionForm({
           p_document_name: attachment?.name ?? null,
           p_doctor_clearance: concussionClearance && fromDoctor,
         });
+      case 'sign_off':
+        return supabase.rpc('physio_sign_off_clearance', {
+          p_injury_id,
+          p_notes: notes,
+          p_document_path: path,
+          p_document_name: attachment?.name ?? null,
+          p_doctor_clearance: concussionClearance && fromDoctor,
+        });
       case 'endorse':
-        return supabase.rpc('endorse_clearance', { p_injury_id, p_notes: notes });
+        return supabase.rpc('endorse_clearance', {
+          p_injury_id,
+          p_notes: notes,
+        });
       case 'accept':
-        return supabase.rpc('accept_clearance', { p_injury_id, p_notes: notes });
+        return supabase.rpc('accept_clearance', {
+          p_injury_id,
+          p_notes: notes,
+        });
       case 'send_back':
-        return supabase.rpc('send_back_clearance', { p_injury_id, p_notes: notes });
+        return supabase.rpc('send_back_clearance', {
+          p_injury_id,
+          p_notes: notes,
+        });
       case 'acknowledge':
         return supabase.rpc('acknowledge_injury', {
           p_injury_id,
@@ -508,6 +574,13 @@ function ActionForm({
           maxLength={4000}
         />
       )}
+      {action === 'sign_off' ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          Signs off that they’re fit to play, without the athlete asking. A committee member then
+          accepts it and they’re cleared. Your assessment goes in the history, which everyone who
+          sees this injury reads.
+        </ThemedText>
+      ) : null}
       {action === 'acknowledge' ? (
         <ThemedText type="small" themeColor="textSecondary">
           Confirms the injury from your own assessment, such as at training. You don’t need to
@@ -577,7 +650,7 @@ function ActionForm({
             </ThemedText>
           ) : (
             <ThemedText type="small" themeColor="textSecondary">
-              {byPhysio ? physioDocumentHint : documentHint[rule]} Up to 10 MB. It can’t be removed once it’s sent.
+              {byPhysio && !concussionClearance ? physioDocumentHint : documentHint[rule]} Up to 10 MB. It can’t be removed once it’s sent.
             </ThemedText>
           )}
           <Button
@@ -748,7 +821,10 @@ function UpdateCard({
     if (!update.document_path) return;
     router.push({
       pathname: '/injuries/document',
-      params: { path: update.document_path, name: update.document_name ?? 'Document' },
+      params: {
+        path: update.document_path,
+        name: update.document_name ?? 'Document',
+      },
     });
   }
 

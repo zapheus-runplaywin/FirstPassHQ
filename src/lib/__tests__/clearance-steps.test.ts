@@ -5,13 +5,19 @@
 import {
   clearanceSteps,
   clearanceSummary,
+  physioStarted,
   wasSentBack,
   type ClearanceFacts,
 } from '@/lib/clearance-steps';
 import type { InjuryStatus } from '@/lib/types';
 
 function facts(extra: Partial<ClearanceFacts> = {}): ClearanceFacts {
-  return { status: 'injured', can_report: false, waiting_for_me: false, ...extra };
+  return {
+    status: 'injured',
+    can_report: false,
+    waiting_for_me: false,
+    ...extra,
+  };
 }
 
 const states = (f: ClearanceFacts) => clearanceSteps(f).map((s) => s.state);
@@ -74,7 +80,11 @@ describe('whose turn it is while injured', () => {
 
   it('asks for a doctor’s clearance after a concussion, from the first day it can be', () => {
     const step = clearanceSteps(
-      facts({ can_report: true, concussion: true, earliest_clearance: '2026-11-21' }),
+      facts({
+        can_report: true,
+        concussion: true,
+        earliest_clearance: '2026-11-21',
+      }),
       false,
       (day) => day.split('-').reverse().join('/'),
     )[1];
@@ -116,7 +126,11 @@ describe('whose turn it is once clearance is asked for', () => {
   });
 
   it('is "yours" for whoever it waits for', () => {
-    const step = next({ ...requested, waiting_for_me: true, needs_physio: true })!;
+    const step = next({
+      ...requested,
+      waiting_for_me: true,
+      needs_physio: true,
+    })!;
     expect(step.yours).toBe(true);
     expect(step.detail).toBe('Next: you endorse it, or send it back.');
   });
@@ -144,6 +158,66 @@ describe('whose turn it is once it’s endorsed', () => {
     expect(step.detail).toBe(
       'Next: you accept it, or send it back. Accepting it clears the athlete to play.',
     );
+  });
+});
+
+describe('a physio signs it off without it being asked for', () => {
+  const at = (
+    kind: 'clearance_requested' | 'coach_endorsed' | 'sent_back',
+    day: number,
+    author_role: 'physio' | null = null,
+  ) => ({
+    kind,
+    author_role,
+    created_at: `2026-10-${String(day).padStart(2, '0')}T08:00:00Z`,
+  });
+
+  it('is the physio’s turn too while injured, told as "you"', () => {
+    const step = next(facts({ can_sign_off: true }))!;
+    expect(step.yours).toBe(true);
+    expect(step.detail).toBe(
+      'Next: you sign off their clearance once they’re fit to play, or the athlete or a parent or guardian asks for it.',
+    );
+  });
+
+  it('names the physio in the steps, then the committee accepts', () => {
+    const steps = clearanceSteps(facts({ status: 'coach_endorsed', physio_started: true }));
+    expect(steps.map((s) => s.title)).toEqual([
+      'Injury reported',
+      'Started by their physio',
+      'Signed off by their physio',
+      'Accepted by the committee',
+    ]);
+    expect(steps[3].detail).toBe(
+      'Next: a committee member accepts it. It has to be someone other than the physio who signed it off.',
+    );
+  });
+
+  it('is when the latest request or endorsement is a physio’s sign-off', () => {
+    expect(physioStarted('coach_endorsed', [at('coach_endorsed', 5, 'physio')])).toBe(true);
+    expect(
+      physioStarted('cleared', [
+        at('clearance_requested', 2),
+        at('sent_back', 3),
+        at('coach_endorsed', 5, 'physio'),
+      ]),
+    ).toBe(true);
+  });
+
+  it('isn’t when the athlete asked and a physio endorsed it', () => {
+    expect(
+      physioStarted('coach_endorsed', [at('clearance_requested', 4), at('coach_endorsed', 5)]),
+    ).toBe(false);
+  });
+
+  it('isn’t while injured or asked for', () => {
+    expect(physioStarted('injured', [at('coach_endorsed', 5, 'physio')])).toBe(false);
+    expect(
+      physioStarted('clearance_requested', [
+        at('coach_endorsed', 5, 'physio'),
+        at('clearance_requested', 6),
+      ]),
+    ).toBe(false);
   });
 });
 
