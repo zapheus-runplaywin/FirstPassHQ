@@ -15,6 +15,7 @@ erDiagram
     uuid coach_endorsed_by FK
     uuid cleared_by FK
     uuid physio_acknowledged_by FK
+    uuid committee_accepted_by "id kept, not enforced"
   }
   injury_document_events {
     uuid id PK
@@ -67,7 +68,7 @@ Each column here points at a person. When that person's account is deleted, the 
 
 | Table | Row is removed | Row stays, the link is emptied | Row stays, the id stays |
 | --- | --- | --- | --- |
-| `injuries` |  | `cleared_by`, `coach_endorsed_by`, `physio_acknowledged_by`, `reported_by` | `athlete_id` |
+| `injuries` |  | `cleared_by`, `coach_endorsed_by`, `physio_acknowledged_by`, `reported_by` | `athlete_id`, `committee_accepted_by` |
 | `injury_document_events` |  | `viewer_id` |  |
 | `injury_log_seen` | `member_id` |  |  |
 | `injury_photo_declarations` |  | `declared_by` |  |
@@ -76,7 +77,7 @@ Each column here points at a person. When that person's account is deleted, the 
 
 ## Columns
 
-<details><summary><code>injuries</code>: 29 columns</summary>
+<details><summary><code>injuries</code>: 33 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -109,6 +110,10 @@ Each column here points at a person. When that person's account is deleted, the 
 | `physio_acknowledged_by` | uuid |  | `profiles` |
 | `physio_acknowledged_by_name` | text |  |  |
 | `physio_acknowledged_at` | timestamptz |  |  |
+| `cleared_by_physio` | bool | yes |  |
+| `committee_accepted_by` | uuid |  | `profiles` (id kept, not enforced) |
+| `committee_accepted_by_name` | text |  |  |
+| `committee_accepted_at` | timestamptz |  |  |
 
 </details>
 

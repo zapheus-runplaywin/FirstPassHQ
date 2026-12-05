@@ -331,6 +331,7 @@
     "guardianship_history.guardian_id": "profiles",
     "hq_calendar_events.series_id": "",
     "injuries.athlete_id": "profiles",
+    "injuries.committee_accepted_by": "profiles",
     "message_access_requests.decided_by": "profiles",
     "message_access_requests.requested_by": "profiles",
     "message_access_requests.subject_id": "profiles",

@@ -5,12 +5,18 @@ import { ThemedText } from '@/components/themed-text';
 import { Card } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { formatDateString } from '@/lib/injuries';
-import { clearanceSteps, clearanceSummary, type ClearanceFacts } from '@/lib/clearance-steps';
+import {
+  awaitsAcceptance,
+  clearanceSteps,
+  clearanceSummary,
+  type ClearanceFacts,
+} from '@/lib/clearance-steps';
 
 /**
  * The four steps to being cleared to play, with the ones done ticked and a
  * line under the next one saying whose turn it is. A cleared injury shows
- * nothing: its status and history already say so.
+ * nothing, as its status and history already say so, unless a physio cleared
+ * it and the committee hasn't accepted it for the record yet.
  */
 export function ClearanceProgress({
   injury,
@@ -20,7 +26,8 @@ export function ClearanceProgress({
   /** The last clearance was sent back and hasn't been asked for again. */
   sentBack: boolean;
 }) {
-  if (injury.status === 'cleared') return null;
+  // A physio's clearance stays on show until the committee accepts it for the record.
+  if (injury.status === 'cleared' && !awaitsAcceptance(injury)) return null;
   const steps = clearanceSteps(injury, sentBack, formatDateString);
   return (
     <Card>
@@ -29,7 +36,7 @@ export function ClearanceProgress({
           Getting cleared to play
         </ThemedText>
         <View testID="clearance-summary">
-          <StatusLine inline text={clearanceSummary(injury.status)} />
+          <StatusLine inline text={clearanceSummary(injury)} />
         </View>
       </View>
       {steps.map((step, i) => (

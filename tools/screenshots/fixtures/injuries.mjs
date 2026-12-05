@@ -48,6 +48,11 @@ const injuries = [
   { id: uuid(805), athlete_id: uuid(14), athlete_name: 'Sam Lee', body_area: 'Left knee', description: 'Twisted it cutting.', injured_on: day(-70), restrictions: null, expected_return: day(-30), status: 'cleared', coach_endorsed_by: uuid(2), cleared_at: ago(mode === 'removed' ? 91 : 28), created_at: ago(mode === 'removed' ? 120 : 70), last_update_at: ago(mode === 'removed' ? 91 : 28) },
 ];
 
+// A physio cleared Ben to play; the committee accepts it for the record.
+if (mode === 'committee') {
+  injuries.push({ id: uuid(807), athlete_id: uuid(15), athlete_name: 'Ben Carter', body_area: 'Right calf', description: 'Tight calf after the Saturday game.', injured_on: day(-12), restrictions: null, expected_return: day(-1), status: 'cleared', coach_endorsed_by: uuid(6), cleared_at: ago(0.2), created_at: ago(12), last_update_at: ago(0.2), cleared_by_physio: true, committee_accepted_at: null, committee_accepted_by_name: null });
+}
+
 if (mode === 'concussion') {
   injuries.push({ id: uuid(806), athlete_id: uuid(10), athlete_name: 'Alex Nguyen', body_area: 'Head', description: 'Clash of heads in a contest at Thursday training. Sat out, no return to the session.', injured_on: day(-9), restrictions: 'No training or games until cleared', expected_return: day(14), status: 'injured', coach_endorsed_by: null, cleared_at: null, created_at: ago(9), last_update_at: ago(3), concussion: true, earliest_clearance: day(12), needs_physio: true, can_update: true, logged_by_role: 'coach' });
 }
@@ -64,13 +69,18 @@ function visible() {
     can_update: i.can_update ?? (mode === 'physio' && i.status === 'injured' ? true : undefined),
     waiting_for_me:
       ((mode === 'coach' || mode === 'physio') && i.status === 'clearance_requested') ||
-      ((mode === 'committee' || mode === 'admin') && i.status === 'coach_endorsed'),
+      ((mode === 'committee' || mode === 'admin') &&
+        (i.status === 'coach_endorsed' || (i.status === 'cleared' && i.cleared_by_physio && !i.committee_accepted_at))),
   }));
 }
 
 const docs = (name) => ({ document_path: `${uuid(10)}/${uuid(801)}/${name}`, document_name: name });
 const none = { document_path: null, document_name: null, restrictions: null, expected_return: null };
 const updates = {
+  [uuid(807)]: [
+    { id: uuid(971), author_name: 'Ria Kaur', author_role: 'physio', kind: 'coach_endorsed', notes: 'Assessed at Thursday training: full strength, hopping and sprinting pain-free.', ...none, created_at: ago(0.2) },
+    { id: uuid(972), author_name: 'Ben Carter', kind: 'reported', notes: 'Tight calf after the Saturday game.', ...none, created_at: ago(12) },
+  ],
   [uuid(801)]: [
     { id: uuid(901), author_name: 'Alex Nguyen', kind: 'physio_update', notes: 'Physio says the ligament is healing well. Two more weeks of balance work, then back to full training.', restrictions: 'Light jumping only, no layouts', expected_return: day(5), ...docs('Physio report 3 Oct.pdf'), created_at: ago(2) },
     { id: uuid(903), author_name: 'Ria Kaur', author_role: 'physio', kind: 'physio_acknowledged', notes: 'Saw it at training: lateral ligament sprain, mild swelling. Keep seeing Jo for rehab.', ...none, expected_return: day(5), created_at: ago(15.8) },
@@ -173,6 +183,7 @@ export const shots = {
   committee: [
     { name: '7-committee-list', path: '/injuries', height: 1000 },
     { name: '8-committee-accept', path: `/injuries/${uuid(803)}`, height: 1100 },
+    { name: 'committee-physio-cleared', path: `/injuries/${uuid(807)}`, height: 1500 },
   ],
   admin: [
     { name: '9-admin-report', path: '/admin/injuries', height: 1300 },
@@ -190,6 +201,8 @@ export const shots = {
     { name: 'physio-injuries', path: '/injuries', height: 1000 },
     { name: 'injury-confirm', path: `/injuries/${uuid(804)}`, height: 1500, click: ['Confirm injury'], then: { fill: [['For example, seen at training: mild sprain, no swelling', 'Seen at training: AC joint sprain, full range, sore overhead. Ice after sessions.']], click: ['2 weeks'] } },
     { name: 'physio-update-own', path: `/injuries/${uuid(804)}`, height: 1600, click: ['Add physio update'] },
+    { name: 'physio-injury-open', path: `/injuries/${uuid(804)}`, height: 1500 },
+    { name: 'physio-sign-off', path: `/injuries/${uuid(804)}`, height: 1500, click: ['Clear to play'], then: { fill: [['For example, full strength and pain-free at training', 'Full range overhead, pain-free throwing and layouts at Thursday training.']] } },
   ],
   removed: [{ name: 'injury-document-removed', path: `/injuries/${uuid(805)}`, height: 1300 }],
   logger: [

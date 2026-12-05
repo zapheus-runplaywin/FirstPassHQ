@@ -3,15 +3,22 @@
  * (src/lib/clearance-steps.ts).
  */
 import {
+  awaitsAcceptance,
   clearanceSteps,
   clearanceSummary,
+  physioStarted,
   wasSentBack,
   type ClearanceFacts,
 } from '@/lib/clearance-steps';
 import type { InjuryStatus } from '@/lib/types';
 
 function facts(extra: Partial<ClearanceFacts> = {}): ClearanceFacts {
-  return { status: 'injured', can_report: false, waiting_for_me: false, ...extra };
+  return {
+    status: 'injured',
+    can_report: false,
+    waiting_for_me: false,
+    ...extra,
+  };
 }
 
 const states = (f: ClearanceFacts) => clearanceSteps(f).map((s) => s.state);
@@ -74,7 +81,11 @@ describe('whose turn it is while injured', () => {
 
   it('asks for a doctor’s clearance after a concussion, from the first day it can be', () => {
     const step = clearanceSteps(
-      facts({ can_report: true, concussion: true, earliest_clearance: '2026-11-21' }),
+      facts({
+        can_report: true,
+        concussion: true,
+        earliest_clearance: '2026-11-21',
+      }),
       false,
       (day) => day.split('-').reverse().join('/'),
     )[1];
@@ -116,7 +127,11 @@ describe('whose turn it is once clearance is asked for', () => {
   });
 
   it('is "yours" for whoever it waits for', () => {
-    const step = next({ ...requested, waiting_for_me: true, needs_physio: true })!;
+    const step = next({
+      ...requested,
+      waiting_for_me: true,
+      needs_physio: true,
+    })!;
     expect(step.yours).toBe(true);
     expect(step.detail).toBe('Next: you endorse it, or send it back.');
   });
@@ -144,6 +159,90 @@ describe('whose turn it is once it’s endorsed', () => {
     expect(step.detail).toBe(
       'Next: you accept it, or send it back. Accepting it clears the athlete to play.',
     );
+  });
+});
+
+describe('a physio clears them to play', () => {
+  const at = (
+    kind: 'clearance_requested' | 'coach_endorsed' | 'sent_back',
+    day: number,
+    author_role: 'physio' | null = null,
+  ) => ({
+    kind,
+    author_role,
+    created_at: `2026-10-${String(day).padStart(2, '0')}T08:00:00Z`,
+  });
+  const byPhysio = facts({
+    status: 'cleared',
+    cleared_by_physio: true,
+    committee_accepted_at: null,
+  });
+
+  it('is the physio’s turn too while injured, told as "you"', () => {
+    const step = next(facts({ can_sign_off: true }))!;
+    expect(step.yours).toBe(true);
+    expect(step.detail).toBe(
+      'Next: you clear them to play once they’re fit, or the athlete or a parent or guardian asks for clearance.',
+    );
+  });
+
+  it('tells a physio a clearance waiting for them clears the athlete', () => {
+    const step = next(
+      facts({ status: 'clearance_requested', waiting_for_me: true, can_sign_off: true }),
+    )!;
+    expect(step.detail).toBe('Next: you clear them to play, or send it back.');
+  });
+
+  it('is cleared, with the committee accepting it for the record next', () => {
+    const steps = clearanceSteps({ ...byPhysio, physio_started: true });
+    expect(steps.map((s) => s.title)).toEqual([
+      'Injury reported',
+      'Started by their physio',
+      'Cleared to play by their physio',
+      'Accepted by the committee, for the record',
+    ]);
+    expect(steps.map((s) => s.state)).toEqual(['done', 'done', 'done', 'next']);
+    expect(steps[3].detail).toBe(
+      'They’re cleared to play. Next: a committee member accepts it for the record. It has to be someone other than the physio who cleared them.',
+    );
+    expect(clearanceSummary(byPhysio)).toBe('3 of 4 done');
+  });
+
+  it('is "yours" for the committee member it waits for', () => {
+    const step = next({ ...byPhysio, waiting_for_me: true })!;
+    expect(step.yours).toBe(true);
+    expect(step.detail).toBe(
+      'They’re cleared to play. Next: you accept it for the record, or send it back, which makes them injured again.',
+    );
+  });
+
+  it('is all done once accepted', () => {
+    const accepted = { ...byPhysio, committee_accepted_at: '2026-10-21T08:00:00Z' };
+    expect(awaitsAcceptance(accepted)).toBe(false);
+    expect(next(accepted)).toBeUndefined();
+    expect(clearanceSummary(accepted)).toBe('4 of 4 done');
+  });
+
+  it('isn’t waiting for acceptance when the committee cleared it', () => {
+    expect(awaitsAcceptance(facts({ status: 'cleared' }))).toBe(false);
+  });
+
+  it('was started by the physio when nobody asked first', () => {
+    expect(physioStarted('cleared', [at('coach_endorsed', 5, 'physio')])).toBe(true);
+    const history = [at('clearance_requested', 2), at('sent_back', 3), at('coach_endorsed', 5, 'physio')];
+    expect(physioStarted('cleared', history)).toBe(true);
+  });
+
+  it('wasn’t when the athlete asked and the physio cleared it, in any order', () => {
+    const history = [at('coach_endorsed', 5, 'physio'), at('clearance_requested', 4)];
+    expect(physioStarted('cleared', history)).toBe(false);
+    const coach = [at('clearance_requested', 4), at('coach_endorsed', 5)];
+    expect(physioStarted('coach_endorsed', coach)).toBe(false);
+  });
+
+  it('isn’t while injured or asked for', () => {
+    expect(physioStarted('injured', [at('coach_endorsed', 5, 'physio')])).toBe(false);
+    expect(physioStarted('clearance_requested', [at('coach_endorsed', 5, 'physio')])).toBe(false);
   });
 });
 
