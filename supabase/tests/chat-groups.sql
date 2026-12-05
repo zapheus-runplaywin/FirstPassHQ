@@ -356,9 +356,17 @@ select pg_temp.ok('Alex, not in it, isn''t listed in it', pg_temp.mine('athletes
 select pg_temp.eq('Alex can''t post in it', pg_temp.post('athletes admin', 'athletes', 'Hi'), 'refused: You''re not in this group');
 select pg_temp.ok('Alex sees who is in it on the admin screen', (select count(*) = 2 from public.chat_group_members(pg_temp.g('athletes'))), true);
 select pg_temp.ok('and its counts, with no posts', (select member_count = 2 and under_18_count = 1 and post_count = 0 from public.admin_chat_groups() where id = pg_temp.g('athletes')), true);
+-- With a member under 18 and no coach or admin in it, nobody posts
+-- (Matt, 5 December 2026: "Need a coach or admin in it").
 select pg_temp.as_member('32');
-select pg_temp.eq('Kai posts to the squad''s athletes', pg_temp.post('athletes 1', 'athletes', 'Car pool on Sunday?'), 'posted');
-select pg_temp.eq('Jordan gets it, and Jordan''s parents get copies', pg_temp.got('athletes 1'), '31,41,42,43');
+select pg_temp.eq('with no coach or admin in it, Kai can''t post', pg_temp.post('athletes 0', 'athletes', 'Car pool on Sunday?'),
+  'refused: Members under 18 are in this group, so posting needs a coach or admin in it');
+select pg_temp.eq('and Kai is told why', (pg_temp.mine('athletes')).read_only_reason, 'no_coach');
+select pg_temp.as_member('01');
+select public.admin_save_chat_group(pg_temp.g('athletes'), 'Squad athletes', '{athlete}', array[pg_temp.id('a1')], array[pg_temp.id('11')]);
+select pg_temp.as_member('32');
+select pg_temp.eq('with Casey the coach added, Kai posts to the squad''s athletes', pg_temp.post('athletes 1', 'athletes', 'Car pool on Sunday?'), 'posted');
+select pg_temp.eq('Casey and Jordan get it, and Jordan''s parents get copies', pg_temp.got('athletes 1'), '11,31,41,42,43');
 select pg_temp.as_member('31');
 select pg_temp.eq('Jordan reads only in an admin''s group', pg_temp.post('athletes 2', 'athletes', 'Yes please'), 'refused: Members under 18 can post only in their own squad''s or team''s groups while a coach is in them');
 select pg_temp.eq('and is told why', (pg_temp.mine('athletes')).read_only_reason, 'under_18');

@@ -333,9 +333,9 @@ at a time, so this section reassesses it before it is built. Built in
   people's children, so they can't post or react. The one exception Matt
   set is a child with no account of their own (`profiles.no_sign_in`, often
   a younger child with no phone): a verified parent of such a child posts
-  and reacts for them, named "Pat Smith for Sam", and, for a child under
-  18, only while a coach is in the group, exactly where the child could
-  have written. An adult writing for a child is no new kind of contact: it
+  and reacts for them, named "Pat Smith for Sam", only while a coach is in
+  the group, exactly where the child could have written, and only until
+  the child turns 18 or has an account (rules review decisions, below). An adult writing for a child is no new kind of contact: it
   is the child's own voice in the team's coach-led group, with the parent
   named and every other parent reading.
 - **Turning a group off** hides it from everyone and stops posts, after a
@@ -355,6 +355,34 @@ together. It is a messaging feature between a team the club runs.
 in it, parents posting for their own sake, groups that span squads or teams
 or that members join or create themselves, a member list shown to children,
 or direct messages between athletes.
+
+### Rules review decisions (5 December 2026)
+
+Matt went through the mismatches found in a review of every messages and
+chat rule and decided each:
+
+- **Admin groups with children need a coach or admin.** While a member
+  under 18 is in a group an admin set up, nobody posts in it unless a coach
+  with a current check or an admin is in it too
+  (`20261205200000_chat_rules_review_decisions.sql`). Before, any adult in
+  such a group (another squad's parent, an adult athlete) could post where
+  children read with no coach present.
+- **A club captain under 18 keeps messaging the whole club.** It is one-way
+  (nobody replies), the captain's parents get a copy, and the club chose the
+  captain. This is a recorded exception to "nothing visible outside their own
+  squads and teams".
+- **Adults still can't block a member under 18**, including an adult
+  athlete and a teammate under 18 in a whole squad or team group: what a
+  child writes stays in front of the adults in the group, and coaches hide
+  posts and reports reach the Child Safety Officer.
+- **A parent stops acting for a no-account child at 18**, and once the
+  child has an account of their own. From then the parent stays in the
+  group but reads only: an adult speaks for themselves, and a child with
+  their own account writes under the child rules above.
+- **Parents are in whole groups by default and read the other children's
+  posts there.** They are the parents of the same squad or team, it keeps
+  every adult who cares for those children able to see what is said to and
+  by them, and the admin can still leave parents out of any group.
 
 ### What would change this
 

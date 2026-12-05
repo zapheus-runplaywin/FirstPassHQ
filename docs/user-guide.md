@@ -1123,7 +1123,9 @@ You're put in groups automatically:
   under 18 are in it too, reading every post, unless the admin leaves them out (they then get a
   copy of every post in their inbox instead). Parents and guardians don't post here, with one
   exception: a parent of a child who has no account of their own (often a younger child with no
-  phone) posts and reacts for them, named as, say, "Pat Smith for Sam". If an admin turns a whole
+  phone) posts and reacts for them, named as, say, "Pat Smith for Sam", while a coach is in the
+  group. That stops once the child turns 18 or has an account of their own; the parent then reads
+  only, like any other parent. If an admin turns a whole
   group off, it disappears for everyone and nobody can post; every post is kept, and comes back if
   it's turned on again.
 
@@ -1135,7 +1137,7 @@ stood down, as for their other messages.
 
 **Members under 18** post only in their own squad's or team's automatic groups, such as their
 team's coaches and captains or their whole squad, and only while one of its coaches is in the group. In groups an admin
-set up, they read only. Their parents or guardians get a copy of every post in their groups, their
+set up, they read only, and nobody else posts there either until a coach or admin is in the group. Their parents or guardians get a copy of every post in their groups, their
 own posts included, in their inbox. Under 18s don't see the list of who else is in a group. A
 member under 18 with no verified parent or guardian linked has their groups hidden, and can't
 post, until one is. Posts still reach them meanwhile, and when a parent or guardian is linked they
@@ -5164,7 +5166,9 @@ many, and **Save** asks once more (**Save with under 18s in it**) before setting
 each time someone posts, so it follows squad, team and post changes. The group shows in its members'
 Messages inbox straight away; posting starts once someone besides you is in it. Guests and temporary helpers are
 never in a group, and nor is anyone stood down. Members under 18 read an admin's group but can't post
-in it, and their parents or guardians get a copy of every post.
+in it, and their parents or guardians get a copy of every post. While a member under 18 is in it,
+nobody can post until a coach (with a current check) or an admin is in the group too; until then
+everyone reads only, and the group says why.
 
 You see each group's members and how many posts it has, never the posts, unless you're in it.
 **Close the group** keeps every post but stops new ones; **Open the group again** undoes it.

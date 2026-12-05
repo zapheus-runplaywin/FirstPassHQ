@@ -24,7 +24,7 @@ export type ChatGroupKind =
   | 'custom';
 
 /** Why a member can't post in a group. */
-export type ReadOnlyReason = 'under_18' | 'left' | 'closed' | 'guardian';
+export type ReadOnlyReason = 'under_18' | 'left' | 'closed' | 'guardian' | 'no_coach';
 
 /** One of the signed-in member's groups, from `my_chat_groups`. */
 export type ChatGroup = {
@@ -106,6 +106,8 @@ export function readOnlyNote(reason: ReadOnlyReason | null): string | null {
       return 'An admin closed this group. Its posts are kept, but nobody can add to it.';
     case 'guardian':
       return GUARDIAN_READ_ONLY_NOTE;
+    case 'no_coach':
+      return NO_COACH_NOTE;
     default:
       return null;
   }
@@ -114,6 +116,13 @@ export function readOnlyNote(reason: ReadOnlyReason | null): string | null {
 /** What a parent or guardian is told in a whole squad or team group they read only. */
 export const GUARDIAN_READ_ONLY_NOTE =
   'You can read this group because your child is in it. Parents and guardians don’t post here, unless their child has no account of their own.';
+
+/**
+ * Why nobody posts in an admin's group that has members under 18 and no
+ * coach or admin in it (Matt, 5 December 2026).
+ */
+export const NO_COACH_NOTE =
+  'Members under 18 are in this group, so posts start once a coach or admin is in it. An admin can add one in Club › Club setup › Chat groups.';
 
 /** A group an admin set up that nobody else is in yet. */
 export const ALONE_NOTE =
@@ -243,7 +252,7 @@ export function groupRuleSummary(
 /** What an admin is told about the under-18s an unsaved group takes in. */
 export function under18Note(count: number): string | null {
   if (count === 0) return null;
-  return `${count === 1 ? '1 member is' : `${count} members are`} under 18. They can read the group but not post in an admin’s group, and their parents or guardians get a copy of every post, so write as you would to their parents. Check that a child needs to be in it.`;
+  return `${count === 1 ? '1 member is' : `${count} members are`} under 18. They can read the group but not post in an admin’s group, and their parents or guardians get a copy of every post, so write as you would to their parents. Nobody can post until a coach or admin is in the group. Check that a child needs to be in it.`;
 }
 
 /** The line under a group in the Inbox about its latest post. */

@@ -24,6 +24,7 @@ import {
   type AdminTeamChatGroup,
   type ChatGroup,
   GUARDIAN_READ_ONLY_NOTE,
+  NO_COACH_NOTE,
 } from '@/lib/chat-groups';
 import { supabase } from '@/lib/supabase';
 
@@ -262,6 +263,36 @@ describe('a parent in a whole squad group', () => {
       { rpcs: { my_chat_groups: [g], chat_group_posts: [], chat_group_members: [] } },
     );
     expect(screen.getByText(GUARDIAN_READ_ONLY_NOTE)).toBeTruthy();
+    expect(screen.queryByPlaceholderText('Write a message')).toBeNull();
+  });
+});
+
+describe('an admin group with under 18s and no coach or admin', () => {
+  it('gives an adult no box to post in, and says why', async () => {
+    const g: ChatGroup = {
+      id: 'g-admin',
+      kind: 'custom',
+      name: 'Car pool',
+      team_id: null,
+      is_member: true,
+      can_post: false,
+      read_only_reason: 'no_coach',
+      can_remove: false,
+      member_count: 6,
+      hidden: false,
+      unread_count: 0,
+      last_post_at: null,
+      last_post: null,
+      last_sender: null,
+    };
+    await openScreen(
+      'guardian',
+      { 'messages/group/[id]': ChatGroupScreen },
+      '/messages/group/g-admin',
+      {},
+      { rpcs: { my_chat_groups: [g], chat_group_posts: [], chat_group_members: [] } },
+    );
+    expect(screen.getByText(NO_COACH_NOTE)).toBeTruthy();
     expect(screen.queryByPlaceholderText('Write a message')).toBeNull();
   });
 });
