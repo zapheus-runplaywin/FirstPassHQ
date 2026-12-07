@@ -106,7 +106,6 @@ function allFeatures(): Features {
     kpis: true,
     registers: true,
     selectionAssessments: true,
-    videoTutorials: true,
   };
 }
 

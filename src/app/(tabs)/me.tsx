@@ -41,7 +41,7 @@ export default function MeScreen() {
   // 18 and over, and the app doesn't send a child to another service.
   const adult = !!profile && !isMinor(profile.date_of_birth, profile.under_17);
   // Admins always see the videos; members once an admin turns them on.
-  const { groups: videos, on: videosOn } = useVideoGroups();
+  const { groups: videos } = useVideoGroups();
   const cards = home.cards('me');
   const tiles = cards.filter((card) => !SECTION_CARDS.includes(card));
   const sections = cards.filter((card) => SECTION_CARDS.includes(card));
@@ -107,7 +107,7 @@ export default function MeScreen() {
             <FeatureCard
               icon="video"
               title="Video tutorials"
-              detail={videosDetail(videoCount(videos), videosOn)}
+              detail={videosDetail(videoCount(videos))}
               onPress={() => router.push('/video-tutorials')}
             />
           ) : null}

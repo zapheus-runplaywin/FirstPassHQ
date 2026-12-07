@@ -43,7 +43,6 @@ function features(overrides: Partial<Features> = {}): Features {
     kpis: true,
     registers: true,
     selectionAssessments: true,
-    videoTutorials: true,
     ...overrides,
   };
 }

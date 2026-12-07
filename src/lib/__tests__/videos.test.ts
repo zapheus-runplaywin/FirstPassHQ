@@ -1,7 +1,7 @@
 /**
  * The video tutorials under Help (src/lib/videos.ts; docs/specs/docs-and-pdfs.md,
- * DOC-10): admins always see every one, everyone else only once an admin turns
- * on Video tutorials, and then only the groups for a role or title they hold.
+ * DOC-10): admins always see every one, everyone else always the groups for a
+ * role or title they hold, with no club switch (Matt, 7 December 2026).
  */
 import type { AppRole } from '@/lib/types';
 import {
@@ -31,8 +31,8 @@ const SAMPLE = [
   sample('session-plans', 'coaches'),
 ];
 
-const files = (roles: AppRole[], admin: boolean, on: boolean) =>
-  videosFor(roles, { admin, on }, SAMPLE).map((group) => [
+const files = (roles: AppRole[], admin: boolean) =>
+  videosFor(roles, { admin }, SAMPLE).map((group) => [
     group.title,
     group.videos.map((video) => video.file),
   ]);
@@ -41,9 +41,8 @@ const EVERYONE: [string, string[]] = ['For everyone', ['injuries']];
 const COACHES: [string, string[]] = ['For coaches', ['attendance', 'session-plans']];
 
 describe('videosFor', () => {
-  it('always gives an admin every video, switch on or off', () => {
-    expect(files(['admin'], true, false)).toEqual([EVERYONE, COACHES]);
-    expect(files(['admin'], true, true)).toEqual([EVERYONE, COACHES]);
+  it('always gives an admin every video', () => {
+    expect(files(['admin'], true)).toEqual([EVERYONE, COACHES]);
   });
 
   const MEMBERS: AppRole[][] = [
@@ -59,34 +58,32 @@ describe('videosFor', () => {
     ['coach', 'guardian'],
   ];
 
-  it.each(MEMBERS)('gives a member (%s) nothing while the switch is off', (...roles) => {
-    expect(videosFor(roles, { admin: false, on: false }, SAMPLE)).toEqual([]);
-  });
-
-  it.each(MEMBERS)('gives a member (%s) the videos for their roles once it is on', (...roles) => {
-    expect(files(roles, false, true)).toEqual(
+  // No switch for the videos themselves (Matt, 7 December 2026: "We should
+  // always show the appropriate video guides").
+  it.each(MEMBERS)('always gives a member (%s) the videos for their roles', (...roles) => {
+    expect(files(roles, false)).toEqual(
       roles.includes('coach') ? [EVERYONE, COACHES] : [EVERYONE],
     );
   });
 
   it('holds back the coaches’ videos from managers, committee and parents', () => {
     for (const role of ['manager', 'committee', 'guardian', 'athlete'] as AppRole[]) {
-      expect(files([role], false, true)).not.toContainEqual(COACHES);
+      expect(files([role], false)).not.toContainEqual(COACHES);
     }
   });
 
   it('leaves out a group with no videos in it', () => {
-    expect(files(['coach'], false, true)).toEqual([EVERYONE, COACHES]);
+    expect(files(['coach'], false)).toEqual([EVERYONE, COACHES]);
     expect(
-      videosFor(['coach'], { admin: false, on: true }, [sample('injuries', 'everyone')]).map(
+      videosFor(['coach'], { admin: false }, [sample('injuries', 'everyone')]).map(
         (group) => group.title,
       ),
     ).toEqual(['For everyone']);
   });
 
   it('counts the videos across the groups', () => {
-    expect(videoCount(videosFor(['admin'], { admin: true, on: false }, SAMPLE))).toBe(3);
-    expect(videoCount(videosFor(['athlete'], { admin: false, on: true }, SAMPLE))).toBe(1);
+    expect(videoCount(videosFor(['admin'], { admin: true }, SAMPLE))).toBe(3);
+    expect(videoCount(videosFor(['athlete'], { admin: false }, SAMPLE))).toBe(1);
   });
 });
 
@@ -98,7 +95,7 @@ describe('videosFor, by title as well as role (Matt, 7 December 2026)', () => {
     sample('being-a-captain', 'captains'),
   ];
   const groupsOf = (roles: AppRole[], titles: VideoTitle[], admin = false) =>
-    videosFor(roles, { admin, on: true, titles }, WITH_TITLES).map((group) => group.title);
+    videosFor(roles, { admin, titles }, WITH_TITLES).map((group) => group.title);
 
   it('gives athletes their own group, and nobody else', () => {
     expect(groupsOf(['athlete'], [])).toEqual(['For everyone', 'For athletes']);
@@ -128,18 +125,17 @@ describe('videosFor, by title as well as role (Matt, 7 December 2026)', () => {
     }
   });
 
-  it('gives admins every group without a title, and nobody anything while it is off', () => {
+  it('gives admins every group without a title', () => {
     expect(groupsOf(['admin'], [], true)).toEqual([
       'For everyone',
       'For coaches',
       'For athletes',
       'For captains',
     ]);
-    expect(videosFor(['athlete'], { admin: false, on: false, titles: ['captain'] }, WITH_TITLES)).toEqual([]);
   });
 
   it('treats no titles given as none held', () => {
-    expect(videosFor(['athlete'], { admin: false, on: true }, WITH_TITLES).map((g) => g.title)).toEqual([
+    expect(videosFor(['athlete'], { admin: false }, WITH_TITLES).map((g) => g.title)).toEqual([
       'For everyone',
       'For athletes',
     ]);
@@ -162,12 +158,12 @@ describe('the published videos', () => {
       Array.from({ length: 16 }, (_, i) => `coach-${String(i + 1).padStart(2, '0')}-`),
     );
     expect(coaches[0].title).toBe('Your team after selections');
-    const groups = videosFor(['coach'], { admin: false, on: true });
+    const groups = videosFor(['coach'], { admin: false });
     expect(groups.map((group) => [group.title, group.videos.length])).toEqual([
       ['For everyone', 1],
       ['For coaches', 16],
     ]);
-    expect(videosFor(['manager'], { admin: false, on: true }).map((group) => group.title)).toEqual([
+    expect(videosFor(['manager'], { admin: false }).map((group) => group.title)).toEqual([
       'For everyone',
       'For managers',
     ]);
@@ -182,7 +178,7 @@ describe('the published videos', () => {
     expect(athletes.slice(0, 15).every((video) => video.audience === 'athletes')).toBe(true);
     expect(athletes[15]).toMatchObject({ title: 'Being a captain', audience: 'captains' });
     const count = (roles: AppRole[], titles: VideoTitle[] = []) =>
-      videosFor(roles, { admin: false, on: true, titles }).map((group) => [
+      videosFor(roles, { admin: false, titles }).map((group) => [
         group.title,
         group.videos.length,
       ]);
@@ -211,7 +207,7 @@ describe('the published videos', () => {
     expect(managers.every((video) => video.audience === 'managers')).toBe(true);
     expect(managers[0].title).toBe('Your role as manager');
     const count = (roles: AppRole[]) =>
-      videosFor(roles, { admin: false, on: true }).map((group) => [group.title, group.videos.length]);
+      videosFor(roles, { admin: false }).map((group) => [group.title, group.videos.length]);
     expect(count(['manager'])).toEqual([
       ['For everyone', 1],
       ['For managers', 10],
@@ -234,7 +230,7 @@ describe('the published videos', () => {
     );
     expect(parents.every((video) => video.audience === 'guardians')).toBe(true);
     const count = (roles: AppRole[]) =>
-      videosFor(roles, { admin: false, on: true }).map((group) => [group.title, group.videos.length]);
+      videosFor(roles, { admin: false }).map((group) => [group.title, group.videos.length]);
     expect(count(['guardian'])).toEqual([
       ['For everyone', 1],
       ['For athletes and parents', 1],
@@ -256,7 +252,7 @@ describe('the published videos', () => {
     expect(short.map((video) => video.file)).toEqual(['injury-short-athletes-parents']);
     expect(short[0].features).toEqual(['injuries']);
     const titles = (roles: AppRole[]) =>
-      videosFor(roles, { admin: false, on: true }).map((group) => group.title);
+      videosFor(roles, { admin: false }).map((group) => group.title);
     expect(titles(['athlete'])).toContain('For athletes and parents');
     expect(titles(['guardian'])).toContain('For athletes and parents');
     for (const role of ['coach', 'manager', 'physio', 'committee', 'guest'] as AppRole[]) {
@@ -264,7 +260,7 @@ describe('the published videos', () => {
     }
     // With Injuries off it goes, like the full injury video.
     expect(
-      videosFor(['athlete'], { admin: false, on: true, features: {} }).map((group) => group.title),
+      videosFor(['athlete'], { admin: false, features: {} }).map((group) => group.title),
     ).not.toContain('For athletes and parents');
   });
 
@@ -276,7 +272,7 @@ describe('the published videos', () => {
     );
     expect(physios.every((video) => video.audience === 'physios')).toBe(true);
     const count = (roles: AppRole[]) =>
-      videosFor(roles, { admin: false, on: true }).map((group) => [group.title, group.videos.length]);
+      videosFor(roles, { admin: false }).map((group) => [group.title, group.videos.length]);
     expect(count(['physio'])).toEqual([
       ['For everyone', 1],
       ['For physios', 10],
@@ -286,7 +282,7 @@ describe('the published videos', () => {
     }
     // With Injuries off, the five injury videos go, for physios too.
     expect(
-      videoCount(videosFor(['physio'], { admin: false, on: true, features: { checkIns: true, messages: true } })),
+      videoCount(videosFor(['physio'], { admin: false, features: { checkIns: true, messages: true } })),
     ).toBe(5);
   });
 
@@ -296,7 +292,7 @@ describe('the published videos', () => {
     expect(head.map((video) => video.file.slice(0, 14))).toEqual(['headphysio-01-', 'headphysio-02-', 'headphysio-03-']);
     expect(head.every((video) => video.audience === 'headPhysios')).toBe(true);
     const groups = (titles: VideoTitle[]) =>
-      videosFor(['physio'], { admin: false, on: true, titles }).map((group) => [group.title, group.videos.length]);
+      videosFor(['physio'], { admin: false, titles }).map((group) => [group.title, group.videos.length]);
     // Listed straight after the physios' videos, which the Head Physio gets too.
     expect(groups(['head_physio'])).toEqual([
       ['For everyone', 1],
@@ -306,13 +302,13 @@ describe('the published videos', () => {
     // A physio who isn't Head Physio, and every other role, never gets them.
     expect(groups([]).map(([title]) => title)).not.toContain('For the Head Physio');
     for (const role of ['coach', 'athlete', 'manager', 'guardian', 'committee', 'guest'] as AppRole[]) {
-      expect(videosFor([role], { admin: false, on: true }).map((group) => group.title)).not.toContain(
+      expect(videosFor([role], { admin: false }).map((group) => group.title)).not.toContain(
         'For the Head Physio',
       );
     }
     // With Injuries off, the clearance backstop goes.
     expect(
-      videoCount(videosFor(['physio'], { admin: false, on: true, titles: ['head_physio'], features: {} }).slice(-1)),
+      videoCount(videosFor(['physio'], { admin: false, titles: ['head_physio'], features: {} }).slice(-1)),
     ).toBe(2);
   });
 
@@ -324,7 +320,7 @@ describe('the published videos', () => {
     );
     expect(officers.every((video) => video.audience === 'wwcOfficers')).toBe(true);
     const groups = (roles: AppRole[], titles: VideoTitle[] = []) =>
-      videosFor(roles, { admin: false, on: true, titles }).map((group) => [group.title, group.videos.length]);
+      videosFor(roles, { admin: false, titles }).map((group) => [group.title, group.videos.length]);
     // A post, not a role: a committee member who holds it gets both sets.
     expect(groups(['committee'], ['wwc_registration_officer'])).toEqual([
       ['For everyone', 1],
@@ -348,7 +344,7 @@ describe('the published videos', () => {
     );
     expect(officers.every((video) => video.audience === 'childSafetyOfficers')).toBe(true);
     const count = (roles: AppRole[], titles: VideoTitle[] = []) =>
-      videosFor(roles, { admin: false, on: true, titles }).map((group) => [group.title, group.videos.length]);
+      videosFor(roles, { admin: false, titles }).map((group) => [group.title, group.videos.length]);
     // A post, not a role: a manager who is the Child Safety Officer gets both sets.
     expect(count(['manager'], ['child_safety_officer'])).toEqual([
       ['For everyone', 1],
@@ -364,7 +360,7 @@ describe('the published videos', () => {
     }
     // Admins see them, as every set.
     expect(
-      videosFor(['admin'], { admin: true, on: true }).map((group) => group.title),
+      videosFor(['admin'], { admin: true }).map((group) => group.title),
     ).toContain('For Child Safety Officers');
     // Wellbeing flags and training load go with Daily check-ins; message access
     // with Messages; blocks with Chat groups.
@@ -372,7 +368,6 @@ describe('the published videos', () => {
       videoCount(
         videosFor(['guest'], {
           admin: false,
-          on: true,
           titles: ['child_safety_officer'],
           features: { injuries: true },
         }),
@@ -388,7 +383,7 @@ describe('the published videos', () => {
     );
     expect(managers.every((video) => video.audience === 'complaintsManagers')).toBe(true);
     const groups = (roles: AppRole[], titles: VideoTitle[] = []) =>
-      videosFor(roles, { admin: false, on: true, titles }).map((group) => group.title);
+      videosFor(roles, { admin: false, titles }).map((group) => group.title);
     expect(groups(['coach'], ['complaints_manager'])).toEqual([
       'For everyone',
       'For coaches',
@@ -399,7 +394,7 @@ describe('the published videos', () => {
     }
     // Message access needs Messages, and blocks need Chat groups too.
     expect(
-      videoCount(videosFor(['guest'], { admin: false, on: true, titles: ['complaints_manager'], features: {} })),
+      videoCount(videosFor(['guest'], { admin: false, titles: ['complaints_manager'], features: {} })),
     ).toBe(5);
   });
 
@@ -411,13 +406,13 @@ describe('the published videos', () => {
     );
     expect(committee.every((video) => video.audience === 'committee')).toBe(true);
     const groups = (roles: AppRole[]) =>
-      videosFor(roles, { admin: false, on: true }).map((group) => group.title);
+      videosFor(roles, { admin: false }).map((group) => group.title);
     expect(groups(['committee'])).toEqual(['For everyone', 'For the committee']);
     for (const role of ['coach', 'athlete', 'manager', 'guardian', 'physio', 'guest'] as AppRole[]) {
       expect(groups([role])).not.toContain('For the committee');
     }
     // With every feature off, the role video and Reports and registers stay.
-    expect(videoCount(videosFor(['committee'], { admin: false, on: true, features: {} }))).toBe(2);
+    expect(videoCount(videosFor(['committee'], { admin: false, features: {} }))).toBe(2);
   });
 
   it('has the 17 admins’ videos in order, for admins only (Matt, 7 December 2026)', () => {
@@ -427,12 +422,11 @@ describe('the published videos', () => {
       Array.from({ length: 17 }, (_, i) => `admin-${String(i + 1).padStart(2, '0')}-`),
     );
     expect(admins.every((video) => video.audience === 'admins')).toBe(true);
-    expect(videosFor(['admin'], { admin: true, on: false }).map((group) => group.title)).toContain('For admins');
-    // Nobody else, whatever they hold, even with the switch on.
+    expect(videosFor(['admin'], { admin: true }).map((group) => group.title)).toContain('For admins');
+    // Nobody else, whatever they hold.
     for (const role of ['coach', 'athlete', 'manager', 'guardian', 'physio', 'committee', 'guest'] as AppRole[]) {
       const titles = videosFor([role], {
         admin: false,
-        on: true,
         titles: ['child_safety_officer', 'complaints_manager', 'wwc_registration_officer', 'captain', 'head_physio'],
       }).map((group) => group.title);
       expect(titles).not.toContain('For admins');
@@ -441,7 +435,7 @@ describe('the published videos', () => {
 
   it('offers a video only while the club has its features on, admins included (Matt, 7 December 2026)', () => {
     const titles = (features: Record<string, boolean>, admin = false) =>
-      videosFor(['coach'], { admin, on: true, features })
+      videosFor(['coach'], { admin, features })
         .flatMap((group) => group.videos)
         .map((video) => video.title);
     const allOn = Object.fromEntries(
@@ -484,15 +478,11 @@ describe('the published videos', () => {
 
 describe('videosDetail', () => {
   it('says how many there are', () => {
-    expect(videosDetail(1, true)).toBe(
+    expect(videosDetail(1)).toBe(
       'A short video that walks through how something is done, step by step.',
     );
-    expect(videosDetail(17, true)).toBe(
+    expect(videosDetail(17)).toBe(
       '17 short videos that walk through how things are done, step by step.',
     );
-  });
-
-  it('tells an admin only admins see them while the switch is off', () => {
-    expect(videosDetail(1, false)).toMatch(/Only admins see them until Video tutorials is turned on\.$/);
   });
 });

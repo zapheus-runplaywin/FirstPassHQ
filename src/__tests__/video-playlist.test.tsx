@@ -130,7 +130,6 @@ const ALL_ON = {
   kpis: true,
   awards: true,
   integrity: true,
-  videoTutorials: true,
 };
 
 const COACH_VIDEOS = VIDEO_TUTORIALS.filter((video) => video.audience === 'coaches');

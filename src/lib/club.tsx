@@ -84,13 +84,6 @@ export const FEATURES = [
       'Selectors build each athlete’s assessment over a selection round, against the club’s own criteria. Admins get an audit report, not the assessments.',
     offByDefault: true,
   },
-  {
-    key: 'videoTutorials',
-    label: 'Video tutorials',
-    detail:
-      'Short videos under Help in the Me tab that walk through a process, such as reporting an injury through to clearance. Admins always see them; turn this on to show them to members too.',
-    offByDefault: true,
-  },
 ] as const;
 
 /** Whether a feature starts off until an admin turns it on. */

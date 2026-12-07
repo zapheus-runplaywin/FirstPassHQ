@@ -1,5 +1,5 @@
 import { useAuth } from '@/lib/auth';
-import { useClub, useFeature } from '@/lib/club';
+import { useClub } from '@/lib/club';
 import { useCaptainedGroupIds } from '@/lib/messages';
 import { rolesOf } from '@/lib/roles';
 import { videosFor, type VideoGroup, type VideoTitle } from '@/lib/videos';
@@ -20,17 +20,15 @@ export function useVideoTitles(): VideoTitle[] {
 
 /**
  * The video tutorials this member is offered, grouped by who they're for:
- * every one for admins; for anyone else, once Video tutorials is on, the
- * groups for their roles and titles, and only videos about features the club
- * has on (DOC-10).
+ * every one for admins; for anyone else, the groups for their roles and
+ * titles. Either way, only videos about features the club has on (DOC-10).
  */
-export function useVideoGroups(): { groups: VideoGroup[]; on: boolean } {
+export function useVideoGroups(): { groups: VideoGroup[] } {
   const { profile, isAdmin } = useAuth();
-  const on = useFeature('videoTutorials');
   const { features } = useClub();
   const titles = useVideoTitles();
   const groups = profile
-    ? videosFor(rolesOf(profile), { admin: isAdmin, on, features, titles })
+    ? videosFor(rolesOf(profile), { admin: isAdmin, features, titles })
     : [];
-  return { groups, on };
+  return { groups };
 }

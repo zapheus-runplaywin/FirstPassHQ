@@ -977,26 +977,23 @@ export type VideoGroup = { audience: VideoAudience; title: string; videos: Video
 /**
  * The videos a member is offered, grouped by who they're for. Admins always
  * see every one, so they can watch them before the club does. Anyone else
- * sees them only once an admin turns on Video tutorials in Club features, and
- * then only the groups for a role or title they hold, and only the videos
- * whose features the club has on. Empty groups are left out.
+ * always sees the groups for a role or title they hold (Matt, 7 December
+ * 2026: "We should always show the appropriate video guides"). Either way,
+ * only the videos whose features the club has on. Empty groups are left out.
  */
 export function videosFor(
   roles: AppRole[],
   {
     admin,
-    on,
     features,
     titles = [],
   }: {
     admin: boolean;
-    on: boolean;
     features?: Partial<Record<FeatureKey, boolean>>;
     titles?: VideoTitle[];
   },
   videos: VideoTutorial[] = VIDEO_TUTORIALS,
 ): VideoGroup[] {
-  if (!admin && !on) return [];
   // A video about a feature the club has off isn't offered, to anyone.
   if (features) videos = videos.filter((video) => (video.features ?? []).every((key) => features[key]));
   return (Object.keys(VIDEO_AUDIENCES) as VideoAudience[])
@@ -1021,13 +1018,11 @@ export function videoCount(groups: VideoGroup[]): number {
   return groups.reduce((count, group) => count + group.videos.length, 0);
 }
 
-/** What the Video tutorials card says: how many, and who sees them while they're off. */
-export function videosDetail(count: number, on: boolean): string {
-  const what =
-    count === 1
-      ? 'A short video that walks through how something is done, step by step.'
-      : `${count} short videos that walk through how things are done, step by step.`;
-  return on ? what : `${what} Only admins see them until Video tutorials is turned on.`;
+/** What the Video tutorials card says: how many. */
+export function videosDetail(count: number): string {
+  return count === 1
+    ? 'A short video that walks through how something is done, step by step.'
+    : `${count} short videos that walk through how things are done, step by step.`;
 }
 
 /** Every video's file name, for the test that keeps them in step with docs/videos. */

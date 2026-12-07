@@ -4,7 +4,6 @@ import { Linking, StyleSheet, View } from 'react-native';
 import { CardGrid } from '@/components/columns';
 import { FeatureCard } from '@/components/home/feature-card';
 import { Screen } from '@/components/screen';
-import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
@@ -21,14 +20,13 @@ import { videoUrl, type VideoGroup, type VideoTutorial } from '@/lib/videos';
  * group's Continue line to pick up where you got to. A member's own groups
  * (For everyone, and those for their roles and titles) are open; the rest,
  * which only admins have, are one row each, so the admin list stays short.
- * Admins always see every video; members see theirs once an admin turns on
- * Video tutorials in Club features, and only videos about features the club
- * has on (DOC-10). A build without the player opens each video in the
+ * Admins always see every video; members always see the groups for their
+ * roles and titles. Only videos about features the club has on (DOC-10). A build without the player opens each video in the
  * browser instead.
  */
 export default function VideoTutorialsScreen() {
   const { profile } = useAuth();
-  const { groups, on } = useVideoGroups();
+  const { groups } = useVideoGroups();
   const titles = useVideoTitles();
   const progress = useVideoProgress(profile?.id);
   const inApp = canPlayVideosInApp();
@@ -53,9 +51,6 @@ export default function VideoTutorialsScreen() {
           ? 'Each video walks through one job from start to finish, with made-up people, and plays here in the app. Each group plays in order, one after the other, and this phone remembers where you got to. The words are on screen, so you can watch with the sound off.'
           : 'Each video walks through one job from start to finish, with made-up people. It opens in your browser and needs the internet. The words are on screen, so you can watch with the sound off.'}
       </ThemedText>
-      {!on ? (
-        <StatusLine text="Only admins see these until you turn on Video tutorials in Club features." />
-      ) : null}
 
       {open.map((group) => {
         const at = resumeIndex(group.videos, progress, group.audience);

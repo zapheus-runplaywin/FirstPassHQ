@@ -17,7 +17,7 @@ export const ics = b.ics;
 export const staticRoutes = b.staticRoutes;
 const wrappedProfile =
   'clubProfile' in b ? b.clubProfile : (await import('./thunder-club.mjs')).thunderProfile;
-// FEATURES='{"videoTutorials":true}' turns switches on for the shot, over the club's own.
+// FEATURES='{"kpis":true}' turns switches on for the shot, over the club's own.
 const extraFeatures = process.env.FEATURES ? JSON.parse(process.env.FEATURES) : null;
 export const clubProfile =
   wrappedProfile && extraFeatures
