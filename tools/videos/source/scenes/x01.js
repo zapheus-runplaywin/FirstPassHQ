@@ -1,4 +1,4 @@
-SERIES.label = 'Getting help'; SERIES.total = 2;
+SERIES.label = 'Getting help'; SERIES.total = 1;
 const SCENES = [
   title(1, 'Help, the guides<br>and these videos', 'Where to find out<br>how anything works',
     'Where the user guides and these videos are, and the quickest ways to find an answer.'),
@@ -66,5 +66,5 @@ const SCENES = [
       'That’s kept on your phone only. Nobody at the club sees which guide you open, or which video you watch.',
     ],
   },
-  end(['<b>Help</b> in the Me tab has a guide for each of your roles', 'Search it, print it, or copy it for an AI assistant', 'Each video group plays as a playlist'], 'Installing HQ and your version'),
+  end(['<b>Help</b> in the Me tab has a guide for each of your roles', 'Search it, print it, or copy it for an AI assistant', 'Each video group plays as a playlist'], ''),
 ];
