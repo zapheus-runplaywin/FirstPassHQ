@@ -65,10 +65,12 @@ const ATHLETE_VIDEO_URL =
 const CAPTAIN_VIDEO = 'Being a captain';
 const count = (n: number) =>
   n === 1 ? ONE : `${n} short videos that walk through how things are done, step by step.`;
-// Admins see all 92: one for everyone, 16 for coaches, 15 for athletes, one for
+// Admins see all 109: one for everyone, 16 for coaches, 15 for athletes, one for
 // captains, 10 for managers, 12 for parents and guardians, 10 for physios, 10
-// for Child Safety Officers, 7 for Complaints Managers and 10 for the committee.
-const ALL = count(92);
+// for Child Safety Officers, 7 for Complaints Managers, 10 for the committee
+// and 17 for admins.
+const ALL = count(109);
+const ADMIN_VIDEO = 'Your role as admin';
 // Coaches see the 16 coaches' videos beside the one for everyone; nobody else does.
 const COACHES: PersonaName[] = ['coach', 'coachGuardian'];
 // Athletes see the 15 athletes' videos beside the one for everyone.
@@ -245,6 +247,9 @@ describe.each(MEMBERS)('%s', (who) => {
     expect(screen.queryByText(CSO_VIDEO)).toBeNull();
     expect(screen.queryByText('For Complaints Managers')).toBeNull();
     expect(screen.queryByText(CM_VIDEO)).toBeNull();
+    // Nor is anyone here an admin.
+    expect(screen.queryByText('For admins')).toBeNull();
+    expect(screen.queryByText(ADMIN_VIDEO)).toBeNull();
     // Nobody here is a captain, so nobody gets the captains' video.
     expect(screen.queryByText('For captains')).toBeNull();
     expect(screen.queryByText(CAPTAIN_VIDEO)).toBeNull();
@@ -286,6 +291,11 @@ describe.each<PersonaName>(['admin', 'adminGuardian'])('%s', (who) => {
     expect(screen.getByText(CSO_VIDEO)).toBeTruthy();
     expect(screen.getByText(CM_VIDEO)).toBeTruthy();
     expect(screen.getByText(COMMITTEE_VIDEO)).toBeTruthy();
+    expect(screen.getByText('For admins')).toBeTruthy();
+    await fireEvent.press(screen.getByText(ADMIN_VIDEO));
+    expect(openURL).toHaveBeenCalledWith(
+      'https://zapheus-runplaywin.github.io/FirstPassHQ/videos/admin-01-your-role-as-admin.mp4',
+    );
     expect(screen.queryByText(/^Only admins see these/)).toBeNull();
   });
 });
@@ -370,7 +380,7 @@ describe.each<PersonaName>(['coach', 'admin'])('%s, with a feature off', (who) =
     // Coaches lose three of 17; admins those three, the athletes' Season KPIs,
     // the managers' injury and Season KPIs videos, the physios' five injury videos
     // and the committee's clearances and Season KPIs videos.
-    expect(screen.getByText(count(who === 'admin' ? 79 : 14))).toBeTruthy();
+    expect(screen.getByText(count(who === 'admin' ? 96 : 14))).toBeTruthy();
     await open(who, '/video-tutorials', true, { kpis: true, injuries: true });
     expect(screen.getAllByText('Season KPIs').length).toBeGreaterThan(0);
     expect(screen.getByText(INJURY_VIDEO)).toBeTruthy();
