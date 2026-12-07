@@ -23,8 +23,9 @@ export type VideoTitle = 'captain' | SafeguardingPost | 'head_physio';
  * neither given is everyone. Admins see every audience (Matt, 7 December 2026:
  * "Each user should just see the videos relevant to their role(s)/title(s)").
  */
-export type VideoAudience = 'everyone' | 'coaches' | 'athletes' | 'captains' | 'managers' | 'guardians' | 'physios' | 'childSafetyOfficers'
+export type VideoAudience = 'everyone' | 'athletesAndParents' | 'coaches' | 'athletes' | 'captains' | 'managers' | 'guardians' | 'physios' | 'headPhysios' | 'childSafetyOfficers'
   | 'complaintsManagers'
+  | 'wwcOfficers'
   | 'committee'
   | 'admins';
 
@@ -33,14 +34,17 @@ export const VIDEO_AUDIENCES: Record<
   { title: string; roles?: AppRole[]; titles?: VideoTitle[] }
 > = {
   everyone: { title: 'For everyone' },
+  athletesAndParents: { title: 'For athletes and parents', roles: ['athlete', 'guardian'] },
   coaches: { title: 'For coaches', roles: ['coach'] },
   athletes: { title: 'For athletes', roles: ['athlete'] },
   captains: { title: 'For captains', titles: ['captain'] },
   managers: { title: 'For managers', roles: ['manager'] },
   guardians: { title: 'For parents and guardians', roles: ['guardian'] },
   physios: { title: 'For physios', roles: ['physio'] },
+  headPhysios: { title: 'For the Head Physio', titles: ['head_physio'] },
   childSafetyOfficers: { title: 'For Child Safety Officers', titles: ['child_safety_officer'] },
   complaintsManagers: { title: 'For Complaints Managers', titles: ['complaints_manager'] },
+  wwcOfficers: { title: 'For WWC Registration Officers', titles: ['wwc_registration_officer'] },
   committee: { title: 'For the committee', roles: ['committee'] },
   admins: { title: 'For admins', roles: ['admin'] },
 };
@@ -77,6 +81,14 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
       'How an injury is reported, confirmed by the physio, followed by the coach and cleared to play.',
     length: '6½ minutes',
     audience: 'everyone',
+    features: ['injuries'],
+  },
+  {
+    file: 'injury-short-athletes-parents',
+    title: 'Injured? How it works',
+    detail: 'The short version for athletes and parents: reporting it, consent, while injured and getting cleared.',
+    length: '2 minutes',
+    audience: 'athletesAndParents',
     features: ['injuries'],
   },
   {
@@ -572,6 +584,28 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     features: ['messages'],
   },
   {
+    file: 'headphysio-01-being-head-physio',
+    title: 'Being Head Physio',
+    detail: 'How the Head Physio differs from other physios: every athlete, and how an admin gives the title.',
+    length: '2 minutes',
+    audience: 'headPhysios',
+  },
+  {
+    file: 'headphysio-02-the-clearance-backstop',
+    title: 'The clearance backstop',
+    detail: 'Why an athlete left only in the squad after selections needs you, or their squad’s physio, to sign off.',
+    length: '1½ minutes',
+    audience: 'headPhysios',
+    features: ['injuries'],
+  },
+  {
+    file: 'headphysio-03-every-athlete-every-group',
+    title: 'Every athlete, every group',
+    detail: 'Wellbeing flags, medical details and coaches and physios groups for every squad and team.',
+    length: '1½ minutes',
+    audience: 'headPhysios',
+  },
+  {
     file: 'cso-01-your-role-as-child-safety-officer',
     title: 'Your role as Child Safety Officer',
     detail: 'The Safeguarding panel on Today, its three traffic lights, and what the post gives you.',
@@ -695,6 +729,41 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     detail: 'Up to 5 people in the post, a lapsed check, and when an admin acts in it.',
     length: '2 minutes',
     audience: 'complaintsManagers',
+  },
+  {
+    file: 'wwc-officer-01-your-role-as-wwc-registration-officer',
+    title: 'Your role as WWC Registration Officer',
+    detail: 'Who can hold the post, your title on Today, and what admins and committee members each do.',
+    length: '2 minutes',
+    audience: 'wwcOfficers',
+  },
+  {
+    file: 'wwc-officer-02-the-checks-report',
+    title: 'The Working With Children Checks report',
+    detail: 'Totals, Needs attention, exemptions, applications, notices and stand-downs, and the PDF.',
+    length: '2 minutes',
+    audience: 'wwcOfficers',
+  },
+  {
+    file: 'wwc-officer-03-checking-and-registering-a-card',
+    title: 'Checking and registering a card',
+    detail: 'An admin’s four steps: the card, checking it, registering with the Screening Unit, confirming.',
+    length: '2½ minutes',
+    audience: 'wwcOfficers',
+  },
+  {
+    file: 'wwc-officer-04-screening-unit-notices-and-stand-downs',
+    title: 'Screening Unit notices and stand-downs',
+    detail: 'Recording a notice the day it arrives, telling the governing body, and standing someone down.',
+    length: '2 minutes',
+    audience: 'wwcOfficers',
+  },
+  {
+    file: 'wwc-officer-05-helping-members-with-their-checks',
+    title: 'Helping members with their checks',
+    detail: 'Who needs a check, sending in a card, applications in progress and volunteer exemptions.',
+    length: '2 minutes',
+    audience: 'wwcOfficers',
   },
   {
     file: 'committee-01-your-role-on-the-committee',
