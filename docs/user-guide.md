@@ -779,11 +779,22 @@ nothing about you with it, and records nothing.
 
 Short videos that each walk through one job from start to finish, with made-up people, such as
 **Reporting an injury, through to clearance**: how an athlete or parent reports an injury, the
-physio confirms it, the coach follows it and the athlete is cleared to play.
+physio confirms it, the coach follows it and the athlete is cleared to play. Coaches also get
+sixteen, one for each job in running a named team once the squad phase is complete: their team
+after selections, adding team events, taking attendance, absences and attendance records, session
+plans, athletes' check-ins, training load, messages, chat groups, surveys and polls, choosing
+captains, game goals, match awards and live stats, injuries, medical and emergency details, and
+season KPIs. Athletes get fifteen: getting started, Today and the tabs, the daily check-in, logging
+training, absences and attendance, the calendar, messages and chat groups, surveys and polls, game
+goals, session plans, season KPIs, medical and emergency details, club awards, integrity training
+and the code of conduct, and getting help. Captains, vice captains and club captains also get
+**Being a captain**.
 
 - **Where**: under **Help** in the **Me** tab, the **Video tutorials** card opens the list. Where
-  there are videos for more than one group, they're under **For everyone** and **For coaches**,
-  and you see the groups for the roles you hold.
+  there are videos for more than one group, they're under **For everyone**, **For coaches**,
+  **For athletes** and **For captains**, and you see only the groups for the roles you hold and
+  for a title you hold: **For captains** is for a captain or vice captain of a team you play in,
+  or a club captain.
 - **Watching one**: tap it. The video plays in your phone's browser as it downloads, so it needs
   the internet; on mobile data, Wi-Fi is kinder to your plan. The words are on screen, so you can
   watch with the sound off.
@@ -791,11 +802,13 @@ physio confirms it, the coach follows it and the athlete is cleared to play.
   and list say **Only admins see these** until it's turned on. Everyone else has them once an admin
   turns on **Video tutorials** in **Club features** (see [Club features](#club-features)). It
   starts off.
+- **Only for what the club uses**: a video about a feature shows only while the club has that
+  feature turned on, for admins too. With **Season KPIs** off, say, there's no Season KPIs video.
 - **Always the latest**: when a video is remade, the same card plays the new one.
 
 Like the guides, the videos are on the web for anyone, and opening one tells nobody at the club.
 
-<img src="user-guide/me-video-tutorials.png" width="210" alt="Help in the Me tab with the Video tutorials card under the user guide"> <img src="user-guide/video-tutorials.png" width="210" alt="Video tutorials: Reporting an injury, through to clearance, which plays in the browser">
+<img src="user-guide/me-video-tutorials.png" width="210" alt="Help in the Me tab with the Video tutorials card under the user guide"> <img src="user-guide/video-tutorials.png" width="210" alt="Video tutorials for a coach: Reporting an injury, through to clearance under For everyone, then the coaches' videos under For coaches, each of which plays in the browser">
 
 ### Using HQ on a tablet
 
@@ -1632,6 +1645,10 @@ Athletes have the Today, Calendar, Messages, Team and Me tabs. **Me** has Daily 
 attendance and Injuries, plus Awards while a vote is open, and Integrity training and Season KPIs
 when the club uses them. **Team** has your squads and teams, and Session plans once a coach has
 shared one. Game goals are in the Team tab too, under your team's name.
+
+Each of these has a short video under **For athletes** in **Video tutorials**, from getting
+started to getting help, and captains have one more under **For captains** (see [Video
+tutorials](#video-tutorials)), once the club has them on.
 
 <img src="user-guide/todo-athlete.png" width="210" alt="An athlete's Today with an overdue injury update and the daily check-in under Needs you">
 
@@ -2474,6 +2491,10 @@ role joins up, like "Head Coach, Open A and Open" or "Head Coach, Open A · Mana
 
 After an admin marks a squad's **squad phase complete**, coaches look after only the
 athletes in their named teams. Before that, they look after everyone in the squad.
+
+Running your team once the squad phase is complete has a short video for each job, from adding
+team events to season KPIs, under **For coaches** in **Video tutorials** (see [Video
+tutorials](#video-tutorials)), once the club has them on.
 
 <img src="user-guide/today-coach.png" width="210" alt="A coach's Today with a clearance to review">
 <img src="user-guide/team-coach.png" width="210" alt="A coach's Team tab: Check-ins, Attendance and Injuries as tiles that lead with their number, Surveys, then their team and its people">

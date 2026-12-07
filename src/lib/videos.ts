@@ -1,3 +1,5 @@
+import type { FeatureKey } from '@/lib/club';
+import type { SafeguardingPost } from '@/lib/safeguarding-posts';
 import type { AppRole } from '@/lib/types';
 
 /**
@@ -9,15 +11,28 @@ import type { AppRole } from '@/lib/types';
 export const VIDEOS_URL = 'https://zapheus-runplaywin.github.io/FirstPassHQ/videos';
 
 /**
- * Who a video is for, in the order the list shows them. A member sees an
- * audience's videos when they hold one of its roles; `roles` left out is
- * everyone. Admins see every audience.
+ * A title a member holds on top of their roles, which some videos are for: a
+ * captain or vice captain of a team they play in, or a club captain
+ * (`captain`), a safeguarding post they hold or act in, or Head Physio.
  */
-export type VideoAudience = 'everyone' | 'coaches';
+export type VideoTitle = 'captain' | SafeguardingPost | 'head_physio';
 
-export const VIDEO_AUDIENCES: Record<VideoAudience, { title: string; roles?: AppRole[] }> = {
+/**
+ * Who a video is for, in the order the list shows them. A member sees an
+ * audience's videos when they hold one of its roles or one of its titles;
+ * neither given is everyone. Admins see every audience (Matt, 7 December 2026:
+ * "Each user should just see the videos relevant to their role(s)/title(s)").
+ */
+export type VideoAudience = 'everyone' | 'coaches' | 'athletes' | 'captains';
+
+export const VIDEO_AUDIENCES: Record<
+  VideoAudience,
+  { title: string; roles?: AppRole[]; titles?: VideoTitle[] }
+> = {
   everyone: { title: 'For everyone' },
   coaches: { title: 'For coaches', roles: ['coach'] },
+  athletes: { title: 'For athletes', roles: ['athlete'] },
+  captains: { title: 'For captains', titles: ['captain'] },
 };
 
 export type VideoTutorial = {
@@ -30,6 +45,12 @@ export type VideoTutorial = {
   /** How long it runs, as the card says it, such as "6½ minutes". */
   length: string;
   audience: VideoAudience;
+  /**
+   * The club features the video shows. It's offered only while every one of
+   * them is on, to admins too (Matt, 7 December 2026: "Only show these videos
+   * where the club has turned on the feature").
+   */
+  features?: FeatureKey[];
 };
 
 /**
@@ -46,6 +67,255 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
       'How an injury is reported, confirmed by the physio, followed by the coach and cleared to play.',
     length: '6½ minutes',
     audience: 'everyone',
+    features: ['injuries'],
+  },
+  {
+    file: 'coach-01-your-team-after-selections',
+    title: 'Your team after selections',
+    detail: 'What changes once your final team is named, and how Today and the Team tab help you run it.',
+    length: '2 minutes',
+    audience: 'coaches',
+  },
+  {
+    file: 'coach-02-adding-team-events',
+    title: 'Adding team events',
+    detail: 'Adding training and games to the calendar, repeating them every week, and changing or cancelling them.',
+    length: '2½ minutes',
+    audience: 'coaches',
+    features: ['calendar', 'teamEvents'],
+  },
+  {
+    file: 'coach-03-taking-attendance',
+    title: 'Taking attendance',
+    detail: 'Marking who came, with reported absences and injured athletes already shown.',
+    length: '2 minutes',
+    audience: 'coaches',
+    features: ['attendance'],
+  },
+  {
+    file: 'coach-04-absences-and-attendance-records',
+    title: 'Absences and attendance records',
+    detail: 'Reviewing new or changed absences, seeing who is away soon, and each athlete’s attendance.',
+    length: '1½ minutes',
+    audience: 'coaches',
+    features: ['attendance'],
+  },
+  {
+    file: 'coach-05-session-plans',
+    title: 'Session plans',
+    detail: 'Writing a plan for a session, adding a photo of the whiteboard, and sharing it.',
+    length: '2 minutes',
+    audience: 'coaches',
+    features: ['sessionPlans'],
+  },
+  {
+    file: 'coach-06-check-ins',
+    title: 'Athletes’ check-ins',
+    detail: 'Seeing who needs a chat after their daily check-in, and how the team is tracking.',
+    length: '1½ minutes',
+    audience: 'coaches',
+    features: ['checkIns'],
+  },
+  {
+    file: 'coach-07-training-load',
+    title: 'Training load',
+    detail: 'What a training load flag means, why it shows, and closing it once you’ve talked.',
+    length: '2 minutes',
+    audience: 'coaches',
+    features: ['checkIns', 'trainingLoad'],
+  },
+  {
+    file: 'coach-08-messages',
+    title: 'Messages',
+    detail: 'Sending a message to your team, seeing who has read it, and asking a quick question.',
+    length: '2 minutes',
+    audience: 'coaches',
+    features: ['messages'],
+  },
+  {
+    file: 'coach-09-chat-groups',
+    title: 'Chat groups',
+    detail: 'Your team’s chat groups, hiding a post, and the rules for members under 18.',
+    length: '2 minutes',
+    audience: 'coaches',
+    features: ['messages', 'chatGroups'],
+  },
+  {
+    file: 'coach-10-surveys-and-polls',
+    title: 'Surveys and polls',
+    detail: 'Sending your team a survey or quick poll, and reading the results.',
+    length: '1½ minutes',
+    audience: 'coaches',
+    features: ['surveys'],
+  },
+  {
+    file: 'coach-11-choosing-captains',
+    title: 'Choosing captains',
+    detail: 'Choosing your team’s captains and vice captains, and what they can then do.',
+    length: '1½ minutes',
+    audience: 'coaches',
+  },
+  {
+    file: 'coach-12-game-goals',
+    title: 'Game goals',
+    detail: 'Setting goals with each athlete and the whole team, and reviewing them after the game.',
+    length: '1½ minutes',
+    audience: 'coaches',
+    features: ['goals'],
+  },
+  {
+    file: 'coach-13-match-awards-and-live-stats',
+    title: 'Match awards and live stats',
+    detail: 'Voting in match awards, and following your team’s games live in FirstPass Vision.',
+    length: '1½ minutes',
+    audience: 'coaches',
+  },
+  {
+    file: 'coach-14-injuries',
+    title: 'Injuries',
+    detail: 'Your team’s injuries, logging one at training, and endorsing or sending back a clearance.',
+    length: '2 minutes',
+    audience: 'coaches',
+    features: ['injuries'],
+  },
+  {
+    file: 'coach-15-medical-and-emergency-details',
+    title: 'Medical and emergency details',
+    detail: 'Finding an athlete’s emergency contacts, allergies and action plan when it matters.',
+    length: '1½ minutes',
+    audience: 'coaches',
+  },
+  {
+    file: 'coach-16-season-kpis',
+    title: 'Season KPIs',
+    detail: 'Setting KPIs for athletes and, as head coach, development plans for your assistant coaches.',
+    length: '2 minutes',
+    audience: 'coaches',
+    features: ['kpis'],
+  },
+  {
+    file: 'athlete-01-getting-started',
+    title: 'Getting started',
+    detail: 'Installing the app, signing in, asking to join, and what happens next.',
+    length: '2 minutes',
+    audience: 'athletes',
+  },
+  {
+    file: 'athlete-02-today-and-your-tabs',
+    title: 'Today and your tabs',
+    detail: 'What Today shows you, where everything lives in the tabs, and raising a concern.',
+    length: '1½ minutes',
+    audience: 'athletes',
+  },
+  {
+    file: 'athlete-03-daily-check-in',
+    title: 'Your daily check-in',
+    detail: 'Telling your coaches how you’re going in four taps, and who sees it.',
+    length: '1½ minutes',
+    audience: 'athletes',
+    features: ['checkIns'],
+  },
+  {
+    file: 'athlete-04-logging-training',
+    title: 'Logging training',
+    detail: 'Logging the minutes and effort of each session, and what your weekly load tells you.',
+    length: '1½ minutes',
+    audience: 'athletes',
+    features: ['checkIns', 'trainingLoad'],
+  },
+  {
+    file: 'athlete-05-absences-and-your-attendance',
+    title: 'Absences and your attendance',
+    detail: 'Telling your coach you can’t make it, and seeing your attendance.',
+    length: '1½ minutes',
+    audience: 'athletes',
+    features: ['attendance'],
+  },
+  {
+    file: 'athlete-06-the-calendar',
+    title: 'The calendar',
+    detail: 'Finding training, games and club events, and saying you can’t make one.',
+    length: '1 minute',
+    audience: 'athletes',
+    features: ['calendar'],
+  },
+  {
+    file: 'athlete-07-messages-and-chat-groups',
+    title: 'Messages and chat groups',
+    detail: 'Reading messages from your coaches, answering questions, and your team’s chat groups.',
+    length: '1½ minutes',
+    audience: 'athletes',
+    features: ['messages'],
+  },
+  {
+    file: 'athlete-08-surveys-and-polls',
+    title: 'Surveys and polls',
+    detail: 'Answering a survey or poll from your club, coach or captain.',
+    length: '1½ minutes',
+    audience: 'athletes',
+    features: ['surveys'],
+  },
+  {
+    file: 'athlete-09-game-goals',
+    title: 'Game goals',
+    detail: 'Setting your goals before a game and reflecting on them after.',
+    length: '1½ minutes',
+    audience: 'athletes',
+    features: ['goals'],
+  },
+  {
+    file: 'athlete-10-session-plans',
+    title: 'Session plans',
+    detail: 'Finding and reading the session plans your coaches share with you.',
+    length: '1 minute',
+    audience: 'athletes',
+    features: ['sessionPlans'],
+  },
+  {
+    file: 'athlete-11-season-kpis',
+    title: 'Season KPIs',
+    detail: 'Tracking the KPIs your coach sets you, and confirming your reviews.',
+    length: '1 minute',
+    audience: 'athletes',
+    features: ['kpis'],
+  },
+  {
+    file: 'athlete-12-medical-and-emergency-details',
+    title: 'Medical and emergency details',
+    detail: 'Keeping your medical and emergency details up to date, and who sees them.',
+    length: '1½ minutes',
+    audience: 'athletes',
+  },
+  {
+    file: 'athlete-13-club-awards',
+    title: 'Club awards',
+    detail: 'Voting in club awards, such as your team’s Players’ player.',
+    length: '1 minute',
+    audience: 'athletes',
+    features: ['awards'],
+  },
+  {
+    file: 'athlete-14-integrity-training-and-code-of-conduct',
+    title: 'Integrity training and the code of conduct',
+    detail: 'Doing the integrity courses and accepting the club’s code of conduct in the app.',
+    length: '1 minute',
+    audience: 'athletes',
+    features: ['integrity'],
+  },
+  {
+    file: 'athlete-15-getting-help',
+    title: 'Getting help',
+    detail: 'Raising a concern if something is worrying you, and other ways to get help.',
+    length: '1½ minutes',
+    audience: 'athletes',
+  },
+  {
+    file: 'athlete-16-being-a-captain',
+    title: 'Being a captain',
+    detail: 'Messaging your team, sending polls, and what captains and vice captains can do.',
+    length: '1½ minutes',
+    audience: 'captains',
+    features: ['messages'],
   },
 ];
 
@@ -60,18 +330,35 @@ export type VideoGroup = { audience: VideoAudience; title: string; videos: Video
  * The videos a member is offered, grouped by who they're for. Admins always
  * see every one, so they can watch them before the club does. Anyone else
  * sees them only once an admin turns on Video tutorials in Club features, and
- * then only the groups for a role they hold. Empty groups are left out.
+ * then only the groups for a role or title they hold, and only the videos
+ * whose features the club has on. Empty groups are left out.
  */
 export function videosFor(
   roles: AppRole[],
-  { admin, on }: { admin: boolean; on: boolean },
+  {
+    admin,
+    on,
+    features,
+    titles = [],
+  }: {
+    admin: boolean;
+    on: boolean;
+    features?: Partial<Record<FeatureKey, boolean>>;
+    titles?: VideoTitle[];
+  },
   videos: VideoTutorial[] = VIDEO_TUTORIALS,
 ): VideoGroup[] {
   if (!admin && !on) return [];
+  // A video about a feature the club has off isn't offered, to anyone.
+  if (features) videos = videos.filter((video) => (video.features ?? []).every((key) => features[key]));
   return (Object.keys(VIDEO_AUDIENCES) as VideoAudience[])
     .filter((audience) => {
       const who = VIDEO_AUDIENCES[audience];
-      return admin || !who.roles || who.roles.some((role) => roles.includes(role));
+      if (admin || (!who.roles && !who.titles)) return true;
+      return (
+        (who.roles ?? []).some((role) => roles.includes(role)) ||
+        (who.titles ?? []).some((title) => titles.includes(title))
+      );
     })
     .map((audience) => ({
       audience,

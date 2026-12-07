@@ -2,7 +2,8 @@
  * Video tutorials (src/lib/videos.ts; docs/specs/docs-and-pdfs.md, DOC-10): a
  * card under Help in the Me tab opens a list of short videos, each opening in
  * the phone's browser. Admins always see it; everyone else once an admin turns
- * on Video tutorials in Club features.
+ * on Video tutorials in Club features, and then only the videos for their
+ * roles and titles.
  *
  * The real tabs render inside the real root layout, as in guide-links.test.tsx.
  */
@@ -54,6 +55,22 @@ const overrides = placeholderScreens('(tabs)/index', '(tabs)/me', 'video-tutoria
 
 const VIDEO = 'https://zapheus-runplaywin.github.io/FirstPassHQ/videos/injury-process-explainer.mp4';
 const INJURY_VIDEO = 'Reporting an injury, through to clearance';
+const COACH_VIDEO = 'Taking attendance';
+const COACH_VIDEO_URL =
+  'https://zapheus-runplaywin.github.io/FirstPassHQ/videos/coach-03-taking-attendance.mp4';
+const ONE = 'A short video that walks through how something is done, step by step.';
+const ATHLETE_VIDEO = 'Your daily check-in';
+const ATHLETE_VIDEO_URL =
+  'https://zapheus-runplaywin.github.io/FirstPassHQ/videos/athlete-03-daily-check-in.mp4';
+const CAPTAIN_VIDEO = 'Being a captain';
+const count = (n: number) =>
+  n === 1 ? ONE : `${n} short videos that walk through how things are done, step by step.`;
+// Admins see all 33: one for everyone, 16 for coaches, 15 for athletes, one for captains.
+const ALL = count(33);
+// Coaches see the 16 coaches' videos beside the one for everyone; nobody else does.
+const COACHES: PersonaName[] = ['coach', 'coachGuardian'];
+// Athletes see the 15 athletes' videos beside the one for everyone.
+const ATHLETES: PersonaName[] = ['athlete', 'minorAthlete'];
 
 async function settle() {
   for (let i = 0; i < 8; i++) {
@@ -63,9 +80,32 @@ async function settle() {
   }
 }
 
-async function open(who: PersonaName, url: string, videoTutorials: boolean) {
+// Every feature a video is about, on, so all of them show unless a test turns one off.
+const ALL_ON = {
+  calendar: true,
+  teamEvents: true,
+  attendance: true,
+  sessionPlans: true,
+  checkIns: true,
+  trainingLoad: true,
+  messages: true,
+  chatGroups: true,
+  surveys: true,
+  goals: true,
+  injuries: true,
+  kpis: true,
+  awards: true,
+  integrity: true,
+};
+
+async function open(
+  who: PersonaName,
+  url: string,
+  videoTutorials: boolean,
+  features: Partial<Record<string, boolean>> = {},
+) {
   jest.useFakeTimers({ now: TODAY });
-  setClubFeatures({ videoTutorials });
+  setClubFeatures({ ...ALL_ON, ...features, videoTutorials });
   signInAs(personas[who]);
   await renderRouter({ appDir: 'src/app', overrides }, { initialUrl: url });
   await settle();
@@ -104,14 +144,35 @@ describe.each(MEMBERS)('%s', (who) => {
   });
 
   it('opens Video tutorials from Help once it is on, and plays a video in the browser', async () => {
+    const coach = COACHES.includes(who);
+    const athlete = ATHLETES.includes(who);
     await open(who, '/me', true);
-    expect(screen.getByText(
-      'A short video that walks through how something is done, step by step.',
-    )).toBeTruthy();
+    expect(screen.getByText(count(coach ? 17 : athlete ? 16 : 1))).toBeTruthy();
     await fireEvent.press(screen.getByText('Video tutorials'));
     await settle();
     expect(screen).toHavePathname('/video-tutorials');
     expect(screen.queryByText(/^Only admins see these/)).toBeNull();
+    if (coach) {
+      expect(screen.getByText('For coaches')).toBeTruthy();
+      await fireEvent.press(screen.getByText(COACH_VIDEO));
+      expect(openURL).toHaveBeenCalledWith(COACH_VIDEO_URL);
+      openURL.mockClear();
+    } else {
+      expect(screen.queryByText('For coaches')).toBeNull();
+      expect(screen.queryByText(COACH_VIDEO)).toBeNull();
+    }
+    if (athlete) {
+      expect(screen.getByText('For athletes')).toBeTruthy();
+      await fireEvent.press(screen.getByText(ATHLETE_VIDEO));
+      expect(openURL).toHaveBeenCalledWith(ATHLETE_VIDEO_URL);
+      openURL.mockClear();
+    } else {
+      expect(screen.queryByText('For athletes')).toBeNull();
+      expect(screen.queryByText(ATHLETE_VIDEO)).toBeNull();
+    }
+    // Nobody here is a captain, so nobody gets the captains' video.
+    expect(screen.queryByText('For captains')).toBeNull();
+    expect(screen.queryByText(CAPTAIN_VIDEO)).toBeNull();
     await fireEvent.press(screen.getByText(INJURY_VIDEO));
     expect(openURL).toHaveBeenCalledTimes(1);
     expect(openURL).toHaveBeenCalledWith(VIDEO);
@@ -123,7 +184,7 @@ describe.each<PersonaName>(['admin', 'adminGuardian'])('%s', (who) => {
     await open(who, '/me', false);
     expect(
       screen.getByText(
-        'A short video that walks through how something is done, step by step. Only admins see them until Video tutorials is turned on.',
+        `${ALL} Only admins see them until Video tutorials is turned on.`,
       ),
     ).toBeTruthy();
     await fireEvent.press(screen.getByText('Video tutorials'));
@@ -138,12 +199,46 @@ describe.each<PersonaName>(['admin', 'adminGuardian'])('%s', (who) => {
 
   it('drops the admins-only note once the switch is on', async () => {
     await open(who, '/me', true);
-    expect(
-      screen.getByText('A short video that walks through how something is done, step by step.'),
-    ).toBeTruthy();
+    expect(screen.getByText(ALL)).toBeTruthy();
     await open(who, '/video-tutorials', true);
     expect(screen.getByText(INJURY_VIDEO)).toBeTruthy();
+    expect(screen.getByText(COACH_VIDEO)).toBeTruthy();
+    expect(screen.getByText(ATHLETE_VIDEO)).toBeTruthy();
+    expect(screen.getByText(CAPTAIN_VIDEO)).toBeTruthy();
     expect(screen.queryByText(/^Only admins see these/)).toBeNull();
+  });
+});
+
+// A title, not a role: captains and vice captains of a team they play in, and
+// club captains (Matt, 7 December 2026: "relevant to their role(s)/title(s)").
+describe.each<PersonaName>(['captain', 'clubCaptain'])('%s', (who) => {
+  it('gets the captains’ video as well as the athletes’ ones', async () => {
+    await open(who, '/me', true);
+    expect(screen.getByText(count(17))).toBeTruthy();
+    await open(who, '/video-tutorials', true);
+    expect(screen.getByText('For captains')).toBeTruthy();
+    expect(screen.getByText('For athletes')).toBeTruthy();
+    expect(screen.queryByText('For coaches')).toBeNull();
+    await fireEvent.press(screen.getByText(CAPTAIN_VIDEO));
+    expect(openURL).toHaveBeenCalledWith(
+      'https://zapheus-runplaywin.github.io/FirstPassHQ/videos/athlete-16-being-a-captain.mp4',
+    );
+  });
+});
+
+describe.each<PersonaName>(['coach', 'admin'])('%s, with a feature off', (who) => {
+  it('isn’t offered the video about a feature the club has off, and is once it’s on', async () => {
+    await open(who, '/video-tutorials', true, { kpis: false, injuries: false });
+    expect(screen.queryByText('Season KPIs')).toBeNull();
+    expect(screen.queryByText(INJURY_VIDEO)).toBeNull();
+    expect(screen.queryByText('Injuries')).toBeNull();
+    expect(screen.getByText(COACH_VIDEO)).toBeTruthy();
+    await open(who, '/me', true, { kpis: false, injuries: false });
+    // Coaches lose three of 17; admins those three and the athletes' Season KPIs.
+    expect(screen.getByText(count(who === 'admin' ? 29 : 14))).toBeTruthy();
+    await open(who, '/video-tutorials', true, { kpis: true, injuries: true });
+    expect(screen.getAllByText('Season KPIs').length).toBeGreaterThan(0);
+    expect(screen.getByText(INJURY_VIDEO)).toBeTruthy();
   });
 });
 
