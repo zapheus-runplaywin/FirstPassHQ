@@ -55,9 +55,9 @@ const overrides = placeholderScreens('(tabs)/index', '(tabs)/me', 'video-tutoria
 
 const VIDEO = 'https://zapheus-runplaywin.github.io/FirstPassHQ/videos/injury-process-explainer.mp4';
 const INJURY_VIDEO = 'Reporting an injury, through to clearance';
-const COACH_VIDEO = 'Taking attendance';
+const COACH_VIDEO = 'Choosing captains';
 const COACH_VIDEO_URL =
-  'https://zapheus-runplaywin.github.io/FirstPassHQ/videos/coach-03-taking-attendance.mp4';
+  'https://zapheus-runplaywin.github.io/FirstPassHQ/videos/coach-11-choosing-captains.mp4';
 const ONE = 'A short video that walks through how something is done, step by step.';
 const ATHLETE_VIDEO = 'Your daily check-in';
 const ATHLETE_VIDEO_URL =
@@ -65,12 +65,17 @@ const ATHLETE_VIDEO_URL =
 const CAPTAIN_VIDEO = 'Being a captain';
 const count = (n: number) =>
   n === 1 ? ONE : `${n} short videos that walk through how things are done, step by step.`;
-// Admins see all 33: one for everyone, 16 for coaches, 15 for athletes, one for captains.
-const ALL = count(33);
+// Admins see all 43: one for everyone, 16 for coaches, 15 for athletes, one for
+// captains and 10 for managers.
+const ALL = count(43);
 // Coaches see the 16 coaches' videos beside the one for everyone; nobody else does.
 const COACHES: PersonaName[] = ['coach', 'coachGuardian'];
 // Athletes see the 15 athletes' videos beside the one for everyone.
 const ATHLETES: PersonaName[] = ['athlete', 'minorAthlete'];
+// Managers see the 10 managers' videos beside the one for everyone.
+const MANAGER_VIDEO = 'Logging an injury';
+const MANAGER_VIDEO_URL =
+  'https://zapheus-runplaywin.github.io/FirstPassHQ/videos/manager-07-logging-an-injury.mp4';
 
 async function settle() {
   for (let i = 0; i < 8; i++) {
@@ -147,7 +152,8 @@ describe.each(MEMBERS)('%s', (who) => {
     const coach = COACHES.includes(who);
     const athlete = ATHLETES.includes(who);
     await open(who, '/me', true);
-    expect(screen.getByText(count(coach ? 17 : athlete ? 16 : 1))).toBeTruthy();
+    const manager = who === 'manager';
+    expect(screen.getByText(count(coach ? 17 : athlete ? 16 : manager ? 11 : 1))).toBeTruthy();
     await fireEvent.press(screen.getByText('Video tutorials'));
     await settle();
     expect(screen).toHavePathname('/video-tutorials');
@@ -169,6 +175,15 @@ describe.each(MEMBERS)('%s', (who) => {
     } else {
       expect(screen.queryByText('For athletes')).toBeNull();
       expect(screen.queryByText(ATHLETE_VIDEO)).toBeNull();
+    }
+    if (manager) {
+      expect(screen.getByText('For managers')).toBeTruthy();
+      await fireEvent.press(screen.getByText(MANAGER_VIDEO));
+      expect(openURL).toHaveBeenCalledWith(MANAGER_VIDEO_URL);
+      openURL.mockClear();
+    } else {
+      expect(screen.queryByText('For managers')).toBeNull();
+      expect(screen.queryByText(MANAGER_VIDEO)).toBeNull();
     }
     // Nobody here is a captain, so nobody gets the captains' video.
     expect(screen.queryByText('For captains')).toBeNull();
@@ -204,6 +219,7 @@ describe.each<PersonaName>(['admin', 'adminGuardian'])('%s', (who) => {
     expect(screen.getByText(INJURY_VIDEO)).toBeTruthy();
     expect(screen.getByText(COACH_VIDEO)).toBeTruthy();
     expect(screen.getByText(ATHLETE_VIDEO)).toBeTruthy();
+    expect(screen.getByText(MANAGER_VIDEO)).toBeTruthy();
     expect(screen.getByText(CAPTAIN_VIDEO)).toBeTruthy();
     expect(screen.queryByText(/^Only admins see these/)).toBeNull();
   });
@@ -232,10 +248,11 @@ describe.each<PersonaName>(['coach', 'admin'])('%s, with a feature off', (who) =
     expect(screen.queryByText('Season KPIs')).toBeNull();
     expect(screen.queryByText(INJURY_VIDEO)).toBeNull();
     expect(screen.queryByText('Injuries')).toBeNull();
-    expect(screen.getByText(COACH_VIDEO)).toBeTruthy();
+    expect(screen.getAllByText(COACH_VIDEO).length).toBeGreaterThan(0);
     await open(who, '/me', true, { kpis: false, injuries: false });
-    // Coaches lose three of 17; admins those three and the athletes' Season KPIs.
-    expect(screen.getByText(count(who === 'admin' ? 29 : 14))).toBeTruthy();
+    // Coaches lose three of 17; admins those three, the athletes' Season KPIs and
+    // the managers' injury and Season KPIs videos.
+    expect(screen.getByText(count(who === 'admin' ? 37 : 14))).toBeTruthy();
     await open(who, '/video-tutorials', true, { kpis: true, injuries: true });
     expect(screen.getAllByText('Season KPIs').length).toBeGreaterThan(0);
     expect(screen.getByText(INJURY_VIDEO)).toBeTruthy();
