@@ -817,9 +817,22 @@ read messages, reports and registers, and record keeping.
   for a title you hold: **For captains** is for a captain or vice captain of a team you play in,
   or a club captain, and **For Child Safety Officers** and **For Complaints Managers** are for whoever
   holds the post, or an admin acting in it. **For admins** is for admins only.
-- **Watching one**: tap it. The video plays in your phone's browser as it downloads, so it needs
-  the internet; on mobile data, Wi-Fi is kinder to your plan. The words are on screen, so you can
-  watch with the sound off.
+- **Watching one**: tap it. The video plays here in the app as it downloads, so it needs the
+  internet; on mobile data, Wi-Fi is kinder to your plan. The words are on screen, so you can watch
+  with the sound off. Use the player's own controls to pause, skip or go full screen.
+- **One after another**: each group is a playlist. **Play all, from video 1** starts at the
+  beginning. Under the video it says where you are, such as **Video 3 of 16**, with **Previous**,
+  **Next** and what's **Up next**. When a video ends, the next one starts by itself. **In this
+  playlist** lists them all: tap any one to jump to it. A video you watched to the end says
+  **Watched**.
+- **Picking up where you left off**: your phone remembers which videos you've watched and where you
+  got to in each group, so the group's first line becomes **Continue** with the video you were on.
+  It's kept on your phone only: nobody at the club sees what you've watched.
+- **Admins' list**: your own groups, such as **For everyone**, are open at the top. Every other
+  group is one row under **For other roles**, saying how many videos it holds and how many you've
+  watched; tap it to open it as a playlist.
+- **If a video won't play**: it says so, with **Open it in your browser instead**. On a copy of the
+  app from before the player, each video opens in your phone's browser.
 - **Who has them**: admins always do, so they can watch the videos before the club does; their card
   and list say **Only admins see these** until it's turned on. Everyone else has them once an admin
   turns on **Video tutorials** in **Club features** (see [Club features](#club-features)). It
@@ -828,9 +841,9 @@ read messages, reports and registers, and record keeping.
   feature turned on, for admins too. With **Season KPIs** off, say, there's no Season KPIs video.
 - **Always the latest**: when a video is remade, the same card plays the new one.
 
-Like the guides, the videos are on the web for anyone, and opening one tells nobody at the club.
+Like the guides, the videos are on the web for anyone, and watching one tells nobody at the club.
 
-<img src="user-guide/me-video-tutorials.png" width="210" alt="Help in the Me tab with the Video tutorials card first, above the user guides"> <img src="user-guide/video-tutorials.png" width="210" alt="Video tutorials for a coach: Reporting an injury, through to clearance under For everyone, then the coaches' videos under For coaches, each of which plays in the browser">
+<img src="user-guide/me-video-tutorials.png" width="210" alt="Help in the Me tab with the Video tutorials card first, above the user guides"> <img src="user-guide/video-tutorials.png" width="210" alt="Video tutorials for a coach: For everyone, then For coaches with Play all, from video 1 and the coaches' videos"> <img src="user-guide/video-playlist.png" width="210" alt="A coaches' video playing in the app: Video 1 of 16, Previous and Next, what's up next, and the playlist"> <img src="user-guide/video-tutorials-admin.png" width="210" alt="An admin's Video tutorials: For everyone open, then one row for each other role's videos under For other roles">
 
 ### Using HQ on a tablet
 

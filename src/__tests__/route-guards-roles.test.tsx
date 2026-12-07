@@ -320,7 +320,8 @@ const WHO_OPENS: Record<string, PersonaName[]> = {
   'selection-assessment': union(ATHLETES, GUARDIANS),
   // Video tutorials are left off here, so only admins, who always have them
   // (DOC-10); with the switch on, every member: video-tutorials.test.tsx.
-  'video-tutorials': ADMINS,
+  'video-tutorials/index': ADMINS,
+  'video-tutorials/play': ADMINS,
 };
 
 /**

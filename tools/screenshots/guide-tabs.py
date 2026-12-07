@@ -18,7 +18,11 @@ T = [
  ('me-help', 'roles.mjs', 'home', dict(path='/me', height=700, scroll=2000)),
  # Video tutorials switched on (FEATURES in fixtures/wrap.mjs), for a coach who is also a parent; the card is first in Help.
  ('me-video-tutorials', 'roles.mjs', 'home', dict(path='/me', height=700, scroll=720, features={'videoTutorials': True})),
- ('video-tutorials', 'roles.mjs', 'home', dict(path='/me', height=560, click=['Video tutorials'], features={'videoTutorials': True})),
+ ('video-tutorials', 'roles.mjs', 'home', dict(path='/me', height=700, click=['Video tutorials'], features={'videoTutorials': True})),
+ # Playing in the app as a playlist (DOC-11): the coaches' group from Play all.
+ ('video-playlist', 'roles.mjs', 'home', dict(path='/me', height=700, settle=2500, click=['Video tutorials', 'Play all, from video 1'], features={'videoTutorials': True})),
+ # An admin's list: For everyone open, every other role's group one row under For other roles.
+ ('video-tutorials-admin', 'committee-wwcc.mjs', 'todos', dict(path='/me', height=700, scroll=300, click=['Video tutorials'], features={'videoTutorials': True})),
  ('hub-two-roles', 'roles.mjs', 'home', dict(path='/team', height=700)),
  ('today-titles', 'concerns.mjs', 'titles', dict(path='/', height=700)),
  ('survey-today', 'surveys.mjs', 'home', dict(path='/', height=560)),

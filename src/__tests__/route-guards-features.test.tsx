@@ -317,16 +317,19 @@ describe('features that are off never open for anyone', () => {
 describe('the videoTutorials switch', () => {
   it.each<PersonaName>(['admin', 'adminGuardian'])('off: the %s still opens video-tutorials', async (who) => {
     setClubFeatures({ videoTutorials: false });
-    await expectReaches(who, 'video-tutorials');
+    await expectReaches(who, 'video-tutorials/index');
+    await expectReaches(who, 'video-tutorials/play');
   });
 
   it.each<PersonaName>(['athlete', 'guardian', 'coach', 'manager', 'physio', 'committee', 'guest'])(
     'off: the %s can’t open video-tutorials; on: they can',
     async (who) => {
       setClubFeatures({ videoTutorials: false });
-      await expectTurnedAway(who, 'video-tutorials', '(tabs)/index');
+      await expectTurnedAway(who, 'video-tutorials/index', '(tabs)/index');
+      await expectTurnedAway(who, 'video-tutorials/play', '(tabs)/index');
       setClubFeatures({ videoTutorials: true });
-      await expectReaches(who, 'video-tutorials');
+      await expectReaches(who, 'video-tutorials/index');
+      await expectReaches(who, 'video-tutorials/play');
     },
   );
 
