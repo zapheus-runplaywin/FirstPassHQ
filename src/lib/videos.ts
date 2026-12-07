@@ -23,7 +23,7 @@ export type VideoTitle = 'captain' | SafeguardingPost | 'head_physio';
  * neither given is everyone. Admins see every audience (Matt, 7 December 2026:
  * "Each user should just see the videos relevant to their role(s)/title(s)").
  */
-export type VideoAudience = 'everyone' | 'coaches' | 'athletes' | 'captains';
+export type VideoAudience = 'everyone' | 'coaches' | 'athletes' | 'captains' | 'managers';
 
 export const VIDEO_AUDIENCES: Record<
   VideoAudience,
@@ -33,6 +33,7 @@ export const VIDEO_AUDIENCES: Record<
   coaches: { title: 'For coaches', roles: ['coach'] },
   athletes: { title: 'For athletes', roles: ['athlete'] },
   captains: { title: 'For captains', titles: ['captain'] },
+  managers: { title: 'For managers', roles: ['manager'] },
 };
 
 export type VideoTutorial = {
@@ -316,6 +317,83 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     length: '1½ minutes',
     audience: 'captains',
     features: ['messages'],
+  },
+  {
+    file: 'manager-01-your-role-as-manager',
+    title: 'Your role as manager',
+    detail: 'What Today and the Team tab give you as a manager, and what stays with the coaches.',
+    length: '2 minutes',
+    audience: 'managers',
+  },
+  {
+    file: 'manager-02-adding-team-events',
+    title: 'Adding team events',
+    detail: 'Adding, repeating, changing and cancelling your team’s events, and suggesting one for a club calendar.',
+    length: '3 minutes',
+    audience: 'managers',
+    features: ['calendar', 'teamEvents'],
+  },
+  {
+    file: 'manager-03-taking-attendance',
+    title: 'Taking attendance',
+    detail: 'Taking attendance for your team, a whole squad or the whole club.',
+    length: '2 minutes',
+    audience: 'managers',
+    features: ['attendance'],
+  },
+  {
+    file: 'manager-04-absences-and-past-sessions',
+    title: 'Absences and past sessions',
+    detail: 'Reviewing new or changed absences, seeing who is away soon, and correcting a past session.',
+    length: '1½ minutes',
+    audience: 'managers',
+    features: ['attendance'],
+  },
+  {
+    file: 'manager-05-messages-and-chat-groups',
+    title: 'Messages and chat groups',
+    detail: 'Messaging your team, seeing who has read it, asking a quick question, and your chat groups.',
+    length: '2½ minutes',
+    audience: 'managers',
+    features: ['messages'],
+  },
+  {
+    file: 'manager-06-surveys-and-polls',
+    title: 'Surveys and polls',
+    detail: 'Sending your team a survey or quick poll, and reading the results.',
+    length: '1½ minutes',
+    audience: 'managers',
+    features: ['surveys'],
+  },
+  {
+    file: 'manager-07-logging-an-injury',
+    title: 'Logging an injury',
+    detail: 'Logging an injury at training or a game, and what Injured and Cleared mean.',
+    length: '1½ minutes',
+    audience: 'managers',
+    features: ['injuries'],
+  },
+  {
+    file: 'manager-08-medical-and-emergency-details',
+    title: 'Medical and emergency details',
+    detail: 'Finding an athlete’s emergency contacts, allergies and action plan when it matters.',
+    length: '1½ minutes',
+    audience: 'managers',
+  },
+  {
+    file: 'manager-09-your-season-kpis',
+    title: 'Your season KPIs',
+    detail: 'Tracking the KPIs the committee sets you, and confirming your reviews.',
+    length: '1½ minutes',
+    audience: 'managers',
+    features: ['kpis'],
+  },
+  {
+    file: 'manager-10-awards-and-live-stats',
+    title: 'Awards and live stats',
+    detail: 'Voting in club awards, and following your team’s games live in FirstPass Vision.',
+    length: '1½ minutes',
+    audience: 'managers',
   },
 ];
 

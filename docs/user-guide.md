@@ -788,11 +788,13 @@ season KPIs. Athletes get fifteen: getting started, Today and the tabs, the dail
 training, absences and attendance, the calendar, messages and chat groups, surveys and polls, game
 goals, session plans, season KPIs, medical and emergency details, club awards, integrity training
 and the code of conduct, and getting help. Captains, vice captains and club captains also get
-**Being a captain**.
+**Being a captain**. Managers get ten: their role, adding team events, taking attendance, absences
+and past sessions, messages and chat groups, surveys and polls, logging an injury, medical and
+emergency details, their season KPIs, and awards and live stats.
 
 - **Where**: under **Help** in the **Me** tab, the **Video tutorials** card opens the list. Where
   there are videos for more than one group, they're under **For everyone**, **For coaches**,
-  **For athletes** and **For captains**, and you see only the groups for the roles you hold and
+  **For athletes**, **For captains** and **For managers**, and you see only the groups for the roles you hold and
   for a title you hold: **For captains** is for a captain or vice captain of a team you play in,
   or a club captain.
 - **Watching one**: tap it. The video plays in your phone's browser as it downloads, so it needs
@@ -3511,6 +3513,9 @@ squads and teams just as coaches do (see
 [Adding events for your squad or team](#adding-events-for-your-squad-or-team)). You can also
 suggest an event for a club calendar kept in the app, where an admin allows it (see
 [Suggesting an event for a club calendar](#suggesting-an-event-for-a-club-calendar)).
+
+Each of these jobs has a short video under **For managers** in **Video tutorials**, from your role
+to awards and live stats (see [Video tutorials](#video-tutorials)), once the club has them on.
 
 <div style="page-break-before: always"></div>
 
