@@ -797,12 +797,21 @@ changed, game goals, plans and KPIs, a child who won't use the app, and raising 
 Physios get ten: their role, confirming a new injury, adding a physio update, logging an injury,
 clear to play, concussion, wellbeing flags, check-in averages, medical and emergency details, and
 messages and chat groups.
+Child Safety Officers get ten: their role and the Safeguarding panel, opening a concern, who a
+concern is about, concern clocks and escalation, wellbeing flags, training load patterns, reading
+messages for a concern, following up a block, sharing the post, and the child safety protections in
+HQ. Complaints Managers get seven: their role, opening a concern, who a concern is about, concern
+clocks and escalation, reading messages for a concern, following up a block, and sharing the post.
+The committee gets ten: their role, messages to the club, surveys, check-in averages, accepting
+clearances, checking training certificates, attendance, Season KPIs for coaches and managers,
+reports and registers, and the committee calendar.
 
 - **Where**: at the top of **Help** in the **Me** tab, the **Video tutorials** card opens the list. Where
   there are videos for more than one group, they're under **For everyone**, **For coaches**,
-  **For athletes**, **For captains**, **For managers**, **For parents and guardians** and **For physios**, and you see only the groups for the roles you hold and
+  **For athletes**, **For captains**, **For managers**, **For parents and guardians**, **For physios**, **For Child Safety Officers**, **For Complaints Managers** and **For the committee**, and you see only the groups for the roles you hold and
   for a title you hold: **For captains** is for a captain or vice captain of a team you play in,
-  or a club captain.
+  or a club captain, and **For Child Safety Officers** and **For Complaints Managers** are for whoever
+  holds the post, or an admin acting in it.
 - **Watching one**: tap it. The video plays in your phone's browser as it downloads, so it needs
   the internet; on mobile data, Wi-Fi is kinder to your plan. The words are on screen, so you can
   watch with the sound off.
@@ -3573,6 +3582,10 @@ named in a post can act, the club's admins act in it, shown as "(acting)" (see [
 post](#acting-in-an-empty-post)). The Child Safety Officer also has **Wellbeing flags** for under
 18s, and for adults when the club chooses (see [Wellbeing flags](#wellbeing-flags)). If your check lapses, Concerns, wellbeing flags and their to-dos go
 until a renewed check is recorded.
+
+Each job below has a short video under **For the committee** in **Video tutorials**, from messages
+to the club to accepting clearances and reports (see [Video tutorials](#video-tutorials)), once the
+club has them on.
 
 Your **Club** tab groups what you look after into areas (see [Team, Family and
 Club](#team-family-and-club)): **People** holds **Check-ins**, **Attendance**, **Injuries** and
@@ -6357,6 +6370,11 @@ admins after 7 days.
   of **Today** with only the concerns escalated to them, while they stay open. They can record steps but can't
   change who a concern is about or ask to read messages. Each time they open one, it's kept with
   the concern as **Looked at by**.
+
+Child Safety Officers and Complaints Managers have a short video for each part of this work
+under **For Child Safety Officers** and **For Complaints Managers** in **Video tutorials**, from
+opening a concern to concern clocks and reading messages for a concern (see [Video
+tutorials](#video-tutorials)), once the club has them on.
 
 A concern that has escalated shows an **Escalation** card with each step, the day and who it
 reached or passed over. An admin who'd rather not wait can name someone new in the post at any
