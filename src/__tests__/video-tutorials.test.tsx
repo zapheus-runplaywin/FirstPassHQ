@@ -1,7 +1,8 @@
 /**
  * Video tutorials (src/lib/videos.ts; docs/specs/docs-and-pdfs.md, DOC-10): a
- * card under Help in the Me tab opens a list of short videos, each opening in
- * the phone's browser. Admins always see it; everyone else once an admin turns
+ * card under Help in the Me tab opens a list of short videos. This file runs
+ * as a build without the in-app player, where each video opens in the phone's
+ * browser (DOC-11's fallback); video-playlist.test.tsx plays them in the app. Admins always see it; everyone else once an admin turns
  * on Video tutorials in Club features, and then only the videos for their
  * roles and titles.
  *
@@ -18,6 +19,7 @@ import {
   TODAY,
   type PersonaName,
 } from './helpers/harness';
+import { VIDEO_TUTORIALS, videoUrl } from '@/lib/videos';
 
 jest.mock('@/lib/club', () => jest.requireActual('./helpers/harness').clubModuleMock());
 jest.mock('@/lib/club-choice', () =>
@@ -44,6 +46,8 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
 jest.mock('@/global.css', () => ({}));
+// A build from before the in-app player: videos open in the browser.
+jest.mock('@/lib/video-support', () => ({ canPlayVideosInApp: () => false }));
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(async () => true) }));
 jest.mock('expo-font', () => ({
   ...jest.requireActual('expo-font'),
@@ -51,7 +55,12 @@ jest.mock('expo-font', () => ({
 }));
 
 // Today, Me and Video tutorials are real; every other screen is a placeholder.
-const overrides = placeholderScreens('(tabs)/index', '(tabs)/me', 'video-tutorials');
+const overrides = placeholderScreens(
+  '(tabs)/index',
+  '(tabs)/me',
+  'video-tutorials/index',
+  'video-tutorials/play',
+);
 
 const VIDEO = 'https://zapheus-runplaywin.github.io/FirstPassHQ/videos/injury-process-explainer.mp4';
 const INJURY_VIDEO = 'Reporting an injury, through to clearance';
@@ -282,21 +291,47 @@ describe.each<PersonaName>(['admin', 'adminGuardian'])('%s', (who) => {
     expect(screen.getByText(ALL)).toBeTruthy();
     await open(who, '/video-tutorials', true);
     expect(screen.getByText(INJURY_VIDEO)).toBeTruthy();
-    expect(screen.getByText(COACH_VIDEO)).toBeTruthy();
-    expect(screen.getByText(ATHLETE_VIDEO)).toBeTruthy();
-    expect(screen.getByText(MANAGER_VIDEO)).toBeTruthy();
-    expect(screen.getByText(PARENT_VIDEO)).toBeTruthy();
-    expect(screen.getByText(PHYSIO_VIDEO)).toBeTruthy();
-    expect(screen.getByText(CAPTAIN_VIDEO)).toBeTruthy();
-    expect(screen.getByText(CSO_VIDEO)).toBeTruthy();
-    expect(screen.getByText(CM_VIDEO)).toBeTruthy();
-    expect(screen.getByText(COMMITTEE_VIDEO)).toBeTruthy();
+    // Their own groups stay open: For everyone and For admins.
     expect(screen.getByText('For admins')).toBeTruthy();
     await fireEvent.press(screen.getByText(ADMIN_VIDEO));
     expect(openURL).toHaveBeenCalledWith(
       'https://zapheus-runplaywin.github.io/FirstPassHQ/videos/admin-01-your-role-as-admin.mp4',
     );
     expect(screen.queryByText(/^Only admins see these/)).toBeNull();
+  });
+
+  // The admin list was getting long (Matt, 7 December 2026): every group for a
+  // role or title the admin doesn't hold is one row, opening as a playlist.
+  it('folds the groups for other roles to one row each, and keeps their own open', async () => {
+    await open(who, '/video-tutorials', true);
+    expect(screen.getByText('For other roles')).toBeTruthy();
+    const rows = [
+      'For coaches',
+      'For athletes',
+      'For captains',
+      'For managers',
+      'For physios',
+      'For Child Safety Officers',
+      'For Complaints Managers',
+      'For the committee',
+    ];
+    for (const row of rows) expect(screen.getByText(row)).toBeTruthy();
+    expect(screen.getByText('16 videos')).toBeTruthy();
+    for (const video of [COACH_VIDEO, ATHLETE_VIDEO, MANAGER_VIDEO, PHYSIO_VIDEO, CAPTAIN_VIDEO, CSO_VIDEO, CM_VIDEO, COMMITTEE_VIDEO]) {
+      expect(screen.queryByText(video)).toBeNull();
+    }
+    if (who === 'adminGuardian') {
+      // A parent too: the parents' videos are their own, so they stay open.
+      expect(screen.getByText(PARENT_VIDEO)).toBeTruthy();
+    } else {
+      expect(screen.getByText('For parents and guardians')).toBeTruthy();
+      expect(screen.queryByText(PARENT_VIDEO)).toBeNull();
+    }
+    // With no player in this build, a row opens its first video in the browser.
+    await fireEvent.press(screen.getByText('For coaches'));
+    expect(openURL).toHaveBeenCalledWith(
+      videoUrl(VIDEO_TUTORIALS.find((video) => video.audience === 'coaches')!),
+    );
   });
 });
 
@@ -404,7 +439,9 @@ describe.each<PersonaName>(['coach', 'admin'])('%s, with a feature off', (who) =
     expect(screen.queryByText('Season KPIs')).toBeNull();
     expect(screen.queryByText(INJURY_VIDEO)).toBeNull();
     expect(screen.queryByText('Injuries')).toBeNull();
-    expect(screen.getAllByText(COACH_VIDEO).length).toBeGreaterThan(0);
+    // An admin's coaches' videos are folded to one row: 14 of the 16 left.
+    if (who === 'admin') expect(screen.getAllByText('14 videos').length).toBeGreaterThan(0);
+    else expect(screen.getAllByText(COACH_VIDEO).length).toBeGreaterThan(0);
     await open(who, '/me', true, { kpis: false, injuries: false });
     // Coaches lose three of 17; admins those three, the athletes' Season KPIs,
     // the managers' injury and Season KPIs videos, the physios' five injury videos,
@@ -412,7 +449,8 @@ describe.each<PersonaName>(['coach', 'admin'])('%s, with a feature off', (who) =
     // and the committee's clearances and Season KPIs videos.
     expect(screen.getByText(count(who === 'admin' ? 98 : 14))).toBeTruthy();
     await open(who, '/video-tutorials', true, { kpis: true, injuries: true });
-    expect(screen.getAllByText('Season KPIs').length).toBeGreaterThan(0);
+    if (who === 'admin') expect(screen.getAllByText('16 videos').length).toBeGreaterThan(0);
+    else expect(screen.getAllByText('Season KPIs').length).toBeGreaterThan(0);
     expect(screen.getByText(INJURY_VIDEO)).toBeTruthy();
   });
 });

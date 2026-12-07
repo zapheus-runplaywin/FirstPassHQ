@@ -31,6 +31,8 @@ const LINKS_AND_BUTTONS: Record<string, number> = {
   'components/safeguarding.tsx': 2,
   'components/team-event-manage.tsx': 1,
   'components/calendar-phone-link.tsx': 3,
+  // Open it in your browser instead, a link, when a video won't play (DOC-11).
+  'components/video-playlist-player.tsx': 1,
   'components/week-date-field.tsx': 1,
   'components/wwcc-application.tsx': 2,
   'components/home/cards.tsx': 1,

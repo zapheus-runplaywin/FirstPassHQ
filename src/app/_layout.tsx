@@ -327,7 +327,8 @@ function RootStack() {
             <Stack.Screen name="my-account" options={{ title: 'My account' }} />
             {/* Admins always; everyone else once an admin turns them on (DOC-10). */}
             <Stack.Protected guard={isAdmin || features.videoTutorials}>
-              <Stack.Screen name="video-tutorials" options={{ title: 'Video tutorials' }} />
+              <Stack.Screen name="video-tutorials/index" options={{ title: 'Video tutorials' }} />
+              <Stack.Screen name="video-tutorials/play" options={{ title: 'Video tutorials' }} />
             </Stack.Protected>
           </Stack.Protected>
           <Stack.Screen name="delete-account" options={{ title: 'Delete account' }} />

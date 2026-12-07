@@ -53,6 +53,7 @@ const GLYPHS = {
   'message-square': 61854,
   'more-horizontal': 61864,
   phone: 61878,
+  play: 61886,
   plus: 61888,
   'plus-circle': 61889,
   radio: 61894,
