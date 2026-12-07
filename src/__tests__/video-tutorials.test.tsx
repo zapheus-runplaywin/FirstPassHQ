@@ -276,6 +276,19 @@ describe.each<PersonaName>(['coach', 'admin'])('%s, with a feature off', (who) =
   });
 });
 
+it('puts Video tutorials first in Help, above the user guides', async () => {
+  await open('coachGuardian', '/me', true);
+  const help = screen
+    .getAllByText(/^(Video tutorials|Guide for .+|Ask an AI assistant)$/)
+    .map((node) => String(node.props.children));
+  expect(help).toEqual([
+    'Video tutorials',
+    'Guide for coaches',
+    'Guide for parents and guardians',
+    'Ask an AI assistant',
+  ]);
+});
+
 it('leaves the list standing when the phone can’t open the video', async () => {
   openURL.mockRejectedValue(new Error('no browser'));
   await open('athlete', '/video-tutorials', true);

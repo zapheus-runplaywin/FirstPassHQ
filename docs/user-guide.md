@@ -726,9 +726,9 @@ Me holds your own things, whatever your role:
   squad or team is in a selection round.
 - **Your tasks** (see [Your own tasks](#your-own-tasks)).
 - **Safety**: **Raise a concern**, then the club's safeguarding contacts and the helplines.
-- **Help**: the user guide for each of your roles and, if you're 18 or over, **Ask an AI
-  assistant** (see [The user guides](#the-user-guides)), then **Video tutorials** once the club
-  has them on (see [Video tutorials](#video-tutorials)).
+- **Help**: **Video tutorials** first, once the club has them on (see [Video
+  tutorials](#video-tutorials)), then the user guide for each of your roles and, if you're 18 or
+  over, **Ask an AI assistant** (see [The user guides](#the-user-guides)).
 - **Account**: **My account** (how you sign in, and deleting your account), then **Switch club**
   and **Sign out**.
 
@@ -795,7 +795,7 @@ twelve: getting started, the Family tab, giving consent, absences and attendance
 calendar, check-ins and training load, their child's medical details, who has viewed and what's
 changed, game goals, plans and KPIs, a child who won't use the app, and raising a concern.
 
-- **Where**: under **Help** in the **Me** tab, the **Video tutorials** card opens the list. Where
+- **Where**: at the top of **Help** in the **Me** tab, the **Video tutorials** card opens the list. Where
   there are videos for more than one group, they're under **For everyone**, **For coaches**,
   **For athletes**, **For captains**, **For managers** and **For parents and guardians**, and you see only the groups for the roles you hold and
   for a title you hold: **For captains** is for a captain or vice captain of a team you play in,
@@ -813,7 +813,7 @@ changed, game goals, plans and KPIs, a child who won't use the app, and raising 
 
 Like the guides, the videos are on the web for anyone, and opening one tells nobody at the club.
 
-<img src="user-guide/me-video-tutorials.png" width="210" alt="Help in the Me tab with the Video tutorials card under the user guide"> <img src="user-guide/video-tutorials.png" width="210" alt="Video tutorials for a coach: Reporting an injury, through to clearance under For everyone, then the coaches' videos under For coaches, each of which plays in the browser">
+<img src="user-guide/me-video-tutorials.png" width="210" alt="Help in the Me tab with the Video tutorials card first, above the user guides"> <img src="user-guide/video-tutorials.png" width="210" alt="Video tutorials for a coach: Reporting an injury, through to clearance under For everyone, then the coaches' videos under For coaches, each of which plays in the browser">
 
 ### Using HQ on a tablet
 
