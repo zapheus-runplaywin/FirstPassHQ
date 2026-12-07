@@ -247,6 +247,28 @@ describe('the published videos', () => {
     ]);
   });
 
+  it('has the 10 physios’ videos in order, for physios only (Matt, 7 December 2026)', () => {
+    const physios = VIDEO_TUTORIALS.filter((video) => video.file.startsWith('physio-'));
+    expect(physios).toHaveLength(10);
+    expect(physios.map((video) => video.file.slice(0, 10))).toEqual(
+      Array.from({ length: 10 }, (_, i) => `physio-${String(i + 1).padStart(2, '0')}-`),
+    );
+    expect(physios.every((video) => video.audience === 'physios')).toBe(true);
+    const count = (roles: AppRole[]) =>
+      videosFor(roles, { admin: false, on: true }).map((group) => [group.title, group.videos.length]);
+    expect(count(['physio'])).toEqual([
+      ['For everyone', 1],
+      ['For physios', 10],
+    ]);
+    for (const role of ['coach', 'athlete', 'manager', 'guardian', 'committee', 'guest'] as AppRole[]) {
+      expect(count([role]).map(([title]) => title)).not.toContain('For physios');
+    }
+    // With Injuries off, the five injury videos go, for physios too.
+    expect(
+      videoCount(videosFor(['physio'], { admin: false, on: true, features: { checkIns: true, messages: true } })),
+    ).toBe(5);
+  });
+
   it('offers a video only while the club has its features on, admins included (Matt, 7 December 2026)', () => {
     const titles = (features: Record<string, boolean>, admin = false) =>
       videosFor(['coach'], { admin, on: true, features })
