@@ -5461,7 +5461,9 @@ totals, saying how many they hold and how many need a look; tap one to open it t
 injury opens the injury, an attendance session opens that session, a session plan opens the plan
 and a coach's KPIs open their KPIs. A row that needs attention has a **!** in a circle beside its
 name. Only admins open member pages: committee members reading a report see the same lists, read
-only. The PDF still holds every table, in full. The PDF has the club's
+only. A WWC Registration Officer who isn't an admin reads the Working With Children Checks report
+too, and tapping a person there opens their card steps instead (see
+[Safeguarding contacts](#safeguarding-contacts)). The PDF still holds every table, in full. The PDF has the club's
 name, the date it was made and page numbers, and anything that needs attention is in red.
 
 - **Working With Children Checks**: printed across the page, with the WWC Registration Officer
@@ -6186,6 +6188,17 @@ exemption that applies), like the other two posts, and keeps
 the club's Working With Children Check records, registers members' cards with the club through
 the Screening Unit and receives its notices. They're named on the Working With Children Checks report
 (every one, if there are several), and your to-do list asks you to choose one until you do.
+
+An officer who isn't an admin, such as a coach or manager, gets a **Working With Children Checks**
+card on **Today** (a committee member opens the same report from **Reports**). It opens the
+Working With Children Checks report, and tapping a person opens their card steps: record a card's
+number and expiry, check it with the Screening Unit, register it with the club, and accept or send
+back a card a member sent in. They can't record their own card (another officer or an admin does),
+they see only the people who need a check and the squads and teams they coach, manage or are a
+physio for, and they read notices, stand-downs and exemptions without changing them: recording a
+Screening Unit notice or standing someone down stays with admins. They don't open member pages,
+change dates of birth or read any other report. If their own check lapses, they stop until it's
+current again, and admins act in the post meanwhile.
 Whoever holds the post has five short videos under **For WWC Registration Officers** in **Video
 tutorials** (see [Video tutorials](#video-tutorials)).
 
@@ -6589,18 +6602,18 @@ Pull down to read the club again after doing a step.
 | Video tutorials         | Anyone with the address: they're on the web beside the guides, and every person in them is made up. In the app, admins always, and everyone else once an admin turns them on. Nobody at the club sees which video you watch. |
 | Captains                | Club captains: every member. A team's captains: the people in it, and admins. Squads have none.                                     |
 | Pilot features and pilot squads and teams | Admins only, in Club features. Members just see whether a feature is in their app. |
-| Date of birth, Working With Children Check and exemption | You and admins. Committee members with a current check also read them, for everyone who needs a check, in the Working With Children Checks report. Awards with an age limit use it to decide who can be voted for, without showing it. |
+| Date of birth, Working With Children Check and exemption | You and admins. Committee members with a current check, and the WWC Registration Officer, also read them, for everyone who needs a check, in the Working With Children Checks report; the officer records and checks cards there, never their own. Awards with an age limit use it to decide who can be voted for, without showing it. |
 | Date of birth given at Join, and a child's parent or guardian email | You and admins. Admins also see who recorded your checked date of birth and when. |
 | How a member was verified | You and admins: the method, and what the admin checked. |
 | Guardian link history   | Admins only: every link and unlink, by whom, when and the reason. The child's guardians, and the child from 13, get a message about each change, without the reason. |
 | A child's link code     | Only the child, in their own app. Nobody else can read it, admins included. It works once, for 7 days, and a new one stops the old one working. |
 | A request to add a child who won't use the app | The parent or guardian who made it, and admins. It's removed once the child is added or the request is turned down or withdrawn. |
 | Who entered a child's code | The parent or guardian who entered it, and admins. The child sees the names of parents and guardians who entered their code. |
-| Stand-downs             | Admins, and committee members with a current check in the Working With Children Checks report (read only). The member sees that their role is paused, not the reason. |
-| Screening Unit notices and card validations | Admins, and committee members with a current check in the Working With Children Checks report (read only). |
+| Stand-downs             | Admins, and committee members with a current check and the WWC Registration Officer in the Working With Children Checks report (read only). The member sees that their role is paused, not the reason. |
+| Screening Unit notices and card validations | Admins, and committee members with a current check in the Working With Children Checks report (read only). The WWC Registration Officer reads the notices and records card validations and registrations; admins record the notices. |
 | Cards members send in | The member (their own) and admins. A card counts only once an admin accepts it; the member sees an admin's note if it's sent back. |
-| Check applications, receipts and declarations | The member (their own application and declaration, not the receipt) and admins. Committee members with a current check read the applications in the Working With Children Checks report, never the receipts. Kept, with the receipt, if the member deletes their account. |
-| Volunteer exemptions and declarations | The volunteer (their own) and admins, and committee members with a current check in the Working With Children Checks report (read only). Kept under the member's name if they delete their account; the exemption ends that day. |
+| Check applications, receipts and declarations | The member (their own application and declaration, not the receipt) and admins. Committee members with a current check and the WWC Registration Officer read the applications in the Working With Children Checks report, never the receipts. Kept, with the receipt, if the member deletes their account. |
+| Volunteer exemptions and declarations | The volunteer (their own) and admins, and committee members with a current check and the WWC Registration Officer in the Working With Children Checks report (read only). Kept under the member's name if they delete their account; the exemption ends that day. |
 | Temporary helpers' task, dates and policy acceptance | The volunteer and admins. Temporary helpers see nothing of the club's members, squads, calendar or messages. If a helper deletes their account, their policy acceptance and any exemption declaration are kept under their name; their task and dates go with the account. |
 | Concerns                | The Child Safety Officers, the Complaints Managers and admins, never anyone a concern is about when they were named from the list (a concern can name up to 10 people, and none of them sees it), nor the parents and guardians of anyone it names or of whoever raised it, even if they hold a post or are an admin (a concern that only describes someone in words is not hidden from anyone who handles concerns). Whoever raised it sees its status. A hidden name is never shown to them. The traffic-light counts on the Concerns card follow the same rule: counts only, and never a concern about the person looking. Someone a concern was [escalated](#concern-clocks-and-escalation) to by name sees that concern only, while it's open, and each look is kept with it. Escalation never reaches anyone the concern is about, or their parents. |
 | Escalation chains and concern times | Admins set them. Each concern's **Escalation** steps are seen by those who handle it. To-dos and pushes about a late concern give its reference only. |
@@ -7430,7 +7443,10 @@ to-do list, only on the other admins'.
   a plan for which days, who added each one and who ran it, with groups that have none in red.
 - **Reports for your records.** The Working With Children Checks report follows the Screening
   Unit's record layout: every check with the name on the card, date of birth, card number, expiry
-  and validation, plus every exemption, notice and stand-down. The under 18s report lists every child, their guardians and how often their records were viewed in the last 12 months. Each saves as a PDF.
+  and validation, plus every exemption, notice and stand-down. The club's WWC Registration Officer
+  can be any adult member with a current check: one who isn't an admin reads this report and keeps
+  cards up to date from it (never their own), but can't record notices or stand-downs, open member
+  pages or read any other report. The under 18s report lists every child, their guardians and how often their records were viewed in the last 12 months. Each saves as a PDF.
   The concerns register, opened from the Safeguarding panel on Today by the Child Safety Officer,
   Complaints Manager and admins, exports as a PDF listing every concern and what was done, except any about the person exporting it.
 - **Nothing raised sits unseen.** Safeguarding leads Today for the Child Safety Officer, the

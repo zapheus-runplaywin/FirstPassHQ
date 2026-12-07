@@ -152,6 +152,29 @@ describe('admin screens', () => {
   });
 });
 
+// Any adult member with a check can be the WWC Registration Officer (Matt,
+// 7 December 2026, "Report plus card work"): they open the checks report and a
+// person's card steps, and no other admin screen, not even a member's page.
+describe('a WWC Registration Officer who isn’t an admin', () => {
+  it.each(['admin/reports/wwcc', 'admin/wwcc-check'])('opens %s', async (route) => {
+    await expectReaches('wwcOfficer', route);
+  });
+
+  it.each(['admin/[id]', 'admin/index', 'admin/reports/index', 'admin/reports/under-18s', 'admin/reports/medical', 'admin/safeguarding', 'administration'])(
+    'never lands on %s, and is sent home',
+    async (route) => {
+      await expectTurnedAway('wwcOfficer', route, '(tabs)/index');
+    },
+  );
+
+  it.each(['manager', 'safeguardingOfficer', 'committee'] as PersonaName[])(
+    '%s, who isn’t the officer, never lands on the card steps',
+    async (who) => {
+      await expectTurnedAway(who, 'admin/wwcc-check', '(tabs)/index');
+    },
+  );
+});
+
 describe('committee reports', () => {
   beforeEach(() => setClubFeatures({ kpis: true }));
 

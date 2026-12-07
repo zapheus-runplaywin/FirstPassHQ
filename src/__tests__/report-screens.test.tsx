@@ -28,7 +28,17 @@ import { supabase } from '@/lib/supabase';
 import type { Award, Team } from '@/lib/types';
 
 import { readPdf } from './helpers/documents';
-import { openScreen, resetClub, setClubFeatures, settle, toneOf, type BackendOptions, type QueryInfo } from './helpers/harness';
+import {
+  openScreen,
+  personas,
+  resetClub,
+  setClubFeatures,
+  settle,
+  toneOf,
+  type BackendOptions,
+  type Persona,
+  type QueryInfo,
+} from './helpers/harness';
 import { NO_CHECK, noon, person, team } from './helpers/report-fixtures';
 
 jest.mock('@/lib/club', () => jest.requireActual('./helpers/harness').clubModuleMock());
@@ -137,7 +147,7 @@ async function open(
   tables: Record<string, unknown[]>,
   options: BackendOptions = {},
   url = `/${route}`,
-  as: 'admin' | 'committee' = 'admin',
+  as: 'admin' | 'committee' | Persona = 'admin',
 ) {
   await openScreen(
     as,
@@ -146,6 +156,7 @@ async function open(
       'session-plans/[id]': PlanPlaceholder,
       'admin/reports/award': AwardReportScreen,
       'admin/[id]': MemberPlaceholder,
+      'admin/wwcc-check': CardStepsPlaceholder,
       'attendance/[id]': SessionPlaceholder,
       'kpis/person': KpiPersonPlaceholder,
     },
@@ -153,6 +164,10 @@ async function open(
     tables,
     options,
   );
+}
+
+function CardStepsPlaceholder() {
+  return <Text>screen:card steps</Text>;
 }
 
 function MemberPlaceholder() {
@@ -264,7 +279,7 @@ describe('Working With Children Checks', () => {
   const athlete = person('a1', { full_name: 'Ari Athlete', role: 'athlete', ...NO_CHECK });
   const OPEN_A = team('t1', 'Open A');
 
-  async function openWwcc(options: BackendOptions = {}, as: 'admin' | 'committee' = 'admin') {
+  async function openWwcc(options: BackendOptions = {}, as: 'admin' | 'committee' | Persona = 'admin') {
     await open(
       'admin/reports/wwcc',
       WwccReportScreen,
@@ -277,7 +292,7 @@ describe('Working With Children Checks', () => {
           ...options.tableHandlers,
         },
         rpcs: {
-          report_members: [coach, manager, athlete],
+          checks_report_members: [coach, manager, athlete],
           admin_volunteer_exemptions: [],
           admin_wwc_officers: [{ officer_name: 'Wren Officer' }],
           ...options.rpcs,
@@ -370,6 +385,36 @@ describe('Working With Children Checks', () => {
     await fireEvent.press(screen.getByText('Casey Coach'));
     await settle();
     expect(screen.queryByText('screen:member')).toBeNull();
+  });
+
+  // Any adult member with a check can be the WWC Registration Officer (Matt,
+  // 7 December 2026, "Report plus card work"): one who isn't an admin reads this
+  // report, and a person's row opens their card steps, never their member page.
+  const officer: Persona = {
+    ...personas.coach,
+    rpcs: { my_safeguarding_posts: { wwc_registration_officer: true } },
+  };
+
+  it('opens a person’s card steps, not their member page, for a WWC Registration Officer who isn’t an admin', async () => {
+    await openWwcc({}, officer);
+    await tapTile('Need a check');
+    await fireEvent.press(screen.getByText('Casey Coach'));
+    await settle();
+    expect(screen.getByText('screen:card steps')).toBeTruthy();
+    expect(screen).toHavePathname('/admin/wwcc-check');
+    expect(screen).toHaveSearchParams({ id: 'c1' });
+    expect(screen.queryByText('screen:member')).toBeNull();
+  });
+
+  it('reads the people from checks_report_members, which an officer may call', async () => {
+    let called = 0;
+    const members = () => {
+      called += 1;
+      return [coach, manager, athlete];
+    };
+    await openWwcc({ rpcHandlers: { checks_report_members: members } }, officer);
+    expect(called).toBeGreaterThan(0);
+    expect(stat('Need a check')).toBe('2');
   });
 
   it('names every WWC Registration Officer when the club has several', async () => {

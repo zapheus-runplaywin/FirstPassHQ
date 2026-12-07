@@ -67,6 +67,7 @@ export type PersonaName =
   | 'headPhysio'
   | 'statistician'
   | 'safeguardingOfficer'
+  | 'wwcOfficer'
   | 'committeeExpiredCheck'
   | 'committeePastChecksDate'
   | 'committeeBeforeChecksDate'
@@ -298,6 +299,15 @@ export const personas: Record<PersonaName, Persona> = {
   safeguardingOfficer: {
     ...member('safeguarding-officer', 'manager', {}, ['manager']),
     isSafeguardingOfficer: true,
+  },
+  /**
+   * A manager named the club's WWC Registration Officer: any adult member with
+   * a check can be (Matt, 7 December 2026). Reads the checks report and does
+   * the card steps; no other admin screen.
+   */
+  wwcOfficer: {
+    ...member('wwc-officer', 'manager', {}, ['manager']),
+    rpcs: { my_safeguarding_posts: { wwc_registration_officer: true } },
   },
   /** A recorded check that has expired pauses the committee role. */
   committeeExpiredCheck: member('committee-expired', 'committee', { wwcc_expires_on: '2025-01-01' }),

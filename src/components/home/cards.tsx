@@ -152,6 +152,21 @@ function Concerns() {
   );
 }
 
+/**
+ * The WWC Registration Officer's way in when they read no other reports: the
+ * checks report, where tapping a person opens their card steps (SG-1).
+ */
+function WwccChecks() {
+  return (
+    <FeatureCard
+      icon="shield"
+      title="Working With Children Checks"
+      detail="Who needs a check, cards to record, check and register"
+      onPress={() => router.push('/admin/reports/wwcc')}
+    />
+  );
+}
+
 function Reports() {
   return (
     <FeatureCard
@@ -385,6 +400,7 @@ function Groups() {
 const CARDS: Record<HomeCard, () => ReactNode> = {
   verification: Verification,
   concerns: Concerns,
+  wwccChecks: WwccChecks,
   dailyCheckIn: DailyCheckIn,
   checkIns: CheckIns,
   attendance: Attendance,

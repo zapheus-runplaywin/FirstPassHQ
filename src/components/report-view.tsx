@@ -40,8 +40,15 @@ export function ReportView({
   action,
   buttonOnly = false,
   folded = false,
+  openRow,
 }: {
   report: Report;
+  /**
+   * For a reader who isn't an admin: where a row they may follow leads instead,
+   * or null where it doesn't open. The WWC Registration Officer opens a person's
+   * card steps from the checks report, never their member page (SG-1).
+   */
+  openRow?: (to: NonNullable<ReportRow['open']>) => ReportRow['open'] | null;
   /** Shows only the PDF button, for a screen that lays the same facts out its own way. */
   buttonOnly?: boolean;
   /**
@@ -59,6 +66,9 @@ export function ReportView({
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<number | null>(null);
+  // Admins follow a row to where it leads; anyone else only where openRow allows.
+  const linkFor: LinkFor = (row) =>
+    !row.open ? null : isAdmin ? row.open : openRow ? (openRow(row.open) ?? null) : null;
 
   async function exportPdf() {
     setExporting(true);
@@ -98,7 +108,7 @@ export function ReportView({
             {shown.note}
           </ThemedText>
         ) : null}
-        <Rows list={shown} canOpen={isAdmin} />
+        <Rows list={shown} linkFor={linkFor} />
       </View>
     );
   }
@@ -203,7 +213,7 @@ export function ReportView({
                     {section.note}
                   </ThemedText>
                 ) : null}
-                <Rows list={section} canOpen={isAdmin} />
+                <Rows list={section} linkFor={linkFor} />
               </View>
             );
           })}
@@ -232,9 +242,12 @@ export function openedList(
 /**
  * A table's rows as cards: the first column in bold, then the others. A row
  * that opens a screen, such as the member's page, is tappable for admins only;
- * committee members reading a report get no member pages.
+ * committee members reading a report get no member pages. A screen can let
+ * another reader follow a row somewhere else (ReportView's openRow).
  */
-function Rows({ list, canOpen }: { list: ReportList; canOpen: boolean }) {
+type LinkFor = (row: ReportRow) => ReportRow['open'] | null;
+
+function Rows({ list, linkFor }: { list: ReportList; linkFor: LinkFor }) {
   if (list.rows.length === 0) {
     return (
       <ThemedText type="small" themeColor="textSecondary">
@@ -245,7 +258,7 @@ function Rows({ list, canOpen }: { list: ReportList; canOpen: boolean }) {
   return (
     <>
       {list.rows.map((row, r) => (
-        <RowCard key={r} row={row} columns={list.columns} canOpen={canOpen} />
+        <RowCard key={r} row={row} columns={list.columns} to={linkFor(row)} />
       ))}
     </>
   );
@@ -254,11 +267,11 @@ function Rows({ list, canOpen }: { list: ReportList; canOpen: boolean }) {
 function RowCard({
   row,
   columns,
-  canOpen,
+  to,
 }: {
   row: ReportRow;
   columns: ReportColumn[];
-  canOpen: boolean;
+  to: ReportRow['open'] | null;
 }) {
   const theme = useTheme();
   const words = (
@@ -281,8 +294,7 @@ function RowCard({
       })}
     </>
   );
-  if (!canOpen || !row.open) return <Card>{words}</Card>;
-  const to = row.open;
+  if (!to) return <Card>{words}</Card>;
   return (
     <PressableCard onPress={() => router.push(to as Href)}>
       <View style={styles.line}>

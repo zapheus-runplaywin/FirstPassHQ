@@ -244,11 +244,9 @@ describe('a new member with no card', () => {
     await press('Record check');
     expect(adminWrites()).toEqual([
       [
-        'admin_set_member_details',
+        'set_wwcc_card',
         {
           p_profile_id: 'coach',
-          // Their date of birth is left as it is.
-          p_date_of_birth: '1990-05-05',
           p_wwcc_number: 'WWC7654321',
           p_wwcc_expires_on: '2029-10-01',
         },
@@ -297,11 +295,11 @@ describe('a new member with no card', () => {
   });
 
   it('stops at the card when the database refuses it, and stays on Confirm', async () => {
-    await openCheck(NO_CARD, { rpcErrors: { admin_set_member_details: 'Only admins can change members' } });
+    await openCheck(NO_CARD, { rpcErrors: { set_wwcc_card: 'Only admins can change members' } });
     await toConfirm();
     await press('Record check');
     expect(screen.getByText('Only admins can change members')).toBeTruthy();
-    expect(writeNames()).toEqual(['admin_set_member_details']);
+    expect(writeNames()).toEqual(['set_wwcc_card']);
     step(4, 'Confirm');
   });
 
@@ -339,7 +337,7 @@ describe('saving a card to check later', () => {
     await typeInto('Expires', '01/10/2029');
     await press('Next');
     await press('Save the card, check it later');
-    expect(writeNames()).toEqual(['admin_set_member_details']);
+    expect(writeNames()).toEqual(['set_wwcc_card']);
     const done = screen.getByText(
       'Card saved, not checked yet. It stays on your to-do list until you’ve checked it.',
     );
@@ -347,7 +345,7 @@ describe('saving a card to check later', () => {
   });
 
   it('shows the database’s refusal', async () => {
-    await openCheck(NO_CARD, { rpcErrors: { admin_set_member_details: 'Refused by the database' } });
+    await openCheck(NO_CARD, { rpcErrors: { set_wwcc_card: 'Refused by the database' } });
     await typeInto('Card number', 'wwc7654321');
     await typeInto('Expires', '01/10/2029');
     await press('Next');
@@ -409,7 +407,7 @@ describe('checking the card on record again', () => {
     await openCheck(COACH);
     await toConfirm({ number: '7654321b', expires: '18/10/2029' });
     await press('Record check');
-    expect(writeNames()).toEqual(['admin_set_member_details', 'admin_validate_wwcc']);
+    expect(writeNames()).toEqual(['set_wwcc_card', 'admin_validate_wwcc']);
     expect(adminWrites()[0][1]).toMatchObject({ p_wwcc_number: '7654321B', p_wwcc_expires_on: '2029-10-18' });
   });
 

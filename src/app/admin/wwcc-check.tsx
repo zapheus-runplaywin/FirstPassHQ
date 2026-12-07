@@ -48,7 +48,10 @@ export default function WwccCheckScreen() {
   const { id, method: givenMethod } = useLocalSearchParams<{ id: string; method?: string }>();
   const club = useClub();
   const { session } = useAuth();
-  const leave = useLeaveScreen('/admin');
+  // Opened from the checks report by a WWC Registration Officer who isn't an
+  // admin, it goes back there; otherwise to the member list.
+  const [fromReport, setFromReport] = useState(false);
+  const leave = useLeaveScreen(fromReport ? '/admin/reports/wwcc' : '/admin');
   // undefined while loading, null when there's nobody with that id.
   const [member, setMember] = useState<Profile | null | undefined>(undefined);
   const [submission, setSubmission] = useState<WwccSubmission | null>(null);
@@ -72,7 +75,14 @@ export default function WwccCheckScreen() {
         supabase.from('profiles').select(PROFILE_COLUMNS).eq('id', id).single(),
         supabase.rpc('admin_wwcc_submissions'),
       ]);
-      const profile = (profileResult.data as Profile | null) ?? null;
+      let profile = (profileResult.data as Profile | null) ?? null;
+      if (!profile) {
+        // A WWC Registration Officer who isn't an admin can't open member pages,
+        // and reads them as the checks report does (public.checks_report_members).
+        const reported = await supabase.rpc('checks_report_members').eq('id', id).maybeSingle();
+        profile = (reported.data as Profile | null) ?? null;
+        setFromReport(true);
+      }
       const sent =
         ((sentResult.data as WwccSubmission[] | null) ?? []).find((s) => s.profile_id === id) ??
         null;
@@ -149,10 +159,9 @@ export default function WwccCheckScreen() {
   /** Saves a card typed here. Returns the database's refusal, or null. */
   async function saveCard(): Promise<string | null> {
     if (unchanged) return null;
-    const { error: rpcError } = await supabase.rpc('admin_set_member_details', {
+    // Only the card: admins and the WWC Registration Officer alike (public.set_wwcc_card).
+    const { error: rpcError } = await supabase.rpc('set_wwcc_card', {
       p_profile_id: id,
-      // Their date of birth is set on their page, and stays as it is.
-      p_date_of_birth: member?.date_of_birth ?? null,
       p_wwcc_number: number.trim().toUpperCase(),
       p_wwcc_expires_on: expiresOn,
     });

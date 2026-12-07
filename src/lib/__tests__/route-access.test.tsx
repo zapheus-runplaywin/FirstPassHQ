@@ -111,6 +111,7 @@ function auth(
     committeeSeesInjuries?: boolean;
     exemption?: Auth['exemption'];
     wwccApplication?: Auth['wwccApplication'];
+    safeguardingPosts?: Auth['safeguardingPosts'];
   } = {},
 ): Auth {
   const roles = p ? [p.role, ...p.extra_roles] : [];
@@ -129,7 +130,7 @@ function auth(
     committeeChecksFrom: null,
     statisticianChecksFrom: null,
     isSafeguardingOfficer: extra.isSafeguardingOfficer ?? false,
-    safeguardingPosts: [],
+    safeguardingPosts: extra.safeguardingPosts ?? [],
     actingSafeguardingPosts: [],
     hasEscalatedConcerns: extra.hasEscalatedConcerns ?? false,
     waitingForGuardian: null,
@@ -179,6 +180,8 @@ const KEYS: Key[] = [
   'training',
   'checkTraining',
   'reports',
+  'checksReport',
+  'wwccRecords',
   'concerns',
   'wellbeingFlags',
   'family',
@@ -278,7 +281,7 @@ const CASES: [string, Auth, Key[]][] = [
   [
     'the committee',
     auth(profile('committee')),
-    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'attendance', 'takeAttendance', 'athleteAttendance', 'checkIns', 'awards', 'kpis', 'setKpis', 'training', 'checkTraining', 'reports', 'registers', 'reviewPolicy', 'declareConflicts', 'selectionAudits', 'addCalendarEvents'],
+    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'attendance', 'takeAttendance', 'athleteAttendance', 'checkIns', 'awards', 'kpis', 'setKpis', 'training', 'checkTraining', 'reports', 'checksReport', 'registers', 'reviewPolicy', 'declareConflicts', 'selectionAudits', 'addCalendarEvents'],
   ],
   // The reports name children: a committee member reads them only when
   // screened to work with children (customer review C14).
@@ -297,7 +300,7 @@ const CASES: [string, Auth, Key[]][] = [
     auth(profile('committee', { wwcc_number: null, wwcc_expires_on: null }), {
       exemption: { valid: true } as Auth['exemption'],
     }),
-    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'attendance', 'takeAttendance', 'athleteAttendance', 'checkIns', 'awards', 'kpis', 'setKpis', 'training', 'checkTraining', 'reports', 'registers', 'reviewPolicy', 'declareConflicts', 'selectionAudits', 'addCalendarEvents'],
+    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'attendance', 'takeAttendance', 'athleteAttendance', 'checkIns', 'awards', 'kpis', 'setKpis', 'training', 'checkTraining', 'reports', 'checksReport', 'registers', 'reviewPolicy', 'declareConflicts', 'selectionAudits', 'addCalendarEvents'],
   ],
   [
     'the committee, with an ended volunteer exemption',
@@ -311,7 +314,7 @@ const CASES: [string, Auth, Key[]][] = [
     auth(profile('committee', { wwcc_number: null, wwcc_expires_on: null }), {
       wwccApplication: { valid: true } as Auth['wwccApplication'],
     }),
-    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'attendance', 'takeAttendance', 'athleteAttendance', 'checkIns', 'awards', 'kpis', 'setKpis', 'training', 'checkTraining', 'reports', 'registers', 'reviewPolicy', 'declareConflicts', 'selectionAudits', 'addCalendarEvents'],
+    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'attendance', 'takeAttendance', 'athleteAttendance', 'checkIns', 'awards', 'kpis', 'setKpis', 'training', 'checkTraining', 'reports', 'checksReport', 'registers', 'reviewPolicy', 'declareConflicts', 'selectionAudits', 'addCalendarEvents'],
   ],
   [
     'the committee, with a lapsed application',
@@ -324,27 +327,41 @@ const CASES: [string, Auth, Key[]][] = [
   [
     'the committee, left out of the members who see injuries',
     auth(profile('committee'), { committeeSeesInjuries: false }),
-    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'attendance', 'takeAttendance', 'athleteAttendance', 'checkIns', 'awards', 'kpis', 'setKpis', 'training', 'checkTraining', 'reports', 'registers', 'reviewPolicy', 'declareConflicts', 'selectionAudits', 'addCalendarEvents'],
+    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'attendance', 'takeAttendance', 'athleteAttendance', 'checkIns', 'awards', 'kpis', 'setKpis', 'training', 'checkTraining', 'reports', 'checksReport', 'registers', 'reviewPolicy', 'declareConflicts', 'selectionAudits', 'addCalendarEvents'],
   ],
   [
     'the committee, left out of the members who see injuries, who is also a guardian',
     auth(profile('committee', { extra_roles: ['guardian'] }), { committeeSeesInjuries: false }),
-    ['selectionInfo', 'readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'reportInjury', 'attendance', 'takeAttendance', 'athleteAttendance', 'familyAttendance', 'readSessionPlans', 'checkIns', 'athleteCheckIns', 'awards', 'gameGoals', 'athleteGoals', 'kpis', 'setKpis', 'training', 'checkTraining', 'family', 'medical', 'reports', 'registers', 'reviewPolicy', 'declareConflicts', 'selectionAudits', 'addCalendarEvents'],
+    ['selectionInfo', 'readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'reportInjury', 'attendance', 'takeAttendance', 'athleteAttendance', 'familyAttendance', 'readSessionPlans', 'checkIns', 'athleteCheckIns', 'awards', 'gameGoals', 'athleteGoals', 'kpis', 'setKpis', 'training', 'checkTraining', 'family', 'medical', 'reports', 'checksReport', 'registers', 'reviewPolicy', 'declareConflicts', 'selectionAudits', 'addCalendarEvents'],
   ],
   [
     'an admin on the committee, left out of the members who see injuries',
     auth(profile('admin', { extra_roles: ['committee'] }), { committeeSeesInjuries: false }),
-    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'attendance', 'takeAttendance', 'athleteAttendance', 'readSessionPlans', 'addSessionPlans', 'addTeamEvents', 'addCalendarEvents', 'checkIns', 'awards', 'kpis', 'setKpis', 'training', 'checkTraining', 'reports', 'concerns', 'wellbeingFlags', 'family', 'chooseCaptains', 'registers', 'editRegisters', 'reviewPolicy', 'declareConflicts', 'assessments', 'selectionAudits'],
+    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'attendance', 'takeAttendance', 'athleteAttendance', 'readSessionPlans', 'addSessionPlans', 'addTeamEvents', 'addCalendarEvents', 'checkIns', 'awards', 'kpis', 'setKpis', 'training', 'checkTraining', 'reports', 'checksReport', 'wwccRecords', 'concerns', 'wellbeingFlags', 'family', 'chooseCaptains', 'registers', 'editRegisters', 'reviewPolicy', 'declareConflicts', 'assessments', 'selectionAudits'],
   ],
   [
     'a coach with a check who is not on the committee',
     auth(profile('coach'), { exemption: { valid: true } as Auth['exemption'] }),
     ['readMessages', 'answerSurveys', 'attendance', 'takeAttendance', 'readSessionPlans', 'awards', 'kpis', 'training', 'reviewPolicy', 'declareConflicts', 'assessments', 'addCalendarEvents'],
   ],
+  // Any adult member with a check can be the WWC Registration Officer (Matt,
+  // 7 December 2026, "Report plus card work"): the checks report and the card
+  // steps open, and no other report. The database lists the post only while
+  // they can act in it (my_safeguarding_posts).
+  [
+    'a coach who is the WWC Registration Officer',
+    auth(profile('coach'), { exemption: { valid: true } as Auth['exemption'], safeguardingPosts: ['wwc_registration_officer'] }),
+    ['readMessages', 'answerSurveys', 'attendance', 'takeAttendance', 'readSessionPlans', 'awards', 'kpis', 'training', 'reviewPolicy', 'declareConflicts', 'assessments', 'addCalendarEvents', 'checksReport', 'wwccRecords'],
+  ],
+  [
+    'a coach who is the Child Safety Officer',
+    auth(profile('coach'), { exemption: { valid: true } as Auth['exemption'], safeguardingPosts: ['child_safety_officer'] }),
+    ['readMessages', 'answerSurveys', 'attendance', 'takeAttendance', 'readSessionPlans', 'awards', 'kpis', 'training', 'reviewPolicy', 'declareConflicts', 'assessments', 'addCalendarEvents'],
+  ],
   [
     'an admin',
     auth(profile('admin')),
-    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'attendance', 'takeAttendance', 'athleteAttendance', 'readSessionPlans', 'addSessionPlans', 'addTeamEvents', 'addCalendarEvents', 'checkIns', 'awards', 'kpis', 'setKpis', 'training', 'checkTraining', 'reports', 'concerns', 'wellbeingFlags', 'family', 'chooseCaptains', 'registers', 'editRegisters', 'reviewPolicy', 'assessments'],
+    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'attendance', 'takeAttendance', 'athleteAttendance', 'readSessionPlans', 'addSessionPlans', 'addTeamEvents', 'addCalendarEvents', 'checkIns', 'awards', 'kpis', 'setKpis', 'training', 'checkTraining', 'reports', 'checksReport', 'wwccRecords', 'concerns', 'wellbeingFlags', 'family', 'chooseCaptains', 'registers', 'editRegisters', 'reviewPolicy', 'assessments'],
   ],
   [
     'an athlete who coaches another team',

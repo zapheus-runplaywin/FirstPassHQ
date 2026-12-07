@@ -133,6 +133,8 @@ const ITEMS = {
   // On Today the register leads as the safeguarding panel, with its work in it (redesign item 10).
   safeguardingPanel: 'Concerns register',
   reports: 'Checks, medical details, training, attendance and awards',
+  // The WWC Registration Officer's way in when they read no other reports.
+  wwccChecks: 'Who needs a check, cards to record, check and register',
   // The admin's own menu, in the Club tab's areas: something only it has.
   adminMenu: 'New members need it to ask to join',
   guardianOf: 'Guardian of',
@@ -1418,5 +1420,41 @@ describe('concern traffic lights', () => {
     await openHome({ ...personas.admin, rpcs: { ...personas.admin.rpcs, new_concerns_count: 1 } });
     expect(screen.getByText('Look at 1 new concern')).toBeTruthy();
     expect(screen.getAllByText('Urgent').length).toBeGreaterThan(0);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Any adult member with a check can be the WWC Registration Officer (Matt,
+// 7 December 2026, "Report plus card work"). One who reads no other reports
+// gets a card on Today that opens the checks report; nobody else has it.
+
+describe('the WWC Registration Officer', () => {
+  const officer: Persona = {
+    ...personas.coach,
+    rpcs: { my_safeguarding_posts: { wwc_registration_officer: true } },
+  };
+
+  it('has the checks card on Today when they are a coach, and it opens the checks report', async () => {
+    await openHome(officer);
+    expect(screen.getByText(ITEMS.wwccChecks)).toBeTruthy();
+    await fireEvent.press(screen.getByText(ITEMS.wwccChecks));
+    await settle();
+    expect(screen).toHavePathname('/admin/reports/wwcc');
+  });
+
+  it('is not on Today for a coach who holds another post, or none', async () => {
+    await openHome({
+      ...personas.coach,
+      rpcs: { my_safeguarding_posts: { complaints_manager: true } },
+    });
+    expect(screen.queryByText(ITEMS.wwccChecks)).toBeNull();
+  });
+
+  it('is not on Today for a committee member who reads every report anyway', async () => {
+    await openHome({
+      ...personas.committee,
+      rpcs: { my_safeguarding_posts: { wwc_registration_officer: true } },
+    });
+    expect(screen.queryByText(ITEMS.wwccChecks)).toBeNull();
   });
 });
