@@ -186,7 +186,7 @@ SAY = [
     (r'\bIDs\b', "I D's"), (r'\bID\b', 'I D'),
     (r'\bMVP\b', 'M V P'), (r'\bCSV\b', 'C S V'), (r'\bBBQ\b', 'barbecue'),
     (r'\bOK\b', 'okay'), (r'\bSA\b', 'S A'), (r'\bWA\b', 'W A'), (r'\bQR\b', 'Q R'),
-    (r'\bRPE\b', 'R P E'), (r'\bAGM\b', 'A G M'), (r'\bGST\b', 'G S T'),
+    (r'\bRPE\b', 'R P E'), (r'\bAI-ready\b', 'A-I ready'), (r'\bAI\b', 'A-I'), (r'\bAGM\b', 'A G M'), (r'\bGST\b', 'G S T'),
     # People.
     (r'\bPriya\b', 'Preeya'),
 ]

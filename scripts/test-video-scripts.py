@@ -90,6 +90,8 @@ said('**Duplicate** sets up the same award.', 'Duplicate sets up the same award.
 # Initials, numbers and symbols.
 said('Season KPIs and a KPI.', "Season K P I's and a K P I.")
 said('Save reports as PDFs.', "Save reports as P D F's.")
+said('Copy the AI-ready guide.', 'Copy the A-I ready guide.')
+said('Ask an AI assistant.', 'Ask an A-I assistant.')
 said('In WA, a parent volunteers.', 'In W A, a parent volunteers.')
 said('Call Police on 000.', 'Call Police on triple zero.')
 said('Up to 4,000 characters.', 'Up to 4,000 characters.')

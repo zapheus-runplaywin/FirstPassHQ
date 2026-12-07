@@ -822,6 +822,15 @@ Unit notices, a member's page, squads, teams and seasons, calendars and fixtures
 groups, awards, integrity training and KPI reviews, safeguarding settings, answering requests to
 read messages, reports and registers, record keeping, guests, temporary helpers and
 statisticians, and the injury and conduct settings.
+Everyone also gets two on getting help: Help, the guides and these videos (opening, searching and
+printing a guide, asking an AI assistant and the playlists), and installing HQ and finding your
+version. Each audience gets one on the child safety protections written for it: parents and
+guardians get how HQ keeps your child safe (nobody under 13 signs in, being verified and linked,
+copies of messages and who has viewed) and injury photos and documents; athletes get how HQ keeps
+you safe, for under 18s; coaches, managers, physios, committee members and statisticians get keeping
+children safe as staff; and the committee gets child safety for the committee and who sees what,
+and your club's data. Statisticians also get recording a game in Vantage, and admins two more:
+session plans for admins and the injury report.
 
 - **Where**: at the top of **Help** in the **Me** tab, the **Video tutorials** card opens the list. Where
   there are videos for more than one group, they're under **For everyone**, **For athletes and parents**, **For staff and volunteers**, **For coaches**,

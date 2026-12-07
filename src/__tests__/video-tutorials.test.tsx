@@ -74,19 +74,19 @@ const ATHLETE_VIDEO_URL =
 const CAPTAIN_VIDEO = 'Being a captain';
 const count = (n: number) =>
   n === 1 ? ONE : `${n} short videos that walk through how things are done, step by step.`;
-// Admins see all 130: 6 for everyone, one for athletes and parents, 2 for staff and volunteers, 16 for
-// coaches, 15 for athletes, one for captains, 10 for managers, 13 for parents and guardians, 10 for physios,
+// Admins see all 141: 8 for everyone, one for athletes and parents, 3 for staff and volunteers, 16 for
+// coaches, 16 for athletes, one for captains, 10 for managers, 15 for parents and guardians, 10 for physios,
 // 3 for the Head Physio, 10 for Child Safety Officers, 7 for Complaints Managers, 5 for WWC Registration
-// Officers, one for statisticians, one for guests, 10 for the committee and 19 for admins.
-const ALL = count(130);
+// Officers, 2 for statisticians, one for guests, 12 for the committee and 21 for admins.
+const ALL = count(141);
 const ADMIN_VIDEO = 'Your role as admin';
 // Coaches see the 16 coaches' videos beside the one for everyone; nobody else does.
 const COACHES: PersonaName[] = ['coach', 'coachGuardian'];
-// Athletes see the 15 athletes' videos beside the one for everyone.
+// Athletes see the 16 athletes' videos beside the one for everyone.
 const ATHLETES: PersonaName[] = ['athlete', 'minorAthlete'];
 // Managers see the 10 managers' videos beside the one for everyone.
 const MANAGER_VIDEO = 'Your role as manager';
-// Parents and guardians see the 12 parents' videos beside the one for everyone.
+// Parents and guardians see the 15 parents' videos beside the one for everyone.
 const PARENTS: PersonaName[] = ['guardian', 'coachGuardian'];
 const PARENT_VIDEO = 'Giving consent';
 // Physios see the 10 physios' videos beside the one for everyone.
@@ -177,18 +177,18 @@ describe.each(MEMBERS)('%s', (who) => {
     const physio = who === 'physio';
     const committee = who === 'committee';
     const guest = who === 'guest';
-    // Six for everyone (five for a guest, who has no Inbox), and two for the
-    // roles that need a check.
+    // Eight for everyone (seven for a guest, who has no Inbox), and three for
+    // the roles that need a check.
     const n =
-      (guest ? 5 + 1 : 6) +
+      (guest ? 7 + 1 : 8) +
       (athlete || parent ? 1 : 0) +
-      (coach || manager || physio || committee ? 2 : 0) +
+      (coach || manager || physio || committee ? 3 : 0) +
       (coach ? 16 : 0) +
-      (athlete ? 15 : 0) +
+      (athlete ? 16 : 0) +
       (manager ? 10 : 0) +
-      (parent ? 13 : 0) +
+      (parent ? 15 : 0) +
       (physio ? 10 : 0) +
-      (committee ? 10 : 0);
+      (committee ? 12 : 0);
     expect(screen.getByText(count(n))).toBeTruthy();
     await fireEvent.press(screen.getByText('Video tutorials'));
     await settle();
@@ -306,7 +306,8 @@ describe.each<PersonaName>(['admin', 'adminGuardian'])('%s', (who) => {
       'For the committee',
     ];
     for (const row of rows) expect(screen.getByText(row)).toBeTruthy();
-    expect(screen.getByText('16 videos')).toBeTruthy();
+    // The coaches' and the athletes' groups hold 16 each.
+    expect(screen.getAllByText('16 videos')).toHaveLength(2);
     for (const video of [COACH_VIDEO, ATHLETE_VIDEO, MANAGER_VIDEO, PHYSIO_VIDEO, CAPTAIN_VIDEO, CSO_VIDEO, CM_VIDEO, COMMITTEE_VIDEO]) {
       expect(screen.queryByText(video)).toBeNull();
     }
@@ -330,7 +331,7 @@ describe.each<PersonaName>(['admin', 'adminGuardian'])('%s', (who) => {
 describe.each<PersonaName>(['captain', 'clubCaptain'])('%s', (who) => {
   it('gets the captains’ video as well as the athletes’ ones', async () => {
     await open(who, '/me');
-    expect(screen.getByText(count(18 + 5))).toBeTruthy();
+    expect(screen.getByText(count(21 + 5))).toBeTruthy();
     await open(who, '/video-tutorials');
     expect(screen.getByText('For captains')).toBeTruthy();
     expect(screen.getByText('For athletes')).toBeTruthy();
@@ -355,7 +356,7 @@ describe('a WWC Registration Officer', () => {
     await renderRouter({ appDir: 'src/app', overrides }, { initialUrl: '/me' });
     await settle();
     // Five more for everyone and two for staff and volunteers.
-    expect(screen.getByText(count(16 + 5 + 2))).toBeTruthy();
+    expect(screen.getByText(count(20 + 5 + 3))).toBeTruthy();
     await fireEvent.press(screen.getByText('Video tutorials'));
     await settle();
     expect(screen.getByText('For WWC Registration Officers')).toBeTruthy();
@@ -421,7 +422,7 @@ describe('a Child Safety Officer', () => {
     await renderRouter({ appDir: 'src/app', overrides }, { initialUrl: '/me' });
     await settle();
     // Five more for everyone and two for staff and volunteers.
-    expect(screen.getByText(count(21 + 5 + 2))).toBeTruthy();
+    expect(screen.getByText(count(23 + 5 + 3))).toBeTruthy();
     await fireEvent.press(screen.getByText('Video tutorials'));
     await settle();
     expect(screen.getByText('For Child Safety Officers')).toBeTruthy();
@@ -436,7 +437,7 @@ describe('a Child Safety Officer', () => {
     signInAs(officer({ child_safety_officer: true }));
     await renderRouter({ appDir: 'src/app', overrides }, { initialUrl: '/me' });
     await settle();
-    expect(screen.getByText(count(19 + 5 + 2))).toBeTruthy();
+    expect(screen.getByText(count(21 + 5 + 3))).toBeTruthy();
   });
 
   it('isn’t given them as the Complaints Manager, who gets their own', async () => {
@@ -445,7 +446,7 @@ describe('a Child Safety Officer', () => {
     signInAs(officer({ complaints_manager: true }));
     await renderRouter({ appDir: 'src/app', overrides }, { initialUrl: '/me' });
     await settle();
-    expect(screen.getByText(count(18 + 5 + 2))).toBeTruthy();
+    expect(screen.getByText(count(20 + 5 + 3))).toBeTruthy();
     await fireEvent.press(screen.getByText('Video tutorials'));
     await settle();
     expect(screen.queryByText('For Child Safety Officers')).toBeNull();
@@ -473,9 +474,10 @@ describe.each<PersonaName>(['coach', 'admin'])('%s, with a feature off', (who) =
     // the managers' injury and Season KPIs videos, the physios' five injury videos,
     // the Head Physio's clearance backstop
     // and the committee's clearances and Season KPIs videos. None of the videos
-    // for everyone (five), staff (two), statisticians, guests, the parents' 13th
+    // and the parents' and admins' new injury videos. None of the videos
+    // for everyone (seven), staff (three), statisticians, guests, the parents' 13th
     // or the admins' 18th and 19th is about either feature.
-    expect(screen.getByText(count(who === 'admin' ? 103 + 12 : 14 + 5 + 2))).toBeTruthy();
+    expect(screen.getByText(count(who === 'admin' ? 112 + 12 : 14 + 7 + 3))).toBeTruthy();
     await open(who, '/video-tutorials', { kpis: true, injuries: true });
     if (who === 'admin') expect(screen.getAllByText('16 videos').length).toBeGreaterThan(0);
     else expect(screen.getAllByText('Season KPIs').length).toBeGreaterThan(0);
