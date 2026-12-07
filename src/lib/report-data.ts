@@ -39,8 +39,9 @@ export async function loadWwccData(): Promise<WwccData> {
     applications,
   ] = await Promise.all([
     // Approved members without contact details, for admins and checked
-    // committee members alike (public.report_members).
-    fetchAll<Profile>((from, to) => supabase.rpc('report_members').range(from, to)),
+    // committee members alike, and the members who need a check for a WWC
+    // Registration Officer who reads no other report (public.checks_report_members).
+    fetchAll<Profile>((from, to) => supabase.rpc('checks_report_members').range(from, to)),
     fetchAll<Placement>((from, to) =>
       supabase
         .from('team_members')

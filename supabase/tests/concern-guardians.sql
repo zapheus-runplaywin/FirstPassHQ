@@ -186,11 +186,13 @@ select pg_temp.ok('a contact whose check lapsed shows no title',
 reset role;
 update public.profiles set wwcc_expires_on = public.club_today() + 400 where id = pg_temp.id('13');
 update public.profiles set role = 'coach' where id = pg_temp.id('01');
-select pg_temp.ok('a WWC Registration Officer no longer an admin or on the committee shows no title',
-  pg_temp.posts('01') = '', true);
+-- Any adult member with a check can be the WWC Registration Officer (Matt,
+-- 7 December 2026), so one who is now a coach keeps the post and its title.
+select pg_temp.ok('a WWC Registration Officer no longer an admin or on the committee keeps the title',
+  pg_temp.posts('01') = 'wwc', true);
 reset role;
 update public.profiles set role = 'admin' where id = pg_temp.id('01');
-select pg_temp.ok('and shows it again once they are',
+select pg_temp.ok('and still shows it as an admin again',
   pg_temp.posts('01') = 'wwc', true);
 select set_config('request.jwt.claim.sub', '', false);
 select pg_temp.ok('nobody signed in gets no row',

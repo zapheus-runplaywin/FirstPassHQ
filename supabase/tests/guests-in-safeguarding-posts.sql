@@ -41,7 +41,7 @@ select pg_temp.fails('a guest without a check can''t be named',
   $s$ select public.admin_set_safeguarding_contacts(array[pg_temp.id('82')], null, null, null, null, null) $s$);
 select pg_temp.fails('a temporary helper with a check still can''t',
   $s$ select public.admin_set_safeguarding_contacts(array[pg_temp.id('11'), pg_temp.id('83')], null, null, null, null, null) $s$);
-select pg_temp.fails('a guest can''t be WWC Registration Officer (admins and committee only)',
+select pg_temp.works('a guest with a current check can be WWC Registration Officer too (Matt, 7 December 2026)',
   $s$ select public.admin_set_wwc_officers(array[pg_temp.id('81')]) $s$);
 select pg_temp.works('a guest with a current check is named Child Safety Officer',
   $s$ select public.admin_set_safeguarding_contacts(array[pg_temp.id('81')], array[pg_temp.id('13')], null, null, null, null) $s$);
@@ -60,7 +60,7 @@ select pg_temp.ok('they see the concern in the register', (select count(*) = 1 f
 update public.profiles set wwcc_expires_on = public.club_today() - 1 where id = pg_temp.id('81');
 select pg_temp.ok('a lapsed check stops them acting', public.is_safeguarding_officer(), false);
 select pg_temp.ok('nor see the register', (select count(*) = 0 from public.concern_register()), true);
-select pg_temp.ok('but they stay named', (select count(*) = 1 from public.safeguarding_post_holders where profile_id = pg_temp.id('81')), true);
+select pg_temp.ok('but they stay named', (select count(*) = 1 from public.safeguarding_post_holders where post = 'child_safety_officer' and profile_id = pg_temp.id('81')), true);
 update public.profiles set wwcc_expires_on = public.club_today() + 400 where id = pg_temp.id('81');
 select pg_temp.ok('renewed, they act again', public.is_safeguarding_officer(), true);
 

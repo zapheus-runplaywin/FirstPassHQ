@@ -43,8 +43,9 @@ A club's committee members need a check from a "Committee checks required from" 
 - Manual: `committee-admin-checks`
 
 ### WWC-5 Admins validate cards
-An admin validates a member's card, online or by sighting it, with the name on the card and how it was checked, and records whether it is registered with the club. An admin can't validate their own card. Expired cards, and expiry dates more than three years away, are refused. A validation over a year old needs doing again.
-- Decided: Matt, 12 October 2026 (#98); in steps 1 December 2026 (#346)
+An admin, or the WWC Registration Officer (WWC-12), validates a member's card, online or by sighting it, with the name on the card and how it was checked, and records whether it is registered with the club. Nobody validates their own card. Expired cards, and expiry dates more than three years away, are refused. A validation over a year old needs doing again.
+- Decided: Matt, 12 October 2026 (#98); in steps 1 December 2026 (#346); the WWC Registration Officer too, 7 December 2026 ("Report plus card work")
+- Superseded: only an admin validated cards (before 7 December 2026)
 - Code: `db:admin_validate_wwcc`, `src/lib/wwcc-check.ts`
 - Tests: `supabase/tests/wwcc-records.sql::an admin cannot validate their own card`, `supabase/tests/wwcc-records.sql::an expired card cannot be validated`, `supabase/tests/wwcc-records.sql::an expiry more than three years away is refused`, `supabase/tests/wwcc-records.sql::a validation over a year old needs doing again`, `src/lib/__tests__/wwcc-check.test.ts`, `src/__tests__/wwcc-check-screen.test.tsx::records a registered card as done`
 - Guide: [Checking a card](../user-guide.md#checking-a-card)
@@ -59,8 +60,9 @@ A member who has applied for a check counts as cleared while the application is 
 - Manual: `check-applications`
 
 ### WWC-7 Members send in their own check
-A member whose role needs a check sends in their own card; an admin accepts it or sends it back with a reason. Children, and parents with no club role, can't send one in; a guest may, and is told it's optional. An admin sends in their own card and another admin checks it.
-- Decided: Matt, 19 November 2026 (#247); guests 21 November (#271); admins' own card 1 December (#345)
+A member whose role needs a check sends in their own card; an admin or the WWC Registration Officer (WWC-12) accepts it or sends it back with a reason. Children, and parents with no club role, can't send one in; a guest may, and is told it's optional. An admin sends in their own card and another admin checks it.
+- Decided: Matt, 19 November 2026 (#247); guests 21 November (#271); admins' own card 1 December (#345); the WWC Registration Officer too, 7 December 2026 ("Report plus card work")
+- Superseded: only an admin accepted or sent back a card (before 7 December 2026)
 - Code: `db:submit_my_wwcc`, `db:admin_accept_wwcc_submission`, `db:admin_return_wwcc_submission`, `src/lib/wwcc-submissions.ts`
 - Tests: `supabase/tests/wwcc-self-submit.sql::a child athlete cannot send a card in`, `supabase/tests/wwcc-self-submit.sql::a parent without a club role cannot send a card in`, `supabase/tests/admin-own-record.sql::Blair (admin only) sends in their own card`, `src/__tests__/wwcc-send-screen.test.tsx`, `src/lib/__tests__/wwcc-submissions.test.ts`
 - Guide: [Sending in your own check](../user-guide.md#sending-in-your-own-check)
@@ -97,3 +99,11 @@ Admins have one combined to-do for checks: people missing one, cards to validate
 - Tests: `supabase/tests/wwcc-todo-people.sql::expiring and unvalidated counts the person once`, `supabase/tests/wwcc-todo-people.sql::a coach sees no counts`, `supabase/tests/admin-own-record.sql::Alex counts Blair`, `supabase/tests/wwcc-records.sql::to-dos: four cards to validate, four to link, an officer to choose`
 - Guide: [Checking a card](../user-guide.md#checking-a-card)
 - Manual: `safeguarding-reports`
+
+### WWC-12 The WWC Registration Officer keeps the check records
+Any adult member with a current check can be the WWC Registration Officer (SG-1). While they can act in the post they read the Working With Children Checks report and keep cards up to date from it: they record a card's number and expiry, validate it, register it with the club, and accept or send back a card a member sent in. They never touch their own card. They see only the members whose roles need a check (no contact details) and the coaches', managers' and physios' places in squads and teams; they read exemptions, applications (never the receipts), notices, stand-downs and policy acknowledgements without changing them. Recording a Screening Unit notice, a stand-down, an exemption or an application stays with admins (WWC-10). They don't open member pages, change any other detail or read any other report. A non-admin officer opens the report from a card on Today, and a person's row opens their card steps. If their check lapses they keep no records, and admins act in the post.
+- Decided: Matt, 7 December 2026 (decision card "Report plus card work")
+- Code: `db:can_keep_wwcc_records`, `db:can_read_checks_report`, `db:checks_report_members`, `db:set_wwcc_card`, `db:admin_validate_wwcc`, `db:admin_accept_wwcc_submission`, `src/lib/report-access.ts`, `src/lib/route-access.ts`, `src/app/admin/reports/wwcc.tsx`, `src/app/admin/wwcc-check.tsx`
+- Tests: `supabase/tests/wwc-officer-records.sql::an admin names a coach the WWC Registration Officer`, `supabase/tests/wwc-officer-records.sql::the officer reads the checks report`, `supabase/tests/wwc-officer-records.sql::nor the other reports`, `supabase/tests/wwc-officer-records.sql::the officer records a renewed card`, `supabase/tests/wwc-officer-records.sql::the officer checks it and registers them`, `supabase/tests/wwc-officer-records.sql::record their own card`, `supabase/tests/wwc-officer-records.sql::record a Screening Unit notice`, `supabase/tests/wwc-officer-records.sql::the officer can''t record a card`, `supabase/tests/wwc-officer-records.sql::a lapsed officer keeps no records`, `src/__tests__/route-guards.test.tsx::a WWC Registration Officer who isn’t an admin`, `src/__tests__/report-screens.test.tsx::opens a person’s card steps, not their member page, for a WWC Registration Officer who isn’t an admin`, `src/__tests__/home-by-role.test.tsx::the WWC Registration Officer`, `src/lib/__tests__/route-access.test.tsx`
+- Guide: [Safeguarding contacts](../user-guide.md#safeguarding-contacts)
+- Manual: `wwcc`

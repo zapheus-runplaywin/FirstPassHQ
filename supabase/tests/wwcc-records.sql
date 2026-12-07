@@ -72,7 +72,7 @@ select pg_temp.fails('only admins choose the officer',
   $s$ select public.admin_set_wwc_officer('00000000-0000-0000-0000-000000000001') $s$);
 select pg_temp.ok('only admins see the officer', (select count(*) = 0 from public.admin_wwc_officer()), true);
 select pg_temp.as_member('01');
-select pg_temp.fails('a coach cannot be the officer',
+select pg_temp.works('a coach with a current check can be the officer (Matt, 7 December 2026)',
   $s$ select public.admin_set_wwc_officer('00000000-0000-0000-0000-000000000011') $s$);
 select pg_temp.fails('a committee member with an expired check cannot be the officer',
   $s$ select public.admin_set_wwc_officer('00000000-0000-0000-0000-000000000021') $s$);

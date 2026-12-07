@@ -97,6 +97,7 @@ export function tabsFor({
 export const HOME_CARDS = [
   'verification',
   'concerns',
+  'wwccChecks',
   'dailyCheckIn',
   'checkIns',
   'attendance',
@@ -146,6 +147,9 @@ const WANTED: Record<HomeCard, (f: PlacementFacts) => Wanted> = {
   verification: () => ['today'],
   // Safeguarding work is never behind a hub: the top of Today, and the Club hub.
   concerns: (f) => ['today', f.clubOfficer && 'club'],
+  // The WWC Registration Officer's card work, for one who reads no other reports
+  // (any adult member with a check can hold the post): one tap from Today.
+  wwccChecks: () => ['today'],
   // Their own things.
   dailyCheckIn: () => ['me'],
   myAttendance: () => ['me'],

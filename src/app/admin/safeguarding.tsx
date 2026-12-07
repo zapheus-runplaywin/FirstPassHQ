@@ -366,8 +366,8 @@ export default function SafeguardingScreen() {
 
       <PeoplePicker
         label="WWC Registration Officer"
-        hint="An admin or committee member who keeps the club’s Working With Children Check records, registers members’ cards with the club through the Screening Unit and receives its notices. Shown on the Working With Children Checks report."
-        people={eligible.filter((m) => hasRole(m, 'admin', 'committee')).map(asPickable)}
+        hint="Any adult member with a current check who keeps the club’s Working With Children Check records, registers members’ cards with the club through the Screening Unit and receives its notices. Shown on the Working With Children Checks report."
+        people={choosable}
         selected={wwcOfficers}
         onAdd={(p) => setWwcOfficers((list) => withPerson(list, p))}
         onRemove={(p) => setWwcOfficers((list) => withoutPerson(list, p.id))}

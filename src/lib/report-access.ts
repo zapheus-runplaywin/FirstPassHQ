@@ -19,3 +19,30 @@ export function useCanReadReports() {
     canWorkWithChildren(profile, !!exemption?.valid || !!wwccApplication?.valid)
   );
 }
+
+/**
+ * Whether the member keeps the club's Working With Children Check records:
+ * admins, and a WWC Registration Officer who can act in the post (any adult
+ * member with a current check, Matt, 7 December 2026). Same rule as
+ * `public.can_keep_wwcc_records` in the database. They read the checks
+ * report and record, check and register cards; notices and stand-downs stay
+ * with admins.
+ */
+export function useKeepsWwccRecords() {
+  const { isAdmin, safeguardingPosts } = useAuth();
+  return isAdmin || safeguardingPosts.includes('wwc_registration_officer');
+}
+
+/**
+ * For a WWC Registration Officer who isn't an admin, reading the checks report:
+ * a person's row opens their card steps (record, check, register), never their
+ * member page. Rows that aren't a person's page don't open.
+ */
+export function toCardSteps(
+  to: unknown,
+): { pathname: '/admin/wwcc-check'; params: { id: string } } | null {
+  if (!to || typeof to !== 'object') return null;
+  const link = to as { pathname?: unknown; params?: { id?: unknown } };
+  if (link.pathname !== '/admin/[id]' || typeof link.params?.id !== 'string') return null;
+  return { pathname: '/admin/wwcc-check', params: { id: link.params.id } };
+}

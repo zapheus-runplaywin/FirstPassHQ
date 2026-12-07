@@ -7,7 +7,7 @@ import { useCanLogInjuries, useCanSeeInjuries } from '@/lib/injuries';
 import { useFeature } from '@/lib/club';
 import { useKpisOn } from '@/lib/kpis';
 import { useCaptainedGroupIds, useCanSendMessages, useGetsMessages } from '@/lib/messages';
-import { useCanReadReports } from '@/lib/report-access';
+import { useCanReadReports, useKeepsWwccRecords } from '@/lib/report-access';
 import { hasRole, rolesOf } from '@/lib/roles';
 import { useCanSendSurveys } from '@/lib/surveys';
 import { useCanCheckTraining } from '@/lib/training';
@@ -56,6 +56,7 @@ export function useRouteAccess() {
   const kpisOn = useKpisOn();
   const canCheckTraining = useCanCheckTraining();
   const canReadReports = useCanReadReports();
+  const keepsWwccRecords = useKeepsWwccRecords();
   const registersOn = useFeature('registers');
   const assessmentsOn = useFeature('selectionAssessments');
   const canBeSelector = useCanBeSelector();
@@ -153,6 +154,11 @@ export function useRouteAccess() {
     // Governance reports, read only: admins, and committee members with a
     // current check, volunteer exemption or application (report-access.ts).
     reports: canReadReports,
+    // The Working With Children Checks report and the card steps: admins and
+    // the WWC Registration Officer, whoever holds it (Matt, 7 December 2026);
+    // the report for checked committee members too.
+    checksReport: canReadReports || keepsWwccRecords,
+    wwccRecords: keepsWwccRecords,
 
     // The concerns register: admins, the Child Safety Officer and the
     // Complaints Manager, and anyone a concern was escalated to by name (who

@@ -331,12 +331,19 @@ function RootStack() {
           </Stack.Protected>
           <Stack.Screen name="delete-account" options={{ title: 'Delete account' }} />
           {/* Reports admins share with committee members who have a current check, read only. */}
-          <Stack.Protected guard={can.reports}>
-            <Stack.Screen name="admin/reports/index" options={{ title: 'Reports' }} />
+          {/* The checks report, for them and the WWC Registration Officer, whoever holds it. */}
+          <Stack.Protected guard={can.checksReport}>
             <Stack.Screen
               name="admin/reports/wwcc"
               options={{ title: 'Working With Children Checks' }}
             />
+          </Stack.Protected>
+          {/* The card steps: admins and the WWC Registration Officer. */}
+          <Stack.Protected guard={can.wwccRecords}>
+            <Stack.Screen name="admin/wwcc-check" options={{ title: 'Check a card' }} />
+          </Stack.Protected>
+          <Stack.Protected guard={can.reports}>
+            <Stack.Screen name="admin/reports/index" options={{ title: 'Reports' }} />
             <Stack.Screen name="admin/reports/medical" options={{ title: 'Medical details checks' }} />
             <Stack.Protected guard={features.attendance}>
               <Stack.Screen name="admin/reports/attendance" options={{ title: 'Attendance report' }} />
@@ -357,7 +364,6 @@ function RootStack() {
             <Stack.Screen name="admin/index" options={{ title: 'Members' }} />
             <Stack.Screen name="admin/[id]" options={{ title: 'Member' }} />
             <Stack.Screen name="admin/wwcc-receipt" options={{ title: 'Application receipt' }} />
-            <Stack.Screen name="admin/wwcc-check" options={{ title: 'Check a card' }} />
             <Stack.Screen name="admin/screening" options={{ title: 'Which check applies' }} />
             <Stack.Screen
               name="admin/screening-notice"

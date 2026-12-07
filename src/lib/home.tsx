@@ -65,7 +65,7 @@ import {
   useMyConflictDeclaration,
   useMyPolicyReviews,
 } from '@/lib/registers';
-import { useCanReadReports } from '@/lib/report-access';
+import { useCanReadReports, useKeepsWwccRecords } from '@/lib/report-access';
 import { hasRole, rolesOf } from '@/lib/roles';
 import { safeguardingPostsLabel } from '@/lib/safeguarding-posts';
 import { useSessionPlanSummary } from '@/lib/session-plans';
@@ -109,6 +109,9 @@ function useHomeData() {
   } = useAuth();
   // Admins reach Reports from their menu in the Club tab; checked committee members from its Reports card.
   const canReadReports = useCanReadReports();
+  // A WWC Registration Officer keeps the checks records; one who reads no other
+  // reports opens the checks report from a card on Today.
+  const keepsWwccRecords = useKeepsWwccRecords();
   // Admins and the two safeguarding officers handle concerns members raise,
   // and so does anyone a concern was escalated to by name (that one only).
   const handlesConcerns = isAdmin || isSafeguardingOfficer || hasEscalatedConcerns;
@@ -329,6 +332,7 @@ function useHomeData() {
   const shows: Record<HomeCard, boolean> = {
     verification: isGuardian && !profile?.verified_at,
     concerns: handlesConcerns,
+    wwccChecks: keepsWwccRecords && !canReadReports,
     dailyCheckIn: features.checkIns && myCheckIn !== undefined,
     checkIns: features.checkIns && canSeeCheckIns,
     attendance: features.attendance && (canTakeAttendance || canViewAttendance),

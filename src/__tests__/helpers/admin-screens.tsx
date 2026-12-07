@@ -148,7 +148,8 @@ export function rpcsNamed(...prefixes: string[]) {
 export function adminWrites() {
   return rpcCalls().filter(
     ([name]) =>
-      name.startsWith('admin_') &&
+      // set_wwcc_card is the card steps' save, for admins and the WWC Registration Officer.
+      (name.startsWith('admin_') || name === 'set_wwcc_card') &&
       ![
         'admin_volunteer_exemptions',
         'admin_wwcc_applications',

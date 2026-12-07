@@ -9,10 +9,11 @@ Safeguarding is how a club hears about and handles a worry about a child or anyo
 ## Rules
 
 ### SG-1 Safeguarding posts
-A club has three safeguarding posts: Child Safety Officer, Complaints Manager and WWC officer, each with up to five people. Nobody holds both the Child Safety Officer and Complaints Manager posts. Every holder needs a current check and must be an adult. Everyone, including members waiting for approval, can see who holds the posts; signed-out visitors can't.
-- Decided: Matt, 12 October 2026 (#94); several holders 21 November 2026 (#270)
+A club has three safeguarding posts: Child Safety Officer, Complaints Manager and WWC officer, each with up to five people. Nobody holds both the Child Safety Officer and Complaints Manager posts. Every holder needs a current check and must be an adult; any member who meets that can hold any post, the WWC officer included (not only an admin or committee member). Everyone, including members waiting for approval, can see who holds the posts; signed-out visitors can't.
+- Decided: Matt, 12 October 2026 (#94); several holders 21 November 2026 (#270); the WWC officer any member, 7 December 2026 ("it should be able to be appointed to any member")
+- Superseded: the WWC officer had to be an admin or committee member (`db:replace_safeguarding_post` before 7 December 2026)
 - Code: `db:admin_set_safeguarding_contacts`, `db:can_be_safeguarding_contact`, `db:safeguarding_contacts`, `src/lib/safeguarding-posts.ts`
-- Tests: `supabase/tests/several-safeguarding-contacts.sql::nobody can be in both posts`, `supabase/tests/several-safeguarding-contacts.sql::a newly named contact needs a current check`, `supabase/tests/several-safeguarding-contacts.sql::a newly named contact must be an adult`, `supabase/tests/concerns.sql::pending member sees the contacts`, `supabase/tests/concerns.sql::signed-out sees no contacts`, `src/lib/__tests__/safeguarding-posts.test.ts`
+- Tests: `supabase/tests/several-safeguarding-contacts.sql::nobody can be in both posts`, `supabase/tests/several-safeguarding-contacts.sql::any member with a current check, not only an admin or committee member (Matt, 7 December 2026)`, `src/__tests__/admin-safeguarding-screens.test.tsx::offers as WWC Registration Officer any eligible member, not only admins and committee (Matt, 7 December 2026)`, `supabase/tests/several-safeguarding-contacts.sql::a newly named contact needs a current check`, `supabase/tests/several-safeguarding-contacts.sql::a newly named contact must be an adult`, `supabase/tests/concerns.sql::pending member sees the contacts`, `supabase/tests/concerns.sql::signed-out sees no contacts`, `src/lib/__tests__/safeguarding-posts.test.ts`
 - Guide: [Safeguarding contacts](../user-guide.md#safeguarding-contacts)
 - Manual: `safeguarding-contacts`
 

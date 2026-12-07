@@ -271,8 +271,9 @@ describe('Safeguarding settings', () => {
     expect(await matching('Child Safety Officer', 'guest')).toEqual(['Sample checked guest']);
     expect(await matching('Complaints Manager', 'guest')).toEqual(['Sample checked guest']);
     expect(await matching('Child Safety Officer', 'helper')).toEqual([]);
-    // The WWC Registration Officer must be an admin or committee member, which a guest can't be.
-    expect(await matching('WWC Registration Officer', 'guest')).toEqual([]);
+    // Any member can be the WWC Registration Officer (Matt, 7 December 2026), a guest with a check too.
+    expect(await matching('WWC Registration Officer', 'guest')).toEqual(['Sample checked guest']);
+    expect(await matching('WWC Registration Officer', 'helper')).toEqual([]);
   });
 
   it('counts a lodged check application in force as a check, but not one that lapsed', async () => {
@@ -302,9 +303,11 @@ describe('Safeguarding settings', () => {
     expect(await matching('exempt')).not.toContain('Sample exempt');
   });
 
-  it('offers as WWC Registration Officer only eligible admins and committee members', async () => {
+  it('offers as WWC Registration Officer any eligible member, not only admins and committee (Matt, 7 December 2026)', async () => {
     await openSafeguarding({ admin_wwc_officer: null });
-    expect(await offered('WWC Registration Officer')).toEqual(['Sample admin', 'Sample committee', 'Sample expiring']);
+    expect(await offered('WWC Registration Officer')).toEqual(
+      ['Sample admin', 'Sample coach', 'Sample committee', 'Sample exempt', 'Sample expiring'].sort(),
+    );
   });
 
   it('names several people in a post, right under its search box, and saves them all', async () => {
@@ -681,12 +684,12 @@ describe('Safeguarding settings', () => {
   it('stops at a refused WWC Registration Officer before the committee checks date', async () => {
     await openSafeguarding(
       { committee_checks_from: '2026-12-01' },
-      { admin_set_wwc_officers: 'The WWC Registration Officer must be an admin or committee member' },
+      { admin_set_wwc_officers: 'Each WWC Registration Officer must be an approved adult with a current Working With Children Check' },
     );
     await fireEvent.press(within(fieldGroup('WWC Registration Officer')).getByText('Sample admin  ✕'));
     await fireEvent.press(screen.getByText('Today'));
     await saveSafeguarding();
-    expect(screen.getByText('The WWC Registration Officer must be an admin or committee member')).toBeTruthy();
+    expect(screen.getByText('Each WWC Registration Officer must be an approved adult with a current Working With Children Check')).toBeTruthy();
     expect(callsTo('admin_set_committee_checks_from')).toEqual([]);
     expect(screen).toHavePathname('/admin/safeguarding');
   });

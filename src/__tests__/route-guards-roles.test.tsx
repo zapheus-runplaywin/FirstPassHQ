@@ -84,7 +84,7 @@ const GUARDIANS: PersonaName[] = ['guardian', 'guardianOfAdult', 'coachGuardian'
 const GROUP_COACHES: PersonaName[] = ['coach', 'assistantCoach', 'coachGuardian', 'athleteCoach'];
 /** Also a coach whose only squad has finished its squad phase. */
 const COACHES: PersonaName[] = [...GROUP_COACHES, 'doneSquadCoach'];
-const MANAGERS: PersonaName[] = ['manager', 'safeguardingOfficer', 'managerStudio'];
+const MANAGERS: PersonaName[] = ['manager', 'safeguardingOfficer', 'wwcOfficer', 'managerStudio'];
 const PHYSIOS: PersonaName[] = ['physio', 'headPhysio'];
 /**
  * The committee, including one exempted with a reason, one with no check
