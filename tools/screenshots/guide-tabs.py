@@ -16,8 +16,8 @@ T = [
  ('me-help-full', 'roles.mjs', 'home', dict(path='/me', height=1700)),
  ('me-safety-full', 'user-guide.mjs', 'athlete', dict(path='/me', height=1700)),
  ('me-help', 'roles.mjs', 'home', dict(path='/me', height=700, scroll=2000)),
- # Video tutorials switched on (FEATURES in fixtures/wrap.mjs), for a coach who is also a parent.
- ('me-video-tutorials', 'roles.mjs', 'home', dict(path='/me', height=700, scroll=2000, features={'videoTutorials': True})),
+ # Video tutorials switched on (FEATURES in fixtures/wrap.mjs), for a coach who is also a parent; the card is first in Help.
+ ('me-video-tutorials', 'roles.mjs', 'home', dict(path='/me', height=700, scroll=720, features={'videoTutorials': True})),
  ('video-tutorials', 'roles.mjs', 'home', dict(path='/me', height=560, click=['Video tutorials'], features={'videoTutorials': True})),
  ('hub-two-roles', 'roles.mjs', 'home', dict(path='/team', height=700)),
  ('today-titles', 'concerns.mjs', 'titles', dict(path='/', height=700)),

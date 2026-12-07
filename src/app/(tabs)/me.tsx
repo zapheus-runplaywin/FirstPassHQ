@@ -102,6 +102,15 @@ export default function MeScreen() {
       {guides.length > 0 ? (
         <View style={styles.section}>
           <SectionTitle>Help</SectionTitle>
+          {/* First in Help: a video shows a whole job at a glance (Matt, 7 December 2026). */}
+          {videos.length > 0 ? (
+            <FeatureCard
+              icon="video"
+              title="Video tutorials"
+              detail={videosDetail(videoCount(videos), videosOn)}
+              onPress={() => router.push('/video-tutorials')}
+            />
+          ) : null}
           <CardGrid gap={Spacing.two}>
             {guides.map((guide) => (
               <FeatureCard
@@ -116,14 +125,6 @@ export default function MeScreen() {
             ))}
           </CardGrid>
           {adult ? <AiAssistantTip guides={guides} /> : null}
-          {videos.length > 0 ? (
-            <FeatureCard
-              icon="video"
-              title="Video tutorials"
-              detail={videosDetail(videoCount(videos), videosOn)}
-              onPress={() => router.push('/video-tutorials')}
-            />
-          ) : null}
         </View>
       ) : null}
 
