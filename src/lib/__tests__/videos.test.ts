@@ -1,7 +1,7 @@
 /**
  * The video tutorials under Help (src/lib/videos.ts; docs/specs/docs-and-pdfs.md,
  * DOC-10): admins always see every one, everyone else only once an admin turns
- * on Video tutorials, and then only the groups for a role they hold.
+ * on Video tutorials, and then only the groups for a role or title they hold.
  */
 import type { AppRole } from '@/lib/types';
 import {
@@ -12,6 +12,7 @@ import {
   videosDetail,
   videosFor,
   videoUrl,
+  type VideoTitle,
   type VideoTutorial,
 } from '@/lib/videos';
 
@@ -89,6 +90,62 @@ describe('videosFor', () => {
   });
 });
 
+describe('videosFor, by title as well as role (Matt, 7 December 2026)', () => {
+  const WITH_TITLES = [
+    sample('injuries', 'everyone'),
+    sample('attendance', 'coaches'),
+    sample('check-in', 'athletes'),
+    sample('being-a-captain', 'captains'),
+  ];
+  const groupsOf = (roles: AppRole[], titles: VideoTitle[], admin = false) =>
+    videosFor(roles, { admin, on: true, titles }, WITH_TITLES).map((group) => group.title);
+
+  it('gives athletes their own group, and nobody else', () => {
+    expect(groupsOf(['athlete'], [])).toEqual(['For everyone', 'For athletes']);
+    for (const role of ['guardian', 'coach', 'manager', 'physio', 'committee', 'guest'] as AppRole[]) {
+      expect(groupsOf([role], [])).not.toContain('For athletes');
+    }
+  });
+
+  it('gives the captains’ group only to a member who holds the captain title', () => {
+    expect(groupsOf(['athlete'], ['captain'])).toEqual([
+      'For everyone',
+      'For athletes',
+      'For captains',
+    ]);
+    expect(groupsOf(['athlete'], [])).not.toContain('For captains');
+    expect(groupsOf(['coach'], [])).not.toContain('For captains');
+  });
+
+  it('isn’t opened by a different title', () => {
+    for (const title of [
+      'child_safety_officer',
+      'complaints_manager',
+      'wwc_registration_officer',
+      'head_physio',
+    ] as VideoTitle[]) {
+      expect(groupsOf(['athlete'], [title])).not.toContain('For captains');
+    }
+  });
+
+  it('gives admins every group without a title, and nobody anything while it is off', () => {
+    expect(groupsOf(['admin'], [], true)).toEqual([
+      'For everyone',
+      'For coaches',
+      'For athletes',
+      'For captains',
+    ]);
+    expect(videosFor(['athlete'], { admin: false, on: false, titles: ['captain'] }, WITH_TITLES)).toEqual([]);
+  });
+
+  it('treats no titles given as none held', () => {
+    expect(videosFor(['athlete'], { admin: false, on: true }, WITH_TITLES).map((g) => g.title)).toEqual([
+      'For everyone',
+      'For athletes',
+    ]);
+  });
+});
+
 describe('the published videos', () => {
   it('starts with the injury reporting and clearance video, for everyone', () => {
     expect(VIDEO_TUTORIALS[0]).toMatchObject({
@@ -113,6 +170,33 @@ describe('the published videos', () => {
     expect(videosFor(['manager'], { admin: false, on: true }).map((group) => group.title)).toEqual([
       'For everyone',
     ]);
+  });
+
+  it('has the 16 athletes’ videos in order, the captain one for captains only (Matt, 7 December 2026)', () => {
+    const athletes = VIDEO_TUTORIALS.filter((video) => video.file.startsWith('athlete-'));
+    expect(athletes).toHaveLength(16);
+    expect(athletes.map((video) => video.file.slice(0, 11))).toEqual(
+      Array.from({ length: 16 }, (_, i) => `athlete-${String(i + 1).padStart(2, '0')}-`),
+    );
+    expect(athletes.slice(0, 15).every((video) => video.audience === 'athletes')).toBe(true);
+    expect(athletes[15]).toMatchObject({ title: 'Being a captain', audience: 'captains' });
+    const count = (roles: AppRole[], titles: VideoTitle[] = []) =>
+      videosFor(roles, { admin: false, on: true, titles }).map((group) => [
+        group.title,
+        group.videos.length,
+      ]);
+    expect(count(['athlete'])).toEqual([
+      ['For everyone', 1],
+      ['For athletes', 15],
+    ]);
+    expect(count(['athlete'], ['captain'])).toEqual([
+      ['For everyone', 1],
+      ['For athletes', 15],
+      ['For captains', 1],
+    ]);
+    // Parents and coaches don't get the athletes' set.
+    expect(count(['guardian'])).toEqual([['For everyone', 1]]);
+    expect(count(['coach']).map(([title]) => title)).toEqual(['For everyone', 'For coaches']);
   });
 
   it('offers a video only while the club has its features on, admins included (Matt, 7 December 2026)', () => {

@@ -784,11 +784,17 @@ sixteen, one for each job in running a named team once the squad phase is comple
 after selections, adding team events, taking attendance, absences and attendance records, session
 plans, athletes' check-ins, training load, messages, chat groups, surveys and polls, choosing
 captains, game goals, match awards and live stats, injuries, medical and emergency details, and
-season KPIs.
+season KPIs. Athletes get fifteen: getting started, Today and the tabs, the daily check-in, logging
+training, absences and attendance, the calendar, messages and chat groups, surveys and polls, game
+goals, session plans, season KPIs, medical and emergency details, club awards, integrity training
+and the code of conduct, and getting help. Captains, vice captains and club captains also get
+**Being a captain**.
 
 - **Where**: under **Help** in the **Me** tab, the **Video tutorials** card opens the list. Where
-  there are videos for more than one group, they're under **For everyone** and **For coaches**,
-  and you see the groups for the roles you hold.
+  there are videos for more than one group, they're under **For everyone**, **For coaches**,
+  **For athletes** and **For captains**, and you see only the groups for the roles you hold and
+  for a title you hold: **For captains** is for a captain or vice captain of a team you play in,
+  or a club captain.
 - **Watching one**: tap it. The video plays in your phone's browser as it downloads, so it needs
   the internet; on mobile data, Wi-Fi is kinder to your plan. The words are on screen, so you can
   watch with the sound off.
@@ -1639,6 +1645,10 @@ Athletes have the Today, Calendar, Messages, Team and Me tabs. **Me** has Daily 
 attendance and Injuries, plus Awards while a vote is open, and Integrity training and Season KPIs
 when the club uses them. **Team** has your squads and teams, and Session plans once a coach has
 shared one. Game goals are in the Team tab too, under your team's name.
+
+Each of these has a short video under **For athletes** in **Video tutorials**, from getting
+started to getting help, and captains have one more under **For captains** (see [Video
+tutorials](#video-tutorials)), once the club has them on.
 
 <img src="user-guide/todo-athlete.png" width="210" alt="An athlete's Today with an overdue injury update and the daily check-in under Needs you">
 

@@ -16,12 +16,12 @@ import { BrandFonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { isMinor } from '@/lib/age';
 import { useAuth } from '@/lib/auth';
-import { useClub, useFeature } from '@/lib/club';
 import { useClubChoice } from '@/lib/club-choice';
 import { guideLinks, type GuideLink } from '@/lib/guides';
 import { useHome } from '@/lib/home';
 import { rolesOf } from '@/lib/roles';
-import { videoCount, videosDetail, videosFor } from '@/lib/videos';
+import { useVideoGroups } from '@/lib/use-videos';
+import { videoCount, videosDetail } from '@/lib/videos';
 
 /**
  * Me, the last tab: the member's own records, their tasks, who to talk to
@@ -31,7 +31,7 @@ import { videoCount, videosDetail, videosFor } from '@/lib/videos';
  */
 export default function MeScreen() {
   const home = useHome();
-  const { profile, session, signOut, paused, isAdmin } = useAuth();
+  const { profile, session, signOut, paused } = useAuth();
   const { switchClub, club } = useClubChoice();
   // Paused roles count: a coach waiting on a check still reads the coaches' guide.
   const guides = profile
@@ -41,11 +41,7 @@ export default function MeScreen() {
   // 18 and over, and the app doesn't send a child to another service.
   const adult = !!profile && !isMinor(profile.date_of_birth, profile.under_17);
   // Admins always see the videos; members once an admin turns them on.
-  const videosOn = useFeature('videoTutorials');
-  const { features } = useClub();
-  const videos = profile
-    ? videosFor(rolesOf(profile), { admin: isAdmin, on: videosOn, features })
-    : [];
+  const { groups: videos, on: videosOn } = useVideoGroups();
   const cards = home.cards('me');
   const tiles = cards.filter((card) => !SECTION_CARDS.includes(card));
   const sections = cards.filter((card) => SECTION_CARDS.includes(card));

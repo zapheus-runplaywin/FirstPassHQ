@@ -1,4 +1,5 @@
 import type { FeatureKey } from '@/lib/club';
+import type { SafeguardingPost } from '@/lib/safeguarding-posts';
 import type { AppRole } from '@/lib/types';
 
 /**
@@ -10,15 +11,28 @@ import type { AppRole } from '@/lib/types';
 export const VIDEOS_URL = 'https://zapheus-runplaywin.github.io/FirstPassHQ/videos';
 
 /**
- * Who a video is for, in the order the list shows them. A member sees an
- * audience's videos when they hold one of its roles; `roles` left out is
- * everyone. Admins see every audience.
+ * A title a member holds on top of their roles, which some videos are for: a
+ * captain or vice captain of a team they play in, or a club captain
+ * (`captain`), a safeguarding post they hold or act in, or Head Physio.
  */
-export type VideoAudience = 'everyone' | 'coaches';
+export type VideoTitle = 'captain' | SafeguardingPost | 'head_physio';
 
-export const VIDEO_AUDIENCES: Record<VideoAudience, { title: string; roles?: AppRole[] }> = {
+/**
+ * Who a video is for, in the order the list shows them. A member sees an
+ * audience's videos when they hold one of its roles or one of its titles;
+ * neither given is everyone. Admins see every audience (Matt, 7 December 2026:
+ * "Each user should just see the videos relevant to their role(s)/title(s)").
+ */
+export type VideoAudience = 'everyone' | 'coaches' | 'athletes' | 'captains';
+
+export const VIDEO_AUDIENCES: Record<
+  VideoAudience,
+  { title: string; roles?: AppRole[]; titles?: VideoTitle[] }
+> = {
   everyone: { title: 'For everyone' },
   coaches: { title: 'For coaches', roles: ['coach'] },
+  athletes: { title: 'For athletes', roles: ['athlete'] },
+  captains: { title: 'For captains', titles: ['captain'] },
 };
 
 export type VideoTutorial = {
@@ -179,6 +193,130 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     audience: 'coaches',
     features: ['kpis'],
   },
+  {
+    file: 'athlete-01-getting-started',
+    title: 'Getting started',
+    detail: 'Installing the app, signing in, asking to join, and what happens next.',
+    length: '2 minutes',
+    audience: 'athletes',
+  },
+  {
+    file: 'athlete-02-today-and-your-tabs',
+    title: 'Today and your tabs',
+    detail: 'What Today shows you, where everything lives in the tabs, and raising a concern.',
+    length: '1½ minutes',
+    audience: 'athletes',
+  },
+  {
+    file: 'athlete-03-daily-check-in',
+    title: 'Your daily check-in',
+    detail: 'Telling your coaches how you’re going in four taps, and who sees it.',
+    length: '1½ minutes',
+    audience: 'athletes',
+    features: ['checkIns'],
+  },
+  {
+    file: 'athlete-04-logging-training',
+    title: 'Logging training',
+    detail: 'Logging the minutes and effort of each session, and what your weekly load tells you.',
+    length: '1½ minutes',
+    audience: 'athletes',
+    features: ['checkIns', 'trainingLoad'],
+  },
+  {
+    file: 'athlete-05-absences-and-your-attendance',
+    title: 'Absences and your attendance',
+    detail: 'Telling your coach you can’t make it, and seeing your attendance.',
+    length: '1½ minutes',
+    audience: 'athletes',
+    features: ['attendance'],
+  },
+  {
+    file: 'athlete-06-the-calendar',
+    title: 'The calendar',
+    detail: 'Finding training, games and club events, and saying you can’t make one.',
+    length: '1 minute',
+    audience: 'athletes',
+    features: ['calendar'],
+  },
+  {
+    file: 'athlete-07-messages-and-chat-groups',
+    title: 'Messages and chat groups',
+    detail: 'Reading messages from your coaches, answering questions, and your team’s chat groups.',
+    length: '1½ minutes',
+    audience: 'athletes',
+    features: ['messages'],
+  },
+  {
+    file: 'athlete-08-surveys-and-polls',
+    title: 'Surveys and polls',
+    detail: 'Answering a survey or poll from your club, coach or captain.',
+    length: '1½ minutes',
+    audience: 'athletes',
+    features: ['surveys'],
+  },
+  {
+    file: 'athlete-09-game-goals',
+    title: 'Game goals',
+    detail: 'Setting your goals before a game and reflecting on them after.',
+    length: '1½ minutes',
+    audience: 'athletes',
+    features: ['goals'],
+  },
+  {
+    file: 'athlete-10-session-plans',
+    title: 'Session plans',
+    detail: 'Finding and reading the session plans your coaches share with you.',
+    length: '1 minute',
+    audience: 'athletes',
+    features: ['sessionPlans'],
+  },
+  {
+    file: 'athlete-11-season-kpis',
+    title: 'Season KPIs',
+    detail: 'Tracking the KPIs your coach sets you, and confirming your reviews.',
+    length: '1 minute',
+    audience: 'athletes',
+    features: ['kpis'],
+  },
+  {
+    file: 'athlete-12-medical-and-emergency-details',
+    title: 'Medical and emergency details',
+    detail: 'Keeping your medical and emergency details up to date, and who sees them.',
+    length: '1½ minutes',
+    audience: 'athletes',
+  },
+  {
+    file: 'athlete-13-club-awards',
+    title: 'Club awards',
+    detail: 'Voting in club awards, such as your team’s Players’ player.',
+    length: '1 minute',
+    audience: 'athletes',
+    features: ['awards'],
+  },
+  {
+    file: 'athlete-14-integrity-training-and-code-of-conduct',
+    title: 'Integrity training and the code of conduct',
+    detail: 'Doing the integrity courses and accepting the club’s code of conduct in the app.',
+    length: '1 minute',
+    audience: 'athletes',
+    features: ['integrity'],
+  },
+  {
+    file: 'athlete-15-getting-help',
+    title: 'Getting help',
+    detail: 'Raising a concern if something is worrying you, and other ways to get help.',
+    length: '1½ minutes',
+    audience: 'athletes',
+  },
+  {
+    file: 'athlete-16-being-a-captain',
+    title: 'Being a captain',
+    detail: 'Messaging your team, sending polls, and what captains and vice captains can do.',
+    length: '1½ minutes',
+    audience: 'captains',
+    features: ['messages'],
+  },
 ];
 
 /** The address of a video: the MP4 itself, which the phone's browser plays. */
@@ -192,8 +330,8 @@ export type VideoGroup = { audience: VideoAudience; title: string; videos: Video
  * The videos a member is offered, grouped by who they're for. Admins always
  * see every one, so they can watch them before the club does. Anyone else
  * sees them only once an admin turns on Video tutorials in Club features, and
- * then only the groups for a role they hold, and only the videos whose
- * features the club has on. Empty groups are left out.
+ * then only the groups for a role or title they hold, and only the videos
+ * whose features the club has on. Empty groups are left out.
  */
 export function videosFor(
   roles: AppRole[],
@@ -201,7 +339,13 @@ export function videosFor(
     admin,
     on,
     features,
-  }: { admin: boolean; on: boolean; features?: Partial<Record<FeatureKey, boolean>> },
+    titles = [],
+  }: {
+    admin: boolean;
+    on: boolean;
+    features?: Partial<Record<FeatureKey, boolean>>;
+    titles?: VideoTitle[];
+  },
   videos: VideoTutorial[] = VIDEO_TUTORIALS,
 ): VideoGroup[] {
   if (!admin && !on) return [];
@@ -210,7 +354,11 @@ export function videosFor(
   return (Object.keys(VIDEO_AUDIENCES) as VideoAudience[])
     .filter((audience) => {
       const who = VIDEO_AUDIENCES[audience];
-      return admin || !who.roles || who.roles.some((role) => roles.includes(role));
+      if (admin || (!who.roles && !who.titles)) return true;
+      return (
+        (who.roles ?? []).some((role) => roles.includes(role)) ||
+        (who.titles ?? []).some((title) => titles.includes(title))
+      );
     })
     .map((audience) => ({
       audience,

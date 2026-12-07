@@ -6,24 +6,20 @@ import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import { useAuth } from '@/lib/auth';
-import { useClub, useFeature } from '@/lib/club';
-import { rolesOf } from '@/lib/roles';
-import { videosFor, videoUrl } from '@/lib/videos';
+import { useVideoGroups } from '@/lib/use-videos';
+import { videoUrl } from '@/lib/videos';
 
 /**
  * Video tutorials, from Help in the Me tab: short videos that each walk
- * through one process, grouped by who they're for (everyone, coaches). Each
+ * through one process, grouped by who they're for (everyone, coaches,
+ * athletes, captains). Each
  * card opens the video in the phone's browser, which plays it as it
  * downloads. Admins always see every video; members see the ones for their
- * roles once an admin turns on Video tutorials in Club features, and only
+ * roles and titles once an admin turns on Video tutorials in Club features, and only
  * videos about features the club has on (DOC-10).
  */
 export default function VideoTutorialsScreen() {
-  const { profile, isAdmin } = useAuth();
-  const on = useFeature('videoTutorials');
-  const { features } = useClub();
-  const groups = profile ? videosFor(rolesOf(profile), { admin: isAdmin, on, features }) : [];
+  const { groups, on } = useVideoGroups();
 
   return (
     <Screen>
