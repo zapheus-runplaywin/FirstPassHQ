@@ -23,7 +23,7 @@ export type VideoTitle = 'captain' | SafeguardingPost | 'head_physio';
  * neither given is everyone. Admins see every audience (Matt, 7 December 2026:
  * "Each user should just see the videos relevant to their role(s)/title(s)").
  */
-export type VideoAudience = 'everyone' | 'coaches' | 'athletes' | 'captains' | 'managers';
+export type VideoAudience = 'everyone' | 'coaches' | 'athletes' | 'captains' | 'managers' | 'guardians';
 
 export const VIDEO_AUDIENCES: Record<
   VideoAudience,
@@ -34,6 +34,7 @@ export const VIDEO_AUDIENCES: Record<
   athletes: { title: 'For athletes', roles: ['athlete'] },
   captains: { title: 'For captains', titles: ['captain'] },
   managers: { title: 'For managers', roles: ['manager'] },
+  guardians: { title: 'For parents and guardians', roles: ['guardian'] },
 };
 
 export type VideoTutorial = {
@@ -394,6 +395,95 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     detail: 'Voting in club awards, and following your team’s games live in FirstPass Vision.',
     length: '1½ minutes',
     audience: 'managers',
+  },
+  {
+    file: 'parent-01-getting-started',
+    title: 'Getting started as a parent',
+    detail: 'Joining as a parent or guardian, linking your child with their code, and getting verified.',
+    length: '2 minutes',
+    audience: 'guardians',
+  },
+  {
+    file: 'parent-02-the-family-tab',
+    title: 'The Family tab',
+    detail: 'Your children’s cards, and everything on your child’s page.',
+    length: '1½ minutes',
+    audience: 'guardians',
+  },
+  {
+    file: 'parent-03-giving-consent',
+    title: 'Giving consent',
+    detail: 'Choosing who sees your child’s check-ins, injuries and stats, and changing your mind.',
+    length: '1½ minutes',
+    audience: 'guardians',
+  },
+  {
+    file: 'parent-04-absences-and-attendance',
+    title: 'Absences and attendance',
+    detail: 'Telling the coaches your child will be away, and seeing their sessions.',
+    length: '1½ minutes',
+    audience: 'guardians',
+    features: ['attendance'],
+  },
+  {
+    file: 'parent-05-messages',
+    title: 'Messages',
+    detail: 'Your copies of your child’s messages and group posts, and answering a question for them.',
+    length: '1½ minutes',
+    audience: 'guardians',
+    features: ['messages'],
+  },
+  {
+    file: 'parent-06-the-calendar',
+    title: 'The calendar',
+    detail: 'Your child’s training, games and club events, and a session’s page.',
+    length: '1½ minutes',
+    audience: 'guardians',
+    features: ['calendar'],
+  },
+  {
+    file: 'parent-07-check-ins-and-training-load',
+    title: 'Check-ins and training load',
+    detail: 'Your child’s daily check-ins and logged training, and what a training load card means.',
+    length: '1½ minutes',
+    audience: 'guardians',
+    features: ['checkIns'],
+  },
+  {
+    file: 'parent-08-medical-and-emergency-details',
+    title: 'Your child’s medical details',
+    detail: 'Keeping your child’s emergency contacts and medical details up to date, and who sees them.',
+    length: '1 minute',
+    audience: 'guardians',
+  },
+  {
+    file: 'parent-09-who-has-viewed-and-whats-changed',
+    title: 'Who has viewed, and What’s changed',
+    detail: 'Seeing who opened your child’s records, and what has changed around them.',
+    length: '1 minute',
+    audience: 'guardians',
+  },
+  {
+    file: 'parent-10-game-goals-plans-and-kpis',
+    title: 'Game goals, plans and KPIs',
+    detail: 'Following your child’s game goals, session plans and season KPIs.',
+    length: '1½ minutes',
+    audience: 'guardians',
+    features: ['goals'],
+  },
+  {
+    file: 'parent-11-a-child-who-wont-use-the-app',
+    title: 'A child who won’t use the app',
+    detail: 'Asking the club to add a child with no phone, and doing everything for them.',
+    length: '1½ minutes',
+    audience: 'guardians',
+  },
+  {
+    file: 'parent-12-raising-a-concern',
+    title: 'Raising a concern',
+    detail: 'Telling the club if something worries you about a child or an adult at the club.',
+    length: '1½ minutes',
+    audience: 'guardians',
   },
 ];
 

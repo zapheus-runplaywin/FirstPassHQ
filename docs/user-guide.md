@@ -790,11 +790,14 @@ goals, session plans, season KPIs, medical and emergency details, club awards, i
 and the code of conduct, and getting help. Captains, vice captains and club captains also get
 **Being a captain**. Managers get ten: their role, adding team events, taking attendance, absences
 and past sessions, messages and chat groups, surveys and polls, logging an injury, medical and
-emergency details, their season KPIs, and awards and live stats.
+emergency details, their season KPIs, and awards and live stats. Parents and guardians get
+twelve: getting started, the Family tab, giving consent, absences and attendance, messages, the
+calendar, check-ins and training load, their child's medical details, who has viewed and what's
+changed, game goals, plans and KPIs, a child who won't use the app, and raising a concern.
 
 - **Where**: under **Help** in the **Me** tab, the **Video tutorials** card opens the list. Where
   there are videos for more than one group, they're under **For everyone**, **For coaches**,
-  **For athletes**, **For captains** and **For managers**, and you see only the groups for the roles you hold and
+  **For athletes**, **For captains**, **For managers** and **For parents and guardians**, and you see only the groups for the roles you hold and
   for a title you hold: **For captains** is for a captain or vice captain of a team you play in,
   or a club captain.
 - **Watching one**: tap it. The video plays in your phone's browser as it downloads, so it needs
@@ -2112,6 +2115,10 @@ the app. Once a child is linked, the same screen opens from **Add another child*
 the tab.
 
 <img src="user-guide/guardian-children.png" width="210" alt="Your children: the children a parent is linked to, adding another with a link code, and a child who won't use the app">
+
+Each of the jobs in this section has a short video under **For parents and guardians** in
+**Video tutorials**, from getting started to raising a concern (see [Video
+tutorials](#video-tutorials)), once the club has them on.
 
 #### Your children in the Family tab
 
