@@ -25,7 +25,8 @@ export type VideoTitle = 'captain' | SafeguardingPost | 'head_physio';
  */
 export type VideoAudience = 'everyone' | 'coaches' | 'athletes' | 'captains' | 'managers' | 'guardians' | 'physios' | 'childSafetyOfficers'
   | 'complaintsManagers'
-  | 'committee';
+  | 'committee'
+  | 'admins';
 
 export const VIDEO_AUDIENCES: Record<
   VideoAudience,
@@ -41,6 +42,7 @@ export const VIDEO_AUDIENCES: Record<
   childSafetyOfficers: { title: 'For Child Safety Officers', titles: ['child_safety_officer'] },
   complaintsManagers: { title: 'For Complaints Managers', titles: ['complaints_manager'] },
   committee: { title: 'For the committee', roles: ['committee'] },
+  admins: { title: 'For admins', roles: ['admin'] },
 };
 
 export type VideoTutorial = {
@@ -771,6 +773,128 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     length: '1 minute',
     audience: 'committee',
     features: ['calendar'],
+  },
+  {
+    file: 'admin-01-your-role-as-admin',
+    title: 'Your role as admin',
+    detail: 'The Club tab’s five areas, what’s waiting, search, and what stays with others.',
+    length: '2 minutes',
+    audience: 'admins',
+  },
+  {
+    file: 'admin-02-setting-up-your-club',
+    title: 'Setting up your club',
+    detail: 'Set up your club, the club password and inviting members.',
+    length: '1½ minutes',
+    audience: 'admins',
+  },
+  {
+    file: 'admin-03-club-features-and-options',
+    title: 'Club features and options',
+    detail: 'Switching features on and off, pilot teams, and the club’s options.',
+    length: '1½ minutes',
+    audience: 'admins',
+  },
+  {
+    file: 'admin-04-approving-members',
+    title: 'Approving members',
+    detail: 'Checking a join request on one screen, then approving or turning it down.',
+    length: '2 minutes',
+    audience: 'admins',
+  },
+  {
+    file: 'admin-05-verifying-parents',
+    title: 'Verifying parents',
+    detail: 'Verifying a parent, linking them to their child, and a child who won’t use the app.',
+    length: '2 minutes',
+    audience: 'admins',
+  },
+  {
+    file: 'admin-06-working-with-children-checks',
+    title: 'Working With Children Checks',
+    detail: 'Checking a card in four steps, cards sent in, applications and exemptions.',
+    length: '2½ minutes',
+    audience: 'admins',
+  },
+  {
+    file: 'admin-07-stand-downs-and-notices',
+    title: 'Stand-downs and Screening Unit notices',
+    detail: 'Keeping someone away from children at once, and recording a notice.',
+    length: '1½ minutes',
+    audience: 'admins',
+  },
+  {
+    file: 'admin-08-a-members-page',
+    title: 'A member’s page',
+    detail: 'Changing roles, squads and titles, and removing someone who has left.',
+    length: '1½ minutes',
+    audience: 'admins',
+  },
+  {
+    file: 'admin-09-squads-teams-and-seasons',
+    title: 'Squads, teams and seasons',
+    detail: 'Naming teams, marking the squad phase complete, and starting a new season.',
+    length: '1½ minutes',
+    audience: 'admins',
+  },
+  {
+    file: 'admin-10-calendars-and-fixtures',
+    title: 'Calendars, fixtures and absence reasons',
+    detail: 'The club’s calendars and who sees them, PlayHQ fixtures, and absence reasons.',
+    length: '2 minutes',
+    audience: 'admins',
+  },
+  {
+    file: 'admin-11-messages-and-chat-groups',
+    title: 'Messages, captains and chat groups',
+    detail: 'Messaging the club or a role, club captains, and setting up chat groups.',
+    length: '1½ minutes',
+    audience: 'admins',
+    features: ['messages'],
+  },
+  {
+    file: 'admin-12-awards',
+    title: 'Awards',
+    detail: 'Setting up an award in six steps, and its standings and results.',
+    length: '1½ minutes',
+    audience: 'admins',
+    features: ['awards'],
+  },
+  {
+    file: 'admin-13-integrity-training-and-kpi-reviews',
+    title: 'Integrity training and KPI reviews',
+    detail: 'The courses members must complete, and when season KPIs are reviewed.',
+    length: '1½ minutes',
+    audience: 'admins',
+  },
+  {
+    file: 'admin-14-safeguarding-settings',
+    title: 'Safeguarding settings',
+    detail: 'Naming the safeguarding posts, acting in an empty one, concern times and escalation chains.',
+    length: '2 minutes',
+    audience: 'admins',
+  },
+  {
+    file: 'admin-15-answering-requests-to-read-messages',
+    title: 'Answering requests to read messages',
+    detail: 'Approving or refusing a safeguarding officer’s request, and the rules around it.',
+    length: '1½ minutes',
+    audience: 'admins',
+    features: ['messages'],
+  },
+  {
+    file: 'admin-16-reports-and-registers',
+    title: 'Reports and registers',
+    detail: 'Reading and saving the club’s reports, and the policy and conflict registers.',
+    length: '1½ minutes',
+    audience: 'admins',
+  },
+  {
+    file: 'admin-17-record-keeping',
+    title: 'Record keeping',
+    detail: 'How long the club keeps each kind of record, and removing old ones.',
+    length: '1½ minutes',
+    audience: 'admins',
   },
 ];
 

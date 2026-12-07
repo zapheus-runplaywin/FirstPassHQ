@@ -349,6 +349,25 @@ describe('the published videos', () => {
     expect(videoCount(videosFor(['committee'], { admin: false, on: true, features: {} }))).toBe(2);
   });
 
+  it('has the 17 admins’ videos in order, for admins only (Matt, 7 December 2026)', () => {
+    const admins = VIDEO_TUTORIALS.filter((video) => video.file.startsWith('admin-'));
+    expect(admins).toHaveLength(17);
+    expect(admins.map((video) => video.file.slice(0, 9))).toEqual(
+      Array.from({ length: 17 }, (_, i) => `admin-${String(i + 1).padStart(2, '0')}-`),
+    );
+    expect(admins.every((video) => video.audience === 'admins')).toBe(true);
+    expect(videosFor(['admin'], { admin: true, on: false }).map((group) => group.title)).toContain('For admins');
+    // Nobody else, whatever they hold, even with the switch on.
+    for (const role of ['coach', 'athlete', 'manager', 'guardian', 'physio', 'committee', 'guest'] as AppRole[]) {
+      const titles = videosFor([role], {
+        admin: false,
+        on: true,
+        titles: ['child_safety_officer', 'complaints_manager', 'wwc_registration_officer', 'captain', 'head_physio'],
+      }).map((group) => group.title);
+      expect(titles).not.toContain('For admins');
+    }
+  });
+
   it('offers a video only while the club has its features on, admins included (Matt, 7 December 2026)', () => {
     const titles = (features: Record<string, boolean>, admin = false) =>
       videosFor(['coach'], { admin, on: true, features })

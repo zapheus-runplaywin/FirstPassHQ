@@ -805,13 +805,18 @@ clocks and escalation, reading messages for a concern, following up a block, and
 The committee gets ten: their role, messages to the club, surveys, check-in averages, accepting
 clearances, checking training certificates, attendance, Season KPIs for coaches and managers,
 reports and registers, and the committee calendar.
+Admins get seventeen: their role, setting up the club, club features and options, approving
+members, verifying parents and guardians, Working With Children Checks, stand-downs and Screening
+Unit notices, a member's page, squads, teams and seasons, calendars and fixtures, messages and chat
+groups, awards, integrity training and KPI reviews, safeguarding settings, answering requests to
+read messages, reports and registers, and record keeping.
 
 - **Where**: at the top of **Help** in the **Me** tab, the **Video tutorials** card opens the list. Where
   there are videos for more than one group, they're under **For everyone**, **For coaches**,
-  **For athletes**, **For captains**, **For managers**, **For parents and guardians**, **For physios**, **For Child Safety Officers**, **For Complaints Managers** and **For the committee**, and you see only the groups for the roles you hold and
+  **For athletes**, **For captains**, **For managers**, **For parents and guardians**, **For physios**, **For Child Safety Officers**, **For Complaints Managers**, **For the committee** and **For admins**, and you see only the groups for the roles you hold and
   for a title you hold: **For captains** is for a captain or vice captain of a team you play in,
   or a club captain, and **For Child Safety Officers** and **For Complaints Managers** are for whoever
-  holds the post, or an admin acting in it.
+  holds the post, or an admin acting in it. **For admins** is for admins only.
 - **Watching one**: tap it. The video plays in your phone's browser as it downloads, so it needs
   the internet; on mobile data, Wi-Fi is kinder to your plan. The words are on screen, so you can
   watch with the sound off.
@@ -4172,6 +4177,10 @@ is missing or expired, otherwise amber (**Expiring**, **Validate** or **Register
 check is left out of it, and of the cards sent in and check applications to confirm: only another
 admin can sort those out, so they're on the other admins' lists, and you get **Add your Working
 With Children Check** instead (see [Sending in your own check](#sending-in-your-own-check)).
+
+Each of the jobs below has a short video under **For admins** in **Video tutorials**, from setting
+up the club to record keeping (see [Video tutorials](#video-tutorials)). Admins always see them,
+even before the club turns them on.
 
 Tapping a to-do about members takes you to the job, not the whole member list. When it's about one
 person, such as one join request or one athlete with no date of birth, their page opens straight
