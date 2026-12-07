@@ -163,8 +163,10 @@ select pg_temp.as_member('11');
 select pg_temp.fails('a member who isn''t an admin can''t choose them',
   $s$ select public.admin_set_wwc_officers(array[pg_temp.id('01')]) $s$);
 select pg_temp.as_member('01');
-select pg_temp.fails('each must be an admin or committee member',
+select pg_temp.works('any member with a current check, not only an admin or committee member (Matt, 7 December 2026)',
   $s$ select public.admin_set_wwc_officers(array[pg_temp.id('01'), pg_temp.id('11')]) $s$);
+select pg_temp.ok('the member who isn''t an admin or committee member holds it',
+  (select count(*) = 1 from public.safeguarding_post_holders where post = 'wwc_officer' and profile_id = pg_temp.id('11')), true);
 select pg_temp.fails('with a current check',
   $s$ select public.admin_set_wwc_officers(array[pg_temp.id('01'), pg_temp.id('21')]) $s$);
 reset role;

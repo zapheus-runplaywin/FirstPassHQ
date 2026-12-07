@@ -4032,8 +4032,7 @@ Children Check**, which for a guest reads "Guests don't need a check. Record one
 be a Child Safety Officer or Complaints Manager". Once a card is accepted or recorded, the guest is
 offered in [Safeguarding contacts](#safeguarding-contacts). Named, they see the concerns register,
 their post's title and any calendar shared with their post, and lose them if the check lapses, as
-anyone in the post does. A guest can't be the WWC Registration Officer, who must be an admin or
-committee member.
+anyone in the post does. A guest with a check can be the WWC Registration Officer too.
 
 **A guest as an independent selector.** If the club uses [selection
 assessments](#selection-assessments), an admin can put a guest with a current check on a selection
@@ -6182,8 +6181,8 @@ about you is still never shown to you, acting or not.
 <img src="user-guide/today-titles-acting.png" width="210" alt="An admin's Today with Child Safety Officer (acting), Complaints Manager (acting) and WWC Registration Officer (acting) under Admin">
 <img src="user-guide/contacts-acting.png" width="210" alt="Raise a concern listing the admin as Child Safety Officer (acting) and Complaints Manager (acting)">
 
-The **WWC Registration Officer** is an admin or committee member with a current check (or an
-exemption that applies) who keeps
+The **WWC Registration Officer** can be any approved adult member with a current check (or an
+exemption that applies), like the other two posts, and keeps
 the club's Working With Children Check records, registers members' cards with the club through
 the Screening Unit and receives its notices. They're named on the Working With Children Checks report
 (every one, if there are several), and your to-do list asks you to choose one until you do.
