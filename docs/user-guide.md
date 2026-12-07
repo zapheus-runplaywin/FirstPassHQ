@@ -818,8 +818,8 @@ read messages, reports and registers, and record keeping.
   or a club captain, and **For Child Safety Officers** and **For Complaints Managers** are for whoever
   holds the post, or an admin acting in it. **For admins** is for admins only.
 - **Watching one**: tap it. The video plays here in the app as it downloads, so it needs the
-  internet; on mobile data, Wi-Fi is kinder to your plan. The words are on screen, so you can watch
-  with the sound off. Use the player's own controls to pause, skip or go full screen.
+  internet; on mobile data, Wi-Fi is kinder to your plan. A voice reads out each video, and the
+  words are on screen too, so you can listen or watch with the sound off. Use the player's own controls to pause, skip or go full screen.
 - **One after another**: each group is a playlist. **Play all, from video 1** starts at the
   beginning. Under the video it says where you are, such as **Video 3 of 16**, with **Previous**,
   **Next** and what's **Up next**. When a video ends, the next one starts by itself. **In this

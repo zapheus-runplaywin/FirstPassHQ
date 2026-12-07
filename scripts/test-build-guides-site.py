@@ -23,7 +23,8 @@ guides" workflow. This checks:
 - the video tutorials in docs/videos/ are published beside the guides,
   each the same bytes, and match the app's list (src/lib/videos.ts) both
   ways; a video that isn't an MP4, would only play once fully downloaded,
-  is too big or is badly named is refused.
+  is too big or is badly named is refused; every video speaks its
+  captions (a voiceover, not a silent sound track).
 
 Run by the "Tests" workflow."""
 
@@ -80,6 +81,21 @@ def fake_mp4(path: Path, boxes=('ftyp', 'moov', 'mdat')) -> Path:
     """A tiny MP4 look-alike: just the top-level boxes, in the order given."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(b''.join(struct.pack('>I4s', 16, kind.encode()) + b'\0' * 8 for kind in boxes))
+    return path
+
+
+def box(kind: str, body: bytes) -> bytes:
+    return struct.pack('>I4s', 8 + len(body), kind.encode()) + body
+
+
+def mp4_with_sound(path: Path, frame_sizes: list[int]) -> Path:
+    """A tiny MP4 look-alike whose moov holds one sound track with these audio frame sizes."""
+    hdlr = box('hdlr', b'\0' * 8 + b'soun' + b'\0' * 12)
+    stsz = box('stsz', b'\0' * 4 + struct.pack('>II', 0, len(frame_sizes))
+               + b''.join(struct.pack('>I', n) for n in frame_sizes))
+    trak = box('trak', box('mdia', hdlr + box('minf', box('stbl', stsz))))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(box('ftyp', b'isom' + b'\0' * 4) + box('moov', trak) + box('mdat', b'\0' * 8))
     return path
 
 
@@ -140,6 +156,15 @@ with tempfile.TemporaryDirectory() as tmp:
     check('every real video plays as it downloads (its index ahead of its pictures)',
           all(site.mp4_boxes(ROOT / 'docs' / 'videos' / name).index('moov')
               < site.mp4_boxes(ROOT / 'docs' / 'videos' / name).index('mdat') for name in real_videos))
+    # Every video speaks its captions (Matt, 7 December 2026): its sound track is a voiceover,
+    # not the silent track the first videos had, which spends about 6 bytes an audio frame.
+    check('every real video has a spoken voiceover, not a silent sound track (Matt, 7 December 2026)',
+          all(site.mp4_sound_bytes(ROOT / 'docs' / 'videos' / name) > 50 for name in real_videos))
+    check('reads a silent sound track as silent, and a spoken one as spoken',
+          site.mp4_sound_bytes(mp4_with_sound(tmp / 'sound' / 'silent.mp4', [6] * 40)) == 6
+          and site.mp4_sound_bytes(mp4_with_sound(tmp / 'sound' / 'spoken.mp4', [180, 220] * 20)) == 200)
+    check('a video with no sound track has no voiceover',
+          site.mp4_sound_bytes(fake_mp4(tmp / 'sound' / 'none.mp4')) == 0)
     good = tmp / 'videos-good'
     fake_mp4(good / 'how-to-do-it.mp4')
     check('a whole sample video is accepted', [v.name for v in site.find_videos(good)] == ['how-to-do-it.mp4'])

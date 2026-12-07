@@ -201,6 +201,71 @@ def mp4_boxes(path: Path) -> list[str]:
     return boxes
 
 
+def _child_boxes(data: bytes) -> dict[str, list[bytes]]:
+    """An MP4 box's children, by name, each without its 8-byte header."""
+    children: dict[str, list[bytes]] = {}
+    position = 0
+    while position + 8 <= len(data):
+        size, kind = struct.unpack('>I4s', data[position:position + 8])
+        head = 8
+        if size == 1:
+            size = struct.unpack('>Q', data[position + 8:position + 16])[0]
+            head = 16
+        elif size == 0:
+            size = len(data) - position
+        if size < head:
+            break
+        children.setdefault(kind.decode('latin-1'), []).append(data[position + head:position + size])
+        position += size
+    return children
+
+
+def mp4_sound_bytes(path: Path) -> float:
+    """How many bytes the video's sound track spends on each audio frame, on average: 0 with no
+    sound track. A voiceover is well over 100; the silent track the first videos had is under 15,
+    because silence compresses to almost nothing."""
+    moov = None
+    size_left = path.stat().st_size
+    with path.open('rb') as handle:
+        position = 0
+        while position + 8 <= size_left:
+            handle.seek(position)
+            size, kind = struct.unpack('>I4s', handle.read(8))
+            head = 8
+            if size == 1:
+                size = struct.unpack('>Q', handle.read(8))[0]
+                head = 16
+            elif size == 0:
+                size = size_left - position
+            if size < head:
+                break
+            if kind == b'moov':
+                handle.seek(position + head)
+                moov = handle.read(size - head)
+                break
+            position += size
+    if moov is None:
+        return 0
+    for trak in _child_boxes(moov).get('trak', []):
+        mdia = _child_boxes(trak).get('mdia', [b''])[0]
+        parts = _child_boxes(mdia)
+        hdlr = parts.get('hdlr', [b''])[0]
+        if hdlr[8:12] != b'soun':
+            continue
+        stbl = _child_boxes(_child_boxes(parts.get('minf', [b''])[0]).get('stbl', [b''])[0])
+        stsz = stbl.get('stsz', [b''])[0]
+        if len(stsz) < 12:
+            return 0
+        same, count = struct.unpack('>II', stsz[4:12])
+        if count == 0:
+            return 0
+        if same:
+            return float(same)
+        sizes = struct.unpack(f'>{count}I', stsz[12:12 + 4 * count])
+        return sum(sizes) / count
+    return 0
+
+
 def find_videos(videos: Path) -> list[Path]:
     """The video tutorials to publish: every MP4 in docs/videos."""
     if not videos.is_dir():
