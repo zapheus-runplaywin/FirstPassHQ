@@ -115,6 +115,26 @@ describe('the published videos', () => {
     ]);
   });
 
+  it('offers a video only while the club has its features on, admins included (Matt, 7 December 2026)', () => {
+    const titles = (features: Record<string, boolean>, admin = false) =>
+      videosFor(['coach'], { admin, on: true, features })
+        .flatMap((group) => group.videos)
+        .map((video) => video.title);
+    const allOn = Object.fromEntries(
+      VIDEO_TUTORIALS.flatMap((video) => video.features ?? []).map((key) => [key, true]),
+    );
+    expect(titles(allOn)).toHaveLength(17);
+    const noKpis = titles({ ...allOn, kpis: false });
+    expect(noKpis).not.toContain('Season KPIs');
+    expect(noKpis).toHaveLength(16);
+    expect(titles({ ...allOn, kpis: false }, true)).not.toContain('Season KPIs');
+    // Needs both: chat groups is off, messages on.
+    expect(titles({ ...allOn, chatGroups: false })).not.toContain('Chat groups');
+    expect(titles({ ...allOn, chatGroups: false })).toContain('Messages');
+    // A video about no feature always shows.
+    expect(titles({})).toEqual(['Your team after selections', 'Choosing captains', 'Match awards and live stats', 'Medical and emergency details']);
+  });
+
   it('only ever links to the published videos, over https', () => {
     for (const video of VIDEO_TUTORIALS) {
       expect(videoUrl(video)).toBe(

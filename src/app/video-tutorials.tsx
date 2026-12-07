@@ -7,7 +7,7 @@ import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
-import { useFeature } from '@/lib/club';
+import { useClub, useFeature } from '@/lib/club';
 import { rolesOf } from '@/lib/roles';
 import { videosFor, videoUrl } from '@/lib/videos';
 
@@ -16,12 +16,14 @@ import { videosFor, videoUrl } from '@/lib/videos';
  * through one process, grouped by who they're for (everyone, coaches). Each
  * card opens the video in the phone's browser, which plays it as it
  * downloads. Admins always see every video; members see the ones for their
- * roles once an admin turns on Video tutorials in Club features (DOC-10).
+ * roles once an admin turns on Video tutorials in Club features, and only
+ * videos about features the club has on (DOC-10).
  */
 export default function VideoTutorialsScreen() {
   const { profile, isAdmin } = useAuth();
   const on = useFeature('videoTutorials');
-  const groups = profile ? videosFor(rolesOf(profile), { admin: isAdmin, on }) : [];
+  const { features } = useClub();
+  const groups = profile ? videosFor(rolesOf(profile), { admin: isAdmin, on, features }) : [];
 
   return (
     <Screen>

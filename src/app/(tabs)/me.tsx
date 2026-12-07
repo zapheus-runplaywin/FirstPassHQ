@@ -16,7 +16,7 @@ import { BrandFonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { isMinor } from '@/lib/age';
 import { useAuth } from '@/lib/auth';
-import { useFeature } from '@/lib/club';
+import { useClub, useFeature } from '@/lib/club';
 import { useClubChoice } from '@/lib/club-choice';
 import { guideLinks, type GuideLink } from '@/lib/guides';
 import { useHome } from '@/lib/home';
@@ -42,7 +42,10 @@ export default function MeScreen() {
   const adult = !!profile && !isMinor(profile.date_of_birth, profile.under_17);
   // Admins always see the videos; members once an admin turns them on.
   const videosOn = useFeature('videoTutorials');
-  const videos = profile ? videosFor(rolesOf(profile), { admin: isAdmin, on: videosOn }) : [];
+  const { features } = useClub();
+  const videos = profile
+    ? videosFor(rolesOf(profile), { admin: isAdmin, on: videosOn, features })
+    : [];
   const cards = home.cards('me');
   const tiles = cards.filter((card) => !SECTION_CARDS.includes(card));
   const sections = cards.filter((card) => SECTION_CARDS.includes(card));

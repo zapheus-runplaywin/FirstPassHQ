@@ -796,6 +796,8 @@ season KPIs.
   and list say **Only admins see these** until it's turned on. Everyone else has them once an admin
   turns on **Video tutorials** in **Club features** (see [Club features](#club-features)). It
   starts off.
+- **Only for what the club uses**: a video about a feature shows only while the club has that
+  feature turned on, for admins too. With **Season KPIs** off, say, there's no Season KPIs video.
 - **Always the latest**: when a video is remade, the same card plays the new one.
 
 Like the guides, the videos are on the web for anyone, and opening one tells nobody at the club.

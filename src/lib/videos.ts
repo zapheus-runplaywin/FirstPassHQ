@@ -1,3 +1,4 @@
+import type { FeatureKey } from '@/lib/club';
 import type { AppRole } from '@/lib/types';
 
 /**
@@ -30,6 +31,12 @@ export type VideoTutorial = {
   /** How long it runs, as the card says it, such as "6½ minutes". */
   length: string;
   audience: VideoAudience;
+  /**
+   * The club features the video shows. It's offered only while every one of
+   * them is on, to admins too (Matt, 7 December 2026: "Only show these videos
+   * where the club has turned on the feature").
+   */
+  features?: FeatureKey[];
 };
 
 /**
@@ -46,6 +53,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
       'How an injury is reported, confirmed by the physio, followed by the coach and cleared to play.',
     length: '6½ minutes',
     audience: 'everyone',
+    features: ['injuries'],
   },
   {
     file: 'coach-01-your-team-after-selections',
@@ -60,6 +68,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     detail: 'Adding training and games to the calendar, repeating them every week, and changing or cancelling them.',
     length: '2½ minutes',
     audience: 'coaches',
+    features: ['calendar', 'teamEvents'],
   },
   {
     file: 'coach-03-taking-attendance',
@@ -67,6 +76,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     detail: 'Marking who came, with reported absences and injured athletes already shown.',
     length: '2 minutes',
     audience: 'coaches',
+    features: ['attendance'],
   },
   {
     file: 'coach-04-absences-and-attendance-records',
@@ -74,6 +84,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     detail: 'Reviewing new or changed absences, seeing who is away soon, and each athlete’s attendance.',
     length: '1½ minutes',
     audience: 'coaches',
+    features: ['attendance'],
   },
   {
     file: 'coach-05-session-plans',
@@ -81,6 +92,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     detail: 'Writing a plan for a session, adding a photo of the whiteboard, and sharing it.',
     length: '2 minutes',
     audience: 'coaches',
+    features: ['sessionPlans'],
   },
   {
     file: 'coach-06-check-ins',
@@ -88,6 +100,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     detail: 'Seeing who needs a chat after their daily check-in, and how the team is tracking.',
     length: '1½ minutes',
     audience: 'coaches',
+    features: ['checkIns'],
   },
   {
     file: 'coach-07-training-load',
@@ -95,6 +108,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     detail: 'What a training load flag means, why it shows, and closing it once you’ve talked.',
     length: '2 minutes',
     audience: 'coaches',
+    features: ['checkIns', 'trainingLoad'],
   },
   {
     file: 'coach-08-messages',
@@ -102,6 +116,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     detail: 'Sending a message to your team, seeing who has read it, and asking a quick question.',
     length: '2 minutes',
     audience: 'coaches',
+    features: ['messages'],
   },
   {
     file: 'coach-09-chat-groups',
@@ -109,6 +124,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     detail: 'Your team’s chat groups, hiding a post, and the rules for members under 18.',
     length: '2 minutes',
     audience: 'coaches',
+    features: ['messages', 'chatGroups'],
   },
   {
     file: 'coach-10-surveys-and-polls',
@@ -116,6 +132,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     detail: 'Sending your team a survey or quick poll, and reading the results.',
     length: '1½ minutes',
     audience: 'coaches',
+    features: ['surveys'],
   },
   {
     file: 'coach-11-choosing-captains',
@@ -130,6 +147,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     detail: 'Setting goals with each athlete and the whole team, and reviewing them after the game.',
     length: '1½ minutes',
     audience: 'coaches',
+    features: ['goals'],
   },
   {
     file: 'coach-13-match-awards-and-live-stats',
@@ -144,6 +162,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     detail: 'Your team’s injuries, logging one at training, and endorsing or sending back a clearance.',
     length: '2 minutes',
     audience: 'coaches',
+    features: ['injuries'],
   },
   {
     file: 'coach-15-medical-and-emergency-details',
@@ -158,6 +177,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     detail: 'Setting KPIs for athletes and, as head coach, development plans for your assistant coaches.',
     length: '2 minutes',
     audience: 'coaches',
+    features: ['kpis'],
   },
 ];
 
@@ -172,14 +192,21 @@ export type VideoGroup = { audience: VideoAudience; title: string; videos: Video
  * The videos a member is offered, grouped by who they're for. Admins always
  * see every one, so they can watch them before the club does. Anyone else
  * sees them only once an admin turns on Video tutorials in Club features, and
- * then only the groups for a role they hold. Empty groups are left out.
+ * then only the groups for a role they hold, and only the videos whose
+ * features the club has on. Empty groups are left out.
  */
 export function videosFor(
   roles: AppRole[],
-  { admin, on }: { admin: boolean; on: boolean },
+  {
+    admin,
+    on,
+    features,
+  }: { admin: boolean; on: boolean; features?: Partial<Record<FeatureKey, boolean>> },
   videos: VideoTutorial[] = VIDEO_TUTORIALS,
 ): VideoGroup[] {
   if (!admin && !on) return [];
+  // A video about a feature the club has off isn't offered, to anyone.
+  if (features) videos = videos.filter((video) => (video.features ?? []).every((key) => features[key]));
   return (Object.keys(VIDEO_AUDIENCES) as VideoAudience[])
     .filter((audience) => {
       const who = VIDEO_AUDIENCES[audience];

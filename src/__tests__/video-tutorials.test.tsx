@@ -70,9 +70,30 @@ async function settle() {
   }
 }
 
-async function open(who: PersonaName, url: string, videoTutorials: boolean) {
+// Every feature a video is about, on, so all of them show unless a test turns one off.
+const ALL_ON = {
+  calendar: true,
+  teamEvents: true,
+  attendance: true,
+  sessionPlans: true,
+  checkIns: true,
+  trainingLoad: true,
+  messages: true,
+  chatGroups: true,
+  surveys: true,
+  goals: true,
+  injuries: true,
+  kpis: true,
+};
+
+async function open(
+  who: PersonaName,
+  url: string,
+  videoTutorials: boolean,
+  features: Partial<Record<string, boolean>> = {},
+) {
   jest.useFakeTimers({ now: TODAY });
-  setClubFeatures({ videoTutorials });
+  setClubFeatures({ ...ALL_ON, ...features, videoTutorials });
   signInAs(personas[who]);
   await renderRouter({ appDir: 'src/app', overrides }, { initialUrl: url });
   await settle();
@@ -158,6 +179,21 @@ describe.each<PersonaName>(['admin', 'adminGuardian'])('%s', (who) => {
     expect(screen.getByText(INJURY_VIDEO)).toBeTruthy();
     expect(screen.getByText(COACH_VIDEO)).toBeTruthy();
     expect(screen.queryByText(/^Only admins see these/)).toBeNull();
+  });
+});
+
+describe.each<PersonaName>(['coach', 'admin'])('%s, with a feature off', (who) => {
+  it('isn’t offered the video about a feature the club has off, and is once it’s on', async () => {
+    await open(who, '/video-tutorials', true, { kpis: false, injuries: false });
+    expect(screen.queryByText('Season KPIs')).toBeNull();
+    expect(screen.queryByText(INJURY_VIDEO)).toBeNull();
+    expect(screen.queryByText('Injuries')).toBeNull();
+    expect(screen.getByText(COACH_VIDEO)).toBeTruthy();
+    await open(who, '/me', true, { kpis: false, injuries: false });
+    expect(screen.getByText('14 short videos that walk through how things are done, step by step.')).toBeTruthy();
+    await open(who, '/video-tutorials', true, { kpis: true, injuries: true });
+    expect(screen.getByText('Season KPIs')).toBeTruthy();
+    expect(screen.getByText(INJURY_VIDEO)).toBeTruthy();
   });
 });
 
