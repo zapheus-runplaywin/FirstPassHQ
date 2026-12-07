@@ -188,10 +188,12 @@ describe('the published videos', () => {
       ]);
     expect(count(['athlete'])).toEqual([
       ['For everyone', 1],
+      ['For athletes and parents', 1],
       ['For athletes', 15],
     ]);
     expect(count(['athlete'], ['captain'])).toEqual([
       ['For everyone', 1],
+      ['For athletes and parents', 1],
       ['For athletes', 15],
       ['For captains', 1],
     ]);
@@ -235,6 +237,7 @@ describe('the published videos', () => {
       videosFor(roles, { admin: false, on: true }).map((group) => [group.title, group.videos.length]);
     expect(count(['guardian'])).toEqual([
       ['For everyone', 1],
+      ['For athletes and parents', 1],
       ['For parents and guardians', 12],
     ]);
     for (const role of ['coach', 'athlete', 'manager', 'physio', 'committee', 'guest'] as AppRole[]) {
@@ -242,9 +245,27 @@ describe('the published videos', () => {
     }
     expect(count(['coach', 'guardian']).map(([title]) => title)).toEqual([
       'For everyone',
+      'For athletes and parents',
       'For coaches',
       'For parents and guardians',
     ]);
+  });
+
+  it('gives the short injury video to athletes and parents only (Matt, 7 December 2026)', () => {
+    const short = VIDEO_TUTORIALS.filter((video) => video.audience === 'athletesAndParents');
+    expect(short.map((video) => video.file)).toEqual(['injury-short-athletes-parents']);
+    expect(short[0].features).toEqual(['injuries']);
+    const titles = (roles: AppRole[]) =>
+      videosFor(roles, { admin: false, on: true }).map((group) => group.title);
+    expect(titles(['athlete'])).toContain('For athletes and parents');
+    expect(titles(['guardian'])).toContain('For athletes and parents');
+    for (const role of ['coach', 'manager', 'physio', 'committee', 'guest'] as AppRole[]) {
+      expect(titles([role])).not.toContain('For athletes and parents');
+    }
+    // With Injuries off it goes, like the full injury video.
+    expect(
+      videosFor(['athlete'], { admin: false, on: true, features: {} }).map((group) => group.title),
+    ).not.toContain('For athletes and parents');
   });
 
   it('has the 10 physios’ videos in order, for physios only (Matt, 7 December 2026)', () => {

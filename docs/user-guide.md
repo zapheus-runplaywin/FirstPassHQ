@@ -779,7 +779,8 @@ nothing about you with it, and records nothing.
 
 Short videos that each walk through one job from start to finish, with made-up people, such as
 **Reporting an injury, through to clearance**: how an athlete or parent reports an injury, the
-physio confirms it, the coach follows it and the athlete is cleared to play. Coaches also get
+physio confirms it, the coach follows it and the athlete is cleared to play. Athletes and parents
+also get **Injured? How it works**, a two-minute version just for them. Coaches also get
 sixteen, one for each job in running a named team once the squad phase is complete: their team
 after selections, adding team events, taking attendance, absences and attendance records, session
 plans, athletes' check-ins, training load, messages, chat groups, surveys and polls, choosing
@@ -816,7 +817,7 @@ groups, awards, integrity training and KPI reviews, safeguarding settings, answe
 read messages, reports and registers, and record keeping.
 
 - **Where**: at the top of **Help** in the **Me** tab, the **Video tutorials** card opens the list. Where
-  there are videos for more than one group, they're under **For everyone**, **For coaches**,
+  there are videos for more than one group, they're under **For everyone**, **For athletes and parents**, **For coaches**,
   **For athletes**, **For captains**, **For managers**, **For parents and guardians**, **For physios**, **For the Head Physio**, **For Child Safety Officers**, **For Complaints Managers**, **For WWC Registration Officers**, **For the committee** and **For admins**, and you see only the groups for the roles you hold and
   for a title you hold: **For captains** is for a captain or vice captain of a team you play in,
   or a club captain, **For the Head Physio** is for a physio an admin has made Head Physio, and

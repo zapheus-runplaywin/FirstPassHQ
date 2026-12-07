@@ -23,7 +23,7 @@ export type VideoTitle = 'captain' | SafeguardingPost | 'head_physio';
  * neither given is everyone. Admins see every audience (Matt, 7 December 2026:
  * "Each user should just see the videos relevant to their role(s)/title(s)").
  */
-export type VideoAudience = 'everyone' | 'coaches' | 'athletes' | 'captains' | 'managers' | 'guardians' | 'physios' | 'headPhysios' | 'childSafetyOfficers'
+export type VideoAudience = 'everyone' | 'athletesAndParents' | 'coaches' | 'athletes' | 'captains' | 'managers' | 'guardians' | 'physios' | 'headPhysios' | 'childSafetyOfficers'
   | 'complaintsManagers'
   | 'wwcOfficers'
   | 'committee'
@@ -34,6 +34,7 @@ export const VIDEO_AUDIENCES: Record<
   { title: string; roles?: AppRole[]; titles?: VideoTitle[] }
 > = {
   everyone: { title: 'For everyone' },
+  athletesAndParents: { title: 'For athletes and parents', roles: ['athlete', 'guardian'] },
   coaches: { title: 'For coaches', roles: ['coach'] },
   athletes: { title: 'For athletes', roles: ['athlete'] },
   captains: { title: 'For captains', titles: ['captain'] },
@@ -80,6 +81,14 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
       'How an injury is reported, confirmed by the physio, followed by the coach and cleared to play.',
     length: '6½ minutes',
     audience: 'everyone',
+    features: ['injuries'],
+  },
+  {
+    file: 'injury-short-athletes-parents',
+    title: 'Injured? How it works',
+    detail: 'The short version for athletes and parents: reporting it, consent, while injured and getting cleared.',
+    length: '2 minutes',
+    audience: 'athletesAndParents',
     features: ['injuries'],
   },
   {

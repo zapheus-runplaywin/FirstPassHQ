@@ -74,11 +74,11 @@ const ATHLETE_VIDEO_URL =
 const CAPTAIN_VIDEO = 'Being a captain';
 const count = (n: number) =>
   n === 1 ? ONE : `${n} short videos that walk through how things are done, step by step.`;
-// Admins see all 117: one for everyone, 16 for coaches, 15 for athletes, one for
+// Admins see all 118: one for everyone, one for athletes and parents, 16 for coaches, 15 for athletes, one for
 // captains, 10 for managers, 12 for parents and guardians, 10 for physios, 3 for
 // the Head Physio, 10 for Child Safety Officers, 7 for Complaints Managers, 5 for
 // WWC Registration Officers, 10 for the committee and 17 for admins.
-const ALL = count(117);
+const ALL = count(118);
 const ADMIN_VIDEO = 'Your role as admin';
 // Coaches see the 16 coaches' videos beside the one for everyone; nobody else does.
 const COACHES: PersonaName[] = ['coach', 'coachGuardian'];
@@ -186,6 +186,7 @@ describe.each(MEMBERS)('%s', (who) => {
     const committee = who === 'committee';
     const n =
       1 +
+      (athlete || parent ? 1 : 0) +
       (coach ? 16 : 0) +
       (athlete ? 15 : 0) +
       (manager ? 10 : 0) +
@@ -340,7 +341,7 @@ describe.each<PersonaName>(['admin', 'adminGuardian'])('%s', (who) => {
 describe.each<PersonaName>(['captain', 'clubCaptain'])('%s', (who) => {
   it('gets the captains’ video as well as the athletes’ ones', async () => {
     await open(who, '/me', true);
-    expect(screen.getByText(count(17))).toBeTruthy();
+    expect(screen.getByText(count(18))).toBeTruthy();
     await open(who, '/video-tutorials', true);
     expect(screen.getByText('For captains')).toBeTruthy();
     expect(screen.getByText('For athletes')).toBeTruthy();
