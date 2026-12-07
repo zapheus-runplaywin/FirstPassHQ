@@ -733,22 +733,22 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
   {
     file: 'wwc-officer-01-your-role-as-wwc-registration-officer',
     title: 'Your role as WWC Registration Officer',
-    detail: 'Who can hold the post, your title on Today, and what admins and committee members each do.',
+    detail: 'Any adult member with a check can hold it: your title and checks card on Today, and what you do.',
     length: '2 minutes',
     audience: 'wwcOfficers',
   },
   {
     file: 'wwc-officer-02-the-checks-report',
     title: 'The Working With Children Checks report',
-    detail: 'Totals, Needs attention, exemptions, applications, notices and stand-downs, and the PDF.',
+    detail: 'Opening it from Today, totals, Needs attention, exemptions, notices and stand-downs, and the PDF.',
     length: '2 minutes',
     audience: 'wwcOfficers',
   },
   {
     file: 'wwc-officer-03-checking-and-registering-a-card',
     title: 'Checking and registering a card',
-    detail: 'An admin’s four steps: the card, checking it, registering with the Screening Unit, confirming.',
-    length: '2½ minutes',
+    detail: 'Tap a person, then four steps: the card, checking it, registering with the Screening Unit, confirming.',
+    length: '2 minutes',
     audience: 'wwcOfficers',
   },
   {

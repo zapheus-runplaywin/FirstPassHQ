@@ -46,7 +46,7 @@ describe('loadWwccData', () => {
         policy_acknowledgements: record(acks),
       },
       rpcHandlers: {
-        report_members: recordRpc(members),
+        checks_report_members: recordRpc(members),
         admin_volunteer_exemptions: recordRpc(exemptions),
         admin_wwcc_applications: recordRpc(applications),
         admin_wwc_officers: recordRpc(Array.isArray(officer) ? officer : officer ? [officer] : []),
@@ -67,9 +67,9 @@ describe('loadWwccData', () => {
       acknowledgements: acks,
       applications,
     });
-    // Members come from report_members, which leaves out contact details, so
+    // Members come from checks_report_members, which leaves out contact details and lets a WWC Registration Officer who isn't an admin read them too, so
     // checked committee members read the report too; profiles isn't read.
-    expect(methods(callsTo('report_members')[0])).toEqual([['range', 0, 999]]);
+    expect(methods(callsTo('checks_report_members')[0])).toEqual([['range', 0, 999]]);
     expect(callsTo('profiles')).toEqual([]);
     expect(methods(callsTo('team_members')[0])).toEqual([
       ['select', 'team_id, profile_id, team_role'],
@@ -102,7 +102,7 @@ describe('loadWwccData', () => {
     const page = (from: number, n: number) => Array.from({ length: n }, (_, i) => ({ id: `m${from + i}` }));
     signInAs(personas.admin, {}, {
       rpcHandlers: {
-        report_members: (_args, q) => {
+        checks_report_members: (_args, q) => {
           seen.push(q);
           const range = q.calls.find((c) => c.method === 'range')!.args as [number, number];
           return range[0] === 0 ? page(0, 1000) : page(1000, 5);
@@ -111,7 +111,7 @@ describe('loadWwccData', () => {
     });
     const { members: loaded } = await loadWwccData();
     expect(loaded).toHaveLength(1005);
-    expect(callsTo('report_members').map((q) => q.calls.find((c) => c.method === 'range')!.args)).toEqual([
+    expect(callsTo('checks_report_members').map((q) => q.calls.find((c) => c.method === 'range')!.args)).toEqual([
       [0, 999],
       [1000, 1999],
     ]);

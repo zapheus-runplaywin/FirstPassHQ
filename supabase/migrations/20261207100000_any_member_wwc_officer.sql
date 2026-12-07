@@ -251,9 +251,9 @@ as $$
     case when public.is_admin() then a.receipt_path end,
     a.receipt_name,
     a.recorded_at, a.recorded_by_name, a.declared_at, a.checked_at, a.checked_by_name,
-    (coalesce(a.checked_at, a.recorded_at) at time zone 'Australia/Perth')::date
+    (coalesce(a.checked_at, a.recorded_at) at time zone public.club_timezone())::date
       + public.wwcc_application_check_days(),
-    (coalesce(a.checked_at, a.recorded_at) at time zone 'Australia/Perth')::date
+    (coalesce(a.checked_at, a.recorded_at) at time zone public.club_timezone())::date
       + public.wwcc_application_lapse_days(),
     public.wwcc_application_status(a),
     a.ended_at, a.ended_reason, a.ended_by_name, a.end_note
@@ -335,7 +335,7 @@ begin
   end if;
   v_new_card := v_member.wwcc_number is distinct from v_number
     or v_member.wwcc_expires_on is distinct from p_wwcc_expires_on;
-  if v_new_card and p_wwcc_expires_on > (current_date + interval '3 years')::date then
+  if v_new_card and p_wwcc_expires_on > (public.club_today() + interval '3 years')::date then
     raise exception 'A Working With Children Check lasts three years. Check the expiry date on the card';
   end if;
   if not v_new_card then
@@ -383,7 +383,7 @@ begin
   if v_member.wwcc_number is null or v_member.wwcc_expires_on is null then
     raise exception 'Save their card number and expiry first';
   end if;
-  if v_member.wwcc_expires_on < current_date then
+  if v_member.wwcc_expires_on < public.club_today() then
     raise exception 'That card has expired';
   end if;
   if v_card_name is null then
@@ -468,7 +468,7 @@ begin
   if v_submission.status <> 'waiting' then
     raise exception 'That card isn''t waiting to be checked';
   end if;
-  if v_submission.expires_on < current_date then
+  if v_submission.expires_on < public.club_today() then
     raise exception 'That card has expired. Send it back and ask for the new one';
   end if;
   if v_card_name is null then

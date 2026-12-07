@@ -25,7 +25,7 @@ test('an admin changes a role on one tab, looks at another, and saves both from 
         return people;
       }
       if (req.table === 'team_members' && eq(req.params, 'profile_id') === coach.id) return coachPlace;
-      if (req.rpc === 'admin_save_member' || req.rpc === 'admin_set_member_details') return null;
+      if (req.rpc === 'admin_save_member' || req.rpc === 'admin_set_member_details' || req.rpc === 'set_wwcc_card') return null;
       if (req.rpc === 'admin_validate_wwcc') return null;
       if (req.rpc === 'admin_wwcc_submissions') return [];
       return undefined;
@@ -102,12 +102,11 @@ test('an admin changes a role on one tab, looks at another, and saves both from 
     p_extra_roles: ['guardian'],
     p_teams: [{ team_id: openSquad.id, team_role: 'coach', coach_title: 'head_coach', selection: null }],
   });
-  // The steps saved the renewed card; saving the page sends that card again, not the old one.
+  // The steps saved the renewed card (set_wwcc_card, which the WWC Registration
+  // Officer can use too, 7 December 2026); saving the page sends that card again, not the old one.
   const card = { p_profile_id: coach.id, p_wwcc_number: 'WWC0277341', p_wwcc_expires_on: '2029-05-30' };
-  expect(backend.rpcCalls('admin_set_member_details')).toEqual([
-    expect.objectContaining(card),
-    expect.objectContaining(card),
-  ]);
+  expect(backend.rpcCalls('set_wwcc_card')).toEqual([expect.objectContaining(card)]);
+  expect(backend.rpcCalls('admin_set_member_details')).toEqual([expect.objectContaining(card)]);
 });
 
 test('Overview says what needs attention, and a line opens the tab where it is sorted out', async ({ page }) => {
