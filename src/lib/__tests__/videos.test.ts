@@ -188,10 +188,12 @@ describe('the published videos', () => {
       ]);
     expect(count(['athlete'])).toEqual([
       ['For everyone', 1],
+      ['For athletes and parents', 1],
       ['For athletes', 15],
     ]);
     expect(count(['athlete'], ['captain'])).toEqual([
       ['For everyone', 1],
+      ['For athletes and parents', 1],
       ['For athletes', 15],
       ['For captains', 1],
     ]);
@@ -235,6 +237,7 @@ describe('the published videos', () => {
       videosFor(roles, { admin: false, on: true }).map((group) => [group.title, group.videos.length]);
     expect(count(['guardian'])).toEqual([
       ['For everyone', 1],
+      ['For athletes and parents', 1],
       ['For parents and guardians', 12],
     ]);
     for (const role of ['coach', 'athlete', 'manager', 'physio', 'committee', 'guest'] as AppRole[]) {
@@ -242,9 +245,27 @@ describe('the published videos', () => {
     }
     expect(count(['coach', 'guardian']).map(([title]) => title)).toEqual([
       'For everyone',
+      'For athletes and parents',
       'For coaches',
       'For parents and guardians',
     ]);
+  });
+
+  it('gives the short injury video to athletes and parents only (Matt, 7 December 2026)', () => {
+    const short = VIDEO_TUTORIALS.filter((video) => video.audience === 'athletesAndParents');
+    expect(short.map((video) => video.file)).toEqual(['injury-short-athletes-parents']);
+    expect(short[0].features).toEqual(['injuries']);
+    const titles = (roles: AppRole[]) =>
+      videosFor(roles, { admin: false, on: true }).map((group) => group.title);
+    expect(titles(['athlete'])).toContain('For athletes and parents');
+    expect(titles(['guardian'])).toContain('For athletes and parents');
+    for (const role of ['coach', 'manager', 'physio', 'committee', 'guest'] as AppRole[]) {
+      expect(titles([role])).not.toContain('For athletes and parents');
+    }
+    // With Injuries off it goes, like the full injury video.
+    expect(
+      videosFor(['athlete'], { admin: false, on: true, features: {} }).map((group) => group.title),
+    ).not.toContain('For athletes and parents');
   });
 
   it('has the 10 physios’ videos in order, for physios only (Matt, 7 December 2026)', () => {
@@ -267,6 +288,56 @@ describe('the published videos', () => {
     expect(
       videoCount(videosFor(['physio'], { admin: false, on: true, features: { checkIns: true, messages: true } })),
     ).toBe(5);
+  });
+
+  it('has the 3 Head Physio videos in order, for the Head Physio only (Matt, 7 December 2026)', () => {
+    const head = VIDEO_TUTORIALS.filter((video) => video.file.startsWith('headphysio-'));
+    expect(head).toHaveLength(3);
+    expect(head.map((video) => video.file.slice(0, 14))).toEqual(['headphysio-01-', 'headphysio-02-', 'headphysio-03-']);
+    expect(head.every((video) => video.audience === 'headPhysios')).toBe(true);
+    const groups = (titles: VideoTitle[]) =>
+      videosFor(['physio'], { admin: false, on: true, titles }).map((group) => [group.title, group.videos.length]);
+    // Listed straight after the physios' videos, which the Head Physio gets too.
+    expect(groups(['head_physio'])).toEqual([
+      ['For everyone', 1],
+      ['For physios', 10],
+      ['For the Head Physio', 3],
+    ]);
+    // A physio who isn't Head Physio, and every other role, never gets them.
+    expect(groups([]).map(([title]) => title)).not.toContain('For the Head Physio');
+    for (const role of ['coach', 'athlete', 'manager', 'guardian', 'committee', 'guest'] as AppRole[]) {
+      expect(videosFor([role], { admin: false, on: true }).map((group) => group.title)).not.toContain(
+        'For the Head Physio',
+      );
+    }
+    // With Injuries off, the clearance backstop goes.
+    expect(
+      videoCount(videosFor(['physio'], { admin: false, on: true, titles: ['head_physio'], features: {} }).slice(-1)),
+    ).toBe(2);
+  });
+
+  it('has the 5 WWC Registration Officers’ videos in order, for that post only (Matt, 7 December 2026)', () => {
+    const officers = VIDEO_TUTORIALS.filter((video) => video.file.startsWith('wwc-officer-'));
+    expect(officers).toHaveLength(5);
+    expect(officers.map((video) => video.file.slice(0, 15))).toEqual(
+      Array.from({ length: 5 }, (_, i) => `wwc-officer-0${i + 1}-`),
+    );
+    expect(officers.every((video) => video.audience === 'wwcOfficers')).toBe(true);
+    const groups = (roles: AppRole[], titles: VideoTitle[] = []) =>
+      videosFor(roles, { admin: false, on: true, titles }).map((group) => [group.title, group.videos.length]);
+    // A post, not a role: a committee member who holds it gets both sets.
+    expect(groups(['committee'], ['wwc_registration_officer'])).toEqual([
+      ['For everyone', 1],
+      ['For WWC Registration Officers', 5],
+      ['For the committee', 10],
+    ]);
+    // The other posts, the Head Physio and every role on its own don't.
+    for (const title of ['child_safety_officer', 'complaints_manager', 'captain', 'head_physio'] as VideoTitle[]) {
+      expect(groups(['committee'], [title]).map(([t]) => t)).not.toContain('For WWC Registration Officers');
+    }
+    for (const role of ['coach', 'athlete', 'manager', 'guardian', 'physio', 'committee', 'guest'] as AppRole[]) {
+      expect(groups([role]).map(([t]) => t)).not.toContain('For WWC Registration Officers');
+    }
   });
 
   it('has the 10 Child Safety Officers’ videos in order, for that title only (Matt, 7 December 2026)', () => {
