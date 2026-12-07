@@ -318,6 +318,9 @@ const WHO_OPENS: Record<string, PersonaName[]> = {
   // The criteria and shared dates of a round: athletes, and parents and guardians.
   selection: union(ATHLETES, GUARDIANS),
   'selection-assessment': union(ATHLETES, GUARDIANS),
+  // Video tutorials are left off here, so only admins, who always have them
+  // (DOC-10); with the switch on, every member: video-tutorials.test.tsx.
+  'video-tutorials': ADMINS,
 };
 
 /**

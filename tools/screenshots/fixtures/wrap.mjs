@@ -15,8 +15,14 @@ export const handle = (req) => {
 };
 export const ics = b.ics;
 export const staticRoutes = b.staticRoutes;
-export const clubProfile =
+const wrappedProfile =
   'clubProfile' in b ? b.clubProfile : (await import('./thunder-club.mjs')).thunderProfile;
+// FEATURES='{"videoTutorials":true}' turns switches on for the shot, over the club's own.
+const extraFeatures = process.env.FEATURES ? JSON.parse(process.env.FEATURES) : null;
+export const clubProfile =
+  wrappedProfile && extraFeatures
+    ? { ...wrappedProfile, features: { ...wrappedProfile.features, ...extraFeatures } }
+    : wrappedProfile;
 // like: '<name>' starts a shot from the wrapped fixture's own shot of that name (its path,
 // fills, file and later clicks), so a member's page needs no id typed here. The shot's own
 // `click` replaces the fixture's: put 'Full record' and the tab first, then the fixture's clicks.

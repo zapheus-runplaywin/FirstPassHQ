@@ -727,7 +727,8 @@ Me holds your own things, whatever your role:
 - **Your tasks** (see [Your own tasks](#your-own-tasks)).
 - **Safety**: **Raise a concern**, then the club's safeguarding contacts and the helplines.
 - **Help**: the user guide for each of your roles and, if you're 18 or over, **Ask an AI
-  assistant** (see [The user guides](#the-user-guides)).
+  assistant** (see [The user guides](#the-user-guides)), then **Video tutorials** once the club
+  has them on (see [Video tutorials](#video-tutorials)).
 - **Account**: **My account** (how you sign in, and deleting your account), then **Switch club**
   and **Sign out**.
 
@@ -773,6 +774,28 @@ Every person in the guides is made up, and opening one tells nobody at the club:
 nothing about you with it, and records nothing.
 
 <img src="user-guide/me-help.png" width="210" alt="Help in the Me tab for a coach who is also a parent: a guide for each of their roles, then Ask an AI assistant, which copies the AI-ready version of each">
+
+### Video tutorials
+
+Short videos that each walk through one job from start to finish, with made-up people, such as
+**Reporting an injury, through to clearance**: how an athlete or parent reports an injury, the
+physio confirms it, the coach follows it and the athlete is cleared to play.
+
+- **Where**: under **Help** in the **Me** tab, the **Video tutorials** card opens the list. Where
+  there are videos for more than one group, they're under **For everyone** and **For coaches**,
+  and you see the groups for the roles you hold.
+- **Watching one**: tap it. The video plays in your phone's browser as it downloads, so it needs
+  the internet; on mobile data, Wi-Fi is kinder to your plan. The words are on screen, so you can
+  watch with the sound off.
+- **Who has them**: admins always do, so they can watch the videos before the club does; their card
+  and list say **Only admins see these** until it's turned on. Everyone else has them once an admin
+  turns on **Video tutorials** in **Club features** (see [Club features](#club-features)). It
+  starts off.
+- **Always the latest**: when a video is remade, the same card plays the new one.
+
+Like the guides, the videos are on the web for anyone, and opening one tells nobody at the club.
+
+<img src="user-guide/me-video-tutorials.png" width="210" alt="Help in the Me tab with the Video tutorials card under the user guide"> <img src="user-guide/video-tutorials.png" width="210" alt="Video tutorials: Reporting an injury, through to clearance, which plays in the browser">
 
 ### Using HQ on a tablet
 
@@ -5501,7 +5524,9 @@ the club refuses a change, the line says why and the switch goes back to how it 
 
 - **Features**: switch off any of Messages, Calendar, Daily check-ins, Injuries, Attendance,
   Session plans, Surveys, Captains' polls, Awards, Live streams, Game goals, Integrity training,
-  Season KPIs and the policy and conflict registers (see below). **Chat groups**, and their
+  Season KPIs and the policy and conflict registers (see below). **Video tutorials** starts off:
+  admins always see them under Help in the Me tab, and switching it on shows them to everyone
+  else too (see [Video tutorials](#video-tutorials)). **Chat groups**, and their
   reactions, are switched in **Club setup › Chat groups** instead: a card under Messages says
   whether they're on and opens that page (see [Chat groups for admins](#chat-groups-for-admins)). **Squad and team events** start off too; switching them off hides the events
   coaches and managers added and the **Add an event** button, and keeps every event. They need
@@ -6473,6 +6498,7 @@ Pull down to read the club again after doing a step.
 | Message and chat group notifications | Only you, on the phones you're signed in on, and for a child's messages their parents and guardians, about their own copies. They name the sender or the group, never what a message says. Your on/off choices are yours alone. |
 | Your own personal tasks | Only you. Not your parents or guardians, coaches, the committee or admins. They can't be shared or sent to anyone. |
 | The user guides         | Anyone: they're on the web, and every person in them is made up. Nobody at the club sees which guide you open, or that you opened one. |
+| Video tutorials         | Anyone with the address: they're on the web beside the guides, and every person in them is made up. In the app, admins always, and everyone else once an admin turns them on. Nobody at the club sees which video you watch. |
 | Captains                | Club captains: every member. A team's captains: the people in it, and admins. Squads have none.                                     |
 | Pilot features and pilot squads and teams | Admins only, in Club features. Members just see whether a feature is in their app. |
 | Date of birth, Working With Children Check and exemption | You and admins. Committee members with a current check also read them, for everyone who needs a check, in the Working With Children Checks report. Awards with an age limit use it to decide who can be voted for, without showing it. |

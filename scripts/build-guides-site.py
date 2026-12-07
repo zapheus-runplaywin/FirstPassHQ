@@ -2,6 +2,7 @@
 """Lays out the user guides for publishing, under names that don't change.
 
     scripts/build-guides-site.py <out dir> [--pdfs docs/pdfs] [--web docs/guides-web]
+                                 [--videos docs/videos]
 
 The role guides in docs/pdfs/ carry their build number in the file name, so
 their names change with every rebuild. The app, and the guides page on the
@@ -14,6 +15,8 @@ guide goes out three ways:
     <out>/guides/<edition>/user-guide-<role>.pdf    the print version
     <out>/guides/<edition>/user-guide-<role>.txt    its words as plain text, for
                                                     an AI assistant
+    <out>/videos/<name>.mp4      each video tutorial in docs/videos/, which
+                                 the app's Help lists (src/lib/videos.ts)
     <out>/guides/index.json      the build they describe, and what is there
     <out>/index.html             a plain list of every guide, for anyone who
                                  lands on the address itself
@@ -30,7 +33,9 @@ It stops, publishing nothing, when a guide is missing, isn't a PDF, there are
 two of one, the guides aren't all from the same build, a phone page or text
 copy is missing or from another build, or a page shows a screen that isn't
 there or loads something from another site: the app links to every one of
-them, so a set with a hole in it must not go out.
+them, so a set with a hole in it must not go out. It stops too when a video
+isn't an MP4 that can play as it downloads (its index ahead of its pictures),
+is too big, or is named in a way the app couldn't link to.
 """
 
 import argparse
@@ -38,6 +43,7 @@ import html
 import json
 import re
 import shutil
+import struct
 import sys
 from pathlib import Path
 
@@ -168,7 +174,64 @@ def find_web(web: Path, build: int) -> dict[str, dict[str, list[Path]]]:
     return found
 
 
-def index_page(build: int) -> str:
+VIDEO_NAME = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*\.mp4$')
+# GitHub refuses files over 100 MB, and a phone on mobile data shouldn't wait
+# for one this big anyway.
+VIDEO_MAX_BYTES = 50 * 1024 * 1024
+
+
+def mp4_boxes(path: Path) -> list[str]:
+    """The names of an MP4's top-level boxes, in order: ftyp, moov, mdat..."""
+    boxes: list[str] = []
+    size_left = path.stat().st_size
+    with path.open('rb') as handle:
+        position = 0
+        while position + 8 <= size_left:
+            handle.seek(position)
+            head = handle.read(8)
+            size, kind = struct.unpack('>I4s', head)
+            if size == 1:
+                size = struct.unpack('>Q', handle.read(8))[0]
+            elif size == 0:
+                size = size_left - position
+            if size < 8:
+                break
+            boxes.append(kind.decode('latin-1'))
+            position += size
+    return boxes
+
+
+def find_videos(videos: Path) -> list[Path]:
+    """The video tutorials to publish: every MP4 in docs/videos."""
+    if not videos.is_dir():
+        return []
+    problems: list[str] = []
+    found: list[Path] = []
+    for video in sorted(videos.iterdir()):
+        if video.name.startswith('.') or video.name.lower() == 'readme.md':
+            continue
+        if not VIDEO_NAME.match(video.name):
+            problems.append(f'{video.name} in {videos.name} is not named like a video tutorial (lower-case-words.mp4)')
+            continue
+        if video.stat().st_size > VIDEO_MAX_BYTES:
+            problems.append(f'{video.name} is over {VIDEO_MAX_BYTES // (1024 * 1024)} MB')
+            continue
+        boxes = mp4_boxes(video)
+        if not boxes or boxes[0] != 'ftyp' or 'moov' not in boxes or 'mdat' not in boxes:
+            problems.append(f'{video.name} is not an MP4')
+            continue
+        if boxes.index('moov') > boxes.index('mdat'):
+            problems.append(
+                f'{video.name} would only play once it has all downloaded: '
+                'make it again with ffmpeg -movflags +faststart')
+            continue
+        found.append(video)
+    if problems:
+        raise GuidesError('; '.join(problems))
+    return found
+
+
+def index_page(build: int, videos: list[str] | None = None) -> str:
     sections = []
     for edition, name in EDITIONS.items():
         links = '\n'.join(
@@ -178,6 +241,9 @@ def index_page(build: int) -> str:
             for role, readers in ROLES.items()
         )
         sections.append(f'<h2>{html.escape(name)}</h2>\n<ul>\n{links}\n</ul>')
+    if videos:
+        links = '\n'.join(f'<li><a href="videos/{html.escape(name)}">{html.escape(name)}</a></li>' for name in videos)
+        sections.append(f'<h2>Video tutorials</h2>\n<ul>\n{links}\n</ul>')
     body = '\n'.join(sections)
     return f"""<!doctype html>
 <html lang="en-AU">
@@ -207,10 +273,11 @@ li {{ margin-bottom: 10px; }}
 """
 
 
-def build_site(pdfs: Path, out: Path, web: Path | None = None) -> int:
+def build_site(pdfs: Path, out: Path, web: Path | None = None, videos: Path | None = None) -> int:
     """Writes the site into `out` (emptied first) and returns the build number."""
     build, found = find_guides(pdfs)
     pages = find_web(web if web is not None else ROOT / 'docs' / 'guides-web', build)
+    films = find_videos(videos if videos is not None else ROOT / 'docs' / 'videos')
     if out.exists():
         shutil.rmtree(out)
     for edition, guides in found.items():
@@ -223,12 +290,17 @@ def build_site(pdfs: Path, out: Path, web: Path | None = None) -> int:
             target = folder / file.relative_to(source)
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(file, target)
+    if films:
+        (out / 'videos').mkdir()
+        for video in films:
+            shutil.copyfile(video, out / 'videos' / video.name)
     index = {
         'build': build,
         'editions': {edition: sorted(guides) for edition, guides in found.items()},
+        'videos': [video.name for video in films],
     }
     (out / 'guides' / 'index.json').write_text(json.dumps(index, indent=2) + '\n')
-    (out / 'index.html').write_text(index_page(build))
+    (out / 'index.html').write_text(index_page(build, [video.name for video in films]))
     return build
 
 
@@ -239,14 +311,18 @@ def main(argv: list[str]) -> int:
                         help='the folder holding <edition>/user-guides/ (default: docs/pdfs)')
     parser.add_argument('--web', type=Path, default=ROOT / 'docs' / 'guides-web',
                         help='the folder holding <edition>/ phone pages and text copies (default: docs/guides-web)')
+    parser.add_argument('--videos', type=Path, default=ROOT / 'docs' / 'videos',
+                        help='the folder holding the video tutorials (default: docs/videos)')
     args = parser.parse_args(argv)
     try:
-        build = build_site(args.pdfs, args.out, args.web)
+        build = build_site(args.pdfs, args.out, args.web, args.videos)
     except GuidesError as error:
         print(f'Not publishing the guides: {error}.', file=sys.stderr)
         return 1
     count = len(EDITIONS) * len(ROLES)
-    print(f'Laid out {count} guides from build {build} in {args.out}, each as a phone page, a PDF and text.')
+    videos = len(json.loads((args.out / 'guides' / 'index.json').read_text())['videos'])
+    print(f'Laid out {count} guides from build {build} in {args.out}, each as a phone page, a PDF and text,'
+          f' and {videos} video tutorial{"" if videos == 1 else "s"}.')
     return 0
 
 

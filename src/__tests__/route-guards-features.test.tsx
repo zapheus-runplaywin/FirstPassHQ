@@ -2,8 +2,10 @@
  * Feature switches in the real root layout (src/app/_layout.tsx): a feature an
  * admin turns off in Club settings is gone for every role, admins included,
  * and its screens can't be opened even from a link. Same set-up as
- * route-guards.test.tsx.
+ * route-guards.test.tsx. Video tutorials are the one exception: admins
+ * keep them while the switch is off (the end of this file).
  */
+import { FEATURES } from '@/lib/club';
 import {
   expectReaches,
   expectTurnedAway,
@@ -306,5 +308,30 @@ describe('features that are off never open for anyone', () => {
     for (const route of ['(tabs)/index', 'concern/new', 'tasks/index', 'my-details', 'administration']) {
       await expectReaches('admin', route);
     }
+  });
+});
+
+// Video tutorials are the one switch admins never lose: they watch the videos
+// before the club does (Matt, 6 December 2026; DOC-10). So the switch decides
+// only who else opens them.
+describe('the videoTutorials switch', () => {
+  it.each<PersonaName>(['admin', 'adminGuardian'])('off: the %s still opens video-tutorials', async (who) => {
+    setClubFeatures({ videoTutorials: false });
+    await expectReaches(who, 'video-tutorials');
+  });
+
+  it.each<PersonaName>(['athlete', 'guardian', 'coach', 'manager', 'physio', 'committee', 'guest'])(
+    'off: the %s can’t open video-tutorials; on: they can',
+    async (who) => {
+      setClubFeatures({ videoTutorials: false });
+      await expectTurnedAway(who, 'video-tutorials', '(tabs)/index');
+      setClubFeatures({ videoTutorials: true });
+      await expectReaches(who, 'video-tutorials');
+    },
+  );
+
+  it('starts off', () => {
+    setClubFeatures({});
+    expect(FEATURES.find((f) => f.key === 'videoTutorials')).toMatchObject({ offByDefault: true });
   });
 });
