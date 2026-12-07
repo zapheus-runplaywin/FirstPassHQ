@@ -140,13 +140,6 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     audience: 'everyone',
   },
   {
-    file: 'help-02-installing-hq-and-your-version',
-    title: 'Installing HQ and your version',
-    detail: 'Installing HQ on a phone or tablet, and finding the version and build to tell the club.',
-    length: '2 minutes',
-    audience: 'everyone',
-  },
-  {
     file: 'injury-short-athletes-parents',
     title: 'Injured? How it works',
     detail: 'The short version for athletes and parents: reporting it, consent, while injured and getting cleared.',
