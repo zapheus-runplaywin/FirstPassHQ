@@ -144,6 +144,11 @@ jobs:
       - name: The guides are published whole, under the names the app links to
         if: ${{ !cancelled() }}
         run: python3 scripts/test-build-guides-site.py
+      # Every caption of every video tutorial can be said by the voice, and the
+      # videos, their build list and the app's list agree (DOC-12).
+      - name: The video scripts can be said, and match the app's list
+        if: ${{ !cancelled() }}
+        run: python3 scripts/test-video-scripts.py
       - name: The specs point at code, tests and guide sections that exist
         if: ${{ !cancelled() }}
         run: python3 scripts/check-specs.py

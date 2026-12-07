@@ -23,9 +23,11 @@ export type VideoTitle = 'captain' | SafeguardingPost | 'head_physio';
  * neither given is everyone. Admins see every audience (Matt, 7 December 2026:
  * "Each user should just see the videos relevant to their role(s)/title(s)").
  */
-export type VideoAudience = 'everyone' | 'athletesAndParents' | 'coaches' | 'athletes' | 'captains' | 'managers' | 'guardians' | 'physios' | 'headPhysios' | 'childSafetyOfficers'
+export type VideoAudience = 'everyone' | 'athletesAndParents' | 'staff' | 'coaches' | 'athletes' | 'captains' | 'managers' | 'guardians' | 'physios' | 'headPhysios' | 'childSafetyOfficers'
   | 'complaintsManagers'
   | 'wwcOfficers'
+  | 'statisticians'
+  | 'guests'
   | 'committee'
   | 'admins';
 
@@ -35,6 +37,8 @@ export const VIDEO_AUDIENCES: Record<
 > = {
   everyone: { title: 'For everyone' },
   athletesAndParents: { title: 'For athletes and parents', roles: ['athlete', 'guardian'] },
+  // Everyone whose role needs a Working With Children Check.
+  staff: { title: 'For staff and volunteers', roles: ['coach', 'manager', 'physio', 'committee', 'statistician'] },
   coaches: { title: 'For coaches', roles: ['coach'] },
   athletes: { title: 'For athletes', roles: ['athlete'] },
   captains: { title: 'For captains', titles: ['captain'] },
@@ -45,6 +49,8 @@ export const VIDEO_AUDIENCES: Record<
   childSafetyOfficers: { title: 'For Child Safety Officers', titles: ['child_safety_officer'] },
   complaintsManagers: { title: 'For Complaints Managers', titles: ['complaints_manager'] },
   wwcOfficers: { title: 'For WWC Registration Officers', titles: ['wwc_registration_officer'] },
+  statisticians: { title: 'For statisticians', roles: ['statistician'] },
+  guests: { title: 'For guests', roles: ['guest'] },
   committee: { title: 'For the committee', roles: ['committee'] },
   admins: { title: 'For admins', roles: ['admin'] },
 };
@@ -65,6 +71,12 @@ export type VideoTutorial = {
    * where the club has turned on the feature").
    */
   features?: FeatureKey[];
+  /**
+   * Roles the video has nothing for. A member who holds only these roles
+   * isn't offered it: a guest gets no messages, so no video on the Inbox.
+   * Admins still see it.
+   */
+  notFor?: AppRole[];
 };
 
 /**
@@ -84,12 +96,63 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     features: ['injuries'],
   },
   {
+    file: 'everyone-01-your-to-do-list',
+    title: 'Your to-do list',
+    detail: 'What Needs you shows, what amber and red mean, and adding private tasks of your own.',
+    length: '2½ minutes',
+    audience: 'everyone',
+  },
+  {
+    file: 'everyone-02-your-inbox',
+    title: 'Your Inbox',
+    detail: 'Finding a message, archiving it, pinning or muting a group, and blocking someone in a chat group.',
+    length: '3 minutes',
+    audience: 'everyone',
+    features: ['messages'],
+    notFor: ['guest'],
+  },
+  {
+    file: 'everyone-03-notifications-and-your-details',
+    title: 'Notifications and your details',
+    detail: 'What HQ sends to your phone, its quiet hours, turning each kind off, and your preferred name.',
+    length: '2½ minutes',
+    audience: 'everyone',
+  },
+  {
+    file: 'everyone-04-raising-a-concern',
+    title: 'Raising a concern',
+    detail: 'Where Raise a concern is, what to say, who sees it and how to follow it by its reference.',
+    length: '2½ minutes',
+    audience: 'everyone',
+  },
+  {
+    file: 'everyone-05-more-than-one-club-and-deleting-your-account',
+    title: 'More than one club, and deleting your account',
+    detail: 'Switching between clubs, and what deleting your account removes and what the club keeps.',
+    length: '2½ minutes',
+    audience: 'everyone',
+  },
+  {
     file: 'injury-short-athletes-parents',
     title: 'Injured? How it works',
     detail: 'The short version for athletes and parents: reporting it, consent, while injured and getting cleared.',
     length: '2 minutes',
     audience: 'athletesAndParents',
     features: ['injuries'],
+  },
+  {
+    file: 'staff-01-your-working-with-children-check',
+    title: 'Your Working With Children Check',
+    detail: 'Sending in your own card, renewing it, and what counts while you wait: an application or an exemption.',
+    length: '3 minutes',
+    audience: 'staff',
+  },
+  {
+    file: 'staff-02-integrity-training-code-of-conduct-and-conflicts',
+    title: 'Integrity training, the code of conduct and conflicts',
+    detail: 'Sending in a training certificate, accepting the code of conduct, and declaring conflicts of interest.',
+    length: '2½ minutes',
+    audience: 'staff',
   },
   {
     file: 'coach-01-your-team-after-selections',
@@ -495,7 +558,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     file: 'parent-11-a-child-who-wont-use-the-app',
     title: 'A child who won’t use the app',
     detail: 'Asking the club to add a child with no phone, and doing everything for them.',
-    length: '1½ minutes',
+    length: '2 minutes',
     audience: 'guardians',
   },
   {
@@ -503,6 +566,13 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     title: 'Raising a concern',
     detail: 'Telling the club if something worries you about a child or an adult at the club.',
     length: '1½ minutes',
+    audience: 'guardians',
+  },
+  {
+    file: 'parent-13-code-of-conduct-training-and-surveys',
+    title: 'Code of conduct, training and surveys',
+    detail: 'Accepting the code of conduct for your child, sending in their training certificates, and their surveys.',
+    length: '2 minutes',
     audience: 'guardians',
   },
   {
@@ -748,14 +818,14 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     file: 'wwc-officer-03-checking-and-registering-a-card',
     title: 'Checking and registering a card',
     detail: 'Tap a person, then four steps: the card, checking it, registering with the Screening Unit, confirming.',
-    length: '2 minutes',
+    length: '2½ minutes',
     audience: 'wwcOfficers',
   },
   {
     file: 'wwc-officer-04-screening-unit-notices-and-stand-downs',
     title: 'Screening Unit notices and stand-downs',
     detail: 'Recording a notice the day it arrives, telling the governing body, and standing someone down.',
-    length: '2 minutes',
+    length: '2½ minutes',
     audience: 'wwcOfficers',
   },
   {
@@ -764,6 +834,20 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     detail: 'Who needs a check, sending in a card, applications in progress and volunteer exemptions.',
     length: '2 minutes',
     audience: 'wwcOfficers',
+  },
+  {
+    file: 'statistician-01-your-role-as-statistician',
+    title: 'Your role as statistician',
+    detail: 'What a statistician sees in HQ, the check the role needs, and where the stats go.',
+    length: '3 minutes',
+    audience: 'statisticians',
+  },
+  {
+    file: 'guest-01-hq-as-a-guest',
+    title: 'HQ as a guest',
+    detail: 'What a guest of the club sees and can do: the club calendar, your own tasks and Raise a concern.',
+    length: '2 minutes',
+    audience: 'guests',
   },
   {
     file: 'committee-01-your-role-on-the-committee',
@@ -910,14 +994,14 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     file: 'admin-10-calendars-and-fixtures',
     title: 'Calendars, fixtures and absence reasons',
     detail: 'The club’s calendars and who sees them, PlayHQ fixtures, and absence reasons.',
-    length: '2 minutes',
+    length: '2½ minutes',
     audience: 'admins',
   },
   {
     file: 'admin-11-messages-and-chat-groups',
     title: 'Messages, captains and chat groups',
     detail: 'Messaging the club or a role, club captains, and setting up chat groups.',
-    length: '1½ minutes',
+    length: '2 minutes',
     audience: 'admins',
     features: ['messages'],
   },
@@ -965,6 +1049,20 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     length: '1½ minutes',
     audience: 'admins',
   },
+  {
+    file: 'admin-18-guests-temporary-helpers-and-statisticians',
+    title: 'Guests, temporary helpers and statisticians',
+    detail: 'Approving a guest, setting up a temporary helper, and the check a statistician needs.',
+    length: '3 minutes',
+    audience: 'admins',
+  },
+  {
+    file: 'admin-19-injury-and-conduct-settings',
+    title: 'Injury and conduct settings',
+    detail: 'Club policies, the code of conduct each season, injury photos, who endorses clearances and who sees injuries.',
+    length: '3 minutes',
+    audience: 'admins',
+  },
 ];
 
 /** The address of a video: the MP4 itself, which the phone's browser plays. */
@@ -996,6 +1094,12 @@ export function videosFor(
 ): VideoGroup[] {
   // A video about a feature the club has off isn't offered, to anyone.
   if (features) videos = videos.filter((video) => (video.features ?? []).every((key) => features[key]));
+  // Nor is a video with nothing in it for any role the member holds.
+  if (!admin) {
+    videos = videos.filter(
+      (video) => !video.notFor || roles.length === 0 || roles.some((role) => !video.notFor?.includes(role)),
+    );
+  }
   return (Object.keys(VIDEO_AUDIENCES) as VideoAudience[])
     .filter((audience) => {
       const who = VIDEO_AUDIENCES[audience];

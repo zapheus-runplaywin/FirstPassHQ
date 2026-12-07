@@ -780,7 +780,12 @@ nothing about you with it, and records nothing.
 Short videos that each walk through one job from start to finish, with made-up people, such as
 **Reporting an injury, through to clearance**: how an athlete or parent reports an injury, the
 physio confirms it, the coach follows it and the athlete is cleared to play. Athletes and parents
-also get **Injured? How it works**, a two-minute version just for them. Coaches also get
+also get **Injured? How it works**, a two-minute version just for them. Everyone gets five more on
+the basics: your to-do list and your own tasks, your Inbox (not for guests, who get no messages),
+notifications and your details, raising a concern, and belonging to more than one club and
+deleting your account. Coaches, managers, physios, committee members and statisticians get two
+under **For staff and volunteers**: your own Working With Children Check, and integrity training,
+the code of conduct and conflicts of interest. Coaches also get
 sixteen, one for each job in running a named team once the squad phase is complete: their team
 after selections, adding team events, taking attendance, absences and attendance records, session
 plans, athletes' check-ins, training load, messages, chat groups, surveys and polls, choosing
@@ -792,9 +797,10 @@ and the code of conduct, and getting help. Captains, vice captains and club capt
 **Being a captain**. Managers get ten: their role, adding team events, taking attendance, absences
 and past sessions, messages and chat groups, surveys and polls, logging an injury, medical and
 emergency details, their season KPIs, and awards and live stats. Parents and guardians get
-twelve: getting started, the Family tab, giving consent, absences and attendance, messages, the
+thirteen: getting started, the Family tab, giving consent, absences and attendance, messages, the
 calendar, check-ins and training load, their child's medical details, who has viewed and what's
-changed, game goals, plans and KPIs, a child who won't use the app, and raising a concern.
+changed, game goals, plans and KPIs, a child who won't use the app, raising a concern, and the code of
+conduct, training certificates and surveys for their child.
 Physios get ten: their role, confirming a new injury, adding a physio update, logging an injury,
 clear to play, concussion, wellbeing flags, check-in averages, medical and emergency details, and
 messages and chat groups. The Head Physio also gets three: being Head Physio, the clearance
@@ -806,26 +812,29 @@ HQ. Complaints Managers get seven: their role, opening a concern, who a concern 
 clocks and escalation, reading messages for a concern, following up a block, and sharing the post.
 WWC Registration Officers get five: their role, the Working With Children Checks report, checking
 and registering a card, Screening Unit notices and stand-downs, and helping members with their
-checks.
+checks. Statisticians get one on their role, and guests one on what a guest sees and can do.
 The committee gets ten: their role, messages to the club, surveys, check-in averages, accepting
 clearances, checking training certificates, attendance, Season KPIs for coaches and managers,
 reports and registers, and the committee calendar.
-Admins get seventeen: their role, setting up the club, club features and options, approving
+Admins get nineteen: their role, setting up the club, club features and options, approving
 members, verifying parents and guardians, Working With Children Checks, stand-downs and Screening
 Unit notices, a member's page, squads, teams and seasons, calendars and fixtures, messages and chat
 groups, awards, integrity training and KPI reviews, safeguarding settings, answering requests to
-read messages, reports and registers, and record keeping.
+read messages, reports and registers, record keeping, guests, temporary helpers and
+statisticians, and the injury and conduct settings.
 
 - **Where**: at the top of **Help** in the **Me** tab, the **Video tutorials** card opens the list. Where
-  there are videos for more than one group, they're under **For everyone**, **For athletes and parents**, **For coaches**,
-  **For athletes**, **For captains**, **For managers**, **For parents and guardians**, **For physios**, **For the Head Physio**, **For Child Safety Officers**, **For Complaints Managers**, **For WWC Registration Officers**, **For the committee** and **For admins**, and you see only the groups for the roles you hold and
+  there are videos for more than one group, they're under **For everyone**, **For athletes and parents**, **For staff and volunteers**, **For coaches**,
+  **For athletes**, **For captains**, **For managers**, **For parents and guardians**, **For physios**, **For the Head Physio**, **For Child Safety Officers**, **For Complaints Managers**, **For WWC Registration Officers**, **For statisticians**, **For guests**, **For the committee** and **For admins**, and you see only the groups for the roles you hold and
   for a title you hold: **For captains** is for a captain or vice captain of a team you play in,
   or a club captain, **For the Head Physio** is for a physio an admin has made Head Physio, and
   **For Child Safety Officers**, **For Complaints Managers** and **For WWC Registration Officers**
-  are for whoever holds the post, or an admin acting in it. **For admins** is for admins only.
+  are for whoever holds the post, or an admin acting in it. **For staff and volunteers** is for
+  coaches, managers, physios, committee members and statisticians. **For admins** is for admins only.
 - **Watching one**: tap it. The video plays here in the app as it downloads, so it needs the
   internet; on mobile data, Wi-Fi is kinder to your plan. A voice reads out each video, and the
-  words are on screen too, so you can listen or watch with the sound off. Use the player's own controls to pause, skip or go full screen.
+  words are on screen too, so you can listen or watch with the sound off: each one opens with
+  "Sound on, or just read along." Use the player's own controls to pause, skip or go full screen.
 - **One after another**: each group is a playlist. **Play all, from video 1** starts at the
   beginning. Under the video it says where you are, such as **Video 3 of 16**, with **Previous**,
   **Next** and what's **Up next**. When a video ends, the next one starts by itself. **In this
@@ -848,7 +857,7 @@ read messages, reports and registers, and record keeping.
 
 Like the guides, the videos are on the web for anyone, and watching one tells nobody at the club.
 
-<img src="user-guide/me-video-tutorials.png" width="210" alt="Help in the Me tab with the Video tutorials card first, above the user guides"> <img src="user-guide/video-tutorials.png" width="210" alt="Video tutorials for a coach: For everyone, then For coaches with Play all, from video 1 and the coaches' videos"> <img src="user-guide/video-playlist.png" width="210" alt="A coaches' video playing in the app: Video 1 of 16, Previous and Next, what's up next, and the playlist"> <img src="user-guide/video-tutorials-admin.png" width="210" alt="An admin's Video tutorials: For everyone open, then one row for each other role's videos under For other roles">
+<img src="user-guide/me-video-tutorials.png" width="210" alt="Help in the Me tab with the Video tutorials card first, above the user guides"> <img src="user-guide/video-tutorials.png" width="210" alt="Video tutorials for a coach: For everyone first, with Play all, from video 1 and its videos"> <img src="user-guide/video-playlist.png" width="210" alt="A coaches' video playing in the app: Video 1 of 12, Previous and Next, what's up next, and the playlist"> <img src="user-guide/video-tutorials-admin.png" width="210" alt="The end of an admin's Video tutorials: one row for each other role's videos, under For other roles">
 
 ### Using HQ on a tablet
 
@@ -4018,6 +4027,9 @@ preferred name, an optional check and the **To-do notifications** switch (guests
 messages, so there's no **Messages** switch). Guests can't be stood down and need no Working With
 Children Check.
 
+A short video, **HQ as a guest**, is under **For guests** in **Video tutorials** (see [Video
+tutorials](#video-tutorials)).
+
 **A guest in a safeguarding post.** Guest is a level of access in the app, not a statement about
 club membership, so the club's Child Safety Officer or Complaints Manager can be a guest, such as
 an independent person from outside the club. They need a current Working With Children Check,
@@ -4048,6 +4060,8 @@ assessments for admins](#selection-assessments-for-admins) for the steps).
 Statisticians record live game stats on a tablet in FirstPass Vantage, and the game's coaches
 watch them live in FirstPass Vision. This section covers what the role means in FirstPass HQ; how
 to record a game in Vantage is in [Game day](#14-game-day-firstpass-vantage-and-vision).
+A short video, **Your role as statistician**, is under **For statisticians** in **Video tutorials**
+(see [Video tutorials](#video-tutorials)).
 
 - **Who.** Anyone but a guest or temporary helper can be a statistician. Choose **Statistician**
   when you ask to join, or an admin adds it to another role from your member page, such as a
