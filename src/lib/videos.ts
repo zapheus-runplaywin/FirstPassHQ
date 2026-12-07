@@ -133,6 +133,20 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     audience: 'everyone',
   },
   {
+    file: 'help-01-help-the-guides-and-these-videos',
+    title: 'Help, the guides and these videos',
+    detail: 'Opening, searching and printing your role guides, asking an AI assistant, and the video playlists.',
+    length: '3 minutes',
+    audience: 'everyone',
+  },
+  {
+    file: 'help-02-installing-hq-and-your-version',
+    title: 'Installing HQ and your version',
+    detail: 'Installing HQ on a phone or tablet, and finding the version and build to tell the club.',
+    length: '2 minutes',
+    audience: 'everyone',
+  },
+  {
     file: 'injury-short-athletes-parents',
     title: 'Injured? How it works',
     detail: 'The short version for athletes and parents: reporting it, consent, while injured and getting cleared.',
@@ -151,6 +165,13 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     file: 'staff-02-integrity-training-code-of-conduct-and-conflicts',
     title: 'Integrity training, the code of conduct and conflicts',
     detail: 'Sending in a training certificate, accepting the code of conduct, and declaring conflicts of interest.',
+    length: '2½ minutes',
+    audience: 'staff',
+  },
+  {
+    file: 'safe-staff-01-keeping-children-safe-as-staff',
+    title: 'Keeping children safe as staff',
+    detail: 'Your check, leading chat groups with children in them, children’s records and raising worries.',
     length: '2½ minutes',
     audience: 'staff',
   },
@@ -395,6 +416,13 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     audience: 'athletes',
   },
   {
+    file: 'safe-athletes-01-how-hq-keeps-you-safe',
+    title: 'How HQ keeps you safe',
+    detail: 'For athletes under 18: messages, what stays private, and telling the club safely.',
+    length: '2 minutes',
+    audience: 'athletes',
+  },
+  {
     file: 'athlete-16-being-a-captain',
     title: 'Being a captain',
     detail: 'Messaging your team, sending polls, and what captains and vice captains can do.',
@@ -574,6 +602,21 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     detail: 'Accepting the code of conduct for your child, sending in their training certificates, and their surveys.',
     length: '2 minutes',
     audience: 'guardians',
+  },
+  {
+    file: 'safe-parents-01-how-hq-keeps-your-child-safe',
+    title: 'How HQ keeps your child safe',
+    detail: 'Nobody under 13 signs in, being verified and linked, your copies of messages, and who has viewed.',
+    length: '2½ minutes',
+    audience: 'guardians',
+  },
+  {
+    file: 'safe-parents-02-injury-photos-and-documents',
+    title: 'Injury photos and documents',
+    detail: 'Proof is the letter, when a photo of the injury is allowed, and who opened a document.',
+    length: '2 minutes',
+    audience: 'guardians',
+    features: ['injuries'],
   },
   {
     file: 'physio-01-your-role-as-physio',
@@ -843,6 +886,13 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     audience: 'statisticians',
   },
   {
+    file: 'vantage-01-recording-a-game-in-vantage',
+    title: 'Recording a game in Vantage',
+    detail: 'Setting up a game, three taps per event, breaks and signal, and Stream Deck, video markers and the venue link.',
+    length: '4½ minutes',
+    audience: 'statisticians',
+  },
+  {
     file: 'guest-01-hq-as-a-guest',
     title: 'HQ as a guest',
     detail: 'What a guest of the club sees and can do: the club calendar, your own tasks and Raise a concern.',
@@ -926,6 +976,20 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     length: '1 minute',
     audience: 'committee',
     features: ['calendar'],
+  },
+  {
+    file: 'board-01-child-safety-for-the-committee',
+    title: 'Child safety for the committee',
+    detail: 'Screened readers, what nobody browses, and the trail the app keeps for auditors.',
+    length: '2 minutes',
+    audience: 'committee',
+  },
+  {
+    file: 'board-02-who-sees-what-and-your-clubs-data',
+    title: 'Who sees what, and your club’s data',
+    detail: 'The Who can see what table, where the club’s data is kept, and getting a full copy.',
+    length: '2 minutes',
+    audience: 'committee',
   },
   {
     file: 'admin-01-your-role-as-admin',
@@ -1062,6 +1126,22 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     detail: 'Club policies, the code of conduct each season, injury photos, who endorses clearances and who sees injuries.',
     length: '3 minutes',
     audience: 'admins',
+  },
+  {
+    file: 'admins-more-01-session-plans-for-admins',
+    title: 'Session plans for admins',
+    detail: 'Adding a plan for any squad or team with Run by, finding every plan, and deleting one.',
+    length: '1 minute',
+    audience: 'admins',
+    features: ['sessionPlans'],
+  },
+  {
+    file: 'admins-more-02-the-injury-report',
+    title: 'The injury report',
+    detail: 'The totals, opening each injury, and saving the report as a PDF or CSV.',
+    length: '1½ minutes',
+    audience: 'admins',
+    features: ['injuries'],
   },
 ];
 

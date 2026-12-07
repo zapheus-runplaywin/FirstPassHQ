@@ -46,7 +46,7 @@ Registration Officers, `q` committee, `d` admins, `e` everyone, `s` staff and vo
 ## Building
 
 Needs Node with Playwright (`npm ci`), ffmpeg and Python 3. About one minute per minute of
-video on four cores; all 130 take about four and a half hours.
+video on four cores; all 141 take about five hours.
 
 ```bash
 cd tools/videos
