@@ -726,7 +726,7 @@ Me holds your own things, whatever your role:
   squad or team is in a selection round.
 - **Your tasks** (see [Your own tasks](#your-own-tasks)).
 - **Safety**: **Raise a concern**, then the club's safeguarding contacts and the helplines.
-- **Help**: **Video tutorials** first, once the club has them on (see [Video
+- **Help**: **Video tutorials** first (see [Video
   tutorials](#video-tutorials)), then the user guide for each of your roles and, if you're 18 or
   over, **Ask an AI assistant** (see [The user guides](#the-user-guides)).
 - **Account**: **My account** (how you sign in, and deleting your account), then **Switch club**
@@ -839,10 +839,9 @@ read messages, reports and registers, and record keeping.
   watched; tap it to open it as a playlist.
 - **If a video won't play**: it says so, with **Open it in your browser instead**. On a copy of the
   app from before the player, each video opens in your phone's browser.
-- **Who has them**: admins always do, so they can watch the videos before the club does; their card
-  and list say **Only admins see these** until it's turned on. Everyone else has them once an admin
-  turns on **Video tutorials** in **Club features** (see [Club features](#club-features)). It
-  starts off.
+- **Who has them**: every member, always, with the videos for the roles and titles they hold.
+  There's no switch for them in **Club features**. Admins see every group, so they know what each
+  role is shown.
 - **Only for what the club uses**: a video about a feature shows only while the club has that
   feature turned on, for admins too. With **Season KPIs** off, say, there's no Season KPIs video.
 - **Always the latest**: when a video is remade, the same card plays the new one.
@@ -1689,7 +1688,7 @@ shared one. Game goals are in the Team tab too, under your team's name.
 
 Each of these has a short video under **For athletes** in **Video tutorials**, from getting
 started to getting help, and captains have one more under **For captains** (see [Video
-tutorials](#video-tutorials)), once the club has them on.
+tutorials](#video-tutorials)).
 
 <img src="user-guide/todo-athlete.png" width="210" alt="An athlete's Today with an overdue injury update and the daily check-in under Needs you">
 
@@ -2154,7 +2153,7 @@ the tab.
 
 Each of the jobs in this section has a short video under **For parents and guardians** in
 **Video tutorials**, from getting started to raising a concern (see [Video
-tutorials](#video-tutorials)), once the club has them on.
+tutorials](#video-tutorials)).
 
 #### Your children in the Family tab
 
@@ -2539,7 +2538,7 @@ athletes in their named teams. Before that, they look after everyone in the squa
 
 Running your team once the squad phase is complete has a short video for each job, from adding
 team events to season KPIs, under **For coaches** in **Video tutorials** (see [Video
-tutorials](#video-tutorials)), once the club has them on.
+tutorials](#video-tutorials)).
 
 <img src="user-guide/today-coach.png" width="210" alt="A coach's Today with a clearance to review">
 <img src="user-guide/team-coach.png" width="210" alt="A coach's Team tab: Check-ins, Attendance and Injuries as tiles that lead with their number, Surveys, then their team and its people">
@@ -3558,7 +3557,7 @@ suggest an event for a club calendar kept in the app, where an admin allows it (
 [Suggesting an event for a club calendar](#suggesting-an-event-for-a-club-calendar)).
 
 Each of these jobs has a short video under **For managers** in **Video tutorials**, from your role
-to awards and live stats (see [Video tutorials](#video-tutorials)), once the club has them on.
+to awards and live stats (see [Video tutorials](#video-tutorials)).
 
 <div style="page-break-before: always"></div>
 
@@ -3608,8 +3607,7 @@ post](#acting-in-an-empty-post)). The Child Safety Officer also has **Wellbeing 
 until a renewed check is recorded.
 
 Each job below has a short video under **For the committee** in **Video tutorials**, from messages
-to the club to accepting clearances and reports (see [Video tutorials](#video-tutorials)), once the
-club has them on.
+to the club to accepting clearances and reports (see [Video tutorials](#video-tutorials)).
 
 Your **Club** tab groups what you look after into areas (see [Team, Family and
 Club](#team-family-and-club)): **People** holds **Check-ins**, **Attendance**, **Injuries** and
@@ -3938,7 +3936,7 @@ way as coaches (see [Medical and emergency details](#medical-and-emergency-detai
 
 Each of the jobs below has a short video under **For physios** in **Video tutorials**, from
 confirming a new injury to concussion and wellbeing flags (see [Video
-tutorials](#video-tutorials)), once the club has them on. The Head Physio also has three under
+tutorials](#video-tutorials)). The Head Physio also has three under
 **For the Head Physio**, on how the role differs.
 
 While the physio role is paused **Today** reads "Physio (paused)" and a **Physio paused** card
@@ -4199,8 +4197,7 @@ admin can sort those out, so they're on the other admins' lists, and you get **A
 With Children Check** instead (see [Sending in your own check](#sending-in-your-own-check)).
 
 Each of the jobs below has a short video under **For admins** in **Video tutorials**, from setting
-up the club to record keeping (see [Video tutorials](#video-tutorials)). Admins always see them,
-even before the club turns them on.
+up the club to record keeping (see [Video tutorials](#video-tutorials)).
 
 Tapping a to-do about members takes you to the job, not the whole member list. When it's about one
 person, such as one join request or one athlete with no date of birth, their page opens straight
@@ -5606,9 +5603,9 @@ the club refuses a change, the line says why and the switch goes back to how it 
 
 - **Features**: switch off any of Messages, Calendar, Daily check-ins, Injuries, Attendance,
   Session plans, Surveys, Captains' polls, Awards, Live streams, Game goals, Integrity training,
-  Season KPIs and the policy and conflict registers (see below). **Video tutorials** starts off:
-  admins always see them under Help in the Me tab, and switching it on shows them to everyone
-  else too (see [Video tutorials](#video-tutorials)). **Chat groups**, and their
+  Season KPIs and the policy and conflict registers (see below). Video tutorials have no switch:
+  a video about a feature shows only while that feature is on (see [Video
+  tutorials](#video-tutorials)). **Chat groups**, and their
   reactions, are switched in **Club setup › Chat groups** instead: a card under Messages says
   whether they're on and opens that page (see [Chat groups for admins](#chat-groups-for-admins)). **Squad and team events** start off too; switching them off hides the events
   coaches and managers added and the **Add an event** button, and keeps every event. They need
@@ -6405,7 +6402,7 @@ admins after 7 days.
 Child Safety Officers and Complaints Managers have a short video for each part of this work
 under **For Child Safety Officers** and **For Complaints Managers** in **Video tutorials**, from
 opening a concern to concern clocks and reading messages for a concern (see [Video
-tutorials](#video-tutorials)), once the club has them on.
+tutorials](#video-tutorials)).
 
 A concern that has escalated shows an **Escalation** card with each step, the day and who it
 reached or passed over. An admin who'd rather not wait can name someone new in the post at any
@@ -6587,7 +6584,7 @@ Pull down to read the club again after doing a step.
 | Message and chat group notifications | Only you, on the phones you're signed in on, and for a child's messages their parents and guardians, about their own copies. They name the sender or the group, never what a message says. Your on/off choices are yours alone. |
 | Your own personal tasks | Only you. Not your parents or guardians, coaches, the committee or admins. They can't be shared or sent to anyone. |
 | The user guides         | Anyone: they're on the web, and every person in them is made up. Nobody at the club sees which guide you open, or that you opened one. |
-| Video tutorials         | Anyone with the address: they're on the web beside the guides, and every person in them is made up. In the app, admins always, and everyone else once an admin turns them on. Nobody at the club sees which video you watch. |
+| Video tutorials         | Anyone with the address: they're on the web beside the guides, and every person in them is made up. In the app, every member sees the videos for their own roles and titles, and admins see them all. Nobody at the club sees which video you watch. |
 | Captains                | Club captains: every member. A team's captains: the people in it, and admins. Squads have none.                                     |
 | Pilot features and pilot squads and teams | Admins only, in Club features. Members just see whether a feature is in their app. |
 | Date of birth, Working With Children Check and exemption | You and admins. Committee members with a current check also read them, for everyone who needs a check, in the Working With Children Checks report. Awards with an age limit use it to decide who can be voted for, without showing it. |

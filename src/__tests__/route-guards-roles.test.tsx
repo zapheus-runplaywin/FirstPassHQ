@@ -318,10 +318,6 @@ const WHO_OPENS: Record<string, PersonaName[]> = {
   // The criteria and shared dates of a round: athletes, and parents and guardians.
   selection: union(ATHLETES, GUARDIANS),
   'selection-assessment': union(ATHLETES, GUARDIANS),
-  // Video tutorials are left off here, so only admins, who always have them
-  // (DOC-10); with the switch on, every member: video-tutorials.test.tsx.
-  'video-tutorials/index': ADMINS,
-  'video-tutorials/play': ADMINS,
 };
 
 /**
@@ -343,6 +339,10 @@ const EVERYONE_SIGNED_IN = [
   'tasks/[id]',
   'my-details',
   'my-account',
+  // Every member, with no club switch: each sees the videos for their own
+  // roles and titles (Matt, 7 December 2026; DOC-10).
+  'video-tutorials/index',
+  'video-tutorials/play',
   'delete-account',
 ];
 

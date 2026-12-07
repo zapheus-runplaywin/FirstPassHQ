@@ -311,30 +311,20 @@ describe('features that are off never open for anyone', () => {
   });
 });
 
-// Video tutorials are the one switch admins never lose: they watch the videos
-// before the club does (Matt, 6 December 2026; DOC-10). So the switch decides
-// only who else opens them.
-describe('the videoTutorials switch', () => {
-  it.each<PersonaName>(['admin', 'adminGuardian'])('off: the %s still opens video-tutorials', async (who) => {
-    setClubFeatures({ videoTutorials: false });
-    await expectReaches(who, 'video-tutorials/index');
-    await expectReaches(who, 'video-tutorials/play');
-  });
-
-  it.each<PersonaName>(['athlete', 'guardian', 'coach', 'manager', 'physio', 'committee', 'guest'])(
-    'off: the %s can’t open video-tutorials; on: they can',
+// Video tutorials have no club switch (Matt, 7 December 2026: "We should
+// always show the appropriate video guides"; DOC-10): every member opens them
+// whatever the club has turned off. Each video still follows its own feature.
+describe('video tutorials', () => {
+  it.each<PersonaName>(['admin', 'athlete', 'guardian', 'coach', 'manager', 'physio', 'committee', 'guest'])(
+    'the %s opens video-tutorials with every feature off',
     async (who) => {
-      setClubFeatures({ videoTutorials: false });
-      await expectTurnedAway(who, 'video-tutorials/index', '(tabs)/index');
-      await expectTurnedAway(who, 'video-tutorials/play', '(tabs)/index');
-      setClubFeatures({ videoTutorials: true });
+      setClubFeatures(Object.fromEntries(FEATURES.map((f) => [f.key, false])));
       await expectReaches(who, 'video-tutorials/index');
       await expectReaches(who, 'video-tutorials/play');
     },
   );
 
-  it('starts off', () => {
-    setClubFeatures({});
-    expect(FEATURES.find((f) => f.key === 'videoTutorials')).toMatchObject({ offByDefault: true });
+  it('has no switch of its own in Club features', () => {
+    expect(FEATURES.map((f) => f.key as string)).not.toContain('videoTutorials');
   });
 });

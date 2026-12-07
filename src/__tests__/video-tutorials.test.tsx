@@ -134,11 +134,10 @@ const ALL_ON = {
 async function open(
   who: PersonaName,
   url: string,
-  videoTutorials: boolean,
   features: Partial<Record<string, boolean>> = {},
 ) {
   jest.useFakeTimers({ now: TODAY });
-  setClubFeatures({ ...ALL_ON, ...features, videoTutorials });
+  setClubFeatures({ ...ALL_ON, ...features });
   signInAs(personas[who]);
   await renderRouter({ appDir: 'src/app', overrides }, { initialUrl: url });
   await settle();
@@ -167,19 +166,12 @@ const MEMBERS: PersonaName[] = [
 ];
 
 describe.each(MEMBERS)('%s', (who) => {
-  it('has no Video tutorials while the switch is off, and can’t open the list', async () => {
-    await open(who, '/me', false);
-    expect(screen.getByText('Help')).toBeTruthy();
-    expect(screen.queryByText('Video tutorials')).toBeNull();
-    await open(who, '/video-tutorials', false);
-    expect(screen.queryByText(INJURY_VIDEO)).toBeNull();
-    expect(screen).not.toHavePathname('/video-tutorials');
-  });
-
-  it('opens Video tutorials from Help once it is on, and plays a video in the browser', async () => {
+  // No club switch (Matt, 7 December 2026: "We should always show the
+  // appropriate video guides"): every member has the videos for their roles.
+  it('always has Video tutorials in Help, with the videos for their roles, and plays one in the browser', async () => {
     const coach = COACHES.includes(who);
     const athlete = ATHLETES.includes(who);
-    await open(who, '/me', true);
+    await open(who, '/me');
     const manager = who === 'manager';
     const parent = PARENTS.includes(who);
     const physio = who === 'physio';
@@ -270,27 +262,20 @@ describe.each(MEMBERS)('%s', (who) => {
 });
 
 describe.each<PersonaName>(['admin', 'adminGuardian'])('%s', (who) => {
-  it('always has Video tutorials, saying only admins see them while the switch is off', async () => {
-    await open(who, '/me', false);
-    expect(
-      screen.getByText(
-        `${ALL} Only admins see them until Video tutorials is turned on.`,
-      ),
-    ).toBeTruthy();
+  it('always has Video tutorials, every video, with no admins-only note', async () => {
+    await open(who, '/me');
+    expect(screen.queryByText(/Only admins see them/)).toBeNull();
     await fireEvent.press(screen.getByText('Video tutorials'));
     await settle();
     expect(screen).toHavePathname('/video-tutorials');
-    expect(
-      screen.getByText('Only admins see these until you turn on Video tutorials in Club features.'),
-    ).toBeTruthy();
     await fireEvent.press(screen.getByText(INJURY_VIDEO));
     expect(openURL).toHaveBeenCalledWith(VIDEO);
   });
 
-  it('drops the admins-only note once the switch is on', async () => {
-    await open(who, '/me', true);
+  it('keeps their own groups open, For admins among them', async () => {
+    await open(who, '/me');
     expect(screen.getByText(ALL)).toBeTruthy();
-    await open(who, '/video-tutorials', true);
+    await open(who, '/video-tutorials');
     expect(screen.getByText(INJURY_VIDEO)).toBeTruthy();
     // Their own groups stay open: For everyone and For admins.
     expect(screen.getByText('For admins')).toBeTruthy();
@@ -304,7 +289,7 @@ describe.each<PersonaName>(['admin', 'adminGuardian'])('%s', (who) => {
   // The admin list was getting long (Matt, 7 December 2026): every group for a
   // role or title the admin doesn't hold is one row, opening as a playlist.
   it('folds the groups for other roles to one row each, and keeps their own open', async () => {
-    await open(who, '/video-tutorials', true);
+    await open(who, '/video-tutorials');
     expect(screen.getByText('For other roles')).toBeTruthy();
     const rows = [
       'For coaches',
@@ -340,9 +325,9 @@ describe.each<PersonaName>(['admin', 'adminGuardian'])('%s', (who) => {
 // club captains (Matt, 7 December 2026: "relevant to their role(s)/title(s)").
 describe.each<PersonaName>(['captain', 'clubCaptain'])('%s', (who) => {
   it('gets the captains’ video as well as the athletes’ ones', async () => {
-    await open(who, '/me', true);
+    await open(who, '/me');
     expect(screen.getByText(count(18))).toBeTruthy();
-    await open(who, '/video-tutorials', true);
+    await open(who, '/video-tutorials');
     expect(screen.getByText('For captains')).toBeTruthy();
     expect(screen.getByText('For athletes')).toBeTruthy();
     expect(screen.queryByText('For coaches')).toBeNull();
@@ -358,7 +343,7 @@ describe.each<PersonaName>(['captain', 'clubCaptain'])('%s', (who) => {
 describe('a WWC Registration Officer', () => {
   it('gets their five videos as well as the committee’s', async () => {
     jest.useFakeTimers({ now: TODAY });
-    setClubFeatures({ ...ALL_ON, videoTutorials: true });
+    setClubFeatures({ ...ALL_ON });
     signInAs({
       ...personas.committee,
       rpcs: { ...personas.committee.rpcs, my_safeguarding_posts: { wwc_registration_officer: true } },
@@ -378,7 +363,7 @@ describe('a WWC Registration Officer', () => {
 
   it('isn’t given them as a committee member who doesn’t hold the post', async () => {
     jest.useFakeTimers({ now: TODAY });
-    setClubFeatures({ ...ALL_ON, videoTutorials: true });
+    setClubFeatures({ ...ALL_ON });
     signInAs(personas.committee);
     await renderRouter({ appDir: 'src/app', overrides }, { initialUrl: '/video-tutorials' });
     await settle();
@@ -392,7 +377,7 @@ describe('a WWC Registration Officer', () => {
 describe('the Head Physio', () => {
   it('gets their own three videos after the physios’ ones', async () => {
     jest.useFakeTimers({ now: TODAY });
-    setClubFeatures({ ...ALL_ON, videoTutorials: true });
+    setClubFeatures({ ...ALL_ON });
     signInAs(personas.headPhysio);
     await renderRouter({ appDir: 'src/app', overrides }, { initialUrl: '/video-tutorials' });
     await settle();
@@ -406,7 +391,7 @@ describe('the Head Physio', () => {
 
   it('isn’t given them as a physio who isn’t Head Physio', async () => {
     jest.useFakeTimers({ now: TODAY });
-    setClubFeatures({ ...ALL_ON, videoTutorials: true });
+    setClubFeatures({ ...ALL_ON });
     signInAs(personas.physio);
     await renderRouter({ appDir: 'src/app', overrides }, { initialUrl: '/video-tutorials' });
     await settle();
@@ -426,7 +411,7 @@ describe('a Child Safety Officer', () => {
 
   it('gets the Child Safety Officers’ videos as well as the managers’ ones', async () => {
     jest.useFakeTimers({ now: TODAY });
-    setClubFeatures({ ...ALL_ON, videoTutorials: true });
+    setClubFeatures({ ...ALL_ON });
     signInAs(officer({ child_safety_officer: true }));
     await renderRouter({ appDir: 'src/app', overrides }, { initialUrl: '/me' });
     await settle();
@@ -441,7 +426,7 @@ describe('a Child Safety Officer', () => {
 
   it('loses the check-in videos while Daily check-ins is off', async () => {
     jest.useFakeTimers({ now: TODAY });
-    setClubFeatures({ ...ALL_ON, checkIns: false, videoTutorials: true });
+    setClubFeatures({ ...ALL_ON, checkIns: false });
     signInAs(officer({ child_safety_officer: true }));
     await renderRouter({ appDir: 'src/app', overrides }, { initialUrl: '/me' });
     await settle();
@@ -450,7 +435,7 @@ describe('a Child Safety Officer', () => {
 
   it('isn’t given them as the Complaints Manager, who gets their own', async () => {
     jest.useFakeTimers({ now: TODAY });
-    setClubFeatures({ ...ALL_ON, videoTutorials: true });
+    setClubFeatures({ ...ALL_ON });
     signInAs(officer({ complaints_manager: true }));
     await renderRouter({ appDir: 'src/app', overrides }, { initialUrl: '/me' });
     await settle();
@@ -470,20 +455,20 @@ describe('a Child Safety Officer', () => {
 
 describe.each<PersonaName>(['coach', 'admin'])('%s, with a feature off', (who) => {
   it('isn’t offered the video about a feature the club has off, and is once it’s on', async () => {
-    await open(who, '/video-tutorials', true, { kpis: false, injuries: false });
+    await open(who, '/video-tutorials', { kpis: false, injuries: false });
     expect(screen.queryByText('Season KPIs')).toBeNull();
     expect(screen.queryByText(INJURY_VIDEO)).toBeNull();
     expect(screen.queryByText('Injuries')).toBeNull();
     // An admin's coaches' videos are folded to one row: 14 of the 16 left.
     if (who === 'admin') expect(screen.getAllByText('14 videos').length).toBeGreaterThan(0);
     else expect(screen.getAllByText(COACH_VIDEO).length).toBeGreaterThan(0);
-    await open(who, '/me', true, { kpis: false, injuries: false });
+    await open(who, '/me', { kpis: false, injuries: false });
     // Coaches lose three of 17; admins those three, the athletes' Season KPIs,
     // the managers' injury and Season KPIs videos, the physios' five injury videos,
     // the Head Physio's clearance backstop
     // and the committee's clearances and Season KPIs videos.
     expect(screen.getByText(count(who === 'admin' ? 103 : 14))).toBeTruthy();
-    await open(who, '/video-tutorials', true, { kpis: true, injuries: true });
+    await open(who, '/video-tutorials', { kpis: true, injuries: true });
     if (who === 'admin') expect(screen.getAllByText('16 videos').length).toBeGreaterThan(0);
     else expect(screen.getAllByText('Season KPIs').length).toBeGreaterThan(0);
     expect(screen.getByText(INJURY_VIDEO)).toBeTruthy();
@@ -491,7 +476,7 @@ describe.each<PersonaName>(['coach', 'admin'])('%s, with a feature off', (who) =
 });
 
 it('puts Video tutorials first in Help, above the user guides', async () => {
-  await open('coachGuardian', '/me', true);
+  await open('coachGuardian', '/me');
   const help = screen
     .getAllByText(/^(Video tutorials|Guide for .+|Ask an AI assistant)$/)
     .map((node) => String(node.props.children));
@@ -505,7 +490,7 @@ it('puts Video tutorials first in Help, above the user guides', async () => {
 
 it('leaves the list standing when the phone can’t open the video', async () => {
   openURL.mockRejectedValue(new Error('no browser'));
-  await open('athlete', '/video-tutorials', true);
+  await open('athlete', '/video-tutorials');
   await fireEvent.press(screen.getByText(INJURY_VIDEO));
   await settle();
   expect(screen.getByText(INJURY_VIDEO)).toBeTruthy();
