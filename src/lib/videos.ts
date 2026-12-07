@@ -95,7 +95,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     file: 'coach-01-your-team-after-selections',
     title: 'Your team after selections',
     detail: 'What changes once your final team is named, and how Today and the Team tab help you run it.',
-    length: '2 minutes',
+    length: '2½ minutes',
     audience: 'coaches',
   },
   {
@@ -609,7 +609,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     file: 'cso-01-your-role-as-child-safety-officer',
     title: 'Your role as Child Safety Officer',
     detail: 'The Safeguarding panel on Today, its three traffic lights, and what the post gives you.',
-    length: '2 minutes',
+    length: '2½ minutes',
     audience: 'childSafetyOfficers',
   },
   {
