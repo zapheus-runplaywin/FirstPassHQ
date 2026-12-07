@@ -19,13 +19,18 @@ guides" workflow. This checks:
 - the roles and editions match the app's links (src/lib/guides.ts), so a
   guide the app offers is always one that is published;
 - the workflow runs when new PDFs merge to main and by hand, may publish to
-  Pages and nothing more, and stops when Pages isn't switched on.
+  Pages and nothing more, and stops when Pages isn't switched on;
+- the video tutorials in docs/videos/ are published beside the guides,
+  each the same bytes, and match the app's list (src/lib/videos.ts) both
+  ways; a video that isn't an MP4, would only play once fully downloaded,
+  is too big or is badly named is refused.
 
 Run by the "Tests" workflow."""
 
 import importlib.util
 import json
 import re
+import struct
 import sys
 import tempfile
 from pathlib import Path
@@ -71,6 +76,21 @@ def fake_web(folder: Path, build=850, editions=('generic', 'thunder'), roles=Non
     return folder
 
 
+def fake_mp4(path: Path, boxes=('ftyp', 'moov', 'mdat')) -> Path:
+    """A tiny MP4 look-alike: just the top-level boxes, in the order given."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b''.join(struct.pack('>I4s', 16, kind.encode()) + b'\0' * 8 for kind in boxes))
+    return path
+
+
+def videos_refused(videos: Path, *words: str) -> bool:
+    try:
+        site.find_videos(videos)
+    except site.GuidesError as error:
+        return all(word in str(error) for word in words)
+    return False
+
+
 def refused(pdfs: Path, *words: str) -> bool:
     try:
         site.find_guides(pdfs)
@@ -94,10 +114,12 @@ with tempfile.TemporaryDirectory() as tmp:
     out = tmp / 'real'
     build = site.build_site(ROOT / 'docs' / 'pdfs', out)
     published = sorted(str(p.relative_to(out)) for p in out.rglob('*') if p.is_file())
+    real_videos = sorted(p.name for p in (ROOT / 'docs' / 'videos').glob('*.mp4'))
     expected = sorted(
         ['index.html', 'guides/index.json']
         + [f'guides/{edition}/user-guide-{role}.{kind}'
-           for edition in site.EDITIONS for role in site.ROLES for kind in ('html', 'pdf', 'txt')])
+           for edition in site.EDITIONS for role in site.ROLES for kind in ('html', 'pdf', 'txt')]
+        + [f'videos/{name}' for name in real_videos])
     screens = [p for p in published if '/img/' in p]
     check('docs/pdfs and docs/guides-web lay out as every role for both editions three ways, an index, the screens and nothing else',
           sorted(p for p in published if '/img/' not in p) == expected
@@ -106,6 +128,37 @@ with tempfile.TemporaryDirectory() as tmp:
     check('each has a phone page and a text copy',
           len([p for p in published if p.endswith('.html') and p != 'index.html']) == 20
           and len([p for p in published if p.endswith('.txt')]) == 20)
+
+    # The video tutorials.
+    check('every video tutorial is published, the same bytes as in docs/videos',
+          len(real_videos) > 0
+          and all((out / 'videos' / name).read_bytes() == (ROOT / 'docs' / 'videos' / name).read_bytes()
+                  for name in real_videos))
+    check('the index lists the videos',
+          json.loads((out / 'guides' / 'index.json').read_text())['videos'] == real_videos
+          and all(f'href="videos/{name}"' in (out / 'index.html').read_text() for name in real_videos))
+    check('every real video plays as it downloads (its index ahead of its pictures)',
+          all(site.mp4_boxes(ROOT / 'docs' / 'videos' / name).index('moov')
+              < site.mp4_boxes(ROOT / 'docs' / 'videos' / name).index('mdat') for name in real_videos))
+    good = tmp / 'videos-good'
+    fake_mp4(good / 'how-to-do-it.mp4')
+    check('a whole sample video is accepted', [v.name for v in site.find_videos(good)] == ['how-to-do-it.mp4'])
+    check('no videos folder publishes no videos', site.find_videos(tmp / 'no-videos') == [])
+    slow = tmp / 'videos-slow'
+    fake_mp4(slow / 'slow.mp4', boxes=('ftyp', 'mdat', 'moov'))
+    check('refuses a video that would only play once fully downloaded', videos_refused(slow, 'slow.mp4', 'faststart'))
+    not_mp4 = tmp / 'videos-not-mp4'
+    not_mp4.mkdir()
+    (not_mp4 / 'page.mp4').write_text('<html>Not found</html>')
+    check('refuses a video that is not an MP4', videos_refused(not_mp4, 'page.mp4 is not an MP4'))
+    badly_named = tmp / 'videos-badly-named'
+    fake_mp4(badly_named / 'Injury Video.mp4')
+    check('refuses a video named in a way the app could not link to', videos_refused(badly_named, 'Injury Video.mp4', 'not named'))
+    big = tmp / 'videos-big'
+    fake_mp4(big / 'big.mp4')
+    with (big / 'big.mp4').open('r+b') as handle:
+        handle.truncate(site.VIDEO_MAX_BYTES + 1)
+    check('refuses a video too big to publish', videos_refused(big, 'big.mp4 is over 50 MB'))
 
     # The phone pages themselves.
     phone_ok = {'viewport': True, 'own size': True, 'nothing wider': True, 'self-contained': True,
@@ -291,6 +344,15 @@ check('the app builds addresses as guides/<edition>/user-guide-<role>.<html, pdf
       == ['user-guide-athletes.html', 'user-guide-athletes.pdf', 'user-guide-athletes.txt'])
 check('the app opens the phone page unless another kind is asked for', "kind: GuideKind = 'html'" in app)
 
+# The app's video list (src/lib/videos.ts) and docs/videos name the same videos.
+videos_app = (ROOT / 'src' / 'lib' / 'videos.ts').read_text()
+listed = re.findall(r"file: '([a-z0-9-]+)'", videos_app)
+on_disk = sorted(p.stem for p in (ROOT / 'docs' / 'videos').glob('*.mp4'))
+check('the app lists every video in docs/videos, and only those', sorted(listed) == on_disk and len(set(listed)) == len(listed))
+check('the app links videos as videos/<name>.mp4 beside the guides',
+      '`${VIDEOS_URL}/${video.file}.mp4`' in videos_app
+      and re.search(r"VIDEOS_URL =\s*'https://[a-z0-9.-]+/FirstPassHQ/videos'", videos_app) is not None)
+
 # The workflow.
 text = (ROOT / '.github' / 'workflows' / 'publish-guides.yml').read_text()
 workflow = yaml.safe_load(text)
@@ -299,10 +361,12 @@ push = on.get('push') or {}
 check('Publish guides runs on merges to main that change the PDFs or the phone pages',
       push.get('branches') == ['main'] and 'docs/pdfs/**' in (push.get('paths') or [])
       and 'docs/guides-web/**' in (push.get('paths') or []))
+check('Publish guides runs on merges to main that change the video tutorials',
+      'docs/videos/**' in (push.get('paths') or []))
 checkout = next(step for step in workflow['jobs']['publish']['steps'] if 'checkout' in step.get('uses', ''))
 check('the workflow checks out the phone pages of both published editions',
       {'docs/guides-web/generic', 'docs/guides-web/thunder', 'docs/pdfs/generic/user-guides',
-       'docs/pdfs/thunder/user-guides', 'scripts'} == set(checkout['with']['sparse-checkout'].split()))
+       'docs/pdfs/thunder/user-guides', 'docs/videos', 'scripts'} == set(checkout['with']['sparse-checkout'].split()))
 check('Publish guides can be run by hand', 'workflow_dispatch' in on)
 check('Publish guides never runs on pull requests or a schedule',
       'pull_request' not in on and 'pull_request_target' not in on and 'schedule' not in on)

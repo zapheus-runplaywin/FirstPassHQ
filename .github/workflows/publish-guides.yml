@@ -12,7 +12,12 @@ name: Publish guides
 # FirstPass HQ one and West Coast Thunder's. See docs/pdfs/README.md,
 # "Published guides".
 #
-# Runs when new PDFs or phone pages merge to main, so the published guides are always the
+# The video tutorials in docs/videos go out beside them, at
+#   https://zapheus-runplaywin.github.io/FirstPassHQ/videos/<name>.mp4
+# which the app's Help lists (src/lib/videos.ts). The repository is private,
+# but a Pages site is not: everything here is for anyone, with made-up people.
+#
+# Runs when new PDFs, phone pages or videos merge to main, so the published guides are always the
 # latest build, and by hand from Actions.
 #
 # One setting first, once: Settings > Pages > Build and deployment > Source:
@@ -25,6 +30,7 @@ on:
     paths:
       - 'docs/pdfs/**'
       - 'docs/guides-web/**'
+      - 'docs/videos/**'
       - 'scripts/build-guides-site.py'
       - '.github/workflows/publish-guides.yml'
   workflow_dispatch:
@@ -75,6 +81,7 @@ jobs:
             docs/pdfs/thunder/user-guides
             docs/guides-web/generic
             docs/guides-web/thunder
+            docs/videos
             scripts
       - name: Lay out the guides under fixed names
         if: steps.pages.outputs.on == 'true'

@@ -16,20 +16,22 @@ import { BrandFonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { isMinor } from '@/lib/age';
 import { useAuth } from '@/lib/auth';
+import { useFeature } from '@/lib/club';
 import { useClubChoice } from '@/lib/club-choice';
 import { guideLinks, type GuideLink } from '@/lib/guides';
 import { useHome } from '@/lib/home';
 import { rolesOf } from '@/lib/roles';
+import { videoCount, videosDetail, videosFor } from '@/lib/videos';
 
 /**
  * Me, the last tab: the member's own records, their tasks, who to talk to
- * about a child's safety, the user guide for each of their roles, and their
+ * about a child's safety, the user guide for each of their roles and the video tutorials, and their
  * account. Anything of theirs that has no hub to live in lands here too, so
  * nothing they could reach before is lost.
  */
 export default function MeScreen() {
   const home = useHome();
-  const { profile, session, signOut, paused } = useAuth();
+  const { profile, session, signOut, paused, isAdmin } = useAuth();
   const { switchClub, club } = useClubChoice();
   // Paused roles count: a coach waiting on a check still reads the coaches' guide.
   const guides = profile
@@ -38,6 +40,9 @@ export default function MeScreen() {
   // The tip about AI assistants is for adults: most assistants are for people
   // 18 and over, and the app doesn't send a child to another service.
   const adult = !!profile && !isMinor(profile.date_of_birth, profile.under_17);
+  // Admins always see the videos; members once an admin turns them on.
+  const videosOn = useFeature('videoTutorials');
+  const videos = profile ? videosFor(rolesOf(profile), { admin: isAdmin, on: videosOn }) : [];
   const cards = home.cards('me');
   const tiles = cards.filter((card) => !SECTION_CARDS.includes(card));
   const sections = cards.filter((card) => SECTION_CARDS.includes(card));
@@ -112,6 +117,14 @@ export default function MeScreen() {
             ))}
           </CardGrid>
           {adult ? <AiAssistantTip guides={guides} /> : null}
+          {videos.length > 0 ? (
+            <FeatureCard
+              icon="video"
+              title="Video tutorials"
+              detail={videosDetail(videoCount(videos), videosOn)}
+              onPress={() => router.push('/video-tutorials')}
+            />
+          ) : null}
         </View>
       ) : null}
 

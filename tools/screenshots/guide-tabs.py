@@ -16,6 +16,9 @@ T = [
  ('me-help-full', 'roles.mjs', 'home', dict(path='/me', height=1700)),
  ('me-safety-full', 'user-guide.mjs', 'athlete', dict(path='/me', height=1700)),
  ('me-help', 'roles.mjs', 'home', dict(path='/me', height=700, scroll=2000)),
+ # Video tutorials switched on (FEATURES in fixtures/wrap.mjs), for a coach who is also a parent.
+ ('me-video-tutorials', 'roles.mjs', 'home', dict(path='/me', height=700, scroll=2000, features={'videoTutorials': True})),
+ ('video-tutorials', 'roles.mjs', 'home', dict(path='/me', height=560, click=['Video tutorials'], features={'videoTutorials': True})),
  ('hub-two-roles', 'roles.mjs', 'home', dict(path='/team', height=700)),
  ('today-titles', 'concerns.mjs', 'titles', dict(path='/', height=700)),
  ('survey-today', 'surveys.mjs', 'home', dict(path='/', height=560)),
@@ -88,7 +91,11 @@ T = [
 ]
 def run(t):
     name, fix, mode, shot = t
+    shot = dict(shot)
+    features = shot.pop('features', None)
     env = dict(os.environ, FIX=fix, SHOTS=json.dumps([dict(name=name, **shot)]), DEBUG='1')
+    if features: env['FEATURES'] = json.dumps(features)
+    else: env.pop('FEATURES', None)
     if mode: env['MODE'] = mode
     else: env.pop('MODE', None)
     r = subprocess.run(['node', os.environ.get('SHOOT', 'shoot.mjs'), 'fixtures/wrap.mjs', OUT] + ([os.environ['BASE']] if os.environ.get('BASE') else []), env=env, capture_output=True, text=True)

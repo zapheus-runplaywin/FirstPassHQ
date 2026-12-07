@@ -45,6 +45,7 @@ const KEYS = Object.keys({
   kpis: true,
   registers: true,
   selectionAssessments: true,
+  videoTutorials: true,
 } satisfies Record<FeatureKey, true>) as FeatureKey[];
 
 const allFeatures = (on: boolean) => Object.fromEntries(KEYS.map((k) => [k, on])) as Features;

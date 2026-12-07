@@ -254,6 +254,28 @@ parts:
     - img: me-help.png
       title: Help
       text: Help in the Me tab for a coach who is also a parent, with a guide for each of their roles and Ask an AI assistant.
+  - id: video-tutorials
+    title: Video tutorials
+    summary: Short videos under Help in the Me tab, each walking through one job from start to finish, such as reporting an injury through to clearance.
+    who:
+    - Everyone
+    switch: Off by default. Admins always see the videos; turn on Video tutorials in Club features to show them to everyone else.
+    body: |
+      Under Help in the Me tab, the Video tutorials card opens a list of short videos, each walking through one job from start to finish with made-up people. The first is Reporting an injury, through to clearance: how an athlete or parent reports an injury, the physio confirms it, the coach follows it and the athlete is cleared to play.
+
+      Tap a video and it plays in your phone's browser as it downloads, so it needs the internet. The words are on screen, so it can be watched with the sound off. Where there are videos for more than one group, they're listed under For everyone and For coaches, and each member sees the groups for the roles they hold.
+
+      Admins always see every video, so they can watch them before the club does; until Video tutorials is turned on in Club features, their card and list say only admins see them.
+    points:
+    - The videos are on the web beside the user guides. Every person in them is made up, and opening one tells nobody at the club.
+    - When a video is remade, the same card plays the new one.
+    cards:
+    - img: me-video-tutorials.png
+      title: Video tutorials in Help
+      text: The Video tutorials card under Help in the Me tab.
+    - img: video-tutorials.png
+      title: The list
+      text: Each video plays in the phone's browser.
   - id: today
     title: Today and the to-do list
     summary: 'Where the app opens. It answers two questions: what''s next, and what needs you.'
@@ -2915,7 +2937,7 @@ parts:
     who:
     - Admins
     switch: null
-    body: 'In Club features, admins can switch off Messages, Calendar, Daily check-ins, Injuries, Attendance, Session plans, Surveys, Captains'' polls, Awards, Live streams, Game goals and Integrity training. A switched-off feature disappears from every member''s tabs, to-do list and menus, and nothing is deleted. Season KPIs, Training load flags, Policy and conflict registers, Selection assessments and Squad and team events work the other way: off until an admin turns them on. Chat groups, and their reactions, are switched in Club setup > Chat groups instead: a card under Messages says whether they''re on and opens that page (see Chat groups for admins). With Training load flags on, admins choose when a rise in load flags (1.5 or more, the default, or above 1.3, or off) and whether to flag hours over age for under 18s.
+    body: 'In Club features, admins can switch off Messages, Calendar, Daily check-ins, Injuries, Attendance, Session plans, Surveys, Captains'' polls, Awards, Live streams, Game goals and Integrity training. A switched-off feature disappears from every member''s tabs, to-do list and menus, and nothing is deleted. Season KPIs, Training load flags, Policy and conflict registers, Selection assessments, Squad and team events and Video tutorials work the other way: off until an admin turns them on (admins always see the video tutorials themselves). Chat groups, and their reactions, are switched in Club setup > Chat groups instead: a card under Messages says whether they''re on and opens that page (see Chat groups for admins). With Training load flags on, admins choose when a rise in load flags (1.5 or more, the default, or above 1.3, or off) and whether to flag hours over age for under 18s.
   
   
       Switching a feature off pauses work under way. For Injuries, every injury, update, document and clearance is kept and carries on from where it was when the feature comes back; when you switch Injuries off, the screen says how many injuries are open and how many clearances are waiting. Registers still show Injured and the expected return. Parents'' consent questions follow the switches too (see Consent for check-ins, injuries and live streams).

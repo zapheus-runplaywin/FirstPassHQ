@@ -325,6 +325,10 @@ function RootStack() {
             <Stack.Screen name="tasks/[id]" options={{ title: 'Task' }} />
             <Stack.Screen name="my-details" options={{ title: 'Your details' }} />
             <Stack.Screen name="my-account" options={{ title: 'My account' }} />
+            {/* Admins always; everyone else once an admin turns them on (DOC-10). */}
+            <Stack.Protected guard={isAdmin || features.videoTutorials}>
+              <Stack.Screen name="video-tutorials" options={{ title: 'Video tutorials' }} />
+            </Stack.Protected>
           </Stack.Protected>
           <Stack.Screen name="delete-account" options={{ title: 'Delete account' }} />
           {/* Reports admins share with committee members who have a current check, read only. */}
