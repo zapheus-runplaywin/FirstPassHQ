@@ -196,7 +196,7 @@ describe('the published videos', () => {
       ['For captains', 1],
     ]);
     // Parents and coaches don't get the athletes' set.
-    expect(count(['guardian'])).toEqual([['For everyone', 1]]);
+    expect(count(['guardian']).map(([title]) => title)).not.toContain('For athletes');
     expect(count(['coach']).map(([title]) => title)).toEqual(['For everyone', 'For coaches']);
   });
 
@@ -221,6 +221,29 @@ describe('the published videos', () => {
       'For everyone',
       'For coaches',
       'For managers',
+    ]);
+  });
+
+  it('has the 12 parents’ and guardians’ videos in order, for them only (Matt, 7 December 2026)', () => {
+    const parents = VIDEO_TUTORIALS.filter((video) => video.file.startsWith('parent-'));
+    expect(parents).toHaveLength(12);
+    expect(parents.map((video) => video.file.slice(0, 10))).toEqual(
+      Array.from({ length: 12 }, (_, i) => `parent-${String(i + 1).padStart(2, '0')}-`),
+    );
+    expect(parents.every((video) => video.audience === 'guardians')).toBe(true);
+    const count = (roles: AppRole[]) =>
+      videosFor(roles, { admin: false, on: true }).map((group) => [group.title, group.videos.length]);
+    expect(count(['guardian'])).toEqual([
+      ['For everyone', 1],
+      ['For parents and guardians', 12],
+    ]);
+    for (const role of ['coach', 'athlete', 'manager', 'physio', 'committee', 'guest'] as AppRole[]) {
+      expect(count([role]).map(([title]) => title)).not.toContain('For parents and guardians');
+    }
+    expect(count(['coach', 'guardian']).map(([title]) => title)).toEqual([
+      'For everyone',
+      'For coaches',
+      'For parents and guardians',
     ]);
   });
 
