@@ -794,10 +794,13 @@ emergency details, their season KPIs, and awards and live stats. Parents and gua
 twelve: getting started, the Family tab, giving consent, absences and attendance, messages, the
 calendar, check-ins and training load, their child's medical details, who has viewed and what's
 changed, game goals, plans and KPIs, a child who won't use the app, and raising a concern.
+Physios get ten: their role, confirming a new injury, adding a physio update, logging an injury,
+clear to play, concussion, wellbeing flags, check-in averages, medical and emergency details, and
+messages and chat groups.
 
 - **Where**: at the top of **Help** in the **Me** tab, the **Video tutorials** card opens the list. Where
   there are videos for more than one group, they're under **For everyone**, **For coaches**,
-  **For athletes**, **For captains**, **For managers** and **For parents and guardians**, and you see only the groups for the roles you hold and
+  **For athletes**, **For captains**, **For managers**, **For parents and guardians** and **For physios**, and you see only the groups for the roles you hold and
   for a title you hold: **For captains** is for a captain or vice captain of a team you play in,
   or a club captain.
 - **Watching one**: tap it. The video plays in your phone's browser as it downloads, so it needs
@@ -3895,6 +3898,10 @@ as **Head Physio**. Which athletes a physio looks after:
 
 Physios open the medical and emergency details of the athletes in their squads and teams the same
 way as coaches (see [Medical and emergency details](#medical-and-emergency-details-1)).
+
+Each of the jobs below has a short video under **For physios** in **Video tutorials**, from
+confirming a new injury to concussion and wellbeing flags (see [Video
+tutorials](#video-tutorials)), once the club has them on.
 
 While the physio role is paused **Today** reads "Physio (paused)" and a **Physio paused** card
 says what to do. Messages a physio gets are labelled "To Physios", "To" and the squad or team's name (such as "To Mixed Open Squad") or "To

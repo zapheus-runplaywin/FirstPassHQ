@@ -23,7 +23,7 @@ export type VideoTitle = 'captain' | SafeguardingPost | 'head_physio';
  * neither given is everyone. Admins see every audience (Matt, 7 December 2026:
  * "Each user should just see the videos relevant to their role(s)/title(s)").
  */
-export type VideoAudience = 'everyone' | 'coaches' | 'athletes' | 'captains' | 'managers' | 'guardians';
+export type VideoAudience = 'everyone' | 'coaches' | 'athletes' | 'captains' | 'managers' | 'guardians' | 'physios';
 
 export const VIDEO_AUDIENCES: Record<
   VideoAudience,
@@ -35,6 +35,7 @@ export const VIDEO_AUDIENCES: Record<
   captains: { title: 'For captains', titles: ['captain'] },
   managers: { title: 'For managers', roles: ['manager'] },
   guardians: { title: 'For parents and guardians', roles: ['guardian'] },
+  physios: { title: 'For physios', roles: ['physio'] },
 };
 
 export type VideoTutorial = {
@@ -484,6 +485,84 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     detail: 'Telling the club if something worries you about a child or an adult at the club.',
     length: '1½ minutes',
     audience: 'guardians',
+  },
+  {
+    file: 'physio-01-your-role-as-physio',
+    title: 'Your role as physio',
+    detail: 'Which athletes you look after, as Head Physio or a squad’s physio, and where to start.',
+    length: '1½ minutes',
+    audience: 'physios',
+  },
+  {
+    file: 'physio-02-confirming-a-new-injury',
+    title: 'Confirming a new injury',
+    detail: 'Confirming an injury from your own assessment, and setting when they’re expected back.',
+    length: '1½ minutes',
+    audience: 'physios',
+    features: ['injuries'],
+  },
+  {
+    file: 'physio-03-adding-a-physio-update',
+    title: 'Adding a physio update',
+    detail: 'Your update, restrictions, expected return and report on an injury.',
+    length: '1½ minutes',
+    audience: 'physios',
+    features: ['injuries'],
+  },
+  {
+    file: 'physio-04-logging-an-injury',
+    title: 'Logging an injury',
+    detail: 'Logging an injury at training or a game for an athlete you look after.',
+    length: '1½ minutes',
+    audience: 'physios',
+    features: ['injuries'],
+  },
+  {
+    file: 'physio-05-clear-to-play',
+    title: 'Clear to play',
+    detail: 'Clearing an athlete yourself, and reviewing a clearance they asked for.',
+    length: '1½ minutes',
+    audience: 'physios',
+    features: ['injuries'],
+  },
+  {
+    file: 'physio-06-concussion',
+    title: 'Concussion',
+    detail: 'How a possible concussion works, and what only a physio can do.',
+    length: '1½ minutes',
+    audience: 'physios',
+    features: ['injuries'],
+  },
+  {
+    file: 'physio-07-wellbeing-flags',
+    title: 'Wellbeing flags',
+    detail: 'Which low check-in scores come to you, and what to do about them.',
+    length: '1½ minutes',
+    audience: 'physios',
+    features: ['checkIns'],
+  },
+  {
+    file: 'physio-08-check-in-averages',
+    title: 'Check-in averages',
+    detail: 'Reading the check-in averages for every squad and team.',
+    length: '1 minute',
+    audience: 'physios',
+    features: ['checkIns'],
+  },
+  {
+    file: 'physio-09-medical-and-emergency-details',
+    title: 'Medical and emergency details',
+    detail: 'Finding an athlete’s emergency contacts, allergies and action plan when it matters.',
+    length: '1½ minutes',
+    audience: 'physios',
+  },
+  {
+    file: 'physio-10-messages-and-chat-groups',
+    title: 'Messages and chat groups',
+    detail: 'The messages that reach you, and your coaches and physios groups.',
+    length: '1½ minutes',
+    audience: 'physios',
+    features: ['messages'],
   },
 ];
 
