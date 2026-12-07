@@ -133,7 +133,6 @@ const ALL_ON = {
 };
 
 const COACH_VIDEOS = VIDEO_TUTORIALS.filter((video) => video.audience === 'coaches');
-const INJURY_VIDEO = VIDEO_TUTORIALS.find((video) => video.audience === 'everyone')!;
 
 async function settle() {
   for (let i = 0; i < 8; i++) {
@@ -183,7 +182,8 @@ describe('a coach', () => {
 
   it('starts the playlist from video 1 with Play all', async () => {
     await open('coach', '/video-tutorials');
-    await fireEvent.press(screen.getByText('Play all, from video 1'));
+    // Each of a coach's groups is a playlist; the coaches' one is listed last.
+    await fireEvent.press(screen.getAllByText('Play all, from video 1').at(-1)!);
     await settle();
     expect(player().source).toBe(videoUrl(COACH_VIDEOS[0]));
     expect(screen.getByText(`Video 1 of ${COACH_VIDEOS.length} · ${COACH_VIDEOS[0].length}`)).toBeTruthy();
@@ -270,8 +270,10 @@ describe('a coach', () => {
 });
 
 it('plays a single video with no playlist around it', async () => {
-  await open('athlete', `/video-tutorials/play?group=everyone&file=${INJURY_VIDEO.file}`);
-  expect(player().source).toBe(videoUrl(INJURY_VIDEO));
+  // The one group with a single video: the short injury video for athletes and parents.
+  const short = VIDEO_TUTORIALS.find((video) => video.audience === 'athletesAndParents')!;
+  await open('athlete', `/video-tutorials/play?group=athletesAndParents&file=${short.file}`);
+  expect(player().source).toBe(videoUrl(short));
   expect(screen.queryByText('Next')).toBeNull();
   expect(screen.queryByText('In this playlist')).toBeNull();
 });

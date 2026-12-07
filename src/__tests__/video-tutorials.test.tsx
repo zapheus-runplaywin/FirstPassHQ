@@ -74,11 +74,11 @@ const ATHLETE_VIDEO_URL =
 const CAPTAIN_VIDEO = 'Being a captain';
 const count = (n: number) =>
   n === 1 ? ONE : `${n} short videos that walk through how things are done, step by step.`;
-// Admins see all 118: one for everyone, one for athletes and parents, 16 for coaches, 15 for athletes, one for
-// captains, 10 for managers, 12 for parents and guardians, 10 for physios, 3 for
-// the Head Physio, 10 for Child Safety Officers, 7 for Complaints Managers, 5 for
-// WWC Registration Officers, 10 for the committee and 17 for admins.
-const ALL = count(118);
+// Admins see all 130: 6 for everyone, one for athletes and parents, 2 for staff and volunteers, 16 for
+// coaches, 15 for athletes, one for captains, 10 for managers, 13 for parents and guardians, 10 for physios,
+// 3 for the Head Physio, 10 for Child Safety Officers, 7 for Complaints Managers, 5 for WWC Registration
+// Officers, one for statisticians, one for guests, 10 for the committee and 19 for admins.
+const ALL = count(130);
 const ADMIN_VIDEO = 'Your role as admin';
 // Coaches see the 16 coaches' videos beside the one for everyone; nobody else does.
 const COACHES: PersonaName[] = ['coach', 'coachGuardian'];
@@ -176,13 +176,17 @@ describe.each(MEMBERS)('%s', (who) => {
     const parent = PARENTS.includes(who);
     const physio = who === 'physio';
     const committee = who === 'committee';
+    const guest = who === 'guest';
+    // Six for everyone (five for a guest, who has no Inbox), and two for the
+    // roles that need a check.
     const n =
-      1 +
+      (guest ? 5 + 1 : 6) +
       (athlete || parent ? 1 : 0) +
+      (coach || manager || physio || committee ? 2 : 0) +
       (coach ? 16 : 0) +
       (athlete ? 15 : 0) +
       (manager ? 10 : 0) +
-      (parent ? 12 : 0) +
+      (parent ? 13 : 0) +
       (physio ? 10 : 0) +
       (committee ? 10 : 0);
     expect(screen.getByText(count(n))).toBeTruthy();
@@ -326,7 +330,7 @@ describe.each<PersonaName>(['admin', 'adminGuardian'])('%s', (who) => {
 describe.each<PersonaName>(['captain', 'clubCaptain'])('%s', (who) => {
   it('gets the captains’ video as well as the athletes’ ones', async () => {
     await open(who, '/me');
-    expect(screen.getByText(count(18))).toBeTruthy();
+    expect(screen.getByText(count(18 + 5))).toBeTruthy();
     await open(who, '/video-tutorials');
     expect(screen.getByText('For captains')).toBeTruthy();
     expect(screen.getByText('For athletes')).toBeTruthy();
@@ -350,7 +354,8 @@ describe('a WWC Registration Officer', () => {
     });
     await renderRouter({ appDir: 'src/app', overrides }, { initialUrl: '/me' });
     await settle();
-    expect(screen.getByText(count(16))).toBeTruthy();
+    // Five more for everyone and two for staff and volunteers.
+    expect(screen.getByText(count(16 + 5 + 2))).toBeTruthy();
     await fireEvent.press(screen.getByText('Video tutorials'));
     await settle();
     expect(screen.getByText('For WWC Registration Officers')).toBeTruthy();
@@ -415,7 +420,8 @@ describe('a Child Safety Officer', () => {
     signInAs(officer({ child_safety_officer: true }));
     await renderRouter({ appDir: 'src/app', overrides }, { initialUrl: '/me' });
     await settle();
-    expect(screen.getByText(count(21))).toBeTruthy();
+    // Five more for everyone and two for staff and volunteers.
+    expect(screen.getByText(count(21 + 5 + 2))).toBeTruthy();
     await fireEvent.press(screen.getByText('Video tutorials'));
     await settle();
     expect(screen.getByText('For Child Safety Officers')).toBeTruthy();
@@ -430,7 +436,7 @@ describe('a Child Safety Officer', () => {
     signInAs(officer({ child_safety_officer: true }));
     await renderRouter({ appDir: 'src/app', overrides }, { initialUrl: '/me' });
     await settle();
-    expect(screen.getByText(count(19))).toBeTruthy();
+    expect(screen.getByText(count(19 + 5 + 2))).toBeTruthy();
   });
 
   it('isn’t given them as the Complaints Manager, who gets their own', async () => {
@@ -439,7 +445,7 @@ describe('a Child Safety Officer', () => {
     signInAs(officer({ complaints_manager: true }));
     await renderRouter({ appDir: 'src/app', overrides }, { initialUrl: '/me' });
     await settle();
-    expect(screen.getByText(count(18))).toBeTruthy();
+    expect(screen.getByText(count(18 + 5 + 2))).toBeTruthy();
     await fireEvent.press(screen.getByText('Video tutorials'));
     await settle();
     expect(screen.queryByText('For Child Safety Officers')).toBeNull();
@@ -466,8 +472,10 @@ describe.each<PersonaName>(['coach', 'admin'])('%s, with a feature off', (who) =
     // Coaches lose three of 17; admins those three, the athletes' Season KPIs,
     // the managers' injury and Season KPIs videos, the physios' five injury videos,
     // the Head Physio's clearance backstop
-    // and the committee's clearances and Season KPIs videos.
-    expect(screen.getByText(count(who === 'admin' ? 103 : 14))).toBeTruthy();
+    // and the committee's clearances and Season KPIs videos. None of the videos
+    // for everyone (five), staff (two), statisticians, guests, the parents' 13th
+    // or the admins' 18th and 19th is about either feature.
+    expect(screen.getByText(count(who === 'admin' ? 103 + 12 : 14 + 5 + 2))).toBeTruthy();
     await open(who, '/video-tutorials', { kpis: true, injuries: true });
     if (who === 'admin') expect(screen.getAllByText('16 videos').length).toBeGreaterThan(0);
     else expect(screen.getAllByText('Season KPIs').length).toBeGreaterThan(0);

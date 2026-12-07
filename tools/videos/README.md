@@ -1,0 +1,76 @@
+# The video tutorials: how they are made
+
+Every video under **Help › Video tutorials** (`docs/videos/*.mp4`, listed in `src/lib/videos.ts`)
+is built from this folder. The rules are in `docs/specs/docs-and-pdfs.md` (DOC-10 to DOC-12).
+
+A video is a web page drawn frame by frame. Its **captions are its script**: they are shown on
+screen, read out by the voice, and saved as its subtitles. Nothing is recorded by hand, so a
+video can be remade at any time, for free.
+
+| | |
+| --- | --- |
+| `videos.tsv` | The build list: each video's id, its file name in `docs/videos/`, and its title. |
+| `source/scenes/<id>.js` | One video's scenes: what is on screen, and the captions. |
+| `source/common.js`, `engine.js`, `index.html` | The shared look, phone mock-ups and timing. |
+| `source/vo_say.py` | **The pronunciation list**: how each caption is said. |
+| `injury/` | The two injury videos (`injury`, `injury-short`), which have their own pages. |
+| `build-one.sh`, `build-all.sh` | Voice and draw one video, or all of them. |
+| `check-output.py`, `install-output.sh`, `lengths.py` | Check the built videos, then put them in the repo. |
+| `captions.cjs` | Every caption as JSON, with no browser, for `scripts/test-video-scripts.py`. |
+
+Scene ids: `01`-`16` coaches, `a` athletes (a16 is the captains' one), `m` managers, `p` parents,
+`f` physios, `h` Head Physio, `c` Child Safety Officers, `k` Complaints Managers, `w` WWC
+Registration Officers, `q` committee, `d` admins, `e` everyone, `s` staff and volunteers,
+`t` statisticians, `g` guests. Selection videos are left out for now (Matt, 7 December 2026).
+
+## Rules
+
+1. **Every video is voiced, and opens with "Sound on, or just read along."**
+2. **Captions stay as members read them** ("to-dos", "WWC", "KPIs"). How a word is *said* goes in
+   `source/vo_say.py`, never in the caption: "to-dos" is said "to do's", "WWC" "Working with
+   Children", and words said two ways (record, use, read, close, live) are respelt by how they're
+   used. Check a new word with `/tmp/vo/venv/bin/python source/phonemes.py "the caption"`, add
+   the rule to `vo_say.py` and a line to `scripts/test-video-scripts.py`.
+3. **A video whose words change is built again from the start.** Never lay a new sound track
+   over old pictures: how long each caption stays up comes from how long its line takes to say,
+   and the old pictures would show the old words.
+4. **Made-up people only**: the videos are on the public web. Casey (Head Coach), Alex
+   (assistant), Sam (manager), Finley (physio), Jo (Child Safety Officer), Robin (Complaints
+   Manager), Morgan (committee), Dana (admin), Taylor (WWC officer), Riley (statistician), Quinn
+   (guest), athletes Jordan (16), Priya, Mia and Ella, and Logan, Jordan's parent.
+5. **A script says what the app does.** Check each claim against `docs/specs/` and
+   `docs/user-guide.md`, name buttons exactly as the app does, in **bold**, and change the video
+   in the same pull request as the feature.
+
+## Building
+
+Needs Node with Playwright (`npm ci`), ffmpeg and Python 3. About one minute per minute of
+video on four cores; all 130 take about four and a half hours.
+
+```bash
+cd tools/videos
+./setup.sh                    # once: the free Kokoro voice (af_heart), into /tmp/vo
+./build-one.sh g01            # one video, into /tmp/videos-out (OUT=... to change)
+./build-all.sh                # every video not built yet; safe to stop and start again
+./progress.sh                 # how far it has got
+python3 check-output.py       # every MP4 whole: picture, spoken sound, faststart, under 50 MB
+./install-output.sh           # MP4s into docs/videos, lengths into src/lib/videos.ts
+python3 ../../scripts/test-video-scripts.py && python3 ../../scripts/test-build-guides-site.py
+```
+
+`node source/stills.cjs <id>` saves a sheet of stills to `/tmp/prev/<id>.png`, to look over a
+new or changed video before building it.
+
+## Adding or changing a video
+
+1. Write or edit `source/scenes/<id>.js` (copy a short one such as `g01.js`). `title(n, ...)`
+   opens it, `end([...], 'Next video's title')` closes it, and `SERIES.total` says how many are
+   in its series.
+2. A new video also needs a line in `videos.tsv` and an entry in `src/lib/videos.ts` (`file`,
+   `title`, `detail`, `audience`, the `features` it shows), and a mention in the user guide's
+   Video tutorials section.
+3. `python3 scripts/test-video-scripts.py` checks the words; `./build-one.sh <id>` builds it;
+   `./install-output.sh` needs every video in `$OUT`, so for one video copy its MP4 into
+   `docs/videos/` and run `python3 lengths.py --write`.
+4. After the merge, "Publish guides" puts the MP4s on the web. A change to the list or a length
+   needs an OTA update; a remade video under the same name needs nothing.

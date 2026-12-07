@@ -1,0 +1,131 @@
+# id	file (docs/videos/<file>.mp4)	title (the number is its place in its series)
+injury	injury-process-explainer	Reporting an injury, through to clearance
+injury-short	injury-short-athletes-parents	Injured? How it works
+e01	everyone-01-your-to-do-list	1. Your to-do list
+e02	everyone-02-your-inbox	2. Your Inbox
+e03	everyone-03-notifications-and-your-details	3. Notifications and your details
+e04	everyone-04-raising-a-concern	4. Raising a concern
+e05	everyone-05-more-than-one-club-and-deleting-your-account	5. More than one club, and deleting your account
+01	coach-01-your-team-after-selections	1. Your team after selections
+02	coach-02-adding-team-events	2. Adding team events
+03	coach-03-taking-attendance	3. Taking attendance
+04	coach-04-absences-and-attendance-records	4. Absences and attendance records
+05	coach-05-session-plans	5. Session plans
+06	coach-06-check-ins	6. Athletes' check-ins
+07	coach-07-training-load	7. Training load
+08	coach-08-messages	8. Messages
+09	coach-09-chat-groups	9. Chat groups
+10	coach-10-surveys-and-polls	10. Surveys and polls
+11	coach-11-choosing-captains	11. Choosing captains
+12	coach-12-game-goals	12. Game goals
+13	coach-13-match-awards-and-live-stats	13. Match awards and live stats
+14	coach-14-injuries	14. Injuries
+15	coach-15-medical-and-emergency-details	15. Medical and emergency details
+16	coach-16-season-kpis	16. Season KPIs
+a01	athlete-01-getting-started	1. Getting started
+a02	athlete-02-today-and-your-tabs	2. Today and your tabs
+a03	athlete-03-daily-check-in	3. Daily check-in
+a04	athlete-04-logging-training	4. Logging training
+a05	athlete-05-absences-and-your-attendance	5. Absences and your attendance
+a06	athlete-06-the-calendar	6. The calendar
+a07	athlete-07-messages-and-chat-groups	7. Messages and chat groups
+a08	athlete-08-surveys-and-polls	8. Surveys and polls
+a09	athlete-09-game-goals	9. Game goals
+a10	athlete-10-session-plans	10. Session plans
+a11	athlete-11-season-kpis	11. Season KPIs
+a12	athlete-12-medical-and-emergency-details	12. Medical and emergency details
+a13	athlete-13-club-awards	13. Club awards
+a14	athlete-14-integrity-training-and-code-of-conduct	14. Integrity training and the code of conduct
+a15	athlete-15-getting-help	15. Getting help
+a16	athlete-16-being-a-captain	16. Being a captain
+s01	staff-01-your-working-with-children-check	1. Your Working With Children Check
+s02	staff-02-integrity-training-code-of-conduct-and-conflicts	2. Integrity training, the code of conduct and conflicts
+m01	manager-01-your-role-as-manager	1. Your role as manager
+m02	manager-02-adding-team-events	2. Adding team events
+m03	manager-03-taking-attendance	3. Taking attendance
+m04	manager-04-absences-and-past-sessions	4. Absences and past sessions
+m05	manager-05-messages-and-chat-groups	5. Messages and chat groups
+m06	manager-06-surveys-and-polls	6. Surveys and polls
+m07	manager-07-logging-an-injury	7. Logging an injury
+m08	manager-08-medical-and-emergency-details	8. Medical and emergency details
+m09	manager-09-your-season-kpis	9. Your season KPIs
+m10	manager-10-awards-and-live-stats	10. Awards and live stats
+p01	parent-01-getting-started	1. Getting started
+p02	parent-02-the-family-tab	2. The Family tab
+p03	parent-03-giving-consent	3. Giving consent
+p04	parent-04-absences-and-attendance	4. Absences and attendance
+p05	parent-05-messages	5. Messages
+p06	parent-06-the-calendar	6. The calendar
+p07	parent-07-check-ins-and-training-load	7. Check-ins and training load
+p08	parent-08-medical-and-emergency-details	8. Medical and emergency details
+p09	parent-09-who-has-viewed-and-whats-changed	9. Who has viewed, and What's changed
+p10	parent-10-game-goals-plans-and-kpis	10. Game goals, plans and KPIs
+p11	parent-11-a-child-who-wont-use-the-app	11. A child who won't use the app
+p12	parent-12-raising-a-concern	12. Raising a concern
+p13	parent-13-code-of-conduct-training-and-surveys	13. Code of conduct, training and surveys
+f01	physio-01-your-role-as-physio	1. Your role as physio
+f02	physio-02-confirming-a-new-injury	2. Confirming a new injury
+f03	physio-03-adding-a-physio-update	3. Adding a physio update
+f04	physio-04-logging-an-injury	4. Logging an injury
+f05	physio-05-clear-to-play	5. Clear to play
+f06	physio-06-concussion	6. Concussion
+f07	physio-07-wellbeing-flags	7. Wellbeing flags
+f08	physio-08-check-in-averages	8. Check-in averages
+f09	physio-09-medical-and-emergency-details	9. Medical and emergency details
+f10	physio-10-messages-and-chat-groups	10. Messages and chat groups
+h01	headphysio-01-being-head-physio	1. Being Head Physio
+h02	headphysio-02-the-clearance-backstop	2. The clearance backstop
+h03	headphysio-03-every-athlete-every-group	3. Every athlete, every group
+c01	cso-01-your-role-as-child-safety-officer	1. Your role as Child Safety Officer
+c02	cso-02-opening-a-concern	2. Opening a concern
+c03	cso-03-who-a-concern-is-about	3. Who a concern is about
+c04	cso-04-concern-clocks-and-escalation	4. Concern clocks and escalation
+c05	cso-05-wellbeing-flags	5. Wellbeing flags
+c06	cso-06-training-load-patterns	6. Training load patterns
+c07	cso-07-reading-messages-for-a-concern	7. Reading messages for a concern
+c08	cso-08-following-up-a-block	8. Following up a block
+c09	cso-09-sharing-the-post	9. Sharing the post
+c10	cso-10-child-safety-protections	10. The child safety protections in HQ
+k01	complaints-01-your-role-as-complaints-manager	1. Your role as Complaints Manager
+k02	complaints-02-opening-a-concern	2. Opening a concern
+k03	complaints-03-who-a-concern-is-about	3. Who a concern is about
+k04	complaints-04-concern-clocks-and-escalation	4. Concern clocks and escalation
+k05	complaints-05-reading-messages-for-a-concern	5. Reading messages for a concern
+k06	complaints-06-following-up-a-block	6. Following up a block
+k07	complaints-07-sharing-the-post	7. Sharing the post
+w01	wwc-officer-01-your-role-as-wwc-registration-officer	1. Your role as WWC Registration Officer
+w02	wwc-officer-02-the-checks-report	2. The Working With Children Checks report
+w03	wwc-officer-03-checking-and-registering-a-card	3. Checking and registering a card
+w04	wwc-officer-04-screening-unit-notices-and-stand-downs	4. Screening Unit notices and stand-downs
+w05	wwc-officer-05-helping-members-with-their-checks	5. Helping members with their checks
+t01	statistician-01-your-role-as-statistician	1. Your role as statistician
+g01	guest-01-hq-as-a-guest	1. HQ as a guest
+q01	committee-01-your-role-on-the-committee	1. Your role on the committee
+q02	committee-02-messages-to-the-club	2. Messages to the club
+q03	committee-03-surveys-for-the-club	3. Surveys for the club
+q04	committee-04-check-in-averages	4. Check-in averages
+q05	committee-05-accepting-clearances	5. Accepting clearances
+q06	committee-06-checking-training-certificates	6. Checking training certificates
+q07	committee-07-attendance	7. Attendance
+q08	committee-08-season-kpis-for-coaches-and-managers	8. Season KPIs for coaches and managers
+q09	committee-09-reports-and-registers	9. Reports and registers
+q10	committee-10-committee-calendar	10. Committee calendar
+d01	admin-01-your-role-as-admin	1. Your role as admin
+d02	admin-02-setting-up-your-club	2. Setting up your club
+d03	admin-03-club-features-and-options	3. Club features and options
+d04	admin-04-approving-members	4. Approving members
+d05	admin-05-verifying-parents	5. Verifying parents
+d06	admin-06-working-with-children-checks	6. Working With Children Checks
+d07	admin-07-stand-downs-and-notices	7. Stand-downs and Screening Unit notices
+d08	admin-08-a-members-page	8. A member's page
+d09	admin-09-squads-teams-and-seasons	9. Squads, teams and seasons
+d10	admin-10-calendars-and-fixtures	10. Calendars, fixtures and absence reasons
+d11	admin-11-messages-and-chat-groups	11. Messages, captains and chat groups
+d12	admin-12-awards	12. Awards
+d13	admin-13-integrity-training-and-kpi-reviews	13. Integrity training and KPI reviews
+d14	admin-14-safeguarding-settings	14. Safeguarding settings
+d15	admin-15-answering-requests-to-read-messages	15. Answering requests to read messages
+d16	admin-16-reports-and-registers	16. Reports and registers
+d17	admin-17-record-keeping	17. Record keeping
+d18	admin-18-guests-temporary-helpers-and-statisticians	18. Guests, temporary helpers and statisticians
+d19	admin-19-injury-and-conduct-settings	19. Injury and conduct settings
