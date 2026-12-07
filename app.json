@@ -62,7 +62,8 @@
         }
       ],
       "./plugins/optional-portrait",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true,
