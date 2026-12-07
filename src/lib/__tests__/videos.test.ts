@@ -98,6 +98,23 @@ describe('the published videos', () => {
     });
   });
 
+  it('has the 16 coaches’ videos in order, one job each, for coaches only (Matt, 7 December 2026)', () => {
+    const coaches = VIDEO_TUTORIALS.filter((video) => video.audience === 'coaches');
+    expect(coaches).toHaveLength(16);
+    expect(coaches.map((video) => video.file.slice(0, 9))).toEqual(
+      Array.from({ length: 16 }, (_, i) => `coach-${String(i + 1).padStart(2, '0')}-`),
+    );
+    expect(coaches[0].title).toBe('Your team after selections');
+    const groups = videosFor(['coach'], { admin: false, on: true });
+    expect(groups.map((group) => [group.title, group.videos.length])).toEqual([
+      ['For everyone', 1],
+      ['For coaches', 16],
+    ]);
+    expect(videosFor(['manager'], { admin: false, on: true }).map((group) => group.title)).toEqual([
+      'For everyone',
+    ]);
+  });
+
   it('only ever links to the published videos, over https', () => {
     for (const video of VIDEO_TUTORIALS) {
       expect(videoUrl(video)).toBe(

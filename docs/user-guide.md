@@ -779,7 +779,12 @@ nothing about you with it, and records nothing.
 
 Short videos that each walk through one job from start to finish, with made-up people, such as
 **Reporting an injury, through to clearance**: how an athlete or parent reports an injury, the
-physio confirms it, the coach follows it and the athlete is cleared to play.
+physio confirms it, the coach follows it and the athlete is cleared to play. Coaches also get
+sixteen, one for each job in running a named team once the squad phase is complete: their team
+after selections, adding team events, taking attendance, absences and attendance records, session
+plans, athletes' check-ins, training load, messages, chat groups, surveys and polls, choosing
+captains, game goals, match awards and live stats, injuries, medical and emergency details, and
+season KPIs.
 
 - **Where**: under **Help** in the **Me** tab, the **Video tutorials** card opens the list. Where
   there are videos for more than one group, they're under **For everyone** and **For coaches**,
@@ -795,7 +800,7 @@ physio confirms it, the coach follows it and the athlete is cleared to play.
 
 Like the guides, the videos are on the web for anyone, and opening one tells nobody at the club.
 
-<img src="user-guide/me-video-tutorials.png" width="210" alt="Help in the Me tab with the Video tutorials card under the user guide"> <img src="user-guide/video-tutorials.png" width="210" alt="Video tutorials: Reporting an injury, through to clearance, which plays in the browser">
+<img src="user-guide/me-video-tutorials.png" width="210" alt="Help in the Me tab with the Video tutorials card under the user guide"> <img src="user-guide/video-tutorials.png" width="210" alt="Video tutorials for a coach: Reporting an injury, through to clearance under For everyone, then the coaches' videos under For coaches, each of which plays in the browser">
 
 ### Using HQ on a tablet
 
@@ -2474,6 +2479,10 @@ role joins up, like "Head Coach, Open A and Open" or "Head Coach, Open A · Mana
 
 After an admin marks a squad's **squad phase complete**, coaches look after only the
 athletes in their named teams. Before that, they look after everyone in the squad.
+
+Running your team once the squad phase is complete has a short video for each job, from adding
+team events to season KPIs, under **For coaches** in **Video tutorials** (see [Video
+tutorials](#video-tutorials)), once the club has them on.
 
 <img src="user-guide/today-coach.png" width="210" alt="A coach's Today with a clearance to review">
 <img src="user-guide/team-coach.png" width="210" alt="A coach's Team tab: Check-ins, Attendance and Injuries as tiles that lead with their number, Surveys, then their team and its people">

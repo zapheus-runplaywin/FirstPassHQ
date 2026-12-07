@@ -261,7 +261,7 @@ parts:
     - Everyone
     switch: Off by default. Admins always see the videos; turn on Video tutorials in Club features to show them to everyone else.
     body: |
-      Under Help in the Me tab, the Video tutorials card opens a list of short videos, each walking through one job from start to finish with made-up people. The first is Reporting an injury, through to clearance: how an athlete or parent reports an injury, the physio confirms it, the coach follows it and the athlete is cleared to play.
+      Under Help in the Me tab, the Video tutorials card opens a list of short videos, each walking through one job from start to finish with made-up people. The first is Reporting an injury, through to clearance: how an athlete or parent reports an injury, the physio confirms it, the coach follows it and the athlete is cleared to play. Coaches get sixteen more, one for each job in running a named team after selections, from adding team events and taking attendance to game goals, injuries and season KPIs.
 
       Tap a video and it plays in your phone's browser as it downloads, so it needs the internet. The words are on screen, so it can be watched with the sound off. Where there are videos for more than one group, they're listed under For everyone and For coaches, and each member sees the groups for the roles they hold.
 

@@ -54,6 +54,13 @@ const overrides = placeholderScreens('(tabs)/index', '(tabs)/me', 'video-tutoria
 
 const VIDEO = 'https://zapheus-runplaywin.github.io/FirstPassHQ/videos/injury-process-explainer.mp4';
 const INJURY_VIDEO = 'Reporting an injury, through to clearance';
+const COACH_VIDEO = 'Taking attendance';
+const COACH_VIDEO_URL =
+  'https://zapheus-runplaywin.github.io/FirstPassHQ/videos/coach-03-taking-attendance.mp4';
+const ONE = 'A short video that walks through how something is done, step by step.';
+const ALL = '17 short videos that walk through how things are done, step by step.';
+// Coaches see the 16 coaches' videos beside the one for everyone; nobody else does.
+const COACHES: PersonaName[] = ['coach', 'coachGuardian'];
 
 async function settle() {
   for (let i = 0; i < 8; i++) {
@@ -104,14 +111,22 @@ describe.each(MEMBERS)('%s', (who) => {
   });
 
   it('opens Video tutorials from Help once it is on, and plays a video in the browser', async () => {
+    const coach = COACHES.includes(who);
     await open(who, '/me', true);
-    expect(screen.getByText(
-      'A short video that walks through how something is done, step by step.',
-    )).toBeTruthy();
+    expect(screen.getByText(coach ? ALL : ONE)).toBeTruthy();
     await fireEvent.press(screen.getByText('Video tutorials'));
     await settle();
     expect(screen).toHavePathname('/video-tutorials');
     expect(screen.queryByText(/^Only admins see these/)).toBeNull();
+    if (coach) {
+      expect(screen.getByText('For coaches')).toBeTruthy();
+      await fireEvent.press(screen.getByText(COACH_VIDEO));
+      expect(openURL).toHaveBeenCalledWith(COACH_VIDEO_URL);
+      openURL.mockClear();
+    } else {
+      expect(screen.queryByText('For coaches')).toBeNull();
+      expect(screen.queryByText(COACH_VIDEO)).toBeNull();
+    }
     await fireEvent.press(screen.getByText(INJURY_VIDEO));
     expect(openURL).toHaveBeenCalledTimes(1);
     expect(openURL).toHaveBeenCalledWith(VIDEO);
@@ -123,7 +138,7 @@ describe.each<PersonaName>(['admin', 'adminGuardian'])('%s', (who) => {
     await open(who, '/me', false);
     expect(
       screen.getByText(
-        'A short video that walks through how something is done, step by step. Only admins see them until Video tutorials is turned on.',
+        `${ALL} Only admins see them until Video tutorials is turned on.`,
       ),
     ).toBeTruthy();
     await fireEvent.press(screen.getByText('Video tutorials'));
@@ -138,11 +153,10 @@ describe.each<PersonaName>(['admin', 'adminGuardian'])('%s', (who) => {
 
   it('drops the admins-only note once the switch is on', async () => {
     await open(who, '/me', true);
-    expect(
-      screen.getByText('A short video that walks through how something is done, step by step.'),
-    ).toBeTruthy();
+    expect(screen.getByText(ALL)).toBeTruthy();
     await open(who, '/video-tutorials', true);
     expect(screen.getByText(INJURY_VIDEO)).toBeTruthy();
+    expect(screen.getByText(COACH_VIDEO)).toBeTruthy();
     expect(screen.queryByText(/^Only admins see these/)).toBeNull();
   });
 });
