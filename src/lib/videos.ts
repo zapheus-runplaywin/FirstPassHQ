@@ -23,7 +23,7 @@ export type VideoTitle = 'captain' | SafeguardingPost | 'head_physio';
  * neither given is everyone. Admins see every audience (Matt, 7 December 2026:
  * "Each user should just see the videos relevant to their role(s)/title(s)").
  */
-export type VideoAudience = 'everyone' | 'coaches' | 'athletes' | 'captains' | 'managers' | 'guardians' | 'physios' | 'childSafetyOfficers'
+export type VideoAudience = 'everyone' | 'coaches' | 'athletes' | 'captains' | 'managers' | 'guardians' | 'physios' | 'headPhysios' | 'childSafetyOfficers'
   | 'complaintsManagers'
   | 'committee'
   | 'admins';
@@ -39,6 +39,7 @@ export const VIDEO_AUDIENCES: Record<
   managers: { title: 'For managers', roles: ['manager'] },
   guardians: { title: 'For parents and guardians', roles: ['guardian'] },
   physios: { title: 'For physios', roles: ['physio'] },
+  headPhysios: { title: 'For the Head Physio', titles: ['head_physio'] },
   childSafetyOfficers: { title: 'For Child Safety Officers', titles: ['child_safety_officer'] },
   complaintsManagers: { title: 'For Complaints Managers', titles: ['complaints_manager'] },
   committee: { title: 'For the committee', roles: ['committee'] },
@@ -570,6 +571,28 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     length: '1½ minutes',
     audience: 'physios',
     features: ['messages'],
+  },
+  {
+    file: 'headphysio-01-being-head-physio',
+    title: 'Being Head Physio',
+    detail: 'How the Head Physio differs from other physios: every athlete, and how an admin gives the title.',
+    length: '2 minutes',
+    audience: 'headPhysios',
+  },
+  {
+    file: 'headphysio-02-the-clearance-backstop',
+    title: 'The clearance backstop',
+    detail: 'Why an athlete left only in the squad after selections needs you, or their squad’s physio, to sign off.',
+    length: '1½ minutes',
+    audience: 'headPhysios',
+    features: ['injuries'],
+  },
+  {
+    file: 'headphysio-03-every-athlete-every-group',
+    title: 'Every athlete, every group',
+    detail: 'Wellbeing flags, medical details and coaches and physios groups for every squad and team.',
+    length: '1½ minutes',
+    audience: 'headPhysios',
   },
   {
     file: 'cso-01-your-role-as-child-safety-officer',

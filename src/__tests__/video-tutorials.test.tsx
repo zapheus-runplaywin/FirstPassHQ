@@ -65,11 +65,11 @@ const ATHLETE_VIDEO_URL =
 const CAPTAIN_VIDEO = 'Being a captain';
 const count = (n: number) =>
   n === 1 ? ONE : `${n} short videos that walk through how things are done, step by step.`;
-// Admins see all 109: one for everyone, 16 for coaches, 15 for athletes, one for
-// captains, 10 for managers, 12 for parents and guardians, 10 for physios, 10
-// for Child Safety Officers, 7 for Complaints Managers, 10 for the committee
+// Admins see all 112: one for everyone, 16 for coaches, 15 for athletes, one for
+// captains, 10 for managers, 12 for parents and guardians, 10 for physios, 3 for
+// the Head Physio, 10 for Child Safety Officers, 7 for Complaints Managers, 10 for the committee
 // and 17 for admins.
-const ALL = count(109);
+const ALL = count(112);
 const ADMIN_VIDEO = 'Your role as admin';
 // Coaches see the 16 coaches' videos beside the one for everyone; nobody else does.
 const COACHES: PersonaName[] = ['coach', 'coachGuardian'];
@@ -317,6 +317,35 @@ describe.each<PersonaName>(['captain', 'clubCaptain'])('%s', (who) => {
   });
 });
 
+// A title, not a role (Matt, 7 December 2026): the Head Physio gets the physios'
+// videos and their own three, listed straight after; other physios don't.
+describe('the Head Physio', () => {
+  it('gets their own three videos after the physios’ ones', async () => {
+    jest.useFakeTimers({ now: TODAY });
+    setClubFeatures({ ...ALL_ON, videoTutorials: true });
+    signInAs(personas.headPhysio);
+    await renderRouter({ appDir: 'src/app', overrides }, { initialUrl: '/video-tutorials' });
+    await settle();
+    expect(screen.getByText('For physios')).toBeTruthy();
+    expect(screen.getByText('For the Head Physio')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Being Head Physio'));
+    expect(openURL).toHaveBeenCalledWith(
+      'https://zapheus-runplaywin.github.io/FirstPassHQ/videos/headphysio-01-being-head-physio.mp4',
+    );
+  });
+
+  it('isn’t given them as a physio who isn’t Head Physio', async () => {
+    jest.useFakeTimers({ now: TODAY });
+    setClubFeatures({ ...ALL_ON, videoTutorials: true });
+    signInAs(personas.physio);
+    await renderRouter({ appDir: 'src/app', overrides }, { initialUrl: '/video-tutorials' });
+    await settle();
+    expect(screen.getByText('For physios')).toBeTruthy();
+    expect(screen.queryByText('For the Head Physio')).toBeNull();
+    expect(screen.queryByText('Being Head Physio')).toBeNull();
+  });
+});
+
 // A safeguarding post, not a role (Matt, 7 December 2026): the Child Safety
 // Officer's videos go to whoever holds or acts in the post, beside their roles'.
 describe('a Child Safety Officer', () => {
@@ -378,9 +407,10 @@ describe.each<PersonaName>(['coach', 'admin'])('%s, with a feature off', (who) =
     expect(screen.getAllByText(COACH_VIDEO).length).toBeGreaterThan(0);
     await open(who, '/me', true, { kpis: false, injuries: false });
     // Coaches lose three of 17; admins those three, the athletes' Season KPIs,
-    // the managers' injury and Season KPIs videos, the physios' five injury videos
+    // the managers' injury and Season KPIs videos, the physios' five injury videos,
+    // the Head Physio's clearance backstop
     // and the committee's clearances and Season KPIs videos.
-    expect(screen.getByText(count(who === 'admin' ? 96 : 14))).toBeTruthy();
+    expect(screen.getByText(count(who === 'admin' ? 98 : 14))).toBeTruthy();
     await open(who, '/video-tutorials', true, { kpis: true, injuries: true });
     expect(screen.getAllByText('Season KPIs').length).toBeGreaterThan(0);
     expect(screen.getByText(INJURY_VIDEO)).toBeTruthy();

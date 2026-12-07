@@ -796,7 +796,8 @@ calendar, check-ins and training load, their child's medical details, who has vi
 changed, game goals, plans and KPIs, a child who won't use the app, and raising a concern.
 Physios get ten: their role, confirming a new injury, adding a physio update, logging an injury,
 clear to play, concussion, wellbeing flags, check-in averages, medical and emergency details, and
-messages and chat groups.
+messages and chat groups. The Head Physio also gets three: being Head Physio, the clearance
+backstop after selections, and every athlete's flags, details and coaches and physios groups.
 Child Safety Officers get ten: their role and the Safeguarding panel, opening a concern, who a
 concern is about, concern clocks and escalation, wellbeing flags, training load patterns, reading
 messages for a concern, following up a block, sharing the post, and the child safety protections in
@@ -813,9 +814,10 @@ read messages, reports and registers, and record keeping.
 
 - **Where**: at the top of **Help** in the **Me** tab, the **Video tutorials** card opens the list. Where
   there are videos for more than one group, they're under **For everyone**, **For coaches**,
-  **For athletes**, **For captains**, **For managers**, **For parents and guardians**, **For physios**, **For Child Safety Officers**, **For Complaints Managers**, **For the committee** and **For admins**, and you see only the groups for the roles you hold and
+  **For athletes**, **For captains**, **For managers**, **For parents and guardians**, **For physios**, **For the Head Physio**, **For Child Safety Officers**, **For Complaints Managers**, **For the committee** and **For admins**, and you see only the groups for the roles you hold and
   for a title you hold: **For captains** is for a captain or vice captain of a team you play in,
-  or a club captain, and **For Child Safety Officers** and **For Complaints Managers** are for whoever
+  or a club captain, **For the Head Physio** is for a physio an admin has made Head Physio, and
+  **For Child Safety Officers** and **For Complaints Managers** are for whoever
   holds the post, or an admin acting in it. **For admins** is for admins only.
 - **Watching one**: tap it. The video plays in your phone's browser as it downloads, so it needs
   the internet; on mobile data, Wi-Fi is kinder to your plan. The words are on screen, so you can
@@ -3919,7 +3921,8 @@ way as coaches (see [Medical and emergency details](#medical-and-emergency-detai
 
 Each of the jobs below has a short video under **For physios** in **Video tutorials**, from
 confirming a new injury to concussion and wellbeing flags (see [Video
-tutorials](#video-tutorials)), once the club has them on.
+tutorials](#video-tutorials)), once the club has them on. The Head Physio also has three under
+**For the Head Physio**, on how the role differs.
 
 While the physio role is paused **Today** reads "Physio (paused)" and a **Physio paused** card
 says what to do. Messages a physio gets are labelled "To Physios", "To" and the squad or team's name (such as "To Mixed Open Squad") or "To

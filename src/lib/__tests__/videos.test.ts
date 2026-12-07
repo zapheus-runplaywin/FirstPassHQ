@@ -269,6 +269,32 @@ describe('the published videos', () => {
     ).toBe(5);
   });
 
+  it('has the 3 Head Physio videos in order, for the Head Physio only (Matt, 7 December 2026)', () => {
+    const head = VIDEO_TUTORIALS.filter((video) => video.file.startsWith('headphysio-'));
+    expect(head).toHaveLength(3);
+    expect(head.map((video) => video.file.slice(0, 14))).toEqual(['headphysio-01-', 'headphysio-02-', 'headphysio-03-']);
+    expect(head.every((video) => video.audience === 'headPhysios')).toBe(true);
+    const groups = (titles: VideoTitle[]) =>
+      videosFor(['physio'], { admin: false, on: true, titles }).map((group) => [group.title, group.videos.length]);
+    // Listed straight after the physios' videos, which the Head Physio gets too.
+    expect(groups(['head_physio'])).toEqual([
+      ['For everyone', 1],
+      ['For physios', 10],
+      ['For the Head Physio', 3],
+    ]);
+    // A physio who isn't Head Physio, and every other role, never gets them.
+    expect(groups([]).map(([title]) => title)).not.toContain('For the Head Physio');
+    for (const role of ['coach', 'athlete', 'manager', 'guardian', 'committee', 'guest'] as AppRole[]) {
+      expect(videosFor([role], { admin: false, on: true }).map((group) => group.title)).not.toContain(
+        'For the Head Physio',
+      );
+    }
+    // With Injuries off, the clearance backstop goes.
+    expect(
+      videoCount(videosFor(['physio'], { admin: false, on: true, titles: ['head_physio'], features: {} }).slice(-1)),
+    ).toBe(2);
+  });
+
   it('has the 10 Child Safety Officers’ videos in order, for that title only (Matt, 7 December 2026)', () => {
     const officers = VIDEO_TUTORIALS.filter((video) => video.file.startsWith('cso-'));
     expect(officers).toHaveLength(10);
