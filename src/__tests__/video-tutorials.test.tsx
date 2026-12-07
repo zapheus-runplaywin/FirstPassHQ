@@ -74,11 +74,11 @@ const ATHLETE_VIDEO_URL =
 const CAPTAIN_VIDEO = 'Being a captain';
 const count = (n: number) =>
   n === 1 ? ONE : `${n} short videos that walk through how things are done, step by step.`;
-// Admins see all 112: one for everyone, 16 for coaches, 15 for athletes, one for
+// Admins see all 117: one for everyone, 16 for coaches, 15 for athletes, one for
 // captains, 10 for managers, 12 for parents and guardians, 10 for physios, 3 for
-// the Head Physio, 10 for Child Safety Officers, 7 for Complaints Managers, 10 for the committee
-// and 17 for admins.
-const ALL = count(112);
+// the Head Physio, 10 for Child Safety Officers, 7 for Complaints Managers, 5 for
+// WWC Registration Officers, 10 for the committee and 17 for admins.
+const ALL = count(117);
 const ADMIN_VIDEO = 'Your role as admin';
 // Coaches see the 16 coaches' videos beside the one for everyone; nobody else does.
 const COACHES: PersonaName[] = ['coach', 'coachGuardian'];
@@ -352,6 +352,40 @@ describe.each<PersonaName>(['captain', 'clubCaptain'])('%s', (who) => {
   });
 });
 
+// A post, not a role (Matt, 7 December 2026): the WWC Registration Officer, an
+// admin or committee member, gets their five beside their role's videos.
+describe('a WWC Registration Officer', () => {
+  it('gets their five videos as well as the committee’s', async () => {
+    jest.useFakeTimers({ now: TODAY });
+    setClubFeatures({ ...ALL_ON, videoTutorials: true });
+    signInAs({
+      ...personas.committee,
+      rpcs: { ...personas.committee.rpcs, my_safeguarding_posts: { wwc_registration_officer: true } },
+    });
+    await renderRouter({ appDir: 'src/app', overrides }, { initialUrl: '/me' });
+    await settle();
+    expect(screen.getByText(count(16))).toBeTruthy();
+    await fireEvent.press(screen.getByText('Video tutorials'));
+    await settle();
+    expect(screen.getByText('For WWC Registration Officers')).toBeTruthy();
+    expect(screen.getByText('For the committee')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Your role as WWC Registration Officer'));
+    expect(openURL).toHaveBeenCalledWith(
+      'https://zapheus-runplaywin.github.io/FirstPassHQ/videos/wwc-officer-01-your-role-as-wwc-registration-officer.mp4',
+    );
+  });
+
+  it('isn’t given them as a committee member who doesn’t hold the post', async () => {
+    jest.useFakeTimers({ now: TODAY });
+    setClubFeatures({ ...ALL_ON, videoTutorials: true });
+    signInAs(personas.committee);
+    await renderRouter({ appDir: 'src/app', overrides }, { initialUrl: '/video-tutorials' });
+    await settle();
+    expect(screen.getByText('For the committee')).toBeTruthy();
+    expect(screen.queryByText('For WWC Registration Officers')).toBeNull();
+  });
+});
+
 // A title, not a role (Matt, 7 December 2026): the Head Physio gets the physios'
 // videos and their own three, listed straight after; other physios don't.
 describe('the Head Physio', () => {
@@ -447,7 +481,7 @@ describe.each<PersonaName>(['coach', 'admin'])('%s, with a feature off', (who) =
     // the managers' injury and Season KPIs videos, the physios' five injury videos,
     // the Head Physio's clearance backstop
     // and the committee's clearances and Season KPIs videos.
-    expect(screen.getByText(count(who === 'admin' ? 98 : 14))).toBeTruthy();
+    expect(screen.getByText(count(who === 'admin' ? 103 : 14))).toBeTruthy();
     await open(who, '/video-tutorials', true, { kpis: true, injuries: true });
     if (who === 'admin') expect(screen.getAllByText('16 videos').length).toBeGreaterThan(0);
     else expect(screen.getAllByText('Season KPIs').length).toBeGreaterThan(0);

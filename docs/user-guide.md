@@ -803,6 +803,9 @@ concern is about, concern clocks and escalation, wellbeing flags, training load 
 messages for a concern, following up a block, sharing the post, and the child safety protections in
 HQ. Complaints Managers get seven: their role, opening a concern, who a concern is about, concern
 clocks and escalation, reading messages for a concern, following up a block, and sharing the post.
+WWC Registration Officers get five: their role, the Working With Children Checks report, checking
+and registering a card, Screening Unit notices and stand-downs, and helping members with their
+checks.
 The committee gets ten: their role, messages to the club, surveys, check-in averages, accepting
 clearances, checking training certificates, attendance, Season KPIs for coaches and managers,
 reports and registers, and the committee calendar.
@@ -814,11 +817,11 @@ read messages, reports and registers, and record keeping.
 
 - **Where**: at the top of **Help** in the **Me** tab, the **Video tutorials** card opens the list. Where
   there are videos for more than one group, they're under **For everyone**, **For coaches**,
-  **For athletes**, **For captains**, **For managers**, **For parents and guardians**, **For physios**, **For the Head Physio**, **For Child Safety Officers**, **For Complaints Managers**, **For the committee** and **For admins**, and you see only the groups for the roles you hold and
+  **For athletes**, **For captains**, **For managers**, **For parents and guardians**, **For physios**, **For the Head Physio**, **For Child Safety Officers**, **For Complaints Managers**, **For WWC Registration Officers**, **For the committee** and **For admins**, and you see only the groups for the roles you hold and
   for a title you hold: **For captains** is for a captain or vice captain of a team you play in,
   or a club captain, **For the Head Physio** is for a physio an admin has made Head Physio, and
-  **For Child Safety Officers** and **For Complaints Managers** are for whoever
-  holds the post, or an admin acting in it. **For admins** is for admins only.
+  **For Child Safety Officers**, **For Complaints Managers** and **For WWC Registration Officers**
+  are for whoever holds the post, or an admin acting in it. **For admins** is for admins only.
 - **Watching one**: tap it. The video plays here in the app as it downloads, so it needs the
   internet; on mobile data, Wi-Fi is kinder to your plan. The words are on screen, so you can watch
   with the sound off. Use the player's own controls to pause, skip or go full screen.
@@ -6183,6 +6186,8 @@ exemption that applies) who keeps
 the club's Working With Children Check records, registers members' cards with the club through
 the Screening Unit and receives its notices. They're named on the Working With Children Checks report
 (every one, if there are several), and your to-do list asks you to choose one until you do.
+Whoever holds the post has five short videos under **For WWC Registration Officers** in **Video
+tutorials** (see [Video tutorials](#video-tutorials)).
 
 **Committee checks required from** is the day from which every committee member needs a current
 check or an exemption. It starts 90 days after the rule came in. Committee members without a check, including any you approve before their card is recorded, keep their role until then; from that day their committee role

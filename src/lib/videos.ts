@@ -25,6 +25,7 @@ export type VideoTitle = 'captain' | SafeguardingPost | 'head_physio';
  */
 export type VideoAudience = 'everyone' | 'coaches' | 'athletes' | 'captains' | 'managers' | 'guardians' | 'physios' | 'headPhysios' | 'childSafetyOfficers'
   | 'complaintsManagers'
+  | 'wwcOfficers'
   | 'committee'
   | 'admins';
 
@@ -42,6 +43,7 @@ export const VIDEO_AUDIENCES: Record<
   headPhysios: { title: 'For the Head Physio', titles: ['head_physio'] },
   childSafetyOfficers: { title: 'For Child Safety Officers', titles: ['child_safety_officer'] },
   complaintsManagers: { title: 'For Complaints Managers', titles: ['complaints_manager'] },
+  wwcOfficers: { title: 'For WWC Registration Officers', titles: ['wwc_registration_officer'] },
   committee: { title: 'For the committee', roles: ['committee'] },
   admins: { title: 'For admins', roles: ['admin'] },
 };
@@ -718,6 +720,41 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     detail: 'Up to 5 people in the post, a lapsed check, and when an admin acts in it.',
     length: '2 minutes',
     audience: 'complaintsManagers',
+  },
+  {
+    file: 'wwc-officer-01-your-role-as-wwc-registration-officer',
+    title: 'Your role as WWC Registration Officer',
+    detail: 'Who can hold the post, your title on Today, and what admins and committee members each do.',
+    length: '2 minutes',
+    audience: 'wwcOfficers',
+  },
+  {
+    file: 'wwc-officer-02-the-checks-report',
+    title: 'The Working With Children Checks report',
+    detail: 'Totals, Needs attention, exemptions, applications, notices and stand-downs, and the PDF.',
+    length: '2 minutes',
+    audience: 'wwcOfficers',
+  },
+  {
+    file: 'wwc-officer-03-checking-and-registering-a-card',
+    title: 'Checking and registering a card',
+    detail: 'An admin’s four steps: the card, checking it, registering with the Screening Unit, confirming.',
+    length: '2½ minutes',
+    audience: 'wwcOfficers',
+  },
+  {
+    file: 'wwc-officer-04-screening-unit-notices-and-stand-downs',
+    title: 'Screening Unit notices and stand-downs',
+    detail: 'Recording a notice the day it arrives, telling the governing body, and standing someone down.',
+    length: '2 minutes',
+    audience: 'wwcOfficers',
+  },
+  {
+    file: 'wwc-officer-05-helping-members-with-their-checks',
+    title: 'Helping members with their checks',
+    detail: 'Who needs a check, sending in a card, applications in progress and volunteer exemptions.',
+    length: '2 minutes',
+    audience: 'wwcOfficers',
   },
   {
     file: 'committee-01-your-role-on-the-committee',
