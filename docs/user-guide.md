@@ -857,7 +857,7 @@ statisticians, and the injury and conduct settings.
 
 Like the guides, the videos are on the web for anyone, and watching one tells nobody at the club.
 
-<img src="user-guide/me-video-tutorials.png" width="210" alt="Help in the Me tab with the Video tutorials card first, above the user guides"> <img src="user-guide/video-tutorials.png" width="210" alt="Video tutorials for a coach: For everyone, then For coaches with Play all, from video 1 and the coaches' videos"> <img src="user-guide/video-playlist.png" width="210" alt="A coaches' video playing in the app: Video 1 of 16, Previous and Next, what's up next, and the playlist"> <img src="user-guide/video-tutorials-admin.png" width="210" alt="An admin's Video tutorials: For everyone open, then one row for each other role's videos under For other roles">
+<img src="user-guide/me-video-tutorials.png" width="210" alt="Help in the Me tab with the Video tutorials card first, above the user guides"> <img src="user-guide/video-tutorials.png" width="210" alt="Video tutorials for a coach: For everyone first, with Play all, from video 1 and its videos"> <img src="user-guide/video-playlist.png" width="210" alt="A coaches' video playing in the app: Video 1 of 12, Previous and Next, what's up next, and the playlist"> <img src="user-guide/video-tutorials-admin.png" width="210" alt="The end of an admin's Video tutorials: one row for each other role's videos, under For other roles">
 
 ### Using HQ on a tablet
 

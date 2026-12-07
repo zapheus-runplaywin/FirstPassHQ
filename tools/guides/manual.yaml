@@ -280,7 +280,7 @@ parts:
       text: Each group starts with Play all, or Continue once you've begun.
     - img: video-playlist.png
       title: Playing in the app
-      text: Video 1 of 16, with Previous, Next, what's up next and the playlist.
+      text: Which video you're on, with Previous, Next, what's up next and the playlist.
     - img: video-tutorials-admin.png
       title: An admin's list
       text: Other roles' videos are one row each, opening as a playlist.

@@ -16,6 +16,7 @@ video can be remade at any time, for free.
 | `injury/` | The two injury videos (`injury`, `injury-short`), which have their own pages. |
 | `build-one.sh`, `build-all.sh` | Voice and draw one video, or all of them. |
 | `check-output.py`, `install-output.sh`, `lengths.py` | Check the built videos, then put them in the repo. |
+| `retake-guide-shots.sh` | Retakes the user guide's three screenshots of the video list. |
 | `captions.cjs` | Every caption as JSON, with no browser, for `scripts/test-video-scripts.py`. |
 
 Scene ids: `01`-`16` coaches, `a` athletes (a16 is the captains' one), `m` managers, `p` parents,
@@ -55,6 +56,7 @@ cd tools/videos
 ./progress.sh                 # how far it has got
 python3 check-output.py       # every MP4 whole: picture, spoken sound, faststart, under 50 MB
 ./install-output.sh           # MP4s into docs/videos, lengths into src/lib/videos.ts
+./retake-guide-shots.sh       # the three user guide screenshots of the video list, with the new lengths
 python3 ../../scripts/test-video-scripts.py && python3 ../../scripts/test-build-guides-site.py
 ```
 
