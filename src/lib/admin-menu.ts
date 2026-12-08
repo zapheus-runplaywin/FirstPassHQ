@@ -271,7 +271,7 @@ export function adminMenuItems({ features, squads, membersDetail }: MenuOptions)
       href: '/admin/club/ai-connector',
       icon: 'radio',
       short: 'AI connector',
-      keywords: ['claude', 'assistant', 'mcp', 'agent', 'playhq'],
+      keywords: ['claude', 'assistant', 'mcp', 'agent', 'ai'],
     },
     {
       title: 'Club password',
