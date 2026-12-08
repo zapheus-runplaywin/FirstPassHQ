@@ -31,16 +31,16 @@
 --
 -- Training load patterns are unchanged (Child Safety Officer only).
 --
--- Additive only: two new columns (the old wellbeing_flags_adults is kept and
--- still written, for apps that haven't updated), new functions, and replaced
--- functions with the same signatures. The new column is filled from the old
--- one for the club's settings row, so each club keeps the routes it chose.
--- No existing value is changed or removed.
+-- Additive only: two new nullable columns (the old wellbeing_flags_adults is
+-- kept and still written, for apps that haven't updated), new functions, and
+-- replaced functions with the same signatures. No row is updated: until an
+-- admin saves the new list, the roles are read from the old choice, so each
+-- club keeps the routes it chose.
 
 begin;
 
 alter table public.club_settings
-  add column if not exists wellbeing_flags_adult_roles text[] not null default array['physios'],
+  add column if not exists wellbeing_flags_adult_roles text[],
   add column if not exists wellbeing_flags_committee_member uuid
     references public.profiles (id) on delete set null;
 
@@ -50,7 +50,8 @@ begin
     alter table public.club_settings
       add constraint club_settings_wellbeing_flags_adult_roles_check
       check (
-        cardinality(wellbeing_flags_adult_roles) > 0
+        wellbeing_flags_adult_roles is null
+        or cardinality(wellbeing_flags_adult_roles) > 0
         and wellbeing_flags_adult_roles <@ array[
           'physios', 'cso', 'head_coach', 'manager', 'complaints_manager', 'committee_member', 'admins'
         ]
@@ -58,16 +59,6 @@ begin
   end if;
 end;
 $$;
-
--- Each club keeps what it chose: the new list is filled from the old choice.
--- Only the new column is written; the old one stays as it was.
-update public.club_settings
-set wellbeing_flags_adult_roles = case wellbeing_flags_adults
-    when 'cso' then array['cso']
-    when 'cso_and_physios' then array['physios', 'cso']
-    else array['physios']
-  end
-where id and wellbeing_flags_adult_roles = array['physios'];
 
 -- The roles adults' flags can go to, in the order the app lists them.
 create or replace function public.wellbeing_flag_role_names()
@@ -94,7 +85,15 @@ security definer
 set search_path = ''
 as $$
   with s as (
-    select coalesce((select c.wellbeing_flags_adult_roles from public.club_settings c where c.id), array['physios']) as roles,
+    -- The list an admin saved, else the old choice (each club keeps what it
+    -- chose until an admin saves the new list).
+    select coalesce(
+        (select coalesce(c.wellbeing_flags_adult_roles, case c.wellbeing_flags_adults
+            when 'cso' then array['cso']
+            when 'cso_and_physios' then array['physios', 'cso']
+            else array['physios']
+          end) from public.club_settings c where c.id),
+        array['physios']) as roles,
       (select c.wellbeing_flags_committee_member from public.club_settings c where c.id) as committee_member,
       coalesce((select c.wellbeing_flags_include_under_18 from public.club_settings c where c.id), false) as include_under_18
   )
@@ -237,7 +236,7 @@ begin
   if p_adults is null or p_adults not in ('physios', 'cso', 'cso_and_physios') then
     raise exception 'Adults'' flags go to their physios, the Child Safety Officer, or both';
   end if;
-  select array(select r from unnest(s.wellbeing_flags_adult_roles) r where r not in ('physios', 'cso')),
+  select array(select r from unnest(coalesce(s.wellbeing_flags_adult_roles, '{}')) r where r not in ('physios', 'cso')),
     s.wellbeing_flags_committee_member
   into v_others, v_committee
   from public.club_settings s where s.id;

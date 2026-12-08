@@ -90,7 +90,7 @@ Each column here points at a person. When that person's account is deleted, the 
 | `ai_connector_on` | bool | yes |  |
 | `ai_connector_changed_by_name` | text |  |  |
 | `ai_connector_changed_at` | timestamptz |  |  |
-| `wellbeing_flags_adult_roles` | text[] | yes |  |
+| `wellbeing_flags_adult_roles` | text[] |  |  |
 | `wellbeing_flags_committee_member` | uuid |  | `profiles` |
 
 </details>

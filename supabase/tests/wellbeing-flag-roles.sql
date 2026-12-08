@@ -114,8 +114,16 @@ select pg_temp.ok('helper is closed: wellbeing_flag_people', has_function_privil
 -- ---------------------------------------------------------------------------
 -- The club keeps what it chose
 -- ---------------------------------------------------------------------------
-select pg_temp.ok('the club starts with adults to their physios',
-  (select wellbeing_flags_adult_roles = array['physios'] from public.club_settings where id), true);
+select pg_temp.ok('no row is changed: the new list is empty until an admin saves one',
+  (select wellbeing_flags_adult_roles is null from public.club_settings where id), true);
+-- Until then the roles come from the old choice.
+update public.club_settings set wellbeing_flags_adults = 'cso_and_physios' where id;
+select pg_temp.ok('a club that chose both keeps physios and the officer',
+  public.wellbeing_flag_routes() -> 'adult_roles' = '["physios", "cso"]'::jsonb, true);
+update public.club_settings set wellbeing_flags_adults = 'cso' where id;
+select pg_temp.ok('a club that chose the officer keeps the officer',
+  public.wellbeing_flag_routes() -> 'adult_roles' = '["cso"]'::jsonb, true);
+update public.club_settings set wellbeing_flags_adults = 'physios' where id;
 select pg_temp.ok('routes give the roles, the committee member and the tick',
   public.wellbeing_flag_routes() = '{"adult_roles": ["physios"], "committee_member": null, "include_under_18": false, "adults": "physios"}'::jsonb, true);
 
