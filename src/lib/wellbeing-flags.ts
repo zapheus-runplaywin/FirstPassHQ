@@ -100,8 +100,9 @@ export type AdultFlagRole =
 
 /**
  * Where the club sends wellbeing flags. Under 18s' flags always go to the
- * Child Safety Officer; `includeUnder18` also sends them to the roles chosen
- * for adults, except the team manager and the named committee member.
+ * Child Safety Officer; `includeUnder18` also sends them to their physios
+ * when physios are chosen for adults, never another role (Matt, 8 December
+ * 2026: "Physios only, as now").
  */
 export type WellbeingFlagRoutes = {
   adultRoles: AdultFlagRole[];
@@ -128,8 +129,8 @@ export const ADULT_FLAG_ROLES: { value: AdultFlagRole; label: string }[] = [
   { value: 'admins', label: 'Admins' },
 ];
 
-/** Roles that never get a child's flags, even with Include under 18s ticked. */
-export const NEVER_UNDER_18: AdultFlagRole[] = ['manager', 'committee_member'];
+/** The only role Include under 18s adds to a child's flags. */
+export const UNDER_18_ROLES: AdultFlagRole[] = ['physios'];
 
 const isRole = (value: unknown): value is AdultFlagRole =>
   ADULT_FLAG_ROLES.some((r) => r.value === value);
@@ -194,7 +195,7 @@ export function toggleFlagRole(
 
 /** The roles chosen for adults that a child's flags also go to when ticked. */
 export function under18Roles(routes: WellbeingFlagRoutes): AdultFlagRole[] {
-  return routes.adultRoles.filter((r) => r !== 'cso' && !NEVER_UNDER_18.includes(r));
+  return routes.adultRoles.filter((r) => UNDER_18_ROLES.includes(r));
 }
 
 /** Whether ticking Include under 18s would send a child's flags to anyone more. */

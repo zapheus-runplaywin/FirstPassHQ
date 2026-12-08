@@ -275,8 +275,8 @@ export default function ClubOptionsScreen() {
               <ThemedText type="small" themeColor="textSecondary">
                 Under 18s’ flags always go to the Child Safety Officer.{' '}
                 {flagRoutes && !includeUnder18Adds(flagRoutes)
-                  ? 'Nobody chosen for adults can get them as well.'
-                  : 'Tick to send them to the roles chosen for adults as well, never a team manager or committee member.'}{' '}
+                  ? 'Only their physios can get them as well, and physios aren’t chosen for adults.'
+                  : 'Tick to send them to their physios as well. No other role gets a child’s flags.'}{' '}
                 {flagRoutes ? `Now: ${under18FlagsGoTo(flagRoutes)}` : ''}
               </ThemedText>
             </View>

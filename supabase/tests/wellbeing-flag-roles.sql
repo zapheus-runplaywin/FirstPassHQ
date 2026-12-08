@@ -3,9 +3,9 @@
 -- the team head coach, the team manager, the Complaints Manager, a named
 -- committee member, admins), any number of them. Nobody chosen who can act
 -- means the Child Safety Officer. Under 18s always go to the officer, and
--- with Include under 18s to the chosen roles too, but never to the team
--- manager or the named committee member. Never to the athlete's parents, and
--- nobody gets their own.
+-- with Include under 18s to their physios too, never another role (Matt,
+-- 8 December 2026: "Physios only, as now"). Never to the athlete's parents,
+-- and nobody gets their own.
 -- Run on a fresh database with the migrations and seed-members.sql loaded.
 -- Prints one line per check.
 \set ON_ERROR_STOP 0
@@ -168,7 +168,7 @@ select pg_temp.ok('the officer does not', pg_temp.sees('76', '32'), false);
 select pg_temp.ok('without the tick, not a child', pg_temp.sees('75', '31'), false);
 select pg_temp.is('the Complaints Manager''s to-do counts the two adults', pg_temp.alerts('75'), 2);
 select pg_temp.roles(array['complaints_manager'], true);
-select pg_temp.ok('with the tick, the Complaints Manager gets a child too', pg_temp.sees('75', '31'), true);
+select pg_temp.ok('with the tick, the Complaints Manager still never gets a child', pg_temp.sees('75', '31'), false);
 select pg_temp.ok('and the officer still does', pg_temp.sees('76', '31'), true);
 
 -- ---------------------------------------------------------------------------
@@ -195,7 +195,8 @@ select pg_temp.ok('an admin with no check does not', pg_temp.sees('02', '71'), f
 select pg_temp.ok('the officer does not', pg_temp.sees('76', '71'), false);
 select pg_temp.ok('without the tick, an admin does not get a child', pg_temp.sees('01', '31'), false);
 select pg_temp.roles(array['admins'], true);
-select pg_temp.ok('with the tick, an admin gets a child', pg_temp.sees('01', '31'), true);
+select pg_temp.ok('with the tick, an admin still never gets a child', pg_temp.sees('01', '31'), false);
+select pg_temp.ok('and the officer does', pg_temp.sees('76', '31'), true);
 
 -- ---------------------------------------------------------------------------
 -- Several at once, and the officer
@@ -207,14 +208,14 @@ select pg_temp.ok('several: so does the officer', pg_temp.sees('76', '71'), true
 select pg_temp.ok('several: the physio sees the squad''s adult', pg_temp.sees('14', '32'), true);
 select pg_temp.ok('several: the officer sees the squad''s adult too', pg_temp.sees('76', '32'), true);
 select pg_temp.roles(array['physios', 'head_coach', 'manager'], true);
-select pg_temp.ok('with the tick: the head coach of the child''s team sees the child', pg_temp.sees('11', '31'), true);
+select pg_temp.ok('with the tick: the head coach of the child''s team still does not see the child', pg_temp.sees('11', '31'), false);
 select pg_temp.ok('with the tick: the physio sees the child', pg_temp.sees('14', '31'), true);
 select pg_temp.ok('with the tick: the manager still does not', pg_temp.sees('72', '31'), false);
 select pg_temp.ok('with the tick: the officer still does', pg_temp.sees('76', '31'), true);
 -- Without data consent, nobody sees the child's flags.
 select pg_temp.as_member('41');
 select public.set_child_consent(pg_temp.id('31'), false, false);
-select pg_temp.ok('without consent the head coach does not see the child', pg_temp.sees('11', '31'), false);
+select pg_temp.ok('without consent the physio does not see the child', pg_temp.sees('14', '31'), false);
 select pg_temp.as_member('41');
 select public.set_child_consent(pg_temp.id('31'), true, false);
 
@@ -227,7 +228,7 @@ update public.team_members set coach_title = 'assistant_coach' where team_id = p
 insert into public.team_members (team_id, profile_id, team_role, coach_title) values (pg_temp.id('a2'), pg_temp.id('42'), 'coach', 'head_coach')
   on conflict do nothing;
 update public.team_members set team_role = 'coach', coach_title = 'head_coach' where team_id = pg_temp.id('a2') and profile_id = pg_temp.id('42');
-select pg_temp.roles(array['head_coach'], true);
+select pg_temp.roles(array['head_coach'], false);
 select pg_temp.ok('a head coach who is the child''s parent does not get the child', pg_temp.sees('42', '31'), false);
 select pg_temp.ok('and the officer does', pg_temp.sees('76', '31'), true);
 update public.profiles set extra_roles = array['guardian', 'committee']::public.app_role[] where id = pg_temp.id('42');
@@ -258,12 +259,18 @@ select pg_temp.as_member('23');
 select pg_temp.fails_with('a committee member not named is refused', 'select * from public.wellbeing_flags()', 'Only the Child Safety Officer sees wellbeing flags');
 select set_config('request.jwt.claim.sub', '', false);
 select pg_temp.fails_with('nobody signed in is refused', 'select * from public.wellbeing_flags()', 'Only the Child Safety Officer sees wellbeing flags');
--- A look at a child's flags is still logged, for every role.
+-- With every new role chosen and the tick, a child still goes only to the officer.
+select pg_temp.ok('every new role and the tick: the head coach does not get a child', pg_temp.sees('11', '31'), false);
+select pg_temp.ok('every new role and the tick: the Complaints Manager does not', pg_temp.sees('75', '31'), false);
+select pg_temp.ok('every new role and the tick: an admin does not', pg_temp.sees('01', '31'), false);
+select pg_temp.ok('every new role and the tick: the committee member does not', pg_temp.sees('74', '31'), false);
+select pg_temp.ok('every new role and the tick: the officer does', pg_temp.sees('76', '31'), true);
+-- A look at a child's flags is still logged.
 delete from public.record_access_log;
-select pg_temp.as_member('75');
+select pg_temp.as_member('76');
 select count(*) >= 0 from public.wellbeing_flags();
-select pg_temp.is('the Complaints Manager''s look at the child''s flags is logged',
-  (select count(*) from public.record_access_log where subject_id = pg_temp.id('31') and viewer_id = pg_temp.id('75') and kind = 'check_ins'), 1);
+select pg_temp.is('the officer''s look at the child''s flags is logged',
+  (select count(*) from public.record_access_log where subject_id = pg_temp.id('31') and viewer_id = pg_temp.id('76') and kind = 'check_ins'), 1);
 -- The flags still never carry the answers or notes.
 select pg_temp.ok('the flags never return answers or notes',
   pg_get_function_result('public.wellbeing_flags(int)'::regprocedure)

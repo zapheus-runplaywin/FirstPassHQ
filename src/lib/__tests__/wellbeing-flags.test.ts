@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { supabase } from '@/lib/supabase';
 import {
   ADULT_FLAG_ROLES,
-  NEVER_UNDER_18,
+  UNDER_18_ROLES,
   includeUnder18Adds,
   toggleFlagRole,
   under18Roles,
@@ -237,23 +237,20 @@ describe('where the club sends wellbeing flags (Matt, 8 December 2026)', () => {
     expect(adultFlagsGoTo(routes(['committee_member']))).toMatch(/^A committee member\./);
   });
 
-  it('never sends a child’s flags to the team manager or the named committee member', () => {
-    expect(NEVER_UNDER_18).toEqual(['manager', 'committee_member']);
+  it('Include under 18s adds only their physios, never another role (Matt, 8 December 2026)', () => {
+    expect(UNDER_18_ROLES).toEqual(['physios']);
     expect(under18Roles(routes(['physios', 'cso', 'head_coach', 'manager', 'complaints_manager', 'committee_member', 'admins']))).toEqual([
       'physios',
-      'head_coach',
-      'complaints_manager',
-      'admins',
     ]);
-    expect(includeUnder18Adds(routes(['cso', 'manager', 'committee_member']))).toBe(false);
-    expect(includeUnder18Adds(routes(['manager', 'head_coach']))).toBe(true);
+    expect(includeUnder18Adds(routes(['cso', 'head_coach', 'manager', 'complaints_manager', 'committee_member', 'admins']))).toBe(false);
+    expect(includeUnder18Adds(routes(['admins', 'physios']))).toBe(true);
   });
 
-  it('always sends under 18s’ flags to the officer, and to the chosen roles only when ticked', () => {
+  it('always sends under 18s’ flags to the officer, and to physios only when ticked', () => {
     expect(under18FlagsGoTo(routes(['physios']))).toBe('The Child Safety Officer.');
     expect(under18FlagsGoTo(routes(['physios'], true))).toBe('The Child Safety Officer and their physios.');
-    expect(under18FlagsGoTo(routes(['physios', 'head_coach', 'manager'], true))).toBe(
-      'The Child Safety Officer, their physios and their team’s head coach.',
+    expect(under18FlagsGoTo(routes(['physios', 'head_coach', 'admins'], true))).toBe(
+      'The Child Safety Officer and their physios.',
     );
     // With adults' flags to the officer, ticking adds nobody.
     expect(under18FlagsGoTo(routes(['cso'], true))).toBe('The Child Safety Officer.');

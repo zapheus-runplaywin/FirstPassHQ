@@ -24,9 +24,9 @@
 -- gets their own child's flags (#367), and nobody gets their own.
 --
 -- Under 18s: unchanged, always the Child Safety Officer. "Include under 18s"
--- also sends a child's flags to the roles chosen for adults, except the team
--- manager and the named committee member, who never read a child's
--- check-ins. A child shows only once a parent has given consent for
+-- still adds only the child's physios, when physios are chosen for adults
+-- (Matt, 8 December 2026: "Physios only, as now"); the other roles get
+-- adults' flags only. A child shows only once a parent has given consent for
 -- check-ins, as before (wellbeing_flag_rows).
 --
 -- Training load patterns are unchanged (Child Safety Officer only).
@@ -301,12 +301,11 @@ declare
 begin
   if public.athlete_is_minor(p_athlete_id) then
     -- A child's flags always go to the Child Safety Officer, and with Include
-    -- under 18s ticked to the roles chosen for adults as well, but never to
-    -- the team manager or the named committee member.
+    -- under 18s ticked to their physios as well, when physios are chosen for
+    -- adults. Never to any other role (Matt: "Physios only, as now").
     v_officer := true;
     v_roles := case
-      when (v_routes ->> 'include_under_18')::boolean then
-        array(select r from unnest(v_roles) r where r not in ('manager', 'committee_member'))
+      when (v_routes ->> 'include_under_18')::boolean and 'physios' = any (v_roles) then array['physios']
       else '{}'
     end;
   else
