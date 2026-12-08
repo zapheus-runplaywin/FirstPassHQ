@@ -5334,22 +5334,32 @@ unless you're in it.
 <img src="user-guide/admin-team-chat-groups.png" width="210" alt="Squad and team groups: squads and teams each with a switch, and the warning before turning on a group with members under 18">
 
 Tap **New group** (it's also under **New** in Messages for admins), give it a name, and
-choose who is in it. Everything you choose adds together:
+choose who is in it:
 
-- **Club roles** (optional): everyone in the club with a role, such as all admins or the whole
-  committee.
+- **Club roles** (optional): roles held across the club, outside squads and teams: **Admins**,
+  **Committee** and **Statisticians**. These always mean everyone in the club with the role.
 - **Club posts** (optional): the **Child Safety Officer**, **Complaints Manager**, **WWC
   Registration Officer** or **Head Physio**. A post brings in whoever holds it now, or the admins
   acting in it while nobody named can act, and follows changes to who holds it.
-- **Squads and teams** (optional): everyone in them, or only the **roles** you then tick in them
-  (athletes, coaches, managers or physios). Physios here means the physios placed in that squad
-  or team; add the Head Physio as a club post.
+- **Squads and teams** (optional): the squads and teams the group is for.
+- **Squad and team roles** (optional): **Coaches**, **Managers**, **Physios**, **Athletes** and
+  **Guardians**. With squads or teams chosen, these mean only those in them; guardians are the
+  verified parents and guardians of their athletes, and physios are the physios placed there (add
+  the Head Physio as a club post). Choose none of them and the group takes in everyone in the
+  squads and teams (their athletes, coaches, managers and physios). With no squad or team chosen,
+  they mean everyone in the club with the role.
+- **Which coaches** (optional, once **Coaches** is ticked): **Head coaches** or **Assistant
+  coaches** only, such as a group of the head coaches with the admins. With no squad or team
+  chosen, that's everyone who is head (or assistant) coach of a current squad or team. Choose
+  neither for every coach.
 - **People** by name, on top of the rest. You're added to start with, so you can post; take
   yourself off if you're only setting it up for others.
 
-For example, "Coaches in Open Squad, all admins and the Child Safety Officer" is the squad's
-coaches with every admin and the Child Safety Officer. Coaches and managers count while their
-Working with Children Check is cleared.
+For example, **Admins** with **Coaches** and **Managers** and the squad **Open A** is "Coaches and
+managers in Open A and all admins": Open A's coaches and managers and every admin, and none of its
+athletes. Add the **Child Safety Officer** and they're in it too. Coaches and managers count while
+their Working with Children Check is cleared. The line under the choices says in words who the
+group takes in.
 
 The screen says how many people that is now. If any of them are under 18, a warning says how
 many, and **Save** asks once more (**Save with under 18s in it**) before setting it up. Who is in it is worked out
@@ -5383,7 +5393,7 @@ teams only; they follow Chat groups.
 <img src="user-guide/admin-chat-reactions.png" width="210" alt="Reactions, Club reaction and Leave out groups with under 18s on the Chat groups page">
 
 <img src="user-guide/admin-groups-tab.png" width="210" alt="New in Messages for admins, offering New message and New group">
-<img src="user-guide/admin-chat-group.png" width="210" alt="Setting up a chat group: club roles, club posts, and a squad">
+<img src="user-guide/admin-chat-group.png" width="210" alt="Setting up a chat group: club roles, club posts, a squad and the squad and team roles in it">
 <img src="user-guide/admin-chat-group-warning.png" width="210" alt="Who the group takes in, with the warning that it includes members under 18">
 
 ### Messages to the club or a role

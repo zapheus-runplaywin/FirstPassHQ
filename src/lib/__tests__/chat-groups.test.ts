@@ -2,10 +2,13 @@ import {
   CLUB_POSTS,
   CLUB_ROLES,
   clubRolesOf,
+  COACH_TITLES,
   groupRuleSummary,
   lastPostLine,
   mergePosts,
   peopleCount,
+  splitGroupRoles,
+  squadRolesHint,
   postingNote,
   readOnlyNote,
   hiddenLine,
@@ -84,12 +87,14 @@ describe('notes', () => {
 });
 
 describe('who an admin’s group takes in', () => {
-  it('offers club roles without guests, helpers or Studio, and team roles in squads', () => {
-    expect(CLUB_ROLES).toEqual(expect.arrayContaining(['admin', 'committee', 'physio']));
-    expect(CLUB_ROLES).not.toContain('guest');
-    expect(CLUB_ROLES).not.toContain('volunteer');
-    expect(CLUB_ROLES).not.toContain('studio');
-    expect(TEAM_ROLES).toEqual(['coach', 'manager', 'physio', 'athlete']);
+  it('offers club roles and squad and team roles, without guests, helpers or Studio', () => {
+    // Matt, 8 December 2026: squad or team roles are filtered by the squads
+    // and teams chosen; admin, committee and the titled roles are club-wide.
+    expect(CLUB_ROLES).toEqual(['admin', 'committee', 'statistician']);
+    expect(TEAM_ROLES).toEqual(['coach', 'manager', 'physio', 'athlete', 'guardian']);
+    for (const r of ['guest', 'volunteer', 'studio'] as const) {
+      expect([...CLUB_ROLES, ...TEAM_ROLES]).not.toContain(r);
+    }
   });
 
   it('offers the safeguarding posts and Head Physio', () => {
@@ -101,16 +106,63 @@ describe('who an admin’s group takes in', () => {
     ]);
   });
 
-  it('reads club roles from groups saved before they could sit beside squads', () => {
+  it('reads every role a group was saved with as one choice', () => {
     // No squads: roles were the club roles.
-    expect(clubRolesOf(['committee'], false)).toEqual(['committee']);
-    expect(clubRolesOf(['committee'], false, ['admin', 'committee'])).toEqual([
-      'committee',
-      'admin',
-    ]);
-    // With squads, roles are the roles in them.
-    expect(clubRolesOf(['coach'], true, ['admin'])).toEqual(['admin']);
-    expect(clubRolesOf(['coach'], true)).toEqual([]);
+    expect(clubRolesOf(['committee'])).toEqual(['committee']);
+    expect(clubRolesOf(['committee'], ['admin', 'committee'])).toEqual(['committee', 'admin']);
+    // With squads, roles chosen under the old "Only these roles in them"
+    // show among the rest (Matt, 8 December 2026); they still mean those in
+    // the squads and teams.
+    expect(clubRolesOf(['coach'], ['admin'])).toEqual(['coach', 'admin']);
+    expect(clubRolesOf(['coach'])).toEqual(['coach']);
+  });
+
+  it('narrows squads and teams by squad roles, and keeps other roles club-wide', () => {
+    expect(splitGroupRoles(['admin', 'coach', 'manager'], true)).toEqual({
+      inTeams: ['coach', 'manager'],
+      clubWide: ['admin'],
+    });
+    expect(splitGroupRoles(['admin', 'coach', 'manager'], false)).toEqual({
+      inTeams: [],
+      clubWide: ['admin', 'coach', 'manager'],
+    });
+    expect(splitGroupRoles(['guardian', 'committee', 'statistician'], true)).toEqual({
+      inTeams: ['guardian'],
+      clubWide: ['committee', 'statistician'],
+    });
+    // Matt's group: Admins, Coaches and Managers, with OpenA.
+    expect(groupRuleSummary([], ['OpenA'], 0, { clubRoles: ['admin', 'coach', 'manager'] })).toBe(
+      'Coaches and managers in OpenA and all admins',
+    );
+    expect(groupRuleSummary([], ['OpenA'], 0, { clubRoles: ['admin'] })).toBe(
+      'Everyone in OpenA and all admins',
+    );
+    expect(groupRuleSummary(['athlete'], ['OpenA'], 0, { clubRoles: ['coach'] })).toBe(
+      'Coaches and athletes in OpenA',
+    );
+    expect(groupRuleSummary([], ['OpenA'], 0, { clubRoles: ['guardian'] })).toBe(
+      'Guardians in OpenA',
+    );
+    // Head or assistant coaches only (Matt, 8 December 2026).
+    expect(
+      groupRuleSummary([], [], 0, { clubRoles: ['admin', 'coach'], coachTitles: ['head_coach'] }),
+    ).toBe('All admins and head coaches');
+    expect(
+      groupRuleSummary([], ['OpenA'], 0, {
+        clubRoles: ['coach', 'manager'],
+        coachTitles: ['assistant_coach'],
+      }),
+    ).toBe('Assistant coaches and managers in OpenA');
+    expect(
+      groupRuleSummary([], ['OpenA'], 0, {
+        clubRoles: ['coach'],
+        coachTitles: ['head_coach', 'assistant_coach'],
+      }),
+    ).toBe('Coaches in OpenA');
+    expect(COACH_TITLES.map((t) => t.value)).toEqual(['head_coach', 'assistant_coach']);
+    expect(squadRolesHint(0)).toMatch(/across the club/);
+    expect(squadRolesHint(1)).toMatch(/^Only those in this squad or team/);
+    expect(squadRolesHint(2)).toMatch(/^Only those in these squads and teams/);
   });
 
   it('describes the choice in words', () => {

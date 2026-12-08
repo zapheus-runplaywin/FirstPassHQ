@@ -109,6 +109,7 @@ function Groups({
                   {groupRuleSummary(g.roles, teamNames, g.people.length, {
                     clubRoles: g.club_roles,
                     posts: g.posts,
+                    coachTitles: g.coach_titles,
                   })}
                 </ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">

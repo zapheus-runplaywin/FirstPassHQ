@@ -1,5 +1,5 @@
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { PeoplePicker } from '@/components/people-picker';
@@ -15,9 +15,12 @@ import {
   CLUB_POSTS,
   type ClubPost,
   CLUB_ROLES,
+  COACH_TITLES,
+  type CoachTitle,
   clubRolesOf,
   groupRuleSummary,
   peopleCount,
+  squadRolesHint,
   TEAM_ROLES,
   under18Note,
 } from '@/lib/chat-groups';
@@ -31,11 +34,13 @@ import { teamLabel, useTeams } from '@/lib/use-teams';
 type Person = { id: string; full_name: string | null; email: string | null };
 
 /**
- * Sets up or changes an admin's chat group: a name, and who is in it. Roles
- * across the club, club posts (Child Safety Officer and the like), squads and
- * teams (everyone in them or only some roles) and named people, all added
- * together. Who is in it is worked out when each post is sent, so it follows
- * squad, team and post changes.
+ * Sets up or changes an admin's chat group: a name, and who is in it. Club
+ * roles, club posts (Child Safety Officer and the like), squads and teams,
+ * squad and team roles, and named people. With squads or teams chosen, the
+ * squad and team roles chosen are only those in them (Matt, 8 December
+ * 2026); club roles and posts stay the whole club's. Who is in it
+ * is worked out when each post is sent, so it follows squad, team and post
+ * changes.
  */
 export default function EditChatGroupScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -44,11 +49,18 @@ export default function EditChatGroupScreen() {
   const teams = useTeams();
   const [loaded, setLoaded] = useState(!id);
   const [name, setName] = useState('');
-  // Roles across the club, and club posts.
+  // Club roles, and squad and team roles (which narrow the chosen squads and
+  // teams), kept in one list; and club posts.
   const [clubRoles, setClubRoles] = useState<AppRole[]>([]);
   const [posts, setPosts] = useState<ClubPost[]>([]);
-  // Roles in the chosen squads and teams; empty for everyone in them.
-  const [roles, setRoles] = useState<AppRole[]>([]);
+  // Only head or assistant coaches, when Coaches is chosen; empty for all.
+  const [coachTitles, setCoachTitles] = useState<CoachTitle[]>([]);
+  // Titles only count while Coaches is chosen.
+  const coachesChosen = clubRoles.includes('coach');
+  const titlesChosen = useMemo(
+    () => (coachesChosen ? coachTitles : []),
+    [coachesChosen, coachTitles],
+  );
   const [teamIds, setTeamIds] = useState<string[]>([]);
   const [people, setPeople] = useState<PickablePerson[]>([]);
   const [everyone, setEveryone] = useState<PickablePerson[]>([]);
@@ -81,10 +93,10 @@ export default function EditChatGroupScreen() {
       const group = ((groupsResult.data as AdminChatGroup[] | null) ?? []).find((g) => g.id === id);
       if (group) {
         setName(group.name);
-        const teamsChosen = group.team_ids.length > 0;
-        setRoles(teamsChosen ? group.roles : []);
-        setClubRoles(clubRolesOf(group.roles, teamsChosen, group.club_roles));
+        // Roles saved under "Only these roles in them" show among the rest.
+        setClubRoles(clubRolesOf(group.roles, group.club_roles));
         setPosts(group.posts ?? []);
+        setCoachTitles(group.coach_titles ?? []);
         setTeamIds(group.team_ids);
         setPeople(pickable.filter((p) => group.people.includes(p.id)));
         setClosedAt(group.closed_at);
@@ -109,11 +121,12 @@ export default function EditChatGroupScreen() {
     let current = true;
     supabase
       .rpc('admin_chat_group_preview', {
-        p_roles: roles,
+        p_roles: [],
         p_team_ids: teamIds,
         p_people: people.map((p) => p.id),
         p_club_roles: clubRoles,
         p_posts: posts,
+        p_coach_titles: titlesChosen,
       })
       .then(({ data }) => {
         if (!current) return;
@@ -124,18 +137,10 @@ export default function EditChatGroupScreen() {
     return () => {
       current = false;
     };
-  }, [roles, teamIds, people, clubRoles, posts]);
+  }, [teamIds, people, clubRoles, posts, titlesChosen]);
 
   function toggleTeam(teamId: string) {
-    const next = teamIds.includes(teamId)
-      ? teamIds.filter((t) => t !== teamId)
-      : [...teamIds, teamId];
-    setTeamIds(next);
-    if (next.length === 0) setRoles([]);
-  }
-
-  function toggleRole(role: AppRole) {
-    setRoles((r) => toggled(r, role));
+    setTeamIds((list) => toggled(list, teamId));
   }
 
   async function save() {
@@ -149,11 +154,12 @@ export default function EditChatGroupScreen() {
     const { error: saveError } = await supabase.rpc('admin_save_chat_group', {
       p_id: id ?? null,
       p_name: name,
-      p_roles: roles,
+      p_roles: [],
       p_team_ids: teamIds,
       p_people: people.map((p) => p.id),
       p_club_roles: clubRoles,
       p_posts: posts,
+      p_coach_titles: titlesChosen,
     });
     setBusy(false);
     if (saveError) {
@@ -215,12 +221,21 @@ export default function EditChatGroupScreen() {
         selected={teamIds}
         onToggle={toggleTeam}
       />
-      {teamIds.length ? (
+      <ChipGroup
+        label="Squad and team roles (optional)"
+        options={TEAM_ROLES.map((r) => ({ value: r, label: pluralRoleLabels[r] }))}
+        selected={clubRoles}
+        onToggle={(r) => setClubRoles((list) => toggled(list, r))}
+      />
+      <ThemedText type="small" themeColor="textSecondary">
+        {squadRolesHint(teamIds.length)}
+      </ThemedText>
+      {coachesChosen ? (
         <ChipGroup
-          label="Only these roles in them (optional)"
-          options={TEAM_ROLES.map((r) => ({ value: r, label: pluralRoleLabels[r] }))}
-          selected={roles}
-          onToggle={toggleRole}
+          label="Which coaches (optional)"
+          options={COACH_TITLES}
+          selected={coachTitles}
+          onToggle={(t) => setCoachTitles((list) => toggled(list, t))}
         />
       ) : null}
       <PeoplePicker
@@ -235,7 +250,11 @@ export default function EditChatGroupScreen() {
 
       <View style={styles.summary}>
         <ThemedText type="smallBold">
-          {groupRuleSummary(roles, teamNames, people.length, { clubRoles, posts })}
+          {groupRuleSummary([], teamNames, people.length, {
+            clubRoles,
+            posts,
+            coachTitles: titlesChosen,
+          })}
         </ThemedText>
         {preview ? (
           <ThemedText type="small" themeColor="textSecondary">

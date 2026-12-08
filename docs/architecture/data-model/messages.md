@@ -156,7 +156,7 @@ Each column here points at a person. When that person's account is deleted, the 
 
 </details>
 
-<details><summary><code>chat_groups</code>: 17 columns</summary>
+<details><summary><code>chat_groups</code>: 18 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -177,6 +177,7 @@ Each column here points at a person. When that person's account is deleted, the 
 | `turned_on_at` | timestamptz |  |  |
 | `turned_on_by_name` | text |  |  |
 | `include_guardians` | bool | yes |  |
+| `coach_titles` | text[] | yes |  |
 
 </details>
 

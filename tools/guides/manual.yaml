@@ -2732,7 +2732,7 @@ parts:
     body: 'Chat groups are turned on and set up in Club > Club setup > Chat groups, which shows while Messages is on. Switch on Chat groups at the top; it starts off. The switch saves as soon as you change it, and the line at the top says Saved, or why a change didn''t save. Every squad and team then gets its automatic groups (see Chat groups), and the page lists the groups admins set up under Groups. Under the switch, choose who sees chat groups: Everyone, or Pilot teams only (the pilot squads and teams are chosen in Club features).
   
   
-      Tap New group (admins also get it from New at the foot of Messages, beside New message), give it a name, and choose who is in it. Everything you choose adds together: Club roles, such as all admins or the whole committee; Club posts, the Child Safety Officer, Complaints Manager, WWC Registration Officer or Head Physio; Squads and teams, everyone in them or only the roles you tick; and People by name. A post brings in whoever holds it now and follows changes to who holds it.
+      Tap New group (admins also get it from New at the foot of Messages, beside New message), give it a name, and choose who is in it. Club roles (Admins, Committee, Statisticians) and Club posts (the Child Safety Officer, Complaints Manager, WWC Registration Officer or Head Physio) always mean the whole club''s; a post brings in whoever holds it now and follows changes to who holds it. Squad and team roles (Coaches, Managers, Physios, Athletes, Guardians) mean only those in the Squads and teams you choose, guardians being their athletes'' verified parents, or everyone in the club with the role when you choose none; choose no squad and team role and the squads and teams take in everyone in them. With Coaches chosen, Which coaches narrows them to Head coaches or Assistant coaches. People by name are added on top. For example, Admins with Coaches and Managers and the squad Open A is Open A''s coaches and managers and every admin, and none of its athletes.
   
   
       The screen says how many people that is now. If any of them are under 18, a warning says how many, and Save asks once more (Save with under 18s in it) before setting it up. Who is in a group is worked out each time someone posts, so it follows squad, team and post changes.
@@ -2760,7 +2760,7 @@ parts:
       text: New at the foot of Messages offers admins New message or New group.
     - img: admin-chat-group.png
       title: Who is in it
-      text: Setting up a group from club roles, club posts and a squad.
+      text: Setting up a group from club roles, club posts, a squad and the roles in it.
     - img: admin-chat-group-warning.png
       title: Under 18s
       text: Who the group takes in, with the warning that it includes members under 18.
