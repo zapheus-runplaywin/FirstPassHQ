@@ -16,10 +16,8 @@ import { supabase } from '@/lib/supabase';
 import {
   ADULT_FLAG_ROLES,
   adultFlagsGoTo,
-  includeUnder18Adds,
   readFlagRoutes,
   toggleFlagRole,
-  under18FlagsGoTo,
   type AdultFlagRole,
   type WellbeingFlagRoutes,
 } from '@/lib/wellbeing-flags';
@@ -271,19 +269,15 @@ export default function ClubOptionsScreen() {
           </Card>
           <Card style={styles.row}>
             <View style={styles.rowText}>
-              <ThemedText type="smallBold">Include under 18s</ThemedText>
+              <ThemedText type="smallBold">Under 18s: also include physios</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
-                Under 18s’ flags always go to the Child Safety Officer.{' '}
-                {flagRoutes && !includeUnder18Adds(flagRoutes)
-                  ? 'Only their physios can get them as well, and physios aren’t chosen for adults.'
-                  : 'Tick to send them to their physios as well. No other role gets a child’s flags.'}{' '}
-                {flagRoutes ? `Now: ${under18FlagsGoTo(flagRoutes)}` : ''}
+                Under 18s’ flags always go to the Child Safety Officer.
               </ThemedText>
             </View>
             <SettingSwitch
-              label="Include under 18s"
+              label="Under 18s: also include physios"
               value={flagRoutes?.includeUnder18 ?? false}
-              disabled={flagRoutes === null || !includeUnder18Adds(flagRoutes)}
+              disabled={flagRoutes === null}
               onValueChange={(includeUnder18) =>
                 flagRoutes && changeFlagRoutes({ ...flagRoutes, includeUnder18 })
               }

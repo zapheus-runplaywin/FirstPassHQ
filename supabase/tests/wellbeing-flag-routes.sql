@@ -215,7 +215,10 @@ select pg_temp.ok('nor a to-do notification',
 select pg_temp.is('the officer''s to-do counts all four', pg_temp.alerts('11'), 4);
 
 select pg_temp.routes('cso', true);
-select pg_temp.ok('with adults to the officer, ticking under 18s adds no physio', pg_temp.sees('14', '31'), false);
+-- Since 8 December 2026 the tick ("Under 18s: also include physios") adds
+-- the child's physios whatever adults' flags do (Matt: "it should just say
+-- also include physio"); before, it added nobody here.
+select pg_temp.ok('with adults to the officer, ticking under 18s still adds their physio', pg_temp.sees('14', '31'), true);
 select pg_temp.ok('and the officer still sees the child', pg_temp.sees('11', '31'), true);
 
 select pg_temp.routes('cso_and_physios', false);

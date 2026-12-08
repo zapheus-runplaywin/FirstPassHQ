@@ -100,9 +100,10 @@ export type AdultFlagRole =
 
 /**
  * Where the club sends wellbeing flags. Under 18s' flags always go to the
- * Child Safety Officer; `includeUnder18` also sends them to their physios
- * when physios are chosen for adults, never another role (Matt, 8 December
- * 2026: "Physios only, as now").
+ * Child Safety Officer; `includeUnder18` ("Under 18s: also include physios")
+ * also sends them to their physios, never another role, whatever is chosen
+ * for adults (Matt, 8 December 2026: "Physios only, as now"; "it should just
+ * say also include physio").
  */
 export type WellbeingFlagRoutes = {
   adultRoles: AdultFlagRole[];
@@ -129,7 +130,7 @@ export const ADULT_FLAG_ROLES: { value: AdultFlagRole; label: string }[] = [
   { value: 'admins', label: 'Admins' },
 ];
 
-/** The only role Include under 18s adds to a child's flags. */
+/** The only role "Under 18s: also include physios" adds to a child's flags. */
 export const UNDER_18_ROLES: AdultFlagRole[] = ['physios'];
 
 const isRole = (value: unknown): value is AdultFlagRole =>
@@ -193,14 +194,9 @@ export function toggleFlagRole(
   };
 }
 
-/** The roles chosen for adults that a child's flags also go to when ticked. */
+/** The roles a child's flags also go to, besides the Child Safety Officer. */
 export function under18Roles(routes: WellbeingFlagRoutes): AdultFlagRole[] {
-  return routes.adultRoles.filter((r) => UNDER_18_ROLES.includes(r));
-}
-
-/** Whether ticking Include under 18s would send a child's flags to anyone more. */
-export function includeUnder18Adds(routes: WellbeingFlagRoutes) {
-  return under18Roles(routes).length > 0;
+  return routes.includeUnder18 ? UNDER_18_ROLES : [];
 }
 
 /** Whether physios get anyone's flags under these routes. */
@@ -244,6 +240,6 @@ export function adultFlagsGoTo(routes: WellbeingFlagRoutes, committeeName?: stri
 
 /** Who gets under 18s' flags, in words. */
 export function under18FlagsGoTo(routes: WellbeingFlagRoutes) {
-  const extra = routes.includeUnder18 ? under18Roles(routes).map((r) => ROLE_WORDS[r]) : [];
+  const extra = under18Roles(routes).map((r) => ROLE_WORDS[r]);
   return `${capital(listWords([ROLE_WORDS.cso, ...extra]))}.`;
 }

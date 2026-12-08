@@ -4,7 +4,6 @@ import { supabase } from '@/lib/supabase';
 import {
   ADULT_FLAG_ROLES,
   UNDER_18_ROLES,
-  includeUnder18Adds,
   toggleFlagRole,
   under18Roles,
   type AdultFlagRole,
@@ -239,11 +238,11 @@ describe('where the club sends wellbeing flags (Matt, 8 December 2026)', () => {
 
   it('Include under 18s adds only their physios, never another role (Matt, 8 December 2026)', () => {
     expect(UNDER_18_ROLES).toEqual(['physios']);
-    expect(under18Roles(routes(['physios', 'cso', 'head_coach', 'manager', 'complaints_manager', 'committee_member', 'admins']))).toEqual([
+    expect(under18Roles(routes(['physios', 'cso', 'head_coach', 'manager', 'complaints_manager', 'committee_member', 'admins'], true))).toEqual([
       'physios',
     ]);
-    expect(includeUnder18Adds(routes(['cso', 'head_coach', 'manager', 'complaints_manager', 'committee_member', 'admins']))).toBe(false);
-    expect(includeUnder18Adds(routes(['admins', 'physios']))).toBe(true);
+    expect(under18Roles(routes(['cso', 'admins'], true))).toEqual(['physios']);
+    expect(under18Roles(routes(['physios', 'admins'], false))).toEqual([]);
   });
 
   it('always sends under 18s’ flags to the officer, and to physios only when ticked', () => {
@@ -252,7 +251,7 @@ describe('where the club sends wellbeing flags (Matt, 8 December 2026)', () => {
     expect(under18FlagsGoTo(routes(['physios', 'head_coach', 'admins'], true))).toBe(
       'The Child Safety Officer and their physios.',
     );
-    // With adults' flags to the officer, ticking adds nobody.
-    expect(under18FlagsGoTo(routes(['cso'], true))).toBe('The Child Safety Officer.');
+    // Ticked, physios get a child's flags whatever is chosen for adults.
+    expect(under18FlagsGoTo(routes(['cso'], true))).toBe('The Child Safety Officer and their physios.');
   });
 });

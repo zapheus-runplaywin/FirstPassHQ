@@ -2302,7 +2302,7 @@ name them with their own stats:
 - **Daily check-ins**: their answers and notes, and the training sessions they log (minutes and
   how hard each felt), are seen by their coaches. When they score low,
   the club's Child Safety Officer sees the day and the lowest score, and so do the physios who
-  look after them if the club ticks **Include under 18s**, never their answers or notes.
+  look after them if the club turns on **Under 18s: also include physios**, never their answers or notes.
   If the club uses Training load flags, the same consent lets their coaches see their load flags
   and the Child Safety Officer see training load patterns, never their sessions. The prompt about
   training while injured also needs consent for injuries.
@@ -3969,7 +3969,7 @@ their own **Today** and the Members list.
   the physios who look after them (the physios in their squads and teams, and the Head Physio):
   the day and lowest score of each check-in scoring 2 or less, never the answers or notes. A
   physio opens them from **Wellbeing flags** at the top of **Injuries**, and **Today** asks them to
-  look at anyone flagged on 3 days in 7. When the club ticks **Include under 18s**, the flags of the
+  look at anyone flagged on 3 days in 7. When the club turns on **Under 18s: also include physios**, the flags of the
   under 18s they look after come to them too, once a parent has consented to check-ins. The club
   can also, or instead, send adults' flags to the team head coach or manager, the Complaints
   Manager, a committee member or admins (see [Wellbeing flags](#wellbeing-flags)).
@@ -5741,9 +5741,9 @@ the club refuses a change, the line says why and the switch goes back to how it 
   member** asks **Which committee member** and saves once you tap one (a name marked "no check"
   gets nothing until their check is recorded). An adult nobody picked can act for (say they're in
   no team, or the person's check has lapsed) goes to the Child Safety Officer, so nobody's flags
-  go unseen. Under 18s' flags always go to the Child Safety Officer; tick **Include under 18s** to
-  send them to their physios as well. No other role ever gets a child's flags. It starts off, and
-  does nothing while **Their physios** isn't picked. See [Wellbeing flags](#wellbeing-flags).
+  go unseen. Under 18s' flags always go to the Child Safety Officer; turn on **Under 18s: also
+  include physios** to send them to their physios as well. No other role ever gets a child's
+  flags. It starts off. See [Wellbeing flags](#wellbeing-flags).
 - **Admins can also be athletes**: off unless the club turns it on, and then nobody can be both an
   admin and an athlete. On, another admin can give an admin the Athlete role, or an adult athlete
   the Admin role; an athlete under 18 still can't be an admin. An admin who plays can read every
@@ -5765,7 +5765,7 @@ page says **Saving…** and then **Saved**. If the app can't save a change (no s
 <img src="user-guide/club-settings-squads.png" width="210" alt="Club options: switching squads off">
 <img src="user-guide/club-settings-physios.png" width="210" alt="Club options: physios get club messages">
 <img src="user-guide/club-settings-admin-athletes.png" width="210" alt="Club options: Admins can also be athletes, off, with what it allows">
-<img src="user-guide/club-settings-wellbeing-flags.png" width="210" alt="Club options: Wellbeing flags, adults' flags to their physios and the team head coach, with Include under 18s ticked">
+<img src="user-guide/club-settings-wellbeing-flags.png" width="210" alt="Club options: Wellbeing flags, adults' flags to their physios and the team head coach, with Under 18s: also include physios on">
 <img src="user-guide/club-settings-time-zone.png" width="210" alt="Club options: choosing the club's time zone">
 
 ### Policy and conflict registers
@@ -6551,7 +6551,7 @@ someone else sees every athlete's flags too, selected or not. Admins choose who 
 
 | Athlete | Who gets their flags, besides their coaches |
 | --- | --- |
-| Under 18 | Always the **Child Safety Officer**. With **Include under 18s** ticked, also their physios, when **Their physios** is picked for adults. No other role. |
+| Under 18 | Always the **Child Safety Officer**. With **Under 18s: also include physios** on, also their physios. No other role. |
 | 18 or over | Any of the roles the club picks: **Their physios** (the starting choice), the **Child Safety Officer**, the **Team head coach**, the **Team manager**, the **Complaints Manager**, **A committee member** the admin names, and **Admins**. |
 
 "Their physios" are the physios in the athlete's squads and teams, and the **Head Physio**, who
@@ -6723,7 +6723,7 @@ Pull down to read the club again after doing a step.
 | Who has answered a survey | Named surveys: whoever can see the results sees who hasn't answered yet. Anonymous and name-optional surveys: only how many have answered. Each member sees whether they've answered themselves. |
 | Daily check-in answers, notes and training sessions | The athlete, their guardians and their coaches. For an athlete under 18, their coaches only once a parent or guardian consents, and until then their check-ins count in no average. The committee, physios and admins see only group averages of check-in answers, hidden below 3 check-ins (over three days, in Trends), and nothing of training sessions; teammates see none. |
 | Training load flags (when turned on) | The athlete (their own flags, gently worded) and their coaches, who also see the numbers and each other's notes. For an athlete under 18, coaches only once a parent or guardian consents to check-ins. Parents and guardians see only that a coach talked with their child, when and what about, never the flags, numbers or note. The Child Safety Officer (or admins acting in the post) sees patterns for under 18s, not numbers or notes. The committee, managers, physios and admins see none. |
-| Wellbeing flags | Under 18s' always go to the Child Safety Officer (or, while nobody named can act, admins [acting in the post](#acting-in-an-empty-post)), and to their physios too if the club ticks **Include under 18s** (never any other role). Adults' go to the roles the club picks: their physios (the starting choice), the Child Safety Officer, the team head coach, the team manager, the Complaints Manager, a named committee member or admins; to the Child Safety Officer when nobody picked can act. Never to the athlete's own parents or guardians: when every Child Safety Officer is the athlete's parent, the Complaints Manager, then admins with a check, get them instead. Every athlete, selected or not: the day and lowest score of each check-in scoring 2 or less in the last 14 days, never the answers or notes. Under 18s only once a parent or guardian consents to check-ins. |
+| Wellbeing flags | Under 18s' always go to the Child Safety Officer (or, while nobody named can act, admins [acting in the post](#acting-in-an-empty-post)), and to their physios too if the club turns on **Under 18s: also include physios** (never any other role). Adults' go to the roles the club picks: their physios (the starting choice), the Child Safety Officer, the team head coach, the team manager, the Complaints Manager, a named committee member or admins; to the Child Safety Officer when nobody picked can act. Never to the athlete's own parents or guardians: when every Child Safety Officer is the athlete's parent, the Complaints Manager, then admins with a check, get them instead. Every athlete, selected or not: the day and lowest score of each check-in scoring 2 or less in the last 14 days, never the answers or notes. Under 18s only once a parent or guardian consents to check-ins. |
 | Injuries and documents  | Includes a physio's confirmation, assessment and prognosis, and whether the athlete has seen a physio (with the name and practice of anyone outside the club). For an athlete under 18 whose parents haven't given consent for injuries: only the athlete, their guardians and admins. Otherwise the athlete, their guardians, their coaches, the physios who look after them (the Head Physio and physios in their squad or team), the committee (or only the committee members the club chose under **Injuries are seen by**) and admins. For an athlete under 18, only committee members with a current Working With Children Check or a parent volunteer exemption, and admins unless their own check has been missing or expired for over 30 days. Managers don't see injuries, including ones they log; in the **Team** tab they see only
 **Injured** or **Cleared** beside a name. A coach, manager or physio who logs an injury sees it only as their role already allows. Whoever takes attendance (coaches, managers, the committee and admins) sees only that an athlete is **Injured** and their expected return date, whatever the consent. In the **Team** tab, a squad or team's coaches and physios see **Injured** or a clearance status beside the names of athletes whose injuries they can already see, and its managers only **Injured** or **Cleared** (for 14 days after clearing); the same marker shows to whoever chooses who is in a team. For an under 18 it waits for a parent's consent for injuries, except for admins. Athletes and parents never see a status beside a name. While a clearance waits for the committee, any committee member or admin who could accept it can share its documents; everyone else views them in the app. |
 | Medical and emergency details | The athlete; an under 18's verified parents and guardians, who keep them (an athlete 18 or over keeps their own); and the coaches, managers and physios of the athlete's current squads and teams (the Head Physio for every athlete), for an under 18 only once a parent or guardian has given consent for injuries and health information. Not admins or the committee. Each view by a coach, manager or physio is recorded, and the athlete 18 or over, or an under 18's parents and guardians, see who and when. Checked once a year by whoever keeps them; admins see who has checked and when, but not the details. Removed when nobody has checked them for the club's chosen time (Record keeping), and deleted with the athlete's account. |
@@ -7109,7 +7109,7 @@ to-do list, only on the other admins'.
   their coaches, physios and the committee members cleared to work with children only after you consent in the app (see [Giving
   consent](#giving-consent)). Low check-in scores (the day and lowest score, never the answers or
   note) also go to the club's Child Safety Officer, and to your child's physios if the club ticks
-  **Include under 18s**, and until then none of them can endorse, accept or send back your
+  **Under 18s: also include physios**, and until then none of them can endorse, accept or send back your
   child's clearance. The one exception is the attendance register: whoever takes
   attendance sees that your child is injured and when they're expected back, and nothing else, so
   they know to expect your child at training to support the team. You can withdraw it at any time, and every change is kept.
@@ -7456,7 +7456,7 @@ to-do list, only on the other admins'.
   Complaints Manager, or admins, when no other Child Safety Officer can take them), the day and lowest score only, never answers or
   notes, and gets a to-do when the same child is flagged on 3 days in 7. An admin can't take a
   child's flags away from the Child Safety Officer; they can only add the physios who look after
-  the child, by ticking **Include under 18s** in Club options. No other role gets a child's
+  the child, by ticking **Under 18s: also include physios** in Club options. No other role gets a child's
   flags, whoever the club picks for adults. Adults' flags
   go to their physios unless the club picks other roles (see [Wellbeing flags](#wellbeing-flags)).
   A child's flags show only with the parent's consent for check-ins, which says who sees them,

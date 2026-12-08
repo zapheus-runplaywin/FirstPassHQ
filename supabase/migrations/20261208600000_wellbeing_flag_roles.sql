@@ -23,10 +23,10 @@
 -- go to the Child Safety Officer, as they did for physios. A parent never
 -- gets their own child's flags (#367), and nobody gets their own.
 --
--- Under 18s: unchanged, always the Child Safety Officer. "Include under 18s"
--- still adds only the child's physios, when physios are chosen for adults
--- (Matt, 8 December 2026: "Physios only, as now"); the other roles get
--- adults' flags only. A child shows only once a parent has given consent for
+-- Under 18s: always the Child Safety Officer. The tick box, now "Under 18s:
+-- also include physios", adds only the child's physios, whatever is chosen
+-- for adults (Matt, 8 December 2026: "Physios only, as now"; "it should just
+-- say also include physio"). The other roles get adults' flags only. A child shows only once a parent has given consent for
 -- check-ins, as before (wellbeing_flag_rows).
 --
 -- Training load patterns are unchanged (Child Safety Officer only).
@@ -299,12 +299,12 @@ declare
   v_people uuid[] := '{}';
 begin
   if public.athlete_is_minor(p_athlete_id) then
-    -- A child's flags always go to the Child Safety Officer, and with Include
-    -- under 18s ticked to their physios as well, when physios are chosen for
-    -- adults. Never to any other role (Matt: "Physios only, as now").
+    -- A child's flags always go to the Child Safety Officer, and with "also
+    -- include physios" ticked to their physios as well. Never to any other
+    -- role (Matt: "Physios only, as now").
     v_officer := true;
     v_roles := case
-      when (v_routes ->> 'include_under_18')::boolean and 'physios' = any (v_roles) then array['physios']
+      when (v_routes ->> 'include_under_18')::boolean then array['physios']
       else '{}'
     end;
   else

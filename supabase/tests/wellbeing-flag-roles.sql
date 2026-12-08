@@ -267,7 +267,9 @@ select pg_temp.as_member('23');
 select pg_temp.fails_with('a committee member not named is refused', 'select * from public.wellbeing_flags()', 'Only the Child Safety Officer sees wellbeing flags');
 select set_config('request.jwt.claim.sub', '', false);
 select pg_temp.fails_with('nobody signed in is refused', 'select * from public.wellbeing_flags()', 'Only the Child Safety Officer sees wellbeing flags');
--- With every new role chosen and the tick, a child still goes only to the officer.
+-- With every new role chosen and the tick, a child goes only to the officer
+-- (and to physios: the tick adds them whatever adults' flags do).
+select pg_temp.ok('the tick adds the child''s physio even with physios not chosen for adults', pg_temp.sees('14', '31'), true);
 select pg_temp.ok('every new role and the tick: the head coach does not get a child', pg_temp.sees('11', '31'), false);
 select pg_temp.ok('every new role and the tick: the Complaints Manager does not', pg_temp.sees('75', '31'), false);
 select pg_temp.ok('every new role and the tick: an admin does not', pg_temp.sees('01', '31'), false);

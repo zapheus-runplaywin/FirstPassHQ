@@ -747,9 +747,9 @@ describe('Club options', () => {
         expect(chosen(role)).toBe(false);
       }
       expect(screen.getByText(/^Their physios\. Their physios are the physios in their squads and teams, and the Head Physio\. If none of them can act for an athlete, the Child Safety Officer\.$/)).toBeTruthy();
-      expect(isOn('Include under 18s')).toBe(false);
-      expect(switchDisabled('Include under 18s')).toBe(false);
-      expect(screen.getByText(/Under 18s’ flags always go to the Child Safety Officer\..*Now: The Child Safety Officer\./)).toBeTruthy();
+      expect(isOn('Under 18s: also include physios')).toBe(false);
+      expect(switchDisabled('Under 18s: also include physios')).toBe(false);
+      expect(screen.getByText('Under 18s’ flags always go to the Child Safety Officer.')).toBeTruthy();
       expect(screen.queryByText('Which committee member')).toBeNull();
     });
 
@@ -764,9 +764,7 @@ describe('Club options', () => {
       expect(chosen('Their physios')).toBe(false);
       expect(chosen('Uma Committee')).toBe(true);
       expect(screen.getByText('The Child Safety Officer, their team’s head coach and Uma Committee.')).toBeTruthy();
-      expect(isOn('Include under 18s')).toBe(true);
-      // A head coach never gets a child's flags (Matt, 8 December 2026).
-      expect(screen.getByText(/Now: The Child Safety Officer\./)).toBeTruthy();
+      expect(isOn('Under 18s: also include physios')).toBe(true);
     });
 
     it('still reads a club saved with the old three choices', async () => {
@@ -822,20 +820,18 @@ describe('Club options', () => {
       expect(saved()).toEqual([]);
     });
 
-    it('ticking Include under 18s sends a child’s flags to their physios as well, and no other role', async () => {
+    it('ticking Under 18s: also include physios saves it, keeping the roles', async () => {
       await openClub('options', { wellbeing_flag_routes: { adult_roles: ['physios', 'manager'] } });
-      await flip('Include under 18s', true);
+      await flip('Under 18s: also include physios', true);
       await settle();
       expect(saved()).toEqual([{ p_adult_roles: ['physios', 'manager'], p_committee_member: null, p_include_under_18: true }]);
-      // Never the team manager.
-      expect(screen.getByText(/Now: The Child Safety Officer and their physios\./)).toBeTruthy();
-      expect(screen.getByText(/No other role gets a child’s flags/)).toBeTruthy();
     });
 
-    it('without physios chosen for adults, the tick box adds nobody', async () => {
+    it('the switch just says also include physios, whatever is chosen for adults (Matt, 8 December 2026)', async () => {
       await openClub('options', { wellbeing_flag_routes: { adult_roles: ['cso', 'head_coach', 'admins'] } });
-      expect(switchDisabled('Include under 18s')).toBe(true);
-      expect(screen.getByText(/Only their physios can get them as well, and physios aren’t chosen for adults/)).toBeTruthy();
+      expect(switchDisabled('Under 18s: also include physios')).toBe(false);
+      expect(screen.getByText('Under 18s’ flags always go to the Child Safety Officer.')).toBeTruthy();
+      expect(screen.queryByText(/Now:/)).toBeNull();
       expect(screen.getByText('The Child Safety Officer, their team’s head coach and admins with a check.')).toBeTruthy();
     });
 
@@ -853,7 +849,7 @@ describe('Club options', () => {
       setSavedClub({ features: { checkIns: false } });
       await openClub('options');
       expect(screen.queryByText('Wellbeing flags')).toBeNull();
-      expect(screen.queryByLabelText('Include under 18s')).toBeNull();
+      expect(screen.queryByLabelText('Under 18s: also include physios')).toBeNull();
     });
   });
 
