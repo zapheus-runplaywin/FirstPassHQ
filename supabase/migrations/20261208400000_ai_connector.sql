@@ -58,8 +58,10 @@ set search_path = ''
 as $$
   select coalesce(auth.jwt() ->> 'client_id', '') <> '';
 $$;
--- Every role keeps the default right to run it: row security calls it for
--- every request.
+-- Row security and the pre-request check call it for every request, as the
+-- request's own role. It reads only the caller's own sign-in.
+revoke execute on function public.is_agent_session() from public, anon;
+grant execute on function public.is_agent_session() to authenticated;
 
 -- 2. PostgREST runs this before every request (pgrst.db_pre_request). For the
 -- app's own sign-ins it does nothing. For an assistant's it refuses anything
@@ -68,6 +70,7 @@ create or replace function public.agent_request_guard()
 returns void
 language plpgsql
 stable
+security definer
 set search_path = ''
 as $$
 begin
@@ -78,8 +81,13 @@ begin
   end if;
 end;
 $$;
--- Every role keeps the default right to run it: PostgREST runs it as
--- whichever role the request is (anon, authenticated or the service role).
+-- PostgREST runs it as whichever role the request is (anon, authenticated or
+-- the service role), so it keeps the default right to run for every role. It
+-- returns nothing and reads only the caller's own sign-in, so it can't expose
+-- data; scripts/check-migration-security.py allows it by name (PRE_REQUEST_CHECKS),
+-- and supabase/tests/access-guards.sql lists it in anon_allowed. It is a
+-- definer function so that signed-out visitors need no right to
+-- is_agent_session.
 
 -- PostgREST reads its settings from the authenticator role. If the project
 -- doesn't allow the change, the connector stays shut (agent_fence_ready).
@@ -87,7 +95,7 @@ do $$
 begin
   if exists (select 1 from pg_roles where rolname = 'authenticator') then
     begin
-      execute 'alter role authenticator set pgrst.db_pre_request = ''public.agent_request_guard''';
+      alter role authenticator set pgrst.db_pre_request = 'public.agent_request_guard';
       perform pg_notify('pgrst', 'reload config');
     exception when insufficient_privilege then
       raise warning 'Could not set pgrst.db_pre_request; the AI connector stays shut';
@@ -117,34 +125,271 @@ revoke execute on function public.agent_fence_ready() from public, anon, authent
 
 -- 3. Nothing in a table, the file store or live updates reaches an assistant's
 -- sign-in. A restrictive policy narrows every other policy on the table.
--- supabase/tests/ai-connector.sql fails when a table is added without it.
-do $$
-declare
-  t record;
-begin
-  for t in
-    select n.nspname as schema_name, c.relname as table_name
-    from pg_catalog.pg_class c
-    join pg_catalog.pg_namespace n on n.oid = c.relnamespace
-    where c.relkind in ('r', 'p') and c.relrowsecurity
-      and (n.nspname = 'public'
-        or (n.nspname = 'storage' and c.relname = 'objects')
-        or (n.nspname = 'realtime' and c.relname = 'messages'))
-  loop
-    if not exists (
-      select 1 from pg_catalog.pg_policies
-      where schemaname = t.schema_name and tablename = t.table_name
-        and policyname = 'no AI assistant sign-ins'
-    ) then
-      execute format(
-        'create policy %I on %I.%I as restrictive for all to authenticated '
-        'using (not (select public.is_agent_session())) '
-        'with check (not (select public.is_agent_session()))',
-        'no AI assistant sign-ins', t.schema_name, t.table_name);
-    end if;
-  end loop;
-end;
-$$;
+-- One statement per table, written out, so nothing runs as SQL built at run
+-- time. supabase/tests/ai-connector.sql fails when a table with row security
+-- is added without this policy: add it in that table's own migration.
+create policy "no AI assistant sign-ins" on public.absence_categories as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.absence_reviews as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.ai_connector_log as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.assessment_criteria as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.assessment_criteria_set_events as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.assessment_criteria_set_groups as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.assessment_criteria_sets as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.assessment_feedback as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.assessment_feedback_events as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.assessment_observation_ratings as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.assessment_observations as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.assessment_release_events as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.assessment_releases as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.assessment_summaries as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.assessment_summary_events as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.attendance_absences as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.attendance_marks as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.attendance_sessions as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.award_ballots as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.award_candidates as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.award_groups as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.award_votes as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.awards as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.calendar_audiences as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.calendar_events as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.calendar_phone_links as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.calendars as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.chat_blocks as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.chat_group_hidden as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.chat_group_muted as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.chat_group_pinned as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.chat_groups as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.chat_reactions as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.check_ins as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.child_activity_seen as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.child_consents as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.club_captains as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.club_settings as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.club_setup_code_attempts as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.club_setup_codes as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.concern_about_members as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.concern_escalated_views as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.concern_escalations as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.concern_events as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.concern_guardian_views as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.concerns as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.conduct_acceptances as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.conflict_declarations as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.escalation_steps as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.event_change_notices as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.fixtures as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.former_partner_roles as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.game_events as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.game_goal_comments as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.game_goals as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.game_members as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.game_pair_attempts as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.game_snapshots as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.games as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.group_membership_changes as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.guardian_link_code_attempts as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.guardian_link_codes as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.guardian_link_requests as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.guardianship_history as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.guardianships as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.hq_calendar_events as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.injuries as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.injury_document_events as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.injury_log_seen as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.injury_photo_declarations as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.injury_updates as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.join_password_attempts as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.load_flag_reviews as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.medical_profiles as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.message_access_requests as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.message_access_views as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.message_recipients as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.message_sender_archived as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.messages as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.no_app_child_requests as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.personal_tasks as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.playhq_seasons as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.playhq_teams as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.policy_acknowledgements as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.policy_register as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.profiles as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.purge_runs as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.push_settings as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.push_todo_log as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.push_tokens as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.record_access_log as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.safeguarding_post_holders as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.safeguarding_settings as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.screening_notices as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.season_kpi_measures as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.season_kpi_review_notes as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.season_kpi_review_points as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.season_kpi_reviews as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.season_kpis as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.selection_round_auditors as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.selection_round_deletions as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.selection_round_events as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.selection_round_milestones as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.selection_round_panel as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.selection_rounds as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.session_logs as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.session_plan_files as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.session_plan_notices as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.session_plan_shares as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.session_plan_views as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.session_plans as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.stand_downs as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.survey_answers as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.survey_questions as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.survey_recipients as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.survey_responses as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.surveys as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.team_captains as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.team_game_goal_comments as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.team_game_goals as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.team_members as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.teams as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.training_certificates as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.training_requirement_teams as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.training_requirements as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.verification_codes as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.volunteer_exemptions as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.wwcc_applications as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on public.wwcc_submissions as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on storage.objects as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+create policy "no AI assistant sign-ins" on realtime.messages as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
 
 -- The name members see for one another.
 create or replace function public.agent_member_name(p_preferred text, p_full text, p_email text)

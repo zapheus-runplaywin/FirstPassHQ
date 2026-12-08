@@ -86,6 +86,21 @@ select pg_temp.fails_with('an assistant may not call an admin function', $$selec
 select pg_temp.fails_with('an assistant may not use GraphQL', $$select pg_temp.guard('/rpc/graphql')$$, 'connector''s own questions');
 select pg_temp.fails_with('an assistant may not slip past the pattern', $$select pg_temp.guard('/rpc/agent_members/../admin_save_member')$$, 'connector''s own questions');
 select pg_temp.fails_with('an assistant with no path is refused', $$select pg_temp.guard('')$$, 'connector''s own questions');
+-- PostgREST runs the check as each request's own role.
+select set_config('request.path', '/rpc/club_policies', false);
+select pg_temp.as_member('01');
+set role anon;
+select pg_temp.works('a signed-out visitor passes the pre-request check', $$select public.agent_request_guard()$$);
+reset role;
+set role service_role;
+select pg_temp.works('the service role passes the pre-request check', $$select public.agent_request_guard()$$);
+reset role;
+select pg_temp.as_agent('01');
+set role authenticated;
+select pg_temp.fails_with('an assistant is refused as its own role', $$select public.agent_request_guard()$$, 'connector''s own questions');
+reset role;
+select pg_temp.ok('a signed-out visitor cannot run is_agent_session itself',
+  has_function_privilege('anon', 'public.is_agent_session()', 'execute'), false);
 select set_config('request.path', '', false);
 
 -- ---------------------------------------------------------------------------
