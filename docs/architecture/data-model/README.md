@@ -2,7 +2,7 @@
 
 # The data model, by area
 
-Each club has its own database with the same 129 tables, so no table carries a club id. They are grouped here into 20 areas, one per specification in [docs/specs](../../specs/README.md). Start with the picture below, then open an area.
+Each club has its own database with the same 130 tables, so no table carries a club id. They are grouped here into 20 areas, one per specification in [docs/specs](../../specs/README.md). Start with the picture below, then open an area.
 
 ```mermaid
 flowchart TB
@@ -32,7 +32,7 @@ flowchart TB
   end
   subgraph g4["The athlete"]
     direction TB
-    injuries["Injuries and medical<br/>6 tables"]
+    injuries["Injuries and medical<br/>7 tables"]
     wellbeing["Wellbeing and load<br/>3 tables"]
     goals["Goals, KPIs and game stats<br/>9 tables"]
   end
@@ -50,7 +50,7 @@ flowchart TB
   safeguarding -->|1| messages
 ```
 
-Two tables hold everything together, and their links are left out of the picture because they would bury it. `profiles` is the one row each person has: 164 links from 114 of the other 128 tables point at it. `teams` holds every squad and team: 25 links from 12 other areas point at it. The table below counts both for each area. An arrow in the picture is any other link from one area to another.
+Two tables hold everything together, and their links are left out of the picture because they would bury it. `profiles` is the one row each person has: 164 links from 115 of the other 129 tables point at it. `teams` holds every squad and team: 25 links from 12 other areas point at it. The table below counts both for each area. An arrow in the picture is any other link from one area to another.
 
 ## Areas
 
@@ -68,7 +68,7 @@ Two tables hold everything together, and their links are left out of the picture
 | The season | [Selections](selections.md) | 18 | 28 | 3 | A selection round for a squad or team, the people on its panel and auditing it, and each athlete's path from observations to a signed summary to what is released to them. Every step keeps its own history. | [selections.md](../../specs/selections.md) |
 | The season | [Calendar](calendar.md) | 5 | 8 | 3 | Calendars and who sees each one. Events live in two tables: squad and team events made by coaches, and club calendar events kept in the app. | [calendar.md](../../specs/calendar.md) |
 | The season | [To-dos and session plans](todos.md) | 6 | 4 | 1 | Most to-dos are worked out from other tables when asked for, not stored. Personal tasks and session plans are stored here. | [to-dos-and-session-plans.md](../../specs/to-dos-and-session-plans.md) |
-| The athlete | [Injuries and medical](injuries.md) | 6 | 11 | 0 | An injury from report to clearance, every look at its documents, and an athlete's medical details. | [injuries-and-medical.md](../../specs/injuries-and-medical.md) |
+| The athlete | [Injuries and medical](injuries.md) | 7 | 11 | 0 | An injury from report to clearance, every look at its documents, and an athlete's medical details. | [injuries-and-medical.md](../../specs/injuries-and-medical.md) |
 | The athlete | [Wellbeing and load](wellbeing.md) | 3 | 4 | 0 | Daily check-ins and training sessions, and the coach's follow-up when they raise a flag. | [wellbeing-and-load.md](../../specs/wellbeing-and-load.md) |
 | The athlete | [Goals, KPIs and game stats](goals.md) | 9 | 11 | 2 | Goals an athlete or a team sets for a game, and KPIs for a season with their review points. | [goals-kpis-stats.md](../../specs/goals-kpis-stats.md) |
 | The club | [Awards](awards.md) | 5 | 3 | 2 | Club awards, who may vote and be voted for, and the ballots. | [awards.md](../../specs/awards.md) |
@@ -117,6 +117,7 @@ Two tables hold everything together, and their links are left out of the picture
 | `check_ins` | [Wellbeing and load](wellbeing.md) |
 | `child_activity_seen` | [Children, parents and consent](family.md) |
 | `child_consents` | [Children, parents and consent](family.md) |
+| `clearance_governance_checks` | [Injuries and medical](injuries.md) |
 | `club_captains` | [Squads, teams and seasons](teams.md) |
 | `club_settings` | [Club settings](club.md) |
 | `club_setup_code_attempts` | [Members, roles and joining](members.md) |

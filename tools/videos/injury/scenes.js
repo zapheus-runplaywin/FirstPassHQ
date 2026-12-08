@@ -331,14 +331,13 @@ const SCENES = [
               ${steps(`<div class="s"><span>1. Injury reported</span><span class="d">✓ Done</span></div>
                 <div class="s"><span>2. Started by their physio</span><span class="d">✓ Done</span></div>
                 <div class="s"><span>3. Cleared to play by their physio</span><span class="d">✓ Done</span></div>
-                <div class="s next"><span>4. Accepted by the committee, for the record</span></div>
-                <div class="nx">They’re cleared to play. Next: a committee member accepts it for the record.</div>`, 'Getting cleared to play', '3 of 4 done').replace('class="card steps"', 'class="card steps" data-hl="2:3"')}`, 'data-cap="1"'),
+                <div class="s"><span>4. Accepted for the record by HQ, after governance checks</span><span class="d">✓ Done</span></div>`, 'Getting cleared to play', '4 of 4 done').replace('class="card steps"', 'class="card steps" data-hl="2:3"')}`, 'data-cap="1"'),
           'Team', 'Team', PH)}
       </div>`,
     captions: [
       'Finley sees Jordan is fit, taps **Clear to play** and writes an assessment.',
       'Jordan is **cleared to play** straight away, so coaches and registers see it at once.',
-      'The committee still accepts it **for the record**. That’s step 4.',
+      'HQ checks it at once: Jordan’s own physio, with a current check, the letter attached, and a parent’s consent. All pass, so HQ accepts it **for the record**. That’s step 4. If a check fails, the committee accepts it instead.',
     ],
   },
   // 12 ─ Way 2: athlete asks
@@ -420,7 +419,7 @@ const SCENES = [
       'Morgan, on the committee, opens it from the **Club** tab, under **Injuries**.',
       'It must be someone other than whoever endorsed it, and for under 18s, someone cleared to work with children.',
       'Morgan checks the proof and taps **Accept clearance**. Jordan is **cleared to play**.',
-      'If the physio already cleared Jordan, Morgan’s **Accept for the record** completes the paperwork.',
+      'If the physio already cleared Jordan and one of HQ’s checks didn’t pass, Morgan’s **Accept for the record** completes the paperwork.',
     ],
   },
   // 15 ─ Concussion

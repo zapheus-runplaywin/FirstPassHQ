@@ -450,6 +450,25 @@ export type Injury = {
   /** The committee member or admin who accepted the clearance, and when. */
   committee_accepted_by_name?: string | null;
   committee_accepted_at?: string | null;
+  /** HQ accepted the physio's clearance for the record after governance checks (Matt, 8 December 2026). */
+  accepted_automatically?: boolean;
+  /** The governance checks HQ ran on the physio's clearance, for the committee and admins only. */
+  governance_checks?: GovernanceCheck[] | null;
+  /** Every governance check passed; null when none ran or the member doesn't see them. */
+  governance_passed?: boolean | null;
+  /** The member can look over HQ's automatic acceptance, or send it back. */
+  can_review_automatic?: boolean;
+  /** The committee member who looked over HQ's automatic acceptance, and when. */
+  automatic_reviewed_by_name?: string | null;
+  automatic_reviewed_at?: string | null;
+};
+
+/** One governance check HQ ran on a physio's clearance. */
+export type GovernanceCheck = {
+  key: 'endorser' | 'check' | 'proof' | 'letter' | 'consent' | 'concussion';
+  passed: boolean;
+  /** What it found, in the words the screen shows. */
+  detail: string;
 };
 
 /** The roles that can log an injury for an athlete. */
@@ -473,6 +492,8 @@ export type InjuryUpdate = {
   concussion?: boolean | null;
   /** The proof sent with a clearance request was confirmed as a doctor's. */
   doctor_clearance?: boolean;
+  /** Written by HQ itself, such as an acceptance after governance checks. */
+  automatic?: boolean;
 };
 
 /**
@@ -721,7 +742,11 @@ export type PlayhqSeason = {
   url: string;
   season: number;
   imported_at: string | null;
-  playhq_teams: { playhq_team_id: string; playhq_name: string; team_id: string | null }[];
+  playhq_teams: {
+    playhq_team_id: string;
+    playhq_name: string;
+    team_id: string | null;
+  }[];
 };
 
 /** How a game goal went, in the athlete's own view. */
@@ -830,7 +855,11 @@ export type CoachTeamGame = {
 };
 
 /** One person in a safeguarding post, from `safeguarding_contacts`. */
-export type SafeguardingContactPerson = { id: string; name: string; acting?: boolean };
+export type SafeguardingContactPerson = {
+  id: string;
+  name: string;
+  acting?: boolean;
+};
 
 /** Who to talk to about a child's safety, from `safeguarding_contacts`. */
 export type SafeguardingContacts = {

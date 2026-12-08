@@ -1450,7 +1450,8 @@ parts:
     - Nobody signs off their own clearance or their own child's.
     - Whoever endorsed it can't also accept it.
     - Admins accept clearances; they endorse only if they also coach or are a physio.
-    - The athlete's physio can clear them to play, asked or not, with their assessment (and a doctor's clearance after a concussion). The athlete is cleared at once, registers included; a committee member accepts it for the record, or sends it back.
+    - The athlete's physio can clear them to play, asked or not, with their assessment (and a doctor's clearance after a concussion). The athlete is cleared at once, registers included; then it's accepted for the record.
+    - HQ accepts a physio's clearance for the record itself when fixed governance checks all pass (their own physio; proof attached; for an under 18, the physio's current check, the letter not an injury photo, and a parent's consent; not a concussion). The committee sees each check, lists it under Accepted by HQ, to look over, and can tap Looked over or send it back. When a check fails, it waits for the committee with the reason; a coach's endorsement and a concussion always do.
     - An under 18's injury shows only once a parent consents, and only committee members with a current check or parent volunteer exemption accept it.
     - A club can choose which committee members see injuries and sign off clearances (see Who handles injuries).
     cards:

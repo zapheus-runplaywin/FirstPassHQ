@@ -93,14 +93,14 @@ SCENES.push(
           <div style="text-align:center;font-weight:800;color:#CBD5E1;font-size:32px" data-cap="1">or</div>
           <div class="big-card" data-cap="1"><div class="row" style="justify-content:flex-start;gap:24px">${av('jordan', 76)}<b>You tap <span style="color:#F1C40F">Ask for clearance</span></b></div>
             <div class="who" style="margin-top:14px">Attach proof, like a physio’s letter. A coach or physio endorses it.</div></div>
-          <div class="big-card" data-cap="2" style="border:3px solid #4ADE80"><div class="row" style="justify-content:flex-start;gap:24px">${av('morgan', 76)}<b>The committee signs off</b></div>
-            <div class="who" style="margin-top:14px">Two people sign off every return to play.</div></div>
+          <div class="big-card" data-cap="2" style="border:3px solid #4ADE80"><div class="row" style="justify-content:flex-start;gap:24px">${av('morgan', 76)}<b>Then it’s signed off</b></div>
+            <div class="who" style="margin-top:14px">HQ checks a physio’s clearance, or the committee signs off.</div></div>
         </div>
       </div>`,
     captions: [
       'Fit again? Your physio can clear you to play, and you’re cleared straight away.',
       'Or tap **Ask for clearance** and attach proof, like a physio’s letter. A coach or physio endorses it.',
-      'Either way, the committee signs off too.',
+      'Then it’s signed off for the record: HQ checks a physio’s clearance, and the committee signs off the rest.',
     ],
   },
   // 5 ─ Concussion + privacy

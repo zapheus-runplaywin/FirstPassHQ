@@ -1,6 +1,7 @@
 import {
   formatDateString,
   injuriesSummary,
+  injuryUpdateTitle,
   isImageDocument,
   parseDateString,
   toCsv,
@@ -117,5 +118,16 @@ describe('toCsv', () => {
 
   it('is empty with no rows', () => {
     expect(toCsv([])).toBe('');
+  });
+});
+
+describe('injuryUpdateTitle for HQ’s own acceptance (Matt, 8 December 2026)', () => {
+  it('reads as accepted automatically', () => {
+    expect(injuryUpdateTitle({ kind: 'cleared', automatic: true, author_role: null }, true)).toBe(
+      'Accepted automatically',
+    );
+    expect(injuryUpdateTitle({ kind: 'cleared', automatic: false, author_role: null }, true)).toBe(
+      'Accepted for the record',
+    );
   });
 });

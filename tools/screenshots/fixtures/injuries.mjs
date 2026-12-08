@@ -1,4 +1,4 @@
-// Injury management. MODE=athlete|coach|committee|admin|physio|minor|guardian.
+// Injury management. MODE=athlete|coach|committee|admin|physio|minor|guardian|auto.
 //   minor    - an athlete under 18 adding a photo of the physio's letter
 //   guardian - a verified guardian adding a photo of their child's injury, with consent
 //   removed  - an admin looking at a cleared injury whose letter was removed after the keep period
@@ -18,6 +18,7 @@ const people = {
   removed: { ...base, id: uuid(1), email: 'matt@example.com', full_name: 'Matt', role: 'admin' },
   logger: { ...base, id: uuid(2), email: 'cam@example.com', full_name: 'Cam Roberts', role: 'coach' },
   concussion: { ...base, id: uuid(7), email: 'jamie@example.com', full_name: 'Jamie Nguyen', role: 'guardian', verified_at: '2026-08-01T00:00:00Z' },
+  auto: { ...base, id: uuid(3), email: 'kim@example.com', full_name: 'Kim Walsh', role: 'committee' },
 };
 const me = people[mode];
 export const user = { id: me.id, email: me.email };
@@ -34,6 +35,7 @@ const memberships = {
   removed: [],
   logger: [{ team_role: 'coach', coach_title: 'head_coach', selection: null, team: openSquad }],
   concussion: [],
+  auto: [],
 }[mode];
 
 const now = Date.now();
@@ -53,6 +55,21 @@ if (mode === 'committee') {
   injuries.push({ id: uuid(807), athlete_id: uuid(15), athlete_name: 'Ben Carter', body_area: 'Right calf', description: 'Tight calf after the Saturday game.', injured_on: day(-12), restrictions: null, expected_return: day(-1), status: 'cleared', coach_endorsed_by: uuid(6), cleared_at: ago(0.2), created_at: ago(12), last_update_at: ago(0.2), cleared_by_physio: true, committee_accepted_at: null, committee_accepted_by_name: null });
 }
 
+// HQ's governance checks on physio clearances (Matt, 8 December 2026): Ben's
+// passed, so HQ accepted it and the committee looks it over; Mia's has no
+// proof, so it waits for the committee with the reason.
+const checks = (proof) => [
+  { key: 'endorser', passed: true, detail: 'Cleared by one of the athlete’s physios, not the athlete or their parent' },
+  proof
+    ? { key: 'proof', passed: true, detail: 'Proof is attached' }
+    : { key: 'proof', passed: false, detail: 'No proof is attached, such as the physio’s report or letter' },
+  { key: 'concussion', passed: true, detail: 'Not a suspected concussion' },
+];
+if (mode === 'auto') {
+  injuries.push({ id: uuid(807), athlete_id: uuid(15), athlete_name: 'Ben Carter', body_area: 'Right calf', description: 'Tight calf after the Saturday game.', injured_on: day(-12), restrictions: null, expected_return: day(-1), status: 'cleared', coach_endorsed_by: uuid(6), cleared_at: ago(0.2), created_at: ago(12), last_update_at: ago(0.2), cleared_by_physio: true, committee_accepted_at: ago(0.2), committee_accepted_by_name: 'HQ, after governance checks', accepted_automatically: true, governance_checks: checks(true), governance_passed: true, can_review_automatic: true });
+  injuries.push({ id: uuid(808), athlete_id: uuid(16), athlete_name: 'Mia Russo', body_area: 'Left wrist', description: 'Jarred it falling in a contest.', injured_on: day(-14), restrictions: null, expected_return: day(-2), status: 'cleared', coach_endorsed_by: uuid(6), cleared_at: ago(0.1), created_at: ago(14), last_update_at: ago(0.1), cleared_by_physio: true, committee_accepted_at: null, committee_accepted_by_name: null, governance_checks: checks(false), governance_passed: false });
+}
+
 if (mode === 'concussion') {
   injuries.push({ id: uuid(806), athlete_id: uuid(10), athlete_name: 'Alex Nguyen', body_area: 'Head', description: 'Clash of heads in a contest at Thursday training. Sat out, no return to the session.', injured_on: day(-9), restrictions: 'No training or games until cleared', expected_return: day(14), status: 'injured', coach_endorsed_by: null, cleared_at: null, created_at: ago(9), last_update_at: ago(3), concussion: true, earliest_clearance: day(12), needs_physio: true, can_update: true, logged_by_role: 'coach' });
 }
@@ -69,7 +86,7 @@ function visible() {
     can_update: i.can_update ?? (mode === 'physio' && i.status === 'injured' ? true : undefined),
     waiting_for_me:
       ((mode === 'coach' || mode === 'physio') && i.status === 'clearance_requested') ||
-      ((mode === 'committee' || mode === 'admin') &&
+      ((mode === 'committee' || mode === 'admin' || mode === 'auto') &&
         (i.status === 'coach_endorsed' || (i.status === 'cleared' && i.cleared_by_physio && !i.committee_accepted_at))),
   }));
 }
@@ -78,7 +95,10 @@ const docs = (name) => ({ document_path: `${uuid(10)}/${uuid(801)}/${name}`, doc
 const none = { document_path: null, document_name: null, restrictions: null, expected_return: null };
 const updates = {
   [uuid(807)]: [
-    { id: uuid(971), author_name: 'Ria Kaur', author_role: 'physio', kind: 'coach_endorsed', notes: 'Assessed at Thursday training: full strength, hopping and sprinting pain-free.', ...none, created_at: ago(0.2) },
+    ...(mode === 'auto'
+      ? [{ id: uuid(970), author_name: 'HQ', kind: 'cleared', automatic: true, notes: 'Accepted for the record automatically. Governance checks passed: Cleared by one of the athlete’s physios, not the athlete or their parent; Proof is attached; Not a suspected concussion.', ...none, created_at: ago(0.2) }]
+      : []),
+    { id: uuid(971), author_name: 'Ria Kaur', author_role: 'physio', kind: 'coach_endorsed', notes: 'Assessed at Thursday training: full strength, hopping and sprinting pain-free.', ...none, ...(mode === 'auto' ? { document_path: `${uuid(15)}/${uuid(807)}/Physio report.pdf`, document_name: 'Physio report.pdf' } : {}), created_at: ago(0.2) },
     { id: uuid(972), author_name: 'Ben Carter', kind: 'reported', notes: 'Tight calf after the Saturday game.', ...none, created_at: ago(12) },
   ],
   [uuid(801)]: [
@@ -136,10 +156,10 @@ export function handle({ path, params, body }) {
   if (table === 'rpc/visible_injuries') {
     const list = visible();
     if (body?.p_injury_id) return list.filter((i) => i.id === body.p_injury_id);
-    return body?.p_include_cleared ? list : list.filter((i) => i.status !== 'cleared');
+    return body?.p_include_cleared ? list : list.filter((i) => i.status !== 'cleared' || i.waiting_for_me || i.can_review_automatic);
   }
   if (table === 'injury_updates') return updates[eq(params, 'injury_id')] ?? [];
-  if (table === 'rpc/can_share_injury') return (mode === 'committee' || mode === 'admin') && body?.p_injury_id === uuid(803);
+  if (table === 'rpc/can_share_injury') return ((mode === 'committee' || mode === 'admin') && body?.p_injury_id === uuid(803)) || (mode === 'auto' && body?.p_injury_id === uuid(807));
   if (table === 'rpc/injury_document_log') {
     if (!['athlete', 'minor', 'guardian', 'admin', 'removed'].includes(mode)) return { __error: 'Only the athlete, their guardians and admins see who opened documents' };
     return log[body?.p_injury_id] ?? [];
@@ -184,6 +204,11 @@ export const shots = {
     { name: '7-committee-list', path: '/injuries', height: 1000 },
     { name: '8-committee-accept', path: `/injuries/${uuid(803)}`, height: 1100 },
     { name: 'committee-physio-cleared', path: `/injuries/${uuid(807)}`, height: 1500 },
+  ],
+  auto: [
+    { name: 'injuries-hq-accepted', path: '/injuries', height: 1000 },
+    { name: 'clearance-governance-checks', path: `/injuries/${uuid(807)}`, height: 1500 },
+    { name: 'clearance-checks-failed', path: `/injuries/${uuid(808)}`, height: 1500 },
   ],
   admin: [
     { name: '9-admin-report', path: '/admin/injuries', height: 1300 },
