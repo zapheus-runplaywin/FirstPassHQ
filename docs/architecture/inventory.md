@@ -14,6 +14,7 @@ The moving parts outside the tables, read from the repository. The system diagra
 | Data checks | `data-checks.yml` | by hand |
 | Deploy migrations | `deploy-migrations.yml` | a push, by hand |
 | Deploy game stats function | `game-stats-function.yml` | by hand |
+| Deploy HQ connector function | `hq-mcp-function.yml` | by hand |
 | Mutation tests | `mutation-tests.yml` | by hand |
 | OTA update | `ota-update.yml` | by hand |
 | Deploy PlayHQ function | `playhq-function.yml` | a push, by hand |
@@ -34,7 +35,7 @@ The moving parts outside the tables, read from the repository. The system diagra
 | --- | --- | --- |
 | `calendar-feed` | Deploy calendar feed function | Anyone with its address: it checks a key itself |
 | `game-stats` | Deploy game stats function | Signed-in members only |
-| `hq-mcp` | nothing | Signed-in members only |
+| `hq-mcp` | Deploy HQ connector function | Anyone with its address: it checks a key itself |
 | `playhq` | Deploy PlayHQ function | Signed-in members only |
 | `purge-expired-injuries` | Purge expired injury records | Anyone with its address: it checks a key itself |
 | `revoke-apple` | Deploy Apple revoke function | Signed-in members only |
