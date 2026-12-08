@@ -1,0 +1,67 @@
+name: Deploy HQ connector function
+
+# Deploys hq-mcp, the AI connector for admins (docs/specs/ai-connector.md):
+# the address an admin adds to Claude or another AI assistant. It runs only
+# when Matt presses Run workflow: never on a push or a schedule, so run it
+# after a merge that changes the function.
+#
+# The pilot starts on the demo club (the test project) and only reaches the
+# live club when "Where" says so (Matt, 8 December 2026: demo club first).
+#
+# The function needs no secrets of its own: it answers with the member's own
+# sign-in, so the database's rules apply. Its JWT check is off because it must
+# answer an assistant with no sign-in yet with a 401 that says where to sign
+# in (WWW-Authenticate); the database refuses everything without one. Until an
+# admin turns the AI connector on in the app, every tool is refused.
+on:
+  workflow_dispatch:
+    inputs:
+      where:
+        description: Where to deploy it
+        type: choice
+        default: demo club only
+        options:
+          - demo club only
+          - demo club and live
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check the test project is set up
+        id: test
+        env:
+          TEST_PROJECT_ID: ${{ secrets.SUPABASE_TEST_PROJECT_ID }}
+        run: echo "ready=$([ -n "$TEST_PROJECT_ID" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - if: steps.test.outputs.ready == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: steps.test.outputs.ready == 'true'
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 2.121.0
+      - if: steps.test.outputs.ready == 'true'
+        run: >
+          supabase functions deploy hq-mcp
+          --project-ref "$SUPABASE_PROJECT_ID" --no-verify-jwt --use-api
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_TEST_ACCESS_TOKEN || secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_TEST_PROJECT_ID }}
+
+  deploy:
+    if: ${{ inputs.where == 'demo club and live' }}
+    runs-on: ubuntu-24.04
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 2.121.0
+      - run: >
+          supabase functions deploy hq-mcp
+          --project-ref "$SUPABASE_PROJECT_ID" --no-verify-jwt --use-api
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}

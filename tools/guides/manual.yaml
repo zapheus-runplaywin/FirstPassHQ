@@ -3020,6 +3020,32 @@ parts:
     - img: club-settings-squads.png
       title: Squads switched off
       text: Members join a team straight away, and there are no squads.
+  - id: ai-connector
+    title: AI connector
+    summary: An admin connects their own AI assistant, such as Claude, to ask about the club and approve adults who match the club's PlayHQ export. A pilot, for admins only.
+    who:
+    - Admins
+    switch: Off until an admin turns it on under Club setup > AI connector.
+    body: |
+      AI connector lets an admin ask their own AI assistant about the club in their own words, such as who is waiting to join or whose Working With Children Checks run out this month, and have it approve adults' join requests once they've checked them against the club's PlayHQ export.
+
+      Turn it on, tap Copy address and add the address to the assistant as a connector. The assistant opens a page where the admin signs in to the club with Google or Apple, sees which assistant is asking and what it can and never sees, and taps Approve or Deny.
+
+      The assistant works as the admin, with the admin's own sign-in, and only through the connector's own questions: the club overview, adult members, adults' join requests, checks to sort out, squads and teams, and upcoming events. It can approve a waiting adult asking to be an athlete, guest, coach, manager, physio or statistician, as they asked, only after asking the admin and only when the date of birth in the PlayHQ export matches the one they gave; the member is then recorded as verified against PlayHQ, and their date of birth as checked.
+
+      Every use is listed for every admin: whose assistant, what it asked, when and how many rows, and who turned the connector on or off.
+    points:
+    - Children are only counted. Nothing about a member under 18 goes to an assistant, and neither do messages, concerns, injuries or documents for anyone.
+    - Only admins can connect one; a stood-down admin's assistant is refused at once.
+    - Any admin can turn it off, and every assistant is refused straight away.
+    - Children, committee and admin requests, and two requests with one name, are still approved in the app.
+    cards:
+    - img: ai-connector.png
+      title: AI connector
+      text: Turned on, with what an assistant can do and never sees, and the address to copy.
+    - img: ai-connector-uses.png
+      title: Every use
+      text: Each question an admin's assistant asked, an approval, and who turned it on.
   - id: policy-register
     title: The policy register
     summary: Each club policy with its owner, version, link and next review date, so none goes stale.
