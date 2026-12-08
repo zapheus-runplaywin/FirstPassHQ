@@ -33,6 +33,9 @@ main { margin: 0 auto; max-width: 520px; padding: 32px 16px 48px; }
 h1 { font-size: 26px; line-height: 32px; margin: 0 0 16px; }
 .card { background: var(--panel); border-radius: 12px; padding: 16px; margin: 16px 0; }
 .muted { color: var(--muted); font-size: 14px; }
+details { margin-top: 20px; }
+summary { cursor: pointer; }
+input { display: block; width: 100%; min-height: 44px; margin: 12px 0 0; padding: 0 12px; border: 1px solid var(--muted); border-radius: 10px; background: var(--panel); color: #FFFFFF; font: inherit; }
 .warn { color: var(--gold); }
 .error { color: var(--red); }
 button { display: block; width: 100%; min-height: 48px; margin: 12px 0 0; border: 0; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; }
@@ -53,6 +56,14 @@ code { word-break: break-all; }
   <p>Sign in to FirstPass HQ with the account you use in the app.</p>
   <button class="primary" id="google">Continue with Google</button>
   <button class="secondary" id="apple">Continue with Apple</button>
+  <details id="password-way">
+    <summary class="muted">Your club gave you an email and password</summary>
+    <form id="password-form">
+      <input id="email" type="email" autocomplete="username" placeholder="Email" required>
+      <input id="password" type="password" autocomplete="current-password" placeholder="Password" required>
+      <button class="primary" type="submit">Sign in</button>
+    </form>
+  </details>
 </section>
 
 <section id="ask" hidden>
@@ -187,6 +198,20 @@ code { word-break: break-all; }
       });
       $('google').onclick = function () { signIn('google'); };
       $('apple').onclick = function () { signIn('apple'); };
+      // Clubs that sign members in with a password, such as the demo club. A
+      // club with the email provider off simply refuses it.
+      $('password-form').onsubmit = function (event) {
+        event.preventDefault();
+        client.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value })
+          .then(function (answer) {
+            if (answer.error || !answer.data.session) {
+              say('Couldn’t sign in: ' + (answer.error ? answer.error.message : 'no session'), 'error');
+              return;
+            }
+            $('signin').hidden = true;
+            ask(answer.data.session);
+          });
+      };
       $('approve').onclick = function () { decide(true); };
       $('deny').onclick = function () { decide(false); };
       $('switch').onclick = function () {

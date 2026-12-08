@@ -45,6 +45,20 @@ async function openPage(page: Page, address: string, club: Club = {}) {
       consent.push(request.postData() ?? '');
       return route.fulfill({ headers: cors, json: { redirect_url: 'https://zapheus-runplaywin.github.io/back-to-assistant' } });
     }
+    if (url.pathname === '/auth/v1/token' && url.searchParams.get('grant_type') === 'password') {
+      const body = JSON.parse(request.postData() ?? '{}');
+      if (body.password !== 'right') {
+        return route.fulfill({ status: 400, headers: cors, json: { error: 'invalid_grant', error_description: 'Invalid login credentials', msg: 'Invalid login credentials' } });
+      }
+      const expires = Math.floor(Date.now() / 1000) + 3600;
+      return route.fulfill({
+        headers: cors,
+        json: {
+          access_token: 'token', refresh_token: 'refresh', token_type: 'bearer', expires_in: 3600, expires_at: expires,
+          user: { id: 'u', email: body.email, aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} },
+        },
+      });
+    }
     if (url.pathname === '/rest/v1/rpc/admin_ai_connector') {
       return club.admin === false
         ? route.fulfill({ status: 403, headers: cors, json: { code: '42501', message: 'Only admins can see this' } })
@@ -79,6 +93,19 @@ test('signed out, it offers the app’s own sign-ins', async ({ page }) => {
   await openPage(page, `/connect/${ref}/?authorization_id=123`);
   await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Continue with Apple' })).toBeVisible();
+});
+
+test('a club that signs in with a password, such as the demo club, can sign in that way', async ({ page }) => {
+  await openPage(page, `/connect/${ref}/?authorization_id=123`);
+  await page.getByText('Your club gave you an email and password').click();
+  await page.getByPlaceholder('Email').fill('admin@demo.firstpass.example');
+  await page.getByPlaceholder('Password').fill('wrong');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByText('Couldn’t sign in: Invalid login credentials')).toBeVisible();
+  await page.getByPlaceholder('Password').fill('right');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByText('Claude wants to use FirstPass HQ as you, alex.admin@example.com.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Approve' })).toBeEnabled();
 });
 
 test('an admin sees who is asking and what it can do, and approving goes back to the assistant', async ({ page }) => {

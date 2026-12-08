@@ -6644,7 +6644,8 @@ managers and athletes can't connect an assistant.
 It's off until an admin turns it on, and any admin can turn it off again; an assistant is refused at
 once. While it's on, the screen shows the club's **connector address**. Tap **Copy address** and add
 it to your assistant as a connector (in Claude: **Settings > Connectors > Add custom connector**).
-The assistant then opens a page where you sign in to the club with Google or Apple, as in the app,
+The assistant then opens a page where you sign in to the club as you do in the app (Google, Apple, or the
+email and password your club gave you),
 see which assistant is asking and what it can and can't see, and tap **Approve** (or **Deny**). If
 the screen says the club isn't ready for assistants yet, the club's database is still being set up
 for them: nothing can connect until it is.
