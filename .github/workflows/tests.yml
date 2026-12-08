@@ -105,6 +105,9 @@ jobs:
       - name: Test clubs stay off without TEST_CLUBS
         if: ${{ !cancelled() }}
         run: python3 scripts/test-workflow-test-clubs.py
+      - name: The demo club's project stays apart from live and test
+        if: ${{ !cancelled() }}
+        run: python3 scripts/test-workflow-demo-club.py
       - name: Tests still run on every push
         if: ${{ !cancelled() }}
         run: python3 scripts/test-workflow-triggers.py

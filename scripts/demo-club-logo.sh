@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Gives the demo club (the Perth Pumpkins) its logo on the TEST project. Run
+# Gives the demo club (the Perth Pumpkins) its logo on the DEMO project. Run
 # by the "Reset demo club" workflow; see docs/environments.md, "The demo club".
 #
 #   scripts/demo-club-logo.sh name     prints the name the logo is stored under
-#   scripts/demo-club-logo.sh upload   puts the logo in the test project
+#   scripts/demo-club-logo.sh upload   puts the logo in the demo project
 #
 # The logo is supabase/demo-club-logo.png (drawn in demo-club-logo.svg). A
 # club's logo is a file in its project's public club-branding bucket, named in
@@ -12,7 +12,7 @@
 # (supabase/demo-club.sql) saves that name; "upload" then makes sure the
 # bucket serves this very file.
 #
-# "upload" needs SUPABASE_PROJECT_ID (the TEST project) and, only when the
+# "upload" needs SUPABASE_PROJECT_ID (the DEMO project) and, only when the
 # logo isn't there yet, SUPABASE_ACCESS_TOKEN and DEMO_PASSWORD: it signs in
 # as admin@demo.firstpass.example and uploads the way the app's Club settings
 # screen does, so it needs no key with more access than an admin has. It never
@@ -49,8 +49,8 @@ served() {
 }
 
 case $(served) in
-  yes) echo "The demo club's logo is already in the test project ($name)."; exit 0 ;;
-  different) fail "The test project has a different file under the logo's name ($name). Remove it from the club-branding bucket in the Supabase dashboard and run this again." ;;
+  yes) echo "The demo club's logo is already in the demo project ($name)."; exit 0 ;;
+  different) fail "The demo project has a different file under the logo's name ($name). Remove it from the club-branding bucket in the Supabase dashboard and run this again." ;;
 esac
 
 : "${SUPABASE_ACCESS_TOKEN:?}" "${DEMO_PASSWORD:?}"
@@ -59,11 +59,11 @@ esac
 printf 'Authorization: Bearer %s\n' "$SUPABASE_ACCESS_TOKEN" >"$work/token"
 code=$(curl -sS -o "$work/keys" -w '%{http_code}' -H @"$work/token" \
   "https://api.supabase.com/v1/projects/$ref/api-keys") || code=000
-[ "$code" = 200 ] || fail "Couldn't read the test project's public key (HTTP $code). Check SUPABASE_TEST_ACCESS_TOKEN can read the test project's API keys."
+[ "$code" = 200 ] || fail "Couldn't read the demo project's public key (HTTP $code). Check SUPABASE_DEMO_ACCESS_TOKEN can read the demo project's API keys."
 # The legacy anon key, as the app uses, or else a publishable key.
 key=$(jq -r 'first(.[] | select(.name == "anon" and (.api_key // "") != "") | .api_key)
   // first(.[] | select(.type == "publishable" and (.api_key // "") != "") | .api_key) // empty' "$work/keys" 2>/dev/null)
-[ -n "$key" ] || fail "The test project has no anon or publishable key to sign in with."
+[ -n "$key" ] || fail "The demo project has no anon or publishable key to sign in with."
 [ -n "${GITHUB_ACTIONS:-}" ] && echo "::add-mask::$key"
 printf 'apikey: %s\nContent-Type: application/json\n' "$key" >"$work/headers"
 
@@ -84,7 +84,7 @@ if [ "$code" != 200 ]; then
   why=$(jq -r '[.error, .message] | map(strings) | join(": ")' "$work/uploaded" 2>/dev/null)
   # Someone else put it there a moment ago: fine, as long as it's this file.
   if ! grep -qi -e duplicate -e 'already exists' "$work/uploaded" 2>/dev/null; then
-    fail "The logo didn't upload (HTTP $code${why:+, $why}). Only an admin can upload a club logo: check the reset made $email an admin, and that the test project has every migration."
+    fail "The logo didn't upload (HTTP $code${why:+, $why}). Only an admin can upload a club logo: check the reset made $email an admin, and that the demo project has every migration."
   fi
 fi
 
@@ -92,8 +92,8 @@ fi
 for wait in 0 ${DEMO_LOGO_WAIT:-2} ${DEMO_LOGO_WAIT:-2}; do
   sleep "$wait"
   if [ "$(served)" = yes ]; then
-    echo "The demo club's logo is in the test project ($name)."
+    echo "The demo club's logo is in the demo project ($name)."
     exit 0
   fi
 done
-fail "The logo uploaded, but the test project doesn't serve it at its public address. Check the club-branding bucket is public, then run this again."
+fail "The logo uploaded, but the demo project doesn't serve it at its public address. Check the club-branding bucket is public, then run this again."

@@ -1,6 +1,8 @@
--- The DEMO club, the Perth Pumpkins, and its sample people, on the TEST
--- Supabase project only. Never run this on the live database: it runs only
--- where test-data.sql's sample people are.
+-- The DEMO club, the Perth Pumpkins, and its sample people, on the demo
+-- club's own Supabase project only (its own free account since 30 November
+-- 2026). Never run this on the live database: it runs only where
+-- test-data.sql's sample people are, which supabase/demo-project-setup.sql
+-- puts on a brand-new demo project.
 --
 -- Store reviewers and our own testers sign in to the club code DEMO with an
 -- email and password (docs/environments.md, "The demo club"). This script
@@ -20,12 +22,12 @@
 -- <name>@demo.firstpass.example, a domain nobody can receive mail at. The
 -- list matches thunder/pilot/demo-accounts.md and docs/store/review-notes.md.
 --
--- What it changes, all on the test project:
+-- What it changes, all on the demo project:
 --   - the club's saved settings: the name Perth Pumpkins, the short name
 --     Pumpkins, pumpkin orange on a dark green, and the logo. A made-up club,
---     so the demo never shows a real club's name, colours or logo. The test
---     project is the demo club, so everything that signs in to the test
---     project shows this look;
+--     so the demo never shows a real club's name, colours or logo. The demo
+--     project is the demo club's alone, so everything that signs in to it
+--     shows this look;
 --   - the 20 demo accounts: made again if deleted, password reset, and their
 --     roles, checks, dates of birth, squads, teams and guardian links set back;
 --   - messages sent by demo accounts are removed, so read counts start at 0;
@@ -36,11 +38,11 @@
 --   - one upcoming sample PlayHQ game each for 20 & Under and Open A.
 -- Calendars aren't touched: their links are Outlook calendars an admin adds.
 --
--- It stops without changing anything unless the database is positively the
--- test project, which holds test-data.sql's sample people (approved
+-- It stops without changing anything unless the database is positively a
+-- sample project, which holds test-data.sql's sample people (approved
 -- @example.com profiles; the live club never has them, however few members it
--- has), or if the password is missing or short. Real people signing in to the
--- test project don't stop it.
+-- has), or if the password is missing or short. Real people signing in to a
+-- sample project don't stop it.
 
 \set ON_ERROR_STOP on
 -- Kept in a setting for this session only, so it never appears in a query
@@ -75,7 +77,7 @@ begin
     select 1 from public.profiles
     where status = 'approved' and email like '%@example.com'
   ) then
-    raise exception 'This database has none of the sample people from supabase/test-data.sql. Run supabase/test-data.sql on the test project first; never run this on the live database.';
+    raise exception 'This database has none of the sample people from supabase/test-data.sql. Run supabase/demo-project-setup.sql on the demo project first (Reset demo club does); never run this on the live database.';
   end if;
 
   -- The accounts. Ages are on the day this runs; checks are current unless

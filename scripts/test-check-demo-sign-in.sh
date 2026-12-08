@@ -51,8 +51,8 @@ check() {
 says() { grep -c -- "$1" "$work/out"; }
 
 run "$KEYS" 200 "$OK" 200
-check 'a demo account that signs in passes' "$status:$(says 'signed in to the test project')" '0:1'
-check 'it signs in on the test project' "$(tail -n 1 "$work/urls")" 'https://testref.supabase.co/auth/v1/token?grant_type=password'
+check 'a demo account that signs in passes' "$status:$(says 'signed in to the demo project')" '0:1'
+check 'it signs in on the demo project' "$(tail -n 1 "$work/urls")" 'https://testref.supabase.co/auth/v1/token?grant_type=password'
 check 'as admin@ with the demo password' \
   "$(jq -r '.email + "|" + .password' "$work/body")" 'admin@demo.firstpass.example|Pw s3cret "quoted"'
 check 'with the anon key, never the service key' \
@@ -73,17 +73,17 @@ check 'a project with only new keys uses the publishable one' \
   "$status:$(grep -c '^apikey: sb_publishable_x$' "$work/headers-token?grant_type=password")" '0:1'
 
 run "$KEYS" 200 '{"code":400,"error_code":"email_provider_disabled","msg":"Email logins are disabled"}' 400
-check 'the Email provider being off says so' "$status:$(says 'The Email provider is off in the test project')" '1:1'
+check 'the Email provider being off says so' "$status:$(says 'The Email provider is off in the demo project')" '1:1'
 
 run "$KEYS" 200 '{"code":400,"error_code":"invalid_credentials","msg":"Invalid login credentials"}' 400
 check 'a wrong password says so' "$status:$(says "didn't sign in with DEMO_PASSWORD")" '1:1'
 
 run "$KEYS" 200 '<html>paused</html>' 503
-check 'anything else, such as a paused project, says so' "$status:$(says 'If the test project is paused')" '1:1'
+check 'anything else, such as a paused project, says so' "$status:$(says 'If the demo project is paused')" '1:1'
 
 run '{"message":"Unauthorized"}' 401 "$OK" 200
 check 'a token that cannot read the keys says so, and signs nobody in' \
-  "$status:$(says "Couldn't read the test project's public key (HTTP 401)"):$(grep -c token "$work/urls")" '1:1:0'
+  "$status:$(says "Couldn't read the demo project's public key (HTTP 401)"):$(grep -c token "$work/urls")" '1:1:0'
 
 run '[{"name":"service_role","type":"legacy","api_key":"service-key-999"}]' 200 "$OK" 200
 check 'no anon or publishable key: never signs in with the service key' \
