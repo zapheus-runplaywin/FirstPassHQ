@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="guide-build" content="1123">
+<meta name="guide-role" content="guests">
+<meta name="description" content="The West Coast Warriors user guide for guests, for reading on a phone.">
+<title>Guide for guests · West Coast Warriors</title>
+<style>
+:root { color-scheme: light dark; --bg:#ffffff; --ink:#16181d; --muted:#5b6270; --line:#e3e6eb; --card:#f4f5f7;
+  --brand:#290088; --on-brand:#ffffff; --accent:#10A94C; --on-accent:#ffffff; --link:#290088; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0f1115; --ink:#eef0f3; --muted:#a3abb8; --line:#2a2f38; --card:#191c22; --link:#10A94C; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 64px; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  overflow-wrap: break-word; }
+a { color: var(--link); text-underline-offset: 2px; }
+.top { position: sticky; top: 0; z-index: 5; background: var(--brand); color: var(--on-brand);
+  display: flex; align-items: center; gap: 10px; padding: 10px 16px; min-height: 52px; }
+.top img { height: 32px; width: auto; flex: none; }
+.top b { flex: 1; font-size: 1rem; line-height: 1.25; }
+.top a { color: var(--on-accent); background: var(--accent); text-decoration: none; font-weight: 700;
+  font-size: .9375rem; padding: 8px 14px; border-radius: 999px; white-space: nowrap; }
+main { max-width: 44rem; margin: 0 auto; padding: 20px 16px 48px; }
+h1 { font-size: 1.75rem; line-height: 1.2; margin: 8px 0 12px; letter-spacing: -.01em; }
+h2 { font-size: 1.375rem; line-height: 1.25; margin: 0; }
+h4 { font-size: 1.0625rem; margin: 1.4em 0 .4em; }
+h5 { font-size: 1rem; margin: 1.2em 0 .3em; }
+p, ul, ol { margin: 0 0 .9em; }
+ul, ol { padding-left: 1.3em; }
+li { margin-bottom: .45em; }
+code { font: inherit; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--card);
+  border: 1px solid var(--line); border-radius: 6px; padding: 0 .3em; }
+.about { margin-top: 28px; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.about h2 { font-size: 1.125rem; margin-bottom: 8px; }
+.about p:last-child { margin-bottom: 0; }
+.safe { border-left: 4px solid var(--accent); background: var(--card); padding: 12px 14px; border-radius: 0 10px 10px 0; }
+.small { color: var(--muted); font-size: .9375rem; }
+.find { position: relative; margin: 20px 0 6px; }
+.find input { width: 100%; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line);
+  border-radius: 12px; padding: 12px 14px; min-height: 48px; }
+.tools { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; }
+.tools button { font: inherit; font-size: .9375rem; color: var(--link); background: none; border: 0; padding: 10px 0;
+  text-decoration: underline; text-underline-offset: 2px; }
+.jump { list-style: none; padding: 0; margin: 4px 0 8px; border-top: 1px solid var(--line); }
+.jump li { margin: 0; border-bottom: 1px solid var(--line); }
+.jump a { display: flex; gap: 12px; align-items: baseline; padding: 12px 2px; text-decoration: none; color: var(--ink); font-weight: 600; }
+.jump span { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 700; }
+.jump i { margin-left: auto; font-style: normal; font-weight: 400; color: var(--muted); font-size: .9375rem; white-space: nowrap; }
+.part { margin-top: 36px; }
+.part > header { background: var(--brand); color: var(--on-brand); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+.part > header span { display: block; color: var(--accent); font-weight: 800; font-size: 1rem; }
+.topic { border-bottom: 1px solid var(--line); }
+.topic > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 14px 2px;
+  font-weight: 650; font-size: 1.0625rem; line-height: 1.3; min-height: 52px; }
+.topic > summary::-webkit-details-marker { display: none; }
+.topic > summary::after { content: ""; flex: none; margin-left: auto; width: 9px; height: 9px; border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .15s; }
+.topic[open] > summary::after { transform: rotate(-135deg); }
+.topic[open] > summary { color: var(--link); }
+.topic > div { padding: 2px 2px 18px; }
+.shots { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; margin: 6px -16px 16px; padding: 4px 16px 10px;
+  -webkit-overflow-scrolling: touch; }
+.shot { flex: none; width: min(64vw, 250px); margin: 0; scroll-snap-align: center; background: var(--card);
+  border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
+.shots.one .shot { width: min(72vw, 280px); }
+.shot.wide { width: min(86vw, 520px); }
+.beside { float: right; clear: right; width: min(42%, 190px); margin: 4px 0 10px 14px; }
+.beside .shot { width: auto; padding: 6px; border-radius: 12px; }
+.beside .shot figcaption { font-size: .8125rem; line-height: 1.35; margin-top: 6px; }
+.topic > div::after, .part::after, .about::after { content: ""; display: block; clear: both; }
+.shots, .table, h4, h5 { clear: both; }
+.shot a { display: block; border-radius: 10px; overflow: hidden; background: #000; }
+.shot img { display: block; width: 100%; height: auto; }
+.shot figcaption { font-size: .9375rem; line-height: 1.4; color: var(--muted); margin-top: 8px; }
+.table { margin: 0 0 1em; }
+table { border-collapse: collapse; width: 100%; font-size: 1rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+th { font-size: .875rem; color: var(--muted); }
+@media (max-width: 719px) {
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table tr { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+  .table td { display: block; border: 0; padding: 2px 0; }
+  .table td:first-child { font-size: 1.0625rem; padding-bottom: 4px; }
+  .table td:not(:first-child)::before { content: attr(data-label) ": "; color: var(--muted); font-size: .9375rem; }
+  .table.cols2 td:not(:first-child)::before { content: none; }
+}
+footer { max-width: 44rem; margin: 0 auto; padding: 20px 16px 48px; border-top: 1px solid var(--line); }
+footer .pdf { display: inline-block; font-weight: 700; padding: 10px 0; }
+.ai { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 16px; margin: 0 0 18px; scroll-margin-top: 72px; }
+.ai h2 { font-size: 1.1875rem; line-height: 1.3; margin: 0 0 6px; }
+.ai p { margin: 0 0 8px; }
+.ai ol { margin: 0 0 12px; padding-left: 1.4rem; }
+.ai .go { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 8px; }
+.ai button { font: inherit; font-weight: 700; min-height: 48px; padding: 0 20px; border-radius: 999px; border: 2px solid var(--accent); background: var(--accent); color: var(--on-accent); cursor: pointer; }
+.ai button.other { background: transparent; border-color: var(--line); color: var(--ink); }
+.ai [role=status] { font-weight: 700; min-height: 1.6em; }
+.none { display: none; }
+[hidden] { display: none !important; }
+@media print { .top, .find, .tools { display: none; } .topic > div { display: block; } }
+</style>
+</head>
+<body>
+<div class="top" id="top"><img src="img/club-logo.png" alt=""><b>Guide for guests</b><a href="#find">Search</a></div>
+<main>
+<h1>Guide for guests</h1>
+<p class="safe"><strong>Child safety comes first.</strong> Anyone signed in can <strong>Raise a concern</strong> from the top right of every tab. If a child is in danger now, call 000.</p>
+<div class="find"><input id="find" type="search" placeholder="Search this guide" aria-label="Search this guide" autocomplete="off"></div>
+<div class="tools"><span class="small" id="count" role="status"></span><button type="button" id="all">Open all topics</button></div>
+<ul class="jump" id="jump"><li><a href="#part-1"><span>01</span>Getting started<i>6 topics</i></a></li><li><a href="#part-2"><span>02</span>Things everyone can do<i>8 topics</i></a></li><li><a href="#part-3"><span>03</span>Guests<i>1 topic</i></a></li><li><a href="#part-4"><span>04</span>Child safety and safeguarding<i>1 topic</i></a></li></ul>
+<p class="small" id="hint">Tap a topic to open it, and a screen to see it full size. Or <a href="#ai">ask an AI assistant</a>.</p>
+<section class="about" id="about"><h2>About this guide</h2><p>Anyone else the club lets in, such as partners and sponsors. Guests must be 18 or over. They see the club calendar and any calendar an admin shares with guests, keep their own tasks and can raise a concern. They aren&#x27;t in squads or teams, get no messages, don&#x27;t vote and aren&#x27;t asked for a Working With Children Check or the code of conduct. A guest can add a check if they have one, which is optional, and a guest with a current check can be named Child Safety Officer or Complaints Manager.</p><p>This guide covers what you can do in West Coast Warriors's FirstPass HQ app as one of the club's guests. If you have more than one role, such as a coach who is also a parent, read each role's guide: you can do everything each of your roles can.</p><p>Every screen shown is from the app itself, filled with made-up sample people.</p></section>
+<section class="part" id="part-1"><header><span>01</span><h2>Getting started</h2></header><details class="topic" id="install-the-app"><summary>Install the app</summary><div><p>The club sends a link to install the app. On iPhone it comes through TestFlight. On Android the
+club either adds your Google account to its test group in the Google Play Store, and sends a
+link where you tap <strong>Become a tester</strong> and then install from the Play Store, or sends a link to
+install the app directly. Use the Google account that's signed in to the Play Store on your
+phone. The app is called FirstPass HQ, made by FirstPass. Its icon is the FirstPass 1P HQ mark on deep navy, and it opens on
+the same mark. The first time, before it knows which club you're in, it asks for your club and then
+shows the sign-in screen.
+Once you pick your club and sign in it switches to West Coast Warriors's logo and colours and
+remembers them. From then on, each time the app opens, the 1P HQ mark appears in the middle, then
+rises to make room for the club's logo beneath it.</p>
+<p>Inside the app the look is the club's own. The FirstPass HQ name and mark show on the app's icon
+and the opening screen, and on Find your club before a club is picked, and nowhere else.</p>
+<div class="beside"><figure class="shot"><a href="img/opening.webp"><img loading="lazy" decoding="async" src="img/opening.webp" width="780" height="1400" alt="Opening screen: FirstPass 1P HQ mark with the club logo beneath, and the app's version and build at the foot"></a><figcaption>Opening screen: FirstPass 1P HQ mark with the club logo beneath, and the app's version and build at the foot</figcaption></figure></div><p>HQ also works on an iPad or an Android tablet, installed the same way. See <a href="#using-hq-on-a-tablet">Using HQ on a
+tablet</a>.</p>
+
+<h4 id="which-version-you-have">Which version you have</h4>
+<p>The opening screen shows the app's version and build in small print at the foot, such as
+<strong>Version 1.0.0 (23) · Build 1123</strong>, and so do Find your club, the sign-in screen and the foot of
+the <strong>Me</strong> tab (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
+a second line names it, such as <strong>Update 1a2b3c4d · 20 Nov 2026</strong>. If something goes wrong, or the
+club asks which version you're testing, read these lines out or send a screenshot of them.</p>
+<ul>
+<li><strong>Version 1.0.0 (23)</strong> is the version in the app store and, in brackets, the store build.</li>
+<li><strong>Build 1123</strong> is the build of the club's app code. It matches the "build 1123" on the guides and
+  PDFs made from the same code.</li>
+<li><strong>Update</strong> appears only while an over-the-air update is running, with when it was made.</li>
+</ul></div></details><details class="topic" id="find-your-club"><summary>Find your club</summary><div><div class="beside"><figure class="shot"><a href="img/club-code.webp"><img loading="lazy" decoding="async" src="img/club-code.webp" width="780" height="1220" alt="Find your club: the club code screen"></a><figcaption>Find your club: the club code screen</figcaption></figure></div><p>FirstPass HQ is one app for several clubs, and each club keeps its own members and records separate
+from every other club. So the first time it opens, the app asks for your <strong>club code</strong>. West Coast
+Warriors's is <code>WARRIORS</code>. Type it in, check the club's name that appears, and tap <strong>Continue to West
+Coast Warriors</strong>. If the club gives you a QR code, scan it with your phone's camera instead, or open
+the club's invite link: either one opens the app with the club already picked. The app remembers
+your club after that and opens straight into it (if you add a second club, it asks which one each
+time it opens, unless you tick <strong>Remember my choice</strong>; see <a href="#belonging-to-more-than-one-club">Belonging to more than one club</a>). If the app
+is already set up for a club and you open another club's link, it asks <strong>Switch to (that club)?</strong>
+first; tap <strong>Stay with</strong> your club if you didn't expect it. A link for a club the app doesn't know
+shows <strong>Club not found</strong>.</p>
+
+<p>Builds made for app store review and for testers also know the code <code>DEMO</code>, the <strong>Perth Pumpkins</strong>, a made-up demo club. It holds sample people
+only, kept apart from every real club, for app store reviewers and testers trying the app in
+different roles. It's the one club that signs in with an email and password, which the club
+gives each tester; every other club uses the buttons below. If you're joining a real club, use
+its own code.</p></div></details><details class="topic" id="signing-in"><summary>Signing in</summary><div><p>There are no passwords to remember: you sign in with an account you already have. The same
+buttons are used whether you're new or coming back. (The demo club above is the one exception.)</p>
+<ul>
+<li><strong>On Android</strong>, tap the white <strong>Continue with Google</strong> button, with Google's coloured <strong>G</strong>,
+  and choose your Google account.</li>
+<li><strong>On iPhone or iPad</strong>, you can also tap <strong>Continue with Apple</strong>, above the Google button, and
+  confirm with Face ID, Touch ID or your passcode. Apple asks whether to share your email or
+  <strong>Hide My Email</strong>. Either works.</li>
+</ul>
+<p><strong>Use the same one every time.</strong> If you sign in with Google on one phone and with Apple's
+<strong>Hide My Email</strong> on another, the club sees two different people and you'd have to ask to join
+twice. A member who joined with Apple can't sign in on an Android phone, so pick Google if you
+might use one.</p>
+<p>If you choose <strong>Hide My Email</strong>, the club sees a private Apple address instead of yours. That's
+fine: the club matches you by your name and date of birth. You can also add your PlayHQ email on
+the join form if you like (see <a href="#ask-to-join-the-club">Ask to join the club</a>). The first time you
+sign in with Apple, the app keeps the name Apple shares and fills it in on the join form for you.</p>
+<div class="beside"><figure class="shot"><a href="img/sign-in.webp"><img loading="lazy" decoding="async" src="img/sign-in.webp" width="780" height="1220" alt="Sign-in screen on Android, with Continue with Google, and the app's version at the foot"></a><figcaption>Sign-in screen on Android, with Continue with Google, and the app's version at the foot</figcaption></figure></div><p>If you picked the wrong club, tap <strong>Change club</strong> under the buttons.</p>
+
+<p>The picture shows the Android screen; on iPhone, Apple's white <strong>Continue with Apple</strong> button sits
+above <strong>Continue with Google</strong>. The two buttons match: both white, the same size, each with its
+company's logo beside the words.</p></div></details><details class="topic" id="belonging-to-more-than-one-club"><summary>Belonging to more than one club</summary><div><p>If you're in two clubs that both use FirstPass HQ, tap <strong>Switch club</strong> in the <strong>Me</strong> tab (at the
+foot of the screen while you're waiting to join) and enter the other club's code. You ask to join each club separately, and each club only
+sees what you do in that club. After that, <strong>Switch club</strong> lists <strong>Your clubs</strong>: tap one to go
+straight back to it. The app stays signed in to each club, so switching doesn't need another
+sign-in.</p>
+<p>Once there's more than one club in <strong>Your clubs</strong>, the app opens on <strong>Find your club</strong> each time,
+so you pick which club to go into, with the club you used last at the top. With just one club, it
+goes straight into that club as before. Tapping a notification still opens the club it came from.</p>
+<p>If you'd rather not be asked each time, turn on <strong>Remember my choice</strong> under <strong>Your clubs</strong> before
+you tap a club: the app then opens straight into that club. To change clubs after that, tap
+<strong>Switch club</strong> in the <strong>Me</strong> tab, as the note on the screen says. <strong>Switch club</strong> still shows the
+list with <strong>Remember my choice</strong> on; pick another club with it on to remember that one instead, or
+turn it off before you pick to be asked again each time. Removing the remembered club from the list
+turns it off too.</p>
+<div class="beside"><figure class="shot"><a href="img/your-clubs.webp"><img loading="lazy" decoding="async" src="img/your-clubs.webp" width="780" height="1400" alt="Find your club: your clubs, each with its logo, Remember my choice turned on, the note about Switch club in the Me tab, and another club"></a><figcaption>Find your club: your clubs, each with its logo, Remember my choice turned on, the note about Switch club in the Me tab, and another club</figcaption></figure></div><p>Each club in the list shows its logo beside its name, so you can pick the right one at a glance.
+The logo is the one the club's admin set in <strong>Club brand</strong>, as the app last saw it when you
+were in that club, so it shows even without a connection. A club you haven't signed in to on this
+phone yet, or one with no logo, shows its initials in a circle instead (such as <strong>PP</strong> for the
+Perth Pumpkins).</p>
+
+<div class="beside"><figure class="shot"><a href="img/your-clubs-remove.webp"><img loading="lazy" decoding="async" src="img/your-clubs-remove.webp" width="780" height="1400" alt="Your clubs with one club swiped left to show Remove"></a><figcaption>Your clubs with one club swiped left to show Remove</figcaption></figure></div><p>To take a club off the list, swipe it to the left and tap <strong>Remove</strong>. (With VoiceOver or
+TalkBack, <strong>Remove</strong> is in the club's actions.) It only changes this phone: the app signs out of
+that club here and forgets the logo it saved, and a note says so. Your membership and everything
+at the club stay as they were. To add it back, enter its code under <strong>Another club</strong> and sign in
+again.</p>
+</div></details><details class="topic" id="ask-to-join-the-club"><summary>Ask to join the club</summary><div><p>The first time you sign in, the app opens on one screen that asks you to request to join. Until
+you're approved the app is this one screen; the tabs come once you're in. Tap <strong>Request to join</strong>.
+The request is asked for in four or five short steps, one screen each, with a bar at the top
+showing how far along you are. <strong>Next</strong> goes on, and says what's missing if a step isn't finished;
+<strong>Back</strong> goes back with everything you typed kept. Nothing is sent until the last step.</p>
+<ol>
+<li><strong>About you.</strong> <strong>Your name</strong> is filled in from your Google account, or from the name Apple
+   shared the first time you signed in with Apple; change it if it isn't the name the club knows.
+   <strong>Date of birth</strong> (DD/MM/YYYY): everyone gives it, and it decides whether the club's rules for
+   under 18s apply. For athletes, an admin checks it against PlayHQ or ID before approving them.
+   You need to be 13 or over to join (see <a href="#under-13">Under 13</a> below).</li>
+<li><strong>Your role.</strong> Tap the one that best describes you; each says what it means. An admin can add
+   other roles later.</li>
+<li><strong>What your role needs.</strong> Only some roles have this step:</li>
+<li>Athletes, coaches, managers and physios get <strong>Your squad</strong> (<strong>Your team</strong> in a club without
+     squads) and pick it. Not sure yet? Leave it, and an admin places you. An athlete under 18
+     also gives a <strong>Parent or guardian's email</strong>: the email their parent or guardian will sign in
+     with. A parent or guardian needs to join the club in the app too. Once the child has sent
+     their request, the app gives them a link code to share with that parent or guardian, and the
+     app stays locked for the child until an admin links a verified parent or guardian to them.</li>
+<li>Parents and guardians get <strong>Your child</strong>. They don't pick a squad: they follow their children
+     into their squads and teams. Answer <strong>Will your child use the app?</strong> with <strong>Yes, they'll ask
+     to join</strong> or <strong>No, they won't use the app</strong>. With Yes, enter <strong>Your child's link code</strong>: your
+     child under 18 sees a 6-letter code, such as 7KQ-4MD, in their app once they've asked to
+     join. Or leave it blank and enter it from the waiting screen later. With No, you give your
+     child's name, date of birth and squad or team instead (see A child who won't use the
+     app).</li>
+<li>A <strong>Temporary helper</strong>, someone helping for a day or a short time, paid or unpaid, who isn't
+     necessarily a club member, gets <strong>Helping out</strong>: what they'll help with, their first and last
+     day, and how they're screened to work with children (see Temporary
+     helpers).</li>
+<li>Committee members, statisticians, guests and Studio operators skip this step. Someone who
+     runs the club's live streams in FirstPass Studio, and isn't otherwise a member, chooses
+     <strong>Studio</strong>: the role says it only lets Studio read the club's game stats, and that they
+     won't see the club's members, calendar or messages (see Studio).</li>
+<li><strong>Confirm it's you.</strong> <strong>PlayHQ email</strong>: only if you registered with PlayHQ using a different
+   email to the account you signed in with; otherwise leave it and tap <strong>Next</strong>. If you signed in
+   with Apple and chose <strong>Hide My Email</strong>, it's optional: the step says adding it helps an admin
+   confirm who you are, and without it they use your name and date of birth. Parents and guardians
+   must enter the email they used to register their athlete, so the club can confirm who they
+   are. An admin must verify a guardian before approving them or linking them to a child.
+   <strong>Club password</strong>: if the club has set one, ask a club admin for it. Five wrong tries in a row
+   lock you out of asking for 15 minutes.</li>
+<li><strong>Check and send.</strong> The screen reads back what you entered. The club's policies are linked
+   above <strong>Send request</strong>: by joining you agree to them. For an athlete, a note explains what the
+   club keeps about athletes under 18 and who sees it. Tap <strong>Send request</strong>.</li>
+</ol>
+<p>A parent or guardian who entered a code that didn't work is told so: the request is still sent,
+and they can enter the code again from the waiting screen. If the club refuses the request, for
+example for a wrong club password, the last step says why; go <strong>Back</strong> to fix it and send again.</p>
+<h4 id="under-13">Under 13</h4>
+<p>FirstPass HQ is for members aged 13 and over this year. If the date of birth makes you under 13
+today, the first step goes no further, before you choose a role, and says: "FirstPass HQ is for
+members aged 13 and over. If you're a parent or guardian, enter your own date of birth." Nothing
+you typed is saved by the club. You can join from your 13th birthday.</p>
+<ul>
+<li><strong>A parent or guardian who typed their child's date of birth</strong>: your name stays as you typed
+  it. Change the date to your own and tap <strong>Next</strong>.</li>
+<li><strong>A child under 13</strong>: tap <strong>Not joining? Delete account</strong> under the message to remove the
+  sign-in you just made (see <a href="#deleting-your-account">Deleting your account</a>). Until then it's an
+  empty account that sees nothing.</li>
+</ul>
+<p>The club checks too, on the same day: the club's, which starts at midnight in the club's time
+zone (see Club options). So on your 13th birthday you can join from midnight,
+club time.</p>
+<div class="shots"><figure class="shot"><a href="img/new-member-home.webp"><img loading="lazy" decoding="async" src="img/new-member-home.webp" width="780" height="1400" alt="The first screen, before asking to join"></a><figcaption>The first screen, before asking to join</figcaption></figure><figure class="shot"><a href="img/join.webp"><img loading="lazy" decoding="async" src="img/join.webp" width="780" height="1073" alt="Request to join, step 1 of 4, About you: your name and date of birth, then Next"></a><figcaption>Request to join, step 1 of 4, About you: your name and date of birth, then Next</figcaption></figure><figure class="shot"><a href="img/join-role.webp"><img loading="lazy" decoding="async" src="img/join-role.webp" width="780" height="1400" alt="Step 2, Your role: each role with a line saying what it means"></a><figcaption>Step 2, Your role: each role with a line saying what it means</figcaption></figure><figure class="shot"><a href="img/join-under-18.webp"><img loading="lazy" decoding="async" src="img/join-under-18.webp" width="780" height="1400" alt="Step 3 for an athlete under 18, Your squad: the squad and a parent or guardian's email"></a><figcaption>Step 3 for an athlete under 18, Your squad: the squad and a parent or guardian's email</figcaption></figure><figure class="shot"><a href="img/join-guardian.webp"><img loading="lazy" decoding="async" src="img/join-guardian.webp" width="780" height="1400" alt="Step 3 for a guardian, Your child: whether the child will use the app, and the child's link code"></a><figcaption>Step 3 for a guardian, Your child: whether the child will use the app, and the child's link code</figcaption></figure><figure class="shot"><a href="img/join-hidden-email.webp"><img loading="lazy" decoding="async" src="img/join-hidden-email.webp" width="780" height="1097" alt="Confirm it's you after signing in with Apple and Hide My Email: the PlayHQ email is optional, and the step says how it helps"></a><figcaption>Confirm it's you after signing in with Apple and Hide My Email: the PlayHQ email is optional, and the step says how it helps</figcaption></figure><figure class="shot"><a href="img/join-send.webp"><img loading="lazy" decoding="async" src="img/join-send.webp" width="780" height="1400" alt="The last step, Check and send: the request read back, then Send request"></a><figcaption>The last step, Check and send: the request read back, then Send request</figcaption></figure><figure class="shot"><a href="img/join-under-13.webp"><img loading="lazy" decoding="async" src="img/join-under-13.webp" width="780" height="1329" alt="A date of birth under 13 on the first step: it goes no further, says the app is for members aged 13 and over and links to Delete account"></a><figcaption>A date of birth under 13 on the first step: it goes no further, says the app is for members aged 13 and over and links to Delete account</figcaption></figure></div>
+<h4 id="setting-up-a-new-club">Setting up a new club</h4>
+<p>A brand-new club has no admin to approve anyone, so FirstPass gives the person setting the club
+up a one-time <strong>setup code</strong>. While the club has no admin and a code is waiting, the first step
+of <strong>Request to join</strong> shows <strong>Setting up this club?</strong> under your name and date of birth. Enter your name and the 12-character code,
+such as 7KQ4-MD2P-XY9Z, and tap <strong>Become the club's admin</strong>. You're an approved admin straight
+away, and the app opens <strong>Set up your club</strong>: the list of what a new club needs, in order (see
+Set up your club). The admin's areas are in the <strong>Club</strong> tab, and you approve everyone else from <strong>People &gt; Members</strong> there, including
+other admins.</p>
+<div class="beside"><figure class="shot"><a href="img/join-first-admin.webp"><img loading="lazy" decoding="async" src="img/join-first-admin.webp" width="780" height="1400" alt="The first step of Request to join in a new club with no admin: Setting up this club?, with a setup code typed in and Become the club's admin"></a><figcaption>The first step of Request to join in a new club with no admin: Setting up this club?, with a setup code typed in and Become the club's admin</figcaption></figure></div><p>The code works once, lasts 7 days unless FirstPass says otherwise, and stops working the moment
+the club has an admin. After that the box is gone and nobody can become an admin with a code:
+admin is only ever granted by an admin. Five wrong codes in an hour and the app asks you to wait
+before trying again. If your code has run out, ask FirstPass for a new one. Everyone else ignores
+the box and asks to join as usual.</p>
+</div></details><details class="topic" id="wait-for-approval"><summary>Wait for approval</summary><div><p>An admin checks your request against the club's PlayHQ registrations, sets your role and adds you
+to your squad. Pull down on the waiting screen to check again, or tap <strong>Edit request</strong> to change
+what you sent.</p>
+<p>If the admin can't match you to a registration, they may ask you for the <strong>6-digit code</strong> shown on
+your waiting screen. The code proves who you are, so the admin needs to get it from you in person or
+over a channel they already trust. Only ever give it to a club admin, and never share it with
+anyone else.</p>
+<p><strong>Athletes under 18: your link code.</strong> An athlete under 18 also sees <strong>Waiting for your parent or
+guardian</strong>, with their <strong>link code</strong>, such as 7KQ-4MD, and the people they can talk to if anything
+worries them: the club's Child Safety Officer and Complaints Manager, the governing body and
+helplines. Tap <strong>Share code</strong> to send your parent or guardian a message with the code and how to
+use it, or <strong>Copy code</strong>. They sign in, ask to join as a parent or guardian and enter it. Each code
+works once, for 7 days; <strong>Make a new code</strong> gives you a new one and stops the old one working, and
+a new code is made by itself when the old one runs out. Once a parent or guardian has entered it,
+the card says so. Only share it with your parent or guardian.</p>
+<p>Until an admin approves you and links a verified parent or guardian to you, the app is locked: it
+shows only your link code, the people who can help, <strong>Raise a concern</strong>, and <strong>Sign out</strong>, <strong>Switch
+club</strong> and <strong>Delete account</strong>. That stays true after an admin approves you, and again later if your
+last verified parent or guardian leaves the club or is unlinked: you get a new code to share. Once
+you're approved, a <strong>User guide</strong> link opens the athletes' guide (see <a href="#the-user-guides">The user
+guides</a>). The app opens as soon as a verified parent or guardian is linked, or on
+your 18th birthday.</p>
+<p><strong>Parents and guardians: your child's code.</strong> While you wait, the waiting screen has <strong>Enter your
+child's code</strong>. Type the code from your child's app and tap <strong>Enter code</strong>. The card then lists
+each child whose code you've entered, until an admin links you. After five wrong codes in an hour,
+you have to wait before trying again. An admin verifies who you are, checks you're the child's
+parent or guardian and approves you once your child is approved, and approving you links you to
+the child whose code you entered.</p>
+<p>If your request isn't approved, the screen says why and you can tap <strong>Request again</strong> after
+fixing your details.</p>
+<div class="shots"><figure class="shot"><a href="img/waiting-for-approval.webp"><img loading="lazy" decoding="async" src="img/waiting-for-approval.webp" width="780" height="1260" alt="Waiting for approval with a verification code"></a><figcaption>Waiting for approval with a verification code</figcaption></figure><figure class="shot"><a href="img/waiting-under-18.webp"><img loading="lazy" decoding="async" src="img/waiting-under-18.webp" width="780" height="1400" alt="An athlete under 18 waiting for approval, with their link code to share with a parent or guardian"></a><figcaption>An athlete under 18 waiting for approval, with their link code to share with a parent or guardian</figcaption></figure><figure class="shot"><a href="img/locked-child.webp"><img loading="lazy" decoding="async" src="img/locked-child.webp" width="780" height="1400" alt="An approved athlete under 18 with no verified parent or guardian linked yet: only their link code, who can help and the links to leave"></a><figcaption>An approved athlete under 18 with no verified parent or guardian linked yet: only their link code, who can help and the links to leave</figcaption></figure><figure class="shot"><a href="img/guardian-enter-code.webp"><img loading="lazy" decoding="async" src="img/guardian-enter-code.webp" width="780" height="1400" alt="A parent waiting for approval, who has entered their child's code"></a><figcaption>A parent waiting for approval, who has entered their child's code</figcaption></figure><figure class="shot"><a href="img/not-approved.webp"><img loading="lazy" decoding="async" src="img/not-approved.webp" width="780" height="1400" alt="Request not approved, with the reason"></a><figcaption>Request not approved, with the reason</figcaption></figure></div></div></details></section><section class="part" id="part-2"><header><span>02</span><h2>Things everyone can do</h2></header><details class="topic" id="the-tabs"><summary>The tabs</summary><div><p>Once you're approved, the app has a row of tabs along the bottom (down the left side on a tablet).
+Everyone has <strong>Today</strong> and <strong>Me</strong>. A guest also has <strong>Calendar</strong> when the club uses it:</p>
+<div class="table cols3"><table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>What's in it</th>
+<th>Who has it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Tab"><strong>Today</strong></td>
+<td data-label="What&#x27;s in it">What's next on your calendar and what needs you</td>
+<td data-label="Who has it">Everyone</td>
+</tr>
+<tr>
+<td data-label="Tab"><strong>Calendar</strong></td>
+<td data-label="What&#x27;s in it">Your calendars (see <a href="#calendar">Calendar</a>)</td>
+<td data-label="Who has it">Everyone, when the club uses the calendar</td>
+</tr>
+<tr>
+<td data-label="Tab"><strong>Me</strong></td>
+<td data-label="What&#x27;s in it">Your own things, safety and your account</td>
+<td data-label="Who has it">Everyone</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Raise a concern</strong> is at the top right of every tab, for anyone signed in (see <a href="#raising-a-concern">Raising a
+  concern</a>).</li>
+<li>Opening something from a tab, such as an event, covers the tabs until
+  you go back.</li>
+<li>Pull down on any tab and most lists to refresh them.</li>
+<li>People with one job to do have one screen and no tabs: someone waiting to join, an athlete
+  under 18 waiting for a parent or guardian, a temporary helper, and someone whose only role is
+  Studio. That screen has <strong>Raise a concern</strong> and the Sign out, Switch club and Delete account
+  links at its foot, with Your details for everyone but the athlete under 18.</li>
+</ul>
+<h4 id="today">Today</h4>
+<p>Today is where the app opens. It answers two questions: what's next, and what needs you. From
+the top:</p>
+<div class="beside"><figure class="shot"><a href="img/today-up-next-together.webp"><img loading="lazy" decoding="async" src="img/today-up-next-together.webp" width="780" height="1400" alt="An athlete's Today with Tuesday training under Next up, and a strength session at the same time and a squad meeting straight after listed with it"></a><figcaption>An athlete's Today with Tuesday training under Next up, and a strength session at the same time and a squad meeting straight after listed with it</figcaption></figure></div><ul>
+<li><strong>The club's logo, the date and Raise a concern.</strong></li>
+<li><strong>Hi, and your name</strong>, with your roles and any titles under it (see <a href="#your-preferred-name">Your preferred
+  name</a>).</li>
+<li><strong>Next up</strong>: the next event on your calendars that hasn't finished, with when it is (Now, Today,
+  Tonight, Tomorrow, or its day), its start time, name and place. Tap it to open the event. With
+  nothing ahead it says "Nothing on the calendar yet." It shows when the club uses the calendar.
+  Events on at the same time, or starting the moment it finishes, are listed with it under the
+  card, marked <strong>Same time</strong> or <strong>Straight after</strong>, so two sessions at once or a game straight
+  after warm-up show together. An all-day event on that day is listed there too, marked <strong>All
+  day</strong>, under the session rather than in its place. Up to three events show here; any more move
+  to the list below.</li>
+<li><strong>Needs you</strong>: your to-do list, with how many things are on it. These are things you need to
+  do, which for a guest is only your own personal tasks.
+  Tap an item to go straight to it. Each item disappears once it's done. When there's nothing,
+  it says "You're set for today. Nothing needs you right now." Your own <a href="#your-own-tasks">personal
+  tasks</a> are in the same list, marked <strong>Personal</strong>.
+  Anything overdue has a <strong>red circle with !</strong>, a red <strong>Overdue</strong> label and a red bar down its
+  left edge, and moves to the top of the list. Anything due today or in the next 3 days has an
+  <strong>amber triangle with !</strong>, an amber <strong>Due soon</strong> label and an amber bar, and comes next. This
+  covers your own tasks.
+  A list of six or more with warnings in it is split in two: <strong>Now</strong>, for anything urgent, overdue
+  or due soon, and <strong>When you can</strong>, for the rest.</li>
+<li><strong>+ Add a task</strong> and <strong>Your tasks</strong>, under the list (see <a href="#your-own-tasks">Your own tasks</a>).</li>
+<li><strong>Later this week</strong>: up to four more events from the next 7 days. It's called <strong>Later today</strong>
+  when they're all on today (the club's day, in its time zone). When the week has nothing
+  else, <strong>Coming up</strong> shows the next two instead. Tap <strong>Full calendar</strong> to see them all.</li>
+</ul>
+
+<p>If an admin puts you on a selection round's panel, <strong>Selection assessments</strong> also sits on Today,
+just above Needs you, while the round is running.</p>
+<h4 id="me">Me</h4>
+<p>Me holds your own things, whatever your role:</p>
+<ul>
+<li><strong>Your name and roles</strong>, then <strong>Your details</strong> (see <a href="#your-preferred-name">Your preferred name</a>).</li>
+<li><strong>Your tasks</strong> (see <a href="#your-own-tasks">Your own tasks</a>).</li>
+<li><strong>Safety</strong>: <strong>Raise a concern</strong>, then the club's safeguarding contacts and the helplines.</li>
+<li><strong>Help</strong>: <strong>Video tutorials</strong> first (see Video
+  tutorials), then the user guide for each of your roles and, if you're 18 or
+  over, <strong>Ask an AI assistant</strong> (see <a href="#the-user-guides">The user guides</a>).</li>
+<li><strong>Account</strong>: <strong>My account</strong> (how you sign in, and deleting your account), then <strong>Switch club</strong>
+  and <strong>Sign out</strong>.</li>
+</ul>
+<div class="beside"><figure class="shot"><a href="img/me-safety.webp"><img loading="lazy" decoding="async" src="img/me-safety.webp" width="780" height="1400" alt="The end of the Me tab: Ask an AI assistant at the end of Help, then My account, Switch club and Sign out under Account"></a><figcaption>The end of the Me tab: Ask an AI assistant at the end of Help, then My account, Switch club and Sign out under Account</figcaption></figure></div><p><strong>My squads and teams</strong> is here too. For a guest it only ever says "You are not in a squad yet."</p>
+</div></details><details class="topic" id="the-user-guides"><summary>The user guides</summary><div><p>There's a user guide for each role: athletes, parents and guardians, coaches, managers,
+physios, statisticians, committee members, admins, temporary helpers and guests. Each has getting
+started, what everyone can do, that role's own part and the child-safety parts written for that
+role.</p>
+<ul>
+<li><strong>Where</strong>: under <strong>Help</strong> in the <strong>Me</strong> tab there's a card for each role you hold, such as
+  <strong>Guide for coaches</strong>. A coach who is also a parent has two. If your roles are paused, the cards
+  are still for the roles you hold. A guest has the <strong>Guide for guests</strong>.</li>
+<li><strong>Opening one</strong>: tap the card. The guide opens in your phone's browser as a page made for
+  reading on a phone: the text is at your phone's own reading size, each topic is folded under its
+  heading until you tap it, <strong>Search this guide</strong> finds the topics that mention a word, and a
+  screen opens full size when you tap it. It needs the internet.</li>
+<li><strong>To print or keep</strong>: at the foot of the page, <strong>Print version (PDF)</strong> opens the same guide as
+  a PDF, laid out for paper, which you can save or print.</li>
+<li><strong>Ask an AI assistant</strong>: if you're 18 or over, Help also has <strong>Ask an AI assistant</strong>. Tap <strong>Copy
+  the AI-ready guide for (your role)</strong> and the app copies the AI-ready version: the guide's words
+  as plain text, with each screen replaced by a line saying what it shows. When it says <strong>Copied</strong>,
+  open an AI assistant you use, paste it into a new chat, and ask how to do something in the app.
+  It needs the internet. The guide has made-up people only; keep real names and details out of
+  your questions, and check an answer against the app. The guide's page has the same thing under
+  <strong>Ask an AI assistant</strong> at its foot: <strong>Copy the guide</strong>, and <strong>Share the guide</strong>, which sends it
+  as a file to an assistant's app or to yourself. Members under 18 aren't shown the tip in the app.</li>
+<li><strong>Your club's own guide</strong>: where the club has guides in its own name and colours, those are the
+  ones you get. Otherwise you get the FirstPass HQ ones, which use a made-up club.</li>
+<li><strong>Always the latest</strong>: the guides are replaced when new ones are made, so the card always opens
+  the current guide. The foot of the page, and the PDF's cover, say which build of the app it
+  describes (see <a href="#which-version-you-have">Which version you have</a>).</li>
+<li><strong>With no tabs</strong>: a temporary helper, and an athlete under 18 who is approved but waiting for a
+  parent or guardian, have a <strong>User guide</strong> link at the foot of their one screen.</li>
+<li><strong>On the web</strong>: every guide is also listed at <strong>firstpass-hq.expo.app/guides</strong>, for anyone, with
+  no sign-in.</li>
+</ul>
+<div class="beside"><figure class="shot"><a href="img/me-help.webp"><img loading="lazy" decoding="async" src="img/me-help.webp" width="780" height="1400" alt="Help in the Me tab for a coach who is also a parent: a guide for each of their roles, then Ask an AI assistant, which copies the AI-ready version of each"></a><figcaption>Help in the Me tab for a coach who is also a parent: a guide for each of their roles, then Ask an AI assistant, which copies the AI-ready version of each</figcaption></figure></div><p>Every person in the guides is made up, and opening one tells nobody at the club: the app sends
+nothing about you with it, and records nothing.</p>
+</div></details><details class="topic" id="using-hq-on-a-tablet"><summary>Using HQ on a tablet</summary><div><p>HQ runs on iPads and Android tablets as a full tablet app. Everything works the same as on a phone; screens
+just use the extra room so there's less scrolling:</p>
+<ul>
+<li><strong>The tabs</strong> run down the left side instead of along the bottom.</li>
+<li><strong>Upright</strong>, Today is one column, as on a phone, and the cards in Me sit two a row.</li>
+<li><strong>On its side</strong>, Today puts Next up and the rest of the week on the left and Needs you on the
+  right, and the cards in Me sit three a row.</li>
+<li><strong>Forms</strong> stay a comfortable reading width in the middle of the screen.</li>
+</ul>
+<p>The layout follows the window, not the device: turn the tablet and it changes straight away. On an
+iPad sharing the screen with another app, a narrow window gets the phone layout. Phones always stay
+upright.</p>
+<div class="shots one"><figure class="shot wide"><a href="img/tablet-group.webp"><img loading="lazy" decoding="async" src="img/tablet-group.webp" width="1280" height="759" alt="Messages on an iPad on its side: the inbox on the left with a pinned chat group marked, and the group on the right with its posts, About this group and the box to write in"></a><figcaption>Messages on an iPad on its side: the inbox on the left with a pinned chat group marked, and the group on the right with its posts, About this group and the box to write in</figcaption></figure></div></div></details><details class="topic" id="your-own-tasks"><summary>Your own tasks</summary><div><p>You can add your own tasks to your to-do list, such as "Wash my training kit" or "Book a physio
+follow-up". They sit under what the club needs from you, marked <strong>Personal</strong>, soonest due first.
+A task that's overdue or due within 3 days gets the red or amber warning and moves up the list
+with the club's items (see <a href="#today">Today</a>).</p>
+<ul>
+<li><strong>Add one</strong>: tap <strong>+ Add a task</strong> under your to-do list on Today and say what it is. To give
+  it a due date, tap a day in the week (the arrows move a week at a time); leave it for no due
+  date, or tap <strong>Remove due date</strong> to take one off. Then tap <strong>Add task</strong>.</li>
+<li><strong>Tick it off</strong>: tap the circle next to it. It leaves your list, and <strong>Undo</strong> puts it back if
+  you tapped by mistake.</li>
+<li><strong>Change it or mark it done</strong>: tap the task, change it and tap <strong>Save</strong>, or tap <strong>Mark as done</strong>
+  when you've finished it. The note under the button says it: marking it done there deletes the
+  task, so it won't come back.</li>
+<li><strong>See them all</strong>: tap <strong>Your tasks</strong>, on Today or in the Me tab, for everything still to do and the last 30 you ticked off.
+  Tap a ticked-off task's circle to put it back on your list, or <strong>Delete done tasks</strong> (then
+  <strong>Delete them</strong>) to clear them. <strong>Add a task</strong> is at the top of this screen too.</li>
+</ul>
+<p>Only you can see your tasks. Your coaches, parents or guardians, the committee and the club's
+admins can't, and a task can't be shared, assigned or sent to anyone. Members under 18 can add
+tasks too, with the same privacy. You can have up to 100 tasks still to do. They're kept until you
+mark them done from the task, clear your done tasks, or delete your account.</p>
+<div class="shots"><figure class="shot"><a href="img/todo-personal.webp"><img loading="lazy" decoding="async" src="img/todo-personal.webp" width="780" height="1400" alt="To-do list with an overdue task in red at the top, tasks due soon in amber, then club items and other tasks"></a><figcaption>To-do list with an overdue task in red at the top, tasks due soon in amber, then club items and other tasks</figcaption></figure><figure class="shot"><a href="img/task-new.webp"><img loading="lazy" decoding="async" src="img/task-new.webp" width="780" height="1020" alt="Adding a personal task with a due date"></a><figcaption>Adding a personal task with a due date</figcaption></figure><figure class="shot"><a href="img/tasks-list.webp"><img loading="lazy" decoding="async" src="img/tasks-list.webp" width="780" height="1400" alt="Your tasks: to do and done"></a><figcaption>Your tasks: to do and done</figcaption></figure><figure class="shot"><a href="img/task-edit.webp"><img loading="lazy" decoding="async" src="img/task-edit.webp" width="780" height="1300" alt="Changing a personal task, with Mark as done and the note that marking it done deletes it"></a><figcaption>Changing a personal task, with Mark as done and the note that marking it done deletes it</figcaption></figure></div></div></details><details class="topic" id="your-preferred-name"><summary>Your preferred name</summary><div><p>Today greets you by name. To be called something else, such as a nickname, tap <strong>Your
+details</strong> in the <strong>Me</strong> tab, enter your <strong>Preferred name</strong> and tap <strong>Save</strong>. Leave it
+blank to go back to your full name. Admins still see your full name, with your preferred name on
+your member page, and can search for you by either.</p>
+<p>Other titles show on their own line under your roles on Today, so a statistician who is
+the club's Child Safety Officer sees "Statistician" and, beneath it, "Child Safety Officer":</p>
+<ul>
+<li><strong>Captaincy</strong>: "Club Captain", "Captain, Open A" or "Vice Captain, 20 &amp; Under", for the current
+  season's teams you play in. It goes when the season is archived or you move teams.</li>
+<li><strong>Safeguarding posts</strong>: "Child Safety Officer", "Complaints Manager" or "WWC Registration
+  Officer", when an admin names you in <strong>Club &gt; Safety and conduct &gt; Safeguarding</strong>. A post you hold but
+  can't act in right now (your check has lapsed, or you're stood down) isn't shown. An admin
+  acting in a post nobody named can act in sees it with "(acting)", such as "Child Safety Officer
+  (acting)".</li>
+</ul>
+<div class="beside"><figure class="shot"><a href="img/today-titles.webp"><img loading="lazy" decoding="async" src="img/today-titles.webp" width="780" height="1400" alt="Today for a statistician with Child Safety Officer and WWC Registration Officer under their role, and the Safeguarding panel at the top"></a><figcaption>Today for a statistician with Child Safety Officer and WWC Registration Officer under their role, and the Safeguarding panel at the top</figcaption></figure></div><p>Titles come from what admins and coaches set, so there's nothing to fill in.</p>
+
+<div class="shots"><figure class="shot"><a href="img/your-details.webp"><img loading="lazy" decoding="async" src="img/your-details.webp" width="780" height="1400" alt="Your details: the title and the notification switches for to-dos, messages and event changes"></a><figcaption>Your details: the title and the notification switches for to-dos, messages and event changes</figcaption></figure><figure class="shot"><a href="img/your-details-coach.webp"><img loading="lazy" decoding="async" src="img/your-details-coach.webp" width="780" height="1400" alt="Your details for a coach: the title the app sets from their teams"></a><figcaption>Your details for a coach: the title the app sets from their teams</figcaption></figure></div></div></details><details class="topic" id="calendar"><summary>Calendar</summary><div><p>The calendar shows the club's calendars, which an admin keeps in Outlook or in the app. Each calendar is shared on a need to
+know basis: you see the ones an admin has shared with everyone in the club, with one of your roles
+(such as <strong>Physios</strong> or <strong>Guests</strong>), with a safeguarding post you hold (such as <strong>Child Safety
+Officers</strong>), or with one of your squads or teams. Admins see every calendar. A role whose check
+has lapsed or that is paused doesn't count, and nor does a post you can't act in.</p>
+<ul>
+<li><strong>List</strong> shows a week strip and the events after it, grouped by day. Use the arrows to move
+  between weeks, and <strong>Load more</strong> at the bottom to see further ahead. The list starts today, or at
+  the week you move to.</li>
+<li><strong>Month</strong> shows a month grid with the chosen day's events below it: today to start with, or the
+  1st when you move to another month. Tap any day to see its events instead. Dots under a day are
+  events, coloured by calendar, and a day with nothing on says so. Days from the months either side
+  are greyed out. Use <strong>List</strong> to see events across the weeks.</li>
+<li>An event over several days, such as a trip, shows on every day it covers, with <strong>Day 2 of 3</strong>
+  and so on beside its time.</li>
+<li>Switching from <strong>Month</strong> to <strong>List</strong> keeps the month you were looking at: the list starts at the
+  1st of that month (or today, for this month).</li>
+<li><strong>Today</strong>, beside <strong>List</strong> and <strong>Month</strong>, takes you back to today from wherever you are: this
+  week in <strong>List</strong>, or this month with today chosen in <strong>Month</strong>.</li>
+<li>You can look back 12 months (to the start of that month) and ahead 12 months. The arrow fades
+  out when you reach either end.</li>
+<li>The chips (<strong>All</strong>, <strong>Club</strong>, and each of your squads and teams and every other calendar
+  shared with you, by name, with something on in that period) filter which calendars are shown.
+  <strong>Club</strong> is the calendars shared with everyone.</li>
+</ul>
+<p>Your teams' matches from PlayHQ appear in the calendar too, for example "Mixed Open A v Rockets"
+with the venue and court. A match with no time yet, which includes most byes, shows as an all-day
+event. Match times follow PlayHQ, so a changed time shows once an admin refreshes the fixtures.</p>
+<p>Tap an event to see when and where it is. Tap the location to open it in maps, or <strong>Copy</strong> to copy
+the address.</p>
+<h4 id="calendars-kept-in-the-app">Calendars kept in the app</h4>
+<p>A club calendar is kept in one place: either in Outlook, where the app shows what Outlook has, or
+in the app, where admins add its events. You don't need to know which: both look the same in your
+calendar, and you see a calendar only if an admin shares it with you. An event on a calendar kept
+in the app can be cancelled: it stays, crossed out and marked
+<strong>Cancelled</strong>.</p>
+<div class="beside"><figure class="shot"><a href="img/team-event-cancelled.webp"><img loading="lazy" decoding="async" src="img/team-event-cancelled.webp" width="780" height="1060" alt="A cancelled event: the name crossed out and Cancelled by Cam Roberts"></a><figcaption>A cancelled event: the name crossed out and Cancelled by Cam Roberts</figcaption></figure></div><p><strong>A calendar on your phone.</strong> For a calendar shown to everyone in the club, an admin may send you
+a phone link in a message. Add it to your phone's calendar app as a subscribed calendar (on an
+iPhone, <strong>Settings &gt; Apps &gt; Calendar &gt; Calendar Accounts &gt; Add Account &gt; Other &gt; Add Subscribed
+Calendar</strong>; in Google Calendar on a computer, <strong>Other calendars &gt; + &gt; From URL</strong>) and the club's
+events show beside your own, each with its name, time and place. Your phone only reads them and
+checks for changes on its own timetable, often a few hours and up to a day for Google Calendar, so
+the app is always the most up to date. Keep the link to yourself: anyone who has it sees those
+events without signing in. If it stops working, the admin has reset it or turned it off.</p>
+
+<div class="shots"><figure class="shot"><a href="img/calendar.webp"><img loading="lazy" decoding="async" src="img/calendar.webp" width="780" height="1400" alt="Calendar list view"></a><figcaption>Calendar list view</figcaption></figure><figure class="shot"><a href="img/calendar-month.webp"><img loading="lazy" decoding="async" src="img/calendar-month.webp" width="780" height="1400" alt="Calendar month view, with the chosen day's events under the grid: day 2 of a three-day trip"></a><figcaption>Calendar month view, with the chosen day's events under the grid: day 2 of a three-day trip</figcaption></figure><figure class="shot wide"><a href="img/event.webp"><img loading="lazy" decoding="async" src="img/event.webp" width="780" height="640" alt="Event details"></a><figcaption>Event details</figcaption></figure></div>
+<h4 id="a-sessions-page">A session's page</h4>
+<p>Under when and where it is, a training session, game or club event shows what you can do about
+it. You see only what applies to you, so most members see one or two cards and some see none:</p>
+<div class="table cols3"><table>
+<thead>
+<tr>
+<th>Card</th>
+<th>Who sees it</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Card"><strong>Can't make it</strong></td>
+<td data-label="Who sees it">Athletes in the session's squad or team, until the session ends. For a session on a calendar shared with everyone in the club or with <strong>Athletes</strong>, every athlete.</td>
+<td data-label="What it does">Opens <strong>Report an absence</strong> with the session's day already chosen (see Your attendance and absences).</td>
+</tr>
+<tr>
+<td data-label="Card"><strong>(Your child's name) can't make it</strong></td>
+<td data-label="Who sees it">Parents and guardians, one card for each child, when you're in the session's squad or team, or the session is on a calendar shared with everyone or with <strong>Athletes</strong>.</td>
+<td data-label="What it does">The same, for that child (see Your child's attendance).</td>
+</tr>
+<tr>
+<td data-label="Card"><strong>Take attendance</strong></td>
+<td data-label="Who sees it">The squad's or team's coaches and managers, and admins, on the day of the session and for 7 days after. For a session on a calendar shared with everyone or with <strong>Athletes</strong> and no squad or team of its own, everyone who takes attendance.</td>
+<td data-label="What it does">Opens the register with the squad or team (or <strong>Whole club</strong>) chosen and the session's name filled in (see Taking attendance).</td>
+</tr>
+<tr>
+<td data-label="Card"><strong>Session plan</strong></td>
+<td data-label="Who sees it">Anyone who can already read a plan written for that squad or team on that day: the coach who wrote it and everyone it's shared with.</td>
+<td data-label="What it does">Opens the plan.</td>
+</tr>
+<tr>
+<td data-label="Card"><strong>Add a session plan</strong></td>
+<td data-label="Who sees it">The squad's or team's coaches, and admins, while there's no plan for it that they can read.</td>
+<td data-label="What it does">Starts a plan with the squad or team, name, day, times and place filled in from the session (see Session plans).</td>
+</tr>
+<tr>
+<td data-label="Card"><strong>Check-ins</strong></td>
+<td data-label="Who sees it">The squad's or team's coaches, on the day.</td>
+<td data-label="What it does">Says how many athletes have checked in today and how many are flagged, and opens that squad's or team's check-ins (see Athletes' check-ins).</td>
+</tr>
+</tbody>
+</table></div>
+<p>The cards are shortcuts and nothing more: each opens a screen you could already reach from your
+tabs, and that screen's own rules decide what you see and can save. So a card never shows you
+anything new, and a card is missing while the club has its feature switched off (Attendance,
+Session plans or Daily check-ins). <strong>Can't make it</strong> and <strong>Take attendance</strong> are also under
+<strong>Next up</strong> on Today. An event on a calendar shared only with other roles or a safeguarding
+post, such as a committee meeting, isn't a session athletes attend, so it has no cards.</p>
+<div class="shots"><figure class="shot"><a href="img/session-athlete.webp"><img loading="lazy" decoding="async" src="img/session-athlete.webp" width="780" height="1036" alt="A training session as an athlete sees it: when and where, then Can't make it and the session plan shared with them"></a><figcaption>A training session as an athlete sees it: when and where, then Can't make it and the session plan shared with them</figcaption></figure><figure class="shot"><a href="img/session-coach.webp"><img loading="lazy" decoding="async" src="img/session-coach.webp" width="780" height="1276" alt="The same session as its coach sees it: Take attendance, the session plan and today's check-ins"></a><figcaption>The same session as its coach sees it: Take attendance, the session plan and today's check-ins</figcaption></figure><figure class="shot"><a href="img/session-parent.webp"><img loading="lazy" decoding="async" src="img/session-parent.webp" width="780" height="1296" alt="The same session as a parent sees it: one Can't make it card for each child, and the session plan"></a><figcaption>The same session as a parent sees it: one Can't make it card for each child, and the session plan</figcaption></figure><figure class="shot"><a href="img/calendar-fixtures.webp"><img loading="lazy" decoding="async" src="img/calendar-fixtures.webp" width="780" height="1400" alt="Matches from PlayHQ in the calendar"></a><figcaption>Matches from PlayHQ in the calendar</figcaption></figure><figure class="shot"><a href="img/calendar-shared.webp"><img loading="lazy" decoding="async" src="img/calendar-shared.webp" width="780" height="1400" alt="A physio's calendar with the calendar shared with physios and statisticians"></a><figcaption>A physio's calendar with the calendar shared with physios and statisticians</figcaption></figure></div></div></details><details class="topic" id="raising-a-concern"><summary>Raising a concern</summary><div><p><strong>Raise a concern</strong> is at the top of every tab, under <strong>Safety</strong> in the <strong>Me</strong> tab, and on the one
+screen people see before they're approved. It's for anyone signed in: athletes, parents,
+coaches, guests and people still waiting for approval. Use it for anything that worries you about a
+child or about how someone at the club behaves. You don't need to be sure. </p>
+<p>The screen starts with who to talk to: the club's <strong>Child Safety Officer</strong> and <strong>Complaints
+Manager</strong> (every one, if the club has named more than one), the sport's governing body if the club has added it, and services anyone can call
+(Police on 000, Kids Helpline and the Safe Sport Hotline). Tap a number to call it.</p>
+<p>Then say what happened, and optionally who it's about. Under <strong>Who is it about?</strong> start typing a
+name and tap a coach, manager, physio, committee member, admin or temporary helper to add them: they
+appear straight away in the box under the search, with a ✕ to take them off. You can name up to 10
+people. The list never shows athletes or parents, so nobody can browse the club's children here;
+describe anyone else under <strong>Anyone else, in your words</strong>. Then say when it happened and whether a
+child's safety is involved. Choose <strong>Show my name</strong> or
+<strong>Don't show my name</strong>. If you hide your name, the people who look into it won't see who you are,
+so they can't ask you more; the app still keeps it with your account so you can follow it. If you
+show your name, say whether they can contact you and how. Tap <strong>Send to the club</strong>.</p>
+<p>The Child Safety Officers, the Complaints Managers and admins see it straight away, but nobody
+you named ever does, even if they're one of them. Your list shows the names you gave, never names
+added later by the people looking into it. <strong>Concerns you've raised</strong> on the same screen
+shows each one, its reference (such as C-0007) and where it's up to: Received, Referred, Being
+looked into or Closed. Quote the reference if you talk to the club about it.</p>
+<div class="shots"><figure class="shot"><a href="img/raise-concern.webp"><img loading="lazy" decoding="async" src="img/raise-concern.webp" width="780" height="1400" alt="Raise a concern: who to call first"></a><figcaption>Raise a concern: who to call first</figcaption></figure><figure class="shot"><a href="img/raise-concern-form.webp"><img loading="lazy" decoding="async" src="img/raise-concern-form.webp" width="780" height="1400" alt="The concern form: what happened, two people named under the search, anyone else in your words, and when"></a><figcaption>The concern form: what happened, two people named under the search, anyone else in your words, and when</figcaption></figure></div></div></details><details class="topic" id="deleting-your-account"><summary>Deleting your account</summary><div><p><strong>My account</strong>, under <strong>Account</strong> in the <strong>Me</strong> tab, shows the Apple or Google account you sign in
+with and your club. <strong>Delete my account</strong> sits on its own at the bottom of it, in red, so it can't
+be tapped by mistake for <strong>Switch club</strong> or <strong>Sign out</strong>. It opens the <strong>Delete account</strong> screen,
+which permanently deletes your account at the club you're in: your profile, your squad and team places, guardian links, your personal tasks and your
+messages inbox. Messages you sent to a group stay with the people who received them. Tap
+<strong>Delete my account</strong>, then <strong>Delete my account permanently</strong> to confirm. If you signed in with
+Apple and you're on an iPhone or iPad, Apple asks you to confirm once more with Face ID, Touch ID or your passcode; that also stops
+the app using your Apple sign-in (your Apple Account itself isn't changed). Apple's permission is
+for the whole app, so if you belong to another club in FirstPass HQ, your account there stays and
+Apple just asks you to agree again next time you sign in there. Cancelling Apple's sheet keeps
+your account. If Apple can't be reached, your account is still deleted. If the club then can't
+delete your account (see below), your Apple sign-in still works: Apple just asks you to agree again
+next time. If you sign in again
+later, you'll need to ask to join again. Now and then the club has to keep an account for a legal
+matter; then the app says it can't be deleted at the moment and asks you to contact a club admin.</p>
+<p>The club keeps your injury records after you leave, where only the committee and admins can see
+them, for its keep period for injuries (7 years unless the club chose 3, 5 or 10), counted from
+when you leave, and then deletes them. Nothing is deleted while the club has <strong>Remove old records</strong>
+switched off. Clearance documents may go sooner, after the club's keep period for injury documents. It also keeps, under your name, your code of conduct acceptances,
+any concerns you raised (unless you hid your name) and, if you coach or manage, your season KPIs
+and their reviews. If you're a parent or guardian and the only verified one linked to a child
+under 18, the screen tells you that your child's app locks again until another parent or guardian
+is linked: they see only a new link code to share, and every admin is told. For a child who doesn't
+use the app, the screen names them instead and says that nobody can act for them until the club
+links another parent or guardian. Deleting your account doesn't
+change your PlayHQ registration or club membership, or your account at any other club in
+FirstPass HQ.</p>
+<div class="shots"><figure class="shot"><a href="img/my-account.webp"><img loading="lazy" decoding="async" src="img/my-account.webp" width="780" height="1400" alt="My account: the account you sign in with and your club, then Delete my account in red at the bottom"></a><figcaption>My account: the account you sign in with and your club, then Delete my account in red at the bottom</figcaption></figure><figure class="shot"><a href="img/delete-account.webp"><img loading="lazy" decoding="async" src="img/delete-account.webp" width="780" height="1400" alt="Delete account screen"></a><figcaption>Delete account screen</figcaption></figure></div></div></details></section><section class="part" id="part-3"><header><span>03</span><h2>Guests</h2></header><p>Physios see the squads and teams they're placed in and the club calendar; guests see the club
+calendar. Either also sees any calendar an admin shares with their role (see
+Calendars). Neither votes in club awards, so they have no <strong>Awards</strong> card. Guests don't get messages and have no Messages tab. Physios have the <strong>Messages</strong>
+tab and get messages an admin sends to the Physio role, and messages sent to the squads and teams
+they're in. They also get messages sent to everyone in the club when an admin turns on <strong>Physios get
+club messages</strong> in Club options.</p><details class="topic" id="guests"><summary>Guests</summary><div><p>Guests, such as the club's partners and sponsors, can only look at the club calendar and any
+calendar an admin shares with <strong>Guests</strong>. The Guest
+role is for adults: an admin can't approve a guest under 18, because guests get none of the
+protections the app gives children. They are
+never in a squad or team, so <strong>My squads and teams</strong> in their <strong>Me</strong> tab always says "You are
+not in a squad yet." Their to-do list holds only their own tasks, and Your details is a
+preferred name, an optional check and the <strong>To-do notifications</strong> switch (guests get no
+messages, so there's no <strong>Messages</strong> switch). Guests can't be stood down and need no Working With
+Children Check.</p>
+<p>A short video, <strong>HQ as a guest</strong>, is under <strong>For guests</strong> in <strong>Video tutorials</strong> (see Video
+tutorials).</p>
+<p><strong>A guest in a safeguarding post.</strong> Guest is a level of access in the app, not a statement about
+club membership, so the club's Child Safety Officer or Complaints Manager can be a guest, such as
+an independent person from outside the club. They need a current Working With Children Check,
+like anyone in the post. Most guests have none and don't need one: <strong>Your details</strong> shows
+<strong>Working With Children Check (optional)</strong>, which says "Guests don't need one", and opens the same
+screen as Sending in your own check for a guest who has a card. It
+never shows on <strong>Today</strong> or their to-do list, even when a card they sent is sent back or nears
+its expiry. An admin can also record a guest's card on their member page, under <strong>Working With
+Children Check</strong>, which for a guest reads "Guests don't need a check. Record one only if they'll
+be a Child Safety Officer or Complaints Manager". Once a card is accepted or recorded, the guest is
+offered in Safeguarding contacts. Named, they see the concerns register,
+their post's title and any calendar shared with their post, and lose them if the check lapses, as
+anyone in the post does. A guest with a check can be the WWC Registration Officer too.</p>
+<p><strong>A guest as an independent selector.</strong> If the club uses selection
+assessments, an admin can put a guest with a current check on a selection
+round's panel, such as a selector from outside the club. They get <strong>Selection assessments</strong> on
+<strong>Today</strong> for that round, and nothing else changes. A guest with no other role in the club
+is shown to admins as <strong>Independent</strong> on the round's panel and in its audit report (see Selection
+assessments for admins for the steps).</p>
+<div class="shots"><figure class="shot"><a href="img/today-guest.webp"><img loading="lazy" decoding="async" src="img/today-guest.webp" width="780" height="1400" alt="A guest's Today, with the Today, Calendar and Me tabs"></a><figcaption>A guest's Today, with the Today, Calendar and Me tabs</figcaption></figure><figure class="shot"><a href="img/guest-details-check.webp"><img loading="lazy" decoding="async" src="img/guest-details-check.webp" width="780" height="1400" alt="A guest's Your details with the optional Working With Children Check"></a><figcaption>A guest's Your details with the optional Working With Children Check</figcaption></figure><figure class="shot"><a href="img/member-guest-check.webp"><img loading="lazy" decoding="async" src="img/member-guest-check.webp" width="780" height="1400" alt="An admin recording an optional check on a guest's Checks tab"></a><figcaption>An admin recording an optional check on a guest's Checks tab</figcaption></figure></div></div></details></section><section class="part" id="part-4"><header><span>04</span><h2>Child safety and safeguarding</h2></header><details class="topic" id="raising-a-concern-1"><summary>Raising a concern</summary><div><p>Anyone signed in can raise a concern, and can hide their name (see <a href="#raising-a-concern">Raising a
+concern</a>). <strong>Raise a concern</strong> is at the top of every tab, so it is one tap
+away wherever a member is, and it is also under <strong>Safety</strong> in the Me tab, on the one screen people
+have before they're approved, on the check-in screen, and on any injury or message. The club's
+safeguarding contacts and the helplines are listed under <strong>Safety</strong> in the Me tab too, without
+opening the form. It goes to the
+club's Child Safety Officers, Complaints Managers and admins, never to anyone it's about when
+they were named from the list (a concern can name up to 10 people), and never to their parents
+or guardians, or to the parents of the young person who raised it, even when a parent is the
+Child Safety Officer or an admin. The club's other contacts handle it. A reported message is copied into the concern by the club's
+database, from the message itself, so it can't be altered on the way and survives the message
+being removed later. Those handling a concern can name anyone in the club as who it's about,
+children included, while the form members use to raise one lists only adults with club roles. Police
+(000), Kids Helpline, the Safe Sport Hotline and the governing body's contacts are shown on the same
+screen; the governing body's number must be a real phone number (an email address can't be saved
+there) and is shown spaced so it's easy to read and call. Every concern and every step taken is kept in the concerns
+register, which prints as a PDF. Each concern has a short reference, such
+as C-0007, so it can be named without its details. A concern about a child shows those
+handling it the child's verified parents and guardians, so they reach the right parent. Who looked
+is kept with the concern, not in the child's record views, so a parent the concern may be about
+is never tipped off. The Child Safety Officer, Complaints Manager and WWC Registration Officer
+each see their post as a title on their own <strong>Today</strong>, so they always know the post is theirs
+and while they can act in it. A post is never left empty: while nobody named in it can act, each
+admin with a current check acts in it with its full powers, marked "(acting)" on
+<strong>Today</strong>, in the contacts members see and on any request to read messages they make, until the club
+names someone (see Acting in an empty post).</p>
+<p>No concern can sit untouched. Each has a clock: nothing recorded within 24 hours chases the post
+that leads it (the Child Safety Officer for a child's safety), a child's concern not referred or
+explained within 48 hours is marked Urgent, and an open concern with no step for 7 days is
+Important, then Urgent at 14. An Urgent concern then goes, one step at a time, along the club's
+escalation chain and finally to the admins, never to anyone named in it and never round in a
+loop. Every step reached or passed over is kept with the concern, and anyone it reaches by name
+sees only that concern, with each look recorded. Requests to read messages and injury clearances
+waiting to be signed off are marked Important, then Urgent, the same way. The club sets the times
+(see Concern clocks and escalation).</p></div></details></section>
+</main>
+<footer>
+<section class="ai" id="ai" data-text="user-guide-guests.txt">
+<h2>Ask an AI assistant</h2>
+<p>Rather ask than read? Give the AI-ready version, this guide as plain text, to an AI assistant you use.</p>
+<ol><li>Tap <b>Copy the guide</b>.</li><li>Open your AI assistant and paste it into a new chat.</li><li>Ask how to do something in the app.</li></ol>
+<div class="go"><button type="button" id="ai-copy">Copy the guide</button><button type="button" class="other" id="ai-share" hidden>Share the guide</button></div>
+<p id="ai-said" role="status"></p>
+<p class="small"><b>Share the guide</b> sends it as a file, to an assistant's app or to yourself. Keep real names and details out of your questions; the guide holds no one's real details.</p>
+</section>
+<p><a class="pdf" href="user-guide-guests.pdf">Print version (PDF)</a><br>
+<a class="pdf" href="user-guide-guests.txt">AI-ready version</a> <span class="small">(open as text)</span></p>
+<p class="small">Build 1123 · App 1.0.0 · 8 December 2026. Every person shown is made up.</p>
+<p class="small"><a href="#top">Back to the top</a> · <a href="https://firstpass-hq.expo.app/support">Support</a> · <a href="https://firstpass-hq.expo.app/privacy">Privacy policy</a></p>
+</footer>
+<script>
+(function () {
+  var topics = [].slice.call(document.querySelectorAll('.topic'));
+  var parts = [].slice.call(document.querySelectorAll('.part'));
+  var box = document.getElementById('find'), count = document.getElementById('count'), all = document.getElementById('all');
+  function show(id) {
+    var el = id && document.getElementById(id);
+    if (!el) return;
+    var t = el.closest('.topic');
+    if (t) { t.hidden = false; t.open = true; t.closest('.part').hidden = false; }
+    el.scrollIntoView();
+  }
+  function fromHash() { show(decodeURIComponent(location.hash.slice(1))); }
+  window.addEventListener('hashchange', fromHash);
+  if (location.hash) fromHash();
+  all.addEventListener('click', function () {
+    var open = all.getAttribute('data-open') !== '1';
+    topics.forEach(function (t) { if (!t.hidden) t.open = open; });
+    all.setAttribute('data-open', open ? '1' : '0');
+    all.textContent = open ? 'Close all topics' : 'Open all topics';
+  });
+  box.addEventListener('input', function () {
+    var words = box.value.toLowerCase().split(/\s+/).filter(Boolean), n = 0;
+    topics.forEach(function (t) {
+      var text = t.textContent.toLowerCase();
+      var hit = words.every(function (w) { return text.indexOf(w) >= 0; });
+      t.hidden = !hit; if (hit) n++;
+    });
+    parts.forEach(function (p) {
+      var any = [].some.call(p.querySelectorAll('.topic'), function (t) { return !t.hidden; });
+      p.hidden = words.length > 0 && !any;
+    });
+    ['jump', 'hint', 'about'].forEach(function (id) { document.getElementById(id).hidden = words.length > 0; });
+    count.textContent = words.length ? (n === 1 ? '1 topic mentions it' : n + ' topics mention it') : '';
+  });
+  // The AI-ready version: copy it or share it as a file in one tap. A text file opened in a
+  // phone's browser is hard to select and copy, so the page fetches it and hands it over.
+  var ai = document.getElementById('ai'), copy = document.getElementById('ai-copy'), share = document.getElementById('ai-share');
+  var said = document.getElementById('ai-said'), file = ai.getAttribute('data-text'), text = null, getting = null;
+  function get() {
+    if (!getting) {
+      getting = fetch(file).then(function (r) { if (!r.ok) throw new Error('guide'); return r.text(); })
+        .then(function (t) { text = t; return t; });
+      getting.catch(function () { getting = null; });
+    }
+    return getting;
+  }
+  function say(words) { said.textContent = words; }
+  function copied() { say('Copied. Open your AI assistant, paste, and ask your question.'); }
+  function notCopied() { say(text === null ? 'Couldn’t get the guide. Check your connection and try again.' : 'Couldn’t copy it here. Tap Share the guide, or open it as text below.'); }
+  function byHand(t) {
+    var box = document.createElement('textarea');
+    box.value = t; box.setAttribute('readonly', ''); box.style.position = 'fixed'; box.style.opacity = '0';
+    document.body.appendChild(box); box.select(); box.setSelectionRange(0, t.length);
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(box);
+    if (ok) copied(); else notCopied();
+  }
+  // Fetched before the tap where it can be, so the copy happens inside the tap (phones insist).
+  ['pointerdown', 'touchstart', 'focusin'].forEach(function (on) { ai.addEventListener(on, function () { get().catch(function () {}); }, { passive: true }); });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (seen, o) { if (seen[0].isIntersecting) { get().catch(function () {}); o.disconnect(); } }).observe(ai);
+  }
+  copy.addEventListener('click', function () {
+    say('Copying…');
+    var clip = navigator.clipboard;
+    if (text !== null) {
+      if (clip && clip.writeText) clip.writeText(text).then(copied, function () { byHand(text); }); else byHand(text);
+    } else if (clip && clip.write && window.ClipboardItem) {
+      var later = get().then(function (t) { return new Blob([t], { type: 'text/plain' }); });
+      clip.write([new ClipboardItem({ 'text/plain': later })]).then(copied, function () { get().then(byHand, notCopied); });
+    } else {
+      get().then(function (t) { return clip && clip.writeText ? clip.writeText(t).then(copied, function () { byHand(t); }) : byHand(t); }, notCopied);
+    }
+  });
+  if (navigator.share) {
+    share.hidden = false;
+    share.addEventListener('click', function () {
+      say('');
+      get().then(function (t) {
+        var name = file.split('/').pop(), title = document.title;
+        var here = document.createElement('a'); here.href = file;
+        var what = { title: title, url: here.href };
+        try {
+          var f = new File([t], name, { type: 'text/plain' });
+          if (navigator.canShare && navigator.canShare({ files: [f] })) what = { title: title, files: [f] };
+        } catch (e) {}
+        return navigator.share(what);
+      }).catch(function (e) {
+        if (e && e.name === 'AbortError') return;
+        say(text === null ? 'Couldn’t get the guide. Check your connection and try again.' : 'Tap Share the guide once more.');
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # West Coast Thunder: user guide for guests
 
-Build 1060 · App 1.0.0 · 5 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 1123 · App 1.0.0 · 8 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
@@ -32,13 +32,13 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1060**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 1123**, and so do Find your club, the sign-in screen and the foot of
 the **Me** tab (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1060** is the build of the club's app code. It matches the "build 1060" on the guides and
+- **Build 1123** is the build of the club's app code. It matches the "build 1123" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -335,8 +335,9 @@ Me holds your own things, whatever your role:
 - **Your name and roles**, then **Your details** (see Your preferred name).
 - **Your tasks** (see Your own tasks).
 - **Safety**: **Raise a concern**, then the club's safeguarding contacts and the helplines.
-- **Help**: the user guide for each of your roles and, if you're 18 or over, **Ask an AI
-  assistant** (see The user guides).
+- **Help**: **Video tutorials** first (see Video
+  tutorials), then the user guide for each of your roles and, if you're 18 or
+  over, **Ask an AI assistant** (see The user guides).
 - **Account**: **My account** (how you sign in, and deleting your account), then **Switch club**
   and **Sign out**.
 
@@ -622,6 +623,9 @@ preferred name, an optional check and the **To-do notifications** switch (guests
 messages, so there's no **Messages** switch). Guests can't be stood down and need no Working With
 Children Check.
 
+A short video, **HQ as a guest**, is under **For guests** in **Video tutorials** (see Video
+tutorials).
+
 **A guest in a safeguarding post.** Guest is a level of access in the app, not a statement about
 club membership, so the club's Child Safety Officer or Complaints Manager can be a guest, such as
 an independent person from outside the club. They need a current Working With Children Check,
@@ -634,8 +638,7 @@ Children Check**, which for a guest reads "Guests don't need a check. Record one
 be a Child Safety Officer or Complaints Manager". Once a card is accepted or recorded, the guest is
 offered in Safeguarding contacts. Named, they see the concerns register,
 their post's title and any calendar shared with their post, and lose them if the check lapses, as
-anyone in the post does. A guest can't be the WWC Registration Officer, who must be an admin or
-committee member.
+anyone in the post does. A guest with a check can be the WWC Registration Officer too.
 
 **A guest as an independent selector.** If the club uses selection
 assessments, an admin can put a guest with a current check on a selection
