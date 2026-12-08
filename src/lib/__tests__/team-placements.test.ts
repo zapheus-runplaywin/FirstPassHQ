@@ -108,5 +108,20 @@ describe('teamsAfterSquadPhase', () => {
 
   it('offers nothing in a club without squads, where members join a team straight away', () => {
     expect(teamsAfterSquadPhase([FREE, group('Other Team', 'team')], [])).toEqual([]);
+    expect(teamsAfterSquadPhase([FREE, group('Other Team', 'team')], [], true)).toEqual([]);
+  });
+
+  it('offers a coach, manager or physio every team of the newest season, whatever the phase (Matt, 8 December 2026)', () => {
+    const teams = [SQUAD, OPEN_A, OPEN_B, U20_SQUAD, U20, FREE];
+    // An athlete waits for selections; staff don't.
+    expect(teamsAfterSquadPhase(teams, [])).toEqual([]);
+    expect(names(teamsAfterSquadPhase(teams, [], true)).sort()).toEqual(
+      [OPEN_A.id, OPEN_B.id, U20.id].sort(),
+    );
+    expect(names(teamsAfterSquadPhase(teams, [U20_SQUAD.id], true))[0]).toBe(U20.id);
+    // Still only the newest season.
+    expect(names(teamsAfterSquadPhase([SQUAD, OPEN_A, NEXT_SQUAD, NEXT_TEAM], [], true))).toEqual([
+      NEXT_TEAM.id,
+    ]);
   });
 });

@@ -43,11 +43,13 @@ const SCENES = [
     html: hdr('People', 'Coaches and other adults') + body(stack(
       point('✓', 'A Working With Children Check', 'for coaches, managers, physios and more', '#4ADE80', 0) +
       point('⏸', 'None yet?', 'you can approve, but the role waits for one', '#F1C40F', 1) +
-      point('A', 'A new admin', 'needs a check first: the role never pauses', '#E5484D', 2)), 400),
+      point('A', 'A new admin', 'needs a check first: the role never pauses', '#E5484D', 2) +
+      point('🏷', 'A coach’s place and title', 'squad, team, and Head or Assistant Coach', '#2274A5', 3)), 400),
     captions: [
       'For a coach, manager, physio, statistician or committee member, the checks show their Working With Children Check, or an exemption.',
       'With none, you can still approve them, but a coach, manager or physio can’t use the role until a check is recorded. There’s no need to type a made-up card.',
       'A new admin needs a check, an application or an exemption first, because an admin’s role never pauses.',
+      'For a coach, manager or physio, choose their squad under **Squad to join**, and their teams under **Team to join** if you know them. For a coach, choose **Head Coach** or **Assistant Coach** under **Coach title**.',
     ],
   },
   end(['Each request is one screen', 'Check the date of birth against PlayHQ', 'Children stay locked until a parent links'], 'Verifying parents'),

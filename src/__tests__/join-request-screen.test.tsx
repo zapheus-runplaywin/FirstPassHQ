@@ -588,8 +588,9 @@ describe('placing them from the summary (Matt, 4 December 2026)', () => {
     async (role) => {
       await openRequest(asking(role, { ...CARD, requested_team_id: SQUAD.id }), { teams: AFTER });
       expect(screen.getByText(/Choose every team they’ll be in\./)).toBeTruthy();
-      await pressInSection('Team to join', 'Open A');
-      await pressInSection('Team to join', 'Open B');
+      // Staff are offered every squad's teams, so each names its squad.
+      await pressInSection('Team to join', 'Open A (Open Squad)');
+      await pressInSection('Team to join', 'Open B (Open Squad)');
       await press('Approve Robin');
       const title = role === 'coach' ? 'head_coach' : null;
       expect(savedMember()).toMatchObject({
@@ -601,6 +602,106 @@ describe('placing them from the summary (Matt, 4 December 2026)', () => {
       });
     },
   );
+
+  it('offers a coach, manager or physio teams before the squad phase is complete (Matt, 8 December 2026)', async () => {
+    const BEFORE = [SQUAD, U20_SQUAD, OPEN_A, OPEN_B, U20];
+    await openRequest(asking('manager', { ...CARD, requested_team_id: SQUAD.id }), {
+      teams: BEFORE,
+    });
+    // The squad they asked for first, and every squad's teams after it.
+    expect(optionsUnder('Team to join')).toEqual([
+      'Open A (Open Squad)',
+      'Open B (Open Squad)',
+      '20 & Under (20 & Under Squad)',
+    ]);
+    expect(
+      screen.getByText(
+        'Place Robin in a team now if you know it. They join its squad with it. Choose every team they’ll be in. Leave it, and they join Open Squad only.',
+      ),
+    ).toBeTruthy();
+    await pressInSection('Team to join', '20 & Under (20 & Under Squad)');
+    await press('Approve Robin');
+    expect(savedMember()).toMatchObject({
+      p_teams: [
+        { team_id: SQUAD.id, team_role: 'manager', coach_title: null, selection: null },
+        { team_id: U20_SQUAD.id, team_role: 'manager', coach_title: null, selection: null },
+        { team_id: U20.id, team_role: 'manager', coach_title: null, selection: null },
+      ],
+    });
+  });
+
+  it('still waits for selections before offering an athlete a team', async () => {
+    await openRequest(athlete(), { teams: [SQUAD, U20_SQUAD, OPEN_A, OPEN_B, U20] });
+    expect(screen.queryByText('Team to join')).toBeNull();
+  });
+
+  it('makes a new coach an Assistant Coach in their squad and team (Matt, 8 December 2026)', async () => {
+    await openRequest(asking('coach', { ...CARD, requested_team_id: SQUAD.id }), {
+      teams: [SQUAD, OPEN_A, OPEN_B],
+    });
+    // Head Coach until the admin says otherwise.
+    expect(optionsUnder('Coach title')).toEqual(['Head Coach', 'Assistant Coach']);
+    expect(isChosen(inSection('Coach title', 'Head Coach'))).toBe(true);
+    await pressInSection('Coach title', 'Assistant Coach');
+    expect(answers()[1]).toBe('Squad: Open Squad (Assistant Coach)');
+    // A team chosen after the title takes the same title.
+    await pressInSection('Team to join', 'Open B');
+    expect(answers()[1]).toBe('Squads and teams: Open Squad (Assistant Coach), Open B (Assistant Coach)');
+    expect(isChosen(inSection('Coach title', 'Assistant Coach'))).toBe(true);
+    await press('Approve Robin');
+    expect(savedMember()).toMatchObject({
+      p_teams: [
+        { team_id: SQUAD.id, team_role: 'coach', coach_title: 'assistant_coach', selection: null },
+        { team_id: OPEN_B.id, team_role: 'coach', coach_title: 'assistant_coach', selection: null },
+      ],
+    });
+  });
+
+  it('sets a coach’s title in every group from one choice, after the team', async () => {
+    await openRequest(asking('coach', { ...CARD, requested_team_id: SQUAD.id }), { teams: AFTER });
+    await pressInSection('Team to join', 'Open A (Open Squad)');
+    await pressInSection('Coach title', 'Assistant Coach');
+    await pressInSection('Coach title', 'Head Coach');
+    await pressInSection('Coach title', 'Assistant Coach');
+    await press('Approve Robin');
+    expect(savedMember()).toMatchObject({
+      p_teams: [
+        { team_id: SQUAD.id, team_role: 'coach', coach_title: 'assistant_coach', selection: null },
+        { team_id: OPEN_A.id, team_role: 'coach', coach_title: 'assistant_coach', selection: null },
+      ],
+    });
+  });
+
+  it('shows no title chosen when the full record gave a coach a different one in each', async () => {
+    await openRequest(asking('coach', { ...CARD, requested_team_id: SQUAD.id }), { teams: AFTER });
+    await pressInSection('Team to join', 'Open A (Open Squad)');
+    await press('Full record');
+    await pressInSection('Head or assistant coach in Open A', 'Assistant Coach');
+    await press('Back to the request’s summary');
+    expect(isChosen(inSection('Coach title', 'Head Coach'))).toBe(false);
+    expect(isChosen(inSection('Coach title', 'Assistant Coach'))).toBe(false);
+    expect(
+      screen.getByText(
+        'They have a different title in each. Choose one for all of them, or keep them as they are.',
+      ),
+    ).toBeTruthy();
+    await press('Approve Robin');
+    expect(savedMember()).toMatchObject({
+      p_teams: [
+        { team_id: SQUAD.id, team_role: 'coach', coach_title: 'head_coach', selection: null },
+        { team_id: OPEN_A.id, team_role: 'coach', coach_title: 'assistant_coach', selection: null },
+      ],
+    });
+  });
+
+  it.each<AppRole>(['athlete', 'manager', 'physio'])('offers no coach title for a %s', async (role) => {
+    await openRequest(
+      asking(role, { ...CARD, declared_date_of_birth: ADULT, requested_team_id: SQUAD.id }),
+      { teams: AFTER },
+    );
+    expect(screen.queryByText('Squad to join')).toBeTruthy();
+    expect(screen.queryByText('Coach title')).toBeNull();
+  });
 
   it('takes a team off again without taking them out of the squad', async () => {
     await openRequest(athlete(), { teams: AFTER });

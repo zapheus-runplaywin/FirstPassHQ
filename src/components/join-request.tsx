@@ -232,7 +232,7 @@ export function JoinRequestSummary({
       </View>
       {canApprove ? (
         <ThemedText type="small" themeColor="textSecondary">
-          The full record changes their role, coach title, date of birth and guardians.
+          The full record changes their role, date of birth and guardians, and gives a coach a different title in each team.
         </ThemedText>
       ) : null}
     </View>
