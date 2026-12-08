@@ -1,6 +1,6 @@
 # West Coast Thunder: user guide for managers
 
-Build 1060 · App 1.0.0 · 5 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 1123 · App 1.0.0 · 8 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
@@ -32,13 +32,13 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1060**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 1123**, and so do Find your club, the sign-in screen and the foot of
 the **Me** tab (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1060** is the build of the club's app code. It matches the "build 1060" on the guides and
+- **Build 1123** is the build of the club's app code. It matches the "build 1123" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -436,8 +436,9 @@ Me holds your own things, whatever your role:
   squad or team is in a selection round.
 - **Your tasks** (see Your own tasks).
 - **Safety**: **Raise a concern**, then the club's safeguarding contacts and the helplines.
-- **Help**: the user guide for each of your roles and, if you're 18 or over, **Ask an AI
-  assistant** (see The user guides).
+- **Help**: **Video tutorials** first (see Video
+  tutorials), then the user guide for each of your roles and, if you're 18 or
+  over, **Ask an AI assistant** (see The user guides).
 - **Account**: **My account** (how you sign in, and deleting your account), then **Switch club**
   and **Sign out**.
 
@@ -483,6 +484,99 @@ Every person in the guides is made up, and opening one tells nobody at the club:
 nothing about you with it, and records nothing.
 
 [Screen: Help in the Me tab for a coach who is also a parent: a guide for each of their roles, then Ask an AI assistant, which copies the AI-ready version of each]
+
+### Video tutorials
+
+Short videos that each walk through one job from start to finish, with made-up people, such as
+**Reporting an injury, through to clearance**: how an athlete or parent reports an injury, the
+physio confirms it, the coach follows it and the athlete is cleared to play. Athletes and parents
+also get **Injured? How it works**, a two-minute version just for them. Everyone gets five more on
+the basics: your to-do list and your own tasks, your Inbox (not for guests, who get no messages),
+notifications and your details, raising a concern, and belonging to more than one club and
+deleting your account. Coaches, managers, physios, committee members and statisticians get two
+under **For staff and volunteers**: your own Working With Children Check, and integrity training,
+the code of conduct and conflicts of interest. Coaches also get
+sixteen, one for each job in running a named team once the squad phase is complete: their team
+after selections, adding team events, taking attendance, absences and attendance records, session
+plans, athletes' check-ins, training load, messages, chat groups, surveys and polls, choosing
+captains, game goals, match awards and live stats, injuries, medical and emergency details, and
+season KPIs. Athletes get fifteen: getting started, Today and the tabs, the daily check-in, logging
+training, absences and attendance, the calendar, messages and chat groups, surveys and polls, game
+goals, session plans, season KPIs, medical and emergency details, club awards, integrity training
+and the code of conduct, and getting help. Captains, vice captains and club captains also get
+**Being a captain**. Managers get ten: their role, adding team events, taking attendance, absences
+and past sessions, messages and chat groups, surveys and polls, logging an injury, medical and
+emergency details, their season KPIs, and awards and live stats. Parents and guardians get
+thirteen: getting started, the Family tab, giving consent, absences and attendance, messages, the
+calendar, check-ins and training load, their child's medical details, who has viewed and what's
+changed, game goals, plans and KPIs, a child who won't use the app, raising a concern, and the code of
+conduct, training certificates and surveys for their child.
+Physios get ten: their role, confirming a new injury, adding a physio update, logging an injury,
+clear to play, concussion, wellbeing flags, check-in averages, medical and emergency details, and
+messages and chat groups. The Head Physio also gets three: being Head Physio, the clearance
+backstop after selections, and every athlete's flags, details and coaches and physios groups.
+Child Safety Officers get ten: their role and the Safeguarding panel, opening a concern, who a
+concern is about, concern clocks and escalation, wellbeing flags, training load patterns, reading
+messages for a concern, following up a block, sharing the post, and the child safety protections in
+HQ. Complaints Managers get seven: their role, opening a concern, who a concern is about, concern
+clocks and escalation, reading messages for a concern, following up a block, and sharing the post.
+WWC Registration Officers get five: their role, the Working With Children Checks report, checking
+and registering a card, Screening Unit notices and stand-downs, and helping members with their
+checks. Statisticians get one on their role, and guests one on what a guest sees and can do.
+The committee gets ten: their role, messages to the club, surveys, check-in averages, accepting
+clearances, checking training certificates, attendance, Season KPIs for coaches and managers,
+reports and registers, and the committee calendar.
+Admins get nineteen: their role, setting up the club, club features and options, approving
+members, verifying parents and guardians, Working With Children Checks, stand-downs and Screening
+Unit notices, a member's page, squads, teams and seasons, calendars and fixtures, messages and chat
+groups, awards, integrity training and KPI reviews, safeguarding settings, answering requests to
+read messages, reports and registers, record keeping, guests, temporary helpers and
+statisticians, and the injury and conduct settings.
+Everyone also gets two on getting help: Help, the guides and these videos (opening, searching and
+printing a guide, asking an AI assistant and the playlists), and installing HQ and finding your
+version. Each audience gets one on the child safety protections written for it: parents and
+guardians get how HQ keeps your child safe (nobody under 13 signs in, being verified and linked,
+copies of messages and who has viewed) and injury photos and documents; athletes get how HQ keeps
+you safe, for under 18s; coaches, managers, physios, committee members and statisticians get keeping
+children safe as staff; and the committee gets child safety for the committee and who sees what,
+and your club's data. Statisticians also get recording a game in Vantage, and admins two more:
+session plans for admins and the injury report.
+
+- **Where**: at the top of **Help** in the **Me** tab, the **Video tutorials** card opens the list. Where
+  there are videos for more than one group, they're under **For everyone**, **For athletes and parents**, **For staff and volunteers**, **For coaches**,
+  **For athletes**, **For captains**, **For managers**, **For parents and guardians**, **For physios**, **For the Head Physio**, **For Child Safety Officers**, **For Complaints Managers**, **For WWC Registration Officers**, **For statisticians**, **For guests**, **For the committee** and **For admins**, and you see only the groups for the roles you hold and
+  for a title you hold: **For captains** is for a captain or vice captain of a team you play in,
+  or a club captain, **For the Head Physio** is for a physio an admin has made Head Physio, and
+  **For Child Safety Officers**, **For Complaints Managers** and **For WWC Registration Officers**
+  are for whoever holds the post, or an admin acting in it. **For staff and volunteers** is for
+  coaches, managers, physios, committee members and statisticians. **For admins** is for admins only.
+- **Watching one**: tap it. The video plays here in the app as it downloads, so it needs the
+  internet; on mobile data, Wi-Fi is kinder to your plan. A voice reads out each video, and the
+  words are on screen too, so you can listen or watch with the sound off: each one opens with
+  "Sound on, or just read along." Use the player's own controls to pause, skip or go full screen.
+- **One after another**: each group is a playlist. **Play all, from video 1** starts at the
+  beginning. Under the video it says where you are, such as **Video 3 of 16**, with **Previous**,
+  **Next** and what's **Up next**. When a video ends, the next one starts by itself. **In this
+  playlist** lists them all: tap any one to jump to it. A video you watched to the end says
+  **Watched**.
+- **Picking up where you left off**: your phone remembers which videos you've watched and where you
+  got to in each group, so the group's first line becomes **Continue** with the video you were on.
+  It's kept on your phone only: nobody at the club sees what you've watched.
+- **Admins' list**: your own groups, such as **For everyone**, are open at the top. Every other
+  group is one row under **For other roles**, saying how many videos it holds and how many you've
+  watched; tap it to open it as a playlist.
+- **If a video won't play**: it says so, with **Open it in your browser instead**. On a copy of the
+  app from before the player, each video opens in your phone's browser.
+- **Who has them**: every member, always, with the videos for the roles and titles they hold.
+  There's no switch for them in **Club features**. Admins see every group, so they know what each
+  role is shown.
+- **Only for what the club uses**: a video about a feature shows only while the club has that
+  feature turned on, for admins too. With **Season KPIs** off, say, there's no Season KPIs video.
+- **Always the latest**: when a video is remade, the same card plays the new one.
+
+Like the guides, the videos are on the web for anyone, and watching one tells nobody at the club.
+
+[Screen: Help in the Me tab with the Video tutorials card first, above the user guides] [Screen: Video tutorials for a coach: For everyone first, with Play all, from video 1 and its videos] [Screen: A coaches' video playing in the app: Video 1 of 12, Previous and Next, what's up next, and the playlist] [Screen: The end of an admin's Video tutorials: one row for each other role's videos, under For other roles]
 
 ### Using HQ on a tablet
 
@@ -1091,7 +1185,10 @@ an athlete's game goals that way).
 The squad or team's coaches and physios, who already see its athletes' injuries, also see a
 status beside an athlete with a current injury: **Injured**, **Clearance asked for**, or
 **Clearance to review** when it is waiting for them. Tapping that athlete opens the injury, and a
-line above the list says how many have one. Athletes, parents and managers never see a status
+line above the list says how many have one. For 14 days after an athlete is cleared, a green
+**Cleared** shows instead. Its managers see the same **Injured** or **Cleared** marker, with
+nothing to open and nothing about the injury. For an athlete under 18, no one but an admin sees a
+marker until a parent has given consent for injuries. Athletes and parents never see a status
 beside a name, not even their own.
 
 Above the people is a short list of what you can do in that squad or team, and each row opens
@@ -1354,9 +1451,10 @@ the renewed card you send in, or records it (see Sending in your own check), and
 your squad and team places for the season; lifting it puts them back.
 
 A manager's **Team** tab starts with **Attendance**, then **Injuries** (to log one) and
-**Surveys**, then their squads and teams with everyone in them by name and position. Managers
-don't see attendance figures or an injury status beside a name there, because they don't see
-those records.
+**Surveys**, then their squads and teams with everyone in them by name and position. Beside an
+athlete who is injured it says **Injured**, and **Cleared** in green for 14 days after they're
+cleared, so you know who can train; it never says more, and tapping the name opens nothing, as
+managers don't see injury records. Managers don't see attendance figures.
 
 [Screen: A manager's Today]
 [Screen: A manager's Team tab: Attendance and Injuries as tiles, Surveys, then their squad and its people by name and position]
@@ -1367,6 +1465,9 @@ squads and teams just as coaches do (see
 Adding events for your squad or team). You can also
 suggest an event for a club calendar kept in the app, where an admin allows it (see
 Suggesting an event for a club calendar).
+
+Each of these jobs has a short video under **For managers** in **Video tutorials**, from your role
+to awards and live stats (see Video tutorials).
 
 ## 4. Coaches
 
@@ -1882,8 +1983,11 @@ dates of birth were needed show under **Needs checking** until an admin adds one
   Consent for injuries and health information is still asked, because it covers medical and
   emergency details too.
 - **Physios write their own updates.** A physio who looks after the athlete adds updates directly,
-  labelled with their role, so the record is the physio's own words. Only the athlete or a parent
-  or guardian asks for clearance.
+  labelled with their role, so the record is the physio's own words. The athlete or a parent or
+  guardian asks for clearance, or the athlete's physio clears them without being asked. A physio's
+  clearance takes effect at once, so coaches and registers stop treating the child as injured; a
+  committee member (cleared to work with children, for an under 18) still accepts it for the
+  record, so two people sign off every return to play.
 - **A physio confirms each injury.** The athlete's physio at the club confirms a new injury from
   their own assessment, with optional notes and when they expect the athlete back, and the injury
   shows who and when. For an under 18 this

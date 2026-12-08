@@ -1,6 +1,6 @@
 # FirstPass HQ: user guide for parents and guardians
 
-Build 1060 · App 1.0.0 · 5 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 1123 · App 1.0.0 · 8 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
@@ -32,13 +32,13 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1060**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 1123**, and so do Find your club, the sign-in screen and the foot of
 the **Me** tab (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1060** is the build of the club's app code. It matches the "build 1060" on the guides and
+- **Build 1123** is the build of the club's app code. It matches the "build 1123" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -376,8 +376,9 @@ Me holds your own things, whatever your role:
   **Integrity training**.
 - **Your tasks** (see Your own tasks).
 - **Safety**: **Raise a concern**, then the club's safeguarding contacts and the helplines.
-- **Help**: the user guide for each of your roles and, if you're 18 or over, **Ask an AI
-  assistant** (see The user guides).
+- **Help**: **Video tutorials** first (see Video
+  tutorials), then the user guide for each of your roles and, if you're 18 or
+  over, **Ask an AI assistant** (see The user guides).
 - **Account**: **My account** (how you sign in, and deleting your account), then **Switch club**
   and **Sign out**.
 
@@ -1085,6 +1086,10 @@ the tab.
 
 [Screen: Your children: the children a parent is linked to, adding another with a link code, and a child who won't use the app]
 
+Each of the jobs in this section has a short video under **For parents and guardians** in
+**Video tutorials**, from getting started to raising a concern (see Video
+tutorials).
+
 #### Your children in the Family tab
 
 The **Family** tab has one card for each child you're linked to. A card shows the child's name
@@ -1624,10 +1629,10 @@ images to stay inside the club. So for athletes under 18:
 - **A squad's list of people gives nothing away.** The people in a squad or team are listed by
   name and position, with no photos and no profile pages. The squad or team's coaches and physios
   see **Injured** or a clearance status beside an athlete whose injury they can already open, and
-  nothing about the injury itself; athletes, parents and managers never see a status beside
-  anyone's name. The app works this out from the injuries the database already gives that member,
-  so a child whose parents haven't given consent for injuries has no status shown to coaches or
-  physios either.
+  its managers only **Injured**, or **Cleared** for 14 days after clearing, with nothing about the
+  injury itself; athletes and parents never see a status beside anyone's name, and teammates never
+  learn that someone is injured from the app. A child whose parents haven't given consent for
+  injuries has no status shown to coaches, managers or physios either.
 - **A clearance can't wait unseen.** If an athlete asks to be cleared and nobody can endorse it
   (their squad's phase is complete, and the club has no Head Physio and no physio in their squad or
   team), every admin's to-do list says so until an admin names a Head Physio or places a physio.
@@ -1657,8 +1662,11 @@ to-do list, only on the other admins'.
   Consent for injuries and health information is still asked, because it covers medical and
   emergency details too.
 - **Physios write their own updates.** A physio who looks after the athlete adds updates directly,
-  labelled with their role, so the record is the physio's own words. Only the athlete or a parent
-  or guardian asks for clearance.
+  labelled with their role, so the record is the physio's own words. The athlete or a parent or
+  guardian asks for clearance, or the athlete's physio clears them without being asked. A physio's
+  clearance takes effect at once, so coaches and registers stop treating the child as injured; a
+  committee member (cleared to work with children, for an under 18) still accepts it for the
+  record, so two people sign off every return to play.
 - **A physio confirms each injury.** The athlete's physio at the club confirms a new injury from
   their own assessment, with optional notes and when they expect the athlete back, and the injury
   shows who and when. For an under 18 this

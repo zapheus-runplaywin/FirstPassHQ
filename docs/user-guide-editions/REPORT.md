@@ -122,3 +122,24 @@ whole squad and team chat groups, the chat rules review, physios confirming inju
   going to physios (#365), parents never handling their own child's concern (#367), Remember my
   choice (#368), a chat group beside the inbox on a tablet (#369) and the people behind a report
   total (#373). It also still said a changed event sends nothing (#375 made it send one).
+
+## Build 1123 (8 December 2026)
+
+After #391 to #412 (physios clearing athletes, injury markers on the Team tab, video tutorials and
+playlists, the coach title when approving a coach, chat group roles narrowing the squads and teams
+chosen, head and assistant coaches, and admins deleting a group).
+
+- 11 screens retaken in each edition: the 8 guide images changed or added since build 1060
+  (`admin-chat-group`, `join-request-coach`, `join-request-no-wwcc`, `team-manager`,
+  `me-video-tutorials`, `video-tutorials`, `video-playlist`, `video-tutorials-admin`), and
+  `opening`, `sign-in` and `me-safety` with Build 1123 (those three in Thunder too).
+- One web export of main at 1123 (`node scripts/write-build-info.js` first), copied for Warriors and
+  generic with `code:'THUNDER',name:'West Coast Thunder'` swapped in `__common-*.js`. The tab shots
+  came from `guide-tabs.py` with `SHOOT=shoot-ed.mjs ED=<edition> BASE=<export>`; the others through
+  `fixtures/wrap.mjs` with the heights the fixtures use (join-request-coach 1400, crop from 620;
+  join-request-no-wwcc 900, from 292; admin-chat-group 1100 with Admins, 17 & Under Squad, Coaches,
+  Managers and Head coaches clicked, from 370), and `opening` from `firstpass.mjs` MODE=athlete
+  `intro-thunder-1500` (generic `intro-thunder-1100`) at row 288. Each Thunder crop matched its guide
+  image except for the build line.
+- The manual already had every change since 1060; no gaps found. No how-to video shows setting up an
+  admin's group or deleting one, so no video was out of date.
