@@ -10,7 +10,7 @@ import {
   useScreenParams,
 } from '@/components/list-detail';
 import { GuardianHistory } from '@/components/guardian-history';
-import { JoinRequestSummary, type JoinAnswer } from '@/components/join-request';
+import { JoinRequestSummary, type JoinAnswer, type JoinPlaceChoice } from '@/components/join-request';
 import { Fold, MemberHeader, MemberPane, NeedsAttention } from '@/components/member-tabs';
 import { NoAppChildAdmin } from '@/components/no-app-child';
 import { Screen } from '@/components/screen';
@@ -216,6 +216,8 @@ export default function MemberScreen() {
   const [hasPlaces, setHasPlaces] = useState(false);
   // The squads and teams they are in now, as saved.
   const [savedPlaces, setSavedPlaces] = useState<string[]>([]);
+  // The coach title a join request's summary gives every group a coach is placed in.
+  const [newCoachTitle, setNewCoachTitle] = useState<CoachTitle>('head_coach');
   // The full record is in tabs. A to-do opens the tab its part is on.
   const [tab, setTab] = useState<MemberTab>(() => tabForSection(section));
   // Their open check application: undefined until its section has asked for it.
@@ -424,7 +426,7 @@ export default function MemberScreen() {
     const isTeam = teams.find((t) => t.id === teamId)?.kind === 'team';
     return {
       team_role: teamRole,
-      coach_title: teamRole === 'coach' ? (current?.coach_title ?? 'head_coach') : null,
+      coach_title: teamRole === 'coach' ? (current?.coach_title ?? newCoachTitle) : null,
       selection: teamRole === 'athlete' && isTeam ? (current?.selection ?? 'touring') : null,
     };
   }
@@ -913,8 +915,12 @@ export default function MemberScreen() {
       { label: 'PlayHQ email', value: member.playhq_email || 'Not given' },
     ];
     // Once a squad phase is complete, new members can go straight into a team.
+    // A coach, manager or physio can join a team whatever the phase (Matt, 8 December 2026).
+    const staffJoining = !!summaryTeamRole && summaryTeamRole !== 'athlete';
     const afterSquadPhase =
-      summaryTeamRole && usesSquads ? teamsAfterSquadPhase(teams, selectedIds) : [];
+      summaryTeamRole && usesSquads
+        ? teamsAfterSquadPhase(teams, selectedIds, staffJoining)
+        : [];
     const first = firstNameOf(member);
     const squadOf = (t: { squad_id: string | null }) => teams.find((s) => s.id === t.squad_id);
     // A squad's name beside each team only when the teams come from more than one.
@@ -933,7 +939,9 @@ export default function MemberScreen() {
             selected: selectedIds,
             onToggle: toggleTeamWithSquad,
             hint: [
-              `The squad phase is complete, so you can place ${first || 'them'} in a team now. They join its squad with it.`,
+              staffJoining
+                ? `Place ${first || 'them'} in a team now if you know it. They join its squad with it.`
+                : `The squad phase is complete, so you can place ${first || 'them'} in a team now. They join its squad with it.`,
               summaryTeamRole === 'athlete'
                 ? 'An athlete is in one team: choosing another moves them.'
                 : 'Choose every team they’ll be in.',
@@ -943,6 +951,39 @@ export default function MemberScreen() {
             ]
               .filter(Boolean)
               .join(' '),
+          }
+        : null;
+    // A coach's title, Head or Assistant Coach, for every group they're placed in
+    // (Matt, 8 December 2026). A different title in each is set in the full record.
+    const coachedIds = selectedIds.filter((t) => selection[t].team_role === 'coach');
+    const coachTitlesNow = [...new Set(coachedIds.map((t) => selection[t].coach_title))];
+    const coachTitleChoice: JoinPlaceChoice | null =
+      coachedIds.length > 0
+        ? {
+            label: 'Coach title',
+            options: coachTitles.map((c) => ({ value: c, label: coachTitleLabels[c] })),
+            selected:
+              coachTitlesNow.length === 1 && coachTitlesNow[0] ? [coachTitlesNow[0]] : [],
+            onToggle: (title) => {
+              const chosen = title as CoachTitle;
+              setNewCoachTitle(chosen);
+              setSelection((current) =>
+                Object.fromEntries(
+                  Object.entries(current).map(([teamId, placement]) => [
+                    teamId,
+                    placement.team_role === 'coach'
+                      ? { ...placement, coach_title: chosen }
+                      : placement,
+                  ]),
+                ),
+              );
+            },
+            hint:
+              coachTitlesNow.length > 1
+                ? 'They have a different title in each. Choose one for all of them, or keep them as they are.'
+                : coachedIds.length > 1
+                  ? 'Their title in every squad and team you place them in. A different one in each? Use the full record.'
+                  : null,
           }
         : null;
     // The squad (or team, without squads) they asked for, which the admin can correct.
@@ -964,6 +1005,7 @@ export default function MemberScreen() {
               ]
             : []),
           ...(teamChoice ? [teamChoice] : []),
+          ...(coachTitleChoice ? [coachTitleChoice] : []),
         ]
       : [];
     // Its own key, so the full record opens at its top, not where the summary was scrolled to.

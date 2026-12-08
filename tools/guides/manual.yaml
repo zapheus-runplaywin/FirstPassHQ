@@ -2186,7 +2186,7 @@ parts:
       Filters, folded away just above the Members list, narrow the Members list by role, squad or team, age (under 18 or 18 and over) and checks (needs checking, check expires soon, check expired or missing, won''t use the app). Members then says how many show, such as 4 of 30, and Clear filters shows everyone again.
   
   
-      Open a request and it shows as one decision, in the order you make it. What they asked for is at the top, then the checks that have to be right before you approve them, each with a mark: who they are, their date of birth, the rules for an under 18, their child (for a parent) and their Working With Children Check. A green tick is done, and a bold line with a ! in a circle has to be sorted out first: Approve isn''t offered until it is. A parent or guardian is verified right there, by typing the 6-digit code from their app into Their code. Under the checks is what approving gives them, then Approve with their name, such as Approve Robin.
+      Open a request and it shows as one decision, in the order you make it. What they asked for is at the top, then the checks that have to be right before you approve them, each with a mark: who they are, their date of birth, the rules for an under 18, their child (for a parent) and their Working With Children Check. A green tick is done, and a bold line with a ! in a circle has to be sorted out first: Approve isn''t offered until it is. A parent or guardian is verified right there, by typing the 6-digit code from their app into Their code. Under the checks is what approving gives them, then where to place them: Squad to join, Team to join (for a coach, manager or physio any team, and for an athlete once their squad''s squad phase is complete) and, for a coach, Coach title (Head Coach or Assistant Coach). Then Approve with their name, such as Approve Robin.
   
   
       Full record opens the member''s whole page for anything else: another role, a different squad or team, linking a parent by hand, or recording a check, a check application or an exemption (see A member''s page). To turn someone down, tap Don''t approve, choose a reason and tap Don''t approve again. They see the reason and can ask again.
@@ -2222,6 +2222,9 @@ parts:
     - img: join-request-team.png
       title: Squad and team
       text: 'Squad to join corrects the squad they asked for. Once a squad''s squad phase is complete, Team to join puts them straight into one of its teams, and its squad with it.'
+    - img: join-request-coach.png
+      title: A coach's place and title
+      text: 'A coach, manager or physio can go straight into their teams whatever the phase. A coach''s Coach title, Head Coach or Assistant Coach, is set here too.'
   - id: member-page
     title: A member's page
     summary: Everything an admin keeps about one member, in tabs, so each job is a tap away and not a long scroll.

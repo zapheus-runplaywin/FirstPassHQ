@@ -35,18 +35,20 @@ export function leaveOtherGroups<P extends { team_role: TeamRole }>(
 
 /**
  * The teams an admin can place someone in straight away when approving their
- * join request (Matt, 4 December 2026): the newest season's teams named from
- * a squad whose squad phase is complete. Before then, new members join a
- * squad. Teams of the squads they're already placed in come first, then the
- * rest in the squads' order. A club without squads joins teams straight away,
- * so it has none here.
+ * join request: the newest season's teams. An athlete's team comes from
+ * selections, so for them only teams named from a squad whose squad phase is
+ * complete (Matt, 4 December 2026); before then a new athlete joins a squad.
+ * A coach, manager or physio can go into any of them, whatever the phase
+ * (`staff`; Matt, 8 December 2026). Teams of the squads they're already placed
+ * in come first, then the rest in the squads' order. A club without squads
+ * joins teams straight away, so it has none here.
  */
-export function teamsAfterSquadPhase(teams: Team[], placedIn: string[]): Team[] {
+export function teamsAfterSquadPhase(teams: Team[], placedIn: string[], staff = false): Team[] {
   const squads = teams.filter((t) => t.kind === 'squad' && !t.squad_id);
   if (squads.length === 0) return [];
   const newest = Math.max(...squads.map((s) => s.season));
   const done = squads
-    .filter((s) => s.season === newest && s.selections_completed_at)
+    .filter((s) => s.season === newest && (staff || s.selections_completed_at))
     .sort(
       (a, b) =>
         Number(!placedIn.includes(a.id)) - Number(!placedIn.includes(b.id)) ||
