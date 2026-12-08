@@ -32,6 +32,7 @@ erDiagram
     uuid_list team_ids "id kept, not enforced"
     uuid_list people "id kept, not enforced"
     uuid created_by FK
+    uuid deleted_by FK
   }
   chat_reactions {
     uuid message_id PK, FK
@@ -97,7 +98,7 @@ Each column here points at a person. When that person's account is deleted, the 
 | `chat_group_hidden` | `profile_id` |  |  |
 | `chat_group_muted` | `profile_id` |  |  |
 | `chat_group_pinned` | `profile_id` |  |  |
-| `chat_groups` |  | `created_by` | `people` |
+| `chat_groups` |  | `created_by`, `deleted_by` | `people` |
 | `chat_reactions` | `profile_id` |  |  |
 | `message_recipients` |  | `answered_by` | `for_children`, `profile_id` |
 | `message_sender_archived` | `profile_id` |  |  |
@@ -156,7 +157,7 @@ Each column here points at a person. When that person's account is deleted, the 
 
 </details>
 
-<details><summary><code>chat_groups</code>: 17 columns</summary>
+<details><summary><code>chat_groups</code>: 21 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -177,6 +178,10 @@ Each column here points at a person. When that person's account is deleted, the 
 | `turned_on_at` | timestamptz |  |  |
 | `turned_on_by_name` | text |  |  |
 | `include_guardians` | bool | yes |  |
+| `coach_titles` | text[] | yes |  |
+| `deleted_at` | timestamptz |  |  |
+| `deleted_by` | uuid |  | `profiles` |
+| `deleted_by_name` | text |  |  |
 
 </details>
 

@@ -1070,15 +1070,19 @@ describe('admins’ chat groups', () => {
     expect(screen.getByText(/1 member is under 18/)).toBeTruthy();
     await fireEvent.changeText(screen.getByPlaceholderText('Such as Selectors'), 'Selectors');
     // Club roles and posts sit beside squads and teams (Matt, 24 November 2026).
-    expect(screen.queryByText('Only these roles in them (optional)')).toBeNull();
+    expect(screen.queryByText(/Only those in this squad or team/)).toBeNull();
     await fireEvent.press(screen.getByText('Admins'));
+    await fireEvent.press(screen.getByText('Coaches'));
     await fireEvent.press(screen.getByText('Child Safety Officer'));
+    expect(
+      screen.getByText('All admins and coaches and the Child Safety Officer, plus 1 person'),
+    ).toBeTruthy();
     await fireEvent.press(screen.getByText(TEAM.name));
-    // Once a squad or team is chosen, its roles can be narrowed too.
-    expect(screen.getByText('Only these roles in them (optional)')).toBeTruthy();
-    const coaches = screen.getAllByText('Coaches');
-    expect(coaches).toHaveLength(2);
-    await fireEvent.press(coaches[1]);
+    // Once a squad or team is chosen, Coaches means only its coaches; admins
+    // stay the whole club's (Matt, 8 December 2026). One list of roles.
+    expect(screen.queryByText('Only these roles in them (optional)')).toBeNull();
+    expect(screen.getAllByText('Coaches')).toHaveLength(1);
+    expect(screen.getByText(/Only those in this squad or team/)).toBeTruthy();
     expect(
       screen.getByText(
         `Coaches in ${TEAM.name}, all admins and the Child Safety Officer, plus 1 person`,
@@ -1095,19 +1099,21 @@ describe('admins’ chat groups', () => {
       {
         p_id: null,
         p_name: 'Selectors',
-        p_roles: ['coach'],
+        p_roles: [],
         p_team_ids: [TEAM.id],
         p_people: ['admin'],
-        p_club_roles: ['admin'],
+        p_club_roles: ['admin', 'coach'],
         p_posts: ['child_safety_officer'],
+        p_coach_titles: [],
       },
     ]);
     expect(rpcCalls('admin_chat_group_preview').at(-1)).toEqual({
-      p_roles: ['coach'],
+      p_roles: [],
       p_team_ids: [TEAM.id],
       p_people: ['admin'],
-      p_club_roles: ['admin'],
+      p_club_roles: ['admin', 'coach'],
       p_posts: ['child_safety_officer'],
+      p_coach_titles: [],
     });
     expect(back).toHaveBeenCalled();
     back.mockRestore();
@@ -1155,6 +1161,51 @@ describe('admins’ chat groups', () => {
     back.mockRestore();
   });
 
+  it('deletes a group only after warning it is for good', async () => {
+    const back = jest.spyOn(router, 'back').mockImplementation(() => {});
+    await openScreen(
+      'admin',
+      { 'admin/chat-groups/edit': AdminChatGroupEdit },
+      '/admin/chat-groups/edit?id=g-selectors',
+      {
+        teams: [TEAM],
+        profiles: [{ id: 'admin', full_name: 'Sample admin', email: null }],
+      },
+      {
+        rpcs: {
+          admin_chat_groups: [ADMIN_GROUP],
+          admin_chat_group_preview: [{ member_count: 5, under_18_count: 0 }],
+        },
+      },
+    );
+    expect(screen.queryByText('Deleting is permanent')).toBeNull();
+    await fireEvent.press(screen.getByText('Delete the group'));
+    await settle();
+    // The first press only warns (Matt, 8 December 2026).
+    expect(rpcCalls('admin_delete_chat_group')).toHaveLength(0);
+    expect(toneOf(screen.getByText('Deleting is permanent'))).toBe('attention');
+    expect(screen.getByText(/There’s no undo/)).toBeTruthy();
+    await fireEvent.press(screen.getByText('Keep the group'));
+    expect(screen.queryByText('Deleting is permanent')).toBeNull();
+    await fireEvent.press(screen.getByText('Delete the group'));
+    await fireEvent.press(screen.getByText('Delete for good'));
+    await settle();
+    expect(rpcCalls('admin_delete_chat_group')).toEqual([{ p_id: 'g-selectors' }]);
+    expect(back).toHaveBeenCalled();
+    back.mockRestore();
+  });
+
+  it('offers no Delete while setting up a new group', async () => {
+    await openScreen(
+      'admin',
+      { 'admin/chat-groups/edit': AdminChatGroupEdit },
+      '/admin/chat-groups/edit',
+      { teams: [TEAM], profiles: [] },
+      { rpcs: { admin_chat_group_preview: [{ member_count: 0, under_18_count: 0 }] } },
+    );
+    expect(screen.queryByText('Delete the group')).toBeNull();
+  });
+
   it('opens a group saved before club roles sat beside squads with its roles as club roles', async () => {
     const back = jest.spyOn(router, 'back').mockImplementation(() => {});
     await openScreen(
@@ -1196,12 +1247,80 @@ describe('admins’ chat groups', () => {
         p_people: [],
         p_club_roles: ['committee'],
         p_posts: ['complaints_manager'],
+        p_coach_titles: [],
       },
     ]);
     back.mockRestore();
   });
 
-  it('drops roles in squads when the last squad or team is taken off', async () => {
+  it('sets up a group of head coaches with the admins', async () => {
+    const back = jest.spyOn(router, 'back').mockImplementation(() => {});
+    await openScreen(
+      'admin',
+      { 'admin/chat-groups/edit': AdminChatGroupEdit },
+      '/admin/chat-groups/edit',
+      {
+        teams: [TEAM],
+        profiles: [{ id: 'admin', full_name: 'Sample admin', email: null }],
+      },
+      { rpcs: { admin_chat_group_preview: [{ member_count: 4, under_18_count: 0 }] } },
+    );
+    await fireEvent.changeText(screen.getByPlaceholderText('Such as Selectors'), 'Head coaches');
+    // Which coaches shows only once Coaches is chosen (Matt, 8 December 2026).
+    expect(screen.queryByText('Which coaches (optional)')).toBeNull();
+    await fireEvent.press(screen.getByText('Admins'));
+    await fireEvent.press(screen.getByText('Coaches'));
+    expect(screen.getByText('Which coaches (optional)')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Head coaches'));
+    expect(screen.getByText('All admins and head coaches, plus 1 person')).toBeTruthy();
+    await fireEvent.press(screen.getByText(TEAM.name));
+    expect(
+      screen.getByText(`Head coaches in ${TEAM.name} and all admins, plus 1 person`),
+    ).toBeTruthy();
+    await fireEvent.press(screen.getByText('Save'));
+    await settle();
+    expect(rpcCalls('admin_save_chat_group')).toEqual([
+      {
+        p_id: null,
+        p_name: 'Head coaches',
+        p_roles: [],
+        p_team_ids: [TEAM.id],
+        p_people: ['admin'],
+        p_club_roles: ['admin', 'coach'],
+        p_posts: [],
+        p_coach_titles: ['head_coach'],
+      },
+    ]);
+    back.mockRestore();
+  });
+
+  it('drops coach titles once Coaches is taken off', async () => {
+    await openScreen(
+      'admin',
+      { 'admin/chat-groups/edit': AdminChatGroupEdit },
+      '/admin/chat-groups/edit?id=g-selectors',
+      {
+        teams: [TEAM],
+        profiles: [{ id: 'admin', full_name: 'Sample admin', email: null }],
+      },
+      {
+        rpcs: {
+          admin_chat_groups: [{ ...ADMIN_GROUP, coach_titles: ['assistant_coach'] }],
+          admin_chat_group_preview: [{ member_count: 2, under_18_count: 0 }],
+        },
+      },
+    );
+    expect(screen.getByText(`Assistant coaches in ${TEAM.name}, plus 1 person`)).toBeTruthy();
+    await fireEvent.press(screen.getByText('Coaches'));
+    expect(screen.queryByText('Which coaches (optional)')).toBeNull();
+    await settle();
+    expect(rpcCalls('admin_chat_group_preview').at(-1)).toMatchObject({
+      p_club_roles: [],
+      p_coach_titles: [],
+    });
+  });
+
+  it('keeps squad roles as club-wide roles when the last squad or team is taken off', async () => {
     await openScreen(
       'admin',
       { 'admin/chat-groups/edit': AdminChatGroupEdit },
@@ -1218,9 +1337,12 @@ describe('admins’ chat groups', () => {
       },
     );
     expect(screen.getByText(`Coaches in ${TEAM.name}, plus 1 person`)).toBeTruthy();
+    // A group saved with Coaches under "Only these roles in them" shows it
+    // under Roles, with the line saying it means the team's coaches.
+    expect(screen.getByText(/Only those in this squad or team/)).toBeTruthy();
     await fireEvent.press(screen.getByText(TEAM.name));
-    expect(screen.queryByText('Only these roles in them (optional)')).toBeNull();
-    expect(screen.getByText('1 person')).toBeTruthy();
+    expect(screen.queryByText(/Only those in this squad or team/)).toBeNull();
+    expect(screen.getByText('All coaches, plus 1 person')).toBeTruthy();
   });
 });
 

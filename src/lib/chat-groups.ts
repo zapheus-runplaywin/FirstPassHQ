@@ -86,7 +86,17 @@ export type AdminChatGroup = {
   club_roles?: AppRole[];
   /** Club posts, which follow whoever is in them. Missing before 20261125200000. */
   posts?: ClubPost[];
+  /** Only head or assistant coaches, when Coaches is chosen; empty for all. Missing before 20261208100000. */
+  coach_titles?: CoachTitle[];
 };
+
+/** Which coaches an admin's group takes in, when Coaches is chosen. */
+export type CoachTitle = 'head_coach' | 'assistant_coach';
+
+export const COACH_TITLES: { value: CoachTitle; label: string }[] = [
+  { value: 'head_coach', label: 'Head coaches' },
+  { value: 'assistant_coach', label: 'Assistant coaches' },
+];
 
 /** Whether the club has chat groups on (Messages on too). Off until an admin turns it on. */
 export function useChatGroupsOn() {
@@ -160,20 +170,19 @@ export function peopleCount(n: number) {
   return `${n} ${n === 1 ? 'person' : 'people'}`;
 }
 
-/** Roles an admin can put in a group across the whole club. */
-export const CLUB_ROLES: AppRole[] = [
-  'admin',
-  'committee',
-  'coach',
-  'manager',
-  'physio',
-  'athlete',
-  'guardian',
-  'statistician',
-];
+/**
+ * Club roles: held across the club, outside squads and teams (Matt, 8
+ * December 2026: "Admin, committee and the titled roles sit outside teams and
+ * squads. Across club.").
+ */
+export const CLUB_ROLES: AppRole[] = ['admin', 'committee', 'statistician'];
 
-/** Roles an admin can pick inside chosen squads and teams: the roles people hold there. */
-export const TEAM_ROLES: AppRole[] = ['coach', 'manager', 'physio', 'athlete'];
+/**
+ * Squad and team roles. With squads or teams chosen they mean those in them
+ * (guardians: the verified parents of their athletes); with none chosen,
+ * everyone with the role across the club.
+ */
+export const TEAM_ROLES: AppRole[] = ['coach', 'manager', 'physio', 'athlete', 'guardian'];
 
 function joinWords(words: string[]) {
   if (words.length <= 1) return words.join('');
@@ -194,22 +203,49 @@ export const CLUB_POSTS: { value: ClubPost; label: string }[] = [
   { value: 'head_physio', label: 'Head Physio' },
 ];
 
-function roleWords(roles: AppRole[]) {
+function roleWords(roles: AppRole[], coachTitles: CoachTitle[] = []) {
+  // One title chosen: "Head coaches"; both or none: "Coaches".
+  const coachLabel =
+    coachTitles.length === 1
+      ? COACH_TITLES.find((t) => t.value === coachTitles[0])!.label
+      : pluralRoleLabels.coach;
   return joinWords(
     roles.map((r, i) => {
-      const label = pluralRoleLabels[r];
+      const label = r === 'coach' ? coachLabel : pluralRoleLabels[r];
       return i === 0 ? label : label.toLowerCase();
     }),
   );
 }
 
 /**
- * A group's roles across the club. Groups saved before club roles could sit
- * beside squads keep them in `roles` when no squads or teams are chosen.
+ * A group's roles, as the admin chose them: its club roles and any it keeps
+ * in `roles` (groups saved before club roles could sit beside squads, and
+ * roles chosen under the old "Only these roles in them").
  */
-export function clubRolesOf(roles: AppRole[], teamsChosen: boolean, clubRoles: AppRole[] = []) {
-  if (teamsChosen) return clubRoles;
+export function clubRolesOf(roles: AppRole[], clubRoles: AppRole[] = []) {
   return [...roles, ...clubRoles.filter((r) => !roles.includes(r))];
+}
+
+/**
+ * With squads or teams chosen, the squad and team roles chosen are only those
+ * in them; club roles stay the whole club's (Matt, 8 December 2026). Splits a
+ * group's roles that way.
+ */
+export function splitGroupRoles(roles: AppRole[], teamsChosen: boolean) {
+  if (!teamsChosen) return { inTeams: [] as AppRole[], clubWide: roles };
+  return {
+    inTeams: TEAM_ROLES.filter((r) => roles.includes(r)),
+    clubWide: roles.filter((r) => !TEAM_ROLES.includes(r)),
+  };
+}
+
+/** The line under Squad and team roles, for the squads and teams chosen so far. */
+export function squadRolesHint(teamCount: number): string {
+  if (teamCount === 0) {
+    return 'With no squad or team chosen, these mean everyone with the role across the club.';
+  }
+  const them = teamCount === 1 ? 'this squad or team' : 'these squads and teams';
+  return `Only those in ${them}; guardians are their athletes' verified parents. Choose none for everyone in ${teamCount === 1 ? 'it' : 'them'}.`;
 }
 
 /**
@@ -220,23 +256,27 @@ export function groupRuleSummary(
   roles: AppRole[],
   teamNames: string[],
   peopleCountChosen: number,
-  club: { clubRoles?: AppRole[]; posts?: ClubPost[] } = {},
+  club: { clubRoles?: AppRole[]; posts?: ClubPost[]; coachTitles?: CoachTitle[] } = {},
 ): string {
   const parts: string[] = [];
+  const titles = club.coachTitles ?? [];
+  const { inTeams, clubWide } = splitGroupRoles(
+    clubRolesOf(roles, club.clubRoles),
+    teamNames.length > 0,
+  );
   if (teamNames.length > 0) {
     parts.push(
-      roles.length > 0
-        ? `${roleWords(roles)} in ${joinWords(teamNames)}`
+      inTeams.length > 0
+        ? `${roleWords(inTeams, titles)} in ${joinWords(teamNames)}`
         : `Everyone in ${joinWords(teamNames)}`,
     );
   }
-  const clubRoles = clubRolesOf(roles, teamNames.length > 0, club.clubRoles);
-  if (clubRoles.length > 0) {
+  if (clubWide.length > 0) {
     // "All committee" reads oddly; "All admins and committee" is fine.
     parts.push(
-      clubRoles.length === 1 && clubRoles[0] === 'committee'
+      clubWide.length === 1 && clubWide[0] === 'committee'
         ? 'the committee'
-        : `all ${roleWords(clubRoles).toLowerCase()}`,
+        : `all ${roleWords(clubWide, titles).toLowerCase()}`,
     );
   }
   for (const post of CLUB_POSTS) {
@@ -248,6 +288,10 @@ export function groupRuleSummary(
   const people = peopleCount(peopleCountChosen);
   return main ? `${main}, plus ${people}` : people;
 }
+
+/** What an admin is told before deleting a group (Matt, 8 December 2026). */
+export const DELETE_GROUP_WARNING =
+  'There’s no undo. The group disappears for everyone, and it can’t be opened, changed or brought back. Its posts are kept in the club’s records, as every message is, for the Child Safety Officer and Complaints Manager if a concern needs them; parents keep their copies of their child’s posts. Tap Delete for good to go ahead.';
 
 /** What an admin is told about the under-18s an unsaved group takes in. */
 export function under18Note(count: number): string | null {

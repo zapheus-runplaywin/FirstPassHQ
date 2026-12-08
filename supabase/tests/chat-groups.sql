@@ -418,6 +418,69 @@ select pg_temp.ok('Blair, an admin, sees it', (pg_temp.mine('coaches admins')).i
 select pg_temp.as_member('21');
 select pg_temp.ok('Gale on the committee doesn''t', (pg_temp.mine('coaches admins')).id is null, true);
 select pg_temp.as_member('01');
+
+-- Club roles narrow the squads and teams chosen (Matt, 8 December 2026: "When
+-- adding a group for coaches and managers with admin and also adding a team
+-- filter, only the team filter seemed to work and I got all athletes in the
+-- group too"; "Coaches, managers, athletes and guardians as well as physios
+-- should be filtered by the team if selected. Admin, committee and the titled
+-- roles sit outside teams and squads."). Squad and team roles mean those in
+-- the chosen squads and teams (guardians: their athletes' verified parents);
+-- admins, committee, statisticians and posts stay club-wide.
+create or replace function pg_temp.draft(roles public.app_role[], teams text[], club public.app_role[]) returns text language sql as
+$$ select coalesce(string_agg(right(x::text, 2), ',' order by x), '')
+   from public.chat_group_people(public.chat_group_draft('Draft', roles,
+     (select array_agg(pg_temp.id(t)) from unnest(teams) t), '{}', club, '{}')) x $$;
+-- Matt's group: Admins, Coaches and Managers, with the squad chosen.
+insert into grp values ('squad staff', public.admin_save_chat_group(null, 'Sample Squad staff', '{}', array[pg_temp.id('a1')], '{}', '{admin,coach,manager}', '{}'));
+select pg_temp.eq('admins, coaches and managers with a squad: its coaches and manager and the admins, no athletes or physio', pg_temp.people('squad staff'), '01,02,11,13,42');
+select pg_temp.ok('the preview says the same, with no under 18s', (select member_count = 5 and under_18_count = 0 from public.admin_chat_group_preview('{}', array[pg_temp.id('a1')], '{}', '{admin,coach,manager}', '{}')), true);
+select pg_temp.ok('it keeps the club roles as chosen', (select club_roles = '{admin,coach,manager}' and roles = '{}' from public.admin_chat_groups() where id = pg_temp.g('squad staff')), true);
+select pg_temp.as_member('31');
+select pg_temp.ok('Jordan, an athlete in the squad, isn''t in it', (pg_temp.mine('squad staff')).id is null, true);
+select pg_temp.as_member('32');
+select pg_temp.ok('nor is Kai', (pg_temp.mine('squad staff')).id is null, true);
+select pg_temp.as_member('13');
+select pg_temp.ok('Emery, the squad''s manager, is', (pg_temp.mine('squad staff')).id is not null, true);
+select pg_temp.as_member('01');
+select pg_temp.eq('coaches with the team: only its coach, not Morgan from the squad', pg_temp.draft('{}', '{a2}', '{coach}'), '11');
+select pg_temp.eq('coaches across the club, with no squad or team: every coach, not Drew (lapsed check)', pg_temp.draft('{}', '{}', '{coach}'), '11,42');
+select pg_temp.eq('athletes under Club roles and coaches under Only these: both, in the squad', pg_temp.draft('{coach}', '{a1}', '{athlete}'), '11,31,32,42');
+select pg_temp.eq('physios under Club roles with the squad: its physio', pg_temp.draft('{}', '{a1}', '{physio}'), '14');
+select pg_temp.eq('committee stays club-wide beside the team''s coaches', pg_temp.draft('{}', '{a2}', '{committee,coach}'), '11,21,22,23');
+select pg_temp.eq('guardians with the team: only its athletes'' verified parents (Jordan''s three)', pg_temp.draft('{}', '{a2}', '{guardian}'), '41,42,43');
+select pg_temp.eq('guardians with no squad or team: every parent in the club', pg_temp.draft('{}', '{}', '{guardian}'), '41,42,43,44');
+select pg_temp.eq('statisticians and committee stay club-wide and leave the team whole', pg_temp.draft('{}', '{a2}', '{committee,statistician}'), '11,21,22,23,31');
+select pg_temp.eq('admins only with the squad: everyone in it, and the admins', pg_temp.draft('{}', '{a1}', '{admin}'), '01,02,11,13,14,31,32,42');
+
+-- Head and assistant coaches (Matt, 8 December 2026: "filter coaches further
+-- into head and assistant coaches. Ie create a group for head coaches with
+-- admin"). Casey is head coach of the squad and the team; Morgan and Drew
+-- (lapsed check) are the squad's assistant coaches.
+create or replace function pg_temp.draft_titles(roles public.app_role[], teams text[], club public.app_role[], titles text[]) returns text language sql as
+$$ select coalesce(string_agg(right(x::text, 2), ',' order by x), '')
+   from public.chat_group_people(public.chat_group_draft('Draft', roles,
+     (select array_agg(pg_temp.id(t)) from unnest(teams) t), '{}', club, '{}', titles)) x $$;
+select pg_temp.ok('anon cannot save or preview with coach titles',
+  has_function_privilege('anon', 'public.admin_save_chat_group(uuid, text, public.app_role[], uuid[], uuid[], public.app_role[], text[], text[])', 'execute')
+  or has_function_privilege('anon', 'public.admin_chat_group_preview(public.app_role[], uuid[], uuid[], public.app_role[], text[], text[])', 'execute'), false);
+select pg_temp.ok('the draft with titles isn''t for the app to call', has_function_privilege('authenticated', 'public.chat_group_draft(text, public.app_role[], uuid[], uuid[], public.app_role[], text[], text[])', 'execute'), false);
+select pg_temp.as_member('11');
+select pg_temp.fails('a coach can''t set up a group of head coaches', $s$select public.admin_save_chat_group(null, 'Heads', '{}', '{}', '{}', '{coach}', '{}', '{head_coach}')$s$, '%Only admins%');
+select pg_temp.fails('nor preview one', $s$select public.admin_chat_group_preview('{}', '{}', '{}', '{coach}', '{}', '{head_coach}')$s$, '%Only admins%');
+select pg_temp.as_member('01');
+select pg_temp.fails('only head or assistant coaches', $s$select public.admin_chat_group_preview('{}', '{}', '{}', '{coach}', '{}', '{captain}')$s$, '%head coaches or assistant coaches%');
+insert into grp values ('head coaches', public.admin_save_chat_group(null, 'Head coaches', '{}', '{}', '{}', '{admin,coach}', '{}', '{head_coach}'));
+select pg_temp.eq('head coaches and admins: Casey and the admins, not the assistant coaches', pg_temp.people('head coaches'), '01,02,11');
+select pg_temp.ok('the admin screen lists its coach titles', (select coach_titles = '{head_coach}' and club_roles = '{admin,coach}' from public.admin_chat_groups() where id = pg_temp.g('head coaches')), true);
+select pg_temp.ok('the preview counts the same', (select member_count = 3 from public.admin_chat_group_preview('{}', '{}', '{}', '{admin,coach}', '{}', '{head_coach}')), true);
+select public.admin_save_chat_group(pg_temp.g('head coaches'), 'Head coaches', '{}', '{}', '{}', '{admin,coach}', '{}');
+select pg_temp.ok('an app not yet updated saving it keeps its titles', (select coach_titles = '{head_coach}' from public.chat_groups where id = pg_temp.g('head coaches')), true);
+select pg_temp.eq('assistant coaches with the squad: Morgan, not Drew (lapsed check)', pg_temp.draft_titles('{}', '{a1}', '{coach}', '{assistant_coach}'), '42');
+select pg_temp.eq('head coaches with the team: Casey', pg_temp.draft_titles('{}', '{a2}', '{coach}', '{head_coach}'), '11');
+select pg_temp.eq('both titles: every coach', pg_temp.draft_titles('{}', '{}', '{coach}', '{head_coach,assistant_coach}'), '11,42');
+select pg_temp.eq('titles leave other squad roles alone', pg_temp.draft_titles('{}', '{a1}', '{coach,manager}', '{head_coach}'), '11,13');
+select pg_temp.ok('titles are dropped without Coaches', (public.chat_group_draft('Draft', '{}', '{}', '{}', '{admin}', '{}', '{head_coach}')).coach_titles = '{}', true);
 -- Posts follow whoever is in them now.
 insert into grp values ('posts', public.admin_save_chat_group(null, 'Safeguarding', '{}', '{}', '{}', '{}', '{child_safety_officer,complaints_manager,head_physio}'));
 select pg_temp.ok('the admin screen lists its posts', (select posts = '{child_safety_officer,complaints_manager,head_physio}' from public.admin_chat_groups() where id = pg_temp.g('posts')), true);
@@ -441,6 +504,39 @@ select pg_temp.eq('the old save keeps its club roles', pg_temp.people('coaches a
 -- Groups saved before keep their roles across the club.
 select pg_temp.eq('the committee group still has the committee', pg_temp.people('committee'), '01,21,22,23');
 delete from public.safeguarding_post_holders where profile_id in (pg_temp.id('11'), pg_temp.id('13'));
+
+-- ---------------------------------------------------------------------------
+-- Admins delete a group they set up, for good; its posts are kept (Matt, 8
+-- December 2026: "Allow Admins to delete groups, but warn that this is perm
+-- without an undo"; chose "Group gone, posts kept in records").
+-- ---------------------------------------------------------------------------
+select pg_temp.ok('anon cannot delete groups', has_function_privilege('anon', 'public.admin_delete_chat_group(uuid)', 'execute'), false);
+select pg_temp.as_member('01');
+insert into grp values ('to delete', public.admin_save_chat_group(null, 'Kit planning', '{}', '{}', array[pg_temp.id('11'), pg_temp.id('31')], '{}', '{}', '{}'));
+select pg_temp.as_member('11');
+select pg_temp.eq('Casey posts in it', pg_temp.post('to delete 1', 'to delete', 'New bibs on Friday'), 'posted');
+select pg_temp.fails('a coach can''t delete a group', $s$select public.admin_delete_chat_group(pg_temp.g('to delete'))$s$, '%Only admins%');
+select pg_temp.as_member('01');
+select pg_temp.fails('automatic groups can''t be deleted', $s$select public.admin_delete_chat_group(pg_temp.g('staff'))$s$, '%Only groups admins set up%');
+select public.admin_delete_chat_group(pg_temp.g('to delete'));
+select pg_temp.ok('gone from the admins'' list', exists (select 1 from public.admin_chat_groups() where id = pg_temp.g('to delete')), false);
+select pg_temp.ok('recorded who deleted it and when', (select deleted_at is not null and deleted_by = pg_temp.id('01') and deleted_by_name is not null from public.chat_groups where id = pg_temp.g('to delete')), true);
+select pg_temp.fails('it can''t be deleted twice', $s$select public.admin_delete_chat_group(pg_temp.g('to delete'))$s$, '%already deleted%');
+select pg_temp.fails('there''s no undo: it can''t be opened again', $s$select public.admin_set_chat_group_closed(pg_temp.g('to delete'), false)$s$, '%deleted%');
+select pg_temp.fails('nor saved again', $s$select public.admin_save_chat_group(pg_temp.g('to delete'), 'Kit planning', '{}', '{}', '{}', '{admin}', '{}', '{}')$s$, '%deleted%');
+select pg_temp.fails('nor changed directly', $s$update public.chat_groups set deleted_at = null where id = pg_temp.g('to delete')$s$, '%deleted%');
+select pg_temp.ok('its name can be used again', public.admin_save_chat_group(null, 'Kit planning', '{}', '{}', '{}', '{admin}', '{}', '{}') is not null, true);
+select pg_temp.as_member('11');
+select pg_temp.ok('gone from Casey''s groups', (pg_temp.mine('to delete')).id is null, true);
+select pg_temp.ok('Casey reads none of its posts', exists (select 1 from public.chat_group_posts(pg_temp.g('to delete'))), false);
+select pg_temp.ok('nor its members', exists (select 1 from public.chat_group_members(pg_temp.g('to delete'))), false);
+select pg_temp.eq('nobody posts in it', pg_temp.post('to delete 2', 'to delete', 'Hello?'), 'refused: This group is closed. Its posts are kept, but nobody can add to it');
+select pg_temp.as_member('31');
+select pg_temp.ok('Jordan''s own copy is gone with the group', public.is_message_recipient(pg_temp.p('to delete 1')), false);
+select pg_temp.as_member('41');
+select pg_temp.ok('Jordan''s parent keeps their copy', public.is_message_recipient(pg_temp.p('to delete 1')), true);
+select pg_temp.as_member('01');
+select pg_temp.ok('the post is kept in the records, with who got it', (select count(*) from public.message_recipients where message_id = pg_temp.p('to delete 1')) > 0 and exists (select 1 from public.messages where id = pg_temp.p('to delete 1')), true);
 
 -- ---------------------------------------------------------------------------
 -- Switched off again: paused, nothing deleted
