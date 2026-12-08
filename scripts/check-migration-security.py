@@ -19,6 +19,7 @@ Checks each new migration for:
   (Supabase lets signed-out visitors call new functions otherwise)
 
 There is no label to skip this check: anything it finds should be fixed.
+The one exception is by name, below: PRE_REQUEST_CHECKS.
 Exits with status 1 when anything is found.
 """
 
@@ -33,6 +34,13 @@ strip = check_migrations.strip
 MIGRATIONS = Path(__file__).parent.parent / 'supabase' / 'migrations'
 
 NAME = r'(?:"?\w+"?\.)?"?(\w+)"?'
+
+# PostgREST runs its pre-request check (pgrst.db_pre_request) before every
+# request, as the request's own role, signed-out visitors included, so it must
+# keep the default right to run for everyone. Only a function that returns
+# nothing can be allowed here, so it can't hand data back
+# (docs/specs/ai-connector.md, AI-1).
+PRE_REQUEST_CHECKS = {'agent_request_guard'}
 
 RULES = [
     (r'\bdisable\s+row\s+level\s+security\b', 'turns off row level security'),
@@ -151,6 +159,8 @@ def check(path: Path) -> list[tuple[int, str]]:
         if 'security definer' in header and not re.search(r'\bset\s+search_path\b', header):
             found.append((line, f'{name} is security definer without set search_path'))
         if re.search(r'\breturns\s+trigger\b', header) or name in existing:
+            continue
+        if name in PRE_REQUEST_CHECKS and re.search(r'\breturns\s+void\b', header):
             continue
         revokes = [
             m.group(0)

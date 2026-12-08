@@ -84,7 +84,8 @@ insert into anon_allowed values
   ('handle_new_user()', 'trigger on auth.users that creates the profile at sign-up; cannot be called directly'),
   ('notify_admins_of_join_request()', 'trigger on profiles that tells admins about a join request; cannot be called directly'),
   ('check_coach_athlete_groups()', 'trigger on team_members that checks coach and athlete places; cannot be called directly'),
-  ('broadcast_game_event()', 'trigger on game_events that sends live stats; cannot be called directly');
+  ('broadcast_game_event()', 'trigger on game_events that sends live stats; cannot be called directly'),
+  ('agent_request_guard()', 'PostgREST''s pre-request check, run as every request''s role; returns nothing, and refuses an AI assistant anything but the connector''s questions (AI-1)');
 grant select on anon_allowed to anon;
 select 'FAIL anon can run SECURITY DEFINER ' || sig || '; revoke execute from public, anon or add it to anon_allowed with a reason'
 from definer_functions where has_function_privilege('anon', oid, 'execute') and sig not in (select sig from anon_allowed) order by sig;
@@ -95,7 +96,7 @@ from anon_allowed a order by a.sig;
 select pg_temp.ok('allow-listed ' || a.sig || ' is a trigger function', (select is_trigger from definer_functions d where d.sig = a.sig), true)
 from anon_allowed a where a.reason like 'trigger%' order by a.sig;
 set role anon;
-select pg_temp.fails('anon cannot call trigger function ' || sig || ' directly', 'select public.' || sig) from anon_allowed order by sig;
+select pg_temp.fails('anon cannot call trigger function ' || sig || ' directly', 'select public.' || sig) from anon_allowed where reason like 'trigger%' order by sig;
 reset role;
 
 -- The join flow and the club's public details need a sign-in. Checked by

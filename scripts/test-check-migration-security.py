@@ -41,6 +41,13 @@ def expect(label: str, migrations: dict[str, str], last: str, flagged: list[str]
 
 expect('a new function without a revoke is flagged',
        {'1_a.sql': FN.format(name='f')}, '1_a.sql', ['f'])
+expect('the pre-request check keeps the default right to run, as every request needs',
+       {'1_a.sql': FN.format(name='agent_request_guard')}, '1_a.sql', [])
+expect('a pre-request check that returns data is still flagged',
+       {'1_a.sql': FN.format(name='agent_request_guard').replace('returns void', 'returns setof text')},
+       '1_a.sql', ['agent_request_guard'])
+expect('only the named pre-request check is allowed',
+       {'1_a.sql': FN.format(name='another_request_guard')}, '1_a.sql', ['another_request_guard'])
 expect('a new function with a revoke passes',
        {'1_a.sql': FN.format(name='f') + REVOKE.format(name='f')}, '1_a.sql', [])
 expect('replacing a function an earlier migration created passes',

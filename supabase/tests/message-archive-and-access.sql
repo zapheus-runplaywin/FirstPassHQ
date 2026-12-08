@@ -60,7 +60,7 @@ select pg_temp.ok('the open-request check is closed to the app', has_function_pr
 select pg_temp.ok('requests table closed to signed-in members', has_table_privilege('authenticated', 'public.message_access_requests', 'select'), false);
 select pg_temp.ok('access log closed to signed-in members', has_table_privilege('authenticated', 'public.message_access_views', 'select'), false);
 select pg_temp.ok('requests table closed to anon', has_table_privilege('anon', 'public.message_access_requests', 'select'), false);
-select pg_temp.ok('no policy lets anyone read requests directly', exists (select 1 from pg_policies where tablename in ('message_access_requests', 'message_access_views')), false);
+select pg_temp.ok('no policy lets anyone read requests directly', exists (select 1 from pg_policies where tablename in ('message_access_requests', 'message_access_views') and permissive = 'PERMISSIVE'), false);
 
 -- ---------------------------------------------------------------------------
 -- Messages to work with

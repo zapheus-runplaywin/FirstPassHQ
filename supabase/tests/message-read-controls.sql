@@ -45,7 +45,7 @@ select pg_temp.ok('anon cannot mark all read', has_function_privilege('anon', 'p
 select pg_temp.ok('anon still cannot mark a message read', has_function_privilege('anon', 'public.mark_message_read(uuid)', 'execute'), false);
 select pg_temp.ok('signed-in members can mark a message unread', has_function_privilege('authenticated', 'public.mark_message_unread(uuid)', 'execute'), true);
 select pg_temp.ok('signed-in members can mark all read', has_function_privilege('authenticated', 'public.mark_all_messages_read()', 'execute'), true);
-select pg_temp.ok('no policy lets members change their copies directly', exists (select 1 from pg_policies where tablename = 'message_recipients' and cmd in ('UPDATE', 'ALL', 'INSERT')), false);
+select pg_temp.ok('no policy lets members change their copies directly', exists (select 1 from pg_policies where tablename = 'message_recipients' and permissive = 'PERMISSIVE' and cmd in ('UPDATE', 'ALL', 'INSERT')), false);
 
 -- ---------------------------------------------------------------------------
 -- Messages to work with

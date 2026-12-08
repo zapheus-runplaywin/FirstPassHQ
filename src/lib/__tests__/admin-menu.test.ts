@@ -39,6 +39,7 @@ describe('adminMenuItems', () => {
   it('lists every item alphabetically with every feature on', () => {
     expect(titles(allFeatures(true))).toEqual([
       'Absence reasons',
+      'AI connector',
       'Awards',
       'Calendars',
       'Chat groups',
@@ -67,6 +68,7 @@ describe('adminMenuItems', () => {
 
   it('lists the always-on items alphabetically with every feature off', () => {
     expect(titles(allFeatures(false))).toEqual([
+      'AI connector',
       'Club brand',
       'Club features',
       'Club options',

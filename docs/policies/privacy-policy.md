@@ -48,6 +48,15 @@ Information isn't shared outside the club, except: with Police or the sport's
 governing body when a child's safety requires it; with the Working with
 Children Screening Unit to check a card; or where the law requires.
 
+[If an admin has turned on the AI connector:] Our admins may use an AI
+assistant, such as Claude, to help run the club. With an admin's own sign-in,
+it can read adult members' names, roles, squads and teams, join requests
+(with the email and date of birth given), Working With Children Check status
+and upcoming events, so this information goes to the company that runs the
+assistant as part of the admin's conversation. It never receives anything
+about a member under 18, messages, concerns, injuries or medical details.
+Every use is recorded for all admins to see.
+
 ## What the app doesn't do
 
 The app is for running the club, not social media. Members can't message each
