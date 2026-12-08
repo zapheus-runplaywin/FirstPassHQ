@@ -266,6 +266,14 @@ export function adminMenuItems({ features, squads, membersDetail }: MenuOptions)
       keywords: ['setup', 'getting started', 'first admin', 'new club', 'checklist', 'what to do first'],
     },
     {
+      title: 'AI connector',
+      detail: 'Let admins connect an AI assistant, such as Claude, and see every use',
+      href: '/admin/club/ai-connector',
+      icon: 'radio',
+      short: 'AI connector',
+      keywords: ['claude', 'assistant', 'mcp', 'agent', 'playhq'],
+    },
+    {
       title: 'Club password',
       detail: 'New members need it to ask to join',
       href: '/admin/club-password',

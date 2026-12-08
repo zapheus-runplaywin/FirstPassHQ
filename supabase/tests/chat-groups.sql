@@ -85,7 +85,7 @@ from unnest(array['public.chat_group_people(public.chat_groups)', 'public.chat_c
   'public.ensure_automatic_chat_groups()', 'public.chat_staff_ok(uuid)',
   'public.chat_group_draft(text, public.app_role[], uuid[], uuid[])']) f;
 select pg_temp.ok('members can''t read the group tables directly', has_table_privilege('authenticated', 'public.chat_groups', 'select') or has_table_privilege('authenticated', 'public.chat_group_hidden', 'select'), false);
-select pg_temp.ok('no policy lets members change messages or copies', exists (select 1 from pg_policies where tablename in ('messages', 'message_recipients') and cmd in ('UPDATE', 'ALL', 'INSERT', 'DELETE')), false);
+select pg_temp.ok('no policy lets members change messages or copies', exists (select 1 from pg_policies where tablename in ('messages', 'message_recipients') and permissive = 'PERMISSIVE' and cmd in ('UPDATE', 'ALL', 'INSERT', 'DELETE')), false);
 
 -- ---------------------------------------------------------------------------
 -- Off until an admin turns it on

@@ -259,6 +259,7 @@ const LINKS: AdminLink[] = [
   { title: 'Chat groups', area: 'Club setup', route: 'admin/chat-groups/index', needs: ['messages'] },
   { title: 'Absence reasons', area: 'Club setup', route: 'admin/absence-reasons', needs: ['attendance'] },
   { title: 'Record keeping', area: 'Club setup', route: 'admin/club/records' },
+  { title: 'AI connector', area: 'Club setup', route: 'admin/club/ai-connector' },
   { title: 'Club password', area: 'Club setup', route: 'admin/club-password' },
 ];
 

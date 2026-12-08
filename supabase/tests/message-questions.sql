@@ -33,7 +33,7 @@ select pg_temp.ok('anon cannot send a question', has_function_privilege('anon', 
 select pg_temp.ok('anon cannot answer', has_function_privilege('anon', 'public.answer_message_question(uuid, int, uuid)', 'execute'), false);
 select pg_temp.ok('anon cannot read answers', has_function_privilege('anon', 'public.message_question(uuid)', 'execute'), false);
 select pg_temp.ok('anon cannot close a question', has_function_privilege('anon', 'public.close_message_question(uuid)', 'execute'), false);
-select pg_temp.ok('no policy lets members write answers to the table', exists (select 1 from pg_policies where tablename = 'message_recipients' and cmd in ('UPDATE', 'ALL', 'INSERT')), false);
+select pg_temp.ok('no policy lets members write answers to the table', exists (select 1 from pg_policies where tablename = 'message_recipients' and permissive = 'PERMISSIVE' and cmd in ('UPDATE', 'ALL', 'INSERT')), false);
 
 -- ---------------------------------------------------------------------------
 -- Sending

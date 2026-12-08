@@ -76,7 +76,8 @@
       "about": "Who looked at whose sensitive records, and what the nightly clean-up did. Keep periods are settings on `club_settings`.",
       "tables": {
         "record_access_log": "Every look at a person's sensitive record: who looked, in what role, at what.",
-        "purge_runs": "Each run of the nightly clean-up: when, whether it finished, and counts of what it removed."
+        "purge_runs": "Each run of the nightly clean-up: when, whether it finished, and counts of what it removed.",
+        "ai_connector_log": "Each use of the connector for AI assistants (who, which tool, when, how many rows) and each time an admin turned it on or off."
       }
     },
     {

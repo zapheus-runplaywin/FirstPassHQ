@@ -34,6 +34,7 @@ The moving parts outside the tables, read from the repository. The system diagra
 | --- | --- | --- |
 | `calendar-feed` | Deploy calendar feed function | Anyone with its address: it checks a key itself |
 | `game-stats` | Deploy game stats function | Signed-in members only |
+| `hq-mcp` | nothing | Signed-in members only |
 | `playhq` | Deploy PlayHQ function | Signed-in members only |
 | `purge-expired-injuries` | Purge expired injury records | Anyone with its address: it checks a key itself |
 | `revoke-apple` | Deploy Apple revoke function | Signed-in members only |

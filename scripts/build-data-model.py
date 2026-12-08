@@ -68,10 +68,12 @@ select json_build_object(
       'read_rule', exists (
         select 1 from pg_policies p
         where p.schemaname = 'public' and p.tablename = c.relname and p.cmd in ('SELECT', 'ALL')
+          and p.permissive = 'PERMISSIVE'
       ) and has_table_privilege('authenticated', c.oid, 'select'),
       'write_rule', exists (
         select 1 from pg_policies p
         where p.schemaname = 'public' and p.tablename = c.relname and p.cmd <> 'SELECT'
+          and p.permissive = 'PERMISSIVE'
       ),
       'key', coalesce((
         select json_agg(a.attname order by array_position(k.conkey, a.attnum))

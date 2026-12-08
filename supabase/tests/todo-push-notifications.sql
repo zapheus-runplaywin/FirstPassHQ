@@ -46,7 +46,7 @@ select pg_temp.ok('members have no direct access to their settings', has_table_p
 select pg_temp.ok('members have no direct access to the sent log', has_table_privilege('authenticated', 'public.push_todo_log', 'select,insert,update,delete'), false);
 select pg_temp.ok('signed-out visitors have none either', has_table_privilege('anon', 'public.push_settings', 'select') or has_table_privilege('anon', 'public.push_todo_log', 'select'), false);
 select pg_temp.ok('the edge functions'' service role reaches both', has_table_privilege('service_role', 'public.push_settings', 'select,insert,update,delete') and has_table_privilege('service_role', 'public.push_todo_log', 'select,insert,update,delete'), true);
-select pg_temp.ok('the sent log has no policies', exists (select 1 from pg_policies where tablename = 'push_todo_log'), false);
+select pg_temp.ok('the sent log has no policies', exists (select 1 from pg_policies where tablename = 'push_todo_log' and permissive = 'PERMISSIVE'), false);
 
 -- Registering a phone.
 select pg_temp.as_member('32');
