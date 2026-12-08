@@ -50,7 +50,7 @@ flowchart TB
   safeguarding -->|1| messages
 ```
 
-Two tables hold everything together, and their links are left out of the picture because they would bury it. `profiles` is the one row each person has: 163 links from 114 of the other 129 tables point at it. `teams` holds every squad and team: 25 links from 12 other areas point at it. The table below counts both for each area. An arrow in the picture is any other link from one area to another.
+Two tables hold everything together, and their links are left out of the picture because they would bury it. `profiles` is the one row each person has: 164 links from 115 of the other 129 tables point at it. `teams` holds every squad and team: 25 links from 12 other areas point at it. The table below counts both for each area. An arrow in the picture is any other link from one area to another.
 
 ## Areas
 
@@ -74,7 +74,7 @@ Two tables hold everything together, and their links are left out of the picture
 | The club | [Awards](awards.md) | 5 | 3 | 2 | Club awards, who may vote and be voted for, and the ballots. | [awards.md](../../specs/awards.md) |
 | The club | [Surveys](surveys.md) | 5 | 3 | 1 | A survey, who it went to and what they answered. Answers can be anonymous, so a response is not tied to its recipient row. | [surveys.md](../../specs/surveys.md) |
 | The club | [Integrity training and registers](registers.md) | 6 | 10 | 1 | Courses members must complete, the code of conduct, conflicts of interest and the club's policy register. | [integrity-and-registers.md](../../specs/integrity-and-registers.md) |
-| The club | [Club settings](club.md) | 1 | 0 | 0 | One row for the whole club. Because each club has its own database, no table carries a club id. | [club-settings.md](../../specs/club-settings.md) |
+| The club | [Club settings](club.md) | 1 | 1 | 0 | One row for the whole club. Because each club has its own database, no table carries a club id. | [club-settings.md](../../specs/club-settings.md) |
 | Game day | [Game day](gameday.md) | 5 | 4 | 1 | The one record of a game that Vantage writes and Vision, Studio and HQ read. Events are a numbered log; snapshots are worked-out stats at each break. | [game-day.md](../../specs/game-day.md) |
 
 ## Every table, A to Z

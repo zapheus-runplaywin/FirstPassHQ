@@ -37,7 +37,7 @@ insert into public.safeguarding_settings (id) values (true) on conflict (id) do 
 -- club sends adults' flags to the officer too. Adults' flags go to their
 -- physios by default since 20261201500000_wellbeing_flag_routes.sql, tested in
 -- wellbeing-flag-routes.sql.
-update public.club_settings set wellbeing_flags_adults = 'cso' where id;
+update public.club_settings set wellbeing_flags_adults = 'cso', wellbeing_flags_adult_roles = array['cso'] where id;
 -- Casey Coach is the Child Safety Officer, Emery Manager the Complaints Manager.
 delete from public.safeguarding_post_holders where post = 'child_safety_officer';
 insert into public.safeguarding_post_holders (post, profile_id) values ('child_safety_officer', pg_temp.id('11'));

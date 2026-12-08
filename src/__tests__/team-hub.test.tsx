@@ -630,3 +630,46 @@ describe('the chosen team’s rows', () => {
     expect(push).toHaveBeenLastCalledWith({ pathname: '/injuries/[id]', params: { id: 'inj-1' } });
   });
 });
+
+// Matt, 8 December 2026: the club can send adults' wellbeing flags to a team
+// head coach, team manager or a named committee member. They open them from
+// a card with their team or the club's work; the database decides whether
+// they get any (wellbeing_flag_alerts is null for anyone it sends none to).
+describe('wellbeing flags the club sends', () => {
+  it('a head coach the club sends flags to has a Wellbeing flags card that opens them', async () => {
+    await openTeam('coach', { wellbeing_flag_alerts: 2 });
+    expect(screen.getByText('Wellbeing flags')).toBeTruthy();
+    await fireEvent.press(screen.getByText('2 athletes flagged 3 times this week'));
+    expect(push).toHaveBeenCalledWith('/concerns/wellbeing');
+  });
+
+  it('a manager the club sends flags to has it too, quiet when nobody is flagged 3 times', async () => {
+    await openTeam('manager', { wellbeing_flag_alerts: 0 });
+    expect(screen.getByText('Low check-in scores the club sends you')).toBeTruthy();
+  });
+
+  it('a coach the club sends no flags has no card', async () => {
+    await openTeam('coach', { wellbeing_flag_alerts: null });
+    expect(screen.queryByText('Wellbeing flags')).toBeNull();
+  });
+
+  it('a physio keeps Wellbeing flags in Injuries, with no second card', async () => {
+    await openTeam('physio', { wellbeing_flag_alerts: 1 });
+    expect(screen.queryByText('Low check-in scores the club sends you')).toBeNull();
+    expect(screen.queryByText('1 athlete flagged 3 times this week')).toBeNull();
+  });
+
+  it('a named committee member has the card on the Club tab', async () => {
+    await openScreen('committee', { club: inTabs(ClubHubScreen) }, '/club', {}, {
+      rpcs: { wellbeing_flag_alerts: 1 },
+    });
+    expect(screen.getAllByText('Wellbeing flags').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('1 athlete flagged 3 times this week').length).toBeGreaterThan(0);
+  });
+
+  it('an athlete is never asked', async () => {
+    await openTeam('athlete', { wellbeing_flag_alerts: 2 });
+    expect(rpcNames()).not.toContain('wellbeing_flag_alerts');
+    expect(screen.queryByText('Wellbeing flags')).toBeNull();
+  });
+});

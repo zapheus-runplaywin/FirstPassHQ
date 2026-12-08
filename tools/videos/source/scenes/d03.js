@@ -28,12 +28,12 @@ const SCENES = [
     name: 'Club options',
     html: hdr('Club setup', 'Club options') + body(stack(
       point('S', 'Members join a squad first', 'off: members join a team straight away', '#2274A5', 0) +
-      point('♥', 'Wellbeing flags', 'whether adults’ flags go to physios, the Child Safety Officer or both', '#F472B6', 1) +
+      point('♥', 'Wellbeing flags', 'the roles that get adults’ flags: physios, coaches, officers, admins', '#F472B6', 1) +
       point('🕐', 'Time zone', 'decides “today” everywhere in the app', '#F1C40F', 2) +
       point('A', 'Admins can also be athletes', 'off unless the club decides otherwise', '#94A3B8', 3)), 380),
     captions: [
       '**Club options** shapes how the club runs. **Members join a squad first** is on unless you switch it off.',
-      '**Wellbeing flags** chooses who gets adult athletes’ low check-in scores. Under 18s’ always go to the Child Safety Officer.',
+      '**Wellbeing flags** picks the roles that get adult athletes’ low check-in scores, as many as you like. Under 18s’ always go to the Child Safety Officer.',
       '**Time zone** decides the club’s day everywhere: check-ins, due dates, expiring checks and the quiet hours for notifications.',
       '**Admins can also be athletes** stays off unless the club decides an admin who plays may read their teammates’ records.',
     ],

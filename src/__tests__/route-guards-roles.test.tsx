@@ -276,7 +276,9 @@ const WHO_OPENS: Record<string, PersonaName[]> = {
   'concerns/report': union(ADMINS, ['safeguardingOfficer']),
   // Wellbeing flags: also physios, whom the club may send flags to (Club
   // options); the database decides whose flags each one sees.
-  'concerns/wellbeing': union(ADMINS, ['safeguardingOfficer'], PHYSIOS),
+  // Physios, team head coaches and managers, and a committee member, when the
+  // club sends them flags (Matt, 8 December 2026); the database decides whose.
+  'concerns/wellbeing': union(ADMINS, ['safeguardingOfficer'], PHYSIOS, COACHES, MANAGERS, COMMITTEE),
   'concerns/load': union(ADMINS, ['safeguardingOfficer']),
   // Blocks in chat groups: admins and the two safeguarding officers follow them up.
   'concerns/blocks': union(ADMINS, ['safeguardingOfficer']),

@@ -456,45 +456,67 @@ function TodoRow({
 export function SafeguardingPanel({
   todos,
   counts,
+  opensRegister = true,
 }: {
   /** The safeguarding to-dos, most pressing first (splitSafeguarding). */
   todos: Todo[];
   /** The register's counts, for someone it is open to. */
   counts: ConcernCounts | null;
+  /**
+   * Whether the heading opens the concerns register. Not for someone with
+   * only wellbeing flags to look at (a physio, head coach, manager or
+   * committee member the club sends them to), who can't open it.
+   */
+  opensRegister?: boolean;
 }) {
   const theme = useTheme();
-  return (
-    <View style={styles.section} testID="safeguarding-panel">
-      <Card style={styles.list}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={
-            counts
-              ? `Safeguarding. ${concernLightsLabel(counts)}. Opens the concerns register`
-              : 'Safeguarding. Opens the concerns register'
-          }
-          onPress={() => router.push('/concerns')}
-          style={({ pressed }) => [
-            styles.panelHead,
-            pressed && { backgroundColor: theme.backgroundSelected },
-          ]}>
-          <View style={styles.panelTitle}>
-            <Icon name="shield" size={18} color={theme.text} />
-            <ThemedText type="smallBold" style={styles.grow}>
-              Safeguarding
-            </ThemedText>
+  const heading = (
+    <>
+      <View style={styles.panelTitle}>
+        <Icon name="shield" size={18} color={theme.text} />
+        <ThemedText type="smallBold" style={styles.grow}>
+          Safeguarding
+        </ThemedText>
+        {opensRegister ? (
+          <>
             <ThemedText type="small" themeColor="textSecondary">
               Concerns register
             </ThemedText>
             <Icon name="chevron-right" size={18} color={theme.textSecondary} />
+          </>
+        ) : null}
+      </View>
+      {counts ? <ConcernLights counts={counts} /> : null}
+      {todos.length === 0 ? (
+        <ThemedText type="small" themeColor="textSecondary" testID="safeguarding-quiet">
+          Nothing is waiting on you.
+        </ThemedText>
+      ) : null}
+    </>
+  );
+  return (
+    <View style={styles.section} testID="safeguarding-panel">
+      <Card style={styles.list}>
+        {opensRegister ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={
+              counts
+                ? `Safeguarding. ${concernLightsLabel(counts)}. Opens the concerns register`
+                : 'Safeguarding. Opens the concerns register'
+            }
+            onPress={() => router.push('/concerns')}
+            style={({ pressed }) => [
+              styles.panelHead,
+              pressed && { backgroundColor: theme.backgroundSelected },
+            ]}>
+            {heading}
+          </Pressable>
+        ) : (
+          <View style={styles.panelHead} accessibilityRole="header">
+            {heading}
           </View>
-          {counts ? <ConcernLights counts={counts} /> : null}
-          {todos.length === 0 ? (
-            <ThemedText type="small" themeColor="textSecondary" testID="safeguarding-quiet">
-              Nothing is waiting on you.
-            </ThemedText>
-          ) : null}
-        </Pressable>
+        )}
         {todos.map((todo) => (
           <TodoRow key={todo.key} todo={todo} divider />
         ))}

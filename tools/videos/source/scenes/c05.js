@@ -12,7 +12,7 @@ const SCENES = [
     captions: [
       'A score of 2 or less on any daily check-in question flags the athlete to their coaches.',
       'Every under 18’s flags also come to you, including athletes who weren’t selected and no coach sees.',
-      'Adults’ flags come to you only if the club chooses that in Club options. Otherwise they go to their physios.',
+      'Adults’ flags come to you if the club picks you in Club options, or if nobody else it picked can act for them.',
       'A parent never gets their own child’s flags. If you’re a child’s parent, their flags go to another Child Safety Officer, or to the Complaints Manager.',
     ],
   },
