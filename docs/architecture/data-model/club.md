@@ -10,6 +10,7 @@ One row for the whole club. Because each club has its own database, no table car
 erDiagram
   club_settings {
     bool id PK
+    uuid wellbeing_flags_committee_member FK
   }
 ```
 
@@ -23,9 +24,17 @@ How to read it: each box is a table, showing only its key and link columns (ever
 
 "Read rule" means a member's app can read rows straight from the table, limited by the table's row-level security rule, while every change goes through a database function. "Read and write rules" means the app may also change rows straight in the table, limited the same way. "Functions only" means nothing reads or writes it except database functions, which carry the access rules.
 
+## People, and what happens when an account is deleted
+
+Each column here points at a person. When that person's account is deleted, the database does one of these to the row. (A row can also go because the row it hangs off went.)
+
+| Table | Row is removed | Row stays, the link is emptied | Row stays, the id stays |
+| --- | --- | --- | --- |
+| `club_settings` |  | `wellbeing_flags_committee_member` |  |
+
 ## Columns
 
-<details><summary><code>club_settings</code>: 52 columns</summary>
+<details><summary><code>club_settings</code>: 54 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -81,5 +90,7 @@ How to read it: each box is a table, showing only its key and link columns (ever
 | `ai_connector_on` | bool | yes |  |
 | `ai_connector_changed_by_name` | text |  |  |
 | `ai_connector_changed_at` | timestamptz |  |  |
+| `wellbeing_flags_adult_roles` | text[] | yes |  |
+| `wellbeing_flags_committee_member` | uuid |  | `profiles` |
 
 </details>

@@ -14,21 +14,25 @@ import { formatDateString } from '@/lib/injuries';
 import { errorText, useSaveOnChange } from '@/lib/save-on-change';
 import { supabase } from '@/lib/supabase';
 import {
-  ADULT_FLAG_ROUTES,
+  ADULT_FLAG_ROLES,
   adultFlagsGoTo,
-  physiosGetFlags,
+  includeUnder18Adds,
   readFlagRoutes,
+  toggleFlagRole,
   under18FlagsGoTo,
-  type AdultFlagRoute,
+  type AdultFlagRole,
   type WellbeingFlagRoutes,
 } from '@/lib/wellbeing-flags';
+
+/** A committee member an admin can name to get adults' flags. */
+type CommitteeChoice = { id: string; full_name: string; can_act: boolean };
 
 /**
  * Administration > Club options: how the club is set up, apart from its look
  * and features. Whether members join a squad first, whether physios get
  * messages sent to the whole club, and the club's time zone, which decides
  * the club's "today" everywhere, and who gets wellbeing flags (Matt,
- * 2 December 2026). Each setting saves the moment it changes,
+ * 2 December 2026; any of seven roles for adults, 8 December 2026). Each setting saves the moment it changes,
  * like Club features (Matt, 1 December 2026).
  */
 export default function ClubOptionsScreen() {
@@ -53,6 +57,10 @@ export default function ClubOptionsScreen() {
   const [adminAthletes, setAdminAthletes] = useState<boolean | null>(null);
   /** Where wellbeing flags go. Null while loading. */
   const [flagRoutes, setFlagRoutes] = useState<WellbeingFlagRoutes | null>(null);
+  /** The committee members who can be named for adults' flags. */
+  const [committee, setCommittee] = useState<CommitteeChoice[]>([]);
+  /** "A committee member" chosen, waiting for the admin to name one. */
+  const [namingCommittee, setNamingCommittee] = useState(false);
   /** The squads setting the page opened with, to say what changing it does. */
   const [openedSquads, setOpenedSquads] = useState<boolean | null>(null);
 
@@ -62,6 +70,9 @@ export default function ClubOptionsScreen() {
       .then(({ data }) => setPhysioMessages(data === true));
     supabase.rpc('admins_can_be_athletes').then(({ data }) => setAdminAthletes(data === true));
     supabase.rpc('wellbeing_flag_routes').then(({ data }) => setFlagRoutes(readFlagRoutes(data)));
+    supabase
+      .rpc('wellbeing_flag_committee_choices')
+      .then(({ data }) => setCommittee(Array.isArray(data) ? (data as CommitteeChoice[]) : []));
   }, []);
   const ready = settings === 'loaded';
   if (ready && openedSquads === null) setOpenedSquads(club.squads);
@@ -116,13 +127,37 @@ export default function ClubOptionsScreen() {
     save(
       () =>
         errorText(
-          supabase.rpc('admin_set_wellbeing_flag_routes', {
-            p_adults: next.adults,
+          supabase.rpc('admin_set_wellbeing_flags', {
+            p_adult_roles: next.adultRoles,
+            p_committee_member: next.committeeMember,
             p_include_under_18: next.includeUnder18,
           }),
         ),
       () => setFlagRoutes(before),
     );
+  }
+
+  /**
+   * A role switched on or off. "A committee member" saves once the admin
+   * names one; the last role chosen stays on.
+   */
+  function toggleFlagRoleOn(role: AdultFlagRole) {
+    if (!flagRoutes) return;
+    if (role === 'committee_member' && !flagRoutes.adultRoles.includes(role)) {
+      setNamingCommittee(!namingCommittee);
+      return;
+    }
+    const next = toggleFlagRole(flagRoutes, role);
+    if (next) changeFlagRoutes(next);
+  }
+
+  function nameCommitteeMember(id: string) {
+    if (!flagRoutes) return;
+    setNamingCommittee(false);
+    const withRole = flagRoutes.adultRoles.includes('committee_member')
+      ? flagRoutes
+      : toggleFlagRole(flagRoutes, 'committee_member');
+    if (withRole) changeFlagRoutes({ ...withRole, committeeMember: id });
   }
 
   function changeZone(zone: string) {
@@ -196,17 +231,41 @@ export default function ClubOptionsScreen() {
               who else gets flags, the day and lowest score only, and a to-do for anyone flagged on
               3 days in 7.
             </ThemedText>
-            <ChipGroup<AdultFlagRoute>
+            <ChipGroup<AdultFlagRole>
               label="Adults’ flags go to"
-              options={ADULT_FLAG_ROUTES}
-              selected={flagRoutes ? [flagRoutes.adults] : []}
-              onToggle={(adults) => {
-                if (flagRoutes && adults !== flagRoutes.adults) changeFlagRoutes({ ...flagRoutes, adults });
-              }}
+              options={ADULT_FLAG_ROLES}
+              selected={
+                flagRoutes
+                  ? namingCommittee
+                    ? [...flagRoutes.adultRoles, 'committee_member']
+                    : flagRoutes.adultRoles
+                  : []
+              }
+              onToggle={toggleFlagRoleOn}
             />
+            {flagRoutes && (namingCommittee || flagRoutes.adultRoles.includes('committee_member')) ? (
+              committee.length > 0 ? (
+                <ChipGroup<string>
+                  label="Which committee member"
+                  options={committee.map((c) => ({
+                    value: c.id,
+                    label: c.can_act ? c.full_name : `${c.full_name} (no check)`,
+                  }))}
+                  selected={flagRoutes.committeeMember ? [flagRoutes.committeeMember] : []}
+                  onToggle={nameCommitteeMember}
+                />
+              ) : (
+                <ThemedText type="small" themeColor="textSecondary">
+                  The club has no committee members to name yet.
+                </ThemedText>
+              )
+            ) : null}
             {flagRoutes ? (
               <ThemedText type="small" themeColor="textSecondary">
-                {adultFlagsGoTo(flagRoutes)}
+                {adultFlagsGoTo(
+                  flagRoutes,
+                  committee.find((c) => c.id === flagRoutes.committeeMember)?.full_name,
+                )}
               </ThemedText>
             ) : null}
           </Card>
@@ -215,16 +274,16 @@ export default function ClubOptionsScreen() {
               <ThemedText type="smallBold">Include under 18s</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 Under 18s’ flags always go to the Child Safety Officer.{' '}
-                {flagRoutes && !physiosGetFlags(flagRoutes)
-                  ? 'Adults’ flags go to the Child Safety Officer too, so there’s nobody to add.'
-                  : 'Tick to send them to whoever gets adults’ flags as well, so both get them.'}{' '}
+                {flagRoutes && !includeUnder18Adds(flagRoutes)
+                  ? 'Nobody chosen for adults can get them as well.'
+                  : 'Tick to send them to the roles chosen for adults as well, never a team manager or committee member.'}{' '}
                 {flagRoutes ? `Now: ${under18FlagsGoTo(flagRoutes)}` : ''}
               </ThemedText>
             </View>
             <SettingSwitch
               label="Include under 18s"
               value={flagRoutes?.includeUnder18 ?? false}
-              disabled={flagRoutes === null || !physiosGetFlags(flagRoutes)}
+              disabled={flagRoutes === null || !includeUnder18Adds(flagRoutes)}
               onValueChange={(includeUnder18) =>
                 flagRoutes && changeFlagRoutes({ ...flagRoutes, includeUnder18 })
               }

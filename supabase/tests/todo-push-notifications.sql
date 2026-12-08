@@ -121,7 +121,7 @@ select pg_temp.ok('by default the adult''s physio is told about the flagged athl
     and m.href = '/concerns/wellbeing'), true);
 select pg_temp.ok('and the Child Safety Officer isn''t', pg_temp.has('11', 'wellbeing-flags:'), false);
 -- The club sends adults' flags to the Child Safety Officer for the checks below.
-update public.club_settings set wellbeing_flags_adults = 'cso' where id;
+update public.club_settings set wellbeing_flags_adults = 'cso', wellbeing_flags_adult_roles = array['cso'] where id;
 select pg_temp.ok('then the physio isn''t told', pg_temp.has('14', 'wellbeing-flags:'), false);
 select pg_temp.ok('the Child Safety Officer is told about the flagged athlete', exists (
   select 1 from public.member_todos(pg_temp.id('11')) m

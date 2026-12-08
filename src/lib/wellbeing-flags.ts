@@ -85,54 +85,164 @@ export function useWellbeingFlagAlerts(enabled: boolean) {
   };
 }
 
-/** Who gets adults' wellbeing flags (Administration > Club options). */
-export type AdultFlagRoute = 'physios' | 'cso' | 'cso_and_physios';
+/**
+ * The roles adults' wellbeing flags can go to (Administration > Club
+ * options), any number of them (Matt, 8 December 2026).
+ */
+export type AdultFlagRole =
+  | 'physios'
+  | 'cso'
+  | 'head_coach'
+  | 'manager'
+  | 'complaints_manager'
+  | 'committee_member'
+  | 'admins';
 
 /**
  * Where the club sends wellbeing flags. Under 18s' flags always go to the
- * Child Safety Officer; `includeUnder18` also sends them to whoever gets
- * adults' flags (Matt, 2 December 2026).
+ * Child Safety Officer; `includeUnder18` also sends them to the roles chosen
+ * for adults, except the team manager and the named committee member.
  */
-export type WellbeingFlagRoutes = { adults: AdultFlagRoute; includeUnder18: boolean };
+export type WellbeingFlagRoutes = {
+  adultRoles: AdultFlagRole[];
+  /** The committee member named, when that role is chosen. */
+  committeeMember: string | null;
+  includeUnder18: boolean;
+};
 
 /** The club's choice before an admin changes it. */
-export const DEFAULT_FLAG_ROUTES: WellbeingFlagRoutes = { adults: 'physios', includeUnder18: false };
+export const DEFAULT_FLAG_ROUTES: WellbeingFlagRoutes = {
+  adultRoles: ['physios'],
+  committeeMember: null,
+  includeUnder18: false,
+};
 
-export const ADULT_FLAG_ROUTES: { value: AdultFlagRoute; label: string }[] = [
+/** The roles, in the order the screen lists them (and the database keeps them). */
+export const ADULT_FLAG_ROLES: { value: AdultFlagRole; label: string }[] = [
   { value: 'physios', label: 'Their physios' },
   { value: 'cso', label: 'Child Safety Officer' },
-  { value: 'cso_and_physios', label: 'Both' },
+  { value: 'head_coach', label: 'Team head coach' },
+  { value: 'manager', label: 'Team manager' },
+  { value: 'complaints_manager', label: 'Complaints Manager' },
+  { value: 'committee_member', label: 'A committee member' },
+  { value: 'admins', label: 'Admins' },
 ];
+
+/** Roles that never get a child's flags, even with Include under 18s ticked. */
+export const NEVER_UNDER_18: AdultFlagRole[] = ['manager', 'committee_member'];
+
+const isRole = (value: unknown): value is AdultFlagRole =>
+  ADULT_FLAG_ROLES.some((r) => r.value === value);
+
+/** The old three choices, as apps before 8 December 2026 saved them. */
+const OLD_CHOICES: Record<string, AdultFlagRole[]> = {
+  physios: ['physios'],
+  cso: ['cso'],
+  cso_and_physios: ['physios', 'cso'],
+};
+
+/** In the screen's order, once each. */
+function inOrder(roles: AdultFlagRole[]): AdultFlagRole[] {
+  return ADULT_FLAG_ROLES.map((r) => r.value).filter((r) => roles.includes(r));
+}
 
 /** The routes as wellbeing_flag_routes() returns them, or the defaults. */
 export function readFlagRoutes(data: unknown): WellbeingFlagRoutes {
-  const row = (data ?? {}) as { adults?: unknown; include_under_18?: unknown };
-  const adults = ADULT_FLAG_ROUTES.some((r) => r.value === row.adults)
-    ? (row.adults as AdultFlagRoute)
-    : DEFAULT_FLAG_ROUTES.adults;
-  return { adults, includeUnder18: row.include_under_18 === true };
+  const row = (data ?? {}) as {
+    adult_roles?: unknown;
+    adults?: unknown;
+    committee_member?: unknown;
+    include_under_18?: unknown;
+  };
+  const listed = Array.isArray(row.adult_roles) ? row.adult_roles.filter(isRole) : [];
+  const adultRoles =
+    listed.length > 0
+      ? inOrder(listed)
+      : typeof row.adults === 'string' && OLD_CHOICES[row.adults]
+        ? OLD_CHOICES[row.adults]
+        : DEFAULT_FLAG_ROUTES.adultRoles;
+  return {
+    adultRoles,
+    committeeMember:
+      adultRoles.includes('committee_member') && typeof row.committee_member === 'string'
+        ? row.committee_member
+        : null,
+    includeUnder18: row.include_under_18 === true,
+  };
+}
+
+/**
+ * The routes with one role switched on or off. The last role chosen can't be
+ * switched off (null): someone always gets adults' flags. Switching the
+ * committee member off forgets who was named.
+ */
+export function toggleFlagRole(
+  routes: WellbeingFlagRoutes,
+  role: AdultFlagRole,
+): WellbeingFlagRoutes | null {
+  const on = routes.adultRoles.includes(role);
+  if (on && routes.adultRoles.length === 1) return null;
+  const adultRoles = on
+    ? routes.adultRoles.filter((r) => r !== role)
+    : inOrder([...routes.adultRoles, role]);
+  return {
+    ...routes,
+    adultRoles,
+    committeeMember: adultRoles.includes('committee_member') ? routes.committeeMember : null,
+  };
+}
+
+/** The roles chosen for adults that a child's flags also go to when ticked. */
+export function under18Roles(routes: WellbeingFlagRoutes): AdultFlagRole[] {
+  return routes.adultRoles.filter((r) => r !== 'cso' && !NEVER_UNDER_18.includes(r));
+}
+
+/** Whether ticking Include under 18s would send a child's flags to anyone more. */
+export function includeUnder18Adds(routes: WellbeingFlagRoutes) {
+  return under18Roles(routes).length > 0;
 }
 
 /** Whether physios get anyone's flags under these routes. */
 export function physiosGetFlags(routes: WellbeingFlagRoutes) {
-  return routes.adults !== 'cso';
+  return routes.adultRoles.includes('physios');
 }
 
-/** Who gets adults' flags, in words. */
-export function adultFlagsGoTo(routes: WellbeingFlagRoutes) {
-  switch (routes.adults) {
-    case 'physios':
-      return 'Their physios: the physios in their squads and teams, and the Head Physio. If no physio looks after them, the Child Safety Officer.';
-    case 'cso':
-      return 'The Child Safety Officer.';
-    case 'cso_and_physios':
-      return 'The Child Safety Officer and their physios: the physios in their squads and teams, and the Head Physio.';
-  }
+/** One role in words, as the sentences below use it. */
+const ROLE_WORDS: Record<AdultFlagRole, string> = {
+  physios: 'their physios',
+  cso: 'the Child Safety Officer',
+  head_coach: 'their team’s head coach',
+  manager: 'their team’s manager',
+  complaints_manager: 'the Complaints Manager',
+  committee_member: 'a committee member',
+  admins: 'admins with a check',
+};
+
+/** A list in words: "a, b and c". */
+function listWords(words: string[]) {
+  return words.length <= 1
+    ? (words[0] ?? '')
+    : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`;
+}
+
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** Who gets adults' flags, in words, naming the committee member if known. */
+export function adultFlagsGoTo(routes: WellbeingFlagRoutes, committeeName?: string | null) {
+  const words = routes.adultRoles.map((r) =>
+    r === 'committee_member' ? (committeeName ?? 'a committee member') : ROLE_WORDS[r],
+  );
+  const fallback = routes.adultRoles.includes('cso')
+    ? ''
+    : ' If none of them can act for an athlete, the Child Safety Officer.';
+  const physios = routes.adultRoles.includes('physios')
+    ? ' Their physios are the physios in their squads and teams, and the Head Physio.'
+    : '';
+  return `${capital(listWords(words))}.${physios}${fallback}`;
 }
 
 /** Who gets under 18s' flags, in words. */
 export function under18FlagsGoTo(routes: WellbeingFlagRoutes) {
-  return routes.includeUnder18 && physiosGetFlags(routes)
-    ? 'The Child Safety Officer and their physios.'
-    : 'The Child Safety Officer.';
+  const extra = routes.includeUnder18 ? under18Roles(routes).map((r) => ROLE_WORDS[r]) : [];
+  return `${capital(listWords([ROLE_WORDS.cso, ...extra]))}.`;
 }

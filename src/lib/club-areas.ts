@@ -42,6 +42,7 @@ export const AREA_ENTRIES: Record<ClubAreaName, string[]> = {
   ],
   safety: [
     'concerns',
+    'wellbeingFlags',
     '/admin/safeguarding',
     '/admin/conduct',
     '/admin/screening-notice',
@@ -82,6 +83,11 @@ export const CLUB_CARDS: Partial<
 > = {
   concerns: { title: 'Concerns', short: 'concerns', keywords: ['register', 'safeguarding'] },
   checkIns: { title: 'Check-ins', short: 'check-ins', keywords: ['wellbeing', 'feeling'] },
+  wellbeingFlags: {
+    title: 'Wellbeing flags',
+    short: 'wellbeing flags',
+    keywords: ['check-ins', 'low scores'],
+  },
   attendance: { title: 'Attendance', short: 'attendance', keywords: ['sessions', 'absences'] },
   injuries: { title: 'Injuries', short: 'injuries', keywords: ['clearances', 'medical'] },
   sessionPlans: { title: 'Session plans', short: 'session plans', keywords: ['training'] },

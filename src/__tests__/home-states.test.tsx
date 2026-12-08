@@ -1121,9 +1121,26 @@ describe('athletes flagged 3 times in a week', () => {
     expect(screen.queryByText(/flagged 3 times this week/)).toBeNull();
   });
 
-  it('never asks for members who don’t handle concerns', async () => {
+  it.each(['athlete', 'guardian', 'statistician', 'guest'] as const)(
+    'never asks for a %s, whom the club can’t send flags to',
+    async (who) => {
+      await openHome(who, {}, { rpcs: { wellbeing_flag_alerts: 2 } });
+      expect(rpcNames()).not.toContain('wellbeing_flag_alerts');
+      expect(screen.queryByText(/flagged 3 times this week/)).toBeNull();
+    },
+  );
+
+  it('puts them on a team head coach’s to-do list when the club sends flags to head coaches (Matt, 8 December 2026)', async () => {
     await openHome('coach', {}, { rpcs: { wellbeing_flag_alerts: 2 } });
-    expect(rpcNames()).not.toContain('wellbeing_flag_alerts');
+    expect(rpcNames()).toContain('wellbeing_flag_alerts');
+    await fireEvent.press(screen.getByText('Look at 2 athletes flagged 3 times this week'));
+    expect(push).toHaveBeenCalledWith('/concerns/wellbeing');
+    // Only the Child Safety Officer gets training load patterns.
+    expect(rpcNames()).not.toContain('load_pattern_alerts');
+  });
+
+  it('a coach the club sends no flags gets no to-do', async () => {
+    await openHome('coach', {}, { rpcs: { wellbeing_flag_alerts: null } });
     expect(screen.queryByText(/flagged 3 times this week/)).toBeNull();
   });
 

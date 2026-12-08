@@ -74,7 +74,15 @@ export function handle({ method, path }) {
   if (table === 'team_members') return [{ team_role: 'coach', coach_title: 'head_coach', selection: null, team: squad }];
   if (table === 'teams') return pilot ? pilotGroups : [squad];
   if (table === 'rpc/physios_get_club_messages') return thunder;
-  if (table === 'rpc/wellbeing_flag_routes') return { adults: 'physios', include_under_18: wellbeing };
+  // Since 8 December 2026 an admin picks any number of roles for adults' flags.
+  if (table === 'rpc/wellbeing_flag_routes') {
+    return wellbeing
+      ? { adult_roles: ['physios', 'head_coach'], committee_member: null, include_under_18: true, adults: 'physios' }
+      : { adult_roles: ['physios'], committee_member: null, include_under_18: false, adults: 'physios' };
+  }
+  if (table === 'rpc/wellbeing_flag_committee_choices') {
+    return [{ id: uuid(40), full_name: 'Kim Committee', can_act: true }];
+  }
   if (pilot && table === 'rpc/admin_pilot_settings') {
     return [{ pilot_features: ['attendance', 'injuries'], pilot_team_ids: [uuid(102)] }];
   }

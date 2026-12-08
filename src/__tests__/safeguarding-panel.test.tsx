@@ -206,3 +206,24 @@ describe('where it goes', () => {
     expect(push).toHaveBeenLastCalledWith('/concerns');
   });
 });
+
+// Matt, 8 December 2026: a team head coach, manager or committee member the
+// club sends wellbeing flags to gets the 3-in-7 to-do in the panel, but can't
+// open the concerns register, so the heading doesn't offer it.
+describe('for someone with only wellbeing flags', () => {
+  it('a head coach has the to-do, and the heading doesn’t open the register', async () => {
+    await openToday('coach', { wellbeing_flag_alerts: 2, concern_counts: COUNTS });
+    expect(panel().getByText('Look at 2 athletes flagged 3 times this week')).toBeTruthy();
+    expect(screen.queryByLabelText(/Opens the concerns register/)).toBeNull();
+    expect(panel().queryByText('Concerns register')).toBeNull();
+    expect(screen.queryByTestId('concern-lights')).toBeNull();
+    expect(rpcNames()).not.toContain('concern_counts');
+    await fireEvent.press(panel().getByText('Look at 2 athletes flagged 3 times this week'));
+    expect(push).toHaveBeenLastCalledWith('/concerns/wellbeing');
+  });
+
+  it('with nobody flagged 3 times, a head coach has no panel', async () => {
+    await openToday('coach', { wellbeing_flag_alerts: 0 });
+    expect(screen.queryByTestId('safeguarding-panel')).toBeNull();
+  });
+});

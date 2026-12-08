@@ -2,7 +2,13 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { supabase } from '@/lib/supabase';
 import {
-  ADULT_FLAG_ROUTES,
+  ADULT_FLAG_ROLES,
+  NEVER_UNDER_18,
+  includeUnder18Adds,
+  toggleFlagRole,
+  under18Roles,
+  type AdultFlagRole,
+  type WellbeingFlagRoutes,
   adultFlagsGoTo,
   DEFAULT_FLAG_ROUTES,
   groupWellbeingFlags,
@@ -147,45 +153,109 @@ describe('useWellbeingFlagAlerts', () => {
   });
 });
 
-describe('where the club sends wellbeing flags', () => {
-  it('reads the database answer', () => {
-    expect(readFlagRoutes({ adults: 'cso_and_physios', include_under_18: true })).toEqual({
-      adults: 'cso_and_physios',
-      includeUnder18: true,
-    });
-    expect(readFlagRoutes({ adults: 'cso', include_under_18: false })).toEqual({
-      adults: 'cso',
-      includeUnder18: false,
-    });
+describe('where the club sends wellbeing flags (Matt, 8 December 2026)', () => {
+  const routes = (
+    adultRoles: AdultFlagRole[],
+    includeUnder18 = false,
+    committeeMember: string | null = null,
+  ): WellbeingFlagRoutes => ({ adultRoles, includeUnder18, committeeMember });
+
+  it('reads the database answer, roles in the screen’s order', () => {
+    expect(
+      readFlagRoutes({
+        adult_roles: ['admins', 'cso', 'committee_member'],
+        committee_member: 'u-74',
+        include_under_18: true,
+        adults: 'cso',
+      }),
+    ).toEqual(routes(['cso', 'committee_member', 'admins'], true, 'u-74'));
+  });
+
+  it('reads an older database answer with the three choices', () => {
+    expect(readFlagRoutes({ adults: 'cso_and_physios', include_under_18: true })).toEqual(
+      routes(['physios', 'cso'], true),
+    );
+    expect(readFlagRoutes({ adults: 'cso', include_under_18: false })).toEqual(routes(['cso']));
   });
 
   it('falls back to the defaults: adults to their physios, under 18s not included', () => {
-    expect(DEFAULT_FLAG_ROUTES).toEqual({ adults: 'physios', includeUnder18: false });
+    expect(DEFAULT_FLAG_ROUTES).toEqual(routes(['physios']));
     expect(readFlagRoutes(null)).toEqual(DEFAULT_FLAG_ROUTES);
     expect(readFlagRoutes({ adults: 'coaches', include_under_18: 'yes' })).toEqual(DEFAULT_FLAG_ROUTES);
+    expect(readFlagRoutes({ adult_roles: ['teammates'] })).toEqual(DEFAULT_FLAG_ROUTES);
   });
 
-  it('offers the three choices for adults', () => {
-    expect(ADULT_FLAG_ROUTES.map((r) => r.value)).toEqual(['physios', 'cso', 'cso_and_physios']);
+  it('forgets a committee member when that role isn’t chosen', () => {
+    expect(readFlagRoutes({ adult_roles: ['cso'], committee_member: 'u-74' }).committeeMember).toBeNull();
   });
 
-  it('physios get flags unless everything goes to the Child Safety Officer', () => {
-    expect(physiosGetFlags({ adults: 'physios', includeUnder18: false })).toBe(true);
-    expect(physiosGetFlags({ adults: 'cso_and_physios', includeUnder18: false })).toBe(true);
-    expect(physiosGetFlags({ adults: 'cso', includeUnder18: true })).toBe(false);
+  it('offers the seven roles Matt listed, with physios and the officer first', () => {
+    expect(ADULT_FLAG_ROLES.map((r) => r.value)).toEqual([
+      'physios',
+      'cso',
+      'head_coach',
+      'manager',
+      'complaints_manager',
+      'committee_member',
+      'admins',
+    ]);
   });
 
-  it('says who gets adults’ flags, with the officer when no physio looks after them', () => {
-    expect(adultFlagsGoTo({ adults: 'physios', includeUnder18: false })).toMatch(/^Their physios.*Head Physio.*If no physio looks after them, the Child Safety Officer\.$/);
-    expect(adultFlagsGoTo({ adults: 'cso', includeUnder18: false })).toBe('The Child Safety Officer.');
-    expect(adultFlagsGoTo({ adults: 'cso_and_physios', includeUnder18: false })).toMatch(/^The Child Safety Officer and their physios/);
+  it('switches roles on and off, keeping at least one', () => {
+    expect(toggleFlagRole(routes(['physios']), 'admins')).toEqual(routes(['physios', 'admins']));
+    expect(toggleFlagRole(routes(['admins']), 'head_coach')).toEqual(routes(['head_coach', 'admins']));
+    expect(toggleFlagRole(routes(['physios', 'cso']), 'physios')).toEqual(routes(['cso']));
+    expect(toggleFlagRole(routes(['cso']), 'cso')).toBeNull();
   });
 
-  it('always sends under 18s’ flags to the officer, and to physios too only when ticked', () => {
-    expect(under18FlagsGoTo({ adults: 'physios', includeUnder18: false })).toBe('The Child Safety Officer.');
-    expect(under18FlagsGoTo({ adults: 'physios', includeUnder18: true })).toBe('The Child Safety Officer and their physios.');
-    expect(under18FlagsGoTo({ adults: 'cso_and_physios', includeUnder18: true })).toBe('The Child Safety Officer and their physios.');
+  it('switching the committee member off forgets who was named', () => {
+    expect(toggleFlagRole(routes(['cso', 'committee_member'], false, 'u-74'), 'committee_member')).toEqual(
+      routes(['cso']),
+    );
+    expect(toggleFlagRole(routes(['cso', 'committee_member'], false, 'u-74'), 'admins')).toEqual(
+      routes(['cso', 'committee_member', 'admins'], false, 'u-74'),
+    );
+  });
+
+  it('physios get flags only when chosen', () => {
+    expect(physiosGetFlags(routes(['physios']))).toBe(true);
+    expect(physiosGetFlags(routes(['cso', 'physios']))).toBe(true);
+    expect(physiosGetFlags(routes(['cso', 'head_coach']))).toBe(false);
+  });
+
+  it('says who gets adults’ flags, with the officer when nobody chosen can act', () => {
+    expect(adultFlagsGoTo(routes(['physios']))).toBe(
+      'Their physios. Their physios are the physios in their squads and teams, and the Head Physio. If none of them can act for an athlete, the Child Safety Officer.',
+    );
+    expect(adultFlagsGoTo(routes(['cso']))).toBe('The Child Safety Officer.');
+    expect(adultFlagsGoTo(routes(['cso', 'head_coach', 'manager']))).toBe(
+      'The Child Safety Officer, their team’s head coach and their team’s manager.',
+    );
+    expect(adultFlagsGoTo(routes(['complaints_manager', 'committee_member', 'admins']), 'Uma Committee')).toBe(
+      'The Complaints Manager, Uma Committee and admins with a check. If none of them can act for an athlete, the Child Safety Officer.',
+    );
+    expect(adultFlagsGoTo(routes(['committee_member']))).toMatch(/^A committee member\./);
+  });
+
+  it('never sends a child’s flags to the team manager or the named committee member', () => {
+    expect(NEVER_UNDER_18).toEqual(['manager', 'committee_member']);
+    expect(under18Roles(routes(['physios', 'cso', 'head_coach', 'manager', 'complaints_manager', 'committee_member', 'admins']))).toEqual([
+      'physios',
+      'head_coach',
+      'complaints_manager',
+      'admins',
+    ]);
+    expect(includeUnder18Adds(routes(['cso', 'manager', 'committee_member']))).toBe(false);
+    expect(includeUnder18Adds(routes(['manager', 'head_coach']))).toBe(true);
+  });
+
+  it('always sends under 18s’ flags to the officer, and to the chosen roles only when ticked', () => {
+    expect(under18FlagsGoTo(routes(['physios']))).toBe('The Child Safety Officer.');
+    expect(under18FlagsGoTo(routes(['physios'], true))).toBe('The Child Safety Officer and their physios.');
+    expect(under18FlagsGoTo(routes(['physios', 'head_coach', 'manager'], true))).toBe(
+      'The Child Safety Officer, their physios and their team’s head coach.',
+    );
     // With adults' flags to the officer, ticking adds nobody.
-    expect(under18FlagsGoTo({ adults: 'cso', includeUnder18: true })).toBe('The Child Safety Officer.');
+    expect(under18FlagsGoTo(routes(['cso'], true))).toBe('The Child Safety Officer.');
   });
 });
