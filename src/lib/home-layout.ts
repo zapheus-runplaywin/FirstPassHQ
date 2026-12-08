@@ -100,6 +100,7 @@ export const HOME_CARDS = [
   'wwccChecks',
   'dailyCheckIn',
   'checkIns',
+  'wellbeingFlags',
   'attendance',
   'myAttendance',
   'injuries',
@@ -156,6 +157,9 @@ const WANTED: Record<HomeCard, (f: PlacementFacts) => Wanted> = {
   awards: () => ['me'],
   // Other people's check-ins and attendance: the people who coach them, and the club.
   checkIns: (f) => [f.staff && 'team', f.clubOfficer && 'club'],
+  // Wellbeing flags the club sends a head coach, manager or committee member:
+  // with their team, or with the club's work. (The 3-in-7 to-do is on Today.)
+  wellbeingFlags: (f) => first(f.staff && 'team', f.clubOfficer && 'club'),
   attendance: (f) => [f.staff && 'team', f.clubOfficer && 'club'],
   // Injuries: your own, your child's, your athletes', the club's clearances.
   injuries: (f) => [

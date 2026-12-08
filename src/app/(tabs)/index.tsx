@@ -178,7 +178,11 @@ function Today() {
           <HomeCardView key={card} card={card} />
         ))}
       {showPanel ? (
-        <SafeguardingPanel todos={safeguarding} counts={registerOpen ? home.concernCounts : null} />
+        <SafeguardingPanel
+          todos={safeguarding}
+          counts={registerOpen ? home.concernCounts : null}
+          opensRegister={registerOpen}
+        />
       ) : null}
 
       {sideBySide ? (

@@ -2988,7 +2988,7 @@ parts:
       Physios get club messages, off by default, sends messages for everyone in the club to physios too. Physios always get messages sent to the Physio role.
   
   
-      Wellbeing flags, shown while Daily check-ins are on, says who gets athletes'' wellbeing flags besides their coaches. Adults'' flags go to Their physios (the starting choice), the Child Safety Officer, or Both. Under 18s'' flags always go to the Child Safety Officer; tick Include under 18s to send them to whoever gets adults'' flags as well (see Wellbeing flags).
+      Wellbeing flags, shown while Daily check-ins are on, says who gets athletes'' wellbeing flags besides their coaches. For adults'' flags, admins pick any number of roles: Their physios (the starting choice), Child Safety Officer, Team head coach, Team manager, Complaints Manager, A committee member they name, and Admins. Under 18s'' flags always go to the Child Safety Officer; turn on Under 18s: also include physios to send them to their physios as well, and no other role (see Wellbeing flags).
   
   
       Admins can also be athletes is off unless the club turns it on, and then nobody can be both an admin and an athlete. On, another admin can give an admin the Athlete role, or an adult athlete the Admin role; an athlete under 18 still can''t be an admin. An admin who plays can read every member''s records, their teammates'' included, so it''s one for the club to decide.
@@ -3010,7 +3010,7 @@ parts:
       text: The club's city, and today's date there.
     - img: club-settings-wellbeing-flags.png
       title: Wellbeing flags
-      text: Adults' flags going to their physios, with Include under 18s ticked.
+      text: "Adults' flags going to their physios and the team head coach, with Under 18s: also include physios on."
     - img: club-settings-admin-athletes.png
       title: Admins can also be athletes
       text: Off, with what it allows.
@@ -3280,6 +3280,8 @@ parts:
     title: Wellbeing flags
     summary: Someone besides their coaches sees every athlete's low check-ins, so no athlete drops out of sight after selections.
     who:
+    - Coaches
+    - Managers
     - Committee
     - Physios
     - Admins
@@ -3287,13 +3289,13 @@ parts:
     body: |
       A low check-in flags an athlete to their coaches, but athletes who aren't selected drop out of every coach's check-ins. So someone else sees every athlete's flags too, selected or not, and admins choose who in Club options.
 
-      An under 18's flags always go to the Child Safety Officer. An adult's go to their physios (the starting choice), the Child Safety Officer, or both; with Include under 18s ticked, under 18s' flags go to whoever gets adults' flags as well. Their physios are the physios in the athlete's squads and teams, and the Head Physio. When flags should go to physios but no physio who can act looks after the athlete, they go to the Child Safety Officer, so nobody's flags go unseen.
+      An under 18's flags always go to the Child Safety Officer. For adults, admins pick any number of roles: their physios (the starting choice), the Child Safety Officer, the team head coach, the team manager, the Complaints Manager, a committee member they name, and admins. With Under 18s: also include physios turned on, under 18s' flags go to their physios as well; no other role ever gets a child's flags. Their physios are the physios in the athlete's squads and teams, and the Head Physio; the head coach and manager are those of the athlete's current team. Everyone picked needs a current check; when nobody picked can act for an athlete, the flags go to the Child Safety Officer, so nobody's flags go unseen.
 
-      A parent never gets their own child's flags, whatever post they hold. If every Child Safety Officer is the athlete's parent or guardian, the flags go to the Complaints Manager, and if they're a parent too, or nobody holds that post, to the admins with a current check who aren't the athlete's parent.
+      A parent never gets their own child's flags, whatever post or role they hold, and nobody gets their own. If every Child Safety Officer is the athlete's parent or guardian, the flags go to the Complaints Manager, and if they're a parent too, or nobody holds that post, to the admins with a current check who aren't the athlete's parent.
 
-      The Child Safety Officer opens Concerns > Wellbeing flags, and a physio opens Wellbeing flags at the top of Injuries. It lists the last 14 days, one card per athlete, with the day and lowest score of each flagged check-in, never the answers or note. Anyone flagged on 3 days in the last 7 is listed first, and Today says Look at N athletes flagged 3 times this week (in the Safeguarding panel for the officer) until the run of low scores stops. If they're worried, they talk to the athlete or their parent, or raise a concern from the same page.
+      The Child Safety Officer, Complaints Manager and admins open Concerns > Wellbeing flags, a physio opens Wellbeing flags at the top of Injuries, and a team head coach, manager or committee member opens the Wellbeing flags card on their Team or Club tab. It lists the last 14 days, one card per athlete, with the day and lowest score of each flagged check-in, never the answers or note. Anyone flagged on 3 days in the last 7 is listed first, and Today says Look at N athletes flagged 3 times this week (in the Safeguarding panel for the officer) until the run of low scores stops. If they're worried, they talk to the athlete or their parent, or raise a concern from the same page.
     points:
-    - 'Nobody else sees them: not other physios, and not the Complaints Manager or admins unless one is standing in for a parent, is the Child Safety Officer or is acting in the post.'
+    - 'Nobody else sees them: not other physios or coaches, and not the Complaints Manager, the committee or admins unless the club picks them, one is standing in for a parent, or is acting as Child Safety Officer.'
     - An under 18 shows only once a parent consents for check-ins, and each look is recorded in that child's record views.
     cards:
     - img: wellbeing-flags.png

@@ -35,7 +35,12 @@ $$ insert into public.check_ins (athlete_id, day, sleep, soreness, stress, mood,
    values (pg_temp.id(n), public.club_today() - back, 4, low, 4, 5, 'Private note')
    on conflict (athlete_id, day) do update set soreness = excluded.soreness $$;
 create or replace function pg_temp.routes(a text, u boolean) returns void language sql as
-$$ update public.club_settings set wellbeing_flags_adults = a, wellbeing_flags_include_under_18 = u where id $$;
+$$ update public.club_settings set wellbeing_flags_adults = a,
+     wellbeing_flags_adult_roles = case a when 'cso' then array['cso'] when 'cso_and_physios' then array['physios', 'cso'] else array['physios'] end,
+     wellbeing_flags_include_under_18 = u where id $$;
+-- The old three choices and the tick, as wellbeing_flag_routes() still gives them.
+create or replace function pg_temp.old_routes() returns jsonb language sql as
+$$ select jsonb_build_object('adults', r -> 'adults', 'include_under_18', r -> 'include_under_18') from (select public.wellbeing_flag_routes() r) x $$;
 
 insert into public.club_settings (id) values (true) on conflict (id) do nothing;
 insert into public.safeguarding_settings (id) values (true) on conflict (id) do nothing;
@@ -98,7 +103,7 @@ select pg_temp.ok('the flags still never return answers or notes',
 -- The defaults: under 18s to the Child Safety Officer, adults to their physios
 -- ---------------------------------------------------------------------------
 select pg_temp.ok('by default under 18s go to the Child Safety Officer and adults to their physios',
-  public.wellbeing_flag_routes() = '{"adults": "physios", "include_under_18": false}'::jsonb, true);
+  pg_temp.old_routes() = '{"adults": "physios", "include_under_18": false}'::jsonb, true);
 select pg_temp.ok('the club''s row has the defaults',
   (select wellbeing_flags_adults = 'physios' and not wellbeing_flags_include_under_18 from public.club_settings where id), true);
 
@@ -210,7 +215,10 @@ select pg_temp.ok('nor a to-do notification',
 select pg_temp.is('the officer''s to-do counts all four', pg_temp.alerts('11'), 4);
 
 select pg_temp.routes('cso', true);
-select pg_temp.ok('with adults to the officer, ticking under 18s adds no physio', pg_temp.sees('14', '31'), false);
+-- Since 8 December 2026 the tick ("Under 18s: also include physios") adds
+-- the child's physios whatever adults' flags do (Matt: "it should just say
+-- also include physio"); before, it added nobody here.
+select pg_temp.ok('with adults to the officer, ticking under 18s still adds their physio', pg_temp.sees('14', '31'), true);
 select pg_temp.ok('and the officer still sees the child', pg_temp.sees('11', '31'), true);
 
 select pg_temp.routes('cso_and_physios', false);
@@ -241,16 +249,16 @@ update public.club_settings set features = features - 'checkIns' where id;
 select pg_temp.as_member('01');
 select public.admin_set_wellbeing_flag_routes('cso_and_physios', true);
 select pg_temp.ok('an admin saves the choice',
-  public.wellbeing_flag_routes() = '{"adults": "cso_and_physios", "include_under_18": true}'::jsonb, true);
+  pg_temp.old_routes() = '{"adults": "cso_and_physios", "include_under_18": true}'::jsonb, true);
 select public.admin_set_wellbeing_flag_routes('physios', null);
 select pg_temp.ok('no tick given means not ticked',
-  public.wellbeing_flag_routes() = '{"adults": "physios", "include_under_18": false}'::jsonb, true);
+  pg_temp.old_routes() = '{"adults": "physios", "include_under_18": false}'::jsonb, true);
 select pg_temp.fails_with('adults need a choice the app knows',
   $s$ select public.admin_set_wellbeing_flag_routes('nobody', true) $s$, 'their physios, the Child Safety Officer, or both');
 select pg_temp.fails_with('adults need a choice',
   $s$ select public.admin_set_wellbeing_flag_routes(null, true) $s$, 'their physios, the Child Safety Officer, or both');
 select pg_temp.ok('a refused choice changes nothing',
-  public.wellbeing_flag_routes() = '{"adults": "physios", "include_under_18": false}'::jsonb, true);
+  pg_temp.old_routes() = '{"adults": "physios", "include_under_18": false}'::jsonb, true);
 select pg_temp.as_member('11');
 select pg_temp.fails_with('the officer can''t change it', $s$ select public.admin_set_wellbeing_flag_routes('cso', false) $s$, 'Only admins');
 select pg_temp.as_member('14');

@@ -19,8 +19,9 @@ import {
 
 /**
  * Athletes' check-in flags for whoever the club sends them to (Club options):
- * the Child Safety Officer for under 18s, and by default the athlete's
- * physios for adults. The day and the lowest score, never the answers or the
+ * the Child Safety Officer for under 18s, and for adults the roles the club
+ * picks (by default the athlete's physios; also the team head coach or
+ * manager, the Complaints Manager, a named committee member or admins). The day and the lowest score, never the answers or the
  * note. Includes athletes who weren't selected, who no coach sees once
  * selections are done. The database decides whose flags each member sees.
  */

@@ -71,6 +71,28 @@ function CheckIns() {
   );
 }
 
+/**
+ * Wellbeing flags for a team head coach, team manager or committee member
+ * the club sends them to (Matt, 8 December 2026): the day and lowest score
+ * only, on the same page the Child Safety Officer uses.
+ */
+function WellbeingFlags() {
+  const { wellbeingFlagsRepeated } = useHome();
+  return (
+    <FeatureCard
+      icon="heart"
+      title="Wellbeing flags"
+      detail={
+        wellbeingFlagsRepeated > 0
+          ? `${wellbeingFlagsRepeated} ${wellbeingFlagsRepeated === 1 ? 'athlete' : 'athletes'} flagged 3 times this week`
+          : 'Low check-in scores the club sends you'
+      }
+      badge={wellbeingFlagsRepeated}
+      onPress={() => router.push('/concerns/wellbeing')}
+    />
+  );
+}
+
 function Attendance() {
   const { canTakeAttendance } = useHome();
   return (
@@ -403,6 +425,7 @@ const CARDS: Record<HomeCard, () => ReactNode> = {
   wwccChecks: WwccChecks,
   dailyCheckIn: DailyCheckIn,
   checkIns: CheckIns,
+  wellbeingFlags: WellbeingFlags,
   attendance: Attendance,
   myAttendance: MyAttendance,
   injuries: Injuries,

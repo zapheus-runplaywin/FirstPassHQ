@@ -127,11 +127,15 @@ function useHomeData() {
   const chatBlocksWaiting = useChatBlocksWaiting(
     (isAdmin || isSafeguardingOfficer) && features.chatGroups,
   );
-  // The Child Safety Officer sees athletes flagged again and again, and so do
-  // physios when the club sends flags to them (the database decides whose).
-  const wellbeingFlags = useWellbeingFlagAlerts(
-    (handlesConcerns || hasRole(profile, 'physio')) && features.checkIns,
-  );
+  // The Child Safety Officer sees athletes flagged again and again, and so does
+  // anyone else the club sends flags to: physios, team head coaches and
+  // managers, the Complaints Manager, a named committee member or admins
+  // (Matt, 8 December 2026). The database decides whose.
+  const mayGetFlags =
+    handlesConcerns ||
+    hasRole(profile, 'physio', 'committee') ||
+    memberships.some((m) => m.team_role === 'coach' || m.team_role === 'manager');
+  const wellbeingFlags = useWellbeingFlagAlerts(mayGetFlags && features.checkIns);
   // The Child Safety Officer also sees children whose training load shows a pattern.
   const loadPatterns = useLoadPatternAlerts(
     handlesConcerns && wellbeingFlags.getsFlags && features.trainingLoad,
@@ -335,6 +339,13 @@ function useHomeData() {
     wwccChecks: keepsWwccRecords && !canReadReports,
     dailyCheckIn: features.checkIns && myCheckIn !== undefined,
     checkIns: features.checkIns && canSeeCheckIns,
+    // For people the flags reach who have no other way in: the concerns
+    // register's people open them from Concerns, physios from Injuries.
+    wellbeingFlags:
+      features.checkIns &&
+      wellbeingFlags.getsFlags &&
+      !handlesConcerns &&
+      !hasRole(profile, 'physio'),
     attendance: features.attendance && (canTakeAttendance || canViewAttendance),
     myAttendance: features.attendance && isAthlete && !!session,
     injuries: features.injuries && (canSeeInjuries || canLogInjuries),
@@ -392,6 +403,8 @@ function useHomeData() {
     /** The cards that live in one place, in order. */
     cards: (place: Place) => cardsIn(place, shown, facts),
     getsMessages: getsMessages && features.messages,
+    /** Athletes whose flags reach the member, flagged on 3 days in the last 7. */
+    wellbeingFlagsRepeated: wellbeingFlags.repeated,
     refreshing,
     onRefresh,
     todos,
