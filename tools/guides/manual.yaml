@@ -3030,7 +3030,7 @@ parts:
     body: |
       AI connector lets an admin ask their own AI assistant about the club in their own words, such as who is waiting to join or whose Working With Children Checks run out this month, and have it approve adults' join requests once they've checked them against the club's PlayHQ export.
 
-      Turn it on, tap Copy address and add the address to the assistant as a connector. The assistant opens a page where the admin signs in to the club with Google or Apple, sees which assistant is asking and what it can and never sees, and taps Approve or Deny.
+      Turn it on, tap Copy address and add the address to the assistant as a connector. The assistant opens a page where the admin signs in to the club as in the app, sees which assistant is asking and what it can and never sees, and taps Approve or Deny.
 
       The assistant works as the admin, with the admin's own sign-in, and only through the connector's own questions: the club overview, adult members, adults' join requests, checks to sort out, squads and teams, and upcoming events. It can approve a waiting adult asking to be an athlete, guest, coach, manager, physio or statistician, as they asked, only after asking the admin and only when the date of birth in the PlayHQ export matches the one they gave; the member is then recorded as verified against PlayHQ, and their date of birth as checked.
 
