@@ -70,7 +70,12 @@ create index if not exists clearance_governance_checks_injury
   on public.clearance_governance_checks (injury_id, ran_at desc);
 
 alter table public.clearance_governance_checks enable row level security;
--- No policies: reached only through the functions below.
+-- No other policies: reached only through the functions below. Like every
+-- table with row security, an AI assistant's sign-in is refused (AI-1).
+drop policy if exists "no AI assistant sign-ins" on public.clearance_governance_checks;
+create policy "no AI assistant sign-ins" on public.clearance_governance_checks
+  as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
 revoke all on table public.clearance_governance_checks from public, anon, authenticated;
 grant all on table public.clearance_governance_checks to service_role;
 
