@@ -42,7 +42,7 @@ import { supabase } from '@/lib/supabase';
 import type { Injury, InjuryDocumentEvent, InjuryUpdate } from '@/lib/types';
 
 const UPDATE_COLUMNS =
-  'id, author_name, author_role, kind, notes, restrictions, expected_return, concussion, doctor_clearance, document_path, document_name, document_removed_at, created_at';
+  'id, author_name, author_role, kind, notes, restrictions, expected_return, concussion, doctor_clearance, automatic, document_path, document_name, document_removed_at, created_at';
 
 /** What the member is doing on this screen, if anything. */
 type Action =
@@ -190,7 +190,13 @@ export default function InjuryScreen() {
           {injury.can_acknowledge ? (
             <Button title="Confirm injury" onPress={() => setAction('acknowledge')} />
           ) : null}
-          <Actions injury={injury} isCommittee={isCommittee} onChoose={setAction} />
+          <GovernanceChecks injury={injury} />
+          <Actions
+            injury={injury}
+            isCommittee={isCommittee}
+            onChoose={setAction}
+            onLookedOver={done}
+          />
         </>
       )}
 
@@ -211,9 +217,11 @@ export default function InjuryScreen() {
         ))}
         {hasDocuments ? (
           <ThemedText type="small" themeColor="textSecondary">
-            {canShare
-              ? 'This clearance is waiting for the committee, so you can Share its documents to keep them in the club’s records. Each share is recorded and shown to the athlete, their guardians and admins.'
-              : 'Documents open in the app only. Every view and share is recorded and shown to the athlete, their guardians and admins.'}
+            {canShare && injury.can_review_automatic
+              ? 'HQ accepted this clearance and it is waiting for the committee to look it over, so you can Share its documents to keep them in the club’s records. Each share is recorded and shown to the athlete, their guardians and admins.'
+              : canShare
+                ? 'This clearance is waiting for the committee, so you can Share its documents to keep them in the club’s records. Each share is recorded and shown to the athlete, their guardians and admins.'
+                : 'Documents open in the app only. Every view and share is recorded and shown to the athlete, their guardians and admins.'}
           </ThemedText>
         ) : null}
       </View>
@@ -272,11 +280,19 @@ function Actions({
   injury,
   isCommittee,
   onChoose,
+  onLookedOver,
 }: {
   injury: Injury;
   isCommittee: boolean;
   onChoose: (action: Action) => void;
+  /** After the member has looked over HQ's automatic acceptance. */
+  onLookedOver: () => void;
 }) {
+  // HQ accepted a physio's clearance after governance checks: a committee
+  // member looks it over, or sends it back (Matt, 8 December 2026).
+  if (injury.can_review_automatic) {
+    return <LookOver injury={injury} onChoose={onChoose} onLookedOver={onLookedOver} />;
+  }
   // The athlete, a guardian or one of the athlete's physios adds updates; only
   // the athlete or a guardian asks for clearance, and one of the athlete's
   // physios can sign it off without it being asked for.
@@ -335,6 +351,78 @@ function Actions({
   }
   // Everyone else reads whose turn it is in the steps above.
   return null;
+}
+
+/** Looking over a clearance HQ accepted: fine as it is, or send it back. */
+function LookOver({
+  injury,
+  onChoose,
+  onLookedOver,
+}: {
+  injury: Injury;
+  onChoose: (action: Action) => void;
+  onLookedOver: () => void;
+}) {
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  async function lookedOver() {
+    setSaving(true);
+    setError(null);
+    const { error: failed } = await supabase.rpc('review_automatic_acceptance', {
+      p_injury_id: injury.id,
+    });
+    setSaving(false);
+    if (failed) {
+      setError(failed.message);
+      return;
+    }
+    onLookedOver();
+  }
+  return (
+    <View style={styles.actions}>
+      <Button title="Looked over" onPress={lookedOver} busy={saving} />
+      <Button title="Send back" variant="secondary" onPress={() => onChoose('send_back')} />
+      {error ? <ErrorText>{error}</ErrorText> : null}
+      <ThemedText type="small" themeColor="textSecondary">
+        Sending it back makes them injured again, with your reason in the history.
+      </ThemedText>
+    </View>
+  );
+}
+
+/**
+ * The governance checks HQ ran on a physio's clearance, for the committee and
+ * admins who see them: what passed, and why it was left with the committee
+ * when one didn't (Matt, 8 December 2026).
+ */
+function GovernanceChecks({ injury }: { injury: Injury }) {
+  const checks = injury.governance_checks;
+  if (!checks?.length) return null;
+  const reviewed = injury.automatic_reviewed_at
+    ? `Looked over by ${injury.automatic_reviewed_by_name ?? 'a committee member'}, ${formatDateTime(new Date(injury.automatic_reviewed_at))}.`
+    : null;
+  return (
+    <Card>
+      <ThemedText type="smallBold">Governance checks</ThemedText>
+      <ThemedText type="small" themeColor="textSecondary">
+        {injury.governance_passed
+          ? 'Every check passed, so HQ accepted this clearance for the record.'
+          : 'A check didn’t pass, so HQ left this clearance with the committee to accept.'}
+      </ThemedText>
+      {checks.map((check) => (
+        <StatusLine
+          key={check.key}
+          text={check.detail}
+          tone={check.passed ? 'done' : 'attention'}
+        />
+      ))}
+      {reviewed ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          {reviewed}
+        </ThemedText>
+      ) : null}
+    </Card>
+  );
 }
 
 const actionText: Record<
@@ -598,8 +686,10 @@ function ActionForm({
       {action === 'sign_off' ? (
         <ThemedText type="small" themeColor="textSecondary">
           Clears them to play straight away, without the athlete asking, so their coaches see them
-          as cleared at once, registers included. A committee member then accepts it for the
-          record. Your assessment goes in the history, which everyone who sees this injury reads.
+          as cleared at once, registers included. Attach your report or letter: HQ then checks it
+          and accepts it for the record, or leaves it with the committee if a check fails (never
+          after a concussion). Your assessment goes in the history, which everyone who sees this
+          injury reads.
         </ThemedText>
       ) : null}
       {action === 'acknowledge' ? (

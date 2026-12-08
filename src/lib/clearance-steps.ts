@@ -31,6 +31,7 @@ export type ClearanceFacts = Pick<Injury, 'status' | 'can_report' | 'waiting_for
       | 'earliest_clearance'
       | 'cleared_by_physio'
       | 'committee_accepted_at'
+      | 'accepted_automatically'
     >
   > & {
     /** One of the athlete's physios started clearance themselves (`physioStarted`). */
@@ -70,6 +71,9 @@ function title(key: ClearanceStepKey, facts: ClearanceFacts) {
       if (byPhysio) return 'Cleared to play by their physio';
       return facts.needs_physio ? 'Endorsed by a physio' : 'Endorsed by a coach or physio';
     case 'accepted':
+      if (byPhysio && facts.accepted_automatically) {
+        return 'Accepted for the record by HQ, after governance checks';
+      }
       return byPhysio ? 'Accepted by the committee, for the record' : 'Accepted by the committee';
   }
 }

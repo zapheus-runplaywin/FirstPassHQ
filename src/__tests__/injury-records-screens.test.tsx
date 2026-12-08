@@ -342,7 +342,7 @@ describe('physio updates', () => {
     expect(screen.getByText(/^Next: you clear them to play once they’re fit/)).toBeTruthy();
     await fireEvent.press(screen.getByText('Clear to play'));
     expect(screen.getByText('My report (optional)')).toBeTruthy();
-    expect(screen.getByText(/A committee member then accepts it for the\s+record/)).toBeTruthy();
+    expect(screen.getByText(/HQ then checks it\s+and accepts it for the record/)).toBeTruthy();
     await fireEvent.press(screen.getAllByText('Clear to play').at(-1)!);
     expect(screen.getByText('Write your assessment.')).toBeTruthy();
     expect(rpcNames()).not.toContain('physio_sign_off_clearance');
@@ -382,7 +382,11 @@ describe('physio updates', () => {
   it('has a physio clear a clearance the athlete asked for', async () => {
     await openInjury(
       'physio',
-      injury({ status: 'clearance_requested', can_update: true, waiting_for_me: true }),
+      injury({
+        status: 'clearance_requested',
+        can_update: true,
+        waiting_for_me: true,
+      }),
     );
     expect(screen.getByText('Next: you clear them to play, or send it back.')).toBeTruthy();
     expect(screen.queryByText('Endorse clearance')).toBeNull();
@@ -427,7 +431,9 @@ describe('physio updates', () => {
     expect(screen.getByText('Accept for the record')).toBeTruthy();
     await fireEvent.press(screen.getByText('Accept'));
     await settle();
-    expect(argsOf('accept_clearance')[0]).toMatchObject({ p_injury_id: 'inj-1' });
+    expect(argsOf('accept_clearance')[0]).toMatchObject({
+      p_injury_id: 'inj-1',
+    });
   });
 
   it('titles the committee’s acceptance after a physio’s clearance as for the record', async () => {
@@ -553,5 +559,144 @@ describe('after a concussion', () => {
     await fireEvent.press(screen.getByText('Ask for clearance'));
     expect(screen.getByText('Proof of clearance')).toBeTruthy();
     expect(screen.queryByLabelText('This is a doctor’s clearance')).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// HQ accepts a physio's clearance after governance checks (Matt, 8 December
+// 2026, INJ-19): the committee looks it over, or sends it back.
+
+const passedChecks = [
+  {
+    key: 'endorser',
+    passed: true,
+    detail: 'Cleared by one of the athlete’s physios, not the athlete or their parent',
+  },
+  { key: 'proof', passed: true, detail: 'Proof is attached' },
+  { key: 'concussion', passed: true, detail: 'Not a suspected concussion' },
+] as const;
+
+function acceptedByHq(extra: Partial<Injury> = {}) {
+  return injury({
+    status: 'cleared',
+    cleared_by_physio: true,
+    committee_accepted_at: '2026-12-08T08:00:00Z',
+    committee_accepted_by_name: 'HQ, after governance checks',
+    accepted_automatically: true,
+    governance_checks: [...passedChecks],
+    governance_passed: true,
+    can_review_automatic: true,
+    ...extra,
+  });
+}
+
+describe('a clearance HQ accepted after governance checks', () => {
+  it('shows the committee each check, and lets them look it over', async () => {
+    await openInjury('committee', acceptedByHq());
+    expect(screen.getByText('Governance checks')).toBeTruthy();
+    expect(screen.getByText(/Every check passed, so HQ accepted this clearance/)).toBeTruthy();
+    expect(screen.getByText('Proof is attached')).toBeTruthy();
+    expect(screen.queryByText('Accept clearance')).toBeNull();
+    await fireEvent.press(screen.getByText('Looked over'));
+    await settle();
+    expect(argsOf('review_automatic_acceptance')).toEqual([{ p_injury_id: 'inj-1' }]);
+  });
+
+  it('lets the committee send it back with a reason', async () => {
+    await openInjury('admin', acceptedByHq());
+    await fireEvent.press(screen.getByText('Send back'));
+    await type('Why is it being sent back?', 'The letter is from last season');
+    await fireEvent.press(screen.getAllByText('Send back').at(-1)!);
+    await settle();
+    expect(argsOf('send_back_clearance')[0]).toEqual({
+      p_injury_id: 'inj-1',
+      p_notes: 'The letter is from last season',
+    });
+  });
+
+  it('says who looked it over, with nothing left to do', async () => {
+    await openInjury(
+      'committee',
+      acceptedByHq({
+        can_review_automatic: false,
+        automatic_reviewed_by_name: 'Sample Committee',
+        automatic_reviewed_at: '2026-12-09T01:00:00Z',
+      }),
+    );
+    expect(screen.getByText(/^Looked over by Sample Committee/)).toBeTruthy();
+    expect(screen.queryByText('Looked over')).toBeNull();
+    expect(screen.queryByText('Send back')).toBeNull();
+  });
+
+  it('tells the committee which check failed when HQ left it with them', async () => {
+    await openInjury(
+      'committee',
+      injury({
+        status: 'cleared',
+        cleared_by_physio: true,
+        waiting_for_me: true,
+        governance_checks: [
+          passedChecks[0],
+          {
+            key: 'proof',
+            passed: false,
+            detail: 'No proof is attached, such as the physio’s report or letter',
+          },
+          passedChecks[2],
+        ],
+        governance_passed: false,
+      }),
+    );
+    expect(
+      screen.getByText(/A check didn’t pass, so HQ left this clearance with the committee/),
+    ).toBeTruthy();
+    expect(
+      screen.getByText('No proof is attached, such as the physio’s report or letter'),
+    ).toBeTruthy();
+    expect(screen.getByText('Accept clearance')).toBeTruthy();
+    expect(screen.queryByText('Looked over')).toBeNull();
+  });
+
+  it.each<[string, Who, Partial<Injury>]>([
+    ['the athlete', 'athlete', { athlete_id: 'athlete', can_report: true, can_update: true }],
+    ['a guardian', 'guardian', { can_report: true, can_update: true }],
+    ['a coach', 'coach', {}],
+    ['the physio who cleared them', 'physio', { can_update: true }],
+  ])('shows %s no checks and nothing to look over', async (_label, who, extra) => {
+    await openInjury(
+      who,
+      acceptedByHq({
+        governance_checks: null,
+        governance_passed: null,
+        can_review_automatic: false,
+        ...extra,
+      }),
+      [
+        update({
+          kind: 'cleared',
+          automatic: true,
+          author_name: 'HQ',
+          notes:
+            'Accepted for the record automatically. Governance checks passed: Proof is attached.',
+        }),
+      ],
+    );
+    expect(screen.getAllByText('Accepted automatically').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Governance checks')).toBeNull();
+    expect(screen.queryByText('Looked over')).toBeNull();
+  });
+
+  it('lists them for the committee to look over', async () => {
+    await openScreen(
+      'committee',
+      { 'injuries/index': InjuriesScreen },
+      '/injuries',
+      {},
+      {
+        rpcs: { visible_injuries: [acceptedByHq()] },
+      },
+    );
+    expect(screen.getByText('Accepted by HQ, to look over')).toBeTruthy();
+    expect(screen.queryByText('Injured athletes')).toBeNull();
   });
 });

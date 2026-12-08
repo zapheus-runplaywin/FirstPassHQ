@@ -4,10 +4,16 @@
 
 An injury from report to clearance, every look at its documents, and an athlete's medical details.
 
-6 tables. The rules for this area are in [injuries-and-medical.md](../../specs/injuries-and-medical.md). [All areas](README.md).
+7 tables. The rules for this area are in [injuries-and-medical.md](../../specs/injuries-and-medical.md). [All areas](README.md).
 
 ```mermaid
 erDiagram
+  clearance_governance_checks {
+    uuid id PK
+    uuid injury_id FK
+    uuid endorsed_by "id kept, not enforced"
+    uuid reviewed_by "id kept, not enforced"
+  }
   injuries {
     uuid id PK
     uuid athlete_id "id kept, not enforced"
@@ -41,6 +47,7 @@ erDiagram
     uuid updated_by FK
     uuid checked_by FK
   }
+  injuries ||--o{ clearance_governance_checks : "injury_id"
   injuries ||--o{ injury_document_events : "injury_id"
   injuries ||--o{ injury_log_seen : "injury_id"
   injuries ||--o{ injury_photo_declarations : "injury_id"
@@ -53,6 +60,7 @@ How to read it: each box is a table, showing only its key and link columns (ever
 
 | Table | What it holds | How the app reaches it |
 | --- | --- | --- |
+| `clearance_governance_checks` | Each run of HQ's governance checks on a physio's clearance, what each found, and the committee's look over or send-back. | Functions only |
 | `injuries` | An injury: who, where, restrictions, expected return and each sign-off. Keeps the athlete's name and age after they leave. | Read rule, and functions |
 | `injury_document_events` | Every time someone opened or removed an injury document. | Functions only |
 | `injury_log_seen` | Who has seen an injury someone else logged for them or their child. | Functions only |
@@ -68,6 +76,7 @@ Each column here points at a person. When that person's account is deleted, the 
 
 | Table | Row is removed | Row stays, the link is emptied | Row stays, the id stays |
 | --- | --- | --- | --- |
+| `clearance_governance_checks` |  |  | `endorsed_by`, `reviewed_by` |
 | `injuries` |  | `cleared_by`, `coach_endorsed_by`, `physio_acknowledged_by`, `reported_by` | `athlete_id`, `committee_accepted_by` |
 | `injury_document_events` |  | `viewer_id` |  |
 | `injury_log_seen` | `member_id` |  |  |
@@ -77,7 +86,25 @@ Each column here points at a person. When that person's account is deleted, the 
 
 ## Columns
 
-<details><summary><code>injuries</code>: 33 columns</summary>
+<details><summary><code>clearance_governance_checks</code>: 11 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | yes |  |
+| `injury_id` | uuid | yes | `injuries` |
+| `endorsed_by` | uuid |  | `profiles` (id kept, not enforced) |
+| `endorsed_by_name` | text |  |  |
+| `ran_at` | timestamptz | yes |  |
+| `passed` | bool | yes |  |
+| `checks` | jsonb | yes |  |
+| `reviewed_by` | uuid |  | `profiles` (id kept, not enforced) |
+| `reviewed_by_name` | text |  |  |
+| `reviewed_at` | timestamptz |  |  |
+| `sent_back_at` | timestamptz |  |  |
+
+</details>
+
+<details><summary><code>injuries</code>: 34 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -114,6 +141,7 @@ Each column here points at a person. When that person's account is deleted, the 
 | `committee_accepted_by` | uuid |  | `profiles` (id kept, not enforced) |
 | `committee_accepted_by_name` | text |  |  |
 | `committee_accepted_at` | timestamptz |  |  |
+| `accepted_automatically` | bool | yes |  |
 
 </details>
 
@@ -157,7 +185,7 @@ Each column here points at a person. When that person's account is deleted, the 
 
 </details>
 
-<details><summary><code>injury_updates</code>: 15 columns</summary>
+<details><summary><code>injury_updates</code>: 16 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -176,6 +204,7 @@ Each column here points at a person. When that person's account is deleted, the 
 | `author_role` | text |  |  |
 | `concussion` | bool |  |  |
 | `doctor_clearance` | bool | yes |  |
+| `automatic` | bool | yes |  |
 
 </details>
 

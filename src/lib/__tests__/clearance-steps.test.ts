@@ -188,7 +188,11 @@ describe('a physio clears them to play', () => {
 
   it('tells a physio a clearance waiting for them clears the athlete', () => {
     const step = next(
-      facts({ status: 'clearance_requested', waiting_for_me: true, can_sign_off: true }),
+      facts({
+        status: 'clearance_requested',
+        waiting_for_me: true,
+        can_sign_off: true,
+      }),
     )!;
     expect(step.detail).toBe('Next: you clear them to play, or send it back.');
   });
@@ -217,7 +221,10 @@ describe('a physio clears them to play', () => {
   });
 
   it('is all done once accepted', () => {
-    const accepted = { ...byPhysio, committee_accepted_at: '2026-10-21T08:00:00Z' };
+    const accepted = {
+      ...byPhysio,
+      committee_accepted_at: '2026-10-21T08:00:00Z',
+    };
     expect(awaitsAcceptance(accepted)).toBe(false);
     expect(next(accepted)).toBeUndefined();
     expect(clearanceSummary(accepted)).toBe('4 of 4 done');
@@ -290,4 +297,31 @@ describe('sent back', () => {
       expect(wasSentBack(status, [at('sent_back', 6)])).toBe(false);
     },
   );
+});
+
+describe('a clearance HQ accepted after governance checks (Matt, 8 December 2026)', () => {
+  it('is all done, with HQ named on the last step', () => {
+    const steps = clearanceSteps({
+      status: 'cleared',
+      can_report: false,
+      waiting_for_me: false,
+      cleared_by_physio: true,
+      committee_accepted_at: '2026-12-08T08:00:00Z',
+      accepted_automatically: true,
+    });
+    expect(steps.every((s) => s.state === 'done')).toBe(true);
+    expect(steps.at(-1)!.title).toBe('Accepted for the record by HQ, after governance checks');
+  });
+
+  it('names the committee when a committee member accepted it', () => {
+    const steps = clearanceSteps({
+      status: 'cleared',
+      can_report: false,
+      waiting_for_me: false,
+      cleared_by_physio: true,
+      committee_accepted_at: '2026-12-08T08:00:00Z',
+      accepted_automatically: false,
+    });
+    expect(steps.at(-1)!.title).toBe('Accepted by the committee, for the record');
+  });
 });

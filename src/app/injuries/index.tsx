@@ -31,7 +31,9 @@ export default function InjuriesScreen() {
   const flags = useWellbeingFlagAlerts(hasRole(profile, 'physio') && features.checkIns);
 
   const load = useCallback(async () => {
-    const { data } = await supabase.rpc('visible_injuries', { p_include_cleared: showCleared });
+    const { data } = await supabase.rpc('visible_injuries', {
+      p_include_cleared: showCleared,
+    });
     setInjuries((data as Injury[] | null) ?? []);
   }, [showCleared]);
 
@@ -48,8 +50,12 @@ export default function InjuriesScreen() {
   }
 
   const waiting = injuries?.filter((i) => i.waiting_for_me) ?? [];
+  // Clearances HQ accepted after governance checks, for the committee to look
+  // over (Matt, 8 December 2026).
+  const lookOver = injuries?.filter((i) => i.can_review_automatic && !i.waiting_for_me) ?? [];
   const mine = injuries?.filter((i) => i.can_report && !i.waiting_for_me) ?? [];
-  const others = injuries?.filter((i) => !i.can_report && !i.waiting_for_me) ?? [];
+  const others =
+    injuries?.filter((i) => !i.can_report && !i.waiting_for_me && !i.can_review_automatic) ?? [];
   const isGuardian = hasRole(profile, 'guardian');
   // On a tablet an injury opens beside the list; otherwise on its own screen.
   const detail = useListDetail<{ id: string }>((params) =>
@@ -104,6 +110,7 @@ export default function InjuriesScreen() {
       ) : null}
 
       <Section title="Waiting for your sign-off" injuries={waiting} showAthlete {...chosen} />
+      <Section title="Accepted by HQ, to look over" injuries={lookOver} showAthlete {...chosen} />
       <Section
         title={isGuardian ? 'Your athletes' : 'Your injuries'}
         injuries={mine}

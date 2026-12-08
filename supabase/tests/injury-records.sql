@@ -396,16 +396,20 @@ select pg_temp.as_member('23');
 select pg_temp.fails('exempt committee can''t send back an under 18''s request', $$select public.send_back_clearance(pg_temp.injury('Ankle'), 'Wrong letter')$$);
 select pg_temp.as_member('14');
 select pg_temp.works('the physio endorses Jordan''s ankle', $$select public.endorse_clearance(pg_temp.injury('Ankle'))$$);
+-- Every governance check passes (Finley's check, the PDF letter, Logan's
+-- consent), so HQ accepts it for the record and the committee looks it over
+-- instead (Matt, 8 December 2026; INJ-19).
+select pg_temp.ok('HQ accepts Jordan''s ankle automatically', (select accepted_automatically and committee_accepted_at is not null from public.injuries where body_area = 'Ankle'), true);
 select pg_temp.as_member('23');
 select pg_temp.ok('exempt committee isn''t asked to accept', pg_temp.waiting('Ankle'), false);
-select pg_temp.fails_with('and can''t accept', $$select public.accept_clearance(pg_temp.injury('Ankle'))$$, 'Only a committee member with a current Working With Children Check');
+select pg_temp.fails_with('and can''t look over HQ''s acceptance', $$select public.review_automatic_acceptance(pg_temp.injury('Ankle'))$$, 'Only a committee member who could accept');
 select pg_temp.fails('nor send it back', $$select public.send_back_clearance(pg_temp.injury('Ankle'), 'Wrong letter')$$);
 select pg_temp.ok('nor share its documents', (select public.can_share_injury_documents(i) from public.injuries i where body_area = 'Ankle'), false);
 select pg_temp.as_member('61');
-select pg_temp.ok('the parent volunteer committee member is asked', pg_temp.waiting('Ankle'), true);
+select pg_temp.ok('the parent volunteer committee member can look it over', (select can_review_automatic from public.visible_injuries() where body_area = 'Ankle'), true);
 select pg_temp.ok('and may share its documents', (select public.can_share_injury_documents(i) from public.injuries i where body_area = 'Ankle'), true);
 select pg_temp.as_member('22');
-select pg_temp.works('the screened committee member accepts it', $$select public.accept_clearance(pg_temp.injury('Ankle'))$$);
+select pg_temp.works('the screened committee member looks it over', $$select public.review_automatic_acceptance(pg_temp.injury('Ankle'))$$);
 select pg_temp.ok('Jordan is cleared', (select status = 'cleared' from public.injuries where body_area = 'Ankle'), true);
 
 -- The exempt committee member still signs off adults.

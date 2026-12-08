@@ -170,10 +170,12 @@ export function acceptedForRecord(
 
 /** The heading of an update in the history. */
 export function injuryUpdateTitle(
-  update: Pick<InjuryUpdate, 'kind' | 'concussion' | 'author_role'>,
+  update: Pick<InjuryUpdate, 'kind' | 'concussion' | 'author_role' | 'automatic'>,
   acceptedForRecord = false,
 ) {
   if (update.kind === 'reported' && update.author_role) return 'Logged the injury';
+  // HQ accepted a physio's clearance after governance checks (Matt, 8 December 2026).
+  if (update.kind === 'cleared' && update.automatic) return 'Accepted automatically';
   // A physio's sign-off clears the athlete to play at once (Matt, 5 December 2026).
   if (update.kind === 'coach_endorsed' && update.author_role === 'physio') {
     return 'Cleared to play';

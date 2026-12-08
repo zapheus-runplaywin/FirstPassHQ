@@ -171,7 +171,7 @@ What each role can see and do:
 | Log an injury when it happens          |         |                 | Own athletes | Own athletes |             |  Own athletes‡ |         |               |
 | Add physio updates                     |   Own   | Their athlete's |              |            |               |  Own athletes‡ |         |               |
 | See injuries                           |   Own   | Their athlete's | Own athletes |            |     All¶      |  Own athletes‡ |         |      All      |
-| Sign off injury clearances             |         |                 | Endorse, not concussions◊ |            | Accept, send back¶ |   Clear to play, asked or not‡    |         | Accept, send back |
+| Sign off injury clearances             |         |                 | Endorse, not concussions◊ |            | Accept, send back, look over HQ's¶ |   Clear to play, asked or not‡    |         | Accept, send back, look over HQ's |
 | See who opened injury documents        |   Own   | Their athlete's |              |            |               |               |         |       ✓       |
 | Medical and emergency details          | Own; keep if 18 or over | Keep their athlete's | Own athletes‖ | Own athletes‖ |               | Own athletes‡‖ |         |               |
 | Check medical details once a year      | Own, if 18 or over | Their athlete's |              |            | See who has (report), if checked |               |         | See who has (report) |
@@ -1940,10 +1940,14 @@ If the club has turned on **Only physios endorse clearances**, only a physio end
 **When your physio clears you, you're cleared to play straight away.** Your physio at the club can
 clear you without you asking, once you're fit to play (they tap **Clear to play** and write their
 assessment), and when you've asked, their endorsement clears you too. Your status shows **Cleared
-to play** at once, for you, your parents, your coaches and the attendance registers. A committee
-member then accepts it **for the record** (step 4, "Accepted by the committee, for the record"); if
-they send it back, you're shown as injured again. A coach's endorsement still waits for the
-committee before you're cleared.
+to play** at once, for you, your parents, your coaches and the attendance registers. It's then
+accepted **for the record**: HQ checks it straight away and accepts it itself when every check
+passes (your history shows **Accepted automatically**), or else a committee member accepts it
+(step 4, "Accepted by the committee, for the record"). HQ checks that it was your own physio, that
+proof is attached (for an under 18, the physio's check is current, the proof is the letter and not
+a photo of the injury, and a parent has given consent), and that it isn't a concussion. If the
+committee sends it back, you're shown as injured again. A coach's endorsement, and any clearance
+after a concussion, still waits for the committee.
 
 Nobody signs off their own clearance or their own child's, so a coach or committee member who is
 also your parent or guardian leaves it to someone else.
@@ -3764,6 +3768,30 @@ still waits for you under **Waiting for your sign-off** and on your to-do list, 
 record**, which records the governance sign-off without changing their status. **Send back** with a
 note makes them injured again. Their history shows your acceptance as **Accepted for the record**.
 
+**HQ accepts most physio clearances for you.** The moment one of the athlete's physios clears them,
+HQ runs the governance checks you would, by fixed rules (no AI):
+
+- the physio was entitled to clear them: one of the athlete's own physios, not the athlete or
+  their parent;
+- for an under 18, the physio holds a current Working With Children Check (a card on file; an
+  application or exemption isn't enough here);
+- proof is attached to this clearance, such as the physio's report or the athlete's letter;
+- for an under 18, the proof is the letter or report (a PDF, or a photo ticked as the letter), never
+  a photo of the injury;
+- for an under 18, a parent or guardian has given consent for injuries;
+- it isn't a suspected concussion.
+
+When every check passes, HQ accepts it for the record: there's no to-do, the history shows
+**Accepted automatically** with the checks, and the injury lists under **Accepted by HQ, to look
+over** for every committee member and admin who could have accepted it (not the physio who cleared
+them, nor the athlete's own parents). Open it to see **Governance checks**, each with a tick, then
+tap **Looked over**, or **Send back** with a note, which makes the athlete injured again. Once
+anyone has looked it over it leaves everyone's list and can't be sent back. When a check fails, the
+clearance waits for you as before, and **Governance checks** shows which one, such as "No proof is
+attached". A coach's endorsement and any clearance after a concussion always wait for you.
+
+<img src="user-guide/clearance-governance-checks.png" width="210" alt="A physio's clearance HQ accepted: Governance checks with three ticks, then Looked over and Send back">
+
 **Getting cleared to play** on the injury shows which of the four steps are done and who acts
 next; it says **Your turn** when the clearance is waiting for you.
 
@@ -3774,7 +3802,8 @@ for injuries. Tap **View**
 on a document to read it in the app (see [Viewing proof documents](#viewing-proof-documents)).
 While a clearance is waiting for the committee, every committee member or admin who could accept
 it also gets **Share**, to save its documents to the club's records, such as OneDrive (on the web,
-Share opens the document in a new tab). Share disappears once it's accepted or sent back, and
+Share opens the document in a new tab), and so does anyone who can look over HQ's acceptance until
+someone has. Share disappears once it's accepted, looked over or sent back, and
 nobody else can save or share documents. Every share is recorded and shown to the athlete, their
 parents or guardians and admins.
 
@@ -4017,8 +4046,11 @@ their own **Today** and the Members list.
   doctor's clearance attached. When an athlete has asked, the same **Clear to play** button
   endorses their request. Either way the athlete is **Cleared to play** at once, so coaches and the
   attendance registers show them as cleared, and the history says **Cleared to play** with your
-  name. A committee member other than you then accepts it for the record. For an under 18 it
-  waits, like everything else, for a parent's consent for injuries.
+  name. It's then accepted for the record: HQ does it straight away when its governance checks
+  pass, so attach **My report** (for an under 18, a PDF or a photo of the letter, and you need a
+  current check on file); otherwise, and always after a concussion, a committee member other than
+  you accepts it. For an under 18 it waits, like everything else, for a parent's consent for
+  injuries.
 
 <img src="user-guide/today-physio.png" width="210" alt="A physio's Today with a clearance to review">
 <img src="user-guide/team-physio.png" width="210" alt="A physio's Team tab: Injuries first with one waiting, then Check-ins, then their squad and its people with an injury status beside two names">
@@ -6676,7 +6708,7 @@ Pull down to read the club again after doing a step.
 | Training load flags (when turned on) | The athlete (their own flags, gently worded) and their coaches, who also see the numbers and each other's notes. For an athlete under 18, coaches only once a parent or guardian consents to check-ins. Parents and guardians see only that a coach talked with their child, when and what about, never the flags, numbers or note. The Child Safety Officer (or admins acting in the post) sees patterns for under 18s, not numbers or notes. The committee, managers, physios and admins see none. |
 | Wellbeing flags | Under 18s' always go to the Child Safety Officer (or, while nobody named can act, admins [acting in the post](#acting-in-an-empty-post)), and to their physios too if the club ticks **Include under 18s**. Adults' go to their physios unless the club chooses the Child Safety Officer or both, and to the Child Safety Officer when no physio looks after them. Never to the athlete's own parents or guardians: when every Child Safety Officer is the athlete's parent, the Complaints Manager, then admins with a check, get them instead. Every athlete, selected or not: the day and lowest score of each check-in scoring 2 or less in the last 14 days, never the answers or notes. Under 18s only once a parent or guardian consents to check-ins. |
 | Injuries and documents  | Includes a physio's confirmation, assessment and prognosis, and whether the athlete has seen a physio (with the name and practice of anyone outside the club). For an athlete under 18 whose parents haven't given consent for injuries: only the athlete, their guardians and admins. Otherwise the athlete, their guardians, their coaches, the physios who look after them (the Head Physio and physios in their squad or team), the committee (or only the committee members the club chose under **Injuries are seen by**) and admins. For an athlete under 18, only committee members with a current Working With Children Check or a parent volunteer exemption, and admins unless their own check has been missing or expired for over 30 days. Managers don't see injuries, including ones they log; in the **Team** tab they see only
-**Injured** or **Cleared** beside a name. A coach, manager or physio who logs an injury sees it only as their role already allows. Whoever takes attendance (coaches, managers, the committee and admins) sees only that an athlete is **Injured** and their expected return date, whatever the consent. In the **Team** tab, a squad or team's coaches and physios see **Injured** or a clearance status beside the names of athletes whose injuries they can already see, and its managers only **Injured** or **Cleared** (for 14 days after clearing); the same marker shows to whoever chooses who is in a team. For an under 18 it waits for a parent's consent for injuries, except for admins. Athletes and parents never see a status beside a name. While a clearance waits for the committee, any committee member or admin who could accept it can share its documents; everyone else views them in the app. |
+**Injured** or **Cleared** beside a name. A coach, manager or physio who logs an injury sees it only as their role already allows. Whoever takes attendance (coaches, managers, the committee and admins) sees only that an athlete is **Injured** and their expected return date, whatever the consent. In the **Team** tab, a squad or team's coaches and physios see **Injured** or a clearance status beside the names of athletes whose injuries they can already see, and its managers only **Injured** or **Cleared** (for 14 days after clearing); the same marker shows to whoever chooses who is in a team. For an under 18 it waits for a parent's consent for injuries, except for admins. Athletes and parents never see a status beside a name. While a clearance waits for the committee, any committee member or admin who could accept it can share its documents, as can those who can look over HQ's automatic acceptance of it until one has; everyone else views them in the app. HQ's governance checks on a physio's clearance are seen only by the committee members and admins who see that athlete's injuries; everyone else sees only that it was accepted automatically. |
 | Medical and emergency details | The athlete; an under 18's verified parents and guardians, who keep them (an athlete 18 or over keeps their own); and the coaches, managers and physios of the athlete's current squads and teams (the Head Physio for every athlete), for an under 18 only once a parent or guardian has given consent for injuries and health information. Not admins or the committee. Each view by a coach, manager or physio is recorded, and the athlete 18 or over, or an under 18's parents and guardians, see who and when. Checked once a year by whoever keeps them; admins see who has checked and when, but not the details. Removed when nobody has checked them for the club's chosen time (Record keeping), and deleted with the athlete's account. |
 | Who opened injury documents | The athlete, their guardians and admins: every view and share, by whom, their role and when, and each photo consent. |
 | Who has viewed a child's records | For an athlete under 18: their verified parents or guardians (until the athlete turns 18) and admins. Lists every time someone other than the athlete or their guardians opened the athlete's injuries, injury documents, check-ins, game goals, season KPIs, named survey answers, selection assessment (and a selector's summary of them) or member record, and every time an admin built a selection audit report, or opened the list of signed summaries, for a round they are in. Opening a child's records is recorded whoever you are; nobody can switch it off or delete entries by hand, and old entries are removed only under the club's Record keeping settings. |
@@ -6951,9 +6983,13 @@ to-do list, only on the other admins'.
 - **Physios write their own updates.** A physio who looks after the athlete adds updates directly,
   labelled with their role, so the record is the physio's own words. The athlete or a parent or
   guardian asks for clearance, or the athlete's physio clears them without being asked. A physio's
-  clearance takes effect at once, so coaches and registers stop treating the child as injured; a
-  committee member (cleared to work with children, for an under 18) still accepts it for the
-  record, so two people sign off every return to play.
+  clearance takes effect at once, so coaches and registers stop treating the child as injured. It
+  is then accepted for the record: by HQ, only when fixed governance checks all pass (the physio is
+  the child's own physio with a current Working With Children Check, the proof is the letter or
+  report and never a photo of the injury, and a parent has given consent for injuries; never after
+  a concussion), and otherwise by a committee member cleared to work with children. Screened
+  committee members and admins see each check and can send HQ's acceptance back until one of them
+  has looked it over. No AI is involved.
 - **A physio confirms each injury.** The athlete's physio at the club confirms a new injury from
   their own assessment, with optional notes and when they expect the athlete back, and the injury
   shows who and when. For an under 18 this

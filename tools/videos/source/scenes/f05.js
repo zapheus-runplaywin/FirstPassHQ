@@ -14,14 +14,28 @@ const SCENES = [
         <div class="btn">Add physio update</div><div class="btn2" data-hl="0+0.6:1" data-tap="1">Clear to play</div>`) +
       scr(`<div class="app-h1" style="font-size:38px">Clear to play</div>
         ${field('Your assessment', '<span data-type="1+0.4">Full strength and pain-free at training.</span>', 'style="min-height:110px"')}
-        <div class="mini" style="margin:10px 0" data-hl="2:3">Clears them to play straight away, without the athlete asking. A committee member then accepts it for the record.</div>
+        <div class="mini" style="margin:10px 0" data-hl="2:3">Clears them to play straight away, without the athlete asking. Attach your report or letter: HQ then checks it and accepts it for the record, or leaves it with the committee if a check fails.</div>
         <div class="card"><b>My report (optional)</b><div class="btn2" style="margin-top:10px">Attach a file</div></div>
         <div class="btn" data-tap="3+0.4">Clear to play</div>`, 'data-cap="1"'), 'Team'), 400),
     captions: [
       'Assessed an athlete at training and they’re ready? Open their injury and tap **Clear to play**.',
       'Write **Your assessment**. It’s required. Attach **My report** if you have one.',
       'It clears them straight away, without the athlete asking, so coaches and registers show them as cleared.',
-      'Tap **Clear to play**. A committee member other than you then accepts it for the record.',
+      'Tap **Clear to play**. Then it’s accepted for the record.',
+    ],
+  },
+  {
+    name: 'For the record',
+    html: hdr('Clearance', 'Accepted for the record', role('finley')) + body(stack(
+      point('✓', 'Your own athlete', 'you look after them as their physio', '#4ADE80', 0) +
+      point('📎', 'Proof attached', 'your report, or their letter', '#4ADE80', 1) +
+      point('U18', 'Under 18s', 'your current check, the letter, a parent’s consent', '#F472B6', 2) +
+      point('⚠', 'Not a concussion', 'the committee always accepts those', '#F1C40F', 3)), 400),
+    captions: [
+      'HQ checks your clearance straight away: that you look after the athlete as their physio,',
+      'and that proof is attached, so attach **My report**.',
+      'For an under 18, you need a current Working With Children Check on file, the proof must be the letter and never a photo of the injury, and a parent must have given consent.',
+      'If every check passes, HQ accepts it for the record. If one fails, or it was a concussion, a committee member other than you accepts it.',
     ],
   },
   {
@@ -39,5 +53,5 @@ const SCENES = [
       'Only a physio endorses a suspected concussion. If the club turns on **Only physios endorse clearances**, every clearance waits for you.',
     ],
   },
-  end(['<b>Clear to play</b> after you’ve assessed them', 'Or review their request: <b>Clear to play</b> or <b>Send back</b>', 'The committee accepts it for the record'], 'Concussion'),
+  end(['<b>Clear to play</b> after you’ve assessed them', 'Or review their request: <b>Clear to play</b> or <b>Send back</b>', 'Attach your report: HQ checks it for the record'], 'Concussion'),
 ];

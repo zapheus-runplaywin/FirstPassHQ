@@ -209,6 +209,7 @@
         "injury_document_events": "Every time someone opened or removed an injury document.",
         "injury_photo_declarations": "What the person adding a photo for a child confirmed it shows.",
         "injury_log_seen": "Who has seen an injury someone else logged for them or their child.",
+        "clearance_governance_checks": "Each run of HQ's governance checks on a physio's clearance, what each found, and the committee's look over or send-back.",
         "medical_profiles": "An athlete's emergency contacts, conditions, allergies, medications and action plan, with its yearly check."
       }
     },
@@ -317,6 +318,8 @@
     "chat_groups.people": "profiles",
     "chat_groups.team_ids": "teams",
     "child_consents.athlete_id": "profiles",
+    "clearance_governance_checks.endorsed_by": "profiles",
+    "clearance_governance_checks.reviewed_by": "profiles",
     "conduct_acceptances.profile_id": "profiles",
     "event_change_notices.calendar_id": "calendars",
     "event_change_notices.changed_by": "profiles",
