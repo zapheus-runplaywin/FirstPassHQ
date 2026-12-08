@@ -13,6 +13,7 @@ import { useAuth } from '@/lib/auth';
 import {
   type AdminChatGroup,
   CLUB_POSTS,
+  DELETE_GROUP_WARNING,
   type ClubPost,
   CLUB_ROLES,
   COACH_TITLES,
@@ -73,6 +74,8 @@ export default function EditChatGroupScreen() {
   // The admin has seen the under-18 warning and pressed Save again.
   const [under18Confirmed, setUnder18Confirmed] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The admin pressed Delete once and sees the warning; a second press deletes.
+  const [deleteAsked, setDeleteAsked] = useState(false);
 
   const load = useCallback(async () => {
     const [{ data: members }, groupsResult] = await Promise.all([
@@ -179,6 +182,24 @@ export default function EditChatGroupScreen() {
     setBusy(false);
     if (closeError) {
       setError(closeError.message);
+      return;
+    }
+    router.back();
+  }
+
+  // Deleting is for good (Matt, 8 December 2026): asks once more first.
+  async function deleteGroup() {
+    if (!id) return;
+    if (!deleteAsked) {
+      setDeleteAsked(true);
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    const { error: deleteError } = await supabase.rpc('admin_delete_chat_group', { p_id: id });
+    setBusy(false);
+    if (deleteError) {
+      setError(deleteError.message);
       return;
     }
     router.back();
@@ -294,6 +315,23 @@ export default function EditChatGroupScreen() {
         <ThemedText type="small" themeColor="textSecondary">
           Closing keeps every post. Nobody can add to a closed group until it’s opened again.
         </ThemedText>
+      ) : null}
+      {id && deleteAsked ? (
+        <Card style={[styles.warning, { borderColor: theme.attention }]}>
+          <StatusLine text="Deleting is permanent" tone="attention" />
+          <ThemedText type="small">{DELETE_GROUP_WARNING}</ThemedText>
+        </Card>
+      ) : null}
+      {id ? (
+        <Button
+          title={deleteAsked ? 'Delete for good' : 'Delete the group'}
+          variant={deleteAsked ? 'danger' : 'dangerOutline'}
+          onPress={deleteGroup}
+          busy={busy}
+        />
+      ) : null}
+      {id && deleteAsked ? (
+        <Button title="Keep the group" variant="secondary" onPress={() => setDeleteAsked(false)} />
       ) : null}
     </Screen>
   );

@@ -1161,6 +1161,51 @@ describe('admins’ chat groups', () => {
     back.mockRestore();
   });
 
+  it('deletes a group only after warning it is for good', async () => {
+    const back = jest.spyOn(router, 'back').mockImplementation(() => {});
+    await openScreen(
+      'admin',
+      { 'admin/chat-groups/edit': AdminChatGroupEdit },
+      '/admin/chat-groups/edit?id=g-selectors',
+      {
+        teams: [TEAM],
+        profiles: [{ id: 'admin', full_name: 'Sample admin', email: null }],
+      },
+      {
+        rpcs: {
+          admin_chat_groups: [ADMIN_GROUP],
+          admin_chat_group_preview: [{ member_count: 5, under_18_count: 0 }],
+        },
+      },
+    );
+    expect(screen.queryByText('Deleting is permanent')).toBeNull();
+    await fireEvent.press(screen.getByText('Delete the group'));
+    await settle();
+    // The first press only warns (Matt, 8 December 2026).
+    expect(rpcCalls('admin_delete_chat_group')).toHaveLength(0);
+    expect(toneOf(screen.getByText('Deleting is permanent'))).toBe('attention');
+    expect(screen.getByText(/There’s no undo/)).toBeTruthy();
+    await fireEvent.press(screen.getByText('Keep the group'));
+    expect(screen.queryByText('Deleting is permanent')).toBeNull();
+    await fireEvent.press(screen.getByText('Delete the group'));
+    await fireEvent.press(screen.getByText('Delete for good'));
+    await settle();
+    expect(rpcCalls('admin_delete_chat_group')).toEqual([{ p_id: 'g-selectors' }]);
+    expect(back).toHaveBeenCalled();
+    back.mockRestore();
+  });
+
+  it('offers no Delete while setting up a new group', async () => {
+    await openScreen(
+      'admin',
+      { 'admin/chat-groups/edit': AdminChatGroupEdit },
+      '/admin/chat-groups/edit',
+      { teams: [TEAM], profiles: [] },
+      { rpcs: { admin_chat_group_preview: [{ member_count: 0, under_18_count: 0 }] } },
+    );
+    expect(screen.queryByText('Delete the group')).toBeNull();
+  });
+
   it('opens a group saved before club roles sat beside squads with its roles as club roles', async () => {
     const back = jest.spyOn(router, 'back').mockImplementation(() => {});
     await openScreen(

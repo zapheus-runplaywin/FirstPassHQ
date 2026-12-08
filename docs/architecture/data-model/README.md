@@ -50,7 +50,7 @@ flowchart TB
   safeguarding -->|1| messages
 ```
 
-Two tables hold everything together, and their links are left out of the picture because they would bury it. `profiles` is the one row each person has: 161 links from 112 of the other 127 tables point at it. `teams` holds every squad and team: 25 links from 12 other areas point at it. The table below counts both for each area. An arrow in the picture is any other link from one area to another.
+Two tables hold everything together, and their links are left out of the picture because they would bury it. `profiles` is the one row each person has: 162 links from 112 of the other 127 tables point at it. `teams` holds every squad and team: 25 links from 12 other areas point at it. The table below counts both for each area. An arrow in the picture is any other link from one area to another.
 
 ## Areas
 
@@ -61,7 +61,7 @@ Two tables hold everything together, and their links are left out of the picture
 | People | [Screening checks](screening.md) | 5 | 9 | 0 | Working With Children Checks beyond the card on a person's `profiles` row: applications, cards sent in, notices, exemptions and helpers' policy acceptance. | [screening-checks.md](../../specs/screening-checks.md) |
 | Keeping people safe | [Safeguarding and concerns](safeguarding.md) | 11 | 15 | 0 | Concerns, who handles them and how they escalate, and the logged, time-limited access a safeguarding officer can be given to messages. | [safeguarding.md](../../specs/safeguarding.md) |
 | Keeping people safe | [Records and retention](records.md) | 2 | 1 | 0 | Who looked at whose sensitive records, and what the nightly clean-up did. Keep periods are settings on `club_settings`. | [records-and-retention.md](../../specs/records-and-retention.md) |
-| Talking to members | [Messages and chat groups](messages.md) | 9 | 12 | 2 | One `messages` table holds both messages and chat group posts. Who received each one is fixed at sending in `message_recipients`. | [messages-and-chat.md](../../specs/messages-and-chat.md) |
+| Talking to members | [Messages and chat groups](messages.md) | 9 | 13 | 2 | One `messages` table holds both messages and chat group posts. Who received each one is fixed at sending in `message_recipients`. | [messages-and-chat.md](../../specs/messages-and-chat.md) |
 | Talking to members | [Notifications](notifications.md) | 4 | 3 | 0 | Where pushes go and what has already been sent. The database sends pushes itself, on a timer, straight to Expo's push service. | [notifications.md](../../specs/notifications.md) |
 | The season | [Attendance](attendance.md) | 5 | 7 | 1 | Sessions, who was there, and absences reported ahead. | [attendance.md](../../specs/attendance.md) |
 | The season | [Squads, teams and seasons](teams.md) | 8 | 4 | 6 | Squads and teams share one `teams` table (a team can be named from a squad). A season is a year number on the row, not a table of its own. PlayHQ fixtures hang off teams. | [squads-teams-seasons.md](../../specs/squads-teams-seasons.md) |

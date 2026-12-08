@@ -5372,7 +5372,12 @@ everyone reads only, and the group says why.
 
 You see each group's members and how many posts it has, never the posts, unless you're in it.
 **Close the group** keeps every post but stops new ones; **Open the group again** undoes it.
-Groups are never deleted.
+**Delete the group** removes it for good, and there's no undo: tap it, read the warning, then
+**Delete for good** (or **Keep the group**). The group disappears for everyone, from your list too,
+and can't be opened, changed or brought back; its name is free to use again. Its posts are kept
+in the club's records like every message, for the Child Safety Officer and Complaints Manager if a
+concern needs them, and parents keep their copies of their child's posts. Only groups admins set
+up can be deleted.
 
 **Reactions.** On the same page, with Chat groups on, switch on **Reactions** to
 let members react to posts with one of seven emoji (it starts off). The heart is the built-in

@@ -506,6 +506,39 @@ select pg_temp.eq('the committee group still has the committee', pg_temp.people(
 delete from public.safeguarding_post_holders where profile_id in (pg_temp.id('11'), pg_temp.id('13'));
 
 -- ---------------------------------------------------------------------------
+-- Admins delete a group they set up, for good; its posts are kept (Matt, 8
+-- December 2026: "Allow Admins to delete groups, but warn that this is perm
+-- without an undo"; chose "Group gone, posts kept in records").
+-- ---------------------------------------------------------------------------
+select pg_temp.ok('anon cannot delete groups', has_function_privilege('anon', 'public.admin_delete_chat_group(uuid)', 'execute'), false);
+select pg_temp.as_member('01');
+insert into grp values ('to delete', public.admin_save_chat_group(null, 'Kit planning', '{}', '{}', array[pg_temp.id('11'), pg_temp.id('31')], '{}', '{}', '{}'));
+select pg_temp.as_member('11');
+select pg_temp.eq('Casey posts in it', pg_temp.post('to delete 1', 'to delete', 'New bibs on Friday'), 'posted');
+select pg_temp.fails('a coach can''t delete a group', $s$select public.admin_delete_chat_group(pg_temp.g('to delete'))$s$, '%Only admins%');
+select pg_temp.as_member('01');
+select pg_temp.fails('automatic groups can''t be deleted', $s$select public.admin_delete_chat_group(pg_temp.g('staff'))$s$, '%Only groups admins set up%');
+select public.admin_delete_chat_group(pg_temp.g('to delete'));
+select pg_temp.ok('gone from the admins'' list', exists (select 1 from public.admin_chat_groups() where id = pg_temp.g('to delete')), false);
+select pg_temp.ok('recorded who deleted it and when', (select deleted_at is not null and deleted_by = pg_temp.id('01') and deleted_by_name is not null from public.chat_groups where id = pg_temp.g('to delete')), true);
+select pg_temp.fails('it can''t be deleted twice', $s$select public.admin_delete_chat_group(pg_temp.g('to delete'))$s$, '%already deleted%');
+select pg_temp.fails('there''s no undo: it can''t be opened again', $s$select public.admin_set_chat_group_closed(pg_temp.g('to delete'), false)$s$, '%deleted%');
+select pg_temp.fails('nor saved again', $s$select public.admin_save_chat_group(pg_temp.g('to delete'), 'Kit planning', '{}', '{}', '{}', '{admin}', '{}', '{}')$s$, '%deleted%');
+select pg_temp.fails('nor changed directly', $s$update public.chat_groups set deleted_at = null where id = pg_temp.g('to delete')$s$, '%deleted%');
+select pg_temp.ok('its name can be used again', public.admin_save_chat_group(null, 'Kit planning', '{}', '{}', '{}', '{admin}', '{}', '{}') is not null, true);
+select pg_temp.as_member('11');
+select pg_temp.ok('gone from Casey''s groups', (pg_temp.mine('to delete')).id is null, true);
+select pg_temp.ok('Casey reads none of its posts', exists (select 1 from public.chat_group_posts(pg_temp.g('to delete'))), false);
+select pg_temp.ok('nor its members', exists (select 1 from public.chat_group_members(pg_temp.g('to delete'))), false);
+select pg_temp.eq('nobody posts in it', pg_temp.post('to delete 2', 'to delete', 'Hello?'), 'refused: This group is closed. Its posts are kept, but nobody can add to it');
+select pg_temp.as_member('31');
+select pg_temp.ok('Jordan''s own copy is gone with the group', public.is_message_recipient(pg_temp.p('to delete 1')), false);
+select pg_temp.as_member('41');
+select pg_temp.ok('Jordan''s parent keeps their copy', public.is_message_recipient(pg_temp.p('to delete 1')), true);
+select pg_temp.as_member('01');
+select pg_temp.ok('the post is kept in the records, with who got it', (select count(*) from public.message_recipients where message_id = pg_temp.p('to delete 1')) > 0 and exists (select 1 from public.messages where id = pg_temp.p('to delete 1')), true);
+
+-- ---------------------------------------------------------------------------
 -- Switched off again: paused, nothing deleted
 -- ---------------------------------------------------------------------------
 update public.club_settings set features = features || '{"chatGroups": false}' where id;

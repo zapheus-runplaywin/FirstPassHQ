@@ -3,6 +3,7 @@ import {
   CLUB_ROLES,
   clubRolesOf,
   COACH_TITLES,
+  DELETE_GROUP_WARNING,
   groupRuleSummary,
   lastPostLine,
   mergePosts,
@@ -160,6 +161,8 @@ describe('who an admin’s group takes in', () => {
       }),
     ).toBe('Coaches in OpenA');
     expect(COACH_TITLES.map((t) => t.value)).toEqual(['head_coach', 'assistant_coach']);
+    expect(DELETE_GROUP_WARNING).toMatch(/^There’s no undo\./);
+    expect(DELETE_GROUP_WARNING).toMatch(/posts are kept in the club’s records/);
     expect(squadRolesHint(0)).toMatch(/across the club/);
     expect(squadRolesHint(1)).toMatch(/^Only those in this squad or team/);
     expect(squadRolesHint(2)).toMatch(/^Only those in these squads and teams/);

@@ -289,6 +289,10 @@ export function groupRuleSummary(
   return main ? `${main}, plus ${people}` : people;
 }
 
+/** What an admin is told before deleting a group (Matt, 8 December 2026). */
+export const DELETE_GROUP_WARNING =
+  'There’s no undo. The group disappears for everyone, and it can’t be opened, changed or brought back. Its posts are kept in the club’s records, as every message is, for the Child Safety Officer and Complaints Manager if a concern needs them; parents keep their copies of their child’s posts. Tap Delete for good to go ahead.';
+
 /** What an admin is told about the under-18s an unsaved group takes in. */
 export function under18Note(count: number): string | null {
   if (count === 0) return null;
