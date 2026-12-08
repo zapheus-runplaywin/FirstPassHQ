@@ -42,7 +42,7 @@ const TOOL_WORDS: Record<string, string> = {
 };
 
 /** One line of the use list, such as "Alex Admin's assistant looked at members (12)". */
-export function useLine(use: ConnectorUse) {
+export function describeUse(use: ConnectorUse) {
   const words = TOOL_WORDS[use.tool] ?? `used ${use.tool}`;
   if (use.tool === 'turned on' || use.tool === 'turned off') return `${use.member_name} ${words}`;
   const count =

@@ -12,7 +12,7 @@ import {
   CONNECTOR_NEVER,
   connectorAddress,
   switchLine,
-  useLine,
+  describeUse,
   dayOf,
   type ConnectorState,
 } from '@/lib/ai-connector';
@@ -36,15 +36,20 @@ export default function AiConnectorScreen() {
   const [showAll, setShowAll] = useState(false);
   const address = club ? connectorAddress(club.supabaseUrl) : '';
 
-  const load = useCallback(async () => {
-    const { data, error: rpcError } = await supabase.rpc('admin_ai_connector');
+  const show = useCallback(({ data, error: rpcError }: { data: unknown; error: { message: string } | null }) => {
     if (rpcError) setError(rpcError.message);
     else setState(data as ConnectorState);
   }, []);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let current = true;
+    supabase.rpc('admin_ai_connector').then((answer) => {
+      if (current) show(answer);
+    });
+    return () => {
+      current = false;
+    };
+  }, [show]);
 
   async function turn(on: boolean) {
     setSaving(true);
@@ -55,7 +60,7 @@ export default function AiConnectorScreen() {
       setError(rpcError.message);
       return;
     }
-    await load();
+    show(await supabase.rpc('admin_ai_connector'));
   }
 
   const uses = state?.uses ?? [];
@@ -131,7 +136,7 @@ export default function AiConnectorScreen() {
         ) : null}
         {shown.map((use, i) => (
           <View key={`${use.at}-${i}`} style={styles.use}>
-            <ThemedText type="small">{useLine(use)}</ThemedText>
+            <ThemedText type="small">{describeUse(use)}</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
               {dayOf(use.at)}
             </ThemedText>

@@ -1,0 +1,112 @@
+// The AI connector's approval page (web/connect/index.html; docs/specs/ai-connector.md,
+// AI-9). GitHub Pages and the club's Supabase are both answered here: the page is
+// served at its real address, as Pages' 404.html serves it for every club.
+import { expect, test, type Page } from '@playwright/test';
+
+const ref = 'abcdefghijklmnopqrst';
+const api = `https://${ref}.supabase.co`;
+const site = 'https://zapheus-runplaywin.github.io/FirstPassHQ';
+const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+
+type Club = { admin?: boolean; on?: boolean; signedIn?: boolean };
+
+async function openPage(page: Page, address: string, club: Club = {}) {
+  const consent: string[] = [];
+  // web/connect, from e2e/specs.
+  const dir = `${test.info().project.testDir}/../../web/connect`;
+  await page.route('https://zapheus-runplaywin.github.io/**', (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname === '/FirstPassHQ/connect/supabase.js') {
+      return route.fulfill({ path: `${dir}/supabase.js`, contentType: 'text/javascript' });
+    }
+    if (url.pathname === '/back-to-assistant') return route.fulfill({ body: 'back' });
+    return route.fulfill({ status: 404, path: `${dir}/index.html`, contentType: 'text/html' });
+  });
+  await page.route(`${api}/**`, (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    if (url.pathname === '/functions/v1/hq-mcp/connect-config') {
+      return route.fulfill({ headers: cors, json: { supabaseUrl: api, anonKey: 'public-key' } });
+    }
+    if (url.pathname === '/auth/v1/oauth/authorizations/123') {
+      return route.fulfill({
+        headers: cors,
+        json: {
+          authorization_id: '123',
+          redirect_uri: 'https://claude.ai/api/mcp/auth_callback',
+          client: { id: 'c', name: 'Claude', uri: '', logo_uri: '' },
+          user: { id: 'u', email: 'alex.admin@example.com' },
+          scope: '',
+        },
+      });
+    }
+    if (url.pathname === '/auth/v1/oauth/authorizations/123/consent') {
+      consent.push(request.postData() ?? '');
+      return route.fulfill({ headers: cors, json: { redirect_url: 'https://zapheus-runplaywin.github.io/back-to-assistant' } });
+    }
+    if (url.pathname === '/rest/v1/rpc/admin_ai_connector') {
+      return club.admin === false
+        ? route.fulfill({ status: 403, headers: cors, json: { code: '42501', message: 'Only admins can see this' } })
+        : route.fulfill({ headers: cors, json: { on: club.on !== false } });
+    }
+    return route.fulfill({ status: 404, headers: cors, json: {} });
+  });
+  if (club.signedIn) {
+    await page.addInitScript((key) => {
+      const expires = Math.floor(Date.now() / 1000) + 3600;
+      localStorage.setItem(key, JSON.stringify({
+        access_token: 'token', refresh_token: 'refresh', token_type: 'bearer', expires_in: 3600, expires_at: expires,
+        user: { id: 'u', email: 'alex.admin@example.com' },
+      }));
+    }, `sb-${ref}-auth-token`);
+  }
+  await page.goto(site + address);
+  return consent;
+}
+
+test('any other address on the site says page not found', async ({ page }) => {
+  await openPage(page, '/guides/nothing-here.html');
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+});
+
+test('opened without a request, it says to start from the assistant', async ({ page }) => {
+  await openPage(page, `/connect/${ref}/`);
+  await expect(page.getByText('Start from the assistant')).toBeVisible();
+});
+
+test('signed out, it offers the app’s own sign-ins', async ({ page }) => {
+  await openPage(page, `/connect/${ref}/?authorization_id=123`);
+  await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Continue with Apple' })).toBeVisible();
+});
+
+test('an admin sees who is asking and what it can do, and approving goes back to the assistant', async ({ page }) => {
+  const consent = await openPage(page, `/connect/${ref}/?authorization_id=123`, { signedIn: true });
+  await expect(page.getByText('Claude wants to use FirstPass HQ as you, alex.admin@example.com.')).toBeVisible();
+  await expect(page.getByText('anything about a member under 18')).toBeVisible();
+  await expect(page.locator('#back')).toHaveText('claude.ai');
+  await page.getByRole('button', { name: 'Approve' }).click();
+  await expect(page).toHaveURL(/back-to-assistant$/);
+  expect(consent).toEqual([JSON.stringify({ action: 'approve' })]);
+});
+
+test('an admin can deny', async ({ page }) => {
+  const consent = await openPage(page, `/connect/${ref}/?authorization_id=123`, { signedIn: true });
+  await expect(page.getByText('Claude wants to use FirstPass HQ')).toBeVisible();
+  await page.getByRole('button', { name: 'Deny' }).click();
+  await expect(page).toHaveURL(/back-to-assistant$/);
+  expect(consent).toEqual([JSON.stringify({ action: 'deny' })]);
+});
+
+test('while the connector is off, the admin is told the assistant will be refused', async ({ page }) => {
+  await openPage(page, `/connect/${ref}/?authorization_id=123`, { signedIn: true, on: false });
+  await expect(page.getByText('The AI connector is off.')).toBeVisible();
+});
+
+test('someone who isn’t an admin can only deny', async ({ page }) => {
+  await openPage(page, `/connect/${ref}/?authorization_id=123`, { signedIn: true, admin: false });
+  await expect(page.getByText('Only an admin of this club can connect an assistant.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Approve' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Deny' })).toBeEnabled();
+});
