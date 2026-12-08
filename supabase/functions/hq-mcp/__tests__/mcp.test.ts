@@ -146,6 +146,17 @@ describe('the protocol', () => {
     expect(INSTRUCTIONS).toContain('PlayHQ export');
   });
 
+  it('tells the assistant committee members may use the reports only, and the under 18s report is for admins', () => {
+    expect(INSTRUCTIONS).toContain('admins or committee members');
+    expect(INSTRUCTIONS).toContain('report_ tools (except report_under_18s');
+    const reports = TOOLS.filter((t) => t.name.startsWith('report_'));
+    expect(reports).toHaveLength(5);
+    for (const tool of reports.filter((t) => t.name !== 'report_under_18s')) {
+      expect(tool.description).toContain('committee members with a current Working With Children Check');
+    }
+    expect(TOOLS.find((t) => t.name === 'report_under_18s')?.description).toContain('For admins only');
+  });
+
   it('answers a ping', async () => {
     const { deps } = setup();
     expect((await send(deps, rpc('ping', undefined, 'p'))).body).toEqual({ jsonrpc: '2.0', id: 'p', result: {} });
@@ -189,7 +200,7 @@ describe('the protocol', () => {
 });
 
 describe('the tools', () => {
-  it('lists six questions and one approval, marked as such', async () => {
+  it('lists six questions, five reports and one approval, marked as such', async () => {
     const { deps } = setup();
     const { body } = await send(deps, rpc('tools/list'));
     const tools = body.result.tools as ReturnType<typeof listedTool>[];
@@ -200,9 +211,14 @@ describe('the tools', () => {
       'screening_checks',
       'squads_and_teams',
       'upcoming_events',
+      'report_checks',
+      'report_attendance',
+      'report_integrity',
+      'report_medical_checks',
+      'report_under_18s',
       'approve_join_request',
     ]);
-    expect(tools.filter((t) => t.annotations.readOnlyHint).map((t) => t.name)).toHaveLength(6);
+    expect(tools.filter((t) => t.annotations.readOnlyHint).map((t) => t.name)).toHaveLength(11);
     expect(tools.find((t) => t.name === 'approve_join_request')?.annotations.readOnlyHint).toBe(false);
     for (const tool of tools) {
       expect(tool.annotations.destructiveHint).toBe(false);
@@ -226,6 +242,18 @@ describe('the tools', () => {
       ['screening_checks', { days_ahead: 'soon' }, 'agent_screening_checks', { p_days: null }],
       ['squads_and_teams', {}, 'agent_squads_and_teams', {}],
       ['upcoming_events', { days_ahead: 7 }, 'agent_upcoming_events', { p_days: 7 }],
+      ['report_checks', { days_ahead: 90 }, 'agent_report_checks', { p_days: 90 }],
+      [
+        'report_attendance',
+        { from: '2026-11-01', to: ' 2026-11-30 ', squad_or_team: ' Whole club ' },
+        'agent_report_attendance',
+        { p_from: '2026-11-01', p_to: '2026-11-30', p_squad_or_team: 'Whole club' },
+      ],
+      ['report_attendance', { from: 'last month' }, 'agent_report_attendance', { p_from: null, p_to: null, p_squad_or_team: null }],
+      ['report_integrity', { season: 2026 }, 'agent_report_integrity', { p_season: 2026 }],
+      ['report_integrity', {}, 'agent_report_integrity', { p_season: null }],
+      ['report_medical_checks', {}, 'agent_report_medical_checks', {}],
+      ['report_under_18s', {}, 'agent_report_juniors', {}],
       [
         'approve_join_request',
         { name: 'Riley Request', playhq_date_of_birth: '1990-05-01', playhq_details: 'Registration 12345' },

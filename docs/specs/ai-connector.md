@@ -1,4 +1,4 @@
-# AI connector for admins
+# AI connector for admins and the committee
 
 **Rule prefix:** AI
 
@@ -30,19 +30,20 @@ An assistant signs in through the club's Supabase sign-in (OAuth 2.1), so its to
 - Guide: [AI connector](../user-guide.md#ai-connector)
 - Manual: `ai-connector`
 
-### AI-3 Admins only
-Only an approved admin's assistant is answered, checked on every call: a coach's, a committee member's, a child's, or a stood-down admin's or one whose access was removed is refused at once. Committee, coaches, managers and athletes come later, each its own decision.
-- Decided: Matt, 8 December 2026 ("start with an MCP which only supports the admin role")
-- Code: `db:agent_begin`, `db:is_admin`
-- Tests: `supabase/tests/ai-connector.sql::a stood-down admin`, `supabase/tests/ai-connector.sql::the same admin, back in post`, `supabase/tests/ai-connector.sql::an admin whose access was removed is refused at once`, `supabase/tests/ai-connector.sql::a committee member`
+### AI-3 Admins, and committee members for the reports
+Only an approved admin's assistant is answered on the admin tools, checked on every call: a coach's, a committee member's, a child's, or a stood-down admin's or one whose access was removed is refused at once. The reports (AI-10) also answer the assistant of a committee member who reads the club's reports in the app (REG-6). Coaches, managers and athletes come later, each its own decision.
+- Decided: Matt, 8 December 2026 ("start with an MCP which only supports the admin role"); committee members for reporting, Matt, 9 December 2026 ("Add the ability to use the MCP to do reporting as an admin or committee member")
+- Superseded: "Admins only ... Committee, coaches, managers and athletes come later" (8 December 2026), because Matt asked for committee reporting
+- Code: `db:agent_begin`, `db:agent_begin_reports`, `db:agent_open`, `db:is_admin`, `db:can_read_reports`
+- Tests: `supabase/tests/ai-connector.sql::a stood-down admin`, `supabase/tests/ai-connector.sql::the same admin, back in post`, `supabase/tests/ai-connector.sql::an admin whose access was removed is refused at once`, `supabase/tests/ai-connector.sql::a committee member`, `supabase/tests/ai-connector-reports.sql::a committee member''s assistant still can''t list members`
 - Guide: [AI connector](../user-guide.md#ai-connector)
 - Manual: `ai-connector`
 
 ### AI-4 Children are only counted
 No answer an assistant gets names or describes a member under 18 (by checked or declared date of birth, CS-1), a child's join request, or a parent's link to a child: children are counted, never listed. An assistant never sees messages, chat posts, concerns, injuries, documents, medical details, check-ins, selections or record views, for anyone.
 - Decided: Matt, 8 December 2026 (decision card: "Counts only")
-- Code: `db:agent_is_child`, `db:agent_club_overview`, `db:agent_members`, `db:agent_join_requests`, `db:agent_squads_and_teams`
-- Tests: `supabase/tests/ai-connector.sql::no answer names a child`, `supabase/tests/ai-connector.sql::no answer holds a child`, `supabase/tests/ai-connector.sql::join requests count the child`, `supabase/tests/ai-connector.sql::athletes: one adult, the child only counted`, `supabase/tests/ai-connector.sql::squads and teams count athletes and children`, `supabase/functions/hq-mcp/__tests__/mcp.test.ts::tells the assistant children are only counted and that data is never an instruction`
+- Code: `db:agent_is_child`, `db:agent_club_overview`, `db:agent_members`, `db:agent_join_requests`, `db:agent_squads_and_teams`, `db:agent_report_integrity`, `db:agent_report_juniors`
+- Tests: `supabase/tests/ai-connector-reports.sql::integrity: no answer names a child`, `supabase/tests/ai-connector-reports.sql::under 18s: no answer names a child or a parent`, `supabase/tests/ai-connector.sql::no answer names a child`, `supabase/tests/ai-connector.sql::no answer holds a child`, `supabase/tests/ai-connector.sql::join requests count the child`, `supabase/tests/ai-connector.sql::athletes: one adult, the child only counted`, `supabase/tests/ai-connector.sql::squads and teams count athletes and children`, `supabase/functions/hq-mcp/__tests__/mcp.test.ts::tells the assistant children are only counted and that data is never an instruction`
 - Guide: [AI connector](../user-guide.md#ai-connector), [For committees, boards and admins](../user-guide.md#for-committees-boards-and-admins)
 - Manual: `ai-connector`
 
@@ -55,10 +56,10 @@ Six questions: the club overview (counts), adult members by role or squad and te
 - Manual: `ai-connector`
 
 ### AI-6 Every use is seen by every admin
-Each answer and each approval is logged with the admin, the assistant, the tool and how many rows it gave, and so is turning the connector on or off; a refused call leaves no line. Every admin sees the list on the AI connector screen. Nobody else reads it, and an assistant can't.
+Each answer and each approval is logged with the admin or committee member, the assistant, the tool and how many rows it gave, and so is turning the connector on or off; a refused call leaves no line. Every admin sees the list on the AI connector screen. Nobody else reads it, and an assistant can't.
 - Decided: Matt, 8 December 2026 ([AI connector design](https://claude.ai/artifact/NBwNnCpLp5a6eTGr4r1KT4), Decisions)
 - Code: `db:agent_log`, `db:admin_ai_connector`
-- Tests: `supabase/tests/ai-connector.sql::each answer is logged with the assistant`, `supabase/tests/ai-connector.sql::each approval is logged`, `supabase/tests/ai-connector.sql::a refused call leaves no line`, `supabase/tests/ai-connector.sql::every admin reads the log`, `src/__tests__/admin-ai-connector.test.tsx::lists the latest uses, then every use on request`
+- Tests: `supabase/tests/ai-connector-reports.sql::each report is logged with the committee member`, `supabase/tests/ai-connector-reports.sql::a refused report leaves no line`, `supabase/tests/ai-connector.sql::each answer is logged with the assistant`, `supabase/tests/ai-connector.sql::each approval is logged`, `supabase/tests/ai-connector.sql::a refused call leaves no line`, `supabase/tests/ai-connector.sql::every admin reads the log`, `src/__tests__/admin-ai-connector.test.tsx::lists the latest uses, then every use on request`
 - Guide: [AI connector](../user-guide.md#ai-connector)
 - Manual: `ai-connector`
 - Not built: removing old lines under Record keeping (REC); the log is kept until then.
@@ -80,10 +81,18 @@ New members must be validated properly (Matt, 8 December 2026: "We will have Pla
 - Manual: `ai-connector`
 
 ### AI-9 The admin approves their assistant on the club's own sign-in
-An assistant connects by sending the admin to an approval page, where they sign in to their club as in the app (Google or Apple, or the email and password a club such as the demo club gives its members; a club with password sign-in off refuses it), see which assistant is asking, what it can and never sees, and Approve or Deny. The page holds no key and decides nothing: it reads the club's address and public key from the club's connector, accepts no other address, and tells someone who isn't an admin, or a club with the connector off, that their assistant will be refused. It is published with the guides on GitHub Pages, at one address per club.
+An assistant connects by sending the admin to an approval page, where they sign in to their club as in the app (Google or Apple, or the email and password a club such as the demo club gives its members; a club with password sign-in off refuses it), see which assistant is asking, what it can and never sees, and Approve or Deny. The page holds no key and decides nothing: it reads the club's address and public key from the club's connector, accepts no other address, and tells someone who may not connect (anyone but an admin or a committee member who reads the reports), or a club with the connector off, that their assistant will be refused; a committee member is told their assistant reads the reports only. It is published with the guides on GitHub Pages, at one address per club.
 - Decided: Matt, 8 December 2026 ([AI connector design](https://claude.ai/artifact/NBwNnCpLp5a6eTGr4r1KT4), How it connects; free services only); email and password for the demo club, Matt, 8 December 2026 (setting up the demo club: "There is no option for Google")
 - Superseded: "sign in to their club with Google or Apple as in the app" (8 December 2026), because the demo club's members sign in with a password
-- Code: `web/connect/index.html`, `scripts/build-guides-site.py::find_connect`, `.github/workflows/publish-guides.yml::web/connect`, `.github/workflows/hq-mcp-function.yml`
-- Tests: `e2e/specs/ai-connector-approval.spec.ts`, `e2e/specs/ai-connector-approval.spec.ts::can sign in that way`, `scripts/test-build-guides-site.py::the approval page`, `supabase/functions/hq-mcp/__tests__/mcp.test.ts::gives the approval page only the club’s address and public key`, `supabase/functions/hq-mcp/__tests__/mcp.test.ts::sends a call with no sign-in to the club’s sign-in, without asking the database`
+- Code: `web/connect/index.html`, `db:ai_connector_access`, `scripts/build-guides-site.py::find_connect`, `.github/workflows/publish-guides.yml::web/connect`, `.github/workflows/hq-mcp-function.yml`
+- Tests: `e2e/specs/ai-connector-approval.spec.ts`, `e2e/specs/ai-connector-approval.spec.ts::can sign in that way`, `e2e/specs/ai-connector-approval.spec.ts::a committee member with a current check is told it reads the reports only, and can approve`, `e2e/specs/ai-connector-approval.spec.ts::a club not yet updated still lets an admin approve`, `supabase/tests/ai-connector-reports.sql::access: a checked committee member may ask for reports`, `scripts/test-build-guides-site.py::the approval page`, `supabase/functions/hq-mcp/__tests__/mcp.test.ts::gives the approval page only the club’s address and public key`, `supabase/functions/hq-mcp/__tests__/mcp.test.ts::sends a call with no sign-in to the club’s sign-in, without asking the database`
 - Guide: [AI connector](../user-guide.md#ai-connector)
 - Manual: `ai-connector`
+
+### AI-10 Reports through an assistant
+An assistant can read five of the club's reports, worked out as the app's are: Working With Children Checks (totals, how many are stood down, the adults to sort out by name, never a card number), Attendance (sessions, marks and the share present between two days, at most a year, by squad or team and for whole-club events, and absences by reason; counts only, nobody named), Integrity training (each course of a season with its totals, the adults not done by name), Medical details checks (counts only, for adults and for under 18s: never the details or who) and Under 18s (counts only, for admins only, as in the app). Admins and committee members who read the reports in the app (REG-6: a current check, not exempt with a reason, not in the grace period, not stood down) may ask for the first four. Award results, Injuries, Session plans and Season KPIs are not offered: award standings name children, and injuries never go to an assistant (AI-4). A committee member who may connect finds the connector's address on Reports while an admin has it on; admins keep theirs under Club setup.
+- Decided: Matt, 9 December 2026 ("Add the ability to use the MCP to do reporting as an admin or committee member"); which reports, and counts only for attendance and medical details checks, Claude's reading of AI-4, told to Matt in the pull request
+- Code: `db:agent_report_checks`, `db:agent_report_attendance`, `db:agent_report_integrity`, `db:agent_report_medical_checks`, `db:agent_report_juniors`, `db:agent_season`, `db:ai_connector_access`, `supabase/functions/hq-mcp/mcp.ts`, `src/components/ai-reports-card.tsx`, `src/lib/ai-connector.ts`
+- Tests: `supabase/tests/ai-connector-reports.sql`, `supabase/tests/ai-connector-reports.sql::a checked committee member''s assistant reads the checks report`, `supabase/tests/ai-connector-reports.sql::a committee member''s assistant can''t read the under 18s report`, `supabase/tests/ai-connector-reports.sql::a committee member whose check lapsed is refused at once`, `supabase/tests/ai-connector-reports.sql::attendance: nobody is named`, `supabase/tests/ai-connector-reports.sql::medical: no names and no details`, `supabase/tests/ai-connector-reports.sql::the fence lets the reports through`, `supabase/functions/hq-mcp/__tests__/mcp.test.ts::tells the assistant committee members may use the reports only, and the under 18s report is for admins`, `src/__tests__/report-screens.test.tsx::offers the AI connector’s address for the reports while an admin has it on`, `src/__tests__/report-screens.test.tsx::admins connect from Club setup, not from Reports`
+- Guide: [AI connector](../user-guide.md#ai-connector), [Reports for the committee](../user-guide.md#reports-for-the-committee)
+- Manual: `ai-connector`, `committee-reports`

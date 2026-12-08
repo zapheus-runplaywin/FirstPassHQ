@@ -81,6 +81,8 @@ describe('the AI connector screen', () => {
     expect(screen.queryByText('Copy address')).toBeNull();
     expect(screen.getByText(/once it matches the club’s PlayHQ export/)).toBeTruthy();
     expect(screen.getByText(/never sees a child’s name or details/)).toBeTruthy();
+    expect(screen.getByText(/Committee members with a current check can connect for the reports too, except under 18s/)).toBeTruthy();
+    expect(screen.getByText(/Committee members with a current\s+check can connect one for the reports, from Reports/)).toBeTruthy();
     expect(screen.getByText('No assistant has used it yet.')).toBeTruthy();
   });
 

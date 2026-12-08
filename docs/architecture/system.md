@@ -78,7 +78,7 @@ flowchart TB
   app["A FirstPass app<br/>with a member's sign-in"]
   phone["A phone's calendar app<br/>(no sign-in)"]
   nightly["Purge expired injury records<br/>(GitHub, 2:17 am Perth)"]
-  assistant["An AI assistant, such as Claude,<br/>with an admin's sign-in"]
+  assistant["An AI assistant, such as Claude,<br/>with an admin's or committee<br/>member's sign-in"]
 
   subgraph project["The club's Supabase project"]
     auth["Sign-in (Supabase Auth)<br/>Google and Apple,<br/>and AI assistants (OAuth)"]
@@ -144,7 +144,7 @@ flowchart TB
 Three things to hold on to:
 
 - **The app never changes a table directly, with five exceptions.** Every change is a call to a database function, and the function carries the rule for who may make it. The exceptions, which members' apps may change straight in the table under a rule, are `teams`, `team_members`, `calendars`, `absence_categories` and `personal_tasks`. Each area's page in [the data model](data-model/README.md) says which tables the app can read directly and which only functions reach.
-- **Two edge functions take no sign-in.** `calendar-feed` is opened by a calendar app, so the secret key in the link is the way in; `purge-expired-injuries` is called by GitHub with a purge key. The other four (`playhq`, `game-stats`, `revoke-apple`, `hq-mcp`) need a signed-in member. `hq-mcp`, the connector for AI assistants, is deployed without the gateway's sign-in check so that it can tell an assistant where to sign in, and every call it makes carries the admin's own sign-in to the database ([ai-connector.md](../specs/ai-connector.md)).
+- **Two edge functions take no sign-in.** `calendar-feed` is opened by a calendar app, so the secret key in the link is the way in; `purge-expired-injuries` is called by GitHub with a purge key. The other four (`playhq`, `game-stats`, `revoke-apple`, `hq-mcp`) need a signed-in member. `hq-mcp`, the connector for AI assistants, is deployed without the gateway's sign-in check so that it can tell an assistant where to sign in, and every call it makes carries the admin's or committee member's own sign-in to the database ([ai-connector.md](../specs/ai-connector.md)).
 - **An AI assistant's sign-in is fenced in.** A sign-in an assistant got through Supabase's OAuth server carries the assistant's `client_id`. PostgREST's pre-request check (`agent_request_guard`) lets such a sign-in call only the connector's `agent_*` functions, and a restrictive policy on every table, the file store and the live channel shows it nothing (AI-1).
 - **The database sends its own notifications.** Jobs inside the database decide who is due a push and post it to Expo. No server sits between.
 

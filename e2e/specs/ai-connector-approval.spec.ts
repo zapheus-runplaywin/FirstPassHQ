@@ -8,7 +8,9 @@ const api = `https://${ref}.supabase.co`;
 const site = 'https://zapheus-runplaywin.github.io/FirstPassHQ';
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
 
-type Club = { admin?: boolean; on?: boolean; signedIn?: boolean };
+// tools: what ai_connector_access says the member's assistant may ask; 'old'
+// is a club whose database has only the admin pilot's admin_ai_connector.
+type Club = { tools?: 'all' | 'reports' | 'none'; old?: boolean; admin?: boolean; on?: boolean; signedIn?: boolean };
 
 async function openPage(page: Page, address: string, club: Club = {}) {
   const consent: string[] = [];
@@ -58,6 +60,13 @@ async function openPage(page: Page, address: string, club: Club = {}) {
           user: { id: 'u', email: body.email, aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} },
         },
       });
+    }
+    if (url.pathname === '/rest/v1/rpc/ai_connector_access') {
+      if (club.old) {
+        return route.fulfill({ status: 404, headers: cors, json: { code: 'PGRST202', message: 'Could not find the function' } });
+      }
+      const tools = club.tools ?? 'all';
+      return route.fulfill({ headers: cors, json: { tools, on: tools === 'none' ? null : club.on !== false } });
     }
     if (url.pathname === '/rest/v1/rpc/admin_ai_connector') {
       return club.admin === false
@@ -131,9 +140,29 @@ test('while the connector is off, the admin is told the assistant will be refuse
   await expect(page.getByText('The AI connector is off.')).toBeVisible();
 });
 
-test('someone who isn’t an admin can only deny', async ({ page }) => {
-  await openPage(page, `/connect/${ref}/?authorization_id=123`, { signedIn: true, admin: false });
-  await expect(page.getByText('Only an admin of this club can connect an assistant.')).toBeVisible();
+test('a committee member with a current check is told it reads the reports only, and can approve', async ({ page }) => {
+  await openPage(page, `/connect/${ref}/?authorization_id=123`, { signedIn: true, tools: 'reports' });
+  await expect(page.getByText('read the reports you read in the app')).toBeVisible();
+  await expect(page.getByText('the members list, join requests and approvals stay with admins')).toBeVisible();
+  await expect(page.getByText('approve an adult')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Approve' })).toBeEnabled();
+});
+
+test('a club not yet updated still lets an admin approve', async ({ page }) => {
+  await openPage(page, `/connect/${ref}/?authorization_id=123`, { signedIn: true, old: true });
+  await expect(page.getByText('Claude wants to use FirstPass HQ')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Approve' })).toBeEnabled();
+  await expect(page.locator('#note')).toBeHidden();
+});
+
+test('a club not yet updated refuses anyone who isn’t an admin', async ({ page }) => {
+  await openPage(page, `/connect/${ref}/?authorization_id=123`, { signedIn: true, old: true, admin: false });
+  await expect(page.getByRole('button', { name: 'Approve' })).toBeDisabled();
+});
+
+test('someone who may not connect can only deny', async ({ page }) => {
+  await openPage(page, `/connect/${ref}/?authorization_id=123`, { signedIn: true, tools: 'none' });
+  await expect(page.getByText('Only an admin of this club, or a committee member with a current Working With Children Check, can connect an assistant.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Approve' })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Deny' })).toBeEnabled();
 });

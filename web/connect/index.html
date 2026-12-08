@@ -18,7 +18,7 @@
   key, signs the admin in to that club, and asks them to Approve or Deny.
 
   The page decides nothing. Approving only lets the assistant sign in as the
-  admin; the club's database still refuses anyone who isn't an admin, while the
+  admin or checked committee member; the club's database still refuses anyone else, while the
   switch is off, and every table outside the connector's own tools.
 
   scripts/build-guides-site.py publishes it with the guides; supabase.js beside
@@ -73,17 +73,22 @@ code { word-break: break-all; }
   </div>
   <div class="card">
     <p><strong>It can</strong></p>
-    <ul>
+    <ul id="can-admin">
       <li>read the club overview, squads and teams, upcoming events and the members list</li>
       <li>list adults' join requests and screening checks to sort out</li>
+      <li>read the club's reports: checks, attendance, integrity training, medical details checks and under 18s (counts only)</li>
       <li>approve an adult's join request once you've confirmed it and their date of birth matches PlayHQ</li>
+    </ul>
+    <ul id="can-reports" hidden>
+      <li>read the reports you read in the app: Working With Children Checks, attendance, integrity training and medical details checks</li>
+      <li>nothing else: the members list, join requests and approvals stay with admins</li>
     </ul>
     <p><strong>It never sees</strong></p>
     <ul>
       <li>anything about a member under 18 (it gets a count only)</li>
       <li>messages, concerns, injuries or documents</li>
     </ul>
-    <p class="muted">Every use is listed for all admins under Club setup &gt; AI connector. Only admins can connect, and only while an admin has the connector turned on.</p>
+    <p class="muted">Every use is listed for all admins under Club setup &gt; AI connector. Admins can connect, and so can committee members with a current Working With Children Check for the reports, only while an admin has the connector turned on.</p>
   </div>
   <p id="note" class="warn" hidden></p>
   <button class="primary" id="approve">Approve</button>
@@ -169,14 +174,28 @@ code { word-break: break-all; }
       $('status').hidden = true;
       $('ask').hidden = false;
       // The database refuses anyone else anyway; this just says so up front.
-      client.rpc('admin_ai_connector').then(function (state) {
+      client.rpc('ai_connector_access').then(function (state) {
+        // A club whose database doesn't have ai_connector_access yet: ask the
+        // way the admin pilot did.
+        if (state.error && state.error.code === 'PGRST202') {
+          return client.rpc('admin_ai_connector').then(function (old) {
+            return old.error ? { data: { tools: 'none' } } : { data: { tools: 'all', on: old.data && old.data.on } };
+          });
+        }
+        return state;
+      }).then(function (state) {
         var note = $('note');
-        if (state.error) {
-          note.textContent = 'Only an admin of this club can connect an assistant. You can still Deny.';
+        var tools = state.error || !state.data ? 'none' : state.data.tools;
+        if (tools === 'reports') {
+          $('can-admin').hidden = true;
+          $('can-reports').hidden = false;
+        }
+        if (tools !== 'all' && tools !== 'reports') {
+          note.textContent = 'Only an admin of this club, or a committee member with a current Working With Children Check, can connect an assistant. You can still Deny.';
           note.className = 'error';
           note.hidden = false;
           $('approve').disabled = true;
-        } else if (!state.data || !state.data.on) {
+        } else if (!state.data.on) {
           note.textContent = 'The AI connector is off. An admin can turn it on in FirstPass HQ under Club setup > AI connector; until then your assistant will be refused.';
           note.hidden = false;
         }

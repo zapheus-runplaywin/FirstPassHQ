@@ -133,6 +133,41 @@ information, messages or health information reaching an assistant, an
 assistant writing anything other than an adult's approval, or a service
 key or shared account for the connector.
 
+#### Reports, and committee members (reassessed 9 December 2026)
+
+Matt asked for reporting through the connector "as an admin or committee
+member" (9 December 2026), the first role other than admin, so this was
+looked at again. Built in `20261209100000_ai_connector_reports.sql`
+(`docs/specs/ai-connector.md`, AI-3 and AI-10):
+
+- **Only those who already read the reports.** A committee member's
+  assistant is answered only while they read the club's reports in the app
+  (REG-6: a current check, not exempt with a reason, not in the grace
+  period, not stood down), checked on every call, and only on the report
+  tools: no members list, join requests, approvals or other questions.
+- **Five reports, worked out as the app's are, with less in them.** Working
+  With Children Checks (totals and the adults to sort out, never a card
+  number), Attendance (counts only, nobody named), Integrity training (the
+  adults not done), Medical details checks (counts only, for everyone, never
+  the details or who: it sits next to health information) and Under 18s
+  (counts only, admins only). Award results, Injuries, Session plans and
+  Season KPIs are not offered: award standings name children, and injuries
+  never go to an assistant.
+- **Children are still only counted**, in every report.
+- **Every report read is logged** with whose assistant it was, for every
+  admin.
+
+**What goes to the provider** is a subset of what section above lists for
+admins: adults' names, roles and check status, and counts. The same advice
+on the assistant's account applies to committee members.
+
+**Still not social media**: the reports are a governance tool, read only.
+
+**What would reopen this now:** any role other than admin and checked
+committee, a report that names a child or reaches health information,
+messages or concerns, or a committee member's assistant reaching anything
+but the reports.
+
 ### What would change this
 
 - Advice that the club is a health service provider (the Act then applies to

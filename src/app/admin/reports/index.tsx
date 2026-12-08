@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 
+import { AiReportsCard } from '@/components/ai-reports-card';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { PressableCard } from '@/components/ui';
@@ -98,6 +99,8 @@ export default function ReportsScreen() {
           </ThemedText>
         </PressableCard>
       ) : null}
+
+      <AiReportsCard />
     </Screen>
   );
 }
