@@ -20,6 +20,13 @@ guide goes out three ways:
     <out>/guides/index.json      the build they describe, and what is there
     <out>/index.html             a plain list of every guide, for anyone who
                                  lands on the address itself
+    <out>/connect/index.html     the page where an admin approves their AI
+    <out>/connect/supabase.js    assistant for the AI connector, from web/connect
+    <out>/404.html               (docs/specs/ai-connector.md, AI-9); 404.html is
+                                 the same page, because each club's address is
+                                 /connect/<project ref>/ and Pages has no folder
+                                 for each club (any other address says "Page
+                                 not found")
 
 The "Publish guides" workflow runs this and puts <out> on GitHub Pages
 (docs/pdfs/README.md, "Published guides"). Two editions are published: the
@@ -338,9 +345,28 @@ li {{ margin-bottom: 10px; }}
 """
 
 
-def build_site(pdfs: Path, out: Path, web: Path | None = None, videos: Path | None = None) -> int:
+CONNECT_FILES = ('index.html', 'supabase.js')
+
+
+def find_connect(connect: Path) -> Path:
+    """The AI connector's approval page and the sign-in script it loads."""
+    problems = [f'the approval page has no {name}' for name in CONNECT_FILES if not (connect / name).is_file()]
+    if not problems:
+        page = (connect / 'index.html').read_text(encoding='utf-8')
+        if ELSEWHERE.search(page):
+            problems.append('the approval page loads something from another site')
+        if 'src="/FirstPassHQ/connect/supabase.js"' not in page:
+            problems.append('the approval page does not load its sign-in script from beside it')
+    if problems:
+        raise GuidesError('; '.join(problems))
+    return connect
+
+
+def build_site(pdfs: Path, out: Path, web: Path | None = None, videos: Path | None = None,
+               connect: Path | None = None) -> int:
     """Writes the site into `out` (emptied first) and returns the build number."""
     build, found = find_guides(pdfs)
+    approval = find_connect(connect if connect is not None else ROOT / 'web' / 'connect')
     pages = find_web(web if web is not None else ROOT / 'docs' / 'guides-web', build)
     films = find_videos(videos if videos is not None else ROOT / 'docs' / 'videos')
     if out.exists():
@@ -366,6 +392,10 @@ def build_site(pdfs: Path, out: Path, web: Path | None = None, videos: Path | No
     }
     (out / 'guides' / 'index.json').write_text(json.dumps(index, indent=2) + '\n')
     (out / 'index.html').write_text(index_page(build, [video.name for video in films]))
+    (out / 'connect').mkdir()
+    for name in CONNECT_FILES:
+        shutil.copyfile(approval / name, out / 'connect' / name)
+    shutil.copyfile(approval / 'index.html', out / '404.html')
     return build
 
 
@@ -378,9 +408,11 @@ def main(argv: list[str]) -> int:
                         help='the folder holding <edition>/ phone pages and text copies (default: docs/guides-web)')
     parser.add_argument('--videos', type=Path, default=ROOT / 'docs' / 'videos',
                         help='the folder holding the video tutorials (default: docs/videos)')
+    parser.add_argument('--connect', type=Path, default=ROOT / 'web' / 'connect',
+                        help='the folder holding the AI connector approval page (default: web/connect)')
     args = parser.parse_args(argv)
     try:
-        build = build_site(args.pdfs, args.out, args.web, args.videos)
+        build = build_site(args.pdfs, args.out, args.web, args.videos, args.connect)
     except GuidesError as error:
         print(f'Not publishing the guides: {error}.', file=sys.stderr)
         return 1

@@ -475,7 +475,7 @@ insert into policy_free_tables values
 grant select on policy_free_tables to authenticated;
 select pg_temp.ok(t || ': has rows to find', pg_temp.n(format('select 1 from public.%I', t)) > 0, true) from policy_free_tables order by t;
 select pg_temp.ok(t || ': no policy lets anyone select it',
-  exists (select 1 from pg_policy where polrelid = ('public.' || t)::regclass and polcmd in ('r', '*')), false)
+  exists (select 1 from pg_policy where polrelid = ('public.' || t)::regclass and polpermissive and polcmd in ('r', '*')), false)
 from policy_free_tables order by t;
 set role authenticated;
 select pg_temp.cell(f.t || ': read directly', p.who, p.n, format('select 1 from public.%I', f.t), 0)

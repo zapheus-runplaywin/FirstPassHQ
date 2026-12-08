@@ -25,7 +25,7 @@ How to read it: each box is a table, showing only its key and link columns (ever
 
 ## Columns
 
-<details><summary><code>club_settings</code>: 49 columns</summary>
+<details><summary><code>club_settings</code>: 52 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -78,5 +78,8 @@ How to read it: each box is a table, showing only its key and link columns (ever
 | `chat_reaction_emoji` | text |  |  |
 | `wellbeing_flags_adults` | text | yes |  |
 | `wellbeing_flags_include_under_18` | bool | yes |  |
+| `ai_connector_on` | bool | yes |  |
+| `ai_connector_changed_by_name` | text |  |  |
+| `ai_connector_changed_at` | timestamptz |  |  |
 
 </details>

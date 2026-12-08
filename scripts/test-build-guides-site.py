@@ -132,7 +132,7 @@ with tempfile.TemporaryDirectory() as tmp:
     published = sorted(str(p.relative_to(out)) for p in out.rglob('*') if p.is_file())
     real_videos = sorted(p.name for p in (ROOT / 'docs' / 'videos').glob('*.mp4'))
     expected = sorted(
-        ['index.html', 'guides/index.json']
+        ['index.html', 'guides/index.json', '404.html', 'connect/index.html', 'connect/supabase.js']
         + [f'guides/{edition}/user-guide-{role}.{kind}'
            for edition in site.EDITIONS for role in site.ROLES for kind in ('html', 'pdf', 'txt')]
         + [f'videos/{name}' for name in real_videos])
@@ -142,8 +142,48 @@ with tempfile.TemporaryDirectory() as tmp:
           and all(re.fullmatch(r'guides/(generic|thunder)/img/[\w.-]+\.(webp|png|svg)', p) for p in screens))
     check('20 guides are published', len([p for p in published if p.endswith('.pdf')]) == 20)
     check('each has a phone page and a text copy',
-          len([p for p in published if p.endswith('.html') and p != 'index.html']) == 20
+          len([p for p in published if p.endswith('.html') and '/' in p and not p.startswith('connect/')]) == 20
           and len([p for p in published if p.endswith('.txt')]) == 20)
+
+    # The AI connector's approval page (docs/specs/ai-connector.md, AI-9).
+    connect = ROOT / 'web' / 'connect'
+    approval = (connect / 'index.html').read_bytes()
+    check('the approval page is published as itself and as 404.html, for every club\'s /connect/<ref>/',
+          (out / 'connect' / 'index.html').read_bytes() == approval and (out / '404.html').read_bytes() == approval
+          and (out / 'connect' / 'supabase.js').read_bytes() == (connect / 'supabase.js').read_bytes())
+    approval_text = approval.decode()
+    check('the approval page reads the club from the address, and says "Page not found" anywhere else',
+          r'^\/FirstPassHQ\/connect\/([a-z0-9]{20})\/?$' in approval_text and 'Page not found' in approval_text)
+    check('the approval page asks the club for its address, approves or denies, and never holds a key itself',
+          "'/connect-config'" in approval_text and 'approveAuthorization(' in approval_text
+          and 'denyAuthorization(' in approval_text and 'service_role' not in approval_text
+          and not re.search(r'eyJ[\w-]{10,}', approval_text))
+    check('the approval page only accepts the club address it was opened for',
+          "'https://' + ref + '.supabase.co'" in approval_text)
+    lock = json.loads((ROOT / 'package-lock.json').read_text())
+    version = lock['packages']['node_modules/@supabase/supabase-js']['version']
+    check(f'the approval page\'s sign-in script is @supabase/supabase-js {version}, the version the app uses',
+          f'"{version}"'.encode() in (connect / 'supabase.js').read_bytes()[:400000]
+          or f'`{version}`'.encode() in (connect / 'supabase.js').read_bytes())
+    for problem, change in (
+        ('has no supabase.js', lambda folder: (folder / 'supabase.js').unlink()),
+        ('loads something from another site',
+         lambda folder: (folder / 'index.html').write_text(
+             (folder / 'index.html').read_text().replace(
+                 '<script src="/FirstPassHQ/connect/supabase.js">',
+                 '<script src="https://cdn.example/supabase.js">'))),
+    ):
+        broken = tmp / ('connect-' + problem.split()[0])
+        broken.mkdir()
+        for name in site.CONNECT_FILES:
+            (broken / name).write_bytes((connect / name).read_bytes())
+        change(broken)
+        try:
+            site.find_connect(broken)
+            ok = False
+        except site.GuidesError as error:
+            ok = problem in str(error)
+        check(f'refuses an approval page that {problem}', ok)
 
     # The video tutorials.
     check('every video tutorial is published, the same bytes as in docs/videos',
@@ -388,10 +428,12 @@ check('Publish guides runs on merges to main that change the PDFs or the phone p
       and 'docs/guides-web/**' in (push.get('paths') or []))
 check('Publish guides runs on merges to main that change the video tutorials',
       'docs/videos/**' in (push.get('paths') or []))
+check('Publish guides runs on merges to main that change the AI connector approval page',
+      'web/connect/**' in (push.get('paths') or []))
 checkout = next(step for step in workflow['jobs']['publish']['steps'] if 'checkout' in step.get('uses', ''))
 check('the workflow checks out the phone pages of both published editions',
       {'docs/guides-web/generic', 'docs/guides-web/thunder', 'docs/pdfs/generic/user-guides',
-       'docs/pdfs/thunder/user-guides', 'docs/videos', 'scripts'} == set(checkout['with']['sparse-checkout'].split()))
+       'docs/pdfs/thunder/user-guides', 'docs/videos', 'web/connect', 'scripts'} == set(checkout['with']['sparse-checkout'].split()))
 check('Publish guides can be run by hand', 'workflow_dispatch' in on)
 check('Publish guides never runs on pull requests or a schedule',
       'pull_request' not in on and 'pull_request_target' not in on and 'schedule' not in on)

@@ -52,7 +52,7 @@ each of their roles can.
 | **Statistician** | The people who record live game stats on a tablet in FirstPass Vantage, which coaches watch live in FirstPass Vision. Statisticians see every game the club records; a game's coaches and managers see their own squad's or team's, and a squad's coaches and managers also see the games of its teams. Any member can hold it alongside another role, such as a manager or an athlete who isn't playing. Need a current Working With Children Check, an application being assessed, or a volunteer exemption such as a parent at their child's games, unless an admin exempts them with a reason, such as only recording opens games; the role pauses if a recorded check expires. Statisticians approved without a check keep the role without one only until the club's **statistician checks date**, and are asked for their card. The role pauses while a member is stood down. |
 | **Studio** | The people who run the club's live streams in FirstPass Studio, which shows the club's live game stats on screen. Studio signs in to the club with this person's own Google account and reads only the stats the club records for its PlayHQ games, live and finished, and the line-ups for them; it can't change anything. Someone whose only role is Studio, such as a streamer from outside the club, isn't a club member: they see none of the club's features, members or messages. A member can also hold it alongside their own roles. No Working With Children Check is needed, because a Studio operator isn't with the team and never sees contact details, injuries or anything else sensitive. The role pauses while a member is stood down (see [Studio](#studio)). |
 | **Temporary helper** | Someone helping for a day or a short time, such as at a carnival, clinic or tournament, paid or unpaid. Not necessarily a member of the club: this is only a role so the app can onboard them. The app screens them: a Working With Children Check or an exemption covering every day they help, and the club's code of conduct and safeguarding policy accepted. They see none of the club's features or messages, and their time ends by itself after their last day (see [Temporary helpers](#temporary-helpers)). |
-| **Admin**     | The people who run the app. Admin is granted by another admin, never requested; only a new club's first admin is made with a one-time setup code from FirstPass (see [Setting up a new club](#setting-up-a-new-club)). Admins can add a title too. Need a current Working With Children Check, or an application being assessed, unless another admin exempts them. An admin with no current card is asked for it on their to-do list and sends it in from there for another admin to check; their own card is on the other admins' to-do lists, not their own (see [Sending in your own check](#sending-in-your-own-check)). An expired check doesn't pause the admin role, so the club is never locked out, but it stays on the other admins' to-do lists until it's renewed, and 30 days after it expired (or after the club's committee checks date, if none is recorded) the admin stops seeing under 18s' injuries until a check, an application or a parent volunteer exemption is recorded. Admins set how long the club keeps records, and are warned when the nightly removal of old records stops. |
+| **Admin**     | The people who run the app. Admin is granted by another admin, never requested; only a new club's first admin is made with a one-time setup code from FirstPass (see [Setting up a new club](#setting-up-a-new-club)). Admins can add a title too. Need a current Working With Children Check, or an application being assessed, unless another admin exempts them. An admin with no current card is asked for it on their to-do list and sends it in from there for another admin to check; their own card is on the other admins' to-do lists, not their own (see [Sending in your own check](#sending-in-your-own-check)). An expired check doesn't pause the admin role, so the club is never locked out, but it stays on the other admins' to-do lists until it's renewed, and 30 days after it expired (or after the club's committee checks date, if none is recorded) the admin stops seeing under 18s' injuries until a check, an application or a parent volunteer exemption is recorded. Admins set how long the club keeps records, and are warned when the nightly removal of old records stops. An admin can also connect their own AI assistant, such as Claude, once an admin turns on the [AI connector](#ai-connector). |
 
 **Safeguarding contacts.** An admin names members as the club's **Child Safety Officer** and
 its **Complaints Manager** (a larger club can name up to 5 people in each, and nobody can hold
@@ -4300,7 +4300,7 @@ tap it again to close it.
 | **Safety and conduct** | **Concerns**, **Safeguarding**, **Code of conduct**, **Screening Unit notice** (record a notice the Screening Unit sent about a member, step by step), **Integrity training** (certificates to check and everyone's progress) and **Integrity training courses** (the courses each role must complete) |
 | **Season** | **Selection assessments** (while you're on a round's panel), **Session plans**, **Season KPIs**, **Seasons**, **Fixtures**, **Games**, **Selection rounds and criteria**, **Awards** and **Season KPI reviews** |
 | **Reports and registers** | **Reports** and **Registers** |
-| **Club setup** | **Club features**, **Club options**, **Club brand**, **Calendars**, **Chat groups**, **Absence reasons**, **Record keeping**, **Club password** and **Set up your club** |
+| **Club setup** | **Club features**, **Club options**, **Club brand**, **Calendars**, **Chat groups**, **Absence reasons**, **Record keeping**, **AI connector**, **Club password** and **Set up your club** |
 
 Anything that belongs to a feature the club has switched off isn't listed, and an area left with
 one thing in it shows that thing in its place (with the registers off, **Reports** sits in the
@@ -6625,6 +6625,46 @@ parent, or **Raise a concern** from the same page.
 
 <img src="user-guide/training-load-patterns.png" width="210" alt="Training load patterns for the Child Safety Officer">
 
+### AI connector
+
+**AI connector**, under **Club setup**, lets an admin connect their own AI assistant, such as Claude,
+to the club, so they can ask it about the club in their own words ("Who's waiting to join?",
+"Whose checks run out this month?") and have it approve adults' join requests once they've checked
+them against the club's PlayHQ export. It's a pilot, for admins only: committee members, coaches,
+managers and athletes can't connect an assistant.
+
+It's off until an admin turns it on, and any admin can turn it off again; an assistant is refused at
+once. While it's on, the screen shows the club's **connector address**. Tap **Copy address** and add
+it to your assistant as a connector (in Claude: **Settings > Connectors > Add custom connector**).
+The assistant then opens a page where you sign in to the club with Google or Apple, as in the app,
+see which assistant is asking and what it can and can't see, and tap **Approve** (or **Deny**). If
+the screen says the club isn't ready for assistants yet, the club's database is still being set up
+for them: nothing can connect until it is.
+
+The assistant works as you, with your own sign-in, and only through the connector's own questions:
+
+- **It can read** the club overview (counts), adult members by role, squad or team, adults' join
+  requests (with the email they signed in with, their PlayHQ email and the date of birth they gave),
+  Working With Children Checks to sort out (never a card number), squads and teams, and events in the
+  next 14 days (up to 60; never an event's note).
+- **It can approve** a waiting join request from an adult asking to be an athlete, guest, coach,
+  manager, physio or statistician, with the role, squad or team they asked for and nothing else. It
+  asks you first, and it must give the date of birth it found for them in the club's PlayHQ export:
+  if that doesn't match the date they gave, nothing is approved. On a match the member is recorded
+  as verified against PlayHQ by you, through an AI assistant, and their date of birth as checked.
+  Anything else, such as a child, a committee or admin request, or two requests with the same name,
+  stays for you to approve in the app (see [Approving members](#approving-members)).
+- **It never sees** anything about a member under 18 (children are only counted), messages, chat
+  posts, concerns, injuries, documents, medical details, check-ins, selections or record views. It
+  can't read the club's tables, change settings or do anything else, even though you could.
+
+**Every use** lists each question an assistant answered and each approval, with whose assistant it
+was, when and how many rows it gave, and who turned the connector on or off. Every admin sees the
+list; nobody else does. The first 8 show; tap **Show all** for the rest.
+
+<img src="user-guide/ai-connector.png" width="210" alt="AI connector turned on, with what an assistant can do and never sees, and the address to copy">
+<img src="user-guide/ai-connector-uses.png" width="210" alt="Every use: each question an admin's assistant asked, an approval, and who turned the connector on">
+
 ### Club password
 
 **Club password** sets a password new members must enter to ask to join. It stops strangers who
@@ -6673,6 +6713,7 @@ Pull down to read the club again after doing a step.
 | Your own personal tasks | Only you. Not your parents or guardians, coaches, the committee or admins. They can't be shared or sent to anyone. |
 | The user guides         | Anyone: they're on the web, and every person in them is made up. Nobody at the club sees which guide you open, or that you opened one. |
 | Video tutorials         | Anyone with the address: they're on the web beside the guides, and every person in them is made up. In the app, every member sees the videos for their own roles and titles, and admins see them all. Nobody at the club sees which video you watch. |
+| AI connector and its uses | Admins only: whether it's on, who turned it on or off, and every question an admin's AI assistant asked and approval it made. An assistant sees only what its admin could, never anything about a member under 18, messages, concerns, injuries or documents. |
 | Captains                | Club captains: every member. A team's captains: the people in it, and admins. Squads have none.                                     |
 | Pilot features and pilot squads and teams | Admins only, in Club features. Members just see whether a feature is in their app. |
 | Date of birth, Working With Children Check and exemption | You and admins. Committee members with a current check, and the WWC Registration Officer, also read them, for everyone who needs a check, in the Working With Children Checks report; the officer records and checks cards there, never their own. Awards with an age limit use it to decide who can be voted for, without showing it. |
@@ -7285,6 +7326,12 @@ to-do list, only on the other admins'.
 > reasons are in the [privacy and social media
 > assessment](security/privacy-and-social-media-assessment-2026-10-13.md).
 
+- **AI assistants never see children.** When an admin turns on the [AI connector](#ai-connector),
+  an admin's own AI assistant can read a few lists about the club's adults and approve adults' join
+  requests that match the club's PlayHQ export. A member under 18 is only ever counted: no name,
+  date of birth, parent, request or anything else about a child goes to an assistant, and neither do
+  messages, concerns, injuries or documents for anyone. Only admins can connect one, every use is
+  listed for every admin, and any admin can turn it off at once.
 - **Team goals stay with the team.** A team's goals for a game, and the comments its athletes
   (children included) write on them, are read by the team's athletes, its coaches with a current
   check and the athletes' parents or guardians. Admins and the committee don't read them, in the

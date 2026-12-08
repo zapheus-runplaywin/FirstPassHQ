@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Connect an AI assistant to FirstPass HQ</title>
+<!--
+  The approval page for the FirstPass HQ AI connector (docs/specs/ai-connector.md, AI-9).
+
+  A club's Supabase project sends an admin here when their AI assistant asks to
+  connect: Authentication > OAuth Server > Authorization Path is
+  /connect/<project ref>/, after the Site URL
+  https://zapheus-runplaywin.github.io/FirstPassHQ. GitHub Pages has no folder
+  for each club, so the site's 404.html is this same page: it reads the club
+  from the address, asks the club's hq-mcp function for its address and public
+  key, signs the admin in to that club, and asks them to Approve or Deny.
+
+  The page decides nothing. Approving only lets the assistant sign in as the
+  admin; the club's database still refuses anyone who isn't an admin, while the
+  switch is off, and every table outside the connector's own tools.
+
+  scripts/build-guides-site.py publishes it with the guides; supabase.js beside
+  it is @supabase/supabase-js's browser build, the version package-lock.json
+  names (scripts/test-build-guides-site.py).
+-->
+<style>
+:root { color-scheme: dark; --navy: #0F172A; --panel: #1E293B; --muted: #94A3B8; --gold: #F1C40F; --red: #F87171; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--navy); color: #FFFFFF; font: 16px/24px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { margin: 0 auto; max-width: 520px; padding: 32px 16px 48px; }
+h1 { font-size: 26px; line-height: 32px; margin: 0 0 16px; }
+.card { background: var(--panel); border-radius: 12px; padding: 16px; margin: 16px 0; }
+.muted { color: var(--muted); font-size: 14px; }
+.warn { color: var(--gold); }
+.error { color: var(--red); }
+button { display: block; width: 100%; min-height: 48px; margin: 12px 0 0; border: 0; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; }
+button.primary { background: #FFFFFF; color: var(--navy); }
+button.secondary { background: transparent; color: #FFFFFF; border: 1px solid var(--muted); }
+button:disabled { opacity: 0.5; cursor: default; }
+ul { padding-left: 20px; margin: 8px 0; }
+code { word-break: break-all; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+<h1 id="title">Connect an AI assistant</h1>
+<p id="status">Loading…</p>
+
+<section id="signin" hidden>
+  <p>Sign in to FirstPass HQ with the account you use in the app.</p>
+  <button class="primary" id="google">Continue with Google</button>
+  <button class="secondary" id="apple">Continue with Apple</button>
+</section>
+
+<section id="ask" hidden>
+  <div class="card">
+    <p><strong id="client"></strong> wants to use FirstPass HQ as you, <span id="who"></span>.</p>
+    <p class="muted">After approving, you go back to <code id="back"></code>.</p>
+  </div>
+  <div class="card">
+    <p><strong>It can</strong></p>
+    <ul>
+      <li>read the club overview, squads and teams, upcoming events and the members list</li>
+      <li>list adults' join requests and screening checks to sort out</li>
+      <li>approve an adult's join request once you've confirmed it and their date of birth matches PlayHQ</li>
+    </ul>
+    <p><strong>It never sees</strong></p>
+    <ul>
+      <li>anything about a member under 18 (it gets a count only)</li>
+      <li>messages, concerns, injuries or documents</li>
+    </ul>
+    <p class="muted">Every use is listed for all admins under Club setup &gt; AI connector. Only admins can connect, and only while an admin has the connector turned on.</p>
+  </div>
+  <p id="note" class="warn" hidden></p>
+  <button class="primary" id="approve">Approve</button>
+  <button class="secondary" id="deny">Deny</button>
+  <button class="secondary" id="switch">Use a different account</button>
+</section>
+</main>
+<script src="/FirstPassHQ/connect/supabase.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function say(text, kind) {
+    var status = $('status');
+    status.textContent = text;
+    status.className = kind || '';
+    status.hidden = false;
+  }
+
+  // The club is in the address: /FirstPassHQ/connect/<project ref>/.
+  var match = location.pathname.match(/^\/FirstPassHQ\/connect\/([a-z0-9]{20})\/?$/);
+  if (!match) {
+    $('title').textContent = 'Page not found';
+    say('There is nothing at this address. ');
+    var home = document.createElement('a');
+    home.href = '/FirstPassHQ/';
+    home.textContent = 'The FirstPass HQ user guides';
+    $('status').appendChild(home);
+    return;
+  }
+  var ref = match[1];
+  var authorizationId = new URLSearchParams(location.search).get('authorization_id');
+  if (!authorizationId) {
+    say('This page opens when an AI assistant asks to connect to your club. Start from the assistant: add the connector address shown in FirstPass HQ under Club setup > AI connector.');
+    return;
+  }
+
+  var functionUrl = 'https://' + ref + '.supabase.co/functions/v1/hq-mcp';
+  var client;
+  var here = location.origin + location.pathname + '?authorization_id=' + encodeURIComponent(authorizationId);
+
+  function signIn(provider) {
+    client.auth.signInWithOAuth({ provider: provider, options: { redirectTo: here } }).then(function (answer) {
+      if (answer.error) say('Couldn’t start signing in: ' + answer.error.message, 'error');
+    });
+  }
+
+  function leave(answer) {
+    if (answer.error) {
+      say('That didn’t work: ' + answer.error.message, 'error');
+      $('approve').disabled = false;
+      $('deny').disabled = false;
+      return;
+    }
+    say('Going back to your assistant…');
+    location.replace(answer.data.redirect_url);
+  }
+
+  function decide(approve) {
+    $('approve').disabled = true;
+    $('deny').disabled = true;
+    var oauth = client.auth.oauth;
+    (approve ? oauth.approveAuthorization(authorizationId) : oauth.denyAuthorization(authorizationId)).then(leave);
+  }
+
+  function ask(session) {
+    client.auth.oauth.getAuthorizationDetails(authorizationId).then(function (answer) {
+      if (answer.error) {
+        say('This request has expired or isn’t valid. Start again from your assistant. (' + answer.error.message + ')', 'error');
+        return;
+      }
+      if (!answer.data.authorization_id) {
+        // Already approved before: straight back to the assistant.
+        location.replace(answer.data.redirect_url);
+        return;
+      }
+      var details = answer.data;
+      $('client').textContent = details.client.name || 'An AI assistant';
+      $('who').textContent = details.user.email || session.user.email || 'your account';
+      var link = document.createElement('a');
+      link.href = details.redirect_uri;
+      $('back').textContent = link.host || details.redirect_uri;
+      $('status').hidden = true;
+      $('ask').hidden = false;
+      // The database refuses anyone else anyway; this just says so up front.
+      client.rpc('admin_ai_connector').then(function (state) {
+        var note = $('note');
+        if (state.error) {
+          note.textContent = 'Only an admin of this club can connect an assistant. You can still Deny.';
+          note.className = 'error';
+          note.hidden = false;
+          $('approve').disabled = true;
+        } else if (!state.data || !state.data.on) {
+          note.textContent = 'The AI connector is off. An admin can turn it on in FirstPass HQ under Club setup > AI connector; until then your assistant will be refused.';
+          note.hidden = false;
+        }
+      });
+    });
+  }
+
+  fetch(functionUrl + '/connect-config')
+    .then(function (response) {
+      if (!response.ok) throw new Error('status ' + response.status);
+      return response.json();
+    })
+    .then(function (config) {
+      if (config.supabaseUrl.replace(/\/+$/, '') !== 'https://' + ref + '.supabase.co' || !config.anonKey) {
+        throw new Error('the club gave an unexpected address');
+      }
+      client = supabase.createClient(config.supabaseUrl, config.anonKey, {
+        auth: { flowType: 'pkce', persistSession: true, detectSessionInUrl: true, autoRefreshToken: true },
+      });
+      $('google').onclick = function () { signIn('google'); };
+      $('apple').onclick = function () { signIn('apple'); };
+      $('approve').onclick = function () { decide(true); };
+      $('deny').onclick = function () { decide(false); };
+      $('switch').onclick = function () {
+        client.auth.signOut().then(function () {
+          $('ask').hidden = true;
+          say('Signed out.');
+          $('signin').hidden = false;
+        });
+      };
+      return client.auth.getSession();
+    })
+    .then(function (answer) {
+      var session = answer && answer.data && answer.data.session;
+      if (!session) {
+        $('status').hidden = true;
+        $('signin').hidden = false;
+        return;
+      }
+      ask(session);
+    })
+    .catch(function (error) {
+      say('Couldn’t reach your club’s FirstPass HQ (' + error.message + '). Check the club has the connector function deployed, then start again from your assistant.', 'error');
+    });
+})();
+</script>
+</body>
+</html>

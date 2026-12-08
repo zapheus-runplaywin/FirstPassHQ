@@ -17,6 +17,12 @@ name: Publish guides
 # which the app's Help lists (src/lib/videos.ts). The repository is private,
 # but a Pages site is not: everything here is for anyone, with made-up people.
 #
+# The AI connector's approval page goes out too, at
+#   https://zapheus-runplaywin.github.io/FirstPassHQ/connect/<club project ref>/
+# (and as 404.html, since Pages has no folder for each club). An admin approves
+# their AI assistant there (docs/specs/ai-connector.md, AI-9). It holds no key:
+# it asks the club's hq-mcp function for the club's address and public key.
+#
 # Runs when new PDFs, phone pages or videos merge to main, so the published guides are always the
 # latest build, and by hand from Actions.
 #
@@ -31,6 +37,7 @@ on:
       - 'docs/pdfs/**'
       - 'docs/guides-web/**'
       - 'docs/videos/**'
+      - 'web/connect/**'
       - 'scripts/build-guides-site.py'
       - '.github/workflows/publish-guides.yml'
   workflow_dispatch:
@@ -82,6 +89,7 @@ jobs:
             docs/guides-web/generic
             docs/guides-web/thunder
             docs/videos
+            web/connect
             scripts
       - name: Lay out the guides under fixed names
         if: steps.pages.outputs.on == 'true'

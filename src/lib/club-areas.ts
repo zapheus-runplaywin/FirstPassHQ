@@ -69,6 +69,7 @@ export const AREA_ENTRIES: Record<ClubAreaName, string[]> = {
     '/admin/chat-groups',
     '/admin/absence-reasons',
     '/admin/club/records',
+    '/admin/club/ai-connector',
     '/admin/club-password',
     // Last: a club needs it once, and its first admin is taken there on their own.
     '/admin/setup',

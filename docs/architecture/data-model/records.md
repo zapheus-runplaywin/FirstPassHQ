@@ -4,10 +4,14 @@
 
 Who looked at whose sensitive records, and what the nightly clean-up did. Keep periods are settings on `club_settings`.
 
-2 tables. The rules for this area are in [records-and-retention.md](../../specs/records-and-retention.md). [All areas](README.md).
+3 tables. The rules for this area are in [records-and-retention.md](../../specs/records-and-retention.md). [All areas](README.md).
 
 ```mermaid
 erDiagram
+  ai_connector_log {
+    int8 id PK
+    uuid profile_id FK
+  }
   purge_runs {
     int8 id PK
   }
@@ -25,6 +29,7 @@ How to read it: each box is a table, showing only its key and link columns (ever
 
 | Table | What it holds | How the app reaches it |
 | --- | --- | --- |
+| `ai_connector_log` | Each use of the connector for AI assistants (who, which tool, when, how many rows) and each time an admin turned it on or off. | Functions only |
 | `purge_runs` | Each run of the nightly clean-up: when, whether it finished, and counts of what it removed. | Functions only |
 | `record_access_log` | Every look at a person's sensitive record: who looked, in what role, at what. | Functions only |
 
@@ -36,9 +41,24 @@ Each column here points at a person. When that person's account is deleted, the 
 
 | Table | Row is removed | Row stays, the link is emptied | Row stays, the id stays |
 | --- | --- | --- | --- |
+| `ai_connector_log` |  | `profile_id` |  |
 | `record_access_log` |  | `viewer_id` | `subject_id` |
 
 ## Columns
+
+<details><summary><code>ai_connector_log</code>: 7 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `id` (key) | int8 | yes |  |
+| `profile_id` | uuid |  | `profiles` |
+| `member_name` | text | yes |  |
+| `tool` | text | yes |  |
+| `client_id` | text |  |  |
+| `rows_returned` | int | yes |  |
+| `at` | timestamptz | yes |  |
+
+</details>
 
 <details><summary><code>purge_runs</code>: 5 columns</summary>
 

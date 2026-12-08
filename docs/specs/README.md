@@ -98,6 +98,7 @@ The pull request still follows every other project rule: tests in CI, the user g
 | [to-dos-and-session-plans.md](to-dos-and-session-plans.md) | TODO | The to-do list, personal tasks, session plans |
 | [club-settings.md](club-settings.md) | CLUB | Feature switches, club options, the club's look, the club's day |
 | [app-design.md](app-design.md) | UI | Tabs, screens, wording, layout and the club's look inside the app |
+| [ai-connector.md](ai-connector.md) | AI | The AI connector for admins: an admin's own assistant, children only counted, every use logged, approvals checked against PlayHQ |
 | [game-day.md](game-day.md) | GAME | Statisticians, games, FirstPass Vantage, Vision and Studio from HQ's side |
 | [docs-and-pdfs.md](docs-and-pdfs.md) | DOC | The user guide, manual, PDFs, phone pages, store pack, architecture diagrams |
 | [releases-and-environments.md](releases-and-environments.md) | REL | Builds, OTA updates, deploys, environments, after-merge notes |

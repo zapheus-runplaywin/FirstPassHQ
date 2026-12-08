@@ -82,6 +82,57 @@ electronic communication. No new kind of personal information is collected.
 **What would reopen this:** written answers, names shown to other members, or
 any way to answer an answer.
 
+### The AI connector for admins (assessed 8 December 2026)
+
+Matt asked for an MCP connector so an admin's own AI assistant, such as
+Claude, can work with the club ("start with an MCP which only supports the
+admin role", 8 December 2026). Built in `20261208400000_ai_connector.sql`
+and the `hq-mcp` edge function (`docs/specs/ai-connector.md`):
+
+- **The admin's own sign-in, never a key.** The assistant signs in through
+  the club's Supabase sign-in as the admin, so every rule that applies to the
+  admin applies to it. Its token names the assistant (`client_id`), and the
+  database then refuses everything but the connector's own `agent_`
+  functions, by any route, with a second lock on every table and the file
+  store. Matt: "Can the token be the user token not an app token? There by
+  leaving rules in place?"
+- **Admins only, and off until an admin turns it on.** Checked on every
+  call: a stood-down admin's assistant is refused at once.
+- **Children are only counted** (Matt's choice, 8 December 2026). No name,
+  date of birth, parent, request or other detail of a member under 18 goes
+  to an assistant, by checked or declared date of birth. Messages, chat
+  posts, concerns, injuries, documents, medical details, check-ins,
+  selections and record views go to no assistant for anyone.
+- **Approvals of adults only, checked against PlayHQ** (Matt, "Also approve
+  adults" and "New members need to be validated properly"). An assistant
+  can approve an adult asking for a non-governance role, as they asked, only
+  when the date of birth in the club's PlayHQ export matches the one they
+  gave; it is recorded as verified by the admin, through an AI assistant.
+- **Every use is logged** for every admin to see: whose assistant, which
+  question, when and how many rows.
+
+**What goes to the assistant's provider.** Whatever the assistant reads is
+sent to the company that runs it (for Claude, Anthropic) as part of the
+admin's conversation: adult members' names, roles, squads and teams, join
+requests with the email the person signed in with, their PlayHQ email and
+the date of birth they gave, check status and expiry dates (never a card
+number), and the club's upcoming events. This is a disclosure the admin
+chooses to make, of adults' information the admin can already see, for the
+club's own administration. The club's privacy policy should say that
+admins may use AI assistants to help run the club, and the admin should use
+an account whose provider does not train on their conversations (for
+Claude, check the privacy settings of the account, or use a Team or
+Enterprise plan). Children's information never goes, which keeps the
+assessment's line on children unchanged.
+
+**Not social media.** Nothing here is seen by members; it is an admin's
+tool, like the reports.
+
+**What would reopen this:** any role other than admin, any child's
+information, messages or health information reaching an assistant, an
+assistant writing anything other than an adult's approval, or a service
+key or shared account for the connector.
+
 ### What would change this
 
 - Advice that the club is a health service provider (the Act then applies to
