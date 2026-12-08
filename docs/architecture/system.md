@@ -203,7 +203,7 @@ flowchart LR
   subgraph hand["Goes out when Matt presses Run"]
     ota["OTA update<br/>JavaScript and pictures"]
     beta["Beta build<br/>a new app, for native changes"]
-    fnhand["Deploy calendar feed function,<br/>Deploy game stats function,<br/>Deploy Apple revoke function"]
+    fnhand["Deploy calendar feed function,<br/>Deploy game stats function,<br/>Deploy Apple revoke function,<br/>Deploy HQ connector function"]
   end
 
   subgraph reach["Where it lands"]
