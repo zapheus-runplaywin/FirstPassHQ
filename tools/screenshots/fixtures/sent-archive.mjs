@@ -91,9 +91,9 @@ export function handle({ method, path, params, single }) {
 
 export const shots = {
   inbox: [
-    { name: 'inbox-sent-find', path: '/messages', height: 760, cachedClub: true, click: ['Sent'] },
-    { name: 'inbox-sent-swipe', path: '/messages', height: 760, cachedClub: true, click: ['Sent'], drag: [330, Number(process.env.ROW_Y ?? 400), 230, Number(process.env.ROW_Y ?? 400)] },
+    { name: 'inbox-sent-find', path: '/messages', height: 700, cachedClub: true, click: ['Sent'] },
+    { name: 'inbox-sent-swipe', path: '/messages', height: 700, cachedClub: true, click: ['Sent'], drag: [330, Number(process.env.ROW_Y ?? 430), 230, Number(process.env.ROW_Y ?? 430)] },
   ],
-  archived: [{ name: 'inbox-archived-sent', path: '/messages', height: 760, cachedClub: true, click: ['Archived'] }],
-  open: [{ name: 'message-sent-archived', path: `/messages/${uuid(901)}`, height: 1300, cachedClub: true }],
+  archived: [{ name: 'inbox-archived-sent', path: '/messages', height: 700, cachedClub: true, click: ['Archived'] }],
+  open: [{ name: 'message-sent-archived', path: `/messages/${uuid(901)}`, height: 700, cachedClub: true }],
 }[mode];

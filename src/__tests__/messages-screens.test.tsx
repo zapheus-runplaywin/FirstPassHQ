@@ -146,7 +146,8 @@ describe('the messages list', () => {
   it.each(SENDERS)('lets a %s write a message and see what they sent', async (_l, who) => {
     await openList(who);
     expect(screen.getByText('New message')).toBeTruthy();
-    expect(screen.getByText('Inbox')).toBeTruthy();
+    // In the Inbox, the button beside the search box goes to Archived.
+    expect(screen.getByText('Archived')).toBeTruthy();
     await fireEvent.press(screen.getByHintText('Shows only messages you sent'));
     await settle();
     expect(screen.getByText('Bring a water bottle')).toBeTruthy();
@@ -262,6 +263,9 @@ describe('one message', () => {
   it('shows its sender the read receipts', async () => {
     await openMessage('coach', MESSAGE);
     expect(screen.getByText('Read by 1 of 2')).toBeTruthy();
+    // Who has read it, and when, opens when the sender asks.
+    expect(screen.queryByText('Sample athlete')).toBeNull();
+    await fireEvent.press(screen.getByText('Who has read it, and when'));
     expect(screen.getByText('Sample athlete')).toBeTruthy();
     expect(screen.getByText(/^✓ Read /)).toBeTruthy();
     // Read is done: green, not the club's colour.
@@ -508,12 +512,15 @@ describe('read controls in the inbox', () => {
 
   it.each(ALL_WHO_GET_MESSAGES)('gives a %s Inbox, Archived and Mark all read', async (_l, who) => {
     await openList(who, [inboxRow(), READ_ROW('msg-3', 'Old news')]);
-    expect(screen.getByText('Inbox')).toBeTruthy();
     expect(screen.getByText('Archived')).toBeTruthy();
     expect(screen.getByText('Mark all read')).toBeTruthy();
     expect(screen.getByText('1 unread')).toBeTruthy();
     expect(screen.getByText('Swipe left for More and Archive, or further to archive at once.')).toBeTruthy();
     expect(screen.queryByText('Hide read')).toBeNull();
+    // And the way back from Archived.
+    await fireEvent.press(screen.getByText('Archived'));
+    await settle();
+    expect(screen.getByText('Inbox')).toBeTruthy();
   });
 
   it('follows the member’s own unread mark over the first read time', async () => {
@@ -709,10 +716,91 @@ describe('finding a message', () => {
     expect(screen.getByText('Training moves to 6pm on Thursday')).toBeTruthy();
   });
 
-  it('puts the unread count on the Inbox box, and reads it out with it', async () => {
+  it('puts the unread count on the way back to the Inbox, and reads it out with it', async () => {
     await openList('athlete', NEWS);
-    expect(within(screen.getByLabelText('Inbox, 1 unread')).getByText('1')).toBeTruthy();
     expect(screen.getByLabelText('Archived')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Archived'));
+    await settle();
+    expect(within(screen.getByLabelText('Inbox, 1 unread')).getByText('1')).toBeTruthy();
+  });
+
+  // The polished Inbox (Matt, 9 December 2026): plain rows, one line of filters.
+  describe('laid out as plain rows', () => {
+    /** The nearest View above a node that lays its children out in a row. */
+    const lineOf = (node: ReturnType<typeof screen.getByText>) => {
+      let at = node.parent;
+      while (at && (StyleSheet.flatten(at.props.style) as { flexDirection?: string } | undefined)?.flexDirection !== 'row') {
+        at = at.parent;
+      }
+      return within(at as NonNullable<typeof at>);
+    };
+
+    it('keeps the filters to one line that slides sideways, with no All chip', async () => {
+      await openList('coach');
+      const lines = screen.container.queryAll((n) => n.props.horizontal === true);
+      expect(lines).toHaveLength(1);
+      const filters = within(lines[0]);
+      expect(filters.getByText('1 unread')).toBeTruthy();
+      expect(filters.getByHintText('Shows only messages you got')).toBeTruthy();
+      expect(filters.getByHintText('Shows only messages you sent')).toBeTruthy();
+      expect(screen.queryByHintText('Shows everything')).toBeNull();
+    });
+
+    it('shows everything again when a chosen kind is tapped a second time', async () => {
+      await openList('coach');
+      await fireEvent.press(screen.getByHintText('Shows only messages you sent'));
+      expect(screen.queryByText('Training moves to 6pm on Thursday')).toBeNull();
+      expect(screen.getByHintText('Shows only messages you sent').props.accessibilityState).toMatchObject({
+        selected: true,
+      });
+      await fireEvent.press(screen.getByHintText('Shows only messages you sent'));
+      expect(screen.getByText('Training moves to 6pm on Thursday')).toBeTruthy();
+      expect(screen.getByText('Bring a water bottle')).toBeTruthy();
+    });
+
+    it('puts Mark all read on the first heading’s line', async () => {
+      await openList('athlete', [
+        inboxRow({ message: { ...MESSAGE, id: 'm-today', body: 'This morning', created_at: '2026-10-18T01:00:00Z' } }),
+        inboxRow({ message: { ...MESSAGE, id: 'm-old', body: 'Weeks ago', created_at: '2026-10-01T07:00:00Z' } }),
+      ]);
+      expect(lineOf(screen.getByText('Today')).getByText('Mark all read')).toBeTruthy();
+      expect(lineOf(screen.getByText('Earlier')).queryByText('Mark all read')).toBeNull();
+    });
+
+    it('puts who a message went to and what it says on the lines under the sender', async () => {
+      await openList('athlete', NEWS);
+      const row = lineOf(screen.getByText('Training moves to 6pm on Thursday'));
+      expect(row.getByText(`To ${TEAM.name}`)).toBeTruthy();
+    });
+
+    it('tags a message Broadcast and what the member sent Sent, beside the name', async () => {
+      await openList('coach');
+      expect(lineOf(screen.getByText('Sample coach')).getByLabelText('Broadcast, no replies')).toBeTruthy();
+      const sent = lineOf(screen.getByText('Bring a water bottle'));
+      expect(sent.getByLabelText('Sent')).toBeTruthy();
+      expect(sent.queryByLabelText('Broadcast, no replies')).toBeNull();
+    });
+
+    it('heads Archived with its name, and offers the way back to the Inbox', async () => {
+      await openList('athlete', [...NEWS, ARCHIVED_ROW('msg-5', 'Kit order closed')]);
+      await fireEvent.press(screen.getByText('Archived'));
+      await settle();
+      expect(screen.getAllByRole('header').map((h) => h.props.children)).toEqual(['Messages', 'Archived']);
+      expect(screen.getByText('Kit order closed')).toBeTruthy();
+      await fireEvent.press(screen.getByText('Inbox'));
+      await settle();
+      expect(screen.queryByText('Kit order closed')).toBeNull();
+    });
+
+    it('keeps the way to Archived when the Inbox is empty, with nothing to search', async () => {
+      await openList('athlete', [ARCHIVED_ROW('msg-5', 'Kit order closed')]);
+      expect(screen.getByText('Your inbox is empty')).toBeTruthy();
+      expect(screen.queryByLabelText('Search messages')).toBeNull();
+      await fireEvent.press(screen.getByText('Archived'));
+      await settle();
+      expect(screen.getByText('Kit order closed')).toBeTruthy();
+      expect(screen.getByLabelText('Search archived messages')).toBeTruthy();
+    });
   });
 
   it('heads a longer inbox with the days: Today, Yesterday, Earlier', async () => {
@@ -883,35 +971,57 @@ describe('read receipts', () => {
       read_at: i < read ? '2026-10-17T08:00:00Z' : null,
     }));
 
-  it('lists who hasn’t read it first, with how many, then who has', async () => {
+  it('leads with who hasn’t read it, by name, then who has when asked', async () => {
     await openWithReceipts(RECEIPTS);
+    await fireEvent.press(screen.getByText('Who has read it, and when'));
     const order = screen
-      .getAllByText(/^(Not read yet|Read|Sample Child|Sample athlete|1 person)$/)
-      .map((n) => n.props.children);
-    expect(order).toEqual(['Not read yet', '1 person', 'Sample Child', 'Read', 'Sample athlete']);
+      .getAllByText(/^(Read by 1 of 2|Not read yet|Sample Child|Who has read it, and when|Sample athlete)$/)
+      .map((n) => [n.props.children].flat().join(''));
+    expect(order).toEqual([
+      'Read by 1 of 2',
+      'Not read yet',
+      'Sample Child',
+      'Who has read it, and when',
+      'Sample athlete',
+    ]);
   });
 
-  it('leaves out the Not read yet list once everyone has read it', async () => {
+  it('leaves out the Not read yet line once everyone has read it', async () => {
     await openWithReceipts(people(3, 3));
     expect(screen.getByText('Read by 3 of 3')).toBeTruthy();
     expect(screen.queryByText('Not read yet')).toBeNull();
+    await fireEvent.press(screen.getByText('Who has read it, and when'));
     expect(screen.getByText('Member 3')).toBeTruthy();
   });
 
-  it('folds a long list of readers away, and keeps who hasn’t read it in view', async () => {
+  it('offers no list of readers while nobody has read it', async () => {
+    await openWithReceipts(people(3, 0));
+    expect(screen.getByText('Read by 0 of 3')).toBeTruthy();
+    expect(screen.getByText('Member 1, Member 2, Member 3')).toBeTruthy();
+    expect(screen.queryByText('Who has read it, and when')).toBeNull();
+  });
+
+  it('folds the readers away, however few, and keeps who hasn’t read it in view', async () => {
     await openWithReceipts(people(20, 15));
     expect(screen.getByText('Read by 15 of 20')).toBeTruthy();
-    expect(screen.getByText('5 people')).toBeTruthy();
-    expect(screen.getByText('Member 20')).toBeTruthy();
+    // Everyone still to read it, on one line of names.
+    expect(screen.getByText('Member 16, Member 17, Member 18, Member 19, Member 20')).toBeTruthy();
     expect(screen.queryByText('Member 1')).toBeNull();
-    await fireEvent.press(screen.getByText('15 people'));
+    const readers = () => screen.getByRole('button', { name: 'Who has read it, and when' });
+    expect(readers().props.accessibilityState).toEqual({ expanded: false });
+    await fireEvent.press(readers());
     expect(screen.getByText('Member 1')).toBeTruthy();
+    expect(screen.getByText('Member 15')).toBeTruthy();
+    expect(screen.getAllByText(/^✓ Read /)).toHaveLength(15);
+    // And closes again.
+    await fireEvent.press(readers());
+    expect(screen.queryByText('Member 1')).toBeNull();
   });
 
   it('gives the sender Archive for their own Inbox, and no read controls, which are for copies', async () => {
     await openWithReceipts(RECEIPTS);
-    expect(screen.getByText('Archive')).toBeTruthy();
-    expect(screen.queryByText('Mark as unread')).toBeNull();
+    expect(screen.getByLabelText('Archive')).toBeTruthy();
+    expect(screen.queryByLabelText('Mark as unread')).toBeNull();
   });
 });
 
@@ -1080,7 +1190,7 @@ describe('archive on an open message', () => {
     const canGoBack = jest.spyOn(router, 'canGoBack').mockReturnValue(true);
     try {
       await openMessage('athlete', MESSAGE, [{ read_at: null, for_children: null, for_child_names: null }]);
-      await fireEvent.press(screen.getByText('Archive'));
+      await fireEvent.press(screen.getByLabelText('Archive'));
       await settle();
       const calls = (supabase.rpc as jest.Mock).mock.calls as [string, unknown][];
       const read = calls.findIndex(([n]) => n === 'mark_message_read');
@@ -1099,8 +1209,8 @@ describe('archive on an open message', () => {
     await openMessage('athlete', MESSAGE, [
       { read_at: null, archived_at: '2026-10-18T09:00:00Z', for_children: null, for_child_names: null },
     ]);
-    expect(screen.queryByText('Archive')).toBeNull();
-    await fireEvent.press(screen.getByText('Move to inbox'));
+    expect(screen.queryByLabelText('Archive')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Move to inbox'));
     await settle();
     expect((supabase.rpc as jest.Mock).mock.calls).toContainEqual([
       'move_message_to_inbox',
@@ -1117,8 +1227,8 @@ describe('archive on an open message', () => {
         'sent_message_archived',
         { p_message_id: 'msg-1' },
       ]);
-      expect(screen.queryByText('Mark as unread')).toBeNull();
-      await fireEvent.press(screen.getByText('Archive'));
+      expect(screen.queryByLabelText('Mark as unread')).toBeNull();
+      await fireEvent.press(screen.getByLabelText('Archive'));
       await settle();
       expect((supabase.rpc as jest.Mock).mock.calls).toContainEqual([
         'archive_sent_message',
@@ -1139,9 +1249,9 @@ describe('archive on an open message', () => {
     }, {
       rpcs: { message_receipts: RECEIPTS, sent_message_archived: true },
     });
-    expect(screen.queryByText('Archive')).toBeNull();
+    expect(screen.queryByLabelText('Archive')).toBeNull();
     expect(screen.getByText('Read by 1 of 2')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Move to inbox'));
+    await fireEvent.press(screen.getByLabelText('Move to inbox'));
     await settle();
     expect((supabase.rpc as jest.Mock).mock.calls).toContainEqual([
       'move_sent_message_to_inbox',
@@ -1152,14 +1262,14 @@ describe('archive on an open message', () => {
   it('offers no sender archive on a chat group post, which lives in its group', async () => {
     await openMessage('coach', { ...MESSAGE, audience: 'chat' });
     expect(rpcNames()).not.toContain('sent_message_archived');
-    expect(screen.queryByText('Archive')).toBeNull();
+    expect(screen.queryByLabelText('Archive')).toBeNull();
   });
 
   it('offers no sender archive to someone who didn’t send it and has no copy', async () => {
     await openMessage('admin', MESSAGE);
     expect(rpcNames()).not.toContain('sent_message_archived');
-    expect(screen.queryByText('Archive')).toBeNull();
-    expect(screen.queryByText('Move to inbox')).toBeNull();
+    expect(screen.queryByLabelText('Archive')).toBeNull();
+    expect(screen.queryByLabelText('Move to inbox')).toBeNull();
   });
 });
 
@@ -1174,14 +1284,14 @@ describe('mark as unread on an open message', () => {
     ['physio', 'physio'],
   ])('lets a %s who got it put it back as unread', async (_l, who) => {
     await openMessage(who, MESSAGE, OWN_COPY);
-    expect(screen.getByText('Mark as unread')).toBeTruthy();
+    expect(screen.getByLabelText('Mark as unread')).toBeTruthy();
   });
 
   it('isn’t offered to the sender or an admin who has no copy', async () => {
     await openMessage('coach', MESSAGE);
-    expect(screen.queryByText('Mark as unread')).toBeNull();
+    expect(screen.queryByLabelText('Mark as unread')).toBeNull();
     await openMessage('admin', MESSAGE);
-    expect(screen.queryByText('Mark as unread')).toBeNull();
+    expect(screen.queryByLabelText('Mark as unread')).toBeNull();
   });
 
   it('marks it unread after the open is recorded, then goes back to the inbox', async () => {
@@ -1189,7 +1299,7 @@ describe('mark as unread on an open message', () => {
     const canGoBack = jest.spyOn(router, 'canGoBack').mockReturnValue(true);
     try {
       await openMessage('athlete', MESSAGE, OWN_COPY);
-      await fireEvent.press(screen.getByText('Mark as unread'));
+      await fireEvent.press(screen.getByLabelText('Mark as unread'));
       await settle();
       const calls = (supabase.rpc as jest.Mock).mock.calls as [string, unknown][];
       const read = calls.findIndex(([n]) => n === 'mark_message_read');
@@ -1209,7 +1319,7 @@ describe('mark as unread on an open message', () => {
     const canGoBack = jest.spyOn(router, 'canGoBack').mockReturnValue(false);
     try {
       await openMessage('athlete', MESSAGE, OWN_COPY);
-      await fireEvent.press(screen.getByText('Mark as unread'));
+      await fireEvent.press(screen.getByLabelText('Mark as unread'));
       await settle();
       expect(replace).toHaveBeenCalledWith('/messages');
     } finally {
@@ -1298,7 +1408,7 @@ describe('the messages list on a tablet', () => {
     await tap('Bibs are in the blue bag');
     expect(push).not.toHaveBeenCalled();
     expect(beside().getByText('Bibs are in the blue bag')).toBeTruthy();
-    expect(beside().getByText('Mark as unread')).toBeTruthy();
+    expect(beside().getByLabelText('Mark as unread')).toBeTruthy();
     expect(calls('mark_message_read')).toEqual([['mark_message_read', { p_message_id: 'msg-3' }]]);
     // The list beside it drops that message's unread dot, and keeps the other's.
     expect(list().getAllByLabelText('Unread')).toHaveLength(1);
@@ -1315,8 +1425,10 @@ describe('the messages list on a tablet', () => {
     await open('athlete', inTabs(MessagesScreen));
     if (press !== 'Bibs are in the blue bag') await tap('Bibs are in the blue bag');
     const before = counts;
-    const target = press === 'Bibs are in the blue bag' ? list() : beside();
-    await fireEvent.press(target.getByText(press));
+    // Archive and Mark as unread are icons at the top of the open message, named for screen readers.
+    await fireEvent.press(
+      press === 'Bibs are in the blue bag' ? list().getByText(press) : beside().getByLabelText(press),
+    );
     await settle();
     expect(counts).toBeGreaterThan(before);
   });
@@ -1345,7 +1457,7 @@ describe('the messages list on a tablet', () => {
   it('archives the open message: it closes, and leaves the inbox beside it', async () => {
     await open('athlete');
     await tap('Bibs are in the blue bag');
-    await fireEvent.press(beside().getByText('Archive'));
+    await fireEvent.press(beside().getByLabelText('Archive'));
     await settle();
     expect(calls('archive_message')).toEqual([['archive_message', { p_message_id: 'msg-3' }]]);
     expect(beside().getByText('Choose a message to read it here.')).toBeTruthy();
@@ -1359,7 +1471,7 @@ describe('the messages list on a tablet', () => {
     await open('athlete');
     await tap('Bibs are in the blue bag');
     expect(list().getAllByLabelText('Unread')).toHaveLength(1);
-    await fireEvent.press(beside().getByText('Mark as unread'));
+    await fireEvent.press(beside().getByLabelText('Mark as unread'));
     await settle();
     expect(calls('mark_message_unread')).toEqual([['mark_message_unread', { p_message_id: 'msg-3' }]]);
     expect(beside().getByText('Choose a message to read it here.')).toBeTruthy();

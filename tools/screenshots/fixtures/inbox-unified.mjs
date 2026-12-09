@@ -1,6 +1,7 @@
 // One Inbox (HQ 20261201300000_chat_group_mute_and_inbox.sql, Matt 2026-12-01): messages, chat
-// groups and what Cam sent together, with a pinned group at the top, one muted group, the
-// All / Messages / Groups / Sent chips, and every row swiping to show More and Archive.
+// groups and what Cam sent together as plain rows, with a pinned group at the top, one muted
+// group, one line of filters (unread, Groups, Messages, Sent), Archived beside the search box,
+// and every row swiping to show More and Archive. Every shot is 700 high and used whole.
 // Shots (coach Cam Roberts): inbox.png, inbox-swipe.png (a group swiped left), inbox-more.png
 // (More open on a group), chat-groups.png (the Groups chip), admin-groups-tab.png (MODE=admin, New),
 // tablet-group.png (a group open beside the Inbox on an iPad on its side, 1180 wide).
@@ -103,10 +104,10 @@ export function handle({ method, path, params, single }) {
 // The first group row (pinned) sits about this far down a 390-wide phone.
 export const shots = {
   coach: [
-    { name: 'inbox', path: '/messages', height: 1100, cachedClub: true },
-    { name: 'inbox-swipe', path: '/messages', height: 760, cachedClub: true, drag: [330, 395, 160, 397] },
-    { name: 'inbox-more', path: '/messages', height: 760, cachedClub: true, drag: [330, 395, 160, 397], tap: [235, 395] },
-    { name: 'chat-groups', path: '/messages', height: 760, cachedClub: true, click: ['Groups'] },
+    { name: 'inbox', path: '/messages', height: 700, cachedClub: true },
+    { name: 'inbox-swipe', path: '/messages', height: 700, cachedClub: true, drag: [330, 470, 160, 472] },
+    { name: 'inbox-more', path: '/messages', height: 700, cachedClub: true, drag: [330, 470, 160, 472], tap: [250, 470] },
+    { name: 'chat-groups', path: '/messages', height: 700, cachedClub: true, click: ['Groups'] },
     { name: 'tablet-group', path: '/messages', width: 1180, height: 700, cachedClub: true, settle: 800, click: ['17 & Under coaches and captains'] },
   ],
   admin: [

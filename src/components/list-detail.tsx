@@ -47,6 +47,8 @@ type PaneValue = {
   /** The item changed and stays open: reload the list. */
   changed: () => void;
   setTitle: (title: string) => void;
+  /** The item's screen draws its own bar (title and Close), so the pane leaves its bar out. */
+  setOwnBar: (own: boolean) => void;
 };
 
 const Pane = createContext<PaneValue | null>(null);
@@ -107,6 +109,22 @@ export function ScreenTitle({ title }: { title: string }) {
     pane?.setTitle(title);
   }, [pane, title]);
   return pane ? null : <Stack.Screen options={{ title }} />;
+}
+
+/**
+ * For a screen that draws its own bar, such as a chat group's floating pill.
+ * Beside a list, the pane then leaves its bar out while `own` is true, and
+ * `close` does what the bar's Close did; on a screen of its own, `close` is
+ * undefined and the screen offers Back.
+ */
+export function useOwnBar(own: boolean): { beside: boolean; close?: () => void } {
+  const pane = use(Pane);
+  useEffect(() => {
+    if (!pane || !own) return;
+    pane.setOwnBar(true);
+    return () => pane.setOwnBar(false);
+  }, [pane, own]);
+  return { beside: pane !== null, close: pane?.leave };
 }
 
 /**
@@ -204,6 +222,7 @@ function ChosenItem({
 }) {
   const theme = useTheme();
   const [title, setTitle] = useState(fallbackTitle);
+  const [ownBar, setOwnBar] = useState(false);
   // The list hands over new functions each time it draws. The item's screen
   // keeps the same ones, so a screen that reloads when they change (a message
   // marks itself read, which reloads the list) doesn't go round in circles.
@@ -217,24 +236,27 @@ function ChosenItem({
       leave: () => latest.current.onLeave(),
       changed: () => latest.current.onChanged(),
       setTitle,
+      setOwnBar,
     }),
     [params],
   );
   return (
     <Pane value={value}>
-      <View style={[styles.bar, { borderBottomColor: theme.backgroundElement }]}>
-        <ThemedText type="smallBold" accessibilityRole="header" numberOfLines={1} style={styles.grow}>
-          {title}
-        </ThemedText>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Close ${title}`}
-          hitSlop={8}
-          onPress={onLeave}
-          style={styles.close}>
-          <Icon name="x" size={20} color={theme.textSecondary} />
-        </Pressable>
-      </View>
+      {ownBar ? null : (
+        <View style={[styles.bar, { borderBottomColor: theme.backgroundElement }]}>
+          <ThemedText type="smallBold" accessibilityRole="header" numberOfLines={1} style={styles.grow}>
+            {title}
+          </ThemedText>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Close ${title}`}
+            hitSlop={8}
+            onPress={onLeave}
+            style={styles.close}>
+            <Icon name="x" size={20} color={theme.textSecondary} />
+          </Pressable>
+        </View>
+      )}
       <View style={styles.grow}>{children}</View>
     </Pane>
   );

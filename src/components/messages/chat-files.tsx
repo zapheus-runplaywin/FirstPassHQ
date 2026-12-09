@@ -8,13 +8,14 @@ import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { ZoomableImage } from '@/components/zoomable-image';
 import { FirstPass } from '@/constants/club';
-import { Spacing } from '@/constants/theme';
+import { BrandFonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import {
   type ChatFile,
   chatFileLinks,
   downloadChatFile,
   FILE_LINK_SECONDS,
+  fileBadge,
   fileKindLabel,
   fileSizeLabel,
   isPhoto,
@@ -63,6 +64,7 @@ export function ChatFileTiles({
   files,
   links,
   maxWidth = 240,
+  align = 'start',
   onOpenPhoto,
   onOpenFile,
   onError,
@@ -70,6 +72,8 @@ export function ChatFileTiles({
   files: ChatFile[];
   links: Map<string, string>;
   maxWidth?: number;
+  /** `end` for the member's own post, which sits at the right. */
+  align?: 'start' | 'end';
   onOpenPhoto: (file: ChatFile) => void;
   /**
    * In place of saving a file: for a safeguarding officer under message
@@ -101,9 +105,9 @@ export function ChatFileTiles({
   // One photo keeps its shape; two or more sit in squares, two to a row.
   const square = Math.floor((maxWidth - Spacing.one) / 2);
   return (
-    <View style={styles.tiles}>
+    <View style={[styles.tiles, align === 'end' ? styles.tilesEnd : undefined]}>
       {photos.length ? (
-        <View style={[styles.photos, { maxWidth }]}>
+        <View style={[styles.photos, { maxWidth }, align === 'end' ? styles.photosEnd : undefined]}>
           {photos.map((f) => {
             const size = photos.length === 1 ? photoTileSize(f, maxWidth) : { width: square, height: square };
             const uri = links.get(f.path);
@@ -142,9 +146,13 @@ export function ChatFileTiles({
           onPress={() => save(f)}
           style={({ pressed }) => [
             styles.file,
-            { maxWidth, backgroundColor: pressed ? theme.backgroundSelected : theme.background },
+            {
+              maxWidth,
+              borderColor: theme.backgroundSelected,
+              backgroundColor: pressed ? theme.backgroundSelected : theme.background,
+            },
           ]}>
-          <Icon name="file-text" size={22} color={theme.tint} />
+          <FileBadge contentType={f.content_type} />
           <View style={styles.fileText}>
             <ThemedText type="small" numberOfLines={1}>
               {f.name}
@@ -295,27 +303,49 @@ export function PendingFiles({
   return (
     <View style={styles.pending} accessibilityLabel="Files to send">
       {files.map((f) => (
-        <View
-          key={f.key}
-          style={[styles.pendingItem, { backgroundColor: theme.backgroundElement }]}>
+        <View key={f.key} style={styles.pendingItem}>
           {isPhoto(f.mimeType) ? (
-            <Image source={{ uri: f.uri }} style={styles.pendingThumb} contentFit="cover" />
+            <Image
+              source={{ uri: f.uri }}
+              style={[styles.pendingThumb, { borderColor: theme.backgroundSelected }]}
+              contentFit="cover"
+              accessibilityLabel={f.name}
+            />
           ) : (
-            <Icon name="file-text" size={18} color={theme.tint} />
+            <View
+              style={[
+                styles.pendingFile,
+                { borderColor: theme.backgroundSelected, backgroundColor: theme.background },
+              ]}>
+              <FileBadge contentType={f.mimeType} />
+              <ThemedText type="small" numberOfLines={2} style={styles.pendingName}>
+                {f.name}
+              </ThemedText>
+            </View>
           )}
-          <ThemedText type="small" numberOfLines={1} style={styles.pendingName}>
-            {f.name}
-          </ThemedText>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Take off ${f.name}`}
             disabled={busy}
             onPress={() => onRemove(f.key)}
-            hitSlop={10}>
-            <Icon name="x" size={16} color={theme.textSecondary} />
+            hitSlop={10}
+            style={[styles.pendingRemove, { backgroundColor: theme.text }]}>
+            <Icon name="x" size={12} color={theme.background} />
           </Pressable>
         </View>
       ))}
+    </View>
+  );
+}
+
+/** The small square beside a file's name that says what kind it is: "PDF", "DOC". */
+function FileBadge({ contentType }: { contentType: string }) {
+  const theme = useTheme();
+  return (
+    <View style={[styles.badge, { backgroundColor: theme.backgroundSelected }]}>
+      <ThemedText allowFontScaling={false} style={styles.badgeText}>
+        {fileBadge(contentType)}
+      </ThemedText>
     </View>
   );
 }
@@ -324,6 +354,26 @@ const styles = StyleSheet.create({
   tiles: {
     gap: Spacing.one,
     marginTop: Spacing.half,
+    alignItems: 'flex-start',
+  },
+  tilesEnd: {
+    alignItems: 'flex-end',
+  },
+  photosEnd: {
+    justifyContent: 'flex-end',
+  },
+  badge: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: {
+    fontFamily: BrandFonts.bold,
+    fontSize: 10,
+    lineHeight: 14,
+    letterSpacing: 0.4,
   },
   photos: {
     flexDirection: 'row',
@@ -331,7 +381,7 @@ const styles = StyleSheet.create({
     gap: Spacing.one,
   },
   photo: {
-    borderRadius: 10,
+    borderRadius: 14,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
@@ -339,11 +389,13 @@ const styles = StyleSheet.create({
   file: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.two,
-    minHeight: 48,
-    borderRadius: 10,
-    paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.one,
+    gap: 10,
+    minHeight: 56,
+    borderRadius: 14,
+    borderWidth: 1,
+    paddingLeft: 7,
+    paddingRight: 12,
+    paddingVertical: 7,
   },
   fileText: {
     flex: 1,
@@ -399,24 +451,44 @@ const styles = StyleSheet.create({
   pending: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: Spacing.one,
+    gap: 10,
+    paddingTop: 4,
   },
   pendingItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.one,
-    maxWidth: '48%',
-    borderRadius: 18,
-    paddingLeft: Spacing.one,
-    paddingRight: Spacing.two,
-    minHeight: 36,
+    // Room for the cross, which sits on the corner.
+    paddingTop: 6,
+    paddingRight: 6,
   },
   pendingThumb: {
-    width: 28,
-    height: 28,
-    borderRadius: 6,
+    width: 56,
+    height: 56,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  pendingFile: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    height: 56,
+    maxWidth: 190,
+    borderRadius: 10,
+    borderWidth: 1,
+    paddingLeft: 7,
+    paddingRight: 10,
   },
   pendingName: {
     flexShrink: 1,
+    fontSize: 12,
+    lineHeight: 16,
+  },
+  pendingRemove: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

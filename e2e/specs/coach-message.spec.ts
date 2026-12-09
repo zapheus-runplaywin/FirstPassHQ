@@ -74,9 +74,13 @@ test('a coach messages their squad, and sees who has read it', async ({ page }) 
   await expect(page.getByText(body, { exact: true }).filter({ visible: true })).toBeVisible();
   await expect(page.getByText(`To ${openSquad.name}`).filter({ visible: true })).toBeVisible();
   await expect(page.getByText('Read by 0 of 3')).toBeVisible();
-  // Whoever hasn't read it is listed first, under one heading with how many they are.
+  // Whoever hasn't read it leads, by name, on one line.
   await expect(page.getByText('Not read yet', { exact: true })).toHaveCount(1);
-  await expect(page.getByText('3 people', { exact: true })).toBeVisible();
+  await expect(
+    page.getByText(openSquadAthletes.map((a) => a.full_name).join(', '), { exact: true }),
+  ).toBeVisible();
+  // Nobody has read it yet, so there is no list of readers to open.
+  await expect(page.getByRole('button', { name: 'Who has read it, and when' })).toHaveCount(0);
   expect(backend.rpcCalls('message_receipts')).toEqual([{ p_message_id: sentId }]);
 });
 

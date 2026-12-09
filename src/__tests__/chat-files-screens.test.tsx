@@ -18,7 +18,7 @@
  * - an officer under message access sees photos full screen with no Save.
  */
 import * as DocumentPicker from 'expo-document-picker';
-import { fireEvent, screen } from 'expo-router/testing-library';
+import { fireEvent, screen, within } from 'expo-router/testing-library';
 
 import MessageAccessRequestScreen from '@/app/concerns/message-access/[id]';
 import MessageScreen from '@/app/messages/[id]';
@@ -185,7 +185,7 @@ describe('a group’s screen', () => {
     await openGroup('coach', 'under_18');
     expect(rpcCalls('chat_post_files')).toHaveLength(0);
     expect(screen.queryByLabelText('Add a photo or file')).toBeNull();
-    await fireEvent.press(screen.getByText('About this group'));
+    await fireEvent.press(screen.getByLabelText(/About this group$/));
     expect(screen.getByText('Files and photos are off in groups with members under 18.')).toBeTruthy();
   });
 
@@ -217,11 +217,48 @@ describe('a group’s screen', () => {
     expect(screen.getByText('File')).toBeTruthy();
   });
 
+  it('shows a post’s file as a tile with its kind in a square, and its name and size', async () => {
+    await openGroup('coach', 'send');
+    const tile = within(screen.getByLabelText('Download plan.pdf, PDF, 879 KB'));
+    expect(tile.getByText('PDF')).toBeTruthy();
+    expect(tile.getByText('plan.pdf')).toBeTruthy();
+  });
+
+  it('shows what is waiting to go inside the box: a file as a chip with its kind, each with a way to take it off', async () => {
+    (DocumentPicker.getDocumentAsync as jest.Mock).mockResolvedValue({
+      canceled: false,
+      assets: [{ uri: 'file:///drills.pdf', name: 'drills.pdf', mimeType: 'application/pdf', size: 52_000 }],
+    });
+    await openGroup('coach', 'send', { files: [] });
+    await fireEvent.press(screen.getByLabelText('Add a photo or file'));
+    await fireEvent.press(screen.getByText('File'));
+    await settle();
+    const waiting = within(screen.getByLabelText('Files to send'));
+    expect(waiting.getByText('PDF')).toBeTruthy();
+    expect(waiting.getByText('drills.pdf')).toBeTruthy();
+    // The choices close once something is picked, and the box asks for words to go with it.
+    expect(screen.queryByText('Photos')).toBeNull();
+    expect(screen.getByPlaceholderText('Add a message (optional)')).toBeTruthy();
+    await fireEvent.press(waiting.getByLabelText('Take off drills.pdf'));
+    expect(screen.queryByLabelText('Files to send')).toBeNull();
+    expect(screen.getByPlaceholderText('Write a message')).toBeTruthy();
+  });
+
+  it('turns the plus into a close while its choices are open', async () => {
+    await openGroup('coach', 'send');
+    const plus = () => screen.getByLabelText('Add a photo or file');
+    expect(plus().props.accessibilityState).toMatchObject({ expanded: false });
+    await fireEvent.press(plus());
+    expect(plus().props.accessibilityState).toMatchObject({ expanded: true });
+    await fireEvent.press(plus());
+    expect(screen.queryByText('Photos')).toBeNull();
+  });
+
   it('gives a member under 18 who may only see files no paperclip, and says why', async () => {
     await openGroup('athlete', 'see_under_18');
     expect(screen.getByLabelText('Photo court.jpg. Opens full screen')).toBeTruthy();
     expect(screen.queryByLabelText('Add a photo or file')).toBeNull();
-    await fireEvent.press(screen.getByText('About this group'));
+    await fireEvent.press(screen.getByLabelText(/About this group$/));
     expect(
       screen.getByText('You can see files and photos here, but members under 18 can’t send them.'),
     ).toBeTruthy();

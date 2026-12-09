@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
@@ -9,7 +9,7 @@ import { initials, readShare } from '@/lib/message-list';
 
 /**
  * The pieces the Messages screens share: the circle beside each sender, the
- * Inbox / Sent / Archived bar, the search box, the quick filters,
+ * search box, the quick filters,
  * the "nothing here" panel, the read bar and the New message button.
  */
 
@@ -95,67 +95,6 @@ export function CountBadge({
 }
 
 /**
- * Inbox, Sent and Archived as one bar across the top, each with its
- * unread count. They share the width when they fit and scroll sideways when
- * they don't (large text sizes), rather than wrapping.
- */
-export function Segments<T extends string>({
-  options,
-  selected,
-  onSelect,
-}: {
-  options: { value: T; label: string; count?: number }[];
-  selected: T;
-  onSelect: (value: T) => void;
-}) {
-  const theme = useTheme();
-  return (
-    <View style={[styles.segments, { backgroundColor: theme.backgroundElement }]}>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.segmentLine}>
-        {options.map((option) => {
-          const isSelected = option.value === selected;
-          const count = option.count ?? 0;
-          return (
-            <Pressable
-              key={option.value}
-              accessibilityRole="button"
-              accessibilityState={{ selected: isSelected }}
-              accessibilityLabel={count > 0 ? `${option.label}, ${count} unread` : option.label}
-              onPress={() => onSelect(option.value)}
-              style={[styles.segment, isSelected && { backgroundColor: theme.accent }]}>
-              <ThemedText
-                type="smallBold"
-                numberOfLines={1}
-                style={{ color: isSelected ? theme.onAccent : theme.textSecondary }}>
-                {option.label}
-              </ThemedText>
-              {count > 0 ? (
-                <View
-                  style={[
-                    styles.segmentCount,
-                    // On the chosen box the count is the page's own colours, so it
-                    // stands out from the club colour behind it.
-                    { backgroundColor: isSelected ? theme.background : theme.accent },
-                  ]}>
-                  <ThemedText
-                    allowFontScaling={false}
-                    style={[styles.badgeText, { color: isSelected ? theme.text : theme.onAccent }]}>
-                    {count > 99 ? '99+' : count}
-                  </ThemedText>
-                </View>
-              ) : null}
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-    </View>
-  );
-}
-
-/**
  * The search box over a list. It is a search box to screen readers and
  * browsers, not a box to write a message in: nothing typed here is sent
  * anywhere.
@@ -164,11 +103,14 @@ export function SearchField({
   value,
   onChangeText,
   label,
+  placeholder,
 }: {
   value: string;
   onChangeText: (text: string) => void;
-  /** What it searches, such as "Search messages". Also the placeholder. */
+  /** What it searches, such as "Search messages". Also the placeholder, unless one is given. */
   label: string;
+  /** Shorter words to show in the box, where the label wouldn't fit beside a button. */
+  placeholder?: string;
 }) {
   const theme = useTheme();
   const [focused, setFocused] = useState(false);
@@ -187,7 +129,7 @@ export function SearchField({
         accessibilityLabel={label}
         value={value}
         onChangeText={onChangeText}
-        placeholder={label}
+        placeholder={placeholder ?? label}
         placeholderTextColor={theme.textSecondary}
         autoCapitalize="none"
         autoCorrect={false}
@@ -290,7 +232,16 @@ export function EmptyState({
  * How much of a sent message has been read, as a bar. Decoration: the words
  * beside it ("Read by 5 of 8") say the same.
  */
-export function ReadBar({ read, of }: { read: number; of: number }) {
+export function ReadBar({
+  read,
+  of,
+  onPage = false,
+}: {
+  read: number;
+  of: number;
+  /** Set when it sits on the page itself and not on a card, so its track still shows. */
+  onPage?: boolean;
+}) {
   const theme = useTheme();
   const share = readShare(read, of);
   return (
@@ -299,7 +250,7 @@ export function ReadBar({ read, of }: { read: number; of: number }) {
       accessible={false}
       importantForAccessibility="no-hide-descendants"
       aria-hidden
-      style={[styles.bar, { backgroundColor: theme.background }]}>
+      style={[styles.bar, { backgroundColor: onPage ? theme.backgroundSelected : theme.background }]}>
       <View
         style={[
           styles.barFill,
@@ -367,33 +318,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 16,
   },
-  segments: {
-    borderRadius: 12,
-    padding: 4,
-  },
-  segmentLine: {
-    flexDirection: 'row',
-    flexGrow: 1,
-    gap: 4,
-  },
-  segment: {
-    flexGrow: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    minHeight: 36,
-    borderRadius: 9,
-    paddingHorizontal: 10,
-  },
-  segmentCount: {
-    minWidth: 20,
-    height: 20,
-    borderRadius: 10,
-    paddingHorizontal: 5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   search: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -405,6 +329,8 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
+    // So it narrows beside a button, and the clear button stays inside the box.
+    minWidth: 0,
     height: 42,
     fontFamily: BrandFonts.regular,
     fontSize: 16,

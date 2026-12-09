@@ -45,7 +45,7 @@ test('an athlete under 18 reads a message, with no way to reply', async ({ page 
   await openTab(page, 'Messages');
   // Athletes can't send messages, so the inbox has no New message button.
   await expect(page.getByRole('button', { name: 'New message', exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: `Unread ${message.sender_name} 7:05 am To ${u17Squad.name} ${message.body}` }).click();
+  await page.getByRole('button', { name: `Unread ${message.sender_name} Broadcast, no replies 7:05 am To ${u17Squad.name}: ${message.body}` }).click();
 
   await expect(page).toHaveURL(new RegExp(`/messages/${message.id}$`));
   await expect(page.getByText(message.body, { exact: true }).filter({ visible: true })).toBeVisible();

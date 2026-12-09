@@ -1,4 +1,5 @@
 # The Messages screenshots in docs/user-guide.md, through fixtures/wrap.mjs.
+# (inbox, chat-groups and admin-groups-tab in the guide come from fixtures/inbox-unified.mjs.)
 # Usage: python3 msg-shots.py <outDir> [name ...]   (env SHOOT, BASE as guide-tabs.py)
 import json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -16,8 +17,6 @@ T = [
  ('message-mark-unread', 'messages.mjs', 'member', dict(path='/messages/' + U(902), height=400)),
  ('read-receipts', 'messages.mjs', 'coach', dict(path='/messages/' + U(901), height=700, scroll=110)),
  ('new-message-coach', 'messages.mjs', 'coach', dict(path='/messages/new', height=700)),
- ('chat-groups', 'chat-groups.mjs', 'coach', dict(path='/messages', height=700, cachedClub=True, click=['Groups', 'Hidden groups'])),
- ('admin-groups-tab', 'chat-groups.mjs', 'admin', dict(path='/messages', height=700, cachedClub=True, click=['Groups'])),
  ('chat-group', 'chat-groups.mjs', 'coach', dict(path='/messages/group/' + U(701), height=700, cachedClub=True)),
  ('chat-group-swipe', 'chat-groups.mjs', 'coach', dict(path='/messages/group/' + U(701), height=700, cachedClub=True, drag=[250, 380, 120, 382])),
  ('message-question-guardian', 'message-questions.mjs', 'guardian', dict(path='/messages/' + U(901), height=700)),

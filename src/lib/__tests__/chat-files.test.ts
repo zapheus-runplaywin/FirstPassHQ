@@ -18,6 +18,7 @@ import {
   chatFileProblem,
   DOCUMENT_PICKER_TYPES,
   downloadChatFile,
+  fileBadge,
   fileKindLabel,
   fileSizeLabel,
   filesByPost,
@@ -392,6 +393,18 @@ describe('showing files', () => {
     expect(fileKindLabel('application/vnd.openxmlformats-officedocument.presentationml.presentation')).toBe('PowerPoint');
     expect(fileKindLabel('text/csv')).toBe('CSV');
     expect(fileKindLabel('text/plain')).toBe('Text');
+  });
+
+  it('gives each kind a few capitals for the small square beside a file’s name', () => {
+    expect(fileBadge('application/pdf')).toBe('PDF');
+    expect(fileBadge('application/vnd.openxmlformats-officedocument.wordprocessingml.document')).toBe('DOC');
+    expect(fileBadge('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')).toBe('XLS');
+    expect(fileBadge('application/vnd.openxmlformats-officedocument.presentationml.presentation')).toBe('PPT');
+    expect(fileBadge('text/csv')).toBe('CSV');
+    expect(fileBadge('text/plain')).toBe('TXT');
+    expect(fileBadge('image/jpeg')).toBe('JPG');
+    // Every kind a post can carry has one, at most four capitals wide.
+    for (const type of CHAT_FILE_TYPES) expect(fileBadge(type)).toMatch(/^[A-Z]{3,4}$/);
   });
 
   it('says why a member can’t add files, where it’s an under-18 rule', () => {
