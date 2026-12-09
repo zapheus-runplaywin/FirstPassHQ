@@ -31,10 +31,10 @@ const SCENES = [
   {
     name: 'Chat groups',
     html: hdr('Chat groups', 'Every coaches and physios group', role('harper') + role('casey')) + flag('If your club has turned on Chat groups', 0) + body(phone(
-      scr(`<div class="app-h1">Messages</div><div class="seg"><div class="on">Inbox</div><div>Archived</div></div>
-        <div data-hl="0+0.5:1" style="border-radius:20px"><div class="card"><b>17 & Under coaches and physios</b><div class="k">Casey: Is Jordan OK to jog?</div></div>
-        <div class="card"><b>Open Women coaches and physios</b><div class="k">Alex: Ella’s knee looks good</div></div></div>
-        <div class="card" data-hl="1:2"><b>Medical team</b><div class="k">Admins · Head Physio, Child Safety Officer</div></div>`), 'Messages'), 400),
+      scr(`${mtop()}${mhead('Today')}
+        <div data-hl="0+0.5:1" style="border-radius:20px">${mrow('17 & Under coaches and physios', 'Casey: Is Jordan OK to jog?', { icon: '👥' })}
+        ${mrow('Open Women coaches and physios', 'Alex: Ella’s knee looks good', { icon: '👥', when: '2:30 pm' })}</div>
+        ${mrow('Medical team', 'Dana: Welcome to the group', { icon: '👥', when: '9:05 am', at: 'data-hl="1:2"' })}`), 'Messages'), 400),
     captions: [
       'You’re in the **coaches and physios** group of every squad and team. With a Head Physio, every squad and team has one.',
       'When an admin makes a group, they can add **Head Physio** as a club post. Whoever holds it is brought in, and it follows any change.',

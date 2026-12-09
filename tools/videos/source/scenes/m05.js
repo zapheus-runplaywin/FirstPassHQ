@@ -5,9 +5,9 @@ const SCENES = [
   {
     name: 'Send a message',
     html: hdr('Messages', 'Send to your team', role('sam')) + body(phone(
-      scr(`<div class="app-h1">Messages</div><div class="seg"><div class="on">Inbox</div><div>Archived</div></div><span class="pill on">All</span><span class="pill">Messages</span><span class="pill">Groups</span><span class="pill">Sent</span>
-        <div class="card"><b>Club news</b><div class="k">Presentation night tickets are on sale</div></div>
-        <div class="card"><b>17 & Under coaches and managers</b><div class="k">Sam: Bibs are in the kit bag</div></div>
+      scr(`${mtop()}${mchips(['Groups', 'Messages', 'Sent'])}${mhead('Today')}
+        ${mrow('Dana Admin', 'To Everyone in the club: Presentation night tickets are on sale', { tag: 'Broadcast', when: '9:05 am' })}
+        ${mrow('17 & Under coaches and managers', 'Sam: Bibs are in the kit bag', { icon: '👥', when: '8:40 am' })}
         <div class="btn" style="position:absolute;right:30px;bottom:30px;padding:20px 30px" data-tap="1+0.6">＋ New message</div>`) +
       scr(`<div class="app-h1" style="font-size:40px">New message</div><div class="lbl">Send to</div><span class="pill on">17 & Under · Team</span>
         <div class="lbl">Message</div><div class="inp" style="min-height:200px"><span data-type="2+0.3">Uniforms are in. Collect yours at training on Thursday.</span></div>
@@ -22,10 +22,11 @@ const SCENES = [
   {
     name: 'Who has read it',
     html: hdr('Messages', 'Who has read it?', role('sam')) + body(phone(
-      scr(`<div class="app-h1">Messages</div><div class="seg"><div class="on">Inbox</div><div>Archived</div></div><span class="pill">All</span><span class="pill">Messages</span><span class="pill">Groups</span><span class="pill on">Sent</span>
-        <div class="card" data-hl="0+0.5:1" data-tap="1"><b>Uniforms are in</b><div class="k">17 & Under · Sent</div><div class="row mini" style="margin-top:6px"><span>Read by 14 of 22</span></div><div class="bar"><i style="width:64%"></i></div></div>`) +
-      scr(`${back('Messages')}<div class="app-h1" style="font-size:36px">Uniforms are in</div>
-        <div class="card" style="font-size:23px"><b>Read by 14 of 22</b><div class="bar" style="margin:8px 0 12px"><i style="width:64%"></i></div><div class="row" data-hl="1+0.6:2"><b class="sec r" style="margin:6px 0">Not read yet</b><span class="k">8 people</span></div><div>Tom Ward</div><div>Logan Lee</div><div>Ben Ward</div><div class="row" style="margin-top:12px"><b>Read</b><span class="k">14 people ⌄</span></div></div>`, 'data-cap="1+0.6"'), 'Messages'), 400),
+      scr(`${mtop()}${mchips(['Groups', 'Messages', 'Sent'], 'Sent')}${mhead('Today')}
+        ${mrow('To 17 & Under', 'Uniforms are in. Collect yours at training on Thursday.', { tag: 'Sent', icon: '➤', at: 'data-hl="0+0.5:1" data-tap="1"', under: '<div class="bar"><i style="width:64%"></i></div><div class="mini" style="font-size:19px;margin-top:4px">Read by 14 of 22</div>' })}`) +
+      scr(`${back('Messages')}${mopen('Sam Rivera', '17 & Under', 'Mon 7 Dec, 4:10 pm', ['▣'])}
+        <div style="font-size:25px;line-height:1.35;margin-bottom:18px">Uniforms are in. Collect yours at training on Thursday.</div>
+        <div style="font-size:22px;line-height:1.35"><b>Read by 14 of 22</b><div class="bar" style="margin:8px 0 12px"><i style="width:64%"></i></div><div data-hl="1+0.6:2" style="border-radius:12px"><b>Not read yet</b>: Tom Ward, Logan Lee, Ben Ward, Ava Jones, Zoe Park, Lily Tran, Noah Kim, Grace Hill</div><div class="y" style="font-weight:700;margin-top:14px">Who has read it, and when ⌄</div></div>`, 'data-cap="1+0.6"'), 'Messages'), 400),
     captions: [
       'Your message sits in your Inbox marked **Sent**, with how many have read it. A bar fills as they do.',
       'Open it to see exactly who has and hasn’t read it. **Not read yet** comes first: those are the people to follow up.',
@@ -59,7 +60,7 @@ const SCENES = [
       point('3', 'Whole team', 'athletes, staff and parents, if an admin turns it on', '#2274A5', 3) +
       point('🛡', 'Under 18s', 'post only while a coach is in the group; parents see every post', '#4ADE80', 4)), 380),
     captions: [
-      'Chat groups sit in your **Messages** Inbox, beside your messages. Type and tap **Post**.',
+      'Chat groups sit in your **Messages** Inbox, beside your messages. Type in the box at the bottom, and tap the arrow to post.',
       'You’re put in your team’s **coaches and managers** group automatically.',
       'And **All managers**, with everyone managing a squad or team at the club.',
       'An admin can also turn on a **Whole team** group: athletes, staff, and the parents of under 18s.',

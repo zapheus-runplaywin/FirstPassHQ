@@ -1,24 +1,22 @@
 SERIES.label = 'For everyone'; SERIES.total = 5;
-const inboxRow = (who, to, txt, o = {}) => `<div class="card" ${o.at || ''} style="padding:14px 20px;${o.style || ''}"><div class="row"><b>${o.dot ? '<span class="y">●</span> ' : ''}${who}</b><span class="mini">${o.when || '4:10 pm'}</span></div><div class="k" style="font-size:20px">${to}</div><div style="font-size:22px">${txt}</div></div>`;
 const SCENES = [
   title(2, 'Your<br>Inbox', 'Find, tidy and<br>quieten messages',
     'How to find a message, archive it, pin or mute a group, and block someone in a chat group.'),
   {
     name: 'The Inbox',
     html: hdr('Messages', 'One Inbox', role('jordan')) + flag('If your club uses Messages', 0) + body(phone(
-      scr(`<div class="app-h1">Messages</div>
-        <div class="seg" data-hl="0+0.5:1"><div class="on">Inbox 2</div><div>Archived</div></div>
-        <div class="inp" style="min-height:0;padding:12px 20px;font-size:22px;color:#A3A3A3" data-hl="2:3">Search messages</div>
-        <div style="margin:10px 0 6px" data-hl="3:4"><span class="pill on" style="font-size:20px;padding:8px 16px">All</span><span class="pill" style="font-size:20px;padding:8px 16px">Messages</span><span class="pill" style="font-size:20px;padding:8px 16px">Groups</span></div>
-        <div class="row" style="margin-bottom:8px"><span class="y" style="font-weight:700;font-size:22px" data-hl="4:5">2 unread</span><span class="mini" data-hl="5:6">Mark all read</span></div>
-        <div data-hl="1:2" style="border-radius:20px">${inboxRow('Casey Coach', 'To 17 & Under · Broadcast', 'Training moves to Court 3 this week.', { dot: 1 })}</div>
-        ${inboxRow('17 & Under · Team', 'Chat group', 'Alex: Bibs are in the blue bag.', { dot: 1, when: '2:30 pm' })}
-        ${inboxRow('Sam Manager', 'To 17 & Under · Broadcast', 'Uniform orders close Friday.', { when: 'Yesterday' })}`), 'Messages'), 400),
+      scr(`${mtop({ search: 'data-hl="2:3"' })}
+        ${mchips(['Groups', 'Messages'], '', '<span class="mchip" style="background:none;color:#F1C40F;font-weight:700;padding-left:0" data-hl="4:5">2 unread</span>', 'data-hl="3:4"')}
+        ${mhead('Today', 'data-hl="5:6"')}
+        <div data-hl="0+0.5:2" style="border-radius:20px">${mrow('Casey Reid', 'To 17 & Under: Training moves to Court 3 this week.', { tag: 'Broadcast', dot: 1 })}</div>
+        ${mrow('17 & Under whole team', 'Alex: Bibs are in the blue bag.', { icon: '👥', dot: 1, when: '2:30 pm' })}
+        ${mhead('Yesterday')}
+        ${mrow('Sam Rivera', 'To 17 & Under: Uniform orders close Friday.', { tag: 'Broadcast', when: '6:15 pm' })}`), 'Messages'), 400),
     captions: [
       '**Messages** has one **Inbox** for everything: messages you got, your chat groups, and anything you sent.',
       'An unread message has a dot, and its sender in bold. Opening it marks it as read, and the sender can see that you’ve read it.',
       '**Search messages** finds a message by who sent it, or any words in it. Nothing you type there is sent anywhere.',
-      '**All**, **Messages** and **Groups** show everything, only messages, or only your chat groups.',
+      '**Groups** and **Messages** show only your chat groups, or only messages. Tap the chosen one again to see everything.',
       'The unread count is a filter. Tap it to see only what’s unread, and again to see everything.',
       '**Mark all read** clears every dot at once. Senders still see those messages as not read, because you didn’t open them.',
     ],
@@ -26,9 +24,9 @@ const SCENES = [
   {
     name: 'Swipe left',
     html: hdr('Messages', 'Swipe left', role('jordan')) + body(phone(
-      scr(`<div class="app-h1">Messages</div><div class="seg"><div class="on">Inbox 2</div><div>Archived</div></div>
-        <div style="position:relative;margin-bottom:16px" data-hl="0+0.5:2"><div style="position:absolute;right:0;top:0;bottom:0;display:flex;border-radius:20px;overflow:hidden"><span style="background:#3F3F46;display:grid;place-items:center;width:130px;font-weight:700;font-size:22px" data-hl="2:3">More</span><span style="background:#F1C40F;color:#000;display:grid;place-items:center;width:130px;font-weight:700;font-size:22px" data-hl="1:2">Archive</span></div>
-          <div style="margin-right:270px">${inboxRow('17 & Under · Team', 'Chat group', 'Alex: Bibs are in…', { style: 'margin-bottom:0' })}</div></div>
+      scr(`${mtop({ box: 'data-hl="5:6"' })}${mhead('Today', true)}
+        <div style="position:relative;margin-bottom:16px" data-hl="0+0.5:2"><div style="position:absolute;right:0;top:0;bottom:0;display:flex;overflow:hidden"><span style="background:#3F3F46;display:grid;place-items:center;width:130px;font-weight:700;font-size:22px" data-hl="2:3">More</span><span style="background:#30A46C;color:#fff;display:grid;place-items:center;width:130px;font-weight:700;font-size:22px" data-hl="1:2">Archive</span></div>
+          <div style="margin-right:270px;overflow:hidden">${mrow('17 & Under whole team', 'Alex: Bibs are in…', { icon: '👥', when: '' })}</div></div>
         <div class="card" data-cap="2" style="padding:8px 24px"><div class="reg">Mark as unread</div><div class="reg">Open group</div><div class="reg" data-hl="3:4">Pin to the top</div><div class="reg" style="border:0" data-hl="4:5">Mute notifications</div></div>`), 'Messages'), 400),
     captions: [
       'Swipe a message or a group to the left, to show **More** and **Archive**.',
@@ -36,15 +34,15 @@ const SCENES = [
       '**More** has **Mark as unread**, to come back to it later. The sender still sees that you’ve read it.',
       'For a group, **Pin to the top** keeps it first in your Inbox. You can pin up to three groups.',
       '**Mute notifications** stops a busy group’s notifications. It stays in your Inbox with its count.',
-      'In **Archived**, swipe left and tap **Move to inbox** to bring something back.',
+      'Tap **Archived**, beside the search box, to see what you’ve put away. There, swipe left and tap **Move to inbox** to bring something back.',
     ],
   },
   {
     name: 'Questions and reporting',
     html: hdr('Messages', 'In a message', role('jordan')) + body(phone(
-      scr(`${back('Messages')}<div class="card"><div class="row"><b>Casey Coach</b><span class="mini">4:10 pm</span></div><div class="k" style="font-size:20px">To 17 & Under</div><div style="margin-top:8px">Extra session Friday?</div>
-        <div data-hl="0+0.5:2" style="border-radius:16px;margin-top:10px"><span class="pill on" data-tap="1+0.8">Yes</span><span class="pill">No</span><span class="pill">Not sure</span></div></div>
-        <div class="btn2" data-hl="2:3">Mark as unread</div>
+      scr(`${back('Messages')}${mopen('Casey Reid', '17 & Under', 'Mon 7 Dec, 4:10 pm', ['✉', '▣'])}
+        <div style="font-size:25px;line-height:1.35">Extra session Friday?</div>
+        <div data-hl="0+0.5:2" style="border-radius:16px;margin-top:14px"><span class="pill on" data-tap="1+0.8">Yes</span><span class="pill">No</span><span class="pill">Not sure</span></div>
         <div class="btn2" data-hl="3:4" style="border-color:#F1C40F">🛡 Report this message</div>`), 'Messages'), 400),
     captions: [
       'Some messages ask a question. Your Inbox says **Question: tap to answer**.',

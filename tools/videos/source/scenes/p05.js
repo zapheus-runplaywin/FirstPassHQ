@@ -8,10 +8,10 @@ const SCENES = [
   {
     name: 'Your copies',
     html: hdr('Messages', 'A copy of everything', role('logan')) + body(fam(
-      scr(`<div class="app-h1">Messages</div><div class="seg"><div class="on">Inbox</div><div>Archived</div></div>
-        <div class="card" data-hl="0+0.5:1"><b>Uniforms are in</b><div class="k">Sam · 17 & Under</div><div class="mini">Copied to you as Jordan’s parent or guardian</div></div>
-        <div class="card" data-hl="1:2"><b>17 & Under coaches and captains</b><div class="k">Priya: See you all at 6</div><div class="mini">Your copy, for Jordan</div></div>
-        <div class="card" data-hl="2:3"><b>Warm-up on Thursday</b><div class="k">Jordan · 17 & Under</div><div class="mini">Your copy: Jordan sent it</div></div>`, ''), 'Messages'), 400),
+      scr(`${mtop()}${mhead('Today')}
+        ${mrow('Sam Rivera', 'To 17 & Under: Uniforms are in', { tag: 'Broadcast', at: 'data-hl="0+0.5:1"', under: '<div class="mini" style="font-size:19px">Copied to you as Jordan’s parent or guardian</div>' })}
+        ${mrow('Priya Shah', 'To 17 & Under coaches and captains: See you all at 6', { when: '3:20 pm', at: 'data-hl="1:2"', under: '<div class="mini" style="font-size:19px">Your copy, for Jordan</div>' })}
+        ${mrow('Jordan Lee', 'To 17 & Under: Warm-up on Thursday', { tag: 'Broadcast', when: '2:30 pm', at: 'data-hl="2:3"', under: '<div class="mini" style="font-size:19px">Your copy: Jordan sent it</div>' })}`, ''), 'Messages'), 400),
     captions: [
       'Every message sent to your child comes to you too, marked as your copy, once, even with two children in one team.',
       'If the club uses chat groups, you get a copy of every post in your child’s groups, their own posts included.',

@@ -98,6 +98,25 @@ const end = (recap, next) => ({
   ],
 });
 
+// Messages and chat groups as the app draws them (docs/specs/messages-and-chat.md, MSG-18).
+const ini = (n) => n.split(' ').filter((w) => /^[A-Za-z]/.test(w)).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+// The Messages tab's top: the name, then the search box with Archived beside it.
+const mtop = (o = {}) => `<div class="app-h1">Messages</div><div class="row" style="margin:8px 0 12px"><div class="msearch" ${o.search || ''}>Search messages</div><span class="boxbtn" ${o.box || ''}>${o.boxLabel || 'Archived'}</span></div>`;
+// The one line of filters; `lead` is the unread count or All read.
+const mchips = (list, on = '', lead = '', at = '') => `<div style="white-space:nowrap;overflow:hidden" ${at}>${lead}${list.map((c) => `<span class="mchip${c === on ? ' on' : ''}">${c}</span>`).join('')}</div>`;
+// A heading over the rows; the first one carries Mark all read.
+const mhead = (t, mark = '') => `<div class="mhead"><span>${t}</span>${mark ? `<span style="color:#fff" ${mark === true ? '' : mark}>Mark all read</span>` : ''}</div>`;
+// One plain row: o.tag (Broadcast, Sent), o.dot (unread), o.icon (a group or sent), o.under (more lines).
+const mrow = (who, txt, o = {}) => `<div class="mrow" ${o.at || ''}><div class="ini">${o.icon || ini(who)}</div><div class="tx"><div class="top"><span style="font-weight:${o.dot ? 800 : 500};min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${who}</span>${o.tag ? `<span class="mtag">${o.tag}</span>` : ''}<span class="when">${o.when || '4:10 pm'}</span></div><div class="k" style="color:#A3A3A3">${txt}</div>${o.under || ''}</div>${o.dot ? '<span class="mdot"></span>' : ''}</div>`;
+// A chat group's top: Back, and the pill with its name and how many are in it.
+const gtop = (name, sub = '6 people', at = '') => `<div class="row" style="margin-bottom:10px"><span class="rnd">‹</span><div class="gpill" ${at}><b>${name}</b><span style="color:#A3A3A3">${sub} ⌄</span></div></div>`;
+const gpost = (who, txt, when = '5:40 pm', at = '') => `<div class="gpost" ${at}><div class="ini">${ini(who)}</div><div><div class="nm">${who}<span>${when}</span></div>${txt}</div></div>`;
+const gmine = (txt, meta = '5:42 pm · Read by 3 of 5', at = '') => `<div ${at}><div class="gmine">${txt}</div><div class="gmeta">${meta}</div></div>`;
+// The floating box to write in: the plus, and the arrow that posts.
+const gbox = (typed = '', at = '') => `<div class="gbox" ${at}><div style="min-height:34px;margin:0 6px 10px">${typed || '<span style="color:#A3A3A3">Write a message</span>'}</div><div class="row"><span class="rnd" style="width:48px;height:48px;font-size:26px;background:#333">＋</span><span class="rnd send" style="width:48px;height:48px;font-size:26px">↑</span></div></div>`;
+// An open message's top: who sent it, who to, and the round buttons.
+const mopen = (who, to, when, icons = ['✉', '▣'], at = '') => `<div class="row" style="align-items:flex-start;margin:6px 0 14px"><div class="row" style="justify-content:flex-start;gap:14px"><div class="ini" style="width:60px;height:60px;border-radius:50%;background:#1F1F1F;display:grid;place-items:center;font-weight:700;font-size:21px">${ini(who)}</div><div style="font-size:22px;line-height:1.3"><b>${who}</b><div style="color:#A3A3A3">To ${to}</div><div style="color:#A3A3A3;font-size:19px">${when}</div></div></div><div class="row" style="gap:10px" ${at}>${icons.map((i) => `<span class="rnd" style="width:52px;height:52px;font-size:24px">${i}</span>`).join('')}</div></div>`;
+
 // Extra styles for the coach videos.
 document.head.insertAdjacentHTML('beforeend', `<style>
 .flag { position:absolute; left:60px; top:318px; display:inline-block; background:#334155; color:#F1C40F; font-weight:700; font-size:26px; border-radius:999px; padding:8px 22px; }
@@ -114,6 +133,28 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .pm span.on { background:#4ADE80; border-color:#4ADE80; color:#000; }
 .pm span.off.on { background:#F28B82; border-color:#F28B82; color:#000; }
 .away { color:#F1C40F; font-size:20px; font-weight:600; }
+.mrow { display:flex; gap:16px; padding:14px 0; border-bottom:2px solid #262626; align-items:flex-start; }
+.mrow .ini, .gpost .ini { flex:none; width:56px; height:56px; border-radius:50%; background:#1F1F1F; display:grid; place-items:center; font-weight:700; font-size:20px; color:#D4D4D4; }
+.mrow .tx { flex:1; min-width:0; font-size:22px; line-height:1.3; }
+.mrow .top { display:flex; align-items:center; gap:10px; font-size:23px; }
+.mrow .when { margin-left:auto; flex:none; font-size:18px; color:#A3A3A3; }
+.mtag { flex:none; border:2px solid #3F3F46; border-radius:999px; padding:0 10px; font-size:16px; color:#A3A3A3; font-weight:600; }
+.mdot { flex:none; width:16px; height:16px; border-radius:50%; background:#F1C40F; margin-top:34px; }
+.boxbtn { flex:none; border-radius:999px; background:#1F1F1F; padding:12px 20px; font-size:21px; font-weight:700; }
+.msearch { flex:1; border-radius:999px; background:#1F1F1F; padding:12px 20px; font-size:21px; color:#A3A3A3; }
+.mchip { display:inline-block; border-radius:999px; padding:7px 16px; background:#1F1F1F; font-size:20px; margin-right:8px; }
+.mchip.on { background:#F1C40F; color:#000; font-weight:600; }
+.mhead { display:flex; justify-content:space-between; align-items:center; margin:12px 0 0; font-size:20px; font-weight:700; color:#A3A3A3; }
+.rnd { flex:none; width:58px; height:58px; border-radius:50%; background:#1F1F1F; display:grid; place-items:center; font-size:28px; font-weight:700; }
+.rnd.send { background:#fff; color:#000; }
+.gpill { flex:1; min-width:0; background:#1F1F1F; border-radius:999px; padding:9px 22px; text-align:center; font-size:21px; line-height:1.25; }
+.gpill b { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.gpost { display:flex; gap:14px; margin:16px 0; font-size:23px; line-height:1.3; }
+.gpost .nm { font-weight:700; font-size:20px; }
+.gpost .nm span { font-weight:400; color:#A3A3A3; margin-left:8px; }
+.gmine { margin:16px 0 4px auto; width:fit-content; max-width:80%; background:#262626; border-radius:26px; padding:14px 22px; font-size:23px; line-height:1.3; }
+.gmeta { text-align:right; font-size:17px; color:#A3A3A3; }
+.gbox { position:absolute; left:24px; right:24px; bottom:16px; background:#1F1F1F; border-radius:32px; padding:16px 18px 14px; font-size:23px; }
 .bubble { background:#1F1F1F; border-radius:22px; padding:14px 20px; font-size:23px; margin:8px 0; max-width:82%; line-height:1.3; }
 .bubble.me { background:#3F3F00; margin-left:auto; }
 .bubble .nm { color:#F1C40F; font-weight:700; font-size:20px; }

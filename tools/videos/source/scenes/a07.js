@@ -5,10 +5,10 @@ const SCENES = [
   {
     name: 'Messages',
     html: hdr('Messages', 'Your inbox', role('jordan')) + body(phone(
-      scr(`<div class="app-h1">Messages</div><div class="seg"><div class="on">Inbox</div><div>Archived</div></div>
-        <div class="card" data-hl="0+0.8:1"><div class="row"><b>Casey Reid</b><span class="mini">Broadcast</span></div><div class="k">To 17 & Under · Training moves to Court 2 on Thursday</div></div>
-        <div class="card" data-hl="1:2" data-tap="2"><div class="row"><b>Casey Reid</b><span class="mini">Broadcast</span></div><div class="k">Extra session on Saturday?</div><div style="font-weight:700;margin-top:6px">ⓘ Question: tap to answer</div></div>
-        <div class="card"><b>17 & Under whole team</b><div class="k">Mia: See you all at 6</div></div>`) +
+      scr(`${mtop()}${mchips(['Groups', 'Messages'], '', '<span class="mchip" style="background:none;color:#F1C40F;font-weight:700;padding-left:0">2 unread</span>')}${mhead('Today', true)}
+        ${mrow('Casey Reid', 'To 17 & Under: Training moves to Court 2 on Thursday', { tag: 'Broadcast', dot: 1, at: 'data-hl="0+0.8:1"' })}
+        ${mrow('Casey Reid', 'To 17 & Under: Extra session on Saturday?', { tag: 'Broadcast', dot: 1, when: '3:20 pm', at: 'data-hl="1:2" data-tap="2"', under: '<div style="font-weight:700;margin-top:4px">ⓘ Question: tap to answer</div>' })}
+        ${mrow('17 & Under whole team', 'Mia: See you all at 6', { icon: '👥', when: '2:30 pm' })}`) +
       scr(`${back('Messages')}<div class="app-h1" style="font-size:36px">Extra session on Saturday?</div><div class="app-sub">Casey Reid · To 17 & Under</div>
         <div class="card">Who can make an extra session on Saturday at 9?</div>
         <div class="btn2" data-tap="2+1.6">Yes</div><div class="btn2">No</div><div class="btn2">Not sure</div>`, 'data-cap="2+0.4"'), 'Messages'), 400),
@@ -22,15 +22,16 @@ const SCENES = [
   {
     name: 'Chat groups',
     html: hdr('Chat groups', 'Talk with your team', role('jordan')) + flag('If your club has turned on Chat groups', 0) + body(phone(
-      scr(`${back('Messages')}<div class="app-h1" style="font-size:34px">17 & Under whole team</div>
-        <div class="bubble"><div class="nm">Casey Reid</div>Great win on Sunday, everyone!</div>
-        <div class="bubble"><div class="nm">Mia Chen</div>See you all at 6</div>
-        <div class="bubble me">I’ll bring the bibs 👍</div>
-        <div class="row" style="position:absolute;left:30px;right:30px;bottom:20px;gap:12px"><div class="inp" style="flex:1"><span data-type="1+0.5">Thanks Casey!</span></div><div class="btn" style="margin:0;padding:18px 26px">Post</div></div>`), 'Messages'), 430),
+      scr(`${gtop('17 & Under whole team', 'Mute it, archive it, or report a post', 'data-hl="3:4"')}
+        ${gpost('Casey Reid', 'Great win on Sunday, everyone!', '5:30 pm')}
+        ${gpost('Mia Chen', 'See you all at 6', '5:38 pm')}
+        ${gmine('I’ll bring the bibs 👍', '5:40 pm')}
+        ${gbox('<span data-type="1+0.5">Thanks Casey!</span>', 'data-hl="1:2"')}`), 'Messages'), 430),
     captions: [
       'Your team’s chat groups are in your inbox too, beside your messages.',
-      'Type in **Write a message** and tap **Post**. Everyone in the group sees it.',
+      'Type in **Write a message** and tap the arrow to post. Everyone in the group sees it.',
       'Under 18? You can post only while one of your coaches is in the group, and your parents see every post.',
+      'Tap the group’s name at the top to mute or archive the group, or to raise a concern.',
     ],
   },
   {
