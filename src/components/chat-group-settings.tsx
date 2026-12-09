@@ -14,6 +14,13 @@ import {
   REACTIONS_DETAIL,
   REACTIONS_UNDER_18_DETAIL,
 } from '@/lib/chat-reactions';
+import {
+  type ChatFilesSettings,
+  type ChatFilesUnder18,
+  FILES_DETAIL,
+  FILES_UNDER_18_DETAIL,
+  UNDER_18_FILE_CHOICES,
+} from '@/lib/chat-files';
 import { FEATURES } from '@/lib/club';
 import { NOT_LOADED_ERROR } from '@/lib/club-settings';
 import { saveStateText, type SaveState, useFeatureSettings } from '@/lib/feature-settings';
@@ -181,7 +188,84 @@ export function ChatGroupSettings({ feature }: { feature: ReturnType<typeof useF
           ) : null}
         </Card>
       ) : null}
+      {on ? <ChatFileSettings ready={ready} /> : null}
     </View>
+  );
+}
+
+/**
+ * Files and photos in chat groups (MSG-17): on or off, and what happens in
+ * groups with members under 18. Saved on their own, as soon as they change,
+ * outside the club's features so no other page's save can undo them.
+ */
+export function ChatFileSettings({ ready }: { ready: boolean }) {
+  const theme = useTheme();
+  const [settings, setSettings] = useState<ChatFilesSettings | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    supabase.rpc('chat_files_settings').then(({ data }) => {
+      const row = (Array.isArray(data) ? data[0] : data) as
+        | { files_on: boolean; under_18: ChatFilesUnder18 }
+        | null;
+      setSettings({ on: !!row?.files_on, under18: row?.under_18 ?? 'left_out' });
+    });
+  }, []);
+
+  async function save(next: Partial<ChatFilesSettings>) {
+    if (!settings) return;
+    const before = settings;
+    setSettings({ ...settings, ...next });
+    setError(null);
+    const { error: saveError } = await supabase.rpc('admin_set_chat_files', {
+      p_on: next.on ?? null,
+      p_under_18: next.under18 ?? null,
+    });
+    if (saveError) {
+      setSettings(before);
+      setError(saveError.message);
+    }
+  }
+
+  const choice = UNDER_18_FILE_CHOICES.find((c) => c.value === settings?.under18);
+  return (
+    <Card style={styles.card}>
+      <View style={styles.row}>
+        <View style={styles.text}>
+          <ThemedText type="smallBold">Files and photos</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {FILES_DETAIL}
+          </ThemedText>
+        </View>
+        <SettingSwitch
+          label="Files and photos"
+          value={!!settings?.on}
+          disabled={!ready || !settings}
+          onValueChange={(next) => save({ on: next })}
+        />
+      </View>
+      {settings?.on ? (
+        <View
+          style={[styles.sub, { borderTopColor: theme.backgroundSelected }]}
+          accessibilityLabel="Files and photos in groups with under 18s">
+          <ThemedText type="smallBold">Groups with under 18s</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {FILES_UNDER_18_DETAIL}
+          </ThemedText>
+          <ChipGroup
+            options={UNDER_18_FILE_CHOICES}
+            selected={[settings.under18]}
+            onToggle={(value) => save({ under18: value })}
+          />
+          {choice ? (
+            <ThemedText type="small" themeColor="textSecondary">
+              {choice.detail}
+            </ThemedText>
+          ) : null}
+        </View>
+      ) : null}
+      {error ? <StatusLine text={error} tone="attention" /> : null}
+    </Card>
   );
 }
 

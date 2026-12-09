@@ -1,7 +1,8 @@
-import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { ChatFileTiles, PhotoViewer, useChatFileLinks } from '@/components/messages/chat-files';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
@@ -20,6 +21,7 @@ import {
   requestStatusLine,
   timeLeft,
 } from '@/lib/message-access';
+import { type ChatFile, showPostText } from '@/lib/chat-files';
 import { audienceLabel } from '@/lib/messages';
 import { localDay } from '@/lib/reports';
 import { supabase } from '@/lib/supabase';
@@ -37,6 +39,11 @@ export default function MessageAccessRequestScreen() {
   const [log, setLog] = useState<MessageAccessLogEntry[]>([]);
   const [messages, setMessages] = useState<AccessedMessage[] | null>(null);
   const [opened, setOpened] = useState<Record<string, OpenedMessage>>({});
+  // The photos and files of the chat posts opened (MSG-17): photos full
+  // screen, PDFs in the app, nothing saved.
+  const [openedFiles, setOpenedFiles] = useState<Record<string, ChatFile[]>>({});
+  const [viewing, setViewing] = useState<ChatFile | null>(null);
+  const links = useChatFileLinks(Object.values(openedFiles).flat());
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -107,7 +114,14 @@ export default function MessageAccessRequestScreen() {
       return;
     }
     const row = (Array.isArray(data) ? data[0] : data) as OpenedMessage | null;
-    if (row) setOpened((all) => ({ ...all, [messageId]: row }));
+    if (row) {
+      const { data: fileRows } = await supabase.rpc('accessed_message_files', {
+        p_request_id: id,
+        p_message_id: messageId,
+      });
+      setOpenedFiles((all) => ({ ...all, [messageId]: (fileRows as ChatFile[] | null) ?? [] }));
+      setOpened((all) => ({ ...all, [messageId]: row }));
+    }
     load();
   }
 
@@ -217,7 +231,24 @@ export default function MessageAccessRequestScreen() {
                   {m.member_archived_at ? ' · archived' : ''}
                 </ThemedText>
                 {opened[m.message_id] ? (
-                  <ThemedText selectable={false}>{opened[m.message_id].body}</ThemedText>
+                  <>
+                    {showPostText(openedFiles[m.message_id]) ? (
+                      <ThemedText selectable={false}>{opened[m.message_id].body}</ThemedText>
+                    ) : null}
+                    {openedFiles[m.message_id]?.length ? (
+                      <ChatFileTiles
+                        files={openedFiles[m.message_id]}
+                        links={links}
+                        onOpenPhoto={setViewing}
+                        onOpenFile={(f) =>
+                          router.push({
+                            pathname: '/concerns/message-access/file',
+                            params: { path: f.path, name: f.name },
+                          })
+                        }
+                      />
+                    ) : null}
+                  </>
                 ) : (
                   // "Tap to read" is a link; text that has gone is only a note.
                   <ThemedText
@@ -261,6 +292,7 @@ export default function MessageAccessRequestScreen() {
           )}
         </View>
       ) : null}
+      <PhotoViewer file={viewing} link={viewing ? links.get(viewing.path) : undefined} onClose={() => setViewing(null)} canSave={false} />
     </Screen>
   );
 }

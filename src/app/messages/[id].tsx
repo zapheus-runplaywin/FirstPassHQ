@@ -16,6 +16,8 @@ import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { blockWarning, canOfferBlock } from '@/lib/chat-blocks';
 import { ReactionGlyph } from '@/components/messages/reaction-glyph';
+import { ChatFileTiles, PhotoViewer, useChatFileLinks } from '@/components/messages/chat-files';
+import { type ChatFile, loadChatFiles, showPostText } from '@/lib/chat-files';
 import { type ClubReaction, reactionPeopleLines, type ReactionPerson } from '@/lib/chat-reactions';
 import { useChatReactionsOn, useClub } from '@/lib/club';
 import { formatDateTime, formatSentAt } from '@/lib/format';
@@ -55,6 +57,11 @@ export default function MessageScreen() {
   // children's on a parent's copy.
   const [reactedBy, setReactedBy] = useState<ReactionPerson[]>([]);
   const [clubReaction, setClubReaction] = useState<ClubReaction>(null);
+  // A group post's photos and files, where files show in its group (MSG-17).
+  const [files, setFiles] = useState<ChatFile[]>([]);
+  const [viewing, setViewing] = useState<ChatFile | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const links = useChatFileLinks(files);
   // The "opened" mark, so "Mark as unread" can't land before it.
   const markedRead = useRef<PromiseLike<unknown>>(Promise.resolve());
 
@@ -88,6 +95,11 @@ export default function MessageScreen() {
       setBlocked(!!isBlocked);
     } else {
       setBlocked(null);
+    }
+    if (features.chatGroups && loaded.audience === 'chat') {
+      setFiles((await loadChatFiles([loaded.id])).get(loaded.id) ?? []);
+    } else {
+      setFiles([]);
     }
     if (reactionsOn && loaded.audience === 'chat') {
       const [{ data: people }, { data: club }] = await Promise.all([
@@ -224,9 +236,15 @@ export default function MessageScreen() {
       </View>
 
       <Card style={[styles.body, message.removed_at ? styles.hidden : undefined]}>
-        <ThemedText selectable themeColor={message.removed_at ? 'textSecondary' : undefined}>
-          {message.body}
-        </ThemedText>
+        {showPostText(files) ? (
+          <ThemedText selectable themeColor={message.removed_at ? 'textSecondary' : undefined}>
+            {message.body}
+          </ThemedText>
+        ) : null}
+        {files.length ? (
+          <ChatFileTiles files={files} links={links} maxWidth={300} onOpenPhoto={setViewing} onError={setFileError} />
+        ) : null}
+        <ErrorText>{fileError}</ErrorText>
         {message.removed_at ? (
           <ThemedText type="small" themeColor="textSecondary">
             {hiddenNote(message)}
@@ -295,6 +313,7 @@ export default function MessageScreen() {
         label="Report this message"
         messageId={message.id}
       />
+      <PhotoViewer file={viewing} link={viewing ? links.get(viewing.path) : undefined} onClose={() => setViewing(null)} />
     </Screen>
   );
 }

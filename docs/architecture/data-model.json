@@ -95,6 +95,7 @@
         "chat_group_muted": "Groups a member has muted.",
         "chat_group_pinned": "Groups a member has pinned (up to 3).",
         "chat_reactions": "One reaction per member per post.",
+        "chat_files": "Photos and files on chat group posts, where they are stored, and when the keep period removed them.",
         "chat_blocks": "Who blocked whom, and the follow-up by admins and safeguarding officers."
       }
     },

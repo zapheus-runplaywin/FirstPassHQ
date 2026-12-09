@@ -318,6 +318,7 @@ function RootStack() {
               name="concerns/message-access/[id]"
               options={{ title: 'Message access request' }}
             />
+            <Stack.Screen name="concerns/message-access/file" options={{ title: 'File' }} />
           </Stack.Protected>
           <Stack.Protected guard={can.open}>
             <Stack.Screen name="tasks/index" options={{ title: 'Your tasks' }} />

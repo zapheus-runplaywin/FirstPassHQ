@@ -44,6 +44,7 @@ The moving parts outside the tables, read from the repository. The system diagra
 
 | Bucket | Open to the public |
 | --- | --- |
+| `chat-files` | no |
 | `club-branding` | yes |
 | `injury-documents` | no |
 | `session-plans` | no |
