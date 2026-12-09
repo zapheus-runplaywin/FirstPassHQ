@@ -30,7 +30,7 @@ parts:
 
       Inside the app the look is the club's own. The FirstPass HQ name and mark show on the app's icon and the opening screen, and on Find your club before a club is picked, and nowhere else.
 
-      The opening screen, Find your club, the sign-in screen and the foot of the Me tab show the app's version and build in small print, such as Version 1.0.0 (23) · Build 1123. When the club has sent a fix over the air, a second line names the update and when it was made. If something goes wrong, read these lines out or send a screenshot of them.
+      The opening screen, Find your club, the sign-in screen and the foot of the Me tab show the app's version and build in small print, such as Version 1.0.0 (23) · Build 1163. When the club has sent a fix over the air, a second line names the update and when it was made. If something goes wrong, read these lines out or send a screenshot of them.
     points:
     - The build number matches the build on the guides and PDFs made from the same code.
     - The app's icon and name under the icon are always FirstPass HQ.
@@ -751,6 +751,41 @@ parts:
     - img: chat-reactions.png
       title: Reactions
       text: Counts under the posts in a group, with the reactions open on a post.
+  - id: chat-files
+    title: Photos and files in chat groups
+    summary: Photos and documents on a post, made safe before they're sent, and off in any group with a member under 18 unless the club chooses otherwise.
+    who:
+    - Athletes
+    - Coaches
+    - Managers
+    - Physios
+    - Committee
+    - Admins
+    switch: Off by default. With Chat groups on, admins switch on Files and photos in Club setup > Chat groups.
+    body: 'If the club has switched on Files and photos, tap the + in the box to write in, then Photos, Camera or File. Add up to four to a post: photos, PDFs, Word, Excel, PowerPoint or text files, each up to 10 MB, and no videos. Words are optional. What you chose waits inside the box, photos as small pictures and files by name, each with an x to take it off before you post. In the conversation a photo stands on its own, and a file shows as a tile with its kind, its name and its size.
+  
+  
+      Photos are made smaller on your phone before they''re sent, and where and when a photo was taken stays on your phone. Word, Excel and PowerPoint files must be the current kind (.docx, .xlsx, .pptx), and a file that isn''t really what its name says can''t be sent. Tap a photo to see it full screen, zoom in, and Save it; tap a file to save it or open it in another app.
+  
+  
+      Groups with a member under 18 in them have no photos or files unless the club chooses otherwise, and the group''s details (tap its name at the top) then say so. Parents and guardians don''t count as under 18. A club can let adults send them there while members under 18 only see them, or let members under 18 send them too, only where they can post.
+  
+      '
+    points:
+    - Photos and files reach exactly the people the post does. Parents and guardians see them on their copy of their child's posts.
+    - When a coach hides a post, its photos and files go with it.
+    - A parent posting for a child with no account sends files only where a member under 18 may.
+    - Photos and files are kept with their post, and go with its text at the end of the club's keep period for messages.
+    cards:
+    - img: chat-files.png
+      title: A photo and a file
+      text: A drill photo on its own and a PDF as a tile, in a coaches' group.
+    - img: chat-files-attach.png
+      title: Adding one
+      text: The plus open inside the box to write in, with Photos and File.
+    - img: chat-photo-viewer.png
+      title: Full screen
+      text: A photo opened full screen, with Close and Save.
   - id: answering-surveys
     title: Answering surveys
     summary: Surveys and quick polls from the club, coaches and captains, each saying how answers are kept before you answer.
@@ -2744,6 +2779,9 @@ parts:
   
       Reactions are a switch of their own. On the same page, with Chat groups on, switch on Reactions to let members react to posts with one of seven emoji; it starts off. Under Club reaction, pick one more emoji of the club''s own from a set list, or None; it saves as soon as you tap it. A second switch, Leave out groups with under 18s, starts on: then no group with a member under 18 in it has reactions at all, from anyone. Parents and guardians don''t count as under 18, so a group of coaches and parents still has them. Switch it off and members under 18 can react in their own squad''s or team''s groups while a coach is in them, never in an admin''s groups, see counts but not who reacted, and their parents see their reactions (see Reacting to posts in chat groups).
   
+  
+      Files and photos are a switch of their own on the same page, and start off. With it on, members add up to four photos or files to a post (photos, PDF, current Word, Excel and PowerPoint, and text, up to 10 MB each, never video or sound); photos are redrawn on the phone so their location never leaves it, and each file is checked to be what its name says. Groups with under 18s says what happens in a group with a member under 18 in it: Leave out (the starting choice) means no photos or files there from anyone, Adults send lets adults send them while members under 18 only see them, and Under 18s send too lets members under 18 send them where they can post. Both save as you change them.
+  
       '
     points:
     - Members under 18 read an admin's group but can't post in it, and their parents or guardians see every post.
@@ -2755,7 +2793,12 @@ parts:
     - Switching Reactions off hides the reactions already made and keeps them, and switching it back on brings them back. Nothing is deleted.
     - Switching Chat groups off hides the groups and stops new posts, and keeps every post. Parents' copies stay in their inbox.
     - 'Reactions and Leave out groups with under 18s can''t be set for pilot teams only: they follow Chat groups.'
+    - Switching Files and photos off, or back to Leave out, hides what was already sent and deletes nothing; it comes back if you switch back.
+    - Each photo and file uses the club's storage.
     cards:
+    - img: admin-chat-files.png
+      title: Files and photos
+      text: The Files and photos switch, and the three choices for groups with under 18s.
     - img: admin-groups-tab.png
       title: New group
       text: New at the foot of Messages offers admins New message or New group.

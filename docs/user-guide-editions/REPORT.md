@@ -143,3 +143,33 @@ chosen, head and assistant coaches, and admins deleting a group).
   image except for the build line.
 - The manual already had every change since 1060; no gaps found. No how-to video shows setting up an
   admin's group or deleting one, so no video was out of date.
+
+## Build 1163 (9 December 2026)
+
+After #414 to #422 and the Messages and chat polish (MSG-18), right after it merged as #423 (the AI connector and its reports, physio clearances HQ accepts after governance checks,
+who gets wellbeing flags, files and photos in chat groups, and Messages and chat groups reading
+like a chat app).
+
+- 38 screens retaken in each edition: the 35 guide images changed or added since build 1123 (26
+  Messages and chat screens, `chat-photo-viewer`, `admin-chat-files`, `ai-connector`,
+  `ai-connector-uses`, `committee-ai-reports`, `clearance-governance-checks`,
+  `club-settings-wellbeing-flags`, `video-tutorials`, `video-playlist`), and `opening`, `sign-in`
+  and `me-safety` with Build 1163 (those three in Thunder too).
+- One web export, numbered 1163 (`src/constants/build-info.json` written by hand for the export, then
+  put back), copied for Warriors and generic with `code:'THUNDER',name:'West Coast Thunder'`
+  swapped in `__common-*.js`. Every job ran with `shoot-ed.mjs ED=<edition>`: `msg-shots.py`,
+  `guide-tabs.py` (me-safety and the video screens), and the fixtures `inbox-unified` (coach,
+  admin), `chat-files` (coach, admin), `chat-reactions`, `sent-archive` (inbox, archived, open),
+  `message-questions` MODE=answers, `ai-connector` (admin, committee), `injuries` MODE=auto,
+  `club-settings` MODE=wellbeing, `firstpass` and `user-guide` MODE=signin. Each Thunder shot was
+  matched to its guide image and the same rows cut from the other editions.
+- Traps: with other work running, a shot can catch the opening screen still fading (the chat
+  settings page needed `wait: 12000`); compare each edition's cut with Thunder's and reshoot the
+  weak ones. `ai-connector.png` is the top 1620 rows of the 780-wide shot made 674 wide.
+  Generic `opening.png` is `intro-thunder-1100.png` from row 288, as before.
+- The manual had missed files and photos in chat groups (#421): `chat-files` is new, and
+  `chat-groups-admin` gained the switch and its card. Manual 266 pages.
+- Eight how-to videos drew the old Inbox or chat group and were redrawn from the screens and
+  built again: coach-08, coach-09, athlete-07, everyone-02, physio-10, headphysio-03, manager-05
+  and parent-05. `tools/videos/source/common.js` now has the shared drawings (`mtop`, `mrow`,
+  `gtop`, `gpost`, `gmine`, `gbox`, `mopen`). No length changed, so the video list screens stand.
