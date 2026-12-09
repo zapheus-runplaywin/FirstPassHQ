@@ -1,11 +1,11 @@
 import { router, useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { type ReactNode, useCallback, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import MessageScreen from "@/app/messages/[id]";
 import ChatGroupScreen from "@/app/messages/group/[id]";
 import { TabHeader } from "@/components/home/tab-header";
-import { Icon, type IconName } from "@/components/icon";
+import { Icon } from "@/components/icon";
 import { ListDetail, useListDetail } from "@/components/list-detail";
 import {
   COMPOSE_BUTTON_ROOM,
@@ -17,15 +17,14 @@ import {
   Monogram,
   ReadBar,
   SearchField,
-  Segments,
 } from "@/components/messages/parts";
 import { RowMenu, type RowMenuItem } from "@/components/messages/row-menu";
 import { Screen } from "@/components/screen";
 import { SwipeRow, type SwipeRowAction } from "@/components/swipe-row";
 import { StatusLine } from "@/components/status-line";
 import { ThemedText } from "@/components/themed-text";
-import { Button, PressableCard } from "@/components/ui";
-import { Spacing } from "@/constants/theme";
+import { Button } from "@/components/ui";
+import { BrandFonts, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/lib/auth";
 import {
@@ -75,13 +74,14 @@ import {
 } from "@/lib/inbox";
 import { supabase } from "@/lib/supabase";
 import { hasRole } from "@/lib/roles";
-import type { InboxMessage, MessageAudience, SentMessage } from "@/lib/types";
+import type { InboxMessage, SentMessage } from "@/lib/types";
 
 /**
- * Messages, laid out as a chat app: Inbox and Archived across the top with
- * the Inbox's unread count, a search box, quick filters, and the member's
- * messages, chat groups and the messages they sent together under day
- * headings, newest first, with pinned groups at the top (Matt, 1 December
+ * Messages, laid out as a chat app: a search box with the way to Archived
+ * beside it (and back to the Inbox, with its unread count), one line of quick
+ * filters, and the member's messages, chat groups and the messages they sent
+ * together as plain rows under day headings, newest first, with pinned groups
+ * at the top (Matt, 1 December
  * 2026: "Do the group messages need to be outside of the inbox?", then
  * "2 and 3 are also good ideas"). A New button floats at the foot for those
  * who can send.
@@ -472,15 +472,37 @@ export default function MessagesScreen() {
         ) : undefined
       }
     >
-      <Segments
-        options={messageBoxes(inboxUnread(inbox ?? [], allGroups))}
-        selected={box}
-        onSelect={(next) => {
-          setBox(next);
-          setQuery("");
-          setJustArchived(null);
-        }}
-      />
+      <View style={styles.row}>
+        {/* Nothing to search in an empty box, so the way to the other one stands alone. */}
+        {(box === "inbox" ? inboxList : archivedList)?.length ? (
+          <View style={styles.searchBox}>
+            <SearchField
+              label={
+                box === "inbox" ? "Search messages" : "Search archived messages"
+              }
+              // The whole label doesn't fit beside the Inbox button on a phone.
+              placeholder={box === "inbox" ? undefined : "Search archived"}
+              value={query}
+              onChangeText={setQuery}
+            />
+          </View>
+        ) : (
+          <View style={styles.grow} />
+        )}
+        {messageBoxes(inboxUnread(inbox ?? [], allGroups))
+          .filter((other) => other.value !== box)
+          .map((other) => (
+            <BoxButton
+              key={other.value}
+              to={other}
+              onPress={() => {
+                setBox(other.value);
+                setQuery("");
+                setJustArchived(null);
+              }}
+            />
+          ))}
+      </View>
 
       {justArchived && box === "inbox" ? (
         <View
@@ -656,10 +678,10 @@ function FootNote({ children }: { children: string }) {
   );
 }
 
+/** The kinds of row a member can sift the Inbox by. Tapping a chosen one again shows everything. */
 const KINDS: { value: InboxKind; label: string; hint: string }[] = [
-  { value: "all", label: "All", hint: "Shows everything" },
-  { value: "messages", label: "Messages", hint: "Shows only messages you got" },
   { value: "groups", label: "Groups", hint: "Shows only chat groups" },
+  { value: "messages", label: "Messages", hint: "Shows only messages you got" },
   { value: "sent", label: "Sent", hint: "Shows only messages you sent" },
 ];
 
@@ -704,10 +726,10 @@ function Inbox({
     );
   }
   // The chips show only for the kinds the member has, and only when there's more than one.
-  const kinds = KINDS.filter(
-    (k) => k.value === "all" || rows.some((row) => rowKind(row) === k.value),
+  const kinds = KINDS.filter((k) =>
+    rows.some((row) => rowKind(row) === k.value),
   );
-  const chips = kinds.length > 2 ? kinds : [];
+  const chips = kinds.length > 1 ? kinds : [];
   const shownKind: InboxKind = chips.some((k) => k.value === kind)
     ? kind
     : "all";
@@ -723,76 +745,87 @@ function Inbox({
   const toggle = (next: InboxFilter) =>
     setFilter(filter === next ? "all" : next);
   const shown = filterRows(rows, shownKind, filter, query);
+  const markAllRead =
+    unreadCount > 0 ? (
+      <Pressable
+        accessibilityRole="button"
+        onPress={onMarkAllRead}
+        hitSlop={8}
+        // At the end of the line, with or without a heading before it.
+        style={styles.atEnd}
+      >
+        <ThemedText type="smallBold" style={{ color: theme.tint }}>
+          Mark all read
+        </ThemedText>
+      </Pressable>
+    ) : null;
+  const parts = sections(shown);
   return (
     <View style={styles.list}>
-      <SearchField
-        label="Search messages"
-        value={query}
-        onChangeText={onQuery}
-      />
-      {chips.length ? (
-        <View style={styles.filters}>
-          {chips.map((k) => (
-            <FilterChip
-              key={k.value}
-              label={k.label}
-              selected={shownKind === k.value}
-              onPress={() => setKind(k.value)}
-              hint={k.hint}
-            />
-          ))}
-        </View>
-      ) : null}
-      <View style={styles.row}>
-        <View style={styles.filters}>
-          {unreadCount === 0 && toAnswerCount === 0 ? (
-            <StatusLine text="All read" tone="done" inline />
-          ) : null}
-          {unreadCount > 0 ? (
-            <FilterChip
-              label={`${unreadCount} unread`}
-              selected={filter === "unread"}
-              onPress={() => toggle("unread")}
-              hint="Shows only what you haven’t read"
-            />
-          ) : null}
-          {toAnswerCount > 0 ? (
-            <FilterChip
-              label={`${toAnswerCount} to answer`}
-              selected={filter === "toAnswer"}
-              onPress={() => toggle("toAnswer")}
-              hint="Shows only messages with a question you haven’t answered"
-            />
-          ) : null}
-        </View>
-        {unreadCount > 0 ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={onMarkAllRead}
-            hitSlop={8}
-          >
-            <ThemedText type="smallBold" style={{ color: theme.tint }}>
-              Mark all read
-            </ThemedText>
-          </Pressable>
+      {/* One line of filters, which slides sideways when it runs out of room. */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.filterLine}
+        contentContainerStyle={styles.filters}
+      >
+        {unreadCount === 0 && toAnswerCount === 0 ? (
+          <StatusLine text="All read" tone="done" inline />
         ) : null}
-      </View>
+        {unreadCount > 0 ? (
+          <FilterChip
+            label={`${unreadCount} unread`}
+            selected={filter === "unread"}
+            onPress={() => toggle("unread")}
+            hint="Shows only what you haven’t read"
+          />
+        ) : null}
+        {toAnswerCount > 0 ? (
+          <FilterChip
+            label={`${toAnswerCount} to answer`}
+            selected={filter === "toAnswer"}
+            onPress={() => toggle("toAnswer")}
+            hint="Shows only messages with a question you haven’t answered"
+          />
+        ) : null}
+        {chips.map((k) => (
+          <FilterChip
+            key={k.value}
+            label={k.label}
+            selected={shownKind === k.value}
+            onPress={() => setKind(shownKind === k.value ? "all" : k.value)}
+            hint={k.hint}
+          />
+        ))}
+      </ScrollView>
       {shown.length === 0 ? (
-        query.trim() ? (
-          <NothingFound query={query} onQuery={onQuery} />
-        ) : (
-          <ThemedText type="small" themeColor="textSecondary">
-            {NOTHING[shownKind]}
-          </ThemedText>
-        )
+        <>
+          {markAllRead ? <View style={styles.headingRow}>{markAllRead}</View> : null}
+          {query.trim() ? (
+            <NothingFound query={query} onQuery={onQuery} />
+          ) : (
+            <ThemedText type="small" themeColor="textSecondary">
+              {NOTHING[shownKind]}
+            </ThemedText>
+          )}
+        </>
       ) : (
-        sections(shown).map((section) => (
-          <View key={section.title} style={styles.list}>
-            {section.title ? <ListHeading>{section.title}</ListHeading> : null}
-            {section.items.map((row) => (
+        parts.map((section, at) => (
+          <View key={section.title}>
+            {/* Mark all read sits on the first heading's line, out of the way of the filters. */}
+            {section.title || (at === 0 && markAllRead) ? (
+              <View style={styles.headingRow}>
+                {section.title ? (
+                  <ListHeading>{section.title}</ListHeading>
+                ) : null}
+                {at === 0 ? markAllRead : null}
+              </View>
+            ) : null}
+            {section.items.map((row, i) => (
               <InboxRowView
                 key={row.key}
                 row={row}
+                last={i === section.items.length - 1}
                 actions={
                   // What the member sent can be archived; read and unread don't apply to it.
                   row.type === "sent"
@@ -883,30 +916,31 @@ function Archived({
   const shown = filterRows(rows, "all", "all", query);
   return (
     <View style={styles.list}>
-      <SearchField
-        label="Search archived messages"
-        value={query}
-        onChangeText={onQuery}
-      />
       {shown.length === 0 ? (
         <NothingFound query={query} onQuery={onQuery} />
       ) : (
-        shown.map((row) => (
-          <InboxRowView
-            key={row.key}
-            row={row}
-            actions={[
-              {
-                label: "Move to inbox",
-                icon: "inbox",
-                tone: "archive",
-                onPress: () => onMoveToInbox(row),
-              },
-            ]}
-            chosenId={chosenId}
-            onOpen={onOpen}
-          />
-        ))
+        <View>
+          <View style={styles.headingRow}>
+            <ListHeading>Archived</ListHeading>
+          </View>
+          {shown.map((row, i) => (
+            <InboxRowView
+              key={row.key}
+              row={row}
+              last={i === shown.length - 1}
+              actions={[
+                {
+                  label: "Move to inbox",
+                  icon: "inbox",
+                  tone: "archive",
+                  onPress: () => onMoveToInbox(row),
+                },
+              ]}
+              chosenId={chosenId}
+              onOpen={onOpen}
+            />
+          ))}
+        </View>
       )}
       <OlderMessages hasOlder={hasOlder} onOlder={onOlder} />
       <FootNote>
@@ -918,60 +952,222 @@ function Archived({
   );
 }
 
+/** The way to the other box, beside the search box: Archived from the Inbox, and back. */
+function BoxButton({
+  to,
+  onPress,
+}: {
+  to: { value: MessageBox; label: string; count?: number };
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  const count = to.count ?? 0;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={count > 0 ? `${to.label}, ${count} unread` : to.label}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.boxButton,
+        {
+          backgroundColor: pressed
+            ? theme.backgroundSelected
+            : theme.backgroundElement,
+        },
+      ]}
+    >
+      <Icon
+        name={to.value === "archived" ? "archive" : "inbox"}
+        size={16}
+        color={theme.text}
+      />
+      <ThemedText type="smallBold" numberOfLines={1}>
+        {to.label}
+      </ThemedText>
+      {count > 0 ? (
+        <View style={[styles.boxCount, { backgroundColor: theme.accent }]}>
+          <ThemedText
+            allowFontScaling={false}
+            style={[styles.boxCountText, { color: theme.onAccent }]}
+          >
+            {count > 99 ? "99+" : count}
+          </ThemedText>
+        </View>
+      ) : null}
+    </Pressable>
+  );
+}
+
 /** One row of the Inbox or Archived: a message or a group, that swipes to show its buttons. */
 function InboxRowView({
   row,
   actions,
+  last,
   chosenId,
   onOpen,
-}: { row: InboxRow; actions: SwipeRowAction[] } & Opening) {
+}: {
+  row: InboxRow;
+  actions: SwipeRowAction[];
+  /** The last row under its heading, which has no line under it. */
+  last: boolean;
+} & Opening) {
   return (
-    <SwipeRow actions={actions}>
-      {(swallowTap) => {
-        const press = () => {
-          if (!swallowTap()) onOpen(row);
-        };
-        const cardActions = actions.map((a) => ({
-          label: a.label,
-          onPress: a.onPress,
-        }));
-        return row.type === "group" ? (
-          <GroupCard
-            group={row.group}
-            muted={row.muted}
-            pinned={row.pinned}
-            actions={cardActions}
-            selected={chosenId === null ? undefined : row.group.id === chosenId}
-            onPress={press}
-          />
-        ) : row.type === "message" ? (
-          <MessageCard
-            copy={row.copy}
-            actions={cardActions}
-            chosenId={chosenId}
-            onPress={press}
-          />
-        ) : (
-          <SentCard
-            message={row.sent}
-            actions={cardActions}
-            selected={chosenId === null ? undefined : row.sent.id === chosenId}
-            onPress={press}
-          />
-        );
-      }}
-    </SwipeRow>
+    // A little wider than the page's edge, so the row's contents line up with the headings.
+    <View style={styles.bleed}>
+      <SwipeRow actions={actions}>
+        {(swallowTap) => {
+          const press = () => {
+            if (!swallowTap()) onOpen(row);
+          };
+          const rowActions = actions.map((a) => ({
+            label: a.label,
+            onPress: a.onPress,
+          }));
+          return row.type === "group" ? (
+            <GroupRow
+              group={row.group}
+              muted={row.muted}
+              pinned={row.pinned}
+              actions={rowActions}
+              last={last}
+              selected={
+                chosenId === null ? undefined : row.group.id === chosenId
+              }
+              onPress={press}
+            />
+          ) : row.type === "message" ? (
+            <MessageRow
+              copy={row.copy}
+              actions={rowActions}
+              last={last}
+              chosenId={chosenId}
+              onPress={press}
+            />
+          ) : (
+            <SentRow
+              message={row.sent}
+              actions={rowActions}
+              last={last}
+              selected={
+                chosenId === null ? undefined : row.sent.id === chosenId
+              }
+              onPress={press}
+            />
+          );
+        }}
+      </SwipeRow>
+    </View>
   );
 }
 
-function MessageCard({
+/** How wide the circle at the start of a row is, and the gap after it. */
+const CIRCLE = 40;
+const CIRCLE_GAP = 12;
+
+/**
+ * A row of the list: flat on the page, with a hairline under it from where
+ * its words start, and the same actions menu a card gave screen readers. It
+ * fills in while pressed, and while it is the one open beside the list.
+ */
+function FlatRow({
+  onPress,
+  actions,
+  selected,
+  hint,
+  last,
+  children,
+}: {
+  onPress: () => void;
+  actions: { label: string; onPress: () => void }[];
+  /** Whether the row is open beside the list; undefined when nothing is open there. */
+  selected?: boolean;
+  /** What kind of row it is, where its words don't say. */
+  hint?: string;
+  last: boolean;
+  children: ReactNode;
+}) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityHint={hint}
+      accessibilityActions={actions.map((a) => ({
+        name: a.label,
+        label: a.label,
+      }))}
+      onAccessibilityAction={(e) =>
+        actions.find((a) => a.label === e.nativeEvent.actionName)?.onPress()
+      }
+      onPress={onPress}
+      // Said only where a row can be the chosen one, so other rows read as plain buttons.
+      {...(selected === undefined
+        ? {}
+        : { accessibilityState: { selected }, "aria-selected": selected })}
+      style={({ pressed }) => [
+        styles.flatRow,
+        {
+          // Its own colour, so the buttons behind it show only as it slides away.
+          backgroundColor:
+            pressed || selected ? theme.backgroundElement : theme.background,
+        },
+      ]}
+    >
+      {selected ? (
+        <View
+          testID="chosen-edge"
+          style={[styles.chosenEdge, { backgroundColor: theme.accent }]}
+        />
+      ) : null}
+      {children}
+      {last || selected ? null : (
+        <View
+          style={[styles.hairline, { backgroundColor: theme.backgroundSelected }]}
+        />
+      )}
+    </Pressable>
+  );
+}
+
+/** A small word in an outline beside a name, such as Broadcast or Sent. */
+function Tag({
+  children,
+  label,
+  testID,
+}: {
+  children: string;
+  /** What screen readers say, when it is more than the word. */
+  label?: string;
+  testID?: string;
+}) {
+  const theme = useTheme();
+  return (
+    <View
+      accessible
+      accessibilityLabel={label ?? children}
+      testID={testID}
+      style={[styles.tag, { borderColor: theme.backgroundSelected }]}
+    >
+      <ThemedText
+        allowFontScaling={false}
+        themeColor="textSecondary"
+        style={styles.tagText}
+      >
+        {children}
+      </ThemedText>
+    </View>
+  );
+}
+
+function MessageRow({
   copy,
   actions,
+  last,
   chosenId,
   onPress,
 }: {
   copy: InboxMessage;
   actions: { label: string; onPress: () => void }[];
+  last: boolean;
   chosenId: string | null;
   onPress: () => void;
 }) {
@@ -985,45 +1181,82 @@ function MessageCard({
     for_child_names,
   );
   return (
-    <PressableCard
+    <FlatRow
       onPress={onPress}
       actions={actions}
+      last={last}
       selected={chosenId === null ? undefined : message.id === chosenId}
     >
-      <View style={styles.cardRow}>
+      <View style={styles.rowLine}>
         {/* A message with no sender is from the club itself. */}
         <Monogram
           name={message.sender_name}
           icon={message.sender_name ? undefined : "home"}
+          size={CIRCLE}
+          onPage
         />
-        <View style={styles.cardText}>
+        <View style={styles.rowText}>
+          {/* Said first to a screen reader; drawn at the end of the lines under the name. */}
+          {isNew ? (
+            <View
+              style={[styles.unreadDot, { backgroundColor: theme.accent }]}
+              accessibilityLabel="Unread"
+            />
+          ) : null}
           <View style={styles.row}>
-            {isNew ? (
-              <View
-                style={[styles.unreadDot, { backgroundColor: theme.accent }]}
-                accessibilityLabel="Unread"
-              />
-            ) : null}
             {/* Unread reads in bold; once read, the sender steps back. */}
             <ThemedText
               type={isNew ? "smallBold" : "small"}
-              style={styles.grow}
+              style={styles.name}
               numberOfLines={1}
             >
               {message.sender_name ?? "Club"}
             </ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
+            {/* A message outside a group goes one way: no replies or reactions (Matt, 1 December 2026). */}
+            <Tag label="Broadcast, no replies" testID="broadcast-tag">
+              Broadcast
+            </Tag>
+            <View style={styles.grow} />
+            <ThemedText
+              type={isNew ? "smallBold" : "small"}
+              themeColor={isNew ? undefined : "textSecondary"}
+              numberOfLines={1}
+              style={styles.when}
+            >
               {formatSentAt(new Date(message.created_at))}
             </ThemedText>
           </View>
-          <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
-            To{" "}
-            {audienceLabel(
-              message.audience,
-              message.audience_role,
-              message.audience_label,
-            )}
-          </ThemedText>
+          <View style={styles.preview}>
+            <ThemedText
+              type="small"
+              numberOfLines={2}
+              themeColor={
+                message.removed_at || !isNew ? "textSecondary" : undefined
+              }
+              style={[styles.grow, isNew ? styles.dotRoom : undefined]}
+            >
+              <ThemedText type="small" themeColor="textSecondary">
+                To{" "}
+                {audienceLabel(
+                  message.audience,
+                  message.audience_role,
+                  message.audience_label,
+                )}
+              </ThemedText>
+              {": "}
+              <ThemedText
+                type="small"
+                themeColor={
+                  message.removed_at || !isNew ? "textSecondary" : undefined
+                }
+              >
+                {message.removed_at
+                  ? `Hidden by ${message.removed_by_name ?? "a coach"}: `
+                  : ""}
+                {message.body}
+              </ThemedText>
+            </ThemedText>
+          </View>
           {copyLine ? (
             <ThemedText
               type="small"
@@ -1033,112 +1266,92 @@ function MessageCard({
               {copyLine}
             </ThemedText>
           ) : null}
-          <ThemedText
-            type="small"
-            numberOfLines={2}
-            themeColor={
-              message.removed_at || !isNew ? "textSecondary" : undefined
-            }
-          >
-            {message.removed_at
-              ? `Hidden by ${message.removed_by_name ?? "a coach"}: `
-              : ""}
-            {message.body}
-          </ThemedText>
           {message.answer_options ? (
             <StatusLine
               text={questionTag(for_children, answer ?? null)}
               tone={questionTagTone(for_children, answer ?? null)}
             />
           ) : null}
-          {/* A message outside a group goes one way: no replies or reactions (Matt, 1 December 2026). */}
-          <View
-            style={styles.tag}
-            accessible
-            accessibilityLabel="Broadcast, no replies"
-            testID="broadcast-tag"
-          >
-            <Icon name="radio" size={12} color={theme.textSecondary} />
-            <ThemedText type="small" themeColor="textSecondary">
-              Broadcast
-            </ThemedText>
-          </View>
         </View>
       </View>
-    </PressableCard>
+    </FlatRow>
   );
 }
 
-/** The icon beside a message the member sent, for who it went to. */
-function audienceIcon(audience: MessageAudience): IconName {
-  return audience === "club"
-    ? "home"
-    : audience === "role"
-      ? "user-check"
-      : "users";
-}
-
 /** A message the member sent: who it went to, what it said, and how many have read it. */
-function SentCard({
+function SentRow({
   message,
   actions,
+  last,
   selected,
   onPress,
 }: {
   message: SentMessage;
   actions: { label: string; onPress: () => void }[];
+  last: boolean;
   selected: boolean | undefined;
   onPress: () => void;
 }) {
-  const theme = useTheme();
   const allRead =
     message.recipient_count > 0 &&
     message.read_count >= message.recipient_count;
   return (
-    <PressableCard onPress={onPress} actions={actions} selected={selected}>
-      <View style={styles.cardRow}>
-        <Monogram icon={audienceIcon(message.audience)} />
-        <View style={styles.cardText}>
+    <FlatRow
+      onPress={onPress}
+      actions={actions}
+      last={last}
+      selected={selected}
+    >
+      <View style={styles.rowLine}>
+        <Monogram icon="send" size={CIRCLE} onPage />
+        <View style={styles.rowText}>
           <View style={styles.row}>
-            <ThemedText type="smallBold" style={styles.grow} numberOfLines={1}>
+            <ThemedText type="smallBold" style={styles.name} numberOfLines={1}>
+              To{" "}
               {audienceLabel(
                 message.audience,
                 message.audience_role,
                 message.audience_label,
               )}
             </ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
+            <Tag>Sent</Tag>
+            <View style={styles.grow} />
+            <ThemedText
+              type="small"
+              themeColor="textSecondary"
+              numberOfLines={1}
+              style={styles.when}
+            >
               {formatSentAt(new Date(message.created_at))}
             </ThemedText>
           </View>
-          <ThemedText type="small" numberOfLines={2}>
+          <ThemedText type="small" themeColor="textSecondary" numberOfLines={2}>
             {message.body}
           </ThemedText>
           <View style={styles.readLine}>
-            <ReadBar read={message.read_count} of={message.recipient_count} />
+            <ReadBar
+              read={message.read_count}
+              of={message.recipient_count}
+              onPage
+            />
             <StatusLine
               text={`Read by ${message.read_count} of ${message.recipient_count}`}
               tone={allRead ? "done" : "quiet"}
             />
           </View>
-          <View style={styles.tag}>
-            <Icon name="send" size={12} color={theme.textSecondary} />
-            <ThemedText type="small" themeColor="textSecondary">
-              Sent
-            </ThemedText>
-          </View>
         </View>
       </View>
-    </PressableCard>
+    </FlatRow>
   );
 }
 
 /** A chat group's row: its name, its latest post, its unread count, and whether it's muted. */
-function GroupCard({
+function GroupRow({
   group,
   muted,
   pinned,
   actions,
+  last,
   selected,
   onPress,
 }: {
@@ -1146,6 +1359,7 @@ function GroupCard({
   muted: boolean;
   pinned: boolean;
   actions: { label: string; onPress: () => void }[];
+  last: boolean;
   /** Whether the group is open beside the list; undefined when nothing is open there. */
   selected?: boolean;
   onPress: () => void;
@@ -1153,14 +1367,21 @@ function GroupCard({
   const theme = useTheme();
   const isNew = group.unread_count > 0;
   return (
-    <PressableCard onPress={onPress} actions={actions} selected={selected}>
-      <View style={styles.cardRow}>
-        <Monogram icon="users" />
-        <View style={styles.cardText}>
+    <FlatRow
+      onPress={onPress}
+      actions={actions}
+      last={last}
+      selected={selected}
+      // The circle's icon says it is a group; this says so to a screen reader.
+      hint="Chat group"
+    >
+      <View style={styles.rowLine}>
+        <Monogram icon="users" size={CIRCLE} onPage />
+        <View style={styles.rowText}>
           <View style={styles.row}>
             <ThemedText
               type={isNew ? "smallBold" : "small"}
-              style={styles.grow}
+              style={[styles.name, styles.grow]}
               numberOfLines={1}
             >
               {group.name}
@@ -1176,12 +1397,16 @@ function GroupCard({
               </View>
             ) : null}
             {group.last_post_at ? (
-              <ThemedText type="small" themeColor="textSecondary">
+              <ThemedText
+                type={isNew ? "smallBold" : "small"}
+                themeColor={isNew ? undefined : "textSecondary"}
+                style={styles.when}
+              >
                 {formatSentAt(new Date(group.last_post_at))}
               </ThemedText>
             ) : null}
           </View>
-          <View style={styles.row}>
+          <View style={styles.preview}>
             <ThemedText
               type="small"
               themeColor={isNew ? undefined : "textSecondary"}
@@ -1196,23 +1421,17 @@ function GroupCard({
               quiet={muted}
             />
           </View>
-          <View style={styles.tag}>
-            <Icon name="users" size={12} color={theme.textSecondary} />
-            <ThemedText type="small" themeColor="textSecondary">
-              Group
-            </ThemedText>
-            {group.can_post ? null : (
-              <>
-                <Icon name="lock" size={12} color={theme.textSecondary} />
-                <ThemedText type="small" themeColor="textSecondary">
-                  Read only
-                </ThemedText>
-              </>
-            )}
-          </View>
+          {group.can_post ? null : (
+            <View style={styles.readOnly}>
+              <Icon name="lock" size={12} color={theme.textSecondary} />
+              <ThemedText type="small" themeColor="textSecondary">
+                Read only
+              </ThemedText>
+            </View>
+          )}
         </View>
       </View>
-    </PressableCard>
+    </FlatRow>
   );
 }
 
@@ -1225,32 +1444,123 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: Spacing.two,
   },
-  filters: {
+  // It gives way to the button beside it, however much is typed.
+  searchBox: {
     flex: 1,
+    minWidth: 0,
+  },
+  boxButton: {
+    flexShrink: 0,
     flexDirection: "row",
-    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 6,
+    height: 44,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+  },
+  boxCount: {
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
+    paddingHorizontal: 5,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  boxCountText: {
+    fontFamily: BrandFonts.bold,
+    fontSize: 12,
+    lineHeight: 16,
+  },
+  filterLine: {
+    flexGrow: 0,
+  },
+  filters: {
+    flexDirection: "row",
     alignItems: "center",
     gap: Spacing.two,
     minHeight: 32,
   },
-  cardRow: {
+  headingRow: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    justifyContent: "space-between",
+    gap: Spacing.two,
+    minHeight: 28,
+    paddingBottom: Spacing.one,
+  },
+  atEnd: {
+    marginLeft: "auto",
+  },
+  bleed: {
+    marginHorizontal: -Spacing.two,
+  },
+  flatRow: {
+    borderRadius: 12,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: 12,
+  },
+  hairline: {
+    position: "absolute",
+    left: Spacing.two + CIRCLE + CIRCLE_GAP,
+    right: 0,
+    bottom: 0,
+    height: StyleSheet.hairlineWidth,
+  },
+  chosenEdge: {
+    position: "absolute",
+    left: 0,
+    top: 10,
+    bottom: 10,
+    width: 3,
+    borderRadius: 2,
+  },
+  rowLine: {
     flexDirection: "row",
     alignItems: "flex-start",
-    gap: 12,
+    gap: CIRCLE_GAP,
   },
-  cardText: {
+  rowText: {
     flex: 1,
     minWidth: 0,
     gap: 2,
+  },
+  name: {
+    flexShrink: 1,
+    minWidth: 0,
+    fontSize: 15,
+  },
+  // The time keeps its one line; a long name gives way to it.
+  when: {
+    flexShrink: 0,
+    fontSize: 12,
+    lineHeight: 20,
+  },
+  preview: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: Spacing.two,
   },
   readLine: {
     gap: Spacing.one,
     marginTop: Spacing.one,
   },
-  tag: {
+  readOnly: {
     flexDirection: "row",
     alignItems: "center",
     gap: Spacing.one,
+  },
+  tag: {
+    flexShrink: 0,
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 6,
+    height: 18,
+    justifyContent: "center",
+  },
+  tagText: {
+    fontFamily: BrandFonts.bold,
+    fontSize: 10,
+    lineHeight: 14,
   },
   grow: {
     flex: 1,
@@ -1263,9 +1573,16 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   unreadDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    position: "absolute",
+    right: 0,
+    // Level with the first line under the name.
+    top: 27,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+  },
+  dotRoom: {
+    paddingRight: 10 + Spacing.two,
   },
   footNote: {
     textAlign: "center",

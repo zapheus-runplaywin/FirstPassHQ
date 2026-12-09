@@ -532,10 +532,10 @@ parts:
     body: 'Messages from your coaches, managers, captains, the committee and the club arrive in the Messages tab. Each message shows who sent it, with their initials in a circle, who it went to, when, and its first two lines. Unread messages have a dot in the club''s colour and their sender in bold, and the tab shows how many are new. Opening a message marks it read, and the sender can see that you''ve read it.
   
   
-      Inbox and Archived sit in a bar at the top, with the number of unread messages and group posts beside Inbox. The Inbox holds everything together, newest first: messages you got, your chat groups and, if you send messages, the messages you sent, each marked Sent with how many people have read it. Every message you get is tagged Broadcast: it goes one way, and nobody replies to it or reacts to it. Search messages finds a message by who sent it, who it went to or any words in it, and a group by its name or latest post, in the box you''re in. All, Messages, Groups and Sent show everything or only one kind, when your Inbox holds more than one. The unread count, such as 2 unread, is a filter: tap it to see only unread messages and groups, and again to see them all. 1 to answer does the same for messages with a question you haven''t answered, and when nothing is waiting it says All read with a green tick. Groups you pinned sit at the top under Pinned, and the rest is headed by day: Today, Yesterday, Earlier this week and Earlier. The list shows your latest 100 messages, and Show older messages brings the next 100.
+      Messages opens on your Inbox. Archived, beside the search box, opens what you archived, and there the same button says Inbox, with the number of unread messages and group posts, and takes you back. The Inbox holds everything together as plain rows, newest first: messages you got, your chat groups and, if you send messages, the messages you sent, each marked Sent with how many people have read it. Every message you get is tagged Broadcast: it goes one way, and nobody replies to it or reacts to it. Search messages finds a message by who sent it, who it went to or any words in it, and a group by its name or latest post, in the box you''re in. The unread count, such as 2 unread, is a filter: tap it to see only unread messages and groups, and again to see them all. 1 to answer does the same for messages with a question you haven''t answered, and when nothing is waiting it says All read with a green tick. Groups, Messages and Sent, on the same line, show only one kind, when your Inbox holds more than one; tap the chosen one again to see everything. Groups you pinned sit at the top under Pinned, and the rest is headed by day: Today, Yesterday, Earlier this week and Earlier. The list shows your latest 100 messages, and Show older messages brings the next 100.
   
   
-      Mark all read clears every dot at once, and Mark as unread under an open message puts it back for later. These change your own inbox only: the sender still sees whether you opened each message. To tidy your inbox, swipe a message or a group to the left to show More and Archive, or keep swiping to archive it at once. More marks it read or unread, opens it, and for a group pins it to the top (up to three) or mutes its notifications. Archive moves it to Archived and it loses its dot, and Undo appears for a moment. In Archived, swipe it left or tap Move to inbox to bring it back. Archiving moves only your own copy: the sender doesn''t see it as read, and a parent''s copy of a message to their child stays in the parent''s inbox. A question in an archived message can still be answered.
+      Mark all read, beside the first heading, clears every dot at once, and Mark as unread, the envelope button at the top of an open message, puts it back for later. These change your own inbox only: the sender still sees whether you opened each message. To tidy your inbox, swipe a message or a group to the left to show More and Archive, or keep swiping to archive it at once. More marks it read or unread, opens it, and for a group pins it to the top (up to three) or mutes its notifications. Archive moves it to Archived and it loses its dot, and Undo appears for a moment. In Archived, swipe it left and tap Move to inbox, or open it and tap the tray button at its top, to bring it back. Archiving moves only your own copy: the sender doesn''t see it as read, and a parent''s copy of a message to their child stays in the parent''s inbox. A question in an archived message can still be answered.
   
   
       Messages you sent, questions included, can be archived the same way. They move to your Archived, marked Sent, and everyone they went to keeps their copy and can still answer. Open one from Archived to see who has read it and the answers, as before.
@@ -560,7 +560,7 @@ parts:
     cards:
     - img: inbox.png
       title: The inbox
-      text: Inbox with its unread count and Archived in a bar, Search messages, the All, Messages, Groups and Sent chips, a pinned group at the top, and messages tagged Broadcast, groups and a sent message under the days.
+      text: Search messages with Archived beside it, one line of filters, a pinned group at the top with Mark all read beside its heading, and messages tagged Broadcast, groups and a sent message as plain rows under the days.
     - img: inbox-swipe.png
       title: Swipe for More and Archive
       text: A group in the inbox swiped left to show More and Archive.
@@ -575,7 +575,7 @@ parts:
       text: Messages you've archived. Swipe one left to move it back to the inbox.
     - img: message-mark-unread.png
       title: An open message
-      text: The sender's initials and name lead it, with Archive and Mark as unread side by side under the message.
+      text: The sender's initials and name lead it, with Mark as unread and Archive as two round buttons at the top.
   - id: sending-messages
     title: Sending messages
     summary: Messages go to whole groups, never to one person, and the sender sees exactly who has read them.
@@ -588,7 +588,7 @@ parts:
     body: |
       Open Messages, tap New message at the bottom right, choose who it goes to, write it and tap Send. Coaches and managers send to the squads and teams they're in. Committee members can also send to everyone in the club. Admins can send to Everyone, to A role (such as all coaches or all guardians), or to A squad or team. Captains can message too (see Captains).
 
-      What you sent sits in your Inbox marked Sent (tap Sent at the top to see only those), showing how many people have read each message, with a bar that fills as they do and a green tick once everyone has. Open one to see exactly who has and hasn't: Not read yet comes first, as those are the people to follow up, then Read with the time each person opened it.
+      What you sent sits in your Inbox marked Sent (tap Sent at the top to see only those), showing how many people have read each message, with a bar that fills as they do and a green tick once everyone has. Open one to see exactly who has and hasn't: Not read yet comes first, by name, as those are the people to follow up, and Who has read it, and when opens everyone who has, with the time each person opened it.
 
       If you leave New message before sending, to check a time on the calendar say, what you wrote is still there when you come back, with a line saying it hasn't been sent and Start again to clear it. It is kept only while the app is open, and only for you.
 
@@ -613,7 +613,7 @@ parts:
       text: Archived holding a question the coach sent, marked Sent with how many have read it, above a message they got. Move to inbox brings it back.
     - img: read-receipts.png
       title: Read receipts
-      text: Not read yet first, then Read with the time each person opened it.
+      text: Read by 5 of 8, the names under Not read yet, and Who has read it, and when to open.
     - img: message-to-role.png
       title: To a role
       text: An admin sending a message to everyone who holds one role.
@@ -660,7 +660,7 @@ parts:
     - Committee
     - Admins
     switch: Off by default. Admins switch on Chat groups in Club setup > Chat groups.
-    body: 'With chat groups on, your groups sit in your Messages Inbox beside your messages, newest first, each with a group icon, its latest post and its own unread count. Groups at the top of the Inbox shows only them, and Search messages finds one by its name or latest post. Swipe a group left for More (mark read or unread, pin it to the top, mute its notifications) and Archive. A group works like a messaging app: it opens at the newest post, your own posts sit on the right and everyone else''s on the left with their name, each day''s posts sit under the day, and the box to write in stays at the bottom. Type in Write a message and tap Post: everyone in the group sees it.
+    body: 'With chat groups on, your groups sit in your Messages Inbox beside your messages, newest first, each with a group icon, its latest post and its own unread count. Groups at the top of the Inbox shows only them, and Search messages finds one by its name or latest post. Swipe a group left for More (mark read or unread, pin it to the top, mute its notifications) and Archive. A group reads like a conversation: it opens at the newest post, everyone else''s posts are plain words beside their initials with their name and the time, your own sit in a soft bubble on the right, each day''s posts sit under the day, a line marked New shows where the posts you hadn''t read start, and the box to write in floats at the bottom with a note under it saying who sees your post. Type in Write a message and tap the round arrow in the box: your words show at once, and everyone in the group sees them.
   
   
       People are put in groups automatically: the coaches and managers of each squad and team; the coaches and captains of each team; the coaches and physios of each squad and team, with every Head Physio; and all managers. Where an admin turns one on, there is also a whole squad or whole team group for everyone in it, its athletes included, with the verified parents of its under 18s reading along unless the admin leaves them out; parents post there only for a child under 18 with no account of their own, named as, say, Pat Smith for Sam. Admins can set up other groups too (see Chat groups for admins). You come and go with your squads and teams: when you join one you see what''s posted from then on, and when you leave you keep what was posted while you were in it, read only.
@@ -675,7 +675,7 @@ parts:
       If the club has switched on Reactions, press and hold a post to react to it (see Reacting to posts in chat groups).
   
   
-      About this group, at the top, lists who is in it (not for members under 18) and holds Mute notifications and Archive this group, which moves it to Archived. In an archived group new posts still reach you, already marked read, and nobody sees that you archived it.
+      The pill at the top shows the group''s name and how many are in it. Tap it and it opens out into the group''s details: who is in it (not for members under 18), Mute notifications, Archive this group, which moves it to Archived, and Blocked people. In an archived group new posts still reach you, already marked read, and nobody sees that you archived it.
   
       '
     points:
@@ -709,7 +709,7 @@ parts:
     body: 'If you don''t want to see someone''s posts, open one of their posts and tap Block with their name, then Block again. Their posts then disappear from all your groups, with the last post and unread count. It only changes what you see: they aren''t told, they still see your posts, everyone else still sees theirs, and nothing is deleted. Club messages from them still reach your Inbox.
   
   
-      The club''s admins, Child Safety Officer and Complaints Manager are told that you blocked them, so someone can check you''re OK. They see who blocked whom and in which group, never the posts. To unblock, open one of their posts and tap Unblock, or open About this group, then Blocked people, and tap Unblock beside their name.
+      The club''s admins, Child Safety Officer and Complaints Manager are told that you blocked them, so someone can check you''re OK. They see who blocked whom and in which group, never the posts. To unblock, open one of their posts and tap Unblock, or tap the group''s name at the top, then Blocked people, and tap Unblock beside their name.
   
       '
     points:
@@ -738,7 +738,7 @@ parts:
     body: 'If the club has switched on Reactions, press and hold a post to pick one of seven reactions: thumbs up, thumbs down, a heart, a laughing face, a surprised face, clapping hands and fire, and first, the club''s own reaction if it has one. The heart is the coloured heart nearest the club''s colour. The count shows under the post, with yours outlined: tap a count to add that reaction, or tap yours again to take it away. You have one reaction per post, so picking another swaps it. Open a post on its own to see who reacted.
   
   
-      Groups with a member under 18 in them have no reactions unless the club chooses otherwise, and About this group then says so. Parents and guardians don''t count as under 18. Where a club lets reactions into groups with under 18s, a member under 18 reacts only where they can post, sees the counts and their own reaction but never who else reacted, and their parents or guardians see the child''s reaction when they open their copy of the post.
+      Groups with a member under 18 in them have no reactions unless the club chooses otherwise, and the group''s details (tap its name at the top) then say so. Parents and guardians don''t count as under 18. Where a club lets reactions into groups with under 18s, a member under 18 reacts only where they can post, sees the counts and their own reaction but never who else reacted, and their parents or guardians see the child''s reaction when they open their copy of the post.
   
       '
     points:

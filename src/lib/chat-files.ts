@@ -157,6 +157,17 @@ export function fileKindLabel(contentType: string) {
   return 'Text';
 }
 
+/** A file's kind in a few capitals, for the small square beside its name: "PDF", "DOC". */
+export function fileBadge(contentType: string) {
+  if (contentType === 'application/pdf') return 'PDF';
+  if (contentType.includes('word')) return 'DOC';
+  if (contentType.includes('excel') || contentType.includes('spreadsheet')) return 'XLS';
+  if (contentType.includes('powerpoint') || contentType.includes('presentation')) return 'PPT';
+  if (contentType === 'text/csv') return 'CSV';
+  if (isPhoto(contentType)) return 'JPG';
+  return 'TXT';
+}
+
 export function guessFileType(name: string) {
   const extension = name.split('.').pop()?.toLowerCase();
   switch (extension) {

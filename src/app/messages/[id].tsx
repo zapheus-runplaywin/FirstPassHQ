@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { FormSection } from '@/components/form-section';
 import { Icon, type IconName } from '@/components/icon';
 import { useLeaveScreen, useListChanged, useScreenParams } from '@/components/list-detail';
-import { ListHeading, Monogram, ReadBar } from '@/components/messages/parts';
+import { Monogram, ReadBar } from '@/components/messages/parts';
 import { RaiseConcernLink } from '@/components/safeguarding';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -216,7 +216,7 @@ export default function MessageScreen() {
         <Monogram
           name={message.sender_name}
           icon={message.sender_name ? undefined : 'home'}
-          size={48}
+          size={40}
           onPage
         />
         <View style={styles.headerText}>
@@ -233,11 +233,39 @@ export default function MessageScreen() {
             </ThemedText>
           ) : null}
         </View>
+        {/* What the member does with their own copy, as two icons at the top.
+            A post in one of the member's chat groups is read in its group. */}
+        {copy && !copy.chat_group_id ? (
+          <View style={styles.actions}>
+            <IconAction icon="mail" title="Mark as unread" busy={markingUnread} onPress={markUnread} />
+            <IconAction
+              icon={copy.archived_at ? 'inbox' : 'archive'}
+              title={copy.archived_at ? 'Move to inbox' : 'Archive'}
+              busy={moving}
+              onPress={toggleArchived}
+            />
+          </View>
+        ) : null}
+        {/* What the member sent, and has no copy of: archived from their own Inbox. */}
+        {!copy && sentArchived !== null ? (
+          <View style={styles.actions}>
+            <IconAction
+              icon={sentArchived ? 'inbox' : 'archive'}
+              title={sentArchived ? 'Move to inbox' : 'Archive'}
+              busy={moving}
+              onPress={toggleSentArchived}
+            />
+          </View>
+        ) : null}
       </View>
 
-      <Card style={[styles.body, message.removed_at ? styles.hidden : undefined]}>
+      {/* The words sit on the page itself, as they do in a chat group. */}
+      <View style={[styles.body, message.removed_at ? styles.hidden : undefined]}>
         {showPostText(files) ? (
-          <ThemedText selectable themeColor={message.removed_at ? 'textSecondary' : undefined}>
+          <ThemedText
+            selectable
+            themeColor={message.removed_at ? 'textSecondary' : undefined}
+            style={styles.words}>
             {message.body}
           </ThemedText>
         ) : null}
@@ -250,34 +278,9 @@ export default function MessageScreen() {
             {hiddenNote(message)}
           </ThemedText>
         ) : null}
-      </Card>
+      </View>
 
       {message.answer_options ? <MessageQuestionCard messageId={message.id} /> : null}
-
-      {/* A post in one of the member's chat groups is read in its group. */}
-      {copy && !copy.chat_group_id ? (
-        <View style={styles.actions}>
-          <Action
-            icon={copy.archived_at ? 'inbox' : 'archive'}
-            title={copy.archived_at ? 'Move to inbox' : 'Archive'}
-            busy={moving}
-            onPress={toggleArchived}
-          />
-          <Action icon="mail" title="Mark as unread" busy={markingUnread} onPress={markUnread} />
-        </View>
-      ) : null}
-
-      {/* What the member sent, and has no copy of: archived from their own Inbox. */}
-      {!copy && sentArchived !== null ? (
-        <View style={styles.actions}>
-          <Action
-            icon={sentArchived ? 'inbox' : 'archive'}
-            title={sentArchived ? 'Move to inbox' : 'Archive'}
-            busy={moving}
-            onPress={toggleSentArchived}
-          />
-        </View>
-      ) : null}
 
       {reactedBy.length ? <ReactedBy people={reactedBy} club={clubReaction} /> : null}
       {receipts ? <Receipts receipts={receipts} /> : null}
@@ -318,14 +321,15 @@ export default function MessageScreen() {
   );
 }
 
-/** One of the things a member does with their own copy, side by side under the message. */
-function Action({
+/** One of the things a member does with their own copy: a round icon at the top of the message. */
+function IconAction({
   icon,
   title,
   busy,
   onPress,
 }: {
   icon: IconName;
+  /** What it does, said to screen readers and shown when a pointer rests on it. */
   title: string;
   busy: boolean;
   onPress: () => void;
@@ -334,22 +338,16 @@ function Action({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={title}
+      aria-label={title}
       disabled={busy}
+      hitSlop={4}
       onPress={onPress}
       style={({ pressed }) => [
         styles.action,
         { backgroundColor: theme.backgroundElement, opacity: pressed ? 0.7 : 1 },
       ]}>
-      {busy ? (
-        <ActivityIndicator color={theme.text} />
-      ) : (
-        <>
-          <Icon name={icon} size={16} />
-          <ThemedText type="smallBold" numberOfLines={1}>
-            {title}
-          </ThemedText>
-        </>
-      )}
+      {busy ? <ActivityIndicator color={theme.text} /> : <Icon name={icon} size={18} />}
     </Pressable>
   );
 }
@@ -372,26 +370,16 @@ function ReactedBy({ people, club }: { people: ReactionPerson[]; club: ClubReact
   );
 }
 
-/** A long list of people who have read it is folded away; who hasn't stays open. */
-const FOLD_READ_FROM = 12;
-
 /**
- * Who has read a message, for its sender only. Whoever hasn't read it comes
- * first: they are the ones to follow up.
+ * Who has read a message, for its sender only. Whoever hasn't read it leads,
+ * by name: they are the ones to follow up. Who has read it, and when, opens
+ * when the sender asks for it, so the page stays short.
  */
 function Receipts({ receipts }: { receipts: MessageReceipt[] }) {
+  const theme = useTheme();
+  const [open, setOpen] = useState(false);
   const read = receipts.filter((r) => r.read_at);
   const notRead = receipts.filter((r) => !r.read_at);
-  const readRows = read.map((receipt) => (
-    <View key={receipt.profile_id} style={styles.receipt}>
-      <ThemedText type="small" style={styles.grow} numberOfLines={1}>
-        {receipt.full_name ?? 'Unnamed member'}
-      </ThemedText>
-      <ThemedText type="small" themeColor="positive">
-        ✓ Read {formatSentAt(new Date(receipt.read_at as string))}
-      </ThemedText>
-    </View>
-  ));
   return (
     <Card style={styles.receipts}>
       <ThemedText type="smallBold">
@@ -399,32 +387,42 @@ function Receipts({ receipts }: { receipts: MessageReceipt[] }) {
       </ThemedText>
       <ReadBar read={read.length} of={receipts.length} />
       {notRead.length > 0 ? (
-        <View style={styles.receiptGroup}>
-          <View style={styles.receipt}>
-            <View style={styles.grow}>
-              <ListHeading>Not read yet</ListHeading>
-            </View>
-            <ThemedText type="small" themeColor="textSecondary">
-              {peopleCount(notRead.length)}
-            </ThemedText>
-          </View>
-          {notRead.map((receipt) => (
-            <ThemedText key={receipt.profile_id} type="small" numberOfLines={1}>
-              {receipt.full_name ?? 'Unnamed member'}
-            </ThemedText>
-          ))}
-        </View>
+        <ThemedText type="small">
+          <ThemedText type="smallBold">Not read yet</ThemedText>
+          {': '}
+          <ThemedText type="small" themeColor="textSecondary">
+            {notRead.map((receipt) => receipt.full_name ?? 'Unnamed member').join(', ')}
+          </ThemedText>
+        </ThemedText>
       ) : null}
-      {read.length === 0 ? null : receipts.length > FOLD_READ_FROM ? (
-        <FormSection title="Read" summary={peopleCount(read.length)}>
-          {readRows}
-        </FormSection>
-      ) : (
-        <View style={styles.receiptGroup}>
-          <ListHeading>Read</ListHeading>
-          {readRows}
-        </View>
-      )}
+      {read.length > 0 ? (
+        <>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Who has read it, and when"
+            accessibilityState={{ expanded: open }}
+            onPress={() => setOpen((o) => !o)}
+            hitSlop={6}
+            style={styles.receipt}>
+            <ThemedText type="smallBold" style={[styles.grow, { color: theme.tint }]}>
+              Who has read it, and when
+            </ThemedText>
+            <Icon name={open ? 'chevron-up' : 'chevron-down'} size={16} color={theme.tint} />
+          </Pressable>
+          {open
+            ? read.map((receipt) => (
+                <View key={receipt.profile_id} style={styles.receipt}>
+                  <ThemedText type="small" style={styles.grow} numberOfLines={1}>
+                    {receipt.full_name ?? 'Unnamed member'}
+                  </ThemedText>
+                  <ThemedText type="small" themeColor="positive">
+                    ✓ Read {formatSentAt(new Date(receipt.read_at as string))}
+                  </ThemedText>
+                </View>
+              ))
+            : null}
+        </>
+      ) : null}
     </Card>
   );
 }
@@ -435,6 +433,10 @@ const styles = StyleSheet.create({
   },
   body: {
     gap: Spacing.two,
+  },
+  words: {
+    fontSize: 17,
+    lineHeight: 26,
   },
   header: {
     flexDirection: 'row',
@@ -456,23 +458,17 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   action: {
-    flex: 1,
-    flexDirection: 'row',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: Spacing.two,
-    height: 44,
-    borderRadius: 12,
-    paddingHorizontal: Spacing.two,
   },
   buttons: {
     gap: Spacing.two,
   },
   receipts: {
     gap: Spacing.two,
-  },
-  receiptGroup: {
-    gap: Spacing.one,
   },
   receipt: {
     flexDirection: 'row',

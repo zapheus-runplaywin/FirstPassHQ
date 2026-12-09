@@ -15,7 +15,10 @@
  * - no reactions on a post a coach hid;
  * - a post's own page lists who reacted, as the database returns it.
  */
+import { StyleSheet } from 'react-native';
 import { fireEvent, screen } from 'expo-router/testing-library';
+
+import { Colors } from '@/constants/theme';
 
 import MessageScreen from '@/app/messages/[id]';
 import ChatGroupScreen from '@/app/messages/group/[id]';
@@ -172,7 +175,7 @@ describe('a group’s screen', () => {
     expect(screen.getAllByText(HEART).length).toBeGreaterThan(0);
     // No counts on a post a coach hid.
     expect(screen.queryByLabelText('Fire, 1')).toBeNull();
-    await fireEvent.press(screen.getByText('About this group'));
+    await fireEvent.press(screen.getByLabelText(/About this group$/));
     expect(screen.getByText('To react to a post, press and hold it.')).toBeTruthy();
   });
 
@@ -190,6 +193,24 @@ describe('a group’s screen', () => {
     expect(rpcCalls('set_chat_reaction')).toEqual([{ p_message_id: 'p1', p_reaction: 'clap' }]);
     // The bar closes once a reaction is picked.
     expect(screen.queryByLabelText('React with Clap')).toBeNull();
+  });
+
+  it('floats the bar over the posts below, so the conversation doesn’t jump', async () => {
+    await openGroup('coach', 'on');
+    // p1 has a newer post under it, so its bar floats over that one.
+    await fireEvent(screen.getByText('Team sheet is up'), 'longPress');
+    const bar = StyleSheet.flatten(screen.getByLabelText('Reactions').props.style) as Record<string, unknown>;
+    expect(bar.position).toBe('absolute');
+    expect(bar.top).toBe('100%');
+  });
+
+  it('picks out the member’s own reaction by its edge, in the text colour and never the club’s', async () => {
+    await openGroup('coach', 'on');
+    const edge = (label: string) =>
+      (StyleSheet.flatten(screen.getByLabelText(label).props.style) as { borderColor?: string }).borderColor;
+    expect(edge('Heart, 2, including yours')).toBe(Colors.text);
+    expect(edge('Thumbs up, 1')).toBe(Colors.backgroundSelected);
+    expect(Colors.text).not.toBe(Colors.accent);
   });
 
   it('puts the club’s own reaction first on the bar, and shows it on posts', async () => {
@@ -252,7 +273,7 @@ describe('a group’s screen', () => {
     async (who) => {
       await openGroup(who, 'under_18', { counts: [] });
       expect(rpcCalls('chat_group_reactions')).toHaveLength(0);
-      await fireEvent.press(screen.getByText('About this group'));
+      await fireEvent.press(screen.getByLabelText(/About this group$/));
       expect(
         screen.getByText('Reactions are off in this group because a member under 18 is in it.'),
       ).toBeTruthy();
@@ -266,7 +287,7 @@ describe('a group’s screen', () => {
       group: { can_post: false, read_only_reason: 'under_18' },
       counts: [{ message_id: 'p1', reaction: 'thumbs_up', reaction_count: 3, mine: false }],
     });
-    await fireEvent.press(screen.getByText('About this group'));
+    await fireEvent.press(screen.getByLabelText(/About this group$/));
     expect(screen.getByText('You can see reactions here but not add your own.')).toBeTruthy();
     const chip = screen.getByLabelText('Thumbs up, 3');
     await fireEvent.press(chip);

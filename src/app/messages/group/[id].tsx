@@ -1,6 +1,6 @@
 import * as DocumentPicker from "expo-document-picker";
 import * as ImagePicker from "expo-image-picker";
-import { router, useFocusEffect } from "expo-router";
+import { router, Stack, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -10,24 +10,31 @@ import {
   Pressable,
   StyleSheet,
   TextInput,
+  useWindowDimensions,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { FormSection } from "@/components/form-section";
-import { EmptyState } from "@/components/messages/parts";
+import {
+  GROUP_PILL_ROOM,
+  GroupPill,
+  PillAction,
+  PillDivider,
+} from "@/components/messages/group-pill";
+import { EmptyState, Monogram } from "@/components/messages/parts";
 import { RaiseConcernLink } from "@/components/safeguarding";
 import {
   ScreenTitle,
   useLeaveScreen,
   useListChanged,
+  useOwnBar,
   useScreenParams,
 } from "@/components/list-detail";
 import { Screen } from "@/components/screen";
 import { SwipeAction } from "@/components/swipe-action";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
-import { Button, ErrorText } from "@/components/ui";
+import { ErrorText } from "@/components/ui";
 import { BrandFonts, MaxContentWidth, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { isMinor } from "@/lib/age";
@@ -52,7 +59,7 @@ import {
   PhotoViewer,
   useChatFileLinks,
 } from "@/components/messages/chat-files";
-import { Icon } from "@/components/icon";
+import { Icon, type IconName } from "@/components/icon";
 import {
   type ChatFile,
   type ChatFileStatus,
@@ -122,9 +129,12 @@ export default function ChatGroupScreen() {
   const leave = useLeaveScreen("/messages");
   const listChanged = useListChanged();
   const theme = useTheme();
+  const { width: windowWidth } = useWindowDimensions();
   const { profile } = useAuth();
   const under18 = !!profile && isMinor(profile.date_of_birth, profile.under_17);
   const [group, setGroup] = useState<ChatGroup | null | undefined>(undefined);
+  // The pill is this screen's bar; beside the Inbox the pane leaves its own out.
+  const { beside, close } = useOwnBar(!!group);
   // Newest first: the list is drawn upside down so it starts at the newest.
   const [posts, setPosts] = useState<ChatPost[]>([]);
   const [olderLeft, setOlderLeft] = useState(false);
@@ -162,6 +172,14 @@ export default function ChatGroupScreen() {
   const [preparing, setPreparing] = useState(false);
   const [progress, setProgress] = useState<string | null>(null);
   const [viewing, setViewing] = useState<ChatFile | null>(null);
+  // The pill at the top, opened out into the group's details.
+  const [aboutOpen, setAboutOpen] = useState(false);
+  // The first post this member hadn't read as the group opened, for the New line.
+  const [newFrom, setNewFrom] = useState<string | null>(null);
+  // Words on their way: shown at once, greyed, until the database has them.
+  const [sending, setSending] = useState<string | null>(null);
+  // Scrolled well away from the newest post, so a way back to it shows.
+  const [away, setAway] = useState(false);
   const allFiles = [...files.values()].flat();
   const links = useChatFileLinks(allFiles);
   const { profile: me } = useAuth();
@@ -237,6 +255,11 @@ export default function ChatGroupScreen() {
     if (firstLoad.current) {
       firstLoad.current = false;
       setOlderLeft(latest.length >= POSTS_PAGE);
+      // The newest posts are the unread ones; the oldest of them starts the New line.
+      const unread = found?.unread_count ?? 0;
+      const newest = mergePosts([], latest);
+      if (unread > 0 && unread < newest.length)
+        setNewFrom(newest[unread - 1].id);
     }
     setMembers((membersResult.data as ChatGroupMember[] | null) ?? []);
     if (found) {
@@ -323,19 +346,27 @@ export default function ChatGroupScreen() {
       setPending([]);
       setProgress(null);
     } else {
+      // The words show at once, greyed, and the box empties for the next ones.
+      const words = body;
+      setSending(words.trim());
+      setBody("");
+      listRef.current?.scrollToOffset({ offset: 0, animated: true });
       const { error: postError } = await supabase.rpc("post_to_chat_group", {
         p_group_id: id,
-        p_body: body,
+        p_body: words,
       });
       if (postError) {
         setPosting(false);
+        setSending(null);
+        setBody(words);
         setError(postError.message);
         return;
       }
     }
-    setPosting(false);
     setBody("");
     await load();
+    setSending(null);
+    setPosting(false);
     listRef.current?.scrollToOffset({ offset: 0, animated: true });
   }
 
@@ -464,7 +495,14 @@ export default function ChatGroupScreen() {
     }
   }
 
-  if (group === undefined) return null;
+  if (group === undefined) {
+    // The pill takes the bar's place, so there is no bar to flash by while it loads.
+    return beside ? null : (
+      <ThemedView style={styles.container}>
+        <Stack.Screen options={{ headerShown: false }} />
+      </ThemedView>
+    );
+  }
   if (group === null) {
     return (
       <Screen>
@@ -484,6 +522,7 @@ export default function ChatGroupScreen() {
   const reactionNote = reactionStatusNote(reactionStatus);
   const canAttach = canPost && fileStatus === "send";
   const fileNote = canPost ? fileStatusNote(fileStatus) : null;
+  const somethingToSend = body.trim().length > 0 || pending.length > 0;
 
   function renderPost({ item: p, index }: { item: ChatPost; index: number }) {
     // A post a coach hid: only its author, the group's coaches and the
@@ -492,164 +531,256 @@ export default function ChatGroupScreen() {
     // The list is newest first, so the post before this one in time is the next in it.
     const before = posts[index + 1];
     const newDay = !before || !sameDay(before.created_at, p.created_at);
-    // A run of posts from one person on one day names them once.
+    const firstNew = p.id === newFrom;
+    // A run of posts from one person, close together on one day, names them
+    // and gives the time once.
     const named =
-      !p.mine && (newDay || before.sender_id !== p.sender_id || !p.sender_id);
+      !p.mine &&
+      (newDay ||
+        firstNew ||
+        before.sender_id !== p.sender_id ||
+        !p.sender_id ||
+        !sameRun(before.created_at, p.created_at));
     // No reactions on a post a coach hid, or one whose text the keep period removed.
     const reactable = canReact && !hidden && !p.body_removed;
     const counts = hidden || p.body_removed ? undefined : reactions.get(p.id);
     const picking = pickerFor === p.id && reactable;
     const postFiles = files.get(p.id);
-    const row = (swiped?: () => boolean) => (
-      <View style={[styles.postRow, p.mine ? styles.mineRow : undefined]}>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => {
-            if (swiped?.()) return;
-            if (pickerFor) {
-              setPickerFor(null);
-              return;
-            }
-            router.push({ pathname: "/messages/[id]", params: { id: p.id } });
-          }}
-          onLongPress={
-            reactable ? () => setPickerFor(picking ? null : p.id) : undefined
-          }
-          accessibilityHint={reactable ? "Press and hold to react" : undefined}
-          accessibilityActions={
-            reactable ? [{ name: "longpress", label: "React" }] : undefined
-          }
-          onAccessibilityAction={
-            reactable ? () => setPickerFor(picking ? null : p.id) : undefined
-          }
-          style={({ pressed }) => [
-            styles.bubble,
-            p.mine ? styles.mineBubble : styles.theirBubble,
-            hidden ? styles.hidden : undefined,
-            {
-              backgroundColor: pressed
-                ? theme.backgroundSelected
-                : p.mine
-                  ? theme.backgroundSelected
-                  : theme.backgroundElement,
-            },
-          ]}
+    const sentAt = formatSentAt(new Date(p.created_at));
+    const words =
+      showPostText(postFiles) || p.body_removed ? (
+        <ThemedText
+          themeColor={hidden || p.body_removed ? "textSecondary" : undefined}
+          style={[styles.words, p.body_removed ? styles.italic : undefined]}
+          selectable
         >
-          {named ? (
-            <ThemedText
-              type="smallBold"
-              style={hidden ? undefined : { color: theme.tint }}
-              themeColor={hidden ? "textSecondary" : undefined}
-              numberOfLines={1}
+          {p.body}
+        </ThemedText>
+      ) : null;
+    const tiles =
+      postFiles?.length && !p.body_removed ? (
+        <ChatFileTiles
+          files={postFiles}
+          links={links}
+          maxWidth={260}
+          align={p.mine ? "end" : "start"}
+          onOpenPhoto={setViewing}
+          onError={setError}
+        />
+      ) : null;
+    const hiddenNote = hidden ? (
+      <View style={styles.hiddenNote}>
+        <Icon name="eye-off" size={12} color={theme.textSecondary} />
+        <ThemedText
+          type="small"
+          themeColor="textSecondary"
+          style={[styles.meta, styles.grow]}
+        >
+          {hiddenLine(p.removed_by_name)}
+        </ThemedText>
+      </View>
+    ) : null;
+    const press = (swiped?: () => boolean) => ({
+      accessibilityRole: "button" as const,
+      onPress: () => {
+        if (swiped?.()) return;
+        if (pickerFor) {
+          setPickerFor(null);
+          return;
+        }
+        setAboutOpen(false);
+        router.push({ pathname: "/messages/[id]", params: { id: p.id } });
+      },
+      onLongPress: reactable
+        ? () => setPickerFor(picking ? null : p.id)
+        : undefined,
+      accessibilityHint: reactable ? "Press and hold to react" : undefined,
+      accessibilityActions: reactable
+        ? [{ name: "longpress", label: "React" }]
+        : undefined,
+      onAccessibilityAction: reactable
+        ? () => setPickerFor(picking ? null : p.id)
+        : undefined,
+    });
+    const picker = picking ? (
+      <View
+        accessibilityLabel="Reactions"
+        style={[
+          styles.picker,
+          // It floats over the posts under this one, so nothing jumps. Under
+          // the newest post there is nothing to float over, so it takes its
+          // own line there.
+          { maxWidth: Math.min(340, windowWidth - 2 * Spacing.three) },
+          index > 0
+            ? [styles.floating, p.mine ? styles.floatRight : styles.floatLeft]
+            : p.mine
+              ? undefined
+              : styles.underInitials,
+          {
+            backgroundColor: theme.backgroundElement,
+            borderColor: theme.backgroundSelected,
+          },
+        ]}
+      >
+        {reactionChoices(clubReaction).map((r) => {
+          const chosen = myReaction(counts) === r.key;
+          return (
+            <Pressable
+              key={r.key}
+              accessibilityRole="button"
+              accessibilityLabel={`React with ${r.label}`}
+              accessibilityState={{ selected: chosen }}
+              onPress={() => react(p.id, r.key)}
+              style={({ pressed }) => [
+                styles.pick,
+                chosen || pressed
+                  ? { backgroundColor: theme.backgroundSelected }
+                  : null,
+              ]}
             >
-              {p.sender_name}
-            </ThemedText>
-          ) : null}
-          {showPostText(postFiles) || p.body_removed ? (
-            <ThemedText
-              type="small"
-              themeColor={hidden || p.body_removed ? "textSecondary" : undefined}
-              style={p.body_removed ? styles.italic : undefined}
-              selectable
-            >
-              {p.body}
-            </ThemedText>
-          ) : null}
-          {postFiles?.length && !p.body_removed ? (
-            <ChatFileTiles
-              files={postFiles}
-              links={links}
-              onOpenPhoto={setViewing}
-              onError={setError}
-            />
-          ) : null}
-          {hidden ? (
-            <ThemedText
-              type="small"
-              themeColor="textSecondary"
-              style={[styles.meta, styles.italic]}
-            >
-              {hiddenLine(p.removed_by_name)}
-            </ThemedText>
-          ) : null}
-          <ThemedText
-            type="small"
-            themeColor="textSecondary"
-            style={styles.meta}
-          >
-            {formatSentAt(new Date(p.created_at))}
-            {p.mine && p.recipient_count
-              ? ` · Read by ${p.read_count ?? 0} of ${p.recipient_count}`
-              : ""}
-          </ThemedText>
-        </Pressable>
-        {picking ? (
-          <View
-            accessibilityLabel="Reactions"
+              <ReactionGlyph
+                reactionKey={r.key}
+                emoji={r.emoji}
+                style={styles.pickEmoji}
+              />
+            </Pressable>
+          );
+        })}
+      </View>
+    ) : null;
+    const chips = counts?.length ? (
+      <View style={[styles.chips, p.mine ? styles.mineChips : undefined]}>
+        {counts.map((r) => (
+          <Pressable
+            key={r.key}
+            accessibilityRole={reactable ? "button" : "text"}
+            accessibilityLabel={chipLabel(r)}
+            disabled={!reactable}
+            hitSlop={6}
+            onPress={() => react(p.id, r.key)}
             style={[
-              styles.picker,
-              { backgroundColor: theme.backgroundElement },
+              styles.chip,
+              {
+                // Your own reaction is picked out by its edge and fill, in the
+                // text colour: never the club's (UI-4).
+                backgroundColor: r.mine
+                  ? theme.backgroundElement
+                  : "transparent",
+                borderColor: r.mine ? theme.text : theme.backgroundSelected,
+              },
             ]}
           >
-            {reactionChoices(clubReaction).map((r) => {
-              const chosen = myReaction(counts) === r.key;
-              return (
-                <Pressable
-                  key={r.key}
-                  accessibilityRole="button"
-                  accessibilityLabel={`React with ${r.label}`}
-                  accessibilityState={{ selected: chosen }}
-                  onPress={() => react(p.id, r.key)}
-                  style={({ pressed }) => [
-                    styles.pick,
-                    chosen || pressed
-                      ? { backgroundColor: theme.backgroundSelected }
-                      : null,
-                  ]}
-                >
-                  <ReactionGlyph
-                    reactionKey={r.key}
-                    emoji={r.emoji}
-                    style={styles.pickEmoji}
-                  />
-                </Pressable>
-              );
-            })}
-          </View>
-        ) : null}
-        {counts?.length ? (
-          <View style={[styles.chips, p.mine ? styles.mineChips : undefined]}>
-            {counts.map((r) => (
-              <Pressable
-                key={r.key}
-                accessibilityRole={reactable ? "button" : "text"}
-                accessibilityLabel={chipLabel(r)}
-                disabled={!reactable}
-                onPress={() => react(p.id, r.key)}
-                style={[
-                  styles.chip,
-                  {
-                    backgroundColor: theme.backgroundElement,
-                    borderColor: r.mine
-                      ? theme.accent
-                      : theme.backgroundElement,
-                  },
-                ]}
-              >
-                <View style={styles.chipInner}>
-                  <ReactionGlyph
-                    reactionKey={r.key}
-                    emoji={r.emoji}
-                    style={styles.chipEmoji}
-                  />
-                  <ThemedText type="small">{r.count}</ThemedText>
-                </View>
-              </Pressable>
-            ))}
-          </View>
-        ) : null}
+            <View style={styles.chipInner}>
+              <ReactionGlyph
+                reactionKey={r.key}
+                emoji={r.emoji}
+                style={styles.chipEmoji}
+              />
+              <ThemedText type="small" style={styles.chipCount}>
+                {r.count}
+              </ThemedText>
+            </View>
+          </Pressable>
+        ))}
+      </View>
+    ) : null;
+
+    // Your own post: one soft bubble on the right, with when it went and who
+    // has read it underneath.
+    const mine = (swiped?: () => boolean) => (
+      <View style={[styles.mineRow, picking ? styles.raised : undefined]}>
+        <Pressable
+          {...press(swiped)}
+          style={({ pressed }) => [
+            styles.minePost,
+            hidden ? styles.hidden : undefined,
+            pressed ? styles.pressed : undefined,
+          ]}
+        >
+          {/* A photo or file stands on its own, above the words. */}
+          {tiles}
+          {words || hiddenNote ? (
+            <View
+              style={[
+                styles.bubble,
+                { backgroundColor: theme.backgroundSelected },
+              ]}
+            >
+              {words}
+              {hiddenNote}
+            </View>
+          ) : null}
+        </Pressable>
+        <ThemedText
+          type="small"
+          themeColor="textSecondary"
+          style={styles.meta}
+        >
+          {sentAt}
+          {p.recipient_count
+            ? ` · Read by ${p.read_count ?? 0} of ${p.recipient_count}`
+            : ""}
+        </ThemedText>
+        {chips}
+        {picker}
       </View>
     );
+    // Someone else's: plain words beside their initials, with their name and
+    // the time on one line. Initials only: members have no pictures, and the
+    // circle opens nothing (CS-17).
+    const theirs = (swiped?: () => boolean) => (
+      <View
+        style={[
+          styles.theirRow,
+          named ? styles.namedRow : undefined,
+          picking ? styles.raised : undefined,
+        ]}
+      >
+        <View style={styles.gutter}>
+          {named ? (
+            <View style={hidden ? styles.hidden : undefined}>
+              <Monogram name={p.sender_name} size={28} onPage />
+            </View>
+          ) : null}
+        </View>
+        <View style={styles.theirBody}>
+          <Pressable
+            {...press(swiped)}
+            style={({ pressed }) => [
+              styles.theirPost,
+              hidden ? styles.hidden : undefined,
+              pressed ? { backgroundColor: theme.backgroundElement } : null,
+            ]}
+          >
+            {named ? (
+              <View style={styles.nameLine}>
+                <ThemedText
+                  type="smallBold"
+                  themeColor={hidden ? "textSecondary" : undefined}
+                  numberOfLines={1}
+                  style={styles.name}
+                >
+                  {p.sender_name}
+                </ThemedText>
+                <ThemedText
+                  type="small"
+                  themeColor="textSecondary"
+                  style={styles.meta}
+                >
+                  {sentAt}
+                </ThemedText>
+              </View>
+            ) : null}
+            {words}
+            {tiles}
+            {hiddenNote}
+          </Pressable>
+          {chips}
+          {picker}
+        </View>
+      </View>
+    );
+    const row = p.mine ? mine : theirs;
     // The group's coaches swipe a post to hide it, or a hidden one to show it again.
     const post = group?.can_remove ? (
       <SwipeAction
@@ -661,23 +792,45 @@ export default function ChatGroupScreen() {
     ) : (
       row()
     );
-    if (!newDay) return post;
+    if (!newDay && !firstNew) return post;
     return (
-      <View style={styles.dayGroup}>
-        <ThemedText
-          type="small"
-          themeColor="textSecondary"
-          accessibilityRole="header"
-          style={styles.day}
-        >
-          {formatPastDay(new Date(p.created_at))}
-        </ThemedText>
+      <View>
+        {newDay ? (
+          <ThemedText
+            type="small"
+            themeColor="textSecondary"
+            accessibilityRole="header"
+            style={styles.day}
+          >
+            {formatPastDay(new Date(p.created_at))}
+          </ThemedText>
+        ) : null}
+        {firstNew ? (
+          // Where the posts this member hadn't read start, as the group opened.
+          <View style={styles.newLine} accessibilityRole="header">
+            <View
+              style={[
+                styles.newRule,
+                { backgroundColor: theme.backgroundSelected },
+              ]}
+            />
+            <ThemedText type="smallBold" style={styles.meta}>
+              New
+            </ThemedText>
+            <View
+              style={[
+                styles.newRule,
+                { backgroundColor: theme.backgroundSelected },
+              ]}
+            />
+          </View>
+        ) : null}
         {post}
       </View>
     );
   }
 
-  // In an upside-down list the header sits at the foot, under the newest post.
+  // Said under the box to write in, or at the foot for someone who reads only.
   const footNote = alone
     ? ALONE_NOTE
     : canPost
@@ -689,10 +842,14 @@ export default function ChatGroupScreen() {
   return (
     <ThemedView style={styles.container}>
       <ScreenTitle title={group.name} />
+      {beside ? null : <Stack.Screen options={{ headerShown: false }} />}
       <SafeAreaView
-        edges={
-          keyboardHeight > 0 ? ["left", "right"] : ["bottom", "left", "right"]
-        }
+        edges={[
+          ...(beside ? [] : (["top"] as const)),
+          ...(keyboardHeight > 0 ? [] : (["bottom"] as const)),
+          "left",
+          "right",
+        ]}
         // The box to write in rides on the keyboard, on both platforms, as in
         // Screen (src/components/screen.tsx).
         style={[
@@ -700,22 +857,109 @@ export default function ChatGroupScreen() {
           keyboardHeight > 0 ? { paddingBottom: keyboardHeight } : null,
         ]}
       >
-        <View
-          style={[
-            styles.details,
-            { borderBottomColor: theme.backgroundElement },
-          ]}
-        >
-          <FormSection
-            title="About this group"
+        <View style={styles.grow}>
+          <FlatList
+            ref={listRef}
+            testID="chat-posts"
+            style={styles.grow}
+            contentContainerStyle={styles.list}
+            data={posts}
+            inverted
+            keyExtractor={(p) => p.id}
+            renderItem={renderPost}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="interactive"
+            onEndReached={loadOlder}
+            onEndReachedThreshold={0.3}
+            onScroll={(event) =>
+              setAway(event.nativeEvent.contentOffset.y > AWAY_FROM_NEWEST)
+            }
+            scrollEventThrottle={100}
+            // In an upside-down list the header sits at the foot, under the newest post.
+            ListHeaderComponent={
+              sending !== null ? (
+                <View style={styles.mineRow}>
+                  <View
+                    style={[
+                      styles.bubble,
+                      styles.sending,
+                      styles.sendingWidth,
+                      { backgroundColor: theme.backgroundSelected },
+                    ]}
+                  >
+                    <ThemedText style={styles.words}>{sending}</ThemedText>
+                  </View>
+                  <ThemedText
+                    type="small"
+                    themeColor="textSecondary"
+                    style={styles.meta}
+                  >
+                    Sending…
+                  </ThemedText>
+                </View>
+              ) : undefined
+            }
+            ListFooterComponent={
+              loadingOlder ? (
+                <ActivityIndicator style={styles.older} />
+              ) : posts.length && !olderLeft ? (
+                <ThemedText
+                  type="small"
+                  themeColor="textSecondary"
+                  style={styles.older}
+                >
+                  Start of the group
+                </ThemedText>
+              ) : undefined
+            }
+            ListEmptyComponent={
+              // The list turns this View the right way up; EmptyState takes no style itself.
+              <View>
+                <EmptyState
+                  icon="message-square"
+                  title="No posts yet"
+                  text={
+                    canPost
+                      ? "Start the conversation below."
+                      : "Posts in this group will show here."
+                  }
+                />
+              </View>
+            }
+          />
+          {away ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Go to the newest post"
+              onPress={() =>
+                listRef.current?.scrollToOffset({ offset: 0, animated: true })
+              }
+              style={({ pressed }) => [
+                styles.toNewest,
+                {
+                  backgroundColor: theme.backgroundElement,
+                  borderColor: theme.backgroundSelected,
+                  opacity: pressed ? 0.6 : 1,
+                },
+              ]}
+            >
+              <Icon name="arrow-down" size={20} color={theme.text} />
+            </Pressable>
+          ) : null}
+          <GroupPill
+            name={group.name}
             summary={
               members.length
                 ? peopleCount(members.length)
                 : "Mute it, archive it, or report a post"
             }
+            open={aboutOpen}
+            onToggle={() => setAboutOpen((open) => !open)}
+            onBack={beside ? undefined : leave}
+            onClose={close}
           >
             {members.map((m) => (
-              <View key={m.profile_id} style={styles.row}>
+              <View key={m.profile_id} style={styles.member}>
                 <ThemedText type="small" style={styles.grow} numberOfLines={1}>
                   {m.full_name ?? "Unnamed member"}
                   {m.under_18 ? " (under 18)" : ""}
@@ -731,32 +975,46 @@ export default function ChatGroupScreen() {
                 ) : null}
               </View>
             ))}
+            {members.length ? <PillDivider /> : null}
             {muted === null ? null : (
-              <>
-                <Button
-                  title={muted ? "Unmute notifications" : "Mute notifications"}
-                  variant="secondary"
-                  busy={muting}
-                  onPress={toggleMuted}
-                />
-                <ThemedText type="small" themeColor="textSecondary">
-                  {muted
+              <PillAction
+                icon={muted ? "bell" : "bell-off"}
+                title={muted ? "Unmute notifications" : "Mute notifications"}
+                text={
+                  muted
                     ? "Muted: no notifications for this group. New posts still show in your Inbox."
-                    : "Muting stops this group’s notifications for you alone. It stays in your Inbox."}
-                </ThemedText>
-              </>
+                    : "Muting stops this group’s notifications for you alone. It stays in your Inbox."
+                }
+                busy={muting}
+                onPress={toggleMuted}
+              />
             )}
-            <Button
+            <PillAction
+              icon={group.hidden ? "inbox" : "archive"}
               title={group.hidden ? "Move to inbox" : "Archive this group"}
-              variant="secondary"
+              text={
+                group.hidden
+                  ? "Archived: new posts still reach you, already marked read."
+                  : "Archiving moves it to Archived. New posts still reach you, already marked read."
+              }
               busy={hiding}
               onPress={toggleHidden}
             />
-            <ThemedText type="small" themeColor="textSecondary">
-              {group.hidden
-                ? "Archived: new posts still reach you, already marked read."
-                : "Archiving moves it to Archived. New posts still reach you, already marked read."}
-            </ThemedText>
+            <PillAction
+              icon="slash"
+              title="Blocked people"
+              text="To block someone, open one of their posts. You stop seeing their posts in your groups."
+              link
+              onPress={() => {
+                setAboutOpen(false);
+                router.push("/messages/blocked");
+              }}
+            />
+            <PillDivider />
+            <RaiseConcernLink
+              label="Worried about a post? Open it and report it, or raise a concern"
+              onOpen={() => setAboutOpen(false)}
+            />
             {fileNote ? (
               <ThemedText type="small" themeColor="textSecondary">
                 {fileNote}
@@ -767,121 +1025,43 @@ export default function ChatGroupScreen() {
                 {canReact ? HOW_TO_REACT : reactionNote}
               </ThemedText>
             ) : null}
-            <RaiseConcernLink label="Worried about a post? Open it and report it, or raise a concern" />
-            <Button
-              title="Blocked people"
-              variant="secondary"
-              onPress={() => router.push("/messages/blocked")}
-            />
-            <ThemedText type="small" themeColor="textSecondary">
-              To block someone, open one of their posts. You stop seeing their
-              posts in your groups.
-            </ThemedText>
-          </FormSection>
+          </GroupPill>
         </View>
 
-        <FlatList
-          ref={listRef}
-          testID="chat-posts"
-          style={styles.grow}
-          contentContainerStyle={styles.list}
-          data={posts}
-          inverted
-          keyExtractor={(p) => p.id}
-          renderItem={renderPost}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="interactive"
-          onEndReached={loadOlder}
-          onEndReachedThreshold={0.3}
-          ListHeaderComponent={
-            footNote ? (
-              <ThemedText
-                type="small"
-                themeColor="textSecondary"
-                style={styles.footNote}
-              >
-                {footNote}
-              </ThemedText>
-            ) : undefined
-          }
-          ListFooterComponent={
-            loadingOlder ? (
-              <ActivityIndicator style={styles.older} />
-            ) : posts.length && !olderLeft ? (
-              <ThemedText
-                type="small"
-                themeColor="textSecondary"
-                style={styles.older}
-              >
-                Start of the group
-              </ThemedText>
-            ) : undefined
-          }
-          ListEmptyComponent={
-            // The list turns this View the right way up; EmptyState takes no style itself.
-            <View>
-              <EmptyState
-                icon="message-square"
-                title="No posts yet"
-                text={
-                  canPost
-                    ? "Start the conversation below."
-                    : "Posts in this group will show here."
+        <View style={styles.foot}>
+          <ErrorText>{error}</ErrorText>
+          {canPost ? (
+            // One box to write in: what is waiting to go, the words, then the
+            // plus for photos and files and the arrow that sends.
+            <View
+              style={[
+                styles.box,
+                {
+                  backgroundColor: theme.backgroundElement,
+                  borderColor: theme.backgroundSelected,
+                },
+              ]}
+            >
+              <PendingFiles
+                files={pending}
+                busy={posting}
+                onRemove={(key) =>
+                  setPending((current) => current.filter((f) => f.key !== key))
                 }
               />
-            </View>
-          }
-        />
-
-        {canPost ? (
-          <View
-            style={[
-              styles.composer,
-              { borderTopColor: theme.backgroundElement },
-            ]}
-          >
-            <ErrorText>{error}</ErrorText>
-            <PendingFiles
-              files={pending}
-              busy={posting}
-              onRemove={(key) =>
-                setPending((current) => current.filter((f) => f.key !== key))
-              }
-            />
-            {attaching ? (
-              <View style={styles.attachMenu} accessibilityLabel="Add to post">
-                <Button title="Photos" variant="secondary" onPress={pickPhotos} />
-                {Platform.OS === "web" ? null : (
-                  <Button title="Camera" variant="secondary" onPress={takePhoto} />
-                )}
-                <Button title="File" variant="secondary" onPress={pickFiles} />
-              </View>
-            ) : null}
-            {preparing || progress ? (
-              <ThemedText type="small" themeColor="textSecondary">
-                {progress ?? "Making photos smaller…"}
-              </ThemedText>
-            ) : null}
-            <View style={styles.row}>
-              {canAttach ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Add a photo or file"
-                  accessibilityState={{ expanded: attaching }}
-                  disabled={
-                    posting || preparing || filesLeft(pending.length) === 0
-                  }
-                  onPress={() => setAttaching((open) => !open)}
-                  style={({ pressed }) => [
-                    styles.attach,
-                    {
-                      opacity:
-                        pressed || filesLeft(pending.length) === 0 ? 0.5 : 1,
-                    },
-                  ]}
-                >
-                  <Icon name="paperclip" size={22} color={theme.tint} />
-                </Pressable>
+              {attaching ? (
+                <View style={styles.attachMenu} accessibilityLabel="Add to post">
+                  <AttachChoice icon="image" title="Photos" onPress={pickPhotos} />
+                  {Platform.OS === "web" ? null : (
+                    <AttachChoice icon="camera" title="Camera" onPress={takePhoto} />
+                  )}
+                  <AttachChoice icon="file-text" title="File" onPress={pickFiles} />
+                </View>
+              ) : null}
+              {preparing || progress ? (
+                <ThemedText type="small" themeColor="textSecondary">
+                  {progress ?? "Making photos smaller…"}
+                </ThemedText>
               ) : null}
               <TextInput
                 accessibilityLabel="Post to the group"
@@ -892,46 +1072,77 @@ export default function ChatGroupScreen() {
                 multiline
                 rows={1}
                 maxLength={MAX_LENGTH}
-                style={[
-                  styles.input,
-                  {
-                    backgroundColor: theme.backgroundElement,
-                    color: theme.text,
-                  },
-                ]}
+                style={[styles.input, { color: theme.text }]}
               />
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Post"
-                disabled={posting || preparing}
-                onPress={post}
-                style={({ pressed }) => [
-                  styles.send,
-                  {
-                    backgroundColor: theme.accent,
-                    opacity: posting || pressed ? 0.7 : 1,
-                  },
-                ]}
-              >
-                {posting ? (
-                  <ActivityIndicator color={theme.onAccent} />
-                ) : (
-                  <ThemedText
-                    type="smallBold"
-                    style={{ color: theme.onAccent }}
+              <View style={styles.boxRow}>
+                {canAttach ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Add a photo or file"
+                    accessibilityState={{ expanded: attaching }}
+                    disabled={
+                      posting || preparing || filesLeft(pending.length) === 0
+                    }
+                    onPress={() => setAttaching((open) => !open)}
+                    style={({ pressed }) => [
+                      styles.roundButton,
+                      {
+                        borderWidth: 1,
+                        borderColor: theme.backgroundSelected,
+                        opacity:
+                          pressed || filesLeft(pending.length) === 0 ? 0.5 : 1,
+                      },
+                    ]}
                   >
-                    Post
-                  </ThemedText>
+                    <Icon name={attaching ? "x" : "plus"} size={20} color={theme.text} />
+                  </Pressable>
+                ) : (
+                  <View />
                 )}
-              </Pressable>
+                {body.length > MAX_LENGTH - 200 ? (
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {MAX_LENGTH - body.length} characters left
+                  </ThemedText>
+                ) : null}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Post"
+                  disabled={posting || preparing}
+                  onPress={post}
+                  style={({ pressed }) => [
+                    styles.roundButton,
+                    {
+                      // The arrow lights up once there is something to send.
+                      backgroundColor: somethingToSend
+                        ? theme.accent
+                        : theme.backgroundSelected,
+                      opacity: posting || pressed ? 0.7 : 1,
+                    },
+                  ]}
+                >
+                  {posting ? (
+                    <ActivityIndicator color={theme.onAccent} />
+                  ) : (
+                    <Icon
+                      name="arrow-up"
+                      size={20}
+                      color={somethingToSend ? theme.onAccent : theme.textSecondary}
+                    />
+                  )}
+                </Pressable>
+              </View>
             </View>
-            {body.length > MAX_LENGTH - 200 ? (
-              <ThemedText type="small" themeColor="textSecondary">
-                {MAX_LENGTH - body.length} characters left
-              </ThemedText>
-            ) : null}
-          </View>
-        ) : null}
+          ) : null}
+          {footNote ? (
+            <ThemedText
+              type="small"
+              themeColor="textSecondary"
+              style={styles.footNote}
+            >
+              {footNote}
+            </ThemedText>
+          ) : null}
+        </View>
       </SafeAreaView>
       <PhotoViewer
         file={viewing}
@@ -941,6 +1152,55 @@ export default function ChatGroupScreen() {
     </ThemedView>
   );
 }
+
+/** One of the plus button's choices: a small pill inside the box to write in. */
+function AttachChoice({
+  icon,
+  title,
+  onPress,
+}: {
+  icon: IconName;
+  title: string;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.attachChoice,
+        {
+          borderColor: theme.backgroundSelected,
+          backgroundColor: pressed ? theme.backgroundSelected : theme.background,
+        },
+      ]}
+    >
+      <Icon name={icon} size={16} color={theme.text} />
+      <ThemedText type="smallBold">{title}</ThemedText>
+    </Pressable>
+  );
+}
+
+/** How far from the newest post, in points, before the way back to it shows. */
+const AWAY_FROM_NEWEST = 400;
+/** Posts from one person this close together share one name and time. */
+const RUN_MINUTES = 10;
+
+function sameRun(before: string, after: string) {
+  return (
+    new Date(after).getTime() - new Date(before).getTime() <
+    RUN_MINUTES * 60000
+  );
+}
+
+/** How wide a line of a post gets, so it stays easy to read on a tablet. */
+const POST_WIDTH = 560;
+/**
+ * The conversation and the box to write in keep to one column down the middle
+ * of a wide screen, as in a chat app on a tablet (UI-7).
+ */
+const READING_WIDTH = 640;
 
 const styles = StyleSheet.create({
   container: {
@@ -952,41 +1212,117 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: MaxContentWidth,
   },
-  details: {
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.three,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
   list: {
     flexGrow: 1,
-    gap: Spacing.two,
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.three,
-  },
-  postRow: {
-    alignItems: "flex-start",
-    gap: Spacing.one,
+    width: "100%",
+    maxWidth: READING_WIDTH,
+    alignSelf: "center",
+    paddingHorizontal: Spacing.three,
+    // Upside down: this is the foot, above the box to write in...
+    paddingTop: Spacing.two,
+    // ...and this the top, where the oldest post clears the pill.
+    paddingBottom: GROUP_PILL_ROOM + Spacing.two,
   },
   mineRow: {
     alignItems: "flex-end",
+    gap: 3,
+    marginTop: Spacing.three,
+  },
+  minePost: {
+    maxWidth: "84%",
+    alignItems: "flex-end",
+    gap: Spacing.one,
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+  raised: {
+    zIndex: 5,
+  },
+  floating: {
+    position: "absolute",
+    top: "100%",
+    marginTop: Spacing.one,
+    zIndex: 5,
+  },
+  // From under the initials, so all eight fit on one line on a phone.
+  floatLeft: {
+    left: -(28 + Spacing.two),
+  },
+  floatRight: {
+    right: 0,
+  },
+  underInitials: {
+    marginLeft: -(28 + Spacing.two),
   },
   bubble: {
-    maxWidth: "85%",
-    borderRadius: 16,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
+    maxWidth: "100%",
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
     gap: 2,
+  },
+  sending: {
+    opacity: 0.6,
+  },
+  sendingWidth: {
+    maxWidth: "84%",
+  },
+  theirRow: {
+    flexDirection: "row",
+    gap: Spacing.two,
+    marginTop: 2,
+  },
+  namedRow: {
+    marginTop: Spacing.three,
+  },
+  gutter: {
+    width: 28,
+    paddingTop: 5,
+  },
+  theirBody: {
+    flex: 1,
+    minWidth: 0,
+    maxWidth: POST_WIDTH,
+    alignItems: "flex-start",
+    gap: Spacing.one,
+  },
+  theirPost: {
+    alignSelf: "stretch",
+    borderRadius: 10,
+    paddingHorizontal: Spacing.one,
+    paddingVertical: 2,
+    gap: 1,
+  },
+  nameLine: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    gap: Spacing.two,
+  },
+  name: {
+    flexShrink: 1,
+  },
+  words: {
+    fontSize: 15,
+    lineHeight: 22,
   },
   italic: {
     fontStyle: "italic",
   },
+  hiddenNote: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: Spacing.one,
+    paddingTop: 2,
+  },
   picker: {
     flexDirection: "row",
     flexWrap: "wrap",
-    maxWidth: "100%",
-    borderRadius: 22,
+    borderRadius: 24,
+    borderWidth: 1,
     padding: Spacing.half,
     gap: Spacing.half,
+    boxShadow: "0 6px 18px rgba(0, 0, 0, 0.3)",
   },
   pick: {
     width: 38,
@@ -1002,11 +1338,12 @@ const styles = StyleSheet.create({
   chips: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: Spacing.one,
-    maxWidth: "85%",
+    gap: 6,
+    paddingLeft: Spacing.one,
   },
   mineChips: {
     justifyContent: "flex-end",
+    paddingLeft: 0,
   },
   chipInner: {
     flexDirection: "row",
@@ -1014,13 +1351,17 @@ const styles = StyleSheet.create({
     gap: Spacing.one,
   },
   chipEmoji: {
-    fontSize: 16,
-    lineHeight: 22,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  chipCount: {
+    fontSize: 12,
+    lineHeight: 18,
   },
   chip: {
-    minHeight: 32,
-    borderRadius: 16,
-    borderWidth: 1.5,
+    minHeight: 26,
+    borderRadius: 13,
+    borderWidth: 1,
     paddingHorizontal: Spacing.two,
     justifyContent: "center",
   },
@@ -1029,73 +1370,110 @@ const styles = StyleSheet.create({
   },
   meta: {
     fontSize: 12,
-  },
-  footNote: {
-    textAlign: "center",
-    paddingTop: Spacing.two,
+    lineHeight: 16,
   },
   older: {
     textAlign: "center",
     paddingVertical: Spacing.two,
   },
-  dayGroup: {
-    gap: Spacing.two,
-  },
   day: {
     textAlign: "center",
     fontSize: 12,
     lineHeight: 16,
-    paddingTop: Spacing.two,
+    paddingTop: Spacing.three,
   },
-  // The corner nearest the edge is squared off, as a speech bubble's tail.
-  mineBubble: {
-    borderBottomRightRadius: 4,
+  newLine: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.two,
+    paddingTop: Spacing.three,
   },
-  theirBubble: {
-    borderBottomLeftRadius: 4,
+  newRule: {
+    flex: 1,
+    height: StyleSheet.hairlineWidth,
   },
-  composer: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.two,
-    gap: Spacing.one,
+  toNewest: {
+    position: "absolute",
+    right: Spacing.three,
+    bottom: Spacing.two,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    boxShadow: "0 4px 14px rgba(0, 0, 0, 0.25)",
+  },
+  member: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.two,
+  },
+  foot: {
+    width: "100%",
+    maxWidth: READING_WIDTH,
+    alignSelf: "center",
+    paddingHorizontal: 12,
+    paddingTop: Spacing.one,
+    paddingBottom: Spacing.two,
+    gap: 6,
+  },
+  // The box to write in: one rounded box that floats over the foot of the posts.
+  box: {
+    borderWidth: 1,
+    borderRadius: 24,
+    paddingHorizontal: 14,
+    paddingTop: 12,
+    paddingBottom: Spacing.two,
+    gap: Spacing.two,
+    boxShadow: "0 2px 12px rgba(0, 0, 0, 0.2)",
   },
   input: {
-    flex: 1,
-    minHeight: 44,
+    minHeight: 24,
     maxHeight: 132,
-    borderRadius: 22,
-    paddingHorizontal: Spacing.three,
-    paddingTop: 11,
-    paddingBottom: 11,
+    padding: 0,
     fontFamily: BrandFonts.regular,
     fontSize: 16,
+    lineHeight: 22,
+    // In a browser the box's own edge shows where the words go.
+    ...Platform.select({ web: { outlineStyle: "none" } as object }),
   },
-  send: {
-    height: 44,
-    minWidth: 64,
-    borderRadius: 22,
-    paddingHorizontal: Spacing.three,
+  boxRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: Spacing.two,
+    marginLeft: -6,
+    marginRight: -6,
+  },
+  roundButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
   },
-  row: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-    gap: Spacing.two,
+  footNote: {
+    textAlign: "center",
+    fontSize: 11,
+    lineHeight: 15,
+    paddingHorizontal: Spacing.two,
   },
   grow: {
     flex: 1,
-  },
-  attach: {
-    width: 40,
-    height: 44,
-    alignItems: "center",
-    justifyContent: "center",
   },
   attachMenu: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: Spacing.two,
+  },
+  attachChoice: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    minHeight: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    paddingHorizontal: 14,
   },
 });

@@ -65,6 +65,8 @@ const LINKS_AND_BUTTONS: Record<string, number> = {
   'app/(tabs)/me.tsx': 1,
   // Mark all read, Undo, and OK on why a pin or mute didn't save.
   'app/(tabs)/messages.tsx': 3,
+  // Who has read it, and when: a link that opens the list of readers.
+  'app/messages/[id].tsx': 1,
   // Start again, on a message kept from earlier.
   'app/messages/new.tsx': 1,
   // Five links and the "Next up" label on Today's first card.
@@ -77,8 +79,6 @@ const LINKS_AND_BUTTONS: Record<string, number> = {
   // A code to read out or type in.
   'components/guardian-link.tsx': 1,
   'components/home/banners.tsx': 1,
-  // Who wrote each post in a group.
-  'app/messages/group/[id].tsx': 1,
 };
 
 function screens(dir: string): string[] {

@@ -932,9 +932,9 @@ A member to-do about one person, such as **Add a date of birth for 1 athlete**, 
 beside the list straight away, because that is what you tapped. On an upright tablet or a phone,
 or in a narrow window, the list is the whole screen and each item opens on its own screen.
 
-<img src="user-guide/tablet-messages.png" width="420" alt="Messages on an iPad on its side: the tabs down the left, the inbox in the middle with the open message marked, and the message on the right with Archive, Mark as unread and Report this message">
+<img src="user-guide/tablet-messages.png" width="420" alt="Messages on an iPad on its side: the tabs down the left, the inbox in the middle with the open message marked, and the message on the right with Mark as unread and Archive at its top and Report this message">
 <img src="user-guide/tablet-members.png" width="420" alt="Members on an iPad on its side: the list on the left with one member marked, and their page on the right on Overview, with Needs attention and Save changes">
-<img src="user-guide/tablet-group.png" width="420" alt="Messages on an iPad on its side: the inbox on the left with a pinned chat group marked, and the group on the right with its posts, About this group and the box to write in">
+<img src="user-guide/tablet-group.png" width="420" alt="Messages on an iPad on its side: the inbox on the left with a pinned chat group marked, and the group on the right with the pill holding its name, its posts, the New line and the box to write in">
 
 ### Your own tasks
 
@@ -1083,28 +1083,31 @@ the Calendar.
 ### Messages
 
 Messages from your coaches, managers, captains, the committee and the club arrive in
-**Messages**. Each message shows who sent it, with their initials in a circle (letters only: nobody
-has a picture, and the circle doesn't open anything), who it went to, when, and its first two
-lines. Unread messages have a dot in the club's colour and their sender in bold, and the
+**Messages**. Each message is a row: who sent it, with their initials in a circle (letters only:
+nobody has a picture, and the circle doesn't open anything), when, then who it went to and its
+first words. Unread messages have a dot in the club's colour and their sender in bold, and the
 **Messages** tab shows how many are new. Opening a message marks it as read, and the
 sender can see that you've read it.
 
-**Inbox** and **Archived** sit in a bar at the top, with the number of unread messages and group
-posts beside **Inbox**. The Inbox holds everything together, newest first: messages you got, your
+Messages opens on your Inbox. **Archived**, beside the search box, opens what you archived; there
+the same button says **Inbox**, with the number of unread messages and group posts, and takes you
+back. The Inbox holds everything together, newest first: messages you got, your
 chat groups (see [Chat groups](#chat-groups)) and, if you send messages, the messages you sent,
-each marked **Sent** with how many people have read it. Under the bar:
+each marked **Sent** beside who it went to, with how many people have read it. At the top:
 
 - **Search messages** finds a message by who sent it, who it went to or any words in it, and a
   group by its name or latest post. It looks through the box you're in (Inbox or Archived) and only
   sifts your own messages: nothing you type there is sent anywhere. **Clear search** brings
   everything back.
-- **All**, **Messages**, **Groups** and **Sent** show everything, or only messages you got, only
-  your chat groups, or only what you sent. They show when your Inbox holds more than one of these.
 - **The unread count** (such as **2 unread**) is a filter: tap it to see only unread messages and
   groups with unread posts, and again to see them all. **1 to answer** does the same for messages
   with a question you haven't answered. When nothing is waiting it says **All read** with a green
   tick.
-- **Mark all read** clears every dot and group count at once. The senders still see those
+- **Groups**, **Messages** and **Sent**, on the same line, show only your chat groups, only
+  messages you got, or only what you sent. Tap the chosen one again to see everything. They show
+  when your Inbox holds more than one of these. If the line is longer than your screen, slide it
+  sideways.
+- **Mark all read**, beside the first heading, clears every dot and group count at once. The senders still see those
   messages and posts as not read, because you didn't open them.
 - Groups you pinned sit at the top under **Pinned**. The rest is headed by day: **Today**,
   **Yesterday**, **Earlier this week** and **Earlier**.
@@ -1113,8 +1116,9 @@ each marked **Sent** with how many people have read it. Under the bar:
 **New** floats at the foot of the list for members who can send. For most it goes straight to
 **New message**; admins choose **New message** or **New group**.
 
-Under an open message, **Mark as unread** puts it back in your inbox with its dot, to
-come back to later. The sender still sees that you read it.
+An open message has two round buttons at its top. The envelope is **Mark as unread**: it puts the
+message back in your inbox with its dot, to come back to later (the sender still sees that you
+read it). The box is **Archive**.
 
 **Swipe a message or a group to the left**, as in WhatsApp or Mail, to show **More** and
 **Archive** behind it. Tap one, swipe back or tap the row to close it, or keep swiping and let go
@@ -1130,13 +1134,13 @@ read or unread.
   you didn't mean it. An archived group's new posts still reach you, already marked read.
 
 In **Archived**, swipe a message or group to the left and tap **Move to inbox** (or open a message
-and tap **Move to inbox**) to bring it back.
+and tap the tray button at its top, **Move to inbox**) to bring it back.
 Archiving only moves your own copy: the sender doesn't see it as read, and nobody else's copy
 changes, so a parent's copy of a message to their child stays in the parent's inbox. Messages can't
 be deleted. A question in an archived message can still be answered.
 
 **Messages you sent, including questions, can be archived too**: swipe one left and tap
-**Archive**, or open it and tap **Archive**. It moves to your **Archived**, marked **Sent**, and
+**Archive**, or open it and tap the **Archive** button at its top. It moves to your **Archived**, marked **Sent**, and
 **Undo** and **Move to inbox** bring it back. This only tidies your own Inbox: everyone it went to,
 and parents' copies, keep it as it was, they can still answer a question in it, and nobody is told
 you archived it. Open it from **Archived** to see how many have read it, who read it and the
@@ -1147,7 +1151,8 @@ actions.
 On a tablet on its side, a message or a chat group opens beside the list and nothing is marked as
 read until you tap it (see [Using HQ on a tablet](#using-hq-on-a-tablet)). A group beside the list
 is the same as on its own screen: the same posts, the same box to write in for those who may post,
-and the same **About this group**.
+and the same pill at the top with the group's name and its details, kept to a column down the
+middle so the lines stay easy to read. The cross beside the pill closes the group.
 
 **Report this message** on any message raises a concern
 about it, and the concern keeps a copy of the message (see [Raising a concern](#raising-a-concern)).
@@ -1160,7 +1165,7 @@ and the squad or team's coaches and managers see what you picked; other members 
 If the sender shares the totals, you see how many picked each answer, never who. If you're under 18,
 a parent or guardian can answer for you, and the message then says who answered.
 
-Every message you get is a broadcast, tagged **Broadcast** in the inbox: it goes one way, from
+Every message you get is a broadcast, tagged **Broadcast** beside the sender's name in the inbox: it goes one way, from
 the sender to everyone it went to, and nobody replies to it or reacts to it. Conversations happen
 only in [chat groups](#chat-groups).
 
@@ -1180,16 +1185,16 @@ didn't send or get. If a concern needs it, the Child Safety Officer or Complaint
 admin to let them read one person's messages for 24 hours (see [Reading a member's messages for a
 concern](#reading-a-members-messages-for-a-concern)). Nobody is told when that happens.
 
-<img src="user-guide/inbox.png" width="210" alt="Messages inbox: Inbox with its unread count and Archived in a bar, Search messages, the All, Messages, Groups and Sent chips, a pinned group at the top, and messages tagged Broadcast, groups and a sent message under the days">
+<img src="user-guide/inbox.png" width="210" alt="Messages inbox: Search messages with Archived beside it, one line of filters (4 unread, Groups, Messages, Sent), a pinned group at the top with Mark all read beside its heading, and messages tagged Broadcast, groups and a sent message as plain rows under the days">
 <img src="user-guide/inbox-swipe.png" width="210" alt="A group in the inbox swiped left to show More and Archive">
 <img src="user-guide/inbox-more.png" width="210" alt="More open on a group: Mark as read, Pin to the top, Mute notifications and Open group">
 <img src="user-guide/inbox-search.png" width="210" alt="The inbox searched for a word, showing the one message that has it">
 <img src="user-guide/inbox-empty.png" width="210" alt="An empty inbox, saying what will arrive there">
 <img src="user-guide/inbox-archived.png" width="210" alt="The Archived box, with a message swiped back to the inbox">
-<img src="user-guide/message-mark-unread.png" width="210" alt="An open message with the sender's initials, and Archive and Mark as unread side by side under it">
+<img src="user-guide/message-mark-unread.png" width="210" alt="An open message with the sender's initials, and Mark as unread and Archive as two round buttons at its top">
 <img src="user-guide/inbox-sent-swipe.png" width="210" alt="The Sent chip, with a question the member sent swiped left to show Archive">
 <img src="user-guide/inbox-archived-sent.png" width="210" alt="Archived holding a question the member sent, marked Sent with Read by 4 of 5, above an archived message they got">
-<img src="user-guide/message-sent-archived.png" width="210" alt="A question the member sent, opened from Archived: the answers, Close question, Move to inbox and who has read it">
+<img src="user-guide/message-sent-archived.png" width="210" alt="A question the member sent, opened from Archived: Move to inbox as a round button at the top, then the answers and Close question">
 
 ### Chat groups
 
@@ -1197,13 +1202,20 @@ When an admin switches on **Chat groups**, your groups sit in your Messages Inbo
 messages, newest first, each with a group icon, its latest post and its own unread count. **Groups**
 at the top of the Inbox shows only them, and **Search messages** finds one by its name or latest
 post. Swipe a group left for **More** (mark read or unread, pin it to the top, mute its
-notifications) and **Archive** (see [Messages](#messages)). A group works like a
-messaging app: it opens at the newest post and marks its posts read, your own posts sit on the
-right and everyone else's on the left with their name (once for a run of posts from the same
-person), each day's posts sit under the day (**Today**, **Yesterday** or the date), and the box to
-write in stays at the bottom. Scroll up for older posts; they load as you go, back to **Start of the group**. New posts
-show while you have the group open. Type in **Write a message** and tap **Post**: everyone in the
-group sees it. Tap a post to open it on its own, where **Report this message** raises a concern
+notifications) and **Archive** (see [Messages](#messages)). A group reads like a
+conversation: it opens at the newest post and marks its posts read. Everyone else's posts are plain
+words beside their initials, with their name and the time above them (once for a run of posts from
+the same person within ten minutes). Your own posts sit in a soft bubble on the right, with the
+time and how many have read them underneath. Each day's posts sit under the day (**Today**,
+**Yesterday** or the date), and a line marked **New** shows where the posts you hadn't read start.
+Scroll up for older posts; they load as you go, back to **Start of the group**, and a round arrow
+appears to take you back down to the newest post. New posts show while you have the group open.
+
+The box to write in floats at the bottom, with a line of small print under it saying who sees your
+post. Type in **Write a message** and tap the round arrow in the box (**Post**), which lights up
+once there is something to send. Your words show at once, greyed with **Sending…** until they are
+saved, and everyone in the group sees them. If the post is refused, your words go back in the box.
+Tap a post to open it on its own, where **Report this message** raises a concern
 about it and, for your own posts, you see who has read it (the count also shows under the post).
 
 You're put in groups automatically:
@@ -1252,8 +1264,8 @@ with the last post and unread count. It only changes what you see: they aren't t
 your posts, everyone else still sees theirs, and nothing is deleted. Club messages from them still
 reach your Inbox. **Your club's admins, Child Safety Officer and Complaints Manager are told** that
 you blocked them, so someone can check you're OK; they see who blocked whom and in which group, never
-the posts. To unblock, open one of their posts and tap **Unblock**, or open **About this group ›
-Blocked people** and tap **Unblock** beside their name.
+the posts. To unblock, open one of their posts and tap **Unblock**, or tap the group's name at the
+top, then **Blocked people**, and tap **Unblock** beside their name.
 
 - A member under 18 can block anyone, adults included.
 - An adult can't block a member under 18, because what a child writes must stay in front of the
@@ -1267,14 +1279,15 @@ Blocked people** and tap **Unblock** beside their name.
 **Reacting to a post.** If your club has switched on **Reactions**, press and hold a post to pick
 one of seven reactions: 👍 👎 ❤️ 😂 😮 👏 🔥, and first, your club's own reaction if it has one
 (such as a lightning bolt). The heart is the coloured heart (💛, 💙, 💚 and so on) nearest your
-club's colour, or ❤️ if none is close or the club hasn't set one. The count shows under the post, with yours outlined; tap a
+club's colour, or ❤️ if none is close or the club hasn't set one. The reactions float over the
+conversation, so nothing moves while you choose. The count shows under the post, with yours outlined; tap a
 count to add that reaction, or tap yours again to take it away. You have one reaction per post, so
 picking another swaps it. There are no written replies. Open a post on its own to see who reacted.
 Reactions never send a notification or count as unread, and there are none on a post a coach hid.
 
 - **Groups with a member under 18 in them have no reactions** unless your club chooses otherwise:
-  **About this group** then says "Reactions are off in this group because a member under 18 is in
-  it." Parents and guardians don't count as under 18.
+  the group's details (tap its name at the top) then say "Reactions are off in this group because a
+  member under 18 is in it." Parents and guardians don't count as under 18.
 - Where a club lets reactions into groups with under 18s, a member under 18 reacts only where they
   can post (their own squad's or team's groups while a coach is in them). They see the counts and
   their own reaction, never who else reacted. Their parents or guardians see the child's reaction
@@ -1282,16 +1295,18 @@ Reactions never send a notification or count as unread, and there are none on a 
   can't react.
 - Blocking someone hides their reactions from you too, but never from a parent's copy.
 
-**Photos and files.** If your club has switched on **Files and photos**, tap the paperclip beside
-the box to write in, then **Photos**, **Camera** or **File**. Add up to four to a post: photos,
+**Photos and files.** If your club has switched on **Files and photos**, tap the **+** in the box
+to write in, then **Photos**, **Camera** or **File**. Add up to four to a post: photos,
 PDFs, Word, Excel, PowerPoint or text files, each up to 10 MB (no videos). Photos are made smaller
 on your phone before they're sent, so they send quickly and don't use up the club's space, and
 where and when a photo was taken stays on your phone. Word, Excel and PowerPoint files must be the
 current kind (.docx, .xlsx, .pptx); save an older .doc, .xls or .ppt again in the new format
 first. A file that isn't really what its name says, such as a web page renamed as a PDF, can't be
 sent. Words
-are optional: a post with only a photo says "Sent a photo" in the Inbox and notifications. Tap the
-**x** on one to take it off before you post.
+are optional: a post with only a photo says "Sent a photo" in the Inbox and notifications. What you
+chose waits inside the box, photos as small pictures and files by name: tap the **x** on one to
+take it off before you post. In the conversation a photo stands on its own, and a file shows as a
+tile with its kind (such as PDF), its name and its size.
 
 - **Tap a photo** to see it full screen. Pinch or double-tap to zoom, **Save** to keep it on your
   phone, **Close** to go back.
@@ -1301,18 +1316,21 @@ are optional: a post with only a photo says "Sent a photo" in the Inbox and noti
   see them on their copy of their child's posts. When a coach hides a post, its photos and files
   go with it.
 - **Groups with a member under 18 in them have no photos or files** unless your club chooses
-  otherwise: **About this group** then says "Files and photos are off in groups with members under
-  18." A club can let adults send them there while members under 18 only see them (**About this
-  group** says so), or let members under 18 send them too, only where they can post.
+  otherwise: the group's details (tap its name at the top) then say "Files and photos are off in
+  groups with members under 18." A club can let adults send them there while members under 18 only
+  see them (the group's details say so), or let members under 18 send them too, only where they can
+  post.
 
 <img src="user-guide/chat-files.png" width="210" alt="A chat group with a photo of a drill and a PDF in posts">
 <img src="user-guide/chat-photo-viewer.png" width="210" alt="A photo opened full screen, with Close and Save">
-<img src="user-guide/chat-files-attach.png" width="210" alt="The paperclip open, with Photos and File above the box to write in">
+<img src="user-guide/chat-files-attach.png" width="210" alt="The plus open, with Photos and File inside the box to write in">
 
-**About this group** at the top lists who is in it (not for members under 18) and holds **Mute
-notifications** (the group stays in your Inbox; only its notifications stop) and **Archive this
-group**, which moves it to **Archived**. When you can react it also says **To react to a post,
-press and hold it.**
+**The pill at the top** shows the group's name and how many people are in it, with the way back
+beside it. Tap it and it opens out into the group's details: who is in it (not for members under
+18), **Mute notifications** (the group stays in your Inbox; only its notifications stop),
+**Archive this group**, which moves it to **Archived**, **Blocked people**, and the way to raise a
+concern. When you can react it also says **To react to a post, press and hold it.** Tap the pill
+again, or anywhere behind it, to close it.
 
 <img src="user-guide/chat-reactions.png" width="210" alt="Reactions under posts in a chat group, with the reactions open on a post">
 In an archived group new posts still reach you, already marked read, and nobody sees that you
@@ -1325,7 +1343,7 @@ and the Child Safety Officer or Complaints Manager can read them under an approv
 any other message. A post shows as its group's row in your Inbox rather than on its own.
 
 <img src="user-guide/chat-groups.png" width="210" alt="The Inbox showing only Groups, with unread counts beside the groups and one muted">
-<img src="user-guide/chat-group.png" width="210" alt="A coaches and captains group opened at its newest posts, with a post the coach hid greyed out and the box to write in at the bottom">
+<img src="user-guide/chat-group.png" width="210" alt="A coaches and captains group opened at its newest posts: the pill with its name at the top, posts beside initials, the coach's own post in a bubble, a post the coach hid greyed out, the New line, and the box to write in at the bottom">
 <img src="user-guide/chat-group-swipe.png" width="210" alt="A coach swiping a post left to show Hide">
 <img src="user-guide/chat-block.png" width="210" alt="A group post opened on its own, with Block asking once more and saying who is told">
 <img src="user-guide/chat-blocked-people.png" width="210" alt="Blocked people, with Unblock beside each name">
@@ -2935,15 +2953,15 @@ Everyone else in that squad or team gets it, including the parents and guardians
 Parents and guardians of athletes under 18 always get a copy, even if they aren't in the squad. What
 you sent sits in your Inbox marked **Sent** (tap **Sent** at the top to see only those), showing how many of them have read each message, with a bar that fills as they do and a
 green tick once everyone has. Open a message to see exactly who has and hasn't read it: **Not read
-yet** comes first, as those are the people to follow up, then **Read** with the time each person
-opened it (folded away when the message went to more than 12 people). Read means they opened it: someone who clears their inbox with **Mark all
+yet** comes first, by name, as those are the people to follow up. Tap **Who has read it, and when**
+for everyone who has, with the time each person opened it. Read means they opened it: someone who clears their inbox with **Mark all
 read** still shows as not read, and someone who puts a message back with **Mark as unread** still
 shows as read. Nobody else reads your messages, admins included, unless an admin lets the Child
 Safety Officer or Complaints Manager read them for a concern.
 
 <img src="user-guide/new-message-coach.png" width="210" alt="New message">
 <img src="user-guide/messages-sent.png" width="210" alt="The Inbox showing only Sent: each message with a bar and a count of how many have read it">
-<img src="user-guide/read-receipts.png" width="210" alt="Read receipts for one message: Not read yet first, then Read with times">
+<img src="user-guide/read-receipts.png" width="210" alt="Read receipts for one message: Read by 5 of 8, the names under Not read yet, and Who has read it, and when to open">
 
 #### Asking a question
 
