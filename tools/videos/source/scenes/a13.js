@@ -8,7 +8,7 @@ const SCENES = [
     html: hdr('Awards', 'Cast your vote', role('jordan')) + flag('If your club runs awards in the app', 0) + body(phone(
       scr(`<div class="sec" style="margin-top:0">Needs you</div>${todo('Vote for Players’ player', '17 & Under · closes Sun 20 Dec', 'data-hl="0+0.6:1" data-tap="1"')}`) +
       scr(`${back('Today')}<div class="app-h1" style="font-size:36px">Players’ player</div><div class="app-sub">17 & Under · a 3-2-1 vote<br>Think about effort and team spirit all season</div>
-        ${pick('Mia Chen', '3 votes', 'data-cap="2+0.4"')}${pick('Priya Shah', '2 votes', 'data-cap="2+1.2"')}${pick('Ella Brooks', '1 vote', 'data-cap="2+2"')}${pick('Tom Ward', '')}
+        ${pick('Mia Chen', '1st · 3', 'data-cap="2+0.4"')}${pick('Priya Shah', '2nd · 2', 'data-cap="2+1.2"')}${pick('Ella Brooks', '3rd · 1', 'data-cap="2+2"')}${pick('Tom Ward', '')}
         <div class="btn" data-tap="3+0.4">Vote</div>`, 'data-cap="1+0.4"'), 'Today'), 430),
     captions: [
       'When a vote that includes you opens, it’s on your to-do list and on the **Awards** card in **Me**.',

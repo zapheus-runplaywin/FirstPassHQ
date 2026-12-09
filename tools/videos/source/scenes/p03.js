@@ -3,18 +3,20 @@ PEOPLE.pat = { n: 'Pat', r: 'Tom’s parent', c: '#FDE68A' };
 const fam = (s, on = 'Family') => phone(s, on, undefined, 'Family');
 const childRow = (t, sub, at = '') => `<div class="card row" ${at}><span><b>${t}</b><div class="k" style="font-size:21px">${sub}</div></span><span>›</span></div>`;
 const tog = (t, on, at = '') => `<div class="card row" ${at}><span style="font-size:24px"><b>${t}</b></span><span class="tg ${on ? 'on' : ''}"></span></div>`;
+const ctog = (t, on, d, at = '') => `<div class="card" ${at} style="font-size:21px;padding:16px 18px"><div class="row" style="align-items:flex-start"><span><b style="font-size:24px">${t}</b><div class="k" style="margin-top:4px">${d}</div></span><span class="tg ${on ? 'on' : ''}" style="margin-left:12px"></span></div></div>`;
 const SCENES = [
   title(3, 'Giving<br>consent', 'Who else sees your<br>child’s information',
     'How to give, or change, the consents the club asks for your child.'),
   {
     name: 'Consent',
     html: hdr('Consent', 'Choose who sees what', role('logan') + role('jordan')) + body(fam(
-      scr(`<div class="sec" style="margin-top:0">Needs you</div>${todo('Give consent for Jordan', '', 'data-hl="0+0.5:1"')}
-        <div class="app-h1" style="font-size:36px;margin-top:30px">Consent · Jordan</div>
-        <div data-hl="1:2" style="border-radius:20px">${tog('Daily check-ins', true)}<div class="mini" style="padding:0 10px 10px">Seen by their coaches. A low score shows the Child Safety Officer the day and the lowest score only.</div></div>
-        <div data-hl="2:3" style="border-radius:20px">${tog('Injuries and health information', true)}<div class="mini" style="padding:0 10px 10px">Seen by their coaches, physios and the committee members who clear injuries. Medical details: coaches, managers and physios.</div></div>
-        <div data-hl="3:4" style="border-radius:20px">${tog('Stats on live streams', false)}<div class="mini" style="padding:0 10px 10px">Optional. Without it, streams show only team totals.</div></div>
-        <div class="btn" data-tap="4+0.5">Save</div>`)), 380),
+      scr(`<div class="sec" style="margin-top:0">Needs you</div>${todo('Give consent for Jordan', '', 'data-hl="0+0.5:1"')}`) +
+      scr(`${back('Jordan')}<div class="app-h1" style="font-size:34px">Consent</div>
+        ${ctog('Daily check-ins', true, 'Your child’s answers about sleep, soreness, stress and mood, any note they write, and the training sessions they log (minutes and how hard each felt), are seen by their coaches. When they score low, the club’s Child Safety Officer sees the day and the lowest score, and so do the physios who look after them if the club chooses, never their answers or note. Without this, none of them see their check-ins or sessions at all.', 'data-hl="1:2"')}
+        ${ctog('Injuries and health information', true, 'Their injuries, restrictions, physio updates and the letters or reports you attach are seen by their coaches, the physios who look after them and the committee members cleared to work with children, who sign off clearances. The medical and emergency details you keep for them (emergency contacts, allergies, conditions, medications and an action plan) are seen by their coaches, managers and physios, and you see each time one of them opens them. Without this, none of them see your child’s injuries or medical details, and an injury can’t be cleared to play, because a coach or physio has to endorse the clearance first.', 'data-hl="2:3"')}`, 'data-cap="1"') +
+      scr(`${ctog('Stats on live streams', false, 'When the club’s games are streamed with FirstPass Studio, your child can be named with their own game stats, such as goals, intercepts or Net Points, on screen and by the commentators. Without this, streams show only team totals, never your child’s own stats. Their name can still be in the team list, as it is on PlayHQ.', 'data-hl="3:4"')}
+        <div class="mini" style="margin:6px 0 14px">Photos of injuries are separate: you’re asked each time you add one, if the club allows them.</div>
+        <div class="btn" data-tap="4+0.5">Save</div>`, 'data-cap="3"')), 380),
     captions: [
       'Once you’re verified, your to-do list says **Give consent for Jordan**. It’s also **Consent** on their page.',
       '**Daily check-ins**: their answers, notes and logged training are seen by their coaches.',

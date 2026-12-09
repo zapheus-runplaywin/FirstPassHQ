@@ -10,7 +10,7 @@ const SCENES = [
     name: 'Take it',
     html: hdr('Attendance', 'Take attendance', role('morgan')) + flag('If your club uses Attendance', 0) + body(com(
       scr(`${back('Club')}<div class="app-h1" style="font-size:36px">Attendance</div>
-        <div class="lbl">Who for</div><span class="pill on" data-hl="0+0.6:1">Whole club</span><span class="pill">17 & Under Squad</span><span class="pill">Open Squad</span>
+        <div class="lbl">Who is it for?</div><span class="pill on" data-hl="0+0.6:1">Whole club</span><div class="lbl">Whole squad</div><span class="pill">17 & Under Squad</span><span class="pill">Open Squad</span>
         <div class="card" style="margin-top:10px"><b>Club fitness night · Thu, Dec 3</b>
         <div class="reg"><span>Ella Brooks</span><span class="pm"><span class="on">Present</span><span class="off">Absent</span></span></div>
         <div class="reg"><span>Jordan Lee</span><span class="pm"><span class="on" data-on="1">Present</span><span class="off">Absent</span></span></div>

@@ -8,7 +8,7 @@ const SCENES = [
       scr(`<div class="card"><div class="sec" style="margin-top:0">Next up</div><b>Training</b> · Thu 6:00 PM<div class="k">17 & Under · Main courts</div>
           <div class="btn2" style="padding:12px;font-size:22px" data-hl="1:2" data-tap="2">Can’t make it</div></div>`, '') +
       scr(`<div class="app-h1" style="font-size:36px">Report an absence</div>
-        <div class="row" style="gap:12px"><div style="flex:1"><div class="lbl">First day</div><div class="inp">Thu 10 Dec</div></div><div style="flex:1"><div class="lbl">Last day</div><div class="inp">Thu 10 Dec</div></div></div>
+        <div class="row" style="gap:12px"><div style="flex:1"><div class="lbl">First day away</div><div class="inp">Thu 10 Dec</div></div><div style="flex:1"><div class="lbl">Last day away</div><div class="inp">Thu 10 Dec</div></div></div>
         <div class="lbl">Reason</div><span class="pill">Planned holidays</span><span class="pill">Personal illness</span><span class="pill">Caring duties</span><span class="pill on" data-hl="2+0.4:3">School or uni exam</span>
         <div class="lbl">Details (optional)</div><div class="inp"><span data-type="2+1.5">Maths exam Friday morning</span></div>
         <div class="btn" data-tap="3+0.4">Report absence</div>`, 'data-cap="2"'), 'Today'), 430),

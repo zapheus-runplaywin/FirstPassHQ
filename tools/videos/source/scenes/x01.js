@@ -6,7 +6,7 @@ const SCENES = [
     name: 'Help in Me',
     html: hdr('Me tab', 'Help', role('casey')) + body(phone(
       scr(`<div class="app-h1">Me</div><div class="sec">Help</div>
-        <div class="card row" data-hl="3:4"><span><b>▶ Video tutorials</b><div class="k" style="font-size:21px">Short videos for your roles</div></span><span>›</span></div>
+        <div class="card row" data-hl="3:4"><span><b>▶ Video tutorials</b><div class="k" style="font-size:21px">26 short videos that walk through how things are done, step by step.</div></span><span>›</span></div>
         <div class="card row" data-hl="1:3" data-tap="2+0.8"><span><b>Guide for coaches</b></span><span>›</span></div>
         <div class="card row" data-hl="1:2"><span><b>Guide for parents and guardians</b></span><span>›</span></div>
         <div class="card" data-hl="4:5"><b>Ask an AI assistant</b><div class="k" style="font-size:21px">Rather ask than read? Copy the AI-ready version of your guide…</div><div class="y" style="font-weight:700;font-size:22px;margin-top:8px">Copy the AI-ready guide for coaches</div></div>`), 'Me'), 400),

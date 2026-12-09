@@ -7,7 +7,7 @@ const SCENES = [
     html: hdr('Medical details', 'Keep them up to date', role('ella')) + body(phone(
       scr(`${back('Your details')}<div class="app-h1" style="font-size:34px">Medical and emergency details</div>
         <div class="card" data-hl="1:2"><b>Emergency contacts</b><div class="reg"><span>Sue Brooks · Mum</span><span class="app-back" style="margin:0">0491 570 156</span></div></div>
-        <div class="card"><b>Allergies</b><div class="k">None</div></div><div class="card" data-hl="2:3"><b>Conditions and action plan</b><div class="k">Asthma: blue puffer in kit bag. Two puffs, then sit out.</div></div>
+        <div class="card"><b>Allergies</b><div class="k">None</div></div><div class="card" data-hl="2:3"><b>Conditions</b><div class="k">Asthma</div><b>Action plan</b><div class="k">Blue puffer in kit bag. Two puffs, then sit out.</div></div>
         <div class="btn2" data-tap="3">Change details</div>`), 'Me'), 400),
     captions: [
       '**Medical and emergency details** is under **Your details** in the **Me** tab.',
