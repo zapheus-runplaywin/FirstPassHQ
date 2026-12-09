@@ -10,8 +10,8 @@ const SCENES = [
   {
     name: 'Possible concussion',
     html: hdr('Concussion', 'A possible concussion', role('finley') + role('ella')) + body(phone(
-      scr(`${back('Injuries')}<div class="card" style="border-left:6px solid #F28B82" data-hl="0+0.6:1"><b>Possible concussion</b><div class="k">See a doctor. No training or playing until cleared.</div></div>
-        <div class="app-h1" style="font-size:38px">Head knock</div><div class="app-sub">Ella Brooks</div>
+      scr(`${back('Injuries')}<div class="app-h1" style="font-size:38px">Head knock</div><div class="app-sub">Ella Brooks</div>
+        <div class="card" style="font-size:22px" data-hl="0+0.6:1"><b>Possible concussion</b><div>If in doubt, sit them out. They need to see a doctor, and they can’t train or play until they’re cleared. Clearance needs a doctor’s clearance and only a physio can endorse it.</div></div>
         <div class="reg" data-hl="1:2"><span>Clearance from</span><span class="k">Sun 27 Dec</span></div>
         <div class="reg"><span>Restrictions</span><span class="k">No training or playing</span></div>`), 'Team'), 400),
     captions: [

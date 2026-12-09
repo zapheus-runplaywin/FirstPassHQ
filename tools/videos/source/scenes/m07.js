@@ -12,8 +12,7 @@ const SCENES = [
         <div class="lbl">Athlete</div><div class="inp" data-hl="2:2+1.5">Mia Chen</div>
         <div class="lbl">Where is the injury?</div><div class="inp"><span data-type="2+1">Right wrist</span></div>
         <div class="lbl">What happened?</div><div class="inp" style="min-height:110px"><span data-type="2+2">Fell on it at training. Iced.</span></div>
-        <div class="card row" style="margin-top:16px" data-hl="3:4"><span>Possible concussion</span><span class="tg"></span></div>
-        <div class="btn" data-tap="4+0.4">Log injury</div>`, 'data-cap="1"'), 'Team'), 400),
+        <div class="lbl">When did it happen?</div><span class="pill on">Today</span><span class="pill">Yesterday</span>`, 'data-cap="1"') + scr(`<div class="lbl" style="margin-top:0">Restrictions (optional)</div><div class="inp" style="color:#A3A3A3">For example, no jumping or tumbling</div><div class="lbl">Expected back</div><div class="inp"></div><div class="card row" style="margin-top:16px" data-hl="3:4"><span style="font-size:22px">Possible concussion: a knock to the head, face or neck, or any sign of concussion</span><span class="tg"></span></div><div class="btn" data-tap="4+0.4">Log injury</div>`, 'data-cap="3"'), 'Team'), 400),
     captions: [
       'When an athlete is hurt at training or a game, log it there and then.',
       'In the **Team** tab, tap **Injuries**: **Log an injury at training or a game**.',

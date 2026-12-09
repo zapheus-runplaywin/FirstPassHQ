@@ -21,8 +21,8 @@ const SCENES = [
     name: 'A note',
     html: hdr('Check-in', 'Add a note', role('jordan')) + body(phone(
       scr(`${back('Me')}<div class="app-h1" style="font-size:36px">Daily check-in</div>
-        <div class="lbl">A note for your coach</div><div class="inp" style="min-height:110px"><span data-type="0+1">Tight calves after Sunday’s game</span></div>
-        <div class="mini" data-hl="1:2" style="padding:6px">Your coaches read this once a parent or guardian has given consent.</div>
+        <div class="lbl">Anything your coach should know? (optional)</div><div class="inp" style="min-height:110px"><span data-type="0+1">Tight calves after Sunday’s game</span></div>
+        <div class="mini" data-hl="1:2" style="padding:6px">Your parents or guardians can read this note, and your coaches once a parent or guardian agrees.</div>
         <div class="btn" data-tap="1+2.4">Save check-in</div><div class="sec">Last two weeks</div>
         <div class="row" style="gap:6px">${[4, 4, 3, 5, 2, 4, 4].map((v) => `<span style="flex:1;text-align:center;padding:10px 0;border-radius:10px;background:${v <= 2 ? '#7F1D1D' : '#1F1F1F'}">${v}</span>`).join('')}</div>`), 'Me'), 400),
     captions: [

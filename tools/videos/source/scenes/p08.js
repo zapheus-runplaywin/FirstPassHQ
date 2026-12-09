@@ -10,7 +10,7 @@ const SCENES = [
     html: hdr('Medical details', 'Keep them up to date', role('logan') + role('jordan')) + body(fam(
       scr(`${back('Jordan Lee')}<div class="app-h1" style="font-size:36px">Medical and emergency details</div>
         <div class="card" data-hl="1:2"><b>Emergency contacts</b><div class="reg"><span>Logan Lee · Parent</span><span class="k">0491 570 156</span></div><div class="reg"><span>Sue Lee · Aunt</span><span class="k">0491 570 110</span></div></div>
-        <div class="card" data-hl="2:3"><b>Allergies</b><div class="k">Peanuts</div></div><div class="card" data-hl="2:3"><b>Conditions and action plan</b><div class="k">EpiPen in kit bag front pocket</div></div>
+        <div class="card" data-hl="2:3"><b>Allergies</b><div class="k">Peanuts</div></div><div class="card" data-hl="2:3"><b>Medications</b><div class="k">EpiPen</div><b>Action plan</b><div class="k">EpiPen in kit bag front pocket. Call 000.</div></div>
         <div class="btn2" data-hl="0+0.8:1">Change details</div>`)), 400),
     captions: [
       'Once you’re verified, open your child’s page and tap **Medical and emergency**, then **Change details**.',

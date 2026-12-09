@@ -22,7 +22,7 @@ const SCENES = [
     name: 'Add a task',
     html: hdr('Your own tasks', 'Add a task', role('jordan')) + body(phone(
       scr(`${back('Today')}<div class="app-h1" style="font-size:38px">Add a task</div>
-        <div class="lbl">What is it?</div><div class="inp" data-hl="1:2"><span data-type="1+0.4">Wash my training kit</span></div>
+        <div class="lbl">Task</div><div class="inp" data-hl="1:2"><span data-type="1+0.4">Wash my training kit</span></div>
         <div class="lbl">Due</div><div class="row" data-hl="2:3" style="border-radius:16px">${['M 7', 'T 8', 'W 9', 'T 10', 'F 11'].map((d, i) => `<span class="pill${i === 2 ? ' on' : ''}" style="margin:0;padding:12px 14px;font-size:21px" ${i === 2 ? 'data-tap="2+0.8"' : ''}>${d}</span>`).join('')}</div>
         <div class="mini" style="margin-top:10px">Remove due date</div>
         <div class="btn" data-hl="3:4" data-tap="3+0.8">Add task</div>`, 'data-hide="4"') +

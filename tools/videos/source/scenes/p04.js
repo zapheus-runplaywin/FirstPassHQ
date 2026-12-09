@@ -11,8 +11,8 @@ const SCENES = [
       scr(`<div class="mini">Mon Dec 7</div><div class="app-h1" style="margin-top:20px">Hi Logan</div>
         <div class="card"><div class="sec" style="margin-top:0">Next up</div><b>Training</b> · Thu 6:00 PM<div class="k">17 & Under · Main courts</div>
         <div class="btn2" style="padding:14px;font-size:23px" data-hl="0+0.8:1" data-tap="1">Jordan can’t make it</div></div>`) +
-      scr(`<div class="app-h1" style="font-size:38px">Report an absence</div><div class="lbl">Who</div><span class="pill on">Jordan Lee</span>
-        <div class="lbl">First day</div><div class="inp">Thu 10 Dec</div><div class="lbl">Last day</div><div class="inp">Thu 10 Dec</div>
+      scr(`<div class="app-h1" style="font-size:38px">Report an absence</div><div class="mini">Tell Jordan’s coaches and managers they’ll be away, or were away. Jordan and their other parents or guardians see it too.</div>
+        <div class="lbl">First day away</div><div class="inp">Thu 10 Dec</div><div class="lbl">Last day away</div><div class="inp">Thu 10 Dec</div>
         <div class="lbl">Reason</div><span class="pill">Planned holidays</span><span class="pill on" data-hl="2:3">Personal illness</span><span class="pill">Planned event</span><span class="pill">Other</span>
         <div class="lbl">Details (optional)</div><div class="inp"><span data-type="2+1">Has a cold</span></div>
         <div class="btn" data-tap="3+0.4">Report absence</div>`, 'data-cap="1"'), 'Today'), 400),

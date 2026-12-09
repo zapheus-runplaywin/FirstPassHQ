@@ -10,7 +10,9 @@ const SCENES = [
     html: hdr('Step 1', 'Install and sign in', role('logan')) + body(phone(
       scr(`<div style="padding-top:60px"><div class="app-h1" style="font-size:40px">Find your club</div><div class="lbl">Club code</div><div class="inp" style="letter-spacing:.2em"><span data-type="0+1">THUNDER</span></div>
         <div class="card" data-cap="1" style="margin-top:16px;font-size:23px">West Coast Thunder</div>
-        <div class="btn2" style="background:#fff;color:#000;margin-top:40px" data-hl="2:3"><b style="color:#4285F4">G</b>  Continue with Google</div><div class="btn2" style="background:#fff;color:#000"> Continue with Apple</div></div>`), '', 'left:220px; top:5px;').replace(/<div class="tabs">[\s\S]*?<\/div><\/div>$/, '</div>'), 400),
+        <div class="btn" style="margin-top:16px">Continue to West Coast Thunder</div></div>`) +
+      scr(`<div style="padding-top:220px;text-align:center"><div class="app-h1" style="font-size:40px">Sign in / Register</div>
+        <div class="btn2" style="background:#fff;color:#000;margin-top:40px" data-hl="2:3"><b style="color:#4285F4">G</b>  Continue with Google</div><div class="btn2" style="background:#fff;color:#000"> Continue with Apple</div></div>`, 'data-cap="2"'), '', 'left:220px; top:5px;').replace(/<div class="tabs">[\s\S]*?<\/div><\/div>$/, '</div>'), 400),
     captions: [
       'Install **FirstPass HQ** from the link your club sends you.',
       'Type your **club code**, and check the club’s name that appears.',
@@ -23,7 +25,7 @@ const SCENES = [
       scr(`<div class="bar" style="margin:0 0 20px"><i style="width:60%"></i></div><div class="mini">Step 3 of 5</div><div class="app-h1" style="font-size:38px">Your child</div>
         <div class="lbl">Will your child use the app?</div><span class="pill on" data-hl="1:2">Yes, they’ll ask to join</span><span class="pill">No, they won’t use the app</span>
         <div class="lbl">Your child’s link code</div><div class="inp" style="letter-spacing:.1em" data-hl="2:3"><span data-type="2+0.5">7KQ-4MD</span></div>
-        <div class="mini" style="margin-top:10px">Your child sees this code in their app when they ask to join.</div>
+        <div class="mini" style="margin-top:10px">Your child under 18 sees this code in their app when they ask to join. If they haven’t yet, leave it blank and enter it later.</div>
         <div class="btn" data-tap="3+0.5">Next</div>`), '', 'left:220px; top:5px;').replace(/<div class="tabs">[\s\S]*?<\/div><\/div>$/, '</div>'), 400),
     captions: [
       'Tap **Request to join** and choose **Guardian**. Give the email you used to register your child with PlayHQ.',
@@ -36,7 +38,7 @@ const SCENES = [
     name: 'Getting verified',
     html: hdr('Step 3', 'Getting verified', role('logan') + role('admin')) + body(phone(
       scr(`<div class="app-h1" style="margin-top:10px">Hi Logan</div>
-        <div class="card" style="border-left:6px solid #F1C40F" data-hl="1:2"><b>Confirm who you are</b><div class="k">Give this code to a club admin</div><div style="font-size:54px;font-weight:800;letter-spacing:.15em;margin:10px 0">482 913</div></div>`), 'Today', undefined, 'Family'), 400),
+        <div class="card" style="border-left:6px solid #F1C40F" data-hl="1:2"><b>Confirm who you are</b><div class="k" style="font-size:21px">A club admin verifies you before linking you to your child, against PlayHQ, by sighting your ID, or with this code in person or over a channel they already trust. Never share it with anyone else.</div><div class="k" style="text-align:center;margin-top:10px">Your code</div><div style="font-size:54px;font-weight:800;letter-spacing:.15em;margin:4px 0 10px;text-align:center;color:#F1C40F">482 913</div></div>`), 'Today', undefined, 'Family'), 400),
     captions: [
       'A club admin checks who you are: against PlayHQ, by sighting your ID, or with a code.',
       'Until you’re verified, **Confirm who you are** at the top of **Today** shows a 6-digit code to give the admin.',

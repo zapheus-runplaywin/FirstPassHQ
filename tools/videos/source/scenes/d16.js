@@ -11,12 +11,12 @@ const SCENES = [
     name: 'Reports',
     html: hdr('Reports and registers', 'Reports', role('dana')) + body(adm(
       scr(`${back('Club')}<div class="app-h1" style="font-size:34px">Reports</div>
-        ${clubRow('Working With Children Checks', 'Every check, with the WWC Registration Officer', 'data-hl="0+0.5:1"')}
-        ${clubRow('Under 18s and their guardians', 'Who is linked, and who isn’t')}
-        ${clubRow('Injuries', 'Reported, not cleared and cleared')}
-        ${clubRow('Medical details checks', 'Who has checked')}
-        ${clubRow('Attendance', 'For a period and groups you choose')}
-        ${clubRow('Season KPIs', 'Every coach’s and manager’s')}`)), 400),
+        ${clubRow('Working With Children Checks', 'Every coach, manager and physio’s check, and which are missing or expiring', 'data-hl="0+0.5:1"')}
+        ${clubRow('Under 18s and their guardians', 'Athletes under 18 with their parents and guardians')}
+        ${clubRow('Medical details checks', 'Which athletes and parents have checked their medical details in the last year')}
+        ${clubRow('Injuries', 'Injuries still open and those cleared recently, with who signed them off')}
+        ${clubRow('Attendance', 'Each athlete’s attendance for a period and the squads and teams you choose')}
+        ${clubRow('Season KPIs', 'Coaches’ and managers’ KPIs and OKRs for a season, with progress, results and reviews')}`)), 400),
     captions: [
       '**Reports**, under **Reports and registers**, has the club’s governance and compliance reports, such as Working With Children Checks, injuries and attendance.',
       'Each leads with its totals. Tap a total to see the people behind it, and tap a person to open their page.',

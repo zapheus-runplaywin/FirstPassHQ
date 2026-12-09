@@ -13,7 +13,7 @@ const SCENES = [
       scr(`<div class="app-h1" style="font-size:40px">Add an event</div><div class="lbl">For</div><span class="pill on">17 & Under · Team</span>
         <div class="lbl">What</div><span class="pill on" data-hl="2:2+2">Training</span><span class="pill">Game</span><span class="pill">Meeting</span><span class="pill">Social</span><span class="pill">Other</span>
         <div class="lbl">Name</div><div class="inp">Training</div>
-        <div class="card" style="margin-top:14px;font-size:22px;border-left:6px solid #F1C40F" data-cap="3" data-hl="3:4">Filled in from your last training: 6:00 PM, 1½ hours, Main courts</div>
+        <div class="mini" style="margin-top:14px" data-cap="3" data-hl="3:4">Filled in from this team’s last training. Change anything that’s different.</div>
         <div class="lbl">Day</div>${week(3, [1, 6])}`, 'data-cap="1+1.6"'), 'Calendar'), 430),
     captions: [
       'Your team’s events sit in the calendar beside the club’s, in your team’s own colour.',
@@ -26,12 +26,12 @@ const SCENES = [
     name: 'Day, time and place',
     html: hdr('Calendar', 'When and where', role('casey')) + body(phone(
       scr(`<div class="lbl">Day</div>${week(3, [1, 6])}
-        <div class="mini" data-hl="0+1.5:1" style="padding:6px">A dot means your team already has something on that day</div>
+        
         <div class="row" style="gap:12px;margin-top:10px"><div style="flex:1"><div class="lbl">Starts</div><div class="inp" data-hl="1:1+2">6:00 PM</div></div><div style="flex:1"><div class="lbl">Finishes</div><div class="inp">7:30 PM</div></div></div>
         <span class="pill">1 hour</span><span class="pill on" data-hl="1+2:2">1½ hours</span><span class="pill">2 hours</span>
         <div class="lbl">Where</div><div class="inp">Main courts</div><span class="pill" data-hl="2:3">Main courts</span><span class="pill">Gym</span>
         <div class="lbl">Repeats</div><span class="pill">Once</span><span class="pill" data-on="3+0.5">Every week</span>
-        <div class="row" data-cap="3+0.8" style="font-size:23px"><span>For <b>8</b> weeks</span><span class="mini">Last one Thu 28 Jan</span></div>
+        <div class="row" data-cap="3+0.8" style="font-size:23px"><span>For <b>8</b> weeks</span></div><div class="mini">The last one is on Thu 28 Jan 2027.</div>
         ${crow('Who sees it, and a note', 'style="margin-top:12px" data-hl="4:5"', '⌄')}
         <div class="btn" data-tap="5+0.5">Add 8 events</div>`), 'Calendar'), 400),
     captions: [
@@ -47,8 +47,8 @@ const SCENES = [
     name: 'Change or cancel',
     html: hdr('Calendar', 'Change or call it off', role('casey')) + body(phone(
       scr(`${back('Calendar')}<div class="app-h1" style="font-size:40px">Training</div><div class="app-sub">Thu 10 Dec · 6:00 to 7:30 PM · Main courts<br>17 & Under · Added by Casey</div>
-        <div class="btn2" data-hl="1:2">Change</div><div class="btn2" data-hl="2:3" data-tap="3+0.3">Cancel event</div><div class="btn2" data-hl="4:5">Added by mistake? Remove it</div>`) +
-      scr(`<div style="padding-top:220px"><div class="card" style="font-size:24px"><b style="font-size:28px">Cancel this event?</b><div class="k" style="margin:10px 0">It’s one of a weekly series.</div>
+        <div class="btn2" data-hl="1:2">Change</div><div class="btn2" data-hl="2:3" data-tap="3+0.3">Cancel event</div><div style="color:#F1C40F;font-size:23px;margin-top:14px" data-hl="4:5">Added by mistake? Remove it</div>`) +
+      scr(`<div style="padding-top:220px"><div class="card" style="font-size:24px"><b style="font-size:28px">Cancel a repeating event?</b><div style="margin:10px 0;font-size:22px">It stays on the calendar, marked cancelled, so everyone can see it’s off. You can put it back on later.</div><div class="k" style="margin-bottom:10px;font-size:21px">Weeks that have already happened stay as they were.</div>
         <div class="btn2" data-hl="3+1:3+3">This event</div><div class="btn2">This and following events</div><div class="btn2">All events</div></div></div>`, 'data-cap="3+0.8" data-hide="4"') +
       scr(`${back('Calendar')}<div class="app-h1" style="font-size:40px;text-decoration:line-through;color:#A3A3A3">Training</div><span class="chip">Cancelled by Casey</span>
         <div class="app-sub" style="margin-top:12px">Thu 10 Dec · 6:00 to 7:30 PM</div><div class="btn2">Put it back on</div>`, 'data-cap="3+3.5" data-hide="4"'), 'Calendar'), 400),

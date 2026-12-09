@@ -7,7 +7,7 @@ const SCENES = [
       scr(`${teamTop()}<div class="card row" style="margin-top:16px" data-hl="0+0.5:1" data-tap="1"><span><b>Surveys</b><div class="k" style="font-size:22px">Send a survey and see results</div></span><span>›</span></div>`) +
       scr(`<div class="app-h1" style="font-size:40px">New survey</div>
         <div class="lbl">Title</div><div class="inp"><span data-type="1+0.8">Extra session on Friday?</span></div>
-        <div class="lbl">Answers are</div><span class="pill">Anonymous</span><span class="pill on" data-hl="2:3">Named</span><span class="pill">Name optional</span>
+        <div class="lbl">Answers</div><span class="pill">Anonymous</span><span class="pill on" data-hl="2:3">Named</span><span class="pill">Name optional</span>
         <div class="lbl">Send to</div><span class="pill on">17 & Under · Team</span>
         <div class="lbl">Question</div><div class="inp">Can you come at 6 pm on Friday?</div><span class="pill on" data-hl="3:4">One choice</span><span class="pill">Several choices</span><span class="pill">Rating</span><span class="pill">Written answer</span>`, 'data-cap="1+0.4"'), 'Team'), 400),
     captions: [

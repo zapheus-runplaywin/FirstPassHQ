@@ -11,9 +11,9 @@ const SCENES = [
     html: hdr('Surveys', 'Make a survey', role('morgan')) + flag('If your club uses Surveys', 0) + body(com(
       scr(`${back('Club')}<div class="app-h1" style="font-size:36px">New survey</div>
         <div class="lbl">Title</div><div class="inp"><span data-type="0+0.5">End of season survey</span></div>
-        <div class="lbl">Answers are</div><span class="pill on" data-hl="1:2">Anonymous</span><span class="pill">Named</span><span class="pill">Name optional</span>
-        <div class="lbl">Who gets it</div><span class="pill on" data-hl="2:3">Everyone</span><span class="pill">A role</span><span class="pill">A squad or team</span>
-        <div class="lbl">Opens · Closes</div><div class="inp" data-hl="3:4">Mon, Dec 7 · Mon, Dec 21</div>
+        <div class="lbl">Answers</div><span class="pill on" data-hl="1:2">Anonymous</span><span class="pill">Named</span><span class="pill">Name optional</span>
+        <div class="lbl">Send to</div><span class="pill on" data-hl="2:3">Everyone</span><span class="pill">A role</span><span class="pill">A squad or team</span>
+        <div data-hl="3:4" style="border-radius:16px"><div class="row" style="gap:12px"><div style="flex:1"><div class="lbl">Opens</div><div class="inp">Mon 7 Dec 2026</div></div><div style="flex:1"><div class="lbl">Closes at the end of</div><div class="inp">Mon 21 Dec 2026</div></div></div></div>
         <div class="btn" data-hl="4:5" data-tap="4+1">Send survey</div>`)), 400),
     captions: [
       'Open **Surveys** in the **Club** tab and tap **New survey**. Give it a title.',
