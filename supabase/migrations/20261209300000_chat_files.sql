@@ -132,6 +132,10 @@ create index if not exists chat_files_message_idx on public.chat_files (message_
 create index if not exists chat_files_group_idx on public.chat_files (group_id);
 
 alter table public.chat_files enable row level security;
+-- Like every table since the AI connector (AI-1): an assistant's sign-in reaches no row.
+drop policy if exists "no AI assistant sign-ins" on public.chat_files;
+create policy "no AI assistant sign-ins" on public.chat_files as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
 -- Reached only through the functions below.
 revoke all on public.chat_files from public, anon, authenticated;
 grant all on public.chat_files to service_role;
@@ -385,8 +389,7 @@ as $$
         select 1 from public.message_recipients mr
         where mr.message_id = m.id and mr.profile_id = r.subject_id
       ))
-      and (m.created_at at time zone coalesce(
-            (select s.timezone from public.club_settings s where s.id), 'Australia/Perth'))::date
+      and (m.created_at at time zone public.club_timezone())::date
           between r.from_date and r.to_date
   );
 $$;
