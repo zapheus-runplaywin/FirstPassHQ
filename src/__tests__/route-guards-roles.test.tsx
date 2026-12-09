@@ -287,6 +287,8 @@ const WHO_OPENS: Record<string, PersonaName[]> = {
   'concerns/message-access/index': union(ADMINS, ['safeguardingOfficer']),
   'concerns/message-access/new': union(ADMINS, ['safeguardingOfficer']),
   'concerns/message-access/[id]': union(ADMINS, ['safeguardingOfficer']),
+  // A chat file from an opened message, shown inside the app (MSG-17).
+  'concerns/message-access/file': union(ADMINS, ['safeguardingOfficer']),
 
   children: union(GUARDIANS, ADMINS),
   // A child's page shows a child only to their own parents (src/__tests__/child-screen.test.tsx).
