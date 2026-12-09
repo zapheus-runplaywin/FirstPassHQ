@@ -4,7 +4,7 @@
 
 One `messages` table holds both messages and chat group posts. Who received each one is fixed at sending in `message_recipients`.
 
-9 tables. The rules for this area are in [messages-and-chat.md](../../specs/messages-and-chat.md). [All areas](README.md).
+10 tables. The rules for this area are in [messages-and-chat.md](../../specs/messages-and-chat.md). [All areas](README.md).
 
 ```mermaid
 erDiagram
@@ -13,6 +13,12 @@ erDiagram
     uuid blocker_id FK
     uuid blocked_id FK
     uuid followed_up_by FK
+  }
+  chat_files {
+    uuid id PK
+    uuid message_id FK
+    uuid group_id FK
+    uuid uploaded_by FK
   }
   chat_group_hidden {
     uuid group_id PK, FK
@@ -59,9 +65,11 @@ erDiagram
   teams["teams (Squads, teams and seasons)"]
   chat_groups |o--o{ message_recipients : "chat_group_id"
   chat_groups |o--o{ messages : "chat_group_id"
+  chat_groups ||--o{ chat_files : "group_id"
   chat_groups ||--o{ chat_group_hidden : "group_id"
   chat_groups ||--o{ chat_group_muted : "group_id"
   chat_groups ||--o{ chat_group_pinned : "group_id"
+  messages ||--o{ chat_files : "message_id"
   messages ||--o{ chat_reactions : "message_id"
   messages ||--o{ message_recipients : "message_id"
   messages ||--o| message_sender_archived : "message_id"
@@ -77,6 +85,7 @@ How to read it: each box is a table, showing only its key and link columns (ever
 | Table | What it holds | How the app reaches it |
 | --- | --- | --- |
 | `chat_blocks` | Who blocked whom, and the follow-up by admins and safeguarding officers. | Functions only |
+| `chat_files` | Photos and files on chat group posts, where they are stored, and when the keep period removed them. | Functions only |
 | `chat_group_hidden` | Groups a member has hidden. | Functions only |
 | `chat_group_muted` | Groups a member has muted. | Functions only |
 | `chat_group_pinned` | Groups a member has pinned (up to 3). | Functions only |
@@ -95,6 +104,7 @@ Each column here points at a person. When that person's account is deleted, the 
 | Table | Row is removed | Row stays, the link is emptied | Row stays, the id stays |
 | --- | --- | --- | --- |
 | `chat_blocks` | `blocked_id`, `blocker_id` | `followed_up_by` |  |
+| `chat_files` |  | `uploaded_by` |  |
 | `chat_group_hidden` | `profile_id` |  |  |
 | `chat_group_muted` | `profile_id` |  |  |
 | `chat_group_pinned` | `profile_id` |  |  |
@@ -124,6 +134,27 @@ Each column here points at a person. When that person's account is deleted, the 
 | `followed_up_by` | uuid |  | `profiles` |
 | `followed_up_by_name` | text |  |  |
 | `follow_up_note` | text |  |  |
+
+</details>
+
+<details><summary><code>chat_files</code>: 14 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | yes |  |
+| `message_id` | uuid | yes | `messages` |
+| `group_id` | uuid | yes | `chat_groups` |
+| `uploaded_by` | uuid |  | `profiles` |
+| `path` | text | yes |  |
+| `name` | text | yes |  |
+| `content_type` | text | yes |  |
+| `size_bytes` | int8 | yes |  |
+| `width` | int |  |  |
+| `height` | int |  |  |
+| `sort_order` | int2 | yes |  |
+| `auto_text` | bool | yes |  |
+| `created_at` | timestamptz | yes |  |
+| `removed_at` | timestamptz |  |  |
 
 </details>
 

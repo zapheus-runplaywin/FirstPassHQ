@@ -1666,6 +1666,56 @@ describe('Reactions in chat groups', () => {
     expect(isSelected('None')).toBe(true);
   });
 
+  it('has files and photos off until an admin turns them on, saved on their own (MSG-17)', async () => {
+    setSavedClub({ features: { chatGroups: true } });
+    await openClub('chats', { chat_files_settings: [{ files_on: false, under_18: 'left_out' }] });
+    expect(isOn('Files and photos')).toBe(false);
+    expect(screen.queryByText('Groups with under 18s')).toBeNull();
+    await flip('Files and photos', true);
+    await settle();
+    expect(callsTo('admin_set_chat_files')).toEqual([{ p_on: true, p_under_18: null }]);
+    // Outside the club's features, so no other page's save can turn it off.
+    expect(savedProfile()).toEqual([]);
+    expect(screen.getByText('Groups with under 18s')).toBeTruthy();
+    expect(isSelected('Leave out')).toBe(true);
+    expect(screen.getByText(/No files or photos in any group with a member under 18/)).toBeTruthy();
+  });
+
+  it('lets the admin limit under 18s: adults send, or under 18s send too', async () => {
+    setSavedClub({ features: { chatGroups: true } });
+    await openClub('chats', { chat_files_settings: [{ files_on: true, under_18: 'left_out' }] });
+    await fireEvent.press(screen.getByText('Adults send'));
+    await settle();
+    expect(isSelected('Adults send')).toBe(true);
+    expect(screen.getByText(/members under 18 see them but can’t send any/)).toBeTruthy();
+    await fireEvent.press(screen.getByText('Under 18s send too'));
+    await settle();
+    expect(callsTo('admin_set_chat_files')).toEqual([
+      { p_on: null, p_under_18: 'see_only' },
+      { p_on: null, p_under_18: 'send' },
+    ]);
+    expect(screen.getByText(/Their parents see every one, and coaches can hide any/)).toBeTruthy();
+  });
+
+  it('shows the database’s refusal of a files setting and keeps the one saved', async () => {
+    setSavedClub({ features: { chatGroups: true } });
+    await openClub(
+      'chats',
+      { chat_files_settings: [{ files_on: true, under_18: 'left_out' }] },
+      { admin_set_chat_files: 'Only admins can change club settings' },
+    );
+    await fireEvent.press(screen.getByText('Adults send'));
+    await settle();
+    expect(screen.getByText('Only admins can change club settings')).toBeTruthy();
+    expect(isSelected('Leave out')).toBe(true);
+  });
+
+  it('has no files setting while chat groups are off', async () => {
+    setSavedClub({ features: {} });
+    await openClub('chats', { chat_files_settings: [{ files_on: true, under_18: 'send' }] });
+    expect(screen.queryByLabelText('Files and photos')).toBeNull();
+  });
+
   it('saving Club brand keeps both reaction switches as saved', async () => {
     const features = { chatGroups: true, chatReactions: true, chatReactionsUnder18: true };
     setSavedClub({ features });

@@ -75,6 +75,8 @@ const ALL_STEPS = [
   'rpc:purge_expired_records',
   'rpc:purge_expired_surveys',
   'rpc:purge_expired_assessments',
+  'rpc:expired_chat_files',
+  'rpc:mark_removed_chat_files',
 ];
 
 /** A whole run: every step, then the run recording itself. */
@@ -211,6 +213,7 @@ describe('runPurge: order', () => {
         cleared_injury_documents: { data: ['b/1.pdf'] },
         expired_certificate_documents: { data: ['c/1.pdf'] },
         expired_session_plan_files: { data: ['d/1.pdf'] },
+        expired_chat_files: { data: ['e/1.jpg'] },
       },
     });
     const response = await runPurge(client, fakeLogger());
@@ -229,6 +232,9 @@ describe('runPurge: order', () => {
       'rpc:purge_expired_records',
       'rpc:purge_expired_surveys',
       'rpc:purge_expired_assessments',
+      'rpc:expired_chat_files',
+      'remove:chat-files',
+      'rpc:mark_removed_chat_files',
       'rpc:record_purge_run',
     ]);
   });
@@ -240,6 +246,7 @@ describe('runPurge: order', () => {
         cleared_injury_documents: { data: ['injury/cleared.pdf'] },
         expired_certificate_documents: { data: ['cert/old.pdf'] },
         expired_session_plan_files: { data: ['plan/old.pdf'] },
+        expired_chat_files: { data: ['group/me/upload/old.jpg'] },
       },
     });
     await runPurge(client, fakeLogger());
@@ -248,6 +255,7 @@ describe('runPurge: order', () => {
       { bucket: 'injury-documents', paths: ['injury/cleared.pdf'] },
       { bucket: 'training-certificates', paths: ['cert/old.pdf'] },
       { bucket: 'session-plans', paths: ['plan/old.pdf'] },
+      { bucket: 'chat-files', paths: ['group/me/upload/old.jpg'] },
     ]);
   });
 
@@ -271,6 +279,7 @@ describe('runPurge: batching', () => {
     ['injury-documents', 'cleared_injury_documents'],
     ['training-certificates', 'expired_certificate_documents'],
     ['session-plans', 'expired_session_plan_files'],
+    ['chat-files', 'expired_chat_files'],
   ])('removes 1,201 files from %s (listed by %s) in 3 calls, in order, each file once', async (bucket, list) => {
     const files = paths(list, 1201);
     const { client, removed } = fakeClient({ rpc: { [list]: { data: files } } });
@@ -318,6 +327,8 @@ describe('runPurge: stops at the first error', () => {
     ['purge_expired_records', 'removing old records'],
     ['purge_expired_surveys', 'removing old surveys'],
     ['purge_expired_assessments', 'removing old selection assessments'],
+    ['expired_chat_files', 'listing expired chat files'],
+    ['mark_removed_chat_files', 'marking removed chat files'],
   ];
 
   it.each(rpcSteps)('an error from %s stops the run (%s)', async (fn, step) => {
@@ -392,6 +403,30 @@ describe('runPurge: stops at the first error', () => {
     );
     expect(calls.at(-1)).toBe('remove:session-plans');
     expect(calls).not.toContain('rpc:purge_expired_records');
+  });
+});
+
+describe('runPurge: chat files', () => {
+  it('does not mark chat files removed after a failed removal', async () => {
+    const { client, calls } = fakeClient({
+      rpc: { expired_chat_files: { data: ['g/u/x/1.jpg'] } },
+      removeError: { bucket: 'chat-files', call: 1, error: { message: 'nope' } },
+    });
+    const response = await runPurge(client, fakeLogger());
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({ error: 'Failed while removing chat files' });
+    expect(calls).not.toContain('rpc:mark_removed_chat_files');
+  });
+
+  it('carries on when expired_chat_files does not exist yet (PGRST202), marking nothing', async () => {
+    const { client, calls, recorded } = fakeClient({
+      rpc: { expired_chat_files: { error: { message: 'Could not find the function', code: 'PGRST202' } } },
+    });
+    const response = await runPurge(client, fakeLogger());
+    expect(response.status).toBe(200);
+    expect(calls).not.toContain('rpc:mark_removed_chat_files');
+    expect(calls).not.toContain('remove:chat-files');
+    expect(recorded[0]).toMatchObject({ p_ok: true });
   });
 });
 
@@ -473,6 +508,8 @@ describe('runPurge: success', () => {
         purge_expired_records: { data: { attendance: 7 } },
         purge_expired_surveys: { data: 0 },
         purge_expired_assessments: { data: { enabled: true, selection_rounds: 2 } },
+        expired_chat_files: { data: paths('group/athlete-jane-citizen/photo', 3) },
+        mark_removed_chat_files: { data: 2 },
       },
     });
     const logger = fakeLogger();
@@ -482,7 +519,7 @@ describe('runPurge: success', () => {
     expect(logger.log.mock.calls).toEqual([
       ['Purged 2 document(s) and 3 injury record(s)'],
       ['Removed 1 cleared injury file(s); marked 1 document(s)'],
-      ['Removed 4 certificate file(s) and 2 session plan file(s); old records: {"attendance":7}; old surveys: 0; old selection rounds: {"enabled":true,"selection_rounds":2}'],
+      ['Removed 4 certificate file(s) and 2 session plan file(s); old records: {"attendance":7}; old surveys: 0; old selection rounds: {"enabled":true,"selection_rounds":2}; chat files: 3'],
     ]);
     const logged = JSON.stringify([logger.log.mock.calls, logger.warn.mock.calls, logger.error.mock.calls]);
     expect(logged).not.toMatch(/jane|sam|alex|athlete|coach|\.pdf|club\//i);
@@ -502,6 +539,8 @@ describe('runPurge: recording the run', () => {
         purge_expired_records: { data: { check_ins: 7 } },
         purge_expired_surveys: { data: { surveys: 1 } },
         purge_expired_assessments: { data: { enabled: true, selection_rounds: 3 } },
+        expired_chat_files: { data: paths('e', 6) },
+        mark_removed_chat_files: { data: 4 },
       },
     });
     const response = await runPurge(client, fakeLogger());
@@ -520,6 +559,8 @@ describe('runPurge: recording the run', () => {
           records: { check_ins: 7 },
           surveys: { surveys: 1 },
           assessments: { enabled: true, selection_rounds: 3 },
+          chat_files: 6,
+          marked_chat_files: 4,
         },
       },
     ]);

@@ -1,3 +1,5 @@
+import * as DocumentPicker from "expo-document-picker";
+import * as ImagePicker from "expo-image-picker";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -45,6 +47,29 @@ import {
 } from "@/lib/chat-groups";
 import { ReactionGlyph } from "@/components/messages/reaction-glyph";
 import {
+  ChatFileTiles,
+  PendingFiles,
+  PhotoViewer,
+  useChatFileLinks,
+} from "@/components/messages/chat-files";
+import { Icon } from "@/components/icon";
+import {
+  type ChatFile,
+  type ChatFileStatus,
+  chatFileProblem,
+  DOCUMENT_PICKER_TYPES,
+  fileStatusNote,
+  filesLeft,
+  loadChatFiles,
+  MAX_CHAT_FILES,
+  type PendingFile,
+  pendingFromDocument,
+  pendingFromPhoto,
+  sendChatFiles,
+  showPostText,
+  shrinkPhoto,
+} from "@/lib/chat-files";
+import {
   chipLabel,
   type ClubReaction,
   HOW_TO_REACT,
@@ -85,6 +110,12 @@ const REFRESH_MS = 15000;
  * takes away that reaction. The database says where they work
  * (chat_group_reaction_status): not in a group with a member under 18 unless
  * the club allows it, and members under 18 only where they may post.
+ *
+ * With files on (MSG-17), a member who may send them adds up to four photos
+ * or files to a post with the paperclip; photos are shrunk on the phone
+ * first. Tapping a photo opens it full screen, and tapping a file saves it.
+ * chat_group_file_status says where they work: not in a group with a member
+ * under 18 unless the club allows it.
  */
 export default function ChatGroupScreen() {
   // On a tablet the group opens beside the Inbox, told which one by the list.
@@ -123,6 +154,35 @@ export default function ChatGroupScreen() {
   const [pickerFor, setPickerFor] = useState<string | null>(null);
   // Every post on screen, for the reactions to load with them.
   const postIds = useRef<Set<string>>(new Set());
+  // Files and photos: whether they work here, the ones on the posts shown,
+  // those chosen for the next post, and the photo open full screen.
+  const [fileStatus, setFileStatus] = useState<ChatFileStatus | null>(null);
+  const [files, setFiles] = useState<Map<string, ChatFile[]>>(new Map());
+  const [pending, setPending] = useState<PendingFile[]>([]);
+  const [attaching, setAttaching] = useState(false);
+  const [preparing, setPreparing] = useState(false);
+  const [progress, setProgress] = useState<string | null>(null);
+  const [viewing, setViewing] = useState<ChatFile | null>(null);
+  const allFiles = [...files.values()].flat();
+  const links = useChatFileLinks(allFiles);
+  const { profile: me } = useAuth();
+
+  // The files on the posts on screen, when files show in this group.
+  const loadFiles = useCallback(
+    async (ids: string[]) => {
+      const { data: status } = await supabase.rpc("chat_group_file_status", {
+        p_group_id: id,
+      });
+      const known = (status as ChatFileStatus | null) ?? "off";
+      setFileStatus(known);
+      if (known === "off" || known === "under_18") {
+        setFiles(new Map());
+        return;
+      }
+      setFiles(await loadChatFiles(ids));
+    },
+    [id],
+  );
 
   // The counts under the posts on screen, when reactions show in this group.
   const loadReactions = useCallback(
@@ -171,7 +231,10 @@ export default function ChatGroupScreen() {
     setGroup(found ?? null);
     setPosts((shown) => mergePosts(shown, latest));
     for (const p of latest) postIds.current.add(p.id);
-    await loadReactions([...postIds.current]);
+    await Promise.all([
+      loadReactions([...postIds.current]),
+      loadFiles([...postIds.current]),
+    ]);
     if (firstLoad.current) {
       firstLoad.current = false;
       setOlderLeft(latest.length >= POSTS_PAGE);
@@ -182,7 +245,7 @@ export default function ChatGroupScreen() {
       // Beside the Inbox, the group's unread count there clears too.
       if (found.unread_count > 0) listChanged();
     }
-  }, [id, loadReactions, listChanged]);
+  }, [id, loadReactions, loadFiles, listChanged]);
 
   // Muting is the member's own choice and changes only here or in the Inbox,
   // so it is read once rather than with every refresh.
@@ -215,7 +278,10 @@ export default function ChatGroupScreen() {
     const page = (data as ChatPost[] | null) ?? [];
     setPosts((shown) => mergePosts(shown, page));
     for (const p of page) postIds.current.add(p.id);
-    await loadReactions([...postIds.current]);
+    await Promise.all([
+      loadReactions([...postIds.current]),
+      loadFiles([...postIds.current]),
+    ]);
     setOlderLeft(page.length >= POSTS_PAGE);
     setLoadingOlder(false);
   }
@@ -238,24 +304,97 @@ export default function ChatGroupScreen() {
   }, []);
 
   async function post() {
-    if (!body.trim()) {
+    if (!body.trim() && pending.length === 0) {
       setError("Write a message first.");
       return;
     }
     setPosting(true);
     setError(null);
-    const { error: postError } = await supabase.rpc("post_to_chat_group", {
-      p_group_id: id,
-      p_body: body,
-    });
-    setPosting(false);
-    if (postError) {
-      setError(postError.message);
-      return;
+    if (pending.length > 0) {
+      try {
+        await sendChatFiles(id, me?.id ?? "", body, pending, (done, total) =>
+          setProgress(total > 1 ? `Sending ${done} of ${total}…` : null),
+        );
+      } catch (e) {
+        setPosting(false);
+        setProgress(null);
+        setError((e as Error).message);
+        return;
+      }
+      setPending([]);
+      setProgress(null);
+    } else {
+      const { error: postError } = await supabase.rpc("post_to_chat_group", {
+        p_group_id: id,
+        p_body: body,
+      });
+      if (postError) {
+        setPosting(false);
+        setError(postError.message);
+        return;
+      }
     }
+    setPosting(false);
     setBody("");
     await load();
     listRef.current?.scrollToOffset({ offset: 0, animated: true });
+  }
+
+  // Adds chosen photos or files, shrinking photos first, up to four a post.
+  async function addFiles(chosen: PendingFile[]) {
+    setAttaching(false);
+    if (chosen.length === 0) return;
+    setPreparing(true);
+    const room = filesLeft(pending.length);
+    const shrunk = await Promise.all(chosen.slice(0, room).map(shrinkPhoto));
+    setPreparing(false);
+    const problems = shrunk.map(chatFileProblem).filter(Boolean);
+    setPending((current) => [
+      ...current,
+      ...shrunk.filter((f) => !chatFileProblem(f)),
+    ]);
+    if (problems.length) setError(problems[0]);
+    else if (chosen.length > room)
+      setError(`A post can have up to ${MAX_CHAT_FILES} photos or files.`);
+    else setError(null);
+  }
+
+  async function pickPhotos() {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsMultipleSelection: true,
+      selectionLimit: Math.max(filesLeft(pending.length), 1),
+      // Shrunk again after, but this keeps the copy on the phone small.
+      quality: 0.8,
+    });
+    if (!result.canceled) await addFiles(result.assets.map(pendingFromPhoto));
+    else setAttaching(false);
+  }
+
+  async function takePhoto() {
+    const permission = await ImagePicker.requestCameraPermissionsAsync();
+    if (!permission.granted) {
+      setAttaching(false);
+      setError("Allow the camera in your phone’s settings to take a photo.");
+      return;
+    }
+    const result = await ImagePicker.launchCameraAsync({
+      mediaTypes: ["images"],
+      quality: 0.8,
+    });
+    if (!result.canceled) await addFiles(result.assets.map(pendingFromPhoto));
+    else setAttaching(false);
+  }
+
+  async function pickFiles() {
+    const result = await DocumentPicker.getDocumentAsync({
+      type: DOCUMENT_PICKER_TYPES,
+      multiple: true,
+      copyToCacheDirectory: true,
+    });
+    if (!result.canceled)
+      await addFiles(result.assets.map(pendingFromDocument));
+    else setAttaching(false);
   }
 
   async function setPostHidden(messageId: string, hide: boolean) {
@@ -341,6 +480,8 @@ export default function ChatGroupScreen() {
   const canPost = group.can_post && !alone;
   const canReact = reactionStatus === "on" && !alone;
   const reactionNote = reactionStatusNote(reactionStatus);
+  const canAttach = canPost && fileStatus === "send";
+  const fileNote = canPost ? fileStatusNote(fileStatus) : null;
 
   function renderPost({ item: p, index }: { item: ChatPost; index: number }) {
     // A post a coach hid: only its author, the group's coaches and the
@@ -356,6 +497,7 @@ export default function ChatGroupScreen() {
     const reactable = canReact && !hidden && !p.body_removed;
     const counts = hidden || p.body_removed ? undefined : reactions.get(p.id);
     const picking = pickerFor === p.id && reactable;
+    const postFiles = files.get(p.id);
     const row = (swiped?: () => boolean) => (
       <View style={[styles.postRow, p.mine ? styles.mineRow : undefined]}>
         <Pressable
@@ -401,14 +543,24 @@ export default function ChatGroupScreen() {
               {p.sender_name}
             </ThemedText>
           ) : null}
-          <ThemedText
-            type="small"
-            themeColor={hidden || p.body_removed ? "textSecondary" : undefined}
-            style={p.body_removed ? styles.italic : undefined}
-            selectable
-          >
-            {p.body}
-          </ThemedText>
+          {showPostText(postFiles) || p.body_removed ? (
+            <ThemedText
+              type="small"
+              themeColor={hidden || p.body_removed ? "textSecondary" : undefined}
+              style={p.body_removed ? styles.italic : undefined}
+              selectable
+            >
+              {p.body}
+            </ThemedText>
+          ) : null}
+          {postFiles?.length && !p.body_removed ? (
+            <ChatFileTiles
+              files={postFiles}
+              links={links}
+              onOpenPhoto={setViewing}
+              onError={setError}
+            />
+          ) : null}
           {hidden ? (
             <ThemedText
               type="small"
@@ -603,6 +755,11 @@ export default function ChatGroupScreen() {
                 ? "Archived: new posts still reach you, already marked read."
                 : "Archiving moves it to Archived. New posts still reach you, already marked read."}
             </ThemedText>
+            {fileNote ? (
+              <ThemedText type="small" themeColor="textSecondary">
+                {fileNote}
+              </ThemedText>
+            ) : null}
             {canReact || reactionNote ? (
               <ThemedText type="small" themeColor="textSecondary">
                 {canReact ? HOW_TO_REACT : reactionNote}
@@ -682,12 +839,53 @@ export default function ChatGroupScreen() {
             ]}
           >
             <ErrorText>{error}</ErrorText>
+            <PendingFiles
+              files={pending}
+              busy={posting}
+              onRemove={(key) =>
+                setPending((current) => current.filter((f) => f.key !== key))
+              }
+            />
+            {attaching ? (
+              <View style={styles.attachMenu} accessibilityLabel="Add to post">
+                <Button title="Photos" variant="secondary" onPress={pickPhotos} />
+                {Platform.OS === "web" ? null : (
+                  <Button title="Camera" variant="secondary" onPress={takePhoto} />
+                )}
+                <Button title="File" variant="secondary" onPress={pickFiles} />
+              </View>
+            ) : null}
+            {preparing || progress ? (
+              <ThemedText type="small" themeColor="textSecondary">
+                {progress ?? "Making photos smaller…"}
+              </ThemedText>
+            ) : null}
             <View style={styles.row}>
+              {canAttach ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Add a photo or file"
+                  accessibilityState={{ expanded: attaching }}
+                  disabled={
+                    posting || preparing || filesLeft(pending.length) === 0
+                  }
+                  onPress={() => setAttaching((open) => !open)}
+                  style={({ pressed }) => [
+                    styles.attach,
+                    {
+                      opacity:
+                        pressed || filesLeft(pending.length) === 0 ? 0.5 : 1,
+                    },
+                  ]}
+                >
+                  <Icon name="paperclip" size={22} color={theme.tint} />
+                </Pressable>
+              ) : null}
               <TextInput
                 accessibilityLabel="Post to the group"
                 value={body}
                 onChangeText={setBody}
-                placeholder="Write a message"
+                placeholder={pending.length ? "Add a message (optional)" : "Write a message"}
                 placeholderTextColor={theme.textSecondary}
                 multiline
                 rows={1}
@@ -703,7 +901,7 @@ export default function ChatGroupScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Post"
-                disabled={posting}
+                disabled={posting || preparing}
                 onPress={post}
                 style={({ pressed }) => [
                   styles.send,
@@ -733,6 +931,11 @@ export default function ChatGroupScreen() {
           </View>
         ) : null}
       </SafeAreaView>
+      <PhotoViewer
+        file={viewing}
+        link={viewing ? links.get(viewing.path) : undefined}
+        onClose={() => setViewing(null)}
+      />
     </ThemedView>
   );
 }
@@ -881,5 +1084,16 @@ const styles = StyleSheet.create({
   },
   grow: {
     flex: 1,
+  },
+  attach: {
+    width: 40,
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  attachMenu: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: Spacing.two,
   },
 });

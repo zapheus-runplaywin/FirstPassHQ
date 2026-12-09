@@ -14,6 +14,7 @@
 export const BUCKET = 'injury-documents';
 export const CERTIFICATES = 'training-certificates';
 export const SESSION_PLANS = 'session-plans';
+export const CHAT_FILES = 'chat-files';
 // The storage API removes up to 1000 files per call.
 export const BATCH = 500;
 
@@ -165,11 +166,32 @@ export async function runPurge(supabase: PurgeClient, logger: Logger): Promise<R
     return failed('removing old selection assessments', assessmentsError.message);
   }
 
+  // Files and photos in chat groups go after the records, because their
+  // post's text goes in purge_expired_records: files whose post's text has
+  // gone, and files nobody posted once a day old (a post that failed, or one
+  // that went with a deleted account). Then their records are marked removed.
+  const { data: chatPaths, error: chatError } = await supabase.rpc('expired_chat_files');
+  // PGRST202: the migration adding chat files hasn't reached this project yet.
+  if (chatError && chatError.code !== 'PGRST202') {
+    return failed('listing expired chat files', chatError.message);
+  }
+  const chatFiles = (chatPaths ?? []) as string[];
+  for (let i = 0; i < chatFiles.length; i += BATCH) {
+    const { error } = await supabase.storage.from(CHAT_FILES).remove(chatFiles.slice(i, i + BATCH));
+    if (error) return failed('removing chat files', error.message);
+  }
+  let chatMarked: unknown = null;
+  if (!chatError) {
+    const { data, error } = await supabase.rpc('mark_removed_chat_files');
+    if (error) return failed('marking removed chat files', error.message);
+    chatMarked = data;
+  }
+
   // Counts go to the function's logs, not to whoever called it.
   logger.log(`Purged ${names.length} document(s) and ${purged} injury record(s)`);
   logger.log(`Removed ${cleared.length} cleared injury file(s); marked ${marked} document(s)`);
   logger.log(
-    `Removed ${certificates.length} certificate file(s) and ${planFiles.length} session plan file(s); old records: ${JSON.stringify(records)}; old surveys: ${JSON.stringify(surveys)}; old selection rounds: ${JSON.stringify(assessments ?? null)}`,
+    `Removed ${certificates.length} certificate file(s) and ${planFiles.length} session plan file(s); old records: ${JSON.stringify(records)}; old surveys: ${JSON.stringify(surveys)}; old selection rounds: ${JSON.stringify(assessments ?? null)}; chat files: ${chatFiles.length}`,
   );
   // A run that removed everything but couldn't say so fails, so the workflow
   // shows it: otherwise admins would be told it stopped when it hadn't.
@@ -183,6 +205,8 @@ export async function runPurge(supabase: PurgeClient, logger: Logger): Promise<R
     records,
     surveys,
     assessments: assessments ?? null,
+    chat_files: chatFiles.length,
+    marked_chat_files: chatMarked,
   });
   if (!recorded) return Response.json({ error: 'Failed while recording the run' }, { status: 500 });
   return Response.json({ ok: true });

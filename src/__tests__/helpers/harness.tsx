@@ -605,6 +605,11 @@ export function signInAs(
   client.storage.from.mockImplementation(() => ({
     getPublicUrl: () => ({ data: { publicUrl: 'https://example.test/logo.png' } }),
     createSignedUrl: async () => ({ data: null, error: null }),
+    // Links to chat photos, one per path (src/lib/chat-files.ts).
+    createSignedUrls: async (paths: string[]) => ({
+      data: paths.map((path) => ({ path, signedUrl: `https://example.test/signed/${path}`, error: null })),
+      error: null,
+    }),
   }));
   client.functions = {
     invoke: jest.fn(async (name: string) => ({

@@ -222,7 +222,9 @@ don't want to see, except that an adult can't block a member under 18; admins, t
 Officer and the Complaints Manager are told and follow it up (see [Chat groups](#chat-groups) and
 [Blocks in chat groups](#blocks-in-chat-groups)). If an admin switches on **Reactions**, members
 react to posts with one of seven emoji or the club's own; groups with a member under 18 in them have none unless an
-admin chooses otherwise.
+admin chooses otherwise. If an admin switches on **Files and photos**, members add photos and files
+to posts, tap a photo to see it full screen and save photos and files; groups with a member under
+18 in them have none unless an admin chooses otherwise.
 
 \* Physios get messages sent to the Physio role and to the squads and teams they're in. They get
 messages sent to everyone in the club only when an admin turns on **Physios get club messages** in
@@ -1279,6 +1281,29 @@ Reactions never send a notification or count as unread, and there are none on a 
   when they open their copy of the post. In groups an admin set up, under 18s see the counts but
   can't react.
 - Blocking someone hides their reactions from you too, but never from a parent's copy.
+
+**Photos and files.** If your club has switched on **Files and photos**, tap the paperclip beside
+the box to write in, then **Photos**, **Camera** or **File**. Add up to four to a post: photos,
+PDFs, Word, Excel, PowerPoint or text files, each up to 10 MB (no videos). Photos are made smaller
+on your phone before they're sent, so they send quickly and don't use up the club's space. Words
+are optional: a post with only a photo says "Sent a photo" in the Inbox and notifications. Tap the
+**x** on one to take it off before you post.
+
+- **Tap a photo** to see it full screen. Pinch or double-tap to zoom, **Save** to keep it on your
+  phone, **Close** to go back.
+- **Tap a file** to save it: your phone's share sheet opens, so you can **Save to Files**, open it
+  in another app or email it. On the web it downloads.
+- Photos and files reach exactly the people the post does, and nobody else. Parents and guardians
+  see them on their copy of their child's posts. When a coach hides a post, its photos and files
+  go with it.
+- **Groups with a member under 18 in them have no photos or files** unless your club chooses
+  otherwise: **About this group** then says "Files and photos are off in groups with members under
+  18." A club can let adults send them there while members under 18 only see them (**About this
+  group** says so), or let members under 18 send them too, only where they can post.
+
+<img src="user-guide/chat-files.png" width="210" alt="A chat group with a photo of a drill and a PDF in posts">
+<img src="user-guide/chat-photo-viewer.png" width="210" alt="A photo opened full screen, with Close and Save">
+<img src="user-guide/chat-files-attach.png" width="210" alt="The paperclip open, with Photos and File above the box to write in">
 
 **About this group** at the top lists who is in it (not for members under 18) and holds **Mute
 notifications** (the group stays in your Inbox; only its notifications stop) and **Archive this
@@ -5427,8 +5452,28 @@ reacted, and their parents see their reactions. Switching either off hides react
 and switching back on brings them back; nothing is deleted. Neither switch can be set for pilot
 teams only; they follow Chat groups.
 
+**Files and photos.** On the same page, with Chat groups on, switch on **Files and photos** to let
+members add up to four photos or files to a post (it starts off): photos, PDF, Word, Excel,
+PowerPoint or text files, up to 10 MB each, never video. Photos are made smaller on the phone
+before they're sent (about 300 KB for a typical phone photo). Members tap a photo to see it full
+screen and save it, and tap a file to save it. **Groups with under 18s** says what happens in a
+group with a member under 18 in it (parents and guardians don't count):
+
+- **Leave out** (the starting choice): no photos or files there at all, from anyone.
+- **Adults send**: adults send them; members under 18 see them but can't send any (nor can a parent
+  posting for a child with no account).
+- **Under 18s send too**: members under 18 send them as well, only where they can post. Their
+  parents see every one, and the group's coaches can hide any post.
+
+Both save as soon as you change them. Switching files off, or back to **Leave out**, hides photos
+and files already sent; nothing is deleted, and they come back if you switch back. They're kept
+with their post and go with its text at the end of its keep period ([Record keeping](#record-keeping)).
+Each photo and file uses the club's storage, so keep an eye on it in Supabase; a club on the free
+plan has 1 GB.
+
 <img src="user-guide/admin-chat-groups-settings.png" width="210" alt="Club setup › Chat groups: the Chat groups switch, who sees it, and Reactions">
 <img src="user-guide/admin-chat-reactions.png" width="210" alt="Reactions, Club reaction and Leave out groups with under 18s on the Chat groups page">
+<img src="user-guide/admin-chat-files.png" width="210" alt="Files and photos switch and Groups with under 18s on the Chat groups page">
 
 <img src="user-guide/admin-groups-tab.png" width="210" alt="New in Messages for admins, offering New message and New group">
 <img src="user-guide/admin-chat-group.png" width="210" alt="Setting up a chat group: club roles, club posts, a squad and the squad and team roles in it">
@@ -6747,6 +6792,7 @@ Pull down to read the club again after doing a step.
 | Messages                | The people they were sent to and the sender. Not admins, unless an admin approved the Child Safety Officer's or Complaints Manager's request to read one member's messages for a concern; then only the person who asked, read only, for 24 hours, with every message opened logged. Archiving moves only the member's own copy, and a sender archiving a message they sent moves it only in their own Inbox, so nobody else's copy changes and nobody is told; messages are never deleted by members. A stood-down member doesn't see the messages they sent, or the ones they got as a coach, manager, physio, committee member or admin. Guardians of athletes under 18 get a copy of every message sent to their athlete, and of every message their athlete sends as a captain. Guests don't get messages; physios get messages sent to the Physio role and to their squads and teams, and whole-club messages only if an admin turns that on. |
 | Chat group posts        | The people in the group when it was posted, and the parents and guardians of anyone under 18 in it (a copy naming the child, or, in a whole squad or team group that includes them, the group itself). While an admin has a whole squad or team group turned off, nobody sees it; its posts are kept. Admins don't read groups they aren't in; they see an admin's group's members and post count. Someone who joins later doesn't see earlier posts; someone who leaves keeps theirs, read only. A post a coach hid stays only with its author, the group's coaches and the author's parents, greyed out with who hid it; its text is kept like any message, for an approved message access request or a concern. Who is in a group: adults in it; under 18s don't see the list. |
 | Reactions in chat groups | Counts: everyone in the group who sees the post. Who reacted: adults in the group, on the post opened on its own; a member under 18 sees only their own. A parent or guardian sees their own child's reactions on their copy of the post. Not on a hidden post; none in a group with a member under 18 unless the club turns off **Leave out groups with under 18s**. A block hides the blocked member's reactions from the blocker, never from a parent. Kept with the post, and hidden (not deleted) when the club switches reactions off. |
+| Photos and files in chat groups | Everyone the post reached: the group's members and, for a child's group, the child's parents on their copy; a hidden post's files only its author, the group's coaches and the author's parents. A safeguarding officer under approved message access sees those the access covers, without saving them. Not admins unless they're in the group. None in a group with a member under 18 unless the club chooses **Adults send** or **Under 18s send too**. Kept with the post and removed with its text at the end of its keep period; hidden (not deleted) when the club switches files off. |
 | Pins and mutes in chat groups | Only the member: nobody else, admins included, sees which groups they pinned or muted. Muting stops only that member's notifications for the group; a parent's copy of their child's posts is never muted by the child. |
 | Blocks in chat groups   | The member who blocked sees their own in Blocked people; the member blocked isn't told. Admins, the Child Safety Officers and the Complaints Managers see who blocked whom, when, in which group, any unblocking and the follow-up, never the posts, and never a block they're part of. Kept until either member's account is deleted. |
 | Read receipts           | The sender. A receipt means the member opened the message: **Mark all read**, **Mark as unread** and archiving change only the member's own inbox, never what the sender sees. A child who doesn't use the app shows as read once one of their parents has read their copy. |
@@ -7256,6 +7302,8 @@ to-do list, only on the other admins'.
   keeps the text. Raise anything worrying as a concern
   (see [Chat groups](#chat-groups)). Reactions stay out of any group with a child in it unless an
   admin switches off **Leave out groups with under 18s**; a post you hide loses its reactions too.
+  Photos and files are off in any group with a child in it unless an admin chooses **Adults send**
+  or **Under 18s send too**; a post you hide takes its photos and files with it.
 - **Selection assessments are for the panel and the round's auditors.** If the club uses them, you read and write an
   athlete's assessment only while you're on that selection round's panel, approved, not stood down
   and holding a current check, and never for an athlete you're a parent or guardian of. Opening an
@@ -7614,7 +7662,11 @@ to-do list, only on the other admins'.
   post seen by the child's parents and able to be hidden by the coaches (text kept), so the child is
   never alone with an adult. Reactions to posts (set emoji, no text) are off in any group with a
   child in it unless an admin chooses otherwise; even then a child reacts only where they can post,
-  never sees who else reacted, and their parents see their reactions. A child can block anyone whose posts they don't want to see, an adult
+  never sees who else reacted, and their parents see their reactions. Photos and files on posts
+  are off in any group with a child in it too, unless an admin lets adults send them there (the
+  child only sees them) or lets children send them where they can post; their parents see every
+  photo and file on their copies, a coach who hides a post hides its files, and nothing is ever
+  video. A child can block anyone whose posts they don't want to see, an adult
   can't block a child, a block never hides a parent's copy, and every block is told to the admins,
   the Child Safety Officer and the Complaints Manager to follow up (see [Blocks in chat
   groups](#blocks-in-chat-groups)). Members can archive a message or a group but never
@@ -7679,7 +7731,9 @@ to-do list, only on the other admins'.
   groups of their own squad or team, as set out above; a whole squad or team group holds only its
   athletes, staff and their parents. Reactions in chat groups stay inside the group,
   show children counts rather than who reacted, and are off in groups with children unless an admin
-  chooses otherwise. That keeps it outside the under-16 social
+  chooses otherwise. Photos and files in chat groups reach only the people the post does, parents
+  included, and are off in groups with children unless an admin chooses otherwise. That keeps it
+  outside the under-16 social
   media ban, and the rule is written into how the app is built. Whether the Privacy Act binds a club
   depends on its turnover and whether keeping injury records makes it a health service provider.
   **Each club should get legal advice on this** and treat injury records as covered until it has;

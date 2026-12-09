@@ -170,7 +170,7 @@ and tied to that purpose:
 | Feature | What members can post | Why it isn't social interaction |
 | --- | --- | --- |
 | Messages | Coaches, managers, the committee, admins and captains send notices to squads, teams, roles or the club, and may ask one question with 2 to 4 answers they set | One way: no replies, no written answers, no direct messages, no threads. A question takes one tap from the answers the sender set, once; only the sender's side (the sender and the group's coaches and managers) and the member's own parents see who answered what. Nobody else reads a message they weren't sent; the Child Safety Officer or Complaints Manager can read one member's messages for an open concern only when an admin who isn't involved approves it, for 24 hours, with every message opened logged. Parents get a copy of every message to or from a child and can answer for their child. |
-| Chat groups (off unless an admin switches them on) | Adults in a group post back and forth. With Reactions on, members react to a post with one of seven set emoji or the club's own; groups with a child in them have none unless an admin chooses otherwise. A member under 18 posts only in an automatic group of their own squad or team (its coaches and captains, coaches and managers, or coaches and physios) while one of its coaches is in it; in groups admins set up, they read only | Each group is a fixed set of people the club chose by role, squad or team, not people members find or follow. Every post a child can see or write is copied to the child's parents, and the group's coaches can hide any post from the rest of the group (the text is kept for safeguarding). Members can't make groups, invite anyone, message one person, or see who is in a group while under 18. A reaction is a count on a post inside the group: it reaches nobody outside it, and a child never sees who reacted. See "Chat groups" and "Reactions in chat groups" below. |
+| Chat groups (off unless an admin switches them on) | Adults in a group post back and forth. With Reactions on, members react to a post with one of seven set emoji or the club's own; groups with a child in them have none unless an admin chooses otherwise. With Files and photos on, members add up to four photos or files to a post; groups with a child in them have none unless an admin chooses otherwise. A member under 18 posts only in an automatic group of their own squad or team (its coaches and captains, coaches and managers, or coaches and physios) while one of its coaches is in it; in groups admins set up, they read only | Each group is a fixed set of people the club chose by role, squad or team, not people members find or follow. Every post a child can see or write is copied to the child's parents, and the group's coaches can hide any post from the rest of the group (the text is kept for safeguarding). Members can't make groups, invite anyone, message one person, or see who is in a group while under 18. A reaction is a count on a post inside the group: it reaches nobody outside it, and a child never sees who reacted. A photo or file reaches exactly who its post reaches, parents included. See "Chat groups", "Reactions in chat groups" and "Files and photos in chat groups" below. |
 | Daily check-ins | An athlete's scores and an optional note | Seen only by the athlete, their parents and their coaches (with a parent's consent for under 18s). Never shown to other athletes. |
 | Game goals and reflections | An athlete's own goals and how the game went; coaches comment | Coaching between an athlete and their coaches, read by parents. Other athletes don't see them. |
 | Team goals | Coaches set goals for a game; athletes and coaches in the team comment | Inside one coach-led team, about one game, read by parents. Coaches can remove any comment. No likes, sharing or following. |
@@ -205,7 +205,10 @@ For members under 18, the app must never have:
 - following, friends or contacts lists;
 - likes, reactions or sharing, except reactions on posts in a chat group
   they may post in, as set out in "Reactions in chat groups" below, and only
-  where the club has switched them on for groups with under 18s;
+  where the club has switched them on for groups with under 18s; and photos
+  and files on posts in a chat group, as set out in "Files and photos in
+  chat groups" below, only where the club has let them into groups with
+  under 18s;
 - posts visible outside a member's own squads and teams.
 
 Any comment feature must sit inside a coach-led squad or team, be about a
@@ -440,6 +443,65 @@ chat rule and decided each:
 - **A child is told their parents "see everything posted here"**, which is
   true in every kind of group, whether parents read in the group or get
   copies in their inbox.
+
+### Files and photos in chat groups (assessed 9 December 2026)
+
+Matt asked (9 December 2026) for photos and files in chat groups, switched
+on by an admin, with photos made smaller to save space, a 10 MB limit, a tap
+to see a photo full screen, a way to download files and photos, and an
+admin option to limit under 18s. A photo a child sends or receives is the
+most sensitive thing a chat can carry (a picture of a child, or a picture a
+child takes), so this section assesses it before it is built. Built in
+`20261209300000_chat_files.sql`:
+
+- **Two settings, both safe by default.** **Files and photos** starts off.
+  **Groups with under 18s** starts at **Leave out**: then a group with a
+  member under 18 in it has no files or photos at all, from anyone, and a
+  child never meets them. The admin can instead choose **Adults send**
+  (adults send them there; a member under 18 sees them but can't send any,
+  and nor can a parent posting for a child with no account, who posts as the
+  child) or **Under 18s send too** (a child sends them only where they may
+  post). A parent or guardian is an adult and never makes a group count as
+  one with a child in it. The settings live outside the club's features, so
+  a save on another settings page can't change them, and can't be set for
+  pilot teams only.
+- **Inside the group only.** A photo or file is part of a post: it reaches
+  exactly who the post reaches, through links that last minutes and are made
+  only for those people, from a private store. Nobody outside the group sees
+  it, and admins don't unless they're in the group.
+- **Two-deep.** A child's parents and guardians get every post in a group
+  with their child, with its photos and files, as with text: whatever the
+  child sends or is sent, a parent can see.
+- **Coaches stay in charge.** A post a coach hides takes its photos and
+  files with it; only its author, the coaches and the author's parents still
+  see them, for safeguarding.
+- **Looked into like any message.** A safeguarding officer with approved
+  access to a member's messages sees the photos of the posts it covers, full
+  screen, and reads PDFs in the app, but can't save them; each opening is
+  logged as for the text.
+- **No video, no audio, nothing large.** Photos, PDFs and Office or text
+  files only, up to 10 MB each and four to a post. Photos are shrunk on the
+  phone before they leave it.
+- **Kept like the post.** Files go with the post's text when the club's keep
+  period removes it (the daily removal run deletes them from storage), and
+  switching files off hides them without deleting any.
+
+**Saving.** Members can save a photo or file to their phone (Matt: "Allow
+docs and images to be downloaded"). Once saved it is outside the club's
+control, as a screenshot already is. This is why, by default, nothing
+reaches a group with a child in it, and why a club that lets children see
+or send photos is told that parents see every one and coaches can hide any.
+
+**Why it stays inside the rule.** A file or photo is part of a post in a
+coach-led conversation the club set up; it builds no feed, profile,
+following or gallery, and nothing is shared outside the group by the app.
+By default it doesn't reach children at all.
+
+**What would reopen this:** video or audio, files in direct or one-to-one
+chat, photos shown outside the group (a gallery, a feed, a profile picture),
+a child sending files where they can't post text, parents losing their copy
+of a child's photo, or removing a hidden photo for good before the keep
+period.
 
 ### What would change this
 
