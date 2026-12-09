@@ -70,7 +70,8 @@ export default function AiConnectorScreen() {
     <Screen>
       <ThemedText type="small" themeColor="textSecondary">
         Admins can connect an AI assistant, such as Claude, to FirstPass HQ. It signs in as you, with
-        your own account, and asks the club’s questions for you.
+        your own account, and asks the club’s questions for you. Committee members with a current
+        check can connect one for the reports, from Reports.
       </ThemedText>
 
       <Card>

@@ -2873,6 +2873,7 @@ parts:
     points:
     - A committee member exempted with a reason, one still to get a check before the committee checks date, or one whose role is paused or stood down sees no Reports card.
     - The reports give names, not email addresses, and never check receipts.
+    - While an admin has the AI connector on, Reports ends with Ask an AI assistant and the connector's address, so a committee member's own assistant can read the Working With Children Checks, Attendance, Integrity training and Medical details checks reports for them, with children only counted.
     cards:
     - img: club-committee-reports.png
       title: In the Club tab
@@ -2880,6 +2881,9 @@ parts:
     - img: committee-reports.png
       title: The committee's reports
       text: The governance reports a screened committee member can read.
+    - img: committee-ai-reports.png
+      title: Ask an AI assistant
+      text: While the AI connector is on, the connector's address for a committee member's own assistant to read four reports.
   - id: kpis-for-staff
     title: Season KPIs for coaches and managers
     summary: The committee sets measures for every squad and team's coaches and managers, and reports on them to the board.
@@ -3023,21 +3027,24 @@ parts:
       text: Members join a team straight away, and there are no squads.
   - id: ai-connector
     title: AI connector
-    summary: An admin connects their own AI assistant, such as Claude, to ask about the club and approve adults who match the club's PlayHQ export. A pilot, for admins only.
+    summary: An admin connects their own AI assistant, such as Claude, to ask about the club, read its reports and approve adults who match the club's PlayHQ export. Checked committee members connect one for the reports. A pilot.
     who:
     - Admins
+    - Committee
     switch: Off until an admin turns it on under Club setup > AI connector.
     body: |
       AI connector lets an admin ask their own AI assistant about the club in their own words, such as who is waiting to join or whose Working With Children Checks run out this month, and have it approve adults' join requests once they've checked them against the club's PlayHQ export.
 
       Turn it on, tap Copy address and add the address to the assistant as a connector. The assistant opens a page where the admin signs in to the club as in the app, sees which assistant is asking and what it can and never sees, and taps Approve or Deny.
 
-      The assistant works as the admin, with the admin's own sign-in, and only through the connector's own questions: the club overview, adult members, adults' join requests, checks to sort out, squads and teams, and upcoming events. It can approve a waiting adult asking to be an athlete, guest, coach, manager, physio or statistician, as they asked, only after asking the admin and only when the date of birth in the PlayHQ export matches the one they gave; the member is then recorded as verified against PlayHQ, and their date of birth as checked.
+      The assistant works as the admin, with the admin's own sign-in, and only through the connector's own questions: the club overview, adult members, adults' join requests, checks to sort out, squads and teams, and upcoming events. It reads the club's reports too: Working With Children Checks, Attendance (counts only), Integrity training, Medical details checks (counts only) and Under 18s (counts only). It can approve a waiting adult asking to be an athlete, guest, coach, manager, physio or statistician, as they asked, only after asking the admin and only when the date of birth in the PlayHQ export matches the one they gave; the member is then recorded as verified against PlayHQ, and their date of birth as checked.
+
+      A committee member with a current check who reads the reports in the app can connect their own assistant from Reports, for the Working With Children Checks, Attendance, Integrity training and Medical details checks reports only.
 
       Every use is listed for every admin: whose assistant, what it asked, when and how many rows, and who turned the connector on or off.
     points:
     - Children are only counted. Nothing about a member under 18 goes to an assistant, and neither do messages, concerns, injuries or documents for anyone.
-    - Only admins can connect one; a stood-down admin's assistant is refused at once.
+    - Admins can connect one, and checked committee members for the reports only; a stood-down admin's or committee member's assistant, or one whose check lapsed, is refused at once.
     - Any admin can turn it off, and every assistant is refused straight away.
     - Children, committee and admin requests, and two requests with one name, are still approved in the app.
     cards:

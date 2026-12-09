@@ -56,6 +56,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 );
 jest.mock('@/global.css', () => ({}));
 jest.mock('expo-sharing', () => ({ shareAsync: jest.fn(async () => {}) }));
+jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(async () => true) }));
 jest.mock('expo-file-system', () => {
   class MockFile {
     static written: { uri: string; bytes: Uint8Array }[] = [];
@@ -263,6 +264,46 @@ describe('Reports for a committee member with a check', () => {
     for (const title of ['Under 18s and their guardians', 'Injuries', 'Session plans', 'Season KPIs']) {
       expect(screen.queryByText(title)).toBeNull();
     }
+  });
+
+  it('offers the AI connector’s address for the reports while an admin has it on', async () => {
+    await openScreen('committee', { 'admin/reports/index': ReportsScreen }, '/admin/reports', {}, {
+      rpcHandlers: { ai_connector_access: () => ({ tools: 'reports', on: true }) },
+    });
+    expect(screen.getByText('Ask an AI assistant')).toBeTruthy();
+    expect(screen.getByText(/Children are only counted/)).toBeTruthy();
+    expect(screen.getByText('https://example.test/functions/v1/hq-mcp')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Copy address'));
+    await settle();
+    expect(jest.requireMock('expo-clipboard').setStringAsync).toHaveBeenCalledWith('https://example.test/functions/v1/hq-mcp');
+    expect(screen.getByText('Address copied')).toBeTruthy();
+  });
+
+  it('offers no address while the connector is off', async () => {
+    await openScreen('committee', { 'admin/reports/index': ReportsScreen }, '/admin/reports', {}, {
+      rpcHandlers: { ai_connector_access: () => ({ tools: 'reports', on: false }) },
+    });
+    expect(screen.getByText('Working With Children Checks')).toBeTruthy();
+    expect(screen.queryByText('Ask an AI assistant')).toBeNull();
+  });
+
+  it('offers no address to a committee member who may not connect, or when the database refuses', async () => {
+    await openScreen('committee', { 'admin/reports/index': ReportsScreen }, '/admin/reports', {}, {
+      rpcHandlers: { ai_connector_access: () => ({ tools: 'none', on: null }) },
+    });
+    expect(screen.queryByText('Ask an AI assistant')).toBeNull();
+    await openScreen('committee', { 'admin/reports/index': ReportsScreen }, '/admin/reports', {}, {
+      rpcErrors: { ai_connector_access: 'Could not find the function' },
+    });
+    expect(screen.queryByText('Ask an AI assistant')).toBeNull();
+  });
+
+  it('admins connect from Club setup, not from Reports', async () => {
+    await openScreen('admin', { 'admin/reports/index': ReportsScreen }, '/admin/reports', {}, {
+      rpcHandlers: { ai_connector_access: () => ({ tools: 'all', on: true }) },
+    });
+    expect(screen.getByText('Working With Children Checks')).toBeTruthy();
+    expect(screen.queryByText('Ask an AI assistant')).toBeNull();
   });
 
   it('admins keep their own intro', async () => {

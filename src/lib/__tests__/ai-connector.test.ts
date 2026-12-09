@@ -12,6 +12,11 @@ describe('the AI connector', () => {
     expect(describeUse({ at, member_name: 'Alex', tool: 'club_overview', rows: 1 })).toBe('Alex’s assistant looked at the club overview');
     expect(describeUse({ at, member_name: 'Alex', tool: 'approve_join_request', rows: 1 })).toBe('Alex’s assistant approved a join request');
     expect(describeUse({ at, member_name: 'Alex', tool: 'turned off', rows: 0 })).toBe('Alex turned the connector off');
+    expect(describeUse({ at, member_name: 'Gale', tool: 'report_attendance', rows: 3 })).toBe('Gale’s assistant read the attendance report (3)');
+    expect(describeUse({ at, member_name: 'Gale', tool: 'report_checks', rows: 2 })).toBe('Gale’s assistant read the checks report (2)');
+    expect(describeUse({ at, member_name: 'Gale', tool: 'report_integrity', rows: 1 })).toBe('Gale’s assistant read the integrity training report (1)');
+    expect(describeUse({ at, member_name: 'Gale', tool: 'report_medical_checks', rows: 1 })).toBe('Gale’s assistant read the medical details checks report');
+    expect(describeUse({ at, member_name: 'Alex', tool: 'report_under_18s', rows: 1 })).toBe('Alex’s assistant read the under 18s report');
     expect(describeUse({ at, member_name: 'Alex', tool: 'something_new', rows: 2 })).toBe('Alex’s assistant used something_new (2)');
   });
 
