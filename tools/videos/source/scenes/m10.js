@@ -8,7 +8,7 @@ const SCENES = [
     html: hdr('Awards', 'Vote in club awards', role('sam')) + flag('If your club runs awards', 0) + body(phone(
       scr(`<div class="sec" style="margin-top:0">Needs you</div>${todo('Vote for Players’ player', '17 & Under · 2026 season', 'data-hl="1:2" data-tap="2"')}`) +
       scr(`${back('Today')}<div class="app-h1" style="font-size:36px">Players’ player</div><div class="app-sub">17 & Under · 2026 season<br>Closes Sun 20 Dec</div>
-        ${pick('Mia Chen', '3 votes', 'data-cap="2+0.6"')}${pick('Priya Shah', '2 votes', 'data-cap="2+1.4"')}${pick('Ella Brooks', '1 vote', 'data-cap="2+2.2"')}${pick('Jordan Lee', '')}${pick('Tom Ward', '')}
+        ${pick('Mia Chen', '1st · 3', 'data-cap="2+0.6"')}${pick('Priya Shah', '2nd · 2', 'data-cap="2+1.4"')}${pick('Ella Brooks', '3rd · 1', 'data-cap="2+2.2"')}${pick('Jordan Lee', '')}${pick('Tom Ward', '')}
         <div class="btn" data-tap="3+0.4">Vote</div>`, 'data-cap="2"'), 'Today'), 430),
     captions: [
       'When the club runs an award that managers vote in, it’s on your to-do list.',

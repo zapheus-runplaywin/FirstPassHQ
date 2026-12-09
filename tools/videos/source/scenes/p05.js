@@ -23,10 +23,10 @@ const SCENES = [
     html: hdr('Messages', 'Answering a question', role('logan') + role('jordan')) + body(fam(
       scr(`${back('Messages')}<div class="app-h1" style="font-size:34px">BBQ on Saturday?</div><div class="app-sub">Sam · 17 & Under</div>
         <div class="card">Can you help with the BBQ on Saturday?</div>
-        <div class="lbl" data-hl="0+0.6:1">Answer for Jordan</div>
+        <div class="lbl">Question</div><div class="lbl" style="font-size:22px" data-hl="0+0.6:1">Answer for Jordan</div>
         <div class="btn2" data-tap="1+0.5">Yes</div><div class="btn2">No</div><div class="btn2">Not sure</div>`) +
       scr(`${back('Messages')}<div class="app-h1" style="font-size:34px">BBQ on Saturday?</div>
-        <div class="card" data-hl="2:3"><b>Jordan’s answer: Yes</b><div class="k">Answered by Logan Lee · Mon 7 Dec, 6:40 PM</div></div>`, 'data-cap="1+1.2"'), 'Messages'), 400),
+        <div class="card" data-hl="2:3"><b>Question</b><div style="margin-top:6px">Jordan: Yes, answered by Logan Lee</div><div class="k">Answered Mon 7 Dec, 6:40 pm</div></div>`, 'data-cap="1+1.2"'), 'Messages'), 400),
     captions: [
       'When a message asks a question, your copy shows **Answer for** with your child’s name.',
       'Either of you can answer. Tap one answer. The first answer stands.',

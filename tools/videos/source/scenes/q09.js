@@ -10,11 +10,11 @@ const SCENES = [
     name: 'Reports',
     html: hdr('Reports', 'Read and save as PDFs', role('morgan')) + body(com(
       scr(`${back('Club')}<div class="app-h1" style="font-size:36px">Reports</div><div class="mini" style="margin-bottom:10px">Each report shows on screen and saves as a PDF. You can read them; admins make the changes.</div>
-        ${clubRow('Working With Children Checks', 'Every coach, manager and physio’s check', 'data-hl="0+0.6:1"')}
-        ${clubRow('Medical details checks', 'Who has checked, never the details', 'data-hl="1:2"')}
-        ${clubRow('Integrity training', 'Who has finished and who hasn’t', 'data-hl="1:2"')}
-        ${clubRow('Attendance', 'For a period and the groups you choose', 'data-hl="1:2"')}
-        ${clubRow('Award results', 'Full results for closed awards', 'data-hl="1:2"')}`)), 400),
+        ${clubRow('Working With Children Checks', 'Every coach, manager and physio’s check, and which are missing or expiring', 'data-hl="0+0.6:1"')}
+        ${clubRow('Medical details checks', 'Which athletes and parents have checked their medical details in the last year', 'data-hl="1:2"')}
+        ${clubRow('Integrity training', 'Sports Integrity Australia courses: who has finished and who hasn’t', 'data-hl="1:2"')}
+        ${clubRow('Attendance', 'Each athlete’s attendance for a period and the squads and teams you choose', 'data-hl="1:2"')}
+        ${clubRow('Award results', 'Full voting results for awards that have closed', 'data-hl="1:2"')}`)), 400),
     captions: [
       'With a current check, you have **Reports** in the **Club** tab. **Working With Children Checks** lists every check, with exemptions, applications and stand-downs.',
       'Then medical details checks, integrity training, attendance and award results, where the club uses them.',

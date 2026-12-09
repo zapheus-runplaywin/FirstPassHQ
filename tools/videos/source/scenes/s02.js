@@ -44,8 +44,8 @@ const SCENES = [
     name: 'Conflicts of interest',
     html: hdr('Each season', 'Conflicts of interest', role('casey')) + flag('Coaches and committee, if your club keeps the registers', 0) + body(phone(
       scr(`${back('Today')}<div class="app-h1" style="font-size:34px">Conflicts of interest</div>
-        <div data-hl="1:3" style="border-radius:16px;margin:14px 0"><span class="pill">No conflicts of interest</span><span class="pill on" data-tap="2+0.6">A conflict to declare</span></div>
-        <div class="lbl">What is it, and how is it managed?</div><div class="inp" style="min-height:120px" data-hl="2:3"><span data-type="2+1.2">My daughter is trialling for my team. Alex assesses her.</span></div>
+        <div class="lbl">This season</div><div data-hl="1:3" style="border-radius:16px;margin:0 0 14px"><span class="pill">No conflicts of interest</span><span class="pill on" data-tap="2+0.6">A conflict to declare</span></div>
+        <div class="lbl">The conflict</div><div class="inp" style="min-height:120px" data-hl="2:3"><span data-type="2+1.2">My daughter is trialling for my team. Alex assesses her.</span></div><div class="mini" style="margin-top:8px">The committee and admins read this. Say how it’s managed if you know, such as stepping out of that team’s selection.</div>
         <div class="btn" data-hl="3:4" data-tap="3+0.8">Declare</div>`), 'Today'), 400),
     captions: [
       'If the club keeps its registers in HQ, every coach and committee member declares any conflict of interest each season. The to-do stays until you do, even if you have none.',

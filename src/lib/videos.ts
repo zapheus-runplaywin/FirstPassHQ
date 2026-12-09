@@ -1002,7 +1002,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     file: 'admin-03-club-features-and-options',
     title: 'Club features and options',
     detail: 'Switching features on and off, pilot teams, and the club’s options.',
-    length: '1½ minutes',
+    length: '2 minutes',
     audience: 'admins',
   },
   {

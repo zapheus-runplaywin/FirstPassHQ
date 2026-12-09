@@ -23,10 +23,10 @@ const SCENES = [
     name: 'Totals',
     html: hdr('Reports', 'Totals first', role('taylor')) + body(club(
       scr(`${back('Today')}<div class="app-h1" style="font-size:34px">Working With Children Checks</div>
-        <div class="mini" style="margin-bottom:8px" data-hl="0+0.5:1">Approved coaches, managers, physios, statisticians, temporary helpers, committee and admins. WWC Registration Officer: Taylor</div>
+        <div class="mini" style="margin-bottom:8px" data-hl="0+0.5:1">Approved coaches, managers, physios, statisticians, temporary helpers, committee members and admins. WWC Registration Officer: Taylor</div>
         <div class="row" style="gap:10px;flex-wrap:wrap" data-hl="1:2">
           <span class="pill" style="margin:0">Need a check 34</span><span class="pill on" style="margin:0">Current 30</span><span class="pill" style="margin:0;border-color:#F1C40F">Expire within 60 days 2</span><span class="pill" style="margin:0;border-color:#E5484D">Expired 1</span><span class="pill" style="margin:0">Check applied for 1</span><span class="pill" style="margin:0">To validate 1</span></div>
-        <div data-hl="2:3" style="border-radius:20px;margin-top:12px">${clubRow('Needs attention', '4 people · tap to see them')}</div>
+        <div data-hl="2:3" style="border-radius:20px;margin-top:12px">${clubRow('Needs attention', '4 lines · 4 to look at')}</div>
         ${clubRow('Screening Unit notices', '1 notice')}${clubRow('Stand-downs', 'None')}`)), 400),
     captions: [
       'It names you as the officer, then gives the totals: who needs a check, current, expiring within 60 days, expired, applied for, to validate, and more.',
@@ -66,7 +66,7 @@ const SCENES = [
     html: hdr('Reports', 'Save it as a PDF', role('taylor')) + body(club(
       scr(`${back('Today')}<div class="app-h1" style="font-size:34px">Working With Children Checks</div>
         <div class="btn" data-hl="0+0.5:1" data-tap="0+1">Export PDF</div>
-        <div class="mini" style="margin-top:12px" data-hl="1:2">Every table in full, the club’s name, the date, page numbers, and anything that needs attention in red.</div>`)), 400),
+        <div class="mini" style="margin-top:12px" data-hl="1:2">Opens the share sheet, so you can save it to OneDrive or attach it to an email.</div>`)), 400),
     captions: [
       'Tap **Export PDF** to save the whole report through the share sheet, for a committee meeting or an audit.',
       'The PDF holds every table in full, with anything that needs attention in red. It names people, so keep it safe.',
