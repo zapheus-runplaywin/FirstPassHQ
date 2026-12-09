@@ -12,6 +12,18 @@
 -- again. Photos, PDFs, Word, Excel and PowerPoint files, and plain text or CSV
 -- only: no videos or audio.
 --
+-- Safe files only (cyber risks, Matt, 9 December 2026):
+--   * Every photo is redrawn as a new JPEG on the phone, which keeps only the
+--     pixels: location and other EXIF data never leave the phone, and only
+--     image/jpeg is stored for photos (no PNG, HEIC, GIF or SVG).
+--   * Documents are PDF and the modern Office formats (.docx, .xlsx, .pptx),
+--     which can't hold macros; the older .doc, .xls and .ppt, macro-enabled
+--     files, HTML, SVG, programs and archives are refused.
+--   * The app checks a file's first bytes match its type before it uploads;
+--     here the type must be on the list and the file name must end in that
+--     type's extension (chat_file_name_ok), so a file is always stored,
+--     served and opened as what it says it is.
+--
 -- Two club settings, on club_settings (not the features list, so a save of
 -- another settings page can never turn them off), both under Club setup >
 -- Chat groups > Files and photos:
@@ -146,16 +158,9 @@ values (
   'chat-files', 'chat-files', false, 10485760,
   array[
     'image/jpeg',
-    'image/png',
-    'image/webp',
-    'image/heic',
-    'image/heif',
     'application/pdf',
-    'application/msword',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    'application/vnd.ms-excel',
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    'application/vnd.ms-powerpoint',
     'application/vnd.openxmlformats-officedocument.presentationml.presentation',
     'text/plain',
     'text/csv'
@@ -172,13 +177,10 @@ immutable
 set search_path = ''
 as $$
   select p_type in (
-    'image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif',
+    'image/jpeg',
     'application/pdf',
-    'application/msword',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    'application/vnd.ms-excel',
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    'application/vnd.ms-powerpoint',
     'application/vnd.openxmlformats-officedocument.presentationml.presentation',
     'text/plain',
     'text/csv'
@@ -186,6 +188,30 @@ as $$
 $$;
 
 revoke execute on function public.chat_file_type_ok(text) from public, anon, authenticated;
+
+-- The file name (the last part of its path) ends in the extension of its
+-- type, so nobody stores "drill.html" or "plan.pdf.exe" labelled as a PDF.
+-- Kept in step with nameForType in src/lib/chat-files.ts.
+create or replace function public.chat_file_name_ok(p_path text, p_type text)
+returns boolean
+language sql
+immutable
+set search_path = ''
+as $$
+  select coalesce(lower(substring(split_part(p_path, '/', 4) from '\.([A-Za-z0-9]+)$')) = any (
+    case p_type
+      when 'image/jpeg' then array['jpg', 'jpeg']
+      when 'application/pdf' then array['pdf']
+      when 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' then array['docx']
+      when 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' then array['xlsx']
+      when 'application/vnd.openxmlformats-officedocument.presentationml.presentation' then array['pptx']
+      when 'text/plain' then array['txt']
+      when 'text/csv' then array['csv']
+      else array[]::text[]
+    end), false);
+$$;
+
+revoke execute on function public.chat_file_name_ok(text, text) from public, anon, authenticated;
 
 -- A stored file's path is <group id>/<uploader id>/<upload id>/<file name>.
 -- Returns its group and uploader, or nulls when the path isn't that shape.
@@ -546,6 +572,9 @@ begin
     end if;
     if not public.chat_file_type_ok(v_type) then
       raise exception 'That kind of file can''t be sent. Send a photo, PDF, Word, Excel, PowerPoint or text file';
+    end if;
+    if not public.chat_file_name_ok(v_path, v_type) then
+      raise exception 'That file''s name doesn''t match its kind. Send it again from the app';
     end if;
     if v_type like 'image/%' then
       v_photos := v_photos + 1;

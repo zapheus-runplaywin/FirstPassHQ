@@ -466,9 +466,27 @@ child takes), so this section assesses it before it is built. Built in
   a save on another settings page can't change them, and can't be set for
   pilot teams only.
 - **Inside the group only.** A photo or file is part of a post: it reaches
-  exactly who the post reaches, through links that last minutes and are made
-  only for those people, from a private store. Nobody outside the group sees
-  it, and admins don't unless they're in the group.
+  exactly who the post reaches, through signed links made only for those
+  people (an hour on screen, a minute for a download), from a private store.
+  Nobody outside the group sees it, and admins don't unless they're in the
+  group.
+- **No location, no unsafe files** (Matt asked about the cyber risks, 9
+  December 2026, and whether to share cloud links instead; uploads kept with
+  these checks). Every photo is redrawn on the phone as a new JPEG holding
+  only its pixels, so where and when it was taken, and the phone it came
+  from, never leave the phone; a photo that can't be redrawn isn't sent.
+  Documents are PDFs, Office files in the current formats (which can't hold
+  macros) and plain text; older Office files, web pages, SVG pictures,
+  programs and archives are refused. The app checks each file's first bytes
+  match its kind, and the database checks its kind and that its name ends in
+  that kind's extension, so a file only ever opens as what it says it is. A
+  PDF or Office file can still carry a harmful link or exploit a flaw in the
+  reader, as one sent by email can, which is why files stay inside the
+  group's own members. Cloud links (Dropbox, Google Drive, OneDrive, iCloud)
+  were weighed and not chosen: a link can be opened by anyone it is passed
+  to, can lead anywhere, outlives the club's keep periods, and its owner can
+  change or remove what's behind it after parents and safeguarding officers
+  have looked.
 - **Two-deep.** A child's parents and guardians get every post in a group
   with their child, with its photos and files, as with text: whatever the
   child sends or is sent, a parent can see.

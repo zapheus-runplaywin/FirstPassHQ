@@ -68,10 +68,20 @@ jest.mock('expo-file-system', () => {
     async arrayBuffer() {
       return new ArrayBuffer(8);
     }
+    // The first bytes of a picked file: a real PDF, unless it's the web page
+    // renamed as one.
+    open() {
+      const uri = this.uri;
+      return {
+        readBytes: async () =>
+          new TextEncoder().encode(uri.includes('fake') ? '<html><script>' : '%PDF-1.7\n'),
+        close() {},
+      };
+    }
     delete() {}
     static downloadFileAsync = jest.fn(async (_url: string, destination: File) => destination);
   }
-  return { File, Paths: { cache: 'cache' } };
+  return { File, FileMode: { ReadOnly: 'r' }, Paths: { cache: 'cache' } };
 });
 
 const rpcCalls = (name: string) =>
@@ -268,6 +278,19 @@ describe('a group’s screen', () => {
     await settle();
     expect(screen.getByText('big.pdf is 11 MB. Files can be up to 10 MB.')).toBeTruthy();
     expect(screen.queryByLabelText('Take off big.pdf')).toBeNull();
+  });
+
+  it('refuses a web page renamed as a PDF before anything uploads', async () => {
+    (DocumentPicker.getDocumentAsync as jest.Mock).mockResolvedValue({
+      canceled: false,
+      assets: [{ uri: 'file:///fake.pdf', name: 'fake.pdf', mimeType: 'application/pdf', size: 900 }],
+    });
+    await openGroup('coach', 'send', { files: [] });
+    await fireEvent.press(screen.getByLabelText('Add a photo or file'));
+    await fireEvent.press(screen.getByText('File'));
+    await settle();
+    expect(screen.getByText('fake.pdf isn’t really a PDF file, so it can’t be sent.')).toBeTruthy();
+    expect(screen.queryByLabelText('Take off fake.pdf')).toBeNull();
   });
 });
 

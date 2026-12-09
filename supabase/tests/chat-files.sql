@@ -99,7 +99,7 @@ from unnest(array['public.chat_group_file_status(uuid)', 'public.post_chat_files
 select pg_temp.ok('the inner rules aren''t for the app to call', bool_or(has_function_privilege('authenticated', f, 'execute')), false)
 from unnest(array['public.chat_files_on()', 'public.chat_files_under_18()', 'public.chat_files_in_group(public.chat_groups)',
   'public.chat_files_can_send(public.chat_groups, uuid)', 'public.chat_file_message_visible(uuid)',
-  'public.chat_file_open_access(uuid)', 'public.chat_file_type_ok(text)']) f;
+  'public.chat_file_open_access(uuid)', 'public.chat_file_type_ok(text)', 'public.chat_file_name_ok(text, text)']) f;
 select pg_temp.ok('only the removal run lists and marks removed files', bool_or(has_function_privilege('authenticated', f, 'execute')), false)
 from unnest(array['public.expired_chat_files()', 'public.mark_removed_chat_files()']) f;
 select pg_temp.ok('the removal run can', bool_and(has_function_privilege('service_role', f, 'execute')), true)
@@ -111,6 +111,26 @@ select pg_temp.ok('the bucket is private, 10 MB a file', (select not public and 
 select pg_temp.ok('the bucket takes the same types post_chat_files checks', (
   select bool_and(public.chat_file_type_ok(t)) and not public.chat_file_type_ok('video/mp4') and not public.chat_file_type_ok('image/gif')
   from storage.buckets b, unnest(b.allowed_mime_types) t where b.id = 'chat-files'), true);
+-- Safe files only (cyber risks, Matt, 9 December 2026): photos only as the
+-- JPEG the phone redraws them as, PDFs and the modern Office formats, text.
+select pg_temp.eq('the bucket takes exactly these types', (
+  select string_agg(t, ', ' order by t) from storage.buckets b, unnest(b.allowed_mime_types) t where b.id = 'chat-files'),
+  'application/pdf, application/vnd.openxmlformats-officedocument.presentationml.presentation, '
+  || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, '
+  || 'application/vnd.openxmlformats-officedocument.wordprocessingml.document, image/jpeg, text/csv, text/plain');
+select pg_temp.ok(t || ' is refused', public.chat_file_type_ok(t), false)
+from unnest(array['text/html', 'image/svg+xml', 'application/xhtml+xml', 'application/x-msdownload', 'application/octet-stream',
+  'application/zip', 'application/x-7z-compressed', 'application/javascript', 'image/png', 'image/heic', 'image/gif',
+  'application/msword', 'application/vnd.ms-excel', 'application/vnd.ms-powerpoint',
+  'application/vnd.ms-word.document.macroenabled.12', 'application/vnd.ms-excel.sheet.macroenabled.12', 'audio/mpeg', '']) t;
+select pg_temp.ok('a name must end in its type''s extension: ' || n || ' as ' || t, public.chat_file_name_ok('g/u/x/' || n, t), ok)
+from (values
+  ('court.jpg', 'image/jpeg', true), ('COURT.JPEG', 'image/jpeg', true), ('plan.pdf', 'application/pdf', true),
+  ('Plan.PDF', 'application/pdf', true), ('sheet.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', true),
+  ('notes.txt', 'text/plain', true), ('list.csv', 'text/csv', true),
+  ('drill.html', 'application/pdf', false), ('plan.pdf.exe', 'application/pdf', false), ('logo.svg', 'image/jpeg', false),
+  ('plan', 'application/pdf', false), ('notes.html', 'text/plain', false), ('sheet.xlsm', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', false),
+  ('court.jpg', 'image/png', false)) v(n, t, ok);
 select pg_temp.eq('the line for a post without words', public.chat_files_line(1, 0) || ' | ' || public.chat_files_line(3, 0) || ' | '
   || public.chat_files_line(0, 1) || ' | ' || public.chat_files_line(2, 1),
   'Sent a photo | Sent 3 photos | Sent a file | Sent 2 photos and a file');
@@ -213,6 +233,18 @@ select pg_temp.eq('exactly 10 MB is fine', (select pg_temp.upload('ten', 'staff'
   || ' ' || pg_temp.send('ten', 'staff', '', array['ten'])), 'uploaded posted');
 select pg_temp.eq('a video is refused', (select pg_temp.upload('video', 'staff', 'clip.mp4', 'video/mp4', 5000)
   || ' ' || pg_temp.send('video', 'staff', '', array['video'])), 'uploaded refused: That kind of file can''t be sent. Send a photo, PDF, Word, Excel, PowerPoint or text file');
+select pg_temp.eq('a web page is refused', (select pg_temp.upload('html', 'staff', 'page.html', 'text/html', 500)
+  || ' ' || pg_temp.send('html', 'staff', '', array['html'])), 'uploaded refused: That kind of file can''t be sent. Send a photo, PDF, Word, Excel, PowerPoint or text file');
+select pg_temp.eq('an SVG picture is refused', (select pg_temp.upload('svg', 'staff', 'logo.svg', 'image/svg+xml', 500)
+  || ' ' || pg_temp.send('svg', 'staff', '', array['svg'])), 'uploaded refused: That kind of file can''t be sent. Send a photo, PDF, Word, Excel, PowerPoint or text file');
+select pg_temp.eq('an old Word file (can hold macros) is refused', (select pg_temp.upload('doc', 'staff', 'form.doc', 'application/msword', 500)
+  || ' ' || pg_temp.send('doc', 'staff', '', array['doc'])), 'uploaded refused: That kind of file can''t be sent. Send a photo, PDF, Word, Excel, PowerPoint or text file');
+select pg_temp.eq('a PNG that skipped the phone''s redraw is refused', (select pg_temp.upload('png', 'staff', 'shot.png', 'image/png', 500)
+  || ' ' || pg_temp.send('png', 'staff', '', array['png'])), 'uploaded refused: That kind of file can''t be sent. Send a photo, PDF, Word, Excel, PowerPoint or text file');
+select pg_temp.eq('a program labelled as a PDF is refused', (select pg_temp.upload('exe', 'staff', 'plan.pdf.exe', 'application/pdf', 500)
+  || ' ' || pg_temp.send('exe', 'staff', '', array['exe'])), 'uploaded refused: That file''s name doesn''t match its kind. Send it again from the app');
+select pg_temp.eq('a web page labelled as a PDF is refused', (select pg_temp.upload('fake', 'staff', 'drill.html', 'application/pdf', 500)
+  || ' ' || pg_temp.send('fake', 'staff', '', array['fake'])), 'uploaded refused: That file''s name doesn''t match its kind. Send it again from the app');
 select pg_temp.eq('five files are too many', (select pg_temp.upload('a', 'staff', 'a.jpg', 'image/jpeg', 100) || pg_temp.upload('b', 'staff', 'b.jpg', 'image/jpeg', 100)
   || pg_temp.upload('c', 'staff', 'c.jpg', 'image/jpeg', 100) || pg_temp.upload('d', 'staff', 'd.jpg', 'image/jpeg', 100)
   || pg_temp.upload('e', 'staff', 'e.jpg', 'image/jpeg', 100) || ' ' || pg_temp.send('five', 'staff', '', array['a', 'b', 'c', 'd', 'e'])),

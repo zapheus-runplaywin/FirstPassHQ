@@ -56,7 +56,6 @@ import { Icon } from "@/components/icon";
 import {
   type ChatFile,
   type ChatFileStatus,
-  chatFileProblem,
   DOCUMENT_PICKER_TYPES,
   fileStatusNote,
   filesLeft,
@@ -67,7 +66,7 @@ import {
   pendingFromPhoto,
   sendChatFiles,
   showPostText,
-  shrinkPhoto,
+  prepareChatFile,
 } from "@/lib/chat-files";
 import {
   chipLabel,
@@ -340,18 +339,19 @@ export default function ChatGroupScreen() {
     listRef.current?.scrollToOffset({ offset: 0, animated: true });
   }
 
-  // Adds chosen photos or files, shrinking photos first, up to four a post.
+  // Adds chosen photos or files, up to four a post: photos are shrunk and
+  // redrawn (their location left behind), and every file's kind is checked.
   async function addFiles(chosen: PendingFile[]) {
     setAttaching(false);
     if (chosen.length === 0) return;
     setPreparing(true);
     const room = filesLeft(pending.length);
-    const shrunk = await Promise.all(chosen.slice(0, room).map(shrinkPhoto));
+    const ready = await Promise.all(chosen.slice(0, room).map(prepareChatFile));
     setPreparing(false);
-    const problems = shrunk.map(chatFileProblem).filter(Boolean);
+    const problems = ready.map((r) => r.problem).filter(Boolean);
     setPending((current) => [
       ...current,
-      ...shrunk.filter((f) => !chatFileProblem(f)),
+      ...ready.flatMap((r) => (r.file ? [r.file] : [])),
     ]);
     if (problems.length) setError(problems[0]);
     else if (chosen.length > room)
@@ -366,6 +366,7 @@ export default function ChatGroupScreen() {
       selectionLimit: Math.max(filesLeft(pending.length), 1),
       // Shrunk again after, but this keeps the copy on the phone small.
       quality: 0.8,
+      exif: false,
     });
     if (!result.canceled) await addFiles(result.assets.map(pendingFromPhoto));
     else setAttaching(false);
@@ -381,6 +382,7 @@ export default function ChatGroupScreen() {
     const result = await ImagePicker.launchCameraAsync({
       mediaTypes: ["images"],
       quality: 0.8,
+      exif: false,
     });
     if (!result.canceled) await addFiles(result.assets.map(pendingFromPhoto));
     else setAttaching(false);

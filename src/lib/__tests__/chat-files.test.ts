@@ -9,6 +9,11 @@ import { Platform } from 'react-native';
 
 import {
   CHAT_FILE_TYPES,
+  contentMatchesType,
+  FILE_EXTENSIONS,
+  guessFileType,
+  nameForType,
+  prepareChatFile,
   type ChatFile,
   chatFileProblem,
   DOCUMENT_PICKER_TYPES,
@@ -50,11 +55,21 @@ jest.mock('expo-file-system', () => {
     async arrayBuffer() {
       return new ArrayBuffer(8);
     }
+    open() {
+      return { readBytes: async () => mockFileHeader(this.uri), close: jest.fn() };
+    }
     delete = jest.fn();
     static downloadFileAsync = jest.fn(async (_url: string, destination: File) => destination);
   }
-  return { File, Paths: { cache: 'cache' } };
+  return { File, FileMode: { ReadOnly: 'r' }, Paths: { cache: 'cache' } };
 });
+
+/** The first bytes the mocked phone gives for a file, by its uri. */
+const mockHeaders: Record<string, string | Uint8Array> = {};
+function mockFileHeader(uri: string) {
+  const header = mockHeaders[uri] ?? '%PDF-1.7';
+  return typeof header === 'string' ? new TextEncoder().encode(header) : header;
+}
 
 // The project has no Node type definitions, so just what's used here.
 const { readFileSync } = jest.requireActual('fs') as {
@@ -110,7 +125,11 @@ describe('limits', () => {
   });
 
   it('refuses videos, audio and anything not on the list', () => {
-    for (const type of ['video/mp4', 'audio/mpeg', 'image/gif', 'application/zip', 'application/octet-stream']) {
+    for (const type of [
+      'video/mp4', 'audio/mpeg', 'image/gif', 'application/zip', 'application/octet-stream', 'text/html',
+      'image/svg+xml', 'application/msword', 'application/vnd.ms-excel', 'application/vnd.ms-powerpoint',
+      'application/vnd.ms-word.document.macroenabled.12', 'application/x-msdownload',
+    ]) {
       expect(chatFileProblem({ name: 'x', mimeType: type, size: 10 })).toMatch(/can’t be sent/);
     }
   });
@@ -121,6 +140,25 @@ describe('limits', () => {
     const listed = (text: string) => [...text.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort();
     expect(listed(bucket)).toEqual([...CHAT_FILE_TYPES].sort());
     expect(listed(check)).toEqual([...CHAT_FILE_TYPES].sort());
+  });
+
+  it('names the same extensions as the database for each kind', () => {
+    const check = migration.match(/create or replace function public\.chat_file_name_ok[\s\S]*?\$\$;/)![0];
+    const pairs = [...check.matchAll(/when '([^']+)' then array\[([^\]]+)\]/g)].map((m) => [
+      m[1],
+      [...m[2].matchAll(/'([^']+)'/g)].map((e) => e[1]),
+    ]);
+    expect(Object.fromEntries(pairs)).toEqual(FILE_EXTENSIONS);
+    expect(Object.keys(FILE_EXTENSIONS).sort()).toEqual([...CHAT_FILE_TYPES].sort());
+  });
+
+  it('stores photos only as JPEG, and no older Office files that can hold macros', () => {
+    expect(CHAT_FILE_TYPES.filter((t) => t.startsWith('image/'))).toEqual(['image/jpeg']);
+    expect(guessFileType('form.doc')).toBe('application/octet-stream');
+    expect(guessFileType('sheet.xls')).toBe('application/octet-stream');
+    expect(guessFileType('deck.ppt')).toBe('application/octet-stream');
+    expect(guessFileType('page.html')).toBe('application/octet-stream');
+    expect(guessFileType('sheet.xlsm')).toBe('application/octet-stream');
   });
 
   it('offers documents in the file picker, photos with their own button', () => {
@@ -188,12 +226,21 @@ describe('shrinking photos', () => {
     expect(ImageManipulator.manipulate).not.toHaveBeenCalled();
   });
 
-  it('sends the photo as picked if shrinking fails', async () => {
+  it('never sends a photo as picked (with its location) if it can’t be redrawn', async () => {
     (ImageManipulator.manipulate as jest.Mock).mockImplementation(() => {
       throw new Error('no native module');
     });
-    const photo = pending();
-    expect(await shrinkPhoto(photo)).toBe(photo);
+    await expect(shrinkPhoto(pending())).rejects.toThrow(
+      'IMG_0001.HEIC couldn’t be got ready to send. Try another photo.',
+    );
+  });
+
+  it('refuses pictures that aren’t photos, such as GIFs and SVGs', async () => {
+    (ImageManipulator.manipulate as jest.Mock).mockClear();
+    for (const [name, mimeType] of [['a.gif', 'image/gif'], ['logo.svg', 'image/svg+xml']]) {
+      await expect(shrinkPhoto(pending({ name, mimeType }))).rejects.toThrow(`${name} can’t be sent.`);
+    }
+    expect(ImageManipulator.manipulate).not.toHaveBeenCalled();
   });
 
   it('names a shrunk photo .jpg', () => {
@@ -243,7 +290,7 @@ describe('sending', () => {
     await expect(sendChatFiles('g', 'me', '', [pending({ mimeType: 'image/jpeg', size: 10 })])).rejects.toThrow(
       'Members under 18 can see files here but not send them',
     );
-    expect(remove).toHaveBeenCalledWith(['g/me/upload-id/IMG_0001.HEIC']);
+    expect(remove).toHaveBeenCalledWith(['g/me/upload-id/IMG_0001.HEIC.jpg']);
   });
 
   it('takes back the first file when the second fails to upload', async () => {
@@ -360,5 +407,76 @@ describe('the under-18 choice', () => {
     expect(migration).toContain("check (chat_files_under_18 in ('left_out', 'see_only', 'send'))");
     expect(migration).toContain("add column if not exists chat_files_under_18 text not null default 'left_out'");
     expect(migration).toContain('add column if not exists chat_files boolean not null default false');
+  });
+});
+
+describe('checking a file is what it says (cyber risks, Matt, 9 December 2026)', () => {
+  const bytes = (text: string) => new TextEncoder().encode(text);
+  const word = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+
+  it('knows each kind by its first bytes', () => {
+    expect(contentMatchesType(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]), 'image/jpeg')).toBe(true);
+    expect(contentMatchesType(bytes('%PDF-1.7'), 'application/pdf')).toBe(true);
+    expect(contentMatchesType(bytes('PK\u0003\u0004'), word)).toBe(true);
+    expect(contentMatchesType(bytes('Bus leaves at 7:30'), 'text/plain')).toBe(true);
+    expect(contentMatchesType(bytes('\ufeffName,Number\n'), 'text/csv')).toBe(true);
+  });
+
+  it('catches programs, web pages and pictures dressed up as something else', () => {
+    expect(contentMatchesType(bytes('MZ\u0090'), 'application/pdf')).toBe(false);
+    expect(contentMatchesType(bytes('<html><script>'), 'application/pdf')).toBe(false);
+    expect(contentMatchesType(bytes('%PDF-1.7'), word)).toBe(false);
+    expect(contentMatchesType(bytes('  <!DOCTYPE html>'), 'text/plain')).toBe(false);
+    expect(contentMatchesType(bytes('<svg xmlns='), 'text/plain')).toBe(false);
+    expect(contentMatchesType(bytes('MZ program'), 'text/plain')).toBe(false);
+    expect(contentMatchesType(new Uint8Array([0x7f, 0x45, 0x4c, 0x46]), 'text/csv')).toBe(false);
+    expect(contentMatchesType(new Uint8Array([0x41, 0x00, 0x42]), 'text/plain')).toBe(false);
+    expect(contentMatchesType(new Uint8Array([0x89, 0x50, 0x4e, 0x47]), 'image/jpeg')).toBe(false);
+    expect(contentMatchesType(bytes('%PDF-1.7'), 'text/html')).toBe(false);
+    expect(contentMatchesType(new Uint8Array(), 'application/pdf')).toBe(false);
+  });
+
+  it('names every file with its kind’s extension', () => {
+    expect(nameForType('plan.pdf', 'application/pdf')).toBe('plan.pdf');
+    expect(nameForType('Plan.PDF', 'application/pdf')).toBe('Plan.PDF');
+    expect(nameForType('plan.pdf.exe', 'application/pdf')).toBe('plan.pdf.exe.pdf');
+    expect(nameForType('drill.html', 'application/pdf')).toBe('drill.html.pdf');
+    expect(nameForType('notes', 'text/plain')).toBe('notes.txt');
+    expect(nameForType('court.jpeg', 'image/jpeg')).toBe('court.jpeg');
+  });
+
+  it('gets a document ready only when its bytes match', async () => {
+    mockHeaders['file:///plan.pdf'] = '%PDF-1.4';
+    mockHeaders['file:///fake.pdf'] = '<html>';
+    const real = await prepareChatFile(pending({ uri: 'file:///plan.pdf', name: 'plan.pdf', mimeType: 'application/pdf', size: 1000 }));
+    expect(real.problem).toBeNull();
+    expect(real.file?.name).toBe('plan.pdf');
+    const fake = await prepareChatFile(pending({ uri: 'file:///fake.pdf', name: 'fake.pdf', mimeType: 'application/pdf', size: 1000 }));
+    expect(fake).toEqual({ file: null, problem: 'fake.pdf isn’t really a PDF file, so it can’t be sent.' });
+    const old = await prepareChatFile(pending({ uri: 'file:///old.doc', name: 'old.doc', mimeType: 'application/msword', size: 1000 }));
+    expect(old.problem).toMatch(/can’t be sent/);
+  });
+
+  it('redraws a photo, then checks the new JPEG', async () => {
+    mockHeaders['file:///redrawn.jpg'] = new Uint8Array([0xff, 0xd8, 0xff, 0xe0]);
+    (ImageManipulator.manipulate as jest.Mock).mockReturnValue({
+      resize: jest.fn(),
+      renderAsync: jest.fn(async () => ({
+        saveAsync: jest.fn(async () => ({ uri: 'file:///redrawn.jpg', width: 1600, height: 1200 })),
+      })),
+    });
+    const ready = await prepareChatFile(pending());
+    expect(ready.problem).toBeNull();
+    expect(ready.file).toMatchObject({ uri: 'file:///redrawn.jpg', name: 'IMG_0001.jpg', mimeType: 'image/jpeg' });
+  });
+
+  it('refuses a photo that can’t be redrawn', async () => {
+    (ImageManipulator.manipulate as jest.Mock).mockImplementation(() => {
+      throw new Error('broken');
+    });
+    expect(await prepareChatFile(pending())).toEqual({
+      file: null,
+      problem: 'IMG_0001.HEIC couldn’t be got ready to send. Try another photo.',
+    });
   });
 });

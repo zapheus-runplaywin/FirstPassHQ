@@ -1285,7 +1285,11 @@ Reactions never send a notification or count as unread, and there are none on a 
 **Photos and files.** If your club has switched on **Files and photos**, tap the paperclip beside
 the box to write in, then **Photos**, **Camera** or **File**. Add up to four to a post: photos,
 PDFs, Word, Excel, PowerPoint or text files, each up to 10 MB (no videos). Photos are made smaller
-on your phone before they're sent, so they send quickly and don't use up the club's space. Words
+on your phone before they're sent, so they send quickly and don't use up the club's space, and
+where and when a photo was taken stays on your phone. Word, Excel and PowerPoint files must be the
+current kind (.docx, .xlsx, .pptx); save an older .doc, .xls or .ppt again in the new format
+first. A file that isn't really what its name says, such as a web page renamed as a PDF, can't be
+sent. Words
 are optional: a post with only a photo says "Sent a photo" in the Inbox and notifications. Tap the
 **x** on one to take it off before you post.
 
@@ -5455,7 +5459,10 @@ teams only; they follow Chat groups.
 **Files and photos.** On the same page, with Chat groups on, switch on **Files and photos** to let
 members add up to four photos or files to a post (it starts off): photos, PDF, Word, Excel,
 PowerPoint or text files, up to 10 MB each, never video. Photos are made smaller on the phone
-before they're sent (about 300 KB for a typical phone photo). Members tap a photo to see it full
+before they're sent (about 300 KB for a typical phone photo), and redrawn so a photo's location
+never leaves the phone. To keep files safe, Office files must be the current formats (which can't
+hold macros), and web pages, SVG pictures, programs and archives are refused; each file is checked
+to be what its name says. Members tap a photo to see it full
 screen and save it, and tap a file to save it. **Groups with under 18s** says what happens in a
 group with a member under 18 in it (parents and guardians don't count):
 
@@ -7732,7 +7739,9 @@ to-do list, only on the other admins'.
   athletes, staff and their parents. Reactions in chat groups stay inside the group,
   show children counts rather than who reacted, and are off in groups with children unless an admin
   chooses otherwise. Photos and files in chat groups reach only the people the post does, parents
-  included, and are off in groups with children unless an admin chooses otherwise. That keeps it
+  included, and are off in groups with children unless an admin chooses otherwise. A photo's
+  location never leaves the phone it was taken on, and only photos, PDFs, current Office files and
+  text are taken, each checked to be what its name says. That keeps it
   outside the under-16 social
   media ban, and the rule is written into how the app is built. Whether the Privacy Act binds a club
   depends on its turnover and whether keeping injury records makes it a health service provider.

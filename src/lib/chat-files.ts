@@ -1,6 +1,6 @@
 import * as Crypto from 'expo-crypto';
 import type { DocumentPickerAsset } from 'expo-document-picker';
-import { File, Paths } from 'expo-file-system';
+import { File, FileMode, Paths } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import type { ImagePickerAsset } from 'expo-image-picker';
 import * as Sharing from 'expo-sharing';
@@ -17,6 +17,14 @@ import { supabase } from '@/lib/supabase';
  * pixels, JPEG at 70%): a 4 MB phone photo goes up as about 300 KB, which
  * saves the club's storage, every member's data and the upload time on a slow
  * connection. Nothing over 10 MB is taken, here or by the database.
+ *
+ * Safe files only (cyber risks, Matt, 9 December 2026): every photo is
+ * redrawn as a new JPEG, which keeps only its pixels, so its location and
+ * other EXIF data never leave the phone, and a photo that can't be redrawn
+ * isn't sent. Documents are PDFs, modern Office files (which can't hold
+ * macros) and plain text, and their first bytes must match their kind before
+ * they upload. Every file is named with its kind's extension; the database
+ * checks the kind and the name again (chat_file_name_ok).
  */
 
 export const CHAT_FILES_BUCKET = 'chat-files';
@@ -34,20 +42,27 @@ export const FILE_LINK_SECONDS = 3600;
 /** The kinds of file a post can hold; the bucket and post_chat_files() take the same. */
 export const CHAT_FILE_TYPES = [
   'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/heic',
-  'image/heif',
   'application/pdf',
-  'application/msword',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  'application/vnd.ms-excel',
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  'application/vnd.ms-powerpoint',
   'application/vnd.openxmlformats-officedocument.presentationml.presentation',
   'text/plain',
   'text/csv',
 ] as const;
+
+/** The extensions a stored file of each kind may have; the first is the one it's given. */
+export const FILE_EXTENSIONS: Record<(typeof CHAT_FILE_TYPES)[number], string[]> = {
+  'image/jpeg': ['jpg', 'jpeg'],
+  'application/pdf': ['pdf'],
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['docx'],
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['xlsx'],
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': ['pptx'],
+  'text/plain': ['txt'],
+  'text/csv': ['csv'],
+};
+
+/** Photos the phone may hand over; each is redrawn as a JPEG before it's sent. */
+export const PHOTO_PICKER_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
 
 /** What the document picker offers: everything above but photos, which have their own button. */
 export const DOCUMENT_PICKER_TYPES = CHAT_FILE_TYPES.filter((t) => !t.startsWith('image/'));
@@ -158,16 +173,10 @@ export function guessFileType(name: string) {
       return 'image/heif';
     case 'pdf':
       return 'application/pdf';
-    case 'doc':
-      return 'application/msword';
     case 'docx':
       return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-    case 'xls':
-      return 'application/vnd.ms-excel';
     case 'xlsx':
       return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-    case 'ppt':
-      return 'application/vnd.ms-powerpoint';
     case 'pptx':
       return 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
     case 'csv':
@@ -231,12 +240,16 @@ export function shrunkSize(width?: number, height?: number) {
 }
 
 /**
- * Shrinks a photo on the phone, as a JPEG. Files that aren't photos come back
- * as they are. If shrinking fails, the photo goes as picked (still under
- * 10 MB, or refused).
+ * Shrinks a photo on the phone and redraws it as a new JPEG, which keeps only
+ * its pixels: its location and other EXIF data are left behind. Files that
+ * aren't photos come back as they are. A photo that can't be redrawn is
+ * refused (an error), never sent as picked.
  */
 export async function shrinkPhoto(pending: PendingFile): Promise<PendingFile> {
   if (!isPhoto(pending.mimeType)) return pending;
+  if (!PHOTO_PICKER_TYPES.includes(pending.mimeType)) {
+    throw new Error(`${pending.name} can’t be sent. Send a photo, PDF, Word, Excel, PowerPoint or text file.`);
+  }
   try {
     const context = ImageManipulator.manipulate(pending.uri);
     const size = shrunkSize(pending.width, pending.height);
@@ -255,7 +268,7 @@ export async function shrinkPhoto(pending: PendingFile): Promise<PendingFile> {
       file: undefined,
     };
   } catch {
-    return pending;
+    throw new Error(`${pending.name} couldn’t be got ready to send. Try another photo.`);
   }
 }
 
@@ -284,6 +297,97 @@ export function safeFileName(name: string) {
 }
 
 /**
+ * A safe name ending in its kind's extension: "plan.pdf.exe" sent as a PDF is
+ * stored as "plan.pdf.exe.pdf", so it only ever opens as a PDF. The database
+ * refuses a name that doesn't match (chat_file_name_ok).
+ */
+export function nameForType(name: string, type: string) {
+  const extensions = FILE_EXTENSIONS[type as keyof typeof FILE_EXTENSIONS];
+  const safe = safeFileName(name);
+  if (!extensions) return safe;
+  const current = safe.match(/\.([A-Za-z0-9]+)$/)?.[1]?.toLowerCase();
+  if (current && extensions.includes(current)) return safe;
+  return `${safe.slice(0, 95)}.${extensions[0]}`;
+}
+
+const startsWith = (bytes: Uint8Array, signature: number[]) =>
+  bytes.length >= signature.length && signature.every((b, i) => bytes[i] === b);
+
+/**
+ * Whether a file's first bytes are what its kind says: a JPEG starts FF D8 FF,
+ * a PDF "%PDF-", a .docx/.xlsx/.pptx is a zip ("PK"); text has no zero bytes
+ * and isn't a web page, SVG or other markup. Catches a program or web page
+ * renamed as a PDF before it leaves the phone.
+ */
+export function contentMatchesType(bytes: Uint8Array, type: string) {
+  switch (type) {
+    case 'image/jpeg':
+      return startsWith(bytes, [0xff, 0xd8, 0xff]);
+    case 'application/pdf':
+      return startsWith(bytes, [0x25, 0x50, 0x44, 0x46, 0x2d]);
+    case 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
+    case 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':
+    case 'application/vnd.openxmlformats-officedocument.presentationml.presentation':
+      return startsWith(bytes, [0x50, 0x4b, 0x03, 0x04]);
+    case 'text/plain':
+    case 'text/csv': {
+      if (bytes.includes(0)) return false;
+      let start = startsWith(bytes, [0xef, 0xbb, 0xbf]) ? 3 : 0;
+      while (start < bytes.length && [0x20, 0x09, 0x0a, 0x0d].includes(bytes[start])) start += 1;
+      // "<": HTML, SVG and XML; "MZ" and "\x7fELF": programs.
+      return bytes[start] !== 0x3c && !startsWith(bytes.subarray(start), [0x4d, 0x5a]) && !startsWith(bytes, [0x7f, 0x45, 0x4c, 0x46]);
+    }
+    default:
+      return false;
+  }
+}
+
+/** The first bytes of a chosen file, to check its kind. */
+export async function readFirstBytes(pending: PendingFile, count = 512): Promise<Uint8Array> {
+  if (Platform.OS === 'web') {
+    const blob = pending.file ?? (await (await fetch(pending.uri)).blob());
+    return new Uint8Array(await blob.slice(0, count).arrayBuffer());
+  }
+  const handle = new File(pending.uri).open(FileMode.ReadOnly);
+  try {
+    return await handle.readBytes(count);
+  } finally {
+    handle.close();
+  }
+}
+
+/**
+ * Gets a chosen file ready to send: a photo is shrunk and redrawn (its
+ * location left behind); then its kind, size and first bytes are checked.
+ * Returns the file to send, or why it can't be sent.
+ */
+export async function prepareChatFile(
+  pending: PendingFile,
+): Promise<{ file: PendingFile; problem: null } | { file: null; problem: string }> {
+  let file: PendingFile;
+  try {
+    file = await shrinkPhoto(pending);
+  } catch (e) {
+    return { file: null, problem: (e as Error).message };
+  }
+  const problem = chatFileProblem(file);
+  if (problem) return { file: null, problem };
+  let bytes: Uint8Array;
+  try {
+    bytes = await readFirstBytes(file);
+  } catch {
+    return { file: null, problem: `${file.name} couldn’t be read. Try choosing it again.` };
+  }
+  if (!contentMatchesType(bytes, file.mimeType)) {
+    return {
+      file: null,
+      problem: `${file.name} isn’t really a ${fileKindLabel(file.mimeType)} file, so it can’t be sent.`,
+    };
+  }
+  return { file: { ...file, name: nameForType(file.name, file.mimeType) }, problem: null };
+}
+
+/**
  * Sends a post with files: each file uploads into the group's folder (under
  * the sender's own part of it), then one call makes the post. If anything
  * fails, what uploaded is taken back so nothing is left in storage. Photos
@@ -306,7 +410,7 @@ export async function sendChatFiles(
   const bucket = supabase.storage.from(CHAT_FILES_BUCKET);
   try {
     for (const pending of files) {
-      const path = `${groupId}/${myId}/${Crypto.randomUUID()}/${safeFileName(pending.name)}`;
+      const path = `${groupId}/${myId}/${Crypto.randomUUID()}/${nameForType(pending.name, pending.mimeType)}`;
       const { error } = await bucket.upload(path, await bodyOf(pending), {
         contentType: pending.mimeType,
         upsert: false,
