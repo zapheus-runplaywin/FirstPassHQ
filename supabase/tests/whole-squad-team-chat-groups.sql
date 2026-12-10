@@ -322,3 +322,6 @@ update public.teams set archived = false where id = pg_temp.id('a2');
 select pg_temp.ok('no message or copy went: only new posts were added',
   (select count(*) from public.messages) = (select messages from counts_before) + 4
   and (select count(*) from public.message_recipients) >= (select copies from counts_before), true);
+
+-- The faster my_chat_groups and my_chat_group give the same answers here.
+\ir setup/same-chat-groups.sql

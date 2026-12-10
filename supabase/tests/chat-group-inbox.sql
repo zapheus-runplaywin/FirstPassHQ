@@ -283,3 +283,6 @@ select pg_temp.ok('no receipt was made', (select read_at is null from public.mes
 select pg_temp.ok('nobody else''s copies change', (select bool_and(unread) from public.message_recipients where message_id = pg_temp.s('group b') and profile_id = pg_temp.id('42')), true);
 select pg_temp.as_member('');
 select pg_temp.ok('signed out, Mark all read changes nothing', public.mark_inbox_read() = 0, true);
+
+-- The faster my_chat_groups and my_chat_group give the same answers here.
+\ir setup/same-chat-groups.sql

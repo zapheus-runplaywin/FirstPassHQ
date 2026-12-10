@@ -548,3 +548,6 @@ select pg_temp.eq('off, nobody posts', pg_temp.post('off', 'staff', 'Hi'), 'refu
 select pg_temp.ok('off, the posts are all still there', (select count(*) from public.messages where audience = 'chat') = (select count(*) from posts), true);
 select pg_temp.as_member('41');
 select pg_temp.ok('a parent''s copy stays in their inbox', public.is_message_recipient(pg_temp.p('captains 1')), true);
+
+-- The faster my_chat_groups and my_chat_group give the same answers here.
+\ir setup/same-chat-groups.sql

@@ -1,7 +1,14 @@
 import * as DocumentPicker from "expo-document-picker";
 import * as ImagePicker from "expo-image-picker";
 import { router, Stack, useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  type Ref,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -90,11 +97,8 @@ import {
   type ReactionStatus,
   withMyReaction,
 } from "@/lib/chat-reactions";
-import {
-  DEFAULT_LOOK,
-  groupLooks,
-  type GroupLook,
-} from "@/lib/chat-group-icons";
+import { DEFAULT_LOOK, type GroupLook } from "@/lib/chat-group-icons";
+import { loadOneGroup, unlessSame } from "@/lib/chat-group-load";
 import { LookChooser } from "@/components/messages/look-chooser";
 import { hasRole } from "@/lib/roles";
 import { useChatReactionsOn } from "@/lib/club";
@@ -149,7 +153,10 @@ export default function ChatGroupScreen() {
   const [olderLeft, setOlderLeft] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [members, setMembers] = useState<ChatGroupMember[]>([]);
-  const [body, setBody] = useState("");
+  // The box to write in keeps its own words, so typing redraws only the box.
+  const writeBox = useRef<WriteBoxHandle>(null);
+  // Trying again after a load failed.
+  const [retrying, setRetrying] = useState(false);
   const [posting, setPosting] = useState(false);
   const [hiding, setHiding] = useState(false);
   // Whether the member muted this group's notifications, once known.
@@ -198,103 +205,143 @@ export default function ChatGroupScreen() {
   const { profile: me } = useAuth();
 
   // The files on the posts on screen, when files show in this group.
+  // Whether files show is asked when the group opens, not at every refresh.
+  const fileStatusRef = useRef<ChatFileStatus | null>(null);
   const loadFiles = useCallback(
-    async (ids: string[]) => {
-      const { data: status } = await supabase.rpc("chat_group_file_status", {
-        p_group_id: id,
-      });
-      const known = (status as ChatFileStatus | null) ?? "off";
-      setFileStatus(known);
+    async (ids: string[], askStatus = true) => {
+      let known = fileStatusRef.current;
+      if (askStatus || known === null) {
+        const { data: status } = await supabase.rpc("chat_group_file_status", {
+          p_group_id: id,
+        });
+        known = (status as ChatFileStatus | null) ?? "off";
+        fileStatusRef.current = known;
+        setFileStatus(known);
+      }
       if (known === "off" || known === "under_18") {
-        setFiles(new Map());
+        setFiles((shown) => unlessSame(shown, new Map()));
         return;
       }
-      setFiles(await loadChatFiles(ids));
+      const found = await loadChatFiles(ids);
+      setFiles((shown) => unlessSame(shown, found));
     },
     [id],
   );
 
   // The counts under the posts on screen, when reactions show in this group.
+  // Whether reactions work here, and the club's own, are asked when the
+  // group opens, not at every refresh.
+  const reactionAsked = useRef<{
+    status: ReactionStatus;
+    club: ClubReaction;
+  } | null>(null);
   const loadReactions = useCallback(
-    async (ids: string[]) => {
+    async (ids: string[], askStatus = true) => {
       if (!reactionsOn) {
+        reactionAsked.current = null;
         setReactionStatus(null);
-        setReactions(new Map());
+        setReactions((shown) => unlessSame(shown, new Map()));
         return;
       }
-      const [{ data: status }, { data: club }] = await Promise.all([
-        supabase.rpc("chat_group_reaction_status", { p_group_id: id }),
-        supabase.rpc("chat_club_reaction"),
-      ]);
-      const known = (status as ReactionStatus | null) ?? "off";
-      const clubEmoji = (club as ClubReaction | undefined) ?? null;
-      setReactionStatus(known);
-      setClubReaction(clubEmoji);
+      if (askStatus || reactionAsked.current === null) {
+        const [{ data: status }, { data: club }] = await Promise.all([
+          supabase.rpc("chat_group_reaction_status", { p_group_id: id }),
+          supabase.rpc("chat_club_reaction"),
+        ]);
+        reactionAsked.current = {
+          status: (status as ReactionStatus | null) ?? "off",
+          club: (club as ClubReaction | undefined) ?? null,
+        };
+        setReactionStatus(reactionAsked.current.status);
+        setClubReaction(reactionAsked.current.club);
+      }
+      const { status: known, club: clubEmoji } = reactionAsked.current;
       if (known !== "on" && known !== "read_only") {
-        setReactions(new Map());
+        setReactions((shown) => unlessSame(shown, new Map()));
         return;
       }
       const { data } = await supabase.rpc("chat_group_reactions", {
         p_group_id: id,
         p_message_ids: ids,
       });
-      setReactions(
-        reactionsByPost((data as ReactionCountRow[] | null) ?? [], clubEmoji),
+      const found = reactionsByPost(
+        (data as ReactionCountRow[] | null) ?? [],
+        clubEmoji,
       );
+      setReactions((shown) => unlessSame(shown, found));
     },
     [id, reactionsOn],
   );
 
   // The group, its members and its latest posts, joined with any older posts
-  // already loaded.
-  const load = useCallback(async () => {
-    const [groupsResult, postsResult, membersResult, looksResult] =
+  // already loaded. Opening the group (full) also asks who is in it and
+  // whether reactions and files work here; the refresh every 15 seconds asks
+  // only for the group and its posts, and changes nothing on screen unless
+  // something new came.
+  const load = useCallback(
+    async (full: boolean = true) => {
+      const [one, postsResult, membersResult] = await Promise.all([
+        loadOneGroup(id),
+        supabase.rpc("chat_group_posts", { p_group_id: id }),
+        // Empty for members under 18, who don't see who else is in a group.
+        full
+          ? supabase.rpc("chat_group_members", { p_group_id: id })
+          : Promise.resolve(null),
+      ]);
+      // A call that failed says nothing about the group: keep what is showing
+      // and let the next refresh try again. Only an answer without the group in
+      // it means the member can no longer see it. (A refresh that failed once
+      // used to blank an open group as "This group isn't available".)
+      if (one.failed || postsResult.error) {
+        setLoadFailed(true);
+        return;
+      }
+      setLoadFailed(false);
+      const found = one.group;
+      const latest = (postsResult.data as ChatPost[] | null) ?? [];
+      setGroup((shown) => unlessSame(shown, found));
+      setLook((shown) => unlessSame(shown, one.look));
+      let arrived = false;
+      for (const p of latest) {
+        if (!postIds.current.has(p.id)) arrived = true;
+        postIds.current.add(p.id);
+      }
+      setPosts((shown) => unlessSame(shown, mergePosts(shown, latest)));
       await Promise.all([
-      supabase.rpc("my_chat_groups"),
-      supabase.rpc("chat_group_posts", { p_group_id: id }),
-      // Empty for members under 18, who don't see who else is in a group.
-      supabase.rpc("chat_group_members", { p_group_id: id }),
-      supabase.rpc("my_chat_group_icons"),
-    ]);
-    const found = ((groupsResult.data as ChatGroup[] | null) ?? []).find(
-      (g) => g.id === id,
-    );
-    // A call that failed says nothing about the group: keep what is showing
-    // and let the next refresh try again. Only an answer without the group in
-    // it means the member can no longer see it. (A refresh that failed once
-    // used to blank an open group as "This group isn't available".)
-    if (groupsResult.error || postsResult.error) {
-      setLoadFailed(true);
-      return;
-    }
-    setLoadFailed(false);
-    const latest = (postsResult.data as ChatPost[] | null) ?? [];
-    setGroup(found ?? null);
-    // Missing on a club not yet updated: the group keeps the default icon.
-    if (!looksResult.error)
-      setLook(groupLooks(looksResult.data).get(id) ?? DEFAULT_LOOK);
-    setPosts((shown) => mergePosts(shown, latest));
-    for (const p of latest) postIds.current.add(p.id);
-    await Promise.all([
-      loadReactions([...postIds.current]),
-      loadFiles([...postIds.current]),
-    ]);
-    if (firstLoad.current) {
-      firstLoad.current = false;
-      setOlderLeft(latest.length >= POSTS_PAGE);
-      // The newest posts are the unread ones; the oldest of them starts the New line.
-      const unread = found?.unread_count ?? 0;
-      const newest = mergePosts([], latest);
-      if (unread > 0 && unread < newest.length)
-        setNewFrom(newest[unread - 1].id);
-    }
-    setMembers((membersResult.data as ChatGroupMember[] | null) ?? []);
-    if (found) {
-      await supabase.rpc("mark_chat_group_read", { p_group_id: id });
-      // Beside the Inbox, the group's unread count there clears too.
-      if (found.unread_count > 0) listChanged();
-    }
-  }, [id, loadReactions, loadFiles, listChanged]);
+        loadReactions([...postIds.current], full),
+        loadFiles([...postIds.current], full),
+      ]);
+      if (firstLoad.current) {
+        firstLoad.current = false;
+        setOlderLeft(latest.length >= POSTS_PAGE);
+        // The newest posts are the unread ones; the oldest of them starts the New line.
+        const unread = found?.unread_count ?? 0;
+        const newest = mergePosts([], latest);
+        if (unread > 0 && unread < newest.length)
+          setNewFrom(newest[unread - 1].id);
+      }
+      if (membersResult)
+        setMembers((shown) =>
+          unlessSame(
+            shown,
+            (membersResult.data as ChatGroupMember[] | null) ?? [],
+          ),
+        );
+      // Marked read as it opens, and again only when something new came.
+      if (found && (full || arrived || found.unread_count > 0)) {
+        await supabase.rpc("mark_chat_group_read", { p_group_id: id });
+        // Beside the Inbox, the group's unread count there clears too.
+        if (found.unread_count > 0) listChanged();
+      }
+    },
+    [id, loadReactions, loadFiles, listChanged],
+  );
+
+  async function retry() {
+    setRetrying(true);
+    await load();
+    setRetrying(false);
+  }
 
   // Muting is the member's own choice and changes only here or in the Inbox,
   // so it is read once rather than with every refresh.
@@ -311,7 +358,7 @@ export default function ChatGroupScreen() {
   useFocusEffect(
     useCallback(() => {
       load();
-      const timer = setInterval(load, REFRESH_MS);
+      const timer = setInterval(() => load(false), REFRESH_MS);
       return () => clearInterval(timer);
     }, [load]),
   );
@@ -353,6 +400,7 @@ export default function ChatGroupScreen() {
   }, []);
 
   async function post() {
+    const body = writeBox.current?.text() ?? "";
     if (!body.trim() && pending.length === 0) {
       setError("Write a message first.");
       return;
@@ -376,7 +424,7 @@ export default function ChatGroupScreen() {
       // The words show at once, greyed, and the box empties for the next ones.
       const words = body;
       setSending(words.trim());
-      setBody("");
+      writeBox.current?.set("");
       listRef.current?.scrollToOffset({ offset: 0, animated: true });
       const { error: postError } = await supabase.rpc("post_to_chat_group", {
         p_group_id: id,
@@ -385,12 +433,12 @@ export default function ChatGroupScreen() {
       if (postError) {
         setPosting(false);
         setSending(null);
-        setBody(words);
+        writeBox.current?.set(words);
         setError(postError.message);
         return;
       }
     }
-    setBody("");
+    writeBox.current?.set("");
     await load();
     setSending(null);
     setPosting(false);
@@ -543,7 +591,11 @@ export default function ChatGroupScreen() {
         <ThemedText type="small" themeColor="textSecondary">
           This group didn’t load. Check your connection.
         </ThemedText>
-        <Button title="Try again" onPress={load} />
+        <Button
+          title={retrying ? "Trying again…" : "Try again"}
+          onPress={retry}
+          disabled={retrying}
+        />
       </Screen>
     );
   }
@@ -574,7 +626,6 @@ export default function ChatGroupScreen() {
   const reactionNote = reactionStatusNote(reactionStatus);
   const canAttach = canPost && fileStatus === "send";
   const fileNote = canPost ? fileStatusNote(fileStatus) : null;
-  const somethingToSend = body.trim().length > 0 || pending.length > 0;
 
   function renderPost({ item: p, index }: { item: ChatPost; index: number }) {
     // A post a coach hid: only its author, the group's coaches and the
@@ -1110,12 +1161,27 @@ export default function ChatGroupScreen() {
                 }
               />
               {attaching ? (
-                <View style={styles.attachMenu} accessibilityLabel="Add to post">
-                  <AttachChoice icon="image" title="Photos" onPress={pickPhotos} />
+                <View
+                  style={styles.attachMenu}
+                  accessibilityLabel="Add to post"
+                >
+                  <AttachChoice
+                    icon="image"
+                    title="Photos"
+                    onPress={pickPhotos}
+                  />
                   {Platform.OS === "web" ? null : (
-                    <AttachChoice icon="camera" title="Camera" onPress={takePhoto} />
+                    <AttachChoice
+                      icon="camera"
+                      title="Camera"
+                      onPress={takePhoto}
+                    />
                   )}
-                  <AttachChoice icon="file-text" title="File" onPress={pickFiles} />
+                  <AttachChoice
+                    icon="file-text"
+                    title="File"
+                    onPress={pickFiles}
+                  />
                 </View>
               ) : null}
               {preparing || progress ? (
@@ -1123,74 +1189,43 @@ export default function ChatGroupScreen() {
                   {progress ?? "Making photos smaller…"}
                 </ThemedText>
               ) : null}
-              {body.length > MAX_LENGTH - 200 ? (
-                <ThemedText type="small" themeColor="textSecondary">
-                  {MAX_LENGTH - body.length} characters left
-                </ThemedText>
-              ) : null}
-              {/* One row: the plus, the words, the arrow. It grows only as
-                  the words do (Matt, 10 December 2026). */}
-              <View style={styles.boxRow} testID="write-row">
-                {canAttach ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Add a photo or file"
-                    accessibilityState={{ expanded: attaching }}
-                    disabled={
-                      posting || preparing || filesLeft(pending.length) === 0
-                    }
-                    onPress={() => setAttaching((open) => !open)}
-                    style={({ pressed }) => [
-                      styles.roundButton,
-                      {
-                        borderWidth: 1,
-                        borderColor: theme.backgroundSelected,
-                        opacity:
-                          pressed || filesLeft(pending.length) === 0 ? 0.5 : 1,
-                      },
-                    ]}
-                  >
-                    <Icon name={attaching ? "x" : "plus"} size={20} color={theme.text} />
-                  </Pressable>
-                ) : null}
-                <TextInput
-                  accessibilityLabel="Post to the group"
-                  value={body}
-                  onChangeText={setBody}
-                  placeholder={pending.length ? "Add a message (optional)" : "Write a message"}
-                  placeholderTextColor={theme.textSecondary}
-                  multiline
-                  rows={1}
-                  maxLength={MAX_LENGTH}
-                  style={[styles.input, { color: theme.text }]}
-                />
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Post"
-                  disabled={posting || preparing}
-                  onPress={post}
-                  style={({ pressed }) => [
-                    styles.roundButton,
-                    {
-                      // The arrow lights up once there is something to send.
-                      backgroundColor: somethingToSend
-                        ? theme.accent
-                        : theme.backgroundSelected,
-                      opacity: posting || pressed ? 0.7 : 1,
-                    },
-                  ]}
-                >
-                  {posting ? (
-                    <ActivityIndicator color={theme.onAccent} />
-                  ) : (
-                    <Icon
-                      name="arrow-up"
-                      size={20}
-                      color={somethingToSend ? theme.onAccent : theme.textSecondary}
-                    />
-                  )}
-                </Pressable>
-              </View>
+              <WriteBox
+                ref={writeBox}
+                pendingCount={pending.length}
+                posting={posting}
+                preparing={preparing}
+                onPost={post}
+                leading={
+                  canAttach ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Add a photo or file"
+                      accessibilityState={{ expanded: attaching }}
+                      disabled={
+                        posting || preparing || filesLeft(pending.length) === 0
+                      }
+                      onPress={() => setAttaching((open) => !open)}
+                      style={({ pressed }) => [
+                        styles.roundButton,
+                        {
+                          borderWidth: 1,
+                          borderColor: theme.backgroundSelected,
+                          opacity:
+                            pressed || filesLeft(pending.length) === 0
+                              ? 0.5
+                              : 1,
+                        },
+                      ]}
+                    >
+                      <Icon
+                        name={attaching ? "x" : "plus"}
+                        size={20}
+                        color={theme.text}
+                      />
+                    </Pressable>
+                  ) : null
+                }
+              />
             </View>
           ) : null}
           {footNote ? (
@@ -1213,6 +1248,101 @@ export default function ChatGroupScreen() {
   );
 }
 
+/** What the box to write in lets the screen do: read its words, or set them. */
+type WriteBoxHandle = { text: () => string; set: (words: string) => void };
+
+/**
+ * The words being written and the arrow that sends them, in one row after
+ * the plus (Matt, 10 December 2026: one row that grows only as the words
+ * do). It keeps its own words, so typing redraws only this row and not every
+ * post above it.
+ */
+function WriteBox({
+  ref,
+  leading,
+  pendingCount,
+  posting,
+  preparing,
+  onPost,
+}: {
+  ref: Ref<WriteBoxHandle>;
+  leading: React.ReactNode;
+  pendingCount: number;
+  posting: boolean;
+  preparing: boolean;
+  onPost: () => void;
+}) {
+  const theme = useTheme();
+  const [body, setBody] = useState("");
+  const words = useRef("");
+  useImperativeHandle(
+    ref,
+    () => ({
+      text: () => words.current,
+      set: (next: string) => {
+        words.current = next;
+        setBody(next);
+      },
+    }),
+    [],
+  );
+  const somethingToSend = body.trim().length > 0 || pendingCount > 0;
+  return (
+    <>
+      {body.length > MAX_LENGTH - 200 ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          {MAX_LENGTH - body.length} characters left
+        </ThemedText>
+      ) : null}
+      <View style={styles.boxRow} testID="write-row">
+        {leading}
+        <TextInput
+          accessibilityLabel="Post to the group"
+          value={body}
+          onChangeText={(next) => {
+            words.current = next;
+            setBody(next);
+          }}
+          placeholder={
+            pendingCount ? "Add a message (optional)" : "Write a message"
+          }
+          placeholderTextColor={theme.textSecondary}
+          multiline
+          rows={1}
+          maxLength={MAX_LENGTH}
+          style={[styles.input, { color: theme.text }]}
+        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Post"
+          disabled={posting || preparing}
+          onPress={onPost}
+          style={({ pressed }) => [
+            styles.roundButton,
+            {
+              // The arrow lights up once there is something to send.
+              backgroundColor: somethingToSend
+                ? theme.accent
+                : theme.backgroundSelected,
+              opacity: posting || pressed ? 0.7 : 1,
+            },
+          ]}
+        >
+          {posting ? (
+            <ActivityIndicator color={theme.onAccent} />
+          ) : (
+            <Icon
+              name="arrow-up"
+              size={20}
+              color={somethingToSend ? theme.onAccent : theme.textSecondary}
+            />
+          )}
+        </Pressable>
+      </View>
+    </>
+  );
+}
+
 /** One of the plus button's choices: a small pill inside the box to write in. */
 function AttachChoice({
   icon,
@@ -1232,7 +1362,9 @@ function AttachChoice({
         styles.attachChoice,
         {
           borderColor: theme.backgroundSelected,
-          backgroundColor: pressed ? theme.backgroundSelected : theme.background,
+          backgroundColor: pressed
+            ? theme.backgroundSelected
+            : theme.background,
         },
       ]}
     >
@@ -1249,8 +1381,7 @@ const RUN_MINUTES = 10;
 
 function sameRun(before: string, after: string) {
   return (
-    new Date(after).getTime() - new Date(before).getTime() <
-    RUN_MINUTES * 60000
+    new Date(after).getTime() - new Date(before).getTime() < RUN_MINUTES * 60000
   );
 }
 

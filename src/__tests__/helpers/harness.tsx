@@ -592,14 +592,27 @@ export function signInAs(
       return handled !== undefined ? handled : (backend.tables[table] ?? []);
     }),
   );
+  const answer = (name: string, args: Record<string, unknown>, q: never) => {
+    if (rpcHandlers[name]) return rpcHandlers[name](args, q);
+    return name in backend.rpcs ? backend.rpcs[name] : null;
+  };
+  // One open chat group, as the database gives it (20261211200000): the
+  // test's own answer when it has one, or else the group's row from the
+  // test's my_chat_groups with its look from my_chat_group_icons.
+  const oneChatGroup = (args: Record<string, unknown>, q: never) => {
+    if (rpcHandlers.my_chat_group || 'my_chat_group' in backend.rpcs) return answer('my_chat_group', args, q);
+    const groups = (answer('my_chat_groups', {}, q) as { id: string }[] | null) ?? [];
+    const looks = (answer('my_chat_group_icons', {}, q) as { group_id: string; icon: string | null; colour: string | null }[] | null) ?? [];
+    const found = groups.find((g) => g.id === args.p_group_id);
+    if (!found) return [];
+    const look = looks.find((l) => l.group_id === found.id);
+    return [{ ...found, icon: look?.icon ?? null, colour: look?.colour ?? null }];
+  };
   client.rpc.mockImplementation((name: string, args: Record<string, unknown> = {}) =>
     query(
       name,
-      (q) => {
-        if (rpcHandlers[name]) return rpcHandlers[name](args, q);
-        return name in backend.rpcs ? backend.rpcs[name] : null;
-      },
-      rpcErrors[name] ?? null,
+      (q) => (name === 'my_chat_group' ? oneChatGroup(args, q as never) : answer(name, args, q as never)),
+      rpcErrors[name] ?? (name === 'my_chat_group' ? (rpcErrors.my_chat_groups ?? null) : null),
     ),
   );
   client.storage.from.mockImplementation(() => ({
