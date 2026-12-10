@@ -88,7 +88,7 @@ How to read it: each box is a table, showing only its key and link columns (ever
 | `chat_files` | Photos and files on chat group posts, where they are stored, and when the keep period removed them. | Functions only |
 | `chat_group_hidden` | Groups a member has hidden. | Functions only |
 | `chat_group_muted` | Groups a member has muted. | Functions only |
-| `chat_group_pinned` | Groups a member has pinned (up to 3). | Functions only |
+| `chat_group_pinned` | Groups a member has pinned (up to 5). | Functions only |
 | `chat_groups` | A chat group: an automatic squad or team group (staff, captains, physios, or the whole squad or team when an admin turns it on), or one an admin set up from roles, teams, posts and people. | Functions only |
 | `chat_reactions` | One reaction per member per post. | Functions only |
 | `message_recipients` | Who got each message, taken when it was sent: read time, their answer, Inbox state, and the children a parent got it for. | Read rule, and functions |
@@ -188,7 +188,7 @@ Each column here points at a person. When that person's account is deleted, the 
 
 </details>
 
-<details><summary><code>chat_groups</code>: 21 columns</summary>
+<details><summary><code>chat_groups</code>: 23 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -213,6 +213,8 @@ Each column here points at a person. When that person's account is deleted, the 
 | `deleted_at` | timestamptz |  |  |
 | `deleted_by` | uuid |  | `profiles` |
 | `deleted_by_name` | text |  |  |
+| `icon` | text |  |  |
+| `colour` | text |  |  |
 
 </details>
 

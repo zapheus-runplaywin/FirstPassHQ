@@ -73,6 +73,11 @@ import {
   sentMovedToInbox,
 } from "@/lib/inbox";
 import { supabase } from "@/lib/supabase";
+import {
+  groupCircle,
+  groupLooks,
+  type GroupLook,
+} from "@/lib/chat-group-icons";
 import { hasRole } from "@/lib/roles";
 import type { InboxMessage, SentMessage } from "@/lib/types";
 
@@ -111,6 +116,8 @@ export default function MessagesScreen() {
   const [muted, setMuted] = useState<ReadonlySet<string>>(new Set());
   // Pinned groups' ids, first pinned first.
   const [pinned, setPinned] = useState<string[]>([]);
+  // The icon and colour an admin gave a group, by group.
+  const [looks, setLooks] = useState<ReadonlyMap<string, GroupLook>>(new Map());
   // Why a pin or a mute didn't save, shown over the list.
   const [notice, setNotice] = useState<string | null>(null);
   const [inbox, setInbox] = useState<InboxMessage[] | null>(null);
@@ -151,6 +158,7 @@ export default function MessagesScreen() {
       groupsResult,
       mutedResult,
       pinnedResult,
+      looksResult,
     ] = await Promise.all([
       copies()
         .is("archived_at", null)
@@ -172,6 +180,9 @@ export default function MessagesScreen() {
         : Promise.resolve({ data: [] }),
       groupsOn
         ? supabase.rpc("my_pinned_chat_groups")
+        : Promise.resolve({ data: [] }),
+      groupsOn
+        ? supabase.rpc("my_chat_group_icons")
         : Promise.resolve({ data: [] }),
     ]);
     const rows = (data: unknown) => (data as InboxMessage[] | null) ?? [];
@@ -195,6 +206,8 @@ export default function MessagesScreen() {
       ((data as { group_id: string }[] | null) ?? []).map((m) => m.group_id);
     setMuted(new Set(ids(mutedResult.data)));
     setPinned(ids(pinnedResult.data));
+    // Missing on a club not yet updated: every group keeps the default icon.
+    setLooks(groupLooks(looksResult.data));
   }, [userId, canSend, groupsOn, inboxLimit, archivedLimit]);
 
   useFocusEffect(
@@ -555,6 +568,7 @@ export default function MessagesScreen() {
           hasOlder={older.inbox}
           onOlder={() => setInboxLimit((limit) => limit + MESSAGES_PAGE)}
           chosenId={chosenId}
+          looks={looks}
           onOpen={open}
         />
       ) : (
@@ -566,6 +580,7 @@ export default function MessagesScreen() {
           hasOlder={older.archived}
           onOlder={() => setArchivedLimit((limit) => limit + MESSAGES_PAGE)}
           chosenId={chosenId}
+          looks={looks}
           onOpen={open}
         />
       )}
@@ -639,6 +654,9 @@ function chosenFor(row: InboxRow): Chosen {
  */
 type Opening = { chosenId: string | null; onOpen: (row: InboxRow) => void };
 
+/** The icon and colour an admin gave each chat group, by group. */
+type Looks = { looks: ReadonlyMap<string, GroupLook> };
+
 /** The search box over a list, and what is typed in it. */
 type Searching = { query: string; onQuery: (text: string) => void };
 
@@ -703,6 +721,7 @@ function Inbox({
   hasOlder,
   onOlder,
   chosenId,
+  looks,
   onOpen,
 }: {
   rows: InboxRow[] | null;
@@ -710,6 +729,7 @@ function Inbox({
   onArchive: (row: InboxRow) => void;
   onMore: (row: InboxRow) => void;
 } & Opening &
+  Looks &
   Searching &
   Paging) {
   const theme = useTheme();
@@ -825,6 +845,9 @@ function Inbox({
               <InboxRowView
                 key={row.key}
                 row={row}
+                look={
+                  row.type === "group" ? looks.get(row.group.id) : undefined
+                }
                 last={i === section.items.length - 1}
                 actions={
                   // What the member sent can be archived; read and unread don't apply to it.
@@ -896,11 +919,13 @@ function Archived({
   hasOlder,
   onOlder,
   chosenId,
+  looks,
   onOpen,
 }: {
   rows: InboxRow[] | null;
   onMoveToInbox: (row: InboxRow) => void;
 } & Opening &
+  Looks &
   Searching &
   Paging) {
   if (rows === null) return null;
@@ -927,6 +952,7 @@ function Archived({
             <InboxRowView
               key={row.key}
               row={row}
+              look={row.type === "group" ? looks.get(row.group.id) : undefined}
               last={i === shown.length - 1}
               actions={[
                 {
@@ -1001,12 +1027,15 @@ function BoxButton({
 /** One row of the Inbox or Archived: a message or a group, that swipes to show its buttons. */
 function InboxRowView({
   row,
+  look,
   actions,
   last,
   chosenId,
   onOpen,
 }: {
   row: InboxRow;
+  /** A group's icon and colour, when an admin gave it one. */
+  look?: GroupLook;
   actions: SwipeRowAction[];
   /** The last row under its heading, which has no line under it. */
   last: boolean;
@@ -1026,6 +1055,7 @@ function InboxRowView({
           return row.type === "group" ? (
             <GroupRow
               group={row.group}
+              look={look}
               muted={row.muted}
               pinned={row.pinned}
               actions={rowActions}
@@ -1348,6 +1378,7 @@ function SentRow({
 /** A chat group's row: its name, its latest post, its unread count, and whether it's muted. */
 function GroupRow({
   group,
+  look,
   muted,
   pinned,
   actions,
@@ -1356,6 +1387,8 @@ function GroupRow({
   onPress,
 }: {
   group: ChatGroup;
+  /** The icon and colour an admin gave the group. */
+  look?: GroupLook;
   muted: boolean;
   pinned: boolean;
   actions: { label: string; onPress: () => void }[];
@@ -1366,6 +1399,7 @@ function GroupRow({
 }) {
   const theme = useTheme();
   const isNew = group.unread_count > 0;
+  const circle = groupCircle(look);
   return (
     <FlatRow
       onPress={onPress}
@@ -1376,7 +1410,13 @@ function GroupRow({
       hint="Chat group"
     >
       <View style={styles.rowLine}>
-        <Monogram icon="users" size={CIRCLE} onPage />
+        <Monogram
+          icon={circle.icon}
+          colour={circle.hex}
+          solid={circle.solid}
+          size={CIRCLE}
+          onPage
+        />
         <View style={styles.rowText}>
           <View style={styles.row}>
             <ThemedText

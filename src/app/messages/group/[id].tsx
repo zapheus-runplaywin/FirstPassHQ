@@ -34,7 +34,7 @@ import { Screen } from "@/components/screen";
 import { SwipeAction } from "@/components/swipe-action";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
-import { ErrorText } from "@/components/ui";
+import { Button, ErrorText } from "@/components/ui";
 import { BrandFonts, MaxContentWidth, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { isMinor } from "@/lib/age";
@@ -90,6 +90,13 @@ import {
   type ReactionStatus,
   withMyReaction,
 } from "@/lib/chat-reactions";
+import {
+  DEFAULT_LOOK,
+  groupLooks,
+  type GroupLook,
+} from "@/lib/chat-group-icons";
+import { LookChooser } from "@/components/messages/look-chooser";
+import { hasRole } from "@/lib/roles";
 import { useChatReactionsOn } from "@/lib/club";
 import { formatPastDay, formatSentAt } from "@/lib/format";
 import { sameDay } from "@/lib/message-list";
@@ -133,6 +140,8 @@ export default function ChatGroupScreen() {
   const { profile } = useAuth();
   const under18 = !!profile && isMinor(profile.date_of_birth, profile.under_17);
   const [group, setGroup] = useState<ChatGroup | null | undefined>(undefined);
+  // The last load failed (no connection, or the sign-in was being renewed).
+  const [loadFailed, setLoadFailed] = useState(false);
   // The pill is this screen's bar; beside the Inbox the pane leaves its own out.
   const { beside, close } = useOwnBar(!!group);
   // Newest first: the list is drawn upside down so it starts at the newest.
@@ -146,6 +155,10 @@ export default function ChatGroupScreen() {
   // Whether the member muted this group's notifications, once known.
   const [muted, setMuted] = useState<boolean | null>(null);
   const [muting, setMuting] = useState(false);
+  // The icon and colour an admin gave the group, and an admin's chooser for them.
+  const [look, setLook] = useState<GroupLook>(DEFAULT_LOOK);
+  const [choosingLook, setChoosingLook] = useState(false);
+  const isAdmin = !!profile && hasRole(profile, "admin");
   const [error, setError] = useState<string | null>(null);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const listRef = useRef<FlatList<ChatPost>>(null);
@@ -235,17 +248,31 @@ export default function ChatGroupScreen() {
   // The group, its members and its latest posts, joined with any older posts
   // already loaded.
   const load = useCallback(async () => {
-    const [groupsResult, postsResult, membersResult] = await Promise.all([
+    const [groupsResult, postsResult, membersResult, looksResult] =
+      await Promise.all([
       supabase.rpc("my_chat_groups"),
       supabase.rpc("chat_group_posts", { p_group_id: id }),
       // Empty for members under 18, who don't see who else is in a group.
       supabase.rpc("chat_group_members", { p_group_id: id }),
+      supabase.rpc("my_chat_group_icons"),
     ]);
     const found = ((groupsResult.data as ChatGroup[] | null) ?? []).find(
       (g) => g.id === id,
     );
+    // A call that failed says nothing about the group: keep what is showing
+    // and let the next refresh try again. Only an answer without the group in
+    // it means the member can no longer see it. (A refresh that failed once
+    // used to blank an open group as "This group isn't available".)
+    if (groupsResult.error || postsResult.error) {
+      setLoadFailed(true);
+      return;
+    }
+    setLoadFailed(false);
     const latest = (postsResult.data as ChatPost[] | null) ?? [];
     setGroup(found ?? null);
+    // Missing on a club not yet updated: the group keeps the default icon.
+    if (!looksResult.error)
+      setLook(groupLooks(looksResult.data).get(id) ?? DEFAULT_LOOK);
     setPosts((shown) => mergePosts(shown, latest));
     for (const p of latest) postIds.current.add(p.id);
     await Promise.all([
@@ -495,6 +522,31 @@ export default function ChatGroupScreen() {
     }
   }
 
+  // An admin's choice shows at once, and goes back if it didn't save.
+  async function saveLook(next: GroupLook) {
+    const before = look;
+    setLook(next);
+    setError(null);
+    const { error: lookError } = await supabase.rpc(
+      "admin_set_chat_group_icon",
+      { p_group_id: id, p_icon: next.icon, p_colour: next.colour },
+    );
+    if (lookError) {
+      setLook(before);
+      setError(lookError.message);
+    } else listChanged();
+  }
+
+  if (group === undefined && loadFailed) {
+    return (
+      <Screen>
+        <ThemedText type="small" themeColor="textSecondary">
+          This group didn’t load. Check your connection.
+        </ThemedText>
+        <Button title="Try again" onPress={load} />
+      </Screen>
+    );
+  }
   if (group === undefined) {
     // The pill takes the bar's place, so there is no bar to flash by while it loads.
     return beside ? null : (
@@ -649,7 +701,10 @@ export default function ChatGroupScreen() {
       </View>
     ) : null;
     const chips = counts?.length ? (
-      <View style={[styles.chips, p.mine ? styles.mineChips : undefined]}>
+      <View
+        testID={`reactions-${p.id}`}
+        style={[styles.chips, p.mine ? styles.mineChips : undefined]}
+      >
         {counts.map((r) => (
           <Pressable
             key={r.key}
@@ -663,9 +718,10 @@ export default function ChatGroupScreen() {
               {
                 // Your own reaction is picked out by its edge and fill, in the
                 // text colour: never the club's (UI-4).
+                // Filled, so a chip reads where it sits over the bubble's edge.
                 backgroundColor: r.mine
                   ? theme.backgroundElement
-                  : "transparent",
+                  : theme.background,
                 borderColor: r.mine ? theme.text : theme.backgroundSelected,
               },
             ]}
@@ -711,16 +767,8 @@ export default function ChatGroupScreen() {
             </View>
           ) : null}
         </Pressable>
-        <ThemedText
-          type="small"
-          themeColor="textSecondary"
-          style={styles.meta}
-        >
-          {sentAt}
-          {p.recipient_count
-            ? ` · Read by ${p.read_count ?? 0} of ${p.recipient_count}`
-            : ""}
-        </ThemedText>
+        {/* No time or read count here: opening the post shows both (Matt,
+            10 December 2026). The day separators say when. */}
         {chips}
         {picker}
       </View>
@@ -953,6 +1001,7 @@ export default function ChatGroupScreen() {
                 ? peopleCount(members.length)
                 : "Mute it, archive it, or report a post"
             }
+            look={look}
             open={aboutOpen}
             onToggle={() => setAboutOpen((open) => !open)}
             onBack={beside ? undefined : leave}
@@ -1010,6 +1059,17 @@ export default function ChatGroupScreen() {
                 router.push("/messages/blocked");
               }}
             />
+            {isAdmin ? (
+              <PillAction
+                icon="edit-2"
+                title="Icon and colour"
+                text="Admins choose how this group’s circle looks for everyone in it."
+                onPress={() => setChoosingLook((open) => !open)}
+              />
+            ) : null}
+            {isAdmin && choosingLook ? (
+              <LookChooser look={look} onChange={saveLook} />
+            ) : null}
             <PillDivider />
             <RaiseConcernLink
               label="Worried about a post? Open it and report it, or raise a concern"
@@ -1063,18 +1123,14 @@ export default function ChatGroupScreen() {
                   {progress ?? "Making photos smaller…"}
                 </ThemedText>
               ) : null}
-              <TextInput
-                accessibilityLabel="Post to the group"
-                value={body}
-                onChangeText={setBody}
-                placeholder={pending.length ? "Add a message (optional)" : "Write a message"}
-                placeholderTextColor={theme.textSecondary}
-                multiline
-                rows={1}
-                maxLength={MAX_LENGTH}
-                style={[styles.input, { color: theme.text }]}
-              />
-              <View style={styles.boxRow}>
+              {body.length > MAX_LENGTH - 200 ? (
+                <ThemedText type="small" themeColor="textSecondary">
+                  {MAX_LENGTH - body.length} characters left
+                </ThemedText>
+              ) : null}
+              {/* One row: the plus, the words, the arrow. It grows only as
+                  the words do (Matt, 10 December 2026). */}
+              <View style={styles.boxRow} testID="write-row">
                 {canAttach ? (
                   <Pressable
                     accessibilityRole="button"
@@ -1096,14 +1152,18 @@ export default function ChatGroupScreen() {
                   >
                     <Icon name={attaching ? "x" : "plus"} size={20} color={theme.text} />
                   </Pressable>
-                ) : (
-                  <View />
-                )}
-                {body.length > MAX_LENGTH - 200 ? (
-                  <ThemedText type="small" themeColor="textSecondary">
-                    {MAX_LENGTH - body.length} characters left
-                  </ThemedText>
                 ) : null}
+                <TextInput
+                  accessibilityLabel="Post to the group"
+                  value={body}
+                  onChangeText={setBody}
+                  placeholder={pending.length ? "Add a message (optional)" : "Write a message"}
+                  placeholderTextColor={theme.textSecondary}
+                  multiline
+                  rows={1}
+                  maxLength={MAX_LENGTH}
+                  style={[styles.input, { color: theme.text }]}
+                />
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Post"
@@ -1201,6 +1261,8 @@ const POST_WIDTH = 560;
  * of a wide screen, as in a chat app on a tablet (UI-7).
  */
 const READING_WIDTH = 640;
+/** How far the reaction chips ride up over the member's own bubble. */
+const CHIP_OVERLAP = 12;
 
 const styles = StyleSheet.create({
   container: {
@@ -1341,9 +1403,15 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingLeft: Spacing.one,
   },
+  // On the member's own post the chips sit over the bubble's bottom edge,
+  // in from its corner, so a reaction adds almost no height (Matt, 10
+  // December 2026).
   mineChips: {
     justifyContent: "flex-end",
     paddingLeft: 0,
+    paddingRight: 10,
+    marginTop: -CHIP_OVERLAP,
+    zIndex: 1,
   },
   chipInner: {
     flexDirection: "row",
@@ -1421,17 +1489,21 @@ const styles = StyleSheet.create({
   // The box to write in: one rounded box that floats over the foot of the posts.
   box: {
     borderWidth: 1,
-    borderRadius: 24,
-    paddingHorizontal: 14,
-    paddingTop: 12,
-    paddingBottom: Spacing.two,
+    borderRadius: 26,
+    paddingHorizontal: 6,
+    paddingVertical: 5,
     gap: Spacing.two,
     boxShadow: "0 2px 12px rgba(0, 0, 0, 0.2)",
   },
   input: {
+    flex: 1,
+    minWidth: 0,
     minHeight: 24,
     maxHeight: 132,
     padding: 0,
+    // Level with the round buttons while it is one line.
+    marginVertical: 9,
+    marginHorizontal: Spacing.two,
     fontFamily: BrandFonts.regular,
     fontSize: 16,
     lineHeight: 22,
@@ -1440,11 +1512,9 @@ const styles = StyleSheet.create({
   },
   boxRow: {
     flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: Spacing.two,
-    marginLeft: -6,
-    marginRight: -6,
+    // The buttons stay at the foot as the words grow.
+    alignItems: "flex-end",
+    gap: Spacing.one,
   },
   roundButton: {
     width: 40,
@@ -1466,6 +1536,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: Spacing.two,
+    paddingHorizontal: 6,
+    paddingTop: 6,
   },
   attachChoice: {
     flexDirection: "row",

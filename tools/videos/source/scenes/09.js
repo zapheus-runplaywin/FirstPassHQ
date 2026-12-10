@@ -18,27 +18,28 @@ const SCENES = [
   {
     name: 'Posting',
     html: hdr('Chat groups', 'Like a messaging app', role('casey')) + body(phone(
-      scr(`${back('Messages')}<div class="app-h1" style="font-size:34px">17 & Under coaches and captains</div>
-        <div class="mini" style="text-align:center;margin:10px 0">Today</div>
-        <div class="bubble"><div class="nm">Priya Shah</div>Can we run the warm-up on Thursday?</div>
-        <div class="bubble me">Yes. 10 minutes, then centre pass drills.</div>
-        <div class="bubble"><div class="nm">Mia Chen</div>I’ll bring the cones 👍</div>
-        <div class="row" style="position:absolute;left:30px;right:30px;bottom:20px;gap:12px"><div class="inp" style="flex:1"><span data-type="1+0.5">See you at 6!</span></div><div class="btn" style="margin:0;padding:18px 26px">Post</div></div>`), 'Messages'), 400),
+      scr(`${gtop('17 & Under coaches and captains', '5 people', 'data-hl="3:4"')}
+        <div class="mini" style="text-align:center;margin:6px 0;font-size:18px">Today</div>
+        ${gpost('Priya Shah', 'Can we run the warm-up on Thursday?', '5:38 pm')}
+        ${gmine('Yes. 10 minutes, then centre pass drills.', '', 'data-hl="2:3"')}
+        ${gpost('Mia Chen', 'I’ll bring the cones 👍', '5:41 pm')}
+        ${gbox('<span data-type="1+0.5">See you at 6!</span>', 'data-hl="1:2"')}`), 'Messages'), 400),
     captions: [
       'A group works like a messaging app. Your posts are on the right, everyone else’s on the left.',
-      'Type in **Write a message** and tap **Post**. Everyone in the group sees it.',
+      'Type in **Write a message** and tap the arrow to post. Everyone in the group sees it.',
       'Tap your own post to see who has read it.',
+      'Tap the group’s name at the top to see who’s in it, or to mute or archive the group.',
     ],
   },
   {
     name: 'Hiding a post',
     html: hdr('Chat groups', 'Hide a post', role('casey')) + body(phone(
-      scr(`${back('Messages')}<div class="app-h1" style="font-size:34px">17 & Under whole team</div>
-        <div class="bubble"><div class="nm">Mia Chen</div>See you all at 6</div>
-        <div class="row" style="gap:0;margin:8px 0" data-hl="1:2"><div class="bubble" style="margin:0;flex:1"><div class="nm">Tom Ward</div>A post that’s not OK</div><div class="btn" style="margin:0 0 0 10px;background:#F28B82;padding:22px 26px" data-cap="1+0.3" data-tap="1+1.4">Hide</div></div>`) +
-      scr(`${back('Messages')}<div class="app-h1" style="font-size:34px">17 & Under whole team</div>
-        <div class="bubble"><div class="nm">Mia Chen</div>See you all at 6</div>
-        <div class="bubble" style="opacity:.5"><div class="nm">Tom Ward</div>A post that’s not OK<div class="mini">Hidden by Casey</div></div>`, 'data-cap="2"'), 'Messages'), 400),
+      scr(`${gtop('17 & Under whole team', '24 people')}
+        ${gpost('Mia Chen', 'See you all at 6', '5:38 pm')}
+        <div class="row" style="gap:0;margin:8px 0;align-items:stretch" data-hl="1:2"><div style="flex:1">${gpost('Tom Ward', 'A post that’s not OK', '5:44 pm')}</div><div class="btn" style="margin:0 0 0 10px;background:#F28B82;padding:22px 26px;display:grid;place-items:center" data-cap="1+0.3" data-tap="1+1.4">Hide</div></div>`) +
+      scr(`${gtop('17 & Under whole team', '24 people')}
+        ${gpost('Mia Chen', 'See you all at 6', '5:38 pm')}
+        <div style="opacity:.5">${gpost('Tom Ward', 'A post that’s not OK<div class="mini">Hidden by Casey</div>', '5:44 pm')}</div>`, 'data-cap="2"'), 'Messages'), 400),
     captions: [
       'You can hide any post in your team’s groups.',
       'Swipe the post left and tap **Hide**.',

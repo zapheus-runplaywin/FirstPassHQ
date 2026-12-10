@@ -1,9 +1,11 @@
-// Chat groups (HQ 20261124600000_chat_groups.sql, Matt 2026-11-24). MODE=coach|admin.
+// Chat groups (HQ 20261124600000_chat_groups.sql, Matt 2026-11-24). MODE=coach|admin|icons.
 // coach: Cam Roberts's Groups tab (chat-groups.png) and the 17 & Under coaches and captains group,
 //   with an under-18 captain's post, a post Cam hid (greyed out, as coaches see it), and the box to post in (chat-group.png).
 // admin: Administration > Chat groups > New group for a squad's head coaches and managers plus all
 //   admins (Matt, 8 December 2026), with the under-18 warning after the first Save (admin-chat-group.png;
 //   admin-chat-group-warning in guide-status.py takes a whole squad plus admins and the CSO).
+// icons: Matt, an admin in the Selectors group, with its pill open and Icon and colour open: a yellow
+//   star in place of the default group icon (chat-group-icon.png; Matt, 10 December 2026, MSG-19).
 // The feature starts off, so this exports a club profile with it on and every shot sets cachedClub.
 // Sample people only. Dates are relative to today.
 import { thunderProfile } from './thunder-club.mjs';
@@ -21,6 +23,7 @@ const people = {
   coach: { ...base, id: uuid(2), email: 'cam@example.com', full_name: 'Cam Roberts', role: 'coach' },
   admin: { ...base, id: uuid(1), email: 'matt@example.com', full_name: 'Matt', role: 'admin' },
 };
+people.icons = people.admin;
 const me = people[mode];
 export const user = { id: me.id, email: me.email };
 
@@ -36,6 +39,7 @@ const memberships = {
     { team_role: 'coach', coach_title: 'head_coach', selection: null, team: u17 },
   ],
   admin: [],
+  icons: [],
 }[mode];
 
 const now = Date.now();
@@ -84,8 +88,10 @@ export function handle({ path, single }) {
   if (table === 'message_recipients') return [];
   if (table === 'rpc/my_sent_messages') return [];
   if (table === 'rpc/my_chat_groups') return groups;
+  if (table === 'rpc/my_chat_group_icons') return mode === 'icons' ? [{ group_id: uuid(703), icon: 'star', colour: 'yellow' }] : [];
+  if (table === 'rpc/admin_set_chat_group_icon') return null;
   if (table === 'rpc/chat_group_posts') return posts;
-  if (table === 'rpc/chat_group_members') return groupMembers;
+  if (table === 'rpc/chat_group_members') return mode === 'icons' ? [{ profile_id: uuid(1), full_name: 'Matt', detail: 'Admin', under_18: false }, { profile_id: uuid(5), full_name: 'Jo Bennett', detail: 'Coach', under_18: false }] : groupMembers;
   if (table === 'rpc/mark_chat_group_read') return 2;
   if (table === 'rpc/remove_chat_post' || table === 'rpc/show_chat_post') return null;
   if (table === 'rpc/admin_chat_groups') return [];
@@ -107,5 +113,9 @@ export const shots = {
       name: 'admin-chat-group', path: '/admin/chat-groups/edit', height: 1400, cachedClub: true,
       fill: [['Such as Selectors', '17 & Under staff']], click: ['Admins', '17 & Under Squad', 'Coaches', 'Managers', 'Head coaches'],
     },
+  ],
+  icons: [
+    // The pill opened out, then Icon and colour: the chooser, with the yellow star chosen.
+    { name: 'chat-group-icon', path: `/messages/group/${uuid(703)}`, height: 1200, cachedClub: true, click: ['Selectors', 'Icon and colour'] },
   ],
 }[mode];

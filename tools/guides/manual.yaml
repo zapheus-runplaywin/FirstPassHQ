@@ -30,7 +30,7 @@ parts:
 
       Inside the app the look is the club's own. The FirstPass HQ name and mark show on the app's icon and the opening screen, and on Find your club before a club is picked, and nowhere else.
 
-      The opening screen, Find your club, the sign-in screen and the foot of the Me tab show the app's version and build in small print, such as Version 1.0.0 (23) · Build 1123. When the club has sent a fix over the air, a second line names the update and when it was made. If something goes wrong, read these lines out or send a screenshot of them.
+      The opening screen, Find your club, the sign-in screen and the foot of the Me tab show the app's version and build in small print, such as Version 1.0.0 (23) · Build 1163. When the club has sent a fix over the air, a second line names the update and when it was made. If something goes wrong, read these lines out or send a screenshot of them.
     points:
     - The build number matches the build on the guides and PDFs made from the same code.
     - The app's icon and name under the icon are always FirstPass HQ.
@@ -535,7 +535,7 @@ parts:
       Messages opens on your Inbox. Archived, beside the search box, opens what you archived, and there the same button says Inbox, with the number of unread messages and group posts, and takes you back. The Inbox holds everything together as plain rows, newest first: messages you got, your chat groups and, if you send messages, the messages you sent, each marked Sent with how many people have read it. Every message you get is tagged Broadcast: it goes one way, and nobody replies to it or reacts to it. Search messages finds a message by who sent it, who it went to or any words in it, and a group by its name or latest post, in the box you''re in. The unread count, such as 2 unread, is a filter: tap it to see only unread messages and groups, and again to see them all. 1 to answer does the same for messages with a question you haven''t answered, and when nothing is waiting it says All read with a green tick. Groups, Messages and Sent, on the same line, show only one kind, when your Inbox holds more than one; tap the chosen one again to see everything. Groups you pinned sit at the top under Pinned, and the rest is headed by day: Today, Yesterday, Earlier this week and Earlier. The list shows your latest 100 messages, and Show older messages brings the next 100.
   
   
-      Mark all read, beside the first heading, clears every dot at once, and Mark as unread, the envelope button at the top of an open message, puts it back for later. These change your own inbox only: the sender still sees whether you opened each message. To tidy your inbox, swipe a message or a group to the left to show More and Archive, or keep swiping to archive it at once. More marks it read or unread, opens it, and for a group pins it to the top (up to three) or mutes its notifications. Archive moves it to Archived and it loses its dot, and Undo appears for a moment. In Archived, swipe it left and tap Move to inbox, or open it and tap the tray button at its top, to bring it back. Archiving moves only your own copy: the sender doesn''t see it as read, and a parent''s copy of a message to their child stays in the parent''s inbox. A question in an archived message can still be answered.
+      Mark all read, beside the first heading, clears every dot at once, and Mark as unread, the envelope button at the top of an open message, puts it back for later. These change your own inbox only: the sender still sees whether you opened each message. To tidy your inbox, swipe a message or a group to the left to show More and Archive, or keep swiping to archive it at once. More marks it read or unread, opens it, and for a group pins it to the top (up to five) or mutes its notifications. Archive moves it to Archived and it loses its dot, and Undo appears for a moment. In Archived, swipe it left and tap Move to inbox, or open it and tap the tray button at its top, to bring it back. Archiving moves only your own copy: the sender doesn''t see it as read, and a parent''s copy of a message to their child stays in the parent''s inbox. A question in an archived message can still be answered.
   
   
       Messages you sent, questions included, can be archived the same way. They move to your Archived, marked Sent, and everyone they went to keeps their copy and can still answer. Open one from Archived to see who has read it and the answers, as before.
@@ -660,7 +660,7 @@ parts:
     - Committee
     - Admins
     switch: Off by default. Admins switch on Chat groups in Club setup > Chat groups.
-    body: 'With chat groups on, your groups sit in your Messages Inbox beside your messages, newest first, each with a group icon, its latest post and its own unread count. Groups at the top of the Inbox shows only them, and Search messages finds one by its name or latest post. Swipe a group left for More (mark read or unread, pin it to the top, mute its notifications) and Archive. A group reads like a conversation: it opens at the newest post, everyone else''s posts are plain words beside their initials with their name and the time, your own sit in a soft bubble on the right, each day''s posts sit under the day, a line marked New shows where the posts you hadn''t read start, and the box to write in floats at the bottom with a note under it saying who sees your post. Type in Write a message and tap the round arrow in the box: your words show at once, and everyone in the group sees them.
+    body: 'With chat groups on, your groups sit in your Messages Inbox beside your messages, newest first, each with a group icon (or the icon or coloured circle an admin chose for it), its latest post and its own unread count. Groups at the top of the Inbox shows only them, and Search messages finds one by its name or latest post. Swipe a group left for More (mark read or unread, pin it to the top, mute its notifications) and Archive. A group reads like a conversation: it opens at the newest post, everyone else''s posts are plain words beside their initials with their name and the time, your own sit in a soft bubble on the right, each day''s posts sit under the day, a line marked New shows where the posts you hadn''t read start, and the box to write in floats at the bottom with a note under it saying who sees your post. Type in Write a message and tap the round arrow in the box: your words show at once, and everyone in the group sees them.
   
   
       People are put in groups automatically: the coaches and managers of each squad and team; the coaches and captains of each team; the coaches and physios of each squad and team, with every Head Physio; and all managers. Where an admin turns one on, there is also a whole squad or whole team group for everyone in it, its athletes included, with the verified parents of its under 18s reading along unless the admin leaves them out; parents post there only for a child under 18 with no account of their own, named as, say, Pat Smith for Sam. Admins can set up other groups too (see Chat groups for admins). You come and go with your squads and teams: when you join one you see what''s posted from then on, and when you leave you keep what was posted while you were in it, read only.
@@ -751,6 +751,41 @@ parts:
     - img: chat-reactions.png
       title: Reactions
       text: Counts under the posts in a group, with the reactions open on a post.
+  - id: chat-files
+    title: Photos and files in chat groups
+    summary: Photos and documents on a post, made safe before they're sent, and off in any group with a member under 18 unless the club chooses otherwise.
+    who:
+    - Athletes
+    - Coaches
+    - Managers
+    - Physios
+    - Committee
+    - Admins
+    switch: Off by default. With Chat groups on, admins switch on Files and photos in Club setup > Chat groups.
+    body: 'If the club has switched on Files and photos, tap the + in the box to write in, then Photos, Camera or File. Add up to four to a post: photos, PDFs, Word, Excel, PowerPoint or text files, each up to 10 MB, and no videos. Words are optional. What you chose waits inside the box, photos as small pictures and files by name, each with an x to take it off before you post. In the conversation a photo stands on its own, and a file shows as a tile with its kind, its name and its size.
+  
+  
+      Photos are made smaller on your phone before they''re sent, and where and when a photo was taken stays on your phone. Word, Excel and PowerPoint files must be the current kind (.docx, .xlsx, .pptx), and a file that isn''t really what its name says can''t be sent. Tap a photo to see it full screen, zoom in, and Save it; tap a file to save it or open it in another app.
+  
+  
+      Groups with a member under 18 in them have no photos or files unless the club chooses otherwise, and the group''s details (tap its name at the top) then say so. Parents and guardians don''t count as under 18. A club can let adults send them there while members under 18 only see them, or let members under 18 send them too, only where they can post.
+  
+      '
+    points:
+    - Photos and files reach exactly the people the post does. Parents and guardians see them on their copy of their child's posts.
+    - When a coach hides a post, its photos and files go with it.
+    - A parent posting for a child with no account sends files only where a member under 18 may.
+    - Photos and files are kept with their post, and go with its text at the end of the club's keep period for messages.
+    cards:
+    - img: chat-files.png
+      title: A photo and a file
+      text: A drill photo on its own and a PDF as a tile, in a coaches' group.
+    - img: chat-files-attach.png
+      title: Adding one
+      text: The plus open inside the box to write in, with Photos and File.
+    - img: chat-photo-viewer.png
+      title: Full screen
+      text: A photo opened full screen, with Close and Save.
   - id: answering-surveys
     title: Answering surveys
     summary: Surveys and quick polls from the club, coaches and captains, each saying how answers are kept before you answer.
@@ -2744,18 +2779,30 @@ parts:
   
       Reactions are a switch of their own. On the same page, with Chat groups on, switch on Reactions to let members react to posts with one of seven emoji; it starts off. Under Club reaction, pick one more emoji of the club''s own from a set list, or None; it saves as soon as you tap it. A second switch, Leave out groups with under 18s, starts on: then no group with a member under 18 in it has reactions at all, from anyone. Parents and guardians don''t count as under 18, so a group of coaches and parents still has them. Switch it off and members under 18 can react in their own squad''s or team''s groups while a coach is in them, never in an admin''s groups, see counts but not who reacted, and their parents see their reactions (see Reacting to posts in chat groups).
   
+  
+      Files and photos are a switch of their own on the same page, and start off. With it on, members add up to four photos or files to a post (photos, PDF, current Word, Excel and PowerPoint, and text, up to 10 MB each, never video or sound); photos are redrawn on the phone so their location never leaves it, and each file is checked to be what its name says. Groups with under 18s says what happens in a group with a member under 18 in it: Leave out (the starting choice) means no photos or files there from anyone, Adults send lets adults send them while members under 18 only see them, and Under 18s send too lets members under 18 send them where they can post. Both save as you change them.
+  
       '
     points:
     - Members under 18 read an admin's group but can't post in it, and their parents or guardians see every post.
     - While a member under 18 is in an admin's group, nobody posts until a coach or admin is in it too.
     - Guests and temporary helpers are never in a group, and nor is anyone stood down.
     - Admins see each group's members and how many posts it has, never the posts, unless they're in it.
+    - 'Icon and colour, in a group''s details or on the page of a group admins set up, gives a group its own circle: one of 23 icons or a solid circle, in one of the twelve calendar colours. Admins only, a set list, never a photo; everyone in the group sees it.'
     - Close the group keeps every post but stops new ones. Delete the group removes it for everyone for good, with no undo, after a warning; its posts are kept in the club's records and parents keep their copies.
     - Turning a whole squad or team group off keeps every post, and turning it on again brings them back.
     - Switching Reactions off hides the reactions already made and keeps them, and switching it back on brings them back. Nothing is deleted.
     - Switching Chat groups off hides the groups and stops new posts, and keeps every post. Parents' copies stay in their inbox.
     - 'Reactions and Leave out groups with under 18s can''t be set for pilot teams only: they follow Chat groups.'
+    - Switching Files and photos off, or back to Leave out, hides what was already sent and deletes nothing; it comes back if you switch back.
+    - Each photo and file uses the club's storage.
     cards:
+    - img: chat-group-icon.png
+      title: Icon and colour
+      text: An admin gives a group its own icon and colour from a set list.
+    - img: admin-chat-files.png
+      title: Files and photos
+      text: The Files and photos switch, and the three choices for groups with under 18s.
     - img: admin-groups-tab.png
       title: New group
       text: New at the foot of Messages offers admins New message or New group.

@@ -1,10 +1,10 @@
 # West Coast Warriors: user guide for committee members
 
-Build 1123 · App 1.0.0 · 8 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 1163 · App 1.0.0 · 9 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
-Club committee members. Each can add a title, such as President or Secretary, shown with their role. Only committee members and admins can add their own title. Need a current Working With Children Check, or an application being assessed, unless an admin exempts them with a reason (not if they also coach, manage or physio); the role pauses if a recorded check expires or was recorded without an expiry date, and they add the renewed card from Today for an admin to check. Committee members approved without a check keep the role without one only until the club's **committee checks date**, and are asked for their card. Those with a current check, an application in force or a volunteer exemption also read most of the club's governance reports.
+Club committee members. Each can add a title, such as President or Secretary, shown with their role. Only committee members and admins can add their own title. Need a current Working With Children Check, or an application being assessed, unless an admin exempts them with a reason (not if they also coach, manage or physio); the role pauses if a recorded check expires or was recorded without an expiry date, and they add the renewed card from Today for an admin to check. Committee members approved without a check keep the role without one only until the club's **committee checks date**, and are asked for their card. Those with a current check, an application in force or a volunteer exemption also read most of the club's governance reports, and can ask their own AI assistant for four of them once an admin turns on the AI connector.
 
 ## 1. Getting started
 
@@ -32,13 +32,13 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1123**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 1163**, and so do Find your club, the sign-in screen and the foot of
 the **Me** tab (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1123** is the build of the club's app code. It matches the "build 1123" on the guides and
+- **Build 1163** is the build of the club's app code. It matches the "build 1163" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -640,9 +640,9 @@ A member to-do about one person, such as **Add a date of birth for 1 athlete**, 
 beside the list straight away, because that is what you tapped. On an upright tablet or a phone,
 or in a narrow window, the list is the whole screen and each item opens on its own screen.
 
-[Screen: Messages on an iPad on its side: the tabs down the left, the inbox in the middle with the open message marked, and the message on the right with Archive, Mark as unread and Report this message]
+[Screen: Messages on an iPad on its side: the tabs down the left, the inbox in the middle with the open message marked, and the message on the right with Mark as unread and Archive at its top and Report this message]
 [Screen: Members on an iPad on its side: the list on the left with one member marked, and their page on the right on Overview, with Needs attention and Save changes]
-[Screen: Messages on an iPad on its side: the inbox on the left with a pinned chat group marked, and the group on the right with its posts, About this group and the box to write in]
+[Screen: Messages on an iPad on its side: the inbox on the left with a pinned chat group marked, and the group on the right with the pill holding its name, its posts, the New line and the box to write in]
 
 ### Your own tasks
 
@@ -791,28 +791,31 @@ the Calendar.
 ### Messages
 
 Messages from your coaches, managers, captains, the committee and the club arrive in
-**Messages**. Each message shows who sent it, with their initials in a circle (letters only: nobody
-has a picture, and the circle doesn't open anything), who it went to, when, and its first two
-lines. Unread messages have a dot in the club's colour and their sender in bold, and the
+**Messages**. Each message is a row: who sent it, with their initials in a circle (letters only:
+nobody has a picture, and the circle doesn't open anything), when, then who it went to and its
+first words. Unread messages have a dot in the club's colour and their sender in bold, and the
 **Messages** tab shows how many are new. Opening a message marks it as read, and the
 sender can see that you've read it.
 
-**Inbox** and **Archived** sit in a bar at the top, with the number of unread messages and group
-posts beside **Inbox**. The Inbox holds everything together, newest first: messages you got, your
+Messages opens on your Inbox. **Archived**, beside the search box, opens what you archived; there
+the same button says **Inbox**, with the number of unread messages and group posts, and takes you
+back. The Inbox holds everything together, newest first: messages you got, your
 chat groups (see Chat groups) and, if you send messages, the messages you sent,
-each marked **Sent** with how many people have read it. Under the bar:
+each marked **Sent** beside who it went to, with how many people have read it. At the top:
 
 - **Search messages** finds a message by who sent it, who it went to or any words in it, and a
   group by its name or latest post. It looks through the box you're in (Inbox or Archived) and only
   sifts your own messages: nothing you type there is sent anywhere. **Clear search** brings
   everything back.
-- **All**, **Messages**, **Groups** and **Sent** show everything, or only messages you got, only
-  your chat groups, or only what you sent. They show when your Inbox holds more than one of these.
 - **The unread count** (such as **2 unread**) is a filter: tap it to see only unread messages and
   groups with unread posts, and again to see them all. **1 to answer** does the same for messages
   with a question you haven't answered. When nothing is waiting it says **All read** with a green
   tick.
-- **Mark all read** clears every dot and group count at once. The senders still see those
+- **Groups**, **Messages** and **Sent**, on the same line, show only your chat groups, only
+  messages you got, or only what you sent. Tap the chosen one again to see everything. They show
+  when your Inbox holds more than one of these. If the line is longer than your screen, slide it
+  sideways.
+- **Mark all read**, beside the first heading, clears every dot and group count at once. The senders still see those
   messages and posts as not read, because you didn't open them.
 - Groups you pinned sit at the top under **Pinned**. The rest is headed by day: **Today**,
   **Yesterday**, **Earlier this week** and **Earlier**.
@@ -821,8 +824,9 @@ each marked **Sent** with how many people have read it. Under the bar:
 **New** floats at the foot of the list for members who can send. For most it goes straight to
 **New message**; admins choose **New message** or **New group**.
 
-Under an open message, **Mark as unread** puts it back in your inbox with its dot, to
-come back to later. The sender still sees that you read it.
+An open message has two round buttons at its top. The envelope is **Mark as unread**: it puts the
+message back in your inbox with its dot, to come back to later (the sender still sees that you
+read it). The box is **Archive**.
 
 **Swipe a message or a group to the left**, as in WhatsApp or Mail, to show **More** and
 **Archive** behind it. Tap one, swipe back or tap the row to close it, or keep swiping and let go
@@ -831,20 +835,20 @@ read or unread.
 
 - **More** opens a short list: **Mark as read** or **Mark as unread** (only in your own Inbox: the
   sender's read receipt doesn't change), **Open message** or **Open group**, and for a group,
-  **Pin to the top** (up to three groups) and **Mute notifications**. A muted group stays in your
+  **Pin to the top** (up to five groups) and **Mute notifications**. A muted group stays in your
   Inbox with a bell crossed out and a grey count; only its notifications stop. **Unpin** and
   **Unmute notifications** undo them. Pins and mutes are yours alone: nobody else sees them.
 - **Archive** moves it to **Archived**, loses its dot, and **Undo** appears for a moment in case
   you didn't mean it. An archived group's new posts still reach you, already marked read.
 
 In **Archived**, swipe a message or group to the left and tap **Move to inbox** (or open a message
-and tap **Move to inbox**) to bring it back.
+and tap the tray button at its top, **Move to inbox**) to bring it back.
 Archiving only moves your own copy: the sender doesn't see it as read, and nobody else's copy
 changes, so a parent's copy of a message to their child stays in the parent's inbox. Messages can't
 be deleted. A question in an archived message can still be answered.
 
 **Messages you sent, including questions, can be archived too**: swipe one left and tap
-**Archive**, or open it and tap **Archive**. It moves to your **Archived**, marked **Sent**, and
+**Archive**, or open it and tap the **Archive** button at its top. It moves to your **Archived**, marked **Sent**, and
 **Undo** and **Move to inbox** bring it back. This only tidies your own Inbox: everyone it went to,
 and parents' copies, keep it as it was, they can still answer a question in it, and nobody is told
 you archived it. Open it from **Archived** to see how many have read it, who read it and the
@@ -855,7 +859,8 @@ actions.
 On a tablet on its side, a message or a chat group opens beside the list and nothing is marked as
 read until you tap it (see Using HQ on a tablet). A group beside the list
 is the same as on its own screen: the same posts, the same box to write in for those who may post,
-and the same **About this group**.
+and the same pill at the top with the group's name and its details, kept to a column down the
+middle so the lines stay easy to read. The cross beside the pill closes the group.
 
 **Report this message** on any message raises a concern
 about it, and the concern keeps a copy of the message (see Raising a concern).
@@ -868,7 +873,7 @@ and the squad or team's coaches and managers see what you picked; other members 
 If the sender shares the totals, you see how many picked each answer, never who. If you're under 18,
 a parent or guardian can answer for you, and the message then says who answered.
 
-Every message you get is a broadcast, tagged **Broadcast** in the inbox: it goes one way, from
+Every message you get is a broadcast, tagged **Broadcast** beside the sender's name in the inbox: it goes one way, from
 the sender to everyone it went to, and nobody replies to it or reacts to it. Conversations happen
 only in chat groups.
 
@@ -888,30 +893,38 @@ didn't send or get. If a concern needs it, the Child Safety Officer or Complaint
 admin to let them read one person's messages for 24 hours (see Reading a member's messages for a
 concern). Nobody is told when that happens.
 
-[Screen: Messages inbox: Inbox with its unread count and Archived in a bar, Search messages, the All, Messages, Groups and Sent chips, a pinned group at the top, and messages tagged Broadcast, groups and a sent message under the days]
+[Screen: Messages inbox: Search messages with Archived beside it, one line of filters (4 unread, Groups, Messages, Sent), a pinned group at the top with Mark all read beside its heading, and messages tagged Broadcast, groups and a sent message as plain rows under the days]
 [Screen: A group in the inbox swiped left to show More and Archive]
 [Screen: More open on a group: Mark as read, Pin to the top, Mute notifications and Open group]
 [Screen: The inbox searched for a word, showing the one message that has it]
 [Screen: An empty inbox, saying what will arrive there]
 [Screen: The Archived box, with a message swiped back to the inbox]
-[Screen: An open message with the sender's initials, and Archive and Mark as unread side by side under it]
+[Screen: An open message with the sender's initials, and Mark as unread and Archive as two round buttons at its top]
 [Screen: The Sent chip, with a question the member sent swiped left to show Archive]
 [Screen: Archived holding a question the member sent, marked Sent with Read by 4 of 5, above an archived message they got]
-[Screen: A question the member sent, opened from Archived: the answers, Close question, Move to inbox and who has read it]
+[Screen: A question the member sent, opened from Archived: Move to inbox as a round button at the top, then the answers and Close question]
 
 ### Chat groups
 
 When an admin switches on **Chat groups**, your groups sit in your Messages Inbox beside your
-messages, newest first, each with a group icon, its latest post and its own unread count. **Groups**
+messages, newest first, each with a group icon (or the icon or coloured circle an admin chose for
+it), its latest post and its own unread count. **Groups**
 at the top of the Inbox shows only them, and **Search messages** finds one by its name or latest
 post. Swipe a group left for **More** (mark read or unread, pin it to the top, mute its
-notifications) and **Archive** (see Messages). A group works like a
-messaging app: it opens at the newest post and marks its posts read, your own posts sit on the
-right and everyone else's on the left with their name (once for a run of posts from the same
-person), each day's posts sit under the day (**Today**, **Yesterday** or the date), and the box to
-write in stays at the bottom. Scroll up for older posts; they load as you go, back to **Start of the group**. New posts
-show while you have the group open. Type in **Write a message** and tap **Post**: everyone in the
-group sees it. Tap a post to open it on its own, where **Report this message** raises a concern
+notifications) and **Archive** (see Messages). A group reads like a
+conversation: it opens at the newest post and marks its posts read. Everyone else's posts are plain
+words beside their initials, with their name and the time above them (once for a run of posts from
+the same person within ten minutes). Your own posts sit in a soft bubble on the right, with nothing
+under them: tap one to see when it went and who has read it. Each day's posts sit under the day (**Today**,
+**Yesterday** or the date), and a line marked **New** shows where the posts you hadn't read start.
+Scroll up for older posts; they load as you go, back to **Start of the group**, and a round arrow
+appears to take you back down to the newest post. New posts show while you have the group open.
+
+The box to write in floats at the bottom, with a line of small print under it saying who sees your
+post. Type in **Write a message** and tap the round arrow in the box (**Post**), which lights up
+once there is something to send. Your words show at once, greyed with **Sending…** until they are
+saved, and everyone in the group sees them. If the post is refused, your words go back in the box.
+Tap a post to open it on its own, where **Report this message** raises a concern
 about it and, for your own posts, you see who has read it (the count also shows under the post).
 
 You're put in groups automatically:
@@ -960,8 +973,8 @@ with the last post and unread count. It only changes what you see: they aren't t
 your posts, everyone else still sees theirs, and nothing is deleted. Club messages from them still
 reach your Inbox. **Your club's admins, Child Safety Officer and Complaints Manager are told** that
 you blocked them, so someone can check you're OK; they see who blocked whom and in which group, never
-the posts. To unblock, open one of their posts and tap **Unblock**, or open **About this group ›
-Blocked people** and tap **Unblock** beside their name.
+the posts. To unblock, open one of their posts and tap **Unblock**, or tap the group's name at the
+top, then **Blocked people**, and tap **Unblock** beside their name.
 
 - A member under 18 can block anyone, adults included.
 - An adult can't block a member under 18, because what a child writes must stay in front of the
@@ -975,14 +988,15 @@ Blocked people** and tap **Unblock** beside their name.
 **Reacting to a post.** If your club has switched on **Reactions**, press and hold a post to pick
 one of seven reactions: 👍 👎 ❤️ 😂 😮 👏 🔥, and first, your club's own reaction if it has one
 (such as a lightning bolt). The heart is the coloured heart (💛, 💙, 💚 and so on) nearest your
-club's colour, or ❤️ if none is close or the club hasn't set one. The count shows under the post, with yours outlined; tap a
+club's colour, or ❤️ if none is close or the club hasn't set one. The reactions float over the
+conversation, so nothing moves while you choose. The count shows under the post (on your own posts, over the bottom edge of the bubble), with yours outlined; tap a
 count to add that reaction, or tap yours again to take it away. You have one reaction per post, so
 picking another swaps it. There are no written replies. Open a post on its own to see who reacted.
 Reactions never send a notification or count as unread, and there are none on a post a coach hid.
 
 - **Groups with a member under 18 in them have no reactions** unless your club chooses otherwise:
-  **About this group** then says "Reactions are off in this group because a member under 18 is in
-  it." Parents and guardians don't count as under 18.
+  the group's details (tap its name at the top) then say "Reactions are off in this group because a
+  member under 18 is in it." Parents and guardians don't count as under 18.
 - Where a club lets reactions into groups with under 18s, a member under 18 reacts only where they
   can post (their own squad's or team's groups while a coach is in them). They see the counts and
   their own reaction, never who else reacted. Their parents or guardians see the child's reaction
@@ -990,10 +1004,43 @@ Reactions never send a notification or count as unread, and there are none on a 
   can't react.
 - Blocking someone hides their reactions from you too, but never from a parent's copy.
 
-**About this group** at the top lists who is in it (not for members under 18) and holds **Mute
-notifications** (the group stays in your Inbox; only its notifications stop) and **Archive this
-group**, which moves it to **Archived**. When you can react it also says **To react to a post,
-press and hold it.**
+**Photos and files.** If your club has switched on **Files and photos**, tap the **+** in the box
+to write in, then **Photos**, **Camera** or **File**. Add up to four to a post: photos,
+PDFs, Word, Excel, PowerPoint or text files, each up to 10 MB (no videos). Photos are made smaller
+on your phone before they're sent, so they send quickly and don't use up the club's space, and
+where and when a photo was taken stays on your phone. Word, Excel and PowerPoint files must be the
+current kind (.docx, .xlsx, .pptx); save an older .doc, .xls or .ppt again in the new format
+first. A file that isn't really what its name says, such as a web page renamed as a PDF, can't be
+sent. Words
+are optional: a post with only a photo says "Sent a photo" in the Inbox and notifications. What you
+chose waits inside the box, photos as small pictures and files by name: tap the **x** on one to
+take it off before you post. In the conversation a photo stands on its own, and a file shows as a
+tile with its kind (such as PDF), its name and its size.
+
+- **Tap a photo** to see it full screen. Pinch or double-tap to zoom, **Save** to keep it on your
+  phone, **Close** to go back.
+- **Tap a file** to save it: your phone's share sheet opens, so you can **Save to Files**, open it
+  in another app or email it. On the web it downloads.
+- Photos and files reach exactly the people the post does, and nobody else. Parents and guardians
+  see them on their copy of their child's posts. When a coach hides a post, its photos and files
+  go with it.
+- **Groups with a member under 18 in them have no photos or files** unless your club chooses
+  otherwise: the group's details (tap its name at the top) then say "Files and photos are off in
+  groups with members under 18." A club can let adults send them there while members under 18 only
+  see them (the group's details say so), or let members under 18 send them too, only where they can
+  post.
+
+[Screen: A chat group with a photo of a drill and a PDF in posts]
+[Screen: A photo opened full screen, with Close and Save]
+[Screen: The plus open, with Photos and File inside the box to write in]
+
+**The pill at the top** shows the group's name and how many people are in it, with the way back
+beside it. Its circle is the group icon, or the icon or coloured circle an admin chose for the
+group; it's the group's, the same for everyone in it, and never a picture. Tap it and it opens out into the group's details: who is in it (not for members under
+18), **Mute notifications** (the group stays in your Inbox; only its notifications stop),
+**Archive this group**, which moves it to **Archived**, **Blocked people**, and the way to raise a
+concern. When you can react it also says **To react to a post, press and hold it.** Tap the pill
+again, or anywhere behind it, to close it.
 
 [Screen: Reactions under posts in a chat group, with the reactions open on a post]
 In an archived group new posts still reach you, already marked read, and nobody sees that you
@@ -1006,7 +1053,7 @@ and the Child Safety Officer or Complaints Manager can read them under an approv
 any other message. A post shows as its group's row in your Inbox rather than on its own.
 
 [Screen: The Inbox showing only Groups, with unread counts beside the groups and one muted]
-[Screen: A coaches and captains group opened at its newest posts, with a post the coach hid greyed out and the box to write in at the bottom]
+[Screen: A coaches and captains group opened at its newest posts: the pill with its name at the top, posts beside initials, the coach's own post in a bubble, a post the coach hid greyed out, the New line, and the box to write in at the bottom]
 [Screen: A coach swiping a post left to show Hide]
 [Screen: A group post opened on its own, with Block asking once more and saying who is told]
 [Screen: Blocked people, with Unblock beside each name]
@@ -1590,6 +1637,30 @@ still waits for you under **Waiting for your sign-off** and on your to-do list, 
 record**, which records the governance sign-off without changing their status. **Send back** with a
 note makes them injured again. Their history shows your acceptance as **Accepted for the record**.
 
+**HQ accepts most physio clearances for you.** The moment one of the athlete's physios clears them,
+HQ runs the governance checks you would, by fixed rules (no AI):
+
+- the physio was entitled to clear them: one of the athlete's own physios, not the athlete or
+  their parent;
+- for an under 18, the physio holds a current Working With Children Check (a card on file; an
+  application or exemption isn't enough here);
+- proof is attached to this clearance, such as the physio's report or the athlete's letter;
+- for an under 18, the proof is the letter or report (a PDF, or a photo ticked as the letter), never
+  a photo of the injury;
+- for an under 18, a parent or guardian has given consent for injuries;
+- it isn't a suspected concussion.
+
+When every check passes, HQ accepts it for the record: there's no to-do, the history shows
+**Accepted automatically** with the checks, and the injury lists under **Accepted by HQ, to look
+over** for every committee member and admin who could have accepted it (not the physio who cleared
+them, nor the athlete's own parents). Open it to see **Governance checks**, each with a tick, then
+tap **Looked over**, or **Send back** with a note, which makes the athlete injured again. Once
+anyone has looked it over it leaves everyone's list and can't be sent back. When a check fails, the
+clearance waits for you as before, and **Governance checks** shows which one, such as "No proof is
+attached". A coach's endorsement and any clearance after a concussion always wait for you.
+
+[Screen: A physio's clearance HQ accepted: Governance checks with three ticks, then Looked over and Send back]
+
 **Getting cleared to play** on the injury shows which of the four steps are done and who acts
 next; it says **Your turn** when the clearance is waiting for you.
 
@@ -1600,7 +1671,8 @@ for injuries. Tap **View**
 on a document to read it in the app (see Viewing proof documents).
 While a clearance is waiting for the committee, every committee member or admin who could accept
 it also gets **Share**, to save its documents to the club's records, such as OneDrive (on the web,
-Share opens the document in a new tab). Share disappears once it's accepted or sent back, and
+Share opens the document in a new tab), and so does anyone who can look over HQ's acceptance until
+someone has. Share disappears once it's accepted, looked over or sent back, and
 nobody else can save or share documents. Every share is recorded and shown to the athlete, their
 parents or guardians and admins.
 
@@ -1674,6 +1746,18 @@ stay with admins. The reports name children and hold adults' dates of birth and
 card numbers, so a committee member exempted with a reason (such as a treasurer who never works
 with children), one still to get a check before the committee checks date, and one whose role is
 paused or stood down sees no Reports card. The reports give names, not email addresses.
+
+**Ask an AI assistant.** While an admin has the AI connector turned on, Reports
+ends with **Ask an AI assistant** and the club's connector address. Tap **Copy address**, add it to
+your assistant as a connector (in Claude: **Settings > Connectors > Add custom connector**), sign
+in with your FirstPass HQ account and tap **Approve**. Your assistant can then read the **Working
+With Children Checks**, **Attendance**, **Integrity training** and **Medical details checks** reports
+for you, worked out as the app's are, and nothing else: no members list, join requests or other
+questions, which stay with admins. Children are only counted, attendance and medical details checks
+are counts only, and every report it reads is listed for the admins. If your check lapses or you're
+stood down, it's refused at once.
+
+[Screen: Reports for a committee member, ending with Ask an AI assistant and the connector address to copy]
 
 [Screen: A committee member's Club tab with more in it: People, then Integrity training and the Reports card]
 [Screen: Reports for a committee member with a current check]
@@ -1822,6 +1906,7 @@ straight away.
 | Your own personal tasks | Only you. Not your parents or guardians, coaches, the committee or admins. They can't be shared or sent to anyone. |
 | The user guides         | Anyone: they're on the web, and every person in them is made up. Nobody at the club sees which guide you open, or that you opened one. |
 | Video tutorials         | Anyone with the address: they're on the web beside the guides, and every person in them is made up. In the app, every member sees the videos for their own roles and titles, and admins see them all. Nobody at the club sees which video you watch. |
+| AI connector and its uses | Admins only: whether it's on, who turned it on or off, and every question an admin's or committee member's AI assistant asked, report it read and approval it made. An assistant sees only what its member could, never anything about a member under 18, messages, concerns, injuries or documents. |
 | Captains                | Club captains: every member. A team's captains: the people in it, and admins. Squads have none.                                     |
 | Pilot features and pilot squads and teams | Admins only, in Club features. Members just see whether a feature is in their app. |
 | Date of birth, Working With Children Check and exemption | You and admins. Committee members with a current check, and the WWC Registration Officer, also read them, for everyone who needs a check, in the Working With Children Checks report; the officer records and checks cards there, never their own. Awards with an age limit use it to decide who can be voted for, without showing it. |
@@ -1846,6 +1931,7 @@ straight away.
 | Messages                | The people they were sent to and the sender. Not admins, unless an admin approved the Child Safety Officer's or Complaints Manager's request to read one member's messages for a concern; then only the person who asked, read only, for 24 hours, with every message opened logged. Archiving moves only the member's own copy, and a sender archiving a message they sent moves it only in their own Inbox, so nobody else's copy changes and nobody is told; messages are never deleted by members. A stood-down member doesn't see the messages they sent, or the ones they got as a coach, manager, physio, committee member or admin. Guardians of athletes under 18 get a copy of every message sent to their athlete, and of every message their athlete sends as a captain. Guests don't get messages; physios get messages sent to the Physio role and to their squads and teams, and whole-club messages only if an admin turns that on. |
 | Chat group posts        | The people in the group when it was posted, and the parents and guardians of anyone under 18 in it (a copy naming the child, or, in a whole squad or team group that includes them, the group itself). While an admin has a whole squad or team group turned off, nobody sees it; its posts are kept. Admins don't read groups they aren't in; they see an admin's group's members and post count. Someone who joins later doesn't see earlier posts; someone who leaves keeps theirs, read only. A post a coach hid stays only with its author, the group's coaches and the author's parents, greyed out with who hid it; its text is kept like any message, for an approved message access request or a concern. Who is in a group: adults in it; under 18s don't see the list. |
 | Reactions in chat groups | Counts: everyone in the group who sees the post. Who reacted: adults in the group, on the post opened on its own; a member under 18 sees only their own. A parent or guardian sees their own child's reactions on their copy of the post. Not on a hidden post; none in a group with a member under 18 unless the club turns off **Leave out groups with under 18s**. A block hides the blocked member's reactions from the blocker, never from a parent. Kept with the post, and hidden (not deleted) when the club switches reactions off. |
+| Photos and files in chat groups | Everyone the post reached: the group's members and, for a child's group, the child's parents on their copy; a hidden post's files only its author, the group's coaches and the author's parents. A safeguarding officer under approved message access sees those the access covers, without saving them. Not admins unless they're in the group. None in a group with a member under 18 unless the club chooses **Adults send** or **Under 18s send too**. Kept with the post and removed with its text at the end of its keep period; hidden (not deleted) when the club switches files off. |
 | Pins and mutes in chat groups | Only the member: nobody else, admins included, sees which groups they pinned or muted. Muting stops only that member's notifications for the group; a parent's copy of their child's posts is never muted by the child. |
 | Blocks in chat groups   | The member who blocked sees their own in Blocked people; the member blocked isn't told. Admins, the Child Safety Officers and the Complaints Managers see who blocked whom, when, in which group, any unblocking and the follow-up, never the posts, and never a block they're part of. Kept until either member's account is deleted. |
 | Read receipts           | The sender. A receipt means the member opened the message: **Mark all read**, **Mark as unread** and archiving change only the member's own inbox, never what the sender sees. A child who doesn't use the app shows as read once one of their parents has read their copy. |
@@ -1855,9 +1941,9 @@ straight away.
 | Who has answered a survey | Named surveys: whoever can see the results sees who hasn't answered yet. Anonymous and name-optional surveys: only how many have answered. Each member sees whether they've answered themselves. |
 | Daily check-in answers, notes and training sessions | The athlete, their guardians and their coaches. For an athlete under 18, their coaches only once a parent or guardian consents, and until then their check-ins count in no average. The committee, physios and admins see only group averages of check-in answers, hidden below 3 check-ins (over three days, in Trends), and nothing of training sessions; teammates see none. |
 | Training load flags (when turned on) | The athlete (their own flags, gently worded) and their coaches, who also see the numbers and each other's notes. For an athlete under 18, coaches only once a parent or guardian consents to check-ins. Parents and guardians see only that a coach talked with their child, when and what about, never the flags, numbers or note. The Child Safety Officer (or admins acting in the post) sees patterns for under 18s, not numbers or notes. The committee, managers, physios and admins see none. |
-| Wellbeing flags | Under 18s' always go to the Child Safety Officer (or, while nobody named can act, admins acting in the post), and to their physios too if the club ticks **Include under 18s**. Adults' go to their physios unless the club chooses the Child Safety Officer or both, and to the Child Safety Officer when no physio looks after them. Never to the athlete's own parents or guardians: when every Child Safety Officer is the athlete's parent, the Complaints Manager, then admins with a check, get them instead. Every athlete, selected or not: the day and lowest score of each check-in scoring 2 or less in the last 14 days, never the answers or notes. Under 18s only once a parent or guardian consents to check-ins. |
+| Wellbeing flags | Under 18s' always go to the Child Safety Officer (or, while nobody named can act, admins acting in the post), and to their physios too if the club turns on **Under 18s: also include physios** (never any other role). Adults' go to the roles the club picks: their physios (the starting choice), the Child Safety Officer, the team head coach, the team manager, the Complaints Manager, a named committee member or admins; to the Child Safety Officer when nobody picked can act. Never to the athlete's own parents or guardians: when every Child Safety Officer is the athlete's parent, the Complaints Manager, then admins with a check, get them instead. Every athlete, selected or not: the day and lowest score of each check-in scoring 2 or less in the last 14 days, never the answers or notes. Under 18s only once a parent or guardian consents to check-ins. |
 | Injuries and documents  | Includes a physio's confirmation, assessment and prognosis, and whether the athlete has seen a physio (with the name and practice of anyone outside the club). For an athlete under 18 whose parents haven't given consent for injuries: only the athlete, their guardians and admins. Otherwise the athlete, their guardians, their coaches, the physios who look after them (the Head Physio and physios in their squad or team), the committee (or only the committee members the club chose under **Injuries are seen by**) and admins. For an athlete under 18, only committee members with a current Working With Children Check or a parent volunteer exemption, and admins unless their own check has been missing or expired for over 30 days. Managers don't see injuries, including ones they log; in the **Team** tab they see only
-**Injured** or **Cleared** beside a name. A coach, manager or physio who logs an injury sees it only as their role already allows. Whoever takes attendance (coaches, managers, the committee and admins) sees only that an athlete is **Injured** and their expected return date, whatever the consent. In the **Team** tab, a squad or team's coaches and physios see **Injured** or a clearance status beside the names of athletes whose injuries they can already see, and its managers only **Injured** or **Cleared** (for 14 days after clearing); the same marker shows to whoever chooses who is in a team. For an under 18 it waits for a parent's consent for injuries, except for admins. Athletes and parents never see a status beside a name. While a clearance waits for the committee, any committee member or admin who could accept it can share its documents; everyone else views them in the app. |
+**Injured** or **Cleared** beside a name. A coach, manager or physio who logs an injury sees it only as their role already allows. Whoever takes attendance (coaches, managers, the committee and admins) sees only that an athlete is **Injured** and their expected return date, whatever the consent. In the **Team** tab, a squad or team's coaches and physios see **Injured** or a clearance status beside the names of athletes whose injuries they can already see, and its managers only **Injured** or **Cleared** (for 14 days after clearing); the same marker shows to whoever chooses who is in a team. For an under 18 it waits for a parent's consent for injuries, except for admins. Athletes and parents never see a status beside a name. While a clearance waits for the committee, any committee member or admin who could accept it can share its documents, as can those who can look over HQ's automatic acceptance of it until one has; everyone else views them in the app. HQ's governance checks on a physio's clearance are seen only by the committee members and admins who see that athlete's injuries; everyone else sees only that it was accepted automatically. |
 | Medical and emergency details | The athlete; an under 18's verified parents and guardians, who keep them (an athlete 18 or over keeps their own); and the coaches, managers and physios of the athlete's current squads and teams (the Head Physio for every athlete), for an under 18 only once a parent or guardian has given consent for injuries and health information. Not admins or the committee. Each view by a coach, manager or physio is recorded, and the athlete 18 or over, or an under 18's parents and guardians, see who and when. Checked once a year by whoever keeps them; admins see who has checked and when, but not the details. Removed when nobody has checked them for the club's chosen time (Record keeping), and deleted with the athlete's account. |
 | Who opened injury documents | The athlete, their guardians and admins: every view and share, by whom, their role and when, and each photo consent. |
 | Who has viewed a child's records | For an athlete under 18: their verified parents or guardians (until the athlete turns 18) and admins. Lists every time someone other than the athlete or their guardians opened the athlete's injuries, injury documents, check-ins, game goals, season KPIs, named survey answers, selection assessment (and a selector's summary of them) or member record, and every time an admin built a selection audit report, or opened the list of signed summaries, for a round they are in. Opening a child's records is recorded whoever you are; nobody can switch it off or delete entries by hand, and old entries are removed only under the club's Record keeping settings. |
@@ -2126,9 +2212,13 @@ to-do list, only on the other admins'.
 - **Physios write their own updates.** A physio who looks after the athlete adds updates directly,
   labelled with their role, so the record is the physio's own words. The athlete or a parent or
   guardian asks for clearance, or the athlete's physio clears them without being asked. A physio's
-  clearance takes effect at once, so coaches and registers stop treating the child as injured; a
-  committee member (cleared to work with children, for an under 18) still accepts it for the
-  record, so two people sign off every return to play.
+  clearance takes effect at once, so coaches and registers stop treating the child as injured. It
+  is then accepted for the record: by HQ, only when fixed governance checks all pass (the physio is
+  the child's own physio with a current Working With Children Check, the proof is the letter or
+  report and never a photo of the injury, and a parent has given consent for injuries; never after
+  a concussion), and otherwise by a committee member cleared to work with children. Screened
+  committee members and admins see each check and can send HQ's acceptance back until one of them
+  has looked it over. No AI is involved.
 - **A physio confirms each injury.** The athlete's physio at the club confirms a new injury from
   their own assessment, with optional notes and when they expect the athlete back, and the injury
   shows who and when. For an under 18 this
@@ -2172,6 +2262,14 @@ to-do list, only on the other admins'.
 > reasons are in the privacy and social media
 > assessment.
 
+- **AI assistants never see children.** When an admin turns on the AI connector,
+  an admin's own AI assistant can read a few lists about the club's adults and approve adults' join
+  requests that match the club's PlayHQ export. A member under 18 is only ever counted: no name,
+  date of birth, parent, request or anything else about a child goes to an assistant, and neither do
+  messages, concerns, injuries or documents for anyone. Admins can connect one, and committee
+  members with a current check can connect one for four reports (children only counted, attendance
+  and medical details checks counts only); every use is listed for every admin, and any admin can
+  turn it off at once.
 - **Team goals stay with the team.** A team's goals for a game, and the comments its athletes
   (children included) write on them, are read by the team's athletes, its coaches with a current
   check and the athletes' parents or guardians. Admins and the committee don't read them, in the
@@ -2324,10 +2422,11 @@ to-do list, only on the other admins'.
   Complaints Manager, or admins, when no other Child Safety Officer can take them), the day and lowest score only, never answers or
   notes, and gets a to-do when the same child is flagged on 3 days in 7. An admin can't take a
   child's flags away from the Child Safety Officer; they can only add the physios who look after
-  the child, by ticking **Include under 18s** in Club options. Adults' flags go to their physios
-  unless the club chooses otherwise (see Wellbeing flags). A child's flags
-  show only with the parent's consent for check-ins, which says who sees them, and every look,
-  by the Child Safety Officer or a physio, is recorded in the child's record views.
+  the child, by ticking **Under 18s: also include physios** in Club options. No other role gets a child's
+  flags, whoever the club picks for adults. Adults' flags
+  go to their physios unless the club picks other roles (see Wellbeing flags).
+  A child's flags show only with the parent's consent for check-ins, which says who sees them,
+  and every look, by anyone, is recorded in the child's record views.
 - **Training load prompts a conversation, never a decision.** When the club turns on Training load
   flags, coaches get prompts from the sessions athletes log, each linked to the published study it
   rests on: a jump on the last 4 weeks (Gabbett 2016, from adult professional athletes), more

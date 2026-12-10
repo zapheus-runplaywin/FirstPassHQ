@@ -25,10 +25,16 @@ export function Monogram({
   icon,
   size = 40,
   onPage = false,
+  colour,
+  solid = false,
 }: {
   name?: string | null;
   /** Shown instead of initials, for a group, a role or the whole club. */
   icon?: IconName;
+  /** A chat group's own colour, as a hex string: its icon is drawn in it. */
+  colour?: string | null;
+  /** A chat group's solid circle: filled with its colour, with nothing in it. */
+  solid?: boolean;
   size?: number;
   /** Set when it sits on the page itself and not on a card, so it still shows as a circle. */
   onPage?: boolean;
@@ -48,17 +54,18 @@ export function Monogram({
           width: size,
           height: size,
           borderRadius: size / 2,
-          backgroundColor: onPage ? theme.backgroundElement : theme.background,
+          backgroundColor:
+            solid && colour ? colour : onPage ? theme.backgroundElement : theme.background,
         },
       ]}>
-      {letters ? (
+      {solid && colour ? null : letters ? (
         <ThemedText
           allowFontScaling={false}
           style={[styles.monogramText, { fontSize: size * 0.36, lineHeight: size * 0.5 }]}>
           {letters}
         </ThemedText>
       ) : (
-        <Icon name={icon ?? 'shield'} size={size * 0.45} color={theme.text} />
+        <Icon name={icon ?? 'shield'} size={size * 0.45} color={colour ?? theme.text} />
       )}
     </View>
   );
@@ -286,7 +293,7 @@ export function ComposeButton({
         styles.compose,
         { backgroundColor: theme.accent, opacity: pressed ? 0.85 : 1 },
       ]}>
-      <Icon name={icon} size={18} color={theme.onAccent} />
+      <Icon name={icon} size={16} color={theme.onAccent} />
       <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
         {title}
       </ThemedText>
@@ -295,7 +302,7 @@ export function ComposeButton({
 }
 
 /** Room at the foot of a list for the floating button, so it never covers the last row. */
-export const COMPOSE_BUTTON_ROOM = 72;
+export const COMPOSE_BUTTON_ROOM = 64;
 
 const styles = StyleSheet.create({
   monogram: {
@@ -393,9 +400,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
-    height: 52,
-    borderRadius: 26,
-    paddingHorizontal: 20,
+    // Kept slim (Matt, 10 December 2026): 44 is still a full touch target.
+    height: 44,
+    borderRadius: 22,
+    paddingHorizontal: 16,
     // A soft shadow lifts it off the list on both platforms and the web.
     boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)',
   },

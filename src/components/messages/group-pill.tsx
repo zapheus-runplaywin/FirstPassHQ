@@ -12,6 +12,7 @@ import { Icon, type IconName } from '@/components/icon';
 import { Monogram } from '@/components/messages/parts';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { groupCircle, type GroupLook } from '@/lib/chat-group-icons';
 import { useTheme } from '@/hooks/use-theme';
 
 /**
@@ -27,6 +28,7 @@ import { useTheme } from '@/hooks/use-theme';
 export function GroupPill({
   name,
   summary,
+  look,
   open,
   onToggle,
   onBack,
@@ -36,6 +38,8 @@ export function GroupPill({
   name: string;
   /** Under the name, such as "4 people". */
   summary: string;
+  /** The icon and colour an admin gave the group; the default group icon without. */
+  look?: GroupLook;
   open: boolean;
   onToggle: () => void;
   /** On a screen of its own. */
@@ -47,6 +51,7 @@ export function GroupPill({
 }) {
   const theme = useTheme();
   const { height } = useWindowDimensions();
+  const circle = groupCircle(look);
   const edge = { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected };
   return (
     <>
@@ -78,7 +83,7 @@ export function GroupPill({
             accessibilityState={{ expanded: open }}
             onPress={onToggle}
             style={({ pressed }) => [styles.head, pressed && styles.pressed]}>
-            <Monogram icon="users" size={36} />
+            <Monogram icon={circle.icon} colour={circle.hex} solid={circle.solid} size={36} />
             <View style={styles.words}>
               <ThemedText type="smallBold" numberOfLines={1} accessibilityRole="header">
                 {name}
