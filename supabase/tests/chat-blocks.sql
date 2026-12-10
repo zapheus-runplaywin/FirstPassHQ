@@ -260,3 +260,6 @@ update public.club_settings set features = features || '{"chatGroups": false}' w
 select pg_temp.as_member('42');
 select pg_temp.fails('with chat groups off, nobody blocks', $s$select public.block_chat_member(pg_temp.p('casey 2'))$s$, '%turned off%');
 select pg_temp.ok('no post was deleted by blocking', (select count(*) from public.messages where id in (select id from posts)) = (select count(*) from posts), true);
+
+-- The faster my_chat_groups and my_chat_group give the same answers here.
+\ir setup/same-chat-groups.sql

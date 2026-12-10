@@ -21,7 +21,7 @@
  */
 import { router } from 'expo-router';
 import { StyleSheet } from 'react-native';
-import { fireEvent, screen, within } from 'expo-router/testing-library';
+import { act, fireEvent, screen, within } from 'expo-router/testing-library';
 
 import AdminChatGroupEdit from '@/app/admin/chat-groups/edit';
 import AdminChatGroups from '@/app/admin/chat-groups/index';
@@ -615,7 +615,10 @@ describe('groups in the Inbox', () => {
       await fireEvent.press(list().getByText(STAFF));
       await settle();
       // The list asks again for its groups after the group marks itself read.
-      expect(rpcCalls('my_chat_groups').length).toBeGreaterThan(before + 1);
+      // (The open group asks only for itself, with my_chat_group, since
+      // 20261211200000, so the list's own call is the one more.)
+      expect(rpcCalls('my_chat_groups').length).toBeGreaterThan(before);
+      expect(rpcCalls('my_chat_group')).toContainEqual({ p_group_id: 'g-captains' });
     });
 
     it('swaps between a group and a message in the one pane', async () => {
@@ -1008,6 +1011,83 @@ describe('a chat group', () => {
     await settle();
     expect(screen.getByText(POSTS[0].body)).toBeTruthy();
     expect(screen.queryByText('This group didn’t load. Check your connection.')).toBeNull();
+  });
+
+  describe('reads only what it needs (Matt, 10 December 2026: "The performance of the app seems to have dropped")', () => {
+    /** The open group's refresh, every 15 seconds. */
+    const tick = async () => {
+      await act(async () => {
+        jest.advanceTimersByTime(15000);
+      });
+      await settle();
+    };
+    const count = (name: string) => rpcCalls(name).length;
+
+    it('asks for the one group with its look, never the whole list or every icon', async () => {
+      await openGroup('coach', group(), { look: { icon: 'flag', colour: 'teal' } });
+      expect(screen.getByText(POSTS[0].body)).toBeTruthy();
+      expect(rpcCalls('my_chat_group')).toEqual([{ p_group_id: 'g-captains' }]);
+      expect(count('my_chat_groups')).toBe(0);
+      expect(count('my_chat_group_icons')).toBe(0);
+    });
+
+    it('refreshes only the group and its posts, and marks nothing read when nothing came', async () => {
+      await openGroup('coach', group());
+      const before = Object.fromEntries(
+        ['my_chat_group', 'chat_group_posts', 'chat_group_members', 'chat_group_file_status',
+          'chat_group_reaction_status', 'chat_club_reaction', 'mark_chat_group_read', 'my_chat_groups']
+          .map((n) => [n, count(n)]),
+      );
+      expect(before.mark_chat_group_read).toBe(1);
+      await tick();
+      expect(count('my_chat_group')).toBe(before.my_chat_group + 1);
+      expect(count('chat_group_posts')).toBe(before.chat_group_posts + 1);
+      // Who is in it, and whether files and reactions work here, are asked as it opens.
+      expect(count('chat_group_members')).toBe(before.chat_group_members);
+      expect(count('chat_group_file_status')).toBe(before.chat_group_file_status);
+      expect(count('chat_group_reaction_status')).toBe(before.chat_group_reaction_status);
+      expect(count('chat_club_reaction')).toBe(before.chat_club_reaction);
+      expect(count('mark_chat_group_read')).toBe(before.mark_chat_group_read);
+      expect(count('my_chat_groups')).toBe(0);
+      expect(screen.getByText(POSTS[0].body)).toBeTruthy();
+    });
+
+    it('marks the group read when a refresh brings a new post, and shows it', async () => {
+      const posts = [...POSTS];
+      await openGroup('coach', group(), { posts });
+      const marked = count('mark_chat_group_read');
+      posts.push({ ...POSTS[0], id: 'new-post', body: 'Bus leaves at 4', created_at: '2026-11-24T09:00:00Z' });
+      await tick();
+      expect(screen.getByText('Bus leaves at 4')).toBeTruthy();
+      expect(count('mark_chat_group_read')).toBe(marked + 1);
+    });
+
+    it('asks again who is in it and what works here each time the group opens', async () => {
+      await openGroup('coach', group());
+      expect(count('chat_group_members')).toBe(1);
+      expect(count('chat_group_file_status')).toBe(1);
+    });
+
+    it('still opens on a club whose database isn’t updated yet', async () => {
+      await openGroup('coach', group(), {
+        look: { icon: 'flag', colour: 'teal' },
+        errors: { my_chat_group: 'Could not find the function public.my_chat_group(p_group_id) in the schema cache' },
+      });
+      expect(screen.getByText(POSTS[0].body)).toBeTruthy();
+      expect(count('my_chat_groups')).toBe(1);
+      expect(count('my_chat_group_icons')).toBe(1);
+    });
+
+    it('keeps the words being written while a refresh lands', async () => {
+      await openGroup('coach', group());
+      await fireEvent.changeText(screen.getByPlaceholderText('Write a message'), 'Half a thought');
+      await tick();
+      expect(screen.getByDisplayValue('Half a thought')).toBeTruthy();
+      await fireEvent.press(screen.getByLabelText('Post'));
+      await settle();
+      expect(rpcCalls('post_to_chat_group')).toEqual([{ p_group_id: 'g-captains', p_body: 'Half a thought' }]);
+      expect(screen.queryByDisplayValue('Half a thought')).toBeNull();
+    });
   });
 
   it('keeps an open group on screen when a later refresh fails', async () => {
