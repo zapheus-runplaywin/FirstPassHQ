@@ -9,6 +9,7 @@
 
 import {
   INSTRUCTIONS,
+  expiresAt,
   PROTOCOL_VERSIONS,
   TOOLS,
   handleMcp,
@@ -121,6 +122,40 @@ describe('signing in', () => {
     const { response } = await send(deps, rpc('tools/call', { name: 'club_overview', arguments: {} }));
     expect(response.status).toBe(401);
     expect(response.headers.get('WWW-Authenticate')).toContain('error="invalid_token"');
+  });
+
+  // A sign-in token as Supabase issues one: header.claims.signature.
+  const jwt = (claims: Record<string, unknown>) =>
+    ['h', Buffer.from(JSON.stringify(claims)).toString('base64url'), 's'].join('.');
+  const NOW = Date.UTC(2026, 11, 10, 0, 0, 0);
+
+  it('reads when a token runs out, and nothing from a token that isn’t one', () => {
+    expect(expiresAt(jwt({ exp: NOW / 1000, client_id: 'c' }))).toBe(NOW);
+    expect(expiresAt(jwt({ sub: 'u' }))).toBeNull();
+    expect(expiresAt('admins-own-sign-in')).toBeNull();
+    expect(expiresAt('a.not-json.b')).toBeNull();
+  });
+
+  it('asks the assistant to refresh a token that has run out before it starts, without asking the database', async () => {
+    const { deps, calls } = setup();
+    deps.now = () => NOW;
+    for (const exp of [NOW / 1000 - 60, NOW / 1000 + 10]) {
+      for (const method of ['initialize', 'tools/list', 'tools/call']) {
+        const { response } = await send(deps, rpc(method, { name: 'club_overview', arguments: {} }), jwt({ exp }));
+        expect(response.status).toBe(401);
+        expect(response.headers.get('WWW-Authenticate')).toContain('error="invalid_token"');
+      }
+    }
+    expect(calls).toEqual([]);
+  });
+
+  it('answers with a token that is still good', async () => {
+    const { deps, calls } = setup();
+    deps.now = () => NOW;
+    const token = jwt({ exp: NOW / 1000 + 3600 });
+    const { response } = await send(deps, rpc('tools/call', { name: 'club_overview', arguments: {} }), token);
+    expect(response.status).toBe(200);
+    expect(calls).toEqual([{ token, name: 'agent_club_overview', args: {} }]);
   });
 });
 

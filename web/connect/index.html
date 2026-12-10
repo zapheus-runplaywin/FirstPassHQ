@@ -234,7 +234,9 @@ code { word-break: break-all; }
       $('approve').onclick = function () { decide(true); };
       $('deny').onclick = function () { decide(false); };
       $('switch').onclick = function () {
-        client.auth.signOut().then(function () {
+        // This browser only: a global sign-out would end the member's phones
+        // and every assistant they connected before (AI-11).
+        client.auth.signOut({ scope: 'local' }).then(function () {
           $('ask').hidden = true;
           say('Signed out.');
           $('signin').hidden = false;

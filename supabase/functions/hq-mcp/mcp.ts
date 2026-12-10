@@ -278,6 +278,8 @@ export type Deps = {
   /** Calls a database function as the member whose sign-in this is. */
   rpc(token: string, name: string, args: Record<string, unknown>): Promise<RpcAnswer>;
   logger: { error(message: string): void };
+  /** The time now, in milliseconds; Date.now unless a test sets it. */
+  now?: () => number;
 };
 
 const FUNCTION_PATH = '/functions/v1/hq-mcp';
@@ -323,6 +325,26 @@ const bearer = (request: Request) => {
   const match = /^Bearer\s+(\S+)$/i.exec(header.trim());
   return match ? match[1] : null;
 };
+
+/**
+ * When a sign-in's access token runs out, from its own exp claim, in
+ * milliseconds, or null if it has none. Only for asking the assistant to
+ * refresh early: the database still checks every token itself.
+ */
+export function expiresAt(token: string): number | null {
+  const payload = token.split('.')[1];
+  if (!payload) return null;
+  try {
+    const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+    const claims = JSON.parse(atob(base64 + '='.repeat((4 - (base64.length % 4)) % 4))) as { exp?: unknown };
+    return typeof claims.exp === 'number' ? claims.exp * 1000 : null;
+  } catch {
+    return null;
+  }
+}
+
+/** How close to running out a token is treated as run out, so a call never fails half way. */
+const EXPIRY_MARGIN_MS = 30_000;
 
 export const negotiate = (asked: unknown) =>
   typeof asked === 'string' && (PROTOCOL_VERSIONS as readonly string[]).includes(asked)
@@ -398,6 +420,13 @@ export async function handleMcp(request: Request, deps: Deps): Promise<Response>
 
   const token = bearer(request);
   if (!token) return signInNeeded(deps.supabaseUrl);
+  // A token that has run out is refused on every request, not only on a tool
+  // call, so the assistant refreshes it (with its refresh token, which doesn't
+  // expire) before it starts, as a scheduled run needs (AI-11).
+  const expiry = expiresAt(token);
+  if (expiry !== null && expiry - EXPIRY_MARGIN_MS <= (deps.now ?? Date.now)()) {
+    return signInNeeded(deps.supabaseUrl, 'invalid_token');
+  }
 
   let message: Message;
   try {

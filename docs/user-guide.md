@@ -732,7 +732,8 @@ Me holds your own things, whatever your role:
   tutorials](#video-tutorials)), then the user guide for each of your roles and, if you're 18 or
   over, **Ask an AI assistant** (see [The user guides](#the-user-guides)).
 - **Account**: **My account** (how you sign in, and deleting your account), then **Switch club**
-  and **Sign out**.
+  and **Sign out**, which signs out this phone only: your other phones, and any AI assistant you
+  connected, stay signed in.
 
 Someone with no fourth tab, such as a guest, finds **My squads and teams** here too.
 
@@ -6732,6 +6733,11 @@ email and password your club gave you),
 see which assistant is asking and what it can and can't see, and tap **Approve** (or **Deny**). If
 the screen says the club isn't ready for assistants yet, the club's database is still being set up
 for them: nothing can connect until it is.
+
+Once approved, the assistant stays connected, so it can also run on a schedule: its sign-in renews
+itself. Signing out of FirstPass HQ on your phone signs out that phone only and doesn't disconnect
+it. It stops when you remove it from your assistant, when you lose the role, or at once for
+everyone when an admin turns the connector off.
 
 The assistant works as you, with your own sign-in, and only through the connector's own questions:
 

@@ -1024,11 +1024,11 @@ describe('Me', () => {
     expect(screen.getByText('How you sign in, and deleting your account')).toBeTruthy();
   });
 
-  it('signs out', async () => {
+  it('signs out of this phone only, leaving other phones and connected AI assistants signed in', async () => {
     await openMe('athlete');
     await fireEvent.press(screen.getByText('Sign out'));
     await settle();
-    expect((supabase.auth as unknown as { signOut: jest.Mock }).signOut).toHaveBeenCalled();
+    expect((supabase.auth as unknown as { signOut: jest.Mock }).signOut).toHaveBeenCalledWith({ scope: 'local' });
   });
 
   it('shows the member’s name and roles', async () => {
@@ -1065,7 +1065,7 @@ describe('the one screen’s links', () => {
     await openHome('pending');
     await fireEvent.press(screen.getByText('Sign out'));
     await settle();
-    expect((supabase.auth as unknown as { signOut: jest.Mock }).signOut).toHaveBeenCalled();
+    expect((supabase.auth as unknown as { signOut: jest.Mock }).signOut).toHaveBeenCalledWith({ scope: 'local' });
   });
 
   it('a member with the tabs has those links in Me, not on Today', async () => {

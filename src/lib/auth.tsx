@@ -238,7 +238,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     await unregisterForPush().catch(() => {});
-    await supabase.auth.signOut();
+    // This phone only: a global sign-out would also end the member's other
+    // phones and every AI assistant they connected (AI-11).
+    await supabase.auth.signOut({ scope: 'local' });
   }, []);
 
   const waitingForGuardian = linkCode?.waiting ? linkCode : null;

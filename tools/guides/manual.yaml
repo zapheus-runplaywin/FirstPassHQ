@@ -3046,6 +3046,7 @@ parts:
     - Children are only counted. Nothing about a member under 18 goes to an assistant, and neither do messages, concerns, injuries or documents for anyone.
     - Admins can connect one, and checked committee members for the reports only; a stood-down admin's or committee member's assistant, or one whose check lapsed, is refused at once.
     - Any admin can turn it off, and every assistant is refused straight away.
+    - A connected assistant stays connected, so it can run on a schedule; signing out of the app on a phone doesn't disconnect it.
     - Children, committee and admin requests, and two requests with one name, are still approved in the app.
     cards:
     - img: ai-connector.png

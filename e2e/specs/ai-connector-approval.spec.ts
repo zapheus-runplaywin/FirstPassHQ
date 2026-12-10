@@ -12,8 +12,12 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
 // is a club whose database has only the admin pilot's admin_ai_connector.
 type Club = { tools?: 'all' | 'reports' | 'none'; old?: boolean; admin?: boolean; on?: boolean; signedIn?: boolean };
 
+/** Each sign-out the page asked the club for, by scope. */
+let logouts: string[] = [];
+
 async function openPage(page: Page, address: string, club: Club = {}) {
   const consent: string[] = [];
+  logouts = [];
   // web/connect, from e2e/specs.
   const dir = `${test.info().project.testDir}/../../web/connect`;
   await page.route('https://zapheus-runplaywin.github.io/**', (route) => {
@@ -46,6 +50,10 @@ async function openPage(page: Page, address: string, club: Club = {}) {
     if (url.pathname === '/auth/v1/oauth/authorizations/123/consent') {
       consent.push(request.postData() ?? '');
       return route.fulfill({ headers: cors, json: { redirect_url: 'https://zapheus-runplaywin.github.io/back-to-assistant' } });
+    }
+    if (url.pathname === '/auth/v1/logout') {
+      logouts.push(url.searchParams.get('scope') ?? 'global');
+      return route.fulfill({ status: 204, headers: cors });
     }
     if (url.pathname === '/auth/v1/token' && url.searchParams.get('grant_type') === 'password') {
       const body = JSON.parse(request.postData() ?? '{}');
@@ -165,4 +173,12 @@ test('someone who may not connect can only deny', async ({ page }) => {
   await expect(page.getByText('Only an admin of this club, or a committee member with a current Working With Children Check, can connect an assistant.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Approve' })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Deny' })).toBeEnabled();
+});
+
+test('using a different account signs out of this browser only, so the member’s other assistants stay connected', async ({ page }) => {
+  await openPage(page, `/connect/${ref}/?authorization_id=123`, { signedIn: true });
+  await expect(page.getByText('Claude wants to use FirstPass HQ')).toBeVisible();
+  await page.getByRole('button', { name: 'Use a different account' }).click();
+  await expect(page.getByText('Signed out.')).toBeVisible();
+  expect(logouts).toEqual(['local']);
 });
