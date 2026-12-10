@@ -112,8 +112,8 @@ const mrow = (who, txt, o = {}) => `<div class="mrow" ${o.at || ''}><div class="
 const gtop = (name, sub = '6 people', at = '') => `<div class="row" style="margin-bottom:10px"><span class="rnd">‹</span><div class="gpill" ${at}><b>${name}</b><span style="color:#A3A3A3">${sub} ⌄</span></div></div>`;
 const gpost = (who, txt, when = '5:40 pm', at = '') => `<div class="gpost" ${at}><div class="ini">${ini(who)}</div><div><div class="nm">${who}<span>${when}</span></div>${txt}</div></div>`;
 const gmine = (txt, meta = '', at = '') => `<div ${at}><div class="gmine">${txt}</div><div class="gmeta">${meta}</div></div>`;
-// The floating box to write in: the plus, and the arrow that posts.
-const gbox = (typed = '', at = '') => `<div class="gbox" ${at}><div style="min-height:34px;margin:0 6px 10px">${typed || '<span style="color:#A3A3A3">Write a message</span>'}</div><div class="row"><span class="rnd" style="width:48px;height:48px;font-size:26px;background:#333">＋</span><span class="rnd send" style="width:48px;height:48px;font-size:26px">↑</span></div></div>`;
+// The floating box to write in, on one row: the plus, the words, the arrow that posts.
+const gbox = (typed = '', at = '') => `<div class="gbox" ${at}><div class="row" style="gap:10px;align-items:flex-end"><span class="rnd" style="width:48px;height:48px;font-size:26px;background:#333">＋</span><div style="flex:1;min-width:0;padding:8px 4px">${typed || '<span style="color:#A3A3A3">Write a message</span>'}</div><span class="rnd send" style="width:48px;height:48px;font-size:26px">↑</span></div></div>`;
 // An open message's top: who sent it, who to, and the round buttons.
 const mopen = (who, to, when, icons = ['✉', '▣'], at = '') => `<div class="row" style="align-items:flex-start;margin:6px 0 14px"><div class="row" style="justify-content:flex-start;gap:14px"><div class="ini" style="width:60px;height:60px;border-radius:50%;background:#1F1F1F;display:grid;place-items:center;font-weight:700;font-size:21px">${ini(who)}</div><div style="font-size:22px;line-height:1.3"><b>${who}</b><div style="color:#A3A3A3">To ${to}</div><div style="color:#A3A3A3;font-size:19px">${when}</div></div></div><div class="row" style="gap:10px" ${at}>${icons.map((i) => `<span class="rnd" style="width:52px;height:52px;font-size:24px">${i}</span>`).join('')}</div></div>`;
 
@@ -154,7 +154,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .gpost .nm span { font-weight:400; color:#A3A3A3; margin-left:8px; }
 .gmine { margin:16px 0 4px auto; width:fit-content; max-width:80%; background:#262626; border-radius:26px; padding:14px 22px; font-size:23px; line-height:1.3; }
 .gmeta { text-align:right; font-size:17px; color:#A3A3A3; }
-.gbox { position:absolute; left:24px; right:24px; bottom:16px; background:#1F1F1F; border-radius:32px; padding:16px 18px 14px; font-size:23px; }
+.gbox { position:absolute; left:24px; right:24px; bottom:16px; background:#1F1F1F; border-radius:36px; padding:8px 10px; font-size:23px; }
 .bubble { background:#1F1F1F; border-radius:22px; padding:14px 20px; font-size:23px; margin:8px 0; max-width:82%; line-height:1.3; }
 .bubble.me { background:#3F3F00; margin-left:auto; }
 .bubble .nm { color:#F1C40F; font-weight:700; font-size:20px; }

@@ -286,7 +286,7 @@ export function ComposeButton({
         styles.compose,
         { backgroundColor: theme.accent, opacity: pressed ? 0.85 : 1 },
       ]}>
-      <Icon name={icon} size={18} color={theme.onAccent} />
+      <Icon name={icon} size={16} color={theme.onAccent} />
       <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
         {title}
       </ThemedText>
@@ -295,7 +295,7 @@ export function ComposeButton({
 }
 
 /** Room at the foot of a list for the floating button, so it never covers the last row. */
-export const COMPOSE_BUTTON_ROOM = 72;
+export const COMPOSE_BUTTON_ROOM = 64;
 
 const styles = StyleSheet.create({
   monogram: {
@@ -393,9 +393,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
-    height: 52,
-    borderRadius: 26,
-    paddingHorizontal: 20,
+    // Kept slim (Matt, 10 December 2026): 44 is still a full touch target.
+    height: 44,
+    borderRadius: 22,
+    paddingHorizontal: 16,
     // A soft shadow lifts it off the list on both platforms and the web.
     boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)',
   },

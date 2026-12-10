@@ -911,6 +911,41 @@ describe('a chat group', () => {
     expect(screen.getByText('This group isn’t available.')).toBeTruthy();
   });
 
+  it('says the group didn’t load, not that it’s gone, when the first load fails, and tries again', async () => {
+    const errors: Record<string, string> = { my_chat_groups: 'Network request failed' };
+    await openGroup('coach', group(), { errors });
+    expect(screen.getByText('This group didn’t load. Check your connection.')).toBeTruthy();
+    expect(screen.queryByText('This group isn’t available.')).toBeNull();
+    delete errors.my_chat_groups;
+    await fireEvent.press(screen.getByText('Try again'));
+    await settle();
+    expect(screen.getByText(POSTS[0].body)).toBeTruthy();
+    expect(screen.queryByText('This group didn’t load. Check your connection.')).toBeNull();
+  });
+
+  it('keeps an open group on screen when a later refresh fails', async () => {
+    // On Matt's iPad (10 December 2026) an open group turned into "This group isn't available".
+    const errors: Record<string, string> = {};
+    await openGroup('coach', group(), { errors });
+    expect(screen.getByText(POSTS[0].body)).toBeTruthy();
+    errors.my_chat_groups = 'JWT expired';
+    // Posting reloads the group.
+    await fireEvent.changeText(screen.getByPlaceholderText('Write a message'), 'On my way');
+    await fireEvent.press(screen.getByLabelText('Post'));
+    await settle();
+    expect(screen.queryByText('This group isn’t available.')).toBeNull();
+    expect(screen.getByText(POSTS[0].body)).toBeTruthy();
+  });
+
+  it('keeps the box to write in to one row: the words between the plus and the arrow', async () => {
+    // Matt, 10 December 2026: the empty box started two rows tall.
+    await openGroup('coach', group());
+    const row = within(screen.getByTestId('write-row'));
+    expect(row.getByLabelText('Post to the group')).toBeTruthy();
+    expect(row.getByLabelText('Post')).toBeTruthy();
+    expect(row.getByPlaceholderText('Write a message')).toBeTruthy();
+  });
+
   it('invites the first post in an empty group', async () => {
     await openGroup('coach', group(), { posts: [] });
     expect(screen.getByText('No posts yet')).toBeTruthy();

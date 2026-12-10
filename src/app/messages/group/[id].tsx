@@ -30,6 +30,7 @@ import {
   useOwnBar,
   useScreenParams,
 } from "@/components/list-detail";
+import { Button } from "@/components/ui";
 import { Screen } from "@/components/screen";
 import { SwipeAction } from "@/components/swipe-action";
 import { ThemedText } from "@/components/themed-text";
@@ -133,6 +134,8 @@ export default function ChatGroupScreen() {
   const { profile } = useAuth();
   const under18 = !!profile && isMinor(profile.date_of_birth, profile.under_17);
   const [group, setGroup] = useState<ChatGroup | null | undefined>(undefined);
+  // The last load failed (no connection, or the sign-in was being renewed).
+  const [loadFailed, setLoadFailed] = useState(false);
   // The pill is this screen's bar; beside the Inbox the pane leaves its own out.
   const { beside, close } = useOwnBar(!!group);
   // Newest first: the list is drawn upside down so it starts at the newest.
@@ -244,6 +247,15 @@ export default function ChatGroupScreen() {
     const found = ((groupsResult.data as ChatGroup[] | null) ?? []).find(
       (g) => g.id === id,
     );
+    // A call that failed says nothing about the group: keep what is showing
+    // and let the next refresh try again. Only an answer without the group in
+    // it means the member can no longer see it. (A refresh that failed once
+    // used to blank an open group as "This group isn't available".)
+    if (groupsResult.error || postsResult.error) {
+      setLoadFailed(true);
+      return;
+    }
+    setLoadFailed(false);
     const latest = (postsResult.data as ChatPost[] | null) ?? [];
     setGroup(found ?? null);
     setPosts((shown) => mergePosts(shown, latest));
@@ -495,6 +507,16 @@ export default function ChatGroupScreen() {
     }
   }
 
+  if (group === undefined && loadFailed) {
+    return (
+      <Screen>
+        <ThemedText type="small" themeColor="textSecondary">
+          This group didn’t load. Check your connection.
+        </ThemedText>
+        <Button title="Try again" onPress={load} />
+      </Screen>
+    );
+  }
   if (group === undefined) {
     // The pill takes the bar's place, so there is no bar to flash by while it loads.
     return beside ? null : (
@@ -649,7 +671,10 @@ export default function ChatGroupScreen() {
       </View>
     ) : null;
     const chips = counts?.length ? (
-      <View style={[styles.chips, p.mine ? styles.mineChips : undefined]}>
+      <View
+        testID={`reactions-${p.id}`}
+        style={[styles.chips, p.mine ? styles.mineChips : undefined]}
+      >
         {counts.map((r) => (
           <Pressable
             key={r.key}
@@ -663,9 +688,10 @@ export default function ChatGroupScreen() {
               {
                 // Your own reaction is picked out by its edge and fill, in the
                 // text colour: never the club's (UI-4).
+                // Filled, so a chip reads where it sits over the bubble's edge.
                 backgroundColor: r.mine
                   ? theme.backgroundElement
-                  : "transparent",
+                  : theme.background,
                 borderColor: r.mine ? theme.text : theme.backgroundSelected,
               },
             ]}
@@ -1055,18 +1081,14 @@ export default function ChatGroupScreen() {
                   {progress ?? "Making photos smaller…"}
                 </ThemedText>
               ) : null}
-              <TextInput
-                accessibilityLabel="Post to the group"
-                value={body}
-                onChangeText={setBody}
-                placeholder={pending.length ? "Add a message (optional)" : "Write a message"}
-                placeholderTextColor={theme.textSecondary}
-                multiline
-                rows={1}
-                maxLength={MAX_LENGTH}
-                style={[styles.input, { color: theme.text }]}
-              />
-              <View style={styles.boxRow}>
+              {body.length > MAX_LENGTH - 200 ? (
+                <ThemedText type="small" themeColor="textSecondary">
+                  {MAX_LENGTH - body.length} characters left
+                </ThemedText>
+              ) : null}
+              {/* One row: the plus, the words, the arrow. It grows only as
+                  the words do (Matt, 10 December 2026). */}
+              <View style={styles.boxRow} testID="write-row">
                 {canAttach ? (
                   <Pressable
                     accessibilityRole="button"
@@ -1088,14 +1110,18 @@ export default function ChatGroupScreen() {
                   >
                     <Icon name={attaching ? "x" : "plus"} size={20} color={theme.text} />
                   </Pressable>
-                ) : (
-                  <View />
-                )}
-                {body.length > MAX_LENGTH - 200 ? (
-                  <ThemedText type="small" themeColor="textSecondary">
-                    {MAX_LENGTH - body.length} characters left
-                  </ThemedText>
                 ) : null}
+                <TextInput
+                  accessibilityLabel="Post to the group"
+                  value={body}
+                  onChangeText={setBody}
+                  placeholder={pending.length ? "Add a message (optional)" : "Write a message"}
+                  placeholderTextColor={theme.textSecondary}
+                  multiline
+                  rows={1}
+                  maxLength={MAX_LENGTH}
+                  style={[styles.input, { color: theme.text }]}
+                />
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Post"
@@ -1193,6 +1219,8 @@ const POST_WIDTH = 560;
  * of a wide screen, as in a chat app on a tablet (UI-7).
  */
 const READING_WIDTH = 640;
+/** How far the reaction chips ride up over the member's own bubble. */
+const CHIP_OVERLAP = 12;
 
 const styles = StyleSheet.create({
   container: {
@@ -1333,9 +1361,15 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingLeft: Spacing.one,
   },
+  // On the member's own post the chips sit over the bubble's bottom edge,
+  // in from its corner, so a reaction adds almost no height (Matt, 10
+  // December 2026).
   mineChips: {
     justifyContent: "flex-end",
     paddingLeft: 0,
+    paddingRight: 10,
+    marginTop: -CHIP_OVERLAP,
+    zIndex: 1,
   },
   chipInner: {
     flexDirection: "row",
@@ -1413,17 +1447,21 @@ const styles = StyleSheet.create({
   // The box to write in: one rounded box that floats over the foot of the posts.
   box: {
     borderWidth: 1,
-    borderRadius: 24,
-    paddingHorizontal: 14,
-    paddingTop: 12,
-    paddingBottom: Spacing.two,
+    borderRadius: 26,
+    paddingHorizontal: 6,
+    paddingVertical: 5,
     gap: Spacing.two,
     boxShadow: "0 2px 12px rgba(0, 0, 0, 0.2)",
   },
   input: {
+    flex: 1,
+    minWidth: 0,
     minHeight: 24,
     maxHeight: 132,
     padding: 0,
+    // Level with the round buttons while it is one line.
+    marginVertical: 9,
+    marginHorizontal: Spacing.two,
     fontFamily: BrandFonts.regular,
     fontSize: 16,
     lineHeight: 22,
@@ -1432,11 +1470,9 @@ const styles = StyleSheet.create({
   },
   boxRow: {
     flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: Spacing.two,
-    marginLeft: -6,
-    marginRight: -6,
+    // The buttons stay at the foot as the words grow.
+    alignItems: "flex-end",
+    gap: Spacing.one,
   },
   roundButton: {
     width: 40,
@@ -1458,6 +1494,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: Spacing.two,
+    paddingHorizontal: 6,
+    paddingTop: 6,
   },
   attachChoice: {
     flexDirection: "row",

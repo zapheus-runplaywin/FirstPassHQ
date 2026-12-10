@@ -177,3 +177,8 @@ like a chat app).
   posts (MSG-18). `chat-group`, `chat-group-swipe`, `chat-files`, `chat-files-attach`,
   `chat-reactions` and `tablet-group` were retaken in all three editions from a new export, the
   PDFs and phone pages built again, and coach-09, athlete-07 and physio-10 drawn and built again.
+- 10 December 2026, later the same day: reactions over the edge of a member's own bubble, the
+  slimmer **New** button and the box to write in on one row. The 24 Messages and chat screens
+  were retaken in all three editions (`msg-shots.py`, `inbox-unified` coach and admin,
+  `chat-files` coach, `chat-reactions`, `sent-archive` inbox and archived), the PDFs and phone
+  pages built again, and coach-09, athlete-07 and physio-10 built again with the one-row box.

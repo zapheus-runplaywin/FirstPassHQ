@@ -988,7 +988,7 @@ top, then **Blocked people**, and tap **Unblock** beside their name.
 one of seven reactions: 👍 👎 ❤️ 😂 😮 👏 🔥, and first, your club's own reaction if it has one
 (such as a lightning bolt). The heart is the coloured heart (💛, 💙, 💚 and so on) nearest your
 club's colour, or ❤️ if none is close or the club hasn't set one. The reactions float over the
-conversation, so nothing moves while you choose. The count shows under the post, with yours outlined; tap a
+conversation, so nothing moves while you choose. The count shows under the post (on your own posts, over the bottom edge of the bubble), with yours outlined; tap a
 count to add that reaction, or tap yours again to take it away. You have one reaction per post, so
 picking another swaps it. There are no written replies. Open a post on its own to see who reacted.
 Reactions never send a notification or count as unread, and there are none on a post a coach hid.

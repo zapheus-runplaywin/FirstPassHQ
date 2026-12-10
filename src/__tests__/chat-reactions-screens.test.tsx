@@ -128,6 +128,7 @@ async function openGroup(
   extra: {
     group?: Partial<ChatGroup>;
     counts?: ReactionCountRow[];
+    posts?: typeof POSTS;
     errors?: Record<string, string>;
     club?: string | null;
   } = {},
@@ -140,7 +141,7 @@ async function openGroup(
     {
       rpcs: {
         my_chat_groups: [{ ...GROUP, ...extra.group }],
-        chat_group_posts: POSTS,
+        chat_group_posts: extra.posts ?? POSTS,
         chat_group_members: [],
         chat_group_reaction_status: status,
         chat_group_reactions: extra.counts ?? COUNTS,
@@ -211,6 +212,23 @@ describe('a group’s screen', () => {
     expect(edge('Heart, 2, including yours')).toBe(Colors.text);
     expect(edge('Thumbs up, 1')).toBe(Colors.backgroundSelected);
     expect(Colors.text).not.toBe(Colors.accent);
+  });
+
+  it('sits the reactions over the edge of the member’s own bubble, so they add almost no height', async () => {
+    // Matt, 10 December 2026: "Ensure the reactions overlap the chat bubble to keep a compact feel".
+    await openGroup('coach', 'on', { posts: [post({ mine: true })] });
+    const row = StyleSheet.flatten(screen.getByTestId('reactions-p1').props.style) as { marginTop?: number };
+    expect(row.marginTop).toBeLessThan(-8);
+    // A chip is filled, so it reads where it lies over the bubble.
+    const fill = (StyleSheet.flatten(screen.getByLabelText('Thumbs up, 1').props.style) as { backgroundColor?: string })
+      .backgroundColor;
+    expect(fill).toBe(Colors.background);
+  });
+
+  it('leaves the reactions under someone else’s words, which have no bubble to sit on', async () => {
+    await openGroup('coach', 'on');
+    const row = StyleSheet.flatten(screen.getByTestId('reactions-p1').props.style) as { marginTop?: number };
+    expect(row.marginTop ?? 0).toBe(0);
   });
 
   it('puts the club’s own reaction first on the bar, and shows it on posts', async () => {
