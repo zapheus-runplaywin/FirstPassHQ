@@ -1,6 +1,6 @@
 -- Tests for 20261201300000_chat_group_mute_and_inbox.sql: chat groups in the
 -- Inbox. A member mutes a group's notifications for themselves, pins up to
--- three groups to the top of their Inbox, and marks a
+-- five groups to the top of their Inbox, and marks a
 -- message or a group read or unread from the Inbox. Run on a database with
 -- the migrations and seed-members.sql loaded. Prints one line per check.
 --
@@ -8,7 +8,7 @@
 --   - a muted group's posts send that member no notification, but still
 --     arrive unread; others in the group are still told; a message (not a
 --     post) still is; a parent's copy of their child's post still is;
---   - pins are the member's own, at most three, first pinned first;
+--   - pins are the member's own, at most five, first pinned first;
 --   - read and unread from the Inbox change only the member's own list, never
 --     the sender's receipt or anyone else's copy; an archived copy stays
 --     archived; a post a coach hid is never the one marked unread;
@@ -190,13 +190,18 @@ select pg_temp.as_member('11');
 select pg_temp.works('and two more', $$select public.set_chat_group_pinned(pg_temp.group_id('team_captains', 'a2'), true)$$);
 select pg_temp.works('a third', $$select public.set_chat_group_pinned(pg_temp.group_id('team_staff', 'a2'), true)$$);
 select pg_temp.eq('first pinned first', (select group_id::text from public.my_pinned_chat_groups() limit 1), pg_temp.group_id('team_staff', 'a1')::text);
-select pg_temp.fails('a fourth is refused', $$select public.set_chat_group_pinned((select id from public.chat_groups where kind = 'managers'), true)$$, '%up to 3%');
-select pg_temp.works('pinning one already pinned is still fine at three', $$select public.set_chat_group_pinned(pg_temp.group_id('team_staff', 'a1'), true)$$);
+-- Up to five (Matt, 10 December 2026); it was three.
+select pg_temp.works('a fourth', $$select public.set_chat_group_pinned((select id from public.chat_groups where kind = 'managers'), true)$$);
+select pg_temp.works('a fifth', $$select public.set_chat_group_pinned((select g.id from public.chat_groups g where g.id not in (select group_id from public.my_pinned_chat_groups()) order by g.id limit 1), true)$$);
+select pg_temp.eq('five pinned', (select count(*)::text from public.my_pinned_chat_groups()), '5');
+select pg_temp.fails('a sixth is refused', $$select public.set_chat_group_pinned((select g.id from public.chat_groups g where g.id not in (select group_id from public.my_pinned_chat_groups()) order by g.id limit 1), true)$$, '%up to 5%');
+select pg_temp.eq('still five', (select count(*)::text from public.my_pinned_chat_groups()), '5');
+select pg_temp.works('pinning one already pinned is still fine at five', $$select public.set_chat_group_pinned(pg_temp.group_id('team_staff', 'a1'), true)$$);
 select pg_temp.as_member('13');
 select pg_temp.ok('Emery, in the same group, sees nothing pinned', exists (select 1 from public.my_pinned_chat_groups()), false);
 select pg_temp.as_member('11');
 select pg_temp.works('Casey unpins one', $$select public.set_chat_group_pinned(pg_temp.group_id('team_captains', 'a2'), false)$$);
-select pg_temp.eq('two left', (select count(*)::text from public.my_pinned_chat_groups()), '2');
+select pg_temp.eq('four left', (select count(*)::text from public.my_pinned_chat_groups()), '4');
 select pg_temp.as_member('');
 select pg_temp.eq('pins are Casey''s alone', (select string_agg(distinct right(profile_id::text, 2), ',') from public.chat_group_pinned), '11');
 

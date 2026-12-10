@@ -32,7 +32,7 @@ const SCENES = [
       'Swipe a message or a group to the left, to show **More** and **Archive**.',
       '**Archive** moves it to **Archived**, and **Undo** shows for a moment. It only moves your own copy. Messages can’t be deleted.',
       '**More** has **Mark as unread**, to come back to it later. The sender still sees that you’ve read it.',
-      'For a group, **Pin to the top** keeps it first in your Inbox. You can pin up to three groups.',
+      'For a group, **Pin to the top** keeps it first in your Inbox. You can pin up to five groups.',
       '**Mute notifications** stops a busy group’s notifications. It stays in your Inbox with its count.',
       'Tap **Archived**, beside the search box, to see what you’ve put away. There, swipe left and tap **Move to inbox** to bring something back.',
     ],

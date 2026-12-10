@@ -374,12 +374,12 @@ describe('groups in the Inbox', () => {
 
   it('says why a fourth pin is refused, and leaves the group where it was', async () => {
     await openList('coach', [group()], {
-      errors: { set_chat_group_pinned: 'You can pin up to 3 groups. Unpin one first.' },
+      errors: { set_chat_group_pinned: 'You can pin up to 5 groups. Unpin one first.' },
     });
     await rowAction(STAFF, 'More');
     await fireEvent.press(screen.getByText('Pin to the top'));
     await settle();
-    expect(screen.getByText('You can pin up to 3 groups. Unpin one first.')).toBeTruthy();
+    expect(screen.getByText('You can pin up to 5 groups. Unpin one first.')).toBeTruthy();
     expect(screen.queryByLabelText('Pinned')).toBeNull();
   });
 

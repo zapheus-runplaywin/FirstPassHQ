@@ -1127,7 +1127,7 @@ read or unread.
 
 - **More** opens a short list: **Mark as read** or **Mark as unread** (only in your own Inbox: the
   sender's read receipt doesn't change), **Open message** or **Open group**, and for a group,
-  **Pin to the top** (up to three groups) and **Mute notifications**. A muted group stays in your
+  **Pin to the top** (up to five groups) and **Mute notifications**. A muted group stays in your
   Inbox with a bell crossed out and a grey count; only its notifications stop. **Unpin** and
   **Unmute notifications** undo them. Pins and mutes are yours alone: nobody else sees them.
 - **Archive** moves it to **Archived**, loses its dot, and **Undo** appears for a moment in case

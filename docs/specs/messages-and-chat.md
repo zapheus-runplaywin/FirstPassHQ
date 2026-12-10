@@ -45,10 +45,12 @@ A message may ask one question with two to four answers the sender sets (each up
 - Manual: `message-questions`
 
 ### MSG-5 One Inbox, laid out like mail
-Messages is one Inbox holding messages, chat groups and Sent, with search, filters, day headings and drafts. Swipe for More and Archive; pin and mute chat groups (a muted group still delivers its posts, unread, without a notification). On a tablet the open message sits beside the list. How it looks is MSG-18.
+Messages is one Inbox holding messages, chat groups and Sent, with search, filters, day headings and drafts. Swipe for More and Archive; pin up to five chat groups and mute any (a muted group still delivers its posts, unread, without a notification). On a tablet the open message sits beside the list. How it looks is MSG-18.
 - Decided: Matt, 26 November 2026 (#310); one Inbox 1 December 2026 (#360)
+- Decided: Matt, 10 December 2026 ("Allow a user to pin more than 3 groups, make it 5 max"): up to five pinned groups
+- Superseded: up to three pinned groups (1 December 2026, #360)
 - Code: `src/lib/inbox.ts`, `src/lib/inbox-rows.ts`, `src/lib/message-list.ts`, `db:set_chat_group_muted`, `db:set_chat_group_pinned`
-- Tests: `supabase/tests/chat-group-inbox.sql::the post still reaches Emery, unread`, `supabase/tests/chat-group-inbox.sql::Emery muted the group: not told`, `src/lib/__tests__/inbox.test.ts`, `src/lib/__tests__/inbox-rows.test.ts`, `src/lib/__tests__/message-list.test.ts`, `src/__tests__/messages-screens.test.tsx`
+- Tests: `supabase/tests/chat-group-inbox.sql::a sixth is refused`, `supabase/tests/chat-group-inbox.sql::the post still reaches Emery, unread`, `supabase/tests/chat-group-inbox.sql::Emery muted the group: not told`, `src/lib/__tests__/inbox.test.ts`, `src/lib/__tests__/inbox-rows.test.ts`, `src/lib/__tests__/message-list.test.ts`, `src/__tests__/messages-screens.test.tsx`
 - Guide: [Messages](../user-guide.md#messages)
 - Manual: `messages`
 
