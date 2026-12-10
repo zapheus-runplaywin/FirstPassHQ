@@ -1,4 +1,5 @@
--- Tests for 20261210200000_chat_group_icons.sql: an icon and a colour for a
+-- Tests for 20261210200000_chat_group_icons.sql and
+-- 20261211100000_chat_group_icons_read_only.sql: an icon and a colour for a
 -- chat group.
 -- Run on a database with the migrations and seed-members.sql loaded. Prints
 -- one line per check.
@@ -107,6 +108,39 @@ select pg_temp.as_member('21');
 select pg_temp.ok('Gale, on the committee, is told nothing', exists (select 1 from public.my_chat_group_icons()), false);
 select pg_temp.as_member('');
 select pg_temp.ok('signed out, nothing', exists (select 1 from public.my_chat_group_icons()), false);
+
+-- The app's call runs in a read-only transaction, because the function is
+-- marked stable: it must not write, and must not call anything that does.
+select pg_temp.as_member('11');
+begin transaction read only;
+select pg_temp.works('a member''s icons load in a read-only transaction', $$select count(*) from public.my_chat_group_icons()$$);
+select pg_temp.eq('and Casey still sees the staff group''s there', (select icon from public.my_chat_group_icons() where group_id = pg_temp.staff()), 'star');
+rollback;
+select pg_temp.as_member('01');
+begin transaction read only;
+select pg_temp.works('an admin''s icons load in a read-only transaction', $$select count(*) from public.my_chat_group_icons()$$);
+rollback;
+
+-- With every group given a colour, each kind of member is told the looks of
+-- exactly the groups my_chat_groups() gives them: the two rules stay the same.
+select pg_temp.as_member('01');
+create temp table before_all as select id, icon, colour from public.chat_groups;
+grant select on before_all to public;
+select count(public.admin_set_chat_group_icon(g.id, g.icon, 'lime')) >= 0 from public.chat_groups g where g.deleted_at is null;
+create or replace function pg_temp.same_groups(n text) returns text language plpgsql as $f$
+begin
+  perform pg_temp.as_member(n);
+  return pg_temp.ok('member ' || n || ' is told the looks of their own groups, no more and no fewer',
+    (select coalesce(array_agg(group_id order by group_id), '{}') from public.my_chat_group_icons())
+    = (select coalesce(array_agg(id order by id), '{}') from public.my_chat_groups()), true);
+end $f$;
+select pg_temp.same_groups(n) from unnest(array['11', '12', '13', '14', '21', '22', '23', '31', '32', '41', '42']) n;
+select pg_temp.as_member('11');
+select pg_temp.ok('and that is some groups, not none, for Casey', (select count(*) from public.my_chat_group_icons()) >= 2, true);
+select pg_temp.as_member('');
+select pg_temp.ok('signed out, still nothing', exists (select 1 from public.my_chat_group_icons()), false);
+select pg_temp.as_member('01');
+select count(public.admin_set_chat_group_icon(b.id, b.icon, b.colour)) >= 0 from before_all b;
 
 -- A block colour, alone or with an icon
 select pg_temp.as_member('11');

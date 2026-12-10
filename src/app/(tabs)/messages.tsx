@@ -104,6 +104,9 @@ import type { InboxMessage, SentMessage } from "@/lib/types";
  * group has its own box to write in, under the rules for chat groups. Search
  * and the filters only sift what is already on the member's phone.
  */
+/** How long after a load fails the Inbox quietly tries once more. */
+const RETRY_MS = 4000;
+
 export default function MessagesScreen() {
   const { session, profile } = useAuth();
   // Admins set up groups from Club setup; New offers it here too.
@@ -126,6 +129,9 @@ export default function MessagesScreen() {
   // What the member sent and archived, in their Archived.
   const [sentArchived, setSentArchived] = useState<SentMessage[] | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  // The last load failed (no connection, a slow club database, or the sign-in
+  // being renewed). What was showing stays; nothing is called empty.
+  const [loadFailed, setLoadFailed] = useState(false);
   // What is typed in the search box. It starts again in each box.
   const [query, setQuery] = useState("");
   // How many messages each list has asked for, and whether there are older ones.
@@ -185,6 +191,21 @@ export default function MessagesScreen() {
         ? supabase.rpc("my_chat_group_icons")
         : Promise.resolve({ data: [] }),
     ]);
+    // A call that failed says nothing about what the member has: keep what
+    // is showing and say so. Only an answer can empty the Inbox. (A load that
+    // failed used to show "Your inbox is empty" over a member's groups.)
+    const failed = [
+      inboxResult,
+      archivedResult,
+      sentResult,
+      sentArchivedResult,
+      groupsResult,
+    ].some((result) => !!(result as { error?: unknown }).error);
+    if (failed) {
+      setLoadFailed(true);
+      return false;
+    }
+    setLoadFailed(false);
     const rows = (data: unknown) => (data as InboxMessage[] | null) ?? [];
     const sentRows = (data: unknown) => (data as SentMessage[] | null) ?? [];
     // A message the member can no longer read (for example a club message to a
@@ -204,15 +225,23 @@ export default function MessagesScreen() {
     setGroups((groupsResult.data as ChatGroup[] | null) ?? []);
     const ids = (data: unknown) =>
       ((data as { group_id: string }[] | null) ?? []).map((m) => m.group_id);
-    setMuted(new Set(ids(mutedResult.data)));
-    setPinned(ids(pinnedResult.data));
+    // Mutes, pins and looks that didn't load stay as they were.
+    const ok = (result: unknown) => !(result as { error?: unknown }).error;
+    if (ok(mutedResult)) setMuted(new Set(ids(mutedResult.data)));
+    if (ok(pinnedResult)) setPinned(ids(pinnedResult.data));
     // Missing on a club not yet updated: every group keeps the default icon.
-    setLooks(groupLooks(looksResult.data));
+    if (ok(looksResult)) setLooks(groupLooks(looksResult.data));
+    return true;
   }, [userId, canSend, groupsOn, inboxLimit, archivedLimit]);
 
   useFocusEffect(
     useCallback(() => {
-      load();
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      // One quiet second try, a few seconds on, before asking the member.
+      load().then((loaded) => {
+        if (loaded === false) timer = setTimeout(load, RETRY_MS);
+      });
+      return () => clearTimeout(timer);
     }, [load]),
   );
 
@@ -552,6 +581,24 @@ export default function MessagesScreen() {
           >
             <ThemedText type="smallBold" style={{ color: theme.tint }}>
               OK
+            </ThemedText>
+          </Pressable>
+        </View>
+      ) : null}
+
+      {loadFailed ? (
+        <View
+          style={[styles.undo, { backgroundColor: theme.backgroundElement }]}
+        >
+          <Icon name="info" size={16} color={theme.textSecondary} />
+          <ThemedText type="small" style={styles.grow}>
+            {inboxList === null
+              ? "Your messages didn’t load. Check your connection."
+              : "Couldn’t check for new messages. Showing what loaded before."}
+          </ThemedText>
+          <Pressable accessibilityRole="button" onPress={load} hitSlop={8}>
+            <ThemedText type="smallBold" style={{ color: theme.tint }}>
+              Try again
             </ThemedText>
           </Pressable>
         </View>
