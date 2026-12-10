@@ -1185,6 +1185,10 @@ didn't send or get. If a concern needs it, the Child Safety Officer or Complaint
 admin to let them read one person's messages for 24 hours (see [Reading a member's messages for a
 concern](#reading-a-members-messages-for-a-concern)). Nobody is told when that happens.
 
+If the Inbox can't be loaded (no connection, for example), it says so and offers **Try again**; it
+also tries once more by itself after a few seconds. What was already showing stays on screen. It
+only says **Your inbox is empty** when there really is nothing in it.
+
 <img src="user-guide/inbox.png" width="210" alt="Messages inbox: Search messages with Archived beside it, one line of filters (4 unread, Groups, Messages, Sent), a pinned group at the top with Mark all read beside its heading, and messages tagged Broadcast, groups and a sent message as plain rows under the days">
 <img src="user-guide/inbox-swipe.png" width="210" alt="A group in the inbox swiped left to show More and Archive">
 <img src="user-guide/inbox-more.png" width="210" alt="More open on a group: Mark as read, Pin to the top, Mute notifications and Open group">

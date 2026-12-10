@@ -21,7 +21,7 @@
  */
 import { router } from 'expo-router';
 import { StyleSheet } from 'react-native';
-import { fireEvent, screen, within } from 'expo-router/testing-library';
+import { act, fireEvent, screen, within } from 'expo-router/testing-library';
 
 import AdminChatGroupEdit from '@/app/admin/chat-groups/edit';
 import AdminChatGroups from '@/app/admin/chat-groups/index';
@@ -43,6 +43,7 @@ import {
   morePersonas,
   onATablet,
   openScreen,
+  refreshControl,
   resetClub,
   setClubFeatures,
   settle,
@@ -376,6 +377,49 @@ describe('groups in the Inbox', () => {
     expect(circles).toHaveLength(2);
     expect(screen.getByText(String.fromCharCode(GLYPH_FLAG), { includeHiddenElements: true })).toHaveStyle({ color: '#FF7A00' });
     expect(screen.getAllByText(String.fromCharCode(GLYPH_USERS), { includeHiddenElements: true })).toHaveLength(1);
+  });
+
+  it('says the Inbox didn’t load, never that it’s empty, when the first load fails, and loads on Try again', async () => {
+    const errors: Record<string, string> = { my_chat_groups: 'canceling statement due to statement timeout' };
+    await openList('coach', [group()], { errors });
+    expect(screen.queryByText('Your inbox is empty')).toBeNull();
+    expect(screen.getByText('Your messages didn’t load. Check your connection.')).toBeTruthy();
+    delete errors.my_chat_groups;
+    await fireEvent.press(screen.getByText('Try again'));
+    await settle();
+    expect(screen.getByText(`${TEAM.name} coaches and captains`)).toBeTruthy();
+    expect(screen.queryByText(/didn’t load/)).toBeNull();
+  });
+
+  it('tries once more by itself a few seconds after a load fails', async () => {
+    const errors: Record<string, string> = { my_chat_groups: 'Network request failed' };
+    await openList('coach', [group()], { errors });
+    expect(screen.getByText('Your messages didn’t load. Check your connection.')).toBeTruthy();
+    const calls = rpcCalls('my_chat_groups').length;
+    delete errors.my_chat_groups;
+    await act(async () => {
+      jest.advanceTimersByTime(4000);
+    });
+    await settle();
+    expect(rpcCalls('my_chat_groups')).toHaveLength(calls + 1);
+    expect(screen.getByText(`${TEAM.name} coaches and captains`)).toBeTruthy();
+    expect(screen.queryByText(/didn’t load/)).toBeNull();
+  });
+
+  it('keeps the groups on screen when a later load fails, as on coming back from a group', async () => {
+    const errors: Record<string, string> = {};
+    await openList('coach', [group()], { errors, pinned: ['g-captains'] });
+    expect(screen.getByText(`${TEAM.name} coaches and captains`)).toBeTruthy();
+    errors.my_chat_groups = 'JWT expired';
+    errors.my_pinned_chat_groups = 'JWT expired';
+    await act(async () => {
+      refreshControl().props.onRefresh();
+    });
+    await settle();
+    expect(screen.queryByText('Your inbox is empty')).toBeNull();
+    expect(screen.getByText(`${TEAM.name} coaches and captains`)).toBeTruthy();
+    expect(screen.getByText('Pinned')).toBeTruthy();
+    expect(screen.getByText('Couldn’t check for new messages. Showing what loaded before.')).toBeTruthy();
   });
 
   it('pins and unpins a group from More', async () => {

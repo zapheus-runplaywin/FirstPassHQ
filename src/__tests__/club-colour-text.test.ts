@@ -63,8 +63,8 @@ const LINKS_AND_BUTTONS: Record<string, number> = {
   'app/(tabs)/index.tsx': 4,
   // The link to a guide's AI-ready version, under Help.
   'app/(tabs)/me.tsx': 1,
-  // Mark all read, Undo, and OK on why a pin or mute didn't save.
-  'app/(tabs)/messages.tsx': 3,
+  // Mark all read, Undo, OK on why a pin or mute didn't save, and Try again when a load fails.
+  'app/(tabs)/messages.tsx': 4,
   // Who has read it, and when: a link that opens the list of readers.
   'app/messages/[id].tsx': 1,
   // Start again, on a message kept from earlier.
