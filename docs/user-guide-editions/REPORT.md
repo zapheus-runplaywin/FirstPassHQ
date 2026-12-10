@@ -173,3 +173,7 @@ like a chat app).
   built again: coach-08, coach-09, athlete-07, everyone-02, physio-10, headphysio-03, manager-05
   and parent-05. `tools/videos/source/common.js` now has the shared drawings (`mtop`, `mrow`,
   `gtop`, `gpost`, `gmine`, `gbox`, `mopen`). No length changed, so the video list screens stand.
+- 10 December 2026, same build: Matt took the time and read count from under a member's own
+  posts (MSG-18). `chat-group`, `chat-group-swipe`, `chat-files`, `chat-files-attach`,
+  `chat-reactions` and `tablet-group` were retaken in all three editions from a new export, the
+  PDFs and phone pages built again, and coach-09, athlete-07 and physio-10 drawn and built again.

@@ -111,7 +111,7 @@ const mrow = (who, txt, o = {}) => `<div class="mrow" ${o.at || ''}><div class="
 // A chat group's top: Back, and the pill with its name and how many are in it.
 const gtop = (name, sub = '6 people', at = '') => `<div class="row" style="margin-bottom:10px"><span class="rnd">‹</span><div class="gpill" ${at}><b>${name}</b><span style="color:#A3A3A3">${sub} ⌄</span></div></div>`;
 const gpost = (who, txt, when = '5:40 pm', at = '') => `<div class="gpost" ${at}><div class="ini">${ini(who)}</div><div><div class="nm">${who}<span>${when}</span></div>${txt}</div></div>`;
-const gmine = (txt, meta = '5:42 pm · Read by 3 of 5', at = '') => `<div ${at}><div class="gmine">${txt}</div><div class="gmeta">${meta}</div></div>`;
+const gmine = (txt, meta = '', at = '') => `<div ${at}><div class="gmine">${txt}</div><div class="gmeta">${meta}</div></div>`;
 // The floating box to write in: the plus, and the arrow that posts.
 const gbox = (typed = '', at = '') => `<div class="gbox" ${at}><div style="min-height:34px;margin:0 6px 10px">${typed || '<span style="color:#A3A3A3">Write a message</span>'}</div><div class="row"><span class="rnd" style="width:48px;height:48px;font-size:26px;background:#333">＋</span><span class="rnd send" style="width:48px;height:48px;font-size:26px">↑</span></div></div>`;
 // An open message's top: who sent it, who to, and the round buttons.

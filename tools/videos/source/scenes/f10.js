@@ -26,7 +26,7 @@ const SCENES = [
     html: hdr('Chat groups', 'Coaches and physios', role('finley') + role('casey')) + flag('If your club has turned on Chat groups', 0) + body(phone(
       scr(`${gtop('17 & Under coaches and physios', '4 people')}
         ${gpost('Casey Reid', 'Is Priya OK to jog on Thursday?', '5:38 pm')}
-        ${gmine('Yes, jog only. No sprinting until Friday’s review.', '5:40 pm · Read by 2 of 3')}
+        ${gmine('Yes, jog only. No sprinting until Friday’s review.', '')}
         ${gbox('<span data-type="2+0.5">I’ll be at training at 6</span>', 'data-hl="2:3"')}`), 'Messages'), 400),
     captions: [
       'You’re put in the **coaches and physios** group of each squad and team you look after. The Head Physio is in every one.',

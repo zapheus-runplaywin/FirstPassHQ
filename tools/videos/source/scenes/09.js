@@ -21,13 +21,13 @@ const SCENES = [
       scr(`${gtop('17 & Under coaches and captains', '5 people', 'data-hl="3:4"')}
         <div class="mini" style="text-align:center;margin:6px 0;font-size:18px">Today</div>
         ${gpost('Priya Shah', 'Can we run the warm-up on Thursday?', '5:38 pm')}
-        ${gmine('Yes. 10 minutes, then centre pass drills.', '5:40 pm · Read by 3 of 4', 'data-hl="2:3"')}
+        ${gmine('Yes. 10 minutes, then centre pass drills.', '', 'data-hl="2:3"')}
         ${gpost('Mia Chen', 'I’ll bring the cones 👍', '5:41 pm')}
         ${gbox('<span data-type="1+0.5">See you at 6!</span>', 'data-hl="1:2"')}`), 'Messages'), 400),
     captions: [
       'A group works like a messaging app. Your posts are on the right, everyone else’s on the left.',
       'Type in **Write a message** and tap the arrow to post. Everyone in the group sees it.',
-      'Under your own post is how many have read it. Tap the post to see who.',
+      'Tap your own post to see who has read it.',
       'Tap the group’s name at the top to see who’s in it, or to mute or archive the group.',
     ],
   },

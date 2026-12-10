@@ -25,7 +25,7 @@ const SCENES = [
       scr(`${gtop('17 & Under whole team', 'Mute it, archive it, or report a post', 'data-hl="3:4"')}
         ${gpost('Casey Reid', 'Great win on Sunday, everyone!', '5:30 pm')}
         ${gpost('Mia Chen', 'See you all at 6', '5:38 pm')}
-        ${gmine('I’ll bring the bibs 👍', '5:40 pm')}
+        ${gmine('I’ll bring the bibs 👍', '')}
         ${gbox('<span data-type="1+0.5">Thanks Casey!</span>', 'data-hl="1:2"')}`), 'Messages'), 430),
     captions: [
       'Your team’s chat groups are in your inbox too, beside your messages.',

@@ -917,13 +917,21 @@ describe('a chat group', () => {
     expect(screen.getByText('Start the conversation below.')).toBeTruthy();
   });
 
-  it('shows read counts on the member’s own posts', async () => {
+  it('keeps the time and the read count off the member’s own posts: opening one shows both', async () => {
     await openGroup('coach', group(), {
       posts: [{ ...POSTS[0], mine: true, read_count: 2, recipient_count: 3 }],
     });
     // The member's own posts don't carry their name, as in a messaging app.
     expect(screen.queryByText(POSTS[0].sender_name)).toBeNull();
-    expect(screen.getByText(/Read by 2 of 3/)).toBeTruthy();
+    expect(screen.getByText(POSTS[0].body)).toBeTruthy();
+    // Matt, 10 December 2026: the line under each bubble took too much room.
+    expect(screen.queryByText(/Read by/)).toBeNull();
+    expect(screen.queryByText(/\d{1,2}:\d{2}\s?(am|pm)/i)).toBeNull();
+    // Tapping the post opens it, where who has read it is listed.
+    const push = jest.spyOn(router, 'push').mockImplementation(() => {});
+    await fireEvent.press(screen.getByText(POSTS[0].body));
+    expect(push).toHaveBeenCalledWith({ pathname: '/messages/[id]', params: { id: POSTS[0].id } });
+    push.mockRestore();
   });
 
   describe('laid out like a conversation', () => {

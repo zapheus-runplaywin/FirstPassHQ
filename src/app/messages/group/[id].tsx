@@ -711,16 +711,8 @@ export default function ChatGroupScreen() {
             </View>
           ) : null}
         </Pressable>
-        <ThemedText
-          type="small"
-          themeColor="textSecondary"
-          style={styles.meta}
-        >
-          {sentAt}
-          {p.recipient_count
-            ? ` · Read by ${p.read_count ?? 0} of ${p.recipient_count}`
-            : ""}
-        </ThemedText>
+        {/* No time or read count here: opening the post shows both (Matt,
+            10 December 2026). The day separators say when. */}
         {chips}
         {picker}
       </View>

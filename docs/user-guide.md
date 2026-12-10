@@ -1205,8 +1205,8 @@ post. Swipe a group left for **More** (mark read or unread, pin it to the top, m
 notifications) and **Archive** (see [Messages](#messages)). A group reads like a
 conversation: it opens at the newest post and marks its posts read. Everyone else's posts are plain
 words beside their initials, with their name and the time above them (once for a run of posts from
-the same person within ten minutes). Your own posts sit in a soft bubble on the right, with the
-time and how many have read them underneath. Each day's posts sit under the day (**Today**,
+the same person within ten minutes). Your own posts sit in a soft bubble on the right, with nothing
+under them: tap one to see when it went and who has read it. Each day's posts sit under the day (**Today**,
 **Yesterday** or the date), and a line marked **New** shows where the posts you hadn't read start.
 Scroll up for older posts; they load as you go, back to **Start of the group**, and a round arrow
 appears to take you back down to the newest post. New posts show while you have the group open.
