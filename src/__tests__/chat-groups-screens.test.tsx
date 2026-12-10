@@ -80,6 +80,11 @@ const rpcCalls = (name: string) =>
     .filter(([n]) => n === name)
     .map(([, args]) => args);
 
+// The icon font's glyphs for the default group icon, a star and a flag.
+const GLYPH_USERS = 61962;
+const GLYPH_STAR = 61925;
+const GLYPH_FLAG = 61807;
+
 beforeEach(() => {
   resetClub();
   setClubFeatures({ chatGroups: true });
@@ -158,8 +163,15 @@ async function openList(
     messages = [],
     muted = [],
     pinned = [],
+    looks = [],
     errors,
-  }: { messages?: InboxMessage[]; muted?: string[]; pinned?: string[]; errors?: Record<string, string> } = {},
+  }: {
+    messages?: InboxMessage[];
+    muted?: string[];
+    pinned?: string[];
+    looks?: { group_id: string; icon: string | null; colour: string | null }[];
+    errors?: Record<string, string>;
+  } = {},
 ) {
   await openScreen(
     who,
@@ -172,6 +184,7 @@ async function openList(
         my_chat_groups: groups,
         my_muted_chat_groups: muted.map((group_id) => ({ group_id })),
         my_pinned_chat_groups: pinned.map((group_id) => ({ group_id })),
+        my_chat_group_icons: looks,
       },
       rpcErrors: errors,
     },
@@ -353,6 +366,16 @@ describe('groups in the Inbox', () => {
       .map((n) => [n.props.children].flat().join(''));
     expect(order).toEqual(['Pinned', STAFF, 'Everything else', 'Club news', 'All managers']);
     expect(screen.getByLabelText('Pinned')).toBeTruthy();
+  });
+
+  it('draws a group’s row with the icon and colour an admin gave it, and the default for the rest', async () => {
+    await openList('coach', [group(), group({ id: 'g-staff', name: 'Sample Squad staff' })], {
+      looks: [{ group_id: 'g-staff', icon: 'flag', colour: 'orange' }],
+    });
+    const circles = screen.getAllByTestId('monogram', { includeHiddenElements: true });
+    expect(circles).toHaveLength(2);
+    expect(screen.getByText(String.fromCharCode(GLYPH_FLAG), { includeHiddenElements: true })).toHaveStyle({ color: '#FF7A00' });
+    expect(screen.getAllByText(String.fromCharCode(GLYPH_USERS), { includeHiddenElements: true })).toHaveLength(1);
   });
 
   it('pins and unpins a group from More', async () => {
@@ -682,6 +705,7 @@ async function openGroup(
   extra: {
     members?: ChatGroupMember[];
     posts?: ChatPost[];
+    look?: { icon: string | null; colour: string | null };
     errors?: Record<string, string>;
   } = {},
 ) {
@@ -695,6 +719,7 @@ async function openGroup(
         my_chat_groups: [g],
         chat_group_posts: extra.posts ?? POSTS,
         chat_group_members: extra.members ?? MEMBERS,
+        my_chat_group_icons: extra.look ? [{ group_id: g.id, ...extra.look }] : [],
       },
       rpcErrors: extra.errors,
     },
@@ -841,6 +866,68 @@ describe('a chat group', () => {
     expect(rpcCalls('set_chat_group_hidden')).toEqual([
       { p_group_id: 'g-captains', p_hidden: false },
     ]);
+  });
+
+  it('shows the icon and colour an admin gave the group on its pill, and a solid circle with nothing in it', async () => {
+    await openGroup('coach', group(), { look: { icon: 'star', colour: 'teal' } });
+    const circle = within(screen.getByLabelText(/About this group$/)).getByTestId('monogram', { includeHiddenElements: true });
+    expect(within(circle).getByText(String.fromCharCode(GLYPH_STAR), { includeHiddenElements: true })).toHaveStyle({ color: '#00C9A7' });
+  });
+
+  it('draws a solid circle of the group’s colour with nothing in it', async () => {
+    await openGroup('coach', group(), { look: { icon: 'solid', colour: 'pink' } });
+    const solid = within(screen.getByLabelText(/About this group$/)).getByTestId('monogram', { includeHiddenElements: true });
+    expect(solid).toHaveStyle({ backgroundColor: '#FF3EA5' });
+    expect(solid.children).toHaveLength(0);
+  });
+
+  it('keeps the default group icon when the club’s database has no icons yet', async () => {
+    await openGroup('coach', group(), { errors: { my_chat_group_icons: 'function does not exist' } });
+    const circle = within(screen.getByLabelText(/About this group$/)).getByTestId('monogram', { includeHiddenElements: true });
+    expect(within(circle).getByText(String.fromCharCode(GLYPH_USERS), { includeHiddenElements: true })).toBeTruthy();
+  });
+
+  it('offers the icon and colour to admins only', async () => {
+    await openGroup('coach', group());
+    await fireEvent.press(screen.getByLabelText(/About this group$/));
+    expect(screen.queryByText('Icon and colour')).toBeNull();
+  });
+
+  it('lets an admin choose the icon and colour, saving each choice at once', async () => {
+    await openGroup('admin', group());
+    await fireEvent.press(screen.getByLabelText(/About this group$/));
+    expect(screen.queryByLabelText('Icon: Star')).toBeNull();
+    await fireEvent.press(screen.getByText('Icon and colour'));
+    await fireEvent.press(screen.getByLabelText('Icon: Star'));
+    await settle();
+    await fireEvent.press(screen.getByLabelText('Colour: Teal'));
+    await settle();
+    expect(rpcCalls('admin_set_chat_group_icon')).toEqual([
+      { p_group_id: 'g-captains', p_icon: 'star', p_colour: null },
+      { p_group_id: 'g-captains', p_icon: 'star', p_colour: 'teal' },
+    ]);
+    expect(screen.getByLabelText('Icon: Star')).toBeSelected();
+    // A solid circle keeps the colour; with none it would take the first.
+    await fireEvent.press(screen.getByLabelText('Icon: Solid circle'));
+    await settle();
+    await fireEvent.press(screen.getByLabelText('Colour: None'));
+    await settle();
+    expect(rpcCalls('admin_set_chat_group_icon').slice(2)).toEqual([
+      { p_group_id: 'g-captains', p_icon: 'solid', p_colour: 'teal' },
+      { p_group_id: 'g-captains', p_icon: null, p_colour: null },
+    ]);
+  });
+
+  it('puts the circle back and says why when an admin’s choice doesn’t save', async () => {
+    await openGroup('admin', group(), {
+      errors: { admin_set_chat_group_icon: 'Only admins can choose a chat group’s icon' },
+    });
+    await fireEvent.press(screen.getByLabelText(/About this group$/));
+    await fireEvent.press(screen.getByText('Icon and colour'));
+    await fireEvent.press(screen.getByLabelText('Icon: Flag'));
+    await settle();
+    expect(screen.getByText('Only admins can choose a chat group’s icon')).toBeTruthy();
+    expect(screen.getByLabelText('Icon: Group')).toBeSelected();
   });
 
   it('mutes and unmutes the group’s notifications for the member alone', async () => {
@@ -1488,6 +1575,45 @@ describe('admins’ chat groups', () => {
     expect(rpcCalls('admin_delete_chat_group')).toEqual([{ p_id: 'g-selectors' }]);
     expect(back).toHaveBeenCalled();
     back.mockRestore();
+  });
+
+  it('lets an admin give a group they set up an icon and colour from its page, saved at once', async () => {
+    await openScreen(
+      'admin',
+      { 'admin/chat-groups/edit': AdminChatGroupEdit },
+      '/admin/chat-groups/edit?id=g-selectors',
+      {
+        teams: [TEAM],
+        profiles: [{ id: 'admin', full_name: 'Sample admin', email: null }],
+      },
+      {
+        rpcs: {
+          admin_chat_groups: [ADMIN_GROUP],
+          admin_chat_group_preview: [{ member_count: 5, under_18_count: 0 }],
+          my_chat_group_icons: [{ group_id: 'g-selectors', icon: 'flag', colour: 'red' }],
+        },
+      },
+    );
+    expect(screen.getByText('Icon and colour')).toBeTruthy();
+    expect(screen.getByLabelText('Icon: Flag')).toBeSelected();
+    expect(screen.getByLabelText('Colour: Red')).toBeSelected();
+    await fireEvent.press(screen.getByLabelText('Icon: Solid circle'));
+    await settle();
+    expect(rpcCalls('admin_set_chat_group_icon')).toEqual([
+      { p_group_id: 'g-selectors', p_icon: 'solid', p_colour: 'red' },
+    ]);
+    expect(rpcCalls('admin_save_chat_group')).toHaveLength(0);
+  });
+
+  it('offers no icon or colour while setting up a new group: it has no circle yet', async () => {
+    await openScreen(
+      'admin',
+      { 'admin/chat-groups/edit': AdminChatGroupEdit },
+      '/admin/chat-groups/edit',
+      { teams: [TEAM], profiles: [] },
+      { rpcs: { admin_chat_group_preview: [{ member_count: 0, under_18_count: 0 }] } },
+    );
+    expect(screen.queryByText('Icon and colour')).toBeNull();
   });
 
   it('offers no Delete while setting up a new group', async () => {

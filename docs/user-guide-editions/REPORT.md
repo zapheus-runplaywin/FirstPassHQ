@@ -182,3 +182,7 @@ like a chat app).
   were retaken in all three editions (`msg-shots.py`, `inbox-unified` coach and admin,
   `chat-files` coach, `chat-reactions`, `sent-archive` inbox and archived), the PDFs and phone
   pages built again, and coach-09, athlete-07 and physio-10 built again with the one-row box.
+- 10 December 2026, evening: pins went from three to five (MSG-5) and a chat group can have its
+  own icon and colour (MSG-19). One new screen, `chat-group-icon` (`chat-groups.mjs` MODE=icons,
+  top 1560 rows made 700x1400), in all three editions from a new export; the PDFs and phone
+  pages built again, and everyone-02 built again to say five. The manual is still 266 pages.

@@ -2,6 +2,7 @@ import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { LookChooser } from '@/components/messages/look-chooser';
 import { PeoplePicker } from '@/components/people-picker';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
@@ -25,6 +26,7 @@ import {
   TEAM_ROLES,
   under18Note,
 } from '@/lib/chat-groups';
+import { DEFAULT_LOOK, groupLooks, type GroupLook } from '@/lib/chat-group-icons';
 import { pluralRoleLabels } from '@/lib/labels';
 import { type PickablePerson, withoutPerson, withPerson } from '@/lib/people-picker';
 import { memberName } from '@/lib/reports';
@@ -66,6 +68,8 @@ export default function EditChatGroupScreen() {
   const [people, setPeople] = useState<PickablePerson[]>([]);
   const [everyone, setEveryone] = useState<PickablePerson[]>([]);
   const [closedAt, setClosedAt] = useState<string | null>(null);
+  // The icon and colour of the group's circle, saved as soon as one is tapped.
+  const [look, setLook] = useState<GroupLook>(DEFAULT_LOOK);
   const [preview, setPreview] = useState<{
     member_count: number;
     under_18_count: number;
@@ -78,13 +82,14 @@ export default function EditChatGroupScreen() {
   const [deleteAsked, setDeleteAsked] = useState(false);
 
   const load = useCallback(async () => {
-    const [{ data: members }, groupsResult] = await Promise.all([
+    const [{ data: members }, groupsResult, looksResult] = await Promise.all([
       supabase
         .from('profiles')
         .select('id, full_name, email')
         .eq('status', 'approved')
         .order('full_name'),
       id ? supabase.rpc('admin_chat_groups') : Promise.resolve({ data: [] }),
+      id ? supabase.rpc('my_chat_group_icons') : Promise.resolve({ data: [] }),
     ]);
     const pickable = ((members as Person[] | null) ?? []).map((m) => ({
       id: m.id,
@@ -103,6 +108,7 @@ export default function EditChatGroupScreen() {
         setTeamIds(group.team_ids);
         setPeople(pickable.filter((p) => group.people.includes(p.id)));
         setClosedAt(group.closed_at);
+        setLook(groupLooks(looksResult.data).get(group.id) ?? DEFAULT_LOOK);
       }
       setLoaded(true);
     } else {
@@ -170,6 +176,22 @@ export default function EditChatGroupScreen() {
       return;
     }
     router.back();
+  }
+
+  // The choice shows at once, and goes back if it didn't save.
+  async function saveLook(next: GroupLook) {
+    const before = look;
+    setLook(next);
+    setError(null);
+    const { error: lookError } = await supabase.rpc('admin_set_chat_group_icon', {
+      p_group_id: id,
+      p_icon: next.icon,
+      p_colour: next.colour,
+    });
+    if (lookError) {
+      setLook(before);
+      setError(lookError.message);
+    }
   }
 
   async function setClosed(closed: boolean) {
@@ -294,6 +316,16 @@ export default function EditChatGroupScreen() {
           {under18Confirmed ? (
             <ThemedText type="smallBold">Tap Save again to set it up with them in it.</ThemedText>
           ) : null}
+        </Card>
+      ) : null}
+
+      {id ? (
+        <Card style={styles.summary}>
+          <ThemedText type="smallBold">Icon and colour</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            How the group’s circle looks for everyone in it. Saved as soon as you tap one.
+          </ThemedText>
+          <LookChooser look={look} onChange={saveLook} />
         </Card>
       ) : null}
 

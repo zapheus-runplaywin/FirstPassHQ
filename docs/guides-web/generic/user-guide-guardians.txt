@@ -625,7 +625,7 @@ read or unread.
 
 - **More** opens a short list: **Mark as read** or **Mark as unread** (only in your own Inbox: the
   sender's read receipt doesn't change), **Open message** or **Open group**, and for a group,
-  **Pin to the top** (up to three groups) and **Mute notifications**. A muted group stays in your
+  **Pin to the top** (up to five groups) and **Mute notifications**. A muted group stays in your
   Inbox with a bell crossed out and a grey count; only its notifications stop. **Unpin** and
   **Unmute notifications** undo them. Pins and mutes are yours alone: nobody else sees them.
 - **Archive** moves it to **Archived**, loses its dot, and **Undo** appears for a moment in case
@@ -694,7 +694,8 @@ concern). Nobody is told when that happens.
 ### Chat groups
 
 When an admin switches on **Chat groups**, your groups sit in your Messages Inbox beside your
-messages, newest first, each with a group icon, its latest post and its own unread count. **Groups**
+messages, newest first, each with a group icon (or the icon or coloured circle an admin chose for
+it), its latest post and its own unread count. **Groups**
 at the top of the Inbox shows only them, and **Search messages** finds one by its name or latest
 post. Swipe a group left for **More** (mark read or unread, pin it to the top, mute its
 notifications) and **Archive** (see Messages). A group reads like a
@@ -800,7 +801,8 @@ tile with its kind (such as PDF), its name and its size.
 [Screen: The plus open, with Photos and File inside the box to write in]
 
 **The pill at the top** shows the group's name and how many people are in it, with the way back
-beside it. Tap it and it opens out into the group's details: who is in it (not for members under
+beside it. Its circle is the group icon, or the icon or coloured circle an admin chose for the
+group; it's the group's, the same for everyone in it, and never a picture. Tap it and it opens out into the group's details: who is in it (not for members under
 18), **Mute notifications** (the group stays in your Inbox; only its notifications stop),
 **Archive this group**, which moves it to **Archived**, **Blocked people**, and the way to raise a
 concern. When you can react it also says **To react to a post, press and hold it.** Tap the pill

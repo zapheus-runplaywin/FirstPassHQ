@@ -1199,7 +1199,8 @@ concern](#reading-a-members-messages-for-a-concern)). Nobody is told when that h
 ### Chat groups
 
 When an admin switches on **Chat groups**, your groups sit in your Messages Inbox beside your
-messages, newest first, each with a group icon, its latest post and its own unread count. **Groups**
+messages, newest first, each with a group icon (or the icon or coloured circle an admin chose for
+it), its latest post and its own unread count. **Groups**
 at the top of the Inbox shows only them, and **Search messages** finds one by its name or latest
 post. Swipe a group left for **More** (mark read or unread, pin it to the top, mute its
 notifications) and **Archive** (see [Messages](#messages)). A group reads like a
@@ -1326,7 +1327,8 @@ tile with its kind (such as PDF), its name and its size.
 <img src="user-guide/chat-files-attach.png" width="210" alt="The plus open, with Photos and File inside the box to write in">
 
 **The pill at the top** shows the group's name and how many people are in it, with the way back
-beside it. Tap it and it opens out into the group's details: who is in it (not for members under
+beside it. Its circle is the group icon, or the icon or coloured circle an admin chose for the
+group; it's the group's, the same for everyone in it, and never a picture. Tap it and it opens out into the group's details: who is in it (not for members under
 18), **Mute notifications** (the group stays in your Inbox; only its notifications stop),
 **Archive this group**, which moves it to **Archived**, **Blocked people**, and the way to raise a
 concern. When you can react it also says **To react to a post, press and hold it.** Tap the pill
@@ -5471,6 +5473,18 @@ in the club's records like every message, for the Child Safety Officer and Compl
 concern needs them, and parents keep their copies of their child's posts. Only groups admins set
 up can be deleted.
 
+**Icon and colour.** Every chat group shows the same group icon in a circle until you give it its
+own look. Open a group you're in, tap the pill at the top, then **Icon and colour**; for a group
+admins set up, the same choices are on its page in **Chat groups**. Under **Icon** choose
+**Group** (the usual one), **Solid circle** (a circle of block colour with nothing in it) or one of
+23 icons, such as a star, a flag or a clipboard. Under **Colour** choose **None** or one of the
+twelve calendar colours: the icon is drawn in it, and a solid circle is filled with it. Each tap
+saves, and everyone in the group sees it in their Inbox and at the top of the group. Only admins
+can change it, on automatic groups too. The choices are a set list: there are no photos, uploads
+or emoji, and it's the group's circle, not anyone's picture.
+
+<img src="user-guide/chat-group-icon.png" width="210" alt="A chat group’s details open on Icon and colour: the icons, with a star chosen, and the colours, with yellow chosen">
+
 **Reactions.** On the same page, with Chat groups on, switch on **Reactions** to
 let members react to posts with one of seven emoji (it starts off). The heart is the built-in
 coloured heart emoji nearest the club's **Hero colour** in [Club brand](#club-brand), such as 💛 for
@@ -7782,7 +7796,9 @@ to-do list, only on the other admins'.
   chooses otherwise. Photos and files in chat groups reach only the people the post does, parents
   included, and are off in groups with children unless an admin chooses otherwise. A photo's
   location never leaves the phone it was taken on, and only photos, PDFs, current Office files and
-  text are taken, each checked to be what its name says. That keeps it
+  text are taken, each checked to be what its name says. A chat group's own icon and colour are
+  chosen by an admin from a set list and belong to the group: no member, child or adult, has a
+  picture. That keeps it
   outside the under-16 social
   media ban, and the rule is written into how the app is built. Whether the Privacy Act binds a club
   depends on its turnover and whether keeping injury records makes it a health service provider.

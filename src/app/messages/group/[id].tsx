@@ -30,12 +30,11 @@ import {
   useOwnBar,
   useScreenParams,
 } from "@/components/list-detail";
-import { Button } from "@/components/ui";
 import { Screen } from "@/components/screen";
 import { SwipeAction } from "@/components/swipe-action";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
-import { ErrorText } from "@/components/ui";
+import { Button, ErrorText } from "@/components/ui";
 import { BrandFonts, MaxContentWidth, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { isMinor } from "@/lib/age";
@@ -91,6 +90,13 @@ import {
   type ReactionStatus,
   withMyReaction,
 } from "@/lib/chat-reactions";
+import {
+  DEFAULT_LOOK,
+  groupLooks,
+  type GroupLook,
+} from "@/lib/chat-group-icons";
+import { LookChooser } from "@/components/messages/look-chooser";
+import { hasRole } from "@/lib/roles";
 import { useChatReactionsOn } from "@/lib/club";
 import { formatPastDay, formatSentAt } from "@/lib/format";
 import { sameDay } from "@/lib/message-list";
@@ -149,6 +155,10 @@ export default function ChatGroupScreen() {
   // Whether the member muted this group's notifications, once known.
   const [muted, setMuted] = useState<boolean | null>(null);
   const [muting, setMuting] = useState(false);
+  // The icon and colour an admin gave the group, and an admin's chooser for them.
+  const [look, setLook] = useState<GroupLook>(DEFAULT_LOOK);
+  const [choosingLook, setChoosingLook] = useState(false);
+  const isAdmin = !!profile && hasRole(profile, "admin");
   const [error, setError] = useState<string | null>(null);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const listRef = useRef<FlatList<ChatPost>>(null);
@@ -238,11 +248,13 @@ export default function ChatGroupScreen() {
   // The group, its members and its latest posts, joined with any older posts
   // already loaded.
   const load = useCallback(async () => {
-    const [groupsResult, postsResult, membersResult] = await Promise.all([
+    const [groupsResult, postsResult, membersResult, looksResult] =
+      await Promise.all([
       supabase.rpc("my_chat_groups"),
       supabase.rpc("chat_group_posts", { p_group_id: id }),
       // Empty for members under 18, who don't see who else is in a group.
       supabase.rpc("chat_group_members", { p_group_id: id }),
+      supabase.rpc("my_chat_group_icons"),
     ]);
     const found = ((groupsResult.data as ChatGroup[] | null) ?? []).find(
       (g) => g.id === id,
@@ -258,6 +270,9 @@ export default function ChatGroupScreen() {
     setLoadFailed(false);
     const latest = (postsResult.data as ChatPost[] | null) ?? [];
     setGroup(found ?? null);
+    // Missing on a club not yet updated: the group keeps the default icon.
+    if (!looksResult.error)
+      setLook(groupLooks(looksResult.data).get(id) ?? DEFAULT_LOOK);
     setPosts((shown) => mergePosts(shown, latest));
     for (const p of latest) postIds.current.add(p.id);
     await Promise.all([
@@ -505,6 +520,21 @@ export default function ChatGroupScreen() {
       setMuted(next);
       listChanged();
     }
+  }
+
+  // An admin's choice shows at once, and goes back if it didn't save.
+  async function saveLook(next: GroupLook) {
+    const before = look;
+    setLook(next);
+    setError(null);
+    const { error: lookError } = await supabase.rpc(
+      "admin_set_chat_group_icon",
+      { p_group_id: id, p_icon: next.icon, p_colour: next.colour },
+    );
+    if (lookError) {
+      setLook(before);
+      setError(lookError.message);
+    } else listChanged();
   }
 
   if (group === undefined && loadFailed) {
@@ -971,6 +1001,7 @@ export default function ChatGroupScreen() {
                 ? peopleCount(members.length)
                 : "Mute it, archive it, or report a post"
             }
+            look={look}
             open={aboutOpen}
             onToggle={() => setAboutOpen((open) => !open)}
             onBack={beside ? undefined : leave}
@@ -1028,6 +1059,17 @@ export default function ChatGroupScreen() {
                 router.push("/messages/blocked");
               }}
             />
+            {isAdmin ? (
+              <PillAction
+                icon="edit-2"
+                title="Icon and colour"
+                text="Admins choose how this group’s circle looks for everyone in it."
+                onPress={() => setChoosingLook((open) => !open)}
+              />
+            ) : null}
+            {isAdmin && choosingLook ? (
+              <LookChooser look={look} onChange={saveLook} />
+            ) : null}
             <PillDivider />
             <RaiseConcernLink
               label="Worried about a post? Open it and report it, or raise a concern"

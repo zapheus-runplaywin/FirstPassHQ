@@ -25,10 +25,16 @@ export function Monogram({
   icon,
   size = 40,
   onPage = false,
+  colour,
+  solid = false,
 }: {
   name?: string | null;
   /** Shown instead of initials, for a group, a role or the whole club. */
   icon?: IconName;
+  /** A chat group's own colour, as a hex string: its icon is drawn in it. */
+  colour?: string | null;
+  /** A chat group's solid circle: filled with its colour, with nothing in it. */
+  solid?: boolean;
   size?: number;
   /** Set when it sits on the page itself and not on a card, so it still shows as a circle. */
   onPage?: boolean;
@@ -48,17 +54,18 @@ export function Monogram({
           width: size,
           height: size,
           borderRadius: size / 2,
-          backgroundColor: onPage ? theme.backgroundElement : theme.background,
+          backgroundColor:
+            solid && colour ? colour : onPage ? theme.backgroundElement : theme.background,
         },
       ]}>
-      {letters ? (
+      {solid && colour ? null : letters ? (
         <ThemedText
           allowFontScaling={false}
           style={[styles.monogramText, { fontSize: size * 0.36, lineHeight: size * 0.5 }]}>
           {letters}
         </ThemedText>
       ) : (
-        <Icon name={icon ?? 'shield'} size={size * 0.45} color={theme.text} />
+        <Icon name={icon ?? 'shield'} size={size * 0.45} color={colour ?? theme.text} />
       )}
     </View>
   );

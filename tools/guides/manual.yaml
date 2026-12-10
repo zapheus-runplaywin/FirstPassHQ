@@ -660,7 +660,7 @@ parts:
     - Committee
     - Admins
     switch: Off by default. Admins switch on Chat groups in Club setup > Chat groups.
-    body: 'With chat groups on, your groups sit in your Messages Inbox beside your messages, newest first, each with a group icon, its latest post and its own unread count. Groups at the top of the Inbox shows only them, and Search messages finds one by its name or latest post. Swipe a group left for More (mark read or unread, pin it to the top, mute its notifications) and Archive. A group reads like a conversation: it opens at the newest post, everyone else''s posts are plain words beside their initials with their name and the time, your own sit in a soft bubble on the right, each day''s posts sit under the day, a line marked New shows where the posts you hadn''t read start, and the box to write in floats at the bottom with a note under it saying who sees your post. Type in Write a message and tap the round arrow in the box: your words show at once, and everyone in the group sees them.
+    body: 'With chat groups on, your groups sit in your Messages Inbox beside your messages, newest first, each with a group icon (or the icon or coloured circle an admin chose for it), its latest post and its own unread count. Groups at the top of the Inbox shows only them, and Search messages finds one by its name or latest post. Swipe a group left for More (mark read or unread, pin it to the top, mute its notifications) and Archive. A group reads like a conversation: it opens at the newest post, everyone else''s posts are plain words beside their initials with their name and the time, your own sit in a soft bubble on the right, each day''s posts sit under the day, a line marked New shows where the posts you hadn''t read start, and the box to write in floats at the bottom with a note under it saying who sees your post. Type in Write a message and tap the round arrow in the box: your words show at once, and everyone in the group sees them.
   
   
       People are put in groups automatically: the coaches and managers of each squad and team; the coaches and captains of each team; the coaches and physios of each squad and team, with every Head Physio; and all managers. Where an admin turns one on, there is also a whole squad or whole team group for everyone in it, its athletes included, with the verified parents of its under 18s reading along unless the admin leaves them out; parents post there only for a child under 18 with no account of their own, named as, say, Pat Smith for Sam. Admins can set up other groups too (see Chat groups for admins). You come and go with your squads and teams: when you join one you see what''s posted from then on, and when you leave you keep what was posted while you were in it, read only.
@@ -2788,6 +2788,7 @@ parts:
     - While a member under 18 is in an admin's group, nobody posts until a coach or admin is in it too.
     - Guests and temporary helpers are never in a group, and nor is anyone stood down.
     - Admins see each group's members and how many posts it has, never the posts, unless they're in it.
+    - 'Icon and colour, in a group''s details or on the page of a group admins set up, gives a group its own circle: one of 23 icons or a solid circle, in one of the twelve calendar colours. Admins only, a set list, never a photo; everyone in the group sees it.'
     - Close the group keeps every post but stops new ones. Delete the group removes it for everyone for good, with no undo, after a warning; its posts are kept in the club's records and parents keep their copies.
     - Turning a whole squad or team group off keeps every post, and turning it on again brings them back.
     - Switching Reactions off hides the reactions already made and keeps them, and switching it back on brings them back. Nothing is deleted.
@@ -2796,6 +2797,9 @@ parts:
     - Switching Files and photos off, or back to Leave out, hides what was already sent and deletes nothing; it comes back if you switch back.
     - Each photo and file uses the club's storage.
     cards:
+    - img: chat-group-icon.png
+      title: Icon and colour
+      text: An admin gives a group its own icon and colour from a set list.
     - img: admin-chat-files.png
       title: Files and photos
       text: The Files and photos switch, and the three choices for groups with under 18s.
