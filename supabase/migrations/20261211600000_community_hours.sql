@@ -85,6 +85,17 @@ create index if not exists community_hour_entries_waiting_idx
 alter table public.community_hour_seasons enable row level security;
 alter table public.community_hour_extras enable row level security;
 alter table public.community_hour_entries enable row level security;
+
+-- An AI assistant's sign-in reads no table (AI-1).
+drop policy if exists "no AI assistant sign-ins" on public.community_hour_seasons;
+create policy "no AI assistant sign-ins" on public.community_hour_seasons as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+drop policy if exists "no AI assistant sign-ins" on public.community_hour_extras;
+create policy "no AI assistant sign-ins" on public.community_hour_extras as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+drop policy if exists "no AI assistant sign-ins" on public.community_hour_entries;
+create policy "no AI assistant sign-ins" on public.community_hour_entries as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
 revoke all on public.community_hour_seasons from public, anon, authenticated;
 revoke all on public.community_hour_extras from public, anon, authenticated;
 revoke all on public.community_hour_entries from public, anon, authenticated;
