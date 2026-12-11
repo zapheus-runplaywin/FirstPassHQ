@@ -46,6 +46,19 @@ export type CommunityHoursHome = {
   sees_athletes: boolean;
   /** Sets the target and extra hours: admins. */
   can_set: boolean;
+  /** What waits for the member among the opportunities. Missing on an older database. */
+  opportunities?: CommunityOpportunitiesWaiting;
+};
+
+/** Opportunities that need the member, for the to-do list and the tab. */
+export type CommunityOpportunitiesWaiting = {
+  /** A child's sign-ups waiting for this parent's yes or no. */
+  asks: { signup_id: string; opportunity_id: string; full_name: string }[];
+  /** Finished opportunities where this member still says who came. */
+  came: string[];
+  /** Opportunities posted since the member last opened the list. */
+  new_count: number;
+  newest_id: string | null;
 };
 
 /** One log of hours, as the athlete, their parent or the committee reads it. */

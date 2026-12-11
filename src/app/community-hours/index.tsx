@@ -1,13 +1,14 @@
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { HoursLogs, HoursSummary } from '@/components/community-hours';
+import { OpportunitiesList } from '@/components/community-opportunities';
 import { FeatureCard } from '@/components/home/feature-card';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card, PressableCard } from '@/components/ui';
+import { Button, Card, ChipGroup, PressableCard } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import {
   fetchCommunityHourEntries,
@@ -27,8 +28,13 @@ import {
  * logs and all; anyone else gets a short list to choose from.
  */
 export default function CommunityHoursScreen() {
+  const { tab: startTab } = useLocalSearchParams<{ tab?: string }>();
   const { communityHours: home, reloadCommunityHours } = useCommunityHoursHome();
   const [refreshing, setRefreshing] = useState(false);
+  const [tab, setTab] = useState<'hours' | 'opportunities'>(
+    startTab === 'opportunities' ? 'opportunities' : 'hours',
+  );
+  const [reloads, setReloads] = useState(0);
 
   if (home === undefined) return <Screen>{null}</Screen>;
   if (home === null) {
@@ -47,11 +53,45 @@ export default function CommunityHoursScreen() {
   async function onRefresh() {
     setRefreshing(true);
     await reloadCommunityHours();
+    setReloads((n) => n + 1);
     setRefreshing(false);
+  }
+
+  const waiting = home.opportunities;
+  const needsMe = (waiting?.asks.length ?? 0) + (waiting?.came.length ?? 0);
+  const fresh = tab === 'opportunities' ? 0 : (waiting?.new_count ?? 0);
+  const tabs = (
+    <ChipGroup
+      oneLine
+      options={[
+        { value: 'hours', label: 'Hours' },
+        {
+          value: 'opportunities',
+          label:
+            needsMe > 0
+              ? `Opportunities (${needsMe})`
+              : fresh > 0
+                ? `Opportunities · ${fresh} new`
+                : 'Opportunities',
+        },
+      ]}
+      selected={[tab]}
+      onToggle={setTab}
+    />
+  );
+
+  if (tab === 'opportunities') {
+    return (
+      <Screen refreshing={refreshing} onRefresh={onRefresh}>
+        {tabs}
+        <OpportunitiesList key={reloads} />
+      </Screen>
+    );
   }
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
+      {tabs}
       {!home.target_set && home.can_set ? (
         <Card>
           <StatusLine text="Set this season’s target" tone="attention" bold />
