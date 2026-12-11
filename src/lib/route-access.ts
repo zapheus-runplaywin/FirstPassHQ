@@ -59,6 +59,7 @@ export function useRouteAccess() {
   const keepsWwccRecords = useKeepsWwccRecords();
   const registersOn = useFeature('registers');
   const assessmentsOn = useFeature('selectionAssessments');
+  const milestonesOn = useFeature('milestones');
   const canBeSelector = useCanBeSelector();
   const canSeeSelectionInfo = useCanSeeSelectionInfo();
 
@@ -217,6 +218,15 @@ export function useRouteAccess() {
     // dates the club shares; the database shows a parent only their own
     // verified children's rounds, and never an assessment.
     selectionInfo: canSeeSelectionInfo,
+
+    // The milestones wall, when the club turns it on: every approved member
+    // with a role, not guests, temporary helpers or Studio on its own (members
+    // under 18 see only their own squads' and teams'; the database decides
+    // what each sees: may_see_milestones_of). Admins approve each milestone
+    // and enter what HQ counts from.
+    milestones:
+      milestonesOn && roles.some((r) => r !== 'guest' && r !== 'volunteer' && r !== 'studio'),
+    approveMilestones: milestonesOn && isAdmin,
   };
 }
 

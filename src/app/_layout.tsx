@@ -240,6 +240,13 @@ function RootStack() {
               <Stack.Screen name="training/requirement/[id]" options={{ title: 'Training' }} />
             </Stack.Protected>
           </Stack.Protected>
+          <Stack.Protected guard={can.milestones}>
+            <Stack.Screen name="milestones/index" options={{ title: 'Milestones' }} />
+          </Stack.Protected>
+          <Stack.Protected guard={can.approveMilestones}>
+            <Stack.Screen name="milestones/approve" options={{ title: 'Approve milestones' }} />
+            <Stack.Screen name="milestones/details/[id]" options={{ title: 'Milestone details' }} />
+          </Stack.Protected>
           <Stack.Protected guard={can.registers}>
             <Stack.Screen name="registers/index" options={{ title: 'Registers' }} />
             <Stack.Screen name="registers/conflicts" options={{ title: 'Conflicts of interest' }} />

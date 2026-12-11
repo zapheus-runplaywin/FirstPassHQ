@@ -65,6 +65,7 @@ import {
   useMyConflictDeclaration,
   useMyPolicyReviews,
 } from '@/lib/registers';
+import { useMilestoneSuggestions } from '@/lib/milestones';
 import { useCanReadReports, useKeepsWwccRecords } from '@/lib/report-access';
 import { hasRole, rolesOf } from '@/lib/roles';
 import { safeguardingPostsLabel } from '@/lib/safeguarding-posts';
@@ -172,6 +173,9 @@ function useHomeData() {
   const canReadRegisters = useCanReadRegisters() && features.registers;
   const canSendSurveys = useCanSendSurveys();
   const surveysWaiting = surveysToAnswer(mySurveys).length;
+  // Milestones HQ suggests, for an admin to approve (empty for everyone else).
+  const { suggestions: milestoneSuggestions, reloadSuggestions: reloadMilestoneSuggestions } =
+    useMilestoneSuggestions();
   const { absencesToReview, reloadAbsencesToReview } = useAbsencesToReview(useLeadsAGroup());
   const canSeeInjuries = useCanSeeInjuries();
   const canLogInjuries = useCanLogInjuries();
@@ -230,6 +234,7 @@ function useHomeData() {
     chatBlocksWaiting,
     // Suggested events: an admin answers them; the person who suggested one reads why it was declined.
     eventSuggestions: features.calendar && isAdmin ? waitingSuggestions(everyEvent ?? []).length : 0,
+    milestonesToApprove: milestoneSuggestions.length,
     declinedEvents: features.calendar
       ? declinedSuggestions(everyEvent ?? []).map((e) => ({ id: e.id, title: e.title }))
       : [],
@@ -290,6 +295,7 @@ function useHomeData() {
       reloadMyTraining(),
       reloadToReview(),
       reloadClubHasTraining(),
+      reloadMilestoneSuggestions(),
     ]);
     setRefreshing(false);
   }
@@ -360,6 +366,13 @@ function useHomeData() {
     selectionAudits: selectionAudits.length > 0,
     selection: selectionInfo.length > 0 || selectionFeedback.length > 0 || selectionReleases.length > 0,
     registers: canReadRegisters,
+    // Every approved member with a role: not guests, temporary helpers or
+    // Studio on its own (the same as the route guard).
+    milestones:
+      features.milestones &&
+      approved &&
+      !!profile &&
+      rolesOf(profile).some((r) => r !== 'guest' && r !== 'volunteer' && r !== 'studio'),
     guardianOf: isGuardian,
     children: isGuardian && children.length > 0,
     groups: showGroups,
@@ -432,6 +445,8 @@ function useHomeData() {
     pendingCount,
     canSendSurveys,
     surveysWaiting,
+    /** Milestones HQ suggests that wait for an admin. */
+    milestonesToApprove: milestoneSuggestions.length,
     awardSlots,
     myTraining: myTraining ?? [],
     certificatesToCheck,

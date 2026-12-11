@@ -133,6 +133,7 @@ export function buildTodos({
   messageAccess = null,
   chatBlocksWaiting = 0,
   eventSuggestions = 0,
+  milestonesToApprove = 0,
   declinedEvents = [],
   wellbeingFlagAlerts = 0,
   loadPatternAlerts = 0,
@@ -208,6 +209,8 @@ export function buildTodos({
   chatBlocksWaiting?: number;
   /** Events suggested for a calendar kept in the app, waiting for an admin's answer. */
   eventSuggestions?: number;
+  /** Milestones HQ suggests, waiting for an admin to approve or leave. */
+  milestonesToApprove?: number;
   /** The member's own suggested events an admin declined, until they clear them away. */
   declinedEvents?: { id: string; title: string }[];
   /** Athletes flagged on 3 or more days in the last 7, for the Child Safety Officer. */
@@ -648,6 +651,15 @@ export function buildTodos({
       title: `Answer ${eventSuggestions} suggested ${eventSuggestions === 1 ? 'event' : 'events'}`,
       detail: 'Add them to the calendar, or decline with a reason',
       href: '/admin/event-suggestions',
+    });
+  }
+  // Milestones HQ suggests: nothing shows on the wall until an admin approves it.
+  if (milestonesToApprove > 0) {
+    todos.push({
+      key: 'milestones-to-approve',
+      title: `Approve ${milestonesToApprove} ${milestonesToApprove === 1 ? 'milestone' : 'milestones'}`,
+      detail: 'Check how each was counted, then approve it or leave it',
+      href: '/milestones/approve',
     });
   }
   // A suggestion of the member's own that an admin declined: read why.

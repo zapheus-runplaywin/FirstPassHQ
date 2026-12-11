@@ -313,6 +313,51 @@ describe('consent for a child', () => {
     ]);
   });
 
+  it('asks about milestones only while the club has Milestones on', async () => {
+    await openConsent('guardian', [CHILD]);
+    expect(screen.queryByLabelText('I consent: Milestones')).toBeNull();
+    await openConsent('guardian', [{ ...CHILD, milestones_on: true }]);
+    expect(toggle('Milestones').props.value).toBe(false);
+  });
+
+  it('says yes to milestones, then goes back', async () => {
+    await openConsent('guardian', [{ ...CHILD, milestones_on: true }]);
+    await fireEvent(toggle('Milestones'), 'valueChange', true);
+    await fireEvent.press(screen.getByText('Save'));
+    await settle();
+    expect(argsOf('set_child_celebrate_consent')).toEqual([{ p_athlete_id: 'child-1', p_celebrate: true }]);
+    expect(argsOf('set_child_publish_consent')).toEqual([]);
+    expect(back).toHaveBeenCalled();
+  });
+
+  it('leaves the milestones answer alone when it isn’t changed', async () => {
+    await openConsent('guardian', [{ ...CHILD, milestones_on: true, celebrate: true }]);
+    expect(toggle('Milestones').props.value).toBe(true);
+    await fireEvent.press(screen.getByText('Save'));
+    await settle();
+    expect(argsOf('set_child_celebrate_consent')).toEqual([]);
+  });
+
+  it('keeps a yes to milestones withdrawable while Milestones is off', async () => {
+    await openConsent('guardian', [{ ...CHILD, milestones_on: false, celebrate: true }]);
+    expect(screen.getByText(/The club has turned milestones off for now\./)).toBeTruthy();
+    await fireEvent(toggle('Milestones'), 'valueChange', false);
+    await fireEvent.press(screen.getByText('Save'));
+    await settle();
+    expect(argsOf('set_child_celebrate_consent')).toEqual([{ p_athlete_id: 'child-1', p_celebrate: false }]);
+  });
+
+  it('shows a refusal of the milestones answer and stays', async () => {
+    await openConsent('guardian', [{ ...CHILD, milestones_on: true }], {
+      rpcErrors: { set_child_celebrate_consent: 'Only a verified parent or guardian can answer.' },
+    });
+    await fireEvent(toggle('Milestones'), 'valueChange', true);
+    await fireEvent.press(screen.getByText('Save'));
+    await settle();
+    expect(screen.getByText('Only a verified parent or guardian can answer.')).toBeTruthy();
+    expect(back).not.toHaveBeenCalled();
+  });
+
   it('shows a refusal of the live stream consent and stays', async () => {
     await openConsent('guardian', [CHILD], {
       rpcErrors: { set_child_publish_consent: 'Only a verified parent or guardian can give consent.' },

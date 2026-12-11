@@ -133,7 +133,7 @@ Each column here points at a person. When that person's account is deleted, the 
 
 </details>
 
-<details><summary><code>profiles</code>: 44 columns</summary>
+<details><summary><code>profiles</code>: 47 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -181,6 +181,9 @@ Each column here points at a person. When that person's account is deleted, the 
 | `declared_wwcc_number` | text |  |  |
 | `rejected_at` | timestamptz |  |  |
 | `no_sign_in` | bool | yes |  |
+| `club_since_year` | int2 |  |  |
+| `games_before_hq` | int2 | yes |  |
+| `milestones_off` | bool | yes |  |
 
 </details>
 

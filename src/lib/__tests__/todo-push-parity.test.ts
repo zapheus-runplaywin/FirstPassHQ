@@ -27,6 +27,9 @@ const NOT_PUSHED_AS_TODOS: Record<string, string> = {
   // Admins get their own notification for each join request
   // (notify_admins_of_join_request), sent the moment it arrives.
   'join-requests': 'its own notification',
+  // Milestones send no notifications at all, to admins either (Matt's choices
+  // on the milestones design, 11 December 2026, MILE-1).
+  'milestones-to-approve': 'no notifications for milestones',
 };
 
 /** The name of each to-do key in buildTodos: `policy-${id}` gives "policy". */
