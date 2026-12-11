@@ -321,7 +321,9 @@
         "game_members": "Who has paired with or followed a game, and as what.",
         "game_events": "The log of everything recorded, numbered in order, one writer per stream.",
         "game_snapshots": "Worked-out stats at each break and full time, with the engine version that made them.",
-        "game_pair_attempts": "Wrong pair codes, for the five-in-ten-minutes limit."
+        "game_pair_attempts": "Wrong pair codes, for the five-in-ten-minutes limit.",
+        "game_day_cards": "A PlayHQ game's game day card: the coaches' line, this game's kit and a score the team or an admin added.",
+        "team_kits": "What a team usually wears to its games, shown on the game day card."
       }
     }
   ],

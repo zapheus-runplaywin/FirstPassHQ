@@ -158,6 +158,12 @@ const FEATURE_ROUTES: FeatureCase[] = [
     ],
   },
   {
+    // The game day card's screen also needs Calendar, its own row above.
+    feature: 'gameDayCard',
+    offByDefault: true,
+    routes: ['game-day/[id]'],
+  },
+  {
     feature: 'selectionAssessments',
     offByDefault: true,
     routes: [
@@ -205,6 +211,8 @@ const OPENED_BY: Record<string, PersonaName> = {
   'audits/index': 'committee',
   'audits/round': 'committee',
   'audits/athlete': 'committee',
+  // Only an athlete, or a parent for their child, logs hours.
+  'community-hours/log': 'athlete',
 };
 const openerOf = (route: string): PersonaName => OPENED_BY[route] ?? 'admin';
 

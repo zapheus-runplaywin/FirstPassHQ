@@ -627,6 +627,9 @@ the top:
   after warm-up show together. An all-day event on that day is listed there too, marked **All
   day**, under the session rather than in its place. Up to three events show here; any more move
   to the list below.
+- **The game day card**, on the day of one of your team's PlayHQ games, when the club has
+  **Game day card** on: it takes Next up's place until the game is over (see [The game day
+  card](#the-game-day-card)).
 - **Needs you**: your to-do list, with how many things are on it. These are things you need to
   do, such as your daily check-in, the code of conduct to accept, an
   award vote, integrity training due, goals to set or reflect on for a game, an injury past its
@@ -661,6 +664,49 @@ the top:
 While a selection round is running, **Selection assessments** (for the round's panel),
 **Selection audits** (for a committee member an admin has made its auditor) or **Selection** (for
 an athlete in the round and their parents) also sits on Today, just above Needs you.
+
+#### The game day card
+
+On the day of a PlayHQ game, the **game day card** leads Today for the team's athletes, their
+parents and guardians, and its coaches, managers and physios. It shows only when an admin has
+turned on **Game day card** in [Club features](#club-features) (it starts off, and can be on for
+pilot teams only). A bye or a cancelled game has no card. With two games in a day it shows the
+next one, then the last once both are over. If something else on your calendar comes before the
+game, Next up shows it under the card.
+
+**Before the game** the card shows how long until the start (or **Today** and "Start time to be
+confirmed" while PlayHQ has no time), the opponent, the round and whether it's home or away, the
+venue and court with **Directions**, and **Arrive by**, the start of the team's warm-up or meeting
+in its calendar in the two hours before the game. Under that are **Wear:**, the team's kit, and a
+line from the coaches, such as "Tight defence, quick hands.", with who wrote it. Tap the opponent
+to open the game. The card keeps the session's shortcuts, such as **Can't make it**. Once the game
+starts it says **On now**.
+
+**After the game** it says **Full time** and shows the score, such as "Won 48–41", with where it
+came from: PlayHQ's result when PlayHQ has one, otherwise the score the team's coach, manager or an
+admin added, with their name. Until then it says **No score yet**. Athletes, their parents and
+coaches also see how the team went on each team goal and the coaches' review (see [Team
+goals](#team-goals)); managers and physios don't, as on the team's goals.
+
+**Changing the card.** The team's coaches and managers (with a current check) and admins see
+**Edit game day** (or **Add the score**) on the card, and **Game day card** on the game's page in
+the calendar:
+
+- **Your line to the team**: coaches only, up to 120 characters. It goes one way: nobody can reply
+  to it, react to it or comment on it. **Take the line away** removes it.
+- **What to wear**: coaches and managers. Save it for this game, or turn on **The team's usual kit,
+  for every game** to set the team's kit for every game. A game's own kit wins over the usual one,
+  and clearing it goes back to the usual kit.
+- **The score**: coaches, managers and admins, once the game has started, and only while PlayHQ
+  has no score. Enter both scores, as numbers from 0 to 300. **Take the score away** clears it.
+  PlayHQ's score always wins once it has one.
+
+Admins who aren't on the team don't get the card on Today and never see the coaches' line or the
+team goals: they add or correct a score from the game's page in the calendar.
+
+<img src="user-guide/game-day-card.png" width="210" alt="An athlete's Today on game day: 2h 15m to the 12:15 PM start against Comets, Arrive by 11:00 AM, the venue with Directions, what to wear and the head coach's line">
+<img src="user-guide/game-day-card-after.png" width="210" alt="The card at full time: Won 48–41, score from PlayHQ, and the team goals marked Achieved, Partly and Not yet with the coaches' review">
+<img src="user-guide/game-day-edit.png" width="210" alt="A head coach changing the card: their line to the team, what to wear with the usual kit switch, and the two scores to add">
 
 #### Team, Family and Club
 
@@ -5920,6 +5966,10 @@ the club refuses a change, the line says why and the switch goes back to how it 
   **Everyone**) changes nothing else: nobody is moved and no records are touched. Something sent
   to the whole club, such as a message or survey, still reaches people outside the pilot, but they
   can't open it while the feature is pilot-only, so keep pilot sends to the pilot teams.
+- **Game day card**: off unless you turn it on. On the day of a PlayHQ game it puts the
+  [game day card](#the-game-day-card) at the top of Today for the team's athletes, parents and
+  guardians, coaches, managers and physios, with the coaches' line, what to wear and, after the
+  game, the score. It needs **Calendar** on.
 - **Season KPIs**: off unless you turn it on. It adds **Season KPIs** to the Club, Team, Me and Family tabs of the
   committee, coaches, managers, athletes and parents, **Season KPI reviews** to the admin's Season area and
   the **Season KPIs** report (see [Season KPIs](#season-kpis)).
@@ -6979,6 +7029,7 @@ Pull down to read the club again after doing a step.
 | App version and build   | Everyone, signed in or not: it's the app's own version, not anything about you or the club. |
 | Code of conduct acceptances | The member, their parents or guardians and admins: each season's acceptance, who accepted it, when, the words and the policy version. Kept under the member's name if they delete their account. |
 | Game goals and reflections | The athlete, their guardians and their coaches. Only the athlete and their coaches set goals, and only the athlete reflects; guardians just read them. The committee, managers, physios and admins don't see them. |
+| The game day card: the coaches' line, kit and final score | The team's athletes, their parents and guardians, and its coaches, managers and physios, on the day of the game, while **Game day card** is on. Admins see the score and kit, never the coaches' line. The score is PlayHQ's, or the one the team's coach, manager or an admin added, with their name. Nobody outside the team sees it. |
 | An athlete's own stats from a recorded game | The athlete's current coaches only, on the played game's goals page, once the recording is finished. Only that athlete's own figures: time on court and positions, shooting, feeds, gains, turnovers, rebounds and Net Points. Not the athlete, their parents or guardians, team mates, other parents, managers, physios, statisticians, the committee or admins. Nothing is shown when a team mate has the same name. The figures are worked out when the page opens and aren't stored with the goals. |
 | The list of recorded games | Admins only, under **Club > Season > Games**: each game's teams, round, status, who recorded it and how many events it holds. No stats and no athletes. |
 | Season KPIs, progress and reviews | An athlete's: the athlete, their coaches in that squad or team, their parents or guardians (read only, until 18) and admins (read only). Not teammates, the committee or physios. A coach's or manager's: them, the committee and admins, and an assistant coach's head coach. Only those who set KPIs change them, record results and write reviews; the person records progress, confirms reviews and adds their own view. A coach's or manager's KPIs and reviews are kept under their name if they delete their account, and stay on the admin report. |
@@ -7414,6 +7465,10 @@ to-do list, only on the other admins'.
   picked, and your parents or guardians see your answer and can give it for you.
 - **Session plans are read only.** Plans your coaches share can't be replied to, liked or passed
   on, and your parents or guardians can read them too.
+- **The game day card is one way.** On game day the coaches' line to the team can't be replied
+  to, reacted to or commented on, and your parents or guardians see the same card. It shows only
+  your own team's game, and only to the team and its families (see [The game day
+  card](#the-game-day-card)).
 - **No notifications at night.** The app doesn't send notifications to your phone between 8 pm
   and 7 am, for your to-dos, a session plan a coach shares late, a message or a group post.
   Anything from the night arrives at 7 am. Notifications never show what a message says.

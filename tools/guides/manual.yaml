@@ -323,6 +323,37 @@ parts:
     - img: today-next-up-coach.png
       title: On the day
       text: A coach's Today on the day of training, with Take attendance under Next up.
+  - id: game-day-card
+    title: The game day card
+    summary: On the day of a PlayHQ game, one card at the top of Today says when, where, what to wear and, after the game, the score.
+    who:
+    - Athletes
+    - Guardians
+    - Coaches
+    - Managers
+    - Physios
+    - Admins
+    switch: Game day card. Off by default. Admins turn it on in Club features, for everyone or pilot teams only.
+    body: |
+      On the day of one of the team's PlayHQ games, the game day card takes Next up's place on Today for the team's athletes, their parents and guardians, and its coaches, managers and physios. Before the game it counts down to the start and shows the opponent, the round, home or away, the venue and court with Directions, and Arrive by, from the team's warm-up in its calendar. Under that are what to wear and a line from the coaches, such as "Tight defence, quick hands.".
+
+      After the game it says Full time and shows the score: PlayHQ's result when PlayHQ has one, otherwise the score the team's coach, manager or an admin added, with their name. Athletes, parents and coaches also see how the team went on each team goal and the coaches' review.
+
+      The team's coaches write the line (up to 120 characters); coaches and managers set what to wear, for one game or as the team's usual kit; coaches, managers and admins add the score once the game has started, while PlayHQ has none.
+    points:
+    - The coaches' line goes one way. Nobody can reply, react or comment, and parents see the same card as their child.
+    - A bye or a cancelled game has no card, and nobody outside the team sees it.
+    - Win, loss or draw is never shown in the club's colour.
+    cards:
+    - img: game-day-card.png
+      title: Before the game
+      text: The countdown, Arrive by, where, what to wear and the coach's line.
+    - img: game-day-card-after.png
+      title: Full time
+      text: PlayHQ's score and how the team went on its team goals.
+    - img: game-day-edit.png
+      title: Changing the card
+      text: A coach's line, the team's kit and a score PlayHQ hasn't got.
   - id: hubs
     title: Team, Family and Club
     summary: 'The fourth tab holds the cards for what you look after: your squads and teams, your children, or the club.'

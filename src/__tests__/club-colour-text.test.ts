@@ -37,6 +37,7 @@ const LINKS_AND_BUTTONS: Record<string, number> = {
   'components/wwcc-application.tsx': 2,
   'components/home/cards.tsx': 1,
   'components/home/club-hub.tsx': 1,
+  'components/home/game-day-card.tsx': 1, // Directions, a link
   'app/join.tsx': 1,
   'app/sign-in.tsx': 1,
   'app/attendance/new.tsx': 1,

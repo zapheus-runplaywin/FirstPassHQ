@@ -41,6 +41,7 @@ const KEYS = Object.keys({
   awards: true,
   liveStreams: true,
   goals: true,
+  gameDayCard: true,
   integrity: true,
   kpis: true,
   communityHours: true,

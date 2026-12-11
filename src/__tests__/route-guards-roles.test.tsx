@@ -65,6 +65,7 @@ beforeEach(() => {
     selectionAssessments: true,
     chatGroups: true,
     teamEvents: true,
+    gameDayCard: true,
   });
 });
 
@@ -180,6 +181,8 @@ const PLAN_AUTHORS = union(ADMINS, COACHES);
 // Coaches and managers for their squads and teams; with the committee, they
 // suggest events for a calendar kept in the app; admins add to either.
 const EVENT_AUTHORS = union(ADMINS, COACHES, MANAGERS, COMMITTEE);
+// A game's game day card: its coaches and managers, and admins to add the score.
+const GAME_DAY_EDITORS = union(ADMINS, COACHES, MANAGERS);
 const CHECK_IN_VIEWERS = union(GROUP_COACHES, COMMITTEE, PHYSIOS, ADMINS);
 const AWARD_VOTERS = union(ATHLETES, COACHES, MANAGERS, COMMITTEE, ADMINS, STATISTICIANS);
 const KPI_READERS = union(ATHLETES, COACHES, MANAGERS, GUARDIANS, COMMITTEE, ADMINS);
@@ -251,6 +254,7 @@ const WHO_OPENS: Record<string, PersonaName[]> = {
 
   'event/edit': EVENT_AUTHORS,
   'event/copy': EVENT_AUTHORS,
+  'game-day/[id]': GAME_DAY_EDITORS,
 
   'check-in': ATHLETES,
   'check-ins/index': CHECK_IN_VIEWERS,

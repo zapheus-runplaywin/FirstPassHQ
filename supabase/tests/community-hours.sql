@@ -1,4 +1,4 @@
--- Tests for 20261211400000_community_hours.sql: the community hours tracker
+-- Tests for 20261211600000_community_hours.sql: the community hours tracker
 -- (docs/specs/community-hours.md). Who sets the target and extra hours, who
 -- logs hours and for whom, who approves them, and who can read what, for
 -- every kind of member, both ways. Run on a fresh database with the
