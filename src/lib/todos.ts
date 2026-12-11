@@ -1034,10 +1034,38 @@ function kpiReviewTodos(rows: KpiReviewTodo[], today: string): Todo[] {
  * database sends, which never carries the reason.
  */
 export function communityHoursTodos(
-  hours: Pick<CommunityHoursHome, 'to_approve' | 'people'> | null | undefined,
+  hours: Pick<CommunityHoursHome, 'to_approve' | 'people' | 'opportunities'> | null | undefined,
 ): Todo[] {
   if (!hours) return [];
   const todos: Todo[] = [];
+  // Opportunities: a child's sign-up to answer, who came to confirm, and
+  // what's new since the member last looked. None names the opportunity.
+  const waiting = hours.opportunities;
+  for (const ask of waiting?.asks ?? []) {
+    todos.push({
+      key: `community-opportunity-parent-${ask.signup_id}`,
+      title: `Say yes or no to ${ask.full_name}’s sign-up`,
+      detail: 'They asked to help at a community hours opportunity',
+      href: { pathname: '/community-hours/opportunity', params: { id: ask.opportunity_id } },
+    });
+  }
+  for (const id of waiting?.came ?? []) {
+    todos.push({
+      key: `community-opportunity-came-${id}`,
+      title: 'Confirm who came',
+      detail: 'A community hours opportunity has finished',
+      href: { pathname: '/community-hours/signups', params: { id } },
+    });
+  }
+  if (waiting && waiting.new_count > 0) {
+    const n = waiting.new_count;
+    todos.push({
+      key: `community-opportunity-new-${waiting.newest_id ?? ''}`,
+      title: n === 1 ? 'New community hours opportunity' : `${n} new community hours opportunities`,
+      detail: 'See what’s on and sign up',
+      href: { pathname: '/community-hours', params: { tab: 'opportunities' } },
+    });
+  }
   if (hours.to_approve > 0) {
     const n = hours.to_approve;
     todos.push({

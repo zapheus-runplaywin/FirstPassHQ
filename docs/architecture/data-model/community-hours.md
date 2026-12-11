@@ -4,7 +4,7 @@
 
 Each athlete's community hours for the season: the club's target, extra hours for chosen athletes, and the hours they log for the committee to approve.
 
-3 tables. The rules for this area are in [community-hours.md](../../specs/community-hours.md). [All areas](README.md).
+6 tables. The rules for this area are in [community-hours.md](../../specs/community-hours.md). [All areas](README.md).
 
 ```mermaid
 erDiagram
@@ -23,6 +23,26 @@ erDiagram
     int season PK
     uuid updated_by FK
   }
+  community_opportunities {
+    uuid id PK
+    uuid supervisor_id FK
+    uuid cancelled_by FK
+    uuid created_by FK
+  }
+  community_opportunity_looks {
+    uuid profile_id PK, FK
+  }
+  community_opportunity_signups {
+    uuid id PK
+    uuid opportunity_id FK
+    uuid profile_id FK
+    uuid signed_by FK
+    uuid parent_id FK
+    uuid decided_by FK
+    uuid entry_id FK
+  }
+  community_hour_entries |o--o{ community_opportunity_signups : "entry_id"
+  community_opportunities ||--o{ community_opportunity_signups : "opportunity_id"
 ```
 
 How to read it: each box is a table, showing only its key and link columns (every column is at the bottom of this page). A solid line is a link the database enforces; a dotted line is an id it keeps without enforcing, so the record outlives what it points at. A box with a name in brackets belongs to another area. Links to a person (`profiles`) are not drawn: they are in the second table below.
@@ -34,6 +54,9 @@ How to read it: each box is a table, showing only its key and link columns (ever
 | `community_hour_entries` | Hours an athlete did, waiting for the committee, approved, sent back or withdrawn. | Functions only |
 | `community_hour_extras` | Extra hours an admin gives one athlete for one season. | Functions only |
 | `community_hour_seasons` | The club's target of community hours for a season, and what it calls extra hours. | Functions only |
+| `community_opportunities` | Opportunities to give time that the committee posts: when, where, hours and places. | Functions only |
+| `community_opportunity_looks` | When each member last opened the opportunities list, so new means new to them. | Functions only |
+| `community_opportunity_signups` | An athlete's sign-up to an opportunity, a parent's yes for a child, and whether they came. | Functions only |
 
 "Read rule" means a member's app can read rows straight from the table, limited by the table's row-level security rule, while every change goes through a database function. "Read and write rules" means the app may also change rows straight in the table, limited the same way. "Functions only" means nothing reads or writes it except database functions, which carry the access rules.
 
@@ -46,6 +69,9 @@ Each column here points at a person. When that person's account is deleted, the 
 | `community_hour_entries` | `profile_id` | `decided_by`, `logged_by` |  |
 | `community_hour_extras` | `profile_id` | `set_by` |  |
 | `community_hour_seasons` |  | `updated_by` |  |
+| `community_opportunities` |  | `cancelled_by`, `created_by`, `supervisor_id` |  |
+| `community_opportunity_looks` | `profile_id` |  |  |
+| `community_opportunity_signups` | `profile_id` | `decided_by`, `parent_id`, `signed_by` |  |
 
 ## Columns
 
@@ -90,5 +116,57 @@ Each column here points at a person. When that person's account is deleted, the 
 | `extra_label` | text | yes |  |
 | `updated_by` | uuid |  | `profiles` |
 | `updated_at` | timestamptz | yes |  |
+
+</details>
+
+<details><summary><code>community_opportunities</code>: 16 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | yes |  |
+| `title` | text | yes |  |
+| `details` | text |  |  |
+| `place` | text | yes |  |
+| `starts_at` | timestamptz | yes |  |
+| `ends_at` | timestamptz | yes |  |
+| `hours` | numeric(4,1) | yes |  |
+| `places` | int |  |  |
+| `outside` | bool | yes |  |
+| `organiser` | text |  |  |
+| `supervisor_id` | uuid |  | `profiles` |
+| `cancelled_at` | timestamptz |  |  |
+| `cancelled_by` | uuid |  | `profiles` |
+| `created_by` | uuid |  | `profiles` |
+| `created_at` | timestamptz | yes |  |
+| `updated_at` | timestamptz | yes |  |
+
+</details>
+
+<details><summary><code>community_opportunity_looks</code>: 2 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `profile_id` (key) | uuid | yes | `profiles` |
+| `looked_at` | timestamptz | yes |  |
+
+</details>
+
+<details><summary><code>community_opportunity_signups</code>: 13 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | yes |  |
+| `opportunity_id` | uuid | yes | `community_opportunities` |
+| `profile_id` | uuid | yes | `profiles` |
+| `status` | community_signup_status | yes |  |
+| `signed_by` | uuid |  | `profiles` |
+| `created_at` | timestamptz | yes |  |
+| `updated_at` | timestamptz | yes |  |
+| `parent_id` | uuid |  | `profiles` |
+| `parent_at` | timestamptz |  |  |
+| `attended` | bool |  |  |
+| `decided_by` | uuid |  | `profiles` |
+| `decided_at` | timestamptz |  |  |
+| `entry_id` | uuid |  | `community_hour_entries` |
 
 </details>

@@ -9,8 +9,8 @@ Some ideas were designed and then parked, some were decided and not built yet, a
 ## Rules
 
 ### PARK-1 What clubs asked for that HQ doesn't do
-Section 15 of the user guide lists what clubs asked for that HQ doesn't do today, so nobody expects it: selection decisions and appeals, risk and incident registers and an AGM pack, Strava and testing results, community opportunities to sign up to, qualifications, KNEE warm-up tracking, media and photo consent, travel and tour forms, Microsoft Forms, written replies, overnight events, Sign in with Apple on Android or the web, and a sign-in for athletes under 13. Each is decided on its own.
-- Decided: Matt, 23 October 2026, customer review C13, R11, R12 and R14 (#182); community hours built as a tracker and taken off the list, with its opportunities still to come, 11 December 2026 (CH-1 to CH-9)
+Section 15 of the user guide lists what clubs asked for that HQ doesn't do today, so nobody expects it: selection decisions and appeals, risk and incident registers and an AGM pack, Strava and testing results, a waiting list for community opportunities, qualifications, KNEE warm-up tracking, media and photo consent, travel and tour forms, Microsoft Forms, written replies, overnight events, Sign in with Apple on Android or the web, and a sign-in for athletes under 13. Each is decided on its own.
+- Decided: Matt, 23 October 2026, customer review C13, R11, R12 and R14 (#182); community hours built as a tracker and taken off the list, 11 December 2026 (CH-1 to CH-9); its opportunities built and taken off too, with the waiting list, calendar and report left on it, 11 December 2026 (CH-10 to CH-16)
 - Superseded: until 11 December 2026 the list included community hours, a tracker of volunteer hours with extra hours for AUSTEAM athletes; Matt asked for it to be built (community hours design)
 - Code: `docs/user-guide.md::## 15. Not in the app yet`
 - Tests: not testable: these are features that don't exist

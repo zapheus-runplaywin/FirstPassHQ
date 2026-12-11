@@ -250,6 +250,13 @@ function RootStack() {
             <Stack.Protected guard={can.setCommunityHours}>
               <Stack.Screen name="community-hours/settings" options={{ title: 'Target and extra hours' }} />
             </Stack.Protected>
+            <Stack.Screen name="community-hours/opportunity" options={{ title: 'Opportunity' }} />
+            <Stack.Protected guard={can.postCommunityOpportunities}>
+              <Stack.Screen name="community-hours/post" options={{ title: 'Post an opportunity' }} />
+            </Stack.Protected>
+            <Stack.Protected guard={can.communityOpportunitySignups}>
+              <Stack.Screen name="community-hours/signups" options={{ title: 'Who signed up' }} />
+            </Stack.Protected>
           </Stack.Protected>
           <Stack.Protected guard={features.integrity && can.training}>
             <Stack.Screen name="training/index" options={{ title: 'Integrity training' }} />

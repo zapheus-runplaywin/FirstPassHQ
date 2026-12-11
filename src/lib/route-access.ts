@@ -165,6 +165,11 @@ export function useRouteAccess() {
     communityHoursAthletes:
       communityHoursOn && (holds('committee', 'admin') || inGroupAs('coach', 'manager')),
     setCommunityHours: communityHoursOn && isAdmin,
+    // Opportunities: everyone with Community hours reads them; the committee and
+    // admins post them, and they or the club adult named on one read who signed up.
+    postCommunityOpportunities: communityHoursOn && holds('committee', 'admin'),
+    communityOpportunitySignups:
+      communityHoursOn && holds('coach', 'manager', 'committee', 'admin'),
 
     // Integrity training: every member it can be set for; the committee and
     // admins check certificates and follow everyone's progress.
