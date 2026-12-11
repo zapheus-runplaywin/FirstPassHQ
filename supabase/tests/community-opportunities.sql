@@ -1,4 +1,4 @@
--- Tests for 20261211700000_community_opportunities.sql: community hours
+-- Tests for 20261211800000_community_opportunities.sql: community hours
 -- opportunities (docs/specs/community-hours.md). Who posts, who signs up and
 -- for whom, a parent's yes for a child, who sees the names, and who confirms
 -- who came, for every kind of member, both ways. Run on a fresh database with

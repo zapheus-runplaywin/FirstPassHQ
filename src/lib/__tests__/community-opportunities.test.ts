@@ -1,7 +1,7 @@
 /**
  * The words and rules of community hours opportunities
  * (src/lib/community-opportunities.ts, docs/specs/community-hours.md CH-10
- * to CH-15): what a card says, what each person can do, and what never shows.
+ * to CH-16): what a card says, what each person can do, and what never shows.
  */
 import {
   isFull,

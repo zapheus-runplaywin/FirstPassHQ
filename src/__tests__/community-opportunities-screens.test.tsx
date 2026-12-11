@@ -1,6 +1,6 @@
 /**
  * Community hours opportunities (docs/specs/community-hours.md, CH-10 to
- * CH-15): the Opportunities tab of the hub (src/app/community-hours/index.tsx,
+ * CH-16): the Opportunities tab of the hub (src/app/community-hours/index.tsx,
  * src/components/community-opportunities.tsx), one opportunity
  * (opportunity.tsx), who signed up (signups.tsx) and posting one (post.tsx).
  *

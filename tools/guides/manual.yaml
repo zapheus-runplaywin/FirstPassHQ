@@ -1170,7 +1170,7 @@ parts:
       text: The coach's review, waiting for the athlete to confirm it was done.
   - id: community-hours
     title: Community hours
-    summary: Athletes log the time they give back to the club and its community, the committee approves it, and everyone sees where the athlete stands against the season's target.
+    summary: Athletes log the time they give back to the club and its community, or sign up to opportunities the committee posts, the committee approves it, and everyone sees where the athlete stands against the season's target.
     who:
     - Athletes
     - Guardians
@@ -1185,8 +1185,13 @@ parts:
       An athlete opens Community hours in the Me tab. The screen leads with their approved hours against their target, what's left and what's waiting. They tap Log hours, pick the day, tap the hours and say what they did and where, then Send for approval. A verified parent or guardian does the same for a child under 18 from the Family tab, and the log names the parent.
 
       The committee and admins open Approve hours from the Club tab and approve each log in one tap, or send it back with a reason for the athlete to fix. Only approved hours count. Athletes' hours lists every athlete against their target and how many have reached it. Coaches and managers see the same list for their own athletes in the Team tab, totals only.
+
+      The Opportunities tab lists what the committee and admins have posted: the day and times, where, the hours each athlete is given and how many places are taken. An athlete signs up in one tap and can withdraw until it starts. An athlete under 18 asks, and has no place until a verified parent or guardian says yes. Afterwards the committee taps Came for each athlete, which logs their hours already approved.
     points:
-    - Nobody approves their own hours or their own child's.
+    - Nobody approves their own hours or their own child's, or confirms that they or their own child came.
+    - A child has no place on an opportunity until a verified parent says yes. Nobody at the club can say yes for them.
+    - An opportunity run by someone outside the club takes under 18s only with a named club adult who holds a current Working With Children Check. The organiser gets nothing from the app.
+    - Only the committee, admins and the named club adult read who signed up. Everyone else sees a count.
     - Teammates never see each other's hours, and there's no leaderboard.
     - Coaches and managers see totals, never what the hours were for.
     - A log can be changed or withdrawn until it's approved. Approved hours can't be changed.
@@ -1199,6 +1204,12 @@ parts:
     - img: community-hours-approve.png
       title: Approve hours
       text: The logs waiting for the committee, with Approve and Send back.
+    - img: community-opportunities-list.png
+      title: Opportunities
+      text: What the committee has posted, with places taken and never a name.
+    - img: community-opportunity-signups.png
+      title: Who came
+      text: The committee taps Came, and the athlete's hours are logged.
   - id: selection
     title: 'Selection: what athletes and parents see'
     summary: During a selection round, athletes and parents see the dates, what the selectors look for, any feedback the head coach shares and, if the head coach releases it, the athlete's assessment.
@@ -4224,7 +4235,7 @@ not_yet:
 - 'Selection records: appeals, and the selection decision itself (who was selected and why). Criteria sets, the panel and auditors, selectors'' observations and signed summaries, the round''s dates, feedback and released assessments for athletes, an audit report and a season register are in the app when the club turns on selection assessments.'
 - Risk and incident registers, and an AGM pack. The policy and conflict registers are in the app.
 - Strava, watches and fitness testing results. Athletes log sessions by hand under the check-in.
-- 'Community hours: a tracker of volunteer hours.'
+- A waiting list for community opportunities, opportunities on the calendar and a community hours report.
 - Qualifications such as coaching accreditation, first aid, umpire badges and bench officials, with expiry reminders. Integrity training is in the app.
 - KNEE warm-up tracking, media and photo consent, and travel and tour forms.
 - Microsoft Forms. Surveys do this inside the app.

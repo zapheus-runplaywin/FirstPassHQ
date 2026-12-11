@@ -283,7 +283,7 @@ const WHO_OPENS: Record<string, PersonaName[]> = {
   'community-hours/settings': ADMINS,
   // An opportunity: everyone with Community hours reads it. Posting is the
   // committee's and admins'; who signed up is theirs and the club adult named
-  // on it, who is a coach, a manager, the committee or an admin (CH-12).
+  // on it, who is a coach, a manager, the committee or an admin (CH-13, CH-14).
   'community-hours/opportunity': COMMUNITY_HOURS,
   'community-hours/post': COMMUNITY_HOURS_APPROVERS,
   'community-hours/signups': union(COMMUNITY_HOURS_APPROVERS, COACHES, MANAGERS),
