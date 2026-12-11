@@ -114,6 +114,10 @@ export function useRouteAccess() {
     addSessionPlans: isAdmin || inGroupAs('coach'),
     // Squad and team events: a squad's or team's coaches and managers, and admins.
     addTeamEvents: isAdmin || inGroupAs('coach', 'manager'),
+    // A game's game day card: its coaches write the line, coaches and
+    // managers choose the kit, and they or admins add the score (GAME-10,
+    // GAME-11). The database decides which games.
+    gameDay: isAdmin || inGroupAs('coach', 'manager'),
     // Events on a calendar kept in the app: admins add them; coaches, managers
     // and committee members suggest one where an admin lets them (the
     // database decides which calendars, if any).

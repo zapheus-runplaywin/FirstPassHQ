@@ -135,6 +135,9 @@ function RootStack() {
               <Stack.Screen name="event/edit" options={{ title: 'Event' }} />
               <Stack.Screen name="event/copy" options={{ title: 'Copy or move' }} />
             </Stack.Protected>
+            <Stack.Protected guard={features.gameDayCard && can.gameDay}>
+              <Stack.Screen name="game-day/[id]" options={{ title: 'Game day card' }} />
+            </Stack.Protected>
           </Stack.Protected>
           <Stack.Protected guard={features.messages && can.readMessages}>
             <Stack.Screen name="messages/[id]" options={{ title: 'Message' }} />

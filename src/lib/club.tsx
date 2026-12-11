@@ -68,6 +68,13 @@ export const FEATURES = [
   },
   { key: 'goals', label: 'Game goals', detail: 'Athletes’ goals and reflections for PlayHQ games' },
   {
+    key: 'gameDayCard',
+    label: 'Game day card',
+    detail:
+      'On the day of a PlayHQ game, Today leads with it for the team, its athletes’ parents and its staff: a countdown, where to be, what to wear and a line from a coach, then the score and the team goal outcomes (needs Calendar)',
+    offByDefault: true,
+  },
+  {
     key: 'integrity',
     label: 'Integrity training',
     detail: 'Sports Integrity Australia courses and certificates',
