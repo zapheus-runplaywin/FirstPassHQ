@@ -38,7 +38,7 @@ create table if not exists public.community_hour_seasons (
   target_hours numeric(5, 1) not null
     check (target_hours >= 0 and target_hours <= 500 and target_hours * 2 = floor(target_hours * 2)),
   -- What the club calls extra hours, such as "AUSTEAM".
-  extra_label text not null default 'Extra hours'
+  extra_label text not null default 'Extra'
     check (length(btrim(extra_label)) between 1 and 40),
   updated_by uuid references public.profiles (id) on delete set null,
   updated_at timestamptz not null default now()
@@ -201,7 +201,7 @@ stable
 security definer
 set search_path = ''
 as $$
-  select coalesce(s.target_hours, 0), coalesce(s.extra_label, 'Extra hours'), s.season is not null
+  select coalesce(s.target_hours, 0), coalesce(s.extra_label, 'Extra'), s.season is not null
   from (select true) x
   left join lateral (
     select c.season, c.target_hours, c.extra_label
@@ -585,7 +585,7 @@ begin
     raise exception 'Enter the target in half hours, from 0 to 500.';
   end if;
   if length(v_label) < 1 or length(v_label) > 40 then
-    raise exception 'Give extra hours a name of up to 40 letters, such as “Extra hours”.';
+    raise exception 'Give extra hours a name of up to 40 letters, such as “Extra”.';
   end if;
 
   insert into public.community_hour_seasons (season, target_hours, extra_label, updated_by)

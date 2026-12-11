@@ -5,6 +5,7 @@ import { useCanSeeCheckIns, useIsCheckInAthlete, useIsCheckInCoach } from '@/lib
 import { useIsGoalAthlete, useIsGoalCoach } from '@/lib/goals';
 import { useCanLogInjuries, useCanSeeInjuries } from '@/lib/injuries';
 import { useFeature } from '@/lib/club';
+import { useCommunityHoursOn } from '@/lib/community-hours';
 import { useKpisOn } from '@/lib/kpis';
 import { useCaptainedGroupIds, useCanSendMessages, useGetsMessages } from '@/lib/messages';
 import { useCanReadReports, useKeepsWwccRecords } from '@/lib/report-access';
@@ -54,6 +55,7 @@ export function useRouteAccess() {
   const isGoalAthlete = useIsGoalAthlete();
   const isGoalCoach = useIsGoalCoach();
   const kpisOn = useKpisOn();
+  const communityHoursOn = useCommunityHoursOn();
   const canCheckTraining = useCanCheckTraining();
   const canReadReports = useCanReadReports();
   const keepsWwccRecords = useKeepsWwccRecords();
@@ -145,6 +147,19 @@ export function useRouteAccess() {
       (holds('athlete', 'coach', 'manager', 'guardian', 'committee', 'admin') ||
         inGroupAs('athlete', 'coach', 'manager')),
     setKpis: kpisOn && (holds('committee', 'admin') || inGroupAs('coach')),
+
+    // Community hours: athletes and their parents and guardians log them and
+    // follow their own; coaches and managers see their athletes' totals; the
+    // committee and admins approve them; admins set the target and extra hours.
+    communityHours:
+      communityHoursOn &&
+      (holds('athlete', 'guardian', 'coach', 'manager', 'committee', 'admin') ||
+        inGroupAs('athlete', 'coach', 'manager')),
+    logCommunityHours: communityHoursOn && (isAthlete || isGuardian),
+    approveCommunityHours: communityHoursOn && holds('committee', 'admin'),
+    communityHoursAthletes:
+      communityHoursOn && (holds('committee', 'admin') || inGroupAs('coach', 'manager')),
+    setCommunityHours: communityHoursOn && isAdmin,
 
     // Integrity training: every member it can be set for; the committee and
     // admins check certificates and follow everyone's progress.

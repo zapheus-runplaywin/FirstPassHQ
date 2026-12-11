@@ -21,6 +21,7 @@ import { attendanceCountLabel } from '@/lib/attendance';
 import { useAuth } from '@/lib/auth';
 import { checkInOverviewLabel, checkInSummaryLabel } from '@/lib/check-ins';
 import { useClub } from '@/lib/club';
+import { communityHoursLabel } from '@/lib/community-hours';
 import { clubToday } from '@/lib/club-time';
 import { guardianOfText } from '@/lib/guardian-links';
 import { useHome } from '@/lib/home';
@@ -273,6 +274,19 @@ function SeasonKpis() {
   );
 }
 
+function CommunityHours() {
+  const { communityHours } = useHome();
+  return (
+    <FeatureCard
+      icon="clock"
+      title="Community hours"
+      detail={communityHoursLabel(communityHours)}
+      badge={communityHours?.to_approve ?? 0}
+      onPress={() => router.push('/community-hours')}
+    />
+  );
+}
+
 function SelectionAssessments() {
   const { selectionRounds } = useHome();
   return (
@@ -436,6 +450,7 @@ const CARDS: Record<HomeCard, () => ReactNode> = {
   awards: Awards,
   integrity: IntegrityTraining,
   kpis: SeasonKpis,
+  communityHours: CommunityHours,
   selectionAssessments: SelectionAssessments,
   selectionAudits: SelectionAudits,
   selection: Selection,

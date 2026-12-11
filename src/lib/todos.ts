@@ -4,6 +4,7 @@ import type { SelectionTodo } from '@/lib/assessments';
 import { slotTitle } from '@/lib/awards';
 import { clubDay } from '@/lib/club-time';
 import { blocksTodoTitle } from '@/lib/chat-blocks';
+import type { CommunityHoursHome } from '@/lib/community-hours';
 import type { ConcernClock } from '@/lib/concerns';
 import { clearanceLateness, type ConcernTimes, DEFAULT_CONCERN_TIMES } from '@/lib/concern-times';
 import { formatShortDay } from '@/lib/format';
@@ -141,6 +142,7 @@ export function buildTodos({
   consentsNeeded = [],
   conduct = [],
   kpiReviews = [],
+  communityHours = null,
   surveys = [],
   medicalReviews = [],
   policyReviews = [],
@@ -224,6 +226,8 @@ export function buildTodos({
   conduct?: { id: string; name: string; forChild: boolean }[];
   /** Season KPI reviews to write, and the member's own to confirm. */
   kpiReviews?: KpiReviewTodo[];
+  /** Community hours: logs waiting for the member to approve, and logs sent back to them or their child. */
+  communityHours?: Pick<CommunityHoursHome, 'to_approve' | 'people'> | null;
   /** Surveys sent to the member, including ones already answered. */
   surveys?: MySurvey[];
   /** Medical details the member keeps that need adding or their yearly check. */
@@ -843,6 +847,8 @@ export function buildTodos({
 
   todos.push(...kpiReviewTodos(kpiReviews, toDateString(today)));
 
+  todos.push(...communityHoursTodos(communityHours));
+
   for (const survey of surveysToAnswer(surveys)) {
     const closes = closingDay(survey.closes_at);
     todos.push({
@@ -1005,6 +1011,41 @@ function kpiReviewTodos(rows: KpiReviewTodo[], today: string): Todo[] {
       title: 'Confirm your KPI review was done',
       detail: `${row.point_name} · ${row.team_name}`,
       href: { pathname: '/kpis/person', params: { profile: row.profile_id, team: row.team_id } },
+    });
+  }
+  return todos;
+}
+
+/**
+ * Community hours: the committee's logs to approve, and logs the committee
+ * sent back to the member or their child. The titles match the push the
+ * database sends, which never carries the reason.
+ */
+export function communityHoursTodos(
+  hours: Pick<CommunityHoursHome, 'to_approve' | 'people'> | null | undefined,
+): Todo[] {
+  if (!hours) return [];
+  const todos: Todo[] = [];
+  if (hours.to_approve > 0) {
+    const n = hours.to_approve;
+    todos.push({
+      key: 'community-hours-approve',
+      title: `Approve ${n} ${n === 1 ? 'log' : 'logs'} of community hours`,
+      detail: 'Athletes are waiting to have their hours counted',
+      href: '/community-hours/approve',
+    });
+  }
+  for (const person of hours.people) {
+    if (person.returned_count <= 0) continue;
+    const n = person.returned_count;
+    todos.push({
+      key: `community-hours-returned-${person.profile_id}`,
+      title:
+        person.relation === 'self'
+          ? 'Fix your community hours'
+          : `Fix ${person.full_name}’s community hours`,
+      detail: n === 1 ? 'The committee sent a log back' : `The committee sent ${n} logs back`,
+      href: { pathname: '/community-hours/person', params: { profile: person.profile_id } },
     });
   }
   return todos;

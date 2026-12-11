@@ -230,6 +230,24 @@ function RootStack() {
               <Stack.Screen name="kpis/edit" options={{ title: 'Add a KPI or OKR' }} />
             </Stack.Protected>
           </Stack.Protected>
+          <Stack.Protected guard={features.communityHours && can.communityHours}>
+            <Stack.Screen name="community-hours/index" options={{ title: 'Community hours' }} />
+            <Stack.Protected guard={can.logCommunityHours || can.approveCommunityHours}>
+              <Stack.Screen name="community-hours/person" options={{ title: 'Community hours' }} />
+            </Stack.Protected>
+            <Stack.Protected guard={can.logCommunityHours}>
+              <Stack.Screen name="community-hours/log" options={{ title: 'Log hours' }} />
+            </Stack.Protected>
+            <Stack.Protected guard={can.approveCommunityHours}>
+              <Stack.Screen name="community-hours/approve" options={{ title: 'Approve hours' }} />
+            </Stack.Protected>
+            <Stack.Protected guard={can.communityHoursAthletes}>
+              <Stack.Screen name="community-hours/athletes" options={{ title: 'Athletes’ hours' }} />
+            </Stack.Protected>
+            <Stack.Protected guard={can.setCommunityHours}>
+              <Stack.Screen name="community-hours/settings" options={{ title: 'Target and extra hours' }} />
+            </Stack.Protected>
+          </Stack.Protected>
           <Stack.Protected guard={features.integrity && can.training}>
             <Stack.Screen name="training/index" options={{ title: 'Integrity training' }} />
             <Stack.Screen name="training/submit" options={{ title: 'Add a certificate' }} />

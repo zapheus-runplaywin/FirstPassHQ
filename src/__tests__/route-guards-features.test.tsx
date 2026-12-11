@@ -109,6 +109,18 @@ const FEATURE_ROUTES: FeatureCase[] = [
     routes: ['kpis/index', 'kpis/person', 'kpis/edit', 'admin/reports/kpis', 'admin/kpi-reviews'],
   },
   {
+    feature: 'communityHours',
+    offByDefault: true,
+    routes: [
+      'community-hours/index',
+      'community-hours/person',
+      'community-hours/log',
+      'community-hours/approve',
+      'community-hours/athletes',
+      'community-hours/settings',
+    ],
+  },
+  {
     feature: 'integrity',
     routes: [
       'training/index',

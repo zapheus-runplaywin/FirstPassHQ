@@ -160,6 +160,8 @@ OWN_CARDS = """- **Your own cards**: **Daily check-in**, **My attendance** and *
   **Surveys** when you have one to answer or have answered one, **Awards** while an award vote is
   open to you, your own **Integrity training** and **Season KPIs**, and **Selection** while your
   squad or team is in a selection round.
+  Athletes have **Community hours** here too when the club
+  uses them.
 """
 NO_FOURTH_TAB = """Someone with no fourth tab, such as a guest, finds **My squads and teams** here too.
 """

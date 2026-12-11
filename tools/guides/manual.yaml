@@ -1137,6 +1137,37 @@ parts:
     - img: kpis-review.png
       title: A review to confirm
       text: The coach's review, waiting for the athlete to confirm it was done.
+  - id: community-hours
+    title: Community hours
+    summary: Athletes log the time they give back to the club and its community, the committee approves it, and everyone sees where the athlete stands against the season's target.
+    who:
+    - Athletes
+    - Guardians
+    - Coaches
+    - Managers
+    - Committee
+    - Admins
+    switch: Off by default. Admins switch on Community hours in Club features.
+    body: |
+      An admin sets the season's target in hours, and can give any athlete extra hours on top under a name the club chooses, such as AUSTEAM. Only athletes have a target.
+
+      An athlete opens Community hours in the Me tab. The screen leads with their approved hours against their target, what's left and what's waiting. They tap Log hours, pick the day, tap the hours and say what they did and where, then Send for approval. A verified parent or guardian does the same for a child under 18 from the Family tab, and the log names the parent.
+
+      The committee and admins open Approve hours from the Club tab and approve each log in one tap, or send it back with a reason for the athlete to fix. Only approved hours count. Athletes' hours lists every athlete against their target and how many have reached it. Coaches and managers see the same list for their own athletes in the Team tab, totals only.
+    points:
+    - Nobody approves their own hours or their own child's.
+    - Teammates never see each other's hours, and there's no leaderboard.
+    - Coaches and managers see totals, never what the hours were for.
+    - A log can be changed or withdrawn until it's approved. Approved hours can't be changed.
+    - The target belongs to the season. Earlier seasons keep theirs.
+    - No reminders about hours still to do. To-dos only for logs to approve and logs sent back.
+    cards:
+    - img: community-hours-athlete.png
+      title: An athlete's hours
+      text: Approved hours against the target, with a log sent back to fix.
+    - img: community-hours-approve.png
+      title: Approve hours
+      text: The logs waiting for the committee, with Approve and Send back.
   - id: selection
     title: 'Selection: what athletes and parents see'
     summary: During a selection round, athletes and parents see the dates, what the selectors look for, any feedback the head coach shares and, if the head coach releases it, the athlete's assessment.
@@ -3000,7 +3031,7 @@ parts:
     who:
     - Admins
     switch: null
-    body: 'In Club features, admins can switch off Messages, Calendar, Daily check-ins, Injuries, Attendance, Session plans, Surveys, Captains'' polls, Awards, Live streams, Game goals and Integrity training. A switched-off feature disappears from every member''s tabs, to-do list and menus, and nothing is deleted. Season KPIs, Training load flags, Policy and conflict registers, Selection assessments, Squad and team events and Video tutorials work the other way: off until an admin turns them on (admins always see the video tutorials themselves). Chat groups, and their reactions, are switched in Club setup > Chat groups instead: a card under Messages says whether they''re on and opens that page (see Chat groups for admins). With Training load flags on, admins choose when a rise in load flags (1.5 or more, the default, or above 1.3, or off) and whether to flag hours over age for under 18s.
+    body: 'In Club features, admins can switch off Messages, Calendar, Daily check-ins, Injuries, Attendance, Session plans, Surveys, Captains'' polls, Awards, Live streams, Game goals and Integrity training. A switched-off feature disappears from every member''s tabs, to-do list and menus, and nothing is deleted. Season KPIs, Community hours, Training load flags, Policy and conflict registers, Selection assessments, Squad and team events and Video tutorials work the other way: off until an admin turns them on (admins always see the video tutorials themselves). Chat groups, and their reactions, are switched in Club setup > Chat groups instead: a card under Messages says whether they''re on and opens that page (see Chat groups for admins). With Training load flags on, admins choose when a rise in load flags (1.5 or more, the default, or above 1.3, or off) and whether to flag hours over age for under 18s.
   
   
       Switching a feature off pauses work under way. For Injuries, every injury, update, document and clearance is kept and carries on from where it was when the feature comes back; when you switch Injuries off, the screen says how many injuries are open and how many clearances are waiting. Registers still show Injured and the expected return. Parents'' consent questions follow the switches too (see Consent for check-ins, injuries and live streams).

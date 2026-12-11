@@ -26,6 +26,7 @@ const KEYS = Object.keys({
   goals: true,
   integrity: true,
   kpis: true,
+  communityHours: true,
   registers: true,
   selectionAssessments: true,
 } satisfies Record<FeatureKey, true>) as FeatureKey[];
