@@ -2798,7 +2798,7 @@ parts:
 
       Only the athlete, their coaches, admins and, for an athlete under 18, their verified parents and guardians see them. There are no leaderboards or places. An athlete can add their own 1 km or 2 km time, which waits for a coach to confirm it before it counts.
     points:
-    - Under 18s have no body weight recorded and lift for 3 or more reps, never a one-rep max.
+    - Under 18s have no body weight and no lifts recorded.
     - An adult's lifts show about how much they could lift once and, if a coach recorded it, their lift for body weight, seen only by them and their coaches.
     - Results and goals are kept like game goals under Record keeping.
     cards:

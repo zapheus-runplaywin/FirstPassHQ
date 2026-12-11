@@ -8,7 +8,6 @@ import { Button, Card, ChipGroup, ConfirmDelete, ErrorText, TextField } from '@/
 import { Spacing } from '@/constants/theme';
 import { clubToday } from '@/lib/club-time';
 import {
-  MINOR_MIN_REPS,
   estimatedMax,
   forBodyWeight,
   formatResult,
@@ -20,6 +19,7 @@ import {
   personalBests,
   reachedLine,
   repsProblem,
+  testsForAthlete,
   valueText,
   type AthleteFitness,
   type FitnessGoal,
@@ -40,13 +40,14 @@ type Tab = 'goals' | 'bests' | 'results';
  */
 export function AthleteTests({
   page,
-  tests,
+  tests: allTests,
   onChanged,
 }: {
   page: AthleteFitness;
   tests: FitnessTest[];
   onChanged: () => Promise<void>;
 }) {
+  const tests = testsForAthlete(allTests, page.minor);
   const [tab, setTab] = useState<Tab>('goals');
   const waiting = page.results.filter((r) => !r.checked);
   const first = page.athlete_name.split(' ')[0];
@@ -178,7 +179,7 @@ function SetGoal({
       setError(parsed.problem);
       return;
     }
-    const problem = test.kind === 'lift' ? repsProblem(reps, page.minor) : null;
+    const problem = test.kind === 'lift' ? repsProblem(reps) : null;
     if (problem) {
       setError(problem);
       return;
@@ -232,16 +233,11 @@ function SetGoal({
           />
           {test.kind === 'lift' ? (
             <TextField
-              label={page.minor ? `Reps (${MINOR_MIN_REPS} or more)` : 'Reps'}
+              label="Reps"
               value={reps}
               onChangeText={setReps}
               keyboardType="number-pad"
             />
-          ) : null}
-          {page.minor && test.kind === 'lift' ? (
-            <ThemedText type="small" themeColor="textSecondary">
-              Under 18s have goals of reps at a set weight, never a 1-rep max.
-            </ThemedText>
           ) : null}
           <ErrorText>{error}</ErrorText>
           <Button title={existing ? 'Change the goal' : 'Set the goal'} onPress={save} busy={busy} />

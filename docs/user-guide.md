@@ -2064,7 +2064,7 @@ they saw at a session, and set you a goal for each test this season.
 Nothing is ranked: there are no leaderboards or places, and you never see anyone else's results.
 Only you, your coaches and the club's admins see yours, and if you're under 18, your parents or
 guardians too, from **Tests** in their **Family** tab. Athletes under 18 have no body weight
-recorded and lift for 3 or more reps, never a one-rep max.
+recorded and no lifts: their tests are the running and conditioning ones, and chin-ups.
 
 <img src="user-guide/tests-goals.png" width="210" alt="Tests: goals this season, with the ones reached ticked">
 <img src="user-guide/tests-bests.png" width="210" alt="Personal bests, with an adult's lift for one and for body weight">
@@ -3397,8 +3397,8 @@ consent for injuries). Times are minutes and seconds, such as 4:58, and a yo-yo 
 and shuttle, such as 19.2.
 
 - **Lifts** take a weight and reps. For an athlete 18 or over you can add their body weight, which
-  only they and their coaches see. For an athlete under 18 there is no body weight, and a lift is
-  3 or more reps, never a one-rep max.
+  only they and their coaches see. Athletes under 18 aren't on a lift's sheet: HQ records no lifts
+  and no body weight for them.
 - **Goals.** Tap an athlete's name to open their tests, and on **Goals** choose a test under **Set
   a goal** and enter it. A lift's goal is a weight for a number of reps. Change or remove a goal the
   same way. A goal counts as reached only from results you or another coach recorded after it was
@@ -3412,7 +3412,7 @@ athletes against each other. You never record or set goals for yourself. Each ti
 tests of an athlete under 18 it is shown in their parents' **Who has viewed your child's records**.
 
 <img src="user-guide/tests-record.png" width="210" alt="Recording a Bronco for a team, with an injured athlete left out">
-<img src="user-guide/tests-record-lift.png" width="210" alt="Recording a squat: body weight for adults only, 3 or more reps for under 18s">
+<img src="user-guide/tests-record-lift.png" width="210" alt="Recording a squat: adults only, with an optional body weight">
 <img src="user-guide/tests-set-goal.png" width="210" alt="Setting an athlete's goal for this season">
 
 ### Match awards
@@ -7691,8 +7691,8 @@ to-do list, only on the other admins'.
   or reply to, no photos and no notifications (see [Club milestones](#club-milestones)).
 - **Tests are your child's own.** If the club uses tests, you see your child's goals, personal
   bests and results, which their coaches record. Nobody else sees them but their coaches and
-  admins, nothing is ranked or compared with teammates, no body weight is recorded for a child, and
-  a child's lifts are 3 or more reps, never a one-rep max (see [Tests and personal
+  admins, nothing is ranked or compared with teammates, and no body weight and no lifts are
+  recorded for a child (see [Tests and personal
   bests](#tests-and-personal-bests)).
 
 ### For children and young people
@@ -8131,8 +8131,8 @@ to-do list, only on the other admins'.
   outside the club). HQ doesn't suggest debuts, and nobody can like, share, comment or add photos. Adults can leave the wall (see
   [Milestones](#milestones)).
 - **Tests rank nobody.** Test results are seen only by the athlete, their coaches, admins and a
-  child's parents; there are no leaderboards. No body weight is recorded for under 18s, their lifts
-  are 3 or more reps, and a coach's look at a child's tests is in the child's record views (see
+  child's parents; there are no leaderboards. No body weight and no lifts are recorded for under 18s,
+  and a coach's look at a child's tests is in the child's record views (see
   [The club's tests](#the-clubs-tests)).
 
 ### For the governing body and auditors
