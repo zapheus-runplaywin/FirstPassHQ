@@ -185,6 +185,7 @@ What each role can see and do:
 | Vote in club awards                    |    ✓    |                 |      ✓       |     ✓      |       ✓       |               |         |       ✓       |
 | Set up awards and see results          |         |                 |              |            | See results once closed (report), if checked |               |         |       ✓       |
 | Season KPIs (when turned on)           |   Own   |  See athlete's  | Own; set for own athletes, and assistants if head coach | Own | Set for coaches and managers |  |  | Set for coaches and managers, read athletes', set review dates |
+| Community hours (when turned on)       | Own: see, log, change and withdraw | See and log their athlete's | Own athletes' totals | Own athletes' totals | Approve or send back logs, read every athlete's; never their own or their child's |  |  | As the committee, and set the target and extra hours |
 | Complete integrity training            |   Own   | Own, and their athlete's |     Own      |    Own     |      Own      |      Own      |         |      Own      |
 | Check training certificates            |         |                 |              |            |       ✓       |               |         |       ✓       |
 | Set integrity training                 |         |                 |              |            |               |               |         |       ✓       |
@@ -285,8 +286,9 @@ A feature that's on can also be on for **pilot teams only**, to try it with one 
 first: it then shows for the people in the pilot squads and teams (and the teams of a pilot squad),
 the parents and guardians of their athletes, admins and committee, and for nobody else (see
 [Club features](#club-features)).
-**Season KPIs**, **Training load flags**, **Policy and conflict registers** and **Selection
-assessments** work the other way: they're off unless an admin turns them on. Training load flags give coaches prompts to talk with an
+**Season KPIs**, **Community hours**, **Training load flags**, **Policy and conflict registers** and **Selection
+assessments** work the other way: they're off unless an admin turns them on. Community hours lets athletes log the time they give
+to the club and its community against a season's target (see [Community hours](#community-hours)). Training load flags give coaches prompts to talk with an
 athlete from the sessions they log (see [Training load](#training-load)). Season KPIs are for a club that sets its coaches,
 managers and athletes measures for the season (see [Season KPIs](#season-kpis)); the registers keep the club's policies with their owners and review
 dates, and each season's conflict-of-interest declarations (see [Policy and conflict
@@ -728,7 +730,8 @@ green tick, or green words such as **Present**, means done or fine. Anything els
   card always opened, and only shows a number you could already see there: a manager's tiles say
   what they open, because managers take attendance and log injuries but don't see the records.
   At large text sizes the tiles stack one under another. Then come **Session plans**, **Surveys**
-  (to send one and see results) and **Season KPIs** (for the people they set them for), and while
+  (to send one and see results), **Season KPIs** (for the people they set them for) and **Community
+  hours** (your athletes' totals, when the club uses them), and while
   you're on a selection round's panel, **Selection assessments**, which is on Today as well.
 - **Team** ends with **My squads and teams** (**My teams** in a club without squads). If you're
   in more than one, tap its name to switch; when you're in a squad and a team the names say which
@@ -745,13 +748,13 @@ green tick, or green words such as **Present**, means done or fine. Anything els
   **Check-ins**, **Injuries**, **Consent**, **Medical and emergency**, **What's changed** and
   **Who has viewed their records** for that child, always in that order. Under the children come
   **Injuries**, plus **Session plans**, **Season KPIs** and **Selection** when there's something
-  in them, then **My squads and teams**, and **Add another child** at the end (see
+  in them, and **Community hours** when the club uses them, then **My squads and teams**, and **Add another child** at the end (see
   [Parents and guardians](#5-parents-and-guardians)).
 - **Club** groups what you look after into up to five areas, each a row that names what's inside
   and opens where it is when you tap it (tap again to close it):
   **People** (**Check-ins** (the club's averages), **Attendance**, **Injuries** and **Surveys**),
   **Safety and conduct** (**Concerns**, for the people who handle them, and **Integrity
-  training**), **Season** (**Session plans** once one is shared with you, **Season KPIs**,
+  training**), **Season** (**Session plans** once one is shared with you, **Season KPIs**, **Community hours**,
   **Selection assessments** while you're on a round's panel and **Selection audits** while you
   audit one) and **Reports and registers**
   (**Reports**, for committee members with a current check, and **Registers**). Admins have more
@@ -771,7 +774,8 @@ Me holds your own things, whatever your role:
 - **Your own cards**: **Daily check-in**, **My attendance** and **Injuries** for athletes,
   **Surveys** when you have one to answer or have answered one, **Awards** while an award vote is
   open to you, your own **Integrity training** and **Season KPIs**, and **Selection** while your
-  squad or team is in a selection round.
+  squad or team is in a selection round. Athletes have **Community hours** here too when the club
+  uses them.
 - **Your tasks** (see [Your own tasks](#your-own-tasks)).
 - **Safety**: **Raise a concern**, then the club's safeguarding contacts and the helplines.
 - **Help**: **Video tutorials** first (see [Video
@@ -1725,6 +1729,44 @@ managers'.
 <img src="user-guide/kpis-athlete.png" width="210" alt="An athlete's OKR with progress towards each key result">
 <img src="user-guide/kpis-review.png" width="210" alt="A KPI review waiting for the athlete to confirm it was done">
 
+### Community hours
+
+When the club turns on **Community hours**, athletes log the time they give back to the club and
+its community, such as helping at a junior clinic, scoring or setting up courts, and the committee
+approves it. The club sets a **target** in hours for the season. Some athletes have **extra hours**
+on top, under a name the club chooses, such as "AUSTEAM", shown as "Target 4 hours + 2 AUSTEAM".
+Only athletes have a target.
+
+Open **Community hours**: it's in **Me** for an athlete, **Family** for a parent or guardian,
+**Team** for coaches and managers and **Club** for the committee and admins.
+
+- **Where you stand.** The screen leads with your approved hours against your target, such as
+  "2.5 of 6 hours", with a bar, what's left to do and any hours still waiting for the committee.
+  Only approved hours count. Once you reach the target it says so.
+- **Log hours.** Tap **Log hours**, pick the day, tap the hours (or type them, in half hours) and
+  say what you did and where, then tap **Send for approval**. The day can't be in the future or
+  more than a year back. There are no photos to add. The committee and admins read what you write.
+- **While it's waiting**, you can **Change** it or **Withdraw** it. Once it's approved it can't be
+  changed.
+- **If it's sent back**, it moves to the top with the committee's reason, and you get a to-do,
+  **Fix your community hours**. Tap **Fix and send again**, correct it and send it again.
+- **Your logs** are listed under your hours, newest first, a few at a time, with earlier seasons
+  folded away under **Earlier seasons**.
+
+There's no leaderboard and no reminders about hours still to do. Your teammates never see your
+hours. Your coaches and managers see your totals, not what the hours were for; the committee and
+admins see your logs so they can approve them; and if you're under 18 your parents or guardians
+see them and can log hours for you (see [Your child's community hours](#your-childs-community-hours)).
+
+Coaches and managers open **Community hours** in the **Team** tab for **Athletes’ hours**: how many
+of their athletes have reached their target, and each athlete's approved hours against their
+target, with **Still to do**, **Reached** and **All** to choose between. It shows totals only, and
+nothing opens. Coaches and managers don't log or approve hours.
+
+<img src="user-guide/community-hours-athlete.png" width="210" alt="An athlete's community hours: 2.5 of 6 hours with AUSTEAM hours, Log hours, a log sent back with the reason and the logs under it">
+<img src="user-guide/community-hours-log.png" width="210" alt="Log hours: the day, the hours to tap and what you did and where">
+<img src="user-guide/community-hours-coach.png" width="210" alt="Athletes' hours for a coach: how many have reached their target and each athlete's total">
+
 ### Raising a concern
 
 **Raise a concern** is at the top of every tab, under **Safety** in the **Me** tab, and on the one
@@ -2555,6 +2597,17 @@ under **Your children**, for each squad or team they have KPIs in. You can read 
 progress, the results and the reviews, including what your child wrote, but you can't change
 anything. Only your child confirms their reviews. Their teammates and the committee don't see
 them.
+
+### Your child's community hours
+
+If the club uses [Community hours](#community-hours), **Community hours** in the **Family** tab
+shows your child's approved hours against their target, and their logs with what the committee
+decided. With more than one child, tap the child first. You can **Log hours** for your child the
+same way they do, and change or withdraw a log that's still waiting; a log you make shows your
+name on it. If the committee sends a log back, you get a to-do named for your child, such as **Fix
+Mia's community hours**, and so does your child. If you're on the committee or an admin, you
+can't approve your own child's hours: another committee member or admin does. This lasts until
+your child turns 18.
 
 ### Your child's surveys
 
@@ -3637,6 +3690,9 @@ and title together, like "Manager · Manager, 17 & Under". As a manager you can:
 - **Work on your season KPIs**, if the club uses them: the committee and admins set them, and you
   record your progress, add a note on the result and confirm your reviews (see
   [Season KPIs](#season-kpis)). The card shows once you're in a current squad or team.
+- **See your athletes' community hours**, if the club uses them: **Community hours** in the
+  **Team** tab shows each athlete's approved hours against their target, totals only (see
+  [Community hours](#community-hours)).
 - **Follow your groups' games live** in FirstPass Vision, in your phone's browser, the same way as
   coaches (see [Watching live game stats](#watching-live-game-stats)).
 - **Vote in club awards** that name managers, or every member, as voters, and be nominated in
@@ -3957,6 +4013,26 @@ You don't see athletes' KPIs. Admins can save every coach's and
 manager's KPIs as a PDF for the board (see [Reports](#reports)).
 
 <img src="user-guide/kpis-committee.png" width="210" alt="Season KPIs for a squad's coaches and manager">
+
+### Approving community hours
+
+If the club uses [Community hours](#community-hours), the committee and admins approve the hours
+athletes log. A to-do such as **Approve 3 logs of community hours** shows while any are waiting.
+Open **Community hours** in the **Club** tab, then **Approve hours**: each log shows the athlete,
+the day, the hours and what they did, marks an athlete under 18, and names the parent when a
+parent logged it. Tap **Approve 1.5 hours**, or **Send back** and give a reason, which the athlete
+and their parents see. Only approved hours count towards the target, and an approved log can't be
+changed afterwards.
+
+You never approve your own hours, hours you logged, or your own child's: they aren't in your list,
+and another committee member or admin decides them. You need a current Working With Children
+Check, like the rest of your committee work.
+
+**Athletes’ hours** lists every athlete with their approved hours against their target, and how
+many have reached it. Tap an athlete to read their logs. The committee can't log hours for an
+athlete or change a log.
+
+<img src="user-guide/community-hours-approve.png" width="210" alt="Approve hours: logs waiting, one marked under 18 and logged by a parent, with Approve and Send back">
 
 ### Reports for the committee
 
@@ -4410,7 +4486,7 @@ tap it again to close it.
 | --- | --- |
 | **People** | **Members**, **Check-ins**, **Attendance**, **Injuries**, **Surveys**, **Squads and teams** (**Teams** in a club without squads), **Invite members** and **Club captains** |
 | **Safety and conduct** | **Concerns**, **Safeguarding**, **Code of conduct**, **Screening Unit notice** (record a notice the Screening Unit sent about a member, step by step), **Integrity training** (certificates to check and everyone's progress) and **Integrity training courses** (the courses each role must complete) |
-| **Season** | **Selection assessments** (while you're on a round's panel), **Session plans**, **Season KPIs**, **Seasons**, **Fixtures**, **Games**, **Selection rounds and criteria**, **Awards** and **Season KPI reviews** |
+| **Season** | **Selection assessments** (while you're on a round's panel), **Session plans**, **Season KPIs**, **Community hours**, **Seasons**, **Fixtures**, **Games**, **Selection rounds and criteria**, **Awards** and **Season KPI reviews** |
 | **Reports and registers** | **Reports** and **Registers** |
 | **Club setup** | **Club features**, **Club options**, **Club brand**, **Calendars**, **Chat groups**, **Absence reasons**, **Record keeping**, **AI connector**, **Club password** and **Set up your club** |
 
@@ -5638,6 +5714,25 @@ them. Opening an under 18's KPIs is recorded for their parents.
 
 <img src="user-guide/admin-kpi-reviews.png" width="210" alt="Season KPI reviews: the season's review dates">
 
+### Community hours target and extra hours
+
+When [Community hours](#community-hours) are on, open **Community hours** in **Club > Season**.
+Until a target is set the screen says **Set this season’s target**, with **Set the target** under
+it; after that it's under **Target and extra hours**. Type the hours every athlete is asked to do
+this season, in half hours, and what the club calls extra hours, such as "AUSTEAM", then save. The target belongs
+to the season: a new season starts with the last target until you set its own, and earlier seasons
+keep theirs.
+
+To give one athlete extra hours, open **Athletes’ hours**, tap the athlete, then tap the button
+named for the club's extra hours, such as **Change AUSTEAM hours**, type the hours and save. Leave the box empty to take them away. Their target
+becomes the club's target plus their extra hours. Extra hours are for athletes only, and you can't
+set your own: another admin does.
+
+Admins approve hours the same way the committee does (see [Approving community
+hours](#approving-community-hours)), and never their own or their own child's.
+
+<img src="user-guide/community-hours-settings.png" width="210" alt="Target and extra hours: this season's target and the club's name for extra hours">
+
 ### Injury report
 
 **Injuries** under [Reports](#reports) (when Injuries is on) opens the **Injury report**. It covers injuries reported or cleared in the last few months (3 by default), plus
@@ -5827,7 +5922,7 @@ the club refuses a change, the line says why and the switch goes back to how it 
 
 - **Features**: switch off any of Messages, Calendar, Daily check-ins, Injuries, Attendance,
   Session plans, Surveys, Captains' polls, Awards, Live streams, Game goals, Integrity training,
-  Season KPIs and the policy and conflict registers (see below). Video tutorials have no switch:
+  Season KPIs, Community hours and the policy and conflict registers (see below). Video tutorials have no switch:
   a video about a feature shows only while that feature is on (see [Video
   tutorials](#video-tutorials)). **Chat groups**, and their
   reactions, are switched in **Club setup › Chat groups** instead: a card under Messages says
@@ -5878,6 +5973,10 @@ the club refuses a change, the line says why and the switch goes back to how it 
 - **Season KPIs**: off unless you turn it on. It adds **Season KPIs** to the Club, Team, Me and Family tabs of the
   committee, coaches, managers, athletes and parents, **Season KPI reviews** to the admin's Season area and
   the **Season KPIs** report (see [Season KPIs](#season-kpis)).
+- **Community hours**: off unless you turn it on. It adds **Community hours** to the Me tab of athletes, the
+  Family tab of their parents, the Team tab of coaches and managers and the Club tab of the committee and
+  admins (see [Community hours](#community-hours)). Set the season's target once it's on (see [Community hours
+  target and extra hours](#community-hours-target-and-extra-hours)). Turning it off hides it and keeps every log, target and extra hour.
 - **Training load flags**: off unless you turn it on, and only while Daily check-ins is on. It
   gives coaches prompts to talk with an athlete from the sessions they log (see [Training
   load](#training-load)), parents a calm card once a coach has checked in, and the Child Safety
@@ -6343,6 +6442,8 @@ unanswered, and temporary helpers with no other role a year after their last day
 safeguarding records stay for their own periods. Members who stop coming are never removed automatically:
 admins see them under **No team or role for 2 years** (see [Approving
 members](#approving-members)). **Last changed by** shows which admin last saved the periods, and when.
+Community hours have no keep period yet: an athlete's logs and extra hours stay until their
+account is deleted, and go with it.
 Tap **Save keep periods** to save.
 
 <img src="user-guide/club-settings-records.png" width="210" alt="Record keeping, with when the nightly removal last ran">
@@ -6932,6 +7033,7 @@ Pull down to read the club again after doing a step.
 | An athlete's own stats from a recorded game | The athlete's current coaches only, on the played game's goals page, once the recording is finished. Only that athlete's own figures: time on court and positions, shooting, feeds, gains, turnovers, rebounds and Net Points. Not the athlete, their parents or guardians, team mates, other parents, managers, physios, statisticians, the committee or admins. Nothing is shown when a team mate has the same name. The figures are worked out when the page opens and aren't stored with the goals. |
 | The list of recorded games | Admins only, under **Club > Season > Games**: each game's teams, round, status, who recorded it and how many events it holds. No stats and no athletes. |
 | Season KPIs, progress and reviews | An athlete's: the athlete, their coaches in that squad or team, their parents or guardians (read only, until 18) and admins (read only). Not teammates, the committee or physios. A coach's or manager's: them, the committee and admins, and an assistant coach's head coach. Only those who set KPIs change them, record results and write reviews; the person records progress, confirms reviews and adds their own view. A coach's or manager's KPIs and reviews are kept under their name if they delete their account, and stay on the admin report. |
+| Community hours | An athlete's hours and logs: the athlete, their verified parents or guardians (until 18, who can also log for them), the committee (with a current check) and admins, who approve them. Their coaches and managers see totals only, never what the hours were for. Not teammates, physios, guests or statisticians. Nobody approves their own hours or their own child's. Logs go with the athlete's account when it's deleted. |
 | Live game stats         | Admins and statisticians (while their statistician role isn't paused for a check): every game the club records. The coaches and managers of the game's squad or team, and of the squad a team belongs to, see the team's games at every stage and who has opened each, and the stats once they open the game in FirstPass Vision, without a pair code (a shadow statistician still pairs with the code in Vantage). Members with the Studio role (while not stood down), through FirstPass Studio: games with a PlayHQ game that are live or finished, their setup, the recorded stats and the athletes of the game's squad or team, never a shadow statistician's stats, pair codes or who paired. The same people can save a game's report or its video markers file from Vision or Vantage, and coaches and managers see their team's season so far in Vision, with PlayHQ's score and shooting for games nobody recorded. At a venue streaming with FirstPass Studio, a statistician's tablet that someone at the Studio Mac has allowed can also send the game's stats to Studio over the venue link; it shows nobody anything they couldn't already see. Athletes, guardians, physios and the committee don't see any of it; an athlete's own figures after the game show only to their coaches, and to the selectors on the panel of a selection round the game was played in (see the row above and Selection assessments). |
 | Team goals              | The team's athletes, their guardians and its coaches (while their check is current and they aren't stood down). Only its coaches set and review them. Athletes and coaches in the team can comment; guardians read the comments. Team goals stay with the team: managers and physios placed in it, the committee and admins don't see them or the comments. An admin who also coaches the team, or is the parent of one of its athletes, sees them as that coach or parent. |
 | Integrity training courses | The committee and admins see every course and who it's set for. Each member sees the courses set for them, and parents and guardians their child's. |
@@ -7259,6 +7361,7 @@ to-do list, only on the other admins'.
   before then. If the club lets children react to posts (it's off unless an admin chooses it),
   you see your child's reaction when you open your copy. You can read their daily check-ins and notes, their game
   goals, their season KPIs and reviews, and their injuries, and whether they were at each session.
+  If the club uses Community hours, you see your child's hours and logs and can log hours for them.
 - **You're told when something changes.** A new coach, manager or physio in your child's group,
   your child moving group, a guardian linked or unlinked, a consent changing or an injury document
   shared out of the app all show under **What's changed**, with anything new since you last looked
@@ -7375,6 +7478,9 @@ to-do list, only on the other admins'.
 - **Your season KPIs stay with your coaches and your family.** If your coaches set you KPIs, only
   you, your coaches, your parents or guardians and the club's admins see them. Your teammates
   don't, and there's nothing to like or share.
+- **Your community hours aren't a competition.** If the club uses Community hours, only you, your
+  parents or guardians, the committee and the club's admins see what you logged. Your coaches and
+  managers see your totals. Your teammates see nothing, and there's no leaderboard.
 - **Anonymous surveys really are anonymous.** Nothing in the app links an anonymous answer to you,
   and nobody can reply to it. If something is worrying you, tell a coach or parent, or raise a
   concern. Surveys come only from the committee, admins, your own coaches and managers, and polls
@@ -7604,6 +7710,10 @@ to-do list, only on the other admins'.
   check before the committee checks date, reads none of them. The reports are read only, give no
   email addresses or check receipts, and the reports about under 18s' guardians, injuries, session
   plans and Season KPIs stay with admins.
+- **Community hours stay between an athlete and the committee.** When the club uses Community
+  hours, an under 18's logs are seen by the child, their verified parents, the committee members
+  with a current check and admins. Coaches and managers see totals only, teammates nothing, and
+  there's no leaderboard, photos or comments. Nobody approves their own child's hours.
 - **Policies stay current, and conflicts are declared.** When the club uses the registers, each
   policy, the child safeguarding policy included, has an owner who gets a to-do 30 days before
   its review date, and the committee sees which reviews are overdue. Every committee member and
@@ -8195,7 +8305,8 @@ decided on its own; until then the club keeps doing it the way it does now.
 - **Strava and testing results**: linking Strava or a watch, and fitness testing results. Athletes
   log their sessions' minutes and effort by hand under the check-in (see [Training
   sessions](#training-sessions)).
-- **Community hours**: a tracker of volunteer hours, with extra hours for AUSTEAM athletes.
+- **Community opportunities**: a list of volunteering opportunities athletes sign up to. Athletes
+  log the hours they did themselves (see [Community hours](#community-hours)).
 - **Qualifications**: coaching accreditation, first aid and CPR, sports trainer, umpire badges and
   bench officials, with numbers, expiry dates and reminders, and which roles need which. Integrity
   training tracks courses each season (see [Integrity training](#integrity-training)); the club

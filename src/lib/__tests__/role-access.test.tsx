@@ -105,6 +105,7 @@ function allFeatures(): Features {
     gameDayCard: true,
     integrity: true,
     kpis: true,
+    communityHours: true,
     registers: true,
     selectionAssessments: true,
   };

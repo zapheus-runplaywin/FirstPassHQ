@@ -44,6 +44,7 @@ const KEYS = Object.keys({
   gameDayCard: true,
   integrity: true,
   kpis: true,
+  communityHours: true,
   registers: true,
   selectionAssessments: true,
 } satisfies Record<FeatureKey, true>) as FeatureKey[];
@@ -65,6 +66,7 @@ const ADMIN_CARDS: HomeCard[] = [
   'surveys',
   'integrity',
   'kpis',
+  'communityHours',
   'selectionAssessments',
 ];
 
@@ -109,6 +111,7 @@ describe('the five areas', () => {
       hasSurveys: true,
       hasOwnTraining: true,
       kpiRelations: relations,
+      communityHours: { own: true, child: true, athletes: true },
     };
     const inClub = HOME_CARDS.filter((card) => placesFor(card, officer).includes('club'));
     expect(inClub).toContain('administration');
@@ -141,6 +144,7 @@ describe('the five areas', () => {
     expect(titlesIn(areas, 'season')).toEqual([
       'Selection assessments',
       'Season KPIs',
+      'Community hours',
       'Seasons',
       'Fixtures',
       'Games',

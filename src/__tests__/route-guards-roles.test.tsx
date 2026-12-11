@@ -59,6 +59,7 @@ beforeEach(() => {
   resetClub();
   setClubFeatures({
     kpis: true,
+    communityHours: true,
     registers: true,
     trainingLoad: true,
     selectionAssessments: true,
@@ -187,6 +188,11 @@ const AWARD_VOTERS = union(ATHLETES, COACHES, MANAGERS, COMMITTEE, ADMINS, STATI
 const KPI_READERS = union(ATHLETES, COACHES, MANAGERS, GUARDIANS, COMMITTEE, ADMINS);
 const KPI_SETTERS = union(COMMITTEE, ADMINS, COACHES);
 const CERTIFICATE_CHECKERS = union(COMMITTEE, ADMINS);
+// Community hours: athletes and parents log and follow their own; coaches and
+// managers see their athletes' totals; the committee and admins approve and
+// read the logs; admins set the target and extra hours.
+const COMMUNITY_HOURS = union(ATHLETES, GUARDIANS, COACHES, MANAGERS, COMMITTEE, ADMINS);
+const COMMUNITY_HOURS_APPROVERS = union(COMMITTEE, ADMINS);
 // Medical and emergency details: an athlete's own, a guardian's child's, and
 // the coaches, managers and physios of a squad or team (a Head Physio in no
 // group reaches them only from a link). Never admins or the committee as such.
@@ -267,6 +273,14 @@ const WHO_OPENS: Record<string, PersonaName[]> = {
   'kpis/index': KPI_READERS,
   'kpis/person': KPI_READERS,
   'kpis/edit': KPI_SETTERS,
+
+  'community-hours/index': COMMUNITY_HOURS,
+  // One athlete's logs: never their coaches or managers, who see totals only.
+  'community-hours/person': union(FAMILY_OF_ATHLETES, COMMUNITY_HOURS_APPROVERS),
+  'community-hours/log': FAMILY_OF_ATHLETES,
+  'community-hours/approve': COMMUNITY_HOURS_APPROVERS,
+  'community-hours/athletes': union(COMMUNITY_HOURS_APPROVERS, COACHES, MANAGERS),
+  'community-hours/settings': ADMINS,
 
   'training/index': CLUB_MEMBERS,
   'training/submit': CLUB_MEMBERS,

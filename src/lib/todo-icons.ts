@@ -25,6 +25,7 @@ const BY_SCREEN: [prefix: string, icon: IconName][] = [
   ['/goals', 'target'],
   ['/team', 'users'],
   ['/kpis', 'trending-up'],
+  ['/community-hours', 'clock'],
   ['/assessments', 'eye'],
   ['/selection', 'flag'],
   ['/registers', 'folder'],

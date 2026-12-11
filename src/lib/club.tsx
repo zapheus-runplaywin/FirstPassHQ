@@ -79,6 +79,13 @@ export const FEATURES = [
     offByDefault: true,
   },
   {
+    key: 'communityHours',
+    label: 'Community hours',
+    detail:
+      'A target of community hours for each athlete each season, with extra hours for chosen athletes. Athletes log their hours, a parent logs for a child under 18, and the committee approves them.',
+    offByDefault: true,
+  },
+  {
     key: 'registers',
     label: 'Policy and conflict registers',
     detail: 'Policy review dates and owners, and conflict-of-interest declarations each season',
