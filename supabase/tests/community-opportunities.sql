@@ -178,19 +178,20 @@ select pg_temp.ok('a parent signing up is the yes', pg_temp.mine('sizzle', '31')
 select pg_temp.fails('a parent cannot sign the child up where under 18s are not taken', format('select public.sign_up_for_community_opportunity(%L, %L)', pg_temp.opp('run'), pg_temp.pid('31')));
 select pg_temp.fails('a parent cannot sign themselves up', format('select public.sign_up_for_community_opportunity(%L, %L)', pg_temp.opp('sizzle'), pg_temp.pid('41')));
 
--- Full means full: no waiting list.
+-- Full: the next athlete joins the waiting list (community-waiting-list.sql).
 reset request.jwt.claim.sub;
 insert into auth.users (id, email, email_confirmed_at) values (pg_temp.pid('51'), 'athlete.other@example.test', now());
 update public.profiles set status = 'approved', full_name = 'Nico Other', role = 'athlete', date_of_birth = '2000-01-01', verified_at = now() where id = pg_temp.pid('51');
 select pg_temp.as_member('51');
-select pg_temp.fails('a third athlete finds it full', format('select public.sign_up_for_community_opportunity(%L, %L)', pg_temp.opp('clinic'), pg_temp.pid('51')));
+select pg_temp.works('a third athlete signs up to the full one', format('select public.sign_up_for_community_opportunity(%L, %L)', pg_temp.opp('clinic'), pg_temp.pid('51')));
+select pg_temp.ok('a third athlete finds it full and waits', pg_temp.mine('clinic', '51') ->> 'status' = 'waiting' and (pg_temp.seen('clinic') ->> 'taken')::int = 2, true);
 
 -- Who sees the names.
 select pg_temp.as_member('22');
-select pg_temp.ok('the committee sees who signed up', (select count(*) from public.community_opportunity_signups_of(pg_temp.opp('clinic'))) = 2, true);
+select pg_temp.ok('the committee sees who signed up', (select count(*) from public.community_opportunity_signups_of(pg_temp.opp('clinic')) where status = 'confirmed') = 2, true);
 select pg_temp.ok('the list marks the child', (select is_child from public.community_opportunity_signups_of(pg_temp.opp('clinic')) where profile_id = pg_temp.pid('31')), true);
 select pg_temp.as_member('01');
-select pg_temp.ok('an admin sees who signed up', (select count(*) from public.community_opportunity_signups_of(pg_temp.opp('clinic'))) = 2, true);
+select pg_temp.ok('an admin sees who signed up', (select count(*) from public.community_opportunity_signups_of(pg_temp.opp('clinic')) where status = 'confirmed') = 2, true);
 select pg_temp.as_member('11');
 select pg_temp.ok('the named club adult sees who signed up for theirs', (select count(*) from public.community_opportunity_signups_of(pg_temp.opp('sizzle'))) = 1, true);
 select pg_temp.ok('the named club adult is told so', (pg_temp.seen('sizzle') ->> 'sees_names')::boolean, true);
@@ -226,7 +227,7 @@ select pg_temp.as_member('11');
 select pg_temp.fails('a coach cannot change an opportunity', format($$select public.save_community_opportunity(%L, 'Junior clinic helpers', null, 'Club courts', public.club_today() + 2, '10:00', '12:00', 2, 3, false, null, null)$$, pg_temp.opp('clinic')));
 select pg_temp.fails('a coach cannot cancel an opportunity', format('select public.cancel_community_opportunity(%L)', pg_temp.opp('clinic')));
 select pg_temp.as_member('51');
-select pg_temp.works('the third athlete now signs up', format('select public.sign_up_for_community_opportunity(%L, %L)', pg_temp.opp('clinic'), pg_temp.pid('51')));
+select pg_temp.ok('the third place went to the athlete who was waiting', pg_temp.mine('clinic', '51') ->> 'status' = 'confirmed', true);
 select pg_temp.as_member('32');
 select pg_temp.fails('an athlete cannot withdraw a teammate', format('select public.withdraw_from_community_opportunity(%L)', pg_temp.signup('clinic', '51')));
 select pg_temp.as_member('51');
