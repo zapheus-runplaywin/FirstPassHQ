@@ -12,7 +12,8 @@ export type RecordKind =
   | 'survey_answers'
   | 'medical'
   | 'assessment'
-  | 'assessment_audit';
+  | 'assessment_audit'
+  | 'tests';
 
 /** One time someone opened a child's record. */
 export type RecordAccess = {
@@ -36,6 +37,7 @@ export const recordKindLabels: Record<RecordKind, string> = {
   medical: 'Opened their medical and emergency details',
   assessment: 'Opened their selection assessment',
   assessment_audit: 'Built a selection audit report that counts their observations',
+  tests: 'Opened their tests and goals',
 };
 
 /**

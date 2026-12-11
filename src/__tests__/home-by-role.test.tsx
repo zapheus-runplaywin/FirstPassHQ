@@ -1351,6 +1351,33 @@ describe('feature switches', () => {
     }
   });
 
+  it('tests stay hidden until an admin turns them on, then an athlete opens them from Team', async () => {
+    setClubFeatures({});
+    await openTab('athlete', '/team');
+    expect(screen.queryByText('Your goals and personal bests')).toBeNull();
+    setClubFeatures({ fitnessTests: true });
+    await openTab('athlete', '/team');
+    await fireEvent.press(screen.getByText('Your goals and personal bests'));
+    await act(async () => {});
+    expect(screen).toHavePathname('/tests');
+  });
+
+  it('a parent has the Tests card in Family, and a coach in Team', async () => {
+    setClubFeatures({ fitnessTests: true });
+    await openTab('guardian', '/family');
+    expect(screen.getByText('Goals, personal bests and results')).toBeTruthy();
+    await openTab('coach', '/team');
+    expect(screen.getByText('Goals, personal bests and results')).toBeTruthy();
+  });
+
+  it('a manager or physio has no Tests card', async () => {
+    setClubFeatures({ fitnessTests: true });
+    for (const who of ['manager', 'physio'] as const) {
+      await openTab(who, '/team');
+      expect(screen.queryByText('Goals, personal bests and results')).toBeNull();
+    }
+  });
+
   it('the registers stay hidden until an admin turns them on', async () => {
     setClubFeatures({});
     await openTab('committee', '/club');

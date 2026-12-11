@@ -156,6 +156,11 @@ const FEATURE_ROUTES: FeatureCase[] = [
     routes: ['milestones/index', 'milestones/approve', 'milestones/details/[id]'],
   },
   {
+    feature: 'fitnessTests',
+    offByDefault: true,
+    routes: ['tests/index', 'tests/athlete/[id]', 'tests/team/[id]', 'tests/setup'],
+  },
+  {
     feature: 'chatGroups',
     offByDefault: true,
     routes: [

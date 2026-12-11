@@ -275,6 +275,16 @@ function RootStack() {
             <Stack.Screen name="milestones/approve" options={{ title: 'Approve milestones' }} />
             <Stack.Screen name="milestones/details/[id]" options={{ title: 'Milestone details' }} />
           </Stack.Protected>
+          <Stack.Protected guard={can.fitnessTests}>
+            <Stack.Screen name="tests/index" options={{ title: 'Tests' }} />
+            <Stack.Screen name="tests/athlete/[id]" options={{ title: 'Tests' }} />
+          </Stack.Protected>
+          <Stack.Protected guard={can.recordFitnessTests}>
+            <Stack.Screen name="tests/team/[id]" options={{ title: 'Record a test' }} />
+          </Stack.Protected>
+          <Stack.Protected guard={can.fitnessTestSetup}>
+            <Stack.Screen name="tests/setup" options={{ title: 'The club’s tests' }} />
+          </Stack.Protected>
           <Stack.Protected guard={can.registers}>
             <Stack.Screen name="registers/index" options={{ title: 'Registers' }} />
             <Stack.Screen name="registers/conflicts" options={{ title: 'Conflicts of interest' }} />

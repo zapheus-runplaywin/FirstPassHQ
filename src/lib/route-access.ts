@@ -62,6 +62,7 @@ export function useRouteAccess() {
   const registersOn = useFeature('registers');
   const assessmentsOn = useFeature('selectionAssessments');
   const milestonesOn = useFeature('milestones');
+  const fitnessOn = useFeature('fitnessTests');
   const canBeSelector = useCanBeSelector();
   const canSeeSelectionInfo = useCanSeeSelectionInfo();
 
@@ -251,6 +252,14 @@ export function useRouteAccess() {
     milestones:
       milestonesOn && roles.some((r) => r !== 'guest' && r !== 'volunteer' && r !== 'studio'),
     approveMilestones: milestonesOn && isAdmin,
+
+    // Tests and records, when the club turns them on: athletes see their own
+    // goals and personal bests, parents their child's, and coaches and admins
+    // record results and set goals (the database decides whose:
+    // may_see_fitness_of). Admins choose the club's tests.
+    fitnessTests: fitnessOn && (isAthlete || isGuardian || inGroupAs('coach') || isAdmin),
+    recordFitnessTests: fitnessOn && (inGroupAs('coach') || isAdmin),
+    fitnessTestSetup: fitnessOn && isAdmin,
   };
 }
 

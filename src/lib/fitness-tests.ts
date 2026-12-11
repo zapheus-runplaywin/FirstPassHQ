@@ -1,0 +1,382 @@
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+
+import { useAuth } from '@/lib/auth';
+import { useFeature } from '@/lib/club';
+import { supabase } from '@/lib/supabase';
+
+/**
+ * Tests, personal bests and coach-set goals (docs/specs/fitness-tests.md).
+ * Coaches of the athlete and admins record results and set goals; an athlete
+ * adds their own 1 km or 2 km time, which counts for nothing until a coach
+ * confirms it. Nothing ranks or compares athletes. Under 18s have no body
+ * weight and no maximal lifts (3 or more reps, and no 1-rep max worked out).
+ * The database decides who sees what (`fitness_athlete_page`).
+ */
+
+/**
+ * yoyo: level and shuttle, stored as 19.2; time: seconds, lower is better;
+ * distance: metres; reps: a count; lift: the weight in kg, with reps.
+ */
+export type TestKind = 'yoyo' | 'time' | 'distance' | 'reps' | 'lift';
+
+export type FitnessTest = {
+  id: string;
+  key: string | null;
+  name: string;
+  kind: TestKind;
+  /** Only 1 km and 2 km: an athlete may add their own time. */
+  self_entry: boolean;
+};
+
+/** A test as an admin chooses the club's. */
+export type AdminFitnessTest = FitnessTest & { in_use: boolean; results: number };
+
+export type FitnessResult = {
+  id: string;
+  test_id: string;
+  /** "2026-12-09" style. */
+  done_on: string;
+  value: number;
+  reps: number | null;
+  /** Only for the athlete and their coaches, and never an under 18's. */
+  body_weight_kg: number | null;
+  /** False for an athlete's own time until a coach confirms it. */
+  checked: boolean;
+  recorded_by_name: string | null;
+};
+
+export type FitnessGoal = {
+  id: string;
+  test_id: string;
+  target: number;
+  /** A lift's goal is a weight for this many reps. */
+  target_reps: number | null;
+  set_by_name: string | null;
+  /** The day it was set: only results from then count towards it. */
+  set_on: string;
+};
+
+/** One athlete's tests page, as the signed-in member may see it. */
+export type AthleteFitness = {
+  athlete_id: string;
+  athlete_name: string;
+  minor: boolean;
+  self: boolean;
+  /** One of their coaches, or an admin: records, confirms and sets goals. */
+  can_coach: boolean;
+  season: number;
+  goals: FitnessGoal[];
+  results: FitnessResult[];
+};
+
+export type FitnessTeam = {
+  id: string;
+  name: string;
+  kind: string;
+  athletes: number;
+  has_minors: boolean;
+};
+
+/** Where the Tests screen starts. */
+export type FitnessHome = {
+  people: { athlete_id: string; athlete_name: string; relation: 'self' | 'child' }[];
+  teams: FitnessTeam[];
+  can_set_up: boolean;
+};
+
+/** One athlete on a coach's sheet for entering a test. */
+export type SheetRow = {
+  athlete_id: string;
+  athlete_name: string;
+  minor: boolean;
+  /** Left out: an open injury, as the registers show it. */
+  injured: boolean;
+  last_value: number | null;
+  last_reps: number | null;
+  last_on: string | null;
+  goal_target: number | null;
+  goal_reps: number | null;
+};
+
+/** The fewest reps an under 18 lifts for: never a maximal lift. */
+export const MINOR_MIN_REPS = 3;
+
+/** What each kind of test asks for, for the field's label. */
+export const kindHint: Record<TestKind, string> = {
+  yoyo: 'Level.shuttle, such as 19.2',
+  time: 'Minutes:seconds, such as 4:58',
+  distance: 'Metres',
+  reps: 'Reps',
+  lift: 'kg',
+};
+
+/** An example in each empty field. */
+export const kindPlaceholder: Record<TestKind, string> = {
+  yoyo: '19.2',
+  time: '4:58',
+  distance: '1850',
+  reps: '12',
+  lift: '80',
+};
+
+export const kindLabel: Record<TestKind, string> = {
+  yoyo: 'Level and shuttle',
+  time: 'Timed',
+  distance: 'Distance',
+  reps: 'Reps',
+  lift: 'Weight and reps',
+};
+
+const num = (v: number | string | null | undefined) => (v == null ? null : Number(v));
+
+/** "4:58", "4:58.3" or "1:02:05" from seconds. */
+export function formatTime(seconds: number) {
+  const whole = Math.floor(seconds);
+  const tenths = Math.round((seconds - whole) * 10);
+  const h = Math.floor(whole / 3600);
+  const m = Math.floor((whole % 3600) / 60);
+  const s = whole % 60;
+  const ss = String(s).padStart(2, '0') + (tenths ? `.${tenths}` : '');
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
+}
+
+/** Seconds from "4:58", "4:58.3", "1:02:05" or "298"; null if it isn't a time. */
+export function parseTime(text: string): number | null {
+  const t = text.trim();
+  if (!/^\d+(:\d{1,2}){0,2}(\.\d)?$/.test(t)) return null;
+  const [main, tenth] = t.split('.');
+  const parts = main.split(':').map(Number);
+  if (parts.slice(1).some((p) => p > 59)) return null;
+  const seconds = parts.reduce((total, p) => total * 60 + p, 0) + (tenth ? Number(tenth) / 10 : 0);
+  return seconds > 0 ? seconds : null;
+}
+
+/** A yo-yo result from "19.2" or "19 2"; null unless level 5 to 23, shuttle 1 to 8. */
+export function parseYoyo(text: string): number | null {
+  const m = text.trim().match(/^(\d{1,2})[.\s/-](\d)$/);
+  if (!m) return null;
+  const level = Number(m[1]);
+  const shuttle = Number(m[2]);
+  if (level < 5 || level > 23 || shuttle < 1 || shuttle > 8) return null;
+  return level + shuttle / 10;
+}
+
+/** A result's value from what was typed, or why it can't be. */
+export function parseValue(kind: TestKind, text: string): { value: number } | { problem: string } {
+  const t = text.trim();
+  if (!t) return { problem: 'Enter a result' };
+  if (kind === 'time') {
+    const v = parseTime(t);
+    return v ? { value: v } : { problem: 'Enter a time as minutes:seconds, such as 4:58' };
+  }
+  if (kind === 'yoyo') {
+    const v = parseYoyo(t);
+    return v ? { value: v } : { problem: 'Enter a level (5 to 23) and shuttle (1 to 8), such as 19.2' };
+  }
+  const v = Number(t.replace(/,/g, ''));
+  if (!Number.isFinite(v) || v <= 0) return { problem: 'Enter a number' };
+  if (kind === 'reps' && !Number.isInteger(v)) return { problem: 'Reps are a whole number' };
+  if (kind === 'lift' && v > 500) return { problem: 'A lift is at most 500 kg' };
+  if (kind === 'distance' && v > 100000) return { problem: 'A distance is at most 100 km' };
+  return { value: Math.round(v * 10) / 10 };
+}
+
+/** A lift's reps from what was typed, or why they can't be. */
+export function repsProblem(text: string, minor: boolean): string | null {
+  const reps = Number(text.trim());
+  if (!text.trim() || !Number.isInteger(reps) || reps < 1 || reps > 50) {
+    return 'Enter the reps, 1 to 50';
+  }
+  if (minor && reps < MINOR_MIN_REPS) return 'Under 18s lift for 3 or more reps, never a 1-rep max';
+  return null;
+}
+
+/** A body weight from what was typed: blank is fine; null and a problem otherwise. */
+export function bodyWeightProblem(text: string): string | null {
+  if (!text.trim()) return null;
+  const v = Number(text.trim());
+  return Number.isFinite(v) && v >= 25 && v <= 250 ? null : 'A body weight is 25 to 250 kg';
+}
+
+/** "4:58", "19.2", "1,850 m", "8" or "110 kg × 3". */
+export function formatResult(kind: TestKind, value: number, reps?: number | null) {
+  const v = Number(value);
+  switch (kind) {
+    case 'time':
+      return formatTime(v);
+    case 'yoyo':
+      return v.toFixed(1);
+    case 'distance':
+      return `${v.toLocaleString('en-AU')} m`;
+    case 'reps':
+      return String(v);
+    case 'lift':
+      return `${trimKg(v)} kg × ${reps ?? 1}`;
+  }
+}
+
+/** What a field shows for a value already saved, to change it. */
+export function valueText(kind: TestKind, value: number) {
+  return kind === 'time' ? formatTime(value) : kind === 'yoyo' ? Number(value).toFixed(1) : String(value);
+}
+
+const trimKg = (kg: number) => (Number.isInteger(kg) ? String(kg) : kg.toFixed(1));
+
+/**
+ * About how much an adult could lift once, from a lift for several reps
+ * (Epley: weight × (1 + reps / 30)), to the nearest half kilo. Never worked
+ * out for an under 18.
+ */
+export function estimatedMax(weight: number, reps: number) {
+  const max = reps <= 1 ? weight : weight * (1 + reps / 30);
+  return Math.round(max * 2) / 2;
+}
+
+/** An adult's lift for their body weight, such as "1.60 ×", if a body weight was recorded. */
+export function forBodyWeight(result: Pick<FitnessResult, 'value' | 'reps' | 'body_weight_kg'>) {
+  const bw = num(result.body_weight_kg);
+  if (!bw) return null;
+  return `${(estimatedMax(Number(result.value), result.reps ?? 1) / bw).toFixed(2)} ×`;
+}
+
+/**
+ * Whether result a beats result b. Times are lower; everything else higher.
+ * An adult's lifts compare by the estimated one-rep max; an under 18's by
+ * weight, then reps.
+ */
+export function isBetter(
+  kind: TestKind,
+  a: Pick<FitnessResult, 'value' | 'reps'>,
+  b: Pick<FitnessResult, 'value' | 'reps'>,
+  minor: boolean,
+) {
+  if (kind === 'time') return Number(a.value) < Number(b.value);
+  if (kind !== 'lift') return Number(a.value) > Number(b.value);
+  if (!minor) {
+    return estimatedMax(Number(a.value), a.reps ?? 1) > estimatedMax(Number(b.value), b.reps ?? 1);
+  }
+  return Number(a.value) > Number(b.value) ||
+    (Number(a.value) === Number(b.value) && (a.reps ?? 0) > (b.reps ?? 0));
+}
+
+/** Each test's personal best: the best checked result, earliest first on a tie. */
+export function personalBests(results: FitnessResult[], tests: FitnessTest[], minor: boolean) {
+  const kinds = new Map(tests.map((t) => [t.id, t.kind]));
+  const bests = new Map<string, FitnessResult>();
+  const oldestFirst = [...results].sort((a, b) => a.done_on.localeCompare(b.done_on));
+  for (const r of oldestFirst) {
+    const kind = kinds.get(r.test_id);
+    if (!kind || !r.checked) continue;
+    const best = bests.get(r.test_id);
+    if (!best || isBetter(kind, r, best, minor)) bests.set(r.test_id, r);
+  }
+  return bests;
+}
+
+/** Whether a result meets a goal: a lift's weight for at least its reps. */
+export function meetsGoal(kind: TestKind, result: Pick<FitnessResult, 'value' | 'reps'>, goal: FitnessGoal) {
+  const v = Number(result.value);
+  const target = Number(goal.target);
+  if (kind === 'time') return v <= target;
+  if (kind === 'lift') return v >= target && (result.reps ?? 0) >= (goal.target_reps ?? 1);
+  return v >= target;
+}
+
+/**
+ * Where an athlete is with a goal: their best checked result since it was set
+ * (or none), and whether it's reached. Only what a coach saw counts.
+ */
+export function goalProgress(
+  kind: TestKind,
+  goal: FitnessGoal,
+  results: FitnessResult[],
+  minor: boolean,
+): { best: FitnessResult | null; reached: boolean } {
+  let best: FitnessResult | null = null;
+  let reached = false;
+  for (const r of results) {
+    if (r.test_id !== goal.test_id || !r.checked || r.done_on < goal.set_on) continue;
+    if (meetsGoal(kind, r, goal)) reached = true;
+    if (!best || isBetter(kind, r, best, minor)) best = r;
+  }
+  return { best, reached };
+}
+
+/** "goal 4:50", "goal 45 kg × 5". */
+export function goalText(kind: TestKind, goal: Pick<FitnessGoal, 'target' | 'target_reps'>) {
+  return `goal ${formatResult(kind, goal.target, goal.target_reps)}`;
+}
+
+/** "2 of 4 reached", or nothing when there are no goals. */
+export function reachedLine(reached: number, total: number) {
+  return total === 0 ? null : `${reached} of ${total} reached`;
+}
+
+// ---------------------------------------------------------------------------
+// Hooks
+// ---------------------------------------------------------------------------
+
+/** Whether tests are on for the signed-in member. */
+export function useFitnessTestsOn() {
+  return useFeature('fitnessTests');
+}
+
+/** Where the Tests screen starts; undefined while loading, null while off. */
+export function useFitnessHome() {
+  const on = useFitnessTestsOn();
+  const { profile } = useAuth();
+  const approved = profile?.status === 'approved';
+  const [home, setHome] = useState<FitnessHome | null | undefined>(undefined);
+  const load = useCallback(async () => {
+    if (!on || !approved) {
+      setHome(null);
+      return;
+    }
+    const { data } = await supabase.rpc('fitness_home');
+    setHome((data as FitnessHome | null) ?? null);
+  }, [on, approved]);
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load]),
+  );
+  return { home, reloadHome: load };
+}
+
+/** The club's tests in use. */
+export function useFitnessTests() {
+  const on = useFitnessTestsOn();
+  const [tests, setTests] = useState<FitnessTest[]>([]);
+  const load = useCallback(async () => {
+    if (!on) return;
+    const { data } = await supabase.rpc('fitness_tests_in_use');
+    setTests((data as FitnessTest[] | null) ?? []);
+  }, [on]);
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load]),
+  );
+  return tests;
+}
+
+/** One athlete's page; undefined while loading, null if the member may not see it. */
+export function useAthleteFitness(athleteId: string | undefined) {
+  const on = useFitnessTestsOn();
+  const [page, setPage] = useState<AthleteFitness | null | undefined>(undefined);
+  const load = useCallback(async () => {
+    if (!on || !athleteId) {
+      setPage(null);
+      return;
+    }
+    const { data } = await supabase.rpc('fitness_athlete_page', { p_athlete_id: athleteId });
+    setPage((data as AthleteFitness | null) ?? null);
+  }, [on, athleteId]);
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load]),
+  );
+  return { page, reloadPage: load };
+}

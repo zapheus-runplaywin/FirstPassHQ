@@ -2,7 +2,7 @@
 
 # The data model, by area
 
-Each club has its own database with the same 140 tables, so no table carries a club id. They are grouped here into 22 areas, one per specification in [docs/specs](../../specs/README.md). Start with the picture below, then open an area.
+Each club has its own database with the same 143 tables, so no table carries a club id. They are grouped here into 23 areas, one per specification in [docs/specs](../../specs/README.md). Start with the picture below, then open an area.
 
 ```mermaid
 flowchart TB
@@ -41,6 +41,7 @@ flowchart TB
     direction TB
     awards["Awards<br/>5 tables"]
     milestones["Milestones<br/>1 table"]
+    fitness["Tests and personal bests<br/>3 tables"]
     surveys["Surveys<br/>5 tables"]
     registers["Integrity training and registers<br/>6 tables"]
     club["Club settings<br/>1 table"]
@@ -52,7 +53,7 @@ flowchart TB
   safeguarding -->|1| messages
 ```
 
-Two tables hold everything together, and their links are left out of the picture because they would bury it. `profiles` is the one row each person has: 185 links from 125 of the other 139 tables point at it. `teams` holds every squad and team: 27 links from 13 other areas point at it. The table below counts both for each area. An arrow in the picture is any other link from one area to another.
+Two tables hold everything together, and their links are left out of the picture because they would bury it. `profiles` is the one row each person has: 191 links from 128 of the other 142 tables point at it. `teams` holds every squad and team: 28 links from 14 other areas point at it. The table below counts both for each area. An arrow in the picture is any other link from one area to another.
 
 ## Areas
 
@@ -76,6 +77,7 @@ Two tables hold everything together, and their links are left out of the picture
 | The athlete | [Community hours](community-hours.md) | 6 | 14 | 0 | Each athlete's community hours for the season: the club's target, extra hours for chosen athletes, and the hours they log for the committee to approve. | [community-hours.md](../../specs/community-hours.md) |
 | The club | [Awards](awards.md) | 5 | 3 | 2 | Club awards, who may vote and be voted for, and the ballots. | [awards.md](../../specs/awards.md) |
 | The club | [Milestones](milestones.md) | 1 | 3 | 1 | The club milestones wall: each milestone an admin approved, or chose not to show, so HQ doesn't suggest it again. What HQ counts from sits on the member's `profiles` row. | [milestones.md](../../specs/milestones.md) |
+| The club | [Tests and personal bests](fitness.md) | 3 | 6 | 1 | The club's fitness and strength tests, each athlete's results and the goals their coaches set. Reached only through functions; nothing ranks athletes. | [fitness-tests.md](../../specs/fitness-tests.md) |
 | The club | [Surveys](surveys.md) | 5 | 3 | 1 | A survey, who it went to and what they answered. Answers can be anonymous, so a response is not tied to its recipient row. | [surveys.md](../../specs/surveys.md) |
 | The club | [Integrity training and registers](registers.md) | 6 | 10 | 1 | Courses members must complete, the code of conduct, conflicts of interest and the club's policy register. | [integrity-and-registers.md](../../specs/integrity-and-registers.md) |
 | The club | [Club settings](club.md) | 1 | 1 | 0 | One row for the whole club. Because each club has its own database, no table carries a club id. | [club-settings.md](../../specs/club-settings.md) |
@@ -143,6 +145,9 @@ Two tables hold everything together, and their links are left out of the picture
 | `conflict_declarations` | [Integrity training and registers](registers.md) |
 | `escalation_steps` | [Safeguarding and concerns](safeguarding.md) |
 | `event_change_notices` | [Notifications](notifications.md) |
+| `fitness_goals` | [Tests and personal bests](fitness.md) |
+| `fitness_results` | [Tests and personal bests](fitness.md) |
+| `fitness_tests` | [Tests and personal bests](fitness.md) |
 | `fixtures` | [Squads, teams and seasons](teams.md) |
 | `former_partner_roles` | [Members, roles and joining](members.md) |
 | `game_day_cards` | [Game day](gameday.md) |

@@ -1,0 +1,106 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+
+import { AthleteTests } from '@/components/fitness-tests';
+import { Screen } from '@/components/screen';
+import { ThemedText } from '@/components/themed-text';
+import { PressableCard } from '@/components/ui';
+import { useAthleteFitness, useFitnessHome, useFitnessTests } from '@/lib/fitness-tests';
+
+/**
+ * Tests: the member's own goals and personal bests, their children's, and
+ * for coaches and admins the squads and teams they record tests for. Someone
+ * with one page and nothing to record sees it straight away; anyone else
+ * gets a short list to choose from.
+ */
+export default function TestsScreen() {
+  const { home, reloadHome } = useFitnessHome();
+  const [refreshing, setRefreshing] = useState(false);
+
+  async function onRefresh() {
+    setRefreshing(true);
+    await reloadHome();
+    setRefreshing(false);
+  }
+
+  if (home === undefined) return <Screen>{null}</Screen>;
+  if (home === null) {
+    return (
+      <Screen>
+        <ThemedText type="small" themeColor="textSecondary">
+          Tests aren’t turned on for you.
+        </ThemedText>
+      </Screen>
+    );
+  }
+
+  const only = home.teams.length === 0 && !home.can_set_up && home.people.length === 1 ? home.people[0] : null;
+  if (only) return <OnePage athleteId={only.athlete_id} />;
+
+  return (
+    <Screen refreshing={refreshing} onRefresh={onRefresh}>
+      {home.people.map((p) => (
+        <PressableCard
+          key={p.athlete_id}
+          onPress={() => router.push({ pathname: '/tests/athlete/[id]', params: { id: p.athlete_id } })}>
+          <ThemedText type="smallBold">{p.relation === 'self' ? 'Your tests' : p.athlete_name}</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            Goals this season and personal bests
+          </ThemedText>
+        </PressableCard>
+      ))}
+
+      {home.teams.length > 0 ? (
+        <ThemedText type="smallBold">Record a test</ThemedText>
+      ) : null}
+      {home.teams.map((t) => (
+        <PressableCard
+          key={t.id}
+          onPress={() => router.push({ pathname: '/tests/team/[id]', params: { id: t.id } })}>
+          <ThemedText type="smallBold">{t.name}</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {t.athletes === 1 ? '1 athlete' : `${t.athletes} athletes`}
+            {t.has_minors ? ' · under 18s' : ''}
+          </ThemedText>
+        </PressableCard>
+      ))}
+      {home.people.length === 0 && home.teams.length === 0 && !home.can_set_up ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          Nothing here yet. Athletes, their parents and coaches see tests here.
+        </ThemedText>
+      ) : null}
+
+      {home.can_set_up ? (
+        <PressableCard onPress={() => router.push('/tests/setup')}>
+          <ThemedText type="smallBold">The club’s tests</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            Choose the tests the club uses, or add your own
+          </ThemedText>
+        </PressableCard>
+      ) : null}
+    </Screen>
+  );
+}
+
+function OnePage({ athleteId }: { athleteId: string }) {
+  const { page, reloadPage } = useAthleteFitness(athleteId);
+  const tests = useFitnessTests();
+  const [refreshing, setRefreshing] = useState(false);
+
+  async function onRefresh() {
+    setRefreshing(true);
+    await reloadPage();
+    setRefreshing(false);
+  }
+
+  return (
+    <Screen refreshing={refreshing} onRefresh={onRefresh}>
+      {page ? (
+        <>
+          {page.self ? null : <ThemedText type="subtitle">{page.athlete_name}</ThemedText>}
+          <AthleteTests page={page} tests={tests} onChanged={reloadPage} />
+        </>
+      ) : null}
+    </Screen>
+  );
+}

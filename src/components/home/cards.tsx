@@ -19,6 +19,7 @@ import { Spacing } from '@/constants/theme';
 import { auditsHomeHref, auditsLabel, roundsLabel, selectionHomeHref, selectionInfoLabel } from '@/lib/assessments';
 import { attendanceCountLabel } from '@/lib/attendance';
 import { useAuth } from '@/lib/auth';
+import { hasRole } from '@/lib/roles';
 import { checkInOverviewLabel, checkInSummaryLabel } from '@/lib/check-ins';
 import { useClub } from '@/lib/club';
 import { communityHoursLabel } from '@/lib/community-hours';
@@ -345,6 +346,20 @@ function Milestones() {
   );
 }
 
+/** Tests: an athlete's goals and bests, a child's, and the squads and teams a coach records. */
+function Tests() {
+  const { profile } = useAuth();
+  const athlete = !!profile && hasRole(profile, 'athlete');
+  return (
+    <FeatureCard
+      icon="trending-up"
+      title="Tests"
+      detail={athlete ? 'Your goals and personal bests' : 'Goals, personal bests and results'}
+      onPress={() => router.push('/tests')}
+    />
+  );
+}
+
 function Registers() {
   return (
     <FeatureCard
@@ -478,6 +493,7 @@ const CARDS: Record<HomeCard, () => ReactNode> = {
   selection: Selection,
   registers: Registers,
   milestones: Milestones,
+  tests: Tests,
   guardianOf: GuardianOf,
   children: Children,
   groups: Groups,
