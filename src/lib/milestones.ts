@@ -1,26 +1,25 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
-import { isMinor } from '@/lib/age';
 import { useAuth } from '@/lib/auth';
 import { useFeature } from '@/lib/club';
 import { hasRole } from '@/lib/roles';
 import { supabase } from '@/lib/supabase';
 
 /**
- * The club milestones wall (docs/specs/milestones.md). HQ suggests games,
- * years and debuts, an admin approves each one, and only then does it show.
- * A child's milestone shows only with a parent's yes, by first name, to their
- * own squads and teams; members under 18 see only their own squads' and
- * teams'. The database decides who sees what (`milestone_wall`).
+ * The club milestones wall (docs/specs/milestones.md). HQ suggests games and
+ * years, an admin approves each one, and only then does it show. A child's
+ * milestone shows on the whole wall only with a parent's yes, by first name
+ * and last initial. Everyone who sees the wall sees the same list. The
+ * database decides who sees what (`milestone_wall`).
  */
 
-export type MilestoneKind = 'games' | 'years' | 'debut' | 'custom';
+export type MilestoneKind = 'games' | 'years' | 'custom';
 
 /** A milestone on the wall, as the signed-in member may see it. */
 export type Milestone = {
   id: string;
-  /** A child's first name only; an adult's name. */
+  /** A child's first name and last initial ("Jordan S."); an adult's name. */
   member_name: string;
   is_child: boolean;
   is_me: boolean;
@@ -88,20 +87,30 @@ export function markReached(count: number, step: number) {
   return Math.floor(count / step) * step;
 }
 
-/** The short label on a milestone's badge: "100", "10 yrs", "Debut", or a star. */
+/** The short label on a milestone's badge: "100", "10 yrs", or a star. */
 export function badgeLabel(m: Pick<Milestone, 'kind' | 'value'>) {
   if (m.kind === 'games') return String(m.value ?? '');
   if (m.kind === 'years') return `${m.value ?? ''} yrs`;
-  if (m.kind === 'debut') return 'Debut';
   return '★';
 }
 
 /** The words a suggestion starts with, if the admin doesn't change them. */
-export function suggestedTitle(kind: MilestoneKind, value: number | null, teamName: string | null) {
+export function suggestedTitle(kind: MilestoneKind, value: number | null) {
   if (kind === 'games') return `${value} games for the club`;
   if (kind === 'years') return `${value} years with the club`;
-  if (kind === 'debut') return `${teamName ?? 'Club'} debut`;
   return '';
+}
+
+/**
+ * How a child's name shows on the wall: their first name and the first letter
+ * of their surname, "Jordan S." (the database's `milestone_name` does the
+ * same). One word shows alone.
+ */
+export function childWallName(name: string) {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return 'Athlete';
+  if (words.length === 1) return words[0];
+  return `${words[0]} ${words[words.length - 1][0].toUpperCase()}.`;
 }
 
 /** A milestone's words, checked: a reason it can't be saved, or null when it can. */
@@ -160,12 +169,6 @@ export function cardLine(milestones: Milestone[]) {
 /** A suggestion's key, so the screen can tell them apart. */
 export const suggestionKey = (s: MilestoneSuggestion) =>
   `${s.profile_id}:${s.kind}:${s.value ?? ''}:${(s.team_name ?? '').toLowerCase()}`;
-
-/** Whether the signed-in member is under 18: they see only their own squads' and teams'. */
-export function useMilestonesForChild() {
-  const { profile } = useAuth();
-  return !!profile && isMinor(profile.date_of_birth, profile.under_17);
-}
 
 /** The milestones the signed-in member may see, newest first. */
 export function useMilestoneWall() {

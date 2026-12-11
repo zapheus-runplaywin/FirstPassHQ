@@ -1330,10 +1330,11 @@ describe('feature switches', () => {
     expect(screen).toHavePathname('/milestones');
   });
 
-  it('a member under 18 sees their own teams’ milestones, named for that', async () => {
+  it('a member under 18 has the same milestones card as everyone', async () => {
     setClubFeatures({ milestones: true });
     await openTab('minorAthlete', '/team');
-    expect(screen.getByText('Team milestones')).toBeTruthy();
+    expect(screen.getByText('Milestones')).toBeTruthy();
+    expect(screen.queryByText('Team milestones')).toBeNull();
   });
 
   it('a parent has the milestones card in Family', async () => {

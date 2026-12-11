@@ -66,7 +66,7 @@ export const consentText: Record<ConsentKind, { title: string; detail: string }>
   celebrate: {
     title: 'Milestones',
     detail:
-      'When your child reaches a milestone the club celebrates, such as a debut or 50 games, an admin can show it to their own squads and teams, with their first name only. You and your child see it too. It is never shown to the rest of the club, and nobody can like or comment on it. Without this, their milestones aren’t shown to anyone.',
+      'When your child reaches a milestone the club celebrates, such as 50 games or a state selection, an admin can show it on the club’s milestones wall, with their first name and last initial. Members of the club can see the wall, but nobody can like, comment on or share it, and there are no photos. Without this, their milestones aren’t shown to anyone.',
   },
 };
 

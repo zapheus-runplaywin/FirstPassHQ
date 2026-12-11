@@ -57,7 +57,7 @@ export const FEATURES = [
     key: 'milestones',
     label: 'Milestones',
     detail:
-      'A wall celebrating members’ milestones, such as 50 games, years with the club and debuts. HQ suggests them and an admin approves each one. A child’s shows only to their own squads and teams, first name only, with a parent’s yes. Members under 18 see only their own squads’ and teams’.',
+      'A wall celebrating members’ milestones, such as 50 games and years with the club. HQ suggests them and an admin approves each one. A child’s shows only with a parent’s yes, by first name and last initial.',
     offByDefault: true,
   },
   {

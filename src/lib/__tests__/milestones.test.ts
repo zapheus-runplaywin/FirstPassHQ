@@ -6,6 +6,7 @@
 import {
   badgeLabel,
   cardLine,
+  childWallName,
   dayProblem,
   GAMES_STEP,
   gamesProblem,
@@ -64,21 +65,27 @@ describe('markReached', () => {
 });
 
 describe('badgeLabel', () => {
-  it('says the games, the years, debut, or a star for one an admin added', () => {
+  it('says the games, the years, or a star for one an admin added', () => {
     expect(badgeLabel({ kind: 'games', value: 100 })).toBe('100');
     expect(badgeLabel({ kind: 'years', value: 10 })).toBe('10 yrs');
-    expect(badgeLabel({ kind: 'debut', value: null })).toBe('Debut');
     expect(badgeLabel({ kind: 'custom', value: null })).toBe('★');
   });
 });
 
 describe('suggestedTitle', () => {
   it('starts each kind with plain words', () => {
-    expect(suggestedTitle('games', 50, null)).toBe('50 games for the club');
-    expect(suggestedTitle('years', 5, null)).toBe('5 years with the club');
-    expect(suggestedTitle('debut', null, 'Open A')).toBe('Open A debut');
-    expect(suggestedTitle('debut', null, null)).toBe('Club debut');
-    expect(suggestedTitle('custom', null, null)).toBe('');
+    expect(suggestedTitle('games', 50)).toBe('50 games for the club');
+    expect(suggestedTitle('years', 5)).toBe('5 years with the club');
+    expect(suggestedTitle('custom', null)).toBe('');
+  });
+});
+
+describe('childWallName', () => {
+  it('shows a first name and last initial, like the database', () => {
+    expect(childWallName('Jordan Sample')).toBe('Jordan S.');
+    expect(childWallName('  mia  van der berg ')).toBe('mia B.');
+    expect(childWallName('Jordan')).toBe('Jordan');
+    expect(childWallName('   ')).toBe('Athlete');
   });
 });
 
@@ -161,8 +168,8 @@ describe('splitByYear', () => {
 describe('cardLine', () => {
   it('names the newest, or says there is nothing yet', () => {
     expect(cardLine([])).toBe('Nothing to celebrate yet');
-    expect(cardLine([milestone({ member_name: 'Jordan', title: 'Open A debut' }), milestone()])).toBe(
-      'Jordan: Open A debut',
+    expect(cardLine([milestone({ member_name: 'Jordan S.', title: 'State squad' }), milestone()])).toBe(
+      'Jordan S.: State squad',
     );
   });
 });
@@ -172,20 +179,20 @@ describe('suggestionKey', () => {
     profile_id: 'p1',
     member_name: 'Kai Sample',
     is_child: false,
-    kind: 'debut',
-    value: null,
+    kind: 'games',
+    value: 50,
     team_id: 't1',
     team_name: 'Open A',
-    title: 'Open A debut',
+    title: '50 games for the club',
     achieved_on: '2026-12-06',
     how: '',
     consent: true,
   };
 
   it('tells suggestions apart by member, kind, mark and team, ignoring case', () => {
-    expect(suggestionKey(base)).toBe('p1:debut::open a');
+    expect(suggestionKey(base)).toBe('p1:games:50:open a');
     expect(suggestionKey({ ...base, team_name: 'OPEN A' })).toBe(suggestionKey(base));
-    expect(suggestionKey({ ...base, kind: 'games', value: 50, team_name: null })).toBe('p1:games:50:');
+    expect(suggestionKey({ ...base, kind: 'years', value: 5, team_name: null })).toBe('p1:years:5:');
     expect(suggestionKey({ ...base, profile_id: 'p2' })).not.toBe(suggestionKey(base));
   });
 });

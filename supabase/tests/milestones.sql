@@ -1,9 +1,9 @@
--- Tests for 20261211700000_celebrate_consent.sql and 20261211710000_milestones.sql:
--- the club milestones wall. HQ suggests games, years and debuts; nothing shows
--- until an admin approves it; a child's milestone shows only with a verified
--- parent's yes, by first name, to their own squads and teams and their
--- parents; members under 18 never see the club wall; adults can leave
--- themselves off. Run on a fresh database with the migrations and
+-- Tests for 20261211700000_celebrate_consent.sql, 20261211710000_milestones.sql
+-- and 20261212100000_milestones_whole_club.sql: the club milestones wall. HQ
+-- suggests games and years (no debuts); nothing shows until an admin approves
+-- it; a child's milestone shows on the whole wall only with a verified
+-- parent's yes, by first name and last initial; members under 18 see the
+-- whole wall; adults can leave themselves off. Run on a fresh database with the migrations and
 -- seed-members.sql loaded. Prints one line per check.
 \set ON_ERROR_STOP 0
 \pset tuples_only on
@@ -139,14 +139,10 @@ select pg_temp.ok('a game before they were placed doesn''t count', (select count
 select pg_temp.eq('Kai: 10 years with the club',
   (select title from public.admin_milestone_suggestions() where profile_id = pg_temp.m('32') and kind = 'years'),
   '10 years with the club');
-select pg_temp.eq('Kai: a debut for Sample Squad, the first game he played',
-  (select title || ' on ' || (achieved_on = public.club_day(now() - interval '50 days')) from public.admin_milestone_suggestions() where profile_id = pg_temp.m('32') and kind = 'debut'),
-  'Sample Squad debut on true');
+select pg_temp.ok('no debut is suggested for Kai, though his first game was 50 days ago', pg_temp.suggested(pg_temp.m('32'), 'debut'), false);
 select pg_temp.ok('Jordan: six games is no games milestone', pg_temp.suggested(pg_temp.m('31'), 'games'), false);
 select pg_temp.ok('Jordan: no year entered, no years milestone', pg_temp.suggested(pg_temp.m('31'), 'years'), false);
-select pg_temp.ok('Jordan''s debut waits for a parent''s yes',
-  (select not consent and is_child from public.admin_milestone_suggestions() where profile_id = pg_temp.m('31') and kind = 'debut'), true);
-select pg_temp.ok('a debut more than 60 days ago isn''t suggested', pg_temp.suggested(pg_temp.m('61'), 'debut'), false);
+select pg_temp.ok('no debut is suggested for Jordan', pg_temp.suggested(pg_temp.m('31'), 'debut'), false);
 
 -- ---------------------------------------------------------------------------
 -- Admins decide
@@ -161,15 +157,17 @@ select pg_temp.fails('years are every 5', $$select public.admin_save_milestone('
 select pg_temp.fails('a day in the future is refused', $$select public.admin_save_milestone('00000000-0000-0000-0000-000000000032', 'custom', null, null, null, 'Life member', public.club_today() + 1, true)$$);
 select pg_temp.fails('a blank title is refused', $$select public.admin_save_milestone('00000000-0000-0000-0000-000000000032', 'custom', null, null, null, '  ', public.club_today(), true)$$);
 select pg_temp.fails('a milestone added by hand is always shown', $$select public.admin_save_milestone('00000000-0000-0000-0000-000000000032', 'custom', null, null, null, 'Life member', public.club_today(), false)$$);
-select pg_temp.fails('a debut needs its team', $$select public.admin_save_milestone('00000000-0000-0000-0000-000000000032', 'debut', null, null, null, 'Debut', public.club_today(), true)$$);
+select pg_temp.fails('a debut is refused, even with its team', $$select public.admin_save_milestone('00000000-0000-0000-0000-000000000032', 'debut', null, '00000000-0000-0000-0000-0000000000a1', 'Sample Squad', 'Sample Squad debut', public.club_today(), true)$$);
 select pg_temp.works('the admin approves Kai''s 50 games in their own words', $$select public.admin_save_milestone('00000000-0000-0000-0000-000000000032', 'games', 50, '00000000-0000-0000-0000-0000000000a1', 'Sample Squad', '50 games: what a servant', public.club_today() - 3, true)$$);
 select pg_temp.works('Not now for Kai''s 10 years', $$select public.admin_save_milestone('00000000-0000-0000-0000-000000000032', 'years', 10, null, null, '10 years with the club', public.club_today(), false)$$);
-select pg_temp.works('the admin approves Jordan''s debut', $$select public.admin_save_milestone('00000000-0000-0000-0000-000000000031', 'debut', null, '00000000-0000-0000-0000-0000000000a1', 'Sample Squad', 'Sample Squad debut', public.club_today() - 50, true)$$);
+select pg_temp.works('the admin adds Jordan''s state squad selection', $$select public.admin_save_milestone('00000000-0000-0000-0000-000000000031', 'custom', null, null, null, 'State squad', public.club_today() - 50, true)$$);
 select pg_temp.fails('a decided milestone can''t be decided again', $$select public.admin_save_milestone('00000000-0000-0000-0000-000000000032', 'years', 10, null, null, '10 years', public.club_today(), true)$$);
-select pg_temp.fails('a debut of the same name, any case, is decided once', $$select public.admin_save_milestone('00000000-0000-0000-0000-000000000031', 'debut', null, null, 'sample squad', 'Debut', public.club_today(), true)$$);
 select pg_temp.ok('approved: no longer suggested', pg_temp.suggested(pg_temp.m('32'), 'games'), false);
 select pg_temp.ok('Not now: never suggested again', pg_temp.suggested(pg_temp.m('32'), 'years'), false);
-select pg_temp.ok('Kai''s debut is still waiting', pg_temp.suggested(pg_temp.m('32'), 'debut'), true);
+-- A debut approved before debuts were taken away stays stored, but no longer shows.
+insert into public.milestones (profile_id, kind, team_name, title, achieved_on, shown, decided_by_name)
+values (pg_temp.m('32'), 'debut', 'Sample Squad', 'Sample Squad debut', public.club_today() - 50, true, 'Alex Admin');
+select pg_temp.ok('an approved debut isn''t on the admin''s list', (select count(*) = 0 from public.admin_milestones() where kind = 'debut'), true);
 select pg_temp.works('the admin adds a milestone by hand', $$select public.admin_save_milestone('00000000-0000-0000-0000-000000000061', 'custom', null, null, null, 'Named club captain', public.club_today() - 1, true)$$);
 select pg_temp.ok('admins see every milestone on the wall', (select count(*) = 3 from public.admin_milestones()), true);
 select pg_temp.ok('admins see Jordan''s isn''t showing yet', (select not showing from public.admin_milestones() where profile_id = pg_temp.m('31')), true);
@@ -201,35 +199,42 @@ select pg_temp.ok('the celebrate question makes no Give consent to-do',
 select pg_temp.works('Logan (verified parent) says yes', $$select public.set_child_celebrate_consent('00000000-0000-0000-0000-000000000031', true)$$);
 select pg_temp.ok('the yes is in my_child_consents', (select celebrate from public.my_child_consents() where athlete_id = pg_temp.m('31')), true);
 
-select pg_temp.ok('Casey (coach in his squad) sees Jordan''s, first name only', pg_temp.sees('11', 'Jordan: Sample Squad debut'), true);
+select pg_temp.ok('Casey (coach in his squad) sees Jordan''s, first name and last initial', pg_temp.sees('11', 'Jordan J.: State squad'), true);
 select pg_temp.ok('never his surname', pg_temp.sees('11', 'Junior'), false);
-select pg_temp.ok('Kai (in his squad) sees Jordan''s', pg_temp.sees('32', 'Jordan: Sample Squad debut'), true);
-select pg_temp.ok('Logan (parent) sees Jordan''s', pg_temp.sees('41', 'Jordan: Sample Squad debut'), true);
-select pg_temp.ok('Jordan sees his own', pg_temp.sees('31', 'Jordan: Sample Squad debut'), true);
-select pg_temp.ok('Harper (committee, not in his squad) doesn''t see Jordan''s', pg_temp.sees('22', 'Jordan'), false);
-select pg_temp.ok('Quinn (another squad) doesn''t see Jordan''s', pg_temp.sees('61', 'Jordan'), false);
-select pg_temp.ok('Drew (lapsed check, in his squad) doesn''t see Jordan''s', pg_temp.sees('12', 'Jordan'), false);
+select pg_temp.ok('Kai (in his squad) sees Jordan''s', pg_temp.sees('32', 'Jordan J.: State squad'), true);
+select pg_temp.ok('Logan (parent) sees Jordan''s', pg_temp.sees('41', 'Jordan J.: State squad'), true);
+select pg_temp.ok('Jordan sees his own', pg_temp.sees('31', 'Jordan J.: State squad'), true);
+select pg_temp.ok('Harper (committee, not in his squad) sees Jordan''s on the whole wall', pg_temp.sees('22', 'Jordan J.'), true);
+select pg_temp.ok('Quinn (another squad) sees Jordan''s', pg_temp.sees('61', 'Jordan J.'), true);
+select pg_temp.ok('Drew (lapsed check, in his squad) sees Jordan''s, like any member', pg_temp.sees('12', 'Jordan J.'), true);
 select pg_temp.ok('Drew still sees Kai''s', pg_temp.sees('12', 'Kai Senior'), true);
-select pg_temp.ok('Alex (admin, not in his squad) doesn''t see Jordan''s on the wall', pg_temp.sees('01', 'Jordan'), false);
-select pg_temp.ok('the wall marks a child''s milestone', (select bool_or(is_child) from (select pg_temp.as_member('11')) s, public.milestone_wall() where member_name = 'Jordan'), true);
+select pg_temp.ok('Alex (admin, not in his squad) sees Jordan''s on the wall', pg_temp.sees('01', 'Jordan J.'), true);
+select pg_temp.ok('Nico (Studio) still sees nothing, Jordan''s included', pg_temp.wall('51') = '', true);
+select pg_temp.ok('Gale (a guest) still sees nothing, Jordan''s included', pg_temp.wall('52') = '', true);
+select pg_temp.ok('the wall marks a child''s milestone', (select bool_or(is_child) from (select pg_temp.as_member('11')) s, public.milestone_wall() where member_name = 'Jordan J.'), true);
+select pg_temp.ok('an approved debut doesn''t show on the wall', pg_temp.sees('11', 'debut'), false);
 
--- Members under 18 see only their own squads and teams.
+-- Members under 18 see the whole wall.
 select pg_temp.ok('Jordan sees Kai''s (same squad)', pg_temp.sees('31', 'Kai Senior'), true);
-select pg_temp.ok('Jordan doesn''t see Quinn''s (another squad)', pg_temp.sees('31', 'Quinn'), false);
+select pg_temp.ok('Jordan sees Quinn''s (another squad)', pg_temp.sees('31', 'Quinn Other'), true);
 select pg_temp.ok('Riley (15, other squad) sees Quinn''s', pg_temp.sees('62', 'Quinn Other'), true);
-select pg_temp.ok('Riley doesn''t see Kai''s', pg_temp.sees('62', 'Kai'), false);
-select pg_temp.ok('Riley doesn''t see Jordan''s', pg_temp.sees('62', 'Jordan'), false);
+select pg_temp.ok('Riley sees Kai''s', pg_temp.sees('62', 'Kai Senior'), true);
+select pg_temp.ok('Riley sees Jordan''s', pg_temp.sees('62', 'Jordan J.'), true);
+-- A one-word name shows the first name alone.
+update public.profiles set full_name = 'Jordan' where id = pg_temp.m('31');
+select pg_temp.ok('a one-word name: no initial', pg_temp.sees('11', 'Jordan: State squad'), true);
+update public.profiles set full_name = 'Jordan Junior' where id = pg_temp.m('31');
 select pg_temp.as_member('01');
 select public.admin_save_milestone(pg_temp.m('32'), 'custom', null, null, null, 'Milestone ' || n, public.club_today() - 60 - n, true)
 from generate_series(1, 6) n \g /dev/null
-select pg_temp.ok('a member under 18 sees the newest five', (select count(*) = 5 from (select pg_temp.as_member('31')) s, public.milestone_wall()), true);
+select pg_temp.ok('a member under 18 sees them all, not only the newest five', (select count(*) = 9 from (select pg_temp.as_member('31')) s, public.milestone_wall()), true);
 select pg_temp.ok('an adult sees them all', (select count(*) = 9 from (select pg_temp.as_member('11')) s, public.milestone_wall()), true);
 
 -- Switched off: the wall is empty for everyone, and nothing is lost.
 select pg_temp.as_member('01');
 update public.club_settings set features = features || '{"milestones": false}' where id;
 select pg_temp.ok('off: the wall is empty', pg_temp.wall('11') = '', true);
-select pg_temp.ok('off: nothing is deleted', (select count(*) = 10 from public.milestones), true);
+select pg_temp.ok('off: nothing is deleted', (select count(*) = 11 from public.milestones), true);
 update public.club_settings set features = features || '{"milestones": true}' where id;
 select pg_temp.ok('on again: back as it was', pg_temp.sees('11', 'Kai Senior: 50 games'), true);
 
@@ -238,13 +243,16 @@ select pg_temp.ok('on again: back as it was', pg_temp.sees('11', 'Kai Senior: 50
 -- ---------------------------------------------------------------------------
 select pg_temp.as_member('31');
 select pg_temp.fails('a member under 18 can''t leave the wall themselves', $$select public.set_my_milestones_off(true)$$);
+select pg_temp.as_member('01');
+select public.admin_set_milestone_details(pg_temp.m('32'), (extract(year from public.club_today()) - 10)::int, 95) \g /dev/null
+select pg_temp.ok('Kai''s 100 games are suggested', pg_temp.suggested(pg_temp.m('32'), 'games'), true);
 select pg_temp.as_member('32');
 select pg_temp.ok('Kai is on the wall', public.my_milestones_off(), false);
 select pg_temp.works('Kai leaves the wall', $$select public.set_my_milestones_off(true)$$);
 select pg_temp.ok('Kai is off', public.my_milestones_off(), true);
 select pg_temp.ok('Casey no longer sees Kai''s', pg_temp.sees('11', 'Kai'), false);
 select pg_temp.ok('nor does Kai', pg_temp.sees('32', 'Kai'), false);
-select pg_temp.ok('Kai''s aren''t suggested while he''s off', pg_temp.suggested(pg_temp.m('32'), 'debut'), false);
+select pg_temp.ok('Kai''s aren''t suggested while he''s off', pg_temp.suggested(pg_temp.m('32'), 'games'), false);
 select pg_temp.as_member('32');
 select pg_temp.works('Kai comes back', $$select public.set_my_milestones_off(false)$$);
 select pg_temp.ok('Casey sees Kai''s again', pg_temp.sees('11', 'Kai Senior'), true);
@@ -273,5 +281,5 @@ select pg_temp.fails('a coach can''t take one down', $$select public.admin_remov
 select pg_temp.as_member('01');
 select pg_temp.works('an admin takes Jordan''s down', $$select public.admin_remove_milestone((select id from public.milestones where profile_id = '00000000-0000-0000-0000-000000000031'))$$);
 select pg_temp.ok('gone from the wall', pg_temp.sees('11', 'Jordan'), false);
-select pg_temp.ok('taken down: not suggested again', pg_temp.suggested(pg_temp.m('31'), 'debut'), false);
+select pg_temp.ok('taken down: not suggested again, and its row is kept', (select count(*) = 1 from public.milestones where profile_id = pg_temp.m('31') and removed_at is not null), true);
 select pg_temp.fails('it can''t be taken down twice', $$select public.admin_remove_milestone((select id from public.milestones where profile_id = '00000000-0000-0000-0000-000000000031'))$$);
