@@ -29,9 +29,13 @@ export type ChildConsent = {
   needs_consent?: boolean;
   /** Whether Live streams is on for the child. The stream stats question shows only while it is. */
   streams_on?: boolean;
+  /** Whether their milestones may be celebrated, in their own squads and teams. */
+  celebrate?: boolean;
+  /** Whether Milestones is on for the child. The milestones question shows only while it is. */
+  milestones_on?: boolean;
 };
 
-export type ConsentKind = 'data' | 'health' | 'publish';
+export type ConsentKind = 'data' | 'health' | 'publish' | 'celebrate';
 
 export type ConsentRecord = {
   kind: ConsentKind;
@@ -59,12 +63,18 @@ export const consentText: Record<ConsentKind, { title: string; detail: string }>
     detail:
       'When the club’s games are streamed with FirstPass Studio, your child can be named with their own game stats, such as goals, intercepts or Net Points, on screen and by the commentators. Without this, streams show only team totals, never your child’s own stats. Their name can still be in the team list, as it is on PlayHQ.',
   },
+  celebrate: {
+    title: 'Milestones',
+    detail:
+      'When your child reaches a milestone the club celebrates, such as a debut or 50 games, an admin can show it to their own squads and teams, with their first name only. You and your child see it too. It is never shown to the rest of the club, and nobody can like or comment on it. Without this, their milestones aren’t shown to anyone.',
+  },
 };
 
 export const consentKindLabels: Record<ConsentKind, string> = {
   data: 'Daily check-ins',
   health: 'Injuries and health information',
   publish: 'Stats on live streams',
+  celebrate: 'Milestones',
 };
 
 /** The club's policy links, or null until they've loaded. */
@@ -89,18 +99,23 @@ export function asksCheckIns(child: Pick<ChildConsent, 'check_ins_on'>) {
 
 /**
  * The consents a parent is shown for a child: check-ins only while Daily
- * check-ins is on, stream stats only while Live streams is on, and injuries
- * always (medical details have no switch). A consent already given stays
- * shown while its feature is off, so it can still be withdrawn.
+ * check-ins is on, stream stats only while Live streams is on, milestones
+ * only while Milestones is on (it starts off), and injuries always (medical
+ * details have no switch). A consent already given stays shown while its
+ * feature is off, so it can still be withdrawn.
  */
 export function consentKindsShown(
-  child: Pick<ChildConsent, 'data' | 'publish' | 'check_ins_on' | 'streams_on'>,
+  child: Pick<
+    ChildConsent,
+    'data' | 'publish' | 'check_ins_on' | 'streams_on' | 'celebrate' | 'milestones_on'
+  >,
 ): ConsentKind[] {
-  return (['data', 'health', 'publish'] as const).filter(
+  return (['data', 'health', 'publish', 'celebrate'] as const).filter(
     (kind) =>
       (kind === 'data' && (asksCheckIns(child) || child.data)) ||
       kind === 'health' ||
-      (kind === 'publish' && (child.streams_on !== false || child.publish)),
+      (kind === 'publish' && (child.streams_on !== false || child.publish)) ||
+      (kind === 'celebrate' && (child.milestones_on === true || child.celebrate === true)),
   );
 }
 

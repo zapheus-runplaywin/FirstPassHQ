@@ -275,6 +275,16 @@
       }
     },
     {
+      "key": "milestones",
+      "title": "Milestones",
+      "group": "The club",
+      "spec": "milestones.md",
+      "about": "The club milestones wall: each milestone an admin approved, or chose not to show, so HQ doesn't suggest it again. What HQ counts from sits on the member's `profiles` row.",
+      "tables": {
+        "milestones": "A member's milestone (games, years, a debut or one an admin added), its words and day, who decided and whether it shows; a Not now is kept with shown false."
+      }
+    },
+    {
       "key": "surveys",
       "title": "Surveys",
       "group": "The club",

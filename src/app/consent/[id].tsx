@@ -23,9 +23,10 @@ import { supabase } from '@/lib/supabase';
 
 /**
  * A parent or guardian's consent for their child under 18: who sees the
- * child's daily check-ins and injury details, and whether live streams may
- * name them with their own game stats. Each consent can be given or
- * withdrawn at any time, and every change is kept.
+ * child's daily check-ins and injury details, whether live streams may name
+ * them with their own game stats, and whether their milestones are shown to
+ * their own squads and teams. Each consent can be given or withdrawn at any
+ * time, and every change is kept.
  */
 export default function ConsentScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -37,6 +38,7 @@ export default function ConsentScreen() {
     data: false,
     health: false,
     publish: false,
+    celebrate: false,
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,7 +52,14 @@ export default function ConsentScreen() {
       ((childrenResult.data as ChildConsent[] | null) ?? []).find((c) => c.athlete_id === id) ??
       null;
     setChild(found);
-    if (found) setChoice({ data: found.data, health: found.health, publish: found.publish });
+    if (found) {
+      setChoice({
+        data: found.data,
+        health: found.health,
+        publish: found.publish,
+        celebrate: found.celebrate === true,
+      });
+    }
     setHistory((historyResult.data as ConsentRecord[] | null) ?? []);
   }, [id]);
 
@@ -72,6 +81,12 @@ export default function ConsentScreen() {
       ({ error: rpcError } = await supabase.rpc('set_child_publish_consent', {
         p_athlete_id: id,
         p_publish: choice.publish,
+      }));
+    }
+    if (!rpcError && child && choice.celebrate !== (child.celebrate === true)) {
+      ({ error: rpcError } = await supabase.rpc('set_child_celebrate_consent', {
+        p_athlete_id: id,
+        p_celebrate: choice.celebrate,
       }));
     }
     setBusy(false);
@@ -100,6 +115,7 @@ export default function ConsentScreen() {
   const offNote: Partial<Record<ConsentKind, boolean>> = {
     data: !asksCheckIns(child),
     publish: child.streams_on === false,
+    celebrate: child.milestones_on !== true,
   };
   const kinds = consentKindsShown(child);
   return (
@@ -129,9 +145,7 @@ export default function ConsentScreen() {
                 </ThemedText>
                 {offNote[kind] ? (
                   <ThemedText type="small" themeColor="textSecondary">
-                    {kind === 'data'
-                      ? 'The club has turned daily check-ins off for now.'
-                      : 'The club has turned live streams off for now.'}{' '}
+                    {OFF_NOTES[kind]}{' '}
                     Your consent is kept for if they’re turned back on, and you can withdraw it
                     here at any time.
                   </ThemedText>
@@ -174,6 +188,13 @@ export default function ConsentScreen() {
     </Screen>
   );
 }
+
+/** Said under a consent whose feature the club has turned off. */
+const OFF_NOTES: Partial<Record<ConsentKind, string>> = {
+  data: 'The club has turned daily check-ins off for now.',
+  publish: 'The club has turned live streams off for now.',
+  celebrate: 'The club has turned milestones off for now.',
+};
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },

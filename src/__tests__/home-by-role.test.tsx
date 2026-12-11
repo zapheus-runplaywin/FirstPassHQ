@@ -1311,6 +1311,46 @@ describe('feature switches', () => {
     expect(screen.getByText('2 of yours')).toBeTruthy();
   });
 
+  it('the milestones wall stays hidden until an admin turns it on', async () => {
+    setClubFeatures({});
+    await openTab('athlete', '/team');
+    expect(screen.queryByText('Nothing to celebrate yet')).toBeNull();
+    setClubFeatures({ milestones: true });
+    await openTab('athlete', '/team');
+    expect(screen.getByText('Milestones')).toBeTruthy();
+    expect(screen.getByText('Nothing to celebrate yet')).toBeTruthy();
+  });
+
+  it('an athlete opens the milestones wall from Team', async () => {
+    setClubFeatures({ milestones: true });
+    await openTab('athlete', '/team');
+    await fireEvent.press(screen.getByText('Nothing to celebrate yet'));
+    await act(async () => {});
+    expect(screen.getByText('screen:milestones/index')).toBeTruthy();
+    expect(screen).toHavePathname('/milestones');
+  });
+
+  it('a member under 18 sees their own teams’ milestones, named for that', async () => {
+    setClubFeatures({ milestones: true });
+    await openTab('minorAthlete', '/team');
+    expect(screen.getByText('Team milestones')).toBeTruthy();
+  });
+
+  it('a parent has the milestones card in Family', async () => {
+    setClubFeatures({ milestones: true });
+    await openTab('guardian', '/family');
+    expect(screen.getByText('Nothing to celebrate yet')).toBeTruthy();
+  });
+
+  it('guests and temporary helpers have no milestones card', async () => {
+    setClubFeatures({ milestones: true });
+    for (const who of ['guest', 'volunteer'] as const) {
+      // They keep one screen, with no tabs.
+      await openHome(who);
+      expect(screen.queryByText('Nothing to celebrate yet')).toBeNull();
+    }
+  });
+
   it('the registers stay hidden until an admin turns them on', async () => {
     setClubFeatures({});
     await openTab('committee', '/club');

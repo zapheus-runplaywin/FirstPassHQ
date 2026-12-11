@@ -1306,6 +1306,16 @@ describe('policy reviews and conflicts of interest', () => {
     ...extra,
   });
 
+  it('asks an admin to approve the milestones HQ suggests, and says nothing with none', () => {
+    expect(only(todos({ milestonesToApprove: 1 }))).toMatchObject({
+      key: 'milestones-to-approve',
+      title: 'Approve 1 milestone',
+      href: '/milestones/approve',
+    });
+    expect(only(todos({ milestonesToApprove: 3 })).title).toBe('Approve 3 milestones');
+    expect(todos({ milestonesToApprove: 0 })).toEqual([]);
+  });
+
   it('asks a policy’s owner to review it by its review date', () => {
     expect(only(todos({ policyReviews: [policy()] }))).toEqual({
       key: 'policy-p1',

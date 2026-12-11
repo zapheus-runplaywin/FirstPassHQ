@@ -39,6 +39,7 @@ export const AREA_ENTRIES: Record<ClubAreaName, string[]> = {
     '/admin/squads',
     '/admin/invite',
     '/admin/captains',
+    'milestones',
   ],
   safety: [
     'concerns',
@@ -111,6 +112,11 @@ export const CLUB_CARDS: Partial<
     keywords: ['policies', 'conflicts of interest'],
   },
   surveys: { title: 'Surveys', short: 'surveys', keywords: ['results', 'questions'] },
+  milestones: {
+    title: 'Milestones',
+    short: 'milestones',
+    keywords: ['wall', 'games', 'years', 'debuts', 'celebrate'],
+  },
   integrity: {
     title: 'Integrity training',
     short: 'integrity training',

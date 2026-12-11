@@ -34,6 +34,7 @@ import {
 import type { HomeCard } from '@/lib/home-layout';
 import { injuriesSummary } from '@/lib/injuries';
 import { teamPositionLabel } from '@/lib/labels';
+import { cardLine, useMilestonesForChild, useMilestoneWall } from '@/lib/milestones';
 import { useAttendanceCount } from '@/lib/use-attendance-count';
 import { pendingRequestsLabel } from '@/lib/use-pending-requests';
 
@@ -323,6 +324,27 @@ function Selection() {
   );
 }
 
+/** The milestones wall: its newest milestone, and how many wait for an admin. */
+function Milestones() {
+  const { milestonesToApprove } = useHome();
+  const { milestones } = useMilestoneWall();
+  const child = useMilestonesForChild();
+  return (
+    <FeatureCard
+      icon="star"
+      title={child ? 'Team milestones' : 'Milestones'}
+      detail={
+        milestonesToApprove > 0
+          ? `${milestonesToApprove} to approve`
+          : milestones === null
+            ? ''
+            : cardLine(milestones)
+      }
+      onPress={() => router.push('/milestones')}
+    />
+  );
+}
+
 function Registers() {
   return (
     <FeatureCard
@@ -455,6 +477,7 @@ const CARDS: Record<HomeCard, () => ReactNode> = {
   selectionAudits: SelectionAudits,
   selection: Selection,
   registers: Registers,
+  milestones: Milestones,
   guardianOf: GuardianOf,
   children: Children,
   groups: Groups,

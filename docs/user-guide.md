@@ -48,7 +48,7 @@ each of their roles can.
 | **Manager**   | Squad and team managers. The app gives each manager a title from their team, or their squad until they're in a team, such as "Manager, 17 & Under". Need a current Working With Children Check; the role pauses while it's missing or expired, and they add the card from Today for an admin to check (see [Sending in your own check](#sending-in-your-own-check)). An admin can approve them before a card is recorded, with the role paused until it is. Someone who has applied for one, new or a renewal, can work while it's assessed (see [Checks applied for](#checks-applied-for)). A parent volunteering at their child's club, a volunteer under 18, or a short-term visitor or national event helper from outside WA has an exemption instead (see [Volunteer exemptions](#volunteer-exemptions)). |
 | **Committee** | Club committee members. Each can add a title, such as President or Secretary, shown with their role. Only committee members and admins can add their own title. Need a current Working With Children Check, or an application being assessed, unless an admin exempts them with a reason (not if they also coach, manage or physio); the role pauses if a recorded check expires or was recorded without an expiry date, and they add the renewed card from Today for an admin to check. Committee members approved without a check keep the role without one only until the club's **committee checks date**, and are asked for their card. Those with a current check, an application in force or a volunteer exemption also read most of the club's governance reports, and can ask their own AI assistant for four of them once an admin turns on the [AI connector](#ai-connector). |
 | **Physio**    | The club's physiotherapists. A physio can be placed in squads or teams to look after their athletes, and one can be the **Head Physio**, who looks after every athlete. They confirm new injuries for those athletes from their own assessment, with a prognosis, and add their own updates. Need a current Working With Children Check; the role pauses while it's expired, and they add the renewed card from Today for an admin to check (see [Sending in your own check](#sending-in-your-own-check)). Someone who has applied for one, new or a renewal, can work while it's assessed (see [Checks applied for](#checks-applied-for)). A parent volunteering at their child's club, a volunteer under 18, or a short-term visitor or national event helper from outside WA has an exemption instead (see [Volunteer exemptions](#volunteer-exemptions)). |
-| **Guest**     | Anyone else the club lets in, such as partners and sponsors. Guests must be 18 or over. They see the club calendar and any calendar an admin shares with guests, keep their own tasks and can raise a concern. They aren't in squads or teams, get no messages, don't vote and aren't asked for a Working With Children Check or the code of conduct. A guest can add a check if they have one, which is optional, and a guest with a current check can be named Child Safety Officer or Complaints Manager. |
+| **Guest**     | Anyone else the club lets in, such as partners and sponsors. Guests must be 18 or over. They see the club calendar and any calendar an admin shares with guests, keep their own tasks and can raise a concern. They aren't in squads or teams, get no messages, don't vote, don't see the club's milestones and aren't asked for a Working With Children Check or the code of conduct. A guest can add a check if they have one, which is optional, and a guest with a current check can be named Child Safety Officer or Complaints Manager. |
 | **Statistician** | The people who record live game stats on a tablet in FirstPass Vantage, which coaches watch live in FirstPass Vision. Statisticians see every game the club records; a game's coaches and managers see their own squad's or team's, and a squad's coaches and managers also see the games of its teams. Any member can hold it alongside another role, such as a manager or an athlete who isn't playing. Need a current Working With Children Check, an application being assessed, or a volunteer exemption such as a parent at their child's games, unless an admin exempts them with a reason, such as only recording opens games; the role pauses if a recorded check expires. Statisticians approved without a check keep the role without one only until the club's **statistician checks date**, and are asked for their card. The role pauses while a member is stood down. |
 | **Studio** | The people who run the club's live streams in FirstPass Studio, which shows the club's live game stats on screen. Studio signs in to the club with this person's own Google account and reads only the stats the club records for its PlayHQ games, live and finished, and the line-ups for them; it can't change anything. Someone whose only role is Studio, such as a streamer from outside the club, isn't a club member: they see none of the club's features, members or messages. A member can also hold it alongside their own roles. No Working With Children Check is needed, because a Studio operator isn't with the team and never sees contact details, injuries or anything else sensitive. The role pauses while a member is stood down (see [Studio](#studio)). |
 | **Temporary helper** | Someone helping for a day or a short time, such as at a carnival, clinic or tournament, paid or unpaid. Not necessarily a member of the club: this is only a role so the app can onboard them. The app screens them: a Working With Children Check or an exemption covering every day they help, and the club's code of conduct and safeguarding policy accepted. They see none of the club's features or messages, and their time ends by itself after their last day (see [Temporary helpers](#temporary-helpers)). |
@@ -1623,6 +1623,30 @@ vote. Each vote shows when it closes.
 <img src="user-guide/awards.png" width="210" alt="Award votes open to you">
 <img src="user-guide/award-vote.png" width="210" alt="A 3-2-1 vote">
 
+### Club milestones
+
+If the club has turned on **Milestones**, a **Milestones** card celebrates its people: 50 games for
+the club and every 50 after, 5 years with the club and every 5 after, debuts, and anything else an
+admin adds, such as a captaincy or a state selection. It's in your **Team** tab if you play, coach,
+manage or are a physio, in **Family** if you're a parent, and in **Club** for the committee and
+admins. Tap it for the wall, newest first: the last 12 months, and **Earlier** for the rest. Nothing
+shows until an admin approves it, and there's nothing to like, share or reply to.
+
+- **Children's milestones** show only with a parent's yes (see [Giving consent](#giving-consent)),
+  by first name only, and only to their own current squads and teams, their parents and
+  guardians, and themselves.
+- **Members under 18** see only their own squads' and teams' newest five milestones, on a card
+  called **Team milestones**. They never see the club's whole wall.
+- **Leaving the wall.** If you're 18 or over, **On the milestones wall** under **Milestones** on
+  **Your details** (Me tab) is on to start. Turn it off and nothing of yours is suggested or shown,
+  even to you; turn it back on to return. It saves as you change it.
+- Guests, temporary helpers and someone whose only role is Studio don't see the wall.
+
+<img src="user-guide/milestones-card.png" width="210" alt="The Milestones card in the Team tab">
+<img src="user-guide/milestones-wall.png" width="210" alt="The milestones wall, last 12 months">
+<img src="user-guide/milestones-child.png" width="210" alt="A member under 18's own squads' and teams' milestones">
+<img src="user-guide/milestones-leave.png" width="210" alt="On the milestones wall, on Your details">
+
 ### Integrity training
 
 If the club has turned on integrity training, each season it lists the integrity training its members must complete, such as Sports
@@ -2502,6 +2526,13 @@ name them with their own stats:
   in the app: if none is left, streams go back to team totals until one is verified again, even
   though the consent itself stays on record.
 
+- **Milestones**: while the club uses Milestones, whether your child's milestones, such as 50
+  games or their debut for a team, may show on the club's milestones wall once an admin approves
+  them. They show by first name only, and only to your child, you and the people in their own
+  current squads and teams. Without it, nothing of theirs shows, even one an admin approved. This
+  one is optional too, and never on your to-do list. Like stream stats, it counts only while your
+  child has at least one verified parent or guardian in the app.
+
 Until you give a consent, only your child and you see their check-ins, and only your child, you
 and the club's admins see their injuries. Their coaches, physios and the committee don't see your
 child's check-ins or injuries at all, and an injury can't be cleared to play, because clearance
@@ -2510,7 +2541,8 @@ they're expected back, so they know to expect them at training, but nothing more
 
 **When the club turns a feature off or on.** Each question shows only while the club uses what it
 covers: **Daily check-ins** while Daily check-ins is on for your child (including when it's on for
-their pilot team only), and **Stats on live streams** while Live streams is on. **Injuries and
+their pilot team only), **Stats on live streams** while Live streams is on, and **Milestones** while
+Milestones is on for your child. **Injuries and
 health information** is always asked, because it also covers your child's medical and emergency
 details, even if the club turns Injuries off. If the club turns Daily check-ins off before you've
 answered, the question and the to-do go away straight away; if it's turned on again, they come
@@ -2529,6 +2561,7 @@ you're asked each time (see [Injury documents and photos](#injury-documents-and-
 <img src="user-guide/consent.png" width="210" alt="A parent giving consent for their child's check-ins and injuries">
 <img src="user-guide/consent-today.png" width="210" alt="Today with Give consent for each child under Needs you">
 <img src="user-guide/consent-feature-off.png" width="210" alt="Consent screen while the club has daily check-ins turned off, with the earlier consent kept">
+<img src="user-guide/consent-milestones.png" width="210" alt="The Milestones question on a child's consent screen">
 
 ### Your child's medical and emergency details
 
@@ -5404,6 +5437,39 @@ season starts, so it says when a team has no match yet: add it once the team is 
 <img src="user-guide/award-age-limit.png" width="210" alt="Step 3 of 6: setting a nominee age limit">
 <img src="user-guide/award-rising-star.png" width="210" alt="An award with an age limit and missing dates of birth">
 
+### Milestones
+
+When the club turns on **Milestones** in [Club features](#club-features), the **Milestones** card in
+the **People** area of your Club tab shows how many wait for you, and so does your to-do list
+(**Approve 3 milestones**). Milestones send no notifications to anyone. **Approve and add
+milestones** has three tabs:
+
+- **To approve**: what HQ suggests. **Games** come at 50 and every 50 after: the member's games
+  for the club before HQ, plus the PlayHQ games of the squads and teams they've been placed in as
+  an athlete since you placed them, less days they reported an absence or were marked absent at
+  that squad's or team's session. Byes and games still to come don't count. HQ doesn't know who
+  took the court in each game, so each suggestion says how it was counted: check it before you
+  approve. **Years** come at 5 and every 5 after, from the year you enter for the member.
+  **Debuts** are the first counted game for each team, suggested for 60 days. Tap **Approve**, or
+  **Edit** first to change the words. **Not now** means it isn't suggested again. A child's
+  suggestion says whether a parent has said yes: approved without one, it waits and shows only
+  once they do.
+- **Add one**: for anything else to celebrate. Search for who it's for, say what the wall says
+  (up to 120 characters) and when, then **Add to the wall**.
+- **On the wall**: everything approved, with **Not showing** beside one whose parent hasn't said
+  yes or whose member left the wall. **Take down** removes one for everyone after a warning, and it
+  isn't suggested again.
+
+HQ can't know a member's history before the club used it. On a member's page, the **Milestones**
+card opens **With the club since** (a year, or blank for not known) and **Games for the club
+before HQ**, from the club's own records. It also says if they left the wall. Nothing about
+milestones is in the AI connector.
+
+<img src="user-guide/milestones-approve.png" width="210" alt="Milestones to approve, each with how HQ counted it">
+<img src="user-guide/milestones-add.png" width="210" alt="Adding a milestone by hand">
+<img src="user-guide/milestones-on-wall.png" width="210" alt="What is on the wall, with Not showing and Take down">
+<img src="user-guide/milestones-details.png" width="210" alt="With the club since and games before HQ for a member">
+
 ### Fixtures
 
 **Fixtures** brings in match fixtures from PlayHQ:
@@ -6007,8 +6073,8 @@ change it, one after another, and the line at the top of the page says **Savingâ
 the club refuses a change, the line says why and the switch goes back to how it was saved.
 
 - **Features**: switch off any of Messages, Calendar, Daily check-ins, Injuries, Attendance,
-  Session plans, Surveys, Captains' polls, Awards, Live streams, Game goals, Integrity training,
-  Season KPIs, Community hours and the policy and conflict registers (see below). Video tutorials have no switch:
+  Session plans, Surveys, Captains' polls, Awards, Milestones, Live streams, Game goals, Integrity
+  training, Season KPIs, Community hours and the policy and conflict registers (see below). Video tutorials have no switch:
   a video about a feature shows only while that feature is on (see [Video
   tutorials](#video-tutorials)). **Chat groups**, and their
   reactions, are switched in **Club setup â€º Chat groups** instead: a card under Messages says
@@ -6029,7 +6095,7 @@ the club refuses a change, the line says why and the switch goes back to how it 
   keep running while a feature is off.
 - **Parents' consent follows the switches.** Parents of athletes under 18 are asked for check-in
   consent only while **Daily check-ins** is on for their child, and see the stream stats question
-  only while **Live streams** is on. Switching one off removes an unanswered question and its
+  only while **Live streams** is on, and the milestones question only while **Milestones** is on. Switching one off removes an unanswered question and its
   to-do straight away; switching it on asks straight away, but only parents who never gave that
   consent. Consents already given are kept and still count. Consent for injuries and health
   information is always asked, because it covers medical and emergency details too. The screen
@@ -6077,6 +6143,10 @@ the club refuses a change, the line says why and the switch goes back to how it 
   tab for the committee and admins, policy review to-dos for policy owners, and a to-do each
   season for the committee and coaches to declare conflicts of interest (see [Policy and conflict
   registers](#policy-and-conflict-registers)).
+- **Milestones**: off unless you turn it on. It adds the milestones wall to the Team, Family and
+  Club tabs, **Milestones** on parents' consent screen, **On the milestones wall** on adults' own
+  details, and suggestions for you to approve (see [Milestones](#milestones)). Switching it off
+  hides the wall and keeps everything approved, every choice and every parent's answer.
 - **Selection assessments**: off unless you turn it on. It adds **Selection rounds and criteria** to
   the admin's Season area, and **Selection assessments** to **Today** for anyone you put on a selection round's panel (see
   [Selection assessments](#selection-assessments-for-admins)). Like other features it can be on
@@ -6087,6 +6157,7 @@ the club refuses a change, the line says why and the switch goes back to how it 
 <img src="user-guide/club-settings-feature-off.png" width="210" alt="Club features: switching Injuries off, with the open injuries and clearances it will pause">
 <img src="user-guide/club-settings-registers.png" width="210" alt="Club features: the Policy and conflict registers switch">
 <img src="user-guide/club-settings-assessments.png" width="210" alt="Club features: the Selection assessments switch">
+<img src="user-guide/club-settings-milestones.png" width="210" alt="Club features: the Milestones switch">
 <img src="user-guide/club-settings-training-load.png" width="210" alt="Club features: training load flag choices">
 
 #### Club options
@@ -7111,6 +7182,7 @@ Pull down to read the club again after doing a step.
 | Who has viewed a child's records | For an athlete under 18: their verified parents or guardians (until the athlete turns 18) and admins. Lists every time someone other than the athlete or their guardians opened the athlete's injuries, injury documents, check-ins, game goals, season KPIs, named survey answers, selection assessment (and a selector's summary of them) or member record, and every time an admin built a selection audit report, or opened the list of signed summaries, for a round they are in. Opening a child's records is recorded whoever you are; nobody can switch it off or delete entries by hand, and old entries are removed only under the club's Record keeping settings. |
 | Selection assessments | Only the panel of the athlete's selection round, while each is approved, not stood down and holds a current check: every observation, its ratings and evidence. Each selector's summary of an athlete is theirs alone until they sign it; a selector sees the other selectors' signed summaries of that athlete only once their own is signed, and can then save the completed sheet as a PDF. The head coach of the squad or team, or an admin, can reopen a signed summary, and every reopening is kept. A panel member never sees or writes the assessment or summary of an athlete they are a parent or guardian of, or their own. Admins see the criteria sets and each set's history, the rounds, the panels and counts, and see who has signed which summaries and when, and build the Selection audit report (counts and dates, never a rating, evidence, recommendation or criterion) and the season's Selection register (counts, dates and the names of selectors and auditors; no athlete named); an admin reads an assessment or a summary only if they're on that panel. A round's auditors (committee members with a current check, chosen for that round by an admin and never on its panel) read everything in it, read only, never their own child's, and each opening of an under 18's is in their record views; admins still read no assessment unless they are on the panel. Other committee members, managers, physios and other coaches see nothing of them. An athlete in an open round, and the verified parents of one under 18, see the round's phase and round number, its criteria, the name of the criteria set it uses and the dates the club chooses to share, never an observation, a count or who is on the panel. Feedback is written by the head coach of the round's squad or team only (never for their own child) and is theirs alone while a draft; once shared it is read by the athlete, the verified parents and guardians of an athlete under 18, and the round's panel, in open and closed rounds, until the head coach takes it back. Nobody can reply to it. Admins see who was given feedback, when, by whom and whether it was read, never what it says. The head coach (never for their own child) can release chosen parts of their own signed summary of an athlete: the steps for the criteria groups they pick, strengths, development priorities, and, only if ticked, comments and recommendation; never an observation, evidence or another selector's summary. It is read by the athlete and the verified parents and guardians of one under 18, at the same moment, in open and closed rounds, until the head coach takes it back or reopens the summary. Nobody can reply to it. The panel and the round's auditors see what was released; admins see whose was released, when, which parts and whether it was read, never what it says. Each selector can keep internal notes beside the criteria in their summary: read by the selector, by the other selectors once they have signed their own, and by the round's auditors; never by admins (who see one count per round), the athlete or parents, never released and never in the PDF. The panel also sees the round's description, if an admin wrote one; athletes and parents don't. The panel also sees two attendance counts for each athlete (sessions held in the round and sessions marked at), never an absence or its reason, and each selector who can assess an athlete sees that athlete's own stats from recorded games played between the round's first and last day. |
 | Consents for a child    | The athlete, their parents or guardians and admins, with every consent given and withdrawn. Only a verified parent or guardian can give or withdraw one. FirstPass Studio sees only whether an athlete of a streamed game may be named with their own stats. |
+| Club milestones | Only once an admin approves each one, while the club has Milestones on. An adult's: every approved member with a role (not guests, temporary helpers or Studio on its own), unless they left the wall. A child's (under 18): only with a verified parent's yes, by first name only, and only to the child, their verified parents and guardians and the people in their current squads and teams. A member under 18 sees only their own squads' and teams' newest five. What HQ counted, the year a member started and their games before HQ: admins only. Nobody can like, share or reply. |
 | Club policies           | Everyone signed in, including people asking to join.                                                                        |
 | App version and build   | Everyone, signed in or not: it's the app's own version, not anything about you or the club. |
 | Code of conduct acceptances | The member, their parents or guardians and admins: each season's acceptance, who accepted it, when, the words and the policy version. Kept under the member's name if they delete their account. |
@@ -7540,6 +7612,10 @@ to-do list, only on the other admins'.
   own signed summary of your child the same way. Nothing else a selector wrote is shown to
   athletes or parents. If the club removes old records, a round and everything written in it goes a year
   after it ends unless the club chose longer.
+- **Milestones need your yes.** If the club celebrates milestones, your child's show only once you
+  say yes on their consent screen, by first name only, to your child, you and their own current
+  squads and teams, and only while a verified parent or guardian is linked. Nothing to like, share
+  or reply to, no photos and no notifications (see [Club milestones](#club-milestones)).
 
 ### For children and young people
 
@@ -7551,6 +7627,9 @@ to-do list, only on the other admins'.
   or guardian is linked to you. Groups an admin sets up are read only for you. A message can ask a
   question with answers to tap, but there's nothing to type, your teammates never see what you
   picked, and your parents or guardians see your answer and can give it for you.
+- **Milestones stay in your own teams.** If the club celebrates milestones, yours show only with a
+  parent's yes, with your first name, to your own squads and teams and your family. You see only
+  your own squads' and teams' newest five, never the whole club's, and nobody can like or reply.
 - **Session plans are read only.** Plans your coaches share can't be replied to, liked or passed
   on, and your parents or guardians can read them too.
 - **The game day card is one way.** On game day the coaches' line to the team can't be replied
@@ -7966,6 +8045,11 @@ to-do list, only on the other admins'.
   panel's traffic lights show at a glance how many are new (red), in progress (orange) and
   closed in the last 4 weeks (green). They're counts only, and never include a concern about the
   person looking.
+- **Milestones are approved and kept in teams.** Nothing shows on the milestones wall until an
+  admin approves it. A child's shows only with a verified parent's yes, by first name, to their own
+  current squads and teams and family; members under 18 never see the club's whole wall, and
+  nobody can like, share, comment or add photos. Adults can leave the wall (see
+  [Milestones](#milestones)).
 
 ### For the governing body and auditors
 

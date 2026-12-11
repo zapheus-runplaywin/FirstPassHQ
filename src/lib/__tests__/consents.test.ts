@@ -108,6 +108,17 @@ describe('consent follows the feature switches', () => {
     ]);
   });
 
+  it('asks about milestones only while the club has Milestones on, or the parent said yes before', () => {
+    expect(consentKindsShown(child({}))).not.toContain('celebrate');
+    expect(consentKindsShown(child({ milestones_on: false }))).not.toContain('celebrate');
+    expect(consentKindsShown(child({ milestones_on: true }))).toEqual(['data', 'health', 'publish', 'celebrate']);
+    expect(consentKindsShown(child({ milestones_on: false, celebrate: true }))).toContain('celebrate');
+  });
+
+  it('never makes the milestones question a Give consent to-do', () => {
+    expect(consentsNeeded([child({ data: true, health: true, publish: true, milestones_on: true, celebrate: false })])).toEqual([]);
+  });
+
   it('keeps showing a consent already given while its feature is off, so it can be withdrawn', () => {
     expect(
       consentKindsShown(

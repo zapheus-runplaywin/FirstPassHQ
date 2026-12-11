@@ -8,10 +8,13 @@ import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ErrorText, PressableCard, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { isMinor } from '@/lib/age';
 import { useAuth } from '@/lib/auth';
 import { canHoldTitle, staffTitle } from '@/lib/labels';
 import { useClub } from '@/lib/club';
 import { useGetsMessages } from '@/lib/messages';
+import { useMyMilestonesOff } from '@/lib/milestones';
+import { useRouteAccess } from '@/lib/route-access';
 import {
   openNotificationSettings,
   useEventNotifications,
@@ -26,6 +29,7 @@ import { isGuest, submissionStatusText } from '@/lib/wwcc-submissions';
 
 export default function MyDetailsScreen() {
   const { profile, memberships, refresh, wwccSubmission, paused } = useAuth();
+  const can = useRouteAccess();
   const [preferredName, setPreferredName] = useState(profile?.preferred_name ?? '');
   const [title, setTitle] = useState(profile?.title ?? '');
   const [saving, setSaving] = useState(false);
@@ -124,6 +128,9 @@ export default function MyDetailsScreen() {
         </PressableCard>
       ) : null}
       {profile?.status === 'approved' ? <Notifications /> : null}
+      {profile?.status === 'approved' && can.milestones && !isMinor(profile.date_of_birth, profile.under_17) ? (
+        <MilestonesChoice />
+      ) : null}
       <PolicyLinks intro="The club’s policies:" />
     </Screen>
   );
@@ -209,6 +216,30 @@ function Notifications() {
           <Button title="Open phone settings" variant="secondary" onPress={openNotificationSettings} />
         </>
       ) : null}
+      <ErrorText>{error}</ErrorText>
+    </View>
+  );
+}
+
+/**
+ * Whether an adult is on the club's milestones wall. A child's place on it is
+ * their parent's choice, in Consent. Saves as soon as it changes.
+ */
+function MilestonesChoice() {
+  const { off, save } = useMyMilestonesOff();
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <View style={styles.section}>
+      <ThemedText type="smallBold">Milestones</ThemedText>
+      <NotificationSwitch
+        title="On the milestones wall"
+        detail="Your milestones, such as 50 games or 10 years with the club, show on the club’s wall once an admin approves them. Turn this off to leave the wall: nothing of yours is suggested or shown."
+        value={off === null ? null : !off}
+        onChange={(next) => {
+          setError(null);
+          save(!next).catch((e) => setError(e instanceof Error ? e.message : 'Couldn’t save that. Try again.'));
+        }}
+      />
       <ErrorText>{error}</ErrorText>
     </View>
   );
