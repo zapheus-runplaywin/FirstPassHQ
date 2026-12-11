@@ -53,6 +53,7 @@ import {
   useLoggedInjuries,
   useOpenInjuries,
 } from '@/lib/injuries';
+import { useCommunityHoursHome } from '@/lib/community-hours';
 import { useKpiPeople, useKpiReviewTodos } from '@/lib/kpis';
 import { captainTitle } from '@/lib/labels';
 import { useCoachLoadFlagCount, useLoadPatternAlerts } from '@/lib/load-monitoring';
@@ -156,6 +157,7 @@ function useHomeData() {
   const plans = useSessionPlanSummary();
   const { kpiPeople, reloadKpiPeople } = useKpiPeople();
   const { kpiReviewTodos, reloadKpiReviewTodos } = useKpiReviewTodos();
+  const { communityHours, reloadCommunityHours } = useCommunityHoursHome();
   // Athletes 18 or over and verified parents keep medical details, checked yearly.
   const { medicalReviews, reloadMedicalReviews } = useMyMedicalReviews(
     profile?.status === 'approved' &&
@@ -251,6 +253,7 @@ function useHomeData() {
       forChild: t.for_child,
     })),
     kpiReviews: kpiReviewTodos,
+    communityHours: communityHours ?? null,
     surveys: features.surveys ? mySurveys : [],
     medicalReviews,
     policyReviews,
@@ -269,6 +272,7 @@ function useHomeData() {
       plans.reloadSummary(),
       reloadKpiPeople(),
       reloadKpiReviewTodos(),
+      reloadCommunityHours(),
       reloadMedicalReviews(),
       reloadPolicyReviews(),
       reloadConflictDeclaration(),
@@ -362,6 +366,10 @@ function useHomeData() {
     awards: features.awards && approved && awardSlots.length > 0,
     integrity: features.integrity && ((myTraining ?? []).length > 0 || clubHasTraining),
     kpis: features.kpis && (kpiPeople ?? []).some((p) => !p.archived),
+    communityHours:
+      features.communityHours &&
+      !!communityHours &&
+      (communityHours.people.length > 0 || communityHours.sees_athletes),
     selectionAssessments: selectionRounds.length > 0,
     selectionAudits: selectionAudits.length > 0,
     selection: selectionInfo.length > 0 || selectionFeedback.length > 0 || selectionReleases.length > 0,
@@ -393,6 +401,11 @@ function useHomeData() {
     hasSurveys: mySurveys.length > 0,
     hasOwnTraining: (myTraining ?? []).length > 0,
     kpiRelations: [...new Set((kpiPeople ?? []).filter((p) => !p.archived).map((p) => p.relation))],
+    communityHours: {
+      own: !!communityHours?.people.some((p) => p.relation === 'self'),
+      child: !!communityHours?.people.some((p) => p.relation === 'guardian'),
+      athletes: !!communityHours?.sees_athletes,
+    },
   };
   const hubs: HubName[] = single ? [] : hubsFor(facts);
 
@@ -451,6 +464,7 @@ function useHomeData() {
     myTraining: myTraining ?? [],
     certificatesToCheck,
     kpiPeople: kpiPeople ?? [],
+    communityHours: communityHours ?? null,
     selectionRounds,
     selectionAudits,
     selectionInfo,

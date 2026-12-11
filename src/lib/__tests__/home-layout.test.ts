@@ -182,6 +182,11 @@ describe('placesFor', () => {
     ['kpis', 'a coach who sets them', { ...COACH, kpiRelations: ['setter'] }, ['team']],
     ['kpis', 'an admin who sees everyone’s', { ...COMMITTEE, kpiRelations: ['viewer'] }, ['club']],
     ['kpis', 'a coach with their own, who sets others’', { ...COACH, kpiRelations: ['self', 'setter'] }, ['me', 'team']],
+    ['communityHours', 'an athlete with hours to do', { ...ATHLETE, communityHours: { own: true, child: false, athletes: false } }, ['me']],
+    ['communityHours', 'a parent', { ...GUARDIAN, communityHours: { own: false, child: true, athletes: false } }, ['family']],
+    ['communityHours', 'a coach or manager who sees their athletes’ totals', { ...COACH, communityHours: { own: false, child: false, athletes: true } }, ['team']],
+    ['communityHours', 'the committee, who approve them', { ...COMMITTEE, communityHours: { own: false, child: false, athletes: true } }, ['club']],
+    ['communityHours', 'an admin who is also an athlete', { ...COMMITTEE, communityHours: { own: true, child: false, athletes: true } }, ['me', 'club']],
     ['selectionAssessments', 'a coach on a panel', COACH, ['today', 'team']],
     ['selectionAssessments', 'an admin on a panel', COMMITTEE, ['today', 'club']],
     ['selectionAssessments', 'an admin who coaches: once, with their squads', { ...COACH, clubOfficer: true }, ['today', 'team']],
@@ -210,6 +215,7 @@ describe('placesFor', () => {
     ['surveys', 'someone who can send but has no hub', { ...GUEST, canSendSurveys: true }],
     ['integrity', 'a guest with nothing of their own', GUEST],
     ['kpis', 'someone whose only KPIs are for a child they are no longer a guardian of', { ...ATHLETE, kpiRelations: ['guardian'] }],
+    ['communityHours', 'someone shown it with no hours and no hub for it', GUEST],
     ['reports', 'someone with no Club hub', COACH],
     ['guardianOf', 'someone with no Family hub', COACH],
   ])('%s falls back to Me for %s', (card, _who, who) => {
@@ -225,6 +231,7 @@ describe('placesFor', () => {
     hasSurveys: fc.boolean(),
     hasOwnTraining: fc.boolean(),
     kpiRelations: fc.uniqueArray(fc.constantFrom<KpiRelation>('self', 'guardian', 'setter', 'viewer')),
+    communityHours: fc.record({ own: fc.boolean(), child: fc.boolean(), athletes: fc.boolean() }),
   });
 
   it('every card has a place the member can reach, whatever mix of jobs they hold', () => {
@@ -275,6 +282,7 @@ describe('cardsIn', () => {
           hasSurveys: fc.boolean(),
           hasOwnTraining: fc.boolean(),
           kpiRelations: fc.uniqueArray(fc.constantFrom<KpiRelation>('self', 'guardian', 'setter', 'viewer')),
+    communityHours: fc.record({ own: fc.boolean(), child: fc.boolean(), athletes: fc.boolean() }),
         }),
         fc.subarray([...HOME_CARDS]),
         (who, shown) => {

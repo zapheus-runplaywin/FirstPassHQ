@@ -28,6 +28,7 @@ const KEYS = Object.keys({
   gameDayCard: true,
   integrity: true,
   kpis: true,
+  communityHours: true,
   registers: true,
   selectionAssessments: true,
 } satisfies Record<FeatureKey, true>) as FeatureKey[];

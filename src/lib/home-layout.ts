@@ -112,6 +112,7 @@ export const HOME_CARDS = [
   'milestones',
   'integrity',
   'kpis',
+  'communityHours',
   'selectionAssessments',
   'selectionAudits',
   'selection',
@@ -133,6 +134,11 @@ export type PlacementFacts = Jobs & {
   hasOwnTraining: boolean;
   /** Whose Season KPIs they can see: their own, a child's, people they set them for. */
   kpiRelations: KpiRelation[];
+  /**
+   * Community hours: their own to do, a child's, and whether they see
+   * athletes' totals (coaches, managers, the committee and admins).
+   */
+  communityHours?: { own: boolean; child: boolean; athletes: boolean };
 };
 
 type Wanted = (Place | false)[];
@@ -193,6 +199,14 @@ const WANTED: Record<HomeCard, (f: PlacementFacts) => Wanted> = {
     (f.kpiRelations.includes('viewer') || f.kpiRelations.includes('setter')) &&
       f.clubOfficer &&
       'club',
+  ],
+  // Community hours: your own, your child's, your athletes' totals, and the
+  // committee's approving.
+  communityHours: (f) => [
+    !!f.communityHours?.own && 'me',
+    !!f.communityHours?.child && f.guardian && 'family',
+    !!f.communityHours?.athletes && f.staff && 'team',
+    !!f.communityHours?.athletes && f.clubOfficer && 'club',
   ],
   // A selection round only shows while it runs, and it is the work of those
   // weeks: one tap from Today for the panel (a guest selector has no hub), and
