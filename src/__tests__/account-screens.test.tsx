@@ -1004,3 +1004,61 @@ describe('notification switches', () => {
     expect(screen.queryByText('Open phone settings')).toBeNull();
   });
 });
+
+// ---------------------------------------------------------------------------
+// Leaving the milestones wall (docs/specs/milestones.md)
+
+describe('the milestones wall choice', () => {
+  async function open(who: Who, options: BackendOptions = {}) {
+    await openScreen(who, { 'my-details': MyDetailsScreen }, '/my-details', {}, {
+      ...options,
+      rpcs: { my_milestones_off: false, set_my_milestones_off: null, ...options.rpcs },
+    });
+  }
+
+  it('lets an adult leave the wall, saving straight away', async () => {
+    setClubFeatures({ milestones: true });
+    await open('athlete');
+    const wall = screen.getByLabelText('On the milestones wall');
+    expect(wall.props.value).toBe(true);
+    await fireEvent(wall, 'valueChange', false);
+    await settle();
+    expect(argsOf('set_my_milestones_off')).toEqual([{ p_off: true }]);
+  });
+
+  it('shows they left before, and lets them come back', async () => {
+    setClubFeatures({ milestones: true });
+    await open('coach', { rpcs: { my_milestones_off: true } });
+    const wall = screen.getByLabelText('On the milestones wall');
+    expect(wall.props.value).toBe(false);
+    await fireEvent(wall, 'valueChange', true);
+    await settle();
+    expect(argsOf('set_my_milestones_off')).toEqual([{ p_off: false }]);
+  });
+
+  it('puts the switch back when the database refuses', async () => {
+    setClubFeatures({ milestones: true });
+    await open('athlete', { rpcErrors: { set_my_milestones_off: 'Couldn’t save that.' } });
+    await fireEvent(screen.getByLabelText('On the milestones wall'), 'valueChange', false);
+    await settle();
+    expect(screen.getByText('Couldn’t save that.')).toBeTruthy();
+    expect(screen.getByLabelText('On the milestones wall').props.value).toBe(true);
+  });
+
+  it.each<[string, Who]>([
+    ['a member under 18 (a parent answers for them)', 'minorAthlete'],
+    ['a guest', 'guest'],
+    ['a temporary helper', 'volunteer'],
+  ])('isn’t offered to %s', async (_l, who) => {
+    setClubFeatures({ milestones: true });
+    await open(who);
+    expect(screen.queryByLabelText('On the milestones wall')).toBeNull();
+  });
+
+  it('isn’t offered while Milestones is off', async () => {
+    setClubFeatures({ milestones: false });
+    await open('athlete');
+    expect(screen.queryByLabelText('On the milestones wall')).toBeNull();
+    expect(rpcNames()).not.toContain('my_milestones_off');
+  });
+});

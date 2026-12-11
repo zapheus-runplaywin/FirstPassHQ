@@ -109,6 +109,7 @@ export const HOME_CARDS = [
   'administration',
   'surveys',
   'awards',
+  'milestones',
   'integrity',
   'kpis',
   'communityHours',
@@ -186,6 +187,11 @@ const WANTED: Record<HomeCard, (f: PlacementFacts) => Wanted> = {
     f.canSendSurveys && f.clubOfficer && 'club',
   ],
   integrity: (f) => [f.hasOwnTraining && 'me', f.clubOfficer && 'club'],
+  // The milestones wall, once: with the squads and teams for people who play
+  // or work in one, else with the family for a parent, else with the club.
+  milestones: (f) => [
+    f.athlete || f.staff ? 'team' : f.guardian ? 'family' : f.clubOfficer && 'club',
+  ],
   kpis: (f) => [
     f.kpiRelations.includes('self') && 'me',
     f.kpiRelations.includes('guardian') && f.guardian && 'family',

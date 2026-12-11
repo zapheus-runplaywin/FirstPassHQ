@@ -86,8 +86,18 @@ describe('resolveClub', () => {
     expect(club.squads).toBe(true);
   });
 
-  it('starts every feature on except chat groups, squad and team events, training load flags, the game day card, Season KPIs, community hours, the registers and selection assessments', () => {
-    const offs = ['chatGroups', 'teamEvents', 'trainingLoad', 'gameDayCard', 'kpis', 'communityHours', 'registers', 'selectionAssessments'];
+  it('starts every feature on except chat groups, squad and team events, training load flags, milestones, the game day card, Season KPIs, community hours, the registers and selection assessments', () => {
+    const offs = [
+      'chatGroups',
+      'teamEvents',
+      'trainingLoad',
+      'milestones',
+      'gameDayCard',
+      'kpis',
+      'communityHours',
+      'registers',
+      'selectionAssessments',
+    ];
     const { features } = resolveClub(null);
     for (const f of FEATURES) {
       expect([f.key, features[f.key]]).toEqual([f.key, !offs.includes(f.key)]);

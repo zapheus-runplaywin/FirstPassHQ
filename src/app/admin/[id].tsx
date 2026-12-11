@@ -12,6 +12,7 @@ import {
 import { GuardianHistory } from '@/components/guardian-history';
 import { JoinRequestSummary, type JoinAnswer, type JoinPlaceChoice } from '@/components/join-request';
 import { Fold, MemberHeader, MemberPane, NeedsAttention } from '@/components/member-tabs';
+import { MilestoneDetailsLink } from '@/components/milestones';
 import { NoAppChildAdmin } from '@/components/no-app-child';
 import { Screen } from '@/components/screen';
 import { ScreeningNotices } from '@/components/screening-notices';
@@ -1402,6 +1403,10 @@ export default function MemberScreen() {
                 />
               ))
           : null}
+
+        {member.status === 'approved' && !isVolunteer ? (
+          <MilestoneDetailsLink memberId={member.id} />
+        ) : null}
       </MemberPane>
 
       {tabs.includes('checks') ? (

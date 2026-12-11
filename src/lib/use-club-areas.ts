@@ -41,6 +41,7 @@ export function useClubAreas(): ClubArea[] {
       injuries: counted(home.injuriesWaiting, 'injury', 'injuries', 'waiting for you'),
       sessionPlans: counted(home.plans.newShared, 'new plan', 'new plans', 'shared with you'),
       surveys: counted(home.surveysWaiting, 'survey', 'surveys', 'to answer'),
+      milestones: counted(home.milestonesToApprove, 'milestone', 'milestones', 'to approve'),
     },
   });
 }

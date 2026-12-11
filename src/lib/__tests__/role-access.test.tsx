@@ -100,6 +100,7 @@ function allFeatures(): Features {
     surveys: true,
     captainPolls: true,
     awards: true,
+    milestones: true,
     liveStreams: true,
     goals: true,
     gameDayCard: true,

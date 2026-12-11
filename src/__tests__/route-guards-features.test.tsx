@@ -148,6 +148,11 @@ const FEATURE_ROUTES: FeatureCase[] = [
     ],
   },
   {
+    feature: 'milestones',
+    offByDefault: true,
+    routes: ['milestones/index', 'milestones/approve', 'milestones/details/[id]'],
+  },
+  {
     feature: 'chatGroups',
     offByDefault: true,
     routes: [

@@ -53,7 +53,7 @@ afterEach(() => {
   jest.clearAllMocks();
 });
 
-// Every feature on, Season KPIs, the registers and training load flags included, so only
+// Every feature on, Season KPIs, the registers, milestones and training load flags included, so only
 // the role guards decide.
 beforeEach(() => {
   resetClub();
@@ -65,6 +65,7 @@ beforeEach(() => {
     selectionAssessments: true,
     chatGroups: true,
     teamEvents: true,
+    milestones: true,
     gameDayCard: true,
   });
 });
@@ -318,6 +319,12 @@ const WHO_OPENS: Record<string, PersonaName[]> = {
   'activity/[id]': union(GUARDIANS, ADMINS),
 
   'team/captains/[id]': union(ADMINS, COACHES),
+
+  // The milestones wall: every member with a role (the database decides
+  // whose milestones each sees); admins approve them and enter the counts.
+  'milestones/index': CLUB_MEMBERS,
+  'milestones/approve': ADMINS,
+  'milestones/details/[id]': ADMINS,
 
   'registers/index': REGISTER_READERS,
   'registers/conflicts': REGISTER_READERS,

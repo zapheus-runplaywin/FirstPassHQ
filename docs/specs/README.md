@@ -89,6 +89,7 @@ The pull request still follows every other project rule: tests in CI, the user g
 | [selections.md](selections.md) | SEL | Selection assessments, criteria sets, rounds, auditors, release |
 | [goals-kpis-stats.md](goals-kpis-stats.md) | GOAL | Game goals, team goals, season KPIs, game stats in HQ |
 | [awards.md](awards.md) | AWD | Club awards and voting |
+| [milestones.md](milestones.md) | MILE | The club milestones wall: suggestions, admin approval, a parent's yes for children |
 | [community-hours.md](community-hours.md) | CH | Community hours: the season's target, extra hours, logging, approving, who sees them |
 | [surveys.md](surveys.md) | SUR | Surveys and polls |
 | [calendar.md](calendar.md) | CAL | Calendars, audiences, events in the app, phone links |
