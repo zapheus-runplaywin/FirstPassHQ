@@ -884,6 +884,16 @@ you safe, for under 18s; coaches, managers, physios, committee members and stati
 children safe as staff; and the committee gets child safety for the committee and who sees what,
 and your club's data. Statisticians also get recording a game in Vantage, and admins two more:
 session plans for admins and the injury report.
+The newer features have their own videos, shown on real screens from the app, each only while
+the club has its feature on. Everyone but guests and temporary helpers gets **The club milestones
+wall**. Athletes get four more: the game day card, their tests and personal bests, logging
+community hours, and community opportunities. Parents and guardians get four: game day for
+parents, their child's milestones, their child's tests, and their child's community hours.
+Coaches get three: their team's game day card, recording tests and setting goals, and their
+athletes' community hours. Managers get two: game day kit and the score, and their athletes'
+community hours. The committee gets two: approving community hours, and posting community
+opportunities. Admins get four: turning on the new features, approving milestones, the club's
+tests, and the community hours target and extra hours.
 
 - **Where**: at the top of **Help** in the **Me** tab, the **Video tutorials** card opens the list. Where
   there are videos for more than one group, they're under **For everyone**, **For athletes and parents**, **For staff and volunteers**, **For coaches**,

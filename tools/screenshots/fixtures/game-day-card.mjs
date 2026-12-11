@@ -1,9 +1,10 @@
-// The game day card on Today (HQ, 11 December 2026). PHASE=before|after|edit (not MODE,
+// The game day card on Today (HQ, 11 December 2026). PHASE=before|after|edit|manager (not MODE,
 // which session.mjs reads).
 // before: an athlete's Today at 10:00 am in Perth on Tuesday 24 November 2026, with the
 // team's game against Comets at 12:15 pm and a warm-up at 11:00 am (Arrive by).
 // after: the same athlete at 2:30 pm, with PlayHQ's score and the team goals.
 // edit: the team's head coach changing the card (line, kit and score).
+// manager: the team's manager changing it (kit and score; only coaches write the line).
 // Reuses session.mjs for the rest of Today. Sample people only.
 import { handle as sessionHandle } from './session.mjs';
 import { thunderProfile } from './thunder-club.mjs';
@@ -11,15 +12,18 @@ import { thunderProfile } from './thunder-club.mjs';
 const uuid = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const mode = process.env.PHASE ?? 'before';
 const coach = mode === 'edit';
+const manager = mode === 'manager';
 const base = { playhq_email: null, requested_role: null, requested_team_id: null, join_requested_at: null, under_17: false, rejection_reason: null, verified_at: '2026-02-01T00:00:00Z', status: 'approved', extra_roles: [], preferred_name: null, title: null, head_physio: false, date_of_birth: '1990-05-05', wwcc_number: 'WWC0100002', wwcc_expires_on: '2028-03-01', wwcc_exempt_reason: null, stood_down_at: null };
 const me = coach
   ? { ...base, id: uuid(2), email: 'cam@example.com', full_name: 'Cam Roberts', role: 'coach' }
+  : manager
+  ? { ...base, id: uuid(3), email: 'jess@example.com', full_name: 'Jess Park', role: 'manager' }
   : { ...base, id: uuid(5), email: 'alex@example.com', full_name: 'Alex Nguyen', role: 'athlete', date_of_birth: '2001-03-09', wwcc_number: null, wwcc_expires_on: null };
 export const user = { id: me.id, email: me.email };
 export const clubProfile = { ...thunderProfile, features: { gameDayCard: true } };
 
 const team = { id: uuid(111), name: '20 & Under', sort_order: 1, kind: 'team', season: 2026, squad_id: null, selections_completed_at: null, colour: null };
-const memberships = [{ team_role: coach ? 'coach' : 'athlete', coach_title: coach ? 'head_coach' : null, selection: null, team }];
+const memberships = [{ team_role: coach ? 'coach' : manager ? 'manager' : 'athlete', coach_title: coach ? 'head_coach' : null, selection: null, team }];
 const START = '2026-11-24T04:15:00Z';
 const fixture = { id: uuid(801), team_id: team.id, team_name: team.name, opponent: 'Comets', round_name: 'Round 9', grade_name: null, starts_at: START, time_tbc: false, venue: 'State Netball Centre', court: 'Court 4', is_home: true, team: { kind: 'team' } };
 
@@ -47,8 +51,8 @@ const card = {
     : [],
   team_review: mode === 'after' ? 'A big last quarter. Centre passes were the difference.' : null,
   can_edit_line: coach,
-  can_edit_kit: coach,
-  can_add_score: coach,
+  can_edit_kit: coach || manager,
+  can_add_score: coach || manager,
 };
 
 const vevent = (uid, from, to, title, where) => ['BEGIN:VEVENT', `UID:${uid}`, `DTSTART:${from}`, `DTEND:${to}`, `SUMMARY:${title}`, ...(where ? [`LOCATION:${where}`] : []), 'END:VEVENT'].join('\r\n');
@@ -81,5 +85,6 @@ const at = { timezone: 'Australia/Perth' };
 export const shots = {
   before: [{ name: 'game-day-card', path: '/', height: 844, clock: '2026-11-24T02:00:00Z', ...at }],
   after: [{ name: 'game-day-card-after', path: '/', height: 844, clock: '2026-11-24T06:30:00Z', ...at }],
+  manager: [{ name: 'game-day-manager', path: '/', click: ['Add the score'], height: 1100, clock: '2026-11-24T06:30:00Z', ...at }],
   edit: [{ name: 'game-day-edit', path: '/', click: ['Add the score'], height: 1500, clock: '2026-11-24T06:30:00Z', ...at }],
 }[mode];

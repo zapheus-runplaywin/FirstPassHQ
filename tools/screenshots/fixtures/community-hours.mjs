@@ -110,8 +110,17 @@ export const shots = {
   }],
   guardian: [{ name: 'community-hours-guardian', path: '/community-hours', height: 900, cachedClub: true }],
   coach: [{ name: 'community-hours-coach', path: '/community-hours/athletes', height: 900, cachedClub: true }],
-  approve: [{ name: 'community-hours-approve', path: '/community-hours/approve', height: 1100, cachedClub: true }],
+  approve: [
+    { name: 'community-hours-approve', path: '/community-hours/approve', height: 1100, cachedClub: true },
+    // Sending a log back with a reason (the how-to videos, tools/videos).
+    { name: 'community-hours-send-back', path: '/community-hours/approve', height: 1100, cachedClub: true, click: ['Send back'] },
+  ],
   committee: [{ name: 'community-hours-committee', path: '/community-hours', height: 844, cachedClub: true }],
-  admin: [{ name: 'community-hours-admin', path: '/community-hours', height: 844, cachedClub: true }],
+  admin: [
+    { name: 'community-hours-admin', path: '/community-hours', height: 844, cachedClub: true },
+    // One athlete's hours and their extra hours (the how-to videos, tools/videos).
+    { name: 'community-hours-admin-person', path: `/community-hours/person?profile=${uuid(31)}`, height: 1100, cachedClub: true },
+    { name: 'community-hours-extra', path: `/community-hours/settings?profile=${uuid(31)}&name=Mia%20Chen&extra=2`, height: 844, cachedClub: true },
+  ],
   settings: [{ name: 'community-hours-settings', path: '/community-hours/settings', height: 844, cachedClub: true }],
 }[mode];

@@ -103,6 +103,10 @@ said('Copy the link on playhq.com.', 'Copy the link on Play HQ dot com.')
 said('FirstPass Vantage & Vision', 'First Pass Vantage and Vision')
 said('Tap the ✕ to take them off.', 'Tap the cross to take them off.')
 said('1½ hours', 'one and a half hours')
+said('Add your own 1 km or 2 km time.', 'Add your own one kilometre or 2 kilometre time.')
+said('A Bronco of 4:58 against a goal of 4:50.', 'A Bronco of 4 58 against a goal of 4 50.')
+said('Extra hours, such as for AUSTEAM.', 'Extra hours, such as for Aus team.')
+said('Arrive by 11:00 am.', 'Arrive by 11 am.')
 said('Tap **Mark the rest present** to finish.', 'Tap Mark the rest present, to finish.')
 said('Open the **To do** card.', 'Open the To do card.')
 check('initials with no rule are reported', voice.unknown_initials('Send the XYZ form to the AGM.') == ['XYZ'])
@@ -139,6 +143,19 @@ check('no video says it has no sound',
 OPENING = 'Sound on, or just read along.'
 quiet = [v for v in ids if v != 'injury-short' and captions[v][1] != OPENING]
 check('every video opens with "Sound on, or just read along."', not quiet, ', '.join(quiet[:8]))
+
+# ---- 2b. The real screenshots the newer videos show ----
+
+shots_dir = TOOLS / 'source' / 'shots'
+used = set()
+for scene in (TOOLS / 'source' / 'scenes').glob('*.js'):
+    used |= set(re.findall(r"\bshot\('([a-z0-9-]+)'", scene.read_text()))
+have = {p.stem for p in shots_dir.glob('*.png')}
+check('every screenshot a video shows is in source/shots', used <= have, ', '.join(sorted(used - have)[:8]))
+check('every screenshot in source/shots is shown by a video', have <= used, ', '.join(sorted(have - used)[:8]))
+retake = (TOOLS / 'retake-feature-shots.sh').read_text()
+check('retake-feature-shots.sh takes every screenshot again',
+      all(f"'{name}'" in retake for name in have), ', '.join(sorted(n for n in have if f"'{n}'" not in retake)[:8]))
 
 # ---- 3. Each series: "3 of 16", and the next video by its real title ----
 

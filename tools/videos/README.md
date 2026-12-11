@@ -17,12 +17,15 @@ video can be remade at any time, for free.
 | `build-one.sh`, `build-all.sh` | Voice and draw one video, or all of them. |
 | `check-output.py`, `install-output.sh`, `lengths.py` | Check the built videos, then put them in the repo. |
 | `retake-guide-shots.sh` | Retakes the user guide's three screenshots of the video list. |
+| `retake-feature-shots.sh`, `source/shots/` | The real app screenshots the newer videos show, and the script that takes them again. |
 | `captions.cjs` | Every caption as JSON, with no browser, for `scripts/test-video-scripts.py`. |
 
 Scene ids: `01`-`16` coaches, `a` athletes (a16 is the captains' one), `m` managers, `p` parents,
 `f` physios, `h` Head Physio, `c` Child Safety Officers, `k` Complaints Managers, `w` WWC
 Registration Officers, `q` committee, `d` admins, `e` everyone, `s` staff and volunteers,
-`t` statisticians, `g` guests. Selection videos are left out for now (Matt, 7 December 2026).
+`t` statisticians, `g` guests; for the newer features, shown on real screenshots, `nw` the
+milestones wall (everyone) and `na` athletes, `np` parents, `nc` coaches, `nm` managers, `nq` the
+committee and `nd` admins. Selection videos are left out for now (Matt, 7 December 2026).
 
 ## Rules
 
@@ -62,6 +65,15 @@ python3 ../../scripts/test-video-scripts.py && python3 ../../scripts/test-build-
 
 `node source/stills.cjs <id>` saves a sheet of stills to `/tmp/prev/<id>.png`, to look over a
 new or changed video before building it.
+
+## Real screenshots
+
+The videos on the newer features (`nw`, `na`, `np`, `nc`, `nm`, `nq`, `nd`) show the app itself, not a
+drawing of it. `./retake-feature-shots.sh` builds the web app, takes each screen from its fixture in
+`tools/screenshots/fixtures/` (sample people only) and crops it into `source/shots/`. In a scene,
+`shot('name', { y, hl, tap })` puts one in the phone (`rphone`): `y` scrolls it, in the app's points
+(390 across), and `hl` and `tap` light up and tap places on it by the same points. Retake the
+screenshots, then rebuild the videos, whenever one of those screens changes.
 
 ## Adding or changing a video
 

@@ -173,3 +173,31 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .g { color:#4ADE80; }
 .r { color:#F28B82; }
 </style>`);
+
+// Real screenshots of the app, for the new-feature videos (more-*, milestones-*). Each is a PNG in
+// shots/, taken from the screenshot fixtures by ../retake-feature-shots.sh, 390 points wide.
+// shot(name, o) is a phone screen showing it from o.y points down; o.hl lists boxes to light up,
+// [x, y, w, h, 'from:to'] in the screenshot's points, and o.tap taps, [x, y, 'when'].
+// rphone(screens) is the phone around them: the app's own tab bar is in the screenshot.
+const SHOT_K = 640 / 390;
+const shot = (name, o = {}) => {
+  const k = SHOT_K, y = o.y || 0;
+  const box = ([x, y0, w, h, when]) =>
+    `<div class="shl" data-hl="${when}" style="left:${x * k - 4}px;top:${(y0 - y) * k - 4}px;width:${w * k + 8}px;height:${h * k + 8}px"></div>`;
+  const tap = ([x, y0, when]) => `<div class="stap" data-tap="${when}" style="left:${x * k}px;top:${(y0 - y) * k}px"></div>`;
+  return `<div class="screen real" ${o.at || ''}><img src="shots/${name}.png" alt="" style="top:${-y * k}px">${(o.hl || []).map(box).join('')}${(o.tap || []).map(tap).join('')}</div>`;
+};
+const rphone = (screens, style = 'left:210px; top:5px;') =>
+  `<div class="phone" style="${style}"><div class="sb"><span>9:41</span><span>●●● ▮</span></div>${screens}</div>`;
+document.head.insertAdjacentHTML('beforeend', `<style>
+.phone .screen.real { padding:0; bottom:0; }
+.phone .screen.real img { position:absolute; left:0; width:640px; display:block; }
+.shl { position:absolute; border-radius:18px; pointer-events:none; }
+.stap { position:absolute; width:2px; height:2px; }
+</style>`);
+// Who the screenshots belong to, as a chip under the title: the sample people in the fixtures.
+const chip = (n, r, c = '#F1C40F') =>
+  `<span class="role"><span class="av" style="background:${c};color:#0F172A">${n[0]}</span>${n} <small>${r}</small></span>`;
+// One scene of real screenshots: the header, the phone, and its captions.
+const rscene = (name, tag, heading, who, screens, captions) =>
+  ({ name, html: hdr(tag, heading, who) + body(rphone(screens), 400), captions });

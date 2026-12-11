@@ -12,6 +12,7 @@ const page = require('./page.cjs');
     p.on('pageerror', (e) => console.log(v, 'PAGEERROR', e.message));
     await p.goto(page(v, true));
     await p.evaluate(() => document.fonts.ready);
+    await p.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))));
     const ch = await p.evaluate(() => window.CHAPTERS.map((c) => c.t));
     const total = await p.evaluate(() => window.TOTAL);
     ch.push(total);

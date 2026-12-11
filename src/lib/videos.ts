@@ -1136,6 +1136,186 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     audience: 'admins',
     features: ['injuries'],
   },
+  {
+    file: 'milestones-01-the-club-milestones-wall',
+    title: 'The club milestones wall',
+    detail:
+      'Where the wall is, what’s on it, what under 18s see, and leaving it if you’re an adult.',
+    length: '2 minutes',
+    audience: 'everyone',
+    features: ['milestones'],
+    notFor: ['guest', 'volunteer', 'studio'],
+  },
+  {
+    file: 'more-athletes-01-the-game-day-card',
+    title: 'The game day card',
+    detail:
+      'The countdown, Arrive by, where and what to wear, the coach’s line, then the score.',
+    length: '2 minutes',
+    audience: 'athletes',
+    features: ['gameDayCard'],
+  },
+  {
+    file: 'more-athletes-02-your-tests-and-personal-bests',
+    title: 'Your tests and personal bests',
+    detail:
+      'Your goals, personal bests and results, adding your own 1 km or 2 km time, and who sees them.',
+    length: '2 minutes',
+    audience: 'athletes',
+    features: ['fitnessTests'],
+  },
+  {
+    file: 'more-athletes-03-logging-community-hours',
+    title: 'Logging community hours',
+    detail:
+      'Where you stand against your target, logging hours, and fixing a log that’s sent back.',
+    length: '2 minutes',
+    audience: 'athletes',
+    features: ['communityHours'],
+  },
+  {
+    file: 'more-athletes-04-community-opportunities',
+    title: 'Community opportunities',
+    detail:
+      'Signing up to help, asking a parent first if you’re under 18, and the hours logging themselves.',
+    length: '2 minutes',
+    audience: 'athletes',
+    features: ['communityHours'],
+  },
+  {
+    file: 'more-parents-01-game-day-for-parents',
+    title: 'Game day, for parents',
+    detail:
+      'The game day card you share with your child, before and after the game.',
+    length: '2 minutes',
+    audience: 'guardians',
+    features: ['gameDayCard'],
+  },
+  {
+    file: 'more-parents-02-your-childs-milestones',
+    title: 'Your child’s milestones',
+    detail:
+      'The Milestones question on your child’s consent screen, and who sees their milestones.',
+    length: '2 minutes',
+    audience: 'guardians',
+    features: ['milestones'],
+  },
+  {
+    file: 'more-parents-03-your-childs-tests',
+    title: 'Your child’s tests',
+    detail:
+      'Your child’s goals and personal bests, set by their coaches and never ranked.',
+    length: '2 minutes',
+    audience: 'guardians',
+    features: ['fitnessTests'],
+  },
+  {
+    file: 'more-parents-04-your-childs-community-hours',
+    title: 'Your child’s community hours',
+    detail:
+      'Logging hours for your child, and saying yes or no when they ask to sign up.',
+    length: '2 minutes',
+    audience: 'guardians',
+    features: ['communityHours'],
+  },
+  {
+    file: 'more-coaches-01-your-teams-game-day-card',
+    title: 'Your team’s game day card',
+    detail:
+      'Your line to the team, what to wear, and adding the score when PlayHQ has none.',
+    length: '2 minutes',
+    audience: 'coaches',
+    features: ['gameDayCard'],
+  },
+  {
+    file: 'more-coaches-02-recording-tests-and-setting-goals',
+    title: 'Recording tests and setting goals',
+    detail:
+      'Recording a test for a whole squad, setting each athlete’s goals, and confirming their own times.',
+    length: '2 minutes',
+    audience: 'coaches',
+    features: ['fitnessTests'],
+  },
+  {
+    file: 'more-coaches-03-your-athletes-community-hours',
+    title: 'Your athletes’ community hours',
+    detail:
+      'The totals you see for the athletes you coach.',
+    length: '2 minutes',
+    audience: 'coaches',
+    features: ['communityHours'],
+  },
+  {
+    file: 'more-managers-01-game-day-kit-and-the-score',
+    title: 'Game day: kit and the score',
+    detail:
+      'Setting what the team wears, and adding the score when PlayHQ has none.',
+    length: '2 minutes',
+    audience: 'managers',
+    features: ['gameDayCard'],
+  },
+  {
+    file: 'more-managers-02-your-athletes-community-hours',
+    title: 'Your athletes’ community hours',
+    detail:
+      'The totals you see for the athletes you manage.',
+    length: '2 minutes',
+    audience: 'managers',
+    features: ['communityHours'],
+  },
+  {
+    file: 'more-committee-01-approving-community-hours',
+    title: 'Approving community hours',
+    detail:
+      'Approving logs, sending one back with a reason, and why your own aren’t in your list.',
+    length: '2 minutes',
+    audience: 'committee',
+    features: ['communityHours'],
+  },
+  {
+    file: 'more-committee-02-posting-community-opportunities',
+    title: 'Posting community opportunities',
+    detail:
+      'Posting an opportunity, naming a club adult for under 18s, and confirming who came.',
+    length: '2 minutes',
+    audience: 'committee',
+    features: ['communityHours'],
+  },
+  {
+    file: 'more-admins-01-turning-on-the-new-features',
+    title: 'Turning on the new features',
+    detail:
+      'Milestones, Tests and records, Game day card and Community hours in Club features.',
+    length: '2 minutes',
+    audience: 'admins',
+  },
+  {
+    file: 'more-admins-02-approving-milestones',
+    title: 'Approving milestones',
+    detail:
+      'Checking what HQ suggests, adding your own, taking one down, and entering earlier counts.',
+    length: '2 minutes',
+    audience: 'admins',
+    features: ['milestones'],
+  },
+  {
+    file: 'more-admins-03-the-clubs-tests',
+    title: 'The club’s tests',
+    detail:
+      'Choosing the tests the club uses, switching one off, and adding the club’s own.',
+    length: '2 minutes',
+    audience: 'admins',
+    features: ['fitnessTests'],
+  },
+  {
+    file: 'more-admins-04-community-hours-target-and-extra-hours',
+    title: 'Community hours target and extra hours',
+    detail:
+      'The season’s target, the name for extra hours, and an athlete’s extra hours.',
+    length: '2 minutes',
+    audience: 'admins',
+    features: ['communityHours'],
+  },
 ];
 
 /** The address of a video: the MP4 itself, which the phone's browser plays. */

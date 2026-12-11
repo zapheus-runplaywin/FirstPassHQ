@@ -177,6 +177,9 @@ SAY = [
     (r'\b(\d{1,2}):00 ?(am|pm)\b', r'\1 \2'),
     (r'\b(\d{1,2}):(\d\d) ?(am|pm)\b', r'\1 \2 \3'),
     (r'\b(\d+) MB\b', r'\1 megabytes'),
+    (r'\b1 km\b', 'one kilometre'), (r'\b(\d+) km\b', r'\1 kilometre'),
+    # A time in minutes and seconds, such as a Bronco of 4:58.
+    (r'\b(\d{1,2}):(\d\d)\b', r'\1 \2'),
     (r"\b18s'", "eighteens'"), (r"\b18's", "eighteen's"), (r'\b18s\b', 'eighteens'),
     (r"\b13s\b", 'thirteens'),
     # Initials, spelt out so each letter is said, with the plural kept.
@@ -184,7 +187,7 @@ SAY = [
     (r'\bOKRs\b', "O K R's"), (r'\bOKR\b', 'O K R'),
     (r'\bPDFs\b', "P D F's"), (r'\bPDF\b', 'P D F'),
     (r'\bIDs\b', "I D's"), (r'\bID\b', 'I D'),
-    (r'\bMVP\b', 'M V P'), (r'\bCSV\b', 'C S V'), (r'\bBBQ\b', 'barbecue'),
+    (r'\bMVP\b', 'M V P'), (r'\bCSV\b', 'C S V'), (r'\bBBQ\b', 'barbecue'), (r'\bAUSTEAM\b', 'Aus team'),
     (r'\bOK\b', 'okay'), (r'\bSA\b', 'S A'), (r'\bWA\b', 'W A'), (r'\bQR\b', 'Q R'),
     (r'\bRPE\b', 'R P E'), (r'\bAI-ready\b', 'A-I ready'), (r'\bAI\b', 'A-I'), (r'\bAGM\b', 'A G M'), (r'\bGST\b', 'G S T'),
     # People.
