@@ -27,7 +27,7 @@ create or replace function pg_temp.opp(p_name text) returns uuid language sql as
 $$ select id from ids where name = p_name $$;
 -- Post an opportunity that starts in two days.
 create or replace function pg_temp.post(p_title text, p_places int, p_outside boolean, p_supervisor text) returns text language sql as
-$$ select format('select public.save_community_opportunity(null, %L, null, %L, now() + interval ''2 days'', now() + interval ''2 days 2 hours'', 2, %L, %L, %L, %L)',
+$$ select format('select public.save_community_opportunity(null, %L, null, %L, public.club_today() + 2, ''10:00'', ''12:00'', 2, %L, %L, %L, %L)',
      p_title, 'Club courts', p_places, p_outside, case when p_outside then 'City Fun Run' end,
      case when p_supervisor is null then null else '00000000-0000-0000-0000-0000000000' || p_supervisor end) $$;
 -- One opportunity as the signed-in member sees it, and their person's row on it.
@@ -50,6 +50,7 @@ select pg_temp.ok('members cannot read sign-ups directly', has_table_privilege('
 select pg_temp.ok('members cannot read who looked directly', has_table_privilege('authenticated', 'public.community_opportunity_looks', 'select,insert,update,delete'), false);
 select pg_temp.ok('signed-out visitors cannot list opportunities', has_function_privilege('anon', 'public.community_opportunities()', 'execute'), false);
 select pg_temp.ok('signed-out visitors cannot sign up', has_function_privilege('anon', 'public.sign_up_for_community_opportunity(uuid, uuid)', 'execute'), false);
+select pg_temp.ok('members cannot call the tracker''s summary on its own', has_function_privilege('authenticated', 'public.community_hours_tracker_home()', 'execute'), false);
 select pg_temp.ok('signed-out visitors cannot read sign-ups', has_function_privilege('anon', 'public.community_opportunity_signups_of(uuid)', 'execute'), false);
 select pg_temp.ok('members cannot call the names check themselves', has_function_privilege('authenticated', 'public.sees_community_signups(uuid)', 'execute'), false);
 
@@ -76,13 +77,15 @@ select pg_temp.as_member('22');
 select pg_temp.ok('the committee is told it can post', (public.community_opportunities() ->> 'can_post')::boolean, true);
 select pg_temp.fails('a name is needed', pg_temp.post('  ', 2, false, null));
 select pg_temp.fails('no places at all is refused', pg_temp.post('Junior clinic helpers', 0, false, null));
-select pg_temp.fails('a start in the past is refused', $$select public.save_community_opportunity(null, 'Junior clinic helpers', null, 'Club courts', now() - interval '1 hour', now() + interval '1 hour', 2, 2, false, null, null)$$);
-select pg_temp.fails('ending before it starts is refused', $$select public.save_community_opportunity(null, 'Junior clinic helpers', null, 'Club courts', now() + interval '2 days', now() + interval '1 day', 2, 2, false, null, null)$$);
-select pg_temp.fails('hours not in half hours are refused', $$select public.save_community_opportunity(null, 'Junior clinic helpers', null, 'Club courts', now() + interval '2 days', now() + interval '2 days 2 hours', 1.2, 2, false, null, null)$$);
-select pg_temp.fails('one run outside the club needs its organiser named', $$select public.save_community_opportunity(null, 'Fun run marshals', null, 'Kings Park', now() + interval '2 days', now() + interval '2 days 2 hours', 2, null, true, ' ', null)$$);
+select pg_temp.fails('a start in the past is refused', $$select public.save_community_opportunity(null, 'Junior clinic helpers', null, 'Club courts', public.club_today() - 1, '10:00', '12:00', 2, 2, false, null, null)$$);
+select pg_temp.fails('ending before it starts is refused', $$select public.save_community_opportunity(null, 'Junior clinic helpers', null, 'Club courts', public.club_today() + 2, '12:00', '10:00', 2, 2, false, null, null)$$);
+select pg_temp.fails('hours not in half hours are refused', $$select public.save_community_opportunity(null, 'Junior clinic helpers', null, 'Club courts', public.club_today() + 2, '10:00', '12:00', 1.2, 2, false, null, null)$$);
+select pg_temp.fails('one run outside the club needs its organiser named', $$select public.save_community_opportunity(null, 'Fun run marshals', null, 'Kings Park', public.club_today() + 2, '10:00', '12:00', 2, null, true, ' ', null)$$);
 select pg_temp.fails('the named club adult needs a current check', pg_temp.post('Fun run marshals', null, true, '12'));
 select pg_temp.fails('the named club adult cannot be a child', pg_temp.post('Fun run marshals', null, true, '31'));
 select pg_temp.ok('the adults to name have a current check', (select count(*) from public.community_opportunity_adults() where id in (pg_temp.pid('12'), pg_temp.pid('31'), pg_temp.pid('21'))) = 0, true);
+select pg_temp.fails('an adult athlete cannot be named', pg_temp.post('Fun run marshals', null, true, '32'));
+select pg_temp.fails('a physio cannot be named', pg_temp.post('Fun run marshals', null, true, '14'));
 select pg_temp.ok('a coach with a current check can be named', (select count(*) from public.community_opportunity_adults() where id = pg_temp.pid('11')) = 1, true);
 
 select pg_temp.works('the committee posts a club opportunity with two places', pg_temp.post('Junior clinic helpers', 2, false, null));
@@ -111,6 +114,12 @@ select pg_temp.ok('a physio sees the list and acts for nobody', jsonb_array_leng
 select pg_temp.ok('an athlete has one to-do for the new opportunities', pg_temp.todos('32', 'community-opportunity-new:%') = 1, true);
 select pg_temp.ok('the to-do counts them and names none', (select title from public.member_todos(pg_temp.pid('32')) where todo_key like 'community-opportunity-new:%') = '3 new community hours opportunities', true);
 select pg_temp.ok('a parent has the to-do too', pg_temp.todos('41', 'community-opportunity-new:%') = 1, true);
+select pg_temp.as_member('41');
+select pg_temp.ok('the parent''s tabs count the three new ones', (public.community_hours_home() -> 'opportunities' ->> 'new_count')::int = 3, true);
+select pg_temp.as_member('11');
+select pg_temp.ok('a coach''s tabs count none as new', (public.community_hours_home() -> 'opportunities' ->> 'new_count')::int = 0, true);
+select pg_temp.as_member('22');
+select pg_temp.ok('the poster''s tabs count none as new', (public.community_hours_home() -> 'opportunities' ->> 'new_count')::int = 0, true);
 select pg_temp.ok('a coach has no such to-do', pg_temp.todos('11', 'community-opportunity-new:%') = 0, true);
 select pg_temp.ok('the committee has no such to-do', pg_temp.todos('22', 'community-opportunity-new:%') = 0, true);
 select pg_temp.as_member('32');
@@ -142,6 +151,10 @@ select pg_temp.fails('a child cannot ask twice', format('select public.sign_up_f
 select pg_temp.ok('the parent has a to-do naming the child', (select count(*) from public.member_todos(pg_temp.pid('41')) where todo_key like 'community-opportunity-parent:%' and title like 'Say yes or no to %’s sign-up') = 1, true);
 select pg_temp.ok('the to-do does not name the opportunity', (select count(*) from public.member_todos(pg_temp.pid('41')) where todo_key like 'community-opportunity-parent:%' and (title || detail) ilike '%clinic%') = 0, true);
 select pg_temp.ok('the child has no such to-do', pg_temp.todos('31', 'community-opportunity-parent:%') = 0, true);
+select pg_temp.as_member('41');
+select pg_temp.ok('the parent''s tabs carry the child''s ask', jsonb_array_length(public.community_hours_home() -> 'opportunities' -> 'asks') = 1, true);
+select pg_temp.as_member('31');
+select pg_temp.ok('the child''s tabs carry no ask', jsonb_array_length(public.community_hours_home() -> 'opportunities' -> 'asks') = 0, true);
 select pg_temp.as_member('22');
 select pg_temp.fails('the committee cannot say yes for a child', format('select public.answer_community_signup(%L, true)', pg_temp.signup('clinic', '31')));
 select pg_temp.as_member('11');
@@ -206,11 +219,11 @@ update public.profiles set wwcc_expires_on = public.club_today() + 400 where id 
 
 -- Changing and withdrawing before it starts.
 select pg_temp.as_member('22');
-select pg_temp.fails('places cannot drop below those taken', format($$select public.save_community_opportunity(%L, 'Junior clinic helpers', null, 'Club courts', now() + interval '2 days', now() + interval '2 days 2 hours', 2, 1, false, null, null)$$, pg_temp.opp('clinic')));
-select pg_temp.fails('the club adult cannot be taken off while under 18s are signed up', format($$select public.save_community_opportunity(%L, 'Charity sausage sizzle', null, 'Club courts', now() + interval '2 days', now() + interval '2 days 2 hours', 2, null, true, 'City Fun Run', null)$$, pg_temp.opp('sizzle')));
-select pg_temp.works('the committee adds a third place', format($$select public.save_community_opportunity(%L, 'Junior clinic helpers', 'Bring a hat.', 'Club courts', now() + interval '2 days', now() + interval '2 days 2 hours', 2, 3, false, null, null)$$, pg_temp.opp('clinic')));
+select pg_temp.fails('places cannot drop below those taken', format($$select public.save_community_opportunity(%L, 'Junior clinic helpers', null, 'Club courts', public.club_today() + 2, '10:00', '12:00', 2, 1, false, null, null)$$, pg_temp.opp('clinic')));
+select pg_temp.fails('the club adult cannot be taken off while under 18s are signed up', format($$select public.save_community_opportunity(%L, 'Charity sausage sizzle', null, 'Club courts', public.club_today() + 2, '10:00', '12:00', 2, null, true, 'City Fun Run', null)$$, pg_temp.opp('sizzle')));
+select pg_temp.works('the committee adds a third place', format($$select public.save_community_opportunity(%L, 'Junior clinic helpers', 'Bring a hat.', 'Club courts', public.club_today() + 2, '10:00', '12:00', 2, 3, false, null, null)$$, pg_temp.opp('clinic')));
 select pg_temp.as_member('11');
-select pg_temp.fails('a coach cannot change an opportunity', format($$select public.save_community_opportunity(%L, 'Junior clinic helpers', null, 'Club courts', now() + interval '2 days', now() + interval '2 days 2 hours', 2, 3, false, null, null)$$, pg_temp.opp('clinic')));
+select pg_temp.fails('a coach cannot change an opportunity', format($$select public.save_community_opportunity(%L, 'Junior clinic helpers', null, 'Club courts', public.club_today() + 2, '10:00', '12:00', 2, 3, false, null, null)$$, pg_temp.opp('clinic')));
 select pg_temp.fails('a coach cannot cancel an opportunity', format('select public.cancel_community_opportunity(%L)', pg_temp.opp('clinic')));
 select pg_temp.as_member('51');
 select pg_temp.works('the third athlete now signs up', format('select public.sign_up_for_community_opportunity(%L, %L)', pg_temp.opp('clinic'), pg_temp.pid('51')));
@@ -258,9 +271,10 @@ select pg_temp.fails('a coach cannot confirm who came', format('select public.co
 select pg_temp.as_member('21');
 select pg_temp.fails('a committee member whose check expired cannot confirm who came', format('select public.confirm_community_attendance(%L, true)', pg_temp.signup('clinic', '32')));
 select pg_temp.as_member('22');
-select pg_temp.fails('a finished opportunity cannot be changed', format($$select public.save_community_opportunity(%L, 'Junior clinic helpers', null, 'Club courts', now() + interval '2 days', now() + interval '2 days 2 hours', 2, 3, false, null, null)$$, pg_temp.opp('clinic')));
+select pg_temp.fails('a finished opportunity cannot be changed', format($$select public.save_community_opportunity(%L, 'Junior clinic helpers', null, 'Club courts', public.club_today() + 2, '10:00', '12:00', 2, 3, false, null, null)$$, pg_temp.opp('clinic')));
 select pg_temp.fails('a finished opportunity cannot be cancelled', format('select public.cancel_community_opportunity(%L)', pg_temp.opp('clinic')));
 select pg_temp.ok('the committee has a to-do to confirm who came', pg_temp.todos('22', 'community-opportunity-came:%') = 1, true);
+select pg_temp.ok('the committee''s tabs carry it too', jsonb_array_length(public.community_hours_home() -> 'opportunities' -> 'came') = 1, true);
 select pg_temp.ok('the list says three are waiting', (pg_temp.seen('clinic') ->> 'to_confirm')::int = 3, true);
 select pg_temp.ok('a coach has no such to-do', pg_temp.todos('11', 'community-opportunity-came:%') = 0, true);
 -- A committee member who is also Jordan's guardian.

@@ -11,7 +11,7 @@
 --   - a child who signs up holds no place until a verified parent says yes;
 --     a parent who signs the child up has said yes;
 --   - an opportunity run by someone outside the club takes under 18s only
---     while it names a club adult with a current Working With Children Check
+--     while it names a club adult (coach, manager, committee or admin) with a current check
 --     who will be there. The organiser gets nothing from the app.
 --
 -- Who reads what:
@@ -57,7 +57,7 @@ create table if not exists public.community_opportunities (
   created_by uuid references public.profiles (id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  check (ends_at > starts_at and ends_at <= starts_at + interval '7 days'),
+  check (ends_at > starts_at),
   check (not outside or length(btrim(coalesce(organiser, ''))) >= 2)
 );
 
@@ -116,6 +116,27 @@ grant all on public.community_opportunity_looks to service_role;
 -- Who may do what
 -- ---------------------------------------------------------------------------
 
+-- Who can be named as the club adult who will be there: an approved coach,
+-- manager, committee member or admin, 18 or over, not stood down, with a
+-- current Working With Children Check.
+create or replace function public.community_opportunity_adult_ok(p_profile_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.profiles p
+    where p.id = p_profile_id and p.status = 'approved' and p.stood_down_at is null
+      and (p.role in ('coach', 'manager', 'committee', 'admin')
+        or p.extra_roles && array['coach', 'manager', 'committee', 'admin']::public.app_role[])
+      and not public.community_hours_child(p.id)
+      and public.has_current_wwcc(p.id)
+  );
+$$;
+revoke execute on function public.community_opportunity_adult_ok(uuid) from public, anon, authenticated;
+
 -- Under 18s may come: the club runs it, or it names a club adult whose
 -- Working With Children Check is current.
 create or replace function public.community_opportunity_takes_minors(p_outside boolean, p_supervisor_id uuid)
@@ -125,7 +146,7 @@ stable
 security definer
 set search_path = ''
 as $$
-  select not p_outside or (p_supervisor_id is not null and public.has_current_wwcc(p_supervisor_id));
+  select not p_outside or (p_supervisor_id is not null and public.community_opportunity_adult_ok(p_supervisor_id));
 $$;
 revoke execute on function public.community_opportunity_takes_minors(boolean, uuid) from public, anon, authenticated;
 
@@ -143,7 +164,7 @@ as $$
     or exists (
       select 1 from public.community_opportunities o
       where o.id = p_opportunity_id and o.supervisor_id = auth.uid()
-        and public.has_current_wwcc(auth.uid())
+        and public.community_opportunity_adult_ok(auth.uid())
     )
   );
 $$;
@@ -186,6 +207,9 @@ as $$
         'place', o.place,
         'starts_at', o.starts_at,
         'ends_at', o.ends_at,
+        'day', (o.starts_at at time zone public.club_timezone())::date,
+        'start_time', to_char(o.starts_at at time zone public.club_timezone(), 'HH24:MI'),
+        'end_time', to_char(o.ends_at at time zone public.club_timezone(), 'HH24:MI'),
         'hours', o.hours,
         'places', o.places,
         'taken', public.community_opportunity_taken(o.id),
@@ -274,9 +298,7 @@ as $$
   select p.id, public.member_display_name(p.id)
   from public.profiles p
   where public.community_hours_on() and public.is_committee()
-    and p.status = 'approved'
-    and not public.community_hours_child(p.id)
-    and public.has_current_wwcc(p.id)
+    and public.community_opportunity_adult_ok(p.id)
   order by 2, 1;
 $$;
 revoke execute on function public.community_opportunity_adults() from public, anon;
@@ -311,8 +333,9 @@ create or replace function public.save_community_opportunity(
   p_title text,
   p_details text,
   p_place text,
-  p_starts_at timestamptz,
-  p_ends_at timestamptz,
+  p_day date,
+  p_start time,
+  p_end time,
   p_hours numeric,
   p_places integer,
   p_outside boolean,
@@ -327,10 +350,18 @@ as $$
 declare
   v_id uuid;
   v_old public.community_opportunities;
+  p_starts_at timestamptz;
+  p_ends_at timestamptz;
 begin
   if not (public.community_hours_on() and public.is_committee()) then
     raise exception 'Only the committee and admins post opportunities.';
   end if;
+  if p_day is null or p_start is null or p_end is null then
+    raise exception 'Pick the day and when it starts and finishes.';
+  end if;
+  -- The day and times are the club's own, wherever the phone is.
+  p_starts_at := (p_day + p_start) at time zone public.club_timezone();
+  p_ends_at := (p_day + p_end) at time zone public.club_timezone();
   if length(btrim(coalesce(p_title, ''))) not between 3 and 80 then
     raise exception 'Give it a name of 3 to 80 letters.';
   end if;
@@ -340,11 +371,8 @@ begin
   if length(coalesce(p_details, '')) > 1000 then
     raise exception 'Keep the details to 1,000 letters.';
   end if;
-  if p_starts_at is null or p_ends_at is null or p_ends_at <= p_starts_at then
-    raise exception 'It has to end after it starts.';
-  end if;
-  if p_ends_at > p_starts_at + interval '7 days' then
-    raise exception 'An opportunity can run for a week at most.';
+  if p_ends_at <= p_starts_at then
+    raise exception 'It has to finish after it starts.';
   end if;
   if p_starts_at <= now() then
     raise exception 'Pick a start that is still to come.';
@@ -358,12 +386,8 @@ begin
   if coalesce(p_outside, false) and length(btrim(coalesce(p_organiser, ''))) < 2 then
     raise exception 'Say who runs it.';
   end if;
-  if p_supervisor_id is not null and not exists (
-    select 1 from public.profiles p
-    where p.id = p_supervisor_id and p.status = 'approved'
-      and not public.community_hours_child(p.id) and public.has_current_wwcc(p.id)
-  ) then
-    raise exception 'The club adult who will be there needs a current Working With Children Check.';
+  if p_supervisor_id is not null and not public.community_opportunity_adult_ok(p_supervisor_id) then
+    raise exception 'The club adult who will be there has to be a coach, manager, committee member or admin with a current Working With Children Check.';
   end if;
 
   if p_id is null then
@@ -415,8 +439,8 @@ begin
   return p_id;
 end;
 $$;
-revoke execute on function public.save_community_opportunity(uuid, text, text, text, timestamptz, timestamptz, numeric, integer, boolean, text, uuid) from public, anon;
-grant execute on function public.save_community_opportunity(uuid, text, text, text, timestamptz, timestamptz, numeric, integer, boolean, text, uuid) to authenticated;
+revoke execute on function public.save_community_opportunity(uuid, text, text, text, date, time, time, numeric, integer, boolean, text, uuid) from public, anon;
+grant execute on function public.save_community_opportunity(uuid, text, text, text, date, time, time, numeric, integer, boolean, text, uuid) to authenticated;
 
 -- Cancel one that hasn't finished. Sign-ups are kept, and nobody gets hours.
 create or replace function public.cancel_community_opportunity(p_id uuid)
@@ -626,6 +650,85 @@ end;
 $$;
 revoke execute on function public.confirm_community_attendance(uuid, boolean) from public, anon;
 grant execute on function public.confirm_community_attendance(uuid, boolean) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- What the tabs need
+-- ---------------------------------------------------------------------------
+
+-- What waits for the signed-in member, for the app's to-do list: children's
+-- sign-ups to answer, finished opportunities to confirm, and how many
+-- opportunities are new since they last opened the list. member_todos below
+-- works out the same for push notifications.
+create or replace function public.community_opportunity_waiting()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select jsonb_build_object(
+    'asks', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'signup_id', s.id, 'opportunity_id', s.opportunity_id,
+        'full_name', public.member_display_name(s.profile_id)) order by s.created_at, s.id)
+      from public.community_opportunity_signups s
+      join public.community_opportunities o on o.id = s.opportunity_id
+      where s.status = 'awaiting_parent' and o.cancelled_at is null and o.starts_at > now()
+        and public.community_hours_parent_of(s.profile_id)
+    ), '[]'::jsonb),
+    'came', coalesce((
+      select jsonb_agg(o.id order by o.ends_at, o.id)
+      from public.community_opportunities o
+      where o.cancelled_at is null and o.ends_at <= now() and public.is_committee()
+        and exists (
+          select 1 from public.community_opportunity_signups s
+          where s.opportunity_id = o.id and s.status = 'confirmed' and s.attended is null
+            and public.can_decide_community_hours(s.profile_id, null)
+        )
+    ), '[]'::jsonb),
+    'new_count', n.new_count,
+    'newest_id', n.newest_id
+  )
+  from (
+    select count(*)::integer as new_count, (array_agg(o.id order by o.created_at desc, o.id))[1] as newest_id
+    from public.community_opportunities o
+    where o.cancelled_at is null and o.starts_at > now()
+      and o.created_by is distinct from auth.uid()
+      and o.created_at > coalesce(
+        (select l.looked_at from public.community_opportunity_looks l where l.profile_id = auth.uid()),
+        '-infinity'::timestamptz)
+      and exists (select 1 from public.profiles p where public.can_log_community_hours_for(p.id))
+  ) n;
+$$;
+revoke execute on function public.community_opportunity_waiting() from public, anon, authenticated;
+
+-- The tabs' summary gains "opportunities". The tracker's own summary keeps
+-- its body under a new name.
+do $$
+begin
+  if not exists (
+    select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and p.proname = 'community_hours_tracker_home'
+  ) then
+    alter function public.community_hours_home() rename to community_hours_tracker_home;
+  end if;
+end;
+$$;
+revoke execute on function public.community_hours_tracker_home() from public, anon, authenticated;
+
+create or replace function public.community_hours_home()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select case when h.home is null then null
+    else h.home || jsonb_build_object('opportunities', public.community_opportunity_waiting()) end
+  from (select public.community_hours_tracker_home() as home) h;
+$$;
+revoke execute on function public.community_hours_home() from public, anon;
+grant execute on function public.community_hours_home() to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- To-dos
