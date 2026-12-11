@@ -1151,7 +1151,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     title: 'The game day card',
     detail:
       'The countdown, Arrive by, where and what to wear, the coach’s line, then the score.',
-    length: '2 minutes',
+    length: '1½ minutes',
     audience: 'athletes',
     features: ['gameDayCard'],
   },
@@ -1169,7 +1169,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     title: 'Logging community hours',
     detail:
       'Where you stand against your target, logging hours, and fixing a log that’s sent back.',
-    length: '2 minutes',
+    length: '1½ minutes',
     audience: 'athletes',
     features: ['communityHours'],
   },
@@ -1187,7 +1187,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     title: 'Game day, for parents',
     detail:
       'The game day card you share with your child, before and after the game.',
-    length: '2 minutes',
+    length: '1½ minutes',
     audience: 'guardians',
     features: ['gameDayCard'],
   },
@@ -1196,7 +1196,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     title: 'Your child’s milestones',
     detail:
       'The Milestones question on your child’s consent screen, and who sees their milestones.',
-    length: '2 minutes',
+    length: '1½ minutes',
     audience: 'guardians',
     features: ['milestones'],
   },
@@ -1205,7 +1205,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     title: 'Your child’s tests',
     detail:
       'Your child’s goals and personal bests, set by their coaches and never ranked.',
-    length: '2 minutes',
+    length: '1 minute',
     audience: 'guardians',
     features: ['fitnessTests'],
   },
@@ -1214,7 +1214,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     title: 'Your child’s community hours',
     detail:
       'Logging hours for your child, and saying yes or no when they ask to sign up.',
-    length: '2 minutes',
+    length: '1½ minutes',
     audience: 'guardians',
     features: ['communityHours'],
   },
@@ -1241,7 +1241,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     title: 'Your athletes’ community hours',
     detail:
       'The totals you see for the athletes you coach.',
-    length: '2 minutes',
+    length: '1 minute',
     audience: 'coaches',
     features: ['communityHours'],
   },
@@ -1250,7 +1250,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     title: 'Game day: kit and the score',
     detail:
       'Setting what the team wears, and adding the score when PlayHQ has none.',
-    length: '2 minutes',
+    length: '1½ minutes',
     audience: 'managers',
     features: ['gameDayCard'],
   },
@@ -1259,7 +1259,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     title: 'Your athletes’ community hours',
     detail:
       'The totals you see for the athletes you manage.',
-    length: '2 minutes',
+    length: '1 minute',
     audience: 'managers',
     features: ['communityHours'],
   },
@@ -1268,7 +1268,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     title: 'Approving community hours',
     detail:
       'Approving logs, sending one back with a reason, and why your own aren’t in your list.',
-    length: '2 minutes',
+    length: '1½ minutes',
     audience: 'committee',
     features: ['communityHours'],
   },
@@ -1277,7 +1277,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     title: 'Posting community opportunities',
     detail:
       'Posting an opportunity, naming a club adult for under 18s, and confirming who came.',
-    length: '2 minutes',
+    length: '1½ minutes',
     audience: 'committee',
     features: ['communityHours'],
   },
@@ -1303,7 +1303,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     title: 'The club’s tests',
     detail:
       'Choosing the tests the club uses, switching one off, and adding the club’s own.',
-    length: '2 minutes',
+    length: '1½ minutes',
     audience: 'admins',
     features: ['fitnessTests'],
   },
@@ -1312,7 +1312,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     title: 'Community hours target and extra hours',
     detail:
       'The season’s target, the name for extra hours, and an athlete’s extra hours.',
-    length: '2 minutes',
+    length: '1½ minutes',
     audience: 'admins',
     features: ['communityHours'],
   },
