@@ -2684,7 +2684,13 @@ parts:
     - Nothing to like, share, comment on or reply to, no photos and no notifications.
     - A child's milestones stop showing if they lose their last verified parent or guardian.
     - Guests, temporary helpers and Studio on its own don't see the wall.
-    cards: []
+    cards:
+    - img: milestones-wall.png
+      title: The wall
+      text: Newest first, with the last 12 months on top.
+    - img: milestones-child.png
+      title: Under 18s
+      text: Only their own squads' and teams' newest five.
   - id: approving-milestones
     title: Approving milestones
     summary: Admins check what HQ suggests, approve it in their own words, add their own and take one down.
@@ -2698,7 +2704,13 @@ parts:
     points:
     - The to-do list says how many wait. Milestones send no notifications.
     - A child's milestone approved before a parent says yes waits and shows once they do.
-    cards: []
+    cards:
+    - img: milestones-approve.png
+      title: To approve
+      text: Each suggestion says how HQ counted it.
+    - img: milestones-details.png
+      title: What HQ counts from
+      text: The year they started and their games before HQ.
   - id: calendars-admin
     title: The club's calendars
     summary: Admins keep each calendar in Outlook or in the app, and choose who sees it.

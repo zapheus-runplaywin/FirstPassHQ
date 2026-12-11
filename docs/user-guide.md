@@ -1591,6 +1591,11 @@ shows until an admin approves it, and there's nothing to like, share or reply to
   even to you; turn it back on to return. It saves as you change it.
 - Guests, temporary helpers and someone whose only role is Studio don't see the wall.
 
+<img src="user-guide/milestones-card.png" width="210" alt="The Milestones card in the Team tab">
+<img src="user-guide/milestones-wall.png" width="210" alt="The milestones wall, last 12 months">
+<img src="user-guide/milestones-child.png" width="210" alt="A member under 18's own squads' and teams' milestones">
+<img src="user-guide/milestones-leave.png" width="210" alt="On the milestones wall, on Your details">
+
 ### Integrity training
 
 If the club has turned on integrity training, each season it lists the integrity training its members must complete, such as Sports
@@ -2430,6 +2435,7 @@ you're asked each time (see [Injury documents and photos](#injury-documents-and-
 <img src="user-guide/consent.png" width="210" alt="A parent giving consent for their child's check-ins and injuries">
 <img src="user-guide/consent-today.png" width="210" alt="Today with Give consent for each child under Needs you">
 <img src="user-guide/consent-feature-off.png" width="210" alt="Consent screen while the club has daily check-ins turned off, with the earlier consent kept">
+<img src="user-guide/consent-milestones.png" width="210" alt="The Milestones question on a child's consent screen">
 
 ### Your child's medical and emergency details
 
@@ -5253,6 +5259,11 @@ card opens **With the club since** (a year, or blank for not known) and **Games 
 before HQ**, from the club's own records. It also says if they left the wall. Nothing about
 milestones is in the AI connector.
 
+<img src="user-guide/milestones-approve.png" width="210" alt="Milestones to approve, each with how HQ counted it">
+<img src="user-guide/milestones-add.png" width="210" alt="Adding a milestone by hand">
+<img src="user-guide/milestones-on-wall.png" width="210" alt="What is on the wall, with Not showing and Take down">
+<img src="user-guide/milestones-details.png" width="210" alt="With the club since and games before HQ for a member">
+
 ### Fixtures
 
 **Fixtures** brings in match fixtures from PlayHQ:
@@ -5911,6 +5922,7 @@ the club refuses a change, the line says why and the switch goes back to how it 
 <img src="user-guide/club-settings-feature-off.png" width="210" alt="Club features: switching Injuries off, with the open injuries and clearances it will pause">
 <img src="user-guide/club-settings-registers.png" width="210" alt="Club features: the Policy and conflict registers switch">
 <img src="user-guide/club-settings-assessments.png" width="210" alt="Club features: the Selection assessments switch">
+<img src="user-guide/club-settings-milestones.png" width="210" alt="Club features: the Milestones switch">
 <img src="user-guide/club-settings-training-load.png" width="210" alt="Club features: training load flag choices">
 
 #### Club options

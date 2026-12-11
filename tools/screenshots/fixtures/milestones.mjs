@@ -40,7 +40,8 @@ const m = (id, member_name, kind, value, title, achieved_on, extra = {}) => ({
   id: uuid(id), member_name, is_child: false, is_me: false, kind, value, team_name: null, title, achieved_on, ...extra,
 });
 const wall = [
-  m(901, 'Mia', 'debut', null, '17 & Under Squad debut', '2026-12-06', { is_child: true, team_name: '17 & Under Squad' }),
+  // An adult and an admin see no child's milestone unless they share a squad or team with them.
+  m(910, 'Hannah Lee', 'debut', null, 'Open A debut', '2026-12-06', { team_name: 'Open A' }),
   m(902, 'Tayla Brooks', 'games', 100, '100 games for the club', '2026-11-29', { is_me: mode === 'athlete', team_name: 'Open A' }),
   m(903, 'Kim Walsh', 'years', 10, '10 years with the club', '2026-09-01'),
   m(904, 'Ava Thompson', 'custom', null, 'Named club captain for 2027', '2026-08-20'),
@@ -73,7 +74,7 @@ const suggestions = [
 ];
 const adminWall = [
   { ...wall[1], profile_id: uuid(31), showing: true, decided_by_name: 'Alex Admin' },
-  { ...wall[0], member_name: 'Mia Chen', profile_id: uuid(41), showing: true, decided_by_name: 'Alex Admin' },
+  { ...m(901, 'Mia Chen', 'debut', null, '17 & Under Squad debut', '2026-12-06', { is_child: true, team_name: '17 & Under Squad' }), profile_id: uuid(41), showing: true, decided_by_name: 'Alex Admin' },
   { ...m(909, 'Riley Young', 'custom', null, 'Selected in the state 17 & Under team', '2026-10-02', { is_child: true }), profile_id: uuid(62), showing: false, decided_by_name: 'Alex Admin' },
   { ...wall[2], profile_id: uuid(63), showing: true, decided_by_name: 'Alex Admin' },
 ];
@@ -125,7 +126,7 @@ export const shots = {
   ],
   admin: [
     { name: 'milestones-approve', path: '/milestones/approve', height: 1500, ...at },
-    { name: 'milestones-add', path: '/milestones/approve', height: 900, click: ['Add one'], fill: [['Name or email', 'av']], ...at },
+    { name: 'milestones-add', path: '/milestones/approve', height: 900, click: ['Add one'], then: { fill: [['Name or email', 'av']] }, ...at },
     { name: 'milestones-on-wall', path: '/milestones/approve', height: 1100, click: ['On the wall'], ...at },
     { name: 'milestones-details', path: `/milestones/details/${uuid(31)}`, height: 760, ...at },
     { name: 'milestones-admin-wall', path: '/milestones', height: 760, ...at },

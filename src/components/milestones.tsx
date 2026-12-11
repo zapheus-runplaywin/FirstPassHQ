@@ -82,7 +82,7 @@ export function MilestoneDetailsLink({ memberId }: { memberId: string }) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: Spacing.three, alignItems: 'flex-start' },
   badge: {
-    width: 52,
+    width: 64,
     minHeight: 52,
     borderRadius: 12,
     alignItems: 'center',
