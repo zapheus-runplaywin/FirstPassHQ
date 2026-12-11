@@ -1,6 +1,5 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { useFocusEffect } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { HoursLogs, HoursSummary } from '@/components/community-hours';

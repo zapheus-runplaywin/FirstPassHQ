@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -33,12 +33,11 @@ export default function CommunityHoursSettingsScreen() {
   const [error, setError] = useState<string | null>(null);
 
   // Start from what the club has saved, once.
-  useEffect(() => {
-    if (!home || loaded) return;
+  if (home && !loaded) {
+    setLoaded(true);
     setTarget(home.target_set ? formatHours(home.target_hours) : '');
     setLabel(home.extra_label);
-    setLoaded(true);
-  }, [home, loaded]);
+  }
 
   if (!home) return <Screen>{null}</Screen>;
 
