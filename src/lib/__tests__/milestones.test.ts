@@ -21,6 +21,10 @@ import {
   type MilestoneSuggestion,
 } from '@/lib/milestones';
 
+// The hooks in the module need the signed-in member and the club; these tests use only its rules.
+jest.mock('@/lib/auth', () => ({ useAuth: jest.fn() }));
+jest.mock('@/lib/club', () => ({ useFeature: jest.fn() }));
+
 function milestone(overrides: Partial<Milestone> = {}): Milestone {
   return {
     id: 'm1',
