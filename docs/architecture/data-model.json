@@ -246,6 +246,18 @@
       }
     },
     {
+      "key": "community-hours",
+      "title": "Community hours",
+      "group": "The athlete",
+      "spec": "community-hours.md",
+      "about": "Each athlete's community hours for the season: the club's target, extra hours for chosen athletes, and the hours they log for the committee to approve.",
+      "tables": {
+        "community_hour_seasons": "The club's target of community hours for a season, and what it calls extra hours.",
+        "community_hour_extras": "Extra hours an admin gives one athlete for one season.",
+        "community_hour_entries": "Hours an athlete did, waiting for the committee, approved, sent back or withdrawn."
+      }
+    },
+    {
       "key": "awards",
       "title": "Awards",
       "group": "The club",
