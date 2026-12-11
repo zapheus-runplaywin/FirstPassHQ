@@ -146,6 +146,12 @@ const FEATURE_ROUTES: FeatureCase[] = [
     ],
   },
   {
+    // The game day card's screen also needs Calendar, its own row above.
+    feature: 'gameDayCard',
+    offByDefault: true,
+    routes: ['game-day/[id]'],
+  },
+  {
     feature: 'selectionAssessments',
     offByDefault: true,
     routes: [

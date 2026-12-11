@@ -15,6 +15,7 @@ import {
   VerificationCode,
 } from '@/components/home/banners';
 import { HomeCardView } from '@/components/home/cards';
+import { GameDayCard, useGameDayCard } from '@/components/home/game-day-card';
 import { TabHeader } from '@/components/home/tab-header';
 import {
   CHECK_IN_SAVED_MS,
@@ -45,6 +46,8 @@ import { sessionActions } from '@/lib/session';
 import { useSessionBasics } from '@/lib/use-session-actions';
 import type { HomeCard } from '@/lib/home-layout';
 import { splitSafeguarding, upcoming } from '@/lib/today';
+import type { CalendarEvent } from '@/lib/calendar';
+import { arriveBy, gameDayOf } from '@/lib/game-day';
 
 /**
  * Today, the first tab: where the member needs to be next and what needs
@@ -102,9 +105,9 @@ function Today() {
   // The two things most people do about a session, one tap from Today. Its
   // plan and check-ins are on the session's own page.
   const { approved, isGuardian, ...basics } = useSessionBasics();
-  const nextActions =
-    next && approved
-      ? sessionActions(next, {
+  const shortcuts = (event: CalendarEvent | null) =>
+    event && approved
+      ? sessionActions(event, {
           ...basics,
           now,
           children: isGuardian ? home.children.map((c) => ({ id: c.id, name: c.name })) : [],
@@ -115,9 +118,36 @@ function Today() {
           .slice(0, NEXT_UP_ACTIONS)
       : [];
 
-  const nextUp = club.features.calendar && home.events !== null ? (
-    <NextUp event={next} alongside={alongside} now={now} actions={nextActions} />
-  ) : null;
+  // On the day of one of the member's games, the game day card leads Today
+  // (GAME-9); Next up stays under it only for something else coming first.
+  const game =
+    club.features.calendar && club.features.gameDayCard && home.events !== null
+      ? gameDayOf(home.events, now)
+      : null;
+  const gameDay = useGameDayCard(game?.fixtureId ?? null, game?.phase === 'over');
+  const gameCard =
+    game && gameDay.card ? (
+      <GameDayCard
+        game={game}
+        card={gameDay.card}
+        playhq={gameDay.playhq}
+        now={now}
+        arriveBy={arriveBy(game.event, home.events ?? [])}
+        actions={game.phase === 'over' ? [] : shortcuts(game.event)}
+      />
+    ) : null;
+
+  const nextUp =
+    club.features.calendar && home.events !== null ? (
+      gameCard && (!next || next.id === game?.event.id) ? (
+        gameCard
+      ) : (
+        <>
+          {gameCard}
+          <NextUp event={next} alongside={alongside} now={now} actions={shortcuts(next)} />
+        </>
+      )
+    ) : null;
   const laterEvents =
     club.features.calendar && home.events !== null && next ? (
       <LaterEvents

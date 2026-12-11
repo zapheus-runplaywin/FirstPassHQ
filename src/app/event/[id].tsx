@@ -14,8 +14,11 @@ import { Button, Card } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { CalendarEvent } from '@/lib/calendar';
+import { useFeature } from '@/lib/club';
 import { useEventTargets } from '@/lib/event-targets';
 import { formatDay, formatEventTime } from '@/lib/format';
+import { fixtureIdOf } from '@/lib/game-day';
+import { useRouteAccess } from '@/lib/route-access';
 import { useEvent, weeksWaiting } from '@/lib/use-events';
 import { useSessionActions } from '@/lib/use-session-actions';
 
@@ -164,6 +167,7 @@ export default function EventScreen() {
         </Card>
       ) : null}
 
+      <GameDayLink event={event} />
       <TeamEventManage event={event} />
       <CopyOrMove event={event} />
       {event.teamEvent?.createdByName ? (
@@ -173,6 +177,24 @@ export default function EventScreen() {
         </ThemedText>
       ) : null}
     </Screen>
+  );
+}
+
+/**
+ * A PlayHQ game's game day card, for its coaches and managers and for admins
+ * (GAME-10, GAME-11): the screen says what each may change.
+ */
+function GameDayLink({ event }: { event: CalendarEvent }) {
+  const on = useFeature('gameDayCard');
+  const can = useRouteAccess();
+  const fixtureId = fixtureIdOf(event);
+  if (!on || !can.gameDay || !fixtureId || event.title.endsWith(' · Bye')) return null;
+  return (
+    <Button
+      title="Game day card"
+      variant="secondary"
+      onPress={() => router.push({ pathname: '/game-day/[id]', params: { id: fixtureId } })}
+    />
   );
 }
 

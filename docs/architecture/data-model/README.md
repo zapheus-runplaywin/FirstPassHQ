@@ -2,7 +2,7 @@
 
 # The data model, by area
 
-Each club has its own database with the same 131 tables, so no table carries a club id. They are grouped here into 20 areas, one per specification in [docs/specs](../../specs/README.md). Start with the picture below, then open an area.
+Each club has its own database with the same 133 tables, so no table carries a club id. They are grouped here into 20 areas, one per specification in [docs/specs](../../specs/README.md). Start with the picture below, then open an area.
 
 ```mermaid
 flowchart TB
@@ -45,12 +45,12 @@ flowchart TB
   end
   subgraph g6["Game day"]
     direction TB
-    gameday["Game day<br/>5 tables"]
+    gameday["Game day<br/>7 tables"]
   end
   safeguarding -->|1| messages
 ```
 
-Two tables hold everything together, and their links are left out of the picture because they would bury it. `profiles` is the one row each person has: 165 links from 116 of the other 130 tables point at it. `teams` holds every squad and team: 25 links from 12 other areas point at it. The table below counts both for each area. An arrow in the picture is any other link from one area to another.
+Two tables hold everything together, and their links are left out of the picture because they would bury it. `profiles` is the one row each person has: 168 links from 118 of the other 132 tables point at it. `teams` holds every squad and team: 26 links from 12 other areas point at it. The table below counts both for each area. An arrow in the picture is any other link from one area to another.
 
 ## Areas
 
@@ -75,7 +75,7 @@ Two tables hold everything together, and their links are left out of the picture
 | The club | [Surveys](surveys.md) | 5 | 3 | 1 | A survey, who it went to and what they answered. Answers can be anonymous, so a response is not tied to its recipient row. | [surveys.md](../../specs/surveys.md) |
 | The club | [Integrity training and registers](registers.md) | 6 | 10 | 1 | Courses members must complete, the code of conduct, conflicts of interest and the club's policy register. | [integrity-and-registers.md](../../specs/integrity-and-registers.md) |
 | The club | [Club settings](club.md) | 1 | 1 | 0 | One row for the whole club. Because each club has its own database, no table carries a club id. | [club-settings.md](../../specs/club-settings.md) |
-| Game day | [Game day](gameday.md) | 5 | 4 | 1 | The one record of a game that Vantage writes and Vision, Studio and HQ read. Events are a numbered log; snapshots are worked-out stats at each break. | [game-day.md](../../specs/game-day.md) |
+| Game day | [Game day](gameday.md) | 7 | 7 | 2 | The one record of a game that Vantage writes and Vision, Studio and HQ read. Events are a numbered log; snapshots are worked-out stats at each break. | [game-day.md](../../specs/game-day.md) |
 
 ## Every table, A to Z
 
@@ -135,6 +135,7 @@ Two tables hold everything together, and their links are left out of the picture
 | `event_change_notices` | [Notifications](notifications.md) |
 | `fixtures` | [Squads, teams and seasons](teams.md) |
 | `former_partner_roles` | [Members, roles and joining](members.md) |
+| `game_day_cards` | [Game day](gameday.md) |
 | `game_events` | [Game day](gameday.md) |
 | `game_goal_comments` | [Goals, KPIs and game stats](goals.md) |
 | `game_goals` | [Goals, KPIs and game stats](goals.md) |
@@ -203,6 +204,7 @@ Two tables hold everything together, and their links are left out of the picture
 | `team_captains` | [Squads, teams and seasons](teams.md) |
 | `team_game_goal_comments` | [Goals, KPIs and game stats](goals.md) |
 | `team_game_goals` | [Goals, KPIs and game stats](goals.md) |
+| `team_kits` | [Game day](gameday.md) |
 | `team_members` | [Squads, teams and seasons](teams.md) |
 | `teams` | [Squads, teams and seasons](teams.md) |
 | `training_certificates` | [Integrity training and registers](registers.md) |

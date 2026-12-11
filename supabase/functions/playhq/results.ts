@@ -14,6 +14,7 @@
 // Like fixtures.ts, this file is free of Deno globals so Jest can test it.
 
 import { CORS, handlePlayhq, json, makeLog, query, type Fetch, type Logger } from './fixtures.ts';
+import { handleGameDayScore } from './game-day.ts';
 
 /** The most games read from PlayHQ for one request, and how many at once. */
 export const MAX_RESULTS = 40;
@@ -41,6 +42,17 @@ export const GAME_QUERY = `
       status { value }
       result { home { score ${STATS} } away { score ${STATS} } }
       statistics { home { ${LINEUP} ${STATS} } away { ${LINEUP} ${STATS} } }
+    }
+  }
+`;
+
+/** Only the two totals, for a game day card (game-day.ts): no players. */
+export const SCORE_QUERY = `
+  query discoverGame($gameID: ID!) {
+    discoverGame(gameID: $gameID) {
+      id
+      result { home { score ${STATS} } away { score ${STATS} } }
+      statistics { home { ${STATS} } away { ${STATS} } }
     }
   }
 `;
@@ -133,6 +145,13 @@ function score(game: RawGame, side: 'home' | 'away'): number | null {
   const ones = count(team, '1_POINT_SCORE');
   const twos = count(team, '2_POINT_SCORE');
   return ones === null && twos === null ? null : (ones ?? 0) + 2 * (twos ?? 0);
+}
+
+/** The score both ways, ours first, or null when PlayHQ has none yet. */
+export function readScore(isHome: boolean, game: RawGame): { us: number; them: number } | null {
+  const us = score(game, isHome ? 'home' : 'away');
+  const them = score(game, isHome ? 'away' : 'home');
+  return us === null || them === null ? null : { us, them };
 }
 
 /**
@@ -249,12 +268,14 @@ export async function handleResults(teamId: unknown, request: Request, deps: Res
 }
 
 /**
- * The whole function: a body with teamId asks for a team's unrecorded
- * results (above); anything else is the admins' competition lookup.
+ * The whole function: a body with gameDayFixtureId asks for one game's score
+ * for its game day card (game-day.ts); a body with teamId asks for a team's
+ * unrecorded results (above); anything else is the admins' competition lookup.
  */
 export async function handle(request: Request, deps: ResultsDeps): Promise<Response> {
   if (request.method === 'OPTIONS') return new Response('ok', { headers: CORS });
-  const body = ((await request.clone().json().catch(() => null)) ?? {}) as { teamId?: unknown };
+  const body = ((await request.clone().json().catch(() => null)) ?? {}) as { teamId?: unknown; gameDayFixtureId?: unknown };
+  if ('gameDayFixtureId' in body) return handleGameDayScore(body.gameDayFixtureId, request, deps);
   if ('teamId' in body) return handleResults(body.teamId, request, deps);
   return handlePlayhq(request, deps as Parameters<typeof handlePlayhq>[1]);
 }

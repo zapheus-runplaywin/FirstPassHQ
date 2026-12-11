@@ -102,6 +102,7 @@ function allFeatures(): Features {
     awards: true,
     liveStreams: true,
     goals: true,
+    gameDayCard: true,
     integrity: true,
     kpis: true,
     registers: true,
