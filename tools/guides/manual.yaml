@@ -2773,6 +2773,52 @@ parts:
     - img: milestones-details.png
       title: What HQ counts from
       text: The year they started and their games before HQ.
+  - id: fitness-tests
+    title: Tests and personal bests
+    summary: Each athlete's own test results, personal bests and the goals their coach sets, with nothing ranked.
+    who:
+    - Athletes
+    - Parents and guardians
+    - Coaches
+    - Admins
+    switch: Off by default. Admins can switch Tests and records on in Club features, for everyone or pilot teams.
+    body: |
+      The Tests card in the Team or Family tab opens an athlete's tests: the yo-yo, Bronco, 1 km and 2 km time trials, lifts and any test the club adds. Goals shows each goal their coach set this season, with their best since it was set and a tick once it is reached. Personal bests shows the best in each test, and All results every result with who recorded it.
+
+      Only the athlete, their coaches, admins and, for an athlete under 18, their verified parents and guardians see them. There are no leaderboards or places. An athlete can add their own 1 km or 2 km time, which waits for a coach to confirm it before it counts.
+    points:
+    - Under 18s have no body weight recorded and lift for 3 or more reps, never a one-rep max.
+    - An adult's lifts show about how much they could lift once and, if a coach recorded it, their lift for body weight, seen only by them and their coaches.
+    - Results and goals are kept like game goals under Record keeping.
+    cards:
+    - img: tests-goals.png
+      title: Goals
+      text: Set with their coach, each ticked once reached.
+    - img: tests-bests.png
+      title: Personal bests
+      text: Their own best in each test, and nobody else's.
+  - id: recording-tests
+    title: Recording tests and setting goals
+    summary: Coaches and admins record a test for a whole squad or team, and set each athlete's goals.
+    who:
+    - Coaches
+    - Admins
+    switch: Part of Tests and records. Off by default. Admins can switch it on in Club features.
+    body: |
+      Under Record a test, open a squad or team, choose the test and the day, and enter what you saw for each athlete, leaving out anyone who didn't do it. Each athlete shows their last result and goal, and an athlete with an open injury is shown as Injured, left out. Tap an athlete to set their goal for each test this season, confirm their own time trial times, or remove a result.
+
+      Admins choose the club's tests from the set list, switch off those the club doesn't use and add timed, distance or reps tests of the club's own.
+    points:
+    - Nobody records their own results or sets their own goals.
+    - Managers, physios and the committee don't see athletes' results.
+    - A coach's look at an under 18's tests shows in the child's record views.
+    cards:
+    - img: tests-record.png
+      title: Record a test
+      text: The whole team at once, injured athletes left out.
+    - img: tests-setup.png
+      title: The club's tests
+      text: The set list, and the club's own.
   - id: calendars-admin
     title: The club's calendars
     summary: Admins keep each calendar in Outlook or in the app, and choose who sees it.

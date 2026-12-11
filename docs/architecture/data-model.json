@@ -282,6 +282,18 @@
       }
     },
     {
+      "key": "fitness",
+      "title": "Tests and personal bests",
+      "group": "The club",
+      "spec": "fitness-tests.md",
+      "about": "The club's fitness and strength tests, each athlete's results and the goals their coaches set. Reached only through functions; nothing ranks athletes.",
+      "tables": {
+        "fitness_tests": "A test the club can use: the set list (with a key) or the club's own, its kind and whether it is in use.",
+        "fitness_results": "One athlete's result in one test: the day, the value (and reps for a lift), an adult's body weight, who recorded it and whether a coach has checked an athlete's own time.",
+        "fitness_goals": "A coach-set goal for one athlete, test and season."
+      }
+    },
+    {
       "key": "surveys",
       "title": "Surveys",
       "group": "The club",

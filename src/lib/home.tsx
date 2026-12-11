@@ -381,6 +381,10 @@ function useHomeData() {
       approved &&
       !!profile &&
       rolesOf(profile).some((r) => r !== 'guest' && r !== 'volunteer' && r !== 'studio'),
+    // Athletes, parents, coaches and admins (the same as the route guard).
+    tests:
+      features.fitnessTests &&
+      (isAthlete || isGuardian || isAdmin || memberships.some((m) => m.team_role === 'coach')),
     guardianOf: isGuardian,
     children: isGuardian && children.length > 0,
     groups: showGroups,

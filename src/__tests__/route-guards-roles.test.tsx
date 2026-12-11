@@ -53,7 +53,7 @@ afterEach(() => {
   jest.clearAllMocks();
 });
 
-// Every feature on, Season KPIs, the registers, milestones and training load flags included, so only
+// Every feature on, Season KPIs, the registers, milestones, tests and training load flags included, so only
 // the role guards decide.
 beforeEach(() => {
   resetClub();
@@ -66,6 +66,7 @@ beforeEach(() => {
     chatGroups: true,
     teamEvents: true,
     milestones: true,
+    fitnessTests: true,
     gameDayCard: true,
   });
 });
@@ -212,6 +213,8 @@ const CONFLICT_DECLARERS = union(COMMITTEE, COACHES);
  * doesn't hold; the database decides who is on which panel.
  */
 const SELECTORS = union(COACHES, ADMINS);
+/** Tests and records: athletes, parents and guardians, coaches and admins. */
+const FITNESS_READERS = union(ATHLETES, GUARDIANS, COACHES, ADMINS);
 /** Who could audit a selection round: committee members (an admin on the committee too). */
 const AUDITORS = COMMITTEE;
 
@@ -325,6 +328,14 @@ const WHO_OPENS: Record<string, PersonaName[]> = {
   'milestones/index': CLUB_MEMBERS,
   'milestones/approve': ADMINS,
   'milestones/details/[id]': ADMINS,
+
+  // Tests: athletes their own, parents their child's, coaches and admins
+  // record results and set goals (the database decides whose); admins choose
+  // the club's tests.
+  'tests/index': FITNESS_READERS,
+  'tests/athlete/[id]': FITNESS_READERS,
+  'tests/team/[id]': union(COACHES, ADMINS),
+  'tests/setup': ADMINS,
 
   'registers/index': REGISTER_READERS,
   'registers/conflicts': REGISTER_READERS,

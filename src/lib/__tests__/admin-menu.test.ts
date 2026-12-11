@@ -23,6 +23,7 @@ const KEYS = Object.keys({
   captainPolls: true,
   awards: true,
   milestones: true,
+  fitnessTests: true,
   liveStreams: true,
   goals: true,
   gameDayCard: true,

@@ -42,9 +42,9 @@ each of their roles can.
 
 | Role          | Who it's for                                                                                         |
 | ------------- | ---------------------------------------------------------------------------------------------------- |
-| **Athlete**   | Registered players aged 13 and over (nobody under 13 signs in to the app this year). Some are club captains, or captains or vice captains of a team. They see their own attendance and can report an absence. An athlete under 18 can't use the app until a verified parent or guardian is linked to them: until then they see only a link code to share with one (see [Ask to join the club](#ask-to-join-the-club)). A child with no phone, or who won't use the app, can be added by an admin with no sign-in of their own, at any age under 18, and their parent or guardian does everything for them (see [A child who won't use the app](#a-child-who-wont-use-the-app)). |
-| **Guardian**  | Parents and guardians of athletes under 18. They ask to be linked to their child by entering the link code from their child's app, or ask the club to add a child who won't use the app (later children from **Add another child** in the Family tab), and follow their children into and out of their squads and teams. They see their child's attendance and can report an absence for them, and see what has changed around their child. If the club asks, they accept the club's code of conduct for their child each season. |
-| **Coach**     | Head coaches and assistant coaches. Both have the same permissions, except that a head coach sets Season KPIs for the group's assistant coaches; otherwise the title only shows who is who. The app gives each coach a title from their team, or their squad until they're in a team, such as "Head Coach, Open A". Need a current Working With Children Check; the role pauses while it's missing or expired, and they add the card from Today for an admin to check (see [Sending in your own check](#sending-in-your-own-check)). An admin can approve them before a card is recorded, with the role paused until it is. Someone who has applied for one, new or a renewal, can work while it's assessed (see [Checks applied for](#checks-applied-for)). A parent volunteering at their child's club, a volunteer under 18, or a short-term visitor or national event helper from outside WA has an exemption instead (see [Volunteer exemptions](#volunteer-exemptions)). |
+| **Athlete**   | Registered players aged 13 and over (nobody under 13 signs in to the app this year). Some are club captains, or captains or vice captains of a team. They see their own attendance and can report an absence, and, if the club uses tests, their own test goals and personal bests. An athlete under 18 can't use the app until a verified parent or guardian is linked to them: until then they see only a link code to share with one (see [Ask to join the club](#ask-to-join-the-club)). A child with no phone, or who won't use the app, can be added by an admin with no sign-in of their own, at any age under 18, and their parent or guardian does everything for them (see [A child who won't use the app](#a-child-who-wont-use-the-app)). |
+| **Guardian**  | Parents and guardians of athletes under 18. They ask to be linked to their child by entering the link code from their child's app, or ask the club to add a child who won't use the app (later children from **Add another child** in the Family tab), and follow their children into and out of their squads and teams. They see their child's attendance and can report an absence for them, their child's test goals and personal bests if the club uses tests, and see what has changed around their child. If the club asks, they accept the club's code of conduct for their child each season. |
+| **Coach**     | Head coaches and assistant coaches. Both have the same permissions, except that a head coach sets Season KPIs for the group's assistant coaches; otherwise the title only shows who is who. If the club uses tests, coaches record their athletes' results and set their goals. The app gives each coach a title from their team, or their squad until they're in a team, such as "Head Coach, Open A". Need a current Working With Children Check; the role pauses while it's missing or expired, and they add the card from Today for an admin to check (see [Sending in your own check](#sending-in-your-own-check)). An admin can approve them before a card is recorded, with the role paused until it is. Someone who has applied for one, new or a renewal, can work while it's assessed (see [Checks applied for](#checks-applied-for)). A parent volunteering at their child's club, a volunteer under 18, or a short-term visitor or national event helper from outside WA has an exemption instead (see [Volunteer exemptions](#volunteer-exemptions)). |
 | **Manager**   | Squad and team managers. The app gives each manager a title from their team, or their squad until they're in a team, such as "Manager, 17 & Under". Need a current Working With Children Check; the role pauses while it's missing or expired, and they add the card from Today for an admin to check (see [Sending in your own check](#sending-in-your-own-check)). An admin can approve them before a card is recorded, with the role paused until it is. Someone who has applied for one, new or a renewal, can work while it's assessed (see [Checks applied for](#checks-applied-for)). A parent volunteering at their child's club, a volunteer under 18, or a short-term visitor or national event helper from outside WA has an exemption instead (see [Volunteer exemptions](#volunteer-exemptions)). |
 | **Committee** | Club committee members. Each can add a title, such as President or Secretary, shown with their role. Only committee members and admins can add their own title. Need a current Working With Children Check, or an application being assessed, unless an admin exempts them with a reason (not if they also coach, manage or physio); the role pauses if a recorded check expires or was recorded without an expiry date, and they add the renewed card from Today for an admin to check. Committee members approved without a check keep the role without one only until the club's **committee checks date**, and are asked for their card. Those with a current check, an application in force or a volunteer exemption also read most of the club's governance reports, and can ask their own AI assistant for four of them once an admin turns on the [AI connector](#ai-connector). |
 | **Physio**    | The club's physiotherapists. A physio can be placed in squads or teams to look after their athletes, and one can be the **Head Physio**, who looks after every athlete. They confirm new injuries for those athletes from their own assessment, with a prognosis, and add their own updates. Need a current Working With Children Check; the role pauses while it's expired, and they add the renewed card from Today for an admin to check (see [Sending in your own check](#sending-in-your-own-check)). Someone who has applied for one, new or a renewal, can work while it's assessed (see [Checks applied for](#checks-applied-for)). A parent volunteering at their child's club, a volunteer under 18, or a short-term visitor or national event helper from outside WA has an exemption instead (see [Volunteer exemptions](#volunteer-exemptions)). |
@@ -2009,6 +2009,31 @@ and add **Your own view** if you want to. Your coaches record the result at the 
 Your coaches and the club's admins see your KPIs and, if you're under 18, so do your parents or
 guardians. Your teammates can't.
 
+### Tests and personal bests
+
+If the club has turned on **Tests and records**, the **Tests** card in the **Team** tab opens your
+tests: the yo-yo, Bronco, time trials, lifts and any test the club adds. Your coaches record what
+they saw at a session, and set you a goal for each test this season.
+
+- **Goals** shows each goal with your best since it was set, a tick when you've reached it, and
+  how many you've reached.
+- **Personal bests** shows your best in each test and when you did it. If you're 18 or over and
+  your coach recorded your body weight with a lift, it also shows about how much you could lift
+  once and your lift for body weight. Nobody but you and your coaches sees your body weight.
+- **All results** lists every result, newest first, with who recorded it.
+- **Your own 1 km or 2 km time.** Under **Personal bests**, **Add your own 1 km or 2 km time**
+  adds a time trial you ran on your own. It shows as **Waiting for a coach** and counts for no goal or personal best
+  until one of your coaches confirms it. **Take it back** removes it until then.
+
+Nothing is ranked: there are no leaderboards or places, and you never see anyone else's results.
+Only you, your coaches and the club's admins see yours, and if you're under 18, your parents or
+guardians too, from **Tests** in their **Family** tab. Athletes under 18 have no body weight
+recorded and lift for 3 or more reps, never a one-rep max.
+
+<img src="user-guide/tests-goals.png" width="210" alt="Tests: goals this season, with the ones reached ticked">
+<img src="user-guide/tests-bests.png" width="210" alt="Personal bests, with an adult's lift for one and for body weight">
+<img src="user-guide/tests-own-time.png" width="210" alt="Adding your own 2 km time, waiting for a coach">
+
 ### Reporting an injury
 
 1. Tap **Injuries**, then **Report an injury**.
@@ -2413,7 +2438,7 @@ As a guardian you:
 - **See what's changed around your athlete**: new adults in their groups, guardians, consents and
   shared documents (see [What's changed for your child](#whats-changed-for-your-child)).
 - **See who has viewed your athlete's records**: everyone who opened their injuries, check-ins,
-  game goals, season KPIs, named survey answers, medical and emergency details or member record (see [Who has viewed your child's records](#who-has-viewed-your-childs-records)).
+  game goals, season KPIs, test results, named survey answers, medical and emergency details or member record (see [Who has viewed your child's records](#who-has-viewed-your-childs-records)).
 - **Complete integrity training** for your athlete, and for yourself if the club sets a course
   for parents and guardians: their training shows in your to-do list and on the **Integrity
   training** screen under their name, and you upload their certificates exactly as they would (see
@@ -2568,7 +2593,7 @@ for yourself as well.
 
 Once you're verified, each child under 18 has **Who has viewed their records** at the end of
 their page (tap their card in the **Family** tab). Open it to see everyone at the club who opened your child's injuries, injury documents,
-check-ins, game goals, season KPIs, named survey answers, medical and emergency details, selection assessment or member record in the app: their name, their role (coach, manager, physio, admin,
+check-ins, game goals, season KPIs, test results, named survey answers, medical and emergency details, selection assessment or member record in the app: their name, their role (coach, manager, physio, admin,
 committee or safeguarding contact, or member for anyone else, such as a manager reading named
 survey answers), what they opened and when, newest first. Sharing an injury
 document is listed too, and so is an admin building a selection audit report that counts the
@@ -3312,6 +3337,35 @@ them. The committee and admins see these plans too.
 Your own KPIs, set by the committee or your head coach, are under **Yours**.
 
 <img src="user-guide/kpis-add.png" width="210" alt="Adding an OKR with two key results">
+
+### Recording tests and setting goals
+
+If the club has turned on **Tests and records**, the **Tests** card in the **Team** tab lists the
+squads and teams you coach under **Record a test**. Open one, choose the test and the day, and enter
+what you saw for each athlete; leave anyone who didn't do it blank and tap **Save results**. Each
+athlete shows their last result and this season's goal. An athlete with an open injury shows
+**Injured, left out**, with nothing to enter (for an athlete under 18, once a parent has given
+consent for injuries). Times are minutes and seconds, such as 4:58, and a yo-yo result is the level
+and shuttle, such as 19.2.
+
+- **Lifts** take a weight and reps. For an athlete 18 or over you can add their body weight, which
+  only they and their coaches see. For an athlete under 18 there is no body weight, and a lift is
+  3 or more reps, never a one-rep max.
+- **Goals.** Tap an athlete's name to open their tests, and on **Goals** choose a test under **Set
+  a goal** and enter it. A lift's goal is a weight for a number of reps. Change or remove a goal the
+  same way. A goal counts as reached only from results you or another coach recorded after it was
+  set.
+- **Their own times.** An athlete's own 1 km or 2 km time waits under **Personal bests** with
+  **Confirm** until you check it. **All results** has **Remove** on each result.
+
+Nobody sees an athlete's results but the athlete, their coaches, admins and, for an athlete under
+18, their parents and guardians; the club's managers, physios and committee don't. Nothing ranks
+athletes against each other. You never record or set goals for yourself. Each time you open the
+tests of an athlete under 18 it is shown in their parents' **Who has viewed your child's records**.
+
+<img src="user-guide/tests-record.png" width="210" alt="Recording a Bronco for a team, with an injured athlete left out">
+<img src="user-guide/tests-record-lift.png" width="210" alt="Recording a squat: body weight for adults only, 3 or more reps for under 18s">
+<img src="user-guide/tests-set-goal.png" width="210" alt="Setting an athlete's goal for this season">
 
 ### Match awards
 
@@ -4965,7 +5019,7 @@ and the child shows under **Needs checking** until another verified parent or gu
 
 **Who has viewed their records.** An approved athlete under 18's page has **Who has viewed their
 records** on its **History** tab: everyone other than the athlete and their guardians who opened their injuries, injury
-documents, check-ins, game goals, season KPIs, named survey answers or member record, with their role and when, newest first. Opening
+documents, check-ins, game goals, season KPIs, test results, named survey answers or member record, with their role and when, newest first. Opening
 a child's member page is itself recorded, so your own views are listed too. The child's verified
 parents and guardians see the same list from their **Family** tab.
 
@@ -5385,6 +5439,21 @@ milestones is in the AI connector.
 <img src="user-guide/milestones-add.png" width="210" alt="Adding a milestone by hand">
 <img src="user-guide/milestones-on-wall.png" width="210" alt="What is on the wall, with Not showing and Take down">
 <img src="user-guide/milestones-details.png" width="210" alt="With the club since and games before HQ for a member">
+
+### The club's tests
+
+When the club turns on **Tests and records** in [Club features](#club-features), the **Tests** card
+in the **Club** tab (or the **Team** tab if you coach) opens **The club's tests**. The set list is
+in use to start: Yo-yo IR1, Bronco, 1 km and 2 km time trials, back squat, bench press, trap bar
+deadlift and chin-ups. Switch off any the club doesn't use; their results and goals are kept. **Add
+the club's own test** adds a timed, distance or reps test. Athletes can add their own time only in
+the 1 km and 2 km time trials.
+
+Admins can record any squad's or team's tests and set any athlete's goals, the same way coaches do
+(see [Recording tests and setting goals](#recording-tests-and-setting-goals)), but never their own.
+You see athletes' results, but not their body weight. Tests send no notifications.
+
+<img src="user-guide/tests-setup.png" width="210" alt="The club's tests: the set list, switched on and off, and adding the club's own">
 
 ### Fixtures
 
@@ -5987,7 +6056,7 @@ change it, one after another, and the line at the top of the page says **Savingâ
 the club refuses a change, the line says why and the switch goes back to how it was saved.
 
 - **Features**: switch off any of Messages, Calendar, Daily check-ins, Injuries, Attendance,
-  Session plans, Surveys, Captains' polls, Awards, Milestones, Live streams, Game goals, Integrity
+  Session plans, Surveys, Captains' polls, Awards, Milestones, Tests and records, Live streams, Game goals, Integrity
   training, Season KPIs, Community hours and the policy and conflict registers (see below). Video tutorials have no switch:
   a video about a feature shows only while that feature is on (see [Video
   tutorials](#video-tutorials)). **Chat groups**, and their
@@ -6061,6 +6130,10 @@ the club refuses a change, the line says why and the switch goes back to how it 
   Club tabs, **Milestones** on parents' consent screen, **On the milestones wall** on adults' own
   details, and suggestions for you to approve (see [Milestones](#milestones)). Switching it off
   hides the wall and keeps everything approved, every choice and every parent's answer.
+- **Tests and records**: off unless you turn it on. It adds **Tests** to the Team, Family and Club
+  tabs: athletes' and children's goals and personal bests, coaches recording tests and setting
+  goals, and the club's test list for admins (see [The club's tests](#the-clubs-tests)). Switching
+  it off hides them and keeps every result and goal.
 - **Selection assessments**: off unless you turn it on. It adds **Selection rounds and criteria** to
   the admin's Season area, and **Selection assessments** to **Today** for anyone you put on a selection round's panel (see
   [Selection assessments](#selection-assessments-for-admins)). Like other features it can be on
@@ -7093,10 +7166,11 @@ Pull down to read the club again after doing a step.
 **Injured** or **Cleared** beside a name. A coach, manager or physio who logs an injury sees it only as their role already allows. Whoever takes attendance (coaches, managers, the committee and admins) sees only that an athlete is **Injured** and their expected return date, whatever the consent. In the **Team** tab, a squad or team's coaches and physios see **Injured** or a clearance status beside the names of athletes whose injuries they can already see, and its managers only **Injured** or **Cleared** (for 14 days after clearing); the same marker shows to whoever chooses who is in a team. For an under 18 it waits for a parent's consent for injuries, except for admins. Athletes and parents never see a status beside a name. While a clearance waits for the committee, any committee member or admin who could accept it can share its documents, as can those who can look over HQ's automatic acceptance of it until one has; everyone else views them in the app. HQ's governance checks on a physio's clearance are seen only by the committee members and admins who see that athlete's injuries; everyone else sees only that it was accepted automatically. |
 | Medical and emergency details | The athlete; an under 18's verified parents and guardians, who keep them (an athlete 18 or over keeps their own); and the coaches, managers and physios of the athlete's current squads and teams (the Head Physio for every athlete), for an under 18 only once a parent or guardian has given consent for injuries and health information. Not admins or the committee. Each view by a coach, manager or physio is recorded, and the athlete 18 or over, or an under 18's parents and guardians, see who and when. Checked once a year by whoever keeps them; admins see who has checked and when, but not the details. Removed when nobody has checked them for the club's chosen time (Record keeping), and deleted with the athlete's account. |
 | Who opened injury documents | The athlete, their guardians and admins: every view and share, by whom, their role and when, and each photo consent. |
-| Who has viewed a child's records | For an athlete under 18: their verified parents or guardians (until the athlete turns 18) and admins. Lists every time someone other than the athlete or their guardians opened the athlete's injuries, injury documents, check-ins, game goals, season KPIs, named survey answers, selection assessment (and a selector's summary of them) or member record, and every time an admin built a selection audit report, or opened the list of signed summaries, for a round they are in. Opening a child's records is recorded whoever you are; nobody can switch it off or delete entries by hand, and old entries are removed only under the club's Record keeping settings. |
+| Who has viewed a child's records | For an athlete under 18: their verified parents or guardians (until the athlete turns 18) and admins. Lists every time someone other than the athlete or their guardians opened the athlete's injuries, injury documents, check-ins, game goals, season KPIs, test results, named survey answers, selection assessment (and a selector's summary of them) or member record, and every time an admin built a selection audit report, or opened the list of signed summaries, for a round they are in. Opening a child's records is recorded whoever you are; nobody can switch it off or delete entries by hand, and old entries are removed only under the club's Record keeping settings. |
 | Selection assessments | Only the panel of the athlete's selection round, while each is approved, not stood down and holds a current check: every observation, its ratings and evidence. Each selector's summary of an athlete is theirs alone until they sign it; a selector sees the other selectors' signed summaries of that athlete only once their own is signed, and can then save the completed sheet as a PDF. The head coach of the squad or team, or an admin, can reopen a signed summary, and every reopening is kept. A panel member never sees or writes the assessment or summary of an athlete they are a parent or guardian of, or their own. Admins see the criteria sets and each set's history, the rounds, the panels and counts, and see who has signed which summaries and when, and build the Selection audit report (counts and dates, never a rating, evidence, recommendation or criterion) and the season's Selection register (counts, dates and the names of selectors and auditors; no athlete named); an admin reads an assessment or a summary only if they're on that panel. A round's auditors (committee members with a current check, chosen for that round by an admin and never on its panel) read everything in it, read only, never their own child's, and each opening of an under 18's is in their record views; admins still read no assessment unless they are on the panel. Other committee members, managers, physios and other coaches see nothing of them. An athlete in an open round, and the verified parents of one under 18, see the round's phase and round number, its criteria, the name of the criteria set it uses and the dates the club chooses to share, never an observation, a count or who is on the panel. Feedback is written by the head coach of the round's squad or team only (never for their own child) and is theirs alone while a draft; once shared it is read by the athlete, the verified parents and guardians of an athlete under 18, and the round's panel, in open and closed rounds, until the head coach takes it back. Nobody can reply to it. Admins see who was given feedback, when, by whom and whether it was read, never what it says. The head coach (never for their own child) can release chosen parts of their own signed summary of an athlete: the steps for the criteria groups they pick, strengths, development priorities, and, only if ticked, comments and recommendation; never an observation, evidence or another selector's summary. It is read by the athlete and the verified parents and guardians of one under 18, at the same moment, in open and closed rounds, until the head coach takes it back or reopens the summary. Nobody can reply to it. The panel and the round's auditors see what was released; admins see whose was released, when, which parts and whether it was read, never what it says. Each selector can keep internal notes beside the criteria in their summary: read by the selector, by the other selectors once they have signed their own, and by the round's auditors; never by admins (who see one count per round), the athlete or parents, never released and never in the PDF. The panel also sees the round's description, if an admin wrote one; athletes and parents don't. The panel also sees two attendance counts for each athlete (sessions held in the round and sessions marked at), never an absence or its reason, and each selector who can assess an athlete sees that athlete's own stats from recorded games played between the round's first and last day. |
 | Consents for a child    | The athlete, their parents or guardians and admins, with every consent given and withdrawn. Only a verified parent or guardian can give or withdraw one. FirstPass Studio sees only whether an athlete of a streamed game may be named with their own stats. |
 | Club milestones | Only once an admin approves each one, while the club has Milestones on. An adult's: every approved member with a role (not guests, temporary helpers or Studio on its own), unless they left the wall. A child's (under 18): only with a verified parent's yes, by first name only, and only to the child, their verified parents and guardians and the people in their current squads and teams. A member under 18 sees only their own squads' and teams' newest five. What HQ counted, the year a member started and their games before HQ: admins only. Nobody can like, share or reply. |
+| Tests and personal bests | While the club has Tests and records on: the athlete, their current coaches (with a current check, not stood down) and admins; for an athlete under 18, their verified parents and guardians too. Never teammates, other athletes, managers, physios or the committee, and nothing is ranked. A body weight (adults only): the athlete and their coaches. A coach's or admin's opening of an under 18's tests is in their record views. Kept like game goals under Record keeping. |
 | Club policies           | Everyone signed in, including people asking to join.                                                                        |
 | App version and build   | Everyone, signed in or not: it's the app's own version, not anything about you or the club. |
 | Code of conduct acceptances | The member, their parents or guardians and admins: each season's acceptance, who accepted it, when, the words and the policy version. Kept under the member's name if they delete their account. |
@@ -7528,6 +7602,11 @@ to-do list, only on the other admins'.
   say yes on their consent screen, by first name only, to your child, you and their own current
   squads and teams, and only while a verified parent or guardian is linked. Nothing to like, share
   or reply to, no photos and no notifications (see [Club milestones](#club-milestones)).
+- **Tests are your child's own.** If the club uses tests, you see your child's goals, personal
+  bests and results, which their coaches record. Nobody else sees them but their coaches and
+  admins, nothing is ranked or compared with teammates, no body weight is recorded for a child, and
+  a child's lifts are 3 or more reps, never a one-rep max (see [Tests and personal
+  bests](#tests-and-personal-bests)).
 
 ### For children and young people
 
@@ -7542,6 +7621,8 @@ to-do list, only on the other admins'.
 - **Milestones stay in your own teams.** If the club celebrates milestones, yours show only with a
   parent's yes, with your first name, to your own squads and teams and your family. You see only
   your own squads' and teams' newest five, never the whole club's, and nobody can like or reply.
+- **Your tests are just yours.** If the club uses tests, only you, your parents, your coaches and
+  admins see your results. Nothing is ranked and you never see anyone else's.
 - **Session plans are read only.** Plans your coaches share can't be replied to, liked or passed
   on, and your parents or guardians can read them too.
 - **The game day card is one way.** On game day the coaches' line to the team can't be replied
@@ -7875,7 +7956,7 @@ to-do list, only on the other admins'.
   stood down is taken back to Today, or to the one screen they have. What each screen shows is still decided by the
   club's database.
 - **Record views are logged.** Every time someone other than a child or their guardians opens an
-  under 18's injuries, injury documents, check-ins, game goals, season KPIs, named survey answers or member record, it's recorded.
+  under 18's injuries, injury documents, check-ins, game goals, season KPIs, test results, named survey answers or member record, it's recorded.
   Admins see the list on the child's member page, and parents and guardians on their child's page in the Family tab.
 - **Medical details are checked every year.** Each athlete 18 or over, and a verified parent or
   guardian for each under 18, is reminded to check their medical and emergency details once a year.
@@ -7953,6 +8034,10 @@ to-do list, only on the other admins'.
   current squads and teams and family; members under 18 never see the club's whole wall, and
   nobody can like, share, comment or add photos. Adults can leave the wall (see
   [Milestones](#milestones)).
+- **Tests rank nobody.** Test results are seen only by the athlete, their coaches, admins and a
+  child's parents; there are no leaderboards. No body weight is recorded for under 18s, their lifts
+  are 3 or more reps, and a coach's look at a child's tests is in the child's record views (see
+  [The club's tests](#the-clubs-tests)).
 
 ### For the governing body and auditors
 
@@ -8008,7 +8093,7 @@ to-do list, only on the other admins'.
   they're still being assessed, temporary helpers' tasks, dates and acceptance of the club's policies,
   stand-downs, every concern with each referral, note and status, every view and share of an
   injury document, every time someone other than a child or their guardians opened an under 18's
-  injuries, check-ins, game goals, season KPIs, named survey answers or member record, every parent's consent with the policy version they agreed to, and each season's code of conduct
+  injuries, check-ins, game goals, season KPIs, test results, named survey answers or member record, every parent's consent with the policy version they agreed to, and each season's code of conduct
   acceptance with who accepted it, the words and the policy version. A document can't be opened without the view being recorded first.
 - **Records are kept as long as they're needed, then removed.** Each club sets its keep periods
   and the app removes older records each night once the club switches it on. Each run is
@@ -8386,9 +8471,9 @@ decided on its own; until then the club keeps doing it the way it does now.
 - **Risk and incident registers, and the AGM pack**: the club's risk register, a register of
   incidents that aren't injuries or concerns, and an annual general meeting pack. The [policy and
   conflict registers](#policy-and-conflict-registers) are in the app; these stay with the club.
-- **Strava and testing results**: linking Strava or a watch, and fitness testing results. Athletes
-  log their sessions' minutes and effort by hand under the check-in (see [Training
-  sessions](#training-sessions)).
+- **Strava**: linking Strava or a watch. Athletes log their sessions' minutes and effort by hand
+  under the check-in (see [Training sessions](#training-sessions)), and fitness test results are in
+  the app (see [Tests and personal bests](#tests-and-personal-bests)).
 - **Community opportunities**: a list of volunteering opportunities athletes sign up to. Athletes
   log the hours they did themselves (see [Community hours](#community-hours)).
 - **Qualifications**: coaching accreditation, first aid and CPR, sports trainer, umpire badges and

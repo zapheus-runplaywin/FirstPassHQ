@@ -34,8 +34,9 @@ The committee, admins and physios see only counts and averages for a group, show
 - Manual: `check-in-averages`
 
 ### WB-4 Session logs
-An athlete logs each training session, game or gym session: minutes and how hard it felt (session RPE 1 to 10). Minutes times effort is the load. Logs are seen exactly as check-ins are (WB-2), never by teammates, the committee or admins, and are removed with check-ins under Keeping records. No Strava or testing results.
-- Decided: Matt, 23 October 2026 (#179, R10: "Session log beside check-ins")
+An athlete logs each training session, game or gym session: minutes and how hard it felt (session RPE 1 to 10). Minutes times effort is the load. Logs are seen exactly as check-ins are (WB-2), never by teammates, the committee or admins, and are removed with check-ins under Keeping records. No Strava. Test results (times, distances, lifts) are a separate feature, Tests and records (FIT-1), and never go in a session log.
+- Decided: Matt, 23 October 2026 (#179, R10: "Session log beside check-ins"); test results moved to their own feature, 11 December 2026 (milestones design, FIT-1)
+- Superseded: until 11 December 2026 this rule said "No Strava or testing results", when HQ kept no test results anywhere
 - Code: `db:save_session_log`, `db:delete_session_log`, `src/lib/session-logs.ts`
 - Tests: `supabase/tests/session-logs.sql::an adult athlete logs training`, `supabase/tests/session-logs.sql::eight days ago is refused`, `supabase/tests/session-logs.sql::signed-in members cannot insert directly`, `src/lib/__tests__/session-logs.test.ts`, `src/__tests__/session-log-screens.test.tsx`
 - Guide: [Training sessions](../user-guide.md#training-sessions)

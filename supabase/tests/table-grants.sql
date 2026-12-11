@@ -33,7 +33,7 @@ insert into through_functions values
   ('session_plan_notices'), ('session_plan_views'), ('survey_answers'), ('survey_questions'),
   ('survey_recipients'), ('survey_responses'), ('surveys'), ('escalation_steps'), ('wwcc_applications'),
   ('wwcc_submissions'), ('ai_connector_log'), ('team_kits'), ('milestones'),
-  ('community_hour_entries'), ('community_hour_extras'), ('community_hour_seasons');
+  ('community_hour_entries'), ('community_hour_extras'), ('community_hour_seasons'), ('fitness_tests'), ('fitness_results'), ('fitness_goals');
 
 -- Every other table is granted to signed-in members. A new table whose
 -- migration forgot its grant shows up here.
