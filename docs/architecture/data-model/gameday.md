@@ -4,10 +4,15 @@
 
 The one record of a game that Vantage writes and Vision, Studio and HQ read. Events are a numbered log; snapshots are worked-out stats at each break.
 
-5 tables. The rules for this area are in [game-day.md](../../specs/game-day.md). [All areas](README.md).
+7 tables. The rules for this area are in [game-day.md](../../specs/game-day.md). [All areas](README.md).
 
 ```mermaid
 erDiagram
+  game_day_cards {
+    uuid fixture_id PK, FK
+    uuid line_by FK
+    uuid score_by FK
+  }
   game_events {
     uuid game_id PK, FK
     text stream PK
@@ -32,13 +37,19 @@ erDiagram
     uuid recorder_id FK
     uuid created_by FK
   }
+  team_kits {
+    uuid team_id PK, FK
+    uuid updated_by FK
+  }
   fixtures["fixtures (Squads, teams and seasons)"]
   teams["teams (Squads, teams and seasons)"]
   fixtures |o--o{ games : "fixture_id"
+  fixtures ||--o| game_day_cards : "fixture_id"
   games ||--o{ game_events : "game_id"
   games ||--o{ game_members : "game_id"
   games ||--o{ game_snapshots : "game_id"
   teams |o--o{ games : "team_id"
+  teams ||--o| team_kits : "team_id"
 ```
 
 How to read it: each box is a table, showing only its key and link columns (every column is at the bottom of this page). A solid line is a link the database enforces; a dotted line is an id it keeps without enforcing, so the record outlives what it points at. A box with a name in brackets belongs to another area. Links to a person (`profiles`) are not drawn: they are in the second table below.
@@ -47,11 +58,13 @@ How to read it: each box is a table, showing only its key and link columns (ever
 
 | Table | What it holds | How the app reaches it |
 | --- | --- | --- |
+| `game_day_cards` | A PlayHQ game's game day card: the coaches' line, this game's kit and a score the team or an admin added. | Functions only |
 | `game_events` | The log of everything recorded, numbered in order, one writer per stream. | Read rule, and functions |
 | `game_members` | Who has paired with or followed a game, and as what. | Read rule, and functions |
 | `game_pair_attempts` | Wrong pair codes, for the five-in-ten-minutes limit. | Functions only |
 | `game_snapshots` | Worked-out stats at each break and full time, with the engine version that made them. | Read rule, and functions |
 | `games` | A game being recorded: its team and fixture, status, recorder, pair code and settings. | Read rule, and functions |
+| `team_kits` | What a team usually wears to its games, shown on the game day card. | Functions only |
 
 "Read rule" means a member's app can read rows straight from the table, limited by the table's row-level security rule, while every change goes through a database function. "Read and write rules" means the app may also change rows straight in the table, limited the same way. "Functions only" means nothing reads or writes it except database functions, which carry the access rules.
 
@@ -61,12 +74,34 @@ Each column here points at a person. When that person's account is deleted, the 
 
 | Table | Row is removed | Row stays, the link is emptied | Row stays, the id stays |
 | --- | --- | --- | --- |
+| `game_day_cards` |  | `line_by`, `score_by` |  |
 | `game_events` |  | `recorded_by` |  |
 | `game_members` | `profile_id` |  |  |
 | `game_pair_attempts` |  |  | `profile_id` |
 | `games` |  | `created_by`, `recorder_id` |  |
+| `team_kits` |  | `updated_by` |  |
 
 ## Columns
+
+<details><summary><code>game_day_cards</code>: 13 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `fixture_id` (key) | uuid | yes | `fixtures` |
+| `coach_line` | text |  |  |
+| `line_by` | uuid |  | `profiles` |
+| `line_by_name` | text |  |  |
+| `line_by_title` | text |  |  |
+| `line_at` | timestamptz |  |  |
+| `kit` | text |  |  |
+| `our_score` | int |  |  |
+| `their_score` | int |  |  |
+| `score_by` | uuid |  | `profiles` |
+| `score_by_name` | text |  |  |
+| `score_at` | timestamptz |  |  |
+| `updated_at` | timestamptz | yes |  |
+
+</details>
 
 <details><summary><code>game_events</code>: 9 columns</summary>
 
@@ -135,5 +170,17 @@ Each column here points at a person. When that person's account is deleted, the 
 | `created_at` | timestamptz | yes |  |
 | `finished_at` | timestamptz |  |  |
 | `helper_allowed` | bool | yes |  |
+
+</details>
+
+<details><summary><code>team_kits</code>: 5 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `team_id` (key) | uuid | yes | `teams` |
+| `kit` | text | yes |  |
+| `updated_by` | uuid |  | `profiles` |
+| `updated_by_name` | text | yes |  |
+| `updated_at` | timestamptz | yes |  |
 
 </details>
