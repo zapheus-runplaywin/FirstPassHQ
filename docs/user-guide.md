@@ -6231,9 +6231,11 @@ no Save button: each switch, **Who sees it** choice and pilot squad or team save
 change it, one after another, and the line at the top of the page says **Saving…**, then **Saved**. If
 the club refuses a change, the line says why and the switch goes back to how it was saved.
 
-- **Features**: switch off any of Messages, Calendar, Daily check-ins, Injuries, Attendance,
-  Session plans, Surveys, Captains' polls, Awards, Milestones, Tests and records, Club records, Live streams, Game goals, Integrity
-  training, Season KPIs, Community hours and the policy and conflict registers (see below). Video tutorials have no switch:
+- **Features**: the switches are listed A to Z by name. Switch off any of Attendance, Awards,
+  Calendar, Captains' polls, Daily check-ins, Game goals, Injuries, Integrity training, Live streams,
+  Messages, Session plans and Surveys, or switch on any of Club records, Community hours, Game day
+  card, Milestones, the policy and conflict registers, Season KPIs, Selection assessments, Tests and
+  records and Training load flags, which start off (see below). Video tutorials have no switch:
   a video about a feature shows only while that feature is on (see [Video
   tutorials](#video-tutorials)). **Chat groups**, and their
   reactions, are switched in **Club setup › Chat groups** instead: a card under Messages says
