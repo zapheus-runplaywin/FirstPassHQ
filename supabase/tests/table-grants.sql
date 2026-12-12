@@ -37,7 +37,7 @@ insert into through_functions values
   ('community_opportunities'), ('community_opportunity_signups'), ('community_opportunity_looks'),
   ('fitness_tests'), ('fitness_results'), ('fitness_goals'), ('fitness_club_records'),
   ('tours'), ('tour_teams'), ('tour_tasks'), ('tour_task_days'),
-  ('team_temporary_places'), ('tour_not_touring');
+  ('team_temporary_places'), ('tour_not_touring'), ('play_up_moves'), ('play_ups');
 
 -- Every other table is granted to signed-in members. A new table whose
 -- migration forgot its grant shows up here.
