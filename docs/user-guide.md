@@ -3956,6 +3956,8 @@ each with how many games they've played up in this competition, such as **Played
 Games played are never guessed: an admin confirms each one from PlayHQ's lineup or by hand. A
 child brought in has the same protections in your team as in their own.
 
+<img src="user-guide/playing-up-game.png" width="210" alt="Playing up on a game: an athlete brought in, and athletes to ask for, one with a warning at the limit">
+
 <div style="page-break-before: always"></div>
 
 ## 7. Managers
@@ -5818,6 +5820,9 @@ With Playing up on, the competition has two more tabs:
 **Ask before bringing in**, on the **About** tab, applies to every competition: a head coach's
 bring-in becomes an ask that the athlete's own head coach answers, and an unanswered ask comes to
 the admins' Today after 24 hours, or by 7 am on game day.
+
+<img src="user-guide/playing-up-moves.png" width="210" alt="A competition's moves: 20 & Under to Open and Open A to Open, four games each, and Add a move">
+<img src="user-guide/playing-up-games.png" width="210" alt="A competition's games played up: a game to confirm from PlayHQ's lineup or by hand, and each athlete's count">
 
 <img src="user-guide/fixtures.png" width="210" alt="Fixtures from PlayHQ">
 <img src="user-guide/playhq-lookup.png" width="210" alt="Linking a PlayHQ team to a club team">
