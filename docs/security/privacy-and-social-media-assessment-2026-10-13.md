@@ -633,7 +633,7 @@ records (part 2b) are assessed in the next section.
 Matt chose open club records at open level as part 2b of the milestones
 design ("Records are open level not age based", "Just club records at open
 level", "Go with all sixteen", 11 December 2026), and said "Part 2b, go" on
-12 December 2026. Built in `20261212200000_club_records.sql` (spec
+12 December 2026. Built in `20261212300000_club_records.sql` (spec
 `docs/specs/fitness-tests.md`, FIT-10 to FIT-13, and
 `docs/specs/milestones.md`, MILE-8). A records list names people and
 compares results, so this section checks it against the design rule.

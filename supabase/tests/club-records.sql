@@ -1,4 +1,4 @@
--- Tests for 20261212200000_club_records.sql: open club records. One record
+-- Tests for 20261212300000_club_records.sql: open club records. One record
 -- per test (two for a lift: heaviest and for body weight), adults only (18
 -- or over on the day), only what a coach saw, never a body weight, initial
 -- and surname, kept like an honour board; seen by approved members 18 or over
