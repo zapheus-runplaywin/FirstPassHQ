@@ -19,6 +19,7 @@ import ReportsScreen from '@/app/admin/reports/index';
 import IntegrityReportScreen from '@/app/admin/reports/integrity';
 import KpiReportScreen from '@/app/admin/reports/kpis';
 import MedicalCheckReportScreen from '@/app/admin/reports/medical';
+import PlayingUpReportScreen from '@/app/admin/reports/playing-up';
 import SessionPlanReportScreen from '@/app/admin/reports/session-plans';
 import Under18sReportScreen from '@/app/admin/reports/under-18s';
 import WwccReportScreen from '@/app/admin/reports/wwcc';
@@ -228,8 +229,9 @@ describe('Reports', () => {
     ['Award results', '/admin/reports/awards'],
     ['Season KPIs', '/admin/reports/kpis'],
     ['Community hours', '/community-hours/report'],
+    ['Playing up', '/admin/reports/playing-up'],
   ])('opens %s', async (title, path) => {
-    setClubFeatures({ kpis: true, communityHours: true });
+    setClubFeatures({ kpis: true, communityHours: true, playingUp: true });
     const target = path.slice(1);
     await openScreen(
       'admin',
@@ -265,6 +267,14 @@ describe('Reports for a committee member with a check', () => {
     for (const title of ['Under 18s and their guardians', 'Injuries', 'Session plans', 'Season KPIs']) {
       expect(screen.queryByText(title)).toBeNull();
     }
+  });
+
+  it('lists the playing up report only while Playing up is on', async () => {
+    await openScreen('committee', { 'admin/reports/index': ReportsScreen }, '/admin/reports');
+    expect(screen.queryByText('Playing up')).toBeNull();
+    setClubFeatures({ playingUp: true });
+    await openScreen('committee', { 'admin/reports/index': ReportsScreen }, '/admin/reports');
+    expect(screen.getByText('Playing up')).toBeTruthy();
   });
 
   it('offers the AI connector’s address for the reports while an admin has it on', async () => {
@@ -618,6 +628,73 @@ describe('Integrity training', () => {
     await fireEvent.press(screen.getByText('Fin Fast'));
     await settle();
     expect(screen).toHavePathname('/admin/p2');
+  });
+});
+
+// ---------------------------------------------------------------------------
+
+describe('Playing up', () => {
+  const askLine = (season: number, over: Record<string, unknown> = {}) => ({
+    id: `p${season}`,
+    fixture_id: 'f1',
+    game_day: `${season}-12-19`,
+    opponent: `Wildcats ${season}`,
+    competition: 'Winter League',
+    team: 'Open',
+    from_team: '21 & Under',
+    athlete_id: 'a1',
+    athlete: 'Kai Senior',
+    asked: true,
+    asked_by: 'Casey Coach',
+    asked_at: noon(`${season}-12-15`),
+    escalates_at: noon(`${season}-12-16`),
+    answer: 'declined',
+    answered_by: 'Alex Admin',
+    answered_at: noon(`${season}-12-16`),
+    answered_by_admin: true,
+    went_to_admins: true,
+    ended: null,
+    ended_by: null,
+    ended_at: null,
+    played: null,
+    ...over,
+  });
+
+  it('shows the season’s asks, opens those that went to the admins, and another season when chosen', async () => {
+    setClubFeatures({ playingUp: true });
+    await open(
+      'admin/reports/playing-up',
+      PlayingUpReportScreen,
+      { teams: [team('t1', 'Open', { season: 2026 })] },
+      {
+        rpcHandlers: {
+          play_up_report: (args) => [askLine(args.p_season as number)],
+          play_up_report_seasons: () => [2026, 2025],
+        },
+      },
+    );
+    expect(stat('Asks')).toBe('1');
+    expect(stat('Went to the admins')).toBe('1');
+    expect(stat('Brought in without an ask')).toBe('0');
+    await tapTile('Went to the admins');
+    expect(texts().some((t) => t.includes('Kai Senior'))).toBe(true);
+    expect(texts().some((t) => t.includes('Alex Admin (admin)'))).toBe(true);
+    await backToReport();
+    await chip('2025–26');
+    await settle();
+    await tapTile('Asks');
+    expect(texts().some((t) => t.includes('Wildcats 2025'))).toBe(true);
+  });
+
+  it('says so when the report doesn’t load', async () => {
+    setClubFeatures({ playingUp: true });
+    await open(
+      'admin/reports/playing-up',
+      PlayingUpReportScreen,
+      { teams: [team('t1', 'Open', { season: 2026 })] },
+      { rpcErrors: { play_up_report: 'Only admins and committee members with a current check read the reports' } },
+    );
+    expect(screen.getByText('Only admins and committee members with a current check read the reports')).toBeTruthy();
   });
 });
 

@@ -72,6 +72,7 @@ const COMMITTEE_REPORTS = [
   'admin/reports/attendance',
   'admin/reports/awards',
   'admin/reports/award',
+  'admin/reports/playing-up',
 ];
 
 describe('admin screens', () => {
@@ -133,7 +134,7 @@ describe('admin screens', () => {
   // Every admin screen, not just the sample above: a new admin screen that
   // isn't inside the isAdmin guard fails here.
   describe('every admin screen on disk', () => {
-    beforeEach(() => setClubFeatures({ kpis: true, selectionAssessments: true, chatGroups: true }));
+    beforeEach(() => setClubFeatures({ kpis: true, selectionAssessments: true, chatGroups: true, playingUp: true }));
 
     it.each(ADMIN_ROUTES.filter((r) => !COMMITTEE_REPORTS.includes(r)))(
       'the committee can’t open %s',
@@ -176,7 +177,7 @@ describe('a WWC Registration Officer who isn’t an admin', () => {
 });
 
 describe('committee reports', () => {
-  beforeEach(() => setClubFeatures({ kpis: true }));
+  beforeEach(() => setClubFeatures({ kpis: true, playingUp: true }));
 
   it('names real screens', () => {
     for (const route of COMMITTEE_REPORTS) expect(ADMIN_ROUTES).toContain(route);
@@ -206,8 +207,8 @@ describe('committee reports', () => {
   );
 
   it('a committee member reads a report only while its feature is on', async () => {
-    setClubFeatures({ attendance: false, awards: false, integrity: false });
-    for (const route of ['admin/reports/attendance', 'admin/reports/awards', 'admin/reports/integrity']) {
+    setClubFeatures({ attendance: false, awards: false, integrity: false, playingUp: false });
+    for (const route of ['admin/reports/attendance', 'admin/reports/awards', 'admin/reports/integrity', 'admin/reports/playing-up']) {
       await expectTurnedAway('committee', route, '(tabs)/index');
     }
     await expectReaches('committee', 'admin/reports/wwcc');
