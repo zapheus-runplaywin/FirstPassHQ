@@ -3930,6 +3930,8 @@ team on the same tour is never offered. Tap an athlete to bring them in.
 
 Moving someone into your team for good is still an admin's change on their member page.
 
+<img src="user-guide/tours-going-coach.png" width="210" alt="A head coach's Going tab: Bring in athletes, the team with Not touring beside each athlete, and an athlete brought in with Take off the tour">
+
 <div style="page-break-before: always"></div>
 
 ## 7. Managers
@@ -5604,7 +5606,7 @@ follows. Moving the days adds or drops days of daily
 tasks; a one-off task outside the new days, or a team with tasks, stops the change until the
 team's manager moves or deletes them. **Delete tour** removes it with every team's tasks.
 
-<img src="user-guide/tours-edit-admin.png" width="210" alt="Setting up a tour: its name, first and last day, and the touring teams">
+<img src="user-guide/tours-edit-admin.png" width="210" alt="Setting up a tour: its name, days, touring teams or squads, and Bring in athletes with its days before and after">
 
 ### Awards
 
