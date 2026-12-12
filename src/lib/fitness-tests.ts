@@ -318,6 +318,72 @@ export function reachedLine(reached: number, total: number) {
 }
 
 // ---------------------------------------------------------------------------
+// Club records (FIT-10 to FIT-13)
+// ---------------------------------------------------------------------------
+
+/**
+ * One open club record, as a member 18 or over sees it: the holder's initial
+ * and surname and the year. A lift has two: 'best' (the heaviest) and
+ * 'body_weight' (the most for body weight), which carries its ratio and reps
+ * but never the weight lifted, so no body weight can be worked out.
+ */
+export type ClubRecord = {
+  test_id: string;
+  test_name: string;
+  test_key: string | null;
+  kind: TestKind;
+  way: 'best' | 'body_weight';
+  holder_name: string;
+  value: number | null;
+  reps: number | null;
+  ratio: number | null;
+  year: number;
+};
+
+/** "4:40", "150 kg × 3", or "2.00 × body weight for 5 reps". */
+export function recordResult(r: ClubRecord) {
+  if (r.way === 'body_weight') {
+    const reps = r.reps ?? 1;
+    return `${Number(r.ratio).toFixed(2)} × body weight for ${reps} ${reps === 1 ? 'rep' : 'reps'}`;
+  }
+  return formatResult(r.kind, Number(r.value), r.reps);
+}
+
+export type RecordLine = { label: string | null; holder: string; result: string; year: number };
+export type RecordRow = { test_id: string; test_name: string; lines: RecordLine[] };
+export type RecordGroup = { title: string; rows: RecordRow[] };
+
+/**
+ * The records in two groups, in the club's order: fitness tests, then lifts,
+ * where each lift has its heaviest line and then its body-weight line.
+ */
+export function recordGroups(records: ClubRecord[]): RecordGroup[] {
+  const rows = new Map<string, RecordRow & { lift: boolean }>();
+  for (const r of records) {
+    let row = rows.get(r.test_id);
+    if (!row) {
+      row = { test_id: r.test_id, test_name: r.test_name, lines: [], lift: r.kind === 'lift' };
+      rows.set(r.test_id, row);
+    }
+    const line: RecordLine = {
+      label: r.kind === 'lift' ? (r.way === 'best' ? 'Heaviest' : 'For body weight') : null,
+      holder: r.holder_name,
+      result: recordResult(r),
+      year: r.year,
+    };
+    if (r.way === 'best') row.lines.unshift(line);
+    else row.lines.push(line);
+  }
+  const all = [...rows.values()];
+  const strip = (list: typeof all): RecordRow[] =>
+    list.map(({ test_id, test_name, lines }) => ({ test_id, test_name, lines }));
+  return [
+    { title: 'Fitness', rows: strip(all.filter((r) => !r.lift)) },
+    { title: 'Lifts', rows: strip(all.filter((r) => r.lift)) },
+  ].filter((g) => g.rows.length > 0);
+}
+
+// ---------------------------------------------------------------------------
 // Hooks
 // ---------------------------------------------------------------------------
 
@@ -383,4 +449,29 @@ export function useAthleteFitness(athleteId: string | undefined) {
     }, [load]),
   );
   return { page, reloadPage: load };
+}
+
+/**
+ * The club's open records; undefined while loading. Members under 18 never
+ * get any (the route guard and `club_records` both say so).
+ */
+export function useClubRecords() {
+  const recordsOn = useFeature('clubRecords');
+  const testsOn = useFitnessTestsOn();
+  const on = recordsOn && testsOn;
+  const [records, setRecords] = useState<ClubRecord[] | undefined>(undefined);
+  const load = useCallback(async () => {
+    if (!on) {
+      setRecords([]);
+      return;
+    }
+    const { data } = await supabase.rpc('club_records');
+    setRecords((data as ClubRecord[] | null) ?? []);
+  }, [on]);
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load]),
+  );
+  return { records, reloadRecords: load };
 }

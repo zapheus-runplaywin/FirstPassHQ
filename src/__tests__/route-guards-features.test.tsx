@@ -44,6 +44,8 @@ type FeatureCase = {
   routes: string[];
   /** Whether the feature starts off until an admin turns it on. */
   offByDefault?: boolean;
+  /** Other switches it needs on, which start off. */
+  needs?: Record<string, boolean>;
 };
 
 const FEATURE_ROUTES: FeatureCase[] = [
@@ -162,6 +164,13 @@ const FEATURE_ROUTES: FeatureCase[] = [
     routes: ['tests/index', 'tests/athlete/[id]', 'tests/team/[id]', 'tests/setup'],
   },
   {
+    // Club records also need Tests and records, the row above.
+    feature: 'clubRecords',
+    offByDefault: true,
+    needs: { fitnessTests: true },
+    routes: ['tests/records'],
+  },
+  {
     feature: 'chatGroups',
     offByDefault: true,
     routes: [
@@ -237,37 +246,42 @@ it('the feature table names real screens', () => {
   for (const route of Object.keys(OPENED_BY)) expect(ROUTES).toContain(route);
 });
 
-describe.each(FEATURE_ROUTES)('the $feature switch', ({ feature, routes, offByDefault }) => {
+it('club records stay closed while Tests and records is off', async () => {
+  setClubFeatures({ clubRecords: true, fitnessTests: false });
+  await expectTurnedAway('admin', 'tests/records', '(tabs)/index');
+});
+
+describe.each(FEATURE_ROUTES)('the $feature switch', ({ feature, routes, offByDefault, needs }) => {
   const cases = routes.map((route) => ({ route, who: openerOf(route) }));
 
   it.each(cases)('off: an admin can’t open $route', async ({ route }) => {
-    setClubFeatures({ [feature]: false });
+    setClubFeatures({ ...needs, [feature]: false });
     await expectTurnedAway('admin', route, '(tabs)/index');
   });
 
   const memberOnly = cases.filter(({ who }) => who !== 'admin');
   if (memberOnly.length > 0) {
     it.each(memberOnly)('off: the $who who uses $route can’t open it', async ({ route, who }) => {
-      setClubFeatures({ [feature]: false });
+      setClubFeatures({ ...needs, [feature]: false });
       await expectTurnedAway(who, route, '(tabs)/index');
     });
   }
 
   it.each(cases)('on: the $who opens $route', async ({ route, who }) => {
-    setClubFeatures({ [feature]: true });
+    setClubFeatures({ ...needs, [feature]: true });
     await expectReaches(who, route);
   });
 
   const memberRoutes = cases.filter(({ route }) => !route.startsWith('admin/'));
   if (memberRoutes.length > 0) {
     it.each(memberRoutes)('off: a coach can’t open $route either', async ({ route }) => {
-      setClubFeatures({ [feature]: false });
+      setClubFeatures({ ...needs, [feature]: false });
       await expectTurnedAway('coach', route, '(tabs)/index');
     });
   }
 
   it(offByDefault ? 'starts off until an admin turns it on' : 'starts on', async () => {
-    setClubFeatures({});
+    setClubFeatures({ ...needs });
     if (offByDefault) await expectTurnedAway(openerOf(routes[0]), routes[0], '(tabs)/index');
     else await expectReaches(openerOf(routes[0]), routes[0]);
   });

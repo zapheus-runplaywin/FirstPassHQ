@@ -102,6 +102,7 @@ function allFeatures(): Features {
     awards: true,
     milestones: true,
     fitnessTests: true,
+    clubRecords: true,
     liveStreams: true,
     goals: true,
     gameDayCard: true,

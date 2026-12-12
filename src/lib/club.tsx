@@ -57,7 +57,7 @@ export const FEATURES = [
     key: 'milestones',
     label: 'Milestones',
     detail:
-      'A wall celebrating members’ milestones, such as 50 games and years with the club. HQ suggests them and an admin approves each one. A child’s shows only with a parent’s yes, by first name and last initial.',
+      'A wall celebrating members’ milestones, such as 50 games, years with the club, and adults’ club records and goals reached. HQ suggests them and an admin approves each one. A child’s shows only with a parent’s yes, by first name and last initial.',
     offByDefault: true,
   },
   {
@@ -65,6 +65,13 @@ export const FEATURES = [
     label: 'Tests and records',
     detail:
       'Fitness and strength tests, such as the yo-yo, Bronco, time trials and lifts. Coaches record results and set each athlete goals; athletes and a child’s parents see their own goals and personal bests. Nothing is ranked. Under 18s have no body weight and no lifts.',
+    offByDefault: true,
+  },
+  {
+    key: 'clubRecords',
+    label: 'Club records',
+    detail:
+      'One open club record for each test, kept like an honour board: the best result a coach recorded for an adult, by initial and surname. Lifts have the heaviest and the best for body weight, never showing a body weight. Under 18s are never on the records and never see them (needs Tests and records).',
     offByDefault: true,
   },
   {

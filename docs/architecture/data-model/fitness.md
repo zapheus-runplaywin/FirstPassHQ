@@ -4,10 +4,16 @@
 
 The club's fitness and strength tests, each athlete's results and the goals their coaches set. Reached only through functions; nothing ranks athletes.
 
-3 tables. The rules for this area are in [fitness-tests.md](../../specs/fitness-tests.md). [All areas](README.md).
+4 tables. The rules for this area are in [fitness-tests.md](../../specs/fitness-tests.md). [All areas](README.md).
 
 ```mermaid
 erDiagram
+  fitness_club_records {
+    uuid id PK
+    uuid test_id FK
+    uuid result_id FK
+    uuid athlete_id FK
+  }
   fitness_goals {
     uuid id PK
     uuid test_id FK
@@ -27,6 +33,8 @@ erDiagram
     uuid created_by FK
   }
   teams["teams (Squads, teams and seasons)"]
+  fitness_results |o--o{ fitness_club_records : "result_id"
+  fitness_tests ||--o{ fitness_club_records : "test_id"
   fitness_tests ||--o{ fitness_goals : "test_id"
   fitness_tests ||--o{ fitness_results : "test_id"
   teams |o--o{ fitness_results : "team_id"
@@ -38,6 +46,7 @@ How to read it: each box is a table, showing only its key and link columns (ever
 
 | Table | What it holds | How the app reaches it |
 | --- | --- | --- |
+| `fitness_club_records` | The open club record for each test (a lift also has one for body weight): the holder's initial and surname, the result and the day, kept when the result or the account goes. Never a body weight. | Functions only |
 | `fitness_goals` | A coach-set goal for one athlete, test and season. | Functions only |
 | `fitness_results` | One athlete's result in one test: the day, the value (and reps for a lift), an adult's body weight, who recorded it and whether a coach has checked an athlete's own time. | Functions only |
 | `fitness_tests` | A test the club can use: the set list (with a key) or the club's own, its kind and whether it is in use. | Functions only |
@@ -50,11 +59,30 @@ Each column here points at a person. When that person's account is deleted, the 
 
 | Table | Row is removed | Row stays, the link is emptied | Row stays, the id stays |
 | --- | --- | --- | --- |
+| `fitness_club_records` |  | `athlete_id` |  |
 | `fitness_goals` | `athlete_id` | `set_by` |  |
 | `fitness_results` | `athlete_id` | `checked_by`, `recorded_by` |  |
 | `fitness_tests` |  | `created_by` |  |
 
 ## Columns
+
+<details><summary><code>fitness_club_records</code>: 11 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | yes |  |
+| `test_id` | uuid | yes | `fitness_tests` |
+| `way` | text | yes |  |
+| `result_id` | uuid |  | `fitness_results` |
+| `athlete_id` | uuid |  | `profiles` |
+| `holder_name` | text | yes |  |
+| `value` | numeric(8,1) | yes |  |
+| `reps` | int2 |  |  |
+| `ratio` | numeric(4,2) |  |  |
+| `achieved_on` | date | yes |  |
+| `set_at` | timestamptz | yes |  |
+
+</details>
 
 <details><summary><code>fitness_goals</code>: 9 columns</summary>
 

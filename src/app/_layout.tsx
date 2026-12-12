@@ -286,6 +286,9 @@ function RootStack() {
           <Stack.Protected guard={can.fitnessTestSetup}>
             <Stack.Screen name="tests/setup" options={{ title: 'The club’s tests' }} />
           </Stack.Protected>
+          <Stack.Protected guard={can.clubRecords}>
+            <Stack.Screen name="tests/records" options={{ title: 'Club records' }} />
+          </Stack.Protected>
           <Stack.Protected guard={can.registers}>
             <Stack.Screen name="registers/index" options={{ title: 'Registers' }} />
             <Stack.Screen name="registers/conflicts" options={{ title: 'Conflicts of interest' }} />

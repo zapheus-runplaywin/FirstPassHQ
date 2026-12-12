@@ -67,6 +67,7 @@ beforeEach(() => {
     teamEvents: true,
     milestones: true,
     fitnessTests: true,
+    clubRecords: true,
     gameDayCard: true,
   });
 });
@@ -344,6 +345,8 @@ const WHO_OPENS: Record<string, PersonaName[]> = {
   'tests/athlete/[id]': FITNESS_READERS,
   'tests/team/[id]': union(COACHES, ADMINS),
   'tests/setup': ADMINS,
+  // Club records: members 18 or over with a role, never a member under 18.
+  'tests/records': CLUB_MEMBERS.filter((p) => p !== 'minorAthlete'),
 
   'registers/index': REGISTER_READERS,
   'registers/conflicts': REGISTER_READERS,

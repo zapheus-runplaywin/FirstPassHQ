@@ -41,7 +41,7 @@ flowchart TB
     direction TB
     awards["Awards<br/>5 tables"]
     milestones["Milestones<br/>1 table"]
-    fitness["Tests and personal bests<br/>3 tables"]
+    fitness["Tests and personal bests<br/>4 tables"]
     surveys["Surveys<br/>5 tables"]
     registers["Integrity training and registers<br/>6 tables"]
     club["Club settings<br/>1 table"]
@@ -77,7 +77,7 @@ Two tables hold everything together, and their links are left out of the picture
 | The athlete | [Community hours](community-hours.md) | 7 | 15 | 0 | Each athlete's community hours for the season: the club's target, extra hours for chosen athletes, and the hours they log for the committee to approve. | [community-hours.md](../../specs/community-hours.md) |
 | The club | [Awards](awards.md) | 5 | 3 | 2 | Club awards, who may vote and be voted for, and the ballots. | [awards.md](../../specs/awards.md) |
 | The club | [Milestones](milestones.md) | 1 | 3 | 1 | The club milestones wall: each milestone an admin approved, or chose not to show, so HQ doesn't suggest it again. What HQ counts from sits on the member's `profiles` row. | [milestones.md](../../specs/milestones.md) |
-| The club | [Tests and personal bests](fitness.md) | 3 | 6 | 1 | The club's fitness and strength tests, each athlete's results and the goals their coaches set. Reached only through functions; nothing ranks athletes. | [fitness-tests.md](../../specs/fitness-tests.md) |
+| The club | [Tests and personal bests](fitness.md) | 4 | 7 | 1 | The club's fitness and strength tests, each athlete's results and the goals their coaches set. Reached only through functions; nothing ranks athletes. | [fitness-tests.md](../../specs/fitness-tests.md) |
 | The club | [Surveys](surveys.md) | 5 | 3 | 1 | A survey, who it went to and what they answered. Answers can be anonymous, so a response is not tied to its recipient row. | [surveys.md](../../specs/surveys.md) |
 | The club | [Integrity training and registers](registers.md) | 6 | 10 | 1 | Courses members must complete, the code of conduct, conflicts of interest and the club's policy register. | [integrity-and-registers.md](../../specs/integrity-and-registers.md) |
 | The club | [Club settings](club.md) | 1 | 1 | 0 | One row for the whole club. Because each club has its own database, no table carries a club id. | [club-settings.md](../../specs/club-settings.md) |
@@ -146,6 +146,7 @@ Two tables hold everything together, and their links are left out of the picture
 | `conflict_declarations` | [Integrity training and registers](registers.md) |
 | `escalation_steps` | [Safeguarding and concerns](safeguarding.md) |
 | `event_change_notices` | [Notifications](notifications.md) |
+| `fitness_club_records` | [Tests and personal bests](fitness.md) |
 | `fitness_goals` | [Tests and personal bests](fitness.md) |
 | `fitness_results` | [Tests and personal bests](fitness.md) |
 | `fitness_tests` | [Tests and personal bests](fitness.md) |
