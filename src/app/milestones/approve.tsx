@@ -14,6 +14,7 @@ import { PROFILE_COLUMNS } from '@/lib/auth';
 import { clubToday } from '@/lib/club-time';
 import {
   TITLE_MAX,
+  childWallName,
   dayProblem,
   suggestionKey,
   titleProblem,
@@ -95,8 +96,8 @@ function Suggestions({
   if (suggestions.length === 0) {
     return (
       <ThemedText type="small" themeColor="textSecondary" style={styles.empty}>
-        Nothing to approve. HQ suggests 50 games and every 50 after, every 5 years with the club,
-        and debuts. Enter a member’s games before HQ and the year they started on their page.
+        Nothing to approve. HQ suggests 50 games and every 50 after, and every 5 years with the
+        club. Enter a member’s games before HQ and the year they started on their page.
       </ThemedText>
     );
   }
@@ -157,8 +158,8 @@ function Suggestion({
       {suggestion.is_child ? (
         <ThemedText type="small" themeColor="textSecondary">
           {suggestion.consent
-            ? `Under 18: shows as “${suggestion.member_name.split(' ')[0]}” to their own squads and teams and their parents only.`
-            : 'Under 18: no parent has said yes yet. Approved, it waits and shows only once they do, to their own squads and teams.'}
+            ? `Under 18: shows on the wall as “${childWallName(suggestion.member_name)}”.`
+            : 'Under 18: no parent has said yes yet. Approved, it waits and shows only once they do.'}
         </ThemedText>
       ) : null}
       {editing ? (
@@ -239,8 +240,8 @@ function AddMilestone({ onAdded }: { onAdded: () => Promise<void> }) {
     <>
       <ThemedText type="small" themeColor="textSecondary">
         Anything the club wants to celebrate: a captaincy, an award the club has announced, a state
-        selection or life membership. A child’s shows only to their own squads and teams, with their
-        first name, once a parent has said yes.
+        selection or life membership. A child’s shows with their first name and last initial, once a
+        parent has said yes.
       </ThemedText>
       <PersonPicker label="Who it’s for" people={people} selected={memberId} onChange={setMemberId} />
       <TextField

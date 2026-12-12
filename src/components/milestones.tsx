@@ -13,7 +13,7 @@ import { supabase } from '@/lib/supabase';
 
 /**
  * One milestone: a badge with its number, then who and what. A child's
- * shows their first name only (the database sends no more). Nothing to like,
+ * shows their first name and last initial (the database sends no more). Nothing to like,
  * share or answer.
  */
 export function MilestoneRow({

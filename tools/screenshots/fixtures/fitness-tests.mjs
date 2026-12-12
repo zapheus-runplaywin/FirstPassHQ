@@ -1,8 +1,9 @@
-// Tests, personal bests and coach-set goals (docs/specs/fitness-tests.md). MODE=athlete|coach|admin.
+// Tests, personal bests and coach-set goals (docs/specs/fitness-tests.md). MODE=athlete|coach|admin|parent
+// (parent: a verified parent's page for their child under 18, with no lifts and no body weight).
 // athlete: an adult's goals, personal bests (a lift for one and for body weight) and their own 2 km
 // time waiting for a coach.
 // coach: recording a Bronco for a squad with an injured athlete left out, recording a squat
-// (body weight for adults, 3 or more reps for under 18s), and setting an athlete's goal.
+// (adults only, with an optional body weight), and setting an athlete's goal.
 // admin: the club's tests.
 // Tests start off, so this exports a club profile with them on, and every shot sets cachedClub.
 // Sample people and numbers only. The clock is pinned to 11 December 2026 in Perth.
@@ -22,6 +23,7 @@ const people = {
   athlete: { ...base, id: uuid(31), email: 'tayla@example.com', full_name: 'Tayla Brooks', role: 'athlete' },
   coach: { ...base, id: uuid(11), email: 'chris@example.com', full_name: 'Chris Moore', role: 'coach', wwcc_number: 'WWC0100011', wwcc_expires_on: '2028-03-01' },
   admin: { ...base, id: uuid(1), email: 'alex@example.com', full_name: 'Alex Admin', role: 'admin', wwcc_number: 'WWC0100001', wwcc_expires_on: '2028-03-01' },
+  parent: { ...base, id: uuid(51), email: 'dana@example.com', full_name: 'Dana Ellis', role: 'guardian' },
 };
 const me = people[mode];
 export const user = { id: me.id, email: me.email };
@@ -35,6 +37,7 @@ const memberships = {
     { team_role: 'coach', coach_title: 'head_coach', selection: null, team: open },
   ],
   admin: [],
+  parent: [],
 }[mode];
 
 const tests = [
@@ -71,6 +74,18 @@ const taylaPage = {
   ],
 };
 
+// A child's page: runs only, no lifts and no body weight (FIT-7).
+const jordanPage = {
+  athlete_id: uuid(42), athlete_name: 'Jordan Ellis', minor: true, self: false, can_coach: false, season: 2026,
+  goals: [g(11, 'bronco', 315), g(12, 'yoyo_ir1', 17.4), g(13, 'run_2km', 480)],
+  results: [
+    r(11, 'bronco', '2026-12-09', 312),
+    r(12, 'yoyo_ir1', '2026-11-18', 17.1),
+    r(13, 'run_2km', '2026-11-25', 486),
+    r(14, 'bronco', '2026-09-02', 326),
+  ],
+};
+
 const sheets = {
   bronco: [
     { athlete_id: uuid(41), athlete_name: 'Casey Nguyen', minor: true, injured: false, last_value: 318, last_reps: null, last_on: '2026-09-02', goal_target: 312, goal_reps: null },
@@ -80,7 +95,7 @@ const sheets = {
   ],
   back_squat: [
     { athlete_id: uuid(31), athlete_name: 'Tayla Brooks', minor: false, injured: false, last_value: 95, last_reps: 3, last_on: '2026-11-25', goal_target: 100, goal_reps: 3 },
-    { athlete_id: uuid(45), athlete_name: 'Mia Chen', minor: true, injured: false, last_value: 40, last_reps: 5, last_on: '2026-11-25', goal_target: 45, goal_reps: 5 },
+    { athlete_id: uuid(46), athlete_name: 'Sam Rivera', minor: false, injured: false, last_value: 120, last_reps: 5, last_on: '2026-11-25', goal_target: null, goal_reps: null },
   ],
 };
 
@@ -98,6 +113,7 @@ const home = {
     can_set_up: false,
   },
   admin: { people: [], teams: [], can_set_up: true },
+  parent: { people: [{ athlete_id: uuid(42), athlete_name: 'Jordan Ellis', relation: 'child' }], teams: [], can_set_up: false },
 }[mode];
 
 let sheetTest = 'bronco';
@@ -112,7 +128,7 @@ export function handle({ path, body }) {
   if (table === 'rpc/visible_injuries') return [];
   if (table === 'rpc/fitness_home') return home;
   if (table === 'rpc/fitness_tests_in_use') return tests.filter((x) => x.key !== 'bench_press');
-  if (table === 'rpc/fitness_athlete_page') return taylaPage;
+  if (table === 'rpc/fitness_athlete_page') return mode === 'parent' ? jordanPage : taylaPage;
   if (table === 'rpc/fitness_teams') return home.teams;
   if (table === 'rpc/fitness_team_sheet') {
     const key = tests.find((x) => x.id === body?.p_test_id)?.key ?? sheetTest;
@@ -141,6 +157,9 @@ export const shots = {
     { name: 'tests-record', path: `/tests/team/${squad.id}`, height: 1400, click: ['Bronco'], then: { fill: [['4:58', '5:09']] }, ...at },
     { name: 'tests-record-lift', path: `/tests/team/${open.id}`, height: 1100, click: ['Back squat'], ...at },
     { name: 'tests-set-goal', path: `/tests/athlete/${uuid(31)}`, height: 1300, fullPage: true, click: ['2 km'], then: { fill: [['4:58', '7:30']] }, ...at },
+  ],
+  parent: [
+    { name: 'tests-parent', path: '/tests', height: 900, ...at },
   ],
   admin: [
     { name: 'tests-setup', path: '/tests/setup', height: 1500, fullPage: true, ...at },

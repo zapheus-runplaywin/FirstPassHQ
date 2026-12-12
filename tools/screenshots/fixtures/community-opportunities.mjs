@@ -1,4 +1,4 @@
-// Community opportunities. MODE=list|child|parent|post|signups|committee.
+// Community opportunities. MODE=list|child|parent|post|signups|committee (list also shoots an adult's opportunity).
 // list: an adult athlete's Opportunities tab. child: an athlete under 18 opening one (Ask to sign up).
 // parent: a parent answering their child's ask. post: the committee changing one run outside the club (the Post form, filled in).
 // signups: the committee confirming who came. committee: the committee's Opportunities tab.
@@ -155,7 +155,11 @@ export function handle({ path, params }) {
 }
 
 export const shots = {
-  list: [{ name: 'community-opportunities-list', path: '/community-hours?tab=opportunities', height: 900, cachedClub: true }],
+  list: [
+    { name: 'community-opportunities-list', path: '/community-hours?tab=opportunities', height: 900, cachedClub: true },
+    // An adult athlete's opportunity, with Sign up (the how-to videos, tools/videos).
+    { name: 'community-opportunity-adult', path: `/community-hours/opportunity?id=${clinic.id}`, height: 844, cachedClub: true },
+  ],
   committee: [{ name: 'community-opportunities-committee', path: '/community-hours?tab=opportunities', height: 1000, cachedClub: true }],
   child: [{ name: 'community-opportunity-child', path: `/community-hours/opportunity?id=${clinic.id}`, height: 844, cachedClub: true }],
   parent: [{ name: 'community-opportunity-parent', path: `/community-hours/opportunity?id=${clinic.id}`, height: 844, cachedClub: true }],

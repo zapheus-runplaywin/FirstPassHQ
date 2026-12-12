@@ -2741,7 +2741,7 @@ parts:
       text: Points and places for each nominee once voting closes.
   - id: milestones
     title: Club milestones
-    summary: A wall celebrating games, years with the club, debuts and more, each approved by an admin.
+    summary: A wall celebrating games, years with the club and more, each approved by an admin.
     who:
     - Athletes
     - Parents and guardians
@@ -2753,9 +2753,9 @@ parts:
     - Admins
     switch: Off by default. Admins can switch it on in Club features, for everyone or pilot teams.
     body: |
-      The Milestones card in the Team, Family or Club tab opens the club's wall, newest first: 50 games for the club and every 50 after, 5 years with the club and every 5 after, debuts, and anything an admin adds, such as a captaincy. The last 12 months come first, and Earlier holds the rest. Nothing shows until an admin approves it.
+      The Milestones card in the Team, Family or Club tab opens the club's wall, newest first: 50 games for the club and every 50 after, 5 years with the club and every 5 after, and anything an admin adds, such as a captaincy. The last 12 months come first, and Earlier holds the rest. Nothing shows until an admin approves it.
 
-      A child's milestones show only once a verified parent says yes on the child's consent screen, by first name only, and only to the child, their parents and guardians and the people in their own current squads and teams. Members under 18 see only their own squads' and teams' newest five, on a card called Team milestones. Adults can turn off On the milestones wall on Your details to leave it.
+      A child's milestones show only once a verified parent says yes on the child's consent screen, by first name and last initial, such as Jordan S. Members under 18 see the same wall as everyone. Adults can turn off On the milestones wall on Your details to leave it.
     points:
     - Nothing to like, share, comment on or reply to, no photos and no notifications.
     - A child's milestones stop showing if they lose their last verified parent or guardian.
@@ -2766,7 +2766,7 @@ parts:
       text: Newest first, with the last 12 months on top.
     - img: milestones-child.png
       title: Under 18s
-      text: Only their own squads' and teams' newest five.
+      text: The same wall as everyone, children by first name and last initial.
   - id: approving-milestones
     title: Approving milestones
     summary: Admins check what HQ suggests, approve it in their own words, add their own and take one down.
@@ -2774,7 +2774,7 @@ parts:
     - Admins
     switch: Part of Milestones. Off by default. Admins can switch it on in Club features.
     body: |
-      HQ suggests games milestones from each member's games before HQ, which an admin enters on the member's page, plus the PlayHQ games of the squads and teams they've been placed in as an athlete, less days they were away. Years come from the year the admin enters for when they started. Debuts are the first counted game for each team. Each suggestion says how it was counted, because HQ doesn't know who took the court.
+      HQ suggests games milestones from each member's games before HQ, which an admin enters on the member's page, plus the PlayHQ games of the squads and teams they've been placed in as an athlete, less days they were away. Years come from the year the admin enters for when they started. HQ doesn't suggest debuts. Each suggestion says how it was counted, because HQ doesn't know who took the court.
 
       Approve shows it on the wall; Edit changes the words first; Not now means it isn't suggested again. Add one adds anything else the club wants to celebrate. On the wall lists what is approved, with Not showing where a parent hasn't said yes or an adult left the wall, and Take down removes one for everyone.
     points:
@@ -2801,7 +2801,7 @@ parts:
 
       Only the athlete, their coaches, admins and, for an athlete under 18, their verified parents and guardians see them. There are no leaderboards or places. An athlete can add their own 1 km or 2 km time, which waits for a coach to confirm it before it counts.
     points:
-    - Under 18s have no body weight recorded and lift for 3 or more reps, never a one-rep max.
+    - Under 18s have no body weight and no lifts recorded.
     - An adult's lifts show about how much they could lift once and, if a coach recorded it, their lift for body weight, seen only by them and their coaches.
     - Results and goals are kept like game goals under Record keeping.
     cards:

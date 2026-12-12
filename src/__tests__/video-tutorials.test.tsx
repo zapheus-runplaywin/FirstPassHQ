@@ -74,11 +74,12 @@ const ATHLETE_VIDEO_URL =
 const CAPTAIN_VIDEO = 'Being a captain';
 const count = (n: number) =>
   n === 1 ? ONE : `${n} short videos that walk through how things are done, step by step.`;
-// Admins see all 140: 7 for everyone, one for athletes and parents, 3 for staff and volunteers, 16 for
+// Admins see all 160 (the 20 on the newer features, Matt, 11 December 2026,
+// spread over the groups below as well): 7 for everyone, one for athletes and parents, 3 for staff and volunteers, 16 for
 // coaches, 16 for athletes, one for captains, 10 for managers, 15 for parents and guardians, 10 for physios,
 // 3 for the Head Physio, 10 for Child Safety Officers, 7 for Complaints Managers, 5 for WWC Registration
 // Officers, 2 for statisticians, one for guests, 12 for the committee and 21 for admins.
-const ALL = count(140);
+const ALL = count(160);
 const ADMIN_VIDEO = 'Your role as admin';
 // Coaches see the 16 coaches' videos beside the one for everyone; nobody else does.
 const COACHES: PersonaName[] = ['coach', 'coachGuardian'];
@@ -129,6 +130,11 @@ const ALL_ON = {
   kpis: true,
   awards: true,
   integrity: true,
+  // The newer features (Matt, 11 December 2026).
+  gameDayCard: true,
+  fitnessTests: true,
+  communityHours: true,
+  milestones: true,
 };
 
 async function open(
@@ -177,18 +183,18 @@ describe.each(MEMBERS)('%s', (who) => {
     const physio = who === 'physio';
     const committee = who === 'committee';
     const guest = who === 'guest';
-    // Seven for everyone (six for a guest, who has no Inbox), and three for
+    // Eight for everyone (six for a guest, who has no Inbox or milestones wall), and three for
     // the roles that need a check.
     const n =
-      (guest ? 6 + 1 : 7) +
+      (guest ? 6 + 1 : 8) +
       (athlete || parent ? 1 : 0) +
       (coach || manager || physio || committee ? 3 : 0) +
-      (coach ? 16 : 0) +
-      (athlete ? 16 : 0) +
-      (manager ? 10 : 0) +
-      (parent ? 15 : 0) +
+      (coach ? 16 + 3 : 0) +
+      (athlete ? 16 + 4 : 0) +
+      (manager ? 10 + 2 : 0) +
+      (parent ? 15 + 4 : 0) +
       (physio ? 10 : 0) +
-      (committee ? 12 : 0);
+      (committee ? 12 + 2 : 0);
     expect(screen.getByText(count(n))).toBeTruthy();
     await fireEvent.press(screen.getByText('Video tutorials'));
     await settle();
@@ -306,8 +312,10 @@ describe.each<PersonaName>(['admin', 'adminGuardian'])('%s', (who) => {
       'For the committee',
     ];
     for (const row of rows) expect(screen.getByText(row)).toBeTruthy();
-    // The coaches' and the athletes' groups hold 16 each.
-    expect(screen.getAllByText('16 videos')).toHaveLength(2);
+    // The coaches' group holds 19 and the athletes' 20 (16 each, and their newer-feature
+    // videos); the parents' group holds 19 too (15 and four).
+    expect(screen.getAllByText('19 videos')).toHaveLength(2);
+    expect(screen.getAllByText('20 videos')).toHaveLength(1);
     for (const video of [COACH_VIDEO, ATHLETE_VIDEO, MANAGER_VIDEO, PHYSIO_VIDEO, CAPTAIN_VIDEO, CSO_VIDEO, CM_VIDEO, COMMITTEE_VIDEO]) {
       expect(screen.queryByText(video)).toBeNull();
     }
@@ -331,7 +339,7 @@ describe.each<PersonaName>(['admin', 'adminGuardian'])('%s', (who) => {
 describe.each<PersonaName>(['captain', 'clubCaptain'])('%s', (who) => {
   it('gets the captains’ video as well as the athletes’ ones', async () => {
     await open(who, '/me');
-    expect(screen.getByText(count(20 + 5))).toBeTruthy();
+    expect(screen.getByText(count(20 + 5 + 5))).toBeTruthy();
     await open(who, '/video-tutorials');
     expect(screen.getByText('For captains')).toBeTruthy();
     expect(screen.getByText('For athletes')).toBeTruthy();
@@ -356,7 +364,7 @@ describe('a WWC Registration Officer', () => {
     await renderRouter({ appDir: 'src/app', overrides }, { initialUrl: '/me' });
     await settle();
     // Five more for everyone and two for staff and volunteers.
-    expect(screen.getByText(count(19 + 5 + 3))).toBeTruthy();
+    expect(screen.getByText(count(19 + 5 + 3 + 3))).toBeTruthy();
     await fireEvent.press(screen.getByText('Video tutorials'));
     await settle();
     expect(screen.getByText('For WWC Registration Officers')).toBeTruthy();
@@ -422,7 +430,7 @@ describe('a Child Safety Officer', () => {
     await renderRouter({ appDir: 'src/app', overrides }, { initialUrl: '/me' });
     await settle();
     // Five more for everyone and two for staff and volunteers.
-    expect(screen.getByText(count(22 + 5 + 3))).toBeTruthy();
+    expect(screen.getByText(count(22 + 5 + 3 + 3))).toBeTruthy();
     await fireEvent.press(screen.getByText('Video tutorials'));
     await settle();
     expect(screen.getByText('For Child Safety Officers')).toBeTruthy();
@@ -437,7 +445,7 @@ describe('a Child Safety Officer', () => {
     signInAs(officer({ child_safety_officer: true }));
     await renderRouter({ appDir: 'src/app', overrides }, { initialUrl: '/me' });
     await settle();
-    expect(screen.getByText(count(20 + 5 + 3))).toBeTruthy();
+    expect(screen.getByText(count(20 + 5 + 3 + 3))).toBeTruthy();
   });
 
   it('isn’t given them as the Complaints Manager, who gets their own', async () => {
@@ -446,7 +454,7 @@ describe('a Child Safety Officer', () => {
     signInAs(officer({ complaints_manager: true }));
     await renderRouter({ appDir: 'src/app', overrides }, { initialUrl: '/me' });
     await settle();
-    expect(screen.getByText(count(19 + 5 + 3))).toBeTruthy();
+    expect(screen.getByText(count(19 + 5 + 3 + 3))).toBeTruthy();
     await fireEvent.press(screen.getByText('Video tutorials'));
     await settle();
     expect(screen.queryByText('For Child Safety Officers')).toBeNull();
@@ -466,8 +474,8 @@ describe.each<PersonaName>(['coach', 'admin'])('%s, with a feature off', (who) =
     expect(screen.queryByText('Season KPIs')).toBeNull();
     expect(screen.queryByText(INJURY_VIDEO)).toBeNull();
     expect(screen.queryByText('Injuries')).toBeNull();
-    // An admin's coaches' videos are folded to one row: 14 of the 16 left.
-    if (who === 'admin') expect(screen.getAllByText('14 videos').length).toBeGreaterThan(0);
+    // An admin's coaches' videos are folded to one row: 17 of the 19 left.
+    if (who === 'admin') expect(screen.getAllByText('17 videos').length).toBeGreaterThan(0);
     else expect(screen.getAllByText(COACH_VIDEO).length).toBeGreaterThan(0);
     await open(who, '/me', { kpis: false, injuries: false });
     // Coaches lose three of 17; admins those three, the athletes' Season KPIs,
@@ -477,9 +485,9 @@ describe.each<PersonaName>(['coach', 'admin'])('%s, with a feature off', (who) =
     // and the parents' and admins' new injury videos. None of the videos
     // for everyone (six), staff (three), statisticians, guests, the parents' 13th
     // or the admins' 18th and 19th is about either feature.
-    expect(screen.getByText(count(who === 'admin' ? 112 + 11 : 14 + 6 + 3))).toBeTruthy();
+    expect(screen.getByText(count(who === 'admin' ? 112 + 11 + 20 : 14 + 6 + 3 + 4))).toBeTruthy();
     await open(who, '/video-tutorials', { kpis: true, injuries: true });
-    if (who === 'admin') expect(screen.getAllByText('16 videos').length).toBeGreaterThan(0);
+    if (who === 'admin') expect(screen.getAllByText('19 videos').length).toBeGreaterThan(0);
     else expect(screen.getAllByText('Season KPIs').length).toBeGreaterThan(0);
     expect(screen.getByText(INJURY_VIDEO)).toBeTruthy();
   });
