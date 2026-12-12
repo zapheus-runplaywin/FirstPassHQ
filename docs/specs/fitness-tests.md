@@ -4,11 +4,11 @@
 
 ## Intent
 
-A high-performance club tests its athletes: the yo-yo, the Bronco, time trials and lifts. Matt wants goals to achieve, not competition over the wrong measures, and no comparing juniors, "not even" inside their own team. So HQ keeps each athlete's results, personal bests and the goals their coach sets them, and shows them only to the athlete, a junior's parents, their coaches and admins. Nothing is ranked and there are no leaderboards. Open club records for adults are part 2b of the milestones design and are not built yet.
+A high-performance club tests its athletes: the yo-yo, the Bronco, time trials and lifts. Matt wants goals to achieve, not competition over the wrong measures, and no comparing juniors, "not even" inside their own team. So HQ keeps each athlete's results, personal bests and the goals their coach sets them, and shows them only to the athlete, a junior's parents, their coaches and admins. Nothing is ranked and there are no leaderboards. The one exception is open club records (part 2b): one record for each test, at open level, for adults only, kept like an honour board, behind its own switch (FIT-10 to FIT-13).
 
 Every result is one a coach saw, which keeps goals honest. An athlete can add their own 1 km or 2 km time, but it counts for nothing until a coach confirms it.
 
-The design, Matt's sixteen choices and the mockups: https://claude.ai/artifact/W6YXamkBZLvUaC2iojUDEC (11 December 2026, "Go with all sixteen"; part 2a).
+The design, Matt's sixteen choices and the mockups: https://claude.ai/artifact/W6YXamkBZLvUaC2iojUDEC (11 December 2026, "Go with all sixteen"; part 2a, and part 2b, which Matt started on 12 December 2026 with "Part 2b, go").
 
 ## Rules
 
@@ -83,3 +83,36 @@ Once an admin turns on Remove old records, a result goes the club's goals keep p
 - Code: `db:purge_expired_records`
 - Tests: `supabase/tests/fitness-tests.sql::off: the clean-up keeps everything`, `supabase/tests/fitness-tests.sql::year-old result goes`, `supabase/tests/fitness-tests.sql::results went with the account`
 - Guide: [Record keeping](../user-guide.md#record-keeping)
+
+### FIT-10 Club records is its own switch, off until an admin turns it on
+**Club records** is a Club features switch, off by default, and works only while **Tests and records** is on too. While either is off the records screen, the ways to it and the database's answers are all gone, and HQ suggests no record milestones; nothing is deleted, and records keep being worked out from new results, so turning it on shows them as they stand.
+- Decided: Matt, 11 December 2026, "Go with all sixteen" on the milestones design (part 2b, "Each part behind its own switch"); built after "Part 2b, go", 12 December 2026
+- Code: `src/lib/club.tsx::clubRecords`, `db:club_records_on`, `src/lib/route-access.ts::clubRecords:`, `src/app/_layout.tsx::tests/records`
+- Tests: `supabase/tests/club-records.sql::records are off by default`, `supabase/tests/club-records.sql::off while tests are off`, `supabase/tests/club-records.sql::records off: nobody sees them`, `supabase/tests/club-records.sql::records off: none suggested`, `src/lib/__tests__/route-access.test.tsx::club records open only to adults, and only with tests on`, `src/__tests__/route-guards-features.test.tsx::club records stay closed while Tests and records is off`, `src/__tests__/club-records-screens.test.tsx::asks the database for nothing while Club records is off`
+- Guide: [Club features](../user-guide.md#club-features)
+- Manual: `club-records`
+
+### FIT-11 One open record for each test, set by adults, from what a coach saw
+Each test in use has one club record at open level, not by age: the best result (the lowest time, otherwise the highest), and a lift has two, the heaviest (the weight, then more reps on the same weight) and the most for body weight (the weight lifted over the body weight the coach recorded with it). Only a result a coach or admin recorded counts: never an athlete's own time, even once confirmed. Only a result from a day the athlete was 18 or over counts, so a member under 18 is never on the records, even later. A tie never takes a record; the first to set it keeps it. The holder shows by the first letter of their name and their surname ("S. Ortiz"). A test taken out of use hides its record and keeps it.
+- Decided: Matt, 11 December 2026 ("Records are open level not age based"; "Just club records at open level"; "Go with all sixteen", part 2b: adults only, strength as heaviest and for body weight)
+- Code: `db:fitness_record_counts`, `db:fitness_beats`, `db:fitness_consider_record`, `db:fitness_results_record_trigger`, `db:record_holder_name`, `db:club_records`
+- Tests: `supabase/tests/club-records.sql::Kai`, `supabase/tests/club-records.sql::a slower time doesn`, `supabase/tests/club-records.sql::a tie doesn`, `supabase/tests/club-records.sql::a faster time does`, `supabase/tests/club-records.sql::Jordan (14) is faster, but never a record`, `supabase/tests/club-records.sql::Sam`, `supabase/tests/club-records.sql::his yo-yo since he turned 18 is`, `supabase/tests/club-records.sql::a 1 km a coach recorded is`, `supabase/tests/club-records.sql::heaviest: Kai`, `supabase/tests/club-records.sql::the same weight for more reps takes heaviest`, `supabase/tests/club-records.sql::a reps test has no body-weight record`, `supabase/tests/club-records.sql::a test taken out hides its record`, `src/lib/__tests__/fitness-tests.test.ts::puts fitness first, then lifts with heaviest before body weight`
+- Guide: [Club records](../user-guide.md#club-records)
+- Manual: `club-records`
+
+### FIT-12 Adults with a role see the records; under 18s never do, and no body weight shows
+The records are seen by approved members 18 or over with a role other than guest, temporary helper or Studio on its own: athletes, parents, coaches, managers, physios, the committee and admins. A member under 18 never sees them, not on the records screen and not as a record milestone on the wall. No body weight is ever shown, and a lift's body-weight record shows its ratio and reps but not the weight lifted, so nobody can work the body weight out from it. The record table is reached only through its functions, and an AI assistant can't reach it.
+- Decided: Matt, 11 December 2026, "Go with all sixteen", part 2b ("under 18s never on records or the records page", "body weight never shown")
+- Code: `db:may_see_club_records`, `db:club_records`, `db:milestone_wall`, `src/lib/fitness-tests.ts::recordResult`, `src/app/tests/records.tsx`, `src/app/tests/index.tsx::ClubRecordsLink`, `src/app/milestones/index.tsx::can.clubRecords`
+- Tests: `supabase/tests/club-records.sql::members can`, `supabase/tests/club-records.sql::the records refuse an AI assistant`, `supabase/tests/club-records.sql::Harper (committee) sees them`, `supabase/tests/club-records.sql::Logan (parent) sees them`, `supabase/tests/club-records.sql::Jordan (14) never sees them`, `supabase/tests/club-records.sql::Gale (a guest) doesn`, `supabase/tests/club-records.sql::Nico (Studio) doesn`, `supabase/tests/club-records.sql::an unapproved member doesn`, `supabase/tests/club-records.sql::for body weight: Sam`, `supabase/tests/club-records.sql::no body weight in what members get`, `supabase/tests/club-records.sql::Jordan (14) sees the wall, but never a record on it`, `supabase/tests/table-grants.sql`, `src/lib/__tests__/fitness-tests.test.ts::never says a weight for a body-weight record`, `src/__tests__/club-records-screens.test.tsx::gives a lift its heaviest and its body-weight record, never a body weight`, `src/__tests__/club-records-screens.test.tsx::an athlete under 18 is never offered them`, `src/__tests__/club-records-screens.test.tsx::an athlete under 18 sees the wall with no way to them`
+- Guide: [12. Child safety and safeguarding](../user-guide.md#12-child-safety-and-safeguarding)
+- Manual: `club-records`
+
+### FIT-13 Records are kept like an honour board
+A record keeps its holder's name, result and day when the result is removed by Remove old records or the holder's account is deleted; the link to them goes and the name stays, until someone beats it. Only when a coach or admin removes the very result that holds a record, as a mistake, is the record worked out again from the results left that count (or goes, if none does).
+- Decided: Matt, 11 December 2026, "Go with all sixteen", part 2b ("kept like an honour board")
+- Code: `db:remove_fitness_result`, `db:fitness_recount_records`
+- Tests: `supabase/tests/club-records.sql::the record is his 280 again`, `supabase/tests/club-records.sql::no 1 km result a coach saw is left`, `supabase/tests/club-records.sql::the result gone, the yo-yo record stays`, `supabase/tests/club-records.sql::with no link to anyone`, `supabase/tests/club-records.sql::Kai`
+- Guide: [Record keeping](../user-guide.md#record-keeping)
+- Manual: `club-records`
+

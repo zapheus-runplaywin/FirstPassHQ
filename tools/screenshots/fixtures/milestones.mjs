@@ -10,7 +10,8 @@ import { thunderProfile } from './thunder-club.mjs';
 
 const uuid = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const mode = process.env.MODE ?? 'athlete';
-export const clubProfile = { ...thunderProfile, features: { milestones: true } };
+// Club records on too, so adults see the way to them and an adult's record on the wall.
+export const clubProfile = { ...thunderProfile, features: { milestones: true, fitnessTests: true, clubRecords: true } };
 
 const base = {
   playhq_email: null, requested_role: null, requested_team_id: null, join_requested_at: null, under_17: false,
@@ -44,6 +45,8 @@ const wall = [
   m(901, 'Mia C.', 'custom', null, 'Selected in the state 17 & Under squad', '2026-12-06', { is_child: true, is_me: mode === 'child' }),
   m(902, 'Tayla Brooks', 'games', 100, '100 games for the club', '2026-11-29', { is_me: mode === 'athlete', team_name: 'Open A' }),
   m(903, 'Kim Walsh', 'years', 10, '10 years with the club', '2026-09-01'),
+  // An adult's club record: never on a member under 18's wall (the database leaves it out).
+  m(907, 'Sam Rivera', 'record', null, 'Club record: Bronco, 4:41', '2026-08-26', { team_name: 'Bronco' }),
   m(904, 'Ava Thompson', 'custom', null, 'Named club captain for 2027', '2026-08-20'),
   m(905, 'Priya Shah', 'games', 50, '50 games for the club', '2025-07-12', { team_name: 'Open A' }),
   m(906, 'Jess Okafor', 'years', 5, '5 years with the club', '2025-02-01'),
@@ -65,6 +68,11 @@ const suggestions = [
   {
     profile_id: uuid(61), member_name: 'Jess Okafor', is_child: false, kind: 'years', value: 5, team_id: null, team_name: null,
     title: '5 years with the club', achieved_on: '2026-12-11', how: 'With the club since 2021 (entered by an admin).', consent: true,
+  },
+  {
+    profile_id: uuid(46), member_name: 'Sam Rivera', is_child: false, kind: 'record', value: null, team_id: null, team_name: 'Back squat',
+    title: 'Club record: Back squat, 140 kg × 3', achieved_on: '2026-12-09',
+    how: 'The open club record for Back squat, from a result a coach recorded.', consent: true,
   },
 ];
 const adminWall = [
@@ -91,7 +99,7 @@ export function handle({ path, params, body }) {
   if (table === 'calendars' || table === 'message_recipients') return [];
   if (table === 'rpc/is_club_captain') return false;
   if (table === 'rpc/visible_injuries') return [];
-  if (table === 'rpc/milestone_wall') return wall;
+  if (table === 'rpc/milestone_wall') return mode === 'child' ? wall.filter((x) => x.kind !== 'record') : wall;
   if (table === 'rpc/admin_milestone_suggestions') return mode === 'admin' ? suggestions : [];
   if (table === 'rpc/admin_milestones') return adminWall;
   if (table === 'rpc/admin_milestone_details') return [{ club_since_year: 2014, games_before_hq: 112, milestones_off: false }];

@@ -70,6 +70,11 @@ describe('badgeLabel', () => {
     expect(badgeLabel({ kind: 'years', value: 10 })).toBe('10 yrs');
     expect(badgeLabel({ kind: 'custom', value: null })).toBe('★');
   });
+
+  it('marks an adult’s club record and a goal reached', () => {
+    expect(badgeLabel({ kind: 'record', value: null })).toBe('Record');
+    expect(badgeLabel({ kind: 'goal', value: null })).toBe('Goal');
+  });
 });
 
 describe('suggestedTitle', () => {

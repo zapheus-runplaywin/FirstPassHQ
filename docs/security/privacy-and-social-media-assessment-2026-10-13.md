@@ -594,9 +594,10 @@ section is redone for that:
 - **Nothing social.** No likes, reactions, comments, replies, sharing,
   photos, profiles or notifications. A milestone can't be tapped through to
   anyone, and nothing on the wall opens a way to contact the child.
-- **Debuts gone.** HQ suggests only games (every 50) and years (every 5), so
-  a child appears only for a real club milestone, or one an admin adds by
-  hand.
+- **Debuts gone.** For a child HQ suggests only games (every 50) and years
+  (every 5), so a child appears only for a real club milestone, or one an
+  admin adds by hand. Club records and goals reached are suggested for
+  adults only (next section).
 
 **Why it stays inside the rule.** The design rule exists to stop the app
 becoming a place where children interact with, or are exposed to, people
@@ -625,8 +626,50 @@ the wall shown to anyone outside the club's approved members, debuts or any
 other automatic suggestion juniors reach often, or any link from a
 milestone to the child. Tests and personal bests (part 2a) are private to
 the athlete, their parents and their coaches and rank nobody; open club
-records (part 2b, adults only, no leaderboards) are assessed before they
-are built.
+records (part 2b) are assessed in the next section.
+
+### Open club records (assessed 12 December 2026)
+
+Matt chose open club records at open level as part 2b of the milestones
+design ("Records are open level not age based", "Just club records at open
+level", "Go with all sixteen", 11 December 2026), and said "Part 2b, go" on
+12 December 2026. Built in `20261212200000_club_records.sql` (spec
+`docs/specs/fitness-tests.md`, FIT-10 to FIT-13, and
+`docs/specs/milestones.md`, MILE-8). A records list names people and
+compares results, so this section checks it against the design rule.
+
+- **Children are never on it and never see it.** Only a result from a day
+  the athlete was 18 or over counts, so nobody under 18 holds a record, and
+  a junior's result doesn't count later either. A member under 18 can't open
+  the records, and the wall leaves record milestones out for them. A
+  child's tests stay private (FIT-6) and are never compared (FIT-8).
+- **One holder for each test, no leaderboard.** The screen shows one record
+  for each test (a lift has the heaviest and the most for body weight),
+  never a second place, a ranking or anyone else's result.
+- **Off by default, the club's own adults only.** The switch starts off and
+  needs Tests and records on. Approved members 18 or over with a role see
+  the records; guests, temporary helpers, Studio-only accounts and AI
+  assistants never do.
+- **Little about the holder.** The first letter of their name and their
+  surname, the result and the year: no body weight (the body-weight record
+  shows its ratio and reps, not the weight lifted, so the body weight can't
+  be worked out), no photo, nothing that opens a way to contact them. Only
+  a result a coach saw counts.
+- **Kept like an honour board.** A record keeps its holder's name when the
+  result or their account goes, as a club-rooms board does, until someone
+  beats it.
+- **On the wall only for adults.** A new record, and an adult's coach-set
+  goal reached, are suggested to an admin as a milestone, approved one by
+  one like any other; never a child's.
+
+**Why it stays inside the rule.** The rule is about children. This feature
+leaves them out entirely, as holders and as viewers, and has nothing to
+like, answer or follow. For adults it is an honour board.
+
+**What would reopen this:** a member under 18 on the records or able to see
+them, age-group records, more than one name for a record (a top ten or
+leaderboard), a body weight shown, or likes, comments or notifications on
+records.
 
 ### What would change this
 

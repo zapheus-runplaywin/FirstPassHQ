@@ -1,3 +1,4 @@
+import { isMinor } from '@/lib/age';
 import { useCanTakeAttendance, useCanViewAttendance } from '@/lib/attendance';
 import { useCanBeSelector, useCanSeeSelectionInfo } from '@/lib/assessments';
 import { useAuth } from '@/lib/auth';
@@ -63,6 +64,7 @@ export function useRouteAccess() {
   const assessmentsOn = useFeature('selectionAssessments');
   const milestonesOn = useFeature('milestones');
   const fitnessOn = useFeature('fitnessTests');
+  const recordsOn = useFeature('clubRecords');
   const canBeSelector = useCanBeSelector();
   const canSeeSelectionInfo = useCanSeeSelectionInfo();
 
@@ -245,10 +247,10 @@ export function useRouteAccess() {
     selectionInfo: canSeeSelectionInfo,
 
     // The milestones wall, when the club turns it on: every approved member
-    // with a role, not guests, temporary helpers or Studio on its own (members
-    // under 18 see only their own squads' and teams'; the database decides
-    // what each sees: may_see_milestones_of). Admins approve each milestone
-    // and enter what HQ counts from.
+    // with a role, not guests, temporary helpers or Studio on its own, members
+    // under 18 included (the database decides what each sees:
+    // may_see_milestones_of). Admins approve each milestone and enter what HQ
+    // counts from.
     milestones:
       milestonesOn && roles.some((r) => r !== 'guest' && r !== 'volunteer' && r !== 'studio'),
     approveMilestones: milestonesOn && isAdmin,
@@ -260,6 +262,15 @@ export function useRouteAccess() {
     fitnessTests: fitnessOn && (isAthlete || isGuardian || inGroupAs('coach') || isAdmin),
     recordFitnessTests: fitnessOn && (inGroupAs('coach') || isAdmin),
     fitnessTestSetup: fitnessOn && isAdmin,
+    // Open club records, when the club turns them on with tests: approved
+    // members 18 or over with a role, not guests, temporary helpers or Studio
+    // on its own. Never a member under 18 (may_see_club_records).
+    clubRecords:
+      recordsOn &&
+      fitnessOn &&
+      !!profile &&
+      !isMinor(profile.date_of_birth, profile.under_17) &&
+      roles.some((r) => r !== 'guest' && r !== 'volunteer' && r !== 'studio'),
   };
 }
 

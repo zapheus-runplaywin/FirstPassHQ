@@ -293,7 +293,8 @@
       "tables": {
         "fitness_tests": "A test the club can use: the set list (with a key) or the club's own, its kind and whether it is in use.",
         "fitness_results": "One athlete's result in one test: the day, the value (and reps for a lift), an adult's body weight, who recorded it and whether a coach has checked an athlete's own time.",
-        "fitness_goals": "A coach-set goal for one athlete, test and season."
+        "fitness_goals": "A coach-set goal for one athlete, test and season.",
+        "fitness_club_records": "The open club record for each test (a lift also has one for body weight): the holder's initial and surname, the result and the day, kept when the result or the account goes. Never a body weight."
       }
     },
     {

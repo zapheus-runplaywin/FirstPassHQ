@@ -7,14 +7,16 @@ import { hasRole } from '@/lib/roles';
 import { supabase } from '@/lib/supabase';
 
 /**
- * The club milestones wall (docs/specs/milestones.md). HQ suggests games and
- * years, an admin approves each one, and only then does it show. A child's
+ * The club milestones wall (docs/specs/milestones.md). HQ suggests games,
+ * years, adults' new club records and adults' reached goals, an admin approves
+ * each one, and only then does it show. A child's
  * milestone shows on the whole wall only with a parent's yes, by first name
  * and last initial. Everyone who sees the wall sees the same list. The
  * database decides who sees what (`milestone_wall`).
  */
 
-export type MilestoneKind = 'games' | 'years' | 'custom';
+/** record: a new open club record (adults only); goal: an adult reached a coach-set goal. */
+export type MilestoneKind = 'games' | 'years' | 'record' | 'goal' | 'custom';
 
 /** A milestone on the wall, as the signed-in member may see it. */
 export type Milestone = {
@@ -91,6 +93,8 @@ export function markReached(count: number, step: number) {
 export function badgeLabel(m: Pick<Milestone, 'kind' | 'value'>) {
   if (m.kind === 'games') return String(m.value ?? '');
   if (m.kind === 'years') return `${m.value ?? ''} yrs`;
+  if (m.kind === 'record') return 'Record';
+  if (m.kind === 'goal') return 'Goal';
   return '★';
 }
 

@@ -6,6 +6,7 @@ import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { PressableCard } from '@/components/ui';
 import { useAthleteFitness, useFitnessHome, useFitnessTests } from '@/lib/fitness-tests';
+import { useRouteAccess } from '@/lib/route-access';
 
 /**
  * Tests: the member's own goals and personal bests, their children's, and
@@ -70,6 +71,8 @@ export default function TestsScreen() {
         </ThemedText>
       ) : null}
 
+      <ClubRecordsLink />
+
       {home.can_set_up ? (
         <PressableCard onPress={() => router.push('/tests/setup')}>
           <ThemedText type="smallBold">The club’s tests</ThemedText>
@@ -101,6 +104,21 @@ function OnePage({ athleteId }: { athleteId: string }) {
           <AthleteTests page={page} tests={tests} onChanged={reloadPage} />
         </>
       ) : null}
+      <ClubRecordsLink />
     </Screen>
+  );
+}
+
+/** The club's open records, for members 18 or over while the club has them on. */
+function ClubRecordsLink() {
+  const can = useRouteAccess();
+  if (!can.clubRecords) return null;
+  return (
+    <PressableCard onPress={() => router.push('/tests/records')}>
+      <ThemedText type="smallBold">Club records</ThemedText>
+      <ThemedText type="small" themeColor="textSecondary">
+        The best result in each of the club’s tests, adults only
+      </ThemedText>
+    </PressableCard>
   );
 }

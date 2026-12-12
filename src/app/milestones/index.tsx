@@ -14,6 +14,7 @@ import {
   useMilestoneSuggestions,
   useMilestoneWall,
 } from '@/lib/milestones';
+import { useRouteAccess } from '@/lib/route-access';
 
 type Tab = 'recent' | 'earlier';
 
@@ -26,6 +27,7 @@ type Tab = 'recent' | 'earlier';
 export default function MilestonesScreen() {
   const { milestones, reloadMilestones } = useMilestoneWall();
   const approves = useApprovesMilestones();
+  const can = useRouteAccess();
   const { suggestions, reloadSuggestions } = useMilestoneSuggestions();
   const [tab, setTab] = useState<Tab>('recent');
   const [refreshing, setRefreshing] = useState(false);
@@ -55,7 +57,16 @@ export default function MilestonesScreen() {
               : 'Approve and add milestones'}
           </ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
-            Suggestions from games and years, add your own, or take one down
+            Suggestions from games, years, club records and goals, add your own, or take one down
+          </ThemedText>
+        </PressableCard>
+      ) : null}
+
+      {can.clubRecords ? (
+        <PressableCard onPress={() => router.push('/tests/records')}>
+          <ThemedText type="smallBold">Club records</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            The best result in each of the club’s tests, adults only
           </ThemedText>
         </PressableCard>
       ) : null}

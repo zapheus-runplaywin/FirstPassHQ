@@ -13,9 +13,12 @@ import {
   parseYoyo,
   personalBests,
   reachedLine,
+  recordGroups,
+  recordResult,
   repsProblem,
   testsForAthlete,
   valueText,
+  type ClubRecord,
   type FitnessGoal,
   type FitnessResult,
   type FitnessTest,
@@ -243,5 +246,55 @@ describe('goals', () => {
     const g = goal({ test_id: 's', target: 45, target_reps: 5, set_on: '2026-01-01' });
     const r = result({ test_id: 's', value: 45, reps: 6 });
     expect(goalProgress(squat.kind, g, [r], true).reached).toBe(true);
+  });
+});
+
+describe('club records', () => {
+  const rec = (extra: Partial<ClubRecord>): ClubRecord => ({
+    test_id: 'bronco',
+    test_name: 'Bronco',
+    test_key: 'bronco',
+    kind: 'time',
+    way: 'best',
+    holder_name: 'S. Ortiz',
+    value: 280,
+    reps: null,
+    ratio: null,
+    year: 2026,
+    ...extra,
+  });
+
+  it('says each result as members know it', () => {
+    expect(recordResult(rec({}))).toBe('4:40');
+    expect(recordResult(rec({ kind: 'lift', value: 152.5, reps: 3 }))).toBe('152.5 kg × 3');
+    expect(recordResult(rec({ kind: 'lift', way: 'body_weight', value: null, reps: 1, ratio: 1.8 }))).toBe(
+      '1.80 × body weight for 1 rep',
+    );
+  });
+
+  it('never says a weight for a body-weight record, even if one were sent', () => {
+    expect(recordResult(rec({ kind: 'lift', way: 'body_weight', value: 140, reps: 5, ratio: 2 }))).toBe(
+      '2.00 × body weight for 5 reps',
+    );
+  });
+
+  it('puts fitness first, then lifts with heaviest before body weight, in the club’s order', () => {
+    const groups = recordGroups([
+      rec({ test_id: 'squat', test_name: 'Back squat', kind: 'lift', way: 'body_weight', value: null, reps: 5, ratio: 2 }),
+      rec({ test_id: 'squat', test_name: 'Back squat', kind: 'lift', holder_name: 'K. Senior', value: 150, reps: 3 }),
+      rec({}),
+      rec({ test_id: 'yoyo', test_name: 'Yo-yo IR1', kind: 'yoyo', value: 20.1 }),
+    ]);
+    expect(groups.map((g) => g.title)).toEqual(['Fitness', 'Lifts']);
+    expect(groups[0].rows.map((r) => r.test_name)).toEqual(['Bronco', 'Yo-yo IR1']);
+    expect(groups[1].rows[0].lines).toEqual([
+      { label: 'Heaviest', holder: 'K. Senior', result: '150 kg × 3', year: 2026 },
+      { label: 'For body weight', holder: 'S. Ortiz', result: '2.00 × body weight for 5 reps', year: 2026 },
+    ]);
+  });
+
+  it('leaves out a group with no records', () => {
+    expect(recordGroups([rec({})]).map((g) => g.title)).toEqual(['Fitness']);
+    expect(recordGroups([])).toEqual([]);
   });
 });

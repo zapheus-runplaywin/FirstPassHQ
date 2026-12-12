@@ -2830,6 +2830,29 @@ parts:
     - img: tests-setup.png
       title: The club's tests
       text: The set list, and the club's own.
+  - id: club-records
+    title: Club records
+    summary: One open club record for each test, set by adults, kept like an honour board.
+    who:
+    - Athletes 18 and over
+    - Parents and guardians
+    - Coaches, managers and physios
+    - The committee
+    - Admins
+    switch: Off by default, and needs Tests and records. Admins can switch Club records on in Club features.
+    body: |
+      Club records, at the foot of Tests and on the milestones wall, shows the club's best result in each test, at open level rather than by age: the result, the holder's initial and surname and the year. A lift has two records, the heaviest and the most for body weight.
+
+      Only a result a coach recorded, on a day the athlete was 18 or over, counts. A new record, and an adult's coach-set goal reached, can go on the milestones wall once an admin approves it.
+    points:
+    - Members under 18 are never on the records and never see them.
+    - One name for each record, with no leaderboards or places.
+    - No body weight is shown, and a body-weight record shows no weight lifted.
+    - A record stays with the holder's name if their result or account goes, until someone beats it.
+    cards:
+    - img: club-records.png
+      title: Club records
+      text: One for each test, lifts with heaviest and for body weight.
   - id: calendars-admin
     title: The club's calendars
     summary: Admins keep each calendar in Outlook or in the app, and choose who sees it.
