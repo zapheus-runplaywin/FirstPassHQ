@@ -2,7 +2,7 @@
 // athlete: an adult's goals, personal bests (a lift for one and for body weight) and their own 2 km
 // time waiting for a coach.
 // coach: recording a Bronco for a squad with an injured athlete left out, recording a squat
-// (body weight for adults, 3 or more reps for under 18s), and setting an athlete's goal.
+// (adults only, with an optional body weight), and setting an athlete's goal.
 // admin: the club's tests.
 // Tests start off, so this exports a club profile with them on, and every shot sets cachedClub.
 // Sample people and numbers only. The clock is pinned to 11 December 2026 in Perth.
@@ -80,7 +80,7 @@ const sheets = {
   ],
   back_squat: [
     { athlete_id: uuid(31), athlete_name: 'Tayla Brooks', minor: false, injured: false, last_value: 95, last_reps: 3, last_on: '2026-11-25', goal_target: 100, goal_reps: 3 },
-    { athlete_id: uuid(45), athlete_name: 'Mia Chen', minor: true, injured: false, last_value: 40, last_reps: 5, last_on: '2026-11-25', goal_target: 45, goal_reps: 5 },
+    { athlete_id: uuid(46), athlete_name: 'Sam Rivera', minor: false, injured: false, last_value: 120, last_reps: 5, last_on: '2026-11-25', goal_target: null, goal_reps: null },
   ],
 };
 

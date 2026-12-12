@@ -244,8 +244,9 @@ For members under 18, the app must never have:
   and files on posts in a chat group, as set out in "Files and photos in
   chat groups" below, only where the club has let them into groups with
   under 18s;
-- posts visible outside a member's own squads and teams (a child's milestones
-  stay inside them: see "The milestones wall" below).
+- posts visible outside a member's own squads and teams (one exception: a
+  child's approved milestones, with a parent's yes, by first name and last
+  initial, on the club's milestones wall: see "The milestones wall" below).
 
 Any comment feature must sit inside a coach-led squad or team, be about a
 coaching item, be readable by parents and guardians, and be removable by
@@ -557,42 +558,75 @@ a child sending files where they can't post text, parents losing their copy
 of a child's photo, or removing a hidden photo for good before the keep
 period.
 
-### The milestones wall (assessed 11 December 2026)
+### The milestones wall (assessed 11 December 2026, redone the same day)
 
 Matt asked (11 December 2026) for a club milestones wall: 50 and 100 games,
-debuts, years of service and the like, an admin approving each one,
-children only with a guardian's consent and by first name. He chose all
-sixteen recommendations on the design
-(https://claude.ai/artifact/W6YXamkBZLvUaC2iojUDEC). A list of members'
-achievements could look like a feed, so this section assesses it. Built in
-`20261211700000_celebrate_consent.sql` and `20261211710000_milestones.sql`
-(spec `docs/specs/milestones.md`):
+years of service and the like, an admin approving each one, children only
+with a guardian's consent. He chose all sixteen recommendations on the
+design (https://claude.ai/artifact/W6YXamkBZLvUaC2iojUDEC). A list of
+members' achievements could look like a feed, so this section assesses it.
+Built in `20261211700000_celebrate_consent.sql` and
+`20261211710000_milestones.sql`, changed by
+`20261212100000_milestones_whole_club.sql` (spec `docs/specs/milestones.md`).
+
+**What changed.** As first built, a child's milestone stayed inside their
+own squads and teams, and a member under 18 saw only their own squads'
+newest five. Matt then asked "Why are milestones so locked down for under
+18s? These are just games records ... It's just a list", and chose "Whole
+club, parent's yes kept" on a decision card. He also removed debuts ("Debuts
+can be removed then"), the milestone juniors would have reached most. This
+section is redone for that:
 
 - **Off by default, and approved one by one.** Milestones starts off. Nothing
   shows until an admin approves it; members post nothing.
-- **A parent's yes, a first name, their own squads and teams.** A child's
-  milestone shows only while a verified parent or guardian has said yes,
-  only by first name, and only to the child, their parents and guardians and
-  the people in a current squad or team the child is in. It is never seen
-  outside those squads and teams, admins and the committee included.
-- **No club-wide list for children.** A member under 18 sees only
-  milestones of people in their own squads and teams, the newest five, and
-  never the club's whole wall.
+- **A parent's yes, a first name and last initial.** A child's milestone
+  shows only while a verified parent or guardian has said yes, which they
+  can take back at any time (it then disappears at once). It shows as
+  "Jordan S.", never with their surname, photo, date of birth, team
+  history or anything that leads to them.
+- **The club's own members only.** The wall is seen by approved members with
+  a role, and never by guests, temporary helpers, Studio-only accounts,
+  AI assistants or anyone outside the club. It is not public and has no
+  link to share.
+- **One list for everyone.** A member under 18 sees the same wall as an
+  adult: approved milestones of adults, and of other children whose parents
+  said yes.
 - **Nothing social.** No likes, reactions, comments, replies, sharing,
   photos, profiles or notifications. A milestone can't be tapped through to
-  anyone.
+  anyone, and nothing on the wall opens a way to contact the child.
+- **Debuts gone.** HQ suggests only games (every 50) and years (every 5), so
+  a child appears only for a real club milestone, or one an admin adds by
+  hand.
 
-**Why it stays inside the rule.** It is a noticeboard the club curates, not
-material members post or interact with: for a child it never reaches
-anyone outside their own squads and teams, and nothing on it can be
-answered.
+**Why it stays inside the rule.** The design rule exists to stop the app
+becoming a place where children interact with, or are exposed to, people
+outside their own coach-led squads and teams. The wall is a noticeboard the
+club curates, like a newsletter, a club-rooms honour board or a presentation
+night announcement, which clubs already publish about juniors with a
+parent's permission. It carries a first name, an initial and an
+achievement, to people who are already members of the same club, and
+nothing on it can be answered or followed to the child. That is a smaller
+exposure than the club's own team sheets on PlayHQ, which name every
+player in full. It is a named exception to "posts visible outside a
+member's own squads and teams", agreed by Matt, and does not make the app's
+purpose social interaction (the reason the social media minimum age would
+apply).
+
+**What remains, and why it is accepted.** Adults in the club who are not
+checked (for example other parents) can see that a named child reached a
+milestone. That is what a club honour board already shows, the child is
+named only by first name and initial, and only with a parent's yes. A child
+sees other children's milestones by the same rule.
 
 **What would reopen this:** members posting their own milestones, likes,
 comments or photos on the wall, notifications about milestones, a child's
-milestone shown outside their own squads and teams or with their surname,
-or a child seeing the club's whole wall. Part 2 (fitness tests and open
-club records, adults only on records, no leaderboards) is assessed before
-it is built.
+milestone shown without a parent's yes, with their surname or a picture,
+the wall shown to anyone outside the club's approved members, debuts or any
+other automatic suggestion juniors reach often, or any link from a
+milestone to the child. Tests and personal bests (part 2a) are private to
+the athlete, their parents and their coaches and rank nobody; open club
+records (part 2b, adults only, no leaderboards) are assessed before they
+are built.
 
 ### What would change this
 

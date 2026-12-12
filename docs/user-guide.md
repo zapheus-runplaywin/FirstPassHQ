@@ -1626,17 +1626,15 @@ vote. Each vote shows when it closes.
 ### Club milestones
 
 If the club has turned on **Milestones**, a **Milestones** card celebrates its people: 50 games for
-the club and every 50 after, 5 years with the club and every 5 after, debuts, and anything else an
+the club and every 50 after, 5 years with the club and every 5 after, and anything else an
 admin adds, such as a captaincy or a state selection. It's in your **Team** tab if you play, coach,
 manage or are a physio, in **Family** if you're a parent, and in **Club** for the committee and
 admins. Tap it for the wall, newest first: the last 12 months, and **Earlier** for the rest. Nothing
 shows until an admin approves it, and there's nothing to like, share or reply to.
 
 - **Children's milestones** show only with a parent's yes (see [Giving consent](#giving-consent)),
-  by first name only, and only to their own current squads and teams, their parents and
-  guardians, and themselves.
-- **Members under 18** see only their own squads' and teams' newest five milestones, on a card
-  called **Team milestones**. They never see the club's whole wall.
+  by first name and last initial, such as "Jordan S.", never their surname or a photo.
+- **Members under 18** see the same wall as everyone else.
 - **Leaving the wall.** If you're 18 or over, **On the milestones wall** under **Milestones** on
   **Your details** (Me tab) is on to start. Turn it off and nothing of yours is suggested or shown,
   even to you; turn it back on to return. It saves as you change it.
@@ -1644,7 +1642,7 @@ shows until an admin approves it, and there's nothing to like, share or reply to
 
 <img src="user-guide/milestones-card.png" width="210" alt="The Milestones card in the Team tab">
 <img src="user-guide/milestones-wall.png" width="210" alt="The milestones wall, last 12 months">
-<img src="user-guide/milestones-child.png" width="210" alt="A member under 18's own squads' and teams' milestones">
+<img src="user-guide/milestones-child.png" width="210" alt="The milestones wall for a member under 18, the same as everyone's">
 <img src="user-guide/milestones-leave.png" width="210" alt="On the milestones wall, on Your details">
 
 ### Integrity training
@@ -2066,7 +2064,7 @@ they saw at a session, and set you a goal for each test this season.
 Nothing is ranked: there are no leaderboards or places, and you never see anyone else's results.
 Only you, your coaches and the club's admins see yours, and if you're under 18, your parents or
 guardians too, from **Tests** in their **Family** tab. Athletes under 18 have no body weight
-recorded and lift for 3 or more reps, never a one-rep max.
+recorded and no lifts: their tests are the running and conditioning ones, and chin-ups.
 
 <img src="user-guide/tests-goals.png" width="210" alt="Tests: goals this season, with the ones reached ticked">
 <img src="user-guide/tests-bests.png" width="210" alt="Personal bests, with an adult's lift for one and for body weight">
@@ -2552,9 +2550,9 @@ name them with their own stats:
   though the consent itself stays on record.
 
 - **Milestones**: while the club uses Milestones, whether your child's milestones, such as 50
-  games or their debut for a team, may show on the club's milestones wall once an admin approves
-  them. They show by first name only, and only to your child, you and the people in their own
-  current squads and teams. Without it, nothing of theirs shows, even one an admin approved. This
+  games or a state selection, may show on the club's milestones wall once an admin approves them.
+  They show by first name and last initial, such as "Jordan S.", to the club's members who see the
+  wall, with nothing to like, share or reply to and no photos. Without it, nothing of theirs shows, even one an admin approved. This
   one is optional too, and never on your to-do list. Like stream stats, it counts only while your
   child has at least one verified parent or guardian in the app.
 
@@ -3399,8 +3397,8 @@ consent for injuries). Times are minutes and seconds, such as 4:58, and a yo-yo 
 and shuttle, such as 19.2.
 
 - **Lifts** take a weight and reps. For an athlete 18 or over you can add their body weight, which
-  only they and their coaches see. For an athlete under 18 there is no body weight, and a lift is
-  3 or more reps, never a one-rep max.
+  only they and their coaches see. Athletes under 18 aren't on a lift's sheet: HQ records no lifts
+  and no body weight for them.
 - **Goals.** Tap an athlete's name to open their tests, and on **Goals** choose a test under **Set
   a goal** and enter it. A lift's goal is a weight for a number of reps. Change or remove a goal the
   same way. A goal counts as reached only from results you or another coach recorded after it was
@@ -3414,7 +3412,7 @@ athletes against each other. You never record or set goals for yourself. Each ti
 tests of an athlete under 18 it is shown in their parents' **Who has viewed your child's records**.
 
 <img src="user-guide/tests-record.png" width="210" alt="Recording a Bronco for a team, with an injured athlete left out">
-<img src="user-guide/tests-record-lift.png" width="210" alt="Recording a squat: body weight for adults only, 3 or more reps for under 18s">
+<img src="user-guide/tests-record-lift.png" width="210" alt="Recording a squat: adults only, with an optional body weight">
 <img src="user-guide/tests-set-goal.png" width="210" alt="Setting an athlete's goal for this season">
 
 ### Match awards
@@ -5503,11 +5501,11 @@ milestones** has three tabs:
   an athlete since you placed them, less days they reported an absence or were marked absent at
   that squad's or team's session. Byes and games still to come don't count. HQ doesn't know who
   took the court in each game, so each suggestion says how it was counted: check it before you
-  approve. **Years** come at 5 and every 5 after, from the year you enter for the member.
-  **Debuts** are the first counted game for each team, suggested for 60 days. Tap **Approve**, or
+  approve. **Years** come at 5 and every 5 after, from the year you enter for the member. HQ
+  doesn't suggest debuts. Tap **Approve**, or
   **Edit** first to change the words. **Not now** means it isn't suggested again. A child's
   suggestion says whether a parent has said yes: approved without one, it waits and shows only
-  once they do.
+  once they do, by first name and last initial.
 - **Add one**: for anything else to celebrate. Search for who it's for, say what the wall says
   (up to 120 characters) and when, then **Add to the wall**.
 - **On the wall**: everything approved, with **Not showing** beside one whose parent hasn't said
@@ -7255,7 +7253,7 @@ Pull down to read the club again after doing a step.
 | Who has viewed a child's records | For an athlete under 18: their verified parents or guardians (until the athlete turns 18) and admins. Lists every time someone other than the athlete or their guardians opened the athlete's injuries, injury documents, check-ins, game goals, season KPIs, test results, named survey answers, selection assessment (and a selector's summary of them) or member record, and every time an admin built a selection audit report, or opened the list of signed summaries, for a round they are in. Opening a child's records is recorded whoever you are; nobody can switch it off or delete entries by hand, and old entries are removed only under the club's Record keeping settings. |
 | Selection assessments | Only the panel of the athlete's selection round, while each is approved, not stood down and holds a current check: every observation, its ratings and evidence. Each selector's summary of an athlete is theirs alone until they sign it; a selector sees the other selectors' signed summaries of that athlete only once their own is signed, and can then save the completed sheet as a PDF. The head coach of the squad or team, or an admin, can reopen a signed summary, and every reopening is kept. A panel member never sees or writes the assessment or summary of an athlete they are a parent or guardian of, or their own. Admins see the criteria sets and each set's history, the rounds, the panels and counts, and see who has signed which summaries and when, and build the Selection audit report (counts and dates, never a rating, evidence, recommendation or criterion) and the season's Selection register (counts, dates and the names of selectors and auditors; no athlete named); an admin reads an assessment or a summary only if they're on that panel. A round's auditors (committee members with a current check, chosen for that round by an admin and never on its panel) read everything in it, read only, never their own child's, and each opening of an under 18's is in their record views; admins still read no assessment unless they are on the panel. Other committee members, managers, physios and other coaches see nothing of them. An athlete in an open round, and the verified parents of one under 18, see the round's phase and round number, its criteria, the name of the criteria set it uses and the dates the club chooses to share, never an observation, a count or who is on the panel. Feedback is written by the head coach of the round's squad or team only (never for their own child) and is theirs alone while a draft; once shared it is read by the athlete, the verified parents and guardians of an athlete under 18, and the round's panel, in open and closed rounds, until the head coach takes it back. Nobody can reply to it. Admins see who was given feedback, when, by whom and whether it was read, never what it says. The head coach (never for their own child) can release chosen parts of their own signed summary of an athlete: the steps for the criteria groups they pick, strengths, development priorities, and, only if ticked, comments and recommendation; never an observation, evidence or another selector's summary. It is read by the athlete and the verified parents and guardians of one under 18, at the same moment, in open and closed rounds, until the head coach takes it back or reopens the summary. Nobody can reply to it. The panel and the round's auditors see what was released; admins see whose was released, when, which parts and whether it was read, never what it says. Each selector can keep internal notes beside the criteria in their summary: read by the selector, by the other selectors once they have signed their own, and by the round's auditors; never by admins (who see one count per round), the athlete or parents, never released and never in the PDF. The panel also sees the round's description, if an admin wrote one; athletes and parents don't. The panel also sees two attendance counts for each athlete (sessions held in the round and sessions marked at), never an absence or its reason, and each selector who can assess an athlete sees that athlete's own stats from recorded games played between the round's first and last day. |
 | Consents for a child    | The athlete, their parents or guardians and admins, with every consent given and withdrawn. Only a verified parent or guardian can give or withdraw one. FirstPass Studio sees only whether an athlete of a streamed game may be named with their own stats. |
-| Club milestones | Only once an admin approves each one, while the club has Milestones on. An adult's: every approved member with a role (not guests, temporary helpers or Studio on its own), unless they left the wall. A child's (under 18): only with a verified parent's yes, by first name only, and only to the child, their verified parents and guardians and the people in their current squads and teams. A member under 18 sees only their own squads' and teams' newest five. What HQ counted, the year a member started and their games before HQ: admins only. Nobody can like, share or reply. |
+| Club milestones | Only once an admin approves each one, while the club has Milestones on. An adult's: every approved member with a role (not guests, temporary helpers or Studio on its own), unless they left the wall. A child's (under 18): the same people, only with a verified parent's yes, by first name and last initial. Members under 18 see the same wall as adults. What HQ counted, the year a member started and their games before HQ: admins only. Nobody can like, share or reply. |
 | Tests and personal bests | While the club has Tests and records on: the athlete, their current coaches (with a current check, not stood down) and admins; for an athlete under 18, their verified parents and guardians too. Never teammates, other athletes, managers, physios or the committee, and nothing is ranked. A body weight (adults only): the athlete and their coaches. A coach's or admin's opening of an under 18's tests is in their record views. Kept like game goals under Record keeping. |
 | Club policies           | Everyone signed in, including people asking to join.                                                                        |
 | App version and build   | Everyone, signed in or not: it's the app's own version, not anything about you or the club. |
@@ -7686,14 +7684,15 @@ to-do list, only on the other admins'.
   own signed summary of your child the same way. Nothing else a selector wrote is shown to
   athletes or parents. If the club removes old records, a round and everything written in it goes a year
   after it ends unless the club chose longer.
-- **Milestones need your yes.** If the club celebrates milestones, your child's show only once you
-  say yes on their consent screen, by first name only, to your child, you and their own current
-  squads and teams, and only while a verified parent or guardian is linked. Nothing to like, share
+- **Milestones need your yes.** If the club celebrates milestones, your child's show on the club's
+  milestones wall only once you say yes on their consent screen, by first name and last initial
+  (never their surname), and only while a verified parent or guardian is linked. You can take the
+  yes back at any time and they disappear at once. Nothing to like, share
   or reply to, no photos and no notifications (see [Club milestones](#club-milestones)).
 - **Tests are your child's own.** If the club uses tests, you see your child's goals, personal
   bests and results, which their coaches record. Nobody else sees them but their coaches and
-  admins, nothing is ranked or compared with teammates, no body weight is recorded for a child, and
-  a child's lifts are 3 or more reps, never a one-rep max (see [Tests and personal
+  admins, nothing is ranked or compared with teammates, and no body weight and no lifts are
+  recorded for a child (see [Tests and personal
   bests](#tests-and-personal-bests)).
 
 ### For children and young people
@@ -7706,9 +7705,9 @@ to-do list, only on the other admins'.
   or guardian is linked to you. Groups an admin sets up are read only for you. A message can ask a
   question with answers to tap, but there's nothing to type, your teammates never see what you
   picked, and your parents or guardians see your answer and can give it for you.
-- **Milestones stay in your own teams.** If the club celebrates milestones, yours show only with a
-  parent's yes, with your first name, to your own squads and teams and your family. You see only
-  your own squads' and teams' newest five, never the whole club's, and nobody can like or reply.
+- **Milestones need a parent's yes.** If the club celebrates milestones, yours show on the club's
+  wall only with a parent's yes, with your first name and the first letter of your surname. You see
+  the same wall as everyone, and nobody can like, comment or reply.
 - **Your tests are just yours.** If the club uses tests, only you, your parents, your coaches and
   admins see your results. Nothing is ranked and you never see anyone else's.
 - **Session plans are read only.** Plans your coaches share can't be replied to, liked or passed
@@ -8126,14 +8125,14 @@ to-do list, only on the other admins'.
   panel's traffic lights show at a glance how many are new (red), in progress (orange) and
   closed in the last 4 weeks (green). They're counts only, and never include a concern about the
   person looking.
-- **Milestones are approved and kept in teams.** Nothing shows on the milestones wall until an
-  admin approves it. A child's shows only with a verified parent's yes, by first name, to their own
-  current squads and teams and family; members under 18 never see the club's whole wall, and
-  nobody can like, share, comment or add photos. Adults can leave the wall (see
+- **Milestones are approved, and a child's need a parent's yes.** Nothing shows on the milestones
+  wall until an admin approves it. A child's shows only with a verified parent's yes, by first name
+  and last initial, to the club's approved members (never guests, temporary helpers or anyone
+  outside the club). HQ doesn't suggest debuts, and nobody can like, share, comment or add photos. Adults can leave the wall (see
   [Milestones](#milestones)).
 - **Tests rank nobody.** Test results are seen only by the athlete, their coaches, admins and a
-  child's parents; there are no leaderboards. No body weight is recorded for under 18s, their lifts
-  are 3 or more reps, and a coach's look at a child's tests is in the child's record views (see
+  child's parents; there are no leaderboards. No body weight and no lifts are recorded for under 18s,
+  and a coach's look at a child's tests is in the child's record views (see
   [The club's tests](#the-clubs-tests)).
 
 ### For the governing body and auditors

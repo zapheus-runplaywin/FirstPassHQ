@@ -116,7 +116,7 @@ export const CLUB_CARDS: Partial<
   milestones: {
     title: 'Milestones',
     short: 'milestones',
-    keywords: ['wall', 'games', 'years', 'debuts', 'celebrate'],
+    keywords: ['wall', 'games', 'years', 'celebrate'],
   },
   tests: {
     title: 'Tests',

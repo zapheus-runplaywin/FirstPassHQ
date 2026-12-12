@@ -10,7 +10,6 @@ import { Button, Card, ChipGroup, ErrorText, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { clubToday } from '@/lib/club-time';
 import {
-  MINOR_MIN_REPS,
   bodyWeightProblem,
   formatResult,
   goalText,
@@ -95,7 +94,7 @@ export default function RecordTestScreen() {
       }
       const problem =
         test.kind === 'lift'
-          ? (repsProblem(entry.reps, row.minor) ?? (row.minor ? null : bodyWeightProblem(entry.weight)))
+          ? (repsProblem(entry.reps) ?? bodyWeightProblem(entry.weight))
           : null;
       if (problem) {
         setError(`${first}: ${problem}`);
@@ -106,7 +105,7 @@ export default function RecordTestScreen() {
         value: parsed.value,
         reps: test.kind === 'lift' ? Number(entry.reps) : null,
         body_weight_kg:
-          test.kind === 'lift' && !row.minor && entry.weight.trim() ? Number(entry.weight) : null,
+          test.kind === 'lift' && entry.weight.trim() ? Number(entry.weight) : null,
       });
     }
     if (results.length === 0) {
@@ -136,7 +135,7 @@ export default function RecordTestScreen() {
       {team ? <ThemedText type="subtitle">{team.name}</ThemedText> : null}
       <ThemedText type="small" themeColor="textSecondary">
         {team?.has_minors
-          ? 'Enter what you saw, and leave anyone who didn’t do it blank. Under 18s: no body weight, and lifts of 3 or more reps only. Nothing is ranked.'
+          ? 'Enter what you saw, and leave anyone who didn’t do it blank. Under 18s aren’t on lift sheets. Nothing is ranked.'
           : 'Enter what you saw, and leave anyone who didn’t do it blank. Nothing is ranked.'}
       </ThemedText>
       <ChipGroup
@@ -228,7 +227,7 @@ function AthleteEntry({
           {test.kind === 'lift' ? (
             <View style={styles.field}>
               <TextField
-                label={row.minor ? `Reps (${MINOR_MIN_REPS}+)` : 'Reps'}
+                label="Reps"
                 value={entry.reps}
                 onChangeText={(reps) => onChange({ reps })}
                 placeholder="5"
@@ -236,7 +235,7 @@ function AthleteEntry({
               />
             </View>
           ) : null}
-          {test.kind === 'lift' && !row.minor ? (
+          {test.kind === 'lift' ? (
             <View style={styles.field}>
               <TextField
                 label="Body weight (optional)"

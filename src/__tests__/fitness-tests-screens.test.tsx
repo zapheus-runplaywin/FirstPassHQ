@@ -8,7 +8,7 @@
  * Whose page anyone sees is the database's call (supabase/tests/
  * fitness-tests.sql). The screens keep to the rest: nothing is ranked, an
  * athlete's own time counts once a coach confirms it, and under 18s get no
- * body weight and lift for 3 or more reps. The route guards are in
+ * body weight and no lifts. The route guards are in
  * route-access.test.tsx.
  */
 import { fireEvent, screen } from 'expo-router/testing-library';
@@ -245,20 +245,13 @@ describe('a coach sets goals', () => {
     expect(screen.getByText('Remove the goal')).toBeTruthy();
   });
 
-  it('never sets an under 18 a goal under 3 reps', async () => {
+  it('offers no lift goal for an under 18', async () => {
     await openPage('coach', page({ self: false, can_coach: true, minor: true, athlete_name: 'Jordan Sample', goals: [], results: [] }), {
       rpcs: { save_fitness_goal: null },
     });
-    await press('Back squat');
-    expect(screen.getByText('Under 18s have goals of reps at a set weight, never a 1-rep max.')).toBeTruthy();
-    await fill('Weight (kg)', '45');
-    await fill('Reps (3 or more)', '1');
-    await press('Set the goal');
-    expect(screen.getByText('Under 18s lift for 3 or more reps, never a 1-rep max')).toBeTruthy();
-    expect(rpcNames()).not.toContain('save_fitness_goal');
-    await fill('Reps (3 or more)', '5');
-    await press('Set the goal');
-    expect(onlyRpcCall('save_fitness_goal')).toMatchObject({ p_target: 45, p_target_reps: 5 });
+    expect(screen.queryByText('Back squat')).toBeNull();
+    await press('Bronco');
+    expect(screen.queryByText('Reps')).toBeNull();
   });
 
   it('tells a coach the child’s parents see it too', async () => {
@@ -276,10 +269,11 @@ describe('personal bests', () => {
     expect(screen.getByText('About 121 kg for one · 1.61 × body weight')).toBeTruthy();
   });
 
-  it('works out no maximal lift for an under 18', async () => {
+  it('shows an under 18 no lift, even one saved before lifts closed', async () => {
     await openPage('minorAthlete', page({ minor: true, athlete_name: 'Jordan Sample', results: [result({ test_id: 'squat', value: 40, reps: 5 })] }));
     await press('Personal bests');
-    expect(screen.getByText(`40 kg × 5 · ${formatDateString('2026-10-09')}`)).toBeTruthy();
+    expect(screen.queryByText(/40 kg/)).toBeNull();
+    expect(screen.queryByText('Back squat')).toBeNull();
     expect(screen.queryByText(/for one|body weight/)).toBeNull();
     expect(screen.getByText('Nothing is ranked. Only you, your parents, your coaches and admins see your results.')).toBeTruthy();
   });
@@ -361,7 +355,7 @@ describe('recording a test for a squad or team', () => {
   it('shows each athlete’s last result and goal, and leaves the injured out', async () => {
     await openSheet();
     expect(screen.getByText('Open A')).toBeTruthy();
-    expect(screen.getByText(/Under 18s: no body weight, and lifts of 3 or more reps only/)).toBeTruthy();
+    expect(screen.getByText(/Under 18s aren’t on lift sheets/)).toBeTruthy();
     await press('Bronco');
     expect(screen.getByText('Last 4:58 · goal 4:50')).toBeTruthy();
     expect(screen.getByText('Injured, left out')).toBeTruthy();
@@ -391,28 +385,20 @@ describe('recording a test for a squad or team', () => {
     expect(rpcNames()).not.toContain('save_fitness_results');
   });
 
-  it('asks an adult’s lift for weight, reps and an optional body weight, and an under 18’s for 3+ reps only', async () => {
-    await openSheet();
+  it('asks an adult’s lift for weight, reps and an optional body weight (the database leaves under 18s off lift sheets)', async () => {
+    await openSheet({ fitness_team_sheet: SHEET.filter((r) => !r.minor) });
     await press('Back squat');
     expect(screen.getAllByText('Body weight (optional)')).toHaveLength(1);
-    expect(screen.getAllByText('Reps (3+)')).toHaveLength(1);
+    expect(screen.queryByText('Jordan Sample')).toBeNull();
     const inputs = () => screen.container.queryAll((n) => n.type === 'TextInput');
-    // Kai: weight, reps, body weight; Jordan: weight, reps.
+    // Kai: weight, reps, body weight.
     await fireEvent.changeText(inputs()[0], '120');
     await fireEvent.changeText(inputs()[1], '1');
     await fireEvent.changeText(inputs()[2], '82');
-    await fireEvent.changeText(inputs()[3], '40');
-    await fireEvent.changeText(inputs()[4], '1');
-    await settle(2);
-    await press('Save results');
-    expect(screen.getByText('Jordan: Under 18s lift for 3 or more reps, never a 1-rep max')).toBeTruthy();
-    expect(rpcNames()).not.toContain('save_fitness_results');
-    await fireEvent.changeText(inputs()[4], '5');
     await settle(2);
     await press('Save results');
     expect(onlyRpcCall('save_fitness_results').p_results).toEqual([
       { athlete_id: 'kai', value: 120, reps: 1, body_weight_kg: 82 },
-      { athlete_id: 'jordan', value: 40, reps: 5, body_weight_kg: null },
     ]);
   });
 

@@ -11,7 +11,6 @@ import { clubToday } from '@/lib/club-time';
 import {
   splitByYear,
   useApprovesMilestones,
-  useMilestonesForChild,
   useMilestoneSuggestions,
   useMilestoneWall,
 } from '@/lib/milestones';
@@ -21,12 +20,11 @@ type Tab = 'recent' | 'earlier';
 /**
  * The club's milestones wall, newest first: the last 12 months, and earlier
  * on a second tab so the screen stays short. Nothing to like, share or
- * answer. A member under 18 sees only their own squads' and teams' newest
- * five (the database sends no more). Admins see how many wait for them.
+ * answer. Every member who sees the wall sees the same list, members under
+ * 18 included. Admins see how many wait for them.
  */
 export default function MilestonesScreen() {
   const { milestones, reloadMilestones } = useMilestoneWall();
-  const child = useMilestonesForChild();
   const approves = useApprovesMilestones();
   const { suggestions, reloadSuggestions } = useMilestoneSuggestions();
   const [tab, setTab] = useState<Tab>('recent');
@@ -39,15 +37,14 @@ export default function MilestonesScreen() {
   }
 
   const { recent, earlier } = splitByYear(milestones ?? [], clubToday());
-  const hasEarlier = !child && earlier.length > 0;
-  const shown = child ? (milestones ?? []) : tab === 'recent' || !hasEarlier ? recent : earlier;
+  const hasEarlier = earlier.length > 0;
+  const shown = tab === 'recent' || !hasEarlier ? recent : earlier;
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       <ThemedText type="small" themeColor="textSecondary">
-        {child
-          ? 'The newest milestones in your own squads and teams.'
-          : 'Milestones the club celebrates, newest first. An admin approves each one. A child’s shows only to their own squads and teams, with their first name and a parent’s yes.'}
+        Milestones the club celebrates, newest first. An admin approves each one. A child’s shows
+        only with a parent’s yes, with their first name and last initial.
       </ThemedText>
 
       {approves ? (
@@ -58,7 +55,7 @@ export default function MilestonesScreen() {
               : 'Approve and add milestones'}
           </ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
-            Suggestions from games, years and debuts, add your own, or take one down
+            Suggestions from games and years, add your own, or take one down
           </ThemedText>
         </PressableCard>
       ) : null}

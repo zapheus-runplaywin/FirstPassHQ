@@ -10,7 +10,7 @@ import { supabase } from '@/lib/supabase';
  * Coaches of the athlete and admins record results and set goals; an athlete
  * adds their own 1 km or 2 km time, which counts for nothing until a coach
  * confirms it. Nothing ranks or compares athletes. Under 18s have no body
- * weight and no maximal lifts (3 or more reps, and no 1-rep max worked out).
+ * weight and no lifts.
  * The database decides who sees what (`fitness_athlete_page`).
  */
 
@@ -99,8 +99,13 @@ export type SheetRow = {
   goal_reps: number | null;
 };
 
-/** The fewest reps an under 18 lifts for: never a maximal lift. */
-export const MINOR_MIN_REPS = 3;
+/**
+ * The tests an athlete's page shows: every test for an adult, none of the
+ * lifts for an under 18 (Matt, 12 December 2026: no lifts for under 18s).
+ */
+export function testsForAthlete(tests: FitnessTest[], minor: boolean) {
+  return minor ? tests.filter((t) => t.kind !== 'lift') : tests;
+}
 
 /** What each kind of test asks for, for the field's label. */
 export const kindHint: Record<TestKind, string> = {
@@ -183,12 +188,11 @@ export function parseValue(kind: TestKind, text: string): { value: number } | { 
 }
 
 /** A lift's reps from what was typed, or why they can't be. */
-export function repsProblem(text: string, minor: boolean): string | null {
+export function repsProblem(text: string): string | null {
   const reps = Number(text.trim());
   if (!text.trim() || !Number.isInteger(reps) || reps < 1 || reps > 50) {
     return 'Enter the reps, 1 to 50';
   }
-  if (minor && reps < MINOR_MIN_REPS) return 'Under 18s lift for 3 or more reps, never a 1-rep max';
   return null;
 }
 

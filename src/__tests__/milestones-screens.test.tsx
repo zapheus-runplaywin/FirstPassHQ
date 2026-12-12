@@ -5,10 +5,9 @@
  * counts from (src/app/milestones/details/[id].tsx).
  *
  * Who sees which milestone is the database's call (supabase/tests/
- * milestones.sql): a child's only with a parent's yes, by first name, to
- * their own squads and teams and their parents; a member under 18 sees only
- * their own squads' and teams' newest five. The screens keep to that: a child
- * gets no club-wide wording and no tabs, and only admins see approving. The
+ * milestones.sql): a child's only with a parent's yes, by first name and
+ * last initial, on the whole wall; a member under 18 sees the same wall as
+ * everyone. The screens keep to that, and only admins see approving. The
  * route guards are in route-access.test.tsx.
  */
 import { fireEvent, screen } from 'expo-router/testing-library';
@@ -122,7 +121,7 @@ function onWall(extra: Partial<AdminMilestone> = {}): AdminMilestone {
 
 const WALL = [
   milestone(),
-  milestone({ id: 'm2', member_name: 'Jordan', is_child: true, kind: 'debut', value: null, team_name: 'Open A', title: 'Open A debut', achieved_on: '2026-09-20' }),
+  milestone({ id: 'm2', member_name: 'Jordan S.', is_child: true, kind: 'custom', value: null, team_name: 'Open A', title: 'State squad', achieved_on: '2026-09-20' }),
   milestone({ id: 'm3', member_name: 'Quinn Sample', kind: 'years', value: 10, title: '10 years with the club', achieved_on: '2025-03-01' }),
 ];
 
@@ -144,10 +143,10 @@ describe('the milestones wall', () => {
     await openWall('athlete');
     expect(screen.getByText('Kai Sample')).toBeTruthy();
     expect(screen.getByText('50 games for the club')).toBeTruthy();
-    expect(screen.getByText('Jordan')).toBeTruthy();
+    expect(screen.getByText('Jordan S.')).toBeTruthy();
     expect(screen.getByText(`Open A · ${formatDateString('2026-09-20')}`)).toBeTruthy();
     // The badge is a picture to a screen reader, which reads the words instead.
-    expect(screen.getByText('Debut', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByText('★', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.queryByText('Quinn Sample')).toBeNull();
   });
 
@@ -164,13 +163,18 @@ describe('the milestones wall', () => {
     for (const word of [/like/i, /share/i, /reply/i, /comment/i]) expect(screen.queryByText(word)).toBeNull();
   });
 
-  it('gives a member under 18 their own squads’ and teams’ list, with no tabs or club-wide words', async () => {
+  it('gives a member under 18 the same wall as everyone, tabs and all', async () => {
     await openWall('minorAthlete', { milestone_wall: WALL });
-    expect(screen.getByText('The newest milestones in your own squads and teams.')).toBeTruthy();
-    expect(screen.queryByText('Earlier')).toBeNull();
-    expect(screen.queryByText(/Milestones the club celebrates/)).toBeNull();
-    // What the database sent, older ones too: it sends a child no more than five.
+    expect(screen.getByText(/Milestones the club celebrates/)).toBeTruthy();
+    expect(screen.getByText('Jordan S.')).toBeTruthy();
+    await press('Earlier');
     expect(screen.getByText('Quinn Sample')).toBeTruthy();
+  });
+
+  it('says a child’s shows with a parent’s yes, by first name and last initial', async () => {
+    await openWall('athlete');
+    expect(screen.getByText(/A child’s shows\s+only with a parent’s yes, with their first name and last initial/)).toBeTruthy();
+    expect(screen.queryByText(/own squads and teams/)).toBeNull();
   });
 
   it('says when there is nothing yet', async () => {
@@ -223,12 +227,12 @@ async function openApprove(options: BackendOptions = {}) {
             profile_id: 'jordan',
             member_name: 'Jordan Sample',
             is_child: true,
-            kind: 'debut',
-            value: null,
-            team_id: 'team-a',
-            team_name: 'Open A',
-            title: 'Open A debut',
-            how: 'First PlayHQ game for Open A',
+            kind: 'years',
+            value: 5,
+            team_id: null,
+            team_name: null,
+            title: '5 years with the club',
+            how: 'With the club since 2021 (entered by an admin).',
             consent: false,
           }),
         ],
@@ -258,7 +262,14 @@ describe('approving milestones', () => {
     await openApprove({
       rpcs: { admin_milestone_suggestions: [suggestion({ member_name: 'Jordan', is_child: true, consent: true })] },
     });
-    expect(screen.getByText(/Under 18: shows as “Jordan” to their own squads and teams and their parents only/)).toBeTruthy();
+    expect(screen.getByText('Under 18: shows on the wall as “Jordan”.')).toBeTruthy();
+  });
+
+  it('shows a child’s first name and last initial, as the wall will', async () => {
+    await openApprove({
+      rpcs: { admin_milestone_suggestions: [suggestion({ member_name: 'Jordan Sample', is_child: true, consent: true })] },
+    });
+    expect(screen.getByText('Under 18: shows on the wall as “Jordan S.”.')).toBeTruthy();
   });
 
   it('approves a suggestion as it is', async () => {
@@ -298,9 +309,8 @@ describe('approving milestones', () => {
     await press('Not now', 1);
     expect(onlyRpcCall('admin_save_milestone')).toMatchObject({
       p_profile_id: 'jordan',
-      p_kind: 'debut',
-      p_team_id: 'team-a',
-      p_team_name: 'Open A',
+      p_kind: 'years',
+      p_value: 5,
       p_show: false,
     });
   });

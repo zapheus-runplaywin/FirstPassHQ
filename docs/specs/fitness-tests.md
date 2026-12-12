@@ -60,11 +60,12 @@ An athlete's results, goals and personal bests are seen by the athlete, a verifi
 - Guide: [Tests and personal bests](../user-guide.md#tests-and-personal-bests)
 - Manual: `fitness-tests`
 
-### FIT-7 Under 18s: no body weight and no maximal lifts
-No body weight is ever recorded for a member under 18, and no result or goal uses one. A lift for an under 18 is 3 or more reps, never a 1-rep max, and no 1-rep max is worked out from it: their lifts compare by weight, then reps. An adult's lift may carry a body weight, and their page shows about how much they could lift once (Epley) and their lift for body weight.
-- Decided: Matt, 11 December 2026, milestones design (part 2, "Body weight")
-- Code: `db:fitness_value_problem`, `src/lib/fitness-tests.ts::repsProblem`, `src/lib/fitness-tests.ts::estimatedMax`, `src/lib/fitness-tests.ts::forBodyWeight`
-- Tests: `supabase/tests/fitness-tests.sql::no 1-rep max for an under 18`, `supabase/tests/fitness-tests.sql::no body weight for an under 18`, `supabase/tests/fitness-tests.sql::never a 1-rep goal for an under 18`, `src/lib/__tests__/fitness-tests.test.ts::a lift needs 3 or more reps for an under 18`, `src/__tests__/fitness-tests-screens.test.tsx::works out no maximal lift for an under 18`, `src/__tests__/fitness-tests-screens.test.tsx::never sets an under 18 a goal under 3 reps`
+### FIT-7 Under 18s: no body weight and no lifts
+No body weight is ever recorded for a member under 18, and no lift result or lift goal is saved for them: a coach's sheet for a lift leaves them out, and their page shows no lift, even one saved before lifts closed (it stays stored, not shown). Chin-ups and every other test that isn't a lift stay open to them. An adult's lift may carry a body weight, and their page shows about how much they could lift once (Epley) and their lift for body weight.
+- Decided: Matt, 11 December 2026, milestones design (part 2, "Body weight"); no lifts, Matt, 12 December 2026, thread "Add club milestones and records", "Close lifts for under 18s"
+- Superseded: "A lift for an under 18 is 3 or more reps, never a 1-rep max, and no 1-rep max is worked out from it: their lifts compare by weight, then reps." (11 December 2026, my reading of "no maximal lifts", which Matt replaced)
+- Code: `db:fitness_value_problem`, `db:fitness_team_sheet`, `db:fitness_athlete_page`, `src/lib/fitness-tests.ts::testsForAthlete`, `src/lib/fitness-tests.ts::repsProblem`, `src/lib/fitness-tests.ts::estimatedMax`, `src/lib/fitness-tests.ts::forBodyWeight`
+- Tests: `supabase/tests/fitness-tests.sql::no 1-rep max for an under 18`, `supabase/tests/fitness-tests.sql::no body weight for an under 18`, `supabase/tests/fitness-tests.sql::never a 1-rep goal for an under 18`, `supabase/tests/fitness-tests.sql::no lift of any reps for an under 18`, `supabase/tests/fitness-tests.sql::no lift goal for an under 18`, `supabase/tests/fitness-tests.sql::the squat sheet leaves Jordan out`, `supabase/tests/fitness-tests.sql::an old lift isn`, `supabase/tests/fitness-tests.sql::an under 18''s chin-ups`, `src/lib/__tests__/fitness-tests.test.ts::an under 18’s page has no lifts`, `src/__tests__/fitness-tests-screens.test.tsx::shows an under 18 no lift`, `src/__tests__/fitness-tests-screens.test.tsx::offers no lift goal for an under 18`
 - Guide: [For parents and guardians](../user-guide.md#for-parents-and-guardians)
 - Manual: `fitness-tests`
 

@@ -1,9 +1,10 @@
--- Tests for 20261211720000_fitness_tests.sql: tests, personal bests and
+-- Tests for 20261211720000_fitness_tests.sql and
+-- 20261212110000_fitness_no_lifts_under_18.sql: tests, personal bests and
 -- coach-set goals. Coaches of the athlete and admins record results and set
 -- goals, never their own; an athlete adds their own 1 km or 2 km time, not
 -- checked until a coach confirms it; only the athlete, a junior's verified
 -- parents, their coaches and admins see anyone's results; under 18s have no
--- body weight and no maximal lifts; body weight only for the athlete and
+-- body weight and no lifts at all; body weight only for the athlete and
 -- their coaches. Run on a fresh database with the migrations and
 -- seed-members.sql loaded. Prints one line per check.
 \set ON_ERROR_STOP 0
@@ -157,11 +158,15 @@ select pg_temp.fails('a lift needs reps', $$select public.save_fitness_results((
 select pg_temp.fails('only a lift has body weight', $$select public.save_fitness_results((select id from public.fitness_tests where key = 'bronco'), '00000000-0000-0000-0000-0000000000a1', public.club_today(), '[{"athlete_id": "00000000-0000-0000-0000-000000000032", "value": 290, "body_weight_kg": 80}]')$$);
 select pg_temp.works('an adult''s single-rep squat with body weight', $$select public.save_fitness_results((select id from public.fitness_tests where key = 'back_squat'), '00000000-0000-0000-0000-0000000000a1', public.club_today(), '[{"athlete_id": "00000000-0000-0000-0000-000000000032", "value": 130, "reps": 1, "body_weight_kg": 81.5}]')$$);
 
--- Under 18s: no body weight, no maximal lifts.
+-- Under 18s: no lifts at all (Matt, "Close lifts for under 18s").
 select pg_temp.fails('no 1-rep max for an under 18', $$select public.save_fitness_results((select id from public.fitness_tests where key = 'back_squat'), '00000000-0000-0000-0000-0000000000a1', public.club_today(), '[{"athlete_id": "00000000-0000-0000-0000-000000000031", "value": 60, "reps": 1}]')$$);
-select pg_temp.fails('or 2 reps', $$select public.save_fitness_results((select id from public.fitness_tests where key = 'back_squat'), '00000000-0000-0000-0000-0000000000a1', public.club_today(), '[{"athlete_id": "00000000-0000-0000-0000-000000000031", "value": 60, "reps": 2}]')$$);
+select pg_temp.fails('no lift of any reps for an under 18', $$select public.save_fitness_results((select id from public.fitness_tests where key = 'back_squat'), '00000000-0000-0000-0000-0000000000a1', public.club_today(), '[{"athlete_id": "00000000-0000-0000-0000-000000000031", "value": 40, "reps": 5}]')$$);
 select pg_temp.fails('no body weight for an under 18', $$select public.save_fitness_results((select id from public.fitness_tests where key = 'back_squat'), '00000000-0000-0000-0000-0000000000a1', public.club_today(), '[{"athlete_id": "00000000-0000-0000-0000-000000000031", "value": 40, "reps": 5, "body_weight_kg": 55}]')$$);
-select pg_temp.works('an under 18''s 40 kg for 5', $$select public.save_fitness_results((select id from public.fitness_tests where key = 'back_squat'), '00000000-0000-0000-0000-0000000000a1', public.club_today(), '[{"athlete_id": "00000000-0000-0000-0000-000000000031", "value": 40, "reps": 5}]')$$);
+select pg_temp.ok('no lift is stored for Jordan', exists (select 1 from public.fitness_results r join public.fitness_tests t on t.id = r.test_id where r.athlete_id = pg_temp.m('31') and t.kind = 'lift'), false);
+select pg_temp.eq('the squat sheet leaves Jordan out', (select string_agg(athlete_name, ', ' order by athlete_name) from public.fitness_team_sheet('00000000-0000-0000-0000-0000000000a1', pg_temp.test('back_squat'))), 'Kai Senior');
+select pg_temp.ok('the bronco sheet still has Jordan', exists (select 1 from public.fitness_team_sheet('00000000-0000-0000-0000-0000000000a1', pg_temp.test('bronco')) where athlete_id = pg_temp.m('31')), true);
+-- Chin-ups are body weight reps, not a lift: open to under 18s.
+select pg_temp.works('an under 18''s chin-ups', $$select public.save_fitness_results((select id from public.fitness_tests where key = 'chin_ups'), '00000000-0000-0000-0000-0000000000a1', public.club_today(), '[{"athlete_id": "00000000-0000-0000-0000-000000000031", "value": 6}]')$$);
 
 -- Nobody records their own.
 update public.club_settings set admins_can_be_athletes = true where id;
@@ -209,8 +214,9 @@ select pg_temp.works('Casey sets Kai a Bronco goal', $$select public.save_fitnes
 select pg_temp.works('and changes it', $$select public.save_fitness_goal('00000000-0000-0000-0000-000000000032', (select id from public.fitness_tests where key = 'bronco'), 285, null)$$);
 select pg_temp.ok('one goal, the new one', (select count(*) = 1 and min(target) = 285 from public.fitness_goals where athlete_id = pg_temp.m('32')), true);
 select pg_temp.eq('for this season', (select season::text from public.fitness_goals where athlete_id = pg_temp.m('32')), (select max(season)::text from public.teams where not archived));
-select pg_temp.works('Casey sets Jordan a squat goal of 45 kg for 5', $$select public.save_fitness_goal('00000000-0000-0000-0000-000000000031', (select id from public.fitness_tests where key = 'back_squat'), 45, 5)$$);
+select pg_temp.fails('no lift goal for an under 18, of any reps', $$select public.save_fitness_goal('00000000-0000-0000-0000-000000000031', (select id from public.fitness_tests where key = 'back_squat'), 45, 5)$$);
 select pg_temp.fails('never a 1-rep goal for an under 18', $$select public.save_fitness_goal('00000000-0000-0000-0000-000000000031', (select id from public.fitness_tests where key = 'back_squat'), 70, 1)$$);
+select pg_temp.works('Casey sets Jordan a chin-ups goal of 8', $$select public.save_fitness_goal('00000000-0000-0000-0000-000000000031', (select id from public.fitness_tests where key = 'chin_ups'), 8, null)$$);
 select pg_temp.fails('Casey can''t set Quinn''s (not their athlete)', $$select public.save_fitness_goal('00000000-0000-0000-0000-000000000061', (select id from public.fitness_tests where key = 'bronco'), 270, null)$$);
 select pg_temp.as_member('12');
 select pg_temp.fails('Drew (lapsed) can''t set a goal', $$select public.save_fitness_goal('00000000-0000-0000-0000-000000000032', (select id from public.fitness_tests where key = 'bronco'), 280, null)$$);
@@ -255,6 +261,14 @@ select pg_temp.eq('Casey sees it', (select r ->> 'body_weight_kg' from jsonb_arr
 select pg_temp.ok('an admin doesn''t', exists (select 1 from jsonb_array_elements(pg_temp.page('01', '32') -> 'results') r where r ->> 'body_weight_kg' is not null), false);
 select pg_temp.ok('Jordan''s page says under 18', (pg_temp.page('41', '31') ->> 'minor')::boolean, true);
 select pg_temp.ok('Logan can''t coach', (pg_temp.page('41', '31') ->> 'can_coach')::boolean, false);
+-- A lift saved for an under 18 before lifts closed stays stored but isn't shown.
+insert into public.fitness_results (test_id, athlete_id, done_on, value, reps, checked, recorded_by_name)
+values (pg_temp.test('bench_press'), pg_temp.m('31'), public.club_today() - 2, 30, 5, true, 'Casey Coach');
+insert into public.fitness_goals (test_id, athlete_id, season, target, target_reps, set_by_name)
+values (pg_temp.test('bench_press'), pg_temp.m('31'), (select max(season) from public.teams where not archived), 35, 5, 'Casey Coach');
+select pg_temp.ok('an old lift isn''t on Jordan''s page', exists (select 1 from jsonb_array_elements(pg_temp.page('41', '31') -> 'results') r where r ->> 'test_id' = pg_temp.test('bench_press')::text), false);
+select pg_temp.ok('nor an old lift goal', exists (select 1 from jsonb_array_elements(pg_temp.page('41', '31') -> 'goals') g where g ->> 'test_id' = pg_temp.test('bench_press')::text), false);
+select pg_temp.ok('Jordan''s chin-ups still show', exists (select 1 from jsonb_array_elements(pg_temp.page('41', '31') -> 'results') r where r ->> 'test_id' = pg_temp.test('chin_ups')::text), true);
 
 -- Record views: a coach's look at a child's page is logged; a parent's isn't.
 delete from public.record_access_log;
@@ -271,7 +285,7 @@ select pg_temp.fails('Quinn can''t remove Kai''s result', $$select public.remove
 select pg_temp.fails('or Kai''s goal', $$select public.remove_fitness_goal((select id from public.fitness_goals where athlete_id = '00000000-0000-0000-0000-000000000032'))$$);
 select pg_temp.as_member('11');
 select pg_temp.works('Casey removes Kai''s yo-yo', $$select public.remove_fitness_result((select id from public.fitness_results where athlete_id = '00000000-0000-0000-0000-000000000032' and test_id = (select id from public.fitness_tests where key = 'yoyo_ir1')))$$);
-select pg_temp.works('and Jordan''s squat goal', $$select public.remove_fitness_goal((select id from public.fitness_goals where athlete_id = '00000000-0000-0000-0000-000000000031'))$$);
+select pg_temp.works('and Jordan''s chin-ups goal', $$select public.remove_fitness_goal((select id from public.fitness_goals where athlete_id = '00000000-0000-0000-0000-000000000031' and test_id = (select id from public.fitness_tests where key = 'chin_ups')))$$);
 
 -- Off again: everything hidden, nothing lost.
 update public.club_settings set features = features || '{"fitnessTests": false}' where id;

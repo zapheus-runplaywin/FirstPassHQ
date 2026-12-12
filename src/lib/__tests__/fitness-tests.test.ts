@@ -14,6 +14,7 @@ import {
   personalBests,
   reachedLine,
   repsProblem,
+  testsForAthlete,
   valueText,
   type FitnessGoal,
   type FitnessResult,
@@ -109,17 +110,25 @@ describe('parseValue', () => {
   });
 });
 
-describe('under 18s: no maximal lifts and no body weight', () => {
-  it('a lift needs 3 or more reps for an under 18', () => {
-    expect(repsProblem('1', true)).toBe('Under 18s lift for 3 or more reps, never a 1-rep max');
-    expect(repsProblem('2', true)).toBe('Under 18s lift for 3 or more reps, never a 1-rep max');
-    expect(repsProblem('3', true)).toBeNull();
+describe('under 18s: no lifts and no body weight', () => {
+  const tests = [
+    { id: 'bronco', key: 'bronco', name: 'Bronco', kind: 'time', self_entry: false },
+    { id: 'squat', key: 'back_squat', name: 'Back squat', kind: 'lift', self_entry: false },
+    { id: 'chins', key: 'chin_ups', name: 'Chin-ups', kind: 'reps', self_entry: false },
+  ] as FitnessTest[];
+
+  it('an under 18’s page has no lifts; chin-ups stay', () => {
+    expect(testsForAthlete(tests, true).map((t) => t.id)).toEqual(['bronco', 'chins']);
+  });
+
+  it('an adult’s page has every test', () => {
+    expect(testsForAthlete(tests, false)).toBe(tests);
   });
 
   it('an adult may lift for one', () => {
-    expect(repsProblem('1', false)).toBeNull();
-    expect(repsProblem('', false)).toBe('Enter the reps, 1 to 50');
-    expect(repsProblem('60', false)).toBe('Enter the reps, 1 to 50');
+    expect(repsProblem('1')).toBeNull();
+    expect(repsProblem('')).toBe('Enter the reps, 1 to 50');
+    expect(repsProblem('60')).toBe('Enter the reps, 1 to 50');
   });
 
   it('body weight is optional, 25 to 250 kg', () => {

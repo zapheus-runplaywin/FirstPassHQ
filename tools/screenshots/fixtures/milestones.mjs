@@ -1,6 +1,6 @@
 // The club milestones wall (docs/specs/milestones.md). MODE=athlete|child|parent|admin.
 // athlete: the wall (last 12 months and Earlier), the Team tab card and leaving the wall on Your details.
-// child: a member under 18's Team milestones (own squads and teams only, newest five).
+// child: a member under 18's wall, the same as everyone's (their own milestone marked as theirs).
 // parent: the Milestones question on a child's consent screen.
 // admin: To approve, Add one, On the wall, what HQ counts from, the wall with its approve card,
 // and the Milestones switch in Club features.
@@ -40,18 +40,13 @@ const m = (id, member_name, kind, value, title, achieved_on, extra = {}) => ({
   id: uuid(id), member_name, is_child: false, is_me: false, kind, value, team_name: null, title, achieved_on, ...extra,
 });
 const wall = [
-  // An adult and an admin see no child's milestone unless they share a squad or team with them.
-  m(910, 'Hannah Lee', 'debut', null, 'Open A debut', '2026-12-06', { team_name: 'Open A' }),
+  // A child's shows to everyone, with a parent's yes, by first name and last initial.
+  m(901, 'Mia C.', 'custom', null, 'Selected in the state 17 & Under squad', '2026-12-06', { is_child: true, is_me: mode === 'child' }),
   m(902, 'Tayla Brooks', 'games', 100, '100 games for the club', '2026-11-29', { is_me: mode === 'athlete', team_name: 'Open A' }),
   m(903, 'Kim Walsh', 'years', 10, '10 years with the club', '2026-09-01'),
   m(904, 'Ava Thompson', 'custom', null, 'Named club captain for 2027', '2026-08-20'),
   m(905, 'Priya Shah', 'games', 50, '50 games for the club', '2025-07-12', { team_name: 'Open A' }),
   m(906, 'Jess Okafor', 'years', 5, '5 years with the club', '2025-02-01'),
-];
-const childWall = [
-  m(901, 'Mia', 'debut', null, '17 & Under Squad debut', '2026-12-06', { is_child: true, is_me: true, team_name: '17 & Under Squad' }),
-  m(907, 'Zoe', 'debut', null, '17 & Under Squad debut', '2026-11-22', { is_child: true, team_name: '17 & Under Squad' }),
-  m(908, 'Sam Rivera', 'years', 10, '10 years with the club', '2026-03-01'),
 ];
 
 const suggestions = [
@@ -62,9 +57,9 @@ const suggestions = [
     consent: true,
   },
   {
-    profile_id: uuid(41), member_name: 'Mia Chen', is_child: true, kind: 'debut', value: null, team_id: squad.id, team_name: '17 & Under Squad',
-    title: '17 & Under Squad debut', achieved_on: '2026-12-06',
-    how: 'Their first 17 & Under Squad game HQ knows of. Check they hadn’t played 17 & Under Squad before HQ.',
+    profile_id: uuid(66), member_name: 'Zoe Martin', is_child: true, kind: 'games', value: 50, team_id: squad.id, team_name: '17 & Under Squad',
+    title: '50 games for the club', achieved_on: '2026-12-06',
+    how: '0 games before HQ (entered by an admin) + 50 PlayHQ games of their squads and teams since they were placed in them = 50. HQ doesn’t know who took the court: check before you approve.',
     consent: false,
   },
   {
@@ -74,7 +69,7 @@ const suggestions = [
 ];
 const adminWall = [
   { ...wall[1], profile_id: uuid(31), showing: true, decided_by_name: 'Alex Admin' },
-  { ...m(901, 'Mia Chen', 'debut', null, '17 & Under Squad debut', '2026-12-06', { is_child: true, team_name: '17 & Under Squad' }), profile_id: uuid(41), showing: true, decided_by_name: 'Alex Admin' },
+  { ...m(901, 'Mia Chen', 'custom', null, 'Selected in the state 17 & Under squad', '2026-12-06', { is_child: true }), profile_id: uuid(41), showing: true, decided_by_name: 'Alex Admin' },
   { ...m(909, 'Riley Young', 'custom', null, 'Selected in the state 17 & Under team', '2026-10-02', { is_child: true }), profile_id: uuid(62), showing: false, decided_by_name: 'Alex Admin' },
   { ...wall[2], profile_id: uuid(63), showing: true, decided_by_name: 'Alex Admin' },
 ];
@@ -96,7 +91,7 @@ export function handle({ path, params, body }) {
   if (table === 'calendars' || table === 'message_recipients') return [];
   if (table === 'rpc/is_club_captain') return false;
   if (table === 'rpc/visible_injuries') return [];
-  if (table === 'rpc/milestone_wall') return mode === 'child' ? childWall : wall;
+  if (table === 'rpc/milestone_wall') return wall;
   if (table === 'rpc/admin_milestone_suggestions') return mode === 'admin' ? suggestions : [];
   if (table === 'rpc/admin_milestones') return adminWall;
   if (table === 'rpc/admin_milestone_details') return [{ club_since_year: 2014, games_before_hq: 112, milestones_off: false }];
@@ -119,7 +114,7 @@ export const shots = {
     { name: 'milestones-leave', path: '/my-details', height: 2600, fullPage: true, ...at },
   ],
   child: [
-    { name: 'milestones-child', path: '/milestones', height: 600, ...at },
+    { name: 'milestones-child', path: '/milestones', height: 760, ...at },
   ],
   parent: [
     { name: 'milestones-consent', path: `/consent/${uuid(41)}`, height: 1800, fullPage: true, ...at },
