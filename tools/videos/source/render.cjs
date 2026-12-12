@@ -11,6 +11,8 @@ const FPS = +fpsArg || 30, W = +wi, N = +wn;
   p.on('pageerror', (e) => { console.error('PAGEERROR', e.message); process.exitCode = 1; });
   await p.goto(page(v));
   await p.evaluate(() => document.fonts.ready);
+  // The real screenshots (shots/) are drawn whole before the first frame.
+  await p.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))));
   const total = await p.evaluate(() => window.TOTAL);
   const frames = Math.ceil(total * FPS);
   if (W === 0) fs.writeFileSync(outDir + '/meta.json', JSON.stringify({ total, frames, timeline: await p.evaluate(() => window.TIMELINE), chapters: await p.evaluate(() => window.CHAPTERS) }));

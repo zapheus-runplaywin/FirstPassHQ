@@ -161,6 +161,8 @@ describe('the published videos', () => {
       'everyone-04-raising-a-concern',
       'everyone-05-more-than-one-club-and-deleting-your-account',
       'help-01-help-the-guides-and-these-videos',
+      // The milestones wall, on real screenshots (Matt, 11 December 2026): not for guests.
+      'milestones-01-the-club-milestones-wall',
     ]);
     const forEveryone = (roles: AppRole[], admin = false) =>
       videosFor(roles, { admin })[0].videos.map((video) => video.title);
@@ -202,7 +204,7 @@ describe('the published videos', () => {
     const count = (roles: AppRole[]) =>
       videosFor(roles, { admin: false }).map((group) => [group.title, group.videos.length]);
     expect(count(['statistician'])).toEqual([
-      ['For everyone', 7],
+      ['For everyone', 8],
       ['For staff and volunteers', 3],
       ['For statisticians', 2],
     ]);
@@ -225,7 +227,7 @@ describe('the published videos', () => {
   });
 
   it('has the 16 coaches’ videos in order, one job each, for coaches only (Matt, 7 December 2026)', () => {
-    const coaches = VIDEO_TUTORIALS.filter((video) => video.audience === 'coaches');
+    const coaches = VIDEO_TUTORIALS.filter((video) => video.file.startsWith('coach-'));
     expect(coaches).toHaveLength(16);
     expect(coaches.map((video) => video.file.slice(0, 9))).toEqual(
       Array.from({ length: 16 }, (_, i) => `coach-${String(i + 1).padStart(2, '0')}-`),
@@ -233,9 +235,9 @@ describe('the published videos', () => {
     expect(coaches[0].title).toBe('Your team after selections');
     const groups = videosFor(['coach'], { admin: false });
     expect(groups.map((group) => [group.title, group.videos.length])).toEqual([
-      ['For everyone', 7],
+      ['For everyone', 8],
       ['For staff and volunteers', 3],
-      ['For coaches', 16],
+      ['For coaches', 16 + 3],
     ]);
     expect(videosFor(['manager'], { admin: false }).map((group) => group.title)).toEqual([
       'For everyone',
@@ -258,14 +260,14 @@ describe('the published videos', () => {
         group.videos.length,
       ]);
     expect(count(['athlete'])).toEqual([
-      ['For everyone', 7],
+      ['For everyone', 8],
       ['For athletes and parents', 1],
-      ['For athletes', 16],
+      ['For athletes', 16 + 4],
     ]);
     expect(count(['athlete'], ['captain'])).toEqual([
-      ['For everyone', 7],
+      ['For everyone', 8],
       ['For athletes and parents', 1],
-      ['For athletes', 16],
+      ['For athletes', 16 + 4],
       ['For captains', 1],
     ]);
     // Parents and coaches don't get the athletes' set.
@@ -288,9 +290,9 @@ describe('the published videos', () => {
     const count = (roles: AppRole[]) =>
       videosFor(roles, { admin: false }).map((group) => [group.title, group.videos.length]);
     expect(count(['manager'])).toEqual([
-      ['For everyone', 7],
+      ['For everyone', 8],
       ['For staff and volunteers', 3],
-      ['For managers', 10],
+      ['For managers', 10 + 2],
     ]);
     for (const role of ['coach', 'athlete', 'guardian', 'physio', 'committee', 'guest'] as AppRole[]) {
       expect(count([role]).map(([title]) => title)).not.toContain('For managers');
@@ -313,9 +315,9 @@ describe('the published videos', () => {
     const count = (roles: AppRole[]) =>
       videosFor(roles, { admin: false }).map((group) => [group.title, group.videos.length]);
     expect(count(['guardian'])).toEqual([
-      ['For everyone', 7],
+      ['For everyone', 8],
       ['For athletes and parents', 1],
-      ['For parents and guardians', 15],
+      ['For parents and guardians', 15 + 4],
     ]);
     for (const role of ['coach', 'athlete', 'manager', 'physio', 'committee', 'guest'] as AppRole[]) {
       expect(count([role]).map(([title]) => title)).not.toContain('For parents and guardians');
@@ -356,7 +358,7 @@ describe('the published videos', () => {
     const count = (roles: AppRole[]) =>
       videosFor(roles, { admin: false }).map((group) => [group.title, group.videos.length]);
     expect(count(['physio'])).toEqual([
-      ['For everyone', 7],
+      ['For everyone', 8],
       ['For staff and volunteers', 3],
       ['For physios', 10],
     ]);
@@ -379,7 +381,7 @@ describe('the published videos', () => {
       videosFor(['physio'], { admin: false, titles }).map((group) => [group.title, group.videos.length]);
     // Listed straight after the physios' videos, which the Head Physio gets too.
     expect(groups(['head_physio'])).toEqual([
-      ['For everyone', 7],
+      ['For everyone', 8],
       ['For staff and volunteers', 3],
       ['For physios', 10],
       ['For the Head Physio', 3],
@@ -408,10 +410,10 @@ describe('the published videos', () => {
       videosFor(roles, { admin: false, titles }).map((group) => [group.title, group.videos.length]);
     // A post, not a role: a committee member who holds it gets both sets.
     expect(groups(['committee'], ['wwc_registration_officer'])).toEqual([
-      ['For everyone', 7],
+      ['For everyone', 8],
       ['For staff and volunteers', 3],
       ['For WWC Registration Officers', 5],
-      ['For the committee', 12],
+      ['For the committee', 12 + 2],
     ]);
     // The other posts, the Head Physio and every role on its own don't.
     for (const title of ['child_safety_officer', 'complaints_manager', 'captain', 'head_physio'] as VideoTitle[]) {
@@ -433,9 +435,9 @@ describe('the published videos', () => {
       videosFor(roles, { admin: false, titles }).map((group) => [group.title, group.videos.length]);
     // A post, not a role: a manager who is the Child Safety Officer gets both sets.
     expect(count(['manager'], ['child_safety_officer'])).toEqual([
-      ['For everyone', 7],
+      ['For everyone', 8],
       ['For staff and volunteers', 3],
-      ['For managers', 10],
+      ['For managers', 10 + 2],
       ['For Child Safety Officers', 10],
     ]);
     // The other safeguarding posts and every role on its own don't.
@@ -526,6 +528,43 @@ describe('the published videos', () => {
     }
   });
 
+  it('has the newer features’ videos for each role, each only while its feature is on (Matt, 11 December 2026)', () => {
+    const series = (prefix: string) => VIDEO_TUTORIALS.filter((video) => video.file.startsWith(prefix));
+    const shape = (prefix: string) => series(prefix).map((video) => [video.audience, (video.features ?? []).join()]);
+    expect(shape('more-athletes-')).toEqual([
+      ['athletes', 'gameDayCard'], ['athletes', 'fitnessTests'], ['athletes', 'communityHours'], ['athletes', 'communityHours'],
+    ]);
+    expect(shape('more-parents-')).toEqual([
+      ['guardians', 'gameDayCard'], ['guardians', 'milestones'], ['guardians', 'fitnessTests'], ['guardians', 'communityHours'],
+    ]);
+    expect(shape('more-coaches-')).toEqual([['coaches', 'gameDayCard'], ['coaches', 'fitnessTests'], ['coaches', 'communityHours']]);
+    expect(shape('more-managers-')).toEqual([['managers', 'gameDayCard'], ['managers', 'communityHours']]);
+    expect(shape('more-committee-')).toEqual([['committee', 'communityHours'], ['committee', 'communityHours']]);
+    expect(shape('more-admins-')).toEqual([
+      ['admins', ''], ['admins', 'milestones'], ['admins', 'fitnessTests'], ['admins', 'communityHours'],
+    ]);
+    // All four off: an athlete has none of them, and an admin keeps only the one on turning them on.
+    const files = (roles: AppRole[], admin: boolean, features: Record<string, boolean>) =>
+      videosFor(roles, { admin, features }).flatMap((group) => group.videos).map((video) => video.file);
+    const allOn = Object.fromEntries(VIDEO_TUTORIALS.flatMap((video) => video.features ?? []).map((key) => [key, true]));
+    const off = { ...allOn, milestones: false, fitnessTests: false, gameDayCard: false, communityHours: false };
+    expect(files(['athlete'], false, off).filter((f) => /^(more|milestones)-/.test(f))).toEqual([]);
+    expect(files(['admin'], true, off).filter((f) => /^(more|milestones)-/.test(f))).toEqual([
+      'more-admins-01-turning-on-the-new-features',
+    ]);
+    // Only community hours on: the athlete gets its two, and the wall stays hidden.
+    const athlete = files(['athlete'], false, { ...off, communityHours: true });
+    expect(athlete).toContain('more-athletes-03-logging-community-hours');
+    expect(athlete).not.toContain('milestones-01-the-club-milestones-wall');
+    // The wall isn't for guests, temporary helpers or Studio only (MILE-5).
+    for (const role of ['guest', 'volunteer', 'studio'] as AppRole[]) {
+      expect(files([role], false, allOn)).not.toContain('milestones-01-the-club-milestones-wall');
+    }
+    for (const role of ['athlete', 'guardian', 'coach', 'manager', 'physio', 'committee', 'statistician'] as AppRole[]) {
+      expect(files([role], false, allOn)).toContain('milestones-01-the-club-milestones-wall');
+    }
+  });
+
   it('offers a video only while the club has its features on, admins included (Matt, 7 December 2026)', () => {
     const titles = (features: Record<string, boolean>, admin = false) =>
       videosFor(['coach'], { admin, features })
@@ -534,10 +573,10 @@ describe('the published videos', () => {
     const allOn = Object.fromEntries(
       VIDEO_TUTORIALS.flatMap((video) => video.features ?? []).map((key) => [key, true]),
     );
-    expect(titles(allOn)).toHaveLength(16 + 7 + 3);
+    expect(titles(allOn)).toHaveLength(16 + 3 + 8 + 3);
     const noKpis = titles({ ...allOn, kpis: false });
     expect(noKpis).not.toContain('Season KPIs');
-    expect(noKpis).toHaveLength(15 + 7 + 3);
+    expect(noKpis).toHaveLength(15 + 3 + 8 + 3);
     expect(titles({ ...allOn, kpis: false }, true)).not.toContain('Season KPIs');
     // Needs both: chat groups is off, messages on.
     expect(titles({ ...allOn, chatGroups: false })).not.toContain('Chat groups');
