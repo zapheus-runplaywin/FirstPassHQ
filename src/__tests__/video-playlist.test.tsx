@@ -130,6 +130,11 @@ const ALL_ON = {
   kpis: true,
   awards: true,
   integrity: true,
+  // The newer features (Matt, 11 December 2026).
+  gameDayCard: true,
+  fitnessTests: true,
+  communityHours: true,
+  milestones: true,
 };
 
 const COACH_VIDEOS = VIDEO_TUTORIALS.filter((video) => video.audience === 'coaches');
