@@ -185,6 +185,19 @@
       }
     },
     {
+      "key": "tours",
+      "title": "Tours",
+      "group": "The season",
+      "spec": "tours.md",
+      "about": "Tours an admin sets up for touring teams, and the roster each team's managers run: tasks, and who has each day of them.",
+      "tables": {
+        "tours": "A tour for the season: its name and first and last day.",
+        "tour_teams": "The teams touring on a tour.",
+        "tour_tasks": "A task one touring team's managers set up: one-off on a day, or daily, with an optional time.",
+        "tour_task_days": "One day of a task: who has it, and whether they accepted it, did it or handed it back, or the day was skipped."
+      }
+    },
+    {
       "key": "todos",
       "title": "To-dos and session plans",
       "group": "The season",

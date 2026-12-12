@@ -54,6 +54,7 @@ import {
   useOpenInjuries,
 } from '@/lib/injuries';
 import { useCommunityHoursHome } from '@/lib/community-hours';
+import { useToursHome } from '@/lib/tours';
 import { useKpiPeople, useKpiReviewTodos } from '@/lib/kpis';
 import { captainTitle } from '@/lib/labels';
 import { useCoachLoadFlagCount, useLoadPatternAlerts } from '@/lib/load-monitoring';
@@ -158,6 +159,7 @@ function useHomeData() {
   const { kpiPeople, reloadKpiPeople } = useKpiPeople();
   const { kpiReviewTodos, reloadKpiReviewTodos } = useKpiReviewTodos();
   const { communityHours, reloadCommunityHours } = useCommunityHoursHome();
+  const { tours, reloadTours } = useToursHome();
   // Athletes 18 or over and verified parents keep medical details, checked yearly.
   const { medicalReviews, reloadMedicalReviews } = useMyMedicalReviews(
     profile?.status === 'approved' &&
@@ -254,6 +256,7 @@ function useHomeData() {
     })),
     kpiReviews: kpiReviewTodos,
     communityHours: communityHours ?? null,
+    tours: tours ?? null,
     surveys: features.surveys ? mySurveys : [],
     medicalReviews,
     policyReviews,
@@ -273,6 +276,7 @@ function useHomeData() {
       reloadKpiPeople(),
       reloadKpiReviewTodos(),
       reloadCommunityHours(),
+      reloadTours(),
       reloadMedicalReviews(),
       reloadPolicyReviews(),
       reloadConflictDeclaration(),
@@ -370,6 +374,8 @@ function useHomeData() {
       features.communityHours &&
       !!communityHours &&
       (communityHours.people.length > 0 || communityHours.sees_athletes),
+    // A tour that hasn't finished, that the member's team is on (admins see every tour).
+    tours: features.tours && !!tours?.has_tours,
     selectionAssessments: selectionRounds.length > 0,
     selectionAudits: selectionAudits.length > 0,
     selection: selectionInfo.length > 0 || selectionFeedback.length > 0 || selectionReleases.length > 0,
@@ -469,6 +475,7 @@ function useHomeData() {
     certificatesToCheck,
     kpiPeople: kpiPeople ?? [],
     communityHours: communityHours ?? null,
+    tours: tours ?? null,
     selectionRounds,
     selectionAudits,
     selectionInfo,

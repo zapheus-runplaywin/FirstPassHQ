@@ -23,6 +23,7 @@ import { hasRole } from '@/lib/roles';
 import { checkInOverviewLabel, checkInSummaryLabel } from '@/lib/check-ins';
 import { useClub } from '@/lib/club';
 import { communityHoursLabel } from '@/lib/community-hours';
+import { toursCardLine } from '@/lib/tours';
 import { clubToday } from '@/lib/club-time';
 import { guardianOfText } from '@/lib/guardian-links';
 import { useHome } from '@/lib/home';
@@ -289,6 +290,20 @@ function CommunityHours() {
   );
 }
 
+/** Tours: what waits for the member, else where to see the roster. */
+function Tours() {
+  const { tours } = useHome();
+  return (
+    <FeatureCard
+      icon="map-pin"
+      title="Tours"
+      detail={toursCardLine(tours)}
+      badge={(tours?.to_accept ?? []).reduce((n, t) => n + t.count, 0)}
+      onPress={() => router.push('/tours')}
+    />
+  );
+}
+
 function SelectionAssessments() {
   const { selectionRounds } = useHome();
   return (
@@ -487,6 +502,7 @@ const CARDS: Record<HomeCard, () => ReactNode> = {
   integrity: IntegrityTraining,
   kpis: SeasonKpis,
   communityHours: CommunityHours,
+  tours: Tours,
   selectionAssessments: SelectionAssessments,
   selectionAudits: SelectionAudits,
   selection: Selection,

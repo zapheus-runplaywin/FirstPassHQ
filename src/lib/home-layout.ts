@@ -114,6 +114,7 @@ export const HOME_CARDS = [
   'integrity',
   'kpis',
   'communityHours',
+  'tours',
   'selectionAssessments',
   'selectionAudits',
   'selection',
@@ -212,6 +213,10 @@ const WANTED: Record<HomeCard, (f: PlacementFacts) => Wanted> = {
     !!f.communityHours?.athletes && f.staff && 'team',
     !!f.communityHours?.athletes && f.clubOfficer && 'club',
   ],
+  // Tours: with the squads and teams for the people who tour, else with the
+  // family for a parent, else with the club for an admin.
+  tours: (f) =>
+    first((f.athlete || f.staff) && 'team', f.guardian && 'family', f.clubOfficer && 'club'),
   // A selection round only shows while it runs, and it is the work of those
   // weeks: one tap from Today for the panel (a guest selector has no hub), and
   // with the coach's squads or the club's work too.

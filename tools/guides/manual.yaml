@@ -1216,6 +1216,38 @@ parts:
     - img: community-opportunity-signups.png
       title: Who came
       text: The committee taps Came, and the athlete's hours are logged.
+  - id: tours
+    title: Tours
+    summary: When a team tours, its manager shares out the jobs, such as meals, the team bag and ice, as a roster, and each person accepts their job and marks it done.
+    who:
+    - Athletes
+    - Guardians
+    - Coaches
+    - Managers
+    - Admins
+    switch: Off by default. Admins switch on Tours in Club features.
+    body: |
+      An admin sets up a tour from Seasons: a name, such as Nationals, the first and last day and the touring teams from this season's teams.
+
+      Each touring team's managers open the tour from the Team tab. Add meals adds breakfast, lunch and dinner, each split into prep and cleanup, every day of the tour; Add a task adds anything else, on one day or every day, with a time if it helps. They give each day to someone in the team, or Share out a task to chosen people in turn, with a count beside each name to keep it even. They reassign or delete tasks as plans change, and skip one day of a task, such as dinner prep when the team eats out.
+
+      Everyone on the team sees the roster day by day, with their own jobs first. They tap Accept, then Done, or Can't do it to hand a job back for the manager to give out again. Parents of athletes under 18 see the roster with their child's jobs marked, and get the same to-dos as their child.
+    points:
+    - Only the team's managers set up the roster, give jobs out and skip a day. Admins set up the tour and read every roster.
+    - Jobs go to the team's athletes, coaches, managers and physios, never parents.
+    - Nobody writes anything on a job, so there are no comments or replies.
+    - To-dos and notifications never say what the job is.
+    - Only the touring team, its athletes' parents and admins see a roster.
+    cards:
+    - img: tours-roster-athlete.png
+      title: My tour jobs
+      text: An athlete's own jobs first, with Accept, Done and Can't do it.
+    - img: tours-tasks-manager.png
+      title: The manager's tasks
+      text: Add meals, add a task, and how many days of each are given out.
+    - img: tours-day-manager.png
+      title: One day of a task
+      text: Give it to someone, with how many days each person has, or skip the day.
   - id: selection
     title: 'Selection: what athletes and parents see'
     summary: During a selection round, athletes and parents see the dates, what the selectors look for, any feedback the head coach shares and, if the head coach releases it, the athlete's assessment.

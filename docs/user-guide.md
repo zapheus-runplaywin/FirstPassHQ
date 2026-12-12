@@ -45,7 +45,7 @@ each of their roles can.
 | **Athlete**   | Registered players aged 13 and over (nobody under 13 signs in to the app this year). Some are club captains, or captains or vice captains of a team. They see their own attendance and can report an absence, and, if the club uses tests, their own test goals and personal bests, and from 18 the club's records if the club keeps them. An athlete under 18 can't use the app until a verified parent or guardian is linked to them: until then they see only a link code to share with one (see [Ask to join the club](#ask-to-join-the-club)). A child with no phone, or who won't use the app, can be added by an admin with no sign-in of their own, at any age under 18, and their parent or guardian does everything for them (see [A child who won't use the app](#a-child-who-wont-use-the-app)). |
 | **Guardian**  | Parents and guardians of athletes under 18. They ask to be linked to their child by entering the link code from their child's app, or ask the club to add a child who won't use the app (later children from **Add another child** in the Family tab), and follow their children into and out of their squads and teams. They see their child's attendance and can report an absence for them, their child's test goals and personal bests if the club uses tests, and see what has changed around their child. If the club asks, they accept the club's code of conduct for their child each season. |
 | **Coach**     | Head coaches and assistant coaches. Both have the same permissions, except that a head coach sets Season KPIs for the group's assistant coaches; otherwise the title only shows who is who. If the club uses tests, coaches record their athletes' results and set their goals. The app gives each coach a title from their team, or their squad until they're in a team, such as "Head Coach, Open A". Need a current Working With Children Check; the role pauses while it's missing or expired, and they add the card from Today for an admin to check (see [Sending in your own check](#sending-in-your-own-check)). An admin can approve them before a card is recorded, with the role paused until it is. Someone who has applied for one, new or a renewal, can work while it's assessed (see [Checks applied for](#checks-applied-for)). A parent volunteering at their child's club, a volunteer under 18, or a short-term visitor or national event helper from outside WA has an exemption instead (see [Volunteer exemptions](#volunteer-exemptions)). |
-| **Manager**   | Squad and team managers. The app gives each manager a title from their team, or their squad until they're in a team, such as "Manager, 17 & Under". Need a current Working With Children Check; the role pauses while it's missing or expired, and they add the card from Today for an admin to check (see [Sending in your own check](#sending-in-your-own-check)). An admin can approve them before a card is recorded, with the role paused until it is. Someone who has applied for one, new or a renewal, can work while it's assessed (see [Checks applied for](#checks-applied-for)). A parent volunteering at their child's club, a volunteer under 18, or a short-term visitor or national event helper from outside WA has an exemption instead (see [Volunteer exemptions](#volunteer-exemptions)). |
+| **Manager**   | Squad and team managers. The app gives each manager a title from their team, or their squad until they're in a team, such as "Manager, 17 & Under". On a tour, a touring team's managers run its roster of jobs (see [Running a tour roster](#running-a-tour-roster)). Need a current Working With Children Check; the role pauses while it's missing or expired, and they add the card from Today for an admin to check (see [Sending in your own check](#sending-in-your-own-check)). An admin can approve them before a card is recorded, with the role paused until it is. Someone who has applied for one, new or a renewal, can work while it's assessed (see [Checks applied for](#checks-applied-for)). A parent volunteering at their child's club, a volunteer under 18, or a short-term visitor or national event helper from outside WA has an exemption instead (see [Volunteer exemptions](#volunteer-exemptions)). |
 | **Committee** | Club committee members. Each can add a title, such as President or Secretary, shown with their role. Only committee members and admins can add their own title. Need a current Working With Children Check, or an application being assessed, unless an admin exempts them with a reason (not if they also coach, manage or physio); the role pauses if a recorded check expires or was recorded without an expiry date, and they add the renewed card from Today for an admin to check. Committee members approved without a check keep the role without one only until the club's **committee checks date**, and are asked for their card. Those with a current check, an application in force or a volunteer exemption also read most of the club's governance reports, and can ask their own AI assistant for four of them once an admin turns on the [AI connector](#ai-connector). |
 | **Physio**    | The club's physiotherapists. A physio can be placed in squads or teams to look after their athletes, and one can be the **Head Physio**, who looks after every athlete. They confirm new injuries for those athletes from their own assessment, with a prognosis, and add their own updates. Need a current Working With Children Check; the role pauses while it's expired, and they add the renewed card from Today for an admin to check (see [Sending in your own check](#sending-in-your-own-check)). Someone who has applied for one, new or a renewal, can work while it's assessed (see [Checks applied for](#checks-applied-for)). A parent volunteering at their child's club, a volunteer under 18, or a short-term visitor or national event helper from outside WA has an exemption instead (see [Volunteer exemptions](#volunteer-exemptions)). |
 | **Guest**     | Anyone else the club lets in, such as partners and sponsors. Guests must be 18 or over. They see the club calendar and any calendar an admin shares with guests, keep their own tasks and can raise a concern. They aren't in squads or teams, get no messages, don't vote, don't see the club's milestones or club records and aren't asked for a Working With Children Check or the code of conduct. A guest can add a check if they have one, which is optional, and a guest with a current check can be named Child Safety Officer or Complaints Manager. |
@@ -1860,6 +1860,31 @@ they're on the committee or an admin.
 <img src="user-guide/community-opportunity-child.png" width="210" alt="An opportunity for an athlete under 18: Ask to sign up, and a line saying a parent or guardian says yes first">
 <img src="user-guide/community-opportunity-waiting.png" width="210" alt="A full opportunity for an athlete on its waiting list: You're 2nd on the waiting list, and Leave the waiting list">
 
+### Tours
+
+When the club turns on **Tours**, an admin sets up a tour, such as a weekend away to play the
+Diamonds or ten days at nationals, and picks the touring teams. Each touring team's managers make a
+**roster** of jobs for the team: meals (prep and cleanup), collecting the team bag at the airport,
+picking up ice on the way to games, or anything else. Open **Tours** (in the **Team** tab for the
+team's athletes, coaches, managers and physios, **Family** for parents) and tap your team.
+
+- **Mine** comes first, with each job you've been given: the day, any time, and where it's up to.
+  Tap **Accept** to say you'll do it, and **Done** once it's done. If you can't do it, tap **Can’t
+  do it**: it goes back to your manager to give to someone else, with nothing to write.
+- **By day** shows every job on each day of the tour and who has it, so the team can see who is
+  doing what. Opens on today during the tour.
+- **To-dos.** When you're given jobs you get a to-do, **Accept 2 tour tasks**, and on a day you
+  have a job, **You have a tour task today**. Neither says what the job is, so nothing shows on a
+  locked phone.
+- A day the manager **skipped**, such as dinner prep when the team eats out, shows as
+  **Skipped**: nobody needs to do it.
+
+The touring team's athletes, coaches, managers and physios, the parents of its athletes and admins
+see the roster. Nobody else does. There are no comments or replies on a job.
+
+<img src="user-guide/tours-roster-athlete.png" width="210" alt="A tour roster for an athlete: Mine first, with a job to accept, Done and Can't do it">
+<img src="user-guide/tours-roster-day.png" width="210" alt="A tour roster by day: each job that day with who has it and whether they've accepted, done it or the day is skipped">
+
 ### Raising a concern
 
 **Raise a concern** is at the top of every tab, under **Safety** in the **Me** tab, and on the one
@@ -2777,6 +2802,15 @@ organiser gets none of your child's details from the app. You don't sign up your
 also an athlete.
 
 <img src="user-guide/community-opportunity-parent.png" width="210" alt="A parent's view of an opportunity: their child asked to sign up, with Say yes and Say no">
+
+### Your child's tour tasks
+
+If the club uses [Tours](#tours) and your child's team is touring, **Tours** in the **Family**
+tab shows the team's roster. Your child's jobs are marked **(your child)**, and their own tab
+**Mine** lists them. You get a to-do when your child has jobs to accept, such as **Mia has 2 tour
+tasks to accept**, and on a day they have one, **Mia has a tour task today**. Your child accepts
+the job and marks it done in their own app; you can't do it for them. Parents aren't given jobs on
+the roster, even if they travel with the team.
 
 ### Your child's surveys
 
@@ -3893,6 +3927,9 @@ and title together, like "Manager · Manager, 17 & Under". As a manager you can:
   [Community hours](#community-hours)). Its **Opportunities** tab shows what the committee has
   posted, with a count of sign-ups and no names, unless you're the club adult named on one (see
   [Community opportunities](#community-opportunities)).
+- **Run your team's tour roster**, if the club uses Tours and your team is on a tour: add jobs
+  such as meals, give each day to someone in the team, and skip a day when plans change (see
+  [Running a tour roster](#running-a-tour-roster)).
 - **Follow your groups' games live** in FirstPass Vision, in your phone's browser, the same way as
   coaches (see [Watching live game stats](#watching-live-game-stats)).
 - **Vote in club awards** that name managers, or every member, as voters, and be nominated in
@@ -3932,6 +3969,32 @@ squads and teams just as coaches do (see
 [Adding events for your squad or team](#adding-events-for-your-squad-or-team)). You can also
 suggest an event for a club calendar kept in the app, where an admin allows it (see
 [Suggesting an event for a club calendar](#suggesting-an-event-for-a-club-calendar)).
+
+### Running a tour roster
+
+When the club uses [Tours](#tours) and an admin puts your team on a tour, **Tours** in your
+**Team** tab opens your team's roster. Only the team's managers set it up: coaches, admins and
+everyone else read it.
+
+1. **Tasks**, then **Add meals**, adds breakfast, lunch and dinner, each split into **prep** and
+   **cleanup**, every day of the tour. Delete any you don't need.
+2. **Add a task** for anything else: a name (up to 60 characters), **One day** (pick the day) or
+   **Every day of the tour**, and a time if it helps, such as 7:30.
+3. **Give it out.** Open a task and choose people under **Share out to**, then tap **Share out**:
+   its days go to them in turn, in the order you picked. The number beside each name is how many
+   days of tour jobs they already have, so you can keep it even. Or open one day on **By day** and
+   choose who has it. Anyone in the team can be given a job: athletes, coaches, managers and
+   physios, never parents.
+4. **Change your mind.** Choose someone else on a day to reassign it (they accept it afresh), tap
+   the person who has it to take it back, or **Delete task** to remove every day of it.
+5. **Skip a day** when nobody needs to do it, such as dinner prep when the team goes out for a
+   meal. Only that day is skipped, and **Put this day back** undoes it.
+
+When someone taps **Can’t do it** you get a to-do, **Give out 1 tour task again**, until you give
+it to someone else. You can also mark a job **done** for someone.
+
+<img src="user-guide/tours-tasks-manager.png" width="210" alt="A manager's Tasks tab: Add a task, Add meals and each task with how many days are given out">
+<img src="user-guide/tours-day-manager.png" width="210" alt="One day of a task for a manager: who to give it to, with how many days each person has, Mark done and Skip this day">
 
 Each of these jobs has a short video under **For managers** in **Video tutorials**, from your role
 to awards and live stats (see [Video tutorials](#video-tutorials)).
@@ -5481,6 +5544,20 @@ season starts with the teams that were named from last season's squads.
 <img src="user-guide/season-start.png" width="210" alt="Starting a new season: the change-over steps with 0 of 3 done, and the question before it starts">
 <img src="user-guide/place-members.png" width="210" alt="Placing returning members">
 <img src="user-guide/season-archive.png" width="210" alt="Archiving last season">
+
+### Setting up a tour
+
+When the club turns on **Tours** in [Club features](#club-features), **Seasons** has a **Tours**
+card (it's also in the **Club** tab). Tap **Set up a tour**, give it a name, such as Nationals,
+choose the first and last day (up to 31 days) and tick the touring teams from this season's teams.
+Each team's managers then add its tasks and give them out (see [Running a tour
+roster](#running-a-tour-roster)); admins read every tour's roster but don't change it.
+
+**Edit tour** changes the name, the days or the teams. Moving the days adds or drops days of daily
+tasks; a one-off task outside the new days, or a team with tasks, stops the change until the
+team's manager moves or deletes them. **Delete tour** removes it with every team's tasks.
+
+<img src="user-guide/tours-edit-admin.png" width="210" alt="Setting up a tour: its name, first and last day, and the touring teams">
 
 ### Awards
 
@@ -7382,6 +7459,7 @@ Pull down to read the club again after doing a step.
 | Season KPIs, progress and reviews | An athlete's: the athlete, their coaches in that squad or team, their parents or guardians (read only, until 18) and admins (read only). Not teammates, the committee or physios. A coach's or manager's: them, the committee and admins, and an assistant coach's head coach. Only those who set KPIs change them, record results and write reviews; the person records progress, confirms reviews and adds their own view. A coach's or manager's KPIs and reviews are kept under their name if they delete their account, and stay on the admin report. |
 | Community hours | An athlete's hours and logs: the athlete, their verified parents or guardians (until 18, who can also log for them), the committee (with a current check) and admins, who approve them. Their coaches and managers see totals only, never what the hours were for. Not teammates, physios, guests or statisticians. Nobody approves their own hours or their own child's. Hours an admin adds or takes away by hand, with the reason and the admin's name: the same people as the logs; only admins adjust, never their own or their own child's. The season report (totals for each athlete and counts for each opportunity): the committee (with a current check) and admins. A reminder an admin sends: a to-do for each athlete with hours left and an under 18's verified parents; nobody sees who else was reminded. Logs go with the athlete's account when it's deleted. |
 | Community opportunities and sign-ups | The opportunities: everyone with Community hours, with a count of places taken and of people waiting. Who signed up and who is on the waiting list: the committee (with a current check), admins, and the club adult named on that opportunity while their check is current. An athlete sees only their own sign-up or turn on the waiting list, and a verified parent or guardian their child's (until 18). A place shows on the calendar only of the athlete, their verified parents and the club adult named on it. Not teammates, other parents, physios, or coaches and managers who aren't named. Someone running an opportunity outside the club gets nothing from the app. Nobody confirms that they or their own child came. |
+| Tour rosters | A touring team's roster (each job, the day and who has it): the team's athletes, coaches, managers and physios, its athletes' parents and guardians, and admins. Only the team's managers set it up and give jobs out. Nobody writes anything on a job. |
 | Live game stats         | Admins and statisticians (while their statistician role isn't paused for a check): every game the club records. The coaches and managers of the game's squad or team, and of the squad a team belongs to, see the team's games at every stage and who has opened each, and the stats once they open the game in FirstPass Vision, without a pair code (a shadow statistician still pairs with the code in Vantage). Members with the Studio role (while not stood down), through FirstPass Studio: games with a PlayHQ game that are live or finished, their setup, the recorded stats and the athletes of the game's squad or team, never a shadow statistician's stats, pair codes or who paired. The same people can save a game's report or its video markers file from Vision or Vantage, and coaches and managers see their team's season so far in Vision, with PlayHQ's score and shooting for games nobody recorded. At a venue streaming with FirstPass Studio, a statistician's tablet that someone at the Studio Mac has allowed can also send the game's stats to Studio over the venue link; it shows nobody anything they couldn't already see. Athletes, guardians, physios and the committee don't see any of it; an athlete's own figures after the game show only to their coaches, and to the selectors on the panel of a selection round the game was played in (see the row above and Selection assessments). |
 | Team goals              | The team's athletes, their guardians and its coaches (while their check is current and they aren't stood down). Only its coaches set and review them. Athletes and coaches in the team can comment; guardians read the comments. Team goals stay with the team: managers and physios placed in it, the committee and admins don't see them or the comments. An admin who also coaches the team, or is the parent of one of its athletes, sees them as that coach or parent. |
 | Integrity training courses | The committee and admins see every course and who it's set for. Each member sees the courses set for them, and parents and guardians their child's. |
@@ -8085,6 +8163,11 @@ to-do list, only on the other admins'.
   and their parents can read. A reminder
   to log hours is sent only when an admin chooses to; a child's verified parents get it too, and
   nobody sees who else was reminded.
+- **Tour rosters are jobs, not a chat.** When the club uses Tours, a child sees their team's
+  roster and accepts, does or hands back the jobs their manager gives them, with no comments,
+  replies or anything to write. A child's verified parents see the roster too, with their child's
+  jobs marked, and get a copy of every tour to-do their child gets. Only the touring team, its
+  parents and admins see a roster, and parents are never given jobs.
 - **A parent says yes before a child has a place on a community opportunity.** A member under 18
   can only ask to sign up: no place is held until a verified parent or guardian says yes, and
   nobody at the club can say yes for them. The same goes for a full opportunity's waiting list: a

@@ -1,0 +1,447 @@
+/**
+ * Tours: rosters and tasks for touring teams (docs/specs/tours.md). An admin
+ * sets up a tour and its touring teams; each team's managers add tasks and
+ * give each day of them to someone in the team; the person accepts it, marks
+ * it done, or hands it back. The database decides who may do what; these
+ * helpers only shape what it returns.
+ */
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
+
+import { useAuth } from "@/lib/auth";
+import { useClub } from "@/lib/club";
+import { addDays } from "@/lib/format";
+import { parseDateString, toDateString } from "@/lib/injuries";
+import { supabase } from "@/lib/supabase";
+import type { Todo } from "@/lib/todos";
+
+export type TourTeam = { id: string; name: string; can_run: boolean };
+
+export type Tour = {
+  id: string;
+  name: string;
+  season: number;
+  starts_on: string;
+  ends_on: string;
+  teams: TourTeam[] | null;
+};
+
+export type TourTask = {
+  id: string;
+  title: string;
+  repeats: "once" | "daily";
+  on_day: string | null;
+  at_time: string | null;
+};
+
+export type TourTaskDay = {
+  id: string;
+  task_id: string;
+  day: string;
+  assignee_id: string | null;
+  assignee_name: string | null;
+  accepted: boolean;
+  done: boolean;
+  skipped: boolean;
+  handed_back: boolean;
+};
+
+export type TourPerson = { id: string; name: string; role: string };
+
+export type TourRoster = {
+  tour: { id: string; name: string; starts_on: string; ends_on: string };
+  team: { id: string; name: string };
+  can_run: boolean;
+  can_skip: boolean;
+  is_admin: boolean;
+  me: string;
+  my_children: string[];
+  people: TourPerson[];
+  tasks: TourTask[];
+  days: TourTaskDay[];
+};
+
+export type ToursHome = {
+  to_accept: {
+    profile_id: string;
+    full_name: string | null;
+    relation: "self" | "guardian";
+    tour_id: string;
+    team_id: string;
+    count: number;
+  }[];
+  today: {
+    day_id: string;
+    profile_id: string;
+    full_name: string | null;
+    relation: "self" | "guardian";
+    title: string;
+    at_time: string | null;
+    tour_id: string;
+    team_id: string;
+  }[];
+  handed_back: { tour_id: string; team_id: string; count: number }[];
+  has_tours: boolean;
+};
+
+/** Where one day of a task is up to. */
+export type DayState =
+  | "skipped"
+  | "done"
+  | "accepted"
+  | "waiting"
+  | "handed_back"
+  | "open";
+
+export function dayState(day: TourTaskDay): DayState {
+  if (day.skipped) return "skipped";
+  if (day.done) return "done";
+  if (day.assignee_id && day.accepted) return "accepted";
+  if (day.assignee_id) return "waiting";
+  if (day.handed_back) return "handed_back";
+  return "open";
+}
+
+/** What a day's state says beside it on the roster. */
+export function dayStateLabel(day: TourTaskDay): string {
+  switch (dayState(day)) {
+    case "skipped":
+      return "Skipped";
+    case "done":
+      return "Done";
+    case "accepted":
+      return "Accepted";
+    case "waiting":
+      return "Not accepted yet";
+    case "handed_back":
+      return "Handed back";
+    default:
+      return "Nobody yet";
+  }
+}
+
+/** Every day of a tour, first to last, as "2026-12-12" dates. */
+export function tourDays(startsOn: string, endsOn: string): string[] {
+  const days: string[] = [];
+  let date = parseDateString(startsOn);
+  const last = parseDateString(endsOn);
+  while (date <= last && days.length < 31) {
+    days.push(toDateString(date));
+    date = addDays(date, 1);
+  }
+  return days;
+}
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+/** "Sat 12 Dec" for a "2026-12-12" date, the same on every phone. */
+export function shortDay(day: string): string {
+  const date = parseDateString(day);
+  return `${WEEKDAYS[date.getDay()]} ${date.getDate()} ${MONTHS[date.getMonth()]}`;
+}
+
+/** "12 to 14 Dec", "30 Dec to 2 Jan" or "12 Dec" for a tour's days. */
+export function tourDates(startsOn: string, endsOn: string): string {
+  const fmt = (d: string, month: boolean) => {
+    const date = parseDateString(d);
+    return month
+      ? `${date.getDate()} ${MONTHS[date.getMonth()]}`
+      : `${date.getDate()}`;
+  };
+  if (startsOn === endsOn) return fmt(startsOn, true);
+  const sameMonth = startsOn.slice(0, 7) === endsOn.slice(0, 7);
+  return `${fmt(startsOn, !sameMonth)} to ${fmt(endsOn, true)}`;
+}
+
+/** The day a roster opens on: today during the tour, else its first day. */
+export function openingDay(
+  roster: Pick<TourRoster, "tour">,
+  today: string,
+): string {
+  const { starts_on, ends_on } = roster.tour;
+  if (today < starts_on || today > ends_on) return starts_on;
+  return today;
+}
+
+/** One day's tasks in the roster's order, each with its row for that day. */
+export function tasksOn(
+  roster: TourRoster,
+  day: string,
+): { task: TourTask; day: TourTaskDay }[] {
+  const rows: { task: TourTask; day: TourTaskDay }[] = [];
+  for (const task of roster.tasks) {
+    const row = roster.days.find((d) => d.task_id === task.id && d.day === day);
+    if (row) rows.push({ task, day: row });
+  }
+  return rows;
+}
+
+/** The days the member, or their child, has, soonest first, skipped ones left out. */
+export function myDays(
+  roster: TourRoster,
+): { task: TourTask; day: TourTaskDay }[] {
+  const ids = new Set([roster.me, ...roster.my_children]);
+  const rows: { task: TourTask; day: TourTaskDay }[] = [];
+  for (const day of roster.days) {
+    if (!day.assignee_id || !ids.has(day.assignee_id) || day.skipped) continue;
+    const task = roster.tasks.find((t) => t.id === day.task_id);
+    if (task) rows.push({ task, day });
+  }
+  return rows.sort(
+    (a, b) =>
+      a.day.day.localeCompare(b.day.day) ||
+      (a.task.at_time ?? "99").localeCompare(b.task.at_time ?? "99"),
+  );
+}
+
+/** How a day's task is shared: "2 of 3 days given out" for the task list. */
+export function givenOutLine(roster: TourRoster, taskId: string): string {
+  const days = roster.days.filter((d) => d.task_id === taskId && !d.skipped);
+  const given = days.filter((d) => d.assignee_id).length;
+  if (days.length === 1)
+    return given ? `${days[0].assignee_name ?? "Given out"}` : "Not given out";
+  return `${given} of ${days.length} days given out`;
+}
+
+/** Who has the most days of a team's tour tasks, so share-outs can stay even. */
+export function countsByPerson(roster: TourRoster): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const d of roster.days) {
+    if (!d.assignee_id || d.skipped) continue;
+    counts.set(d.assignee_id, (counts.get(d.assignee_id) ?? 0) + 1);
+  }
+  return counts;
+}
+
+/**
+ * Tour to-dos. The titles match the notifications the database sends
+ * (member_todos), which never say what the task is.
+ */
+export function toursTodos(home: ToursHome | null | undefined): Todo[] {
+  if (!home) return [];
+  const todos: Todo[] = [];
+  const roster = (tour: string, team: string) => ({
+    pathname: "/tours/roster" as const,
+    params: { tour, team },
+  });
+  for (const item of home.to_accept) {
+    const tasks = item.count === 1 ? "tour task" : "tour tasks";
+    todos.push({
+      key: `tour-accept-${item.profile_id}-${item.tour_id}`,
+      title:
+        item.relation === "self"
+          ? `Accept ${item.count} ${tasks}`
+          : `${item.full_name ?? "Your child"} has ${item.count} ${tasks} to accept`,
+      detail: "Your team manager gave out tour tasks",
+      href: roster(item.tour_id, item.team_id),
+    });
+  }
+  const todayBy = new Map<string, ToursHome["today"]>();
+  for (const item of home.today) {
+    todayBy.set(item.profile_id, [
+      ...(todayBy.get(item.profile_id) ?? []),
+      item,
+    ]);
+  }
+  for (const [profileId, items] of todayBy) {
+    const first = items[0];
+    const n = items.length;
+    todos.push({
+      key: `tour-today-${profileId}`,
+      title:
+        first.relation === "self"
+          ? n === 1
+            ? "You have a tour task today"
+            : `You have ${n} tour tasks today`
+          : `${first.full_name ?? "Your child"} ${n === 1 ? "has a tour task today" : `has ${n} tour tasks today`}`,
+      detail: "Mark it done when it’s done",
+      href: roster(first.tour_id, first.team_id),
+    });
+  }
+  for (const item of home.handed_back) {
+    todos.push({
+      key: `tour-handed-back-${item.tour_id}-${item.team_id}`,
+      title: `Give out ${item.count} ${item.count === 1 ? "tour task" : "tour tasks"} again`,
+      detail: "Someone handed a task back",
+      href: roster(item.tour_id, item.team_id),
+    });
+  }
+  return todos;
+}
+
+/** What the Tours card says: tasks waiting first, else today's, else the roster. */
+export function toursCardLine(home: ToursHome | null | undefined): string {
+  if (!home) return "";
+  const toAccept = home.to_accept
+    .filter((t) => t.relation === "self")
+    .reduce((n, t) => n + t.count, 0);
+  if (toAccept > 0)
+    return `${toAccept} ${toAccept === 1 ? "task" : "tasks"} to accept`;
+  const today = home.today.filter((t) => t.relation === "self").length;
+  if (today > 0) return `${today} ${today === 1 ? "task" : "tasks"} today`;
+  const back = home.handed_back.reduce((n, t) => n + t.count, 0);
+  if (back > 0) return `${back} handed back`;
+  return "Rosters and tasks";
+}
+
+/** Whether the club has Tours on and the member is approved. */
+export function useToursOn() {
+  const { profile } = useAuth();
+  const { features } = useClub();
+  return features.tours && profile?.status === "approved";
+}
+
+/** The member's tour to-dos and whether they have a tour, loaded each time the screen shows. */
+export function useToursHome() {
+  const on = useToursOn();
+  const [home, setHome] = useState<ToursHome | null | undefined>(undefined);
+  const load = useCallback(async () => {
+    if (!on) return;
+    const { data } = await supabase.rpc("tours_home");
+    setHome((data as ToursHome | null) ?? null);
+  }, [on]);
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load]),
+  );
+  return { tours: on ? home : null, reloadTours: load };
+}
+
+export async function fetchTours(): Promise<Tour[]> {
+  const { data, error } = await supabase.rpc("tour_list");
+  if (error) throw error;
+  return (data as Tour[] | null) ?? [];
+}
+
+export async function fetchRoster(
+  tourId: string,
+  teamId: string,
+): Promise<TourRoster | null> {
+  const { data, error } = await supabase.rpc("tour_roster", {
+    p_tour_id: tourId,
+    p_team_id: teamId,
+  });
+  if (error) throw error;
+  return (data as TourRoster | null) ?? null;
+}
+
+/** Runs a save and gives back its error message, or null when it worked. */
+async function attempt(
+  call: PromiseLike<{ error: { message: string } | null }>,
+) {
+  const { error } = await call;
+  return error ? error.message : null;
+}
+
+export function saveTour(tour: {
+  id: string | null;
+  name: string;
+  startsOn: string;
+  endsOn: string;
+  teamIds: string[];
+}) {
+  return attempt(
+    supabase.rpc("admin_save_tour", {
+      p_id: tour.id,
+      p_name: tour.name,
+      p_starts_on: tour.startsOn,
+      p_ends_on: tour.endsOn,
+      p_team_ids: tour.teamIds,
+    }),
+  );
+}
+
+export function deleteTour(id: string) {
+  return attempt(supabase.rpc("admin_delete_tour", { p_id: id }));
+}
+
+export function saveTourTask(task: {
+  tourId: string;
+  teamId: string;
+  id: string | null;
+  title: string;
+  repeats: "once" | "daily";
+  onDay: string | null;
+  atTime: string | null;
+}) {
+  return attempt(
+    supabase.rpc("save_tour_task", {
+      p_tour_id: task.tourId,
+      p_team_id: task.teamId,
+      p_id: task.id,
+      p_title: task.title,
+      p_repeats: task.repeats,
+      p_on_day: task.repeats === "once" ? task.onDay : null,
+      p_at_time: task.atTime,
+    }),
+  );
+}
+
+export function addMeals(tourId: string, teamId: string) {
+  return attempt(
+    supabase.rpc("add_tour_meals", { p_tour_id: tourId, p_team_id: teamId }),
+  );
+}
+
+export function deleteTourTask(id: string) {
+  return attempt(supabase.rpc("delete_tour_task", { p_id: id }));
+}
+
+export function assignDay(dayId: string, assigneeId: string | null) {
+  return attempt(
+    supabase.rpc("assign_tour_task_day", {
+      p_day_id: dayId,
+      p_assignee_id: assigneeId,
+    }),
+  );
+}
+
+export function shareOut(taskId: string, people: string[]) {
+  return attempt(
+    supabase.rpc("share_out_tour_task", {
+      p_task_id: taskId,
+      p_people: people,
+    }),
+  );
+}
+
+export function skipDay(dayId: string, skip: boolean) {
+  return attempt(
+    supabase.rpc("skip_tour_task_day", { p_day_id: dayId, p_skip: skip }),
+  );
+}
+
+export type DayAction = "accept" | "hand_back" | "done" | "undone";
+
+export function dayAction(dayId: string, action: DayAction) {
+  return attempt(
+    supabase.rpc("tour_task_day_action", { p_day_id: dayId, p_action: action }),
+  );
+}
+
+/** A time typed as "7:30", "0730" or "07:30" as "07:30", or null when it isn't one. */
+export function parseTourTime(text: string): string | null | undefined {
+  const t = text.trim();
+  if (!t) return null;
+  const m = /^(\d{1,2}):?(\d{2})$/.exec(t);
+  if (!m) return undefined;
+  const h = Number(m[1]);
+  const min = Number(m[2]);
+  if (h > 23 || min > 59) return undefined;
+  return `${String(h).padStart(2, "0")}:${m[2]}`;
+}
