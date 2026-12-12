@@ -1186,7 +1186,9 @@ parts:
 
       The committee and admins open Approve hours from the Club tab and approve each log in one tap, or send it back with a reason for the athlete to fix. Only approved hours count. Athletes' hours lists every athlete against their target and how many have reached it. Coaches and managers see the same list for their own athletes in the Team tab, totals only.
 
-      The Opportunities tab lists what the committee and admins have posted: the day and times, where, the hours each athlete is given and how many places are taken. An athlete signs up in one tap and can withdraw until it starts. An athlete under 18 asks, and has no place until a verified parent or guardian says yes. Afterwards the committee taps Came for each athlete, which logs their hours already approved.
+      The Opportunities tab lists what the committee and admins have posted: the day and times, where, the hours each athlete is given and how many places are taken. An athlete signs up in one tap and can withdraw until it starts. When it's full they join its waiting list, and the first person waiting gets a place the moment one opens. An athlete under 18 asks, and has no place until a verified parent or guardian says yes. An opportunity someone has a place on shows on their calendar. Afterwards the committee taps Came for each athlete, which logs their hours already approved.
+
+      The committee and admins read a season report: who has reached their target, the hours approved and waiting, and each opportunity in numbers, to save as a PDF. An admin can choose to send a reminder, for one, two or four weeks, which gives each athlete with hours left to log a to-do until they log them.
     points:
     - Nobody approves their own hours or their own child's, or confirms that they or their own child came.
     - A child has no place on an opportunity until a verified parent says yes. Nobody at the club can say yes for them.
@@ -1196,7 +1198,8 @@ parts:
     - Coaches and managers see totals, never what the hours were for.
     - A log can be changed or withdrawn until it's approved. Approved hours can't be changed.
     - The target belongs to the season. Earlier seasons keep theirs.
-    - No reminders about hours still to do. To-dos only for logs to approve and logs sent back.
+    - The app never reminds anyone about hours still to do by itself. Only an admin sends a reminder, when they choose, and can stop it.
+    - A child joins a waiting list only on a verified parent's yes. Only the committee, admins and the named club adult read who is waiting.
     cards:
     - img: community-hours-athlete.png
       title: An athlete's hours
@@ -4329,7 +4332,6 @@ not_yet:
 - 'Selection records: appeals, and the selection decision itself (who was selected and why). Criteria sets, the panel and auditors, selectors'' observations and signed summaries, the round''s dates, feedback and released assessments for athletes, an audit report and a season register are in the app when the club turns on selection assessments.'
 - Risk and incident registers, and an AGM pack. The policy and conflict registers are in the app.
 - Strava, watches and fitness testing results. Athletes log sessions by hand under the check-in.
-- A waiting list for community opportunities, opportunities on the calendar and a community hours report.
 - Qualifications such as coaching accreditation, first aid, umpire badges and bench officials, with expiry reminders. Integrity training is in the app.
 - KNEE warm-up tracking, media and photo consent, and travel and tour forms.
 - Microsoft Forms. Surveys do this inside the app.

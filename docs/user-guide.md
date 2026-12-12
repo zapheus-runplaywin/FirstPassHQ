@@ -185,8 +185,8 @@ What each role can see and do:
 | Vote in club awards                    |    ✓    |                 |      ✓       |     ✓      |       ✓       |               |         |       ✓       |
 | Set up awards and see results          |         |                 |              |            | See results once closed (report), if checked |               |         |       ✓       |
 | Season KPIs (when turned on)           |   Own   |  See athlete's  | Own; set for own athletes, and assistants if head coach | Own | Set for coaches and managers |  |  | Set for coaches and managers, read athletes', set review dates |
-| Community hours (when turned on)       | Own: see, log, change and withdraw | See and log their athlete's | Own athletes' totals | Own athletes' totals | Approve or send back logs, read every athlete's; never their own or their child's |  |  | As the committee, and set the target and extra hours |
-| Community opportunities (with Community hours) | Sign up and withdraw; under 18s ask, and a parent says yes | Say yes or no, sign up and withdraw for their athlete | See them; read who signed up when named as the club adult | See them; read who signed up when named as the club adult | Post, change and cancel, read who signed up, confirm who came; never their own or their child's |  |  | As the committee |
+| Community hours (when turned on)       | Own: see, log, change and withdraw | See and log their athlete's | Own athletes' totals | Own athletes' totals | Approve or send back logs, read every athlete's and the season report; never their own or their child's |  |  | As the committee, set the target and extra hours, and send a reminder to athletes with hours left |
+| Community opportunities (with Community hours) | Sign up, join the waiting list of a full one and withdraw; under 18s ask, and a parent says yes | Say yes or no, sign up and withdraw for their athlete | See them; read who signed up and who is waiting when named as the club adult | See them; read who signed up and who is waiting when named as the club adult | Post, change and cancel, read who signed up and who is waiting, confirm who came; never their own or their child's |  |  | As the committee |
 | Complete integrity training            |   Own   | Own, and their athlete's |     Own      |    Own     |      Own      |      Own      |         |      Own      |
 | Check training certificates            |         |                 |              |            |       ✓       |               |         |       ✓       |
 | Set integrity training                 |         |                 |              |            |               |               |         |       ✓       |
@@ -1778,7 +1778,10 @@ Open **Community hours**: it's in **Me** for an athlete, **Family** for a parent
 - **Your logs** are listed under your hours, newest first, a few at a time, with earlier seasons
   folded away under **Earlier seasons**.
 
-There's no leaderboard and no reminders about hours still to do. Your teammates never see your
+There's no leaderboard, and the app never reminds you about hours still to do by itself. An admin
+can choose to send a reminder: then you get a to-do, **Log your community hours**, saying how many
+hours you have left. It goes once you've logged enough (hours waiting for the committee count),
+after the time the admin chose, or when they stop it. Your teammates never see your
 hours. Your coaches and managers see your totals, not what the hours were for; the committee and
 admins see your logs so they can approve them; and if you're under 18 your parents or guardians
 see them and can log hours for you (see [Your child's community hours](#your-childs-community-hours)).
@@ -1802,24 +1805,37 @@ taken. You never see who else signed up, only the count.
 - **A new one.** You get one to-do, **New community hours opportunity**, which goes once you open
   the tab. The tab says how many are new. There are no reminders after that.
 - **Sign up.** Open the opportunity and tap **Sign up**. If there's room you have a place straight
-  away. When it's full it says so, and there's no waiting list.
+  away.
+- **When it's full**, the card says how many are waiting and the button is **Join the waiting
+  list**. The app tells you your turn, such as "You're 2nd on the waiting list". If a place opens
+  before it starts, because someone withdraws or the committee adds places, it goes to whoever
+  joined first: there's nothing more to tap, and you get one to-do, **A place opened up for you**,
+  which goes when you open the tab. **Leave the waiting list** gives up your turn; joining again
+  starts at the back. An opportunity with no limit on places never has a waiting list.
 - **If you're under 18**, the button is **Ask to sign up**. Your parent or guardian gets a to-do and
   says yes or no. No place is held for you until they say yes, so it can fill up while you wait. If
   they say no, you can't ask again for that one, but they can still sign you up. You need a verified
-  parent or guardian linked to your account to ask.
+  parent or guardian linked to your account to ask. When it's full the button is **Ask to join the
+  waiting list**: you join the list once your parent says yes, and that yes covers the place if one
+  opens.
 - **Run by someone outside the club.** An opportunity run by another organisation says who runs it.
   Under 18s can sign up only when it names an adult from the club who will be there and holds a
   current Working With Children Check; otherwise it says **18 and over**. The organiser gets
   nothing about you from the app.
-- **Withdraw.** Until it starts you can tap **Withdraw**, and your place goes back for someone
-  else.
+- **Withdraw.** Until it starts you can tap **Withdraw**. Your place goes to the first person on
+  the waiting list, or back for someone else when nobody is waiting.
+- **On your calendar.** An opportunity you have a place on shows on **Today** and your
+  **Calendar**, with the place, the time and the hours. Tap it, then **Open the opportunity**. One
+  you're only waiting for doesn't show. A parent sees their child's, and the club adult named on
+  one sees it too. Nobody else's places are on your calendar, and it isn't in a phone calendar
+  link.
 - **Afterwards**, the committee confirms who came. When they tap that you came, your hours are
   logged and approved in the same step: you don't log them yourself, and they can't be changed or
   withdrawn. If you're marked as not there, no hours are logged.
 - **If it's cancelled**, it shows as **Cancelled** and nobody is given hours for it.
 
 Only athletes sign up. The committee, the admins and the club adult named on an opportunity can
-read who signed up; your teammates, other parents, and coaches and managers who aren't named on it
+read who signed up and who is waiting; your teammates, other parents, and coaches and managers who aren't named on it
 see the count only.
 
 A coach, manager, committee member or admin named as **the club adult who will be there** opens
@@ -1828,6 +1844,7 @@ they're on the committee or an admin.
 
 <img src="user-guide/community-opportunities-list.png" width="210" alt="The Opportunities tab: three opportunities with the day, place, hours and places taken, one showing You have a place, and Finished folded away">
 <img src="user-guide/community-opportunity-child.png" width="210" alt="An opportunity for an athlete under 18: Ask to sign up, and a line saying a parent or guardian says yes first">
+<img src="user-guide/community-opportunity-waiting.png" width="210" alt="A full opportunity for an athlete on its waiting list: You're 2nd on the waiting list, and Leave the waiting list">
 
 ### Raising a concern
 
@@ -2703,14 +2720,18 @@ same way they do, and change or withdraw a log that's still waiting; a log you m
 name on it. If the committee sends a log back, you get a to-do named for your child, such as **Fix
 Mia's community hours**, and so does your child. If you're on the committee or an admin, you
 can't approve your own child's hours: another committee member or admin does. This lasts until
-your child turns 18.
+your child turns 18. If an admin sends a reminder while your child has hours left to log, you get
+a to-do named for your child, such as **Log Mia's community hours**, and so does your child.
 
 **Opportunities.** The **Opportunities** tab lists what the committee has posted (see [Community
 opportunities](#community-opportunities)). When your child asks to sign up, you get a to-do, **Say
 yes or no to Mia's sign-up**. Open it and tap **Say yes** or **Say no**: your child has no place
 until you say yes. You can also tap **Sign Mia up** yourself, which is your yes, and **Withdraw**
 them before it starts. Only a verified parent or guardian can answer; nobody at the club can say
-yes for you. An opportunity run by someone outside the club is open to your child only when it
+yes for you. When an opportunity is full, your yes (or **Put Mia on the waiting list**) puts your
+child on its waiting list instead: you say yes once, and if a place opens before it starts your
+child gets it and you both get a to-do, **A place opened up for Mia**. **Take Mia off the waiting
+list** gives up their turn. Your child's places show on your calendar too. An opportunity run by someone outside the club is open to your child only when it
 names a club adult with a current Working With Children Check who will be there, and the
 organiser gets none of your child's details from the app. You don't sign up yourself unless you're
 also an athlete.
@@ -4169,7 +4190,16 @@ Check, like the rest of your committee work.
 
 **Athletes’ hours** lists every athlete with their approved hours against their target, and how
 many have reached it. Tap an athlete to read their logs. The committee can't log hours for an
-athlete or change a log.
+athlete or change a log, and only admins send the reminder to athletes with hours left (see
+[Community hours target and extra hours](#community-hours-target-and-extra-hours)).
+
+**Season report**, on the same page, is the season in numbers: how many athletes have reached
+their target and how many haven't, hours approved and waiting, and each opportunity posted this
+season with its places taken, how many are waiting, how many came and the hours given. Tap a total
+to see the athletes or opportunities behind it, and tap one to open it. Athletes still short of
+their target and finished opportunities with who came still to confirm are marked. It lists no
+logs and names nobody on an opportunity. **Export PDF** saves it for a committee meeting. If you
+have **Reports**, it's there too as **Community hours**.
 
 <img src="user-guide/community-hours-approve.png" width="210" alt="Approve hours: logs waiting, one marked under 18 and logged by a parent, with Approve and Send back">
 
@@ -4197,6 +4227,12 @@ tab, and tap **Post an opportunity**.
 - **Who signed up.** Tap **Who signed up** on the opportunity. The list marks athletes under 18,
   says who signed them up when it wasn't them, and shows any child still waiting for a parent's
   yes, who has no place yet.
+- **The waiting list.** Once it's full, athletes who sign up join the waiting list, shown after
+  the places in the order they joined, such as "1st on the waiting list". You don't move anyone
+  up: when someone withdraws, or you **Change** it to add places, the first person waiting gets the
+  place and is told. A child waiting on one run outside the club is passed over, and keeps their
+  turn, while it names no club adult with a current check. Nobody moves up once it has started or
+  been cancelled, and nobody on the waiting list can be marked as having come.
 - **Confirm who came.** Once it has started you get a to-do, **Confirm who came**. Tap **Came** or
   **Didn’t come** for each athlete. **Came** logs the opportunity's hours for the athlete, already
   approved, so there's nothing more to approve. You can't confirm your own sign-up or your own
@@ -4215,6 +4251,8 @@ read and save as PDFs for a committee or board meeting:
   Screening Unit notices and stand-downs
 - **Medical details checks** (who has checked, never the details themselves)
 - **Integrity training**, **Attendance** and **Award results**, when those features are on
+- **Community hours**, when it's on: the season report (see [Approving community
+  hours](#approving-community-hours))
 
 They're read only: nothing in them changes a member, a check or a setting, and admins still make
 every change. Tap a total to see the people behind it, as admins do; member pages stay with admins,
@@ -5950,9 +5988,22 @@ set your own: another admin does.
 Admins approve hours the same way the committee does (see [Approving community
 hours](#approving-community-hours)), and never their own or their own child's. They post
 opportunities and confirm who came the same way too (see [Posting community
-opportunities](#posting-community-opportunities)).
+opportunities](#posting-community-opportunities)), and read the same **Season report**.
+
+**Remind athletes with hours left.** The app never reminds anyone by itself: you decide if and
+when. At the top of **Athletes’ hours**, a card says how many athletes have hours left to log. Tap
+**Remind them**, choose how long the reminder shows (**1 week**, **2 weeks** or **4 weeks**) and tap
+**Send the reminder**. Each of those athletes gets a to-do, **Log your community hours**, with the
+hours they have left, and the verified parents of an under 18 get it named for their child. Hours
+waiting for the committee count as logged, so an athlete who has logged enough isn't reminded. The
+to-do goes when the athlete has logged enough, after the time you chose, or when you tap **Stop the
+reminder**. **Send a new reminder** replaces the one showing. Only admins send or stop a reminder;
+coaches, managers and the committee get no to-do, and nobody sees who else was reminded. The app
+keeps who sent each reminder and when.
 
 <img src="user-guide/community-hours-settings.png" width="210" alt="Target and extra hours: this season's target and the club's name for extra hours">
+<img src="user-guide/community-hours-reminder.png" width="210" alt="Athletes' hours for an admin: a card saying a reminder is showing until a date, with Send a new reminder and Stop the reminder, above the athletes still to do">
+<img src="user-guide/community-hours-report.png" width="210" alt="The community hours season report: totals for athletes, hours and opportunities, with Export PDF">
 
 ### Injury report
 
@@ -6673,7 +6724,8 @@ safeguarding records stay for their own periods. Members who stop coming are nev
 admins see them under **No team or role for 2 years** (see [Approving
 members](#approving-members)). **Last changed by** shows which admin last saved the periods, and when.
 Community hours have no keep period yet: an athlete's logs, extra hours and sign-ups to
-opportunities stay until their account is deleted, and go with it. Opportunities themselves stay.
+opportunities (waiting list included) stay until their account is deleted, and go with it.
+Opportunities themselves stay, and so does the record of each reminder an admin sent.
 Tap **Save keep periods** to save.
 
 <img src="user-guide/club-settings-records.png" width="210" alt="Record keeping, with when the nightly removal last ran">
@@ -7265,8 +7317,8 @@ Pull down to read the club again after doing a step.
 | An athlete's own stats from a recorded game | The athlete's current coaches only, on the played game's goals page, once the recording is finished. Only that athlete's own figures: time on court and positions, shooting, feeds, gains, turnovers, rebounds and Net Points. Not the athlete, their parents or guardians, team mates, other parents, managers, physios, statisticians, the committee or admins. Nothing is shown when a team mate has the same name. The figures are worked out when the page opens and aren't stored with the goals. |
 | The list of recorded games | Admins only, under **Club > Season > Games**: each game's teams, round, status, who recorded it and how many events it holds. No stats and no athletes. |
 | Season KPIs, progress and reviews | An athlete's: the athlete, their coaches in that squad or team, their parents or guardians (read only, until 18) and admins (read only). Not teammates, the committee or physios. A coach's or manager's: them, the committee and admins, and an assistant coach's head coach. Only those who set KPIs change them, record results and write reviews; the person records progress, confirms reviews and adds their own view. A coach's or manager's KPIs and reviews are kept under their name if they delete their account, and stay on the admin report. |
-| Community hours | An athlete's hours and logs: the athlete, their verified parents or guardians (until 18, who can also log for them), the committee (with a current check) and admins, who approve them. Their coaches and managers see totals only, never what the hours were for. Not teammates, physios, guests or statisticians. Nobody approves their own hours or their own child's. Logs go with the athlete's account when it's deleted. |
-| Community opportunities and sign-ups | The opportunities: everyone with Community hours, with a count of places taken. Who signed up: the committee (with a current check), admins, and the club adult named on that opportunity while their check is current. An athlete sees only their own sign-up, and a verified parent or guardian their child's (until 18). Not teammates, other parents, physios, or coaches and managers who aren't named. Someone running an opportunity outside the club gets nothing from the app. Nobody confirms that they or their own child came. |
+| Community hours | An athlete's hours and logs: the athlete, their verified parents or guardians (until 18, who can also log for them), the committee (with a current check) and admins, who approve them. Their coaches and managers see totals only, never what the hours were for. Not teammates, physios, guests or statisticians. Nobody approves their own hours or their own child's. The season report (totals for each athlete and counts for each opportunity): the committee (with a current check) and admins. A reminder an admin sends: a to-do for each athlete with hours left and an under 18's verified parents; nobody sees who else was reminded. Logs go with the athlete's account when it's deleted. |
+| Community opportunities and sign-ups | The opportunities: everyone with Community hours, with a count of places taken and of people waiting. Who signed up and who is on the waiting list: the committee (with a current check), admins, and the club adult named on that opportunity while their check is current. An athlete sees only their own sign-up or turn on the waiting list, and a verified parent or guardian their child's (until 18). A place shows on the calendar only of the athlete, their verified parents and the club adult named on it. Not teammates, other parents, physios, or coaches and managers who aren't named. Someone running an opportunity outside the club gets nothing from the app. Nobody confirms that they or their own child came. |
 | Live game stats         | Admins and statisticians (while their statistician role isn't paused for a check): every game the club records. The coaches and managers of the game's squad or team, and of the squad a team belongs to, see the team's games at every stage and who has opened each, and the stats once they open the game in FirstPass Vision, without a pair code (a shadow statistician still pairs with the code in Vantage). Members with the Studio role (while not stood down), through FirstPass Studio: games with a PlayHQ game that are live or finished, their setup, the recorded stats and the athletes of the game's squad or team, never a shadow statistician's stats, pair codes or who paired. The same people can save a game's report or its video markers file from Vision or Vantage, and coaches and managers see their team's season so far in Vision, with PlayHQ's score and shooting for games nobody recorded. At a venue streaming with FirstPass Studio, a statistician's tablet that someone at the Studio Mac has allowed can also send the game's stats to Studio over the venue link; it shows nobody anything they couldn't already see. Athletes, guardians, physios and the committee don't see any of it; an athlete's own figures after the game show only to their coaches, and to the selectors on the panel of a selection round the game was played in (see the row above and Selection assessments). |
 | Team goals              | The team's athletes, their guardians and its coaches (while their check is current and they aren't stood down). Only its coaches set and review them. Athletes and coaches in the team can comment; guardians read the comments. Team goals stay with the team: managers and physios placed in it, the committee and admins don't see them or the comments. An admin who also coaches the team, or is the parent of one of its athletes, sees them as that coach or parent. |
 | Integrity training courses | The committee and admins see every course and who it's set for. Each member sees the courses set for them, and parents and guardians their child's. |
@@ -7962,10 +8014,15 @@ to-do list, only on the other admins'.
 - **Community hours stay between an athlete and the committee.** When the club uses Community
   hours, an under 18's logs are seen by the child, their verified parents, the committee members
   with a current check and admins. Coaches and managers see totals only, teammates nothing, and
-  there's no leaderboard, photos or comments. Nobody approves their own child's hours.
+  there's no leaderboard, photos or comments. Nobody approves their own child's hours. A reminder
+  to log hours is sent only when an admin chooses to; a child's verified parents get it too, and
+  nobody sees who else was reminded.
 - **A parent says yes before a child has a place on a community opportunity.** A member under 18
   can only ask to sign up: no place is held until a verified parent or guardian says yes, and
-  nobody at the club can say yes for them. An opportunity run by someone outside the club takes
+  nobody at the club can say yes for them. The same goes for a full opportunity's waiting list: a
+  child joins it only on a parent's yes, which covers the place if one opens, and is passed over
+  while an opportunity run outside the club names no club adult. A child's place shows on the
+  calendar of the child and their verified parents only. An opportunity run by someone outside the club takes
   under 18s only while it names a club adult, 18 or over, with a current Working With Children
   Check, who will be there; the app gives the organiser no names or details. Who signed up is read
   only by the committee members with a current check, admins and that named adult; everyone else
@@ -8571,9 +8628,6 @@ decided on its own; until then the club keeps doing it the way it does now.
 - **Strava**: linking Strava or a watch. Athletes log their sessions' minutes and effort by hand
   under the check-in (see [Training sessions](#training-sessions)), and fitness test results are in
   the app (see [Tests and personal bests](#tests-and-personal-bests)).
-- **A waiting list for community opportunities**, opportunities on the calendar, and a community
-  hours report. A full opportunity says so, and an athlete can sign up if someone withdraws (see
-  [Community opportunities](#community-opportunities)).
 - **Qualifications**: coaching accreditation, first aid and CPR, sports trainer, umpire badges and
   bench officials, with numbers, expiry dates and reminders, and which roles need which. Integrity
   training tracks courses each season (see [Integrity training](#integrity-training)); the club

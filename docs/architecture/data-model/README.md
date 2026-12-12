@@ -2,7 +2,7 @@
 
 # The data model, by area
 
-Each club has its own database with the same 143 tables, so no table carries a club id. They are grouped here into 23 areas, one per specification in [docs/specs](../../specs/README.md). Start with the picture below, then open an area.
+Each club has its own database with the same 144 tables, so no table carries a club id. They are grouped here into 23 areas, one per specification in [docs/specs](../../specs/README.md). Start with the picture below, then open an area.
 
 ```mermaid
 flowchart TB
@@ -35,7 +35,7 @@ flowchart TB
     injuries["Injuries and medical<br/>7 tables"]
     wellbeing["Wellbeing and load<br/>3 tables"]
     goals["Goals, KPIs and game stats<br/>9 tables"]
-    community-hours["Community hours<br/>6 tables"]
+    community-hours["Community hours<br/>7 tables"]
   end
   subgraph g5["The club"]
     direction TB
@@ -53,7 +53,7 @@ flowchart TB
   safeguarding -->|1| messages
 ```
 
-Two tables hold everything together, and their links are left out of the picture because they would bury it. `profiles` is the one row each person has: 191 links from 128 of the other 142 tables point at it. `teams` holds every squad and team: 28 links from 14 other areas point at it. The table below counts both for each area. An arrow in the picture is any other link from one area to another.
+Two tables hold everything together, and their links are left out of the picture because they would bury it. `profiles` is the one row each person has: 192 links from 129 of the other 143 tables point at it. `teams` holds every squad and team: 28 links from 14 other areas point at it. The table below counts both for each area. An arrow in the picture is any other link from one area to another.
 
 ## Areas
 
@@ -74,7 +74,7 @@ Two tables hold everything together, and their links are left out of the picture
 | The athlete | [Injuries and medical](injuries.md) | 7 | 11 | 0 | An injury from report to clearance, every look at its documents, and an athlete's medical details. | [injuries-and-medical.md](../../specs/injuries-and-medical.md) |
 | The athlete | [Wellbeing and load](wellbeing.md) | 3 | 4 | 0 | Daily check-ins and training sessions, and the coach's follow-up when they raise a flag. | [wellbeing-and-load.md](../../specs/wellbeing-and-load.md) |
 | The athlete | [Goals, KPIs and game stats](goals.md) | 9 | 11 | 2 | Goals an athlete or a team sets for a game, and KPIs for a season with their review points. | [goals-kpis-stats.md](../../specs/goals-kpis-stats.md) |
-| The athlete | [Community hours](community-hours.md) | 6 | 14 | 0 | Each athlete's community hours for the season: the club's target, extra hours for chosen athletes, and the hours they log for the committee to approve. | [community-hours.md](../../specs/community-hours.md) |
+| The athlete | [Community hours](community-hours.md) | 7 | 15 | 0 | Each athlete's community hours for the season: the club's target, extra hours for chosen athletes, and the hours they log for the committee to approve. | [community-hours.md](../../specs/community-hours.md) |
 | The club | [Awards](awards.md) | 5 | 3 | 2 | Club awards, who may vote and be voted for, and the ballots. | [awards.md](../../specs/awards.md) |
 | The club | [Milestones](milestones.md) | 1 | 3 | 1 | The club milestones wall: each milestone an admin approved, or chose not to show, so HQ doesn't suggest it again. What HQ counts from sits on the member's `profiles` row. | [milestones.md](../../specs/milestones.md) |
 | The club | [Tests and personal bests](fitness.md) | 3 | 6 | 1 | The club's fitness and strength tests, each athlete's results and the goals their coaches set. Reached only through functions; nothing ranks athletes. | [fitness-tests.md](../../specs/fitness-tests.md) |
@@ -131,6 +131,7 @@ Two tables hold everything together, and their links are left out of the picture
 | `club_setup_codes` | [Members, roles and joining](members.md) |
 | `community_hour_entries` | [Community hours](community-hours.md) |
 | `community_hour_extras` | [Community hours](community-hours.md) |
+| `community_hour_reminders` | [Community hours](community-hours.md) |
 | `community_hour_seasons` | [Community hours](community-hours.md) |
 | `community_opportunities` | [Community hours](community-hours.md) |
 | `community_opportunity_looks` | [Community hours](community-hours.md) |
