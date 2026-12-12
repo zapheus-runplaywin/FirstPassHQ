@@ -720,15 +720,8 @@ $$;
 revoke execute on function public.play_up_playhq_game(uuid) from public, anon;
 grant execute on function public.play_up_playhq_game(uuid) to authenticated;
 
--- A name for matching: lower case, single spaces.
-create or replace function public.plain_name(p_name text)
-returns text
-language sql
-immutable
-set search_path = ''
-as $$
-  select lower(regexp_replace(trim(coalesce(p_name, '')), '\s+', ' ', 'g'));
-$$;
+-- Names are matched with public.plain_name (20261122100000_game_stats_in_goals.sql):
+-- lower case, single spaces, null when empty.
 
 -- PlayHQ's lineup for a game (our side's names, from the edge function):
 -- each athlete brought in not yet marked is played when the lineup names them
@@ -749,15 +742,15 @@ begin
     raise exception 'Only admins record games played up' using errcode = '42501';
   end if;
   select coalesce(array_agg(public.plain_name(n)), '{}') into v_names
-  from unnest(coalesce(p_names, '{}')) n where public.plain_name(n) <> '';
+  from unnest(coalesce(p_names, '{}')) n where public.plain_name(n) is not null;
   if cardinality(v_names) = 0 then
     return 0;
   end if;
   update public.play_ups p
   set played = (
       public.plain_name(pr.full_name) = any(v_names)
-      or public.plain_name(coalesce(pr.preferred_name, '') || ' ' ||
-        regexp_replace(trim(pr.full_name), '^.*\s', '')) = any(v_names)
+      or (pr.preferred_name is not null and public.plain_name(pr.preferred_name || ' ' ||
+        regexp_replace(trim(pr.full_name), '^.*\s', '')) = any(v_names))
     ),
     played_source = 'playhq', played_set_by = auth.uid(), played_set_at = now()
   from public.profiles pr
