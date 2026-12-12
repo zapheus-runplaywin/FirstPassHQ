@@ -186,3 +186,34 @@ like a chat app).
   own icon and colour (MSG-19). One new screen, `chat-group-icon` (`chat-groups.mjs` MODE=icons,
   top 1560 rows made 700x1400), in all three editions from a new export; the PDFs and phone
   pages built again, and everyone-02 built again to say five. The manual is still 266 pages.
+
+## Build 1229 (12 December 2026)
+
+After #424 to #441: the game day card (#428), community hours in three parts and hours adjusted by
+hand (#429, #431, #435, #440), the milestones wall, tests and club records (#430, #432, #433,
+#436), Club features listed A to Z (#439) and the how-to videos for them (#434, #437, #438, #441).
+
+- 36 new guide images given Warriors and generic versions, from the fixtures `fitness-tests`
+  (athlete, coach, admin, parent, records), `milestones` (athlete, child, parent, admin),
+  `community-hours` (athlete, log, guardian, coach, approve, committee, admin, settings),
+  `community-opportunities` (list, child, parent, post, signups, committee, waiting, report,
+  reminder, adjust, adjusted) and `game-day-card` (PHASE before, after, edit). Each was shot in
+  Thunder too, matched to the Thunder guide image, and the same shot and rows cut from each edition
+  (`consent-milestones` is cut from `milestones-consent`, `milestones-card` the top 560 rows of
+  `milestones-team-card`).
+- Five Thunder guide images no longer matched the app and were retaken with the editions:
+  `club-settings-milestones` (Club features now A to Z, and the Milestones text names club
+  records), `community-opportunities-list` and `community-hours-athlete` (now with the Hours and
+  Opportunities tabs and the waiting list), `milestones-add` (whole-club wording from #433) and
+  `milestones-card` (now with the Tests card under it). Seven others moved only by a day in their
+  sample dates and were retaken so the three editions match.
+- `opening`, `sign-in`, `me-safety` and `me-video-tutorials` (now "38 short videos") retaken in
+  all three editions from one web export numbered 1229, with the club code swapped in
+  `__common-*.js` for Warriors and generic. Opening keeps the old image with the new build strip
+  pasted in (rows 1305 to 1365, from `intro-thunder-1100` rows 1593 to 1653).
+- Trap: Warriors `milestones-team-card` first caught the opening screen still fading, and was shot
+  again.
+- The manual had fallen behind in two places: Club features still listed the switches in the old
+  order, and named Video tutorials as a switch without the game day card, milestones, tests and
+  club records; and Video tutorials didn't mention the new features' videos and still counted the
+  install video removed in #410 (the guide said so too). Both fixed. Manual 276 pages.

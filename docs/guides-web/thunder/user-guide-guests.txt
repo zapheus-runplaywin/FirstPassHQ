@@ -1,10 +1,10 @@
 # West Coast Thunder: user guide for guests
 
-Build 1163 · App 1.0.0 · 9 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 1229 · App 1.0.0 · 12 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
-Anyone else the club lets in, such as partners and sponsors. Guests must be 18 or over. They see the club calendar and any calendar an admin shares with guests, keep their own tasks and can raise a concern. They aren't in squads or teams, get no messages, don't vote and aren't asked for a Working With Children Check or the code of conduct. A guest can add a check if they have one, which is optional, and a guest with a current check can be named Child Safety Officer or Complaints Manager.
+Anyone else the club lets in, such as partners and sponsors. Guests must be 18 or over. They see the club calendar and any calendar an admin shares with guests, keep their own tasks and can raise a concern. They aren't in squads or teams, get no messages, don't vote, don't see the club's milestones or club records and aren't asked for a Working With Children Check or the code of conduct. A guest can add a check if they have one, which is optional, and a guest with a current check can be named Child Safety Officer or Complaints Manager.
 
 ## 1. Getting started
 
@@ -32,13 +32,13 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1163**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 1229**, and so do Find your club, the sign-in screen and the foot of
 the **Me** tab (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1163** is the build of the club's app code. It matches the "build 1163" on the guides and
+- **Build 1229** is the build of the club's app code. It matches the "build 1229" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -307,6 +307,9 @@ the top:
   after warm-up show together. An all-day event on that day is listed there too, marked **All
   day**, under the session rather than in its place. Up to three events show here; any more move
   to the list below.
+- **The game day card**, on the day of one of your team's PlayHQ games, when the club has
+  **Game day card** on: it takes Next up's place until the game is over (see The game day
+  card).
 - **Needs you**: your to-do list, with how many things are on it. These are things you need to
   do, which for a guest is only your own personal tasks.
   Tap an item to go straight to it. Each item disappears once it's done. When there's nothing,
@@ -327,6 +330,49 @@ the top:
 
 If an admin puts you on a selection round's panel, **Selection assessments** also sits on Today,
 just above Needs you, while the round is running.
+
+#### The game day card
+
+On the day of a PlayHQ game, the **game day card** leads Today for the team's athletes, their
+parents and guardians, and its coaches, managers and physios. It shows only when an admin has
+turned on **Game day card** in Club features (it starts off, and can be on for
+pilot teams only). A bye or a cancelled game has no card. With two games in a day it shows the
+next one, then the last once both are over. If something else on your calendar comes before the
+game, Next up shows it under the card.
+
+**Before the game** the card shows how long until the start (or **Today** and "Start time to be
+confirmed" while PlayHQ has no time), the opponent, the round and whether it's home or away, the
+venue and court with **Directions**, and **Arrive by**, the start of the team's warm-up or meeting
+in its calendar in the two hours before the game. Under that are **Wear:**, the team's kit, and a
+line from the coaches, such as "Tight defence, quick hands.", with who wrote it. Tap the opponent
+to open the game. The card keeps the session's shortcuts, such as **Can't make it**. Once the game
+starts it says **On now**.
+
+**After the game** it says **Full time** and shows the score, such as "Won 48–41", with where it
+came from: PlayHQ's result when PlayHQ has one, otherwise the score the team's coach, manager or an
+admin added, with their name. Until then it says **No score yet**. Athletes, their parents and
+coaches also see how the team went on each team goal and the coaches' review (see Team
+goals); managers and physios don't, as on the team's goals.
+
+**Changing the card.** The team's coaches and managers (with a current check) and admins see
+**Edit game day** (or **Add the score**) on the card, and **Game day card** on the game's page in
+the calendar:
+
+- **Your line to the team**: coaches only, up to 120 characters. It goes one way: nobody can reply
+  to it, react to it or comment on it. **Take the line away** removes it.
+- **What to wear**: coaches and managers. Save it for this game, or turn on **The team's usual kit,
+  for every game** to set the team's kit for every game. A game's own kit wins over the usual one,
+  and clearing it goes back to the usual kit.
+- **The score**: coaches, managers and admins, once the game has started, and only while PlayHQ
+  has no score. Enter both scores, as numbers from 0 to 300. **Take the score away** clears it.
+  PlayHQ's score always wins once it has one.
+
+Admins who aren't on the team don't get the card on Today and never see the coaches' line or the
+team goals: they add or correct a score from the game's page in the calendar.
+
+[Screen: An athlete's Today on game day: 2h 15m to the 12:15 PM start against Comets, Arrive by 11:00 AM, the venue with Directions, what to wear and the head coach's line]
+[Screen: The card at full time: Won 48–41, score from PlayHQ, and the team goals marked Achieved, Partly and Not yet with the coaches' review]
+[Screen: A head coach changing the card: their line to the team, what to wear with the usual kit switch, and the two scores to add]
 
 #### Me
 
