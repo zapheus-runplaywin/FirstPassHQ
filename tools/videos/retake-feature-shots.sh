@@ -17,9 +17,9 @@ sleep 2
 mkdir -p "$RAW"
 shoot() { local fx=$1; shift; (cd "$ROOT" && env "$@" node tools/screenshots/shoot.mjs "tools/screenshots/fixtures/$fx.mjs" "$RAW" "http://127.0.0.1:$PORT" > /dev/null 2>&1); }
 for m in athlete child parent admin; do shoot milestones MODE=$m; done
-for m in athlete coach admin parent; do shoot fitness-tests MODE=$m; done
+for m in athlete coach admin parent records; do shoot fitness-tests MODE=$m; done
 for m in athlete log guardian coach approve committee admin settings; do shoot community-hours MODE=$m; done
-for m in list child parent post signups committee; do shoot community-opportunities MODE=$m; done
+for m in list child parent post signups committee waiting waitlist calendar report reminder remind; do shoot community-opportunities MODE=$m; done
 for p in before after edit manager; do shoot game-day-card PHASE=$p; done
 
 # Each shot the videos use, cropped to the points (half the pixels) they show: name, from, to.
@@ -36,7 +36,7 @@ SHOTS = {
     'milestones-wall': None, 'milestones-earlier': None, 'milestones-team-card': None, 'milestones-child': None,
     'milestones-leave': (1000, 1400), 'milestones-consent': (1380, 1780), 'milestones-approve': None,
     'milestones-add': None, 'milestones-on-wall': None, 'milestones-details': None,
-    'club-settings-milestones': (2000, 3960),
+    'club-settings-milestones': (2000, 4000),
     'tests-goals': None, 'tests-bests': None, 'tests-own-time': None, 'tests-team-card': None, 'tests-home': None,
     'tests-record': None, 'tests-set-goal': None, 'tests-setup': None, 'tests-parent': None,
     'community-hours-athlete': None, 'community-hours-log': None, 'community-hours-guardian': None,
@@ -46,6 +46,10 @@ SHOTS = {
     'community-opportunities-list': None, 'community-opportunities-committee': None,
     'community-opportunity-child': None, 'community-opportunity-parent': None, 'community-opportunity-adult': None,
     'community-opportunity-post': None, 'community-opportunity-signups': None,
+    'community-opportunity-waiting': None, 'community-opportunity-waitlist': None,
+    'community-opportunity-calendar': None,
+    'community-hours-report': None, 'community-hours-reminder': None, 'community-hours-remind': None,
+    'club-records': (0, 700), 'club-records-link': (0, 650),
 }
 for name, cut in SHOTS.items():
     im = Image.open(raw / f'{name}.png').convert('RGB')

@@ -1,6 +1,6 @@
 // Approving community hours, for the committee (docs/specs/community-hours.md, CH-5 to CH-7).
 // Real screenshots: tools/screenshots/fixtures/community-hours.mjs (MODE=committee, approve).
-SERIES.label = 'More for the committee'; SERIES.total = 2;
+SERIES.label = 'More for the committee'; SERIES.total = 3;
 const SCENES = [
   title(1, 'Approving<br>community hours', 'Every log checked,<br>never your own',
     'Approving the community hours athletes log, or sending them back.'),

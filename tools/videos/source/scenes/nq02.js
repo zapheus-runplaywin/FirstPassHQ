@@ -1,6 +1,6 @@
-// Posting community opportunities and confirming who came (docs/specs/community-hours.md, CH-10 to CH-15).
+// Posting community opportunities, the waiting list and confirming who came (docs/specs/community-hours.md, CH-10 to CH-17).
 // Real screenshots: tools/screenshots/fixtures/community-opportunities.mjs (MODE=committee, post, signups).
-SERIES.label = 'More for the committee'; SERIES.total = 2;
+SERIES.label = 'More for the committee'; SERIES.total = 3;
 const SCENES = [
   title(2, 'Posting community<br>opportunities', 'Places to help,<br>and the hours logged for you',
     'Posting an opportunity, who signed up, and confirming who came.'),
@@ -24,5 +24,13 @@ const SCENES = [
       '**Came** logs the hours for them, already approved. **Didn’t come** logs nothing.',
       'A parent may have signed up their child. You never confirm your own sign-up, or your own child’s.',
     ]),
-  end(['<b>Post an opportunity</b> on the Opportunities tab', 'Under 18s need a named club adult', '<b>Came</b> logs the hours'], ''),
+  rscene('The waiting list', 'Opportunity', 'The waiting list', chip('Kim', 'Committee, Secretary', '#FFFFFF'),
+    shot('community-opportunities-committee', { hl: [[24, 336, 342, 124, '0:1']] }) +
+    shot('community-opportunity-waitlist', { at: 'data-cap="1"', hl: [[24, 160, 342, 30, '1:2'], [24, 544, 342, 300, '2:4']] }), [
+      'A full one says so, with how many places it has and how many are waiting.',
+      '**Who signed up** lists the places first.',
+      'Then the waiting list, in turn: first come, first served. A child is on it only once a parent has said yes.',
+      'When a place opens, such as someone withdrawing or you adding places, it goes straight to the first in line. Nobody waiting can be marked as came.',
+    ]),
+  end(['<b>Post an opportunity</b> on the Opportunities tab', 'Under 18s need a named club adult', 'A full one fills from its waiting list', '<b>Came</b> logs the hours'], 'The community hours season report'),
 ];

@@ -413,7 +413,7 @@ describe('the published videos', () => {
       ['For everyone', 8],
       ['For staff and volunteers', 3],
       ['For WWC Registration Officers', 5],
-      ['For the committee', 12 + 2],
+      ['For the committee', 12 + 3],
     ]);
     // The other posts, the Head Physio and every role on its own don't.
     for (const title of ['child_safety_officer', 'complaints_manager', 'captain', 'head_physio'] as VideoTitle[]) {
@@ -539,9 +539,13 @@ describe('the published videos', () => {
     ]);
     expect(shape('more-coaches-')).toEqual([['coaches', 'gameDayCard'], ['coaches', 'fitnessTests'], ['coaches', 'communityHours']]);
     expect(shape('more-managers-')).toEqual([['managers', 'gameDayCard'], ['managers', 'communityHours']]);
-    expect(shape('more-committee-')).toEqual([['committee', 'communityHours'], ['committee', 'communityHours']]);
+    expect(shape('more-committee-')).toEqual([
+      ['committee', 'communityHours'], ['committee', 'communityHours'], ['committee', 'communityHours'],
+    ]);
     expect(shape('more-admins-')).toEqual([
       ['admins', ''], ['admins', 'milestones'], ['admins', 'fitnessTests'], ['admins', 'communityHours'],
+      // The reminder and club records (Matt, 12 December 2026): records need Tests and records too.
+      ['admins', 'communityHours'], ['admins', 'fitnessTests,clubRecords'],
     ]);
     // All four off: an athlete has none of them, and an admin keeps only the one on turning them on.
     const files = (roles: AppRole[], admin: boolean, features: Record<string, boolean>) =>
@@ -556,6 +560,16 @@ describe('the published videos', () => {
     const athlete = files(['athlete'], false, { ...off, communityHours: true });
     expect(athlete).toContain('more-athletes-03-logging-community-hours');
     expect(athlete).not.toContain('milestones-01-the-club-milestones-wall');
+    // Club records off: the admins' club records video hides, the season report stays (CH-19, FIT-10).
+    const admin = files(['admin'], true, { ...allOn, clubRecords: false });
+    expect(admin).not.toContain('more-admins-06-club-records');
+    expect(admin).toContain('more-committee-03-the-community-hours-season-report');
+    expect(files(['admin'], true, allOn)).toContain('more-admins-06-club-records');
+    // The season report is the committee's, not a coach's or an athlete's.
+    expect(files(['committee'], false, allOn)).toContain('more-committee-03-the-community-hours-season-report');
+    for (const role of ['coach', 'athlete', 'guardian'] as AppRole[]) {
+      expect(files([role], false, allOn)).not.toContain('more-committee-03-the-community-hours-season-report');
+    }
     // The wall isn't for guests, temporary helpers or Studio only (MILE-5).
     for (const role of ['guest', 'volunteer', 'studio'] as AppRole[]) {
       expect(files([role], false, allOn)).not.toContain('milestones-01-the-club-milestones-wall');

@@ -891,9 +891,10 @@ community hours, and community opportunities. Parents and guardians get four: ga
 parents, their child's milestones, their child's tests, and their child's community hours.
 Coaches get three: their team's game day card, recording tests and setting goals, and their
 athletes' community hours. Managers get two: game day kit and the score, and their athletes'
-community hours. The committee gets two: approving community hours, and posting community
-opportunities. Admins get four: turning on the new features, approving milestones, the club's
-tests, and the community hours target and extra hours.
+community hours. The committee gets three: approving community hours, posting community
+opportunities (with the waiting list), and the community hours season report. Admins get six:
+turning on the new features, approving milestones, the club's tests, the community hours target
+and extra hours, reminding athletes to log hours, and club records (while **Club records** is on).
 
 - **Where**: at the top of **Help** in the **Me** tab, the **Video tutorials** card opens the list. Where
   there are videos for more than one group, they're under **For everyone**, **For athletes and parents**, **For staff and volunteers**, **For coaches**,
