@@ -89,8 +89,12 @@ export default function NameTeamScreen() {
         ),
       );
       const coachesElsewhere: Record<string, string[]> = {};
+      // Athletes in the team on a temporary place (brought in for a tour)
+      // aren't picked here: their place ends by itself (TOUR-9).
       const current = new Map(
-        ((teamRoster as RosterEntry[] | null) ?? []).map((m) => [m.profile_id, m]),
+        ((teamRoster as RosterEntry[] | null) ?? [])
+          .filter((m) => !m.temporary_until)
+          .map((m) => [m.profile_id, m]),
       );
 
       let members: RosterEntry[];

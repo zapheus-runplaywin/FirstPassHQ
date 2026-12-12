@@ -194,7 +194,9 @@
         "tours": "A tour for the season: its name and first and last day.",
         "tour_teams": "The teams touring on a tour.",
         "tour_tasks": "A task one touring team's managers set up: one-off on a day, or daily, with an optional time.",
-        "tour_task_days": "One day of a task: who has it, and whether they accepted it, did it or handed it back, or the day was skipped."
+        "tour_task_days": "One day of a task: who has it, and whether they accepted it, did it or handed it back, or the day was skipped.",
+        "team_temporary_places": "An athlete's temporary place in a team between two dates, such as brought in for a tour; while it's on, a team_members row carries it.",
+        "tour_not_touring": "A team's athletes marked Not touring for one tour."
       }
     },
     {

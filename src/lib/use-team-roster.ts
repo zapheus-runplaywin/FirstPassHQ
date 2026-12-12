@@ -6,7 +6,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
-import { captainRoleLabels, teamPositionLabel } from '@/lib/labels';
+import { captainRoleLabels, teamPositionLabel, temporaryLabel } from '@/lib/labels';
 import { supabase } from '@/lib/supabase';
 import type { CaptainRole, GroupCaptain, RosterEntry, Team } from '@/lib/types';
 
@@ -52,6 +52,7 @@ export function useTeamRoster(id: string | undefined, team: Pick<Team, 'kind' | 
       if (captainRole) parts.push(captainRoleLabels[captainRole]);
       if (clubCaptains.has(member.profile_id)) parts.push('Club captain');
     }
+    if (member.temporary_until) parts.push(temporaryLabel(member.temporary_until));
     return parts.join(' · ');
   }
 

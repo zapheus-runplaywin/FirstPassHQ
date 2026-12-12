@@ -1878,13 +1878,17 @@ team's athletes, coaches, managers and physios, **Family** for parents) and tap 
   locked phone.
 - A day the manager **skipped**, such as dinner prep when the team eats out, shows as
   **Skipped**: nobody needs to do it.
+- **Going** lists who is on the tour: the team's people, and anyone brought in for it (see
+  [Bringing athletes in for a tour](#bringing-athletes-in-for-a-tour)). An athlete marked **Not
+  touring** isn't on the tour: no jobs, and it isn't on their calendar.
 - **On the calendar.** Each tour shows on the **Calendar** by itself, across every day from its
   first to its last, in your team's colour. Tap it and **Open the tour** to go to the roster. The
   entry comes from the tour, so it's changed there: the touring team's coaches and managers see
   **Edit**, which tells them to ask an admin to update the tour. Athletes, parents and physios
   don't see Edit.
 
-The touring team's athletes, coaches, managers and physios, the parents of its athletes and admins
+The touring team's coaches, managers and physios, everyone on the tour, the parents of its athletes
+on the tour, and admins
 see the roster. Nobody else does. There are no comments or replies on a job.
 
 <img src="user-guide/tours-roster-athlete.png" width="210" alt="A tour roster for an athlete: Mine first, with a job to accept, Done and Can't do it">
@@ -3905,6 +3909,29 @@ event**, **This and following events** or **All events**.
 <img src="user-guide/hq-suggestion-own.png" width="210" alt="Your own suggestion while it waits: Suggested by you, waiting for an admin, with Change and Take it back">
 <img src="user-guide/hq-suggestion-declined.png" width="210" alt="A suggestion that wasn't added: who declined it, why, and Clear it away">
 
+### Bringing athletes in for a tour
+
+When the club uses [Tours](#tours) and an admin lets a tour **Bring in athletes**, the head coach
+of a touring team can add athletes to the team just for that tour, such as when some of the team
+can't make it. Open the tour from **Tours** in your **Team** tab, then **Going**, then **Bring in
+athletes**. The list starts with your squad's athletes, such as Open A for Open, and shows athletes
+from outside the squad only if the admin allowed that for this tour. Anyone touring with another
+team on the same tour is never offered. Tap an athlete to bring them in.
+
+- **They keep their own team.** For the tour's days, plus a few days either side that the admin
+  set, they're also in yours: its roster, chat groups, games, goals and attendance. The team's
+  page shows them as **Temporary until** their last day.
+- **It ends by itself** after the last day. Anything recorded while they were with you stays with
+  your team.
+- **Take off the tour** on **Going** ends it early. Any jobs they hadn't done go back to the
+  managers.
+- A child brought in has the same protections in your team as in their own: they post only in
+  team chat groups with a coach in them, and their parents get copies.
+
+Moving someone into your team for good is still an admin's change on their member page.
+
+<img src="user-guide/tours-going-coach.png" width="210" alt="A head coach's Going tab: Bring in athletes, the team with Not touring beside each athlete, and an athlete brought in with Take off the tour">
+
 <div style="page-break-before: always"></div>
 
 ## 7. Managers
@@ -3998,6 +4025,11 @@ everyone else read it.
 
 When someone taps **Can’t do it** you get a to-do, **Give out 1 tour task again**, until you give
 it to someone else. You can also mark a job **done** for someone.
+
+**Not touring.** When one of the team's athletes can't go, open **Going** and tap **Not touring**
+beside them. They stay in the team, but come off the tour: any jobs they had and haven't done go
+back for you to give out, and the tour leaves their calendar and their parents'. **Put back**
+undoes it. The head coach and admins can do this too.
 
 <img src="user-guide/tours-tasks-manager.png" width="210" alt="A manager's Tasks tab: Add a task, Add meals and each task with how many days are given out">
 <img src="user-guide/tours-day-manager.png" width="210" alt="One day of a task for a manager: who to give it to, with how many days each person has, Mark done and Skip this day">
@@ -5555,9 +5587,17 @@ season starts with the teams that were named from last season's squads.
 
 When the club turns on **Tours** in [Club features](#club-features), the **Club** tab has a
 **Tours** card with the season's other cards. Tap **Set up a tour**, give it a name, such as Nationals,
-choose the first and last day (up to 31 days) and tick the touring teams from this season's teams.
+choose the first and last day (up to 31 days) and tick the touring teams, or a whole squad under
+**Touring squads**, from this season's.
 Each team's managers then add its tasks and give them out (see [Running a tour
 roster](#running-a-tour-roster)); admins read every tour's roster but don't change it.
+
+**Bring in athletes** lets a touring team's head coach add athletes from its squad for the tour
+(see [Bringing athletes in for a tour](#bringing-athletes-in-for-a-tour)). Set **Days before**
+and **Days after** (2 and 1 to start) for how long either side of the tour they're in the team,
+and turn on **Also from outside the squad** to let the head coach pick from any of this season's
+squads and teams. Admins can bring athletes in too, from the team's roster. While anyone is
+brought in, Bring in athletes stays on and their team stays on the tour.
 
 The tour goes on the calendar by itself, one entry across all its days, for the touring teams,
 their parents and admins; there's nothing to add. To change it, change the tour: **Edit** on the
@@ -5566,7 +5606,7 @@ follows. Moving the days adds or drops days of daily
 tasks; a one-off task outside the new days, or a team with tasks, stops the change until the
 team's manager moves or deletes them. **Delete tour** removes it with every team's tasks.
 
-<img src="user-guide/tours-edit-admin.png" width="210" alt="Setting up a tour: its name, first and last day, and the touring teams">
+<img src="user-guide/tours-edit-admin.png" width="210" alt="Setting up a tour: its name, days, touring teams or squads, and Bring in athletes with its days before and after">
 
 ### Awards
 
@@ -7468,7 +7508,7 @@ Pull down to read the club again after doing a step.
 | Season KPIs, progress and reviews | An athlete's: the athlete, their coaches in that squad or team, their parents or guardians (read only, until 18) and admins (read only). Not teammates, the committee or physios. A coach's or manager's: them, the committee and admins, and an assistant coach's head coach. Only those who set KPIs change them, record results and write reviews; the person records progress, confirms reviews and adds their own view. A coach's or manager's KPIs and reviews are kept under their name if they delete their account, and stay on the admin report. |
 | Community hours | An athlete's hours and logs: the athlete, their verified parents or guardians (until 18, who can also log for them), the committee (with a current check) and admins, who approve them. Their coaches and managers see totals only, never what the hours were for. Not teammates, physios, guests or statisticians. Nobody approves their own hours or their own child's. Hours an admin adds or takes away by hand, with the reason and the admin's name: the same people as the logs; only admins adjust, never their own or their own child's. The season report (totals for each athlete and counts for each opportunity): the committee (with a current check) and admins. A reminder an admin sends: a to-do for each athlete with hours left and an under 18's verified parents; nobody sees who else was reminded. Logs go with the athlete's account when it's deleted. |
 | Community opportunities and sign-ups | The opportunities: everyone with Community hours, with a count of places taken and of people waiting. Who signed up and who is on the waiting list: the committee (with a current check), admins, and the club adult named on that opportunity while their check is current. An athlete sees only their own sign-up or turn on the waiting list, and a verified parent or guardian their child's (until 18). A place shows on the calendar only of the athlete, their verified parents and the club adult named on it. Not teammates, other parents, physios, or coaches and managers who aren't named. Someone running an opportunity outside the club gets nothing from the app. Nobody confirms that they or their own child came. |
-| Tour rosters | A touring team's roster (each job, the day and who has it): the team's athletes, coaches, managers and physios, its athletes' parents and guardians, and admins. Only the team's managers set it up and give jobs out. Nobody writes anything on a job. |
+| Tour rosters | A touring team's roster (each job, the day and who has it): the team's coaches, managers and physios, everyone on the tour (less athletes marked Not touring, plus athletes brought in), their parents and guardians, and admins. Only the team's managers set it up and give jobs out; the head coach and admins bring athletes in. Nobody writes anything on a job. |
 | Live game stats         | Admins and statisticians (while their statistician role isn't paused for a check): every game the club records. The coaches and managers of the game's squad or team, and of the squad a team belongs to, see the team's games at every stage and who has opened each, and the stats once they open the game in FirstPass Vision, without a pair code (a shadow statistician still pairs with the code in Vantage). Members with the Studio role (while not stood down), through FirstPass Studio: games with a PlayHQ game that are live or finished, their setup, the recorded stats and the athletes of the game's squad or team, never a shadow statistician's stats, pair codes or who paired. The same people can save a game's report or its video markers file from Vision or Vantage, and coaches and managers see their team's season so far in Vision, with PlayHQ's score and shooting for games nobody recorded. At a venue streaming with FirstPass Studio, a statistician's tablet that someone at the Studio Mac has allowed can also send the game's stats to Studio over the venue link; it shows nobody anything they couldn't already see. Athletes, guardians, physios and the committee don't see any of it; an athlete's own figures after the game show only to their coaches, and to the selectors on the panel of a selection round the game was played in (see the row above and Selection assessments). |
 | Team goals              | The team's athletes, their guardians and its coaches (while their check is current and they aren't stood down). Only its coaches set and review them. Athletes and coaches in the team can comment; guardians read the comments. Team goals stay with the team: managers and physios placed in it, the committee and admins don't see them or the comments. An admin who also coaches the team, or is the parent of one of its athletes, sees them as that coach or parent. |
 | Integrity training courses | The committee and admins see every course and who it's set for. Each member sees the courses set for them, and parents and guardians their child's. |
@@ -8176,7 +8216,9 @@ to-do list, only on the other admins'.
   roster and accepts, does or hands back the jobs their manager gives them, with no comments,
   replies or anything to write. A child's verified parents see the roster too, with their child's
   jobs marked, and get a copy of every tour to-do their child gets. Only the touring team, its
-  parents and admins see a roster, and parents are never given jobs.
+  parents and admins see a roster, and parents are never given jobs. A child brought into another
+  team for a tour keeps every protection there (team chat groups only with a coach in them,
+  parents copied), and the place ends by itself after the tour.
 - **A parent says yes before a child has a place on a community opportunity.** A member under 18
   can only ask to sign up: no place is held until a verified parent or guardian says yes, and
   nobody at the club can say yes for them. The same goes for a full opportunity's waiting list: a

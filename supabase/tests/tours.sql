@@ -61,7 +61,7 @@ select pg_temp.ok('members cannot read tour tasks directly', has_table_privilege
 select pg_temp.ok('members cannot read who has which day directly', has_table_privilege('authenticated', 'public.tour_task_days', 'select,insert,update,delete'), false);
 select pg_temp.ok('members cannot read the touring teams directly', has_table_privilege('authenticated', 'public.tour_teams', 'select,insert,update,delete'), false);
 select pg_temp.ok('signed-out visitors cannot read a roster', has_function_privilege('anon', 'public.tour_roster(uuid, uuid)', 'execute'), false);
-select pg_temp.ok('signed-out visitors cannot save a tour', has_function_privilege('anon', 'public.admin_save_tour(uuid, text, date, date, uuid[])', 'execute'), false);
+select pg_temp.ok('signed-out visitors cannot save a tour', has_function_privilege('anon', 'public.admin_save_tour(uuid, text, date, date, uuid[], boolean, integer, integer, boolean)', 'execute'), false);
 select pg_temp.ok('members cannot call the access helpers', has_function_privilege('authenticated', 'public.can_run_tour_team(uuid, uuid)', 'execute'), false);
 
 -- Off until an admin turns it on.
@@ -84,8 +84,13 @@ select pg_temp.fails('the committee cannot set up a tour',
 select pg_temp.as_member('01');
 select pg_temp.fails('a tour needs a touring team',
   $$select public.admin_save_tour(null, 'Diamonds weekend', public.club_today(), public.club_today() + 2, array[]::uuid[])$$);
-select pg_temp.fails('a squad cannot tour',
-  $$select public.admin_save_tour(null, 'Diamonds weekend', public.club_today(), public.club_today() + 2, array['00000000-0000-0000-0000-0000000000a1'::uuid])$$);
+-- A squad can tour too (TOUR-12, Matt, 12 December 2026); this one is set
+-- up and deleted again so the checks below see one tour.
+select pg_temp.works('a squad can tour',
+  $$select public.admin_delete_tour(public.admin_save_tour(null, 'Squad camp', public.club_today(), public.club_today() + 2,
+    array['00000000-0000-0000-0000-0000000000a1'::uuid]))$$);
+select pg_temp.fails('a squad from another season cannot tour',
+  $$select public.admin_save_tour(null, 'Old camp', public.club_today(), public.club_today() + 2, array[(select id from public.teams where kind = 'squad' and season <> public.conduct_season() limit 1)])$$);
 select pg_temp.fails('the last day cannot come first',
   $$select public.admin_save_tour(null, 'Diamonds weekend', public.club_today(), public.club_today() - 1, array['00000000-0000-0000-0000-0000000000a2'::uuid])$$);
 select pg_temp.fails('a tour is at most 31 days',

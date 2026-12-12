@@ -249,7 +249,9 @@ export default function MemberScreen() {
           .select('team_id, team_role, coach_title, selection, team:teams!inner (archived)')
           .eq('profile_id', id)
           // Past seasons are history; only this season's groups are edited here.
-          .eq('team.archived', false),
+          .eq('team.archived', false)
+          // A temporary place (a tour) isn't edited here: it ends by itself (TOUR-9).
+          .is('temporary_place_id', null),
         supabase
           .from('guardianships')
           .select('guardian_id, athlete_id')

@@ -236,6 +236,8 @@ function RootStack() {
           <Stack.Protected guard={features.tours && can.tours}>
             <Stack.Screen name="tours/index" options={{ title: 'Tours' }} />
             <Stack.Screen name="tours/roster" options={{ title: 'Tour roster' }} />
+            {/* The database decides who may bring anyone in (TOUR-10). */}
+            <Stack.Screen name="tours/bring-in" options={{ title: 'Bring in athletes' }} />
             <Stack.Protected guard={can.runTours}>
               <Stack.Screen name="tours/task" options={{ title: 'Tour task' }} />
               <Stack.Screen name="tours/day" options={{ title: 'Give out a task' }} />

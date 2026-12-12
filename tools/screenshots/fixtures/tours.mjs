@@ -6,6 +6,9 @@
 // eventathlete: the same entry for an athlete, with no Edit.
 // calendar: the athlete's calendar month, the tour across its days (TOUR-8).
 // event: the tour's calendar entry for the team's manager, after tapping Edit (asked to see an admin).
+// coach: the head coach's Going tab, one athlete brought in, one marked Not touring (TOUR-10, TOUR-11).
+// bringin: the head coach's Bring in athletes list (TOUR-10).
+// adminbring: an admin setting up a tour with Bring in athletes on (TOUR-9).
 // Tours start off, so this exports a club profile with them on, and every shot sets cachedClub.
 import { thunderProfile } from './thunder-club.mjs';
 
@@ -21,9 +24,10 @@ const base = {
 const people = {
   athlete: { ...base, id: uuid(31), email: 'mia@example.com', full_name: 'Mia Chen', role: 'athlete', date_of_birth: '2004-03-14' },
   manager: { ...base, id: uuid(13), email: 'jo@example.com', full_name: 'Jo Barker', role: 'manager', wwcc_number: 'WWC13', wwcc_expires_on: '2028-01-01' },
+  coach: { ...base, id: uuid(11), email: 'sam@example.com', full_name: 'Sam Rivera', role: 'coach', wwcc_number: 'WWC11', wwcc_expires_on: '2028-01-01' },
   admin: { ...base, id: uuid(1), email: 'alex@example.com', full_name: 'Alex Morgan', role: 'admin', wwcc_number: 'WWC2', wwcc_expires_on: '2028-01-01' },
 };
-const who = { day: 'athlete', managerday: 'manager', calendar: 'athlete', event: 'manager', eventathlete: 'athlete' }[mode] ?? mode;
+const who = { bringin: 'coach', adminbring: 'admin', day: 'athlete', managerday: 'manager', calendar: 'athlete', event: 'manager', eventathlete: 'athlete' }[mode] ?? mode;
 const me = people[who];
 export const user = { id: me.id, email: me.email };
 
@@ -33,6 +37,7 @@ const team2 = { id: uuid(103), name: '20 & Under', sort_order: 3, kind: 'team', 
 const memberships = {
   athlete: [{ team_role: 'athlete', coach_title: null, selection: 'touring', team }],
   manager: [{ team_role: 'manager', coach_title: null, selection: null, team }],
+  coach: [{ team_role: 'coach', coach_title: 'head', selection: null, team }],
 }[who] ?? [];
 
 // The club's day, in Perth.
@@ -45,6 +50,7 @@ const roster_people = [
   { id: uuid(33), name: 'Leah Martin', role: 'athlete' },
   { id: uuid(34), name: 'Zoe Patel', role: 'athlete' },
   { id: uuid(36), name: 'Ruby Nguyen', role: 'athlete' },
+  ...(who === 'coach' ? [{ id: uuid(41), name: 'Grace Wilson', role: 'athlete', brought_in: true }] : []),
   { id: uuid(11), name: 'Sam Rivera', role: 'coach' },
   { id: uuid(13), name: 'Jo Barker', role: 'manager' },
 ];
@@ -81,7 +87,9 @@ for (const row of days) {
 }
 
 const roster = {
-  tour, team: { id: team.id, name: team.name },
+  tour: { ...tour, bring_in: true, bring_in_outside: false }, team: { id: team.id, name: team.name, kind: 'team' },
+  can_bring_in: who === 'coach', can_mark_touring: who === 'coach' || who === 'manager',
+  not_touring: who === 'coach' ? [{ id: uuid(35), name: 'Ella Brooks' }] : [],
   can_run: who === 'manager', can_skip: who === 'manager', is_admin: who === 'admin',
   me: me.id, my_children: [], people: roster_people, tasks, days,
 };
@@ -103,6 +111,11 @@ export function handle({ path, params }) {
   if (table === 'rpc/admin_safety_todos') return [{ wwcc_missing: 0, wwcc_expiring: 0, minors_without_guardian: 0, turning_18: 0 }];
   if (table === 'rpc/tours_home') return home;
   if (table === 'rpc/tour_roster') return roster;
+  if (table === 'rpc/tour_bring_in_choices') return [
+    { id: uuid(42), name: 'Holly Reid', group: '20 & Under', in_squad: true, is_minor: false },
+    { id: uuid(43), name: 'Isla Grant', group: '20 & Under', in_squad: true, is_minor: true },
+    { id: uuid(44), name: 'Nina Shaw', group: 'Open Squad', in_squad: true, is_minor: false },
+  ];
   if (table === 'rpc/tour_list') return [{ ...tour, season: 2026, teams: [{ id: team.id, name: team.name, can_run: who === 'manager' }] }];
   return undefined;
 }
@@ -117,6 +130,12 @@ export const shots = {
   calendar: [{ name: 'tours-calendar', path: '/calendar', height: 1000, cachedClub: true, click: ['Month'] }],
   event: [{ name: 'tours-event', path: `/event/${encodeURIComponent(`tour:${tour.id}`)}`, height: 900, cachedClub: true, click: ['Edit'] }],
   eventathlete: [{ name: 'tours-event-athlete', path: `/event/${encodeURIComponent(`tour:${tour.id}`)}`, height: 900, cachedClub: true }],
+  coach: [{ name: 'tours-going-coach', path: rosterPath, height: 1300, cachedClub: true, click: ['Going (8)'] }],
+  bringin: [{ name: 'tours-bring-in', path: `/tours/bring-in?tour=${tour.id}&team=${team.id}`, height: 900, cachedClub: true }],
+  adminbring: [{
+    name: 'tours-edit-bring-in', path: '/tours/edit', height: 1300, cachedClub: true,
+    fill: [['Such as Nationals', 'Nationals']], click: ['12', 'Open A'], toggle: ['Bring in athletes'], settle: 1000,
+  }],
   admin: [{
     name: 'tours-edit-admin', path: '/tours/edit', height: 1100, cachedClub: true,
     fill: [['Such as Nationals', 'Nationals']], click: ['12'], then: { click: ['Open A'] },

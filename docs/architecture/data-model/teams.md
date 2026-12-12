@@ -36,6 +36,7 @@ erDiagram
   team_members {
     uuid team_id PK, FK
     uuid profile_id PK, FK
+    uuid temporary_place_id FK
   }
   teams {
     uuid id PK
@@ -43,7 +44,9 @@ erDiagram
     uuid selections_completed_by FK
     uuid former_squad_id FK
   }
+  team_temporary_places["team_temporary_places (Tours)"]
   playhq_seasons ||--o{ playhq_teams : "playhq_season_id"
+  team_temporary_places |o--o{ team_members : "temporary_place_id"
   teams |o--o{ fixtures : "team_id"
   teams |o--o{ playhq_teams : "team_id"
   teams |o--o{ teams : "former_squad_id"
@@ -169,7 +172,7 @@ Each column here points at a person. When that person's account is deleted, the 
 
 </details>
 
-<details><summary><code>team_members</code>: 6 columns</summary>
+<details><summary><code>team_members</code>: 8 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -179,6 +182,8 @@ Each column here points at a person. When that person's account is deleted, the 
 | `coach_title` | coach_title |  |  |
 | `created_at` | timestamptz | yes |  |
 | `selection` | team_selection |  |  |
+| `temporary_place_id` | uuid |  | `team_temporary_places` |
+| `temporary_until` | date |  |  |
 
 </details>
 

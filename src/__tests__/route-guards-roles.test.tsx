@@ -285,6 +285,7 @@ const WHO_OPENS: Record<string, PersonaName[]> = {
 
   'tours/index': TOUR_READERS,
   'tours/roster': TOUR_READERS,
+  'tours/bring-in': TOUR_READERS,
   'tours/task': MANAGERS,
   'tours/day': MANAGERS,
   'tours/edit': ADMINS,

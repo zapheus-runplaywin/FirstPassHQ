@@ -4,10 +4,23 @@
 
 Tours an admin sets up for touring teams, and the roster each team's managers run: tasks, and who has each day of them.
 
-4 tables. The rules for this area are in [tours.md](../../specs/tours.md). [All areas](README.md).
+6 tables. The rules for this area are in [tours.md](../../specs/tours.md). [All areas](README.md).
 
 ```mermaid
 erDiagram
+  team_temporary_places {
+    uuid id PK
+    uuid team_id FK
+    uuid profile_id FK
+    uuid tour_id FK
+    uuid given_by FK
+  }
+  tour_not_touring {
+    uuid tour_id PK, FK
+    uuid team_id PK, FK
+    uuid profile_id PK, FK
+    uuid marked_by FK
+  }
   tour_task_days {
     uuid id PK
     uuid task_id FK
@@ -32,9 +45,13 @@ erDiagram
     uuid created_by FK
   }
   teams["teams (Squads, teams and seasons)"]
+  teams ||--o{ team_temporary_places : "team_id"
+  teams ||--o{ tour_not_touring : "team_id"
   teams ||--o{ tour_teams : "team_id"
   tour_tasks ||--o{ tour_task_days : "task_id"
   tour_teams ||--o{ tour_tasks : "tour_id, team_id"
+  tours |o--o{ team_temporary_places : "tour_id"
+  tours ||--o{ tour_not_touring : "tour_id"
   tours ||--o{ tour_teams : "tour_id"
 ```
 
@@ -44,6 +61,8 @@ How to read it: each box is a table, showing only its key and link columns (ever
 
 | Table | What it holds | How the app reaches it |
 | --- | --- | --- |
+| `team_temporary_places` | An athlete's temporary place in a team between two dates, such as brought in for a tour; while it's on, a team_members row carries it. | Functions only |
+| `tour_not_touring` | A team's athletes marked Not touring for one tour. | Functions only |
 | `tour_task_days` | One day of a task: who has it, and whether they accepted it, did it or handed it back, or the day was skipped. | Functions only |
 | `tour_tasks` | A task one touring team's managers set up: one-off on a day, or daily, with an optional time. | Functions only |
 | `tour_teams` | The teams touring on a tour. | Functions only |
@@ -57,11 +76,40 @@ Each column here points at a person. When that person's account is deleted, the 
 
 | Table | Row is removed | Row stays, the link is emptied | Row stays, the id stays |
 | --- | --- | --- | --- |
+| `team_temporary_places` | `profile_id` | `given_by` |  |
+| `tour_not_touring` | `profile_id` | `marked_by` |  |
 | `tour_task_days` |  | `assigned_by`, `assignee_id`, `done_by`, `handed_back_by`, `skipped_by` |  |
 | `tour_tasks` |  | `created_by` |  |
 | `tours` |  | `created_by` |  |
 
 ## Columns
+
+<details><summary><code>team_temporary_places</code>: 8 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | yes |  |
+| `team_id` | uuid | yes | `teams` |
+| `profile_id` | uuid | yes | `profiles` |
+| `starts_on` | date | yes |  |
+| `ends_on` | date | yes |  |
+| `tour_id` | uuid |  | `tours` |
+| `given_by` | uuid |  | `profiles` |
+| `given_at` | timestamptz | yes |  |
+
+</details>
+
+<details><summary><code>tour_not_touring</code>: 5 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `tour_id` (key) | uuid | yes | `tours` |
+| `team_id` (key) | uuid | yes | `teams` |
+| `profile_id` (key) | uuid | yes | `profiles` |
+| `marked_by` | uuid |  | `profiles` |
+| `marked_at` | timestamptz | yes |  |
+
+</details>
 
 <details><summary><code>tour_task_days</code>: 13 columns</summary>
 
@@ -109,7 +157,7 @@ Each column here points at a person. When that person's account is deleted, the 
 
 </details>
 
-<details><summary><code>tours</code>: 8 columns</summary>
+<details><summary><code>tours</code>: 12 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -121,5 +169,9 @@ Each column here points at a person. When that person's account is deleted, the 
 | `created_by` | uuid |  | `profiles` |
 | `created_at` | timestamptz | yes |  |
 | `updated_at` | timestamptz | yes |  |
+| `bring_in` | bool | yes |  |
+| `bring_in_outside` | bool | yes |  |
+| `place_days_before` | int2 | yes |  |
+| `place_days_after` | int2 | yes |  |
 
 </details>

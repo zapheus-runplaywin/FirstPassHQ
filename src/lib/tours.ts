@@ -16,7 +16,12 @@ import { supabase } from "@/lib/supabase";
 import type { CalendarEvent } from "@/lib/calendar";
 import type { Todo } from "@/lib/todos";
 
-export type TourTeam = { id: string; name: string; can_run: boolean };
+export type TourTeam = {
+  id: string;
+  name: string;
+  can_run: boolean;
+  kind?: "team" | "squad";
+};
 
 export type Tour = {
   id: string;
@@ -25,6 +30,11 @@ export type Tour = {
   starts_on: string;
   ends_on: string;
   teams: TourTeam[] | null;
+  /** Whether a team's head coach can bring athletes in (TOUR-10). */
+  bring_in?: boolean;
+  bring_in_outside?: boolean;
+  place_days_before?: number;
+  place_days_after?: number;
 };
 
 export type TourTask = {
@@ -47,13 +57,32 @@ export type TourTaskDay = {
   handed_back: boolean;
 };
 
-export type TourPerson = { id: string; name: string; role: string };
+export type TourPerson = {
+  id: string;
+  name: string;
+  role: string;
+  /** Brought in for the tour from outside the team (TOUR-10). */
+  brought_in?: boolean;
+};
 
 export type TourRoster = {
-  tour: { id: string; name: string; starts_on: string; ends_on: string };
-  team: { id: string; name: string };
+  tour: {
+    id: string;
+    name: string;
+    starts_on: string;
+    ends_on: string;
+    bring_in?: boolean;
+    bring_in_outside?: boolean;
+  };
+  team: { id: string; name: string; kind?: "team" | "squad" };
   can_run: boolean;
   can_skip: boolean;
+  /** An admin or the team's head coach, on a tour that allows it (TOUR-10). */
+  can_bring_in?: boolean;
+  /** An admin, the team's head coach or its managers (TOUR-11). */
+  can_mark_touring?: boolean;
+  /** The team's athletes marked Not touring, for whoever marks it. */
+  not_touring?: { id: string; name: string }[];
   is_admin: boolean;
   me: string;
   my_children: string[];
@@ -355,6 +384,10 @@ export function saveTour(tour: {
   startsOn: string;
   endsOn: string;
   teamIds: string[];
+  bringIn: boolean;
+  bringInOutside: boolean;
+  daysBefore: number | null;
+  daysAfter: number | null;
 }) {
   return attempt(
     supabase.rpc("admin_save_tour", {
@@ -363,6 +396,10 @@ export function saveTour(tour: {
       p_starts_on: tour.startsOn,
       p_ends_on: tour.endsOn,
       p_team_ids: tour.teamIds,
+      p_bring_in: tour.bringIn,
+      p_days_before: tour.daysBefore,
+      p_days_after: tour.daysAfter,
+      p_bring_in_outside: tour.bringInOutside,
     }),
   );
 }
@@ -501,4 +538,78 @@ export function tourEventLink(event: Pick<CalendarEvent, "tour">) {
   return teams.length === 1
     ? { pathname: "/tours/roster" as const, params: { tour: event.tour.id, team: teams[0] } }
     : { pathname: "/tours" as const, params: {} };
+}
+
+/** Someone a team's head coach can bring in for a tour (TOUR-10). */
+export type BringInChoice = {
+  id: string;
+  name: string;
+  group: string;
+  in_squad: boolean;
+  is_minor: boolean;
+};
+
+export async function fetchBringInChoices(tourId: string, teamId: string): Promise<BringInChoice[]> {
+  const { data, error } = await supabase.rpc("tour_bring_in_choices", {
+    p_tour_id: tourId,
+    p_team_id: teamId,
+  });
+  if (error) throw error;
+  return (data as BringInChoice[] | null) ?? [];
+}
+
+export function bringIn(tourId: string, teamId: string, profileId: string) {
+  return attempt(
+    supabase.rpc("bring_in_for_tour", {
+      p_tour_id: tourId,
+      p_team_id: teamId,
+      p_profile_id: profileId,
+    }),
+  );
+}
+
+export function takeOffTour(tourId: string, teamId: string, profileId: string) {
+  return attempt(
+    supabase.rpc("take_off_tour", {
+      p_tour_id: tourId,
+      p_team_id: teamId,
+      p_profile_id: profileId,
+    }),
+  );
+}
+
+export function setNotTouring(
+  tourId: string,
+  teamId: string,
+  profileId: string,
+  notTouring: boolean,
+) {
+  return attempt(
+    supabase.rpc("set_not_touring", {
+      p_tour_id: tourId,
+      p_team_id: teamId,
+      p_profile_id: profileId,
+      p_not_touring: notTouring,
+    }),
+  );
+}
+
+/**
+ * Who is going on the tour, for the Going tab: the team's own people first,
+ * by role (managers, coaches, physios, then athletes), then those brought in.
+ */
+export function goingList(roster: Pick<TourRoster, "people">) {
+  const order: Record<string, number> = { manager: 0, coach: 1, physio: 2, athlete: 3 };
+  return [...roster.people].sort(
+    (a, b) =>
+      Number(!!a.brought_in) - Number(!!b.brought_in) ||
+      (order[a.role] ?? 4) - (order[b.role] ?? 4) ||
+      a.name.localeCompare(b.name),
+  );
+}
+
+/** "Athlete", "Coach", "Brought in" and so on, for a person on the Going tab. */
+export function goingLabel(person: TourPerson) {
+  if (person.brought_in) return "Brought in";
+  return person.role.charAt(0).toUpperCase() + person.role.slice(1);
 }
