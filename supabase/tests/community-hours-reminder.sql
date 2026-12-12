@@ -1,4 +1,4 @@
--- Tests for the reminder in 20261212210000_community_hours_part_3.sql: an
+-- Tests for the reminder in 20261212310000_community_hours_part_3.sql: an
 -- admin sends a to-do to athletes with community hours left to log, when they
 -- choose and for as long as they choose (docs/specs/community-hours.md,
 -- CH-20). Who sends and stops it, who gets the to-do and who never does, and

@@ -1,4 +1,4 @@
--- Tests for 20261212210000_community_hours_part_3.sql: the waiting list for
+-- Tests for 20261212310000_community_hours_part_3.sql: the waiting list for
 -- a full community hours opportunity, the club adult's own opportunities for
 -- the calendar, and the season's report (docs/specs/community-hours.md, CH-17
 -- to CH-19). Who joins the list and how, whose turn it is, who gets a place
