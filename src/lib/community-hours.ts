@@ -71,6 +71,25 @@ export type CommunityOpportunitiesWaiting = {
   newest_id: string | null;
 };
 
+/** Hours an admin added to or took away from an athlete's season by hand. */
+export type CommunityHoursAdjustment = {
+  id: string;
+  season: number;
+  /** Above zero: added. Below zero: taken away. */
+  hours: number;
+  reason: string;
+  adjusted_by_name: string | null;
+  adjusted_on: string;
+  /** For an admin, never on their own hours or their own child's. */
+  can_remove: boolean;
+};
+
+/** Such as "2.5 hours added" or "1 hour taken away". */
+export function adjustmentLabel(hours: number) {
+  const n = Math.abs(Number(hours) || 0);
+  return `${hoursLabel(n)} ${Number(hours) < 0 ? 'taken away' : 'added'}`;
+}
+
 /** One person a reminder is showing for, and the hours they have left to log. */
 export type CommunityHoursReminded = {
   reminder_id: string;
@@ -353,6 +372,30 @@ export async function setCommunityHoursTarget(hours: number, extraLabel: string)
     p_hours: hours,
     p_extra_label: extraLabel,
   });
+  return error?.message ?? null;
+}
+
+/** An athlete's adjustments, for whoever reads their logs. Empty on an older database. */
+export async function fetchCommunityHourAdjustments(profileId: string) {
+  const { data, error } = await supabase.rpc('community_hour_adjustments_of', {
+    p_profile_id: profileId,
+  });
+  if (error) return [];
+  return (data as CommunityHoursAdjustment[] | null) ?? [];
+}
+
+/** Adds hours (above zero) or takes them away (below zero), with a reason. */
+export async function adjustCommunityHours(profileId: string, hours: number, reason: string) {
+  const { error } = await supabase.rpc('admin_adjust_community_hours', {
+    p_profile_id: profileId,
+    p_hours: hours,
+    p_reason: reason,
+  });
+  return error?.message ?? null;
+}
+
+export async function removeCommunityHoursAdjustment(id: string) {
+  const { error } = await supabase.rpc('admin_remove_community_hours_adjustment', { p_id: id });
   return error?.message ?? null;
 }
 

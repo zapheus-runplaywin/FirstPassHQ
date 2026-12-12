@@ -9,14 +9,17 @@ import { Button, Card, ConfirmDelete, ErrorText } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import {
+  adjustmentLabel,
   hoursLabel,
   progressFraction,
   progressHeadline,
   progressLine,
+  removeCommunityHoursAdjustment,
   statusText,
   targetLine,
   targetReached,
   withdrawCommunityHours,
+  type CommunityHoursAdjustment,
   type CommunityHoursEntry,
   type CommunityHoursPerson,
 } from '@/lib/community-hours';
@@ -138,6 +141,85 @@ export function HoursLogs({
         </FormSection>
       ) : null}
     </View>
+  );
+}
+
+/**
+ * Hours an admin added or took away by hand, with the reason (CH-21): shown
+ * with the athlete's logs to whoever reads them. An admin can remove one.
+ */
+export function HoursAdjustments({
+  adjustments,
+  season,
+  onChanged,
+}: {
+  adjustments: CommunityHoursAdjustment[];
+  season: number;
+  onChanged: () => void;
+}) {
+  if (adjustments.length === 0) return null;
+  return (
+    <View style={styles.logs}>
+      {adjustments.map((adjustment) => (
+        <AdjustmentCard
+          key={adjustment.id}
+          adjustment={adjustment}
+          showSeason={adjustment.season !== season}
+          onChanged={onChanged}
+        />
+      ))}
+    </View>
+  );
+}
+
+function AdjustmentCard({
+  adjustment,
+  showSeason,
+  onChanged,
+}: {
+  adjustment: CommunityHoursAdjustment;
+  showSeason: boolean;
+  onChanged: () => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function remove() {
+    setBusy(true);
+    setError(null);
+    const failure = await removeCommunityHoursAdjustment(adjustment.id);
+    setBusy(false);
+    if (failure) {
+      setError(failure);
+      return;
+    }
+    onChanged();
+  }
+
+  return (
+    <Card>
+      <ThemedText type="smallBold">
+        {adjustmentLabel(adjustment.hours)}
+        {showSeason ? ` · ${seasonLabel(adjustment.season)}` : ''}
+      </ThemedText>
+      <ThemedText type="small">{adjustment.reason}</ThemedText>
+      <ThemedText type="small" themeColor="textSecondary">
+        {adjustment.adjusted_by_name ? `By ${adjustment.adjusted_by_name}, an admin, on ` : 'By an admin on '}
+        {formatDateString(adjustment.adjusted_on)}
+      </ThemedText>
+      {adjustment.can_remove ? (
+        <View style={styles.actions}>
+          <ConfirmDelete
+            title="Remove"
+            warning="These hours go back to what they were before the adjustment."
+            confirmTitle="Remove the adjustment"
+            onConfirm={remove}
+            busy={busy}
+          />
+          <ErrorText>{error}</ErrorText>
+        </View>
+      ) : null}
+    </Card>
   );
 }
 

@@ -1188,9 +1188,10 @@ parts:
 
       The Opportunities tab lists what the committee and admins have posted: the day and times, where, the hours each athlete is given and how many places are taken. An athlete signs up in one tap and can withdraw until it starts. When it's full they join its waiting list, and the first person waiting gets a place the moment one opens. An athlete under 18 asks, and has no place until a verified parent or guardian says yes. An opportunity someone has a place on shows on their calendar. Afterwards the committee taps Came for each athlete, which logs their hours already approved.
 
-      The committee and admins read a season report: who has reached their target, the hours approved and waiting, and each opportunity in numbers, to save as a PDF. An admin can choose to send a reminder, for one, two or four weeks, which gives each athlete with hours left to log a to-do until they log them.
+      The committee and admins read a season report: who has reached their target, the hours approved and waiting, and each opportunity in numbers, to save as a PDF. An admin can choose to send a reminder, for one, two or four weeks, which gives each athlete with hours left to log a to-do until they log them. An admin can also add hours to an athlete's season by hand, or take hours away, with a reason the athlete can read: for hours done before the season, or something agreed afterwards.
     points:
     - Nobody approves their own hours or their own child's, or confirms that they or their own child came.
+    - Only admins adjust hours by hand, always with a reason, and never their own or their own child's.
     - A child has no place on an opportunity until a verified parent says yes. Nobody at the club can say yes for them.
     - An opportunity run by someone outside the club takes under 18s only with a named club adult who holds a current Working With Children Check. The organiser gets nothing from the app.
     - Only the committee, admins and the named club adult read who signed up. Everyone else sees a count.

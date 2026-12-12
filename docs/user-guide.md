@@ -185,7 +185,7 @@ What each role can see and do:
 | Vote in club awards                    |    ✓    |                 |      ✓       |     ✓      |       ✓       |               |         |       ✓       |
 | Set up awards and see results          |         |                 |              |            | See results once closed (report), if checked |               |         |       ✓       |
 | Season KPIs (when turned on)           |   Own   |  See athlete's  | Own; set for own athletes, and assistants if head coach | Own | Set for coaches and managers |  |  | Set for coaches and managers, read athletes', set review dates |
-| Community hours (when turned on)       | Own: see, log, change and withdraw | See and log their athlete's | Own athletes' totals | Own athletes' totals | Approve or send back logs, read every athlete's and the season report; never their own or their child's |  |  | As the committee, set the target and extra hours, and send a reminder to athletes with hours left |
+| Community hours (when turned on)       | Own: see, log, change and withdraw | See and log their athlete's | Own athletes' totals | Own athletes' totals | Approve or send back logs, read every athlete's and the season report; never their own or their child's |  |  | As the committee, set the target and extra hours, adjust an athlete's hours by hand with a reason, and send a reminder to athletes with hours left |
 | Community opportunities (with Community hours) | Sign up, join the waiting list of a full one and withdraw; under 18s ask, and a parent says yes | Say yes or no, sign up and withdraw for their athlete | See them; read who signed up and who is waiting when named as the club adult | See them; read who signed up and who is waiting when named as the club adult | Post, change and cancel, read who signed up and who is waiting, confirm who came; never their own or their child's |  |  | As the committee |
 | Complete integrity training            |   Own   | Own, and their athlete's |     Own      |    Own     |      Own      |      Own      |         |      Own      |
 | Check training certificates            |         |                 |              |            |       ✓       |               |         |       ✓       |
@@ -1788,6 +1788,10 @@ Open **Community hours**: it's in **Me** for an athlete, **Family** for a parent
   **Fix your community hours**. Tap **Fix and send again**, correct it and send it again.
 - **Your logs** are listed under your hours, newest first, a few at a time, with earlier seasons
   folded away under **Earlier seasons**.
+- **Hours an admin added.** An admin can add hours for you by hand, for example for something you
+  did before the season started, or take hours away to fix a mistake. It shows above your logs as
+  **2 hours added** or **1 hour taken away**, with the reason, the admin's name and the day, and
+  counts straight away.
 
 There's no leaderboard, and the app never reminds you about hours still to do by itself. An admin
 can choose to send a reminder: then you get a to-do, **Log your community hours**, saying how many
@@ -2757,7 +2761,7 @@ same way they do, and change or withdraw a log that's still waiting; a log you m
 name on it. If the committee sends a log back, you get a to-do named for your child, such as **Fix
 Mia's community hours**, and so does your child. If you're on the committee or an admin, you
 can't approve your own child's hours: another committee member or admin does. This lasts until
-your child turns 18. If an admin sends a reminder while your child has hours left to log, you get
+your child turns 18. Hours an admin adds or takes away by hand show there too, with the reason. If an admin sends a reminder while your child has hours left to log, you get
 a to-do named for your child, such as **Log Mia's community hours**, and so does your child.
 
 **Opportunities.** The **Opportunities** tab lists what the committee has posted (see [Community
@@ -4227,7 +4231,8 @@ Check, like the rest of your committee work.
 
 **Athletes’ hours** lists every athlete with their approved hours against their target, and how
 many have reached it. Tap an athlete to read their logs. The committee can't log hours for an
-athlete or change a log, and only admins send the reminder to athletes with hours left (see
+athlete or change a log. Only admins adjust an athlete's hours by hand; the committee reads each
+adjustment and its reason on the athlete's page. Only admins send the reminder to athletes with hours left (see
 [Community hours target and extra hours](#community-hours-target-and-extra-hours)).
 
 **Season report**, on the same page, is the season in numbers: how many athletes have reached
@@ -6029,6 +6034,16 @@ hours](#approving-community-hours)), and never their own or their own child's. T
 opportunities and confirm who came the same way too (see [Posting community
 opportunities](#posting-community-opportunities)), and read the same **Season report**.
 
+**Adjust an athlete's hours.** For hours done before the season started, or something found out
+and agreed afterwards, open **Athletes’ hours**, tap the athlete, then **Adjust hours**. Choose
+**Add hours** or **Take hours away**, type the hours in half hours and give a reason, then save.
+The hours count towards this season straight away, with nothing to approve. The athlete, their
+parents or guardians if they're under 18, the committee and admins see the hours, the reason and
+your name on the athlete's page; coaches and managers see the new total only. You can't take away
+more hours than the athlete has, and you can't adjust your own hours or your own child's: another
+admin does. **Remove** on an adjustment takes it back; the app keeps a record of it. Only admins
+adjust hours.
+
 **Remind athletes with hours left.** The app never reminds anyone by itself: you decide if and
 when. At the top of **Athletes’ hours**, a card says how many athletes have hours left to log. Tap
 **Remind them**, choose how long the reminder shows (**1 week**, **2 weeks** or **4 weeks**) and tap
@@ -6041,6 +6056,7 @@ coaches, managers and the committee get no to-do, and nobody sees who else was r
 keeps who sent each reminder and when.
 
 <img src="user-guide/community-hours-settings.png" width="210" alt="Target and extra hours: this season's target and the club's name for extra hours">
+<img src="user-guide/community-hours-adjust.png" width="210" alt="Adjust hours: Add hours or Take hours away, the hours, the reason and a line saying who will see it">
 <img src="user-guide/community-hours-reminder.png" width="210" alt="Athletes' hours for an admin: a card saying a reminder is showing until a date, with Send a new reminder and Stop the reminder, above the athletes still to do">
 <img src="user-guide/community-hours-report.png" width="210" alt="The community hours season report: totals for athletes, hours and opportunities, with Export PDF">
 
@@ -6771,7 +6787,8 @@ admins see them under **No team or role for 2 years** (see [Approving
 members](#approving-members)). **Last changed by** shows which admin last saved the periods, and when.
 Community hours have no keep period yet: an athlete's logs, extra hours and sign-ups to
 opportunities (waiting list included) stay until their account is deleted, and go with it.
-Opportunities themselves stay, and so does the record of each reminder an admin sent.
+Opportunities themselves stay, and so does the record of each reminder an admin sent. Adjustments
+an admin made by hand go with the athlete's account, like their logs.
 Tap **Save keep periods** to save.
 
 <img src="user-guide/club-settings-records.png" width="210" alt="Record keeping, with when the nightly removal last ran">
@@ -7364,7 +7381,7 @@ Pull down to read the club again after doing a step.
 | An athlete's own stats from a recorded game | The athlete's current coaches only, on the played game's goals page, once the recording is finished. Only that athlete's own figures: time on court and positions, shooting, feeds, gains, turnovers, rebounds and Net Points. Not the athlete, their parents or guardians, team mates, other parents, managers, physios, statisticians, the committee or admins. Nothing is shown when a team mate has the same name. The figures are worked out when the page opens and aren't stored with the goals. |
 | The list of recorded games | Admins only, under **Club > Season > Games**: each game's teams, round, status, who recorded it and how many events it holds. No stats and no athletes. |
 | Season KPIs, progress and reviews | An athlete's: the athlete, their coaches in that squad or team, their parents or guardians (read only, until 18) and admins (read only). Not teammates, the committee or physios. A coach's or manager's: them, the committee and admins, and an assistant coach's head coach. Only those who set KPIs change them, record results and write reviews; the person records progress, confirms reviews and adds their own view. A coach's or manager's KPIs and reviews are kept under their name if they delete their account, and stay on the admin report. |
-| Community hours | An athlete's hours and logs: the athlete, their verified parents or guardians (until 18, who can also log for them), the committee (with a current check) and admins, who approve them. Their coaches and managers see totals only, never what the hours were for. Not teammates, physios, guests or statisticians. Nobody approves their own hours or their own child's. The season report (totals for each athlete and counts for each opportunity): the committee (with a current check) and admins. A reminder an admin sends: a to-do for each athlete with hours left and an under 18's verified parents; nobody sees who else was reminded. Logs go with the athlete's account when it's deleted. |
+| Community hours | An athlete's hours and logs: the athlete, their verified parents or guardians (until 18, who can also log for them), the committee (with a current check) and admins, who approve them. Their coaches and managers see totals only, never what the hours were for. Not teammates, physios, guests or statisticians. Nobody approves their own hours or their own child's. Hours an admin adds or takes away by hand, with the reason and the admin's name: the same people as the logs; only admins adjust, never their own or their own child's. The season report (totals for each athlete and counts for each opportunity): the committee (with a current check) and admins. A reminder an admin sends: a to-do for each athlete with hours left and an under 18's verified parents; nobody sees who else was reminded. Logs go with the athlete's account when it's deleted. |
 | Community opportunities and sign-ups | The opportunities: everyone with Community hours, with a count of places taken and of people waiting. Who signed up and who is on the waiting list: the committee (with a current check), admins, and the club adult named on that opportunity while their check is current. An athlete sees only their own sign-up or turn on the waiting list, and a verified parent or guardian their child's (until 18). A place shows on the calendar only of the athlete, their verified parents and the club adult named on it. Not teammates, other parents, physios, or coaches and managers who aren't named. Someone running an opportunity outside the club gets nothing from the app. Nobody confirms that they or their own child came. |
 | Live game stats         | Admins and statisticians (while their statistician role isn't paused for a check): every game the club records. The coaches and managers of the game's squad or team, and of the squad a team belongs to, see the team's games at every stage and who has opened each, and the stats once they open the game in FirstPass Vision, without a pair code (a shadow statistician still pairs with the code in Vantage). Members with the Studio role (while not stood down), through FirstPass Studio: games with a PlayHQ game that are live or finished, their setup, the recorded stats and the athletes of the game's squad or team, never a shadow statistician's stats, pair codes or who paired. The same people can save a game's report or its video markers file from Vision or Vantage, and coaches and managers see their team's season so far in Vision, with PlayHQ's score and shooting for games nobody recorded. At a venue streaming with FirstPass Studio, a statistician's tablet that someone at the Studio Mac has allowed can also send the game's stats to Studio over the venue link; it shows nobody anything they couldn't already see. Athletes, guardians, physios and the committee don't see any of it; an athlete's own figures after the game show only to their coaches, and to the selectors on the panel of a selection round the game was played in (see the row above and Selection assessments). |
 | Team goals              | The team's athletes, their guardians and its coaches (while their check is current and they aren't stood down). Only its coaches set and review them. Athletes and coaches in the team can comment; guardians read the comments. Team goals stay with the team: managers and physios placed in it, the committee and admins don't see them or the comments. An admin who also coaches the team, or is the parent of one of its athletes, sees them as that coach or parent. |
@@ -8064,7 +8081,9 @@ to-do list, only on the other admins'.
 - **Community hours stay between an athlete and the committee.** When the club uses Community
   hours, an under 18's logs are seen by the child, their verified parents, the committee members
   with a current check and admins. Coaches and managers see totals only, teammates nothing, and
-  there's no leaderboard, photos or comments. Nobody approves their own child's hours. A reminder
+  there's no leaderboard, photos or comments. Nobody approves their own child's hours, and an
+  admin can't adjust their own child's hours by hand: another admin does, with a reason the child
+  and their parents can read. A reminder
   to log hours is sent only when an admin chooses to; a child's verified parents get it too, and
   nobody sees who else was reminded.
 - **A parent says yes before a child has a place on a community opportunity.** A member under 18

@@ -250,6 +250,7 @@ function RootStack() {
             </Stack.Protected>
             <Stack.Protected guard={can.setCommunityHours}>
               <Stack.Screen name="community-hours/settings" options={{ title: 'Target and extra hours' }} />
+              <Stack.Screen name="community-hours/adjust" options={{ title: 'Adjust hours' }} />
             </Stack.Protected>
             <Stack.Screen name="community-hours/opportunity" options={{ title: 'Opportunity' }} />
             <Stack.Protected guard={can.postCommunityOpportunities}>

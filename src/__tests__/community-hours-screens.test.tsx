@@ -15,6 +15,7 @@
 import { fireEvent, screen } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
+import AdjustCommunityHoursScreen from '@/app/community-hours/adjust';
 import ApproveCommunityHoursScreen from '@/app/community-hours/approve';
 import CommunityHoursAthletesScreen, { reachedLine } from '@/app/community-hours/athletes';
 import CommunityHoursScreen from '@/app/community-hours/index';
@@ -22,6 +23,7 @@ import LogCommunityHoursScreen from '@/app/community-hours/log';
 import CommunityHoursPersonScreen from '@/app/community-hours/person';
 import CommunityHoursSettingsScreen from '@/app/community-hours/settings';
 import type {
+  CommunityHoursAdjustment,
   CommunityHoursEntry,
   CommunityHoursHome,
   CommunityHoursPerson,
@@ -173,6 +175,7 @@ const SCREENS = {
   'community-hours/approve': placeholder('approve'),
   'community-hours/athletes': placeholder('athletes'),
   'community-hours/settings': placeholder('settings'),
+  'community-hours/adjust': placeholder('adjust'),
 };
 
 async function openHub(
@@ -698,13 +701,24 @@ describe('athletes’ hours', () => {
 
 // ---------------------------------------------------------------------------
 
+const adjustment = (extra: Partial<CommunityHoursAdjustment> = {}): CommunityHoursAdjustment => ({
+  id: 'a1',
+  season: 2026,
+  hours: 2,
+  reason: 'Pre-season clinic in January',
+  adjusted_by_name: 'Alex Admin',
+  adjusted_on: '2026-10-12',
+  can_remove: false,
+  ...extra,
+});
+
 async function openPerson(who: PersonaName, summary: CommunityHoursHome, options: BackendOptions = {}) {
   await openScreen(
     who,
     { ...SCREENS, 'community-hours/index': placeholder('hub'), 'community-hours/person': CommunityHoursPersonScreen },
     '/community-hours/person?profile=kai',
     {},
-    { ...options, rpcs: { community_hours_home: summary, community_hour_entries_of: [entry()], community_hours_progress: ATHLETES, ...options.rpcs } },
+    { ...options, rpcs: { community_hours_home: summary, community_hour_entries_of: [entry()], community_hour_adjustments_of: [], community_hours_progress: ATHLETES, ...options.rpcs } },
   );
 }
 
@@ -728,6 +742,61 @@ describe('one athlete’s hours', () => {
     expect(screen).toHaveSearchParams({ profile: 'kai', name: 'Kai Senior', extra: '2' });
   });
 
+  it('lets an admin adjust the athlete’s hours from here', async () => {
+    await openPerson('admin', home({ people: [], can_approve: true, sees_athletes: true, can_set: true }));
+    await press('Adjust hours');
+    expect(screen.getByText('screen:adjust')).toBeTruthy();
+    expect(screen).toHaveSearchParams({ profile: 'kai', name: 'Kai Senior' });
+  });
+
+  it('offers the committee no way to adjust hours', async () => {
+    await openPerson('committee', home({ people: [], can_approve: true, sees_athletes: true }));
+    expect(screen.queryByText('Adjust hours')).toBeNull();
+  });
+
+  it('shows an adjustment with its reason and who made it, to the athlete, with nothing to tap', async () => {
+    await openPerson('athlete', home(), { rpcs: { community_hour_adjustments_of: [adjustment()] } });
+    expect(screen.getByText('2 hours added')).toBeTruthy();
+    expect(screen.getByText('Pre-season clinic in January')).toBeTruthy();
+    expect(screen.getByText(/^By Alex Admin, an admin, on /)).toBeTruthy();
+    expect(screen.queryByText('Remove')).toBeNull();
+    expect(screen.queryByText('Adjust hours')).toBeNull();
+    expect(rpcCalls('community_hour_adjustments_of')).toEqual([{ p_profile_id: 'kai' }]);
+  });
+
+  it('says when hours were taken away', async () => {
+    await openPerson('athlete', home(), { rpcs: { community_hour_adjustments_of: [adjustment({ hours: -1, reason: 'Logged twice' })] } });
+    expect(screen.getByText('1 hour taken away')).toBeTruthy();
+  });
+
+  it('shows an adjustment alone when nothing was logged', async () => {
+    await openPerson('athlete', home(), { rpcs: { community_hour_entries_of: [], community_hour_adjustments_of: [adjustment()] } });
+    expect(screen.getByText('2 hours added')).toBeTruthy();
+    expect(screen.queryByText('No hours logged yet.')).toBeNull();
+  });
+
+  it('lets an admin remove an adjustment only after a second tap', async () => {
+    await openPerson('admin', home({ people: [], can_approve: true, sees_athletes: true, can_set: true }), {
+      rpcs: { community_hour_adjustments_of: [adjustment({ can_remove: true })] },
+    });
+    clearCalls();
+    await press('Remove');
+    expect(rpcNames()).not.toContain('admin_remove_community_hours_adjustment');
+    expect(screen.getByText('These hours go back to what they were before the adjustment.')).toBeTruthy();
+    await press('Remove the adjustment');
+    expect(onlyRpcCall('admin_remove_community_hours_adjustment')).toEqual({ p_id: 'a1' });
+  });
+
+  it('shows the database’s refusal to remove one', async () => {
+    await openPerson('admin', home({ people: [], can_approve: true, sees_athletes: true, can_set: true }), {
+      rpcs: { community_hour_adjustments_of: [adjustment({ can_remove: true })] },
+      rpcErrors: { admin_remove_community_hours_adjustment: 'Only an admin removes an adjustment.' },
+    });
+    await press('Remove');
+    await press('Remove the adjustment');
+    expect(screen.getByText('Only an admin removes an adjustment.')).toBeTruthy();
+  });
+
   it('gives an athlete among several jobs their own hours with Log hours', async () => {
     await openPerson('athlete', home());
     expect(screen.getByText('2.5 of 6 hours')).toBeTruthy();
@@ -745,6 +814,66 @@ describe('one athlete’s hours', () => {
 });
 
 // ---------------------------------------------------------------------------
+
+async function openAdjust(options: BackendOptions = {}) {
+  await openScreen('admin', { ...SCREENS, 'community-hours/index': placeholder('hub'), 'community-hours/adjust': AdjustCommunityHoursScreen }, '/community-hours', {}, {
+    ...options,
+    rpcs: { community_hours_home: home({ people: [], can_approve: true, sees_athletes: true, can_set: true }), ...options.rpcs },
+  });
+  await pushTo('/community-hours/adjust?profile=kai&name=Kai%20Senior');
+  clearCalls();
+}
+
+describe('adjusting an athlete’s hours', () => {
+  it('adds hours with a reason, and says who will see it', async () => {
+    await openAdjust();
+    expect(screen.getByText(/Kai Senior, their parents or guardians if they’re under\s+18, the committee and admins see the hours, the reason and your name\./)).toBeTruthy();
+    await fill('Hours', '2.5');
+    await fill('Reason', ' Pre-season clinic in January ');
+    await press('Add 2.5 hours');
+    expect(onlyRpcCall('admin_adjust_community_hours')).toEqual({
+      p_profile_id: 'kai',
+      p_hours: 2.5,
+      p_reason: 'Pre-season clinic in January',
+    });
+  });
+
+  it('takes hours away as hours below zero', async () => {
+    await openAdjust();
+    await press('Take hours away');
+    await fill('Hours', '1');
+    await fill('Reason', 'Logged twice');
+    await press('Take away 1 hour');
+    expect(onlyRpcCall('admin_adjust_community_hours')).toEqual({ p_profile_id: 'kai', p_hours: -1, p_reason: 'Logged twice' });
+  });
+
+  it('asks for hours in half hours before saving', async () => {
+    await openAdjust();
+    await fill('Hours', '1.3');
+    await fill('Reason', 'Pre-season clinic');
+    await press('Add the hours');
+    expect(screen.getByText('Enter the hours in half hours, such as 2 or 1.5.')).toBeTruthy();
+    expect(rpcNames()).not.toContain('admin_adjust_community_hours');
+  });
+
+  it('asks for a reason before saving', async () => {
+    await openAdjust();
+    await fill('Hours', '2');
+    await fill('Reason', '  ');
+    await press('Add 2 hours');
+    expect(screen.getByText('Say why the hours are being adjusted.')).toBeTruthy();
+    expect(rpcNames()).not.toContain('admin_adjust_community_hours');
+  });
+
+  it('shows the database’s refusal and stays on the form', async () => {
+    await openAdjust({ rpcErrors: { admin_adjust_community_hours: 'Another admin adjusts your own child’s hours.' } });
+    await fill('Hours', '2');
+    await fill('Reason', 'Pre-season clinic');
+    await press('Add 2 hours');
+    expect(screen.getByText('Another admin adjusts your own child’s hours.')).toBeTruthy();
+    expect(screen.getByText('Add 2 hours')).toBeTruthy();
+  });
+});
 
 async function openSettings(params: string, summary: CommunityHoursHome, options: BackendOptions = {}) {
   await openScreen('admin', { ...SCREENS, 'community-hours/index': placeholder('hub'), 'community-hours/settings': CommunityHoursSettingsScreen }, '/community-hours', {}, {

@@ -4,10 +4,16 @@
 
 Each athlete's community hours for the season: the club's target, extra hours for chosen athletes, and the hours they log for the committee to approve.
 
-7 tables. The rules for this area are in [community-hours.md](../../specs/community-hours.md). [All areas](README.md).
+8 tables. The rules for this area are in [community-hours.md](../../specs/community-hours.md). [All areas](README.md).
 
 ```mermaid
 erDiagram
+  community_hour_adjustments {
+    uuid id PK
+    uuid profile_id FK
+    uuid adjusted_by FK
+    uuid removed_by FK
+  }
   community_hour_entries {
     uuid id PK
     uuid profile_id FK
@@ -55,6 +61,7 @@ How to read it: each box is a table, showing only its key and link columns (ever
 
 | Table | What it holds | How the app reaches it |
 | --- | --- | --- |
+| `community_hour_adjustments` | Hours an admin added to or took away from an athlete's season by hand, with the reason, who did it and when. | Functions only |
 | `community_hour_entries` | Hours an athlete did, waiting for the committee, approved, sent back or withdrawn. | Functions only |
 | `community_hour_extras` | Extra hours an admin gives one athlete for one season. | Functions only |
 | `community_hour_reminders` | Each reminder an admin sent to athletes with community hours left to log: who sent it, when, and the last day it shows. | Functions only |
@@ -71,6 +78,7 @@ Each column here points at a person. When that person's account is deleted, the 
 
 | Table | Row is removed | Row stays, the link is emptied | Row stays, the id stays |
 | --- | --- | --- | --- |
+| `community_hour_adjustments` | `profile_id` | `adjusted_by`, `removed_by` |  |
 | `community_hour_entries` | `profile_id` | `decided_by`, `logged_by` |  |
 | `community_hour_extras` | `profile_id` | `set_by` |  |
 | `community_hour_reminders` |  | `sent_by` |  |
@@ -80,6 +88,22 @@ Each column here points at a person. When that person's account is deleted, the 
 | `community_opportunity_signups` | `profile_id` | `decided_by`, `parent_id`, `signed_by` |  |
 
 ## Columns
+
+<details><summary><code>community_hour_adjustments</code>: 9 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | yes |  |
+| `profile_id` | uuid | yes | `profiles` |
+| `season` | int | yes |  |
+| `hours` | numeric(5,1) | yes |  |
+| `reason` | text | yes |  |
+| `adjusted_by` | uuid |  | `profiles` |
+| `created_at` | timestamptz | yes |  |
+| `removed_by` | uuid |  | `profiles` |
+| `removed_at` | timestamptz |  |  |
+
+</details>
 
 <details><summary><code>community_hour_entries</code>: 13 columns</summary>
 
