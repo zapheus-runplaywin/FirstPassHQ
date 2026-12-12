@@ -7,14 +7,14 @@ const SCENES = [
   rscene('What HQ suggests', 'Approve milestones', 'To approve', chip('Alex', 'Admin', '#94A3B8'),
     shot('milestones-approve', { hl: [[24, 88, 122, 36, '0:1'], [24, 232, 342, 288, '1:3'], [40, 456, 310, 48, '3:4']] }), [
       'A to-do, **Approve 3 milestones**, opens **Approve milestones**. So does the **Milestones** card.',
-      'HQ suggests games at 50 and every 50 after, years at 5 and every 5, and a debut for each team.',
+      'HQ suggests games at 50 and every 50 after, and years at 5 and every 5. It never suggests debuts.',
       'Each says how it was counted. HQ knows the team’s PlayHQ games, not who took the court, so check the count.',
       '**Approve** puts it on the wall. **Edit** lets you word it yourself first. **Not now** means it isn’t suggested again.',
     ]),
   rscene('A child’s milestone', 'Approve milestones', 'A child’s milestone', chip('Alex', 'Admin', '#94A3B8'),
     shot('milestones-approve', { y: 380, hl: [[24, 544, 342, 272, '0:2']] }), [
       'A child’s milestone, once approved, waits until a parent has said yes.',
-      'Then it shows by first name only, inside their own squads and teams. Admins outside them don’t see it either.',
+      'Then it shows on the club’s wall like anyone’s, by first name and last initial.',
     ]),
   rscene('Adding one', 'Approve milestones', 'Add one', chip('Alex', 'Admin', '#94A3B8'),
     shot('milestones-add', { hl: [[150, 88, 88, 36, '0:1'], [24, 354, 342, 96, '1:2']] }) +

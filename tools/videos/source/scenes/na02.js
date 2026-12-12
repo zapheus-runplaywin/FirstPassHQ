@@ -18,7 +18,7 @@ const SCENES = [
   rscene('Personal bests', 'Tests', 'Personal bests', chip('Tayla', 'Athlete'),
     shot('tests-bests', { hl: [[94, 88, 144, 36, '0:1'], [24, 148, 342, 270, '1:3'], [24, 442, 342, 170, '3:5']] }), [
       '**Personal bests** has your best in each test, and **All results** has every one, newest first.',
-      'For a lift, you see about how much you could lift once, and your lift for your body weight, if one was recorded.',
+      'For a lift, you see about how much you could lift once, and your lift for your body weight, if one was recorded. Members under 18 have no lifts.',
       'Under 18s never have a body weight recorded.',
       'Here, a 2 km time Tayla added is **Waiting for a coach**.',
       'It counts once a coach confirms it. Until then you can **Take it back**.',
