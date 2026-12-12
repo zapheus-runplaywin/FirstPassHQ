@@ -44,5 +44,17 @@ const SCENES = [
       'Switching groups off hides them and keeps every post.',
     ],
   },
+  {
+    name: 'Files, photos and icons',
+    html: hdr('Club setup', 'Files, photos and icons', role('dana')) + body(stack(
+      point('📎', 'Files and photos', 'off until you turn it on', '#2274A5', 0) +
+      point('🛡', 'Groups with under 18s', 'Leave out, Adults send, or Under 18s send too', '#F472B6', 1) +
+      point('●', 'Icon and colour', 'for any group, from its pill', '#F1C40F', 2)), 400),
+    captions: [
+      '**Files and photos**, also under **Chat groups**, lets members add photos and files to their posts. It starts off. Never video or audio, and up to 10 MB each.',
+      '**Groups with under 18s** starts at **Leave out**: no files in any group with a child in it. You can choose **Adults send**, or **Under 18s send too**. Every photo is redrawn on the phone, so its location never leaves it.',
+      'To give a group its own look, open its pill and tap **Icon and colour**, or open a group you set up. Everyone in the group sees it.',
+    ],
+  },
   end(['Message everyone, a role or a team', 'Choose club captains each season', 'Chat groups follow the children’s rules'], 'Awards'),
 ];

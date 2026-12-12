@@ -5,7 +5,7 @@ const SCENES = [
   title(6, 'Club records', 'One open record for each test,<br>adults only',
     'Turning on club records, what they show, and how they are kept.'),
   rscene('Turning it on', 'Club setup', 'Club records', chip('Alex', 'Admin', '#94A3B8'),
-    shot('club-settings-milestones', { y: 400, hl: [[24, 538, 342, 278, '0:2'], [40, 762, 270, 40, '1:2']] }), [
+    shot('club-settings-milestones', { y: 820, hl: [[24, 888, 342, 278, '0:2'], [40, 1112, 270, 40, '1:2']] }), [
       'In **Club features**, turn on **Club records**. It works only while **Tests and records** is on too.',
       'Choose **Everyone**, or **Pilot teams only**. Turning it off hides the records and deletes nothing.',
     ]),

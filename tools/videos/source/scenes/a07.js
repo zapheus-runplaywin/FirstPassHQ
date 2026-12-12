@@ -22,14 +22,15 @@ const SCENES = [
   {
     name: 'Chat groups',
     html: hdr('Chat groups', 'Talk with your team', role('jordan')) + flag('If your club has turned on Chat groups', 0) + body(phone(
-      scr(`${gtop('17 & Under whole team', 'Mute it, archive it, or report a post', 'data-hl="3:4"')}
+      scr(`${gtop('17 & Under whole team', 'Mute it, archive it, or report a post', 'data-hl="4:5"')}
         ${gpost('Casey Reid', 'Great win on Sunday, everyone!', '5:30 pm')}
         ${gpost('Mia Chen', 'See you all at 6', '5:38 pm')}
         ${gmine('I’ll bring the bibs 👍', '')}
-        ${gbox('<span data-type="1+0.5">Thanks Casey!</span>', 'data-hl="1:2"')}`), 'Messages'), 430),
+        ${gbox('<span data-type="1+0.5">Thanks Casey!</span>', 'data-hl="1:3"')}`), 'Messages'), 430),
     captions: [
       'Your team’s chat groups are in your inbox too, beside your messages.',
       'Type in **Write a message** and tap the arrow to post. Everyone in the group sees it.',
+      'If your club has turned on **Files and photos**, tap the plus to add a photo or a file. In a group with under 18s, the club decides who may send them.',
       'Under 18? You can post only while one of your coaches is in the group, and your parents see every post.',
       'Tap the group’s name at the top to mute or archive the group, or to raise a concern.',
     ],

@@ -14,11 +14,11 @@ const SCENES = [
       scr(`${back('Club')}<div class="app-h1" style="font-size:34px">Club features</div><div class="mini g">Saved</div>
         <div class="mini" style="margin:6px 0 10px">Turned-off features disappear from everyone’s app, including the tabs and to-dos. Nothing is deleted.</div>
         <div class="lbl" style="margin-top:0">Features</div>
-        ${feat('Messages', 'Group messages with read receipts', true)}
         ${feat('Injuries', 'Injury reports, medical documents and clearances', true, 'data-hl="0+0.5:1"', `<div style="margin-top:8px" data-hl="2:3"><span class="pill">Everyone</span><span class="pill on">Pilot teams only</span></div>`)}
+        ${feat('Messages', 'Group messages with read receipts', true)}
         ${feat('Season KPIs', 'KPIs and OKRs for coaches, managers and athletes, with season reviews', false)}`)), 400),
     captions: [
-      '**Club features** switches each feature on or off for the whole club. Each switch saves the moment you change it.',
+      '**Club features** switches each feature on or off for the whole club, listed A to Z. Each switch saves the moment you change it.',
       'A switched-off feature disappears from every member’s tabs and to-dos. Nothing is deleted, and work part-way through waits until it’s back on.',
       'A feature that’s on can show for **Everyone** or **Pilot teams only**: just the squads and teams you pick, their parents, admins and the committee. Start small, then switch to Everyone.',
       '**Video tutorials** has no switch. Every member always sees the videos for their own roles, and admins see them all. A video is left out only while its feature is off.',
