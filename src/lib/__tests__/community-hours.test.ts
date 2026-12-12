@@ -4,6 +4,7 @@
  * database's call (supabase/tests/community-hours.sql).
  */
 import {
+  adjustmentLabel,
   communityHoursLabel,
   formatHours,
   goalHours,
@@ -189,6 +190,15 @@ describe('the card on the tabs', () => {
     expect(communityHoursLabel(home({ people: [], sees_athletes: true }))).toBe('Athletes’ hours this season');
     expect(communityHoursLabel(home({ people: [] }))).toBe('Hours this season');
     expect(communityHoursLabel(null)).toBe('');
+  });
+});
+
+describe('an adjustment in words', () => {
+  it('says hours added or taken away, in half hours', () => {
+    expect(adjustmentLabel(2)).toBe('2 hours added');
+    expect(adjustmentLabel(1)).toBe('1 hour added');
+    expect(adjustmentLabel(-1.5)).toBe('1.5 hours taken away');
+    expect(adjustmentLabel(-1)).toBe('1 hour taken away');
   });
 });
 

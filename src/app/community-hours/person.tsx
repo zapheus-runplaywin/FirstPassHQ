@@ -1,14 +1,16 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 
-import { HoursLogs, HoursSummary } from '@/components/community-hours';
+import { HoursAdjustments, HoursLogs, HoursSummary } from '@/components/community-hours';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card } from '@/components/ui';
 import {
+  fetchCommunityHourAdjustments,
   fetchCommunityHourEntries,
   fetchCommunityHoursProgress,
   useCommunityHoursHome,
+  type CommunityHoursAdjustment,
   type CommunityHoursEntry,
   type CommunityHoursProgress,
 } from '@/lib/community-hours';
@@ -22,6 +24,7 @@ export default function CommunityHoursPersonScreen() {
   const { profile } = useLocalSearchParams<{ profile: string }>();
   const { communityHours: home, reloadCommunityHours } = useCommunityHoursHome();
   const [entries, setEntries] = useState<CommunityHoursEntry[] | null>(null);
+  const [adjustments, setAdjustments] = useState<CommunityHoursAdjustment[]>([]);
   const [athlete, setAthlete] = useState<CommunityHoursProgress | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -30,6 +33,8 @@ export default function CommunityHoursPersonScreen() {
 
   const load = useCallback(async () => {
     if (!profile) return;
+    // What an admin added or took away by hand shows with the logs.
+    fetchCommunityHourAdjustments(profile).then(setAdjustments);
     try {
       setEntries(await fetchCommunityHourEntries(profile));
     } catch {
@@ -105,15 +110,38 @@ export default function CommunityHoursPersonScreen() {
           }
         />
       ) : null}
-      <HoursLogs
-        profileId={profile}
-        entries={entries}
+      {!mine && home.can_set ? (
+        <Button
+          title="Adjust hours"
+          variant="secondary"
+          onPress={() =>
+            router.push({
+              pathname: '/community-hours/adjust',
+              params: { profile, name: athlete?.full_name ?? '' },
+            })
+          }
+        />
+      ) : null}
+      <HoursAdjustments
+        adjustments={adjustments}
         season={home.season}
         onChanged={() => {
           load();
+          loadAthlete();
           reloadCommunityHours();
         }}
       />
+      {entries.length === 0 && adjustments.length > 0 ? null : (
+        <HoursLogs
+          profileId={profile}
+          entries={entries}
+          season={home.season}
+          onChanged={() => {
+            load();
+            reloadCommunityHours();
+          }}
+        />
+      )}
     </Screen>
   );
 }

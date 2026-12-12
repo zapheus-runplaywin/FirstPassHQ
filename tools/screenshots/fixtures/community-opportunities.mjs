@@ -5,6 +5,7 @@
 // Part 3: waiting: an adult athlete on a full one's waiting list. waitlist: the committee's sign-ups with a waiting list.
 // report: the committee's season report. calendar: the athlete's place as a calendar event.
 // reminder: an admin's Athletes' hours with a reminder showing. remind: the same with none showing.
+// adjust: an admin adding hours to an athlete by hand. adjusted: the athlete's page for the admin, with the adjustment.
 // Community hours start off, so this exports a club profile with them on, and every shot sets cachedClub.
 import { thunderProfile } from './thunder-club.mjs';
 
@@ -26,7 +27,7 @@ const people = {
 };
 const who = {
   list: 'athlete', parent: 'guardian', post: 'committee', signups: 'committee',
-  waiting: 'athlete', calendar: 'athlete', waitlist: 'committee', report: 'committee', reminder: 'admin', remind: 'admin',
+  waiting: 'athlete', calendar: 'athlete', waitlist: 'committee', report: 'committee', reminder: 'admin', remind: 'admin', adjust: 'admin', adjusted: 'admin',
 }[mode] ?? mode;
 const me = people[who];
 export const user = { id: me.id, email: me.email };
@@ -99,7 +100,7 @@ const progress = [
   progressOf(32, 'Ava Thompson', 4),
   progressOf(37, 'Ella Nguyen', 1, 0, { is_child: true, groups: '17 & Under Squad' }),
   progressOf(38, 'Grace Wilson', 2.5, 1.5),
-  progressOf(31, 'Mia Chen', 1.5),
+  progressOf(31, 'Mia Chen', mode === 'adjusted' ? 3.5 : 1.5),
   progressOf(35, 'Noah Chen', 0, 0, { is_child: true, groups: '17 & Under Squad' }),
   progressOf(36, 'Ruby Singh', 6, 0, { extra_hours: 2 }),
   progressOf(34, 'Zoe Patel', 3),
@@ -141,7 +142,12 @@ export function handle({ path, params }) {
   if (table === 'rpc/visible_injuries') return [];
   if (table === 'rpc/admin_safety_todos') return [{ wwcc_missing: 0, wwcc_expiring: 0, minors_without_guardian: 0, turning_18: 0 }];
   if (table === 'rpc/community_hours_home') return home;
-  if (table === 'rpc/community_hour_entries_of') return [];
+  if (table === 'rpc/community_hour_entries_of') return mode === 'adjusted'
+    ? [{ id: uuid(851), season: 2026, done_on: dayIn(-6), hours: 1.5, what: 'Scored at the junior carnival', status: 'approved', logged_by_name: null, created_at: `${dayIn(-6)}T03:00:00Z`, decided_by_name: 'Kim Walsh', decided_at: `${dayIn(-5)}T03:00:00Z`, decision_note: null, can_change: false }]
+    : [];
+  if (table === 'rpc/community_hour_adjustments_of') return mode === 'adjusted'
+    ? [{ id: uuid(861), season: 2026, hours: 2, reason: 'Helped run the pre-season junior clinic in January, before the season opened.', adjusted_by_name: 'Alex Morgan', adjusted_on: dayIn(0), can_remove: true }]
+    : [];
   if (table === 'rpc/community_opportunities') return opportunities;
   if (table === 'rpc/community_opportunity_signups_of') return mode === 'waitlist' ? waitlist : signups;
   if (table === 'rpc/community_hours_progress') return progress;
@@ -173,5 +179,10 @@ export const shots = {
   report: [{ name: 'community-hours-report', path: '/community-hours/report', height: 1000, cachedClub: true }],
   calendar: [{ name: 'community-opportunity-calendar', path: `/event/${encodeURIComponent(`opportunity:${sizzle.id}`)}`, height: 844, cachedClub: true }],
   reminder: [{ name: 'community-hours-reminder', path: '/community-hours/athletes', height: 1000, cachedClub: true }],
+  adjust: [{
+    name: 'community-hours-adjust', path: `/community-hours/adjust?profile=${uuid(31)}&name=Mia%20Chen`, height: 844, cachedClub: true,
+    fill: [['Such as 2 or 1.5', '2'], ['What the hours were for, or why they’re taken away', 'Helped run the pre-season junior clinic in January, before the season opened.']],
+  }],
+  adjusted: [{ name: 'community-hours-adjusted', path: `/community-hours/person?profile=${uuid(31)}`, height: 1000, cachedClub: true }],
   remind: [{ name: 'community-hours-remind', path: '/community-hours/athletes', height: 1000, cachedClub: true, click: ['Remind them'] }],
 }[mode];
