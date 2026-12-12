@@ -19,6 +19,7 @@ import { opportunityIdOf } from '@/lib/community-opportunities';
 import { useEventTargets } from '@/lib/event-targets';
 import { formatDay, formatEventTime } from '@/lib/format';
 import { fixtureIdOf } from '@/lib/game-day';
+import { tourEventLink, tourIdOf } from '@/lib/tours';
 import { useRouteAccess } from '@/lib/route-access';
 import { useEvent, weeksWaiting } from '@/lib/use-events';
 import { useSessionActions } from '@/lib/use-session-actions';
@@ -169,6 +170,7 @@ export default function EventScreen() {
       ) : null}
 
       <OpportunityLink event={event} />
+      <TourLinks event={event} />
       <GameDayLink event={event} />
       <TeamEventManage event={event} />
       <CopyOrMove event={event} />
@@ -200,6 +202,41 @@ function OpportunityLink({ event }: { event: CalendarEvent }) {
 }
 
 /**
+ * A tour on the calendar (TOUR-8). It opens the tour's roster, or the list of
+ * tours when the member sees more than one touring team. The calendar entry
+ * comes from the tour, so it is changed there: Edit takes an admin to the
+ * tour, and tells anyone else to ask an admin (Matt, 12 December 2026).
+ */
+function TourLinks({ event }: { event: CalendarEvent }) {
+  const on = useFeature('tours');
+  const can = useRouteAccess();
+  const [askAdmin, setAskAdmin] = useState(false);
+  const id = tourIdOf(event);
+  const link = tourEventLink(event);
+  if (!on || !id || !link) return null;
+  return (
+    <>
+      <Button title="Open the tour" variant="secondary" onPress={() => router.push(link)} />
+      <Button
+        title="Edit"
+        variant="secondary"
+        onPress={() =>
+          can.setUpTours
+            ? router.push({ pathname: '/tours/edit', params: { id } })
+            : setAskAdmin(true)
+        }
+      />
+      {askAdmin ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          This comes from the tour, and only an admin can change a tour. Ask an admin to update its
+          name, days or teams.
+        </ThemedText>
+      ) : null}
+    </>
+  );
+}
+
+/**
  * A PlayHQ game's game day card, for its coaches and managers and for admins
  * (GAME-10, GAME-11): the screen says what each may change.
  */
@@ -227,7 +264,14 @@ function GameDayLink({ event }: { event: CalendarEvent }) {
 function CopyOrMove({ event }: { event: CalendarEvent }) {
   const theme = useTheme();
   const { targets, loaded } = useEventTargets();
-  if (!loaded || event.pending || event.id.startsWith('fixture:') || opportunityIdOf(event)) return null;
+  if (
+    !loaded ||
+    event.pending ||
+    event.id.startsWith('fixture:') ||
+    opportunityIdOf(event) ||
+    tourIdOf(event)
+  )
+    return null;
   const details = event.teamEvent;
   if (details?.canManage) {
     return (

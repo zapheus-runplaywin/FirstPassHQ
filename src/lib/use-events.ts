@@ -12,6 +12,7 @@ import {
 } from '@/lib/calendar-audience';
 import { useFeature } from '@/lib/club';
 import { opportunityEvents, type Opportunities } from '@/lib/community-opportunities';
+import { tourEvents, type Tour } from '@/lib/tours';
 import { groupColourHex, groupColours, reservedColours } from '@/lib/group-colours';
 import { supabase } from '@/lib/supabase';
 import {
@@ -93,17 +94,18 @@ export function useEvents() {
   const approved = profile?.status === 'approved';
   const teamEvents = useFeature('teamEvents');
   const communityHours = useFeature('communityHours');
+  const tours = useFeature('tours');
 
   const load = useCallback(
     (fresh = true) =>
-      fetchEvents(approved, withPast ? MAX_MONTHS_BACK : 0, monthsAhead, teamEvents, fresh, communityHours).then(
+      fetchEvents(approved, withPast ? MAX_MONTHS_BACK : 0, monthsAhead, teamEvents, fresh, communityHours, tours).then(
         (result) => {
           setEvents(result.events);
           setFailed(result.failed);
           setLoadingMore(false);
         },
       ),
-    [approved, withPast, monthsAhead, teamEvents, communityHours],
+    [approved, withPast, monthsAhead, teamEvents, communityHours, tours],
   );
 
   useEffect(() => {
@@ -190,21 +192,22 @@ export function useEvent(id: string | undefined) {
   const approved = profile?.status === 'approved';
   const teamEvents = useFeature('teamEvents');
   const communityHours = useFeature('communityHours');
+  const tours = useFeature('tours');
 
   useEffect(() => {
     if (!id || loadedEvents.has(id)) return;
-    fetchEvents(approved, MAX_MONTHS_BACK, MAX_MONTHS_AHEAD, teamEvents, true, communityHours).then(() =>
+    fetchEvents(approved, MAX_MONTHS_BACK, MAX_MONTHS_AHEAD, teamEvents, true, communityHours, tours).then(() =>
       setEvent(loadedEvents.get(id) ?? null),
     );
-  }, [id, approved, teamEvents, communityHours]);
+  }, [id, approved, teamEvents, communityHours, tours]);
 
   // After the event is changed, cancelled or brought back, show it as it is now.
   const reload = useCallback(() => {
     if (!id) return;
-    fetchEvents(approved, MAX_MONTHS_BACK, MAX_MONTHS_AHEAD, teamEvents, false, communityHours).then(() =>
+    fetchEvents(approved, MAX_MONTHS_BACK, MAX_MONTHS_AHEAD, teamEvents, false, communityHours, tours).then(() =>
       setEvent(loadedEvents.get(id) ?? null),
     );
-  }, [id, approved, teamEvents, communityHours]);
+  }, [id, approved, teamEvents, communityHours, tours]);
   useRefresh(reload);
 
   return event;
@@ -217,6 +220,7 @@ async function fetchEvents(
   teamEvents = false,
   fresh = true,
   communityHours = false,
+  tours = false,
 ): Promise<{ events: CalendarEvent[]; failed: string[] }> {
   if (!approved) return { events: [], failed: [] };
   const [{ data }, groupColour] = await Promise.all([
@@ -279,14 +283,15 @@ async function fetchEvents(
   );
 
   const inApp = calendars.filter((calendar) => !calendar.url);
-  const [fixtures, added, kept, opportunities] = await Promise.all([
+  const [fixtures, added, kept, opportunities, tourDates] = await Promise.all([
     fetchFixtures(rangeStart, rangeEnd, groupColour),
     teamEvents ? fetchTeamEvents(rangeStart, rangeEnd, groupColour) : [],
     inApp.length > 0 ? fetchHqEvents(rangeStart, rangeEnd, inApp) : [],
     communityHours ? fetchOpportunityEvents(rangeStart, rangeEnd) : [],
+    tours ? fetchTourEvents(rangeStart, rangeEnd, groupColour) : [],
   ]);
 
-  const events = dedupe([...perCalendar.flat(), ...fixtures, ...added, ...kept, ...opportunities]).sort(
+  const events = dedupe([...perCalendar.flat(), ...fixtures, ...added, ...kept, ...opportunities, ...tourDates]).sort(
     (a, b) => a.start.getTime() - b.start.getTime(),
   );
   for (const event of events) loadedEvents.set(event.id, event);
@@ -386,6 +391,21 @@ async function fetchOpportunityEvents(rangeStart: Date, rangeEnd: Date): Promise
   const { data } = await supabase.rpc('community_opportunities');
   return opportunityEvents(data as Opportunities | null, calendarColorHex(null, 'club')).filter(
     (event) => event.start >= rangeStart && event.start < rangeEnd,
+  );
+}
+
+/**
+ * The tours the member can see, each one all-day event across its days
+ * (TOUR-8). The database decides which tours and teams come back.
+ */
+async function fetchTourEvents(
+  rangeStart: Date,
+  rangeEnd: Date,
+  groupColour: GroupColour,
+): Promise<CalendarEvent[]> {
+  const { data } = await supabase.rpc('tour_list');
+  return tourEvents((data as Tour[] | null) ?? [], groupColour, calendarColorHex(null, 'club')).filter(
+    (event) => event.end > rangeStart && event.start < rangeEnd,
   );
 }
 

@@ -39,6 +39,12 @@ export type CalendarEvent = {
    * together as a series (src/lib/calendar-import.ts). Other repeats have none.
    */
   seriesKey?: string;
+  /**
+   * Set on a tour shown on the calendar (TOUR-8): the tour and the touring
+   * teams the member can see. Kept apart from `teamIds` so a tour offers no
+   * session shortcuts such as absences or attendance.
+   */
+  tour?: { id: string; teamIds: string[] };
 };
 
 /** What the app keeps about an event added in it, beyond what every event has. */
