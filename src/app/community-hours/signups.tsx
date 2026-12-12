@@ -12,6 +12,7 @@ import {
   confirmAttendance,
   fetchOpportunities,
   fetchOpportunitySignups,
+  ordinal,
   whenLine,
   type Opportunity,
   type OpportunitySignup,
@@ -54,7 +55,8 @@ export default function OpportunitySignupsScreen() {
   if (signups === null) return <Screen>{null}</Screen>;
 
   const places = signups.filter((s) => s.status === 'confirmed').length;
-  const asking = signups.length - places;
+  const waiting = signups.filter((s) => s.status === 'waiting');
+  const asking = signups.length - places - waiting.length;
   const toConfirm = signups.filter((s) => s.can_decide).length;
 
   return (
@@ -74,6 +76,7 @@ export default function OpportunitySignupsScreen() {
       ) : (
         <ThemedText type="small" themeColor="textSecondary">
           {places} with a place
+          {waiting.length > 0 ? ` · ${waiting.length} on the waiting list` : ''}
           {asking > 0 ? ` · ${asking} waiting for a parent’s yes` : ''}
           {toConfirm > 0 && opportunity
             ? `. Tap Came to log ${hoursLabel(opportunity.hours)} for an athlete.`
@@ -81,13 +84,27 @@ export default function OpportunitySignupsScreen() {
         </ThemedText>
       )}
       {signups.map((signup) => (
-        <SignupRow key={signup.id} signup={signup} onDecided={load} />
+        <SignupRow
+          key={signup.id}
+          signup={signup}
+          turn={signup.status === 'waiting' ? waiting.indexOf(signup) + 1 : null}
+          onDecided={load}
+        />
       ))}
     </Screen>
   );
 }
 
-function SignupRow({ signup, onDecided }: { signup: OpportunitySignup; onDecided: () => Promise<void> }) {
+function SignupRow({
+  signup,
+  turn,
+  onDecided,
+}: {
+  signup: OpportunitySignup;
+  /** Their turn on the waiting list, which the database lists in order. */
+  turn: number | null;
+  onDecided: () => Promise<void>;
+}) {
   const [busy, setBusy] = useState<'came' | 'absent' | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -114,7 +131,9 @@ function SignupRow({ signup, onDecided }: { signup: OpportunitySignup; onDecided
           Signed up by {signup.signed_by_name}
         </ThemedText>
       ) : null}
-      {signup.status === 'awaiting_parent' ? (
+      {turn ? (
+        <StatusLine text={`${ordinal(turn)} on the waiting list. No place yet`} />
+      ) : signup.status === 'awaiting_parent' ? (
         <StatusLine text="Waiting for a parent’s yes. No place yet" />
       ) : signup.attended === true ? (
         <StatusLine text="Came. Hours logged" tone="done" />

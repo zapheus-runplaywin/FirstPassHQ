@@ -1,7 +1,9 @@
 -- Community hours, part 3: a waiting list for full opportunities, what the
 -- calendar needs, and the season's report (Matt, 12 December 2026, "Go for
 -- part 3"; design https://claude.ai/artifact/GKLozeZeoef3Y3TZxoURNn, build
--- order). docs/specs/community-hours.md holds the rules (CH-17 to CH-19).
+-- order), and a reminder an admin sends to athletes short of their target
+-- (Matt, 12 December 2026). docs/specs/community-hours.md holds the rules
+-- (CH-17 to CH-20).
 --
 -- The waiting list:
 --   - signing up to a full opportunity puts the athlete on its waiting list,
@@ -23,9 +25,16 @@
 -- The report: one row per opportunity this season with counts only, for the
 -- committee (with a current check) and admins.
 --
--- Additive only: three new nullable columns, three triggers, new and replaced
--- functions, and member_todos gains one to-do (its old body is kept under a
--- new name, as before). No rows are changed or removed.
+-- The reminder: an admin sends it when they choose, to show for 1 to 90 days.
+-- While it shows, each athlete with hours left to log (their goal less what
+-- is approved and what waits for the committee) has one to-do, and so do a
+-- child's verified parents. It goes when the hours are logged, after its last
+-- day, or when an admin stops it or sends a newer one. Admins only.
+--
+-- Additive only: three new nullable columns, one new table closed to the app,
+-- three triggers, new and replaced functions, and member_todos gains two
+-- to-dos (its old body is kept under a new name, as before). No rows are
+-- changed or removed.
 
 begin;
 
@@ -547,6 +556,185 @@ grant execute on function public.community_opportunities_report() to authenticat
 -- To-dos
 -- ---------------------------------------------------------------------------
 
+-- ---------------------------------------------------------------------------
+-- A reminder an admin sends to athletes short of their target (CH-20)
+-- ---------------------------------------------------------------------------
+
+-- One row each time an admin sends a reminder: who sent it, the season it is
+-- for, and the last day it shows. A newer reminder, or the admin stopping it,
+-- ends the one before. Kept as the record of when athletes were reminded.
+create table if not exists public.community_hour_reminders (
+  id uuid primary key default gen_random_uuid(),
+  season integer not null,
+  sent_by uuid references public.profiles (id) on delete set null,
+  sent_at timestamptz not null default now(),
+  ends_on date not null,
+  stopped_at timestamptz
+);
+create index if not exists community_hour_reminders_season_idx
+  on public.community_hour_reminders (season, sent_at desc);
+
+alter table public.community_hour_reminders enable row level security;
+drop policy if exists "no AI assistant sign-ins" on public.community_hour_reminders;
+create policy "no AI assistant sign-ins" on public.community_hour_reminders as restrictive for all to authenticated
+  using (not (select public.is_agent_session())) with check (not (select public.is_agent_session()));
+revoke all on public.community_hour_reminders from public, anon, authenticated;
+grant all on public.community_hour_reminders to service_role;
+
+-- The reminder showing at a moment: this season's newest that hasn't been
+-- stopped and whose last day hasn't passed in the club's time.
+create or replace function public.community_hours_reminder_at(p_now timestamptz default now())
+returns uuid
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select r.id from public.community_hour_reminders r
+  where r.season = public.conduct_season()
+    and r.stopped_at is null
+    and r.ends_on >= public.club_day(p_now)
+  order by r.sent_at desc, r.id
+  limit 1;
+$$;
+revoke execute on function public.community_hours_reminder_at(timestamptz) from public, anon, authenticated;
+
+-- The hours an athlete still has to log this season: their goal less what is
+-- approved and what waits for the committee. Nothing while no target is set.
+create or replace function public.community_hours_left_to_log(p_profile_id uuid)
+returns numeric
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select case when public.is_club_athlete(p_profile_id)
+    then greatest(0, s.target_hours + s.extra_hours - s.approved_hours - s.pending_hours)
+    else 0 end
+  from public.community_hours_totals(p_profile_id, public.conduct_season()) s;
+$$;
+revoke execute on function public.community_hours_left_to_log(uuid) from public, anon, authenticated;
+
+-- What the admin's card shows: whether a reminder is showing, until when and
+-- who sent it, and how many athletes have hours left to log. Null for
+-- everyone but admins.
+create or replace function public.community_hours_reminder()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select case when not (public.community_hours_on() and public.is_admin()) then null else jsonb_build_object(
+    'id', r.id,
+    'ends_on', r.ends_on,
+    'sent_on', public.club_day(r.sent_at),
+    'sent_by_name', public.member_display_name(r.sent_by),
+    'athletes', (
+      select count(*)::integer from public.profiles p
+      where public.is_club_athlete(p.id) and public.community_hours_left_to_log(p.id) > 0
+    )
+  ) end
+  from (select public.community_hours_reminder_at() as id) a
+  left join public.community_hour_reminders r on r.id = a.id;
+$$;
+revoke execute on function public.community_hours_reminder() from public, anon;
+grant execute on function public.community_hours_reminder() to authenticated;
+
+-- An admin sends the reminder, to show for 1 to 90 days. It replaces one
+-- still showing. Only admins: not the committee, coaches or managers.
+create or replace function public.admin_send_community_hours_reminder(p_days integer)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not (public.is_admin() and public.community_hours_on()) then
+    raise exception 'Only an admin sends a community hours reminder.';
+  end if;
+  if p_days is null or p_days < 1 or p_days > 90 then
+    raise exception 'Show the reminder for 1 to 90 days.';
+  end if;
+  if not exists (
+    select 1 from public.profiles p
+    where public.is_club_athlete(p.id) and public.community_hours_left_to_log(p.id) > 0
+  ) then
+    raise exception 'No athlete has hours left to log, so there’s nobody to remind.';
+  end if;
+
+  update public.community_hour_reminders set stopped_at = now()
+  where season = public.conduct_season() and stopped_at is null;
+
+  insert into public.community_hour_reminders (season, sent_by, ends_on)
+  values (public.conduct_season(), auth.uid(), public.club_today() + p_days);
+end;
+$$;
+revoke execute on function public.admin_send_community_hours_reminder(integer) from public, anon;
+grant execute on function public.admin_send_community_hours_reminder(integer) to authenticated;
+
+-- An admin stops the reminder early: the to-do goes for everyone.
+create or replace function public.admin_stop_community_hours_reminder()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not (public.is_admin() and public.community_hours_on()) then
+    raise exception 'Only an admin stops a community hours reminder.';
+  end if;
+  update public.community_hour_reminders set stopped_at = now()
+  where season = public.conduct_season() and stopped_at is null;
+end;
+$$;
+revoke execute on function public.admin_stop_community_hours_reminder() from public, anon;
+grant execute on function public.admin_stop_community_hours_reminder() to authenticated;
+
+-- The tabs' summary gains "reminders": the member's own people who have the
+-- reminder now, with the hours each has left to log.
+do $$
+begin
+  if not exists (
+    select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and p.proname = 'community_hours_home_before_reminders'
+  ) then
+    alter function public.community_hours_home() rename to community_hours_home_before_reminders;
+  end if;
+end;
+$$;
+revoke execute on function public.community_hours_home_before_reminders() from public, anon, authenticated;
+
+create or replace function public.community_hours_home()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select case when h.home is null then null
+    else h.home || jsonb_build_object('reminders', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'reminder_id', a.id,
+        'profile_id', p.id,
+        'full_name', case when p.id = auth.uid() then null else public.member_display_name(p.id) end,
+        'hours', public.community_hours_left_to_log(p.id)
+      ) order by (p.id = auth.uid()) desc, public.member_display_name(p.id), p.id)
+      from public.profiles p
+      where a.id is not null
+        and public.can_log_community_hours_for(p.id)
+        and public.community_hours_left_to_log(p.id) > 0
+    ), '[]'::jsonb)) end
+  from (select public.community_hours_home_before_reminders() as home) h
+  cross join (select public.community_hours_reminder_at() as id) a;
+$$;
+revoke execute on function public.community_hours_home() from public, anon;
+grant execute on function public.community_hours_home() to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- To-dos
+-- ---------------------------------------------------------------------------
+
 do $$
 begin
   if not exists (
@@ -601,6 +789,27 @@ begin
         else 'A place opened up for ' || coalesce(r.full_name, 'your child') end;
       detail := 'From the waiting list for a community hours opportunity';
       href := '/community-hours?tab=opportunities';
+      return next;
+    end loop;
+
+    -- The reminder an admin sent, for an athlete with hours left to log and
+    -- for a child's verified parents. It goes when the hours are logged, on
+    -- the reminder's last day, or when an admin stops it.
+    for r in
+      select a.id as reminder_id, p.id as profile_id, public.member_display_name(p.id) as full_name,
+        public.community_hours_left_to_log(p.id) as hours
+      from (select public.community_hours_reminder_at(p_now) as id) a
+      join public.profiles p on a.id is not null
+        and public.can_log_community_hours_for(p.id)
+        and public.community_hours_left_to_log(p.id) > 0
+      order by (p.id = p_profile_id) desc, public.member_display_name(p.id), p.id
+    loop
+      todo_key := 'community-hours-reminder:' || r.reminder_id || ':' || r.profile_id;
+      title := case when r.profile_id = p_profile_id then 'Log your community hours'
+        else 'Log ' || coalesce(r.full_name, 'your child') || '’s community hours' end;
+      detail := trim(trailing '.' from to_char(r.hours, 'FM9990.9'))
+        || case when r.hours = 1 then ' hour' else ' hours' end || ' left to reach this season’s target';
+      href := '/community-hours/person?profile=' || r.profile_id;
       return next;
     end loop;
   end if;

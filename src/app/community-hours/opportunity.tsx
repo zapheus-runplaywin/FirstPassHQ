@@ -17,11 +17,13 @@ import {
   runByLine,
   signUpForOpportunity,
   signUpTitle,
+  waitTitle,
   whenLine,
   withdrawFromOpportunity,
   type Opportunity,
   type OpportunityPerson,
 } from '@/lib/community-opportunities';
+import { refreshEvents } from '@/lib/use-events';
 
 /**
  * One opportunity: when, where, the hours it gives and how many places are
@@ -166,6 +168,8 @@ function PersonActions({
     const failure = await action();
     setBusy(null);
     if (failure) setError(failure);
+    // A place taken or given up changes what the calendar shows (CH-18).
+    else refreshEvents(`opportunity:${o.id}`);
     await onChanged();
   }
 
@@ -188,6 +192,21 @@ function PersonActions({
           ) : null}
         </>
       ) : null}
+      {state.action === 'wait' ? (
+        <>
+          <Button
+            title={waitTitle(person, several)}
+            variant="secondary"
+            busy={busy === 'sign-up'}
+            onPress={() => run('sign-up', () => signUpForOpportunity(o.id, person.profile_id))}
+          />
+          <ThemedText type="small" themeColor="textSecondary">
+            {own && person.is_child
+              ? 'A parent or guardian says yes first. Then you get a place if one opens before it starts, in the order people joined.'
+              : 'If a place opens before it starts, it goes to whoever joined the list first, and they’re told.'}
+          </ThemedText>
+        </>
+      ) : null}
       {state.action === 'answer' && person.signup_id ? (
         <>
           <Button
@@ -205,13 +224,23 @@ function PersonActions({
       ) : null}
       {state.action === 'withdraw' && person.signup_id ? (
         <ConfirmDelete
-          title={own ? 'Withdraw' : `Withdraw ${person.full_name}`}
+          title={
+            person.status === 'waiting'
+              ? own
+                ? 'Leave the waiting list'
+                : `Take ${person.full_name} off the waiting list`
+              : own
+                ? 'Withdraw'
+                : `Withdraw ${person.full_name}`
+          }
           warning={
             person.status === 'confirmed'
-              ? 'The place goes back for someone else. You can sign up again while there’s room.'
-              : 'The sign-up is taken back. You can ask again while there’s room.'
+              ? 'The place goes to the next person on the waiting list, or back for someone else. You can sign up again while there’s room.'
+              : person.status === 'waiting'
+                ? 'The turn is given up. Joining again starts at the back of the list.'
+                : 'The sign-up is taken back. You can ask again while there’s room.'
           }
-          confirmTitle="Withdraw the sign-up"
+          confirmTitle={person.status === 'waiting' ? 'Leave the list' : 'Withdraw the sign-up'}
           onConfirm={() => run('withdraw', () => withdrawFromOpportunity(person.signup_id!))}
           busy={busy === 'withdraw'}
         />

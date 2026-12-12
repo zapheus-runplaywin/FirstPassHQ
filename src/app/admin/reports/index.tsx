@@ -91,6 +91,15 @@ export default function ReportsScreen() {
         </PressableCard>
       ) : null}
 
+      {features.communityHours ? (
+        <PressableCard onPress={() => router.push('/community-hours/report')}>
+          <ThemedText type="smallBold">Community hours</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            Each athlete’s hours against their target, and the season’s opportunities
+          </ThemedText>
+        </PressableCard>
+      ) : null}
+
       {isAdmin && features.kpis ? (
         <PressableCard onPress={() => router.push('/admin/reports/kpis')}>
           <ThemedText type="smallBold">Season KPIs</ThemedText>

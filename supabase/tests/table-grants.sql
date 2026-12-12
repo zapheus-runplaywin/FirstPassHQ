@@ -33,7 +33,7 @@ insert into through_functions values
   ('session_plan_notices'), ('session_plan_views'), ('survey_answers'), ('survey_questions'),
   ('survey_recipients'), ('survey_responses'), ('surveys'), ('escalation_steps'), ('wwcc_applications'),
   ('wwcc_submissions'), ('ai_connector_log'), ('team_kits'), ('milestones'),
-  ('community_hour_entries'), ('community_hour_extras'), ('community_hour_seasons'),
+  ('community_hour_entries'), ('community_hour_extras'), ('community_hour_seasons'), ('community_hour_reminders'),
   ('community_opportunities'), ('community_opportunity_signups'), ('community_opportunity_looks'),
   ('fitness_tests'), ('fitness_results'), ('fitness_goals');
 

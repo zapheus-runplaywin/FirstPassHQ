@@ -1,3 +1,4 @@
+import type { CalendarEvent } from '@/lib/calendar';
 import { formatTime } from '@/lib/clock';
 import { hoursLabel } from '@/lib/community-hours';
 import { formatDateString } from '@/lib/injuries';
@@ -10,7 +11,7 @@ import { supabase } from '@/lib/supabase';
  * words they use.
  */
 
-export type SignupStatus = 'awaiting_parent' | 'confirmed' | 'declined' | 'withdrawn';
+export type SignupStatus = 'awaiting_parent' | 'confirmed' | 'waiting' | 'declined' | 'withdrawn';
 
 /** Someone the member acts for on an opportunity: themselves, or their child. */
 export type OpportunityPerson = {
@@ -22,6 +23,8 @@ export type OpportunityPerson = {
   status: SignupStatus | null;
   /** Whether they came, once the committee has said. */
   attended: boolean | null;
+  /** Their turn on the waiting list, from 1, while they're on it. */
+  turn?: number | null;
 };
 
 export type Opportunity = {
@@ -39,6 +42,10 @@ export type Opportunity = {
   /** Null: no limit. */
   places: number | null;
   taken: number;
+  /** How many are on the waiting list. Missing on an older database. */
+  waiting?: number;
+  /** Whether the member is the club adult named on it. */
+  supervising?: boolean;
   outside: boolean;
   organiser: string | null;
   supervisor_name: string | null;
@@ -84,11 +91,21 @@ export function isFull(o: Pick<Opportunity, 'places' | 'taken'>) {
   return o.places !== null && o.taken >= o.places;
 }
 
-/** Such as "3 of 10 places taken", "Full" or "4 signed up". Never who. */
-export function placesLine(o: Pick<Opportunity, 'places' | 'taken'>) {
+/** Such as "3 of 10 places taken", "Full · 3 places · 2 waiting" or "4 signed up". Never who. */
+export function placesLine(o: Pick<Opportunity, 'places' | 'taken' | 'waiting'>) {
   if (o.places === null) return o.taken === 0 ? 'Nobody signed up yet' : `${o.taken} signed up`;
-  if (isFull(o)) return `Full · ${o.places} ${o.places === 1 ? 'place' : 'places'}`;
+  if (isFull(o)) {
+    const full = `Full · ${o.places} ${o.places === 1 ? 'place' : 'places'}`;
+    return o.waiting ? `${full} · ${o.waiting} waiting` : full;
+  }
   return `${o.taken} of ${o.places} ${o.places === 1 ? 'place' : 'places'} taken`;
+}
+
+/** 1st, 2nd, 3rd, 4th, 11th, 21st. */
+export function ordinal(n: number) {
+  const tens = n % 100;
+  if (tens >= 11 && tens <= 13) return `${n}th`;
+  return `${n}${['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
 }
 
 /** Such as "2 hours each". */
@@ -115,7 +132,8 @@ export function personState(
 ): {
   text: string | null;
   tone: Tone;
-  action: 'sign-up' | 'answer' | 'withdraw' | null;
+  /** `wait`: sign up to a full one, which joins its waiting list. */
+  action: 'sign-up' | 'wait' | 'answer' | 'withdraw' | null;
 } {
   const own = p.relation === 'self';
   const name = p.full_name;
@@ -134,21 +152,47 @@ export function personState(
     };
   }
   if (o.cancelled || o.started) return { text: null, tone: 'quiet', action: null };
+  if (p.status === 'waiting') {
+    const turn = p.turn ? `${ordinal(p.turn)} on the waiting list` : 'on the waiting list';
+    return {
+      text: own ? `You’re ${turn}. You’ll get a place if one opens` : `${name} is ${turn}`,
+      tone: 'attention',
+      action: 'withdraw',
+    };
+  }
   if (p.status === 'awaiting_parent') {
-    return own
-      ? { text: 'Waiting for a parent or guardian to say yes. No place is held yet', tone: 'attention', action: 'withdraw' }
-      : { text: `${name} asked to sign up`, tone: 'attention', action: 'answer' };
+    if (own) return { text: 'Waiting for a parent or guardian to say yes. No place is held yet', tone: 'attention', action: 'withdraw' };
+    return {
+      text: isFull(o)
+        ? `${name} asked to sign up. It’s full, so a yes puts them on the waiting list`
+        : `${name} asked to sign up`,
+      tone: 'attention',
+      action: 'answer',
+    };
   }
   if (p.is_child && !o.takes_minors) {
     return { text: own ? 'This one is for athletes 18 and over' : `${name} can’t sign up: this one is for athletes 18 and over`, tone: 'quiet', action: null };
   }
   if (isFull(o)) {
-    return { text: p.status === 'declined' && own ? 'A parent or guardian said no. It’s full now' : 'It’s full', tone: 'quiet', action: null };
+    if (p.status === 'declined' && own) return { text: 'A parent or guardian said no', tone: 'quiet', action: null };
+    return {
+      text: p.status === 'declined' ? `You said no for ${name}. It’s full now` : 'It’s full',
+      tone: 'quiet',
+      action: 'wait',
+    };
   }
   if (p.status === 'declined') {
     return { text: own ? 'A parent or guardian said no' : `You said no for ${name}`, tone: 'quiet', action: own ? null : 'sign-up' };
   }
   return { text: p.status === 'withdrawn' ? (own ? 'You withdrew' : `${name} was withdrawn`) : null, tone: 'quiet', action: 'sign-up' };
+}
+
+/** The button that joins the waiting list of a full opportunity. */
+export function waitTitle(p: OpportunityPerson, several: boolean) {
+  if (p.relation === 'self') {
+    return p.is_child ? 'Ask to join the waiting list' : several ? 'Put myself on the waiting list' : 'Join the waiting list';
+  }
+  return `Put ${firstName(p.full_name)} on the waiting list`;
 }
 
 /** The button that signs someone up, such as "Sign up" or "Sign Noah up". */
@@ -165,7 +209,7 @@ function firstName(name: string) {
 export function myLine(o: Opportunity): { text: string; tone: Tone } | null {
   for (const p of o.people) {
     const state = personState(o, p);
-    if (p.status === 'awaiting_parent' || p.status === 'confirmed') {
+    if (p.status === 'awaiting_parent' || p.status === 'confirmed' || p.status === 'waiting') {
       if (state.text) return { text: state.text, tone: state.tone };
     }
   }
@@ -206,6 +250,76 @@ export async function fetchOpportunityAdults() {
   const { data, error } = await supabase.rpc('community_opportunity_adults');
   if (error) throw error;
   return (data as { id: string; full_name: string }[] | null) ?? [];
+}
+
+/** The calendar id every opportunity shows under, and the start of each one's event id. */
+export const OPPORTUNITY_CALENDAR = 'community-hours';
+const EVENT_PREFIX = 'opportunity:';
+
+/** The opportunity behind a calendar event, or null for any other event. */
+export function opportunityIdOf(event: Pick<CalendarEvent, 'id'>) {
+  return event.id.startsWith(EVENT_PREFIX) ? event.id.slice(EVENT_PREFIX.length) : null;
+}
+
+/**
+ * The opportunities that belong on the member's calendar: the ones they or
+ * their child hold a place on, and the ones they're the club adult for. Not
+ * a sign-up still waiting for a parent or on the waiting list: no place yet.
+ * A cancelled one stays, struck through, so families see it isn't on.
+ */
+export function opportunityEvents(data: Opportunities | null, color: string): CalendarEvent[] {
+  const events: CalendarEvent[] = [];
+  for (const o of data?.opportunities ?? []) {
+    const going = o.people.filter((p) => p.status === 'confirmed');
+    if (going.length === 0 && !o.supervising) continue;
+    const children = going.filter((p) => p.relation !== 'self').map((p) => firstName(p.full_name));
+    const who = [
+      going.some((p) => p.relation === 'self') ? 'You have a place.' : null,
+      children.length > 0 ? `${children.join(' and ')} ${children.length === 1 ? 'has' : 'have'} a place.` : null,
+      o.supervising ? 'You’re the club adult who will be there.' : null,
+    ].filter(Boolean);
+    events.push({
+      id: `${EVENT_PREFIX}${o.id}`,
+      title: o.title,
+      start: new Date(o.starts_at),
+      end: new Date(o.ends_at),
+      allDay: false,
+      location: o.place,
+      description: [who.join(' '), `${hoursLine(o)}.`, runByLine(o) ? `${runByLine(o)}.` : null, o.details]
+        .filter(Boolean)
+        .join('\n'),
+      calendarId: OPPORTUNITY_CALENDAR,
+      calendarName: 'Community hours',
+      clubWide: false,
+      color,
+      cancelled: o.cancelled || undefined,
+    });
+  }
+  return events;
+}
+
+/** One opportunity in numbers, for the season's report. No names. */
+export type OpportunityReportRow = {
+  id: string;
+  title: string;
+  place: string;
+  day: string;
+  hours: number;
+  places: number | null;
+  outside: boolean;
+  cancelled: boolean;
+  ended: boolean;
+  signed_up: number;
+  waiting: number;
+  came: number;
+  absent: number;
+  unconfirmed: number;
+};
+
+export async function fetchOpportunitiesReport() {
+  const { data, error } = await supabase.rpc('community_opportunities_report');
+  if (error) throw error;
+  return (data as OpportunityReportRow[] | null) ?? [];
 }
 
 /** Opening the list means nothing on it is new to the member any more. */

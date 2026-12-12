@@ -243,6 +243,7 @@ function RootStack() {
             </Stack.Protected>
             <Stack.Protected guard={can.approveCommunityHours}>
               <Stack.Screen name="community-hours/approve" options={{ title: 'Approve hours' }} />
+              <Stack.Screen name="community-hours/report" options={{ title: 'Community hours report' }} />
             </Stack.Protected>
             <Stack.Protected guard={can.communityHoursAthletes}>
               <Stack.Screen name="community-hours/athletes" options={{ title: 'Athletes’ hours' }} />

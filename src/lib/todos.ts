@@ -4,7 +4,7 @@ import type { SelectionTodo } from '@/lib/assessments';
 import { slotTitle } from '@/lib/awards';
 import { clubDay } from '@/lib/club-time';
 import { blocksTodoTitle } from '@/lib/chat-blocks';
-import type { CommunityHoursHome } from '@/lib/community-hours';
+import { formatHours, type CommunityHoursHome } from '@/lib/community-hours';
 import type { ConcernClock } from '@/lib/concerns';
 import { clearanceLateness, type ConcernTimes, DEFAULT_CONCERN_TIMES } from '@/lib/concern-times';
 import { formatShortDay } from '@/lib/format';
@@ -1034,12 +1034,13 @@ function kpiReviewTodos(rows: KpiReviewTodo[], today: string): Todo[] {
  * database sends, which never carries the reason.
  */
 export function communityHoursTodos(
-  hours: Pick<CommunityHoursHome, 'to_approve' | 'people' | 'opportunities'> | null | undefined,
+  hours: Pick<CommunityHoursHome, 'to_approve' | 'people' | 'opportunities' | 'reminders'> | null | undefined,
 ): Todo[] {
   if (!hours) return [];
   const todos: Todo[] = [];
-  // Opportunities: a child's sign-up to answer, who came to confirm, and
-  // what's new since the member last looked. None names the opportunity.
+  // Opportunities: a child's sign-up to answer, who came to confirm, a place
+  // that opened from a waiting list, and what's new since the member last
+  // looked. None names the opportunity.
   const waiting = hours.opportunities;
   for (const ask of waiting?.asks ?? []) {
     todos.push({
@@ -1055,6 +1056,14 @@ export function communityHoursTodos(
       title: 'Confirm who came',
       detail: 'A community hours opportunity has finished',
       href: { pathname: '/community-hours/signups', params: { id } },
+    });
+  }
+  for (const place of waiting?.places ?? []) {
+    todos.push({
+      key: `community-opportunity-place-${place.signup_id}`,
+      title: place.full_name ? `A place opened up for ${place.full_name}` : 'A place opened up for you',
+      detail: 'From the waiting list for a community hours opportunity',
+      href: { pathname: '/community-hours', params: { tab: 'opportunities' } },
     });
   }
   if (waiting && waiting.new_count > 0) {
@@ -1086,6 +1095,18 @@ export function communityHoursTodos(
           : `Fix ${person.full_name}’s community hours`,
       detail: n === 1 ? 'The committee sent a log back' : `The committee sent ${n} logs back`,
       href: { pathname: '/community-hours/person', params: { profile: person.profile_id } },
+    });
+  }
+  // The reminder an admin sent, while this person has hours left to log.
+  for (const reminded of hours.reminders ?? []) {
+    const left = Number(reminded.hours);
+    todos.push({
+      key: `community-hours-reminder-${reminded.reminder_id}-${reminded.profile_id}`,
+      title: reminded.full_name
+        ? `Log ${reminded.full_name}’s community hours`
+        : 'Log your community hours',
+      detail: `${formatHours(left)} ${left === 1 ? 'hour' : 'hours'} left to reach this season’s target`,
+      href: { pathname: '/community-hours/person', params: { profile: reminded.profile_id } },
     });
   }
   return todos;

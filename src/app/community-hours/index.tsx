@@ -58,7 +58,8 @@ export default function CommunityHoursScreen() {
   }
 
   const waiting = home.opportunities;
-  const needsMe = (waiting?.asks.length ?? 0) + (waiting?.came.length ?? 0);
+  const needsMe =
+    (waiting?.asks.length ?? 0) + (waiting?.came.length ?? 0) + (waiting?.places?.length ?? 0);
   const fresh = tab === 'opportunities' ? 0 : (waiting?.new_count ?? 0);
   const tabs = (
     <ChipGroup
@@ -154,6 +155,14 @@ export default function CommunityHoursScreen() {
                   : 'Your athletes’ hours against their target'
               }
               onPress={() => router.push('/community-hours/athletes')}
+            />
+          ) : null}
+          {home.can_approve ? (
+            <FeatureCard
+              icon="file-text"
+              title="Season report"
+              detail="Athletes’ hours and this season’s opportunities, to read or save as a PDF"
+              onPress={() => router.push('/community-hours/report')}
             />
           ) : null}
           {home.can_set ? (

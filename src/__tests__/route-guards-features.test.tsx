@@ -116,6 +116,7 @@ const FEATURE_ROUTES: FeatureCase[] = [
       'community-hours/person',
       'community-hours/log',
       'community-hours/approve',
+      'community-hours/report',
       'community-hours/athletes',
       'community-hours/settings',
       'community-hours/opportunity',
