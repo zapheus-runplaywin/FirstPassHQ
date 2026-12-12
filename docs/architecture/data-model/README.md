@@ -2,7 +2,7 @@
 
 # The data model, by area
 
-Each club has its own database with the same 144 tables, so no table carries a club id. They are grouped here into 23 areas, one per specification in [docs/specs](../../specs/README.md). Start with the picture below, then open an area.
+Each club has its own database with the same 145 tables, so no table carries a club id. They are grouped here into 23 areas, one per specification in [docs/specs](../../specs/README.md). Start with the picture below, then open an area.
 
 ```mermaid
 flowchart TB
@@ -53,7 +53,7 @@ flowchart TB
   safeguarding -->|1| messages
 ```
 
-Two tables hold everything together, and their links are left out of the picture because they would bury it. `profiles` is the one row each person has: 192 links from 129 of the other 143 tables point at it. `teams` holds every squad and team: 28 links from 14 other areas point at it. The table below counts both for each area. An arrow in the picture is any other link from one area to another.
+Two tables hold everything together, and their links are left out of the picture because they would bury it. `profiles` is the one row each person has: 193 links from 130 of the other 144 tables point at it. `teams` holds every squad and team: 28 links from 14 other areas point at it. The table below counts both for each area. An arrow in the picture is any other link from one area to another.
 
 ## Areas
 
