@@ -115,6 +115,16 @@ export function teamPositionLabel(
   return teamRoleLabels[teamRole];
 }
 
+/**
+ * A temporary place in a team, such as an athlete brought in for a tour
+ * (TOUR-9): "Temporary until 14 Mar".
+ */
+export function temporaryLabel(until: string) {
+  const [, month, day] = until.split('-').map(Number);
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `Temporary until ${day} ${months[month - 1]}`;
+}
+
 /** Only committee members and admins have a title, such as President. */
 export function canHoldTitle(roles: AppRole[]) {
   return roles.includes('committee') || roles.includes('admin');

@@ -327,6 +327,8 @@ export type RosterEntry = {
   team_role: TeamRole;
   coach_title: CoachTitle | null;
   selection: TeamSelection | null;
+  /** The last day of a temporary place (a tour), or null for a permanent one (TOUR-9). */
+  temporary_until?: string | null;
 };
 
 /** Who a group message went to: everyone, one role, or a squad or team. */

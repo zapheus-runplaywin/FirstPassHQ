@@ -2,7 +2,7 @@
 
 Six pictures of how FirstPass HQ is put together, from the widest view to the narrowest. They are drawn by hand in Mermaid, which GitHub shows as diagrams. [What runs where](inventory.md) is the list they are drawn from, read from the repository; `scripts/build-data-model.py --check` fails when a workflow or an edge function isn't named on this page, or the counts below change, so a new moving part can't land without someone looking at these.
 
-<!-- drawn-from: 6 storage buckets, 5 scheduled jobs -->
+<!-- drawn-from: 6 storage buckets, 6 scheduled jobs -->
 
 The rules behind each picture are in the specs: [sign-in-and-clubs.md](../specs/sign-in-and-clubs.md), [roles-and-access.md](../specs/roles-and-access.md), [game-day.md](../specs/game-day.md), [releases-and-environments.md](../specs/releases-and-environments.md), [notifications.md](../specs/notifications.md) and [docs-and-pdfs.md](../specs/docs-and-pdfs.md). Where a picture and a spec disagree, the spec wins and the picture is wrong.
 
@@ -88,7 +88,7 @@ flowchart TB
       fnsdb["Database functions<br/>every change, most reads,<br/>and the access rules"]
       rls["Read rules<br/>(row-level security)"]
       tables[("131 tables<br/>in 20 areas")]
-      jobs["5 jobs on a timer<br/>pushes every 1 to 5 min,<br/>concern escalation hourly"]
+      jobs["6 jobs on a timer<br/>pushes every 1 to 5 min,<br/>concern escalation and<br/>temporary team places hourly"]
     end
 
     subgraph storage["File storage: 6 buckets"]

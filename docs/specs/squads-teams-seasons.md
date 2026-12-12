@@ -17,8 +17,9 @@ A club runs with squads and teams, or with teams only. With squads on, members j
 - Manual: `squads-and-selections`, `teams-without-squads`
 
 ### TEAM-2 One current squad and one current team per athlete
-An athlete is in at most one current squad and one current team in a season, enforced by the database. Naming a team with an athlete moves them out of their other team; everyone stays in the squad. A team without a squad draws from the whole club. Next season's places are separate. Coaches, managers and physios can be in any number of teams.
+An athlete is in at most one current squad and one current team in a season, enforced by the database. Naming a team with an athlete moves them out of their other team; everyone stays in the squad. A team without a squad draws from the whole club. Next season's places are separate. Coaches, managers and physios can be in any number of teams. A temporary place (an athlete brought in for a tour, TOUR-9) sits beside the athlete's own team and isn't counted.
 - Decided: Matt, 20 November 2026, thread "Fix squad-to-team allocation" (#253)
+- Decided: Matt, 12 December 2026, thread "Add tour rosters and tasks for managers": temporary places for tours don't count (TOUR-9)
 - Code: `db:check_one_group_per_athlete`, `db:admin_set_team_members`, `src/lib/team-placements.ts`
 - Tests: `supabase/tests/one-team-per-athlete.sql::there is one current team place per athlete in the squad`, `supabase/tests/one-team-per-athlete.sql::Jordan moved from Open A to Open B`, `supabase/tests/one-team-per-athlete.sql::a coach can be in two squads`, `supabase/tests/one-team-per-athlete.sql::Jordan can be in next season`, `supabase/tests/guardian-views.sql::admin cannot put Jordan in both teams`, `src/lib/__tests__/team-placements.test.ts`
 - Guide: [Squads and teams](../user-guide.md#squads-and-teams)

@@ -21,6 +21,10 @@ import {
   dayStateLabel,
   fetchRoster,
   givenOutLine,
+  goingLabel,
+  goingList,
+  setNotTouring,
+  takeOffTour,
   myDays,
   openingDay,
   shortDay,
@@ -33,11 +37,12 @@ import {
   type TourTaskDay,
 } from "@/lib/tours";
 
-type Tab = "mine" | "days" | "tasks";
+type Tab = "mine" | "days" | "tasks" | "going";
 
 /**
- * One touring team's roster. Everyone in the team, and its parents, sees it
- * day by day; the person with a task accepts it, marks it done or hands it
+ * One touring team's roster. Everyone on the tour, and their parents, sees it
+ * day by day, and who is going; the team's head coach brings athletes in and
+ * the head coach and managers mark who isn't touring (TOUR-10, TOUR-11); the person with a task accepts it, marks it done or hands it
  * back; the team's managers add tasks and give them out (TOUR-2 to TOUR-6).
  * It leads with the member's own tasks, so they don't scroll for them.
  */
@@ -87,6 +92,7 @@ export default function TourRosterScreen() {
     ...(roster.can_run
       ? [{ value: "tasks" as const, label: `Tasks (${roster.tasks.length})` }]
       : []),
+    { value: "going", label: `Going (${roster.people.length})` },
   ];
 
   async function act(dayId: string, action: DayAction) {
@@ -110,6 +116,25 @@ export default function TourRosterScreen() {
       }
     }
     setBusy(null);
+    load();
+  }
+
+  /** Marks a team's athlete Not touring, or puts them back (TOUR-11). */
+  async function touring(profileId: string, notTouring: boolean) {
+    setBusy(`touring-${profileId}`);
+    setError(null);
+    const failure = await setNotTouring(roster!.tour.id, roster!.team.id, profileId, notTouring);
+    setBusy(null);
+    if (failure) setError(failure);
+    load();
+  }
+
+  async function takeOff(profileId: string) {
+    setBusy(`off-${profileId}`);
+    setError(null);
+    const failure = await takeOffTour(roster!.tour.id, roster!.team.id, profileId);
+    setBusy(null);
+    if (failure) setError(failure);
     load();
   }
 
@@ -296,6 +321,77 @@ export default function TourRosterScreen() {
               <DayRow key={row.id} task={task} row={row} showDay={false} />
             ))
           )}
+        </>
+      ) : null}
+
+      {current === "going" ? (
+        <>
+          {roster.can_bring_in ? (
+            <Button
+              title="Bring in athletes"
+              onPress={() =>
+                router.push({ pathname: "/tours/bring-in", params: { tour, team } })
+              }
+            />
+          ) : null}
+          {goingList(roster).map((person) => (
+            <Card key={person.id} style={styles.card}>
+              <View style={styles.row}>
+                <ThemedText type="smallBold" style={styles.grow}>
+                  {person.id === roster.me ? `${person.name} (you)` : person.name}
+                </ThemedText>
+                <StatusLine
+                  inline
+                  tone={person.brought_in ? "attention" : "quiet"}
+                  text={goingLabel(person)}
+                />
+              </View>
+              {person.brought_in && roster.can_bring_in ? (
+                <View style={styles.actions}>
+                  <Button
+                    title="Take off the tour"
+                    variant="secondary"
+                    onPress={() => takeOff(person.id)}
+                    busy={busy === `off-${person.id}`}
+                  />
+                </View>
+              ) : null}
+              {!person.brought_in && person.role === "athlete" && roster.can_mark_touring ? (
+                <View style={styles.actions}>
+                  <Button
+                    title="Not touring"
+                    variant="secondary"
+                    onPress={() => touring(person.id, true)}
+                    busy={busy === `touring-${person.id}`}
+                  />
+                </View>
+              ) : null}
+            </Card>
+          ))}
+          {(roster.not_touring ?? []).length > 0 ? (
+            <>
+              <ThemedText type="smallBold">Not touring</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                In the team, but not on this tour: no tasks, and the tour isn’t on
+                their calendar.
+              </ThemedText>
+              {(roster.not_touring ?? []).map((person) => (
+                <Card key={person.id} style={styles.card}>
+                  <View style={styles.row}>
+                    <ThemedText type="smallBold" style={styles.grow}>
+                      {person.name}
+                    </ThemedText>
+                    <Button
+                      title="Put back"
+                      variant="secondary"
+                      onPress={() => touring(person.id, false)}
+                      busy={busy === `touring-${person.id}`}
+                    />
+                  </View>
+                </Card>
+              ))}
+            </>
+          ) : null}
         </>
       ) : null}
 

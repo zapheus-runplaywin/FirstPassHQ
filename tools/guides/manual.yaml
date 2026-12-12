@@ -1227,7 +1227,9 @@ parts:
     - Admins
     switch: Off by default. Admins switch on Tours in Club features.
     body: |
-      An admin sets up a tour from Seasons: a name, such as Nationals, the first and last day and the touring teams from this season's teams.
+      An admin sets up a tour from the Tours card in the Club tab: a name, such as Nationals, the first and last day and the touring teams, or a whole squad, from this season's. Each tour goes on the calendar by itself across all its days; Edit on it takes an admin to the tour and tells a team's coaches and managers to ask an admin.
+
+      An admin can let a tour Bring in athletes: a touring team's head coach then adds athletes from its squad (or, if allowed, from outside it) for the tour's days and a few days either side. They keep their own team and are in the touring team for those days, on its roster, chat groups and games, and the place ends by itself. The head coach, managers and admins can also mark a team's athlete Not touring, which takes them off the tour's jobs and calendar.
 
       Each touring team's managers open the tour from the Team tab. Add meals adds breakfast, lunch and dinner, each split into prep and cleanup, every day of the tour; Add a task adds anything else, on one day or every day, with a time if it helps. They give each day to someone in the team, or Share out a task to chosen people in turn, with a count beside each name to keep it even. They reassign or delete tasks as plans change, and skip one day of a task, such as dinner prep when the team eats out.
 
@@ -1238,6 +1240,7 @@ parts:
     - Nobody writes anything on a job, so there are no comments or replies.
     - To-dos and notifications never say what the job is.
     - Only the touring team, its athletes' parents and admins see a roster.
+    - Athletes brought in keep their own team; nobody moves between teams on the same tour.
     cards:
     - img: tours-roster-athlete.png
       title: My tour jobs

@@ -831,6 +831,35 @@ revoke execute on function public.admin_save_tour(uuid, text, date, date, uuid[]
 grant execute on function public.admin_save_tour(uuid, text, date, date, uuid[], boolean, integer, integer, boolean) to authenticated;
 
 -- ---------------------------------------------------------------------------
+-- A team's roster says who is in it on a temporary place, and until when
+-- ---------------------------------------------------------------------------
+-- Same as before (it gains a column, so it is dropped and made again).
+drop function if exists public.team_roster(uuid);
+create function public.team_roster(p_team_id uuid)
+returns table (profile_id uuid, full_name text, team_role public.team_role,
+  coach_title public.coach_title, selection public.team_selection, temporary_until date)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select tm.profile_id, p.full_name, tm.team_role, tm.coach_title, tm.selection, tm.temporary_until
+  from public.team_members tm
+  join public.profiles p on p.id = tm.profile_id
+  where tm.team_id = p_team_id
+    and p.status = 'approved'
+    and tm.team_role::text <> 'guardian'
+    and (public.is_team_member(p_team_id) or public.is_admin())
+  order by
+    case tm.team_role::text when 'coach' then 0 when 'manager' then 1 when 'physio' then 2 else 3 end,
+    case tm.coach_title when 'head_coach' then 0 else 1 end,
+    case tm.selection when 'touring' then 0 when 'training_partner' then 1 else 2 end,
+    p.full_name;
+$$;
+revoke execute on function public.team_roster(uuid) from public, anon;
+grant execute on function public.team_roster(uuid) to authenticated;
+
+-- ---------------------------------------------------------------------------
 -- Naming a team and saving a member leave temporary places alone
 -- ---------------------------------------------------------------------------
 -- The same functions as before (20261120100000_one_team_per_athlete.sql and

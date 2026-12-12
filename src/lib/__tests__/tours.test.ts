@@ -3,8 +3,11 @@
  * database decides who sees and does what (supabase/tests/tours.sql); these
  * hold how the app lays out what it returns.
  */
+import { temporaryLabel } from "@/lib/labels";
 import {
   countsByPerson,
+  goingLabel,
+  goingList,
   dayState,
   dayStateLabel,
   givenOutLine,
@@ -425,5 +428,22 @@ describe("tours on the calendar (TOUR-8)", () => {
     );
     expect(tourEventLink(two)).toEqual({ pathname: "/tours", params: {} });
     expect(tourEventLink({})).toBeNull();
+  });
+});
+
+describe("temporary places (TOUR-9)", () => {
+  it("labels a temporary place with its last day", () => {
+    expect(temporaryLabel("2027-03-14")).toBe("Temporary until 14 Mar");
+    expect(temporaryLabel("2026-12-01")).toBe("Temporary until 1 Dec");
+  });
+
+  it("lists the team's own people by role, then those brought in", () => {
+    const people = [
+      { id: "r", name: "Riley", role: "athlete", brought_in: true },
+      { id: "s", name: "Sam", role: "athlete" },
+      { id: "m", name: "Max", role: "manager" },
+    ];
+    expect(goingList({ people }).map((p) => p.id)).toEqual(["m", "s", "r"]);
+    expect(people.map(goingLabel)).toEqual(["Brought in", "Athlete", "Manager"]);
   });
 });
