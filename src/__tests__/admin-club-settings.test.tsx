@@ -612,6 +612,7 @@ describe('Club features', () => {
       'Squad and team events',
       'Surveys',
       'Tests and records',
+      'Tours',
       'Training load flags',
     ]);
   });
