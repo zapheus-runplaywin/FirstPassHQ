@@ -1269,6 +1269,7 @@ parts:
     - The athlete's own head coach always knows, and can be asked first.
     - Only confirmed games count, from PlayHQ's lineup or an admin.
     - A child brought in keeps every protection they have in their own team.
+    - Admins and the committee read the Playing up report in Reports, every ask with who released or kept the athlete and which went to the admins.
   - id: selection
     title: 'Selection: what athletes and parents see'
     summary: During a selection round, athletes and parents see the dates, what the selectors look for, any feedback the head coach shares and, if the head coach releases it, the athlete's assessment.
@@ -3163,7 +3164,7 @@ parts:
     - Committee
     switch: null
     body: |
-      A committee member with a current check, a check application in force or a volunteer exemption has Reports in the Club tab. It opens the same reports admins use, to read and save as PDFs for a committee or board meeting: Working With Children Checks (with exemptions, applications, notices and stand-downs), Medical details checks, and Integrity training, Attendance and Award results when those features are on.
+      A committee member with a current check, a check application in force or a volunteer exemption has Reports in the Club tab. It opens the same reports admins use, to read and save as PDFs for a committee or board meeting: Working With Children Checks (with exemptions, applications, notices and stand-downs), Medical details checks, and Integrity training, Attendance, Award results and Playing up when those features are on.
 
       They're read only: nothing in them changes a member, a check or a setting, and admins still make every change. Tapping a total shows the people behind it, as it does for admins, but member pages stay with admins, so the people in a list don't open. Under 18s and their guardians, Injuries, Session plans and Season KPIs stay with admins.
     points:

@@ -100,6 +100,15 @@ export default function ReportsScreen() {
         </PressableCard>
       ) : null}
 
+      {features.playingUp ? (
+        <PressableCard onPress={() => router.push('/admin/reports/playing-up')}>
+          <ThemedText type="smallBold">Playing up</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            Asks to bring athletes in for a game, who released them and which went to the admins
+          </ThemedText>
+        </PressableCard>
+      ) : null}
+
       {isAdmin && features.kpis ? (
         <PressableCard onPress={() => router.push('/admin/reports/kpis')}>
           <ThemedText type="smallBold">Season KPIs</ThemedText>

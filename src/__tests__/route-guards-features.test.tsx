@@ -142,6 +142,12 @@ const FEATURE_ROUTES: FeatureCase[] = [
     ],
   },
   {
+    feature: 'playingUp',
+    offByDefault: true,
+    // A game's playing up screen also needs a head coach: its own tests (route-guards-roles).
+    routes: ['admin/reports/playing-up'],
+  },
+  {
     feature: 'registers',
     offByDefault: true,
     routes: [

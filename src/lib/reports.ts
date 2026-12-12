@@ -3,7 +3,7 @@ import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 
 import { formatDate, isMinor } from '@/lib/age';
-import { clubDay } from '@/lib/club-time';
+import { clubClock, clubDay } from '@/lib/club-time';
 import type { ConductStatus } from '@/lib/conduct';
 import { formatDateString, injuryStatusLabels, toDateString } from '@/lib/injuries';
 import {
@@ -18,6 +18,7 @@ import {
 import { rolesLabel, teamPositionLabel } from '@/lib/labels';
 import { checkStatusLabels, type MedicalCheckStatus, type MedicalComplianceRow } from '@/lib/medical';
 import type { Report, ReportLink, ReportList, ReportRow, ReportSection } from '@/lib/pdf';
+import type { PlayUpReportLine } from '@/lib/playing-up';
 import { hasRole, rolesOf } from '@/lib/roles';
 import {
   applicationStatus,
@@ -1766,5 +1767,158 @@ export function medicalCheckReport(
     ],
     footnote:
       'Athletes 18 or over check their own details once a year, and a verified parent or guardian checks an under 18’s. Saving the details or tapping “Still correct” counts as the check, and the app reminds them from 30 days before it’s due. This report shows no medical details. Under 18s with no verified parent or guardian can’t be checked until one is verified.',
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Playing up: asks and releases (PLAY-7)
+// ---------------------------------------------------------------------------
+
+/** How long an answer took, such as "40 min", "5 h" or "3 days". */
+export function waitLabel(from: string, to: string) {
+  const minutes = Math.max(0, Math.round((new Date(to).getTime() - new Date(from).getTime()) / 60000));
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 48) return `${hours} h`;
+  return `${Math.round(hours / 24)} days`;
+}
+
+function when(at: string) {
+  return `${formatDateString(clubDay(at))} ${clubClock(at)}`;
+}
+
+/** Where an ask ended up, in a word or two. */
+export function askOutcome(line: PlayUpReportLine): string {
+  if (line.answer === 'released') return line.ended === 'taken_off' ? 'Released, then taken off' : 'Released';
+  if (line.answer === 'declined') return 'Kept';
+  if (line.ended === 'taken_back') return 'Taken back';
+  return 'Not answered';
+}
+
+function playedLabel(line: PlayUpReportLine) {
+  if (line.ended === 'taken_off' || (line.asked && line.answer !== 'released')) return '-';
+  if (line.played === true) return 'Played';
+  if (line.played === false) return 'Didn’t play';
+  return 'To confirm';
+}
+
+/**
+ * The season's asks to bring athletes in for a game, who answered and how
+ * quickly, which went to the admins, and the athletes brought in without an
+ * ask (PLAY-7).
+ */
+export function playUpReport(seasonName: string, lines: PlayUpReportLine[]): Report {
+  const asks = lines.filter((l) => l.asked);
+  const direct = lines.filter((l) => !l.asked);
+  const game = (l: PlayUpReportLine) =>
+    `${formatDateString(l.game_day)}${l.opponent ? ` v ${l.opponent}` : ''}${l.competition ? `\n${l.competition}` : ''}`;
+  const athlete = (l: PlayUpReportLine) => `${l.athlete}\n${l.from_team ?? 'Former team'} to ${l.team}`;
+  const askColumns = [
+    { label: 'Game', width: 1.2 },
+    { label: 'Athlete', width: 1.4 },
+    { label: 'Asked', width: 1.2 },
+    { label: 'Answer', width: 1.4 },
+    { label: 'Took', width: 0.6 },
+    { label: 'Went to admins', width: 0.7 },
+    { label: 'Game played', width: 0.8 },
+  ];
+  const askRow = (l: PlayUpReportLine): ReportRow => {
+    const outcome = askOutcome(l);
+    const by = l.answer
+      ? `\n${l.answered_by}${l.answered_by_admin ? ' (admin)' : ''}, ${when(l.answered_at as string)}`
+      : l.ended
+        ? `\n${l.ended_by}, ${when(l.ended_at as string)}`
+        : '';
+    return {
+      cells: [
+        game(l),
+        athlete(l),
+        `${l.asked_by}\n${when(l.asked_at)}`,
+        `${outcome}${by}`,
+        l.answered_at ? waitLabel(l.asked_at, l.answered_at) : '-',
+        l.went_to_admins ? 'Yes' : 'No',
+        playedLabel(l),
+      ],
+      flag: l.went_to_admins || outcome === 'Not answered',
+      open: memberLink(l.athlete_id),
+    };
+  };
+  const directColumns = [
+    { label: 'Game', width: 1.2 },
+    { label: 'Athlete', width: 1.4 },
+    { label: 'Brought in by', width: 1.2 },
+    { label: 'Taken off', width: 1.2 },
+    { label: 'Game played', width: 0.8 },
+  ];
+  const directRow = (l: PlayUpReportLine): ReportRow => ({
+    cells: [
+      game(l),
+      athlete(l),
+      `${l.asked_by}\n${when(l.asked_at)}`,
+      l.ended === 'taken_off' ? `${l.ended_by}, ${when(l.ended_at as string)}` : '-',
+      playedLabel(l),
+    ],
+    open: memberLink(l.athlete_id),
+  });
+  const askList = (shown: PlayUpReportLine[], empty: string): ReportList => ({
+    columns: askColumns,
+    rows: shown.map(askRow),
+    empty,
+  });
+  const of = (outcome: string) => asks.filter((l) => askOutcome(l).startsWith(outcome));
+  const answered = asks.filter((l) => l.answered_at);
+  const quickest = answered.length
+    ? waitLabel(
+        '1970-01-01T00:00:00Z',
+        new Date(
+          [...answered]
+            .map((l) => new Date(l.answered_at as string).getTime() - new Date(l.asked_at).getTime())
+            .sort((a, b) => a - b)[Math.floor((answered.length - 1) / 2)],
+        ).toISOString(),
+      )
+    : '-';
+
+  return {
+    title: 'Playing up: asks and releases',
+    subtitle: seasonName,
+    landscape: true,
+    stats: [
+      { label: 'Asks', value: asks.length, list: askList(asks, 'No asks this season.') },
+      { label: 'Released', value: of('Released').length, list: askList(of('Released'), 'None released.') },
+      { label: 'Kept by their head coach', value: of('Kept').length, list: askList(of('Kept'), 'None kept.') },
+      { label: 'Not answered', value: of('Not answered').length, list: askList(of('Not answered'), 'Every ask is answered.') },
+      {
+        label: 'Went to the admins',
+        value: asks.filter((l) => l.went_to_admins).length,
+        list: askList(asks.filter((l) => l.went_to_admins), 'No ask went to the admins.'),
+      },
+      { label: 'Taken back', value: of('Taken back').length, list: askList(of('Taken back'), 'No ask was taken back.') },
+      { label: 'Typical time to answer', value: quickest },
+      {
+        label: 'Brought in without an ask',
+        value: direct.length,
+        list: { columns: directColumns, rows: direct.map(directRow), empty: 'Nobody this season.' },
+      },
+    ],
+    sections: [
+      {
+        title: 'Asks',
+        note: 'A head coach asked the athlete’s own head coach to release them for the game.',
+        columns: askColumns,
+        rows: asks.map(askRow),
+        empty: 'No asks this season.',
+        inTiles: true,
+      },
+      {
+        title: 'Brought in without an ask',
+        note: 'By an admin, or by a head coach while the club doesn’t ask first.',
+        columns: directColumns,
+        rows: direct.map(directRow),
+        empty: 'Nobody this season.',
+        inTiles: true,
+      },
+    ],
+    footnote:
+      'An ask goes to the admins when nobody answers it within 24 hours, or by 7 am on game day if that is sooner; “Went to admins” also counts an ask an admin answered instead of the athlete’s own head coach. “Typical time to answer” is the middle one of the answered asks. Games played count only once PlayHQ’s lineup or an admin confirms them.',
   };
 }

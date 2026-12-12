@@ -280,3 +280,46 @@ export function playUpTodos(home: PlayUpsHome | null | undefined): Todo[] {
   }
   return todos;
 }
+
+// ---------------------------------------------------------------------------
+// The playing up report (PLAY-7): admins and committee members with a current
+// check, in Reports.
+// ---------------------------------------------------------------------------
+
+export type PlayUpReportLine = {
+  id: string;
+  fixture_id: string;
+  game_day: string;
+  opponent: string | null;
+  competition: string | null;
+  team: string;
+  from_team: string | null;
+  athlete_id: string;
+  athlete: string;
+  /** An ask to the athlete's own head coach; otherwise brought in without one. */
+  asked: boolean;
+  asked_by: string;
+  asked_at: string;
+  escalates_at: string | null;
+  answer: 'released' | 'declined' | null;
+  answered_by: string | null;
+  answered_at: string | null;
+  answered_by_admin: boolean;
+  went_to_admins: boolean;
+  ended: 'taken_back' | 'taken_off' | null;
+  ended_by: string | null;
+  ended_at: string | null;
+  played: boolean | null;
+};
+
+export async function fetchPlayUpReport(season: number): Promise<PlayUpReportLine[]> {
+  const { data, error } = await supabase.rpc('play_up_report', { p_season: season });
+  if (error) throw error;
+  return (data as PlayUpReportLine[] | null) ?? [];
+}
+
+export async function fetchPlayUpReportSeasons(): Promise<number[]> {
+  const { data, error } = await supabase.rpc('play_up_report_seasons');
+  if (error) throw error;
+  return (data as number[] | null) ?? [];
+}
