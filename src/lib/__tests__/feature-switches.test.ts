@@ -1,6 +1,7 @@
 import {
   checkInsOffNote,
   injuriesOffWarning,
+  listedFeatures,
   liveStreamsOffNote,
   openInjuryCounts,
 } from '@/lib/feature-switches';
@@ -51,5 +52,34 @@ describe('consent notes', () => {
   it('tells the admin given consents are kept', () => {
     expect(checkInsOffNote).toMatch(/Consents already given are kept/);
     expect(liveStreamsOffNote).toMatch(/Consents already given are kept/);
+  });
+});
+
+describe('listedFeatures', () => {
+  it('sorts by the name the admin sees, ignoring case, and leaves out Chat groups', () => {
+    const listed = listedFeatures([
+      { key: 'messages', label: 'Messages' },
+      { key: 'chatGroups', label: 'Chat groups' },
+      { key: 'calendar', label: 'Calendar' },
+      { key: 'kpis', label: 'Season KPIs' },
+      { key: 'awards', label: 'awards' },
+      { key: 'captainPolls', label: 'Captains’ polls' },
+    ]);
+    expect(listed.map((f) => f.label)).toEqual([
+      'awards',
+      'Calendar',
+      'Captains’ polls',
+      'Messages',
+      'Season KPIs',
+    ]);
+  });
+
+  it('leaves the list it was given in its own order', () => {
+    const given = [
+      { key: 'b', label: 'B' },
+      { key: 'a', label: 'A' },
+    ];
+    listedFeatures(given);
+    expect(given.map((f) => f.key)).toEqual(['b', 'a']);
   });
 });

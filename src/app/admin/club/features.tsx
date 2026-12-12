@@ -15,6 +15,7 @@ import { useFeatureSettings } from '@/lib/feature-settings';
 import {
   checkInsOffNote,
   injuriesOffWarning,
+  listedFeatures,
   liveStreamsOffNote,
   openInjuryCounts,
 } from '@/lib/feature-switches';
@@ -23,11 +24,8 @@ import { supabase } from '@/lib/supabase';
 import type { InjuryStatus } from '@/lib/types';
 import { useTeams } from '@/lib/use-teams';
 
-/**
- * Chat groups and reactions are set in Club setup > Chat groups, beside the
- * groups themselves (Matt, 1 December 2026); this page links there.
- */
-const LISTED = FEATURES.filter((f) => f.key !== 'chatGroups');
+/** A to Z by label, without Chat groups, which has its own page (CLUB-1). */
+const LISTED = listedFeatures(FEATURES);
 
 /**
  * Administration > Club features: which features are on, who sees each one

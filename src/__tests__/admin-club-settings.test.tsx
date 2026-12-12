@@ -585,6 +585,37 @@ describe('Club features', () => {
     });
   });
 
+  it('lists the feature switches A to Z by name, with Chat groups on its own page', async () => {
+    await openClub('features');
+    const labels = screen
+      .getAllByRole('switch')
+      .map((s) => s.props.accessibilityLabel as string);
+    expect(labels).toEqual([
+      'Attendance',
+      'Awards',
+      'Calendar',
+      'Captains’ polls',
+      'Club records',
+      'Community hours',
+      'Daily check-ins',
+      'Game day card',
+      'Game goals',
+      'Injuries',
+      'Integrity training',
+      'Live streams',
+      'Messages',
+      'Milestones',
+      'Policy and conflict registers',
+      'Season KPIs',
+      'Selection assessments',
+      'Session plans',
+      'Squad and team events',
+      'Surveys',
+      'Tests and records',
+      'Training load flags',
+    ]);
+  });
+
   it('turning a switched-off feature back on stores nothing for it', async () => {
     setSavedClub({ features: { messages: false, kpis: true, registers: true } });
     await openClub('features');

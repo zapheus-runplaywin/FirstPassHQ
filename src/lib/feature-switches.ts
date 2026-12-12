@@ -1,6 +1,18 @@
 import type { InjuryStatus } from '@/lib/types';
 
 /**
+ * The switches on Administration > Club features, A to Z by the name the admin
+ * sees (Matt, 12 December 2026). Chat groups and reactions are set in Club
+ * setup > Chat groups, beside the groups themselves (Matt, 1 December 2026),
+ * so they are left out here.
+ */
+export function listedFeatures<T extends { key: string; label: string }>(features: readonly T[]) {
+  return features
+    .filter((f) => f.key !== 'chatGroups')
+    .sort((a, b) => a.label.localeCompare(b.label, 'en', { sensitivity: 'base' }));
+}
+
+/**
  * What an admin is told under a feature's switch when they turn it off and
  * haven't saved yet. Turning a feature off pauses it: nothing is deleted or
  * cancelled, and turning it back on picks up where it stopped (Matt,
