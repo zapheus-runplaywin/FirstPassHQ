@@ -1880,15 +1880,16 @@ team's athletes, coaches, managers and physios, **Family** for parents) and tap 
   **Skipped**: nobody needs to do it.
 - **On the calendar.** Each tour shows on the **Calendar** by itself, across every day from its
   first to its last, in your team's colour. Tap it and **Open the tour** to go to the roster. The
-  entry comes from the tour, so it's changed there: **Edit** takes an admin to the tour, and tells
-  anyone else to ask an admin to update the tour.
+  entry comes from the tour, so it's changed there: the touring team's coaches and managers see
+  **Edit**, which tells them to ask an admin to update the tour. Athletes, parents and physios
+  don't see Edit.
 
 The touring team's athletes, coaches, managers and physios, the parents of its athletes and admins
 see the roster. Nobody else does. There are no comments or replies on a job.
 
 <img src="user-guide/tours-roster-athlete.png" width="210" alt="A tour roster for an athlete: Mine first, with a job to accept, Done and Can't do it">
 <img src="user-guide/tours-roster-day.png" width="210" alt="A tour roster by day: each job that day with who has it and whether they've accepted, done it or the day is skipped">
-<img src="user-guide/tours-event.png" width="210" alt="A tour on the calendar: its days, Open the tour, and Edit, which tells a member to ask an admin to update the tour">
+<img src="user-guide/tours-event.png" width="210" alt="A tour on the calendar: its days, Open the tour, and Edit, which tells the team's manager to ask an admin to update the tour">
 
 ### Raising a concern
 

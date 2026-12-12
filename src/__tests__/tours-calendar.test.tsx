@@ -57,7 +57,7 @@ const nationals: Tour = {
   season: today.getFullYear(),
   starts_on: day(5),
   ends_on: day(14),
-  teams: [{ id: 'team-1', name: 'Open Men', can_run: false }],
+  teams: [{ id: 'team-open-a', name: 'Open A', can_run: false }],
 };
 
 beforeEach(() => {
@@ -83,10 +83,10 @@ describe('a tour on the calendar', () => {
   it('shows the tour and opens its roster', async () => {
     await openEvent('athlete');
     expect(screen.getByText('Nationals')).toBeTruthy();
-    expect(screen.getByText('Touring: Open Men.')).toBeTruthy();
+    expect(screen.getByText('Touring: Open A.')).toBeTruthy();
     await press('Open the tour');
     expect(screen).toHavePathname('/tours/roster');
-    expect(screen).toHaveSearchParams({ tour: 'tour1', team: 'team-1' });
+    expect(screen).toHaveSearchParams({ tour: 'tour1', team: 'team-open-a' });
   });
 
   it('opens the list of tours when more than one team is in view', async () => {
@@ -104,8 +104,8 @@ describe('a tour on the calendar', () => {
     expect(screen).toHaveSearchParams({ id: 'tour1' });
   });
 
-  it('tells anyone else to ask an admin', async () => {
-    for (const who of ['athlete', 'manager', 'coach', 'guardian'] as const) {
+  it('tells the touring team’s coaches and managers to ask an admin', async () => {
+    for (const who of ['coach', 'manager'] as const) {
       await openEvent(who);
       expect(screen.queryByText(/Ask an admin to update/)).toBeNull();
       await press('Edit');
@@ -113,6 +113,20 @@ describe('a tour on the calendar', () => {
       expect(screen.getByText(/only an admin can change a tour\. Ask an admin to update/)).toBeTruthy();
       refreshEvents('tour:tour1');
     }
+  });
+
+  it('gives athletes, parents and physios no Edit', async () => {
+    for (const who of ['athlete', 'guardian', 'physio'] as const) {
+      await openEvent(who);
+      expect(screen.getByText('Open the tour')).toBeTruthy();
+      expect(screen.queryByText('Edit')).toBeNull();
+      refreshEvents('tour:tour1');
+    }
+  });
+
+  it('gives a coach of another team no Edit', async () => {
+    await openEvent('coach', [{ ...nationals, teams: [{ id: 'team-17u-a', name: '17 & Under A', can_run: false }] }]);
+    expect(screen.queryByText('Edit')).toBeNull();
   });
 
   it('offers no copy or move and no session shortcuts', async () => {

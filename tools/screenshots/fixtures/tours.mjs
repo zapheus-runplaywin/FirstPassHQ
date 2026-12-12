@@ -3,8 +3,9 @@
 // day: the roster by day, for the same athlete. manager: the manager's Tasks tab.
 // managerday: one day of a task for the manager, giving it to someone.
 // admin: an admin setting up a tour.
+// eventathlete: the same entry for an athlete, with no Edit.
 // calendar: the athlete's calendar month, the tour across its days (TOUR-8).
-// event: the tour's calendar entry for the athlete, after tapping Edit (asked to see an admin).
+// event: the tour's calendar entry for the team's manager, after tapping Edit (asked to see an admin).
 // Tours start off, so this exports a club profile with them on, and every shot sets cachedClub.
 import { thunderProfile } from './thunder-club.mjs';
 
@@ -22,7 +23,7 @@ const people = {
   manager: { ...base, id: uuid(13), email: 'jo@example.com', full_name: 'Jo Barker', role: 'manager', wwcc_number: 'WWC13', wwcc_expires_on: '2028-01-01' },
   admin: { ...base, id: uuid(1), email: 'alex@example.com', full_name: 'Alex Morgan', role: 'admin', wwcc_number: 'WWC2', wwcc_expires_on: '2028-01-01' },
 };
-const who = { day: 'athlete', managerday: 'manager', calendar: 'athlete', event: 'athlete' }[mode] ?? mode;
+const who = { day: 'athlete', managerday: 'manager', calendar: 'athlete', event: 'manager', eventathlete: 'athlete' }[mode] ?? mode;
 const me = people[who];
 export const user = { id: me.id, email: me.email };
 
@@ -115,6 +116,7 @@ export const shots = {
   managerday: [{ name: 'tours-day-manager', path: `/tours/day?tour=${tour.id}&team=${team.id}&id=${iceDay.id}`, height: 1000, cachedClub: true }],
   calendar: [{ name: 'tours-calendar', path: '/calendar', height: 1000, cachedClub: true, click: ['Month'] }],
   event: [{ name: 'tours-event', path: `/event/${encodeURIComponent(`tour:${tour.id}`)}`, height: 900, cachedClub: true, click: ['Edit'] }],
+  eventathlete: [{ name: 'tours-event-athlete', path: `/event/${encodeURIComponent(`tour:${tour.id}`)}`, height: 900, cachedClub: true }],
   admin: [{
     name: 'tours-edit-admin', path: '/tours/edit', height: 1100, cachedClub: true,
     fill: [['Such as Nationals', 'Nationals']], click: ['12'], then: { click: ['Open A'] },

@@ -14,6 +14,7 @@ import { Button, Card } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { CalendarEvent } from '@/lib/calendar';
+import { useAuth } from '@/lib/auth';
 import { useFeature } from '@/lib/club';
 import { opportunityIdOf } from '@/lib/community-opportunities';
 import { useEventTargets } from '@/lib/event-targets';
@@ -205,27 +206,36 @@ function OpportunityLink({ event }: { event: CalendarEvent }) {
  * A tour on the calendar (TOUR-8). It opens the tour's roster, or the list of
  * tours when the member sees more than one touring team. The calendar entry
  * comes from the tour, so it is changed there: Edit takes an admin to the
- * tour, and tells anyone else to ask an admin (Matt, 12 December 2026).
+ * tour, and tells a coach or manager of a touring team to ask an admin.
+ * Athletes, parents and physios get no Edit (Matt, 12 December 2026).
  */
 function TourLinks({ event }: { event: CalendarEvent }) {
   const on = useFeature('tours');
   const can = useRouteAccess();
+  const { memberships } = useAuth();
   const [askAdmin, setAskAdmin] = useState(false);
   const id = tourIdOf(event);
   const link = tourEventLink(event);
   if (!on || !id || !link) return null;
+  const teams = event.tour?.teamIds ?? [];
+  const staff = memberships.some(
+    (m) => teams.includes(m.team.id) && (m.team_role === 'coach' || m.team_role === 'manager'),
+  );
+  const showEdit = can.setUpTours || staff;
   return (
     <>
       <Button title="Open the tour" variant="secondary" onPress={() => router.push(link)} />
-      <Button
-        title="Edit"
-        variant="secondary"
-        onPress={() =>
-          can.setUpTours
-            ? router.push({ pathname: '/tours/edit', params: { id } })
-            : setAskAdmin(true)
-        }
-      />
+      {showEdit ? (
+        <Button
+          title="Edit"
+          variant="secondary"
+          onPress={() =>
+            can.setUpTours
+              ? router.push({ pathname: '/tours/edit', params: { id } })
+              : setAskAdmin(true)
+          }
+        />
+      ) : null}
       {askAdmin ? (
         <ThemedText type="small" themeColor="textSecondary">
           This comes from the tour, and only an admin can change a tour. Ask an admin to update its
