@@ -605,6 +605,7 @@ describe('Club features', () => {
       'Live streams',
       'Messages',
       'Milestones',
+      'Playing up',
       'Policy and conflict registers',
       'Season KPIs',
       'Selection assessments',

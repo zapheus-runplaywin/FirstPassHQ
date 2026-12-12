@@ -246,6 +246,9 @@ function RootStack() {
               <Stack.Screen name="tours/edit" options={{ title: 'Tour' }} />
             </Stack.Protected>
           </Stack.Protected>
+          <Stack.Protected guard={features.playingUp && can.playUp}>
+            <Stack.Screen name="playing-up/[id]" options={{ title: 'Playing up' }} />
+          </Stack.Protected>
           <Stack.Protected guard={features.communityHours && can.communityHours}>
             <Stack.Screen name="community-hours/index" options={{ title: 'Community hours' }} />
             <Stack.Protected guard={can.logCommunityHours || can.approveCommunityHours}>
@@ -504,6 +507,7 @@ function RootStack() {
             </Stack.Protected>
             <Stack.Protected guard={features.calendar || features.awards || features.goals}>
               <Stack.Screen name="admin/fixtures" options={{ title: 'Fixtures' }} />
+              <Stack.Screen name="admin/competition" options={{ title: 'Competition' }} />
             </Stack.Protected>
           </Stack.Protected>
         </Stack.Protected>

@@ -34,7 +34,7 @@ Each column here points at a person. When that person's account is deleted, the 
 
 ## Columns
 
-<details><summary><code>club_settings</code>: 56 columns</summary>
+<details><summary><code>club_settings</code>: 57 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -94,5 +94,6 @@ Each column here points at a person. When that person's account is deleted, the 
 | `wellbeing_flags_committee_member` | uuid |  | `profiles` |
 | `chat_files` | bool | yes |  |
 | `chat_files_under_18` | text | yes |  |
+| `play_up_ask_first` | bool | yes |  |
 
 </details>

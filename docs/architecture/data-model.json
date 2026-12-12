@@ -139,8 +139,10 @@
         "club_captains": "The club captains for a season.",
         "group_membership_changes": "Who joined or left each squad or team, kept by name.",
         "fixtures": "A game from PlayHQ: opponent, round, time, venue and the team that plays it.",
-        "playhq_seasons": "The PlayHQ competition seasons the fixtures come from.",
-        "playhq_teams": "A PlayHQ team and the club squad or team it plays as."
+        "playhq_seasons": "The PlayHQ competition seasons the fixtures come from, and what each is for: main, preseason, a tour's, or other.",
+        "playhq_teams": "A PlayHQ team and the club squad or team it plays as.",
+        "play_up_moves": "The moves a PlayHQ competition allows, from one team up to another, with the games before the athlete must move up.",
+        "play_ups": "An athlete brought into a higher team for one game: asked, in or declined, and whether they played."
       }
     },
     {

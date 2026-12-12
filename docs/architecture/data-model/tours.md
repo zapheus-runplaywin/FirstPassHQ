@@ -14,6 +14,7 @@ erDiagram
     uuid profile_id FK
     uuid tour_id FK
     uuid given_by FK
+    uuid fixture_id FK
   }
   tour_not_touring {
     uuid tour_id PK, FK
@@ -44,7 +45,9 @@ erDiagram
     uuid id PK
     uuid created_by FK
   }
+  fixtures["fixtures (Squads, teams and seasons)"]
   teams["teams (Squads, teams and seasons)"]
+  fixtures |o--o{ team_temporary_places : "fixture_id"
   teams ||--o{ team_temporary_places : "team_id"
   teams ||--o{ tour_not_touring : "team_id"
   teams ||--o{ tour_teams : "team_id"
@@ -84,7 +87,7 @@ Each column here points at a person. When that person's account is deleted, the 
 
 ## Columns
 
-<details><summary><code>team_temporary_places</code>: 8 columns</summary>
+<details><summary><code>team_temporary_places</code>: 9 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -96,6 +99,7 @@ Each column here points at a person. When that person's account is deleted, the 
 | `tour_id` | uuid |  | `tours` |
 | `given_by` | uuid |  | `profiles` |
 | `given_at` | timestamptz | yes |  |
+| `fixture_id` | uuid |  | `fixtures` |
 
 </details>
 

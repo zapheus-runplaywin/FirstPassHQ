@@ -110,6 +110,7 @@ function allFeatures(): Features {
     kpis: true,
     communityHours: true,
     tours: true,
+    playingUp: true,
     registers: true,
     selectionAssessments: true,
   };

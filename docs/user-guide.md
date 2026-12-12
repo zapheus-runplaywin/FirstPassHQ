@@ -44,7 +44,7 @@ each of their roles can.
 | ------------- | ---------------------------------------------------------------------------------------------------- |
 | **Athlete**   | Registered players aged 13 and over (nobody under 13 signs in to the app this year). Some are club captains, or captains or vice captains of a team. They see their own attendance and can report an absence, and, if the club uses tests, their own test goals and personal bests, and from 18 the club's records if the club keeps them. An athlete under 18 can't use the app until a verified parent or guardian is linked to them: until then they see only a link code to share with one (see [Ask to join the club](#ask-to-join-the-club)). A child with no phone, or who won't use the app, can be added by an admin with no sign-in of their own, at any age under 18, and their parent or guardian does everything for them (see [A child who won't use the app](#a-child-who-wont-use-the-app)). |
 | **Guardian**  | Parents and guardians of athletes under 18. They ask to be linked to their child by entering the link code from their child's app, or ask the club to add a child who won't use the app (later children from **Add another child** in the Family tab), and follow their children into and out of their squads and teams. They see their child's attendance and can report an absence for them, their child's test goals and personal bests if the club uses tests, and see what has changed around their child. If the club asks, they accept the club's code of conduct for their child each season. |
-| **Coach**     | Head coaches and assistant coaches. Both have the same permissions, except that a head coach sets Season KPIs for the group's assistant coaches; otherwise the title only shows who is who. If the club uses tests, coaches record their athletes' results and set their goals. The app gives each coach a title from their team, or their squad until they're in a team, such as "Head Coach, Open A". Need a current Working With Children Check; the role pauses while it's missing or expired, and they add the card from Today for an admin to check (see [Sending in your own check](#sending-in-your-own-check)). An admin can approve them before a card is recorded, with the role paused until it is. Someone who has applied for one, new or a renewal, can work while it's assessed (see [Checks applied for](#checks-applied-for)). A parent volunteering at their child's club, a volunteer under 18, or a short-term visitor or national event helper from outside WA has an exemption instead (see [Volunteer exemptions](#volunteer-exemptions)). |
+| **Coach**     | Head coaches and assistant coaches. Both have the same permissions, except that a head coach sets Season KPIs for the group's assistant coaches; otherwise the title only shows who is who. If the club uses tests, coaches record their athletes' results and set their goals. If the club uses [Playing up](#playing-up), a team's head coach brings athletes up from a lower team for a game. The app gives each coach a title from their team, or their squad until they're in a team, such as "Head Coach, Open A". Need a current Working With Children Check; the role pauses while it's missing or expired, and they add the card from Today for an admin to check (see [Sending in your own check](#sending-in-your-own-check)). An admin can approve them before a card is recorded, with the role paused until it is. Someone who has applied for one, new or a renewal, can work while it's assessed (see [Checks applied for](#checks-applied-for)). A parent volunteering at their child's club, a volunteer under 18, or a short-term visitor or national event helper from outside WA has an exemption instead (see [Volunteer exemptions](#volunteer-exemptions)). |
 | **Manager**   | Squad and team managers. The app gives each manager a title from their team, or their squad until they're in a team, such as "Manager, 17 & Under". On a tour, a touring team's managers run its roster of jobs (see [Running a tour roster](#running-a-tour-roster)). Need a current Working With Children Check; the role pauses while it's missing or expired, and they add the card from Today for an admin to check (see [Sending in your own check](#sending-in-your-own-check)). An admin can approve them before a card is recorded, with the role paused until it is. Someone who has applied for one, new or a renewal, can work while it's assessed (see [Checks applied for](#checks-applied-for)). A parent volunteering at their child's club, a volunteer under 18, or a short-term visitor or national event helper from outside WA has an exemption instead (see [Volunteer exemptions](#volunteer-exemptions)). |
 | **Committee** | Club committee members. Each can add a title, such as President or Secretary, shown with their role. Only committee members and admins can add their own title. Need a current Working With Children Check, or an application being assessed, unless an admin exempts them with a reason (not if they also coach, manage or physio); the role pauses if a recorded check expires or was recorded without an expiry date, and they add the renewed card from Today for an admin to check. Committee members approved without a check keep the role without one only until the club's **committee checks date**, and are asked for their card. Those with a current check, an application in force or a volunteer exemption also read most of the club's governance reports, and can ask their own AI assistant for four of them once an admin turns on the [AI connector](#ai-connector). |
 | **Physio**    | The club's physiotherapists. A physio can be placed in squads or teams to look after their athletes, and one can be the **Head Physio**, who looks after every athlete. They confirm new injuries for those athletes from their own assessment, with a prognosis, and add their own updates. Need a current Working With Children Check; the role pauses while it's expired, and they add the renewed card from Today for an admin to check (see [Sending in your own check](#sending-in-your-own-check)). Someone who has applied for one, new or a renewal, can work while it's assessed (see [Checks applied for](#checks-applied-for)). A parent volunteering at their child's club, a volunteer under 18, or a short-term visitor or national event helper from outside WA has an exemption instead (see [Volunteer exemptions](#volunteer-exemptions)). |
@@ -3932,6 +3932,32 @@ Moving someone into your team for good is still an admin's change on their membe
 
 <img src="user-guide/tours-going-coach.png" width="210" alt="A head coach's Going tab: Bring in athletes, the team with Not touring beside each athlete, and an athlete brought in with Take off the tour">
 
+### Playing up
+
+When the club turns on **Playing up** in [Club features](#club-features), the head coach of a team
+can bring an athlete from a lower team into it for one PlayHQ game, such as a 20 & Under athlete
+filling in for Open. Open the game in the calendar and tap **Playing up**. Only the moves the game's
+competition allows are offered (an admin lists them, see
+[What each competition is for](#what-each-competition-is-for)), grouped by the athlete's own team,
+each with how many games they've played up in this competition, such as **Played up 2 of 4**. Tap
+**Bring in**.
+
+- **They keep their own team.** For that game's day they're also in yours: its roster, chat groups
+  and the game. If PlayHQ moves the game, their place moves with it, and it ends by itself.
+- **Their own head coach is told.** A to-do on their Today names the athlete and the game.
+- **Asking first.** If the club turns on **Ask before bringing in**, the button says **Ask their
+  head coach**. Their head coach gets a to-do and taps **Release** or **Keep them**; only once
+  released is the athlete in. An ask nobody answers within 24 hours, or by 7 am on game day if
+  that's sooner, goes to the admins. A head coach who kept an athlete can be asked again.
+- **At a limit**, such as four games before an athlete must move up for good, HQ warns you but
+  doesn't stop you: the competition decides.
+- **Take off this game** (or **Take back the ask**) undoes it until the game is counted.
+
+Games played are never guessed: an admin confirms each one from PlayHQ's lineup or by hand. A
+child brought in has the same protections in your team as in their own.
+
+<img src="user-guide/playing-up-game.png" width="210" alt="Playing up on a game: an athlete brought in, and athletes to ask for, one with a warning at the limit">
+
 <div style="page-break-before: always"></div>
 
 ## 7. Managers
@@ -5773,6 +5799,31 @@ If a look-up or refresh fails, the message says which part failed: PlayHQ itself
 an expired sign-in, or the club's PlayHQ service not being set up on the server. The details also
 go to the app's log on your phone.
 
+#### What each competition is for
+
+Each saved competition shows what it's for. Tap **What it's for** (or **Competition and playing
+up** when the club uses [Playing up](#playing-up)) to choose **Main** (the season's league, one a
+season), **Preseason**, **Tour** (pick the tour, and its games show on the tour's roster) or
+**Other**, which is where a competition starts.
+
+With Playing up on, the competition has two more tabs:
+
+- **Moves** lists the moves this competition allows, such as **20 & Under → Open, 4 games, then
+  they must move up**. Add one with **From**, **Up to** and the number of games (empty for no
+  limit), or copy another competition's moves, such as the main competition's into a preseason.
+  A move that isn't listed can't happen in this competition's games.
+- **Games** lists each athlete's games played up, with a warning at a move's limit, and the games
+  still **To confirm**. HQ never guesses: tap **Check PlayHQ's lineup** to mark everyone brought in
+  from the lineup the association's scorer entered (matched by name), or mark **Played** or
+  **Didn't play** yourself. Only confirmed games count.
+
+**Ask before bringing in**, on the **About** tab, applies to every competition: a head coach's
+bring-in becomes an ask that the athlete's own head coach answers, and an unanswered ask comes to
+the admins' Today after 24 hours, or by 7 am on game day.
+
+<img src="user-guide/playing-up-moves.png" width="210" alt="A competition's moves: 20 & Under to Open and Open A to Open, four games each, and Add a move">
+<img src="user-guide/playing-up-games.png" width="210" alt="A competition's games played up: a game to confirm from PlayHQ's lineup or by hand, and each athlete's count">
+
 <img src="user-guide/fixtures.png" width="210" alt="Fixtures from PlayHQ">
 <img src="user-guide/playhq-lookup.png" width="210" alt="Linking a PlayHQ team to a club team">
 <img src="user-guide/playhq-check.png" width="210" alt="The PlayHQ check after a refresh">
@@ -6375,8 +6426,8 @@ the club refuses a change, the line says why and the switch goes back to how it 
 - **Features**: the switches are listed A to Z by name. Switch off any of Attendance, Awards,
   Calendar, Captains' polls, Daily check-ins, Game goals, Injuries, Integrity training, Live streams,
   Messages, Session plans and Surveys, or switch on any of Club records, Community hours, Game day
-  card, Milestones, the policy and conflict registers, Season KPIs, Selection assessments, Tests and
-  records and Training load flags, which start off (see below). Video tutorials have no switch:
+  card, Milestones, Playing up, the policy and conflict registers, Season KPIs, Selection
+  assessments, Tests and records, Tours and Training load flags, which start off (see below). Video tutorials have no switch:
   a video about a feature shows only while that feature is on (see [Video
   tutorials](#video-tutorials)). **Chat groups**, and their
   reactions, are switched in **Club setup › Chat groups** instead: a card under Messages says
@@ -7509,6 +7560,7 @@ Pull down to read the club again after doing a step.
 | Community hours | An athlete's hours and logs: the athlete, their verified parents or guardians (until 18, who can also log for them), the committee (with a current check) and admins, who approve them. Their coaches and managers see totals only, never what the hours were for. Not teammates, physios, guests or statisticians. Nobody approves their own hours or their own child's. Hours an admin adds or takes away by hand, with the reason and the admin's name: the same people as the logs; only admins adjust, never their own or their own child's. The season report (totals for each athlete and counts for each opportunity): the committee (with a current check) and admins. A reminder an admin sends: a to-do for each athlete with hours left and an under 18's verified parents; nobody sees who else was reminded. Logs go with the athlete's account when it's deleted. |
 | Community opportunities and sign-ups | The opportunities: everyone with Community hours, with a count of places taken and of people waiting. Who signed up and who is on the waiting list: the committee (with a current check), admins, and the club adult named on that opportunity while their check is current. An athlete sees only their own sign-up or turn on the waiting list, and a verified parent or guardian their child's (until 18). A place shows on the calendar only of the athlete, their verified parents and the club adult named on it. Not teammates, other parents, physios, or coaches and managers who aren't named. Someone running an opportunity outside the club gets nothing from the app. Nobody confirms that they or their own child came. |
 | Tour rosters | A touring team's roster (each job, the day and who has it): the team's coaches, managers and physios, everyone on the tour (less athletes marked Not touring, plus athletes brought in), their parents and guardians, and admins. Only the team's managers set it up and give jobs out; the head coach and admins bring athletes in. Nobody writes anything on a job. |
+| Playing up | Who is brought in for a PlayHQ game and their games played up: admins, the game's head coach and the head coaches of the athletes' own teams. Athletes and parents see a brought-in athlete as part of the team like anyone else. Admins set each competition's moves and confirm games played. |
 | Live game stats         | Admins and statisticians (while their statistician role isn't paused for a check): every game the club records. The coaches and managers of the game's squad or team, and of the squad a team belongs to, see the team's games at every stage and who has opened each, and the stats once they open the game in FirstPass Vision, without a pair code (a shadow statistician still pairs with the code in Vantage). Members with the Studio role (while not stood down), through FirstPass Studio: games with a PlayHQ game that are live or finished, their setup, the recorded stats and the athletes of the game's squad or team, never a shadow statistician's stats, pair codes or who paired. The same people can save a game's report or its video markers file from Vision or Vantage, and coaches and managers see their team's season so far in Vision, with PlayHQ's score and shooting for games nobody recorded. At a venue streaming with FirstPass Studio, a statistician's tablet that someone at the Studio Mac has allowed can also send the game's stats to Studio over the venue link; it shows nobody anything they couldn't already see. Athletes, guardians, physios and the committee don't see any of it; an athlete's own figures after the game show only to their coaches, and to the selectors on the panel of a selection round the game was played in (see the row above and Selection assessments). |
 | Team goals              | The team's athletes, their guardians and its coaches (while their check is current and they aren't stood down). Only its coaches set and review them. Athletes and coaches in the team can comment; guardians read the comments. Team goals stay with the team: managers and physios placed in it, the committee and admins don't see them or the comments. An admin who also coaches the team, or is the parent of one of its athletes, sees them as that coach or parent. |
 | Integrity training courses | The committee and admins see every course and who it's set for. Each member sees the courses set for them, and parents and guardians their child's. |
@@ -8218,7 +8270,8 @@ to-do list, only on the other admins'.
   jobs marked, and get a copy of every tour to-do their child gets. Only the touring team, its
   parents and admins see a roster, and parents are never given jobs. A child brought into another
   team for a tour keeps every protection there (team chat groups only with a coach in them,
-  parents copied), and the place ends by itself after the tour.
+  parents copied), and the place ends by itself after the tour. The same goes for a child brought
+  in to play up for one game: the place lasts that game's day only.
 - **A parent says yes before a child has a place on a community opportunity.** A member under 18
   can only ask to sign up: no place is held until a verified parent or guardian says yes, and
   nobody at the club can say yes for them. The same goes for a full opportunity's waiting list: a

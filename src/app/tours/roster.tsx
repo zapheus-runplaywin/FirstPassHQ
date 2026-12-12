@@ -14,12 +14,14 @@ import {
 } from "@/components/ui";
 import { Spacing } from "@/constants/theme";
 import { clubToday } from "@/lib/club-time";
+import { formatDateTime, formatShortDay } from "@/lib/format";
 import {
   addMeals,
   dayAction,
   dayState,
   dayStateLabel,
   fetchRoster,
+  fetchTourGames,
   givenOutLine,
   goingLabel,
   goingList,
@@ -35,6 +37,7 @@ import {
   type TourRoster,
   type TourTask,
   type TourTaskDay,
+  type TourGame,
 } from "@/lib/tours";
 
 type Tab = "mine" | "days" | "tasks" | "going";
@@ -55,9 +58,11 @@ export default function TourRosterScreen() {
   const [showDone, setShowDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [games, setGames] = useState<TourGame[]>([]);
   const load = useCallback(async () => {
     try {
       setRoster(await fetchRoster(tour, team));
+      setGames(await fetchTourGames(tour, team));
     } catch (e) {
       setError((e as Error).message);
     }
@@ -326,6 +331,25 @@ export default function TourRosterScreen() {
 
       {current === "going" ? (
         <>
+          {games.length > 0 ? (
+            <View style={styles.games}>
+              <ThemedText type="smallBold">Games</ThemedText>
+              {games.map((g) => (
+                <ThemedText key={g.id} type="small" themeColor="textSecondary">
+                  {[
+                    g.opponent ? `v ${g.opponent}` : "Bye",
+                    g.round_name,
+                    g.time_tbc
+                      ? `${formatShortDay(new Date(g.starts_at))}, time to be confirmed`
+                      : formatDateTime(new Date(g.starts_at)),
+                    [g.venue, g.court].filter(Boolean).join(" "),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </ThemedText>
+              ))}
+            </View>
+          ) : null}
           {roster.can_bring_in ? (
             <Button
               title="Bring in athletes"
@@ -441,6 +465,9 @@ export default function TourRosterScreen() {
 }
 
 const styles = StyleSheet.create({
+  games: {
+    gap: Spacing.half,
+  },
   row: { flexDirection: "row", alignItems: "center", gap: Spacing.two },
   grow: { flex: 1 },
   actions: {

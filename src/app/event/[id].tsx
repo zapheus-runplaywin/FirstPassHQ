@@ -173,6 +173,7 @@ export default function EventScreen() {
       <OpportunityLink event={event} />
       <TourLinks event={event} />
       <GameDayLink event={event} />
+      <PlayingUpLink event={event} />
       <TeamEventManage event={event} />
       <CopyOrMove event={event} />
       {event.teamEvent?.createdByName ? (
@@ -260,6 +261,29 @@ function GameDayLink({ event }: { event: CalendarEvent }) {
       title="Game day card"
       variant="secondary"
       onPress={() => router.push({ pathname: '/game-day/[id]', params: { id: fixtureId } })}
+    />
+  );
+}
+
+/**
+ * Playing up for a PlayHQ game (PLAY-3): for admins and the head coach of the
+ * game's team. The screen says who's brought in and lets them bring in more.
+ */
+function PlayingUpLink({ event }: { event: CalendarEvent }) {
+  const on = useFeature('playingUp');
+  const can = useRouteAccess();
+  const { memberships, isAdmin } = useAuth();
+  const fixtureId = fixtureIdOf(event);
+  if (!on || !can.playUp || !fixtureId || event.title.endsWith(' · Bye')) return null;
+  const headCoach = memberships.some(
+    (m) => (event.teamIds ?? []).includes(m.team.id) && m.team_role === 'coach' && m.coach_title === 'head_coach',
+  );
+  if (!isAdmin && !headCoach) return null;
+  return (
+    <Button
+      title="Playing up"
+      variant="secondary"
+      onPress={() => router.push({ pathname: '/playing-up/[id]', params: { id: fixtureId } })}
     />
   );
 }

@@ -4,7 +4,7 @@
 
 Squads and teams share one `teams` table (a team can be named from a squad). A season is a year number on the row, not a table of its own. PlayHQ fixtures hang off teams.
 
-8 tables. The rules for this area are in [squads-teams-seasons.md](../../specs/squads-teams-seasons.md). [All areas](README.md).
+10 tables. The rules for this area are in [squads-teams-seasons.md](../../specs/squads-teams-seasons.md). [All areas](README.md).
 
 ```mermaid
 erDiagram
@@ -21,8 +21,28 @@ erDiagram
     uuid team_id "id kept, not enforced"
     uuid profile_id "id kept, not enforced"
   }
+  play_up_moves {
+    uuid id PK
+    text playhq_season_id FK
+    uuid from_team_id FK
+    uuid to_team_id FK
+    uuid created_by FK
+  }
+  play_ups {
+    uuid id PK
+    uuid fixture_id FK
+    uuid team_id FK
+    uuid from_team_id FK
+    uuid profile_id FK
+    text playhq_season_id FK
+    uuid asked_by FK
+    uuid answered_by FK
+    uuid place_id FK
+    uuid played_set_by FK
+  }
   playhq_seasons {
     text playhq_season_id PK
+    uuid tour_id FK
   }
   playhq_teams {
     text playhq_team_id PK
@@ -45,15 +65,25 @@ erDiagram
     uuid former_squad_id FK
   }
   team_temporary_places["team_temporary_places (Tours)"]
+  tours["tours (Tours)"]
+  fixtures ||--o{ play_ups : "fixture_id"
+  playhq_seasons |o--o{ play_ups : "playhq_season_id"
+  playhq_seasons ||--o{ play_up_moves : "playhq_season_id"
   playhq_seasons ||--o{ playhq_teams : "playhq_season_id"
+  team_temporary_places |o--o{ play_ups : "place_id"
   team_temporary_places |o--o{ team_members : "temporary_place_id"
   teams |o--o{ fixtures : "team_id"
+  teams |o--o{ play_ups : "from_team_id"
   teams |o--o{ playhq_teams : "team_id"
   teams |o--o{ teams : "former_squad_id"
   teams |o--o{ teams : "squad_id"
   teams |o..o{ group_membership_changes : "team_id"
+  teams ||--o{ play_up_moves : "from_team_id"
+  teams ||--o{ play_up_moves : "to_team_id"
+  teams ||--o{ play_ups : "team_id"
   teams ||--o{ team_captains : "team_id"
   teams ||--o{ team_members : "team_id"
+  tours |o--o{ playhq_seasons : "tour_id"
 ```
 
 How to read it: each box is a table, showing only its key and link columns (every column is at the bottom of this page). A solid line is a link the database enforces; a dotted line is an id it keeps without enforcing, so the record outlives what it points at. A box with a name in brackets belongs to another area. Links to a person (`profiles`) are not drawn: they are in the second table below.
@@ -65,7 +95,9 @@ How to read it: each box is a table, showing only its key and link columns (ever
 | `club_captains` | The club captains for a season. | Read rule, and functions |
 | `fixtures` | A game from PlayHQ: opponent, round, time, venue and the team that plays it. | Read rule, and functions |
 | `group_membership_changes` | Who joined or left each squad or team, kept by name. | Functions only |
-| `playhq_seasons` | The PlayHQ competition seasons the fixtures come from. | Read rule, and functions |
+| `play_up_moves` | The moves a PlayHQ competition allows, from one team up to another, with the games before the athlete must move up. | Functions only |
+| `play_ups` | An athlete brought into a higher team for one game: asked, in or declined, and whether they played. | Functions only |
+| `playhq_seasons` | The PlayHQ competition seasons the fixtures come from, and what each is for: main, preseason, a tour's, or other. | Read rule, and functions |
 | `playhq_teams` | A PlayHQ team and the club squad or team it plays as. | Read rule, and functions |
 | `team_captains` | A squad or team's captains. | Read rule, and functions |
 | `team_members` | Who is in a squad or team and as what: athlete, coach (head or assistant), manager, physio, guardian. | Read and write rules, and functions |
@@ -81,6 +113,8 @@ Each column here points at a person. When that person's account is deleted, the 
 | --- | --- | --- | --- |
 | `club_captains` | `profile_id` |  |  |
 | `group_membership_changes` |  |  | `profile_id` |
+| `play_up_moves` |  | `created_by` |  |
+| `play_ups` | `profile_id` | `answered_by`, `asked_by`, `played_set_by` |  |
 | `team_captains` | `profile_id` |  |  |
 | `team_members` | `profile_id` |  |  |
 | `teams` |  | `selections_completed_by` |  |
@@ -136,7 +170,44 @@ Each column here points at a person. When that person's account is deleted, the 
 
 </details>
 
-<details><summary><code>playhq_seasons</code>: 6 columns</summary>
+<details><summary><code>play_up_moves</code>: 7 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | yes |  |
+| `playhq_season_id` | text | yes | `playhq_seasons` |
+| `from_team_id` | uuid | yes | `teams` |
+| `to_team_id` | uuid | yes | `teams` |
+| `max_games` | int |  |  |
+| `created_by` | uuid |  | `profiles` |
+| `created_at` | timestamptz | yes |  |
+
+</details>
+
+<details><summary><code>play_ups</code>: 16 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | yes |  |
+| `fixture_id` | uuid | yes | `fixtures` |
+| `team_id` | uuid | yes | `teams` |
+| `from_team_id` | uuid |  | `teams` |
+| `profile_id` | uuid | yes | `profiles` |
+| `playhq_season_id` | text |  | `playhq_seasons` |
+| `state` | text | yes |  |
+| `asked_by` | uuid |  | `profiles` |
+| `asked_at` | timestamptz | yes |  |
+| `answered_by` | uuid |  | `profiles` |
+| `answered_at` | timestamptz |  |  |
+| `place_id` | uuid |  | `team_temporary_places` |
+| `played` | bool |  |  |
+| `played_source` | text |  |  |
+| `played_set_by` | uuid |  | `profiles` |
+| `played_set_at` | timestamptz |  |  |
+
+</details>
+
+<details><summary><code>playhq_seasons</code>: 8 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -146,6 +217,8 @@ Each column here points at a person. When that person's account is deleted, the 
 | `season` | int | yes |  |
 | `imported_at` | timestamptz |  |  |
 | `created_at` | timestamptz | yes |  |
+| `kind` | text | yes |  |
+| `tour_id` | uuid |  | `tours` |
 
 </details>
 

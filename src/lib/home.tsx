@@ -54,6 +54,7 @@ import {
   useOpenInjuries,
 } from '@/lib/injuries';
 import { useCommunityHoursHome } from '@/lib/community-hours';
+import { usePlayUpsHome } from '@/lib/playing-up';
 import { useToursHome } from '@/lib/tours';
 import { useKpiPeople, useKpiReviewTodos } from '@/lib/kpis';
 import { captainTitle } from '@/lib/labels';
@@ -160,6 +161,7 @@ function useHomeData() {
   const { kpiReviewTodos, reloadKpiReviewTodos } = useKpiReviewTodos();
   const { communityHours, reloadCommunityHours } = useCommunityHoursHome();
   const { tours, reloadTours } = useToursHome();
+  const { playUps, reloadPlayUps } = usePlayUpsHome();
   // Athletes 18 or over and verified parents keep medical details, checked yearly.
   const { medicalReviews, reloadMedicalReviews } = useMyMedicalReviews(
     profile?.status === 'approved' &&
@@ -257,6 +259,7 @@ function useHomeData() {
     kpiReviews: kpiReviewTodos,
     communityHours: communityHours ?? null,
     tours: tours ?? null,
+    playUps,
     surveys: features.surveys ? mySurveys : [],
     medicalReviews,
     policyReviews,
@@ -277,6 +280,7 @@ function useHomeData() {
       reloadKpiReviewTodos(),
       reloadCommunityHours(),
       reloadTours(),
+      reloadPlayUps(),
       reloadMedicalReviews(),
       reloadPolicyReviews(),
       reloadConflictDeclaration(),

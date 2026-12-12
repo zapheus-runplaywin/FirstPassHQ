@@ -1,4 +1,4 @@
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -17,7 +17,8 @@ import {
   type PlayhqLookup,
   type PlayhqSummary,
 } from '@/lib/playhq';
-import { useClub } from '@/lib/club';
+import { useClub, useFeature } from '@/lib/club';
+import { competitionKindLabel } from '@/lib/playing-up';
 import { logger } from '@/lib/log';
 import { supabase } from '@/lib/supabase';
 import type { Fixture, PlayhqSeason } from '@/lib/types';
@@ -112,6 +113,7 @@ function PlayhqCheck({
 export default function FixturesScreen() {
   // Our teams usually have the club's short name in them.
   const { shortName } = useClub();
+  const playingUp = useFeature('playingUp');
   const teams = useTeams();
   const seasons = [...new Set(teams.map((t) => t.season))].sort((a, b) => b - a);
   const [saved, setSaved] = useState<PlayhqSeason[] | null>(null);
@@ -136,7 +138,7 @@ export default function FixturesScreen() {
       supabase
         .from('playhq_seasons')
         .select(
-          'playhq_season_id, name, url, season, imported_at, playhq_teams (playhq_team_id, playhq_name, team_id)',
+          'playhq_season_id, name, url, season, imported_at, kind, playhq_teams (playhq_team_id, playhq_name, team_id)',
         )
         .order('created_at', { ascending: false }),
       supabase
@@ -341,6 +343,9 @@ export default function FixturesScreen() {
         <Card key={s.playhq_season_id}>
           <ThemedText type="smallBold">{s.name}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
+            {competitionKindLabel(s.kind)}
+          </ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
             {seasonLabel(s.season)} ·{' '}
             {s.playhq_teams
               .filter((t) => t.team_id)
@@ -374,6 +379,13 @@ export default function FixturesScreen() {
                 setLinkText(s.url);
                 lookUp(s.url);
               }}
+            />
+            <Button
+              title={playingUp ? 'Competition and playing up' : 'What it’s for'}
+              variant="secondary"
+              onPress={() =>
+                router.push({ pathname: '/admin/competition', params: { id: s.playhq_season_id } })
+              }
             />
           </View>
         </Card>
