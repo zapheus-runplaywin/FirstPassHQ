@@ -233,6 +233,17 @@ function RootStack() {
               <Stack.Screen name="kpis/edit" options={{ title: 'Add a KPI or OKR' }} />
             </Stack.Protected>
           </Stack.Protected>
+          <Stack.Protected guard={features.tours && can.tours}>
+            <Stack.Screen name="tours/index" options={{ title: 'Tours' }} />
+            <Stack.Screen name="tours/roster" options={{ title: 'Tour roster' }} />
+            <Stack.Protected guard={can.runTours}>
+              <Stack.Screen name="tours/task" options={{ title: 'Tour task' }} />
+              <Stack.Screen name="tours/day" options={{ title: 'Give out a task' }} />
+            </Stack.Protected>
+            <Stack.Protected guard={can.setUpTours}>
+              <Stack.Screen name="tours/edit" options={{ title: 'Tour' }} />
+            </Stack.Protected>
+          </Stack.Protected>
           <Stack.Protected guard={features.communityHours && can.communityHours}>
             <Stack.Screen name="community-hours/index" options={{ title: 'Community hours' }} />
             <Stack.Protected guard={can.logCommunityHours || can.approveCommunityHours}>

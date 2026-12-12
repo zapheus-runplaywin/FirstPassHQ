@@ -109,6 +109,7 @@ function allFeatures(): Features {
     integrity: true,
     kpis: true,
     communityHours: true,
+    tours: true,
     registers: true,
     selectionAssessments: true,
   };

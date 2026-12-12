@@ -7,6 +7,7 @@ import { useIsGoalAthlete, useIsGoalCoach } from '@/lib/goals';
 import { useCanLogInjuries, useCanSeeInjuries } from '@/lib/injuries';
 import { useFeature } from '@/lib/club';
 import { useCommunityHoursOn } from '@/lib/community-hours';
+import { useToursOn } from '@/lib/tours';
 import { useKpisOn } from '@/lib/kpis';
 import { useCaptainedGroupIds, useCanSendMessages, useGetsMessages } from '@/lib/messages';
 import { useCanReadReports, useKeepsWwccRecords } from '@/lib/report-access';
@@ -57,6 +58,7 @@ export function useRouteAccess() {
   const isGoalCoach = useIsGoalCoach();
   const kpisOn = useKpisOn();
   const communityHoursOn = useCommunityHoursOn();
+  const toursOn = useToursOn();
   const canCheckTraining = useCanCheckTraining();
   const canReadReports = useCanReadReports();
   const keepsWwccRecords = useKeepsWwccRecords();
@@ -173,6 +175,15 @@ export function useRouteAccess() {
     postCommunityOpportunities: communityHoursOn && holds('committee', 'admin'),
     communityOpportunitySignups:
       communityHoursOn && holds('coach', 'manager', 'committee', 'admin'),
+
+    // Tours: the touring teams' people and parents read their team's roster,
+    // the team's managers run it, and admins set up tours (TOUR-1, TOUR-2).
+    tours:
+      toursOn &&
+      (holds('athlete', 'guardian', 'coach', 'manager', 'physio', 'admin') ||
+        inGroupAs('athlete', 'coach', 'manager', 'physio')),
+    runTours: toursOn && (holds('manager') || inGroupAs('manager')),
+    setUpTours: toursOn && isAdmin,
 
     // Integrity training: every member it can be set for; the committee and
     // admins check certificates and follow everyone's progress.

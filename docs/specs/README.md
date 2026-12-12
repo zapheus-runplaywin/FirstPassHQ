@@ -94,6 +94,7 @@ The pull request still follows every other project rule: tests in CI, the user g
 | [community-hours.md](community-hours.md) | CH | Community hours: the season's target, extra hours, logging, approving, who sees them; opportunities, sign-ups, a parent's yes, who came; the waiting list, calendar, season report, the admin's reminder and adjusting hours by hand |
 | [surveys.md](surveys.md) | SUR | Surveys and polls |
 | [calendar.md](calendar.md) | CAL | Calendars, audiences, events in the app, phone links |
+| [tours.md](tours.md) | TOUR | Tours: admins set up a tour and its touring teams; managers run the roster (meals, one-off and daily tasks, sharing out, skipping a day); accepting, doing or handing back a task; to-dos copied to parents |
 | [integrity-and-registers.md](integrity-and-registers.md) | REG | Integrity training, code of conduct, policy and conflict registers, reports |
 | [records-and-retention.md](records-and-retention.md) | REC | Keep periods, removal, legal hold, record views, deleting accounts, data promises |
 | [sign-in-and-clubs.md](sign-in-and-clubs.md) | SIGN | Sign-in, finding the club, joining, a club per project, the demo club |

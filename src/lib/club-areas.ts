@@ -57,6 +57,7 @@ export const AREA_ENTRIES: Record<ClubAreaName, string[]> = {
     'sessionPlans',
     'kpis',
     'communityHours',
+    'tours',
     '/admin/seasons',
     '/admin/fixtures',
     '/admin/games',
@@ -133,6 +134,11 @@ export const CLUB_CARDS: Partial<
     title: 'Community hours',
     short: 'community hours',
     keywords: ['volunteer', 'volunteering', 'hours', 'target', 'approve'],
+  },
+  tours: {
+    title: 'Tours',
+    short: 'tours',
+    keywords: ['roster', 'tasks', 'meals', 'nationals', 'away trip'],
   },
   selectionAssessments: {
     title: 'Selection assessments',

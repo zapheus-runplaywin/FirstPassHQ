@@ -46,6 +46,7 @@ function features(overrides: Partial<Features> = {}): Features {
     integrity: true,
     kpis: true,
     communityHours: true,
+    tours: true,
     registers: true,
     selectionAssessments: true,
     ...overrides,
@@ -188,6 +189,9 @@ const KEYS: Key[] = [
   'setCommunityHours',
   'postCommunityOpportunities',
   'communityOpportunitySignups',
+  'tours',
+  'runTours',
+  'setUpTours',
   'training',
   'checkTraining',
   'reports',
@@ -237,62 +241,62 @@ const CASES: [string, Auth, Key[]][] = [
   [
     'an athlete',
     auth(profile('athlete'), { memberships: [member('athlete')] }),
-    ['selectionInfo', 'readMessages', 'answerSurveys', 'injuries', 'reportInjury', 'familyAttendance', 'readSessionPlans', 'checkIn', 'awards', 'gameGoals', 'athleteGoals', 'kpis', 'training', 'medical', 'communityHours', 'logCommunityHours', 'milestones', 'fitnessTests', 'clubRecords'],
+    ['selectionInfo', 'readMessages', 'answerSurveys', 'injuries', 'reportInjury', 'familyAttendance', 'readSessionPlans', 'checkIn', 'awards', 'gameGoals', 'athleteGoals', 'kpis', 'training', 'medical', 'communityHours', 'logCommunityHours', 'milestones', 'fitnessTests', 'clubRecords', 'tours'],
   ],
   [
     'a captain',
     auth(profile('athlete'), { memberships: [member('athlete')], captaincies: [captainOf(TEAM)] }),
-    ['selectionInfo', 'readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'reportInjury', 'familyAttendance', 'readSessionPlans', 'checkIn', 'awards', 'gameGoals', 'athleteGoals', 'kpis', 'training', 'medical', 'communityHours', 'logCommunityHours', 'milestones', 'fitnessTests', 'clubRecords'],
+    ['selectionInfo', 'readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'reportInjury', 'familyAttendance', 'readSessionPlans', 'checkIn', 'awards', 'gameGoals', 'athleteGoals', 'kpis', 'training', 'medical', 'communityHours', 'logCommunityHours', 'milestones', 'fitnessTests', 'clubRecords', 'tours'],
   ],
   [
     'still listed as captain of a team they no longer play in',
     auth(profile('athlete'), { memberships: [member('athlete')], captaincies: [captainOf(OTHER_TEAM)] }),
-    ['selectionInfo', 'readMessages', 'answerSurveys', 'injuries', 'reportInjury', 'familyAttendance', 'readSessionPlans', 'checkIn', 'awards', 'gameGoals', 'athleteGoals', 'kpis', 'training', 'medical', 'communityHours', 'logCommunityHours', 'milestones', 'fitnessTests', 'clubRecords'],
+    ['selectionInfo', 'readMessages', 'answerSurveys', 'injuries', 'reportInjury', 'familyAttendance', 'readSessionPlans', 'checkIn', 'awards', 'gameGoals', 'athleteGoals', 'kpis', 'training', 'medical', 'communityHours', 'logCommunityHours', 'milestones', 'fitnessTests', 'clubRecords', 'tours'],
   ],
   [
     'a club captain',
     auth(profile('athlete'), { memberships: [member('athlete')], isClubCaptain: true }),
-    ['selectionInfo', 'readMessages', 'sendMessages', 'answerSurveys', 'injuries', 'reportInjury', 'familyAttendance', 'readSessionPlans', 'checkIn', 'awards', 'gameGoals', 'athleteGoals', 'kpis', 'training', 'medical', 'communityHours', 'logCommunityHours', 'milestones', 'fitnessTests', 'clubRecords'],
+    ['selectionInfo', 'readMessages', 'sendMessages', 'answerSurveys', 'injuries', 'reportInjury', 'familyAttendance', 'readSessionPlans', 'checkIn', 'awards', 'gameGoals', 'athleteGoals', 'kpis', 'training', 'medical', 'communityHours', 'logCommunityHours', 'milestones', 'fitnessTests', 'clubRecords', 'tours'],
   ],
   [
     'a guardian',
     auth(profile('guardian')),
-    ['selectionInfo', 'readMessages', 'answerSurveys', 'injuries', 'reportInjury', 'familyAttendance', 'readSessionPlans', 'athleteCheckIns', 'gameGoals', 'athleteGoals', 'kpis', 'training', 'family', 'medical', 'communityHours', 'logCommunityHours', 'milestones', 'fitnessTests', 'clubRecords'],
+    ['selectionInfo', 'readMessages', 'answerSurveys', 'injuries', 'reportInjury', 'familyAttendance', 'readSessionPlans', 'athleteCheckIns', 'gameGoals', 'athleteGoals', 'kpis', 'training', 'family', 'medical', 'communityHours', 'logCommunityHours', 'milestones', 'fitnessTests', 'clubRecords', 'tours'],
   ],
   [
     'a coach',
     auth(profile('coach'), { memberships: [member('coach')] }),
-    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'logInjury', 'attendance', 'takeAttendance', 'athleteAttendance', 'readSessionPlans', 'addSessionPlans', 'addTeamEvents', 'gameDay', 'addCalendarEvents', 'checkIns', 'athleteCheckIns', 'trainingLoad', 'awards', 'gameGoals', 'athleteGoals', 'teamGoals', 'kpis', 'setKpis', 'training', 'chooseCaptains', 'medical', 'teamMedical', 'reviewPolicy', 'declareConflicts', 'assessments', 'wellbeingFlags', 'communityHours', 'communityOpportunitySignups', 'communityHoursAthletes', 'milestones', 'fitnessTests', 'recordFitnessTests', 'clubRecords'],
+    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'logInjury', 'attendance', 'takeAttendance', 'athleteAttendance', 'readSessionPlans', 'addSessionPlans', 'addTeamEvents', 'gameDay', 'addCalendarEvents', 'checkIns', 'athleteCheckIns', 'trainingLoad', 'awards', 'gameGoals', 'athleteGoals', 'teamGoals', 'kpis', 'setKpis', 'training', 'chooseCaptains', 'medical', 'teamMedical', 'reviewPolicy', 'declareConflicts', 'assessments', 'wellbeingFlags', 'communityHours', 'communityOpportunitySignups', 'communityHoursAthletes', 'milestones', 'fitnessTests', 'recordFitnessTests', 'clubRecords', 'tours'],
   ],
   [
     'a coach of only a finished squad',
     auth(profile('coach'), { memberships: [member('coach', DONE_SQUAD)] }),
-    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'logInjury', 'attendance', 'takeAttendance', 'athleteAttendance', 'readSessionPlans', 'addSessionPlans', 'addTeamEvents', 'gameDay', 'addCalendarEvents', 'awards', 'kpis', 'setKpis', 'training', 'chooseCaptains', 'medical', 'teamMedical', 'reviewPolicy', 'declareConflicts', 'assessments', 'wellbeingFlags', 'communityHours', 'communityOpportunitySignups', 'communityHoursAthletes', 'milestones', 'fitnessTests', 'recordFitnessTests', 'clubRecords'],
+    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'logInjury', 'attendance', 'takeAttendance', 'athleteAttendance', 'readSessionPlans', 'addSessionPlans', 'addTeamEvents', 'gameDay', 'addCalendarEvents', 'awards', 'kpis', 'setKpis', 'training', 'chooseCaptains', 'medical', 'teamMedical', 'reviewPolicy', 'declareConflicts', 'assessments', 'wellbeingFlags', 'communityHours', 'communityOpportunitySignups', 'communityHoursAthletes', 'milestones', 'fitnessTests', 'recordFitnessTests', 'clubRecords', 'tours'],
   ],
   [
     'a manager',
     auth(profile('manager'), { memberships: [member('manager')] }),
-    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'logInjury', 'attendance', 'takeAttendance', 'addTeamEvents', 'gameDay', 'addCalendarEvents', 'awards', 'kpis', 'training', 'medical', 'teamMedical', 'reviewPolicy', 'wellbeingFlags', 'communityHours', 'communityOpportunitySignups', 'communityHoursAthletes', 'milestones', 'clubRecords'],
+    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'logInjury', 'attendance', 'takeAttendance', 'addTeamEvents', 'gameDay', 'addCalendarEvents', 'awards', 'kpis', 'training', 'medical', 'teamMedical', 'reviewPolicy', 'wellbeingFlags', 'communityHours', 'communityOpportunitySignups', 'communityHoursAthletes', 'milestones', 'clubRecords', 'tours', 'runTours'],
   ],
   [
     'a manager who is the Child Safety Officer',
     auth(profile('manager'), { memberships: [member('manager')], isSafeguardingOfficer: true }),
-    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'logInjury', 'attendance', 'takeAttendance', 'addTeamEvents', 'gameDay', 'addCalendarEvents', 'awards', 'kpis', 'training', 'concerns', 'wellbeingFlags', 'medical', 'teamMedical', 'reviewPolicy', 'communityHours', 'communityOpportunitySignups', 'communityHoursAthletes', 'milestones', 'clubRecords'],
+    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'logInjury', 'attendance', 'takeAttendance', 'addTeamEvents', 'gameDay', 'addCalendarEvents', 'awards', 'kpis', 'training', 'concerns', 'wellbeingFlags', 'medical', 'teamMedical', 'reviewPolicy', 'communityHours', 'communityOpportunitySignups', 'communityHoursAthletes', 'milestones', 'clubRecords', 'tours', 'runTours'],
   ],
   [
     'a manager a concern was escalated to by name',
     auth(profile('manager'), { memberships: [member('manager')], hasEscalatedConcerns: true }),
-    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'logInjury', 'attendance', 'takeAttendance', 'addTeamEvents', 'gameDay', 'addCalendarEvents', 'awards', 'kpis', 'training', 'concerns', 'wellbeingFlags', 'medical', 'teamMedical', 'reviewPolicy', 'communityHours', 'communityOpportunitySignups', 'communityHoursAthletes', 'milestones', 'clubRecords'],
+    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'logInjury', 'attendance', 'takeAttendance', 'addTeamEvents', 'gameDay', 'addCalendarEvents', 'awards', 'kpis', 'training', 'concerns', 'wellbeingFlags', 'medical', 'teamMedical', 'reviewPolicy', 'communityHours', 'communityOpportunitySignups', 'communityHoursAthletes', 'milestones', 'clubRecords', 'tours', 'runTours'],
   ],
   [
     'a physio',
     auth(profile('physio'), { memberships: [member('physio')] }),
-    ['readMessages', 'answerSurveys', 'injuries', 'logInjury', 'checkIns', 'wellbeingFlags', 'training', 'medical', 'teamMedical', 'reviewPolicy', 'milestones', 'clubRecords'],
+    ['readMessages', 'answerSurveys', 'injuries', 'logInjury', 'checkIns', 'wellbeingFlags', 'training', 'medical', 'teamMedical', 'reviewPolicy', 'milestones', 'clubRecords', 'tours'],
   ],
   [
     'a physio who is also a guardian',
     auth(profile('physio', { extra_roles: ['guardian'] })),
-    ['wellbeingFlags', 'selectionInfo', 'readMessages', 'answerSurveys', 'injuries', 'reportInjury', 'logInjury', 'familyAttendance', 'readSessionPlans', 'checkIns', 'athleteCheckIns', 'awards', 'gameGoals', 'athleteGoals', 'kpis', 'training', 'family', 'medical', 'reviewPolicy', 'communityHours', 'logCommunityHours', 'milestones', 'fitnessTests', 'clubRecords'],
+    ['wellbeingFlags', 'selectionInfo', 'readMessages', 'answerSurveys', 'injuries', 'reportInjury', 'logInjury', 'familyAttendance', 'readSessionPlans', 'checkIns', 'athleteCheckIns', 'awards', 'gameGoals', 'athleteGoals', 'kpis', 'training', 'family', 'medical', 'reviewPolicy', 'communityHours', 'logCommunityHours', 'milestones', 'fitnessTests', 'clubRecords', 'tours'],
   ],
   ['a statistician', auth(profile('statistician')), ['readMessages', 'answerSurveys', 'awards', 'training', 'reviewPolicy', 'milestones', 'clubRecords']],
   [
@@ -349,17 +353,17 @@ const CASES: [string, Auth, Key[]][] = [
   [
     'the committee, left out of the members who see injuries, who is also a guardian',
     auth(profile('committee', { extra_roles: ['guardian'] }), { committeeSeesInjuries: false }),
-    ['selectionInfo', 'readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'reportInjury', 'attendance', 'takeAttendance', 'athleteAttendance', 'familyAttendance', 'readSessionPlans', 'checkIns', 'athleteCheckIns', 'awards', 'gameGoals', 'athleteGoals', 'kpis', 'setKpis', 'training', 'checkTraining', 'family', 'medical', 'reports', 'checksReport', 'registers', 'reviewPolicy', 'declareConflicts', 'selectionAudits', 'addCalendarEvents', 'wellbeingFlags', 'communityHours', 'communityOpportunitySignups', 'logCommunityHours', 'approveCommunityHours', 'postCommunityOpportunities', 'communityHoursAthletes', 'milestones', 'fitnessTests', 'clubRecords'],
+    ['selectionInfo', 'readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'reportInjury', 'attendance', 'takeAttendance', 'athleteAttendance', 'familyAttendance', 'readSessionPlans', 'checkIns', 'athleteCheckIns', 'awards', 'gameGoals', 'athleteGoals', 'kpis', 'setKpis', 'training', 'checkTraining', 'family', 'medical', 'reports', 'checksReport', 'registers', 'reviewPolicy', 'declareConflicts', 'selectionAudits', 'addCalendarEvents', 'wellbeingFlags', 'communityHours', 'communityOpportunitySignups', 'logCommunityHours', 'approveCommunityHours', 'postCommunityOpportunities', 'communityHoursAthletes', 'milestones', 'fitnessTests', 'clubRecords', 'tours'],
   ],
   [
     'an admin on the committee, left out of the members who see injuries',
     auth(profile('admin', { extra_roles: ['committee'] }), { committeeSeesInjuries: false }),
-    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'attendance', 'takeAttendance', 'athleteAttendance', 'readSessionPlans', 'addSessionPlans', 'addTeamEvents', 'gameDay', 'addCalendarEvents', 'checkIns', 'awards', 'kpis', 'setKpis', 'training', 'checkTraining', 'reports', 'checksReport', 'wwccRecords', 'concerns', 'wellbeingFlags', 'family', 'chooseCaptains', 'registers', 'editRegisters', 'reviewPolicy', 'declareConflicts', 'assessments', 'selectionAudits', 'communityHours', 'communityOpportunitySignups', 'approveCommunityHours', 'postCommunityOpportunities', 'communityHoursAthletes', 'setCommunityHours', 'milestones', 'approveMilestones', 'fitnessTests', 'recordFitnessTests', 'fitnessTestSetup', 'clubRecords'],
+    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'attendance', 'takeAttendance', 'athleteAttendance', 'readSessionPlans', 'addSessionPlans', 'addTeamEvents', 'gameDay', 'addCalendarEvents', 'checkIns', 'awards', 'kpis', 'setKpis', 'training', 'checkTraining', 'reports', 'checksReport', 'wwccRecords', 'concerns', 'wellbeingFlags', 'family', 'chooseCaptains', 'registers', 'editRegisters', 'reviewPolicy', 'declareConflicts', 'assessments', 'selectionAudits', 'communityHours', 'communityOpportunitySignups', 'approveCommunityHours', 'postCommunityOpportunities', 'communityHoursAthletes', 'setCommunityHours', 'milestones', 'approveMilestones', 'fitnessTests', 'recordFitnessTests', 'fitnessTestSetup', 'clubRecords', 'tours', 'setUpTours'],
   ],
   [
     'a coach with a check who is not on the committee',
     auth(profile('coach'), { exemption: { valid: true } as Auth['exemption'] }),
-    ['readMessages', 'answerSurveys', 'attendance', 'takeAttendance', 'readSessionPlans', 'awards', 'kpis', 'training', 'reviewPolicy', 'declareConflicts', 'assessments', 'addCalendarEvents', 'communityHours', 'communityOpportunitySignups', 'milestones', 'clubRecords'],
+    ['readMessages', 'answerSurveys', 'attendance', 'takeAttendance', 'readSessionPlans', 'awards', 'kpis', 'training', 'reviewPolicy', 'declareConflicts', 'assessments', 'addCalendarEvents', 'communityHours', 'communityOpportunitySignups', 'milestones', 'clubRecords', 'tours'],
   ],
   // Any adult member with a check can be the WWC Registration Officer (Matt,
   // 7 December 2026, "Report plus card work"): the checks report and the card
@@ -368,56 +372,56 @@ const CASES: [string, Auth, Key[]][] = [
   [
     'a coach who is the WWC Registration Officer',
     auth(profile('coach'), { exemption: { valid: true } as Auth['exemption'], safeguardingPosts: ['wwc_registration_officer'] }),
-    ['readMessages', 'answerSurveys', 'attendance', 'takeAttendance', 'readSessionPlans', 'awards', 'kpis', 'training', 'reviewPolicy', 'declareConflicts', 'assessments', 'addCalendarEvents', 'checksReport', 'wwccRecords', 'communityHours', 'communityOpportunitySignups', 'milestones', 'clubRecords'],
+    ['readMessages', 'answerSurveys', 'attendance', 'takeAttendance', 'readSessionPlans', 'awards', 'kpis', 'training', 'reviewPolicy', 'declareConflicts', 'assessments', 'addCalendarEvents', 'checksReport', 'wwccRecords', 'communityHours', 'communityOpportunitySignups', 'milestones', 'clubRecords', 'tours'],
   ],
   [
     'a coach who is the Child Safety Officer',
     auth(profile('coach'), { exemption: { valid: true } as Auth['exemption'], safeguardingPosts: ['child_safety_officer'] }),
-    ['readMessages', 'answerSurveys', 'attendance', 'takeAttendance', 'readSessionPlans', 'awards', 'kpis', 'training', 'reviewPolicy', 'declareConflicts', 'assessments', 'addCalendarEvents', 'communityHours', 'communityOpportunitySignups', 'milestones', 'clubRecords'],
+    ['readMessages', 'answerSurveys', 'attendance', 'takeAttendance', 'readSessionPlans', 'awards', 'kpis', 'training', 'reviewPolicy', 'declareConflicts', 'assessments', 'addCalendarEvents', 'communityHours', 'communityOpportunitySignups', 'milestones', 'clubRecords', 'tours'],
   ],
   [
     'an admin',
     auth(profile('admin')),
-    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'attendance', 'takeAttendance', 'athleteAttendance', 'readSessionPlans', 'addSessionPlans', 'addTeamEvents', 'gameDay', 'addCalendarEvents', 'checkIns', 'awards', 'kpis', 'setKpis', 'training', 'checkTraining', 'reports', 'checksReport', 'wwccRecords', 'concerns', 'wellbeingFlags', 'family', 'chooseCaptains', 'registers', 'editRegisters', 'reviewPolicy', 'assessments', 'communityHours', 'communityOpportunitySignups', 'approveCommunityHours', 'postCommunityOpportunities', 'communityHoursAthletes', 'setCommunityHours', 'milestones', 'approveMilestones', 'fitnessTests', 'recordFitnessTests', 'fitnessTestSetup', 'clubRecords'],
+    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'attendance', 'takeAttendance', 'athleteAttendance', 'readSessionPlans', 'addSessionPlans', 'addTeamEvents', 'gameDay', 'addCalendarEvents', 'checkIns', 'awards', 'kpis', 'setKpis', 'training', 'checkTraining', 'reports', 'checksReport', 'wwccRecords', 'concerns', 'wellbeingFlags', 'family', 'chooseCaptains', 'registers', 'editRegisters', 'reviewPolicy', 'assessments', 'communityHours', 'communityOpportunitySignups', 'approveCommunityHours', 'postCommunityOpportunities', 'communityHoursAthletes', 'setCommunityHours', 'milestones', 'approveMilestones', 'fitnessTests', 'recordFitnessTests', 'fitnessTestSetup', 'clubRecords', 'tours', 'setUpTours'],
   ],
   [
     'an athlete who coaches another team',
     auth(profile('athlete', { extra_roles: ['coach'] }), {
       memberships: [member('athlete'), member('coach', OTHER_TEAM)],
     }),
-    ['selectionInfo', 'readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'reportInjury', 'logInjury', 'attendance', 'takeAttendance', 'athleteAttendance', 'familyAttendance', 'readSessionPlans', 'addSessionPlans', 'addTeamEvents', 'gameDay', 'addCalendarEvents', 'checkIn', 'checkIns', 'athleteCheckIns', 'trainingLoad', 'awards', 'gameGoals', 'athleteGoals', 'teamGoals', 'kpis', 'setKpis', 'training', 'chooseCaptains', 'medical', 'teamMedical', 'reviewPolicy', 'declareConflicts', 'assessments', 'wellbeingFlags', 'communityHours', 'communityOpportunitySignups', 'logCommunityHours', 'communityHoursAthletes', 'milestones', 'fitnessTests', 'recordFitnessTests', 'clubRecords'],
+    ['selectionInfo', 'readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'reportInjury', 'logInjury', 'attendance', 'takeAttendance', 'athleteAttendance', 'familyAttendance', 'readSessionPlans', 'addSessionPlans', 'addTeamEvents', 'gameDay', 'addCalendarEvents', 'checkIn', 'checkIns', 'athleteCheckIns', 'trainingLoad', 'awards', 'gameGoals', 'athleteGoals', 'teamGoals', 'kpis', 'setKpis', 'training', 'chooseCaptains', 'medical', 'teamMedical', 'reviewPolicy', 'declareConflicts', 'assessments', 'wellbeingFlags', 'communityHours', 'communityOpportunitySignups', 'logCommunityHours', 'communityHoursAthletes', 'milestones', 'fitnessTests', 'recordFitnessTests', 'clubRecords', 'tours'],
   ],
   // A role opens its screens before the member is placed in a squad or team.
   [
     'an athlete not yet in a team',
     auth(profile('athlete')),
-    ['selectionInfo', 'readMessages', 'answerSurveys', 'injuries', 'reportInjury', 'familyAttendance', 'readSessionPlans', 'checkIn', 'awards', 'gameGoals', 'athleteGoals', 'kpis', 'training', 'medical', 'communityHours', 'logCommunityHours', 'milestones', 'fitnessTests', 'clubRecords'],
+    ['selectionInfo', 'readMessages', 'answerSurveys', 'injuries', 'reportInjury', 'familyAttendance', 'readSessionPlans', 'checkIn', 'awards', 'gameGoals', 'athleteGoals', 'kpis', 'training', 'medical', 'communityHours', 'logCommunityHours', 'milestones', 'fitnessTests', 'clubRecords', 'tours'],
   ],
   [
     'a coach not yet in a team',
     auth(profile('coach')),
-    ['readMessages', 'answerSurveys', 'attendance', 'takeAttendance', 'readSessionPlans', 'awards', 'kpis', 'training', 'reviewPolicy', 'declareConflicts', 'assessments', 'addCalendarEvents', 'communityHours', 'communityOpportunitySignups', 'milestones', 'clubRecords'],
+    ['readMessages', 'answerSurveys', 'attendance', 'takeAttendance', 'readSessionPlans', 'awards', 'kpis', 'training', 'reviewPolicy', 'declareConflicts', 'assessments', 'addCalendarEvents', 'communityHours', 'communityOpportunitySignups', 'milestones', 'clubRecords', 'tours'],
   ],
   [
     'a manager not yet in a team',
     auth(profile('manager')),
-    ['readMessages', 'answerSurveys', 'attendance', 'takeAttendance', 'awards', 'kpis', 'training', 'reviewPolicy', 'addCalendarEvents', 'communityHours', 'communityOpportunitySignups', 'milestones', 'clubRecords'],
+    ['readMessages', 'answerSurveys', 'attendance', 'takeAttendance', 'awards', 'kpis', 'training', 'reviewPolicy', 'addCalendarEvents', 'communityHours', 'communityOpportunitySignups', 'milestones', 'clubRecords', 'tours', 'runTours'],
   ],
   // And a place in a group opens that place's screens without the club role.
   [
     'a statistician placed in a team as an athlete',
     auth(profile('statistician'), { memberships: [member('athlete')] }),
-    ['selectionInfo', 'readMessages', 'answerSurveys', 'familyAttendance', 'readSessionPlans', 'awards', 'kpis', 'training', 'medical', 'reviewPolicy', 'communityHours', 'logCommunityHours', 'milestones', 'fitnessTests', 'clubRecords'],
+    ['selectionInfo', 'readMessages', 'answerSurveys', 'familyAttendance', 'readSessionPlans', 'awards', 'kpis', 'training', 'medical', 'reviewPolicy', 'communityHours', 'logCommunityHours', 'milestones', 'fitnessTests', 'clubRecords', 'tours'],
   ],
   [
     'a statistician placed in a team as a coach',
     auth(profile('statistician'), { memberships: [member('coach')] }),
-    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'logInjury', 'attendance', 'takeAttendance', 'athleteAttendance', 'readSessionPlans', 'addSessionPlans', 'addTeamEvents', 'gameDay', 'checkIns', 'athleteCheckIns', 'trainingLoad', 'awards', 'gameGoals', 'athleteGoals', 'teamGoals', 'kpis', 'setKpis', 'training', 'chooseCaptains', 'medical', 'teamMedical', 'reviewPolicy', 'declareConflicts', 'assessments', 'wellbeingFlags', 'communityHours', 'communityHoursAthletes', 'milestones', 'fitnessTests', 'recordFitnessTests', 'clubRecords'],
+    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'logInjury', 'attendance', 'takeAttendance', 'athleteAttendance', 'readSessionPlans', 'addSessionPlans', 'addTeamEvents', 'gameDay', 'checkIns', 'athleteCheckIns', 'trainingLoad', 'awards', 'gameGoals', 'athleteGoals', 'teamGoals', 'kpis', 'setKpis', 'training', 'chooseCaptains', 'medical', 'teamMedical', 'reviewPolicy', 'declareConflicts', 'assessments', 'wellbeingFlags', 'communityHours', 'communityHoursAthletes', 'milestones', 'fitnessTests', 'recordFitnessTests', 'clubRecords', 'tours'],
   ],
   [
     'a statistician placed in a team as a manager',
     auth(profile('statistician'), { memberships: [member('manager')] }),
-    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'logInjury', 'attendance', 'takeAttendance', 'addTeamEvents', 'gameDay', 'awards', 'kpis', 'training', 'medical', 'teamMedical', 'reviewPolicy', 'wellbeingFlags', 'communityHours', 'communityHoursAthletes', 'milestones', 'clubRecords'],
+    ['readMessages', 'sendMessages', 'answerSurveys', 'sendSurveys', 'surveyResults', 'injuries', 'logInjury', 'attendance', 'takeAttendance', 'addTeamEvents', 'gameDay', 'awards', 'kpis', 'training', 'medical', 'teamMedical', 'reviewPolicy', 'wellbeingFlags', 'communityHours', 'communityHoursAthletes', 'milestones', 'clubRecords', 'tours', 'runTours'],
   ],
 ];
 

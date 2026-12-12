@@ -107,6 +107,13 @@ export const FEATURES = [
     offByDefault: true,
   },
   {
+    key: 'tours',
+    label: 'Tours',
+    detail:
+      'Rosters for touring teams. An admin sets up a tour in Seasons; each team’s managers add tasks such as meals, give each day to someone in the team, and skip a day when plans change. The person accepts it and marks it done. Parents of under 18s see their child’s tasks.',
+    offByDefault: true,
+  },
+  {
     key: 'registers',
     label: 'Policy and conflict registers',
     detail: 'Policy review dates and owners, and conflict-of-interest declarations each season',
