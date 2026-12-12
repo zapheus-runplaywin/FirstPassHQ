@@ -5,8 +5,8 @@ the app. The demo password is **never written here or anywhere in the repo**: yo
 each store form yourself.
 
 The demo club is merged (#224). The club code and the five accounts below were checked against
-`supabase/demo-club.sql`, which the "Reset demo club" workflow runs on the test project. Run that
-workflow, and check the test project isn't paused, the day before each submission.
+`supabase/demo-club.sql`, which the "Reset demo club" workflow runs on the demo club's own project. Run that
+workflow the day before each submission: it fails if the demo project is paused.
 
 ## Signing in
 

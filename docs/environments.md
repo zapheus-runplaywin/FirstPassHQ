@@ -221,10 +221,21 @@ dashboard and run **Deploy migrations** again.
 
 ## The demo club
 
-The code `DEMO` opens the **Perth Pumpkins**, a made-up demo club: 20 sample accounts on the **test** project, one
-for each kind of member, for app store reviewers and for anyone trying a screen as another role.
+The code `DEMO` opens the **Perth Pumpkins**, a made-up demo club: 20 sample accounts, one for
+each kind of member, for app store reviewers and for anyone trying a screen as another role.
 It's the only club that signs in with an email and password. Every account uses the same password,
 which lives in the `DEMO_PASSWORD` repository secret and nowhere in the repo.
+
+**Its own project.** Since 30 November 2026 the demo club has a free Supabase project of its own,
+in a Supabase account of its own (the free plan allows two projects per account, and the live and
+test projects use those two). It holds sample people only. Before that it shared the test project;
+the demo accounts left behind there can't sign in once the test project's Email provider is off,
+and nothing reads them. The demo project's secrets are `SUPABASE_DEMO_PROJECT_ID`,
+`SUPABASE_DEMO_DB_PASSWORD` and `SUPABASE_DEMO_ACCESS_TOKEN` (a token from the demo account,
+since the live token can't reach it). **Deploy migrations** gives it each new migration after the
+test project and before the live one, so a migration that fails on the demo project never reaches
+live; **Deploy game stats function** and **Deploy calendar feed function** deploy to it too. No other function is needed there: the demo club has no
+PlayHQ link, no Apple sign-in and no nightly purge.
 
 The accounts are `<name>@demo.firstpass.example`, listed with what each one is for in
 `supabase/demo-club.sql`: `admin`, `committee` (the Secretary), `headcoach` (Head Coach of the
@@ -237,31 +248,48 @@ feature is off.
 
 **Setting it up (once):**
 
-1. In the test project only, turn on **Authentication > Sign In / Providers > Email**. Leave
-   **Allow new users to sign up** and **Confirm email** as they are: sign-ups is a switch for the
-   whole project, so turning it off would stop every first Google or Apple sign-in there, and the
-   demo accounts are made already confirmed. Leave Email **off** in the live project: that's what
-   keeps password sign-in away from real members, whatever a build contains.
-2. Add a `DEMO_PASSWORD` repository secret of at least 12 characters (GitHub > Settings > Secrets
-   and variables > Actions).
-3. Run **Reset demo club** (Actions > Reset demo club > Run workflow). It ends by signing in as
-   `admin@demo.firstpass.example`, so a green run proves a demo account signs in; if the Email
-   provider is still off it says so. If it says to run `supabase/test-data.sql` first, run that in
-   the test project's **SQL Editor** and try again.
-4. Add `EXPO_PUBLIC_DEMO_CLUB_URL` and `EXPO_PUBLIC_DEMO_CLUB_ANON_KEY` (the **test** project's
-   address and public key) to the EAS environments whose builds should list the demo club,
-   usually `preview` and `production`. A build without them has no demo club.
+1. Sign up for a new Supabase account (its own email address) and create a free project in the
+   **Sydney** region, named `firstpass-demo`, with the Data API on and **Automatically expose new
+   tables** unticked (the migrations grant each table what the app needs). Save its database
+   password.
+2. In the demo project, **Authentication > Sign In / Providers**: turn **Email** on, turn **Allow
+   new users to sign up** off (nobody signs up to the demo club; the demo accounts are made by the
+   reset, already confirmed), and leave Google and Apple off. Leave Email **off** in the live
+   project: that's what keeps password sign-in away from real members, whatever a build contains.
+3. In the demo account, **Account > Access Tokens**, make a token. Add the three repository secrets
+   above (GitHub > Settings > Secrets and variables > Actions), and a `DEMO_PASSWORD` of at least
+   12 characters if it isn't there yet.
+4. Run **Deploy migrations** by hand (leave the boxes empty). Its `deploy-demo` job gives the empty
+   project every migration. Then run **Deploy game stats function** and **Deploy calendar feed
+   function** once each.
+5. Run **Reset demo club** (Actions > Reset demo club > Run workflow). On a brand-new project it
+   first adds `supabase/test-data.sql`'s sample people (`supabase/demo-project-setup.sql`), then
+   makes the demo club, and ends by signing in as `admin@demo.firstpass.example`, so a green run
+   proves a demo account signs in; if the Email provider is still off it says so.
+6. Set `EXPO_PUBLIC_DEMO_CLUB_URL` and `EXPO_PUBLIC_DEMO_CLUB_ANON_KEY` (the **demo** project's
+   address and public key) in the EAS environments whose builds should list the demo club,
+   usually `preview` and `production`. A build without them has no demo club. Installed apps keep
+   the old address until a new build, or an update (**OTA update**) made after the change.
+7. Once the phones show the demo club from its new project, turn **Email** off again in the test
+   project, or delete it ([Removing the test project](#removing-the-test-project)).
+
+Free projects pause after a week with nobody using them. **Check demo club** signs in as
+`admin@` every Monday and Thursday morning (Perth), which keeps the project awake; a red run
+(GitHub emails you) means a reviewer couldn't get in either, so run **Reset demo club**, or restore
+the project in the demo account's Supabase dashboard if it's paused. Run **Reset demo club** the
+day before each store submission too.
 
 **Resetting it.** Run **Reset demo club** after each review round or test pass, after changing
 `DEMO_PASSWORD`, or when an account was deleted. It puts back every account, password, role,
 squad and team place, guardian link and link code, the pilot and the feature switches; removes
 messages the demo accounts sent; and returns `newcomer` and `newparent` to signed in with no join
-request. Calendars are left alone. Then it signs in once as `admin@` through the test project's
+request. Calendars are left alone. Then it signs in once as `admin@` through the demo project's
 Auth API (`scripts/check-demo-sign-in.sh`), never printing the key or the password. It runs by
-hand only, reads only the test project's secrets, and stops if the test project id is the live
-one. The script itself runs only where `supabase/test-data.sql`'s sample people are (approved
-`@example.com` profiles), which the live club never has, however few members it has; real people
-signing in to the test project don't stop it. To run it on a local database: `psql -v
+hand only, reads only the demo project's secrets, and stops if the demo project id is the live
+or the test one. `supabase/demo-project-setup.sql` adds sample people only to a project where
+nobody real has ever signed in, and `supabase/demo-club.sql` runs only where
+`supabase/test-data.sql`'s sample people are (approved `@example.com` profiles), which the live
+club never has, however few members it has. To run it on a local database: `psql -v
 demo_password=... -f supabase/demo-club.sql <local database url>`.
 
 **The guards.** The password box shows only for the entry built from the two EAS variables. The
@@ -272,11 +300,39 @@ A build stops before it starts (`scripts/check-build-settings.js`) when only one
 variables is set, when the key is a secret or `service_role` key, or when the demo club is the
 live club's own project.
 
+## Removing the test project
+
+Matt decided on 30 November 2026 to delete the test project and keep only the live one (moving it
+to a paid Supabase account). The demo project then takes the test project's place as the first
+stop for migrations: it holds sample people only, and **Deploy migrations** stops before the live
+database when a migration fails there. Do these first, in this order, so nothing breaks:
+
+1. Set up the demo project and run **Reset demo club** green ([The demo club](#the-demo-club),
+   steps 1 to 5).
+2. Point the EAS `EXPO_PUBLIC_DEMO_CLUB_URL` and `EXPO_PUBLIC_DEMO_CLUB_ANON_KEY` at the demo
+   project, then make a new build or run **OTA update**. Until then installed apps open `DEMO` on
+   the test project, which stops working the moment it's deleted.
+3. Delete the repository secrets `SUPABASE_TEST_PROJECT_ID`, `SUPABASE_TEST_DB_PASSWORD` and
+   `SUPABASE_TEST_ACCESS_TOKEN`. Without them every workflow skips the test project with a note;
+   with them left pointing at a deleted project, **Deploy migrations** fails at the test step and
+   never reaches live.
+4. Delete the test project in the Supabase dashboard, and remove its
+   `https://<test-ref>.supabase.co/auth/v1/callback` from the Google OAuth client.
+5. Your computer's `.env` pointed Expo Go at the test project. Never point it at the live
+   project. Point it at the demo project instead (and turn Google on there, with the same client,
+   adding the demo project's callback to the Google client), or try changes in a preview build.
+
+Moving the live project to a paid account: use **Transfer project** (Project Settings > General)
+into the paid organisation. The project keeps its address, keys and data, so no secret, EAS
+variable or app changes, unless the paid organisation belongs to another Supabase login, in which
+case replace `SUPABASE_ACCESS_TOKEN` with a token from that login.
+
 ## Trying a feature as another role
 
 Use the demo club: sign in to `DEMO` in a preview build as the account for that role, and run
-**Reset demo club** afterwards to put things back. In Expo Go, where the home club is the test
-project, the demo club isn't listed, so use the steps below.
+**Reset demo club** afterwards to put things back. In Expo Go, put the demo project's address and
+public key in your `.env` as `EXPO_PUBLIC_DEMO_CLUB_URL` and `EXPO_PUBLIC_DEMO_CLUB_ANON_KEY` to
+list it too, or use the steps below on the test project.
 
 `supabase/test-data.sql` makes your own accounts admins and fills the squads with sample people
 who can't sign in. To see a screen as an athlete, coach or guardian in Expo Go:

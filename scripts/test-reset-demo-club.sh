@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Tests supabase/demo-club.sql, the "Reset demo club" script, on a local
-# Postgres with the app's migrations: it makes all 20 demo accounts with the
+# Tests supabase/demo-club.sql, the "Reset demo club" script, and
+# supabase/demo-project-setup.sql, which readies a brand-new demo project for
+# it, on a local Postgres with the app's migrations: it makes all 20 demo accounts with the
 # shared password, makes the club the Perth Pumpkins (never a real club's
 # name, colours or logo), puts back what reviewers and testers change, never
 # prints the password, and refuses a database that looks live or a missing
@@ -23,6 +24,9 @@ logo='demo-club-logo-0123456789ab.png'
 reset() {
   psql -X -q -v ON_ERROR_STOP=1 -d "$db" -v demo_password="$1" ${2:+-v demo_logo="$2"} \
     -f "$root/supabase/demo-club.sql" >"$log" 2>&1
+}
+setup_project() {
+  (cd "$root" && psql -X -q -v ON_ERROR_STOP=1 -d "$db" -f supabase/demo-project-setup.sql) >"$log" 2>&1
 }
 look() { q "select concat_ws('|', club_name, short_name, background_colour, text_colour, hero_colour, coalesce(logo_path, 'no logo')) from public.club_settings where id"; }
 check() {
@@ -56,12 +60,26 @@ check 'a short password is refused' "$(grep -c 'at least 12 characters' "$log")"
 check 'nothing is made when refused' "$(q "select count(*) from auth.users")" 0
 reset "$password"
 check 'an empty database is refused: it is not known to be the test project' \
-  "$?:$(grep -c 'Run supabase/test-data.sql on the test project first; never run this on the live database' "$log")" '3:1'
+  "$?:$(grep -c 'Run supabase/demo-project-setup.sql on the demo project first (Reset demo club does); never run this on the live database' "$log")" '3:1'
 check 'nothing is made on an empty database' "$(q "select count(*) from auth.users")" 0
 
-# The test project holds test-data.sql's sample people (which need a squad).
-q "insert into public.teams (name, kind, season, sort_order) values ('Open Squad', 'squad', extract(year from now())::int, 50)" >/dev/null
-psql -X -q -v ON_ERROR_STOP=1 -d "$db" -f "$root/supabase/test-data.sql" >"$log" 2>&1 || { cat "$log"; exit 1; }
+# A brand-new demo project, like the empty database here, gets test-data.sql's
+# sample people (and a squad for them) from demo-project-setup.sql.
+q "insert into auth.users (email) values ('someone@gmail.com')" >/dev/null
+setup_project
+check 'setting up a project where someone real has signed in is refused' \
+  "$?:$(grep -c 'looks like a real club' "$log")" '3:1'
+check 'and adds nothing' "$(q "select count(*) from public.profiles where email like '%@example.com'"):$(q "select count(*) from public.teams")" '0:0'
+q "delete from auth.users where email = 'someone@gmail.com'" >/dev/null
+setup_project
+check 'a brand-new project is set up' "$?" 0
+check 'it says so' "$(grep -c 'The new demo project has its sample people' "$log")" 1
+check 'it holds the sample people' "$(q "select count(*) > 0 from public.profiles where status = 'approved' and email like '%@example.com'")" t
+check 'in an Open Squad for this season' \
+  "$(q "select count(*) from public.teams where name = 'Open Squad' and kind = 'squad' and season = extract(year from now())::int")" 1
+people=$(q "select count(*) from public.profiles")
+setup_project
+check 'setting it up again changes nothing' "$?:$(grep -c 'already here' "$log"):$(q "select count(*) from public.profiles")" "0:1:$people"
 
 # The test project began as a copy of a real club, with that club's look.
 real_club="update public.club_settings set club_name = 'West Coast Thunder', short_name = 'Thunder',
@@ -177,20 +195,28 @@ reset "$password"
 check 'a database with real members and no sample people is refused' \
   "$?:$(grep -c 'never run this on the live database' "$log")" '3:1'
 check 'nothing changes on a refused run' "$(q "select encrypted_password from auth.users where id = '$(id 1)'")" unchanged
+setup_project
+check 'nor does setting it up add sample people beside real members' \
+  "$?:$(grep -c 'looks like a real club' "$log"):$(q "select count(*) from public.profiles where email like '%@example.com'")" '3:1:0'
 
-# The workflow: by hand only, the test project's secrets only, and it stops
-# when the test project id is the live one.
+# The workflow: by hand only, the demo project's secrets only, and it stops
+# when the demo project id is the live or the test one.
 wf="$root/.github/workflows/reset-demo-club.yml"
 check 'the workflow runs by hand only' \
   "$(awk '/^on:/{on=1;next} on&&/^[^ ]/{on=0} on&&/^  [a-z_]+:/{print $1}' "$wf" | tr -d '\n')" 'workflow_dispatch:'
+check "the workflow never reads the test project's password or falls back to another token" \
+  "$(grep -c -e 'secrets.SUPABASE_TEST_DB_PASSWORD' -e 'secrets.SUPABASE_TEST_ACCESS_TOKEN' -e 'secrets.SUPABASE_ACCESS_TOKEN' "$wf")" 0
+check 'the workflow uses the demo access token' "$(grep -c 'SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_DEMO_ACCESS_TOKEN }}' "$wf")" 1
 check 'the workflow never reads the live database password' \
   "$(grep -c 'secrets.SUPABASE_DB_PASSWORD' "$wf")" 0
-check 'the workflow links the test project' "$(grep -c 'SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_TEST_PROJECT_ID }}' "$wf")" 1
+check 'the workflow links the demo project' "$(grep -c 'SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_DEMO_PROJECT_ID }}' "$wf")" 1
 check 'the workflow refuses the live project id' "$(grep -c '"$SUPABASE_PROJECT_ID" = "$LIVE_PROJECT_ID"' "$wf")" 1
+check 'the workflow refuses the test project id' \
+  "$(grep -c '"$SUPABASE_PROJECT_ID" = "$TEST_PROJECT_ID"' "$wf"):$(grep -c 'TEST_PROJECT_ID: ${{ secrets.SUPABASE_TEST_PROJECT_ID }}' "$wf")" '1:1'
 check "the workflow names the club's logo for the reset" \
   "$(grep -c 'logo=$(scripts/demo-club-logo.sh name)' "$wf"):$(grep -c -- '-v demo_logo="$logo"' "$wf")" '1:1'
-check 'the workflow uploads the logo after the reset and the sign-in' \
-  "$(awk '/^    steps:/{on=1} on' "$wf" | grep -e '-f supabase/demo-club.sql' -e 'run: scripts/check-demo-sign-in.sh' -e 'run: scripts/demo-club-logo.sh upload' | sed -E 's/.*(demo-club.sql|check-demo-sign-in.sh|logo.sh upload).*/\1/' | tr '\n' ' ')" \
-  'demo-club.sql check-demo-sign-in.sh logo.sh upload '
+check 'the workflow sets up a new project, resets, signs in, then uploads the logo' \
+  "$(awk '/^    steps:/{on=1} on' "$wf" | grep -e '-f supabase/demo-project-setup.sql' -e '-f supabase/demo-club.sql' -e 'run: scripts/check-demo-sign-in.sh' -e 'run: scripts/demo-club-logo.sh upload' | sed -E 's/.*(demo-project-setup.sql|demo-club.sql|check-demo-sign-in.sh|logo.sh upload).*/\1/' | tr '\n' ' ')" \
+  'demo-project-setup.sql demo-club.sql check-demo-sign-in.sh logo.sh upload '
 
 [ $failed -eq 0 ]

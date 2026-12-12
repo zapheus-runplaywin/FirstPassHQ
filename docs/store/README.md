@@ -40,7 +40,7 @@ Change the words here, then the site copies them again.
 | A read of the privacy, support and delete pages, including the 14-day reply promised on the delete page, and the privacy page's statements that Google and Apple sign-in and the notification services (Expo, Apple, Google) are run from outside Australia | Matt | Thu 19 Nov | Before W9 publishes them |
 | The public page addresses (planned `https://firstpass-hq.expo.app/...`) | W9 | Thu 19 Nov | Privacy policy and deletion links in Play |
 | No `AD_ID` permission in the first store build's merged manifest | W8 | First upload | Advertising ID answer |
-| The test project's region (the demo club holds sample people only) | Matt | Step 2 | Data inventory |
+| The demo project's region, Sydney (the demo club holds sample people only) | Matt | Step 2 | Data inventory |
 | Whether the record of who opened a child's records stays after the child's account is deleted (open from security audit run 1; today it is deleted) | Matt | Step 2 | Data inventory, delete page |
 | The app's name on each store, if not "FirstPass HQ" | Matt | Thu 19 Nov | Listing |
 

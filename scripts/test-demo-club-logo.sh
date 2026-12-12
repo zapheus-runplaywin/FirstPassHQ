@@ -2,7 +2,7 @@
 # Tests scripts/demo-club-logo.sh, which gives the demo club (the Perth
 # Pumpkins) its logo at the end of "Reset demo club", with a stand-in for
 # curl: the logo's name follows its contents, a logo that's already in the
-# test project is left alone, a missing one is uploaded as the demo club's
+# demo project is left alone, a missing one is uploaded as the demo club's
 # admin with the anon key, and it never prints the key, the password or the
 # sign-in. Also checks the logo file itself fits the club-branding bucket.
 # Run by the "Tests" workflow; it reaches no network.
@@ -89,11 +89,11 @@ check 'a missing logo file says so' "$?:$(says "logo is missing")" '1:1'
 "$script" >"$work/out" 2>&1
 check 'it does nothing without being told name or upload' "$?:$(says Usage)" '2:1'
 
-# Not in the test project yet: uploaded as the demo club's admin.
+# Not in the demo project yet: uploaded as the demo club's admin.
 rm -f "$work/bucket"
 run
-check 'a logo the test project lacks is uploaded' "$status:$(says "logo is in the test project ($name)")" '0:1'
-check 'to the club-branding bucket on the test project, under its name' \
+check 'a logo the demo project lacks is uploaded' "$status:$(says "logo is in the demo project ($name)")" '0:1'
+check 'to the club-branding bucket on the demo project, under its name' \
   "$(grep 'storage/v1/object/club-branding' "$work/urls")" "https://testref.supabase.co/storage/v1/object/club-branding/$name"
 check 'the very file' "$(cmp -s "$work/sent" "$work/logo.png" && echo same)" same
 check 'as admin@ with the demo password' \
@@ -107,7 +107,7 @@ check 'never prints the password, key or sign-in' "$(grep -c -e 's3cret' -e anon
 
 run GITHUB_ACTIONS=true
 check 'already there: nothing is uploaded and nobody signs in' \
-  "$status:$(says 'already in the test project'):$(asked api-keys):$(asked auth/v1):$(asked 'object/club-branding')" '0:1:0:0:0'
+  "$status:$(says 'already in the demo project'):$(asked api-keys):$(asked auth/v1):$(asked 'object/club-branding')" '0:1:0:0:0'
 check 'and it needs no password or token for that' \
   "$(env -u SUPABASE_ACCESS_TOKEN -u DEMO_PASSWORD STUB_DIR="$work" PATH="$work/bin:$PATH" DEMO_LOGO_FILE="$work/logo.png" \
     SUPABASE_PROJECT_ID=testref "$script" upload >/dev/null 2>&1; echo $?)" 0
@@ -140,7 +140,7 @@ check 'an upload the bucket refuses says why' \
   "$status:$(says "didn't upload (HTTP 403, Unauthorized: new row violates row-level security policy)")" '1:1'
 
 run STUB_LOSE=1
-check 'an upload the test project then does not serve fails' "$status:$(says "doesn't serve it")" '1:1'
+check 'an upload the demo project then does not serve fails' "$status:$(says "doesn't serve it")" '1:1'
 
 # The name taken a moment ago by someone else's upload: fine only when it's this file.
 DUPLICATE='{"statusCode":"409","error":"Duplicate","message":"The resource already exists"}'
@@ -148,7 +148,7 @@ rm -f "$work/bucket"
 run STUB_UPLOAD_CODE=409 STUB_UPLOAD="$DUPLICATE"
 check 'an upload that finds the name taken, and not by this file, fails' "$status:$(says "doesn't serve it")" '1:1'
 run STUB_UPLOAD_CODE=409 STUB_UPLOAD="$DUPLICATE" STUB_RACE=1
-check 'an upload that finds this very file already there passes' "$status:$(says 'logo is in the test project')" '0:1'
+check 'an upload that finds this very file already there passes' "$status:$(says 'logo is in the demo project')" '0:1'
 
 # The real logo: a square PNG within the bucket's limits, and the drawing it came from.
 real="$root/supabase/demo-club-logo.png"

@@ -15,8 +15,8 @@ export type ClubEntry = {
    */
   anonKey: string;
   /**
-   * The demo club for store reviewers and testers: sample people only, on the
-   * test project, signing in with an email and password. Only DemoClub below
+   * The demo club for store reviewers and testers: sample people only, on its
+   * own project, signing in with an email and password. Only DemoClub below
    * sets it; see isDemoClub.
    */
   demo?: true;
@@ -72,7 +72,7 @@ export const DEMO_CLUB_CODE = 'DEMO';
 
 /**
  * The demo club, only in builds given its two EAS variables, both pointing at
- * the test project (docs/environments.md, "The demo club"). It holds sample
+ * the demo club's own project (docs/environments.md, "The demo club"). It holds sample
  * people only and is the one club that signs in with an email and password.
  * A build without the variables has no demo club.
  */

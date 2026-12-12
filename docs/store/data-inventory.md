@@ -18,8 +18,8 @@ reports (W2) is added only after it merges, because the pack describes what is m
 - **Each club has its own Supabase project** (database, file storage and sign-in), picked by the
   club code (`src/constants/clubs.ts`). No other club's data is in it.
 - **Region:** Amazon Web Services, Sydney (`ap-southeast-2`) for live clubs
-  ([data-handling.md](../data-handling.md), section 13 of the user guide). **To confirm:** the
-  region of the test project, which the demo club (W7) uses. It holds sample people only.
+  ([data-handling.md](../data-handling.md), section 13 of the user guide). The demo club (W7) has
+  its own project, set up in Sydney too (docs/environments.md, "The demo club"). It holds sample people only.
 - **Encrypted** in transit (HTTPS/TLS to Supabase) and at rest (Supabase encrypts disk and
   storage).
 - **Who runs it:** FirstPass owns each club's project and can read everything in it; it opens a
