@@ -1,15 +1,16 @@
-// The club milestones wall, for everyone who sees it (docs/specs/milestones.md, MILE-1 to MILE-7).
+// The club milestones wall, for everyone who sees it (docs/specs/milestones.md, MILE-1 to MILE-7;
+// whole-club wall and no debuts, Matt, 11 December 2026).
 // Real screenshots: tools/screenshots/fixtures/milestones.mjs.
 SERIES.label = 'Club milestones'; SERIES.total = 1;
 const SCENES = [
-  title(1, 'The club<br>milestones wall', '100 games, 10 years, a debut:<br>what the club celebrates',
+  title(1, 'The club<br>milestones wall', '100 games, 10 years:<br>what the club celebrates',
     'The milestones wall: where it is, what is on it, and who sees what.'),
   rscene('Where the wall is', 'Milestones', 'The Milestones card', chip('Tayla', 'Athlete'),
-    shot('milestones-team-card', { hl: [[24, 88, 342, 74, '0:2']], tap: [[200, 125, '1+1.2']] }) +
+    shot('milestones-team-card', { hl: [[24, 88, 342, 94, '0:2']], tap: [[200, 135, '1+1.2']] }) +
     shot('milestones-wall', { at: 'data-cap="2"', hl: [[24, 250, 342, 340, '2:4']] }), [
       'When your club has turned on **Milestones**, a **Milestones** card shows the newest one.',
       'It’s in **Team** if you play or work in a squad or team, in **Family** for a parent, and in **Club** for the committee and admins.',
-      'Open it for the wall: games for the club, years with the club, debuts, and anything else the club celebrates, such as a captaincy.',
+      'Open it for the wall: games for the club, years with the club, and anything else the club celebrates, such as a captaincy.',
       'Newest first. Nothing shows until an admin has checked and approved it.',
     ]),
   rscene('Earlier milestones', 'Milestones', 'Last 12 months, or earlier', chip('Tayla', 'Athlete'),
@@ -19,10 +20,10 @@ const SCENES = [
       'And nothing is ranked: it celebrates each person, never who is ahead.',
     ]),
   rscene('Under 18s', 'Milestones', 'Members under 18', chip('Mia', 'Athlete, 15', '#93C5FD'),
-    shot('milestones-child', { hl: [[24, 152, 342, 296, '1:3']] }), [
-      'A member under 18 never sees the club’s whole wall.',
-      'They see the newest five milestones in their own squads and teams, and their own.',
-      'A child’s own milestone shows only once a parent has said yes, by first name only, and only inside their own squads and teams.',
+    shot('milestones-child', { hl: [[24, 252, 342, 356, '0:1'], [24, 262, 342, 94, '1:3']] }), [
+      'Members under 18 see the same wall as everyone else.',
+      'A child’s own milestone shows only once a parent has said yes.',
+      'It shows by first name and last initial, like **Mia C.** here, never their surname.',
     ]),
   rscene('Leaving the wall', 'Your details', 'On the milestones wall', chip('Tayla', 'Athlete'),
     shot('milestones-leave', { hl: [[24, 41, 342, 175, '0:2']], tap: [[332, 127, '1+0.6']] }), [

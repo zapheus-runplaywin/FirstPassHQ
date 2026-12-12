@@ -7,7 +7,7 @@ const SCENES = [
   rscene('The set list', 'Tests', 'The club’s tests', chip('Alex', 'Admin', '#94A3B8'),
     shot('tests-setup', { hl: [[24, 85, 342, 66, '0:1'], [24, 172, 342, 580, '1:2'], [24, 368, 342, 212, '2:3']] }), [
       'With **Tests and records** on, open the **Tests** card, then **The club’s tests**.',
-      'The set list is the yo-yo test, the Bronco, 1 km and 2 km time trials, three lifts and chin-ups. All start switched on.',
+      'The set list is the yo-yo test, the Bronco, 1 km and 2 km time trials, three lifts and chin-ups. All start switched on. Lifts are for adults only.',
       'Athletes can add their own 1 km and 2 km times, which wait for a coach to confirm.',
     ]),
   rscene('Switching off', 'Tests', 'Switching one off', chip('Alex', 'Admin', '#94A3B8'),

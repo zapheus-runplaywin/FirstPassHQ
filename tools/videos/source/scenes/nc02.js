@@ -10,15 +10,15 @@ const SCENES = [
       'Under **Record a test** are the squads and teams you coach. Pick one.',
     ]),
   rscene('Entering results', 'Record a test', 'The whole squad at once', chip('Chris', 'Head Coach', '#F75C03'),
-    shot('tests-record', { y: 240, hl: [[24, 288, 342, 124, '0:1'], [24, 440, 342, 120, '1:2'], [24, 580, 342, 152, '2:3']] }) +
-    shot('tests-record', { y: 560, at: 'data-cap="3"', hl: [[24, 932, 342, 96, '3:4']] }), [
+    shot('tests-record', { y: 240, hl: [[24, 268, 342, 124, '0:1'], [24, 420, 342, 120, '1:2'], [24, 560, 342, 152, '2:3']] }) +
+    shot('tests-record', { y: 560, at: 'data-cap="3"', hl: [[24, 912, 342, 96, '3:4']] }), [
       'Choose the test, such as the Bronco.',
       'Choose the day: today, or any day in the last year.',
       'Each athlete shows their last result and this season’s goal. Enter what you saw, and leave anyone who didn’t do it blank.',
       'An athlete with an open injury shows as **Injured, left out**.',
     ]),
   rscene('Saving', 'Record a test', 'Save results', chip('Chris', 'Head Coach', '#F75C03'),
-    shot('tests-record', { y: 760, hl: [[24, 1228, 342, 48, '0:2']] }), [
+    shot('tests-record', { y: 760, hl: [[24, 1208, 342, 48, '0:2']] }), [
       'Tap **Save results** at the bottom. They are all saved, or none are.',
       'You never record your own result. Managers, physios and the committee don’t record tests.',
     ]),
