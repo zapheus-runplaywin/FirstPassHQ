@@ -16,6 +16,10 @@ import {
   toursTodos,
   tourDates,
   tourDays,
+  tourEventLink,
+  tourEvents,
+  tourIdOf,
+  type Tour,
   type ToursHome,
   type TourRoster,
   type TourTaskDay,
@@ -362,5 +366,64 @@ describe("the Tours card", () => {
     ).toBe("2 handed back");
     expect(toursCardLine(home())).toBe("Rosters and tasks");
     expect(toursCardLine(null)).toBe("");
+  });
+});
+
+describe("tours on the calendar (TOUR-8)", () => {
+  const nationals: Tour = {
+    id: "tour1",
+    name: "Nationals",
+    season: 2026,
+    starts_on: "2026-10-12",
+    ends_on: "2026-10-21",
+    teams: [{ id: "open", name: "Open Men", can_run: false }],
+  };
+  const colour = (id: string) => (id === "open" ? "#123456" : undefined);
+
+  it("puts each tour on the calendar across all its days", () => {
+    const [event] = tourEvents([nationals], colour, "#000000");
+    expect(event.title).toBe("Nationals");
+    expect(event.allDay).toBe(true);
+    expect(event.start).toEqual(new Date(2026, 9, 12));
+    // All-day events end at the start of the day after the last.
+    expect(event.end).toEqual(new Date(2026, 9, 22));
+    expect(event.description).toBe("Touring: Open Men.");
+    expect(event.calendarName).toBe("Tours");
+    expect(tourIdOf(event)).toBe("tour1");
+    // No session shortcuts: the teams are kept apart from teamIds.
+    expect(event.teamIds).toBeUndefined();
+    expect(event.clubWide).toBe(false);
+    expect(tourIdOf({})).toBeNull();
+  });
+
+  it("takes the team's colour only when one team is in view", () => {
+    const both: Tour = {
+      ...nationals,
+      teams: [
+        { id: "open", name: "Open Men", can_run: false },
+        { id: "u20", name: "20 & Under", can_run: false },
+      ],
+    };
+    const [one, two] = tourEvents([nationals, both], colour, "#000000");
+    expect(one.color).toBe("#123456");
+    expect(two.color).toBe("#000000");
+    expect(two.description).toBe("Touring: Open Men, 20 & Under.");
+    const [none] = tourEvents([{ ...nationals, teams: [{ id: "x", name: "X", can_run: false }] }], colour, "#000000");
+    expect(none.color).toBe("#000000");
+  });
+
+  it("opens the roster for one team, the list for more", () => {
+    const [one] = tourEvents([nationals], colour, "#000000");
+    expect(tourEventLink(one)).toEqual({
+      pathname: "/tours/roster",
+      params: { tour: "tour1", team: "open" },
+    });
+    const [two] = tourEvents(
+      [{ ...nationals, teams: [...nationals.teams!, { id: "u20", name: "20 & Under", can_run: false }] }],
+      colour,
+      "#000000",
+    );
+    expect(tourEventLink(two)).toEqual({ pathname: "/tours", params: {} });
+    expect(tourEventLink({})).toBeNull();
   });
 });

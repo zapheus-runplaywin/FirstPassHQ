@@ -10,7 +10,7 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { changeover, type SeasonRow } from '@/lib/season-steps';
 import { supabase } from '@/lib/supabase';
-import { useClub, useSquads } from '@/lib/club';
+import { useSquads } from '@/lib/club';
 import { seasonLabel, topGroups, useTeamList } from '@/lib/use-teams';
 
 type Season = SeasonRow;
@@ -24,7 +24,6 @@ type Season = SeasonRow;
 export default function SeasonsScreen() {
   const { teams, reload: reloadTeams } = useTeamList();
   const usesSquads = useSquads();
-  const { features } = useClub();
   const word = usesSquads ? 'squad' : 'team';
   const [seasons, setSeasons] = useState<Season[] | null>(null);
   // Last season's members in no squad or team of the new season yet; null until known.
@@ -130,16 +129,6 @@ export default function SeasonsScreen() {
             </View>
           ))}
         </Card>
-      ) : null}
-
-      {/* Tours belong to a season: the admin sets them up here (TOUR-1). */}
-      {features.tours ? (
-        <PressableCard onPress={() => router.push('/tours')}>
-          <ThemedText type="smallBold">Tours</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            Set up a tour and its touring teams. Their managers add the tasks.
-          </ThemedText>
-        </PressableCard>
       ) : null}
 
       {/* One season at a time: archive last season before starting another. */}

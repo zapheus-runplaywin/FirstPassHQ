@@ -13,6 +13,7 @@ import { useClub } from "@/lib/club";
 import { addDays } from "@/lib/format";
 import { parseDateString, toDateString } from "@/lib/injuries";
 import { supabase } from "@/lib/supabase";
+import type { CalendarEvent } from "@/lib/calendar";
 import type { Todo } from "@/lib/todos";
 
 export type TourTeam = { id: string; name: string; can_run: boolean };
@@ -444,4 +445,60 @@ export function parseTourTime(text: string): string | null | undefined {
   const min = Number(m[2]);
   if (h > 23 || min > 59) return undefined;
   return `${String(h).padStart(2, "0")}:${m[2]}`;
+}
+
+/** The calendar every tour is shown in (TOUR-8). */
+export const TOUR_CALENDAR = "tours";
+const TOUR_EVENT_PREFIX = "tour:";
+
+/** The tour behind a calendar event, or null for any other event. */
+export function tourIdOf(event: Pick<CalendarEvent, "tour">) {
+  return event.tour?.id ?? null;
+}
+
+/**
+ * Each tour the member can see, put on their calendar as one all-day event
+ * from its first day to its last (TOUR-8). The database hands over only the
+ * tours, and the touring teams, the member may see, so nobody else's shows.
+ * A tour with one team the member can see takes that team's colour. Its
+ * teams go in `tour`, not `teamIds`, so it offers no session shortcuts.
+ */
+export function tourEvents(
+  tours: Tour[],
+  teamColour: (teamId: string) => string | undefined,
+  clubColour: string,
+): CalendarEvent[] {
+  return tours.map((tour) => {
+    const teams = tour.teams ?? [];
+    const names = teams.map((t) => t.name);
+    return {
+      id: `${TOUR_EVENT_PREFIX}${tour.id}`,
+      title: tour.name,
+      start: parseDateString(tour.starts_on),
+      end: addDays(parseDateString(tour.ends_on), 1),
+      allDay: true,
+      location: null,
+      description:
+        names.length > 0
+          ? `Touring: ${names.join(", ")}.`
+          : null,
+      calendarId: TOUR_CALENDAR,
+      calendarName: "Tours",
+      clubWide: false,
+      color: (teams.length === 1 ? teamColour(teams[0].id) : undefined) ?? clubColour,
+      tour: { id: tour.id, teamIds: teams.map((t) => t.id) },
+    };
+  });
+}
+
+/**
+ * Where a tour on the calendar opens: its roster when the member sees one
+ * touring team, otherwise the list of tours.
+ */
+export function tourEventLink(event: Pick<CalendarEvent, "tour">) {
+  if (!event.tour) return null;
+  const teams = event.tour.teamIds;
+  return teams.length === 1
+    ? { pathname: "/tours/roster" as const, params: { tour: event.tour.id, team: teams[0] } }
+    : { pathname: "/tours" as const, params: {} };
 }

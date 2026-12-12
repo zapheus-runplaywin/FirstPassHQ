@@ -1878,12 +1878,18 @@ team's athletes, coaches, managers and physios, **Family** for parents) and tap 
   locked phone.
 - A day the manager **skipped**, such as dinner prep when the team eats out, shows as
   **Skipped**: nobody needs to do it.
+- **On the calendar.** Each tour shows on the **Calendar** by itself, across every day from its
+  first to its last, in your team's colour. Tap it and **Open the tour** to go to the roster. The
+  entry comes from the tour, so it's changed there: the touring team's coaches and managers see
+  **Edit**, which tells them to ask an admin to update the tour. Athletes, parents and physios
+  don't see Edit.
 
 The touring team's athletes, coaches, managers and physios, the parents of its athletes and admins
 see the roster. Nobody else does. There are no comments or replies on a job.
 
 <img src="user-guide/tours-roster-athlete.png" width="210" alt="A tour roster for an athlete: Mine first, with a job to accept, Done and Can't do it">
 <img src="user-guide/tours-roster-day.png" width="210" alt="A tour roster by day: each job that day with who has it and whether they've accepted, done it or the day is skipped">
+<img src="user-guide/tours-event.png" width="210" alt="A tour on the calendar: its days, Open the tour, and Edit, which tells the team's manager to ask an admin to update the tour">
 
 ### Raising a concern
 
@@ -5547,13 +5553,16 @@ season starts with the teams that were named from last season's squads.
 
 ### Setting up a tour
 
-When the club turns on **Tours** in [Club features](#club-features), **Seasons** has a **Tours**
-card (it's also in the **Club** tab). Tap **Set up a tour**, give it a name, such as Nationals,
+When the club turns on **Tours** in [Club features](#club-features), the **Club** tab has a
+**Tours** card with the season's other cards. Tap **Set up a tour**, give it a name, such as Nationals,
 choose the first and last day (up to 31 days) and tick the touring teams from this season's teams.
 Each team's managers then add its tasks and give them out (see [Running a tour
 roster](#running-a-tour-roster)); admins read every tour's roster but don't change it.
 
-**Edit tour** changes the name, the days or the teams. Moving the days adds or drops days of daily
+The tour goes on the calendar by itself, one entry across all its days, for the touring teams,
+their parents and admins; there's nothing to add. To change it, change the tour: **Edit** on the
+calendar entry opens it. **Edit tour** changes the name, the days or the teams, and the calendar
+follows. Moving the days adds or drops days of daily
 tasks; a one-off task outside the new days, or a team with tasks, stops the change until the
 team's manager moves or deletes them. **Delete tour** removes it with every team's tasks.
 
