@@ -325,13 +325,13 @@ tablet](#using-hq-on-a-tablet).
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1163**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 1229**, and so do Find your club, the sign-in screen and the foot of
 the **Me** tab (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1163** is the build of the club's app code. It matches the "build 1163" on the guides and
+- **Build 1229** is the build of the club's app code. It matches the "build 1229" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -875,9 +875,8 @@ Unit notices, a member's page, squads, teams and seasons, calendars and fixtures
 groups, awards, integrity training and KPI reviews, safeguarding settings, answering requests to
 read messages, reports and registers, record keeping, guests, temporary helpers and
 statisticians, and the injury and conduct settings.
-Everyone also gets two on getting help: Help, the guides and these videos (opening, searching and
-printing a guide, asking an AI assistant and the playlists), and installing HQ and finding your
-version. Each audience gets one on the child safety protections written for it: parents and
+Everyone also gets one on getting help: Help, the guides and these videos (opening, searching and
+printing a guide, asking an AI assistant and the playlists). Each audience gets one on the child safety protections written for it: parents and
 guardians get how HQ keeps your child safe (nobody under 13 signs in, being verified and linked,
 copies of messages and who has viewed) and injury photos and documents; athletes get how HQ keeps
 you safe, for under 18s; coaches, managers, physios, committee members and statisticians get keeping
@@ -893,8 +892,8 @@ Coaches get three: their team's game day card, recording tests and setting goals
 athletes' community hours. Managers get two: game day kit and the score, and their athletes'
 community hours. The committee gets three: approving community hours, posting community
 opportunities (with the waiting list), and the community hours season report. Admins get six:
-turning on the new features, approving milestones, the club's tests, the community hours target
-and extra hours, reminding athletes to log hours, and club records (while **Club records** is on).
+turning on the new features, approving milestones, the club's tests, the community hours target,
+extra hours and adjusting hours by hand, reminding athletes to log hours, and club records (while **Club records** is on).
 
 - **Where**: at the top of **Help** in the **Me** tab, the **Video tutorials** card opens the list. Where
   there are videos for more than one group, they're under **For everyone**, **For athletes and parents**, **For staff and volunteers**, **For coaches**,

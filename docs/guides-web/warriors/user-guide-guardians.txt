@@ -1,10 +1,10 @@
 # West Coast Warriors: user guide for parents and guardians
 
-Build 1163 · App 1.0.0 · 9 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 1229 · App 1.0.0 · 12 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
-Parents and guardians of athletes under 18. They ask to be linked to their child by entering the link code from their child's app, or ask the club to add a child who won't use the app (later children from **Add another child** in the Family tab), and follow their children into and out of their squads and teams. They see their child's attendance and can report an absence for them, and see what has changed around their child. If the club asks, they accept the club's code of conduct for their child each season.
+Parents and guardians of athletes under 18. They ask to be linked to their child by entering the link code from their child's app, or ask the club to add a child who won't use the app (later children from **Add another child** in the Family tab), and follow their children into and out of their squads and teams. They see their child's attendance and can report an absence for them, their child's test goals and personal bests if the club uses tests, and see what has changed around their child. If the club asks, they accept the club's code of conduct for their child each season.
 
 ## 1. Getting started
 
@@ -32,13 +32,13 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1163**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 1229**, and so do Find your club, the sign-in screen and the foot of
 the **Me** tab (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1163** is the build of the club's app code. It matches the "build 1163" on the guides and
+- **Build 1229** is the build of the club's app code. It matches the "build 1229" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -320,6 +320,9 @@ the top:
   after warm-up show together. An all-day event on that day is listed there too, marked **All
   day**, under the session rather than in its place. Up to three events show here; any more move
   to the list below.
+- **The game day card**, on the day of one of your team's PlayHQ games, when the club has
+  **Game day card** on: it takes Next up's place until the game is over (see The game day
+  card).
 - **Needs you**: your to-do list, with how many things are on it. These are things you need to
   do, such as consent to give for your child, the code of conduct to accept for them,
   integrity training due for you or your child, an injury past its expected return date, an injury
@@ -345,6 +348,49 @@ the top:
 While a selection round is running for your child's squad or team, **Selection** also sits on
 Today, just above Needs you.
 
+#### The game day card
+
+On the day of a PlayHQ game, the **game day card** leads Today for the team's athletes, their
+parents and guardians, and its coaches, managers and physios. It shows only when an admin has
+turned on **Game day card** in Club features (it starts off, and can be on for
+pilot teams only). A bye or a cancelled game has no card. With two games in a day it shows the
+next one, then the last once both are over. If something else on your calendar comes before the
+game, Next up shows it under the card.
+
+**Before the game** the card shows how long until the start (or **Today** and "Start time to be
+confirmed" while PlayHQ has no time), the opponent, the round and whether it's home or away, the
+venue and court with **Directions**, and **Arrive by**, the start of the team's warm-up or meeting
+in its calendar in the two hours before the game. Under that are **Wear:**, the team's kit, and a
+line from the coaches, such as "Tight defence, quick hands.", with who wrote it. Tap the opponent
+to open the game. The card keeps the session's shortcuts, such as **Can't make it**. Once the game
+starts it says **On now**.
+
+**After the game** it says **Full time** and shows the score, such as "Won 48–41", with where it
+came from: PlayHQ's result when PlayHQ has one, otherwise the score the team's coach, manager or an
+admin added, with their name. Until then it says **No score yet**. Athletes, their parents and
+coaches also see how the team went on each team goal and the coaches' review (see Team
+goals); managers and physios don't, as on the team's goals.
+
+**Changing the card.** The team's coaches and managers (with a current check) and admins see
+**Edit game day** (or **Add the score**) on the card, and **Game day card** on the game's page in
+the calendar:
+
+- **Your line to the team**: coaches only, up to 120 characters. It goes one way: nobody can reply
+  to it, react to it or comment on it. **Take the line away** removes it.
+- **What to wear**: coaches and managers. Save it for this game, or turn on **The team's usual kit,
+  for every game** to set the team's kit for every game. A game's own kit wins over the usual one,
+  and clearing it goes back to the usual kit.
+- **The score**: coaches, managers and admins, once the game has started, and only while PlayHQ
+  has no score. Enter both scores, as numbers from 0 to 300. **Take the score away** clears it.
+  PlayHQ's score always wins once it has one.
+
+Admins who aren't on the team don't get the card on Today and never see the coaches' line or the
+team goals: they add or correct a score from the game's page in the calendar.
+
+[Screen: An athlete's Today on game day: 2h 15m to the 12:15 PM start against Comets, Arrive by 11:00 AM, the venue with Directions, what to wear and the head coach's line]
+[Screen: The card at full time: Won 48–41, score from PlayHQ, and the team goals marked Achieved, Partly and Not yet with the coaches' review]
+[Screen: A head coach changing the card: their line to the team, what to wear with the usual kit switch, and the two scores to add]
+
 #### Family
 
 Family holds the cards for your children. A number in the club's colour on a card means
@@ -364,7 +410,7 @@ green tick, or green words such as **Present**, means done or fine. Anything els
   **Check-ins**, **Injuries**, **Consent**, **Medical and emergency**, **What's changed** and
   **Who has viewed their records** for that child, always in that order. Under the children come
   **Injuries**, plus **Session plans**, **Season KPIs** and **Selection** when there's something
-  in them, then **My squads and teams**, and **Add another child** at the end (see
+  in them, and **Community hours** when the club uses them, then **My squads and teams**, and **Add another child** at the end (see
   Parents and guardians).
 
 #### Me
@@ -679,6 +725,10 @@ Only the people a message went to and its sender can read it. Admins can't read 
 didn't send or get. If a concern needs it, the Child Safety Officer or Complaints Manager can ask an
 admin to let them read one person's messages for 24 hours (see Reading a member's messages for a
 concern). Nobody is told when that happens.
+
+If the Inbox can't be loaded (no connection, for example), it says so and offers **Try again**; it
+also tries once more by itself after a few seconds. What was already showing stays on screen. It
+only says **Your inbox is empty** when there really is nothing in it.
 
 [Screen: Messages inbox: Search messages with Archived beside it, one line of filters (4 unread, Groups, Messages, Sent), a pinned group at the top with Mark all read beside its heading, and messages tagged Broadcast, groups and a sent message as plain rows under the days]
 [Screen: A group in the inbox swiped left to show More and Archive]
@@ -1208,7 +1258,7 @@ As a guardian you:
 - **See what's changed around your athlete**: new adults in their groups, guardians, consents and
   shared documents (see What's changed for your child).
 - **See who has viewed your athlete's records**: everyone who opened their injuries, check-ins,
-  game goals, season KPIs, named survey answers, medical and emergency details or member record (see Who has viewed your child's records).
+  game goals, season KPIs, test results, named survey answers, medical and emergency details or member record (see Who has viewed your child's records).
 - **Complete integrity training** for your athlete, and for yourself if the club sets a course
   for parents and guardians: their training shows in your to-do list and on the **Integrity
   training** screen under their name, and you upload their certificates exactly as they would (see
@@ -1282,6 +1332,13 @@ name them with their own stats:
   in the app: if none is left, streams go back to team totals until one is verified again, even
   though the consent itself stays on record.
 
+- **Milestones**: while the club uses Milestones, whether your child's milestones, such as 50
+  games or a state selection, may show on the club's milestones wall once an admin approves them.
+  They show by first name and last initial, such as "Jordan S.", to the club's members who see the
+  wall, with nothing to like, share or reply to and no photos. Without it, nothing of theirs shows, even one an admin approved. This
+  one is optional too, and never on your to-do list. Like stream stats, it counts only while your
+  child has at least one verified parent or guardian in the app.
+
 Until you give a consent, only your child and you see their check-ins, and only your child, you
 and the club's admins see their injuries. Their coaches, physios and the committee don't see your
 child's check-ins or injuries at all, and an injury can't be cleared to play, because clearance
@@ -1290,7 +1347,8 @@ they're expected back, so they know to expect them at training, but nothing more
 
 **When the club turns a feature off or on.** Each question shows only while the club uses what it
 covers: **Daily check-ins** while Daily check-ins is on for your child (including when it's on for
-their pilot team only), and **Stats on live streams** while Live streams is on. **Injuries and
+their pilot team only), **Stats on live streams** while Live streams is on, and **Milestones** while
+Milestones is on for your child. **Injuries and
 health information** is always asked, because it also covers your child's medical and emergency
 details, even if the club turns Injuries off. If the club turns Daily check-ins off before you've
 answered, the question and the to-do go away straight away; if it's turned on again, they come
@@ -1309,6 +1367,7 @@ you're asked each time (see Injury documents and photos).
 [Screen: A parent giving consent for their child's check-ins and injuries]
 [Screen: Today with Give consent for each child under Needs you]
 [Screen: Consent screen while the club has daily check-ins turned off, with the earlier consent kept]
+[Screen: The Milestones question on a child's consent screen]
 
 ### Your child's medical and emergency details
 
@@ -1353,7 +1412,7 @@ for yourself as well.
 
 Once you're verified, each child under 18 has **Who has viewed their records** at the end of
 their page (tap their card in the **Family** tab). Open it to see everyone at the club who opened your child's injuries, injury documents,
-check-ins, game goals, season KPIs, named survey answers, medical and emergency details, selection assessment or member record in the app: their name, their role (coach, manager, physio, admin,
+check-ins, game goals, season KPIs, test results, named survey answers, medical and emergency details, selection assessment or member record in the app: their name, their role (coach, manager, physio, admin,
 committee or safeguarding contact, or member for anyone else, such as a manager reading named
 survey answers), what they opened and when, newest first. Sharing an injury
 document is listed too, and so is an admin building a selection audit report that counts the
@@ -1415,6 +1474,33 @@ under **Your children**, for each squad or team they have KPIs in. You can read 
 progress, the results and the reviews, including what your child wrote, but you can't change
 anything. Only your child confirms their reviews. Their teammates and the committee don't see
 them.
+
+### Your child's community hours
+
+If the club uses Community hours, **Community hours** in the **Family** tab
+shows your child's approved hours against their target, and their logs with what the committee
+decided. With more than one child, tap the child first. You can **Log hours** for your child the
+same way they do, and change or withdraw a log that's still waiting; a log you make shows your
+name on it. If the committee sends a log back, you get a to-do named for your child, such as **Fix
+Mia's community hours**, and so does your child. If you're on the committee or an admin, you
+can't approve your own child's hours: another committee member or admin does. This lasts until
+your child turns 18. Hours an admin adds or takes away by hand show there too, with the reason. If an admin sends a reminder while your child has hours left to log, you get
+a to-do named for your child, such as **Log Mia's community hours**, and so does your child.
+
+**Opportunities.** The **Opportunities** tab lists what the committee has posted (see Community
+opportunities). When your child asks to sign up, you get a to-do, **Say
+yes or no to Mia's sign-up**. Open it and tap **Say yes** or **Say no**: your child has no place
+until you say yes. You can also tap **Sign Mia up** yourself, which is your yes, and **Withdraw**
+them before it starts. Only a verified parent or guardian can answer; nobody at the club can say
+yes for you. When an opportunity is full, your yes (or **Put Mia on the waiting list**) puts your
+child on its waiting list instead: you say yes once, and if a place opens before it starts your
+child gets it and you both get a to-do, **A place opened up for Mia**. **Take Mia off the waiting
+list** gives up their turn. Your child's places show on your calendar too. An opportunity run by someone outside the club is open to your child only when it
+names a club adult with a current Working With Children Check who will be there, and the
+organiser gets none of your child's details from the app. You don't sign up yourself unless you're
+also an athlete.
+
+[Screen: A parent's view of an opportunity: their child asked to sign up, with Say yes and Say no]
 
 ### Your child's surveys
 
@@ -1776,6 +1862,8 @@ to-do list, only on the other admins'.
   before then. If the club lets children react to posts (it's off unless an admin chooses it),
   you see your child's reaction when you open your copy. You can read their daily check-ins and notes, their game
   goals, their season KPIs and reviews, and their injuries, and whether they were at each session.
+  If the club uses Community hours, you see your child's hours and logs and can log hours for them,
+  and your child has no place on a community opportunity until you say yes.
 - **You're told when something changes.** A new coach, manager or physio in your child's group,
   your child moving group, a guardian linked or unlinked, a consent changing or an injury document
   shared out of the app all show under **What's changed**, with anything new since you last looked
@@ -1866,3 +1954,14 @@ to-do list, only on the other admins'.
   own signed summary of your child the same way. Nothing else a selector wrote is shown to
   athletes or parents. If the club removes old records, a round and everything written in it goes a year
   after it ends unless the club chose longer.
+- **Milestones need your yes.** If the club celebrates milestones, your child's show on the club's
+  milestones wall only once you say yes on their consent screen, by first name and last initial
+  (never their surname), and only while a verified parent or guardian is linked. You can take the
+  yes back at any time and they disappear at once. Nothing to like, share
+  or reply to, no photos and no notifications (see Club milestones).
+- **Tests are your child's own.** If the club uses tests, you see your child's goals, personal
+  bests and results, which their coaches record. Nobody else sees them but their coaches and
+  admins, nothing is ranked or compared with teammates, and no body weight and no lifts are
+  recorded for a child (see Tests and personal
+  bests). Club records are for adults only: your child is never on
+  them and doesn't see them (see Club records).
