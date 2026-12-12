@@ -15,6 +15,7 @@
 
 import { CORS, handlePlayhq, json, makeLog, query, type Fetch, type Logger } from './fixtures.ts';
 import { handleGameDayScore } from './game-day.ts';
+import { handlePlayUpLineup } from './play-ups.ts';
 
 /** The most games read from PlayHQ for one request, and how many at once. */
 export const MAX_RESULTS = 40;
@@ -270,11 +271,18 @@ export async function handleResults(teamId: unknown, request: Request, deps: Res
 /**
  * The whole function: a body with gameDayFixtureId asks for one game's score
  * for its game day card (game-day.ts); a body with teamId asks for a team's
- * unrecorded results (above); anything else is the admins' competition lookup.
+ * unrecorded results (above); a body with playUpFixtureId asks an admin's
+ * lineup check for games played up (play-ups.ts); anything else is the
+ * admins' competition lookup.
  */
 export async function handle(request: Request, deps: ResultsDeps): Promise<Response> {
   if (request.method === 'OPTIONS') return new Response('ok', { headers: CORS });
-  const body = ((await request.clone().json().catch(() => null)) ?? {}) as { teamId?: unknown; gameDayFixtureId?: unknown };
+  const body = ((await request.clone().json().catch(() => null)) ?? {}) as {
+    teamId?: unknown;
+    gameDayFixtureId?: unknown;
+    playUpFixtureId?: unknown;
+  };
+  if ('playUpFixtureId' in body) return handlePlayUpLineup(body.playUpFixtureId, request, deps);
   if ('gameDayFixtureId' in body) return handleGameDayScore(body.gameDayFixtureId, request, deps);
   if ('teamId' in body) return handleResults(body.teamId, request, deps);
   return handlePlayhq(request, deps as Parameters<typeof handlePlayhq>[1]);

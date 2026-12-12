@@ -61,6 +61,7 @@ beforeEach(() => {
     kpis: true,
     communityHours: true,
     tours: true,
+    playingUp: true,
     registers: true,
     trainingLoad: true,
     selectionAssessments: true,
@@ -200,6 +201,8 @@ const COMMUNITY_HOURS_APPROVERS = union(COMMITTEE, ADMINS);
 // Tours: the touring teams' people and parents read a roster, only the team's
 // managers run it, and admins set up tours (TOUR-1 to TOUR-3).
 const TOUR_READERS = union(ATHLETES, GUARDIANS, COACHES, MANAGERS, PHYSIOS, ADMINS);
+// Playing up: coaches (the database decides which games) and admins (PLAY-3).
+const PLAY_UP = union(COACHES, ADMINS);
 // Medical and emergency details: an athlete's own, a guardian's child's, and
 // the coaches, managers and physios of a squad or team (a Head Physio in no
 // group reaches them only from a link). Never admins or the committee as such.
@@ -289,6 +292,7 @@ const WHO_OPENS: Record<string, PersonaName[]> = {
   'tours/task': MANAGERS,
   'tours/day': MANAGERS,
   'tours/edit': ADMINS,
+  'playing-up/[id]': PLAY_UP,
 
   'community-hours/index': COMMUNITY_HOURS,
   // One athlete's logs: never their coaches or managers, who see totals only.

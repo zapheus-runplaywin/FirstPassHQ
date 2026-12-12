@@ -1251,6 +1251,24 @@ parts:
     - img: tours-day-manager.png
       title: One day of a task
       text: Give it to someone, with how many days each person has, or skip the day.
+  - id: playing-up
+    title: Playing up
+    summary: A head coach brings an athlete up from a lower team for one PlayHQ game, within the moves each competition allows, and HQ keeps count of games played up.
+    who:
+    - Coaches
+    - Admins
+    switch: Off by default. Admins switch on Playing up in Club features.
+    body: |
+      Each PlayHQ competition on Fixtures says what it's for: the season's Main competition, a Preseason, a Tour (its games then show on the tour) or Other. With Playing up on, an admin lists the moves each competition allows, such as 20 & Under up to Open with four games before the athlete must move up for good, or copies another competition's moves.
+
+      The head coach of a game's team opens the game from the calendar, taps Playing up and brings in an athlete the competition allows. The athlete keeps their own team and is in the higher team for that game's day: its roster, chat groups and the game. Their own head coach is told on Today. If the club asks first, their head coach releases or keeps them, and an ask nobody answers in 24 hours, or by 7 am on game day, goes to the admins.
+
+      Games played up are never guessed. An admin checks PlayHQ's lineup for the game, which marks everyone brought in by name, or marks Played or Didn't play by hand. Each athlete's count shows against the move's limit, with a warning at the limit.
+    points:
+    - Only moves the competition lists can happen; HQ warns at a limit and never blocks, because the competition decides.
+    - The athlete's own head coach always knows, and can be asked first.
+    - Only confirmed games count, from PlayHQ's lineup or an admin.
+    - A child brought in keeps every protection they have in their own team.
   - id: selection
     title: 'Selection: what athletes and parents see'
     summary: During a selection round, athletes and parents see the dates, what the selectors look for, any feedback the head coach shares and, if the head coach releases it, the athlete's assessment.

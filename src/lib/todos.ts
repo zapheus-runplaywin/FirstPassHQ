@@ -5,6 +5,7 @@ import { slotTitle } from '@/lib/awards';
 import { clubDay } from '@/lib/club-time';
 import { blocksTodoTitle } from '@/lib/chat-blocks';
 import { formatHours, type CommunityHoursHome } from '@/lib/community-hours';
+import { playUpTodos, type PlayUpsHome } from '@/lib/playing-up';
 import { toursTodos, type ToursHome } from '@/lib/tours';
 import type { ConcernClock } from '@/lib/concerns';
 import { clearanceLateness, type ConcernTimes, DEFAULT_CONCERN_TIMES } from '@/lib/concern-times';
@@ -146,6 +147,7 @@ export function buildTodos({
   kpiReviews = [],
   communityHours = null,
   tours = null,
+  playUps = null,
   surveys = [],
   medicalReviews = [],
   policyReviews = [],
@@ -235,6 +237,8 @@ export function buildTodos({
   communityHours?: Pick<CommunityHoursHome, 'to_approve' | 'people'> | null;
   /** Tours: tasks to accept, today's tasks (the member's and their child's), and days handed back. */
   tours?: ToursHome | null;
+  /** Playing up: asks to answer, the member's athletes playing up, games to confirm (PLAY-*). */
+  playUps?: PlayUpsHome | null;
   /** Surveys sent to the member, including ones already answered. */
   surveys?: MySurvey[];
   /** Medical details the member keeps that need adding or their yearly check. */
@@ -866,6 +870,8 @@ export function buildTodos({
   todos.push(...communityHoursTodos(communityHours));
 
   todos.push(...toursTodos(tours));
+
+  todos.push(...playUpTodos(playUps));
 
   for (const survey of surveysToAnswer(surveys)) {
     const closes = closingDay(survey.closes_at);

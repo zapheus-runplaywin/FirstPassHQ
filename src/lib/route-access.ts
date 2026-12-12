@@ -59,6 +59,7 @@ export function useRouteAccess() {
   const kpisOn = useKpisOn();
   const communityHoursOn = useCommunityHoursOn();
   const toursOn = useToursOn();
+  const playingUpOn = useFeature('playingUp');
   const canCheckTraining = useCanCheckTraining();
   const canReadReports = useCanReadReports();
   const keepsWwccRecords = useKeepsWwccRecords();
@@ -184,6 +185,10 @@ export function useRouteAccess() {
         inGroupAs('athlete', 'coach', 'manager', 'physio')),
     runTours: toursOn && (holds('manager') || inGroupAs('manager')),
     setUpTours: toursOn && isAdmin,
+    // Playing up: a game's head coach brings athletes in and an athlete's own
+    // head coach answers; admins do both (PLAY-3). The database decides which
+    // games and athletes.
+    playUp: playingUpOn && (isAdmin || holds('coach') || inGroupAs('coach')),
 
     // Integrity training: every member it can be set for; the committee and
     // admins check certificates and follow everyone's progress.

@@ -541,6 +541,24 @@ export function tourEventLink(event: Pick<CalendarEvent, "tour">) {
 }
 
 /** Someone a team's head coach can bring in for a tour (TOUR-10). */
+/** A game of a PlayHQ competition linked to the tour (PLAY-1). */
+export type TourGame = {
+  id: string;
+  opponent: string | null;
+  round_name: string | null;
+  starts_at: string;
+  time_tbc: boolean;
+  venue: string | null;
+  court: string | null;
+};
+
+/** The touring team's games from competitions linked to the tour; none if it can't be read. */
+export async function fetchTourGames(tourId: string, teamId: string): Promise<TourGame[]> {
+  const { data, error } = await supabase.rpc("tour_games", { p_tour_id: tourId, p_team_id: teamId });
+  if (error) return [];
+  return (data as TourGame[] | null) ?? [];
+}
+
 export type BringInChoice = {
   id: string;
   name: string;

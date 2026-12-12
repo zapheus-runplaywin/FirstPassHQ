@@ -110,7 +110,14 @@ export const FEATURES = [
     key: 'tours',
     label: 'Tours',
     detail:
-      'Rosters for touring teams. An admin sets up a tour in Seasons; each team’s managers add tasks such as meals, give each day to someone in the team, and skip a day when plans change. The person accepts it and marks it done. Parents of under 18s see their child’s tasks.',
+      'Rosters for touring teams. An admin sets up a tour from the Club tab; each team’s managers add tasks such as meals, give each day to someone in the team, and skip a day when plans change. The person accepts it and marks it done. Parents of under 18s see their child’s tasks.',
+    offByDefault: true,
+  },
+  {
+    key: 'playingUp',
+    label: 'Playing up',
+    detail:
+      'Bring an athlete into a higher team for one PlayHQ game. Each competition lists the moves it allows and how many games before the athlete must move up; HQ counts games played and warns at the limit.',
     offByDefault: true,
   },
   {

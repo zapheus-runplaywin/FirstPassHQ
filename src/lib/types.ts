@@ -744,6 +744,8 @@ export type PlayhqSeason = {
   url: string;
   season: number;
   imported_at: string | null;
+  /** What the competition is for (PLAY-1): main, preseason, tour or other. */
+  kind?: 'main' | 'preseason' | 'tour' | 'other';
   playhq_teams: {
     playhq_team_id: string;
     playhq_name: string;
