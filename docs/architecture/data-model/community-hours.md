@@ -4,7 +4,7 @@
 
 Each athlete's community hours for the season: the club's target, extra hours for chosen athletes, and the hours they log for the committee to approve.
 
-6 tables. The rules for this area are in [community-hours.md](../../specs/community-hours.md). [All areas](README.md).
+7 tables. The rules for this area are in [community-hours.md](../../specs/community-hours.md). [All areas](README.md).
 
 ```mermaid
 erDiagram
@@ -18,6 +18,10 @@ erDiagram
     uuid profile_id PK, FK
     int season PK
     uuid set_by FK
+  }
+  community_hour_reminders {
+    uuid id PK
+    uuid sent_by FK
   }
   community_hour_seasons {
     int season PK
@@ -53,6 +57,7 @@ How to read it: each box is a table, showing only its key and link columns (ever
 | --- | --- | --- |
 | `community_hour_entries` | Hours an athlete did, waiting for the committee, approved, sent back or withdrawn. | Functions only |
 | `community_hour_extras` | Extra hours an admin gives one athlete for one season. | Functions only |
+| `community_hour_reminders` | Each reminder an admin sent to athletes with community hours left to log: who sent it, when, and the last day it shows. | Functions only |
 | `community_hour_seasons` | The club's target of community hours for a season, and what it calls extra hours. | Functions only |
 | `community_opportunities` | Opportunities to give time that the committee posts: when, where, hours and places. | Functions only |
 | `community_opportunity_looks` | When each member last opened the opportunities list, so new means new to them. | Functions only |
@@ -68,6 +73,7 @@ Each column here points at a person. When that person's account is deleted, the 
 | --- | --- | --- | --- |
 | `community_hour_entries` | `profile_id` | `decided_by`, `logged_by` |  |
 | `community_hour_extras` | `profile_id` | `set_by` |  |
+| `community_hour_reminders` |  | `sent_by` |  |
 | `community_hour_seasons` |  | `updated_by` |  |
 | `community_opportunities` |  | `cancelled_by`, `created_by`, `supervisor_id` |  |
 | `community_opportunity_looks` | `profile_id` |  |  |
@@ -107,6 +113,19 @@ Each column here points at a person. When that person's account is deleted, the 
 
 </details>
 
+<details><summary><code>community_hour_reminders</code>: 6 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | yes |  |
+| `season` | int | yes |  |
+| `sent_by` | uuid |  | `profiles` |
+| `sent_at` | timestamptz | yes |  |
+| `ends_on` | date | yes |  |
+| `stopped_at` | timestamptz |  |  |
+
+</details>
+
 <details><summary><code>community_hour_seasons</code>: 5 columns</summary>
 
 | Column | Type | Must be filled | Points at |
@@ -119,7 +138,7 @@ Each column here points at a person. When that person's account is deleted, the 
 
 </details>
 
-<details><summary><code>community_opportunities</code>: 16 columns</summary>
+<details><summary><code>community_opportunities</code>: 17 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -139,6 +158,7 @@ Each column here points at a person. When that person's account is deleted, the 
 | `created_by` | uuid |  | `profiles` |
 | `created_at` | timestamptz | yes |  |
 | `updated_at` | timestamptz | yes |  |
+| `season` | int |  |  |
 
 </details>
 
@@ -151,7 +171,7 @@ Each column here points at a person. When that person's account is deleted, the 
 
 </details>
 
-<details><summary><code>community_opportunity_signups</code>: 13 columns</summary>
+<details><summary><code>community_opportunity_signups</code>: 15 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -168,5 +188,7 @@ Each column here points at a person. When that person's account is deleted, the 
 | `decided_by` | uuid |  | `profiles` |
 | `decided_at` | timestamptz |  |  |
 | `entry_id` | uuid |  | `community_hour_entries` |
+| `waiting_since` | timestamptz |  |  |
+| `promoted_at` | timestamptz |  |  |
 
 </details>

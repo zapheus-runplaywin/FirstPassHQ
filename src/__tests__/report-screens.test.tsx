@@ -227,8 +227,9 @@ describe('Reports', () => {
     ['Session plans', '/admin/reports/session-plans'],
     ['Award results', '/admin/reports/awards'],
     ['Season KPIs', '/admin/reports/kpis'],
+    ['Community hours', '/community-hours/report'],
   ])('opens %s', async (title, path) => {
-    setClubFeatures({ kpis: true });
+    setClubFeatures({ kpis: true, communityHours: true });
     const target = path.slice(1);
     await openScreen(
       'admin',
@@ -242,12 +243,12 @@ describe('Reports', () => {
   });
 
   it('leaves out reports for features that are off, but always has the child-safety reports', async () => {
-    setClubFeatures({ integrity: false, injuries: false, attendance: false, sessionPlans: false, awards: false, kpis: false });
+    setClubFeatures({ integrity: false, injuries: false, attendance: false, sessionPlans: false, awards: false, kpis: false, communityHours: false });
     await open('admin/reports/index', ReportsScreen, {}, {}, '/admin/reports');
     expect(screen.getByText('Working With Children Checks')).toBeTruthy();
     expect(screen.getByText('Under 18s and their guardians')).toBeTruthy();
     expect(screen.getByText('Medical details checks')).toBeTruthy();
-    for (const title of ['Integrity training', 'Injuries', 'Attendance', 'Session plans', 'Award results', 'Season KPIs']) {
+    for (const title of ['Integrity training', 'Injuries', 'Attendance', 'Session plans', 'Award results', 'Season KPIs', 'Community hours']) {
       expect(screen.queryByText(title)).toBeNull();
     }
   });

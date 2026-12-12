@@ -46,6 +46,11 @@ export type CommunityHoursHome = {
   sees_athletes: boolean;
   /** Sets the target and extra hours: admins. */
   can_set: boolean;
+  /**
+   * The reminder an admin sent, for each of the member's own people with
+   * hours left to log (no name for the member). Missing on an older database.
+   */
+  reminders?: CommunityHoursReminded[];
   /** What waits for the member among the opportunities. Missing on an older database. */
   opportunities?: CommunityOpportunitiesWaiting;
 };
@@ -56,10 +61,40 @@ export type CommunityOpportunitiesWaiting = {
   asks: { signup_id: string; opportunity_id: string; full_name: string }[];
   /** Finished opportunities where this member still says who came. */
   came: string[];
+  /**
+   * Places that opened from a waiting list for the member (no name) or their
+   * child, since they last opened the list. Missing on an older database.
+   */
+  places?: { signup_id: string; opportunity_id: string; full_name: string | null }[];
   /** Opportunities posted since the member last opened the list. */
   new_count: number;
   newest_id: string | null;
 };
+
+/** One person a reminder is showing for, and the hours they have left to log. */
+export type CommunityHoursReminded = {
+  reminder_id: string;
+  profile_id: string;
+  full_name: string | null;
+  hours: number;
+};
+
+/** The reminder as an admin reads it: `id` is null while none is showing. */
+export type CommunityHoursReminder = {
+  id: string | null;
+  ends_on: string | null;
+  sent_on: string | null;
+  sent_by_name: string | null;
+  /** Athletes with hours left to log: who has, or would get, the to-do. */
+  athletes: number;
+};
+
+/** How long a reminder can show for. */
+export const REMINDER_DAYS = [
+  { value: 7, label: '1 week' },
+  { value: 14, label: '2 weeks' },
+  { value: 28, label: '4 weeks' },
+] as const;
 
 /** One log of hours, as the athlete, their parent or the committee reads it. */
 export type CommunityHoursEntry = {
@@ -318,6 +353,23 @@ export async function setCommunityHoursTarget(hours: number, extraLabel: string)
     p_hours: hours,
     p_extra_label: extraLabel,
   });
+  return error?.message ?? null;
+}
+
+/** The reminder card's figures. Null for everyone but admins. */
+export async function fetchCommunityHoursReminder() {
+  const { data, error } = await supabase.rpc('community_hours_reminder');
+  if (error) throw error;
+  return (data as CommunityHoursReminder | null) ?? null;
+}
+
+export async function sendCommunityHoursReminder(days: number) {
+  const { error } = await supabase.rpc('admin_send_community_hours_reminder', { p_days: days });
+  return error?.message ?? null;
+}
+
+export async function stopCommunityHoursReminder() {
+  const { error } = await supabase.rpc('admin_stop_community_hours_reminder');
   return error?.message ?? null;
 }
 

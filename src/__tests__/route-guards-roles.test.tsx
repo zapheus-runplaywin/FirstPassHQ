@@ -283,6 +283,8 @@ const WHO_OPENS: Record<string, PersonaName[]> = {
   'community-hours/person': union(FAMILY_OF_ATHLETES, COMMUNITY_HOURS_APPROVERS),
   'community-hours/log': FAMILY_OF_ATHLETES,
   'community-hours/approve': COMMUNITY_HOURS_APPROVERS,
+  // The season's report: the people who already read every athlete's hours (CH-19).
+  'community-hours/report': COMMUNITY_HOURS_APPROVERS,
   'community-hours/athletes': union(COMMUNITY_HOURS_APPROVERS, COACHES, MANAGERS),
   'community-hours/settings': ADMINS,
   // An opportunity: everyone with Community hours reads it. Posting is the

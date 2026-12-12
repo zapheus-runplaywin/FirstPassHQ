@@ -11,6 +11,7 @@ import {
   type AudienceRow,
 } from '@/lib/calendar-audience';
 import { useFeature } from '@/lib/club';
+import { opportunityEvents, type Opportunities } from '@/lib/community-opportunities';
 import { groupColourHex, groupColours, reservedColours } from '@/lib/group-colours';
 import { supabase } from '@/lib/supabase';
 import {
@@ -91,17 +92,18 @@ export function useEvents() {
 
   const approved = profile?.status === 'approved';
   const teamEvents = useFeature('teamEvents');
+  const communityHours = useFeature('communityHours');
 
   const load = useCallback(
     (fresh = true) =>
-      fetchEvents(approved, withPast ? MAX_MONTHS_BACK : 0, monthsAhead, teamEvents, fresh).then(
+      fetchEvents(approved, withPast ? MAX_MONTHS_BACK : 0, monthsAhead, teamEvents, fresh, communityHours).then(
         (result) => {
           setEvents(result.events);
           setFailed(result.failed);
           setLoadingMore(false);
         },
       ),
-    [approved, withPast, monthsAhead, teamEvents],
+    [approved, withPast, monthsAhead, teamEvents, communityHours],
   );
 
   useEffect(() => {
@@ -187,21 +189,22 @@ export function useEvent(id: string | undefined) {
 
   const approved = profile?.status === 'approved';
   const teamEvents = useFeature('teamEvents');
+  const communityHours = useFeature('communityHours');
 
   useEffect(() => {
     if (!id || loadedEvents.has(id)) return;
-    fetchEvents(approved, MAX_MONTHS_BACK, MAX_MONTHS_AHEAD, teamEvents).then(() =>
+    fetchEvents(approved, MAX_MONTHS_BACK, MAX_MONTHS_AHEAD, teamEvents, true, communityHours).then(() =>
       setEvent(loadedEvents.get(id) ?? null),
     );
-  }, [id, approved, teamEvents]);
+  }, [id, approved, teamEvents, communityHours]);
 
   // After the event is changed, cancelled or brought back, show it as it is now.
   const reload = useCallback(() => {
     if (!id) return;
-    fetchEvents(approved, MAX_MONTHS_BACK, MAX_MONTHS_AHEAD, teamEvents, false).then(() =>
+    fetchEvents(approved, MAX_MONTHS_BACK, MAX_MONTHS_AHEAD, teamEvents, false, communityHours).then(() =>
       setEvent(loadedEvents.get(id) ?? null),
     );
-  }, [id, approved, teamEvents]);
+  }, [id, approved, teamEvents, communityHours]);
   useRefresh(reload);
 
   return event;
@@ -213,6 +216,7 @@ async function fetchEvents(
   monthsAhead: number,
   teamEvents = false,
   fresh = true,
+  communityHours = false,
 ): Promise<{ events: CalendarEvent[]; failed: string[] }> {
   if (!approved) return { events: [], failed: [] };
   const [{ data }, groupColour] = await Promise.all([
@@ -275,13 +279,14 @@ async function fetchEvents(
   );
 
   const inApp = calendars.filter((calendar) => !calendar.url);
-  const [fixtures, added, kept] = await Promise.all([
+  const [fixtures, added, kept, opportunities] = await Promise.all([
     fetchFixtures(rangeStart, rangeEnd, groupColour),
     teamEvents ? fetchTeamEvents(rangeStart, rangeEnd, groupColour) : [],
     inApp.length > 0 ? fetchHqEvents(rangeStart, rangeEnd, inApp) : [],
+    communityHours ? fetchOpportunityEvents(rangeStart, rangeEnd) : [],
   ]);
 
-  const events = dedupe([...perCalendar.flat(), ...fixtures, ...added, ...kept]).sort(
+  const events = dedupe([...perCalendar.flat(), ...fixtures, ...added, ...kept, ...opportunities]).sort(
     (a, b) => a.start.getTime() - b.start.getTime(),
   );
   for (const event of events) loadedEvents.set(event.id, event);
@@ -370,6 +375,18 @@ async function fetchHqEvents(
       forAthletes: calendar?.forAthletes ?? false,
     });
   });
+}
+
+/**
+ * The community hours opportunities the member has a place on, or their child
+ * has, or is the club adult named on (CH-18). The database hands over only
+ * the member's own people's sign-ups, so nobody else's shows.
+ */
+async function fetchOpportunityEvents(rangeStart: Date, rangeEnd: Date): Promise<CalendarEvent[]> {
+  const { data } = await supabase.rpc('community_opportunities');
+  return opportunityEvents(data as Opportunities | null, calendarColorHex(null, 'club')).filter(
+    (event) => event.start >= rangeStart && event.start < rangeEnd,
+  );
 }
 
 /** How long a match is shown for in the calendar. */

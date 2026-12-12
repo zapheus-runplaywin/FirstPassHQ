@@ -223,6 +223,45 @@ describe('community hours to-dos', () => {
     ]);
   });
 
+  it('carries an admin’s reminder for an athlete with hours left to log, opening their hours', () => {
+    expect(
+      communityHoursTodos(
+        home({ reminders: [{ reminder_id: 'r1', profile_id: 'me', full_name: null, hours: 2.5 }] }),
+      ),
+    ).toEqual([
+      {
+        key: 'community-hours-reminder-r1-me',
+        title: 'Log your community hours',
+        detail: '2.5 hours left to reach this season’s target',
+        href: { pathname: '/community-hours/person', params: { profile: 'me' } },
+      },
+    ]);
+  });
+
+  it('carries the reminder for a parent by the child’s name, one for each child', () => {
+    const todos = communityHoursTodos(
+      home({
+        people: [],
+        reminders: [
+          { reminder_id: 'r1', profile_id: 'c1', full_name: 'Jordan Junior', hours: 1 },
+          { reminder_id: 'r1', profile_id: 'c2', full_name: 'Sam Small', hours: 4 },
+        ],
+      }),
+    );
+    expect(todos.map((t) => t.title)).toEqual([
+      'Log Jordan Junior’s community hours',
+      'Log Sam Small’s community hours',
+    ]);
+    expect(todos[0].detail).toBe('1 hour left to reach this season’s target');
+    // A newer reminder is a new to-do, so it can notify again.
+    expect(todos[0].key).toBe('community-hours-reminder-r1-c1');
+  });
+
+  it('has no reminder to-do while no admin has sent one', () => {
+    expect(communityHoursTodos(home({ reminders: [] }))).toEqual([]);
+    expect(communityHoursTodos(home({ reminders: undefined }))).toEqual([]);
+  });
+
   it('tells a parent by the child’s name, one to-do for each child', () => {
     const todos = communityHoursTodos(
       home({

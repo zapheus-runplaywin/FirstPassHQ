@@ -26,6 +26,7 @@ import type {
   CommunityHoursHome,
   CommunityHoursPerson,
   CommunityHoursProgress,
+  CommunityHoursReminder,
   CommunityHoursToApprove,
 } from '@/lib/community-hours';
 
@@ -546,15 +547,106 @@ const ATHLETES = [
   athlete({ profile_id: 'jordan', full_name: 'Jordan Junior', is_child: true, groups: '17 & Under', extra_hours: 0, approved_hours: 4, pending_hours: 0 }),
 ];
 
-async function openAthletes(who: PersonaName, summary: CommunityHoursHome, list = ATHLETES) {
+async function openAthletes(
+  who: PersonaName,
+  summary: CommunityHoursHome,
+  list = ATHLETES,
+  backend: BackendOptions = {},
+) {
   await openScreen(
     who,
     { 'community-hours/athletes': CommunityHoursAthletesScreen, 'community-hours/person': placeholder('person') },
     '/community-hours/athletes',
     {},
-    { rpcs: { community_hours_home: summary, community_hours_progress: list } },
+    {
+      ...backend,
+      rpcs: { community_hours_home: summary, community_hours_progress: list, community_hours_reminder: null, ...backend.rpcs },
+    },
   );
+  await settle(4);
 }
+
+const ADMIN_HOME = () => home({ people: [], can_approve: true, sees_athletes: true, can_set: true });
+const reminder = (extra: Partial<CommunityHoursReminder> = {}): CommunityHoursReminder => ({
+  id: null,
+  ends_on: null,
+  sent_on: null,
+  sent_by_name: null,
+  athletes: 6,
+  ...extra,
+});
+const SHOWING = reminder({ id: 'r1', ends_on: '2026-11-01', sent_on: '2026-10-18', sent_by_name: 'Alex Admin' });
+
+describe('the reminder an admin sends', () => {
+  it('says how many athletes have hours left, and that nobody is reminded unless they send one', async () => {
+    await openAthletes('admin', ADMIN_HOME(), ATHLETES, { rpcs: { community_hours_reminder: reminder() } });
+    expect(screen.getByText('6 athletes have hours left to log')).toBeTruthy();
+    expect(screen.getByText('Nobody is reminded unless you send a reminder.')).toBeTruthy();
+    expect(screen.queryByText('Stop the reminder')).toBeNull();
+  });
+
+  it('sends only after the admin chooses how long it shows', async () => {
+    await openAthletes('admin', ADMIN_HOME(), ATHLETES, { rpcs: { community_hours_reminder: reminder() } });
+    clearCalls();
+    await press('Remind them');
+    expect(rpcNames()).not.toContain('admin_send_community_hours_reminder');
+    await press('4 weeks');
+    await press('Send the reminder');
+    expect(onlyRpcCall('admin_send_community_hours_reminder')).toEqual({ p_days: 28 });
+  });
+
+  it('sends for two weeks unless the admin chooses otherwise, and can be put off', async () => {
+    await openAthletes('admin', ADMIN_HOME(), ATHLETES, { rpcs: { community_hours_reminder: reminder() } });
+    clearCalls();
+    await press('Remind them');
+    await press('Not now');
+    expect(screen.queryByText('Send the reminder')).toBeNull();
+    await press('Remind them');
+    await press('Send the reminder');
+    expect(onlyRpcCall('admin_send_community_hours_reminder')).toEqual({ p_days: 14 });
+  });
+
+  it('says until when one is showing and who sent it', async () => {
+    await openAthletes('admin', ADMIN_HOME(), ATHLETES, { rpcs: { community_hours_reminder: SHOWING } });
+    expect(toneOf(screen.getByText(/^A reminder is showing until /))).toBe('attention');
+    expect(screen.getByText(/6 athletes have hours left to log and still have the to-do\. Sent by Alex Admin on /)).toBeTruthy();
+    expect(screen.getByText('Send a new reminder')).toBeTruthy();
+  });
+
+  it('stops one only after a second tap', async () => {
+    await openAthletes('admin', ADMIN_HOME(), ATHLETES, { rpcs: { community_hours_reminder: SHOWING } });
+    clearCalls();
+    await press('Stop the reminder');
+    expect(rpcNames()).not.toContain('admin_stop_community_hours_reminder');
+    await press('Stop it now');
+    expect(rpcNames()).toContain('admin_stop_community_hours_reminder');
+  });
+
+  it('offers nothing to send when nobody has hours left', async () => {
+    await openAthletes('admin', ADMIN_HOME(), ATHLETES, { rpcs: { community_hours_reminder: reminder({ athletes: 0 }) } });
+    expect(screen.getByText('0 athletes have hours left to log')).toBeTruthy();
+    expect(screen.queryByText('Remind them')).toBeNull();
+  });
+
+  it('shows the database’s refusal and keeps the choice open', async () => {
+    await openAthletes('admin', ADMIN_HOME(), ATHLETES, {
+      rpcs: { community_hours_reminder: reminder() },
+      rpcErrors: { admin_send_community_hours_reminder: 'Only an admin sends a community hours reminder.' },
+    });
+    await press('Remind them');
+    await press('Send the reminder');
+    expect(screen.getByText('Only an admin sends a community hours reminder.')).toBeTruthy();
+    expect(screen.getByText('Send the reminder')).toBeTruthy();
+  });
+
+  it.each(['committee', 'coach'] as PersonaName[])('is not there for the %s, and is never asked for', async (who) => {
+    await openAthletes(who, home({ people: [], can_approve: who === 'committee', sees_athletes: true }), ATHLETES, {
+      rpcs: { community_hours_reminder: reminder() },
+    });
+    expect(screen.queryByText('Remind them')).toBeNull();
+    expect(rpcNames()).not.toContain('community_hours_reminder');
+  });
+});
 
 describe('athletes’ hours', () => {
   it('counts who has reached their target', () => {

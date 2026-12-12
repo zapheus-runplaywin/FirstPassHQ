@@ -1,6 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
+import { CommunityHoursReminderCard } from '@/components/community-hours-reminder';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
@@ -63,6 +64,7 @@ export default function CommunityHoursAthletesScreen() {
           parents and the committee.
         </ThemedText>
       )}
+      {home.can_set ? <CommunityHoursReminderCard /> : null}
       <ChipGroup
         oneLine
         options={[

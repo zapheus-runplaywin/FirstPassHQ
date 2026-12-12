@@ -14,14 +14,17 @@ import { fireEvent, screen } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
 import CommunityHoursScreen from '@/app/community-hours/index';
+import CommunityHoursReportScreen from '@/app/community-hours/report';
+import EventScreen from '@/app/event/[id]';
 import OpportunityScreen from '@/app/community-hours/opportunity';
 import PostOpportunityScreen, { hoursBetween } from '@/app/community-hours/post';
 import OpportunitySignupsScreen from '@/app/community-hours/signups';
-import type { CommunityHoursHome } from '@/lib/community-hours';
+import type { CommunityHoursHome, CommunityHoursProgress } from '@/lib/community-hours';
 import type {
   Opportunities,
   Opportunity,
   OpportunityPerson,
+  OpportunityReportRow,
   OpportunitySignup,
 } from '@/lib/community-opportunities';
 
@@ -36,6 +39,8 @@ import {
   type BackendOptions,
   type PersonaName,
 } from './helpers/harness';
+import { refreshEvents } from '@/lib/use-events';
+
 import { flip, pickPerson } from './helpers/settings-forms';
 
 jest.mock('@/lib/club', () => jest.requireActual('./helpers/harness').clubModuleMock());
@@ -59,6 +64,8 @@ beforeEach(() => {
   resetClub();
   setClubFeatures({ communityHours: true });
   clearCalls();
+  // The calendar keeps the events it loaded: start each test without them.
+  refreshEvents('opportunity:o1');
 });
 
 const placeholder = (route: string) =>
@@ -179,6 +186,8 @@ const SCREENS = {
   'community-hours/opportunity': OpportunityScreen,
   'community-hours/signups': OpportunitySignupsScreen,
   'community-hours/post': PostOpportunityScreen,
+  'community-hours/report': CommunityHoursReportScreen,
+  'event/[id]': EventScreen,
   'community-hours/person': placeholder('person'),
   'community-hours/log': placeholder('log'),
   'community-hours/approve': placeholder('approve'),
@@ -252,6 +261,34 @@ describe('the Opportunities tab', () => {
       }),
     });
     expect(screen.getByText('Opportunities (2)')).toBeTruthy();
+  });
+
+  it('counts a place that opened up from the waiting list', async () => {
+    await open('athlete', '/community-hours', list([]), {
+      summary: home({
+        opportunities: {
+          asks: [],
+          came: [],
+          places: [{ signup_id: 's1', opportunity_id: 'o1', full_name: null }],
+          new_count: 1,
+          newest_id: 'o1',
+        },
+      }),
+    });
+    expect(screen.getByText('Opportunities (1)')).toBeTruthy();
+  });
+
+  it('shows a full one’s waiting list as a count', async () => {
+    await openList('athlete', list([opp({ places: 3, taken: 3, waiting: 2 })]));
+    expect(screen.getByText('Full · 3 places · 2 waiting')).toBeTruthy();
+  });
+
+  it('shows the member’s own turn on the waiting list', async () => {
+    await openList(
+      'athlete',
+      list([opp({ places: 3, taken: 3, waiting: 2, people: [me({ signup_id: 's1', status: 'waiting', turn: 1 })] })]),
+    );
+    expect(toneOf(screen.getByText('You’re 1st on the waiting list. You’ll get a place if one opens'))).toBe('attention');
   });
 
   it('opens straight on the tab from a to-do', async () => {
@@ -351,11 +388,36 @@ describe('an opportunity for an adult athlete', () => {
     expect(screen.getByText('It’s full.')).toBeTruthy();
   });
 
-  it('offers no sign-up once it is full', async () => {
-    await openOne('athlete', opp({ places: 3, taken: 3 }));
+  it('offers the waiting list, not a sign-up, once it is full', async () => {
+    await openOne('athlete', opp({ places: 3, taken: 3, waiting: 2 }));
     expect(screen.getByText('It’s full')).toBeTruthy();
-    expect(screen.getByText('Full · 3 places')).toBeTruthy();
+    expect(screen.getByText('Full · 3 places · 2 waiting')).toBeTruthy();
     expect(screen.queryByText('Sign up')).toBeNull();
+    expect(
+      screen.getByText('If a place opens before it starts, it goes to whoever joined the list first, and they’re told.'),
+    ).toBeTruthy();
+    // Joining is the same sign-up: the database sees it is full and queues them.
+    await press('Join the waiting list');
+    expect(onlyRpcCall('sign_up_for_community_opportunity')).toEqual({ p_opportunity_id: 'o1', p_profile_id: 'kai' });
+  });
+
+  it('says their turn on the waiting list, and leaves it only after a second tap', async () => {
+    await openOne(
+      'athlete',
+      opp({ places: 3, taken: 3, waiting: 2, people: [me({ signup_id: 's1', status: 'waiting', turn: 2 })] }),
+    );
+    expect(toneOf(screen.getByText('You’re 2nd on the waiting list. You’ll get a place if one opens'))).toBe('attention');
+    expect(screen.queryByText('Join the waiting list')).toBeNull();
+    await press('Leave the waiting list');
+    expect(writes()).toEqual([]);
+    expect(screen.getByText('The turn is given up. Joining again starts at the back of the list.')).toBeTruthy();
+    await press('Leave the list');
+    expect(onlyRpcCall('withdraw_from_community_opportunity')).toEqual({ p_signup_id: 's1' });
+  });
+
+  it('offers no waiting list on a full one that has started', async () => {
+    await openOne('athlete', opp({ places: 3, taken: 3, started: true }));
+    expect(screen.queryByText('Join the waiting list')).toBeNull();
   });
 
   it('withdraws their place only after a second tap', async () => {
@@ -363,7 +425,11 @@ describe('an opportunity for an adult athlete', () => {
     expect(toneOf(screen.getByText('You have a place'))).toBe('done');
     await press('Withdraw');
     expect(writes()).toEqual([]);
-    expect(screen.getByText('The place goes back for someone else. You can sign up again while there’s room.')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'The place goes to the next person on the waiting list, or back for someone else. You can sign up again while there’s room.',
+      ),
+    ).toBeTruthy();
     await press('Withdraw the sign-up');
     expect(onlyRpcCall('withdraw_from_community_opportunity')).toEqual({ p_signup_id: 's1' });
   });
@@ -405,6 +471,24 @@ describe('an opportunity for an athlete under 18', () => {
     expect(onlyRpcCall('sign_up_for_community_opportunity')).toEqual({ p_opportunity_id: 'o1', p_profile_id: 'jordan' });
   });
 
+  it('asks to join the waiting list of a full one, and is told a parent says yes first', async () => {
+    await openOne('athlete', opp({ places: 3, taken: 3, people: [kid()] }));
+    expect(screen.queryByText('Ask to sign up')).toBeNull();
+    expect(
+      screen.getByText(
+        'A parent or guardian says yes first. Then you get a place if one opens before it starts, in the order people joined.',
+      ),
+    ).toBeTruthy();
+    await press('Ask to join the waiting list');
+    expect(onlyRpcCall('sign_up_for_community_opportunity')).toEqual({ p_opportunity_id: 'o1', p_profile_id: 'jordan' });
+  });
+
+  it('can’t join the waiting list after a parent said no', async () => {
+    await openOne('athlete', opp({ places: 3, taken: 3, people: [kid({ signup_id: 's2', status: 'declined' })] }));
+    expect(screen.getByText('A parent or guardian said no')).toBeTruthy();
+    expect(screen.queryByText('Ask to join the waiting list')).toBeNull();
+  });
+
   it('says no place is held while a parent hasn’t answered', async () => {
     await openOne('athlete', opp({ people: [kid({ signup_id: 's2', status: 'awaiting_parent' })] }));
     expect(toneOf(screen.getByText('Waiting for a parent or guardian to say yes. No place is held yet'))).toBe('attention');
@@ -444,6 +528,34 @@ describe('an opportunity for a parent', () => {
     await openOne('guardian', opp({ people: [child({ signup_id: 's2', status: 'awaiting_parent' })] }));
     await press('Say no');
     expect(onlyRpcCall('answer_community_signup')).toEqual({ p_signup_id: 's2', p_yes: false });
+  });
+
+  it('is told a yes to a full one puts their child on the waiting list', async () => {
+    await openOne('guardian', opp({ places: 3, taken: 3, people: [child({ signup_id: 's2', status: 'awaiting_parent' })] }));
+    expect(
+      screen.getByText('Jordan Junior asked to sign up. It’s full, so a yes puts them on the waiting list'),
+    ).toBeTruthy();
+    await press('Say yes');
+    expect(onlyRpcCall('answer_community_signup')).toEqual({ p_signup_id: 's2', p_yes: true });
+  });
+
+  it('puts their child on the waiting list of a full one', async () => {
+    await openOne('guardian', opp({ places: 3, taken: 3, people: [child()] }));
+    expect(screen.queryByText('Sign Jordan up')).toBeNull();
+    await press('Put Jordan on the waiting list');
+    expect(onlyRpcCall('sign_up_for_community_opportunity')).toEqual({ p_opportunity_id: 'o1', p_profile_id: 'jordan' });
+  });
+
+  it('sees their child’s turn and takes them off the list', async () => {
+    await openOne(
+      'guardian',
+      opp({ places: 3, taken: 3, people: [child({ signup_id: 's2', status: 'waiting', turn: 1 })] }),
+    );
+    expect(toneOf(screen.getByText('Jordan Junior is 1st on the waiting list'))).toBe('attention');
+    await press('Take Jordan Junior off the waiting list');
+    expect(writes()).toEqual([]);
+    await press('Leave the list');
+    expect(onlyRpcCall('withdraw_from_community_opportunity')).toEqual({ p_signup_id: 's2' });
   });
 
   it('signs their child up themselves, which is the yes', async () => {
@@ -562,6 +674,25 @@ describe('who signed up', () => {
     expect(screen.getByText('2 with a place · 1 waiting for a parent’s yes.')).toBeTruthy();
     // Nothing to confirm before it starts.
     expect(screen.queryByText('Came')).toBeNull();
+  });
+
+  it('lists the waiting list in order after the places, with each one’s turn', async () => {
+    await openSignups('committee', opp({ places: 1, taken: 1, waiting: 2, sees_names: true, people: [] }), [
+      signup(),
+      signup({ id: 's2', profile_id: 'riley', full_name: 'Riley Reserve', status: 'waiting' }),
+      signup({ id: 's3', profile_id: 'jordan', full_name: 'Jordan Junior', is_child: true, status: 'waiting', signed_by_name: 'Pat Parent' }),
+    ]);
+    expect(screen.getByText('1 with a place · 2 on the waiting list.')).toBeTruthy();
+    expect(screen.getByText('1st on the waiting list. No place yet')).toBeTruthy();
+    expect(screen.getByText('2nd on the waiting list. No place yet')).toBeTruthy();
+  });
+
+  it('offers no Came for someone still on the waiting list', async () => {
+    await openSignups('committee', started, [
+      signup({ can_decide: true }),
+      signup({ id: 's2', profile_id: 'riley', full_name: 'Riley Reserve', status: 'waiting' }),
+    ]);
+    expect(screen.getAllByText('Came')).toHaveLength(1);
   });
 
   it('asks for this opportunity’s sign-ups only', async () => {
@@ -774,5 +905,136 @@ describe('posting an opportunity', () => {
     expect(screen.getByText('This opportunity can’t be changed any more.')).toBeTruthy();
     expect(screen.queryByText('Save changes')).toBeNull();
     expect(rpcCalls('save_community_opportunity')).toHaveLength(0);
+  });
+});
+
+// ---------------------------------------------------------------------------
+
+const progress = (extra: Partial<CommunityHoursProgress> = {}): CommunityHoursProgress => ({
+  profile_id: 'kai',
+  full_name: 'Kai Senior',
+  is_child: false,
+  groups: 'Open Squad, Open A',
+  target_hours: 4,
+  extra_hours: 0,
+  approved_hours: 4,
+  pending_hours: 0,
+  ...extra,
+});
+
+const reportRow = (extra: Partial<OpportunityReportRow> = {}): OpportunityReportRow => ({
+  id: 'o1',
+  title: 'Junior clinic helpers',
+  place: 'Club courts',
+  day: '2026-10-11',
+  hours: 2,
+  places: 3,
+  outside: false,
+  cancelled: false,
+  ended: true,
+  signed_up: 3,
+  waiting: 1,
+  came: 2,
+  absent: 0,
+  unconfirmed: 1,
+  ...extra,
+});
+
+async function openReport(who: PersonaName, backend: Backend = {}) {
+  await open(who, '/community-hours/report', list([]), {
+    summary: home({ people: [], can_approve: true, sees_athletes: true }),
+    ...backend,
+    rpcs: {
+      community_hours_progress: [
+        progress(),
+        progress({ profile_id: 'jordan', full_name: 'Jordan Junior', is_child: true, approved_hours: 1, pending_hours: 2 }),
+      ],
+      community_opportunities_report: [reportRow()],
+      ...backend.rpcs,
+    },
+  });
+}
+
+describe('the season report', () => {
+  it('is on the hub for the people who approve hours', async () => {
+    await open('committee', '/community-hours', list([]), {
+      summary: home({ people: [], can_approve: true, sees_athletes: true }),
+    });
+    await press('Season report');
+    expect(screen).toHavePathname('/community-hours/report');
+  });
+
+  it.each(['athlete', 'guardian', 'coach'] as PersonaName[])('is not on the hub for the %s', async (who) => {
+    await open(who, '/community-hours', list([]));
+    expect(screen.queryByText('Season report')).toBeNull();
+  });
+
+  it('leads with the season in numbers', async () => {
+    await openReport('committee');
+    expect(screen.getByText('Athletes’ hours and opportunities for 2026–27')).toBeTruthy();
+    for (const label of [
+      'Athletes',
+      'Reached their target',
+      'Still to do',
+      'Hours approved',
+      'Hours waiting',
+      'Opportunities',
+      'Who came to confirm',
+      'Hours from opportunities',
+    ]) {
+      expect(screen.getAllByText(label).length).toBeGreaterThan(0);
+    }
+    expect(rpcNames()).toContain('community_hours_progress');
+    expect(rpcNames()).toContain('community_opportunities_report');
+    // Counts only: the report never asks for anyone's sign-ups or logs.
+    expect(rpcNames()).not.toContain('community_opportunity_signups_of');
+    expect(rpcNames()).not.toContain('community_hour_entries_of');
+  });
+
+  it.each(['committee', 'admin'] as PersonaName[])('opens an athlete’s logs for the %s', async (who) => {
+    await openReport(who);
+    await press('Still to do');
+    await press(/Jordan Junior/);
+    expect(screen.getByText('screen:person')).toBeTruthy();
+  });
+
+  it('says so when it can’t be loaded', async () => {
+    await openReport('committee', { rpcErrors: { community_opportunities_report: 'No.' } });
+    expect(screen.getByText('The report couldn’t be loaded. Pull down to try again.')).toBeTruthy();
+    expect(screen.queryByText('Hours approved')).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------
+
+describe('an opportunity on the calendar', () => {
+  const mine = opp({ people: [me({ signup_id: 's1', status: 'confirmed' })] });
+
+  async function openEvent(who: PersonaName, data: Opportunities) {
+    await open(who, `/event/${encodeURIComponent('opportunity:o1')}`, data);
+    await settle(6);
+  }
+
+  it('shows one the member has a place on, and opens the opportunity', async () => {
+    await openEvent('athlete', list([mine]));
+    expect(screen.getByText('Junior clinic helpers')).toBeTruthy();
+    expect(screen.getByText(/You have a place\./)).toBeTruthy();
+    // It is the club's, not the member's to copy into another calendar.
+    expect(screen.queryByText('Copy to another calendar')).toBeNull();
+    expect(screen.queryByText('Copy or move')).toBeNull();
+    await press('Open the opportunity');
+    expect(screen).toHavePathname('/community-hours/opportunity');
+  });
+
+  it('has nothing for one the member only looked at, or is waiting for', async () => {
+    await openEvent('athlete', list([opp({ places: 3, taken: 3, people: [me({ signup_id: 's1', status: 'waiting', turn: 1 })] })]));
+    expect(screen.queryByText('Open the opportunity')).toBeNull();
+  });
+
+  it('asks for no opportunities while Community hours is off', async () => {
+    setClubFeatures({ communityHours: false });
+    await openEvent('athlete', list([mine]));
+    expect(rpcNames()).not.toContain('community_opportunities');
+    expect(screen.queryByText('Open the opportunity')).toBeNull();
   });
 });

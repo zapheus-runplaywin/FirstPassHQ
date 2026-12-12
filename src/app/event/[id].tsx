@@ -15,6 +15,7 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { CalendarEvent } from '@/lib/calendar';
 import { useFeature } from '@/lib/club';
+import { opportunityIdOf } from '@/lib/community-opportunities';
 import { useEventTargets } from '@/lib/event-targets';
 import { formatDay, formatEventTime } from '@/lib/format';
 import { fixtureIdOf } from '@/lib/game-day';
@@ -167,6 +168,7 @@ export default function EventScreen() {
         </Card>
       ) : null}
 
+      <OpportunityLink event={event} />
       <GameDayLink event={event} />
       <TeamEventManage event={event} />
       <CopyOrMove event={event} />
@@ -177,6 +179,23 @@ export default function EventScreen() {
         </ThemedText>
       ) : null}
     </Screen>
+  );
+}
+
+/**
+ * A community hours opportunity on the calendar opens the opportunity itself,
+ * where the member withdraws or reads who signed up (CH-18).
+ */
+function OpportunityLink({ event }: { event: CalendarEvent }) {
+  const on = useFeature('communityHours');
+  const id = opportunityIdOf(event);
+  if (!on || !id) return null;
+  return (
+    <Button
+      title="Open the opportunity"
+      variant="secondary"
+      onPress={() => router.push({ pathname: '/community-hours/opportunity', params: { id } })}
+    />
   );
 }
 
@@ -208,7 +227,7 @@ function GameDayLink({ event }: { event: CalendarEvent }) {
 function CopyOrMove({ event }: { event: CalendarEvent }) {
   const theme = useTheme();
   const { targets, loaded } = useEventTargets();
-  if (!loaded || event.pending || event.id.startsWith('fixture:')) return null;
+  if (!loaded || event.pending || event.id.startsWith('fixture:') || opportunityIdOf(event)) return null;
   const details = event.teamEvent;
   if (details?.canManage) {
     return (

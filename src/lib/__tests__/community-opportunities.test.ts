@@ -6,11 +6,16 @@
 import {
   isFull,
   myLine,
+  OPPORTUNITY_CALENDAR,
+  opportunityEvents,
+  opportunityIdOf,
+  ordinal,
   parsePlaces,
   personState,
   placesLine,
   runByLine,
   signUpTitle,
+  waitTitle,
   sortOpportunities,
   whenLine,
   type Opportunity,
@@ -79,6 +84,12 @@ describe('an opportunity in words', () => {
     expect(placesLine(opp({ places: null, taken: 4 }))).toBe('4 signed up');
   });
 
+  it('says how many are waiting once it is full', () => {
+    expect(placesLine({ places: 3, taken: 3, waiting: 2 })).toBe('Full · 3 places · 2 waiting');
+    expect(placesLine({ places: 3, taken: 3, waiting: 0 })).toBe('Full · 3 places');
+    expect(placesLine({ places: 3, taken: 3 })).toBe('Full · 3 places');
+  });
+
   it('is full at its places, and never full with no limit', () => {
     expect(isFull(opp({ places: 3, taken: 2 }))).toBe(false);
     expect(isFull(opp({ places: 3, taken: 3 }))).toBe(true);
@@ -145,8 +156,54 @@ describe('what one person can do', () => {
     expect(personState(closed, person()).action).toBe('sign-up');
   });
 
-  it('offers nothing when it is full: there is no waiting list', () => {
-    expect(personState(opp({ places: 3, taken: 3 }), person())).toEqual({ text: 'It’s full', tone: 'quiet', action: null });
+  it('offers the waiting list when it is full', () => {
+    expect(personState(opp({ places: 3, taken: 3 }), person())).toEqual({ text: 'It’s full', tone: 'quiet', action: 'wait' });
+    expect(waitTitle(person(), false)).toBe('Join the waiting list');
+    expect(waitTitle(person(), true)).toBe('Put myself on the waiting list');
+    expect(waitTitle(child(), false)).toBe('Ask to join the waiting list');
+    expect(waitTitle(child({ relation: 'guardian' }), false)).toBe('Put Noah on the waiting list');
+  });
+
+  it('says whose turn it is on the waiting list, and lets them leave it', () => {
+    const full = opp({ places: 3, taken: 3 });
+    expect(personState(full, person({ status: 'waiting', signup_id: 's1', turn: 2 }))).toEqual({
+      text: 'You’re 2nd on the waiting list. You’ll get a place if one opens',
+      tone: 'attention',
+      action: 'withdraw',
+    });
+    expect(personState(full, child({ relation: 'guardian', status: 'waiting', signup_id: 's1', turn: 1 })).text).toBe(
+      'Noah Chen is 1st on the waiting list',
+    );
+    // An older database gives no turn.
+    expect(personState(full, person({ status: 'waiting', signup_id: 's1' })).text).toBe(
+      'You’re on the waiting list. You’ll get a place if one opens',
+    );
+  });
+
+  it('tells a parent that a yes to a full one joins the waiting list', () => {
+    expect(personState(opp({ places: 3, taken: 3 }), child({ relation: 'guardian', status: 'awaiting_parent', signup_id: 's1' }))).toEqual({
+      text: 'Noah Chen asked to sign up. It’s full, so a yes puts them on the waiting list',
+      tone: 'attention',
+      action: 'answer',
+    });
+  });
+
+  it('offers no waiting list once it has started or been cancelled, or to a child it doesn’t take', () => {
+    const full = { places: 3, taken: 3 };
+    expect(personState(opp({ ...full, started: true }), person()).action).toBeNull();
+    expect(personState(opp({ ...full, cancelled: true }), person()).action).toBeNull();
+    expect(personState(opp({ ...full, takes_minors: false }), child()).action).toBeNull();
+    expect(personState(opp({ ...full, started: true }), person({ status: 'waiting', signup_id: 's1', turn: 1 }))).toEqual({
+      text: null,
+      tone: 'quiet',
+      action: null,
+    });
+  });
+
+  it('counts first, second, third and the teens', () => {
+    expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 101, 111].map(ordinal)).toEqual([
+      '1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '23rd', '101st', '111th',
+    ]);
   });
 
   it('keeps a place held when it is full', () => {
@@ -160,6 +217,14 @@ describe('what one person can do', () => {
       action: null,
     });
     expect(personState(opp(), child({ relation: 'guardian', status: 'declined', signup_id: 's1' })).action).toBe('sign-up');
+    // When it has filled up since, the child still can't ask and the parent can join the list.
+    const full = opp({ places: 3, taken: 3 });
+    expect(personState(full, child({ status: 'declined', signup_id: 's1' })).action).toBeNull();
+    expect(personState(full, child({ relation: 'guardian', status: 'declined', signup_id: 's1' }))).toEqual({
+      text: 'You said no for Noah Chen. It’s full now',
+      tone: 'quiet',
+      action: 'wait',
+    });
   });
 
   it('lets someone who withdrew sign up again', () => {
@@ -229,8 +294,106 @@ describe('places as typed', () => {
   });
 });
 
+describe('opportunities on the calendar', () => {
+  const going = person({ status: 'confirmed', signup_id: 's1' });
+
+  it('shows the ones the member has a place on, opening the opportunity', () => {
+    const [event] = opportunityEvents({ can_post: false, opportunities: [opp({ people: [going] })] }, '#123456');
+    expect(event).toMatchObject({
+      id: 'opportunity:o1',
+      title: 'Junior clinic helpers',
+      location: 'Club courts',
+      allDay: false,
+      calendarId: OPPORTUNITY_CALENDAR,
+      calendarName: 'Community hours',
+      clubWide: false,
+      color: '#123456',
+    });
+    expect(event.start.toISOString()).toBe('2026-12-13T02:00:00.000Z');
+    expect(event.end.toISOString()).toBe('2026-12-13T04:00:00.000Z');
+    expect(event.description).toBe('You have a place.\n2 hours each.');
+    expect(opportunityIdOf(event)).toBe('o1');
+    expect(opportunityIdOf({ id: 'fixture:9' })).toBeNull();
+  });
+
+  it('leaves out the ones with no place: not signed up, waiting for a parent, on the waiting list, declined or withdrawn', () => {
+    const none = (['awaiting_parent', 'waiting', 'declined', 'withdrawn', null] as const).map((status, i) =>
+      opp({ id: `o${i}`, people: [person({ status, signup_id: status ? 's' : null })] }),
+    );
+    expect(opportunityEvents({ can_post: true, opportunities: none }, '#123456')).toEqual([]);
+    expect(opportunityEvents(null, '#123456')).toEqual([]);
+  });
+
+  it('names the children with a place by first name, and nobody else', () => {
+    const [event] = opportunityEvents(
+      {
+        can_post: false,
+        opportunities: [
+          opp({
+            people: [
+              child({ relation: 'guardian', status: 'confirmed', signup_id: 's1' }),
+              child({ profile_id: 'mia', full_name: 'Mia Chen', relation: 'guardian', status: 'confirmed', signup_id: 's2' }),
+              child({ profile_id: 'ava', full_name: 'Ava Chen', relation: 'guardian', status: 'waiting', signup_id: 's3' }),
+            ],
+          }),
+        ],
+      },
+      '#123456',
+    );
+    expect(event.description).toBe('Noah and Mia have a place.\n2 hours each.');
+  });
+
+  it('shows the club adult the ones they’re named on, with who runs it', () => {
+    const [event] = opportunityEvents(
+      {
+        can_post: false,
+        opportunities: [opp({ supervising: true, outside: true, organiser: 'City Fun Run', supervisor_name: 'Sam Rivera', details: 'Meet at gate 2.' })],
+      },
+      '#123456',
+    );
+    expect(event.description).toBe(
+      'You’re the club adult who will be there.\n2 hours each.\nRun by City Fun Run, not the club. Sam Rivera from the club will be there.\nMeet at gate 2.',
+    );
+  });
+
+  it('keeps a cancelled one, marked as cancelled', () => {
+    const [event] = opportunityEvents({ can_post: false, opportunities: [opp({ cancelled: true, people: [going] })] }, '#123456');
+    expect(event.cancelled).toBe(true);
+  });
+});
+
 describe('opportunity to-dos', () => {
   const base = { to_approve: 0, people: [] };
+
+  it('tells an athlete or a parent once that a place opened from the waiting list, never naming the opportunity', () => {
+    const todos = communityHoursTodos({
+      ...base,
+      opportunities: {
+        asks: [],
+        came: [],
+        places: [
+          { signup_id: 's1', opportunity_id: 'o1', full_name: null },
+          { signup_id: 's2', opportunity_id: 'o1', full_name: 'Noah Chen' },
+        ],
+        new_count: 0,
+        newest_id: null,
+      },
+    });
+    expect(todos).toEqual([
+      {
+        key: 'community-opportunity-place-s1',
+        title: 'A place opened up for you',
+        detail: 'From the waiting list for a community hours opportunity',
+        href: { pathname: '/community-hours', params: { tab: 'opportunities' } },
+      },
+      {
+        key: 'community-opportunity-place-s2',
+        title: 'A place opened up for Noah Chen',
+        detail: 'From the waiting list for a community hours opportunity',
+        href: { pathname: '/community-hours', params: { tab: 'opportunities' } },
+      },
+    ]);
+  });
 
   it('has none on a database that has no opportunities yet, or when nothing waits', () => {
     expect(communityHoursTodos(base)).toEqual([]);

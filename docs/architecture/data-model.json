@@ -255,6 +255,7 @@
         "community_hour_seasons": "The club's target of community hours for a season, and what it calls extra hours.",
         "community_hour_extras": "Extra hours an admin gives one athlete for one season.",
         "community_hour_entries": "Hours an athlete did, waiting for the committee, approved, sent back or withdrawn.",
+        "community_hour_reminders": "Each reminder an admin sent to athletes with community hours left to log: who sent it, when, and the last day it shows.",
         "community_opportunities": "Opportunities to give time that the committee posts: when, where, hours and places.",
         "community_opportunity_signups": "An athlete's sign-up to an opportunity, a parent's yes for a child, and whether they came.",
         "community_opportunity_looks": "When each member last opened the opportunities list, so new means new to them."
