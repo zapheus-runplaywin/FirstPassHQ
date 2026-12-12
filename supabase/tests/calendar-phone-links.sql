@@ -120,8 +120,12 @@ select pg_temp.eq('and gives the events on the calendar, soonest first, cancelle
   pg_temp.titles(pg_temp.feed((select token from keys where name = 'first'))), 'Called off,Presentation night,Carnival');
 select pg_temp.ok('never a suggestion, a declined one or another calendar''s event',
   pg_temp.feed((select token from keys where name = 'first'))::text ~ 'Quiz night|Car wash|Committee meeting', false);
+-- Ids and times are left out of the text searched: a random id or a time's
+-- microseconds can hold "0400" by chance (failed once on #445).
 select pg_temp.ok('never a note, a reason or anyone''s name',
-  pg_temp.feed((select token from keys where name = 'first'))::text ~* 'plate|0400|Car park|created_by|note|decline', false);
+  (select (f - 'events')::text || coalesce((select string_agg((e - 'id' - 'changed_at' - 'starts_at' - 'ends_at')::text || ' ' || (select string_agg(k, ' ') from jsonb_object_keys(e) k), ' ')
+     from jsonb_array_elements(f -> 'events') e), '')
+   from (select pg_temp.feed((select token from keys where name = 'first')) as f) x) ~* 'plate|0400|Car park|created_by|note|decline', false);
 select pg_temp.eq('each event has only its name, time, place and whether it''s off',
   (select string_agg(k, ',' order by k) from jsonb_object_keys(pg_temp.feed((select token from keys where name = 'first')) -> 'events' -> 0) k),
   'all_day,cancelled,changed_at,day,end_day,ends_at,id,location,starts_at,title');
