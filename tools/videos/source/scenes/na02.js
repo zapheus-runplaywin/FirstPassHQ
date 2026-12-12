@@ -1,4 +1,4 @@
-// Tests and personal bests, for athletes (docs/specs/fitness-tests.md, FIT-1 to FIT-8).
+// Tests, personal bests and club records, for athletes (docs/specs/fitness-tests.md, FIT-1 to FIT-12).
 // Real screenshots: tools/screenshots/fixtures/fitness-tests.mjs (an adult athlete).
 SERIES.label = 'More for athletes'; SERIES.total = 4;
 const SCENES = [
@@ -34,5 +34,12 @@ const SCENES = [
       'Nothing is ranked. There are no leaderboards, and nobody sees how you compare.',
       'Only you, your coaches and admins see your results, and a parent if you’re under 18. Never your teammates.',
     ]),
-  end(['<b>Tests</b> is a card in the <b>Team</b> tab', 'Your coaches set your goals', 'Add your own 1 km or 2 km time', 'Nothing is ranked'], 'Logging community hours'),
+  rscene('Club records', 'Tests', 'Club records', chip('Tayla', 'Athlete'),
+    shot('club-records-link', { hl: [[24, 508, 342, 96, '0:1']], tap: [[195, 556, '0+1.4']] }) +
+    shot('club-records', { at: 'data-cap="1"', hl: [[24, 180, 342, 256, '1:2'], [24, 488, 342, 160, '2:3']] }), [
+      'If your club has turned on **Club records**, adults have a **Club records** card under their goals.',
+      'Each test has one open record, not by age: the best result a coach has recorded for an adult. Your own times don’t count.',
+      'A lift has the heaviest and the best for body weight, and nobody’s body weight is shown. Members under 18 never see the records, and are never on them.',
+    ]),
+  end(['<b>Tests</b> is a card in the <b>Team</b> tab', 'Your coaches set your goals', 'Add your own 1 km or 2 km time', 'Nothing is ranked', 'Adults see <b>Club records</b>'], 'Logging community hours'),
 ];

@@ -1141,7 +1141,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     title: 'The club milestones wall',
     detail:
       'Where the wall is, what’s on it, what under 18s see, and leaving it if you’re an adult.',
-    length: '2 minutes',
+    length: '2½ minutes',
     audience: 'everyone',
     features: ['milestones'],
     notFor: ['guest', 'volunteer', 'studio'],
@@ -1160,7 +1160,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     title: 'Your tests and personal bests',
     detail:
       'Your goals, personal bests and results, adding your own 1 km or 2 km time, and who sees them.',
-    length: '2 minutes',
+    length: '2½ minutes',
     audience: 'athletes',
     features: ['fitnessTests'],
   },
@@ -1178,7 +1178,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     title: 'Community opportunities',
     detail:
       'Signing up to help, asking a parent first if you’re under 18, and the hours logging themselves.',
-    length: '2 minutes',
+    length: '2½ minutes',
     audience: 'athletes',
     features: ['communityHours'],
   },
@@ -1214,7 +1214,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     title: 'Your child’s community hours',
     detail:
       'Logging hours for your child, and saying yes or no when they ask to sign up.',
-    length: '1½ minutes',
+    length: '2 minutes',
     audience: 'guardians',
     features: ['communityHours'],
   },
@@ -1277,6 +1277,14 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     title: 'Posting community opportunities',
     detail:
       'Posting an opportunity, naming a club adult for under 18s, and confirming who came.',
+    length: '2½ minutes',
+    audience: 'committee',
+    features: ['communityHours'],
+  },
+  {
+    file: 'more-committee-03-the-community-hours-season-report',
+    title: 'The community hours season report',
+    detail: 'Every athlete’s hours and this season’s opportunities, in numbers, and as a PDF.',
     length: '1½ minutes',
     audience: 'committee',
     features: ['communityHours'],
@@ -1285,7 +1293,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     file: 'more-admins-01-turning-on-the-new-features',
     title: 'Turning on the new features',
     detail:
-      'Milestones, Tests and records, Game day card and Community hours in Club features.',
+      'Milestones, Tests and records, Club records, Game day card and Community hours in Club features.',
     length: '2 minutes',
     audience: 'admins',
   },
@@ -1315,6 +1323,22 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     length: '1½ minutes',
     audience: 'admins',
     features: ['communityHours'],
+  },
+  {
+    file: 'more-admins-05-reminding-athletes-to-log-hours',
+    title: 'Reminding athletes to log hours',
+    detail: 'Sending athletes with hours left to log a reminder, and stopping it.',
+    length: '1½ minutes',
+    audience: 'admins',
+    features: ['communityHours'],
+  },
+  {
+    file: 'more-admins-06-club-records',
+    title: 'Club records',
+    detail: 'Turning on club records, what they show, who sees them and how they are kept.',
+    length: '2 minutes',
+    audience: 'admins',
+    features: ['fitnessTests', 'clubRecords'],
   },
 ];
 

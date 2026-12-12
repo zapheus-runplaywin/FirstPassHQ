@@ -1,6 +1,6 @@
 // The club's tests, for admins (docs/specs/fitness-tests.md, FIT-2, FIT-3, FIT-6).
 // Real screenshots: tools/screenshots/fixtures/fitness-tests.mjs (MODE=admin).
-SERIES.label = 'More for admins'; SERIES.total = 4;
+SERIES.label = 'More for admins'; SERIES.total = 6;
 const SCENES = [
   title(3, 'The club’s<br>tests', 'Choosing the tests<br>coaches record',
     'Choosing which fitness tests the club uses, and adding its own.'),

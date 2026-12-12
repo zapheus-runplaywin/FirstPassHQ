@@ -1,4 +1,4 @@
-// The club milestones wall, for everyone who sees it (docs/specs/milestones.md, MILE-1 to MILE-7;
+// The club milestones wall, for everyone who sees it (docs/specs/milestones.md, MILE-1 to MILE-8, FIT-12;
 // whole-club wall and no debuts, Matt, 11 December 2026).
 // Real screenshots: tools/screenshots/fixtures/milestones.mjs.
 SERIES.label = 'Club milestones'; SERIES.total = 1;
@@ -7,23 +7,31 @@ const SCENES = [
     'The milestones wall: where it is, what is on it, and who sees what.'),
   rscene('Where the wall is', 'Milestones', 'The Milestones card', chip('Tayla', 'Athlete'),
     shot('milestones-team-card', { hl: [[24, 88, 342, 94, '0:2']], tap: [[200, 135, '1+1.2']] }) +
-    shot('milestones-wall', { at: 'data-cap="2"', hl: [[24, 250, 342, 340, '2:4']] }), [
+    shot('milestones-wall', { at: 'data-cap="2"', hl: [[24, 372, 342, 388, '2:4']] }), [
       'When your club has turned on **Milestones**, a **Milestones** card shows the newest one.',
       'It’s in **Team** if you play or work in a squad or team, in **Family** for a parent, and in **Club** for the committee and admins.',
-      'Open it for the wall: games for the club, years with the club, and anything else the club celebrates, such as a captaincy.',
+      'Open it for the wall: games for the club, years with the club, adults’ club records and goals reached, and anything else the club celebrates.',
       'Newest first. Nothing shows until an admin has checked and approved it.',
     ]),
+  rscene('Club records', 'Milestones', 'Club records', chip('Tayla', 'Athlete'),
+    shot('milestones-wall', { hl: [[24, 192, 342, 96, '0:1']], tap: [[195, 240, '0+1.4']] }) +
+    shot('club-records', { at: 'data-cap="1"', hl: [[24, 180, 342, 256, '1:2'], [24, 488, 342, 160, '2:3']] }), [
+      'If your club has turned on **Club records**, adults have a **Club records** card on the wall.',
+      'It shows one open record for each test, not by age: the best result a coach has recorded for an adult.',
+      'A lift has the heaviest and the best for body weight. Nobody’s body weight is ever shown.',
+    ]),
   rscene('Earlier milestones', 'Milestones', 'Last 12 months, or earlier', chip('Tayla', 'Athlete'),
-    shot('milestones-earlier', { hl: [[158, 192, 72, 36, '0:1'], [24, 252, 342, 176, '1:3']] }), [
+    shot('milestones-earlier', { hl: [[158, 312, 72, 36, '0:1'], [24, 372, 342, 176, '1:3']] }), [
       '**Last 12 months** is the wall as it opens. **Earlier** holds the ones before that.',
       'It’s a noticeboard, not a feed. There’s nothing to like, share, comment on or reply to, no photos and no notifications.',
       'And nothing is ranked: it celebrates each person, never who is ahead.',
     ]),
   rscene('Under 18s', 'Milestones', 'Members under 18', chip('Mia', 'Athlete, 15', '#93C5FD'),
-    shot('milestones-child', { hl: [[24, 252, 342, 356, '0:1'], [24, 262, 342, 94, '1:3']] }), [
+    shot('milestones-child', { hl: [[24, 252, 342, 356, '0:1'], [24, 262, 342, 94, '1:3'], [24, 252, 342, 356, '3:4']] }), [
       'Members under 18 see the same wall as everyone else.',
       'A child’s own milestone shows only once a parent has said yes.',
       'It shows by first name and last initial, like **Mia C.** here, never their surname.',
+      'Members under 18 don’t see club records, and are never on them.',
     ]),
   rscene('Leaving the wall', 'Your details', 'On the milestones wall', chip('Tayla', 'Athlete'),
     shot('milestones-leave', { hl: [[24, 41, 342, 175, '0:2']], tap: [[332, 127, '1+0.6']] }), [

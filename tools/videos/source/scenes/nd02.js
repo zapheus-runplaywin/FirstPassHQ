@@ -1,13 +1,13 @@
-// Approving milestones, for admins (docs/specs/milestones.md, MILE-2, MILE-3).
+// Approving milestones, for admins (docs/specs/milestones.md, MILE-2, MILE-3, MILE-8).
 // Real screenshots: tools/screenshots/fixtures/milestones.mjs (MODE=admin).
-SERIES.label = 'More for admins'; SERIES.total = 4;
+SERIES.label = 'More for admins'; SERIES.total = 6;
 const SCENES = [
   title(2, 'Approving<br>milestones', 'HQ suggests,<br>you check and approve',
     'Approving the milestones HQ suggests, adding your own, and taking one down.'),
   rscene('What HQ suggests', 'Approve milestones', 'To approve', chip('Alex', 'Admin', '#94A3B8'),
     shot('milestones-approve', { hl: [[24, 88, 122, 36, '0:1'], [24, 232, 342, 288, '1:3'], [40, 456, 310, 48, '3:4']] }), [
-      'A to-do, **Approve 3 milestones**, opens **Approve milestones**. So does the **Milestones** card.',
-      'HQ suggests games at 50 and every 50 after, and years at 5 and every 5. It never suggests debuts.',
+      'A to-do, such as **Approve 4 milestones**, opens **Approve milestones**. So does the **Milestones** card.',
+      'HQ suggests games at 50 and every 50 after, years at 5 and every 5, and adults’ new club records and goals reached. It never suggests debuts.',
       'Each says how it was counted. HQ knows the team’s PlayHQ games, not who took the court, so check the count.',
       '**Approve** puts it on the wall. **Edit** lets you word it yourself first. **Not now** means it isn’t suggested again.',
     ]),

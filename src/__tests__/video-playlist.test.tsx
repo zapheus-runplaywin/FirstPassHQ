@@ -135,6 +135,7 @@ const ALL_ON = {
   fitnessTests: true,
   communityHours: true,
   milestones: true,
+  clubRecords: true,
 };
 
 const COACH_VIDEOS = VIDEO_TUTORIALS.filter((video) => video.audience === 'coaches');
