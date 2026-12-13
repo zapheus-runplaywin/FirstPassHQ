@@ -275,6 +275,7 @@ const WHO_OPENS: Record<string, PersonaName[]> = {
 
   'awards/index': AWARD_VOTERS,
   'awards/vote': AWARD_VOTERS,
+  'awards/nominate': AWARD_VOTERS,
 
   'goals/game': union(ATHLETES, GROUP_COACHES, GUARDIANS),
   // An athlete opens their own played games from the Team tab.
