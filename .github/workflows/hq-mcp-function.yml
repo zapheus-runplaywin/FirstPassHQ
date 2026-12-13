@@ -30,6 +30,9 @@ permissions:
 jobs:
   deploy-test:
     runs-on: ubuntu-24.04
+    # Falls back to the live token when the test project shares it, so it
+    # runs in the production environment too (main only).
+    environment: production
     steps:
       - name: Check the test project is set up
         id: test

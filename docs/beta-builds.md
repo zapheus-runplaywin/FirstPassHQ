@@ -22,8 +22,10 @@ the Expo plan's monthly builds, so the workflow only runs when you start it.
 1. **Expo token.** On [expo.dev](https://expo.dev), signed in as the account that owns the
    project (`runplaywin`, the one `npx eas-cli@latest whoami` shows on your Mac), open **Account
    settings > Access tokens** and create a **personal access token** (name it something like
-   `github-builds`). In GitHub, **Settings > Secrets and variables > Actions**, add it as a
-   repository secret called `EXPO_TOKEN`. A robot token works only if the robot was made in the
+   `github-builds`). In GitHub, add it as a secret called `EXPO_TOKEN` in the **production**
+   environment (**Settings > Environments > production > Environment secrets**; see
+   `docs/environments.md`, "Live secrets"), never as a repository secret. A robot token works only
+   if the robot was made in the
    organization that owns the project. Otherwise the build stops with "You don't have the required
    permissions" and "Entity not authorized: AppEntity".
 2. **Live Supabase settings in EAS.** Do step 4 of
