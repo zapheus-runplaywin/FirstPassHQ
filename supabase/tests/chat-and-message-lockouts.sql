@@ -1,5 +1,6 @@
--- Tests for 20261213400000_chat_and_message_lockouts.sql: five gaps from
--- security audit run 2 (13 December 2026). Run on a database with the
+-- Tests for 20261213400000_chat_and_message_lockouts.sql and
+-- 20261213500000_lapsed_check_no_role_messages.sql: six gaps from security
+-- audit run 2 (13 December 2026). Run on a database with the
 -- migrations and seed-members.sql loaded. Prints one line per check.
 --
 -- The rules under test, each for every kind of member, both ways:
@@ -20,7 +21,11 @@
 --      child; never the child's own safeguarding notices; a parent not
 --      linked gets nothing (CS-16);
 --   5. a chat file's name is worked out by the database: safe characters,
---      ending in an extension of its kind (MSG-17).
+--      ending in an extension of its kind (MSG-17);
+--  10. a coach, manager or physio whose check lapsed reads no message that
+--      reached them through that role, and gets no notification of one; club
+--      messages, parents' copies and their child's squad posts still reach
+--      them; renewing the check brings the rest back (WWC-2).
 --
 -- Sample Squad (a1): head coach Casey (11), assistant coaches Drew (12,
 -- lapsed check) and Morgan (42, also Jordan's parent), manager Emery (13),
@@ -419,4 +424,59 @@ select pg_temp.as_member('13');
 set role authenticated;
 select pg_temp.eq('Emery is given the file as Fixtures.exe.pdf', (select name from public.chat_post_files(array[pg_temp.x('exe post')])), 'Fixtures.exe.pdf');
 select pg_temp.eq('a matching name is kept', (select name from public.chat_post_files(array[pg_temp.x('draw post')])), 'Draw 2027.pdf');
+reset role;
+
+-- ---------------------------------------------------------------------------
+-- 10. A role paused for a lapsed check gives no messages
+-- ---------------------------------------------------------------------------
+
+select pg_temp.as_member('01');
+set role authenticated;
+insert into ids (label, id) values
+  ('to coaches', public.send_group_message('Coaches meeting', 'role', 'coach', null)),
+  ('to squad', public.send_group_message('Squad training moved', 'group', null, pg_temp.id('a1'))),
+  ('to team', public.send_group_message('Team photo', 'group', null, pg_temp.id('a2'))),
+  ('to club', public.send_group_message('Club dinner', 'club', null, null));
+reset role;
+select pg_temp.ok('Drew, a coach with a lapsed check, was sent the coaches message', pg_temp.has_copy('to coaches', '12'), true);
+
+select pg_temp.as_member('12');
+set role authenticated;
+select pg_temp.ok('Drew, lapsed, doesn''t read the coaches message', pg_temp.reads('to coaches'), false);
+select pg_temp.ok('Drew, lapsed, doesn''t read the squad message', pg_temp.reads('to squad'), false);
+select pg_temp.ok('Drew, lapsed, still reads the club message', pg_temp.reads('to club'), true);
+reset role;
+select pg_temp.ok('Drew, lapsed, gets no notification of the coaches message',
+  public.message_push_allowed(pg_temp.x('to coaches'), pg_temp.id('12'), null), false);
+select pg_temp.ok('Drew, lapsed, is notified of the club message',
+  public.message_push_allowed(pg_temp.x('to club'), pg_temp.id('12'), null), true);
+
+select pg_temp.as_member('11');
+set role authenticated;
+select pg_temp.ok('Casey, a coach with a current check, reads the coaches message', pg_temp.reads('to coaches'), true);
+select pg_temp.ok('Casey reads the squad message', pg_temp.reads('to squad'), true);
+reset role;
+select pg_temp.ok('Casey is notified of the coaches message',
+  public.message_push_allowed(pg_temp.x('to coaches'), pg_temp.id('11'), null), true);
+
+-- Morgan, a coach and Jordan's parent, lapses: the coach messages go, the
+-- parent's copies stay.
+update public.profiles set wwcc_expires_on = public.club_today() - 1 where id = pg_temp.id('42');
+select pg_temp.as_member('42');
+set role authenticated;
+select pg_temp.ok('Morgan, lapsed, doesn''t read the coaches message', pg_temp.reads('to coaches'), false);
+select pg_temp.ok('Morgan, lapsed, still reads the squad message (Jordan is in it)', pg_temp.reads('to squad'), true);
+select pg_temp.ok('Morgan, lapsed, still reads their copy of the team message', pg_temp.reads('to team'), true);
+select pg_temp.ok('Morgan, lapsed, still reads the whole squad group as a parent',
+  exists (select 1 from public.chat_group_posts(pg_temp.x('squad')) where id = pg_temp.x('kai squad')), true);
+reset role;
+update public.profiles set wwcc_expires_on = public.club_today() + 400 where id = pg_temp.id('42');
+
+-- Drew renews: everything comes back, nothing was deleted.
+update public.profiles set wwcc_number = coalesce(wwcc_number, 'WWC0012345'), wwcc_expires_on = public.club_today() + 400
+where id = pg_temp.id('12');
+select pg_temp.as_member('12');
+set role authenticated;
+select pg_temp.ok('Drew, renewed, reads the coaches message again', pg_temp.reads('to coaches'), true);
+select pg_temp.ok('Drew, renewed, reads the squad message again', pg_temp.reads('to squad'), true);
 reset role;

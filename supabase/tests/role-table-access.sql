@@ -253,9 +253,10 @@ insert into matrix (phase, label, q, counts) values
   -- Messages: recipients and the sender. Not admins since 21 November 2026:
   -- they read someone else's messages only through an approved access
   -- request. Guests never; physios get squad messages but not club ones
-  -- unless an admin turns that on.
+  -- unless an admin turns that on. A coach whose check lapsed doesn't read
+  -- them while the role is paused (WWC-2, MSG-13; Matt, 13 December 2026).
   (1, 'messages: Casey''s squad message', $$select 1 from public.messages where id = '00000000-0000-0000-0000-0000000000c1'$$,
-      '{0,0,0,1,1,1,1,1,1,1,1,0,0,0}'),
+      '{0,0,0,1,0,1,1,1,1,1,1,0,0,0}'),
   (1, 'messages: the admin''s club notice', $$select 1 from public.messages where id = '00000000-0000-0000-0000-0000000000c2'$$,
       '{1,1,0,0,0,0,0,1,0,0,0,0,0,0}'),
   (1, 'message_recipients: other people''s receipts of the squad message', $$select 1 from public.message_recipients where message_id = '00000000-0000-0000-0000-0000000000c1' and profile_id <> auth.uid()$$,
@@ -382,7 +383,7 @@ insert into matrix (phase, label, q, counts) values
   (4, 'session_plans: Casey''s plans, head coach stood down', $$select 1 from public.session_plans where author_id = pg_temp.m('11')$$,
       '{3,0,0,0,0,0,0,1,1,1,2,0,0,0}'),
   (4, 'messages: Casey''s squad message, head coach stood down', $$select 1 from public.messages where id = '00000000-0000-0000-0000-0000000000c1'$$,
-      '{0,0,0,0,1,1,1,1,1,1,1,0,0,0}'),
+      '{0,0,0,0,0,1,1,1,1,1,1,0,0,0}'),
   (4, 'message_recipients: receipts of Casey''s squad message, head coach stood down', $$select 1 from public.message_recipients where message_id = '00000000-0000-0000-0000-0000000000c1' and profile_id <> auth.uid()$$,
       '{0,0,0,0,0,0,0,0,0,0,0,0,0,0}'),
   (4, 'my_sent_messages: head coach stood down', $$select 1 from public.my_sent_messages()$$,
@@ -395,7 +396,7 @@ insert into matrix (phase, label, q, counts) values
   (5, 'session_plans: Casey''s private plan, stand-down lifted', $$select 1 from public.session_plans where id = '00000000-0000-0000-0000-0000000000a7'$$,
       '{1,0,0,1,0,0,0,0,0,0,0,0,0,0}'),
   (5, 'messages: Casey''s squad message, stand-down lifted', $$select 1 from public.messages where id = '00000000-0000-0000-0000-0000000000c1'$$,
-      '{0,0,0,1,1,1,1,1,1,1,1,0,0,0}'),
+      '{0,0,0,1,0,1,1,1,1,1,1,0,0,0}'),
   (5, 'message_recipients: receipts of Casey''s squad message, stand-down lifted', $$select 1 from public.message_recipients where message_id = '00000000-0000-0000-0000-0000000000c1' and profile_id <> auth.uid()$$,
       '{0,0,0,8,0,0,0,0,0,0,0,0,0,0}'),
   (5, 'my_sent_messages: stand-down lifted', $$select 1 from public.my_sent_messages()$$,

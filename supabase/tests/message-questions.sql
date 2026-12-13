@@ -126,7 +126,9 @@ select pg_temp.as_member('13');
 select pg_temp.ok('the squad''s manager sees names', jsonb_array_length(pg_temp.q('squad') -> 'answers') = 3, true);
 select pg_temp.ok('the manager can close it', (pg_temp.q('squad') ->> 'can_close')::boolean, true);
 select pg_temp.as_member('12');
-select pg_temp.ok('a coach whose card expired sees no names', pg_temp.q('squad') -> 'answers' = 'null'::jsonb, true);
+-- Since 13 December 2026 the paused coach role gives Drew no messages at all
+-- (WWC-2, MSG-13), so there is no question to see either.
+select pg_temp.ok('a coach whose card expired sees no names', coalesce(pg_temp.q('squad') -> 'answers', 'null'::jsonb) = 'null'::jsonb, true);
 select pg_temp.as_member('14');
 select pg_temp.ok('the squad''s physio sees no names', pg_temp.q('squad') -> 'answers' = 'null'::jsonb, true);
 select pg_temp.as_member('01');

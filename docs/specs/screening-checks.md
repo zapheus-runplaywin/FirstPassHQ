@@ -19,10 +19,10 @@ Coaches, managers, physios and temporary helpers always need a check. Committee 
 - Manual: `wwcc`
 
 ### WWC-2 A role that needs a check is paused without one
-Without a current check, a valid lodged application or an exemption, a role that needs a check is paused: the member keeps their approval and their athlete or parent rights, but the paused role gives them nothing. It comes back the moment a check is recorded. Admins are the exception (ACC-14).
-- Decided: Matt, 12 October 2026, child-safety audit (#92)
+Without a current check, a valid lodged application or an exemption, a role that needs a check is paused: the member keeps their approval and their athlete or parent rights, but the paused role gives them nothing, messages sent to them in that role included (MSG-13). It comes back the moment a check is recorded. Admins are the exception (ACC-14).
+- Decided: Matt, 12 October 2026, child-safety audit (#92); messages included, Matt, 13 December 2026 (security audit run 2, item 10: "10 change to no messages")
 - Code: `db:is_cleared`, `db:has_current_wwcc`, `db:can_work_with_children`
-- Tests: `supabase/tests/approve-without-wwcc.sql::the coach role is paused`, `supabase/tests/approve-without-wwcc.sql::the new coach is not cleared to work with children`, `supabase/tests/stand-downs.sql::lapsed coach still approved`, `supabase/tests/wwcc-self-submit.sql::the lapsed coach starts paused`
+- Tests: `supabase/tests/approve-without-wwcc.sql::the coach role is paused`, `supabase/tests/approve-without-wwcc.sql::the new coach is not cleared to work with children`, `supabase/tests/stand-downs.sql::lapsed coach still approved`, `supabase/tests/wwcc-self-submit.sql::the lapsed coach starts paused`, `supabase/tests/chat-and-message-lockouts.sql::Drew, lapsed, doesn''t read the coaches message`
 - Guide: [For coaches, managers, physios and volunteers](../user-guide.md#for-coaches-managers-physios-and-volunteers)
 - Manual: `wwcc`
 
