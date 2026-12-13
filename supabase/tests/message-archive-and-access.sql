@@ -134,10 +134,11 @@ select public.archive_message(pg_temp.s('athletes'));
 reset role;
 select pg_temp.ok('Jordan archiving only moves Jordan''s copy', (select count(*) from public.message_recipients where message_id = pg_temp.s('athletes') and archived_at is not null) = 1 and (pg_temp.copy('athletes', '31')).archived_at is not null, true);
 select pg_temp.ok('Jordan''s parents still have their copies in their inbox', (select bool_and(archived_at is null) from public.message_recipients where message_id = pg_temp.s('athletes') and profile_id in (pg_temp.id('41'), pg_temp.id('42'))), true);
--- No policy lets a member write their copies, so a direct write changes nothing.
+-- No policy lets a member write their copies, so no grant either (ENG-3):
+-- a direct write is refused.
 set role authenticated;
 select pg_temp.as_member('32');
-update public.message_recipients set archived_at = now() where profile_id = pg_temp.id('32');
+select pg_temp.fails('a member can''t write their copies directly', $$update public.message_recipients set archived_at = now() where profile_id = pg_temp.id('32')$$, '%permission denied%');
 reset role;
 select pg_temp.ok('nothing was archived directly', (pg_temp.copy('agm', '32')).archived_at is null, true);
 

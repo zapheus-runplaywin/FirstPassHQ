@@ -127,8 +127,7 @@ select pg_temp.ok('the admin in the app reads profiles', (select count(*) > 0 fr
 select pg_temp.as_agent('01');
 select pg_temp.ok('the admin''s assistant reads no profiles', (select count(*) = 0 from public.profiles), true);
 select pg_temp.ok('the admin''s assistant reads no injuries', (select count(*) = 0 from public.injuries), true);
-with changed as (update public.club_settings set club_name = 'Hacked' where id returning 1)
-select pg_temp.ok('the admin''s assistant changes no row', (select count(*) = 0 from changed), true);
+select pg_temp.fails_with('the admin''s assistant changes no row', $$update public.club_settings set club_name = 'Hacked' where id$$, 'permission denied');
 select pg_temp.fails('the admin''s assistant adds no row', $$insert into public.personal_tasks (profile_id, title) values ('00000000-0000-0000-0000-000000000001', 'Sneaky')$$);
 reset role;
 select pg_temp.ok('the club name is unchanged', (select club_name is distinct from 'Hacked' from public.club_settings where id), true);
