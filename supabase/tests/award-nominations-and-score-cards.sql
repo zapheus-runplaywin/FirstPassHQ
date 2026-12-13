@@ -1,5 +1,5 @@
 -- Tests for award nominations and score cards:
--- 20261213500000_award_nominations_and_score_cards.sql (AWD-8, AWD-9).
+-- 20261213800000_award_nominations_and_score_cards.sql (AWD-8, AWD-9).
 -- Rules checked: only admins turn nominations and score cards on; voting
 -- can't open before nominations close; the award's voters nominate (never
 -- themselves, up to the number allowed), parents, physios and the rest
