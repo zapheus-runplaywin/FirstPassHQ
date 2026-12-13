@@ -17,7 +17,9 @@ type Auth = ReturnType<typeof useAuth>;
 let mockAuth: Auth;
 jest.mock('@/lib/auth', () => ({ useAuth: () => mockAuth }));
 
-const mockClub: { features: Features } = { features: features() };
+const mockClub: { features: Features; communityHoursRoles?: ('athlete' | 'coach' | 'manager')[] } = {
+  features: features(),
+};
 jest.mock('@/lib/club', () => ({
   useClub: () => mockClub,
   useFeature: (key: keyof Features) => mockClub.features[key],
@@ -635,5 +637,43 @@ describe('feature switches', () => {
     expect(result.current.sendSurveys).toBe(false);
     expect(result.current.surveyResults).toBe(true);
     expect(result.current.answerSurveys).toBe(true);
+  });
+});
+
+// CH-22: an admin chooses who community hours apply to. The database decides
+// whose hours can be logged; the log screen opens only for the roles chosen.
+describe('who community hours apply to', () => {
+  afterEach(() => {
+    mockClub.communityHoursRoles = undefined;
+  });
+
+  test.each([
+    ['an athlete, athletes only', auth(profile('athlete'), { memberships: [member('athlete')] }), ['athlete'], true],
+    ['an athlete, coaches and managers only', auth(profile('athlete'), { memberships: [member('athlete')] }), ['coach', 'manager'], false],
+    ['a parent, athletes only', auth(profile('guardian')), ['athlete'], true],
+    ['a parent, coaches only', auth(profile('guardian')), ['coach'], false],
+    ['a coach, athletes only', auth(profile('coach'), { memberships: [member('coach')] }), ['athlete'], false],
+    ['a coach, athletes and coaches', auth(profile('coach'), { memberships: [member('coach')] }), ['athlete', 'coach'], true],
+    ['a coach not yet in a team, coaches', auth(profile('coach')), ['coach'], true],
+    ['a coach, managers only', auth(profile('coach'), { memberships: [member('coach')] }), ['manager'], false],
+    ['a manager, athletes and coaches', auth(profile('manager'), { memberships: [member('manager')] }), ['athlete', 'coach'], false],
+    ['a manager, managers', auth(profile('manager'), { memberships: [member('manager')] }), ['manager'], true],
+    ['a statistician placed as a coach, coaches', auth(profile('statistician'), { memberships: [member('coach')] }), ['coach'], true],
+    ['a physio, every role', auth(profile('physio'), { memberships: [member('physio')] }), ['athlete', 'coach', 'manager'], false],
+    ['the committee, every role', auth(profile('committee')), ['athlete', 'coach', 'manager'], false],
+  ] as const)('%s: logs hours %s', async (_name, who, roles, logs) => {
+    mockAuth = who;
+    mockClub.features = features();
+    mockClub.communityHoursRoles = [...roles];
+    const { result } = await renderHook(() => useRouteAccess());
+    expect(result.current.logCommunityHours).toBe(logs);
+  });
+
+  it('opens nothing while Community hours is off, whoever it applies to', async () => {
+    mockAuth = auth(profile('coach'), { memberships: [member('coach')] });
+    mockClub.features = features({ communityHours: false });
+    mockClub.communityHoursRoles = ['athlete', 'coach', 'manager'];
+    const { result } = await renderHook(() => useRouteAccess());
+    expect(result.current.logCommunityHours).toBe(false);
   });
 });

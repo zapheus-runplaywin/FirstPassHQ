@@ -1,4 +1,4 @@
-import { router, useFocusEffect } from 'expo-router';
+import { router, Stack, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import { CommunityHoursReminderCard } from '@/components/community-hours-reminder';
@@ -7,6 +7,7 @@ import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
 import { Card, ChipGroup, PressableCard } from '@/components/ui';
 import {
+  athletesOnly,
   fetchCommunityHoursProgress,
   formatHours,
   progressHeadline,
@@ -54,17 +55,24 @@ export default function CommunityHoursAthletesScreen() {
   const todo = athletes.filter((a) => !targetReached(a));
   const shown = filter === 'all' ? athletes : filter === 'reached' ? reached : todo;
   const opens = home.can_approve;
+  // The committee and admins see everyone community hours apply to (CH-22).
+  const members = opens && !athletesOnly(home);
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
-      <ThemedText type="smallBold">{reachedLine(reached.length, athletes.length)}</ThemedText>
+      {members ? <Stack.Screen options={{ title: 'Members’ hours' }} /> : null}
+      <ThemedText type="smallBold">
+        {reachedLine(reached.length, athletes.length, members ? 'member' : 'athlete')}
+      </ThemedText>
       {opens ? null : (
         <ThemedText type="small" themeColor="textSecondary">
           You see your athletes’ totals. What the hours were for stays with the athlete, their
           parents and the committee.
         </ThemedText>
       )}
-      {home.can_set ? <CommunityHoursReminderCard /> : null}
+      {home.can_set ? (
+        <CommunityHoursReminderCard noun={members ? 'member' : 'athlete'} />
+      ) : null}
       <ChipGroup
         oneLine
         options={[
@@ -77,7 +85,9 @@ export default function CommunityHoursAthletesScreen() {
       />
       {shown.length === 0 ? (
         <ThemedText type="small" themeColor="textSecondary">
-          {athletes.length === 0 ? 'No athletes to show.' : 'Nobody here.'}
+          {athletes.length === 0
+            ? `No ${members ? 'members' : 'athletes'} to show.`
+            : 'Nobody here.'}
         </ThemedText>
       ) : null}
       {shown.map((athlete) => {
@@ -102,9 +112,9 @@ export default function CommunityHoursAthletesScreen() {
 }
 
 /** Such as "12 of 30 athletes have reached their target". */
-export function reachedLine(reached: number, all: number) {
-  if (all === 0) return 'No athletes yet';
-  return `${reached} of ${all} ${all === 1 ? 'athlete has' : 'athletes have'} reached their target`;
+export function reachedLine(reached: number, all: number, noun: 'athlete' | 'member' = 'athlete') {
+  if (all === 0) return `No ${noun}s yet`;
+  return `${reached} of ${all} ${all === 1 ? `${noun} has` : `${noun}s have`} reached their target`;
 }
 
 function AthleteRow({

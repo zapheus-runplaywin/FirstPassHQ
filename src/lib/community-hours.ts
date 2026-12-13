@@ -53,7 +53,53 @@ export type CommunityHoursHome = {
   reminders?: CommunityHoursReminded[];
   /** What waits for the member among the opportunities. Missing on an older database. */
   opportunities?: CommunityOpportunitiesWaiting;
+  /** Who community hours apply to (CH-22). Missing on an older database: athletes. */
+  applies_to?: CommunityHoursRole[];
 };
+
+/** The roles an admin can choose community hours to apply to (CH-22). */
+export const COMMUNITY_HOURS_ROLES = [
+  { value: 'athlete', label: 'Athletes' },
+  { value: 'coach', label: 'Coaches' },
+  { value: 'manager', label: 'Managers' },
+] as const;
+
+export type CommunityHoursRole = (typeof COMMUNITY_HOURS_ROLES)[number]['value'];
+
+/** Who community hours apply to, athletes only until an admin chooses. */
+export function appliesTo(home: Pick<CommunityHoursHome, 'applies_to'> | null | undefined) {
+  const chosen = (home?.applies_to ?? []).filter((r) =>
+    COMMUNITY_HOURS_ROLES.some((c) => c.value === r),
+  );
+  return chosen.length > 0 ? chosen : (['athlete'] as CommunityHoursRole[]);
+}
+
+/** Whether community hours apply to athletes only, as they did before CH-22. */
+export function athletesOnly(home: Pick<CommunityHoursHome, 'applies_to'> | null | undefined) {
+  const roles = appliesTo(home);
+  return roles.length === 1 && roles[0] === 'athlete';
+}
+
+/** Such as "athletes", "athletes and coaches" or "athletes, coaches and managers". */
+export function appliesToLabel(home: Pick<CommunityHoursHome, 'applies_to'> | null | undefined) {
+  const names = COMMUNITY_HOURS_ROLES.filter((c) => appliesTo(home).includes(c.value)).map((c) =>
+    c.label.toLowerCase(),
+  );
+  if (names.length <= 1) return names[0] ?? 'athletes';
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+/**
+ * What to call the people with community hours: "athlete" while they apply
+ * to athletes only, as before, and "member" once coaches or managers have them.
+ */
+export function hoursNoun(
+  home: Pick<CommunityHoursHome, 'applies_to'> | null | undefined,
+  count: 'one' | 'many' = 'many',
+) {
+  if (athletesOnly(home)) return count === 'one' ? 'athlete' : 'athletes';
+  return count === 'one' ? 'member' : 'members';
+}
 
 /** Opportunities that need the member, for the to-do list and the tab. */
 export type CommunityOpportunitiesWaiting = {
@@ -239,7 +285,10 @@ export function communityHoursLabel(home: CommunityHoursHome | null) {
   if (returned > 0) parts.push(`${returned} sent back`);
   if (home.to_approve > 0) parts.push(`${home.to_approve} to approve`);
   if (parts.length === 0) {
-    return home.sees_athletes ? 'Athletes’ hours this season' : 'Hours this season';
+    if (!home.sees_athletes) return 'Hours this season';
+    return athletesOnly(home) || !home.can_approve
+      ? 'Athletes’ hours this season'
+      : 'Members’ hours this season';
   }
   return parts.join(' · ');
 }
@@ -372,6 +421,12 @@ export async function setCommunityHoursTarget(hours: number, extraLabel: string)
     p_hours: hours,
     p_extra_label: extraLabel,
   });
+  return error?.message ?? null;
+}
+
+/** Who community hours apply to: admins, any of athletes, coaches and managers (CH-22). */
+export async function setCommunityHoursRoles(roles: CommunityHoursRole[]) {
+  const { error } = await supabase.rpc('admin_set_community_hours_roles', { p_roles: roles });
   return error?.message ?? null;
 }
 

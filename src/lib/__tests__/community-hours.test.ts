@@ -5,10 +5,14 @@
  */
 import {
   adjustmentLabel,
+  appliesTo,
+  appliesToLabel,
+  athletesOnly,
   communityHoursLabel,
   formatHours,
   goalHours,
   hoursLabel,
+  hoursNoun,
   hoursToDo,
   parseHours,
   progressFraction,
@@ -284,5 +288,47 @@ describe('community hours to-dos', () => {
     expect(todos.map((t) => [t.key, t.title, t.detail])).toEqual([
       ['community-hours-returned-c1', 'Fix Jordan Junior’s community hours', 'The committee sent 2 logs back'],
     ]);
+  });
+});
+
+// CH-22: an admin chooses who community hours apply to.
+describe('who community hours apply to', () => {
+  it('is athletes only until an admin chooses, and on an older database', () => {
+    expect(appliesTo(home())).toEqual(['athlete']);
+    expect(appliesTo(home({ applies_to: [] }))).toEqual(['athlete']);
+    expect(appliesTo(null)).toEqual(['athlete']);
+    expect(athletesOnly(home())).toBe(true);
+  });
+
+  it('keeps what the admin chose, and nothing it doesn’t know', () => {
+    const roles = ['coach', 'physio'] as unknown as CommunityHoursHome['applies_to'];
+    expect(appliesTo(home({ applies_to: roles }))).toEqual(['coach']);
+    expect(athletesOnly(home({ applies_to: ['athlete', 'coach'] }))).toBe(false);
+  });
+
+  it('says who in words, in the order they’re offered', () => {
+    expect(appliesToLabel(home())).toBe('athletes');
+    expect(appliesToLabel(home({ applies_to: ['coach', 'athlete'] }))).toBe('athletes and coaches');
+    expect(appliesToLabel(home({ applies_to: ['manager', 'coach', 'athlete'] }))).toBe(
+      'athletes, coaches and managers',
+    );
+    expect(appliesToLabel(home({ applies_to: ['manager'] }))).toBe('managers');
+  });
+
+  it('calls them athletes while it is athletes only, and members once coaches or managers have hours', () => {
+    expect(hoursNoun(home())).toBe('athletes');
+    expect(hoursNoun(home(), 'one')).toBe('athlete');
+    expect(hoursNoun(home({ applies_to: ['athlete', 'manager'] }))).toBe('members');
+    expect(hoursNoun(home({ applies_to: ['coach'] }), 'one')).toBe('member');
+  });
+
+  it('names the committee’s card for members once coaches or managers have hours, and a coach’s for athletes', () => {
+    const roles: CommunityHoursHome['applies_to'] = ['athlete', 'coach'];
+    expect(communityHoursLabel(home({ people: [], sees_athletes: true, can_approve: true, applies_to: roles }))).toBe(
+      'Members’ hours this season',
+    );
+    expect(communityHoursLabel(home({ people: [], sees_athletes: true, applies_to: roles }))).toBe(
+      'Athletes’ hours this season',
+    );
   });
 });

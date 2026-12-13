@@ -133,3 +133,22 @@ describe('the community hours report', () => {
     expect(empty.stats!.find((s) => s.label === 'Hours approved')!.value).toBe('0');
   });
 });
+
+// CH-22: once coaches or managers have community hours, the report says members.
+describe('the report once coaches or managers have hours', () => {
+  const members = () => communityHoursReport('2026–27', 'AUS team', athletes, opportunities, true);
+
+  it('says members, not athletes', () => {
+    const r = members();
+    expect(r.subtitle).toBe('Members’ hours and opportunities for 2026–27');
+    expect(r.stats!.map((s) => s.label)).toContain('Members');
+    expect(r.stats!.map((s) => s.label)).not.toContain('Athletes');
+    expect(r.sections![0].title).toBe('Members');
+    expect(r.sections![0].columns[0].label).toBe('Member');
+  });
+
+  it('still says athletes by default', () => {
+    expect(report().subtitle).toBe('Athletes’ hours and opportunities for 2026–27');
+    expect(report().sections![0].columns[0].label).toBe('Athlete');
+  });
+});

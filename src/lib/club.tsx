@@ -157,6 +157,22 @@ export type ChatReactionSettings = {
 
 export const NO_CHAT_REACTIONS: ChatReactionSettings = { on: false, under18: false };
 
+/** The roles an admin can give community hours to (docs/specs/community-hours.md, CH-22). */
+export type CommunityHoursRole = 'athlete' | 'coach' | 'manager';
+
+/**
+ * Who community hours apply to, as the club's settings carry them: athletes
+ * only until an admin chooses, and on a database from before CH-22.
+ */
+export function communityHoursRolesOf(features: unknown): CommunityHoursRole[] {
+  const saved = (features as { communityHoursRoles?: unknown } | null | undefined)
+    ?.communityHoursRoles;
+  const roles = Array.isArray(saved)
+    ? (['athlete', 'coach', 'manager'] as const).filter((r) => saved.includes(r))
+    : [];
+  return roles.length > 0 ? [...roles] : ['athlete'];
+}
+
 /** The club's settings as saved by an admin. Empty values use the build's defaults. */
 export type ClubProfile = {
   club_name: string | null;
@@ -186,6 +202,8 @@ type ClubState = {
   squads: boolean;
   /** Reactions in chat groups, and whether they work in groups with under 18s. */
   chatReactions: ChatReactionSettings;
+  /** Who community hours apply to: athletes only until an admin chooses (CH-22). */
+  communityHoursRoles: CommunityHoursRole[];
   /** The club's time zone, such as "Australia/Perth": the zone "today" is worked out in. */
   timeZone: string;
   /**
@@ -242,6 +260,7 @@ export function resolveClub(profile: ClubProfile | null) {
       on: profile?.features?.chatReactions === true,
       under18: profile?.features?.chatReactionsUnder18 === true,
     },
+    communityHoursRoles: communityHoursRolesOf(profile?.features),
     timeZone: profile?.timezone || DEFAULT_CLUB_TIME_ZONE,
   };
 }

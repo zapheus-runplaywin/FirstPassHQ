@@ -21,7 +21,11 @@ export function communityHoursReport(
   extraLabel: string,
   athletes: CommunityHoursProgress[],
   opportunities: OpportunityReportRow[],
+  /** Community hours apply to coaches or managers too (CH-22): "Members" for "Athletes". */
+  members = false,
 ): Report {
+  const one = members ? 'Member' : 'Athlete';
+  const many = members ? 'Members' : 'Athletes';
   const reached = athletes.filter(targetReached);
   const todo = athletes.filter((a) => !targetReached(a));
   const sum = (list: number[]) => list.reduce((total, n) => total + (Number(n) || 0), 0);
@@ -31,7 +35,7 @@ export function communityHoursReport(
   const given = sum(held.map((o) => o.came * Number(o.hours)));
 
   const athleteColumns = [
-    { label: 'Athlete', width: 1.6 },
+    { label: one, width: 1.6 },
     { label: 'Squads and teams', width: 1.6 },
     { label: 'Target' },
     { label: 'Approved' },
@@ -93,9 +97,9 @@ export function communityHoursReport(
 
   return {
     title: 'Community hours',
-    subtitle: `Athletes’ hours and opportunities for ${seasonName}`,
+    subtitle: `${many}’ hours and opportunities for ${seasonName}`,
     stats: [
-      { label: 'Athletes', value: athletes.length, list: athleteList(athletes, 'No athletes.') },
+      { label: many, value: athletes.length, list: athleteList(athletes, `No ${many.toLowerCase()}.`) },
       {
         label: 'Reached their target',
         value: reached.length,
@@ -104,7 +108,7 @@ export function communityHoursReport(
       {
         label: 'Still to do',
         value: todo.length,
-        list: athleteList(todo, 'Every athlete has reached their target.'),
+        list: athleteList(todo, `Every ${one.toLowerCase()} has reached their target.`),
       },
       { label: 'Hours approved', value: formatHours(approved) },
       { label: 'Hours waiting', value: formatHours(pending) },
@@ -122,11 +126,11 @@ export function communityHoursReport(
     ],
     sections: [
       {
-        title: 'Athletes',
+        title: many,
         note: 'Red: still to reach their target.',
         columns: athleteColumns,
         rows: athletes.map(athleteRow),
-        empty: 'No athletes.',
+        empty: `No ${many.toLowerCase()}.`,
         inTiles: true,
       },
       {
@@ -139,6 +143,6 @@ export function communityHoursReport(
       },
     ],
     footnote:
-      'Only approved hours count towards a target. Hours from opportunities are part of the approved hours: they are logged when the committee confirms an athlete came. The report lists no logs and nobody’s sign-ups; those stay on the athlete’s own page and the opportunity’s own list.',
+      `Only approved hours count towards a target. Hours from opportunities are part of the approved hours: they are logged when the committee confirms ${members ? 'someone' : 'an athlete'} came. The report lists no logs and nobody’s sign-ups; those stay on the ${one.toLowerCase()}’s own page and the opportunity’s own list.`,
   };
 }

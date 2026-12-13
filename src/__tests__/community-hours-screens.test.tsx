@@ -18,6 +18,7 @@ import { Text } from 'react-native';
 import AdjustCommunityHoursScreen from '@/app/community-hours/adjust';
 import ApproveCommunityHoursScreen from '@/app/community-hours/approve';
 import CommunityHoursAthletesScreen, { reachedLine } from '@/app/community-hours/athletes';
+import { reminderCount } from '@/components/community-hours-reminder';
 import CommunityHoursScreen from '@/app/community-hours/index';
 import LogCommunityHoursScreen from '@/app/community-hours/log';
 import CommunityHoursPersonScreen from '@/app/community-hours/person';
@@ -89,6 +90,7 @@ const WRITES = [
   'decide_community_hours',
   'admin_set_community_hours_target',
   'admin_set_extra_community_hours',
+  'admin_set_community_hours_roles',
 ];
 const writes = () => rpcNames().filter((n) => WRITES.includes(n));
 
@@ -950,5 +952,80 @@ describe('the target and extra hours', () => {
     await press('Save');
     expect(screen.getByText('Enter the extra hours in half hours, such as 2. Leave it empty for none.')).toBeTruthy();
     expect(writes()).toEqual([]);
+  });
+});
+
+// CH-22: an admin chooses who community hours apply to.
+describe('who community hours apply to', () => {
+  it('starts on athletes only and doesn’t save who they apply to when nothing changed', async () => {
+    await openSettings('', adminHome());
+    expect(screen.getByText('Who community hours apply to')).toBeTruthy();
+    expect(fieldLabelled('Target hours for each athlete')).toBeTruthy();
+    await press('Save');
+    expect(rpcNames()).not.toContain('admin_set_community_hours_roles');
+    expect(onlyRpcCall('admin_set_community_hours_target')).toEqual({ p_hours: 4, p_extra_label: 'AUSTEAM' });
+  });
+
+  it('adds coaches, saving who they apply to before the target', async () => {
+    await openSettings('', adminHome());
+    await press('Coaches');
+    expect(fieldLabelled('Target hours for each member')).toBeTruthy();
+    await press('Save');
+    expect(onlyRpcCall('admin_set_community_hours_roles')).toEqual({ p_roles: ['athlete', 'coach'] });
+    expect(rpcNames().filter((n) => n.startsWith('admin_set'))).toEqual([
+      'admin_set_community_hours_roles',
+      'admin_set_community_hours_target',
+    ]);
+    expect(screen.getByText('screen:hub')).toBeTruthy();
+  });
+
+  it('starts from what the club chose, and can take athletes off', async () => {
+    await openSettings('', adminHome({ applies_to: ['athlete', 'manager'] }));
+    expect(fieldLabelled('Target hours for each member')).toBeTruthy();
+    await press('Athletes');
+    await press('Save');
+    expect(onlyRpcCall('admin_set_community_hours_roles')).toEqual({ p_roles: ['manager'] });
+  });
+
+  it('needs at least one, saving nothing', async () => {
+    await openSettings('', adminHome());
+    await press('Athletes');
+    expect(screen.getByText('Choose at least one.')).toBeTruthy();
+    await press('Save');
+    expect(screen.getByText('Choose who community hours apply to: athletes, coaches or managers.')).toBeTruthy();
+    expect(writes()).toEqual([]);
+  });
+
+  it('shows the database’s refusal and saves no target', async () => {
+    await openSettings('', adminHome(), {
+      rpcErrors: { admin_set_community_hours_roles: 'Only an admin chooses who community hours apply to.' },
+    });
+    await press('Managers');
+    await press('Save');
+    expect(screen.getByText('Only an admin chooses who community hours apply to.')).toBeTruthy();
+    expect(rpcNames()).not.toContain('admin_set_community_hours_target');
+  });
+
+  it('calls the committee’s list members once coaches have hours', async () => {
+    await openAthletes('committee', home({ people: [], can_approve: true, sees_athletes: true, applies_to: ['athlete', 'coach'] }));
+    expect(screen.getByText('1 of 2 members have reached their target')).toBeTruthy();
+  });
+
+  it('keeps a coach’s list as their athletes', async () => {
+    await openAthletes('coach', home({ people: [], sees_athletes: true, applies_to: ['athlete', 'coach'] }), []);
+    expect(screen.getByText('No athletes yet')).toBeTruthy();
+  });
+
+  it('counts members for the reminder once coaches or managers have hours', () => {
+    expect(reachedLine(1, 1, 'member')).toBe('1 of 1 member has reached their target');
+    expect(reachedLine(0, 0, 'member')).toBe('No members yet');
+    expect(reminderCount(3, 'member')).toBe('3 members have hours left to log');
+    expect(reminderCount(1)).toBe('1 athlete has hours left to log');
+  });
+
+  it('names the hub’s list for members once coaches or managers have hours', async () => {
+    await openHub('admin', adminHome({ applies_to: ['athlete', 'coach', 'manager'] }));
+    expect(screen.getByText('Members’ hours')).toBeTruthy();
+    expect(screen.getByText('Every member’s hours against their target')).toBeTruthy();
   });
 });

@@ -1,15 +1,24 @@
-// Community hours. MODE=athlete|log|guardian|coach|approve|committee|admin|settings.
+// Community hours. MODE=athlete|log|guardian|coach|approve|committee|admin|settings|roles|coachown.
 // athlete: an athlete's hours against the target, a log sent back and their logs.
 // log: the athlete logging hours. guardian: a parent's view of their child's hours.
 // coach: Athletes' hours, totals only. approve: the committee's logs to approve.
 // committee: the committee's Community hours. admin: the same for an admin, with the target.
 // settings: an admin's Target and extra hours.
+// roles: an admin who gave community hours to coaches too (CH-22): Target and
+// extra hours with Athletes and Coaches chosen, and Members' hours with a coach.
+// coachown: a coach's own hours once coaches have community hours.
 // Community hours start off, so this exports a club profile with them on, and every shot sets cachedClub.
 import { thunderProfile } from './thunder-club.mjs';
 
 const uuid = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const mode = process.env.MODE ?? 'athlete';
-export const clubProfile = { ...thunderProfile, features: { communityHours: true } };
+export const clubProfile = {
+  ...thunderProfile,
+  features: {
+    communityHours: true,
+    communityHoursRoles: mode === 'roles' || mode === 'coachown' ? ['athlete', 'coach'] : ['athlete'],
+  },
+};
 
 const base = {
   playhq_email: null, requested_role: null, requested_team_id: null, join_requested_at: null, under_17: false,
@@ -23,7 +32,9 @@ const people = {
   committee: { ...base, id: uuid(3), email: 'kim@example.com', full_name: 'Kim Walsh', role: 'committee', preferred_name: 'Kim', title: 'Secretary', wwcc_number: 'WWC3', wwcc_expires_on: '2028-01-01' },
   admin: { ...base, id: uuid(1), email: 'alex@example.com', full_name: 'Alex Morgan', role: 'admin', wwcc_number: 'WWC2', wwcc_expires_on: '2028-01-01' },
 };
-const who = { log: 'athlete', approve: 'committee', settings: 'admin' }[mode] ?? mode;
+const who = { log: 'athlete', approve: 'committee', settings: 'admin', roles: 'admin', coachown: 'coach' }[mode] ?? mode;
+// Who community hours apply to: athletes only, unless an admin chose coaches too.
+const appliesTo = mode === 'roles' || mode === 'coachown' ? ['athlete', 'coach'] : ['athlete'];
 const me = people[who];
 export const user = { id: me.id, email: me.email };
 
@@ -38,13 +49,17 @@ const at = (days) => new Date(Date.now() - days * 86400000).toISOString();
 
 const mia = { profile_id: uuid(31), full_name: 'Mia Chen', target_hours: 4, extra_hours: 2, approved_hours: 2.5, pending_hours: 1, returned_count: 1 };
 const noah = { profile_id: uuid(35), full_name: 'Noah Chen', target_hours: 4, extra_hours: 0, approved_hours: 1.5, pending_hours: 1, returned_count: 0 };
+const sam = { profile_id: uuid(11), full_name: 'Sam Rivera', target_hours: 4, extra_hours: 0, approved_hours: 3, pending_hours: 0.5, returned_count: 0 };
 const home = {
   season: 2026, target_hours: 4, extra_label: 'AUSTEAM', target_set: true,
-  people: { athlete: [{ ...mia, relation: 'self' }], guardian: [{ ...noah, relation: 'guardian' }] }[who] ?? [],
+  people: mode === 'coachown'
+    ? [{ ...sam, relation: 'self' }]
+    : { athlete: [{ ...mia, relation: 'self' }], guardian: [{ ...noah, relation: 'guardian' }] }[who] ?? [],
   can_approve: who === 'committee' || who === 'admin',
   to_approve: who === 'committee' || who === 'admin' ? 3 : 0,
   sees_athletes: who !== 'athlete' && who !== 'guardian',
   can_set: who === 'admin',
+  applies_to: appliesTo,
 };
 
 const log = (n, days, hours, what, status, extra = {}) => ({
@@ -80,6 +95,9 @@ const progress = [
   row(35, 'Noah Chen', 1.5, 1, 0, true),
   row(34, 'Zoe Patel', 0, 0),
   row(36, 'Ruby Nguyen', 6.5, 0, 2),
+  ...(appliesTo.includes('coach')
+    ? [row(11, 'Sam Rivera', 3, 0.5, 0, false, '20 & Under Squad (coach)'), row(12, 'Jess Okafor', 4.5, 0, 0, false, 'Open A (coach)')]
+    : []),
 ];
 
 export function handle({ path, params, single }) {
@@ -96,6 +114,8 @@ export function handle({ path, params, single }) {
   if (table === 'rpc/community_hour_entries_of') return entries;
   if (table === 'rpc/community_hours_to_approve') return waiting;
   if (table === 'rpc/community_hours_progress') return progress;
+  // No reminder showing (CH-20): the admin's card offers one.
+  if (table === 'rpc/community_hours_reminder') return { id: null, ends_on: null, sent_on: null, sent_by_name: null, athletes: progress.filter((r) => r.approved_hours + r.pending_hours < r.target_hours + r.extra_hours).length };
   return undefined;
 }
 
@@ -123,4 +143,9 @@ export const shots = {
     { name: 'community-hours-extra', path: `/community-hours/settings?profile=${uuid(31)}&name=Mia%20Chen&extra=2`, height: 844, cachedClub: true },
   ],
   settings: [{ name: 'community-hours-settings', path: '/community-hours/settings', height: 844, cachedClub: true }],
+  roles: [
+    { name: 'community-hours-roles', path: '/community-hours/settings', height: 844, cachedClub: true },
+    { name: 'community-hours-members', path: '/community-hours/athletes', height: 1100, cachedClub: true },
+  ],
+  coachown: [{ name: 'community-hours-coach-own', path: '/community-hours', height: 1000, cachedClub: true }],
 }[mode];

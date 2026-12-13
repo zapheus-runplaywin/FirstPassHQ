@@ -5,7 +5,7 @@ import { useAuth } from '@/lib/auth';
 import { useCanSeeCheckIns, useIsCheckInAthlete, useIsCheckInCoach } from '@/lib/check-ins';
 import { useIsGoalAthlete, useIsGoalCoach } from '@/lib/goals';
 import { useCanLogInjuries, useCanSeeInjuries } from '@/lib/injuries';
-import { useFeature } from '@/lib/club';
+import { useClub, useFeature } from '@/lib/club';
 import { useCommunityHoursOn } from '@/lib/community-hours';
 import { useToursOn } from '@/lib/tours';
 import { useKpisOn } from '@/lib/kpis';
@@ -58,6 +58,9 @@ export function useRouteAccess() {
   const isGoalCoach = useIsGoalCoach();
   const kpisOn = useKpisOn();
   const communityHoursOn = useCommunityHoursOn();
+  // Athletes only until an admin chooses (CH-22), and on a database from before it.
+  const communityHoursRoles = useClub().communityHoursRoles ?? ['athlete'];
+  const hoursFor = (role: 'athlete' | 'coach' | 'manager') => communityHoursRoles.includes(role);
   const toursOn = useToursOn();
   const playingUpOn = useFeature('playingUp');
   const canCheckTraining = useCanCheckTraining();
@@ -160,13 +163,19 @@ export function useRouteAccess() {
     setKpis: kpisOn && (holds('committee', 'admin') || inGroupAs('coach')),
 
     // Community hours: athletes and their parents and guardians log them and
-    // follow their own; coaches and managers see their athletes' totals; the
-    // committee and admins approve them; admins set the target and extra hours.
+    // follow their own (coaches and managers too, when an admin chooses them,
+    // CH-22: the database decides); coaches and managers see their athletes'
+    // totals; the committee and admins approve them; admins set the target,
+    // extra hours and who they apply to.
     communityHours:
       communityHoursOn &&
       (holds('athlete', 'guardian', 'coach', 'manager', 'committee', 'admin') ||
         inGroupAs('athlete', 'coach', 'manager')),
-    logCommunityHours: communityHoursOn && (isAthlete || isGuardian),
+    logCommunityHours:
+      communityHoursOn &&
+      ((hoursFor('athlete') && (isAthlete || isGuardian)) ||
+        (hoursFor('coach') && (holds('coach') || inGroupAs('coach'))) ||
+        (hoursFor('manager') && (holds('manager') || inGroupAs('manager')))),
     approveCommunityHours: communityHoursOn && holds('committee', 'admin'),
     communityHoursAthletes:
       communityHoursOn && (holds('committee', 'admin') || inGroupAs('coach', 'manager')),
