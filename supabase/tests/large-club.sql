@@ -290,6 +290,9 @@ select pg_temp.same('messages: every approved recipient reads their copy (physio
   (select count(*) from public.message_recipients r join lc_viewers v on v.id = r.profile_id join lc_members p on p.id = r.profile_id
    where p.status = 'approved' and p.stood_down_at is null and not ('physio' = any (array[p.role] || p.extra_roles))
      and p.role not in ('guest', 'volunteer') and p.id not in (select id from lc_locked)
+     -- A coach or manager whose check lapsed reads only what reached them
+     -- outside that role (WWC-2, MSG-13; 13 December 2026).
+     and not (array[p.role] || p.extra_roles && array['coach', 'manager']::public.app_role[] and not public.is_cleared(p.id))
      and not exists (select 1 from lc_seen s where s.what = 'messages' and s.viewer = r.profile_id and s.subject = r.message_id)),
   null);
 select pg_temp.ok('a stood-down coach reads none of the squad messages they got as a coach',

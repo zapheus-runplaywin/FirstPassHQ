@@ -111,11 +111,12 @@ Reactions are seven set emoji, plus the club's own chosen by an admin from a set
 - Guide: [Chat groups](../user-guide.md#chat-groups)
 - Manual: `chat-reactions`
 
-### MSG-13 A stood-down member loses role messages, not family ones
-A stood-down coach no longer reads messages sent to them as a coach, but still reads club messages and messages that reach them as a parent or athlete.
-- Decided: Matt, 18 October 2026 (#149, #150)
-- Code: `db:is_message_recipient`, `db:reached_me_outside_paused_roles`
-- Tests: `supabase/tests/stand-down-messages.sql::stood-down Casey no longer reads the coaches message`, `supabase/tests/stand-down-messages.sql::stood-down Casey still reads the club message`, `supabase/tests/stand-down-messages.sql::Jordan still reads the Sample Squad message`
+### MSG-13 A stood-down or lapsed member loses role messages, not family ones
+A stood-down coach no longer reads messages sent to them as a coach, but still reads club messages and messages that reach them as a parent or athlete. The same goes for a coach, manager or physio whose check has lapsed (their role is paused, WWC-2): no squad, team or role message reaches them through that role, nor a notification of one, until the check is renewed; club messages, messages to their other roles, parents' copies and posts in groups they are still in reach them. Nothing is deleted.
+- Decided: Matt, 18 October 2026 (#149, #150); lapsed checks too, Matt, 13 December 2026 (security audit run 2, item 10: "10 change to no messages")
+- Superseded: a coach whose check had lapsed (but who wasn't stood down) still read squad, team and role messages and got their notifications (held by `stand-down-messages.sql` since 18 October 2026), replaced 13 December 2026
+- Code: `db:is_message_recipient`, `db:reached_me_outside_paused_roles`, `db:my_check_roles_paused`, `db:reached_me_outside_check_roles`, `db:message_push_allowed`
+- Tests: `supabase/tests/stand-down-messages.sql::stood-down Casey no longer reads the coaches message`, `supabase/tests/stand-down-messages.sql::stood-down Casey still reads the club message`, `supabase/tests/stand-down-messages.sql::Jordan still reads the Sample Squad message`, `supabase/tests/stand-down-messages.sql::a coach whose check lapsed (Drew) no longer reads the coaches message`, `supabase/tests/chat-and-message-lockouts.sql::Drew, lapsed, doesn''t read the squad message`, `supabase/tests/chat-and-message-lockouts.sql::Drew, lapsed, gets no notification of the coaches message`, `supabase/tests/chat-and-message-lockouts.sql::Morgan, lapsed, still reads their copy of the team message`, `supabase/tests/chat-and-message-lockouts.sql::Drew, renewed, reads the coaches message again`
 - Guide: [Messages](../user-guide.md#messages)
 - Manual: `messages`
 

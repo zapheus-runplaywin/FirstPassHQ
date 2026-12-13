@@ -92,7 +92,11 @@ select pg_temp.as_member('41');
 select pg_temp.ok('Logan still reads the parents message', pg_temp.reads('to guardians'), true);
 select pg_temp.ok('Logan still reads the Sample Team message', pg_temp.reads('to Sample Team'), true);
 select pg_temp.as_member('12');
-select pg_temp.ok('a coach who isn''t stood down (Drew) still reads the coaches message', pg_temp.reads('to coaches'), true);
+-- Drew's check has lapsed, so the coach role gives Drew no messages either
+-- (WWC-2; Matt, 13 December 2026, "10 change to no messages"). Before then
+-- this checked that Drew still read it.
+select pg_temp.ok('a coach whose check lapsed (Drew) no longer reads the coaches message', pg_temp.reads('to coaches'), false);
+select pg_temp.ok('a coach whose check lapsed (Drew) still reads the club message', pg_temp.reads('whole club'), true);
 select pg_temp.as_member('32');
 select pg_temp.ok('Kai still reads Morgan''s Team message', pg_temp.reads('to Morgan''s Team'), true);
 select pg_temp.as_member('01');

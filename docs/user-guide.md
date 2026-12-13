@@ -8150,8 +8150,10 @@ to-do list, only on the other admins'.
   an admin has checked it with the Screening Unit and accepted it, which records their validation
   at the same time (see [Sending in your own check](#sending-in-your-own-check)). While it's paused the database closes your groups' rosters, calendars, fixtures,
   attendance, plans, team goals and the athletes' comments on them; they aren't only hidden on the
-  screen. Messages are hidden from the screen
-  while your check has lapsed, and closed at the database too while you're stood down. Admins are
+  screen. Messages sent to you as a coach, manager or physio
+  (to your squads and teams, or to your role) are closed at the database too while your check has
+  lapsed or you're stood down, with no notifications of them; club messages and your copies as a
+  parent still reach you, and the rest come back once your check is renewed. Admins are
   reminded 60 days ahead, and 60 days before a parent or under-18 exemption ends.
 - **Helping for a day still needs a check.** WA has no exemption for a few hours or a day, and
   being supervised by a cardholder doesn't count. Someone helping briefly joins as a **Temporary
