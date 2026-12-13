@@ -3,8 +3,17 @@
 # "Deploy migrations" workflow. Stops before anything can lose data unless
 # Matt's data-loss-approved label was on the pull request that added it, or
 # ALLOW_DATA_LOSS=true. FIRST_RUN_OK=true lets an empty database (the test
-# project, or a brand-new live project) take every migration. Extra arguments (such as --db-url) go to the CLI.
+# project, or a brand-new live project) take every migration. Extra arguments
+# (such as --remote=<database url>) go to the CLI in place of --remote.
 set -euo pipefail
+
+# Since version 3 the CLI works on a local database unless told otherwise, so
+# every command here names the linked project (proved on the test project with
+# 3.6.0, 13 December 2026). --yes because the CLI refuses to change a hosted
+# project from a workflow without it.
+if [ "$#" -eq 0 ]; then
+  set -- --remote
+fi
 
 if [ -n "${ALREADY_APPLIED:-}" ]; then
   if ! [[ "$ALREADY_APPLIED" =~ ^[0-9]{14}([[:space:]]+[0-9]{14})*$ ]]; then
@@ -13,7 +22,7 @@ if [ -n "${ALREADY_APPLIED:-}" ]; then
   fi
   # Unquoted on purpose: one argument per version.
   # shellcheck disable=SC2086
-  supabase migration repair --status applied $ALREADY_APPLIED "$@"
+  supabase migration repair --status applied $ALREADY_APPLIED --yes "$@"
 fi
 
 # JSON, because the plain-text list goes to stderr and its format changes
