@@ -13,11 +13,17 @@ import { fireEvent, screen } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
 import AwardsScreen from '@/app/awards/index';
+import NominateScreen from '@/app/awards/nominate';
 import VoteScreen from '@/app/awards/vote';
 import { formatDateTime } from '@/lib/format';
-import type { AwardNominee, AwardSlot } from '@/lib/types';
+import type {
+  AwardNominationChoice,
+  AwardNominationSlot,
+  AwardNominee,
+  AwardSlot,
+} from '@/lib/types';
 
-import { clearCalls, onlyRpcCall, pushTo, rpcCalls } from './helpers/calls';
+import { clearCalls, fieldLabelled, onlyRpcCall, pushTo, rpcCalls } from './helpers/calls';
 import {
   openScreen,
   resetClub,
@@ -119,7 +125,7 @@ describe('the award votes list', () => {
     await openList('athlete', []);
     expect(
       screen.getByText(
-        'Votes are secret. Only club admins see the results, and nobody sees who you voted for. You can change your vote until it closes.',
+        'Votes and nominations are secret. Only club admins see the results, and nobody sees who you voted for or nominated. You can change them until they close.',
       ),
     ).toBeTruthy();
     expect(
@@ -355,6 +361,258 @@ describe('voting', () => {
     await press('Vote');
     expect(screen.getByText('You can’t vote for yourself')).toBeTruthy();
     expect(picked('Amy Athlete', '1st')).toBeTruthy();
+    expect(screen).toHavePathname('/awards/vote');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Nominations (AWD-8)
+
+function nominationSlot(extra: Partial<AwardNominationSlot> = {}): AwardNominationSlot {
+  return {
+    award_id: 'aw9',
+    award_name: 'Club person of the year',
+    description: 'Who gave the most to the club?',
+    nominees: 'members',
+    team_id: null,
+    team_name: null,
+    closes_at: CLOSES,
+    nominations_each: 1,
+    nominated: 0,
+    ...extra,
+  };
+}
+
+const CHOICES: AwardNominationChoice[] = [
+  { id: 'n1', is_candidate: false, name: 'Amy Athlete', nominated: false, reason: null },
+  { id: 'n2', is_candidate: false, name: 'Ben Athlete', nominated: false, reason: null },
+  { id: 'n3', is_candidate: false, name: 'Cat Athlete', nominated: false, reason: null },
+];
+
+describe('nominations in the awards list', () => {
+  it('asks for nominations before votes, then lists the ones made', async () => {
+    await openScreen(
+      'athlete',
+      { 'awards/index': AwardsScreen, 'awards/nominate': placeholder('awards/nominate') },
+      '/awards',
+      {},
+      {
+        rpcs: {
+          award_slots: [],
+          award_nomination_slots: [
+            nominationSlot(),
+            nominationSlot({ award_id: 'aw8', award_name: 'Volunteer', nominations_each: 3, nominated: 2 }),
+          ],
+        },
+      },
+    );
+    expect(screen.getByText('Waiting for your nomination')).toBeTruthy();
+    expect(toneOf(screen.getByText('Waiting for your nomination'))).toBe('attention');
+    expect(screen.getByText('Nominated')).toBeTruthy();
+    expect(
+      screen.getByText(`Nominate 1 person · Nominations close ${formatDateTime(new Date(CLOSES))}`),
+    ).toBeTruthy();
+    expect(screen.getByText(/^Nominate up to 3 people/)).toBeTruthy();
+    expect(screen.queryByText(/There are no votes open/)).toBeNull();
+    await press('Club person of the year');
+    expect(screen.getByText('screen:awards/nominate')).toBeTruthy();
+    expect(screen).toHaveSearchParams({ award: 'aw9', team: '' });
+  });
+});
+
+async function openNominate(
+  who: Who,
+  {
+    slots = [nominationSlot()],
+    choices = CHOICES,
+    query = 'award=aw9&team=',
+  }: { slots?: AwardNominationSlot[]; choices?: AwardNominationChoice[]; query?: string } = {},
+) {
+  await openScreen(
+    who,
+    { 'awards/index': placeholder('awards/index'), 'awards/nominate': NominateScreen },
+    '/awards',
+    {},
+    { rpcs: { award_nomination_slots: slots, award_nomination_choices: choices } },
+  );
+  await pushTo(`/awards/nominate?${query}`);
+}
+
+describe('nominating', () => {
+  it('asks for this award’s choices and says nominations are secret', async () => {
+    await openNominate('athlete');
+    expect(rpcCalls('award_nomination_choices')).toEqual([{ p_award_id: 'aw9', p_team_id: null }]);
+    expect(
+      screen.getByText(
+        'Everyone nominated goes on the ballot when voting opens. Nominations are secret: only admins see them, and nobody sees who nominated whom.',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('lets an adult nominate one person with a reason, moving the pick when another is tapped', async () => {
+    await openNominate('athlete');
+    await press('Amy Athlete');
+    await press('Ben Athlete');
+    expect(screen.getByLabelText('Ben Athlete, nominated')).toBeTruthy();
+    expect(screen.getByLabelText('Amy Athlete')).toBeTruthy();
+    await fireEvent.changeText(fieldLabelled('Why Ben Athlete? (optional)'), '  Always helps  ');
+    await press('Nominate');
+    expect(onlyRpcCall('save_award_nominations')).toEqual({
+      p_award_id: 'aw9',
+      p_team_id: null,
+      p_picks: ['n2'],
+      p_reasons: ['Always helps'],
+    });
+    expect(screen).toHavePathname('/awards');
+  });
+
+  it('lets a member under 18 pick names only, with no reason box', async () => {
+    await openNominate('minorAthlete', { slots: [nominationSlot({ nominations_each: 2 })] });
+    await press('Amy Athlete');
+    await press('Cat Athlete');
+    expect(screen.queryByText(/^Why /)).toBeNull();
+    await press('Nominate');
+    expect(onlyRpcCall('save_award_nominations')).toEqual({
+      p_award_id: 'aw9',
+      p_team_id: null,
+      p_picks: ['n1', 'n3'],
+      p_reasons: null,
+    });
+  });
+
+  it('takes no more than the number allowed', async () => {
+    await openNominate('coach', { slots: [nominationSlot({ nominations_each: 2 })] });
+    for (const n of ['Amy Athlete', 'Ben Athlete', 'Cat Athlete']) await press(n);
+    expect(screen.getByLabelText('Cat Athlete')).toBeTruthy();
+    await press('Nominate');
+    expect(onlyRpcCall('save_award_nominations').p_picks).toEqual(['n1', 'n2']);
+  });
+
+  it('shows the member’s nominations and reasons to change', async () => {
+    await openNominate('athlete', {
+      slots: [nominationSlot({ nominated: 1 })],
+      choices: [{ ...CHOICES[0], nominated: true, reason: 'Great captain' }, CHOICES[1]],
+    });
+    expect(screen.getByLabelText('Amy Athlete, nominated')).toBeTruthy();
+    expect(screen.getByDisplayValue('Great captain')).toBeTruthy();
+    await press('Change my nomination');
+    expect(onlyRpcCall('save_award_nominations')).toMatchObject({ p_picks: ['n1'], p_reasons: ['Great captain'] });
+  });
+
+  it('says so when nominations have closed', async () => {
+    await openNominate('athlete', { slots: [] });
+    expect(screen.getByText('Nominations have closed, or aren’t open to you.')).toBeTruthy();
+    expect(screen.queryByText('Nominate')).toBeNull();
+  });
+
+  it('shows the database’s refusal and stays', async () => {
+    await openScreen(
+      'athlete',
+      { 'awards/index': placeholder('awards/index'), 'awards/nominate': NominateScreen },
+      '/awards',
+      {},
+      {
+        rpcs: { award_nomination_slots: [nominationSlot()], award_nomination_choices: CHOICES },
+        rpcErrors: { save_award_nominations: 'Nominations have closed' },
+      },
+    );
+    await pushTo('/awards/nominate?award=aw9&team=');
+    await press('Amy Athlete');
+    await press('Nominate');
+    expect(screen.getByText('Nominations have closed')).toBeTruthy();
+    expect(screen).toHavePathname('/awards/nominate');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Score cards (AWD-9)
+
+async function openScoreCard(
+  who: Who,
+  {
+    ballot = null as { award_votes: { rank: number; points: number; nominee_id: string | null; candidate_id: string | null }[] } | null,
+    error,
+  }: {
+    ballot?: { award_votes: { rank: number; points: number; nominee_id: string | null; candidate_id: string | null }[] } | null;
+    error?: string;
+  } = {},
+) {
+  await openScreen(
+    who,
+    { 'awards/index': placeholder('awards/index'), 'awards/vote': VoteScreen },
+    '/awards',
+    { award_ballots: ballot ? [ballot] : [], awards: [{ id: 'aw1', score_max: 10 }] },
+    {
+      rpcs: { award_slots: [slot({ points: [1], voted: !!ballot })], award_nominees: NOMINEES.slice(0, 3) },
+      rpcErrors: error ? { save_award_scores: error } : {},
+    },
+  );
+  await pushTo(`/awards/vote?award=aw1&team=${TEAM.id}&fixture=&preseason=`);
+}
+
+describe('a score card', () => {
+  it('shows the card instead of places, starting on the first person', async () => {
+    await openScoreCard('coach');
+    expect(screen.getByText(`Score card, 0 to 10 · Closes ${formatDateTime(new Date(CLOSES))}`)).toBeTruthy();
+    expect(screen.getByText('Score each person from 0 to 10. Skip anyone who didn’t play. 0 of 3 scored.')).toBeTruthy();
+    expect(screen.queryByText(/^Tap /)).toBeNull();
+    // The first person is open, with every score from 0 to 10 and Skip.
+    expect(screen.getAllByLabelText(/^Score \d+$/)).toHaveLength(11);
+    expect(screen.getByLabelText('Skip Amy Athlete')).toBeTruthy();
+  });
+
+  it('scores, moves on to the next person, skips one and sends the card', async () => {
+    await openScoreCard('coach');
+    await fireEvent.press(screen.getByLabelText('Score 8'));
+    await settle(6);
+    expect(screen.getByLabelText('Amy Athlete, 8 out of 10')).toBeTruthy();
+    // Ben is open next: skip him.
+    await fireEvent.press(screen.getByLabelText('Skip Ben Athlete'));
+    await settle(6);
+    await fireEvent.press(screen.getByLabelText('Cat Athlete, not scored'));
+    await settle(6);
+    await fireEvent.press(screen.getByLabelText('Score 0'));
+    await settle(6);
+    expect(screen.getByText('Score each person from 0 to 10. Skip anyone who didn’t play. 2 of 3 scored.')).toBeTruthy();
+    await press('Send my scores');
+    expect(onlyRpcCall('save_award_scores')).toEqual({
+      p_award_id: 'aw1',
+      p_team_id: TEAM.id,
+      p_fixture_id: null,
+      p_preseason: false,
+      p_nominees: ['n1', 'n3'],
+      p_scores: [8, 0],
+    });
+    expect(rpcCalls('save_award_ballot')).toEqual([]);
+  });
+
+  it('won’t send a card with nobody scored', async () => {
+    await openScoreCard('coach');
+    await press('Send my scores');
+    expect(rpcCalls('save_award_scores')).toEqual([]);
+  });
+
+  it('loads the member’s card to change', async () => {
+    await openScoreCard('athlete', {
+      ballot: {
+        award_votes: [
+          { rank: 1, points: 9, nominee_id: 'n2', candidate_id: null },
+          { rank: 2, points: 4, nominee_id: 'n1', candidate_id: null },
+        ],
+      },
+    });
+    expect(screen.getByLabelText('Ben Athlete, 9 out of 10')).toBeTruthy();
+    expect(screen.getByLabelText('Amy Athlete, 4 out of 10')).toBeTruthy();
+    await press('Change my scores');
+    expect(onlyRpcCall('save_award_scores')).toMatchObject({ p_nominees: ['n2', 'n1'], p_scores: [9, 4] });
+  });
+
+  it('shows the database’s refusal and stays', async () => {
+    await openScoreCard('coach', { error: 'Scores go from 0 to 10' });
+    await fireEvent.press(screen.getByLabelText('Score 8'));
+    await settle(6);
+    await press('Send my scores');
+    expect(screen.getByText('Scores go from 0 to 10')).toBeTruthy();
     expect(screen).toHavePathname('/awards/vote');
   });
 });

@@ -22,7 +22,7 @@ import AdminAwardsScreen from '@/app/admin/awards/index';
 import { endOfDay, startOfDay } from '@/lib/awards';
 import { formatDateString } from '@/lib/injuries';
 import { supabase } from '@/lib/supabase';
-import type { Award, AwardResult, AwardTurnout, Team } from '@/lib/types';
+import type { AdminAwardNomination, Award, AwardResult, AwardTurnout, Team } from '@/lib/types';
 
 import { openScreen, resetClub, settle, TEAM, TEAM_B, toneOf } from './helpers/harness';
 import { input, isDisabled, isSelected, type } from './helpers/settings-forms';
@@ -85,6 +85,9 @@ function award(extra: Partial<Award> = {}): Award {
     nominee_min_age: null,
     nominee_max_age: null,
     nominee_age_on: null,
+    nominations_close_at: null,
+    nominations_each: 1,
+    score_max: null,
     award_groups: [],
     award_candidates: [],
     ...extra,
@@ -159,7 +162,13 @@ describe('the awards list', () => {
 
 async function openAward(
   a: Award | null,
-  { results = [] as AwardResult[], turnout = [] as AwardTurnout[], fixtures = [] as unknown[], missing = 0 } = {},
+  {
+    results = [] as AwardResult[],
+    turnout = [] as AwardTurnout[],
+    fixtures = [] as unknown[],
+    missing = 0,
+    nominations = [] as AdminAwardNomination[],
+  } = {},
 ) {
   await openScreen(
     'admin',
@@ -172,7 +181,13 @@ async function openAward(
     { teams: TEAMS, fixtures },
     {
       tableHandlers: { awards: (q) => (q.eq('id') === 'aw-1' && a ? [a] : []) },
-      rpcs: { award_results: results, award_turnout: turnout, admin_award_missing_birthdays: missing },
+      rpcs: {
+        award_results: results,
+        award_turnout: turnout,
+        admin_award_missing_birthdays: missing,
+        admin_award_nominations: nominations,
+        admin_set_award_nominee_removed: null,
+      },
     },
   );
 }
@@ -1060,5 +1075,214 @@ describe('duplicating an award', () => {
     await settle();
     expect(screen).toHavePathnameWithParams('/admin/awards/edit?from=aw-past');
     expect(screen.getByText(/^Copied from Volunteer of the year \(2025–26\)\./)).toBeTruthy();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Nominations and score cards (AWD-8, AWD-9)
+
+describe('a new award with nominations', () => {
+  async function turnNominationsOn(each = 'Up to 2') {
+    await openForm();
+    await type('Name', 'Volunteer of the year');
+    await section('Nominees');
+    expect(isSelected('No, straight to the vote')).toBe(true);
+    await fireEvent.press(screen.getByText('Nominations first'));
+    expect(isSelected('One person')).toBe(true);
+    await fireEvent.press(screen.getByText(each));
+    expect(screen.getByText(/^The people who vote nominate first, never themselves\. Adults can add a reason; under 18s pick names only\./)).toBeTruthy();
+  }
+
+  it('needs when nominations close, then saves them with voting opening the next day', async () => {
+    await turnNominationsOn();
+    await section('Season and voting dates');
+    expect(screen.getByText('Still needed: when nominations close.')).toBeTruthy();
+    expect(isSelected('When nominations close')).toBe(true);
+    expect(screen.queryByText('When I save')).toBeNull();
+    // The nominations calendar comes first.
+    await fireEvent.press(screen.getAllByLabelText(new Date(2026, 9, 25).toDateString())[0]);
+    await section('Check');
+    expect(screen.getByText('Any member · nominations first, up to 2 each')).toBeTruthy();
+    expect(
+      screen.getByText(
+        `2026–27 · nominations close ${formatDateString('2026-10-25')} · voting opens as nominations close · closes ${formatDateString('2026-11-17')}`,
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText('Nothing is saved until you tap Save award. Members can nominate as soon as you do.')).toBeTruthy();
+    await saveAward();
+    expect(callsTo('admin_save_award')).toEqual([DEFAULT_SAVE]);
+    expect(callsTo('admin_set_award_nominations')).toEqual([
+      { p_award_id: 'aw-new', p_close_at: endOfDay('2026-10-25'), p_each: 2, p_opens_at: startOfDay('2026-10-26') },
+    ]);
+    expect(callsTo('admin_set_award_opens')).toEqual([]);
+    expect(callsTo('admin_set_award_scores')).toEqual([]);
+  });
+
+  it('saves a later day for voting to open', async () => {
+    await turnNominationsOn('One person');
+    await section('Season and voting dates');
+    await fireEvent.press(screen.getAllByLabelText(new Date(2026, 9, 25).toDateString())[0]);
+    await fireEvent.press(screen.getByText('On a day I choose'));
+    // Nominations, then voting opens, then voting closes.
+    await fireEvent.press(screen.getAllByLabelText(new Date(2026, 9, 25).toDateString())[1]);
+    expect(screen.getByText('Still needed: a voting day after nominations close.')).toBeTruthy();
+    await fireEvent.press(screen.getAllByLabelText(new Date(2026, 9, 28).toDateString())[1]);
+    await saveAward();
+    expect(callsTo('admin_set_award_nominations')).toEqual([
+      { p_award_id: 'aw-new', p_close_at: endOfDay('2026-10-25'), p_each: 1, p_opens_at: startOfDay('2026-10-28') },
+    ]);
+  });
+
+  it('needs nominations to close before voting closes', async () => {
+    await openForm({ url: '/admin/awards/edit?id=aw-1', awards: [award({ closes_at: endOfDay('2026-10-24') })] });
+    await fireEvent.press(screen.getByText('Nominees'));
+    await fireEvent.press(screen.getByText('Nominations first'));
+    await fireEvent.press(screen.getByText('Season and voting dates'));
+    await fireEvent.press(screen.getAllByLabelText(new Date(2026, 9, 25).toDateString())[0]);
+    expect(screen.getByText('Still needed: nominations closing before voting closes.')).toBeTruthy();
+    expect(isDisabled('Save award')).toBe(true);
+  });
+
+  it('shows a refused nominations setting and stays on the form', async () => {
+    await openForm({ rpcErrors: { admin_set_award_nominations: 'Nominations must close before voting closes' } });
+    await type('Name', 'Volunteer of the year');
+    await section('Nominees');
+    await fireEvent.press(screen.getByText('Nominations first'));
+    await section('Season and voting dates');
+    await fireEvent.press(screen.getAllByLabelText(new Date(2026, 9, 25).toDateString())[0]);
+    await saveAward();
+    expect(screen.getByText('Nominations must close before voting closes')).toBeTruthy();
+    expect(callsTo('admin_set_award_ages')).toEqual([]);
+    expect(screen).toHavePathname('/admin/awards/edit');
+  });
+});
+
+describe('a score card', () => {
+  async function perGroupAward() {
+    await openForm();
+    await type('Name', 'Best and fairest');
+    await section('Voters');
+    await fireEvent.press(screen.getByText('Chosen squads and teams'));
+    await fireEvent.press(screen.getByText('Open A'));
+  }
+
+  it('is offered only with a winner for each squad or team', async () => {
+    await perGroupAward();
+    await section('Ballot');
+    expect(screen.queryByText('Score card')).toBeNull();
+    await section('Voters');
+    await fireEvent.press(screen.getByText('A winner for each'));
+    await section('Ballot');
+    expect(screen.getByText('Score card')).toBeTruthy();
+  });
+
+  it('saves a score card out of 5, with one point sent for older apps', async () => {
+    await perGroupAward();
+    await fireEvent.press(screen.getByText('A winner for each'));
+    await section('Ballot');
+    await fireEvent.press(screen.getByText('Score card'));
+    expect(isSelected('0 to 10')).toBe(true);
+    expect(screen.getByText('Each voter scores everyone in the squad or team, and can skip anyone who didn’t play. The highest total wins.')).toBeTruthy();
+    await fireEvent.press(screen.getByText('0 to 5'));
+    await section('Check');
+    expect(screen.getByText('Score card, 0 to 5 · once, before it closes')).toBeTruthy();
+    await saveAward();
+    expect(callsTo('admin_save_award')[0]).toMatchObject({ p_per_group: true, p_points: [1] });
+    expect(callsTo('admin_set_award_scores')).toEqual([{ p_award_id: 'aw-new', p_score_max: 5 }]);
+  });
+
+  it('turns the score card off when changed back to one winner', async () => {
+    await openForm({
+      url: '/admin/awards/edit?id=aw-1',
+      awards: [award({ club_wide: false, per_group: true, award_groups: [{ team_id: TEAM.id }], score_max: 10 })],
+    });
+    await fireEvent.press(screen.getByText('Voters'));
+    await fireEvent.press(screen.getByText('One winner'));
+    await saveAward();
+    expect(callsTo('admin_save_award')[0]).toMatchObject({ p_per_group: false, p_points: [1] });
+    expect(callsTo('admin_set_award_scores')).toEqual([{ p_award_id: 'aw-new', p_score_max: null }]);
+  });
+});
+
+describe('changing an award with nominations', () => {
+  const WITH = award({ nominations_close_at: endOfDay('2026-10-25'), nominations_each: 3, opens_at: startOfDay('2026-10-26') });
+
+  it('loads them and saves them back as they were', async () => {
+    await openForm({ url: '/admin/awards/edit?id=aw-1', awards: [WITH] });
+    expect(screen.getByText(/· nominations first, up to 3 each$/)).toBeTruthy();
+    await saveAward();
+    expect(callsTo('admin_set_award_nominations')).toEqual([
+      { p_award_id: 'aw-new', p_close_at: endOfDay('2026-10-25'), p_each: 3, p_opens_at: startOfDay('2026-10-26') },
+    ]);
+  });
+
+  it('turns them off, opening voting when saved', async () => {
+    await openForm({ url: '/admin/awards/edit?id=aw-1', awards: [WITH] });
+    await fireEvent.press(screen.getByText('Nominees'));
+    await fireEvent.press(screen.getByText('No, straight to the vote'));
+    await saveAward();
+    expect(callsTo('admin_set_award_nominations')).toEqual([
+      { p_award_id: 'aw-new', p_close_at: null, p_each: 3, p_opens_at: null },
+    ]);
+  });
+});
+
+describe('one award’s nominations', () => {
+  const nomination = (extra: Partial<AdminAwardNomination> = {}): AdminAwardNomination => ({
+    team_id: null,
+    team_name: null,
+    nominee_key: 'p1',
+    is_candidate: false,
+    nominee_name: 'Jo Smith',
+    nominations: 2,
+    reasons: ['Runs the canteen', 'Always there'],
+    removed: false,
+    ...extra,
+  });
+  const OPEN = award({ nominations_close_at: '2026-10-25T15:59:00Z', opens_at: '2026-10-25T16:00:00Z' });
+
+  it('lists each nominee’s count and reasons, never who nominated', async () => {
+    await openAward(OPEN, {
+      nominations: [nomination(), nomination({ nominee_key: 'p2', nominee_name: 'Sam Lee', nominations: 1, reasons: [], removed: true })],
+    });
+    expect(callsTo('admin_award_nominations')).toEqual([{ p_award_id: 'aw-1' }]);
+    expect(screen.getByText(/^1 on the shortlist, 1 taken off · Closes /)).toBeTruthy();
+    expect(screen.getByText('Jo Smith · 2 nominations')).toBeTruthy();
+    expect(screen.getByText('“Runs the canteen”')).toBeTruthy();
+    expect(screen.getByText('Sam Lee · 1 nomination · taken off')).toBeTruthy();
+    expect(screen.getByText(/Nobody, admins included, sees who nominated whom\./)).toBeTruthy();
+  });
+
+  it('takes a nominee off the shortlist and puts one back', async () => {
+    await openAward(OPEN, {
+      nominations: [nomination(), nomination({ nominee_key: 'p2', nominee_name: 'Sam Lee', removed: true })],
+    });
+    await fireEvent.press(screen.getByText('Take off'));
+    await settle();
+    await fireEvent.press(screen.getByText('Put back'));
+    await settle();
+    expect(callsTo('admin_set_award_nominee_removed')).toEqual([
+      { p_award_id: 'aw-1', p_team_id: null, p_nominee: 'p1', p_removed: true },
+      { p_award_id: 'aw-1', p_team_id: null, p_nominee: 'p2', p_removed: false },
+    ]);
+  });
+
+  it('fixes the shortlist once anyone has voted', async () => {
+    await openAward(OPEN, {
+      nominations: [nomination()],
+      turnout: [{ team_id: null, team_name: null, fixture_id: null, fixture_label: null, starts_at: null, preseason: false, ballots: 1, voters: 5 }],
+    });
+    expect(screen.queryByText('Take off')).toBeNull();
+  });
+
+  it('asks for no nominations on an award without them', async () => {
+    await openAward(award());
+    expect(callsTo('admin_award_nominations')).toEqual([]);
+    expect(screen.queryByText('Nominations')).toBeNull();
+  });
+
+  it('shows a score card’s totals, scores and average', async () => {
+    await openAward(award({ per_group: false, score_max: 10 }), { results: [result('Jo Smith', 16, { votes: 2 })] });
+    expect(screen.getByText('16 points · 2 scores · average 8')).toBeTruthy();
   });
 });

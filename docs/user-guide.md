@@ -182,7 +182,7 @@ What each role can see and do:
 | See athletes' attendance history       |         |                 |      ✓       |            |       ✓       |               |         |       ✓       |
 | Review reported absences               | Report own | Report their athlete's | Own groups | Own groups |   See all    |               |         |    See all    |
 | Session plans                          | Read shared |  Read their athlete's shared | Add, share, read shared |            |               |               |         | Add, read all, report |
-| Vote in club awards                    |    ✓    |                 |      ✓       |     ✓      |       ✓       |               |         |       ✓       |
+| Vote and nominate in club awards       |    ✓    |                 |      ✓       |     ✓      |       ✓       |               |         |       ✓       |
 | Set up awards and see results          |         |                 |              |            | See results once closed (report), if checked |               |         |       ✓       |
 | Season KPIs (when turned on)           |   Own   |  See athlete's  | Own; set for own athletes, and assistants if head coach | Own | Set for coaches and managers |  |  | Set for coaches and managers, read athletes', set review dates |
 | Community hours (when turned on)       | Own: see, log, change and withdraw | See and log their athlete's | Own athletes' totals | Own athletes' totals | Approve or send back logs, read every athlete's and the season report; never their own or their child's |  |  | As the committee, set the target and extra hours, adjust an athlete's hours by hand with a reason, and send a reminder to athletes with hours left |
@@ -1637,8 +1637,23 @@ the time the club set for that award (two days unless the club changed it), neve
 award's closing date. If the award has a day voting opens, only matches from that day on get a
 vote. Each vote shows when it closes.
 
+**Nominations.** Some awards start with nominations. While they're open, the award is under
+**Waiting for your nomination** on **Awards** and in your to-do list as "Nominate for ...". Tap it,
+tap the person (or up to two or three people, as the award says) you nominate, and tap
+**Nominate**. You can't nominate yourself. Adults can add a line on why, for the admins; members
+under 18 just pick names. You can change your nominations until they close. Nominations are
+secret: only admins see them, and nobody, admins included, sees who nominated whom. When voting
+opens, the ballot holds the people nominated, unless an admin took someone off.
+
+**Score cards.** Some awards with a winner for each squad or team use a score card instead of
+places. Each person you can vote for is on a row: tap a row and pick a score from 0 to 10 (or 0
+to 5), and the next person opens. Tap **Skip** for anyone who didn't play. Tap **Send my
+scores**, or **Change my scores** later. The highest total wins.
+
 <img src="user-guide/awards.png" width="210" alt="Award votes open to you">
 <img src="user-guide/award-vote.png" width="210" alt="A 3-2-1 vote">
+<img src="user-guide/award-nominate.png" width="210" alt="Nominating for Club person of the year, with a reason for the admins">
+<img src="user-guide/award-score-card.png" width="210" alt="A score card after a match: each athlete scored from 0 to 10">
 
 ### Club milestones
 
@@ -3535,7 +3550,8 @@ Awards such as the coach's MVP can be voted on by coaches after every match. Eac
 plays opens its own vote when it starts, under **Awards** with the match beneath the award's name,
 such as "Mixed Open A · Round 3 v Rockets", and in your to-do list as "Vote for Coach's MVP" (or
 "Vote in N awards"). Some awards also have one **Preseason** vote, which counts for a set share of
-the result.
+the result. A best and fairest can use a score card instead: after each match you score every athlete
+from 0 to 10, skipping anyone who didn't play (see [Club awards](#club-awards)).
 
 <img src="user-guide/awards-coach.png" width="210" alt="A coach's match and preseason votes">
 
@@ -5657,7 +5673,7 @@ nothing is saved until **Save award** on the last step.
    **Start from a past award** to fill in its settings first.
 2. **Who votes**: the voters, as under **Voters** below.
 3. **Who can be voted for**: the nominees and any age limit, as under **Nominees** and **Age
-   restricted** below.
+   restricted** below, and whether there are **Nominations** first.
 4. **How they vote**: the ballot, as under **Ballot** below.
 5. **When voting happens**: when voting opens and closes, as under **Season and voting dates**
    below.
@@ -5686,7 +5702,12 @@ still needed.
   one of those roles. **Every member** opens it to every athlete, coach, manager, committee member
   and admin (for a winner-for-each award, to the members of that squad or team).
 - **Nominees**: **Athletes** or **Coaches** in the voting groups, **Any member**, or **Names I
-  list**, one per line, for people who aren't in the app, such as umpires.
+  list**, one per line, for people who aren't in the app, such as umpires. **Nominations**: **No,
+  straight to the vote**, or **Nominations first**. With nominations, the people who vote first
+  nominate **One person**, **Up to 2** or **Up to 3** each, from those who could be voted for and
+  never themselves. Adults can add a reason; members under 18 pick names only. Pick the day
+  **Nominations close** on the dates step: voting then opens **When nominations close** (the
+  next day), or **On a day I choose** after it. Only the people nominated go on the ballot.
 - **Age restricted** (not for listed names): **Any age**, or **Set ages** to match the committee's
   definition of the award, such as Rising Star. Enter a **Minimum age**, a **Must be under** age,
   or both: minimum 16 and under 21 means nominees aged 16 to 20. Then choose when ages are
@@ -5698,13 +5719,24 @@ still needed.
   the PlayHQ fixtures. Match votes stay open for a set time after each match starts (see **How
   match awards find their games** below). Match awards can also have a **Preseason share of the
   result**: voters get one preseason ballot, and with 25% the result is 25% each nominee's share
-  of the preseason points and 75% their share of the match points.
+  of the preseason points and 75% their share of the match points. With a winner for each group
+  the ballot can also be a **Score card**: voters score each person from **0 to 10** (or **0 to
+  5**), skipping anyone who didn't play, and the highest total wins. Scores count like points, so
+  match votes and a preseason share work the same way. A member on an older version of the app is
+  asked to update before they can fill in a score card.
 
 The awards list and each award's page say when voting opens, for an award that hasn't opened yet,
 as well as when it closes.
 
 Open an award to see its standings for each squad or team, and how many people have voted in each
-match or ballot. Once voting has closed, **Full results report** shows the full voting result as a
+match or ballot. A score card's standings show each person's total, how many scores they got and
+their average.
+
+An award with nominations has a **Nominations** section: how many on the shortlist, and when
+nominations close. Each person nominated shows how many nominations they got and any reasons,
+never who gave them. Tap **Take off** to keep someone off the ballot (such as a nomination that
+isn't serious), and **Put back** to undo it. The shortlist is fixed once anyone votes, and
+nominations can't be turned off once anyone has nominated. Once voting has closed, **Full results report** shows the full voting result as a
 report you can save as a PDF (see [Reports](#reports)). Once anyone has voted, only the name, description, closing dates, match voting
 window and listed names can change, the day voting opened stays as it is, and the award can't be removed.
 
@@ -5728,6 +5760,9 @@ season starts, so it says when a team has no match yet: add it once the team is 
 <img src="user-guide/new-award.png" width="210" alt="Step 1 of 6 of a new award: its name and description, with past awards to start from">
 <img src="user-guide/award-voters.png" width="210" alt="Step 2 of 6: who votes, with chosen teams, a winner for each and coaches voting">
 <img src="user-guide/award-close-date.png" width="210" alt="Step 5 of 6: choosing when voting opens and closes">
+<img src="user-guide/award-nominations-step.png" width="210" alt="Step 3 of 6: nominations first, up to 2 each">
+<img src="user-guide/award-score-card-step.png" width="210" alt="Step 4 of 6: a score card after every match">
+<img src="user-guide/admin-award-nominations.png" width="210" alt="An award's nominations: counts and reasons, with Take off and Put back">
 <img src="user-guide/award-check.png" width="210" alt="Step 6 of 6: the award read back before Save award">
 <img src="user-guide/award-results.png" width="210" alt="Award standings and who has voted">
 <img src="user-guide/award-duplicate.png" width="210" alt="A new award duplicated from a past one, on step 1 with its settings copied">
@@ -7601,6 +7636,7 @@ Pull down to read the club again after doing a step.
 | A calendar's phone link | Off unless an admin turns it on, and only for a calendar kept in the app and shown to everyone in the club. Only admins see, copy, reset or turn off the link. Anyone who has the link sees each event's name, time, place and whether it's cancelled, without signing in; never notes, who added an event, or suggestions. |
 | Squad and team events added in the app | The squad's or team's athletes, their parents and guardians, its coaches, managers and physios, and admins. An event kept to coaches and managers: that squad's or team's coaches and managers, and admins. Only its coaches and managers, and admins, add, change, cancel or remove them. A role paused for a lapsed check or a stand-down sees and adds none. Temporary helpers and guests see none. |
 | Award votes             | Only the voter sees their own ballot. Nobody, admins included, can see who someone voted for. Who cast each vote is removed after the club's keep period (1 year recommended). |
+| Award nominations       | Admins: how many nominations each person got and the reasons adults gave, never who nominated whom. Each member sees only their own nominations. Who made each nomination is removed with who cast each vote. |
 | Awards and their settings | Admins, and committee members who read the Award results report. Voters see only the votes open to them and who they can vote for, while voting is open. |
 | Award results           | Admins: standings and how many people have voted, and once voting closes, how many votes each nominee got at each place. Committee members with a current check read the same results once voting closes. |
 | Policy register         | The committee and admins, when the club turns the registers on. A policy's owner also sees the policies they own. Only admins add, change or remove policies; the owner or an admin records a review. |
@@ -8032,6 +8068,9 @@ to-do list, only on the other admins'.
 - **Your tests are just yours.** If the club uses tests, only you, your parents, your coaches and
   admins see your results. Nothing is ranked and you never see anyone else's, and club records are
   for adults only.
+- **Award nominations are names only.** If an award asks for nominations, you tap who you
+  nominate, with nothing to type, and nobody sees who you nominated. Only admins see who was
+  nominated, and a score card you fill in is as secret as any vote.
 - **Session plans are read only.** Plans your coaches share can't be replied to, liked or passed
   on, and your parents or guardians can read them too.
 - **The game day card is one way.** On game day the coaches' line to the team can't be replied

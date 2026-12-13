@@ -1165,7 +1165,8 @@ export function standings(rows: VoteBreakdownRow[], places: number, preseasonWei
     if (r.preseason) t.pre += r.points;
     else t.main += r.points;
     t.votes += r.votes;
-    t.byRank[r.rank - 1] = (t.byRank[r.rank - 1] ?? 0) + r.votes;
+    // A score card has no places: its rank is only the order on the card.
+    if (places > 0) t.byRank[r.rank - 1] = (t.byRank[r.rank - 1] ?? 0) + r.votes;
     tallies.set(r.nominee_key, t);
   }
   const list = [...tallies.values()];
@@ -1205,6 +1206,8 @@ export function awardReport({
     points: number[];
     by_match: boolean;
     preseason_weight: number;
+    // A score card's top score; each nominee's points are then their scores.
+    score_max?: number | null;
   };
   seasonName: string;
   summary: string;
@@ -1212,9 +1215,10 @@ export function awardReport({
   breakdown: VoteBreakdownRow[];
   turnout: TurnoutRow[];
 }): Report {
-  const places = award.points.length;
+  const scoreCard = !!award.score_max;
+  const places = scoreCard ? 0 : award.points.length;
   const weighted = award.preseason_weight > 0;
-  const placeColumns = award.points.map((p, i) => ({
+  const placeColumns = award.points.slice(0, places).map((p, i) => ({
     label: places === 1 ? 'Votes' : `${ordinal(i + 1)} (${p})`,
     width: 0.6,
   }));
@@ -1246,6 +1250,12 @@ export function awardReport({
             ]
           : []),
         ...(places > 1 ? [{ label: 'Votes', width: 0.6 }] : []),
+        ...(scoreCard
+          ? [
+              { label: 'Scores', width: 0.6 },
+              { label: 'Average', width: 0.7 },
+            ]
+          : []),
         ...placeColumns,
       ],
       rows: table.map((t) => ({
@@ -1255,6 +1265,9 @@ export function awardReport({
           weighted ? `${t.score.toFixed(1)}%` : String(t.score),
           ...(weighted ? [String(t.pre), String(t.main)] : []),
           ...(places > 1 ? [String(t.votes)] : []),
+          ...(scoreCard
+            ? [String(t.votes), String(Math.round(((t.pre + t.main) / (t.votes || 1)) * 10) / 10)]
+            : []),
           ...t.byRank.map(String),
         ],
       })),
@@ -1301,9 +1314,11 @@ export function awardReport({
       ...(groups.length > 1 ? [{ label: 'Squads and teams', value: groups.length }] : []),
     ],
     sections,
-    footnote: weighted
-      ? `Score is ${award.preseason_weight}% the share of preseason points and ${100 - award.preseason_weight}% the share of match points. Ballots are secret: this shows how many votes each nominee got at each place, not who voted for whom.`
-      : 'Ballots are secret: this shows how many votes each nominee got at each place, not who voted for whom.',
+    footnote: scoreCard
+      ? `Score card out of ${award.score_max}: points are the total of every score a nominee got, and the average is that total over the number of scores.${weighted ? ` Score is ${award.preseason_weight}% the share of preseason points and ${100 - award.preseason_weight}% the share of match points.` : ''} Ballots are secret: this shows the scores each nominee got, not who gave them.`
+      : weighted
+        ? `Score is ${award.preseason_weight}% the share of preseason points and ${100 - award.preseason_weight}% the share of match points. Ballots are secret: this shows how many votes each nominee got at each place, not who voted for whom.`
+        : 'Ballots are secret: this shows how many votes each nominee got at each place, not who voted for whom.',
   };
 }
 

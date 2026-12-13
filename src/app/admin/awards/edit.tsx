@@ -16,8 +16,12 @@ import {
   ballotOptions,
   dayOf,
   endOfDay,
+  nextDay,
+  nominationsEachOptions,
   nomineeOptions,
   notYetOpen,
+  SCORE_CARD,
+  scoreMaxOptions,
   startOfDay,
   voterRoleOptions,
 } from '@/lib/awards';
@@ -86,6 +90,15 @@ export default function EditAwardScreen() {
   const [roles, setRoles] = useState<AwardVoterRole[]>(['member']);
   const [nominees, setNominees] = useState<AwardNominees>('members');
   const [points, setPoints] = useState('1');
+  // A score card's top score, when the ballot is SCORE_CARD.
+  const [scoreMax, setScoreMax] = useState('10');
+  // Nominations first: when they close, how many each, and whether voting
+  // opens as they close or on a later day (opensOn).
+  const [nominationsOn, setNominationsOn] = useState(false);
+  const [nominationsCloseOn, setNominationsCloseOn] = useState<string | null>(null);
+  const [nominationsEach, setNominationsEach] = useState('1');
+  const [savedNominationsCloseAt, setSavedNominationsCloseAt] = useState<string | null>(null);
+  const [savedScoreMax, setSavedScoreMax] = useState<number | null>(null);
   const [byMatch, setByMatch] = useState(false);
   const [hours, setHours] = useState('48');
   const [weight, setWeight] = useState('0');
@@ -162,7 +175,10 @@ export default function EditAwardScreen() {
         // Older awards can list partners, a role that no longer exists.
         setRoles(award.voter_roles.filter((r) => voterRoleOptions.some((o) => o.value === r)));
         setNominees(award.nominees);
-        setPoints(award.points.join(','));
+        setPoints(award.score_max ? SCORE_CARD : award.points.join(','));
+        if (award.score_max) setScoreMax(String(award.score_max));
+        setNominationsOn(award.nominations_close_at !== null);
+        setNominationsEach(String(award.nominations_each));
         setByMatch(award.by_match);
         setHours(String(award.match_vote_hours));
         setWeight(String(award.preseason_weight));
@@ -175,7 +191,17 @@ export default function EditAwardScreen() {
           setAgeOn(award.nominee_age_on);
           setSeason(award.season);
           setClosesOn(dayOf(award.closes_at));
-          setOpensOnDay(award.opens_at !== null);
+          setNominationsCloseOn(
+            award.nominations_close_at ? dayOf(award.nominations_close_at) : null,
+          );
+          setSavedNominationsCloseAt(award.nominations_close_at);
+          setSavedScoreMax(award.score_max);
+          // With nominations, voting opens as they close unless a later day was chosen.
+          setOpensOnDay(
+            award.opens_at !== null &&
+              (award.nominations_close_at === null ||
+                dayOf(award.opens_at) !== nextDay(dayOf(award.nominations_close_at))),
+          );
           setOpensOn(award.opens_at ? dayOf(award.opens_at) : null);
           setSavedOpensAt(award.opens_at);
           setGroupIds(award.award_groups.map((g) => g.team_id));
@@ -230,6 +256,16 @@ export default function EditAwardScreen() {
   // Match votes and a preseason vote only apply to an award with a winner
   // for each squad or team; switching back to one winner turns them off.
   const matchVoting = !clubWide && perGroup && byMatch;
+  // Score cards are for awards with a winner for each squad or team.
+  const scoreCard = points === SCORE_CARD && !clubWide && perGroup;
+  // When voting opens: as nominations close, on a chosen day, or when saved.
+  const opensAt = nominationsOn
+    ? opensOnDay
+      ? opensOn && startOfDay(opensOn)
+      : nominationsCloseOn && startOfDay(nextDay(nominationsCloseOn))
+    : opensOnDay && opensOn
+      ? startOfDay(opensOn)
+      : null;
 
   async function save() {
     if (!closesOn) return;
@@ -245,7 +281,7 @@ export default function EditAwardScreen() {
       p_per_group: !clubWide && perGroup,
       p_voter_roles: roles,
       p_nominees: nominees,
-      p_points: points.split(',').map(Number),
+      p_points: points === SCORE_CARD ? [1] : points.split(',').map(Number),
       p_by_match: matchVoting,
       p_match_vote_hours: Number(hours),
       p_preseason_weight: matchVoting ? Number(weight) : 0,
@@ -267,10 +303,30 @@ export default function EditAwardScreen() {
       return;
     }
     if (!locked) {
-      const { error: opensError } = await supabase.rpc('admin_set_award_opens', {
-        p_award_id: data as string,
-        p_opens_at: opensOnDay && opensOn ? startOfDay(opensOn) : null,
-      });
+      // Score cards and nominations are only sent when on, or to turn them off.
+      if (scoreCard || savedScoreMax !== null) {
+        const { error: scoresError } = await supabase.rpc('admin_set_award_scores', {
+          p_award_id: data as string,
+          p_score_max: scoreCard ? Number(scoreMax) : null,
+        });
+        if (scoresError) {
+          setSaving(false);
+          setError(scoresError.message);
+          return;
+        }
+      }
+      const { error: opensError } =
+        nominationsOn || savedNominationsCloseAt !== null
+          ? await supabase.rpc('admin_set_award_nominations', {
+              p_award_id: data as string,
+              p_close_at: nominationsOn && nominationsCloseOn ? endOfDay(nominationsCloseOn) : null,
+              p_each: Number(nominationsEach),
+              p_opens_at: opensAt || null,
+            })
+          : await supabase.rpc('admin_set_award_opens', {
+              p_award_id: data as string,
+              p_opens_at: opensAt || null,
+            });
       if (opensError) {
         setSaving(false);
         setError(opensError.message);
@@ -332,10 +388,21 @@ export default function EditAwardScreen() {
           : matchVoting && weight !== '0' && preseasonOn && opensOn > preseasonOn
             ? 'an opening day on or before the preseason vote closes'
             : null;
+  const nominationsProblem =
+    locked || !nominationsOn
+      ? null
+      : !nominationsCloseOn
+        ? 'when nominations close'
+        : closesOn && nominationsCloseOn >= closesOn
+          ? 'nominations closing before voting closes'
+          : opensOnDay && opensOn && opensOn <= nominationsCloseOn
+            ? 'a voting day after nominations close'
+            : null;
   const problems: AwardProblems = {
     name: !name.trim(),
     closingDay: !closesOn,
     opening: opensProblem,
+    nominations: nominationsProblem,
     roles: roles.length === 0,
     groups: !clubWide && groupIds.length === 0,
     listedNames: nominees === 'listed' && !candidates.trim(),
@@ -364,6 +431,9 @@ export default function EditAwardScreen() {
         ? `${listed.length} listed ${listed.length === 1 ? 'name' : 'names'}`
         : 'Names you list: none yet'
       : (nomineeOptions.find((o) => o.value === nominees)?.label ?? nominees);
+  const nominationsSummary = nominationsOn
+    ? `nominations first, ${nominationsEachOptions.find((o) => o.value === nominationsEach)?.label.toLowerCase() ?? nominationsEach} each`
+    : null;
   const ageDay = ageOnDay && ageOn ? formatDateString(ageOn) : 'the day voting closes';
   const ageSummary = !ageRestricted
     ? 'Any age'
@@ -378,23 +448,37 @@ export default function EditAwardScreen() {
   const ballotSummary = unlinked.length
     ? `No PlayHQ games linked to ${unlinked.map((t) => teamLabel(t, teams)).join(', ')}`
     : [
-        ballotOptions.find((o) => o.value === points)?.label ?? points,
+        scoreCard
+          ? `Score card, 0 to ${scoreMax}`
+          : (ballotOptions.find((o) => o.value === points)?.label ?? points),
         matchVoting ? 'after every match' : 'once, before it closes',
         matchVoting && weight !== '0' ? `preseason ${weight}%` : null,
       ]
         .filter(Boolean)
         .join(' · ');
+  const nominationsDates = !nominationsOn
+    ? null
+    : locked
+      ? savedNominationsCloseAt
+        ? `nominations closed ${formatDateString(dayOf(savedNominationsCloseAt))}`
+        : null
+      : nominationsCloseOn
+        ? `nominations close ${formatDateString(nominationsCloseOn)}`
+        : 'nominations closing day not chosen';
   const opensSummary = locked
     ? savedOpensAt
       ? `opened ${formatDateString(dayOf(savedOpensAt))}`
       : null
-    : opensOnDay
+    : nominationsOn && !opensOnDay
+      ? 'voting opens as nominations close'
+      : opensOnDay
       ? opensOn
         ? `${notYetOpen(startOfDay(opensOn)) ? 'opens' : 'opened'} ${formatDateString(opensOn)}`
         : 'opening day not chosen'
       : 'opens when saved';
   const datesSummary = [
     seasonLabel(season),
+    nominationsDates,
     opensSummary,
     closesOn ? `closes ${formatDateString(closesOn)}` : 'closing date not chosen',
   ]
@@ -462,10 +546,24 @@ export default function EditAwardScreen() {
       ) : null}
       {!locked ? (
         <>
+          {nominationsOn ? (
+            <>
+              <MonthDateField
+                label="Nominations close"
+                value={nominationsCloseOn}
+                onChange={setNominationsCloseOn}
+              />
+              <ThemedText type="small" themeColor="textSecondary">
+                Nominations open when you save and close at the end of that day.
+              </ThemedText>
+            </>
+          ) : null}
           <ChipGroup
             label="Voting opens"
             options={[
-              { value: 'now', label: 'When I save' },
+              nominationsOn
+                ? { value: 'now', label: 'When nominations close' }
+                : { value: 'now', label: 'When I save' },
               { value: 'day', label: 'On a day I choose' },
             ]}
             selected={[opensOnDay ? 'day' : 'now']}
@@ -477,7 +575,9 @@ export default function EditAwardScreen() {
           <ThemedText type="small" themeColor="textSecondary">
             {opensOnDay
               ? 'Voting opens at the start of that day. Until then members don’t see the award, and the app refuses any vote.'
-              : 'Members can vote as soon as you save.'}
+              : nominationsOn
+                ? 'Voting opens the day after nominations close, with everyone nominated on the ballot.'
+                : 'Members can vote as soon as you save.'}
           </ThemedText>
         </>
       ) : null}
@@ -539,6 +639,34 @@ export default function EditAwardScreen() {
       ) : null}
     </>
   );
+  const nominationFields = !locked ? (
+    <>
+      <ChipGroup
+        label="Nominations"
+        options={[
+          { value: 'off', label: 'No, straight to the vote' },
+          { value: 'on', label: 'Nominations first' },
+        ]}
+        selected={[nominationsOn ? 'on' : 'off']}
+        onToggle={(value) => setNominationsOn(value === 'on')}
+      />
+      {nominationsOn ? (
+        <>
+          <ChipGroup
+            label="Each voter nominates"
+            options={nominationsEachOptions}
+            selected={[nominationsEach]}
+            onToggle={setNominationsEach}
+          />
+          <ThemedText type="small" themeColor="textSecondary">
+            The people who vote nominate first, never themselves. Adults can add a reason; under
+            18s pick names only. Everyone nominated goes on the ballot unless you take them off
+            before voting opens. Only admins see nominations, never who made them.
+          </ThemedText>
+        </>
+      ) : null}
+    </>
+  ) : null;
   const nomineeFields = (
     <>
       {!locked || nominees === 'listed' ? (
@@ -562,6 +690,7 @@ export default function EditAwardScreen() {
           ) : null}
         </>
       ) : null}
+      {nominationFields}
     </>
   );
   const ageFields = (
@@ -632,12 +761,32 @@ export default function EditAwardScreen() {
       {!locked || matchVoting ? (
         <>
           {!locked ? (
-            <ChipGroup
-              label="Ballot"
-              options={ballotOptions}
-              selected={[points]}
-              onToggle={setPoints}
-            />
+            <>
+              <ChipGroup
+                label="Ballot"
+                options={
+                  !clubWide && perGroup
+                    ? [...ballotOptions, { value: SCORE_CARD, label: 'Score card' }]
+                    : ballotOptions
+                }
+                selected={[points === SCORE_CARD && !scoreCard ? '1' : points]}
+                onToggle={setPoints}
+              />
+              {scoreCard ? (
+                <>
+                  <ChipGroup
+                    label="Scores"
+                    options={scoreMaxOptions}
+                    selected={[scoreMax]}
+                    onToggle={setScoreMax}
+                  />
+                  <ThemedText type="small" themeColor="textSecondary">
+                    Each voter scores everyone in the squad or team, and can skip anyone who
+                    didn’t play. The highest total wins.
+                  </ThemedText>
+                </>
+              ) : null}
+            </>
           ) : null}
           {!clubWide && perGroup && !locked ? (
             <ChipGroup
@@ -746,15 +895,20 @@ export default function EditAwardScreen() {
                 <SummaryRow label="Description" value={description.trim()} />
               ) : null}
               <SummaryRow label="Voters" value={votersSummary} />
-              <SummaryRow label="Nominees" value={nomineesSummary} />
+              <SummaryRow
+                label="Nominees"
+                value={[nomineesSummary, nominationsSummary].filter(Boolean).join(' · ')}
+              />
               {nominees !== 'listed' ? <SummaryRow label="Nominee age" value={ageSummary} /> : null}
               <SummaryRow label="Ballot" value={ballotSummary} />
               <SummaryRow label="Dates" value={datesSummary} />
             </View>
             <ThemedText type="small" themeColor="textSecondary">
-              {opensOnDay && opensOn
-                ? `Nothing is saved until you tap Save award. Members see the award and can vote from the start of ${formatDateString(opensOn)}.`
-                : 'Nothing is saved until you tap Save award. Members can vote as soon as you do.'}
+              {nominationsOn
+                ? 'Nothing is saved until you tap Save award. Members can nominate as soon as you do.'
+                : opensOnDay && opensOn
+                  ? `Nothing is saved until you tap Save award. Members see the award and can vote from the start of ${formatDateString(opensOn)}.`
+                  : 'Nothing is saved until you tap Save award. Members can vote as soon as you do.'}
             </ThemedText>
           </>
         ) : null}
@@ -801,8 +955,8 @@ export default function EditAwardScreen() {
       <FormSection
         title="Season and voting dates"
         summary={datesSummary}
-        attention={!closesOn || !!opensProblem}
-        initiallyOpen={!closesOn || !!opensProblem}>
+        attention={!closesOn || !!opensProblem || !!nominationsProblem}
+        initiallyOpen={!closesOn || !!opensProblem || !!nominationsProblem}>
         {dateFields}
       </FormSection>
 
@@ -812,7 +966,7 @@ export default function EditAwardScreen() {
 
       <FormSection
         title="Nominees"
-        summary={nomineesSummary}
+        summary={[nomineesSummary, nominationsSummary].filter(Boolean).join(' · ')}
         attention={nominees === 'listed' && listed.length === 0}>
         {!locked || nominees === 'listed' ? nomineeFields : null}
       </FormSection>

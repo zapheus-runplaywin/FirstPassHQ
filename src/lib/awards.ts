@@ -4,12 +4,18 @@ import { useCallback, useState } from 'react';
 import { useAuth } from '@/lib/auth';
 import { clubDay } from '@/lib/club-time';
 import { formatDateTime } from '@/lib/format';
-import { formatDateString, parseDateString } from '@/lib/injuries';
+import { formatDateString, parseDateString, toDateString } from '@/lib/injuries';
 import { supabase } from '@/lib/supabase';
-import type { Award, AwardNominees, AwardSlot, AwardVoterRole } from '@/lib/types';
+import type {
+  Award,
+  AwardNominationSlot,
+  AwardNominees,
+  AwardSlot,
+  AwardVoterRole,
+} from '@/lib/types';
 
 export const AWARD_COLUMNS =
-  'id, season, name, description, opens_at, closes_at, club_wide, per_group, voter_roles, nominees, points, by_match, match_vote_hours, preseason_weight, preseason_closes_at, annual, copied_from, nominee_min_age, nominee_max_age, nominee_age_on, award_groups (team_id), award_candidates (id, name)';
+  'id, season, name, description, opens_at, closes_at, club_wide, per_group, voter_roles, nominees, points, by_match, match_vote_hours, preseason_weight, preseason_closes_at, annual, copied_from, nominee_min_age, nominee_max_age, nominee_age_on, nominations_close_at, nominations_each, score_max, award_groups (team_id), award_candidates (id, name)';
 
 export const voterRoleOptions: { value: AwardVoterRole; label: string }[] = [
   { value: 'athlete', label: 'Athletes' },
@@ -33,9 +39,45 @@ export const ballotOptions = [
   { value: '5,4,3,2,1', label: '5-4-3-2-1 votes' },
 ];
 
-/** "3-2-1 votes", or "1 vote". */
-export function ballotLabel(points: number[]) {
+/** The ballot choice for a score card, only offered with a winner for each squad or team. */
+export const SCORE_CARD = 'score';
+
+export const scoreMaxOptions = [
+  { value: '10', label: '0 to 10' },
+  { value: '5', label: '0 to 5' },
+];
+
+export const nominationsEachOptions = [
+  { value: '1', label: 'One person' },
+  { value: '2', label: 'Up to 2' },
+  { value: '3', label: 'Up to 3' },
+];
+
+/** "3-2-1 votes", "One vote", or "Score card, 0 to 10". */
+export function ballotLabel(points: number[], scoreMax?: number | null) {
+  if (scoreMax) return `Score card, 0 to ${scoreMax}`;
   return points.length === 1 ? 'One vote' : `${points.join('-')} votes`;
+}
+
+/** "Nominate 1 person", "Nominate up to 3 people". */
+export function nominateLabel(each: number) {
+  return each === 1 ? 'Nominate 1 person' : `Nominate up to ${each} people`;
+}
+
+/** Whether nominations are still open. */
+export function nominationsOpen(award: Pick<Award, 'nominations_close_at'>) {
+  return (
+    award.nominations_close_at !== null && new Date(award.nominations_close_at).getTime() > Date.now()
+  );
+}
+
+/**
+ * A score card's totals for one nominee: the total of every score, how many
+ * scores and the average, as "16 points · 2 scores · average 8".
+ */
+export function scoreLine(total: number, scores: number) {
+  const average = scores > 0 ? Math.round((total / scores) * 10) / 10 : 0;
+  return `${total} ${total === 1 ? 'point' : 'points'} · ${scores} ${scores === 1 ? 'score' : 'scores'} · average ${average}`;
 }
 
 /** Who votes and for whom, in a line. */
@@ -54,7 +96,14 @@ export function awardSummary(award: Award, groupNames: string[]) {
     members: 'any member',
     listed: 'listed names',
   }[award.nominees];
-  const parts = [`${voters} ${where} vote for ${nominees}`, ballotLabel(award.points)];
+  const parts = [
+    `${voters} ${where} ${award.nominations_close_at ? 'nominate and vote' : 'vote'} for ${nominees}`,
+    ballotLabel(award.points, award.score_max),
+  ];
+  if (award.nominations_close_at)
+    parts.push(
+      `${award.nominations_each === 1 ? 'one nomination' : `up to ${award.nominations_each} nominations`} each`,
+    );
   if ((award.nominee_min_age || award.nominee_max_age) && award.nominees !== 'listed')
     parts.push(ageLimitLabel(award));
   if (award.per_group) parts.push('a winner for each');
@@ -85,6 +134,11 @@ export function slotTitle(slot: Pick<AwardSlot, 'team_name' | 'fixture_label' | 
 export function closesLabel(closesAt: string) {
   const date = new Date(closesAt);
   return `${date.getTime() < Date.now() ? 'Closed' : 'Closes'} ${formatDateTime(date)}`;
+}
+
+/** "Nominations close Mon, ..." or "Nominations closed ...". */
+export function nominationsCloseLabel(closesAt: string) {
+  return `Nominations ${closesLabel(closesAt).replace(/^C/, 'c').replace(/^closes/, 'close')}`;
 }
 
 /** Whether voting has an opening time still to come. */
@@ -121,21 +175,47 @@ export function startOfDay(day: string) {
   return date.toISOString();
 }
 
+/** The day after a "2026-10-07" day. */
+export function nextDay(day: string) {
+  const date = parseDateString(day);
+  date.setDate(date.getDate() + 1);
+  return toDateString(date);
+}
+
 /** The local day of an ISO time, as "2026-10-07". */
 export function dayOf(iso: string) {
   return clubDay(iso);
 }
 
-/** The votes open to the signed-in member right now. */
+/** Score card top scores, by award, added to the votes that have one. */
+export function withScoreMax(slots: AwardSlot[], awards: { id: string; score_max: number | null }[]) {
+  return slots.map((s) => ({
+    ...s,
+    score_max: awards.find((a) => a.id === s.award_id)?.score_max ?? null,
+  }));
+}
+
+/** The votes and nominations open to the signed-in member right now. */
 export function useAwardSlots() {
   const { profile } = useAuth();
   const approved = profile?.status === 'approved';
   const [awardSlots, setAwardSlots] = useState<AwardSlot[]>([]);
+  const [nominationSlots, setNominationSlots] = useState<AwardNominationSlot[]>([]);
 
   const reloadAwardSlots = useCallback(async () => {
     if (!approved) return;
-    const { data } = await supabase.rpc('award_slots');
-    setAwardSlots((data as AwardSlot[] | null) ?? []);
+    const [votes, nominations] = await Promise.all([
+      supabase.rpc('award_slots'),
+      supabase.rpc('award_nomination_slots'),
+    ]);
+    const slots = (votes.data as AwardSlot[] | null) ?? [];
+    const ids = [...new Set(slots.map((s) => s.award_id))];
+    const { data } =
+      ids.length > 0
+        ? await supabase.from('awards').select('id, score_max').in('id', ids)
+        : { data: [] };
+    setAwardSlots(withScoreMax(slots, (data as { id: string; score_max: number | null }[]) ?? []));
+    setNominationSlots((nominations.data as AwardNominationSlot[] | null) ?? []);
   }, [approved]);
 
   useFocusEffect(
@@ -144,5 +224,5 @@ export function useAwardSlots() {
     }, [reloadAwardSlots]),
   );
 
-  return { awardSlots, reloadAwardSlots };
+  return { awardSlots, nominationSlots, reloadAwardSlots };
 }

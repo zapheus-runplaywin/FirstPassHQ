@@ -2776,6 +2776,56 @@ parts:
     - img: award-check.png
       title: 'Step 6: check and save'
       text: The award read back before Save award.
+  - id: award-nominations
+    title: Award nominations
+    summary: An award can start with nominations, and only those nominated go on the ballot.
+    who:
+    - Athletes
+    - Coaches
+    - Managers
+    - Committee
+    - Admins
+    switch: Part of Awards. Off for each award until an admin chooses Nominations first.
+    body: |
+      While nominations are open, the award waits in your to-do list and on the Awards card. Tap the people you nominate, one or up to two or three as the award says, and tap Nominate. Adults can add a line on why, for the admins; members under 18 pick names only. You can change your nominations until they close. When voting opens, the ballot holds the people nominated.
+
+      Admins choose Nominations first on the award's nominees step, how many each voter nominates, and the day nominations close. Voting opens the day after, or on a later day. The award's page lists everyone nominated, how many nominations each got and the reasons, and Take off keeps someone off the ballot until anyone votes.
+    points:
+    - The people who vote in the award are the ones who nominate. Nobody nominates themselves.
+    - Nominations are secret. Admins see counts and reasons, never who nominated whom.
+    - Nominations can't be turned off once anyone has nominated, and the shortlist is fixed once anyone votes.
+    cards:
+    - img: award-nominate.png
+      title: Nominating
+      text: Tap who you nominate and, as an adult, say why.
+    - img: admin-award-nominations.png
+      title: The shortlist
+      text: Counts and reasons for each person nominated, with Take off.
+  - id: award-score-cards
+    title: Award score cards
+    summary: Instead of 3-2-1 votes, voters score every athlete in the team.
+    who:
+    - Athletes
+    - Coaches
+    - Managers
+    - Committee
+    - Admins
+    switch: Part of Awards. Off for each award until an admin chooses Score card.
+    body: |
+      An award with a winner for each squad or team can use a score card. Each person you can vote for is on a row: tap a row, pick a score from 0 to 10 (or 0 to 5), and the next person opens. Skip anyone who didn't play, then tap Send my scores. You can change your scores until the vote closes.
+
+      Score cards work once, after every match and with a preseason share. The highest total wins, and the award's page and results report show each person's total, how many scores they got and their average.
+    points:
+    - Nobody scores themselves.
+    - Score cards are as secret as any vote.
+    - An older version of the app asks you to update before you can fill one in.
+    cards:
+    - img: award-score-card.png
+      title: A score card
+      text: Each athlete scored from 0 to 10 after a match.
+    - img: award-score-card-step.png
+      title: Setting one up
+      text: Score card on the How they vote step.
   - id: award-results
     title: Award results
     summary: Admins follow standings as votes come in, and save the full result when voting closes.

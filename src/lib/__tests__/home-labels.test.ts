@@ -32,6 +32,17 @@ describe('awardsLabel', () => {
   });
 });
 
+describe('awardsLabel with nominations', () => {
+  it.each([
+    [2, 1, 1, '1 vote and 1 nomination waiting for you'],
+    [3, 0, 2, '2 nominations waiting for you'],
+    [2, 2, 0, '2 votes waiting for you'],
+    [2, 0, 0, '✓ You’ve voted in all 2 open awards'],
+  ])('%i open, %i to vote, %i to nominate: %s', (open, toVote, toNominate, label) => {
+    expect(awardsLabel(open, toVote, toNominate)).toBe(label);
+  });
+});
+
 describe('trainingLabel', () => {
   const row = (status: MyTraining['status']) => ({ status }) as MyTraining;
 

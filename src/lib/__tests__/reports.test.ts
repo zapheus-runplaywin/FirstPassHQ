@@ -625,6 +625,39 @@ describe('award results', () => {
     expect(weighted.footnote).toMatch(/^Score is 40% the share of preseason points and 60% the share of match points\./);
   });
 
+  it('gives a score card points, how many scores and the average, with no places', () => {
+    const card = awardReport({
+      award: { ...award, by_match: false, points: [1], score_max: 10 },
+      seasonName: '2026–27',
+      summary: 'Score card',
+      groups: [{ id: 't1', name: 'Open A' }],
+      // A score card's rank is only the order on the card: 1 to 7 here.
+      breakdown: [
+        vote('amy', 1, 1, 9, { team_id: 't1' }),
+        vote('amy', 2, 1, 7, { team_id: 't1' }),
+        vote('ben', 7, 1, 0, { team_id: 't1' }),
+        vote('ben', 1, 1, 5, { team_id: 't1' }),
+        vote('ben', 3, 1, 6, { team_id: 't1' }),
+      ],
+      turnout: [{ team_id: 't1', fixture_id: null, fixture_label: null, starts_at: null, preseason: false, ballots: 3, voters: 4 }],
+    });
+    const [table] = card.sections;
+    expect(table.columns.map((c) => c.label)).toEqual(['Place', 'Nominee', 'Points', 'Scores', 'Average']);
+    expect(cellsOf(table)).toEqual([
+      ['1', 'Sample amy', '16', '2', '8'],
+      ['2', 'Sample ben', '11', '3', '3.7'],
+    ]);
+    expect(card.landscape).toBe(false);
+    expect(card.footnote).toBe(
+      'Score card out of 10: points are the total of every score a nominee got, and the average is that total over the number of scores. Ballots are secret: this shows the scores each nominee got, not who gave them.',
+    );
+  });
+
+  it('counts nothing by place on a score card, however long the card', () => {
+    const table = standings([vote('a', 12, 1, 4), vote('a', 1, 1, 6)], 0, 0);
+    expect(table.map((t) => [t.score, t.votes, t.byRank])).toEqual([[10, 2, []]]);
+  });
+
   it('prints across the page with more than three places', () => {
     expect(
       awardReport({ award: { ...award, points: [5, 4, 3, 2, 1] }, seasonName: 's', summary: 's', groups: [], breakdown: [], turnout: [] }).landscape,
