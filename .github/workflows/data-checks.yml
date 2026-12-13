@@ -18,7 +18,7 @@ on:
       check:
         description: Which check to run
         type: choice
-        options: [guardian-views, team-allocations]
+        options: [guardian-views, team-allocations, cli-trial]
         default: guardian-views
 
 permissions:
@@ -26,7 +26,7 @@ permissions:
 
 jobs:
   guardian-views:
-    if: inputs.check != 'team-allocations'
+    if: inputs.check == 'guardian-views'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -108,3 +108,78 @@ jobs:
             status=0
           fi
           exit "$status"
+
+  # TEMPORARY (13 December 2026, Matt: "prove 3 on the demo club"): tries
+  # Supabase CLI 3.6.0 against the test project only. Removed after the trial.
+  cli-trial:
+    if: inputs.check == 'cli-trial' && inputs.project == 'test'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_TEST_ACCESS_TOKEN || secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_TEST_DB_PASSWORD }}
+      SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_TEST_PROJECT_ID }}
+      LIVE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Never the live project
+        run: |
+          if [ -z "$SUPABASE_PROJECT_ID" ] || [ "$SUPABASE_PROJECT_ID" = "$LIVE_PROJECT_ID" ]; then
+            echo "::error::No test project, or it is the live one."
+            exit 1
+          fi
+      - name: Install CLI 3.6.0
+        run: |
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/cli" supabase@3.6.0
+          echo "$RUNNER_TEMP/cli/node_modules/.bin" >> "$GITHUB_PATH"
+      - run: supabase --version
+      - name: 1 link
+        run: |
+          set +e
+          supabase link --project-ref "$SUPABASE_PROJECT_ID"; echo "TRIAL link exit=$?"
+          echo "TRIAL .temp files:"; ls -la supabase/.temp || true
+          if [ -f supabase/.temp/pooler-url ]; then
+            echo "TRIAL pooler-url shape: $(sed -E 's#//[^@]*@#//USER@#; s#@[^:/]+#@HOST#' supabase/.temp/pooler-url)"
+          else
+            echo "TRIAL pooler-url MISSING"
+          fi
+      - name: 2 read-only check through the saved address
+        run: |
+          set +e
+          url=$(sed -E 's/:6543\//:5432\//' supabase/.temp/pooler-url)
+          PGPASSWORD="$SUPABASE_DB_PASSWORD" DATABASE_URL="$url" scripts/check-team-allocations.sh
+          echo "TRIAL psql check exit=$?"
+      - name: 3 dry run as the deploy script calls it today
+        run: |
+          set +e
+          supabase db push --dry-run --include-all --output-format json > a.json 2> a.err; echo "TRIAL plain dry-run exit=$?"
+          echo "--- stdout"; head -c 3000 a.json; echo; echo "--- stderr"; head -c 3000 a.err
+      - name: 4 dry run with --remote
+        run: |
+          set +e
+          supabase db push --dry-run --include-all --output-format json --remote > b.json 2> b.err; echo "TRIAL remote dry-run exit=$?"
+          echo "--- stdout"; head -c 3000 b.json; echo; echo "--- stderr"; head -c 3000 b.err
+          python3 -c 'import json; r=json.load(open("b.json")); print("TRIAL migrations key:", type(r.get("migrations")).__name__, len(r.get("migrations") or []))'
+      - name: 5 dry run with --linked (old spelling)
+        run: |
+          set +e
+          supabase db push --dry-run --include-all --output-format json --linked > c.json 2> c.err; echo "TRIAL linked dry-run exit=$?"
+          echo "--- stdout"; head -c 1500 c.json; echo; echo "--- stderr"; head -c 1500 c.err
+      - name: 6 real push with nothing pending
+        run: |
+          set +e
+          # Only when the dry run above listed no pending migrations.
+          if python3 -c 'import json,sys; r=json.load(open("b.json")); sys.exit(0 if r.get("migrations")==[] else 1)'; then
+            supabase db push --include-all --yes --remote; echo "TRIAL remote push (nothing pending) exit=$?"
+          else
+            echo "TRIAL push skipped: migrations pending or dry run unreadable"
+          fi
+      - name: 7 migration list
+        run: |
+          set +e
+          supabase migration list --remote 2>&1 | tail -5; echo "TRIAL migration list exit=${PIPESTATUS[0]}"
+      - name: 8 function deploy without --yes, then with
+        run: |
+          set +e
+          supabase functions deploy calendar-feed --project-ref "$SUPABASE_PROJECT_ID" --no-verify-jwt --use-api; echo "TRIAL deploy without --yes exit=$?"
+          supabase functions deploy calendar-feed --project-ref "$SUPABASE_PROJECT_ID" --no-verify-jwt --use-api --yes; echo "TRIAL deploy with --yes exit=$?"
