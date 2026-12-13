@@ -142,7 +142,8 @@
         "playhq_seasons": "The PlayHQ competition seasons the fixtures come from, and what each is for: main, preseason, a tour's, or other.",
         "playhq_teams": "A PlayHQ team and the club squad or team it plays as.",
         "play_up_moves": "The moves a PlayHQ competition allows, from one team up to another, with the games before the athlete must move up.",
-        "play_ups": "An athlete brought into a higher team for one game: asked, in or declined, and whether they played."
+        "play_ups": "An athlete brought into a higher team for one game: asked, in or declined, and whether they played.",
+        "play_up_history": "Each step of a play-up as it happened (asked, brought in, released, declined, taken back or off), for the playing up report."
       }
     },
     {
@@ -403,6 +404,7 @@
     "message_access_views.viewed_by": "profiles",
     "message_recipients.for_children": "profiles",
     "message_recipients.profile_id": "profiles",
+    "play_up_history.play_up_id": "play_ups",
     "policy_acknowledgements.profile_id": "profiles",
     "record_access_log.record_id": "",
     "record_access_log.subject_id": "profiles",

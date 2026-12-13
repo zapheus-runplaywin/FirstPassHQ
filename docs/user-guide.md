@@ -3954,7 +3954,8 @@ each with how many games they've played up in this competition, such as **Played
 - **Take off this game** (or **Take back the ask**) undoes it until the game is counted.
 
 Games played are never guessed: an admin confirms each one from PlayHQ's lineup or by hand. A
-child brought in has the same protections in your team as in their own.
+child brought in has the same protections in your team as in their own. Every ask and answer is
+kept for the **Playing up** report admins and the committee read (see [Reports](#reports)).
 
 <img src="user-guide/playing-up-game.png" width="210" alt="Playing up on a game: an athlete brought in, and athletes to ask for, one with a warning at the limit">
 
@@ -4418,7 +4419,8 @@ read and save as PDFs for a committee or board meeting:
 - **Working With Children Checks**, with exemptions, check applications (never the receipts),
   Screening Unit notices and stand-downs
 - **Medical details checks** (who has checked, never the details themselves)
-- **Integrity training**, **Attendance** and **Award results**, when those features are on
+- **Integrity training**, **Attendance**, **Award results** and **Playing up**, when those features
+  are on
 - **Community hours**, when it's on: the season report (see [Approving community
   hours](#approving-community-hours))
 
@@ -6265,7 +6267,7 @@ for everyone, for example one added by mistake. It can't be undone.
 
 **Reports**, in the Club tab's **Reports and registers** area, has governance and compliance reports. Committee members with a
 current check, a check application in force or a volunteer exemption read the Working With
-Children Checks, Medical details checks, Integrity training, Attendance and Award results reports
+Children Checks, Medical details checks, Integrity training, Attendance, Award results and Playing up reports
 too, from **Reports** in their **Club** tab, read only (see [Reports for the
 committee](#reports-for-the-committee)). Each one leads on screen with its totals, and **Export PDF** saves the whole report as a PDF through the share sheet (on a
 computer it downloads), ready for the committee, an audit or OneDrive.
@@ -6353,11 +6355,21 @@ everyone ever stood down, newest first, with the
   result: each squad or team's standings with points and how many 1st, 2nd and 3rd place votes
   (and so on) each nominee got, how many ballots were cast, and for match awards the points from
   each match and how many people voted in it. Ballots stay secret: it never shows who voted for whom.
+- **Playing up** (when Playing up is on): pick the season. Every ask to bring an athlete in for a
+  game (see [Playing up](#playing-up)), with the game and competition, the athlete and the teams
+  they moved between, who asked and when, the answer (**Released**, **Kept**, **Not answered** or
+  **Taken back**), who gave it and when, how long it took, whether it went to the admins and
+  whether the athlete played. The totals count the asks, each answer, those that **Went to the
+  admins** (nobody answered in time, or an admin answered instead of the athlete's own head coach)
+  and the **Typical time to answer**. **Brought in without an ask** lists athletes an admin, or a
+  head coach while the club doesn't ask first, brought straight in, and who took any off the
+  game. Asks that went to the admins or are still unanswered are in red. It prints across the page.
 
 The PDFs hold members' personal details, such as dates of birth, check numbers and email
 addresses, so keep them somewhere only the committee can reach.
 
 <img src="user-guide/reports.png" width="210" alt="Reports">
+<img src="user-guide/playing-up-report.png" width="210" alt="The Playing up report: asks, released, kept, not answered, went to the admins, taken back, typical time to answer and brought in without an ask">
 <img src="user-guide/report-wwcc.png" width="210" alt="Working With Children Checks report: the totals, each one tappable, and one line for each other list">
 <img src="user-guide/report-wwcc-expired.png" width="210" alt="The people behind the Expired total, each opening their member page">
 <img src="user-guide/report-pdf.png" width="420" alt="The Working With Children Checks report saved as a PDF">
@@ -7560,7 +7572,7 @@ Pull down to read the club again after doing a step.
 | Community hours | An athlete's hours and logs: the athlete, their verified parents or guardians (until 18, who can also log for them), the committee (with a current check) and admins, who approve them. Their coaches and managers see totals only, never what the hours were for. Not teammates, physios, guests or statisticians. Nobody approves their own hours or their own child's. Hours an admin adds or takes away by hand, with the reason and the admin's name: the same people as the logs; only admins adjust, never their own or their own child's. The season report (totals for each athlete and counts for each opportunity): the committee (with a current check) and admins. A reminder an admin sends: a to-do for each athlete with hours left and an under 18's verified parents; nobody sees who else was reminded. Logs go with the athlete's account when it's deleted. |
 | Community opportunities and sign-ups | The opportunities: everyone with Community hours, with a count of places taken and of people waiting. Who signed up and who is on the waiting list: the committee (with a current check), admins, and the club adult named on that opportunity while their check is current. An athlete sees only their own sign-up or turn on the waiting list, and a verified parent or guardian their child's (until 18). A place shows on the calendar only of the athlete, their verified parents and the club adult named on it. Not teammates, other parents, physios, or coaches and managers who aren't named. Someone running an opportunity outside the club gets nothing from the app. Nobody confirms that they or their own child came. |
 | Tour rosters | A touring team's roster (each job, the day and who has it): the team's coaches, managers and physios, everyone on the tour (less athletes marked Not touring, plus athletes brought in), their parents and guardians, and admins. Only the team's managers set it up and give jobs out; the head coach and admins bring athletes in. Nobody writes anything on a job. |
-| Playing up | Who is brought in for a PlayHQ game and their games played up: admins, the game's head coach and the head coaches of the athletes' own teams. Athletes and parents see a brought-in athlete as part of the team like anyone else. Admins set each competition's moves and confirm games played. |
+| Playing up | Who is brought in for a PlayHQ game and their games played up: admins, the game's head coach and the head coaches of the athletes' own teams. Athletes and parents see a brought-in athlete as part of the team like anyone else. Admins set each competition's moves and confirm games played. Admins and committee members with a current check read the Playing up report of every ask and answer. |
 | Live game stats         | Admins and statisticians (while their statistician role isn't paused for a check): every game the club records. The coaches and managers of the game's squad or team, and of the squad a team belongs to, see the team's games at every stage and who has opened each, and the stats once they open the game in FirstPass Vision, without a pair code (a shadow statistician still pairs with the code in Vantage). Members with the Studio role (while not stood down), through FirstPass Studio: games with a PlayHQ game that are live or finished, their setup, the recorded stats and the athletes of the game's squad or team, never a shadow statistician's stats, pair codes or who paired. The same people can save a game's report or its video markers file from Vision or Vantage, and coaches and managers see their team's season so far in Vision, with PlayHQ's score and shooting for games nobody recorded. At a venue streaming with FirstPass Studio, a statistician's tablet that someone at the Studio Mac has allowed can also send the game's stats to Studio over the venue link; it shows nobody anything they couldn't already see. Athletes, guardians, physios and the committee don't see any of it; an athlete's own figures after the game show only to their coaches, and to the selectors on the panel of a selection round the game was played in (see the row above and Selection assessments). |
 | Team goals              | The team's athletes, their guardians and its coaches (while their check is current and they aren't stood down). Only its coaches set and review them. Athletes and coaches in the team can comment; guardians read the comments. Team goals stay with the team: managers and physios placed in it, the committee and admins don't see them or the comments. An admin who also coaches the team, or is the parent of one of its athletes, sees them as that coach or parent. |
 | Integrity training courses | The committee and admins see every course and who it's set for. Each member sees the courses set for them, and parents and guardians their child's. |
@@ -7581,7 +7593,7 @@ Pull down to read the club again after doing a step.
 | Award results           | Admins: standings and how many people have voted, and once voting closes, how many votes each nominee got at each place. Committee members with a current check read the same results once voting closes. |
 | Policy register         | The committee and admins, when the club turns the registers on. A policy's owner also sees the policies they own. Only admins add, change or remove policies; the owner or an admin records a review. |
 | Conflict-of-interest declarations | The member (their own), the committee and admins, when the club turns the registers on. Coaches, athletes and parents don't see anyone else's. Only the member declares; admins can correct an entry, and the register shows they did. |
-| Reports and their PDFs  | Admins read every report. Committee members with a current check, a check application in force or a volunteer exemption read the Working With Children Checks, Medical details checks, Integrity training, Attendance and Award results reports, read only; never Under 18s and their guardians, Injuries, Session plans or Season KPIs, and none if they're exempted with a reason or have no check yet. A saved PDF is a copy outside the app, so whoever it's shared with can read it. |
+| Reports and their PDFs  | Admins read every report. Committee members with a current check, a check application in force or a volunteer exemption read the Working With Children Checks, Medical details checks, Integrity training, Attendance, Award results and Playing up reports, read only; never Under 18s and their guardians, Injuries, Session plans or Season KPIs, and none if they're exempted with a reason or have no check yet. A saved PDF is a copy outside the app, so whoever it's shared with can read it. |
 | Match fixtures          | The members of each squad or team, statisticians and admins.                                                                |
 | How long records are kept | Admins: the keep periods, whether old records are removed, who last changed them, and when the nightly removal last ran or where it stopped. |
 | Club name, colours and logo | Every signed-in member. The logo file is public so it can show before sign-in. Only admins can change them.            |
@@ -8250,8 +8262,8 @@ to-do list, only on the other admins'.
   junior games, have their own date that works the same way; from it, their role pauses in HQ and
   in Vantage without a check, an application, a volunteer exemption or an exemption with a reason.
 - **Only screened committee members read the reports.** Committee members read the Working With
-  Children Checks, Medical details checks, Integrity training, Attendance and Award results
-  reports only while they have a current check, a check application in force or a volunteer
+  Children Checks, Medical details checks, Integrity training, Attendance, Award results and
+  Playing up reports only while they have a current check, a check application in force or a volunteer
   exemption, and aren't stood down. A committee member exempted with a reason, or still without a
   check before the committee checks date, reads none of them. The reports are read only, give no
   email addresses or check receipts, and the reports about under 18s' guardians, injuries, session

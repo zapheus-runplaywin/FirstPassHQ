@@ -1,9 +1,10 @@
-// Playing up (docs/specs/playing-up.md). MODE=moves|games|game|ask|fixtures.
+// Playing up (docs/specs/playing-up.md). MODE=moves|games|game|ask|fixtures|report|reportlist.
 // moves: an admin's competition, its Moves tab with two moves.
 // games: the same competition's Games tab, one game to confirm and an athlete at the limit.
 // game: the head coach of Open on a game, one athlete brought in and two to choose, one at the limit.
 // ask: the 20 & Under head coach releasing an athlete Open's head coach asked for.
 // fixtures: the admin's Fixtures list, each competition with what it's for.
+// report: the Playing up report's totals (PLAY-7); reportlist: its asks that went to the admins.
 // Playing up starts off, so this exports a club profile with it on, and every shot sets cachedClub.
 import { thunderProfile } from './thunder-club.mjs';
 
@@ -21,7 +22,7 @@ const people = {
   coach: { ...base, id: uuid(11), email: 'sam@example.com', full_name: 'Sam Rivera', role: 'coach' },
   coach20: { ...base, id: uuid(12), email: 'chris@example.com', full_name: 'Chris Lee', role: 'coach' },
 };
-const who = { moves: 'admin', games: 'admin', fixtures: 'admin', game: 'coach', ask: 'coach20' }[mode];
+const who = { moves: 'admin', games: 'admin', fixtures: 'admin', report: 'admin', reportlist: 'admin', game: 'coach', ask: 'coach20' }[mode];
 const me = people[who];
 export const user = { id: me.id, email: me.email };
 
@@ -74,6 +75,23 @@ const seasons = [
   { playhq_season_id: 'aa11bb22', name: 'WANL Preseason Cup', url: 'https://www.playhq.com/netball-australia/org/wanl/pre-2026/aa11bb22', season: 2026, imported_at: `${ymd(-20)}T02:00:00Z`, kind: 'preseason', playhq_teams: [{ playhq_team_id: 'p3', playhq_name: 'Thunder Open', team_id: open.id }] },
 ];
 
+const at = (days, hour) => `${ymd(days)}T${String(hour - 8).padStart(2, '0')}:00:00Z`;
+const reportLine = (over) => ({
+  fixture_id: uuid(802), game_day: ymd(3), opponent: 'Comets', competition: 'WANL Winter League 2026', team: 'Open',
+  from_team: '20 & Under', athlete_id: uuid(41), asked: true, asked_by: 'Sam Rivera', escalates_at: null,
+  answer: null, answered_by: null, answered_at: null, answered_by_admin: false, went_to_admins: false,
+  ended: null, ended_by: null, ended_at: null, played: null, ...over,
+});
+const reportLines = [
+  reportLine({ id: uuid(951), athlete: 'Nina Shaw', athlete_id: uuid(43), asked_at: at(0, 18) }),
+  reportLine({ id: uuid(952), athlete: 'Isla Grant', athlete_id: uuid(42), asked_at: at(0, 9), answer: 'released', answered_by: 'Chris Lee', answered_at: at(0, 11) }),
+  reportLine({ id: uuid(953), game_day: ymd(-4), opponent: 'Wildcats', athlete: 'Isla Grant', athlete_id: uuid(42), asked_at: at(-6, 19), answer: 'released', answered_by: 'Chris Lee', answered_at: at(-6, 20), played: true }),
+  reportLine({ id: uuid(954), game_day: ymd(-4), opponent: 'Wildcats', athlete: 'Holly Reid', asked_at: at(-7, 8), answer: 'declined', answered_by: 'Alex Morgan', answered_by_admin: true, answered_at: at(-5, 9), went_to_admins: true }),
+  reportLine({ id: uuid(955), game_day: ymd(-11), opponent: 'Flyers', athlete: 'Holly Reid', asked_at: at(-13, 17), answer: 'released', answered_by: 'Chris Lee', answered_at: at(-12, 8), went_to_admins: false, played: true }),
+  reportLine({ id: uuid(956), game_day: ymd(-11), opponent: 'Flyers', from_team: 'Open A', athlete: 'Ella Brooks', athlete_id: uuid(44), asked_at: at(-12, 10), ended: 'taken_back', ended_by: 'Sam Rivera', ended_at: at(-12, 12) }),
+  reportLine({ id: uuid(957), game_day: ymd(-18), opponent: 'Diamonds', from_team: 'Open A', athlete: 'Ella Brooks', athlete_id: uuid(44), asked: false, asked_by: 'Alex Morgan', asked_at: at(-19, 9), played: true }),
+];
+
 export function handle({ path, params }) {
   const table = path.replace('/rest/v1/', '');
   if (table === 'profiles') return params.get('status') ? [] : me;
@@ -88,6 +106,8 @@ export function handle({ path, params }) {
   if (table === 'rpc/game_play_ups') return game;
   if (table === 'rpc/play_up_choices') return choices;
   if (table === 'rpc/play_ups_home') return { to_answer: [], told: [], to_confirm: [] };
+  if (table === 'rpc/play_up_report') return reportLines;
+  if (table === 'rpc/play_up_report_seasons') return [2026];
   if (table === 'playhq_seasons') return seasons;
   if (table === 'fixtures') return [];
   return undefined;
@@ -100,4 +120,6 @@ export const shots = {
   game: [{ name: 'playing-up-game', path: `/playing-up/${uuid(802)}`, height: 1400, cachedClub: true }],
   ask: [{ name: 'playing-up-ask', path: `/playing-up/${uuid(802)}`, height: 900, cachedClub: true }],
   fixtures: [{ name: 'playing-up-fixtures', path: '/admin/fixtures', height: 1100, cachedClub: true }],
+  report: [{ name: 'playing-up-report', path: '/admin/reports/playing-up', height: 1300, cachedClub: true }],
+  reportlist: [{ name: 'playing-up-report-list', path: '/admin/reports/playing-up', height: 1300, cachedClub: true, click: ['Asks'] }],
 }[mode];

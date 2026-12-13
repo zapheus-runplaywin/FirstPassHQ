@@ -2,7 +2,7 @@
 
 # The data model, by area
 
-Each club has its own database with the same 154 tables, so no table carries a club id. They are grouped here into 24 areas, one per specification in [docs/specs](../../specs/README.md). Start with the picture below, then open an area.
+Each club has its own database with the same 155 tables, so no table carries a club id. They are grouped here into 24 areas, one per specification in [docs/specs](../../specs/README.md). Start with the picture below, then open an area.
 
 ```mermaid
 flowchart TB
@@ -25,7 +25,7 @@ flowchart TB
   subgraph g3["The season"]
     direction TB
     attendance["Attendance<br/>5 tables"]
-    teams["Squads, teams and seasons<br/>10 tables"]
+    teams["Squads, teams and seasons<br/>11 tables"]
     selections["Selections<br/>18 tables"]
     calendar["Calendar<br/>5 tables"]
     tours["Tours<br/>6 tables"]
@@ -55,7 +55,7 @@ flowchart TB
   teams -->|3| tours
 ```
 
-Two tables hold everything together, and their links are left out of the picture because they would bury it. `profiles` is the one row each person has: 212 links from 138 of the other 153 tables point at it. `teams` holds every squad and team: 35 links from 15 other areas point at it. The table below counts both for each area. An arrow in the picture is any other link from one area to another.
+Two tables hold everything together, and their links are left out of the picture because they would bury it. `profiles` is the one row each person has: 214 links from 139 of the other 154 tables point at it. `teams` holds every squad and team: 37 links from 15 other areas point at it. The table below counts both for each area. An arrow in the picture is any other link from one area to another.
 
 ## Areas
 
@@ -69,7 +69,7 @@ Two tables hold everything together, and their links are left out of the picture
 | Talking to members | [Messages and chat groups](messages.md) | 10 | 14 | 2 | One `messages` table holds both messages and chat group posts. Who received each one is fixed at sending in `message_recipients`. | [messages-and-chat.md](../../specs/messages-and-chat.md) |
 | Talking to members | [Notifications](notifications.md) | 4 | 3 | 0 | Where pushes go and what has already been sent. The database sends pushes itself, on a timer, straight to Expo's push service. | [notifications.md](../../specs/notifications.md) |
 | The season | [Attendance](attendance.md) | 5 | 7 | 1 | Sessions, who was there, and absences reported ahead. | [attendance.md](../../specs/attendance.md) |
-| The season | [Squads, teams and seasons](teams.md) | 10 | 9 | 10 | Squads and teams share one `teams` table (a team can be named from a squad). A season is a year number on the row, not a table of its own. PlayHQ fixtures hang off teams. | [squads-teams-seasons.md](../../specs/squads-teams-seasons.md) |
+| The season | [Squads, teams and seasons](teams.md) | 11 | 11 | 12 | Squads and teams share one `teams` table (a team can be named from a squad). A season is a year number on the row, not a table of its own. PlayHQ fixtures hang off teams. | [squads-teams-seasons.md](../../specs/squads-teams-seasons.md) |
 | The season | [Selections](selections.md) | 18 | 28 | 3 | A selection round for a squad or team, the people on its panel and auditing it, and each athlete's path from observations to a signed summary to what is released to them. Every step keeps its own history. | [selections.md](../../specs/selections.md) |
 | The season | [Calendar](calendar.md) | 5 | 8 | 3 | Calendars and who sees each one. Events live in two tables: squad and team events made by coaches, and club calendar events kept in the app. | [calendar.md](../../specs/calendar.md) |
 | The season | [Tours](tours.md) | 6 | 11 | 3 | Tours an admin sets up for touring teams, and the roster each team's managers run: tasks, and who has each day of them. | [tours.md](../../specs/tours.md) |
@@ -187,6 +187,7 @@ Two tables hold everything together, and their links are left out of the picture
 | `milestones` | [Milestones](milestones.md) |
 | `no_app_child_requests` | [Children, parents and consent](family.md) |
 | `personal_tasks` | [To-dos and session plans](todos.md) |
+| `play_up_history` | [Squads, teams and seasons](teams.md) |
 | `play_up_moves` | [Squads, teams and seasons](teams.md) |
 | `play_ups` | [Squads, teams and seasons](teams.md) |
 | `playhq_seasons` | [Squads, teams and seasons](teams.md) |

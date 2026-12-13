@@ -419,6 +419,9 @@ function RootStack() {
               <Stack.Screen name="admin/reports/awards" options={{ title: 'Award results' }} />
               <Stack.Screen name="admin/reports/award" options={{ title: 'Award results' }} />
             </Stack.Protected>
+            <Stack.Protected guard={features.playingUp}>
+              <Stack.Screen name="admin/reports/playing-up" options={{ title: 'Playing up report' }} />
+            </Stack.Protected>
             <Stack.Protected guard={features.integrity}>
               <Stack.Screen
                 name="admin/reports/integrity"
