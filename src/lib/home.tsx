@@ -198,7 +198,7 @@ function useHomeData() {
     isCheckInCoach && features.checkIns && features.trainingLoad,
   );
   const { checkInOverview, reloadCheckInOverview } = useCheckInOverview(today());
-  const { awardSlots, reloadAwardSlots } = useAwardSlots();
+  const { awardSlots, nominationSlots, reloadAwardSlots } = useAwardSlots();
   const { myGoals, reloadMyGoals } = useMyGoals();
   const { goalBoard, reloadGoalBoard } = useGoalBoard();
   const { teamGames, reloadTeamGames } = useCoachTeamGames();
@@ -218,6 +218,7 @@ function useHomeData() {
     needsCheckIn: features.checkIns && myCheckIn === null,
     flaggedAthletes: features.checkIns ? checkInTotals(checkInSummary).flagged : 0,
     awardSlots: features.awards ? awardSlots : [],
+    nominationSlots: features.awards ? nominationSlots : [],
     safety: safetyTodos,
     goals: myGoals ?? null,
     goalReflectionsToAnswer: goalComments,
@@ -371,7 +372,8 @@ function useHomeData() {
     reports: canReadReports && !isAdmin,
     administration: isAdmin,
     surveys: features.surveys && (canSendSurveys || mySurveys.length > 0),
-    awards: features.awards && approved && awardSlots.length > 0,
+    awards:
+      features.awards && approved && awardSlots.length + nominationSlots.length > 0,
     integrity: features.integrity && ((myTraining ?? []).length > 0 || clubHasTraining),
     kpis: features.kpis && (kpiPeople ?? []).some((p) => !p.archived),
     communityHours:
@@ -475,6 +477,7 @@ function useHomeData() {
     /** Milestones HQ suggests that wait for an admin. */
     milestonesToApprove: milestoneSuggestions.length,
     awardSlots,
+    nominationSlots,
     myTraining: myTraining ?? [],
     certificatesToCheck,
     kpiPeople: kpiPeople ?? [],

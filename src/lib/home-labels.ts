@@ -14,10 +14,14 @@ import { canSendOwnCheck, isGuest, ownCheckExpiring } from '@/lib/wwcc-submissio
 
 type Auth = ReturnType<typeof useAuth>;
 
-export function awardsLabel(open: number, toVote: number) {
-  if (toVote === 0)
+export function awardsLabel(open: number, toVote: number, toNominate = 0) {
+  if (toVote === 0 && toNominate === 0)
     return `✓ You’ve voted in all ${open === 1 ? 'open award' : `${open} open awards`}`;
-  return `${toVote} ${toVote === 1 ? 'vote' : 'votes'} waiting for you`;
+  const parts = [];
+  if (toVote > 0) parts.push(`${toVote} ${toVote === 1 ? 'vote' : 'votes'}`);
+  if (toNominate > 0)
+    parts.push(`${toNominate} ${toNominate === 1 ? 'nomination' : 'nominations'}`);
+  return `${parts.join(' and ')} waiting for you`;
 }
 
 export function trainingLabel(rows: MyTraining[], toCheck: number) {

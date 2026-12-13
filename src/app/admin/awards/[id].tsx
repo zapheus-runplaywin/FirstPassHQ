@@ -2,15 +2,24 @@ import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { FormSection } from '@/components/form-section';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card } from '@/components/ui';
+import { Button, Card, ErrorText } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
-import { AWARD_COLUMNS, awardSummary, closesLabel, isClosed, votingLabel } from '@/lib/awards';
+import {
+  AWARD_COLUMNS,
+  awardSummary,
+  closesLabel,
+  isClosed,
+  nominationsOpen,
+  scoreLine,
+  votingLabel,
+} from '@/lib/awards';
 import { formatShortDay } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
-import type { Award, AwardResult, AwardTurnout } from '@/lib/types';
+import type { AdminAwardNomination, Award, AwardResult, AwardTurnout } from '@/lib/types';
 import { seasonLabel, teamLabel, useTeams } from '@/lib/use-teams';
 
 type UpcomingGame = {
@@ -27,6 +36,9 @@ export default function AdminAwardScreen() {
   const [award, setAward] = useState<Award | null>(null);
   const [results, setResults] = useState<AwardResult[]>([]);
   const [turnout, setTurnout] = useState<AwardTurnout[]>([]);
+  // Nominations, with how many each person got and the reasons; never who made them.
+  const [nominations, setNominations] = useState<AdminAwardNomination[]>([]);
+  const [shortlistError, setShortlistError] = useState<string | null>(null);
   // Each group's linked PlayHQ games still to come, soonest first.
   const [upcoming, setUpcoming] = useState<UpcomingGame[]>([]);
   // Possible nominees with no date of birth, for an award with an age limit.
@@ -43,6 +55,12 @@ export default function AdminAwardScreen() {
     setResults((r.data as AwardResult[] | null) ?? []);
     setTurnout((t.data as AwardTurnout[] | null) ?? []);
     const loaded = a.data as Award | null;
+    if (loaded?.nominations_close_at) {
+      const { data } = await supabase.rpc('admin_award_nominations', { p_award_id: loaded.id });
+      setNominations((data as AdminAwardNomination[] | null) ?? []);
+    } else {
+      setNominations([]);
+    }
     if ((loaded?.nominee_max_age || loaded?.nominee_min_age) && loaded.nominees !== 'listed') {
       const { data } = await supabase.rpc('admin_award_missing_birthdays', {
         p_award_id: loaded.id,
@@ -76,6 +94,21 @@ export default function AdminAwardScreen() {
     setRefreshing(true);
     await load();
     setRefreshing(false);
+  }
+
+  async function setRemoved(row: AdminAwardNomination, removed: boolean) {
+    setShortlistError(null);
+    const { error } = await supabase.rpc('admin_set_award_nominee_removed', {
+      p_award_id: id,
+      p_team_id: row.team_id,
+      p_nominee: row.nominee_key,
+      p_removed: removed,
+    });
+    if (error) {
+      setShortlistError(error.message);
+      return;
+    }
+    await load();
   }
 
   if (!award) return <Screen>{null}</Screen>;
@@ -138,6 +171,63 @@ export default function AdminAwardScreen() {
         </View>
       </View>
 
+      {award.nominations_close_at ? (
+        <FormSection
+          title="Nominations"
+          summary={`${nominations.filter((n) => !n.removed).length} on the shortlist${
+            nominations.some((n) => n.removed)
+              ? `, ${nominations.filter((n) => n.removed).length} taken off`
+              : ''
+          } · ${closesLabel(award.nominations_close_at)}`}
+          initiallyOpen={nominationsOpen(award)}>
+          {nominations.length === 0 ? (
+            <ThemedText type="small" themeColor="textSecondary">
+              Nobody has been nominated yet.
+            </ThemedText>
+          ) : null}
+          {groups.map((group) => {
+            const rows = nominations.filter((n) => n.team_id === group.id);
+            if (rows.length === 0) return null;
+            return (
+              <Card key={group.id ?? 'club'}>
+                {group.name ? <ThemedText type="smallBold">{group.name}</ThemedText> : null}
+                {rows.map((n) => (
+                  <View key={n.nominee_key} style={styles.nomination}>
+                    <View style={styles.resultRow}>
+                      <ThemedText
+                        type="small"
+                        themeColor={n.removed ? 'textSecondary' : undefined}
+                        style={styles.flex}>
+                        {n.nominee_name} · {n.nominations}{' '}
+                        {n.nominations === 1 ? 'nomination' : 'nominations'}
+                        {n.removed ? ' · taken off' : ''}
+                      </ThemedText>
+                      {turnout.some((t) => t.ballots > 0) ? null : (
+                        <Button
+                          title={n.removed ? 'Put back' : 'Take off'}
+                          variant="secondary"
+                          onPress={() => setRemoved(n, !n.removed)}
+                        />
+                      )}
+                    </View>
+                    {n.reasons.map((reason, i) => (
+                      <ThemedText key={i} type="small" themeColor="textSecondary">
+                        “{reason}”
+                      </ThemedText>
+                    ))}
+                  </View>
+                ))}
+              </Card>
+            );
+          })}
+          <ErrorText>{shortlistError}</ErrorText>
+          <ThemedText type="small" themeColor="textSecondary">
+            Everyone nominated is on the ballot unless you take them off. The shortlist is fixed
+            once anyone votes. Nobody, admins included, sees who nominated whom.
+          </ThemedText>
+        </FormSection>
+      ) : null}
+
       {isClosed(award.closes_at) ? (
         <Button
           title="Full results report"
@@ -168,7 +258,9 @@ export default function AdminAwardScreen() {
                     <ThemedText type={i === 0 ? 'smallBold' : 'small'}>
                       {weighted
                         ? `${Number(r.score).toFixed(1)}%`
-                        : `${r.score} ${Number(r.score) === 1 ? 'point' : 'points'}`}
+                        : award.score_max
+                          ? scoreLine(Number(r.score), r.votes)
+                          : `${r.score} ${Number(r.score) === 1 ? 'point' : 'points'}`}
                     </ThemedText>
                   </View>
                 ))}
@@ -244,6 +336,10 @@ const styles = StyleSheet.create({
   buttons: {
     flexDirection: 'row',
     gap: Spacing.two,
+  },
+  nomination: {
+    gap: Spacing.one,
+    paddingVertical: Spacing.two,
   },
   resultRow: {
     flexDirection: 'row',

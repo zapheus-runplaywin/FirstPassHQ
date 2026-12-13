@@ -241,12 +241,16 @@ function Surveys() {
 }
 
 function Awards() {
-  const { awardSlots } = useHome();
+  const { awardSlots, nominationSlots } = useHome();
   return (
     <FeatureCard
       icon="award"
       title="Awards"
-      detail={awardsLabel(awardSlots.length, awardSlots.filter((s) => !s.voted).length)}
+      detail={awardsLabel(
+        awardSlots.length + nominationSlots.length,
+        awardSlots.filter((s) => !s.voted).length,
+        nominationSlots.filter((s) => s.nominated === 0).length,
+      )}
       onPress={() => router.push('/awards')}
     />
   );

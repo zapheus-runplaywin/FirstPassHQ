@@ -291,7 +291,9 @@
         "award_groups": "The squads and teams an award is for.",
         "award_candidates": "Names an admin lists for an award that isn't voted on from the app's members.",
         "award_ballots": "One member's ballot, for a group and a match or the preseason vote.",
-        "award_votes": "The ranked names on a ballot."
+        "award_votes": "The ranked names on a ballot, or the scores on a score card.",
+        "award_nominations": "Who a member nominated for an award, with any reason; the nominator is cleared after the retention period.",
+        "award_nominee_removals": "People an admin took off an award's shortlist before voting."
       }
     },
     {
@@ -376,6 +378,7 @@
   "unenforced_links": {
     "assessment_criteria_set_events.set_id": "assessment_criteria_sets",
     "attendance_marks.profile_id": "profiles",
+    "award_nominee_removals.nominee_key": "",
     "calendar_events.series_id": "",
     "chat_groups.people": "profiles",
     "chat_groups.team_ids": "teams",

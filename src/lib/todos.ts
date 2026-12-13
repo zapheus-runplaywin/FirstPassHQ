@@ -19,7 +19,10 @@ import type { MyConflictDeclaration, PolicyReview } from '@/lib/registers';
 import { closingDay, surveysToAnswer, type MySurvey } from '@/lib/surveys';
 import { WWCC_WARNING_DAYS } from '@/lib/safety';
 import { dueLabel, isOutstanding, type MyTraining } from '@/lib/training';
-import type { AwardSlot, CoachTeamGame, GoalGame, Injury, MyWwccSubmission } from '@/lib/types';
+import type {
+  AwardNominationSlot,
+  AwardSlot,
+  CoachTeamGame, GoalGame, Injury, MyWwccSubmission } from '@/lib/types';
 import type { SafetyTodos } from '@/lib/use-pending-requests';
 import { seasonLabel } from '@/lib/use-teams';
 
@@ -120,6 +123,7 @@ export function buildTodos({
   needsCheckIn,
   flaggedAthletes,
   awardSlots = [],
+  nominationSlots = [],
   safety = null,
   goals = null,
   goalReflectionsToAnswer = 0,
@@ -167,6 +171,8 @@ export function buildTodos({
   flaggedAthletes: number;
   /** Award votes open to the member. */
   awardSlots?: AwardSlot[];
+  /** Award nominations open to the member. */
+  nominationSlots?: AwardNominationSlot[];
   /** Child-safety follow-ups, for admins. */
   safety?: SafetyTodos | null;
   /** The athlete's next game and last played game, for game goals. */
@@ -605,6 +611,28 @@ export function buildTodos({
       key: 'award-vote',
       title: `Vote in ${toVote.length} awards`,
       detail: 'Voting is open',
+      href: '/awards',
+    });
+  }
+
+  // Nominations come before the vote, and only the ones not made yet wait.
+  const toNominate = nominationSlots.filter((s) => s.nominated === 0);
+  if (toNominate.length === 1) {
+    const slot = toNominate[0];
+    todos.push({
+      key: 'award-nominate',
+      title: `Nominate for ${slot.award_name}`,
+      detail: slot.team_name ?? 'Nominations are open',
+      href: {
+        pathname: '/awards/nominate',
+        params: { award: slot.award_id, team: slot.team_id ?? '' },
+      },
+    });
+  } else if (toNominate.length > 1) {
+    todos.push({
+      key: 'award-nominate',
+      title: `Nominate in ${toNominate.length} awards`,
+      detail: 'Nominations are open',
       href: '/awards',
     });
   }

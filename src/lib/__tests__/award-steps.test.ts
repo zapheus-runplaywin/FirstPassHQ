@@ -50,6 +50,12 @@ describe('what each step still needs', () => {
     [{ preseasonDate: true }, 'ballot', ['when the preseason vote closes']],
     [{ closingDay: true }, 'dates', ['when voting closes']],
     [{ opening: 'the day voting opens' }, 'dates', ['the day voting opens']],
+    [{ nominations: 'when nominations close' }, 'dates', ['when nominations close']],
+    [
+      { closingDay: true, nominations: 'a voting day after nominations close', opening: 'the day voting opens' },
+      'dates',
+      ['when voting closes', 'a voting day after nominations close', 'the day voting opens'],
+    ],
     [
       { closingDay: true, opening: 'the day voting opens' },
       'dates',

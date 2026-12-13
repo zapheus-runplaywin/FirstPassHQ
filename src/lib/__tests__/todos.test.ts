@@ -7,7 +7,7 @@ import type { MySurvey } from '@/lib/surveys';
 import type { ConcernClock } from '@/lib/concerns';
 import { buildTodos, concernClockTodo, dueAlert, sortByAlert, type Todo, URGENT } from '@/lib/todos';
 import type { MyTraining } from '@/lib/training';
-import type { AwardSlot, CoachTeamGame, GoalGame, Injury, MyWwccSubmission } from '@/lib/types';
+import type { AwardNominationSlot, AwardSlot, CoachTeamGame, GoalGame, Injury, MyWwccSubmission } from '@/lib/types';
 import type { SafetyTodos } from '@/lib/use-pending-requests';
 
 // The modules load auth and club context, which need native storage.
@@ -846,6 +846,52 @@ describe('buildTodos', () => {
         title: 'Vote in 2 awards',
         href: '/awards',
       });
+    });
+  });
+
+  describe('award nominations', () => {
+    const nomination = (extra: Partial<AwardNominationSlot> = {}): AwardNominationSlot => ({
+      award_id: 'aw9',
+      award_name: 'Club person',
+      description: '',
+      nominees: 'members',
+      team_id: null,
+      team_name: null,
+      closes_at: '2026-12-01T00:00:00Z',
+      nominations_each: 1,
+      nominated: 0,
+      ...extra,
+    });
+
+    it('opens a single nomination not yet made, and leaves out ones made', () => {
+      expect(
+        only(todos({ nominationSlots: [nomination(), nomination({ award_id: 'x', nominated: 1 })] })),
+      ).toEqual({
+        key: 'award-nominate',
+        title: 'Nominate for Club person',
+        detail: 'Nominations are open',
+        href: { pathname: '/awards/nominate', params: { award: 'aw9', team: '' } },
+      });
+    });
+
+    it('names the squad or team', () => {
+      expect(
+        only(todos({ nominationSlots: [nomination({ team_id: 't1', team_name: 'Open A' })] })),
+      ).toMatchObject({
+        detail: 'Open A',
+        href: { pathname: '/awards/nominate', params: { award: 'aw9', team: 't1' } },
+      });
+    });
+
+    it('groups several nominations', () => {
+      expect(only(todos({ nominationSlots: [nomination(), nomination({ award_id: 'b' })] }))).toMatchObject({
+        title: 'Nominate in 2 awards',
+        href: '/awards',
+      });
+    });
+
+    it('asks for nothing once every nomination is made', () => {
+      expect(todos({ nominationSlots: [nomination({ nominated: 1 })] })).toEqual([]);
     });
   });
 

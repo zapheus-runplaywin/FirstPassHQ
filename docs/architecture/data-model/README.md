@@ -2,7 +2,7 @@
 
 # The data model, by area
 
-Each club has its own database with the same 155 tables, so no table carries a club id. They are grouped here into 24 areas, one per specification in [docs/specs](../../specs/README.md). Start with the picture below, then open an area.
+Each club has its own database with the same 157 tables, so no table carries a club id. They are grouped here into 24 areas, one per specification in [docs/specs](../../specs/README.md). Start with the picture below, then open an area.
 
 ```mermaid
 flowchart TB
@@ -40,7 +40,7 @@ flowchart TB
   end
   subgraph g5["The club"]
     direction TB
-    awards["Awards<br/>5 tables"]
+    awards["Awards<br/>7 tables"]
     milestones["Milestones<br/>1 table"]
     fitness["Tests and personal bests<br/>4 tables"]
     surveys["Surveys<br/>5 tables"]
@@ -55,7 +55,7 @@ flowchart TB
   teams -->|3| tours
 ```
 
-Two tables hold everything together, and their links are left out of the picture because they would bury it. `profiles` is the one row each person has: 214 links from 139 of the other 154 tables point at it. `teams` holds every squad and team: 37 links from 15 other areas point at it. The table below counts both for each area. An arrow in the picture is any other link from one area to another.
+Two tables hold everything together, and their links are left out of the picture because they would bury it. `profiles` is the one row each person has: 217 links from 141 of the other 156 tables point at it. `teams` holds every squad and team: 39 links from 15 other areas point at it. The table below counts both for each area. An arrow in the picture is any other link from one area to another.
 
 ## Areas
 
@@ -78,7 +78,7 @@ Two tables hold everything together, and their links are left out of the picture
 | The athlete | [Wellbeing and load](wellbeing.md) | 3 | 4 | 0 | Daily check-ins and training sessions, and the coach's follow-up when they raise a flag. | [wellbeing-and-load.md](../../specs/wellbeing-and-load.md) |
 | The athlete | [Goals, KPIs and game stats](goals.md) | 9 | 11 | 2 | Goals an athlete or a team sets for a game, and KPIs for a season with their review points. | [goals-kpis-stats.md](../../specs/goals-kpis-stats.md) |
 | The athlete | [Community hours](community-hours.md) | 8 | 18 | 0 | Each athlete's community hours for the season: the club's target, extra hours for chosen athletes, and the hours they log for the committee to approve. | [community-hours.md](../../specs/community-hours.md) |
-| The club | [Awards](awards.md) | 5 | 3 | 2 | Club awards, who may vote and be voted for, and the ballots. | [awards.md](../../specs/awards.md) |
+| The club | [Awards](awards.md) | 7 | 6 | 4 | Club awards, who may vote and be voted for, and the ballots. | [awards.md](../../specs/awards.md) |
 | The club | [Milestones](milestones.md) | 1 | 3 | 1 | The club milestones wall: each milestone an admin approved, or chose not to show, so HQ doesn't suggest it again. What HQ counts from sits on the member's `profiles` row. | [milestones.md](../../specs/milestones.md) |
 | The club | [Tests and personal bests](fitness.md) | 4 | 7 | 1 | The club's fitness and strength tests, each athlete's results and the goals their coaches set. Reached only through functions; nothing ranks athletes. | [fitness-tests.md](../../specs/fitness-tests.md) |
 | The club | [Surveys](surveys.md) | 5 | 3 | 1 | A survey, who it went to and what they answered. Answers can be anonymous, so a response is not tied to its recipient row. | [surveys.md](../../specs/surveys.md) |
@@ -111,6 +111,8 @@ Two tables hold everything together, and their links are left out of the picture
 | `award_ballots` | [Awards](awards.md) |
 | `award_candidates` | [Awards](awards.md) |
 | `award_groups` | [Awards](awards.md) |
+| `award_nominations` | [Awards](awards.md) |
+| `award_nominee_removals` | [Awards](awards.md) |
 | `award_votes` | [Awards](awards.md) |
 | `awards` | [Awards](awards.md) |
 | `calendar_audiences` | [Calendar](calendar.md) |

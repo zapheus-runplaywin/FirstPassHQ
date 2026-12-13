@@ -6,10 +6,16 @@ import {
   dayOf,
   endOfDay,
   isClosed,
+  nextDay,
+  nominateLabel,
+  nominationsCloseLabel,
+  nominationsOpen,
   notYetOpen,
+  scoreLine,
   slotTitle,
   startOfDay,
   votingLabel,
+  withScoreMax,
 } from '@/lib/awards';
 import { formatDateTime } from '@/lib/format';
 import { formatDateString } from '@/lib/injuries';
@@ -48,6 +54,9 @@ function award(overrides: Partial<Award> = {}): Award {
     nominee_min_age: null,
     nominee_max_age: null,
     nominee_age_on: null,
+    nominations_close_at: null,
+    nominations_each: 1,
+    score_max: null,
     award_groups: [],
     award_candidates: [],
     ...overrides,
@@ -55,6 +64,12 @@ function award(overrides: Partial<Award> = {}): Award {
 }
 
 describe('ballotLabel', () => {
+  it('names a score card by its scores, whatever the points', () => {
+    expect(ballotLabel([1], 10)).toBe('Score card, 0 to 10');
+    expect(ballotLabel([3, 2, 1], 5)).toBe('Score card, 0 to 5');
+    expect(ballotLabel([3, 2, 1], null)).toBe('3-2-1 votes');
+  });
+
   it('names the ballot', () => {
     expect(ballotLabel([1])).toBe('One vote');
     expect(ballotLabel([3, 2, 1])).toBe('3-2-1 votes');
@@ -200,5 +215,83 @@ describe('when voting opens', () => {
     expect([start.getFullYear(), start.getMonth(), start.getDate()]).toEqual([2026, 10, 1]);
     expect([start.getHours(), start.getMinutes(), start.getSeconds()]).toEqual([0, 0, 0]);
     expect(dayOf(startOfDay('2026-11-01'))).toBe('2026-11-01');
+  });
+});
+
+describe('nominations and score cards', () => {
+  it('says how many each voter nominates', () => {
+    expect(nominateLabel(1)).toBe('Nominate 1 person');
+    expect(nominateLabel(3)).toBe('Nominate up to 3 people');
+  });
+
+  it('says when nominations close', () => {
+    expect(nominationsCloseLabel('2026-10-19T00:00:00Z')).toMatch(/^Nominations close /);
+    expect(nominationsCloseLabel('2026-10-17T00:00:00Z')).toMatch(/^Nominations closed /);
+  });
+
+  it('knows when nominations are open', () => {
+    expect(nominationsOpen({ nominations_close_at: null })).toBe(false);
+    expect(nominationsOpen({ nominations_close_at: '2026-10-19T00:00:00Z' })).toBe(true);
+    expect(nominationsOpen({ nominations_close_at: '2026-10-18T11:00:00Z' })).toBe(false);
+  });
+
+  it('gives a score card total, count and average', () => {
+    expect(scoreLine(16, 2)).toBe('16 points · 2 scores · average 8');
+    expect(scoreLine(11, 3)).toBe('11 points · 3 scores · average 3.7');
+    expect(scoreLine(1, 1)).toBe('1 point · 1 score · average 1');
+    expect(scoreLine(0, 0)).toBe('0 points · 0 scores · average 0');
+  });
+
+  it('gives the day after, across months and years', () => {
+    expect(nextDay('2026-10-31')).toBe('2026-11-01');
+    expect(nextDay('2026-12-31')).toBe('2027-01-01');
+  });
+
+  it('adds each award’s score card to its votes', () => {
+    const base = {
+      award_name: 'MVP',
+      description: '',
+      points: [1],
+      nominees: 'athletes' as const,
+      team_id: null,
+      team_name: null,
+      fixture_id: null,
+      fixture_label: null,
+      preseason: false,
+      closes_at: '2026-12-01T00:00:00Z',
+      voted: false,
+    };
+    expect(
+      withScoreMax(
+        [
+          { ...base, award_id: 'a' },
+          { ...base, award_id: 'b' },
+          { ...base, award_id: 'c' },
+        ],
+        [
+          { id: 'a', score_max: 10 },
+          { id: 'b', score_max: null },
+        ],
+      ).map((s) => s.score_max),
+    ).toEqual([10, null, null]);
+  });
+
+  it('describes nominations and a score card in the summary', () => {
+    expect(
+      awardSummary(
+        award({
+          per_group: true,
+          score_max: 10,
+          nominations_close_at: '2026-11-01T00:00:00Z',
+          nominations_each: 2,
+        }),
+        ['Open A'],
+      ),
+    ).toBe(
+      'Athletes in Open A nominate and vote for athletes · Score card, 0 to 10 · up to 2 nominations each · a winner for each',
+    );
+    expect(
+      awardSummary(award({ nominations_close_at: '2026-11-01T00:00:00Z' }), ['Open A']),
+    ).toBe('Athletes in Open A nominate and vote for athletes · 3-2-1 votes · one nomination each');
   });
 });

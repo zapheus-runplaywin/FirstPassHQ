@@ -97,6 +97,7 @@ const FEATURE_ROUTES: FeatureCase[] = [
     routes: [
       'awards/index',
       'awards/vote',
+      'awards/nominate',
       'admin/awards/index',
       'admin/awards/edit',
       'admin/awards/[id]',

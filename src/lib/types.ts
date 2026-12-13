@@ -679,6 +679,12 @@ export type Award = {
   nominee_min_age: number | null;
   nominee_max_age: number | null;
   nominee_age_on: string | null;
+  // With nominations, when they close (voting can't open before); null: none.
+  nominations_close_at: string | null;
+  // How many people each voter may nominate (1 to 3).
+  nominations_each: number;
+  // A score card's top score (5 or 10); null: a ranked ballot.
+  score_max: number | null;
   award_groups: { team_id: string }[];
   award_candidates: { id: string; name: string }[];
 };
@@ -697,9 +703,39 @@ export type AwardSlot = {
   preseason: boolean;
   closes_at: string;
   voted: boolean;
+  // A score card's top score, read from the award; null: a ranked ballot.
+  score_max?: number | null;
 };
 
 export type AwardNominee = { id: string; is_candidate: boolean; name: string };
+
+/** Nominations open to the member: an award, in one group. */
+export type AwardNominationSlot = {
+  award_id: string;
+  award_name: string;
+  description: string;
+  nominees: AwardNominees;
+  team_id: string | null;
+  team_name: string | null;
+  closes_at: string;
+  nominations_each: number;
+  nominated: number;
+};
+
+/** Someone the member can nominate, and whether (and why) they have. */
+export type AwardNominationChoice = AwardNominee & { nominated: boolean; reason: string | null };
+
+/** An award's nominations for admins: never who made them. */
+export type AdminAwardNomination = {
+  team_id: string | null;
+  team_name: string | null;
+  nominee_key: string;
+  is_candidate: boolean;
+  nominee_name: string;
+  nominations: number;
+  reasons: string[];
+  removed: boolean;
+};
 
 export type AwardResult = {
   team_id: string | null;

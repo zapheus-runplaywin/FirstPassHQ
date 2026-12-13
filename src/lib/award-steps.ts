@@ -31,6 +31,8 @@ export type AwardProblems = {
   preseasonDate: boolean;
   closingDay: boolean;
   opening: string | null;
+  // With nominations: when they close, and voting opening after it.
+  nominations?: string | null;
 };
 
 /** What each step still needs before the next one opens. */
@@ -41,7 +43,11 @@ export function awardStepMissing(problems: AwardProblems): Record<AwardStep, str
     voters: list(problems.roles && 'roles that vote', problems.groups && 'squads or teams'),
     nominees: list(problems.listedNames && 'names to vote for', problems.ages),
     ballot: list(problems.preseasonDate && 'when the preseason vote closes'),
-    dates: list(problems.closingDay && 'when voting closes', problems.opening),
+    dates: list(
+      problems.closingDay && 'when voting closes',
+      problems.nominations ?? null,
+      problems.opening,
+    ),
   };
   return {
     ...steps,

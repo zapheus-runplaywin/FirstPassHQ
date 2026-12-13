@@ -4,7 +4,7 @@
 
 Club awards, who may vote and be voted for, and the ballots.
 
-5 tables. The rules for this area are in [awards.md](../../specs/awards.md). [All areas](README.md).
+7 tables. The rules for this area are in [awards.md](../../specs/awards.md). [All areas](README.md).
 
 ```mermaid
 erDiagram
@@ -23,6 +23,21 @@ erDiagram
     uuid award_id PK, FK
     uuid team_id PK, FK
   }
+  award_nominations {
+    uuid id PK
+    uuid award_id FK
+    uuid team_id FK
+    uuid nominator_id FK
+    uuid nominee_id FK
+    uuid candidate_id FK
+  }
+  award_nominee_removals {
+    uuid id PK
+    uuid award_id FK
+    uuid team_id FK
+    uuid nominee_key "id kept, not enforced"
+    uuid removed_by FK
+  }
   award_votes {
     uuid ballot_id PK, FK
     int2 rank PK
@@ -37,13 +52,18 @@ erDiagram
   fixtures["fixtures (Squads, teams and seasons)"]
   teams["teams (Squads, teams and seasons)"]
   award_ballots ||--o{ award_votes : "ballot_id"
+  award_candidates |o--o{ award_nominations : "candidate_id"
   award_candidates |o--o{ award_votes : "candidate_id"
   awards |o--o{ awards : "copied_from"
   awards ||--o{ award_ballots : "award_id"
   awards ||--o{ award_candidates : "award_id"
   awards ||--o{ award_groups : "award_id"
+  awards ||--o{ award_nominations : "award_id"
+  awards ||--o{ award_nominee_removals : "award_id"
   fixtures |o--o{ award_ballots : "fixture_id"
   teams |o--o{ award_ballots : "team_id"
+  teams |o--o{ award_nominations : "team_id"
+  teams |o--o{ award_nominee_removals : "team_id"
   teams ||--o{ award_groups : "team_id"
 ```
 
@@ -56,7 +76,9 @@ How to read it: each box is a table, showing only its key and link columns (ever
 | `award_ballots` | One member's ballot, for a group and a match or the preseason vote. | Read rule, and functions |
 | `award_candidates` | Names an admin lists for an award that isn't voted on from the app's members. | Read rule, and functions |
 | `award_groups` | The squads and teams an award is for. | Read rule, and functions |
-| `award_votes` | The ranked names on a ballot. | Read rule, and functions |
+| `award_nominations` | Who a member nominated for an award, with any reason; the nominator is cleared after the retention period. | Functions only |
+| `award_nominee_removals` | People an admin took off an award's shortlist before voting. | Functions only |
+| `award_votes` | The ranked names on a ballot, or the scores on a score card. | Read rule, and functions |
 | `awards` | An award for a season: who votes, who can be named, points, when voting opens and closes. | Read rule, and functions |
 
 "Read rule" means a member's app can read rows straight from the table, limited by the table's row-level security rule, while every change goes through a database function. "Read and write rules" means the app may also change rows straight in the table, limited the same way. "Functions only" means nothing reads or writes it except database functions, which carry the access rules.
@@ -68,6 +90,8 @@ Each column here points at a person. When that person's account is deleted, the 
 | Table | Row is removed | Row stays, the link is emptied | Row stays, the id stays |
 | --- | --- | --- | --- |
 | `award_ballots` |  | `voter_id` |  |
+| `award_nominations` | `nominee_id` | `nominator_id` |  |
+| `award_nominee_removals` |  | `removed_by` |  |
 | `award_votes` |  | `nominee_id` |  |
 | `awards` |  | `created_by` |  |
 
@@ -108,6 +132,35 @@ Each column here points at a person. When that person's account is deleted, the 
 
 </details>
 
+<details><summary><code>award_nominations</code>: 9 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | yes |  |
+| `award_id` | uuid | yes | `awards` |
+| `team_id` | uuid |  | `teams` |
+| `nominator_id` | uuid |  | `profiles` |
+| `nominee_id` | uuid |  | `profiles` |
+| `candidate_id` | uuid |  | `award_candidates` |
+| `nominee_name` | text | yes |  |
+| `reason` | text |  |  |
+| `created_at` | timestamptz | yes |  |
+
+</details>
+
+<details><summary><code>award_nominee_removals</code>: 6 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | yes |  |
+| `award_id` | uuid | yes | `awards` |
+| `team_id` | uuid |  | `teams` |
+| `nominee_key` | uuid | yes | no one table (id kept, not enforced) |
+| `removed_by` | uuid |  | `profiles` |
+| `removed_at` | timestamptz | yes |  |
+
+</details>
+
 <details><summary><code>award_votes</code>: 6 columns</summary>
 
 | Column | Type | Must be filled | Points at |
@@ -121,7 +174,7 @@ Each column here points at a person. When that person's account is deleted, the 
 
 </details>
 
-<details><summary><code>awards</code>: 23 columns</summary>
+<details><summary><code>awards</code>: 26 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -148,5 +201,8 @@ Each column here points at a person. When that person's account is deleted, the 
 | `nominee_age_on` | date |  |  |
 | `nominee_min_age` | int2 |  |  |
 | `opens_at` | timestamptz |  |  |
+| `nominations_close_at` | timestamptz |  |  |
+| `nominations_each` | int2 | yes |  |
+| `score_max` | int2 |  |  |
 
 </details>

@@ -214,6 +214,7 @@ function RootStack() {
           <Stack.Protected guard={features.awards && can.awards}>
             <Stack.Screen name="awards/index" options={{ title: 'Awards' }} />
             <Stack.Screen name="awards/vote" options={{ title: 'Vote' }} />
+            <Stack.Screen name="awards/nominate" options={{ title: 'Nominate' }} />
           </Stack.Protected>
           <Stack.Protected guard={features.goals}>
             <Stack.Protected guard={can.gameGoals}>
