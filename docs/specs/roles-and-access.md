@@ -109,10 +109,10 @@ An admin can stand a member down from working with children, with a reason. A st
 - Manual: `stand-downs`
 
 ### ACC-13 Remove access is a full lock-out, with a reason
-"Remove access" takes every role and approval away from a member. Remove access and Don't approve both need a reason, which the member sees.
-- Decided: Matt, 19 October 2026 (#154)
-- Code: `db:admin_save_member`, `db:note_rejected_at`
-- Tests: `e2e/specs/admin-approve.spec.ts::an admin turns a request down from its summary, with a reason the member sees`, `src/__tests__/admin-member-actions.test.tsx`
+"Remove access" takes every role and approval away from a member. Until access is given back they read no message, chat post or file, sent or received, see no answers or read receipts for their messages, and can't close a question; nothing is deleted, and given access back they read them again. Remove access and Don't approve both need a reason, which the member sees.
+- Decided: Matt, 19 October 2026 (#154); messages shut too, security audit run 2 gaps closed, Matt 13 December 2026 (picked "High + chat/message mediums")
+- Code: `db:admin_save_member`, `db:note_rejected_at`, `db:has_open_account`, `db:is_message_recipient`, `db:is_message_sender`
+- Tests: `e2e/specs/admin-approve.spec.ts::an admin turns a request down from its summary, with a reason the member sees`, `src/__tests__/admin-member-actions.test.tsx`, `supabase/tests/chat-and-message-lockouts.sql::removed Emery reads no message`, `supabase/tests/chat-and-message-lockouts.sql::removed Emery sees no file`, `supabase/tests/chat-and-message-lockouts.sql::removed Casey sees no answers`, `supabase/tests/chat-and-message-lockouts.sql::removed Casey can''t close the question`, `supabase/tests/chat-and-message-lockouts.sql::Emery, back, reads the squad message again`
 - Guide: [Changing or removing members](../user-guide.md#changing-or-removing-members)
 - Manual: `changing-members`
 

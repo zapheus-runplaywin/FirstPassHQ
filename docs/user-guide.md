@@ -1374,7 +1374,8 @@ on your phone before they're sent, so they send quickly and don't use up the clu
 where and when a photo was taken stays on your phone. Word, Excel and PowerPoint files must be the
 current kind (.docx, .xlsx, .pptx); save an older .doc, .xls or .ppt again in the new format
 first. A file that isn't really what its name says, such as a web page renamed as a PDF, can't be
-sent. Words
+sent, and a file always keeps the ending of its kind: a PDF called "Fixtures.exe" arrives as
+"Fixtures.exe.pdf", so it only ever opens as a PDF. Words
 are optional: a post with only a photo says "Sent a photo" in the Inbox and notifications. What you
 chose waits inside the box, photos as small pictures and files by name: tap the **x** on one to
 take it off before you post. In the conversation a photo stands on its own, and a file shows as a
@@ -5424,6 +5425,9 @@ that team's coach makes them its coach instead. Saving a member's page changes o
 teams you changed, so their parents' **What's changed** lists only real moves.
 
 - **Remove access**, at the end of **Overview**, stops someone using the app but keeps their account. Choose a reason first.
+  From then on they can't read any message, chat group post, photo or file, ones they sent
+  included, or see who read or answered their messages. Nothing is deleted: give them access again
+  and their messages are back.
 - **Stand down**, on **Checks**, is for when someone must be kept away from children straight away, for example
   when the Working with Children Screening Unit sends an interim negative notice or a negative
   notice, an interstate decision bars them, or an allegation is being looked into. Choose the
@@ -6058,7 +6062,9 @@ choose who is in it:
   chosen, that's everyone who is head (or assistant) coach of a current squad or team. Choose
   neither for every coach.
 - **People** by name, on top of the rest. You're added to start with, so you can post; take
-  yourself off if you're only setting it up for others.
+  yourself off if you're only setting it up for others. Someone you name is out of the group while
+  they're stood down, and a coach or manager you name only while their check is cleared, as for
+  everyone else.
 
 For example, **Admins** with **Coaches** and **Managers** and the squad **Open A** is "Coaches and
 managers in Open A and all admins": Open A's coaches and managers and every admin, and none of its
@@ -7902,8 +7908,8 @@ to-do list, only on the other admins'.
   included. If an admin turns on a group for your child's whole squad or team, you're in it and
   read it there instead (unless the admin leaves parents out); you post in it only for a child of
   yours under 18 with no account of their own, while a coach is in it. Your child's groups stay hidden from them until a verified parent or guardian is
-  linked, and when you're linked you get a copy of every group post they were sent or wrote
-  before then. If the club lets children react to posts (it's off unless an admin chooses it),
+  linked, and when you're linked you get a copy of every message and group post they were sent or
+  wrote before then, each naming your child. If the club lets children react to posts (it's off unless an admin chooses it),
   you see your child's reaction when you open your copy. You can read their daily check-ins and notes, their game
   goals, their season KPIs and reviews, and their injuries, and whether they were at each session.
   If the club uses Community hours, you see your child's hours and logs and can log hours for them,
@@ -8086,7 +8092,11 @@ to-do list, only on the other admins'.
 
 - **Chat groups with children are yours to lead.** An under 18 can post in your squad's or team's
   groups, including a whole squad or team group an admin turned on, only while you (or another of
-  its coaches) are in the group, and their parents or guardians see every post. Keep it about the team, and swipe to hide a post that isn't
+  its coaches) are in the group with a cleared check and not stood down, and their parents or
+  guardians see every post. A coach whose check has lapsed and who is also a parent in the squad
+  is just a parent in its groups until the check is renewed: they read but don't post or hide
+  posts, and children there can't post on their account. The same goes in a group an admin sets
+  up, even one that names you. Keep it about the team, and swipe to hide a post that isn't
   right: it goes from everyone but its author, the coaches and the author's parents, and the club
   keeps the text. Raise anything worrying as a concern
   (see [Chat groups](#chat-groups)). Reactions stay out of any group with a child in it unless an
@@ -8180,6 +8190,13 @@ to-do list, only on the other admins'.
   members with a current check can connect one for four reports (children only counted, attendance
   and medical details checks counts only); every use is listed for every admin, and any admin can
   turn it off at once.
+- **Remove access shuts the inbox too.** From the moment an admin removes someone's access they
+  read no message, chat group post, photo or file, ones they sent included, and can't see who read
+  or answered their messages. Nothing is deleted: give them access again and it's all back.
+- **Naming someone in a chat group doesn't get round a check.** A person an admin names in a group
+  is out of it while they're stood down, and a coach or manager named there is in it only while
+  their Working with Children Check is cleared, the same as in every other group. Only coaches with
+  a cleared check who aren't stood down let children post, or hide posts.
 - **Team goals stay with the team.** A team's goals for a game, and the comments its athletes
   (children included) write on them, are read by the team's athletes, its coaches with a current
   check and the athletes' parents or guardians. Admins and the committee don't read them, in the

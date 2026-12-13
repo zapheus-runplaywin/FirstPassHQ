@@ -138,10 +138,10 @@ A parent's What's changed list shows people added to or removed from their child
 - Manual: `whats-changed`
 
 ### CS-16 Parents get a copy of every message to their child
-Every message to a child reaches their parents and guardians as a copy that names the child. Neither the child nor the parent can reply to it or message the coach from it.
-- Decided: Matt, 12 October 2026, child-safety audit (#94 to #96); copies naming the child #141
-- Code: `db:send_group_message`, `src/lib/messages.ts`
-- Tests: `supabase/tests/guardian-guide-audit.sql::the guardian in the squad gets a copy naming the child`, `supabase/tests/guardian-guide-audit.sql::the guardian in the squad gets a squad message once, naming their child`, `e2e/specs/minor-message.spec.ts`, `e2e/specs/parent.spec.ts`
+Every message to a child reaches their parents and guardians as a copy that names the child. A parent or guardian linked later gets a copy of every squad, team, role, club and chat group message the child already has, naming the child (never the child's own safeguarding notices); one who already has a message in their own right keeps that copy. Neither the child nor the parent can reply to it or message the coach from it.
+- Decided: Matt, 12 October 2026, child-safety audit (#94 to #96); copies naming the child #141; a parent linked later gets the earlier messages, security audit run 2 gaps closed, Matt 13 December 2026 (picked "High + chat/message mediums")
+- Code: `db:send_group_message`, `src/lib/messages.ts`, `db:chat_copies_for_new_guardian`
+- Tests: `supabase/tests/guardian-guide-audit.sql::the guardian in the squad gets a copy naming the child`, `supabase/tests/guardian-guide-audit.sql::the guardian in the squad gets a squad message once, naming their child`, `e2e/specs/minor-message.spec.ts`, `e2e/specs/parent.spec.ts`, `supabase/tests/chat-and-message-lockouts.sql::Logan gets the team message, naming Jordan`, `supabase/tests/chat-and-message-lockouts.sql::Logan doesn''t get Jordan''s own safeguarding notice`, `supabase/tests/chat-and-message-lockouts.sql::Morgan, not linked yet, has no copy of the team message`, `supabase/tests/chat-and-message-lockouts.sql::a guardian linked to adult Kai gets no copy naming Kai`
 - Guide: [Messages](../user-guide.md#messages)
 - Manual: `safe-messaging`
 
