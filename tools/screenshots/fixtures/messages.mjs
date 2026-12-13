@@ -1,6 +1,6 @@
 // Group messages and read receipts. MODE=member|guardian|coach|committee|admin|empty.
 // empty: an admin with nothing in their inbox yet (inbox-empty.png).
-// guardian: a parent's inbox, each copy naming the children it's for (messages-guardian.png, crop to 1400 px).
+// guardian: a parent's inbox, each copy naming the children it's for, and an HQ notification (messages-guardian.png, crop to 1400 px).
 // member also shoots the inbox (HQ 20261121100000_message_archive_and_access.sql): Inbox, Archived
 // and Mark all read (inbox.png), the Archived tab (inbox-archived.png), and an open message with
 // Archive and Mark as unread (message-mark-unread.png).
@@ -62,6 +62,8 @@ const receipts = [
 const kids = { jordan: uuid(31), riley: uuid(32) };
 const guardianInbox = [
   { message: { ...messages[0], audience_label: '15 & Under Squad' }, for_children: [kids.jordan, kids.riley], for_child_names: ['Jordan Nguyen', 'Riley Nguyen'] },
+  // A notice HQ sends by itself, tagged HQ notification rather than Broadcast (Matt, 13 December 2026).
+  { message: { id: uuid(907), sender_id: null, sender_name: 'Club safeguarding', audience: 'notice', audience_role: null, audience_label: 'Parents and guardians of Riley Nguyen', created_at: ago(60 * 3), body: 'Alex Nguyen is now linked to Riley Nguyen as a parent or guardian. Changed by Matt today. If this isn’t right, tell the club’s Child Safety Officer or an admin.' }, for_children: null, for_child_names: null },
   { message: { id: uuid(906), sender_id: kids.riley, sender_name: 'Riley Nguyen', audience: 'group', audience_role: null, audience_label: '13 & Under A', created_at: ago(60 * 26), body: 'Team dinner after Saturday’s game, everyone welcome!' }, for_children: [kids.riley], for_child_names: ['Riley Nguyen'] },
   { message: { ...messages[2], sender_name: 'Dee Walker', audience_label: '13 & Under Squad' }, for_children: [kids.riley], for_child_names: ['Riley Nguyen'] },
   { message: { ...messages[1], created_at: ago(60 * 50), body: 'Club AGM is on Thursday 23 October at the clubrooms. Everyone is welcome.' }, for_children: null, for_child_names: null, read: true },

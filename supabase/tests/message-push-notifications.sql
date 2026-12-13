@@ -16,7 +16,9 @@
 --     linked;
 --   - each switch stops only its own kind;
 --   - several at once go in one notification; each copy is sent once;
---   - no message's words ever go in a notification.
+--   - no message's words ever go in a notification;
+--   - a notice HQ sends by itself says HQ notification, while a message a
+--     person sent says who it's from (20261214300000).
 --
 -- Sample Squad (a1): head coach Casey (11), assistant coach Morgan (42, also
 -- Jordan's parent), manager Emery (13). Athletes Jordan (31, 14) and Kai (32,
@@ -147,6 +149,29 @@ select pg_temp.eq('Jordan, under 18, is told about their own message', pg_temp.g
 select pg_temp.eq('Logan is told about the copy, naming Jordan', pg_temp.got('ExponentPushToken[41]'), 'Message from Casey Coach|Your copy of a message to Jordan Junior');
 select pg_temp.ok('Casey, who sent it, isn''t told', pg_temp.got('ExponentPushToken[11]') is null, true);
 select pg_temp.ok('Alex, outside the squad, isn''t told', pg_temp.got('ExponentPushToken[01]') is null, true);
+
+-- A notice HQ sends by itself (20261214300000_hq_notification_pushes.sql):
+-- an HQ notification, never "Message from" as if a person broadcast it
+-- (Matt, 13 December 2026). Sent the way the guardian triggers send them.
+with m as (
+  insert into public.messages (sender_id, sender_name, body, audience, audience_label)
+  values (null, 'Club safeguarding', 'Logan Parent is now linked to Jordan Junior as a parent or guardian.',
+    'notice', 'Parents and guardians of Jordan Junior')
+  returning id
+), r as (
+  insert into public.message_recipients (message_id, profile_id)
+  select m.id, pg_temp.id(n) from m, unnest(array['01', '41']) n
+  returning message_id
+)
+insert into saved select distinct 'notice', message_id from r;
+select pg_temp.run(pg_temp.morning()) is not null;
+select pg_temp.eq('an admin''s notice says HQ notification, not who broadcast it',
+  pg_temp.got('ExponentPushToken[01]'), 'HQ notification|From Club safeguarding. Open it in Messages');
+select pg_temp.eq('so does the parent''s', pg_temp.got('ExponentPushToken[41]'), 'HQ notification|From Club safeguarding. Open it in Messages');
+select pg_temp.ok('it opens the notice', (select bool_and(m -> 'data' ->> 'href' = '/messages/' || pg_temp.s('notice'))
+   from net.sent s, jsonb_array_elements(s.body) m), true);
+select pg_temp.ok('none of its words', position('now linked' in pg_temp.sent()) = 0, true);
+select pg_temp.ok('nobody else is told', pg_temp.phones() = 'ExponentPushToken[01],ExponentPushToken[41]', true);
 
 -- A copy read or archived before the job runs.
 select pg_temp.as_member('11');

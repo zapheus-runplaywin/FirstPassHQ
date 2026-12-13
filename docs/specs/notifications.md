@@ -33,10 +33,10 @@ Every 5 minutes each member's to-do list is worked out with the same rules the a
 - Manual: `todo-notifications`
 
 ### PUSH-4 Messages and chat posts
-One notification per member for what's new: their messages, a parent's copies of their child's messages, and chat group posts. Never for a copy already read or archived, a removed post, a post by someone they blocked (a parent's copy still comes), a muted or hidden group, or anything the app wouldn't show them (guests, locked children, stood-down roles). Anything not sent within 13 hours is dropped, so a stopped job never sends a backlog. Reactions send nothing.
-- Decided: Matt, 30 November 2026 (#342: "Let's turn on notifications"); reactions 1 December (#348)
+One notification per member for what's new: their messages, a parent's copies of their child's messages, and chat group posts. Never for a copy already read or archived, a removed post, a post by someone they blocked (a parent's copy still comes), a muted or hidden group, or anything the app wouldn't show them (guests, locked children, stood-down roles). Anything not sent within 13 hours is dropped, so a stopped job never sends a backlog. Reactions send nothing. A notice HQ sends by itself is titled **HQ notification**, never "Message from" (MSG-21).
+- Decided: Matt, 30 November 2026 (#342: "Let's turn on notifications"); reactions 1 December (#348); HQ notifications 13 December 2026 (MSG-21)
 - Code: `db:send_message_pushes`, `db:message_push_allowed`
-- Tests: `supabase/tests/message-push-notifications.sql::a message waiting more than 13 hours is never sent`, `supabase/tests/message-push-notifications.sql::Emery archived it: not told`, `supabase/tests/message-push-notifications.sql::Emery blocked Casey: not told about Casey`, `supabase/tests/message-push-notifications.sql::everyone but Alex, who sent it`
+- Tests: `supabase/tests/message-push-notifications.sql::a message waiting more than 13 hours is never sent`, `supabase/tests/message-push-notifications.sql::Emery archived it: not told`, `supabase/tests/message-push-notifications.sql::Emery blocked Casey: not told about Casey`, `supabase/tests/message-push-notifications.sql::everyone but Alex, who sent it`, `supabase/tests/message-push-notifications.sql::so does the parent''s`
 - Guide: [Message and chat group notifications](../user-guide.md#message-and-chat-group-notifications)
 - Manual: `message-notifications`
 
