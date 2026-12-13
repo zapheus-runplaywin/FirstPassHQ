@@ -1,6 +1,6 @@
 -- Tests for 20261211720000_fitness_tests.sql,
 -- 20261212110000_fitness_no_lifts_under_18.sql and
--- 20261214100000_fitness_lift_ratio.sql: tests, personal bests and
+-- 20261214200000_fitness_lift_ratio.sql: tests, personal bests and
 -- coach-set goals. Coaches of the athlete and admins record results and set
 -- goals, never their own; an athlete adds their own 1 km or 2 km time, not
 -- checked until a coach confirms it; only the athlete, a junior's verified
