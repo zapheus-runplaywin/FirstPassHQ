@@ -59,7 +59,12 @@ $$ declare got bigint; begin
      perform pg_temp.as_member(n);
      got := pg_temp.n(q);
      return case when got = expected then 'PASS ' else 'FAIL ' end || label || ' | ' || who || ' reads ' || expected || ' (got ' || got || ')';
-   exception when others then return 'FAIL ' || label || ' | ' || who || ' (' || sqlerrm || ')'; end $$;
+   exception
+     -- A table with no grant for this member reads nothing at all, which is
+     -- what a check expecting 0 rows asks; anything they should see still fails.
+     when insufficient_privilege then
+       return case when expected = 0 then 'PASS ' else 'FAIL ' end || label || ' | ' || who || ' reads ' || expected || ' (refused: ' || sqlerrm || ')';
+     when others then return 'FAIL ' || label || ' | ' || who || ' (' || sqlerrm || ')'; end $$;
 
 -- ---------------------------------------------------------------------------
 -- Personas. The seed has the admin, committee members (current, lapsed),
