@@ -5,6 +5,7 @@ import { ReportView } from '@/components/report-view';
 import { Screen } from '@/components/screen';
 import { ErrorText } from '@/components/ui';
 import {
+  athletesOnly,
   fetchCommunityHoursProgress,
   useCommunityHoursHome,
   type CommunityHoursProgress,
@@ -66,6 +67,7 @@ export default function CommunityHoursReportScreen() {
             home.extra_label,
             athletes,
             opportunities,
+            !athletesOnly(home),
           )}
         />
       )}

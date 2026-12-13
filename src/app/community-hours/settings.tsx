@@ -3,10 +3,15 @@ import { useState } from 'react';
 
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { Button, ErrorText, TextField } from '@/components/ui';
+import { Button, ChipGroup, ErrorText, TextField } from '@/components/ui';
 import {
+  appliesTo,
+  COMMUNITY_HOURS_ROLES,
+  type CommunityHoursRole,
   formatHours,
+  hoursNoun,
   parseHours,
+  setCommunityHoursRoles,
   setCommunityHoursTarget,
   setExtraCommunityHours,
   useCommunityHoursHome,
@@ -14,9 +19,9 @@ import {
 import { seasonLabel } from '@/lib/use-teams';
 
 /**
- * For admins. With no athlete: the season's target for every athlete, and
- * what the club calls extra hours. With `profile`: that athlete's extra hours
- * this season.
+ * For admins. With no one chosen: who community hours apply to (CH-22), the
+ * season's target for each of them, and what the club calls extra hours.
+ * With `profile`: that member's extra hours this season.
  */
 export default function CommunityHoursSettingsScreen() {
   const { profile, name, extra } = useLocalSearchParams<{
@@ -27,6 +32,7 @@ export default function CommunityHoursSettingsScreen() {
   const { communityHours: home } = useCommunityHoursHome();
   const [target, setTarget] = useState('');
   const [label, setLabel] = useState('');
+  const [roles, setRoles] = useState<CommunityHoursRole[]>(['athlete']);
   const [extraHours, setExtraHours] = useState(extra && extra !== '0' ? extra : '');
   const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -37,6 +43,7 @@ export default function CommunityHoursSettingsScreen() {
     setLoaded(true);
     setTarget(home.target_set ? formatHours(home.target_hours) : '');
     setLabel(home.extra_label);
+    setRoles(appliesTo(home));
   }
 
   if (!home) return <Screen>{null}</Screen>;
@@ -51,9 +58,18 @@ export default function CommunityHoursSettingsScreen() {
       setError('Give extra hours a name, such as “Extra”.');
       return;
     }
+    if (roles.length === 0) {
+      setError('Choose who community hours apply to: athletes, coaches or managers.');
+      return;
+    }
     setSaving(true);
     setError(null);
-    const failure = await setCommunityHoursTarget(hours, label);
+    const saved = appliesTo(home);
+    const rolesChanged =
+      saved.length !== roles.length || saved.some((role) => !roles.includes(role));
+    const failure =
+      (rolesChanged ? await setCommunityHoursRoles(roles) : null) ??
+      (await setCommunityHoursTarget(hours, label));
     setSaving(false);
     if (failure) {
       setError(failure);
@@ -83,7 +99,7 @@ export default function CommunityHoursSettingsScreen() {
     return (
       <Screen>
         <ThemedText type="small" themeColor="textSecondary">
-          {home.extra_label} hours for {name || 'this athlete'} in {seasonLabel(home.season)}, on top
+          {home.extra_label} hours for {name || `this ${hoursNoun(home, 'one')}`} in {seasonLabel(home.season)}, on top
           of the club’s target of {formatHours(home.target_hours)}. They don’t carry into next
           season.
         </ThemedText>
@@ -101,14 +117,33 @@ export default function CommunityHoursSettingsScreen() {
     );
   }
 
+  const chosen = { applies_to: roles };
+  const ordered = (list: CommunityHoursRole[]) =>
+    COMMUNITY_HOURS_ROLES.map((c) => c.value).filter((value) => list.includes(value));
+
   return (
     <Screen>
+      <ChipGroup
+        label="Who community hours apply to"
+        options={COMMUNITY_HOURS_ROLES.map((c) => ({ value: c.value, label: c.label }))}
+        selected={roles}
+        onToggle={(role) =>
+          setRoles((list) =>
+            ordered(list.includes(role) ? list.filter((r) => r !== role) : [...list, role]),
+          )
+        }
+      />
       <ThemedText type="small" themeColor="textSecondary">
-        The hours every athlete aims for in {seasonLabel(home.season)}. A new season keeps this
-        target until you change it.
+        {roles.length === 0
+          ? 'Choose at least one.'
+          : `Each of them logs their own hours for the committee to approve. Taking a role off keeps its hours for when you choose it again.`}
+      </ThemedText>
+      <ThemedText type="small" themeColor="textSecondary">
+        The hours every {hoursNoun(chosen, 'one')} aims for in {seasonLabel(home.season)}. A new
+        season keeps this target until you change it.
       </ThemedText>
       <TextField
-        label="Target hours for each athlete"
+        label={`Target hours for each ${hoursNoun(chosen, 'one')}`}
         value={target}
         onChangeText={setTarget}
         placeholder="Such as 4"
@@ -123,7 +158,8 @@ export default function CommunityHoursSettingsScreen() {
         maxLength={40}
       />
       <ThemedText type="small" themeColor="textSecondary">
-        To give an athlete extra hours, open them under Athletes’ hours.
+        To give {hoursNoun(chosen, 'one') === 'athlete' ? 'an athlete' : 'someone'} extra hours,
+        open them under {hoursNoun(chosen) === 'athletes' ? 'Athletes’' : 'Members’'} hours.
       </ThemedText>
       <ErrorText>{error}</ErrorText>
       <Button title="Save" onPress={saveTarget} busy={saving} />

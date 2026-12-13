@@ -109,6 +109,24 @@ describe('resolveClub', () => {
     expect(FEATURES.filter(offByDefault).map((f) => f.key)).toEqual(offs);
   });
 
+  // CH-22: who community hours apply to comes with the features the database sends.
+  it.each([
+    [undefined, ['athlete']],
+    [[], ['athlete']],
+    ['coach', ['athlete']],
+    [['manager', 'coach'], ['coach', 'manager']],
+    [['athlete', 'physio'], ['athlete']],
+  ])('reads who community hours apply to from %p as %p', (roles, expected) => {
+    const club = resolveClub(
+      saved({ features: { communityHoursRoles: roles } as unknown as ClubProfile['features'] }),
+    );
+    expect(club.communityHoursRoles).toEqual(expected);
+  });
+
+  it('applies community hours to athletes only before anything is saved', () => {
+    expect(resolveClub(null).communityHoursRoles).toEqual(['athlete']);
+  });
+
   it('turns off only what the admin turned off, and Season KPIs on only when turned on', () => {
     const { features } = resolveClub(
       saved({ features: { injuries: false, messages: true, kpis: true } }),

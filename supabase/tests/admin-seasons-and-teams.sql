@@ -87,7 +87,7 @@ select pg_temp.fails('logo must be uploaded first', $s$ select pg_temp.save_club
 insert into storage.objects (bucket_id, name) values ('club-branding', 'logo.png');
 select pg_temp.works('admin saves the club profile', $s$ select pg_temp.save_club(' #ffcd00 ', '{"awards": true}', 'logo.png') $s$);
 select pg_temp.as_member('32');
-select pg_temp.ok('club profile shows the trimmed, upper-case settings', (select club_name = 'Sample Netball Club' and short_name = 'SNC' and background_colour = '#FFCD00' and text_colour = '#FFFFFF' and hero_colour is null and logo_path = 'logo.png' and features = '{"awards": true}' from public.club_profile()), true);
+select pg_temp.ok('club profile shows the trimmed, upper-case settings', (select club_name = 'Sample Netball Club' and short_name = 'SNC' and background_colour = '#FFCD00' and text_colour = '#FFFFFF' and hero_colour is null and logo_path = 'logo.png' and features - 'communityHoursRoles' = '{"awards": true}' and features -> 'communityHoursRoles' = '["athlete"]' from public.club_profile()), true);
 
 select pg_temp.as_member('01');
 select pg_temp.works('admin sets the join password', $s$ select public.admin_set_join_password('  open sesame  ') $s$);

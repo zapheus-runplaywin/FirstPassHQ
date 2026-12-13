@@ -185,7 +185,7 @@ What each role can see and do:
 | Vote and nominate in club awards       |    ✓    |                 |      ✓       |     ✓      |       ✓       |               |         |       ✓       |
 | Set up awards and see results          |         |                 |              |            | See results once closed (report), if checked |               |         |       ✓       |
 | Season KPIs (when turned on)           |   Own   |  See athlete's  | Own; set for own athletes, and assistants if head coach | Own | Set for coaches and managers |  |  | Set for coaches and managers, read athletes', set review dates |
-| Community hours (when turned on)       | Own: see, log, change and withdraw | See and log their athlete's | Own athletes' totals | Own athletes' totals | Approve or send back logs, read every athlete's and the season report; never their own or their child's |  |  | As the committee, set the target and extra hours, adjust an athlete's hours by hand with a reason, and send a reminder to athletes with hours left |
+| Community hours (when turned on)       | Own: see, log, change and withdraw | See and log their athlete's | Own athletes' totals; own hours too when the club gives them to coaches | Own athletes' totals; own hours too when the club gives them to managers | Approve or send back logs, read every athlete's (and member's) and the season report; never their own or their child's |  |  | As the committee, choose who they apply to (athletes, coaches and/or managers), set the target and extra hours, adjust hours by hand with a reason, and send a reminder to those with hours left |
 | Community opportunities (with Community hours) | Sign up, join the waiting list of a full one and withdraw; under 18s ask, and a parent says yes | Say yes or no, sign up and withdraw for their athlete | See them; read who signed up and who is waiting when named as the club adult | See them; read who signed up and who is waiting when named as the club adult | Post, change and cancel, read who signed up and who is waiting, confirm who came; never their own or their child's |  |  | As the committee |
 | Tours (when turned on)                 | Own touring team's roster; accept, do or hand back own tasks | Their athlete's tasks, as to-dos | Own touring team's roster and own tasks; a head coach brings athletes in | Run own touring team's roster: add tasks, give them out, reassign, skip a day |               | Own touring team's roster and own tasks |         | Set up tours and their touring teams, read every roster, bring athletes in |
 | Playing up (when turned on)            |         |                 | Head coach: bring an athlete in for own team's game; told, or asked to release, when own athlete is brought in |            |               |               |         | Set each competition's moves, bring athletes in, answer asks nobody answered, confirm games played |
@@ -1792,7 +1792,10 @@ When the club turns on **Community hours**, athletes log the time they give back
 its community, such as helping at a junior clinic, scoring or setting up courts, and the committee
 approves it. The club sets a **target** in hours for the season. Some athletes have **extra hours**
 on top, under a name the club chooses, such as "AUSTEAM", shown as "Target 4 hours + 2 AUSTEAM".
-Only athletes have a target.
+Community hours are for athletes unless an admin also gives them to **coaches** or **managers**
+(see [Community hours target and extra hours](#community-hours-target-and-extra-hours)): then a
+coach or manager has a target too, logs their own hours, and finds **Community hours** in **Me**,
+just as an athlete does. Nobody else has a target.
 
 Open **Community hours**: it's in **Me** for an athlete, **Family** for a parent or guardian,
 **Team** for coaches and managers and **Club** for the committee and admins.
@@ -1825,7 +1828,8 @@ see them and can log hours for you (see [Your child's community hours](#your-chi
 Coaches and managers open **Community hours** in the **Team** tab for **Athletes’ hours**: how many
 of their athletes have reached their target, and each athlete's approved hours against their
 target, with **Still to do**, **Reached** and **All** to choose between. It shows totals only, and
-nothing opens. Coaches and managers don't log or approve hours.
+nothing opens. Coaches and managers never see each other's hours or approve anyone's, and log
+their own only when the club gives community hours to coaches or managers.
 
 <img src="user-guide/community-hours-athlete.png" width="210" alt="An athlete's community hours: 2.5 of 6 hours with AUSTEAM hours, Log hours, a log sent back with the reason and the logs under it">
 <img src="user-guide/community-hours-log.png" width="210" alt="Log hours: the day, the hours to tap and what you did and where">
@@ -6244,15 +6248,26 @@ them. Opening an under 18's KPIs is recorded for their parents.
 
 When [Community hours](#community-hours) are on, open **Community hours** in **Club > Season**.
 Until a target is set the screen says **Set this season’s target**, with **Set the target** under
-it; after that it's under **Target and extra hours**. Type the hours every athlete is asked to do
-this season, in half hours, and what the club calls extra hours, such as "AUSTEAM", then save. The target belongs
+it; after that it's under **Target and extra hours**.
+
+**Who community hours apply to.** At the top, tap **Athletes**, **Coaches** and **Managers** to
+choose who has community hours. It starts on **Athletes** only, and at least one stays chosen. A
+coach or manager you choose gets everything an athlete has: the target and any extra hours, logging
+their own hours for the committee to approve, signing up to opportunities, your reminder and your
+adjustments. **Athletes’ hours** and the **Season report** then say **Members’ hours** and list
+them all, with each coach's and manager's squads and teams marked, such as "Open A (coach)".
+Coaches and managers still see only their own athletes' totals, never each other's. Taking a role
+off keeps all its hours and logs for when you choose it again. The choice is for the whole club and
+carries on from season to season.
+
+Type the hours every athlete (or member) is asked to do this season, in half hours, and what the club calls extra hours, such as "AUSTEAM", then save. The target belongs
 to the season: a new season starts with the last target until you set its own, and earlier seasons
 keep theirs.
 
 To give one athlete extra hours, open **Athletes’ hours**, tap the athlete, then tap the button
 named for the club's extra hours, such as **Change AUSTEAM hours**, type the hours and save. Leave the box empty to take them away. Their target
-becomes the club's target plus their extra hours. Extra hours are for athletes only, and you can't
-set your own: another admin does.
+becomes the club's target plus their extra hours. Extra hours are for the members community hours
+apply to, and you can't set your own: another admin does.
 
 Admins approve hours the same way the committee does (see [Approving community
 hours](#approving-community-hours)), and never their own or their own child's. They post
@@ -6280,7 +6295,8 @@ reminder**. **Send a new reminder** replaces the one showing. Only admins send o
 coaches, managers and the committee get no to-do, and nobody sees who else was reminded. The app
 keeps who sent each reminder and when.
 
-<img src="user-guide/community-hours-settings.png" width="210" alt="Target and extra hours: this season's target and the club's name for extra hours">
+<img src="user-guide/community-hours-settings.png" width="210" alt="Target and extra hours: who community hours apply to (Athletes, Coaches, Managers), this season's target and the club's name for extra hours">
+<img src="user-guide/community-hours-members.png" width="210" alt="Members’ hours for an admin once coaches have community hours: athletes and a coach marked 20 &amp; Under Squad (coach), each against their target">
 <img src="user-guide/community-hours-adjust.png" width="210" alt="Adjust hours: Add hours or Take hours away, the hours, the reason and a line saying who will see it">
 <img src="user-guide/community-hours-reminder.png" width="210" alt="Athletes' hours for an admin: a card saying a reminder is showing until a date, with Send a new reminder and Stop the reminder, above the athletes still to do">
 <img src="user-guide/community-hours-report.png" width="210" alt="The community hours season report: totals for athletes, hours and opportunities, with Export PDF">
@@ -7616,7 +7632,7 @@ Pull down to read the club again after doing a step.
 | An athlete's own stats from a recorded game | The athlete's current coaches only, on the played game's goals page, once the recording is finished. Only that athlete's own figures: time on court and positions, shooting, feeds, gains, turnovers, rebounds and Net Points. Not the athlete, their parents or guardians, team mates, other parents, managers, physios, statisticians, the committee or admins. Nothing is shown when a team mate has the same name. The figures are worked out when the page opens and aren't stored with the goals. |
 | The list of recorded games | Admins only, under **Club > Season > Games**: each game's teams, round, status, who recorded it and how many events it holds. No stats and no athletes. |
 | Season KPIs, progress and reviews | An athlete's: the athlete, their coaches in that squad or team, their parents or guardians (read only, until 18) and admins (read only). Not teammates, the committee or physios. A coach's or manager's: them, the committee and admins, and an assistant coach's head coach. Only those who set KPIs change them, record results and write reviews; the person records progress, confirms reviews and adds their own view. A coach's or manager's KPIs and reviews are kept under their name if they delete their account, and stay on the admin report. |
-| Community hours | An athlete's hours and logs: the athlete, their verified parents or guardians (until 18, who can also log for them), the committee (with a current check) and admins, who approve them. Their coaches and managers see totals only, never what the hours were for. Not teammates, physios, guests or statisticians. Nobody approves their own hours or their own child's. Hours an admin adds or takes away by hand, with the reason and the admin's name: the same people as the logs; only admins adjust, never their own or their own child's. The season report (totals for each athlete and counts for each opportunity): the committee (with a current check) and admins. A reminder an admin sends: a to-do for each athlete with hours left and an under 18's verified parents; nobody sees who else was reminded. Logs go with the athlete's account when it's deleted. |
+| Community hours | An athlete's hours and logs: the athlete, their verified parents or guardians (until 18, who can also log for them), the committee (with a current check) and admins, who approve them. Their coaches and managers see totals only, never what the hours were for. Not teammates, physios, guests or statisticians. Nobody approves their own hours or their own child's. Hours an admin adds or takes away by hand, with the reason and the admin's name: the same people as the logs; only admins adjust, never their own or their own child's. The season report (totals for each athlete and counts for each opportunity): the committee (with a current check) and admins. A reminder an admin sends: a to-do for each athlete with hours left and an under 18's verified parents; nobody sees who else was reminded. When an admin gives community hours to coaches or managers too, a coach's or manager's own hours and logs are seen the same way: by them, the committee and admins, never by other coaches or managers. Logs go with the member's account when it's deleted. |
 | Community opportunities and sign-ups | The opportunities: everyone with Community hours, with a count of places taken and of people waiting. Who signed up and who is on the waiting list: the committee (with a current check), admins, and the club adult named on that opportunity while their check is current. An athlete sees only their own sign-up or turn on the waiting list, and a verified parent or guardian their child's (until 18). A place shows on the calendar only of the athlete, their verified parents and the club adult named on it. Not teammates, other parents, physios, or coaches and managers who aren't named. Someone running an opportunity outside the club gets nothing from the app. Nobody confirms that they or their own child came. |
 | Tour rosters | A touring team's roster (each job, the day and who has it): the team's coaches, managers and physios, everyone on the tour (less athletes marked Not touring, plus athletes brought in), their parents and guardians, and admins. Only the team's managers set it up and give jobs out; the head coach and admins bring athletes in. Nobody writes anything on a job. |
 | Playing up | Who is brought in for a PlayHQ game and their games played up: admins, the game's head coach and the head coaches of the athletes' own teams. Athletes and parents see a brought-in athlete as part of the team like anyone else. Admins set each competition's moves and confirm games played. Admins and committee members with a current check read the Playing up report of every ask and answer. |

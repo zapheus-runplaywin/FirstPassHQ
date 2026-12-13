@@ -13,9 +13,9 @@ import {
 } from '@/lib/community-hours';
 import { formatDateString } from '@/lib/injuries';
 
-/** Such as "6 athletes have hours left to log". */
-export function reminderCount(n: number) {
-  return `${n} ${n === 1 ? 'athlete has' : 'athletes have'} hours left to log`;
+/** Such as "6 athletes have hours left to log", or members once coaches or managers have hours. */
+export function reminderCount(n: number, noun: 'athlete' | 'member' = 'athlete') {
+  return `${n} ${n === 1 ? `${noun} has` : `${noun}s have`} hours left to log`;
 }
 
 /**
@@ -23,7 +23,12 @@ export function reminderCount(n: number) {
  * (docs/specs/community-hours.md, CH-20): when they choose, for as long as
  * they choose, and stopped whenever they like. Nothing sends it by itself.
  */
-export function CommunityHoursReminderCard() {
+export function CommunityHoursReminderCard({
+  noun = 'athlete',
+}: {
+  /** "member" once community hours apply to coaches or managers too (CH-22). */
+  noun?: 'athlete' | 'member';
+} = {}) {
   const [reminder, setReminder] = useState<CommunityHoursReminder | null>(null);
   const [choosing, setChoosing] = useState(false);
   const [days, setDays] = useState<number>(14);
@@ -67,7 +72,7 @@ export function CommunityHoursReminderCard() {
             bold
           />
           <ThemedText type="small" themeColor="textSecondary">
-            {reminderCount(reminder.athletes)} and still have the to-do.
+            {reminderCount(reminder.athletes, noun)} and still have the to-do.
             {reminder.sent_by_name && reminder.sent_on
               ? ` Sent by ${reminder.sent_by_name} on ${formatDateString(reminder.sent_on)}.`
               : ''}
@@ -75,7 +80,7 @@ export function CommunityHoursReminderCard() {
         </>
       ) : (
         <>
-          <ThemedText type="smallBold">{reminderCount(reminder.athletes)}</ThemedText>
+          <ThemedText type="smallBold">{reminderCount(reminder.athletes, noun)}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             Nobody is reminded unless you send a reminder.
           </ThemedText>

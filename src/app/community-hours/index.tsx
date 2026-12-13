@@ -11,8 +11,10 @@ import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ChipGroup, PressableCard } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import {
+  athletesOnly,
   fetchCommunityHourEntries,
   hoursLabel,
+  hoursNoun,
   useCommunityHoursHome,
   type CommunityHoursEntry,
   type CommunityHoursHome,
@@ -48,6 +50,8 @@ export default function CommunityHoursScreen() {
   }
 
   const hasWork = home.can_approve || home.sees_athletes || home.can_set;
+  // The committee and admins see everyone community hours apply to (CH-22).
+  const membersTitle = home.can_approve && !athletesOnly(home);
   const only = !hasWork && home.people.length === 1 ? home.people[0] : null;
 
   async function onRefresh() {
@@ -97,7 +101,8 @@ export default function CommunityHoursScreen() {
         <Card>
           <StatusLine text="Set this season’s target" tone="attention" bold />
           <ThemedText type="small" themeColor="textSecondary">
-            Athletes can log hours now, but have nothing to aim for until you set a target.
+            {athletesOnly(home) ? 'Athletes' : 'Members'} can log hours now, but have nothing to
+            aim for until you set a target.
           </ThemedText>
           <Button title="Set the target" onPress={() => router.push('/community-hours/settings')} />
         </Card>
@@ -148,10 +153,10 @@ export default function CommunityHoursScreen() {
           {home.sees_athletes ? (
             <FeatureCard
               icon="users"
-              title="Athletes’ hours"
+              title={membersTitle ? 'Members’ hours' : 'Athletes’ hours'}
               detail={
                 home.can_approve
-                  ? 'Every athlete’s hours against their target'
+                  ? `Every ${hoursNoun(home, 'one')}’s hours against their target`
                   : 'Your athletes’ hours against their target'
               }
               onPress={() => router.push('/community-hours/athletes')}
@@ -161,7 +166,7 @@ export default function CommunityHoursScreen() {
             <FeatureCard
               icon="file-text"
               title="Season report"
-              detail="Athletes’ hours and this season’s opportunities, to read or save as a PDF"
+              detail={`${membersTitle ? 'Members’' : 'Athletes’'} hours and this season’s opportunities, to read or save as a PDF`}
               onPress={() => router.push('/community-hours/report')}
             />
           ) : null}
