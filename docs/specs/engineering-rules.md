@@ -20,11 +20,12 @@ Deploy migrations runs `supabase db push` after a merge to main: to the test pro
 - Code: `.github/workflows/deploy-migrations.yml`, `scripts/deploy-migrations.sh`
 - Tests: `scripts/test-deploy-migrations.sh`
 
-### ENG-3 Every new table grants its access explicitly
-Since 30 October 2026 Supabase gives new tables no access at all. Every new table in `public` grants its own access in the migration that creates it, beside `enable row level security` and its policies: `authenticated` gets what the app needs (never `truncate`), `service_role` all, `anon` nothing; or the table is closed to members with `revoke all` when the app reaches it only through functions (and is listed in the grants test). A `serial` column's sequence is granted to the same roles; `generated always as identity` is preferred. A security check refuses a new table or sequence no grant or revoke names, and functions that expose data.
-- Decided: Matt, 21 and 22 October 2026 (#165, #167)
-- Code: `scripts/check-migration-security.py`
-- Tests: `supabase/tests/table-grants.sql::every table has row level security on`, `supabase/tests/table-grants.sql::tables reached through functions stay closed to signed-in members`, `supabase/tests/table-grants.sql::signed-out visitors get no table`, `scripts/test-check-migration-security.py`
+### ENG-3 Every new table grants its access explicitly, and only what a rule backs
+Since 30 October 2026 Supabase gives new tables no access at all. Every new table in `public` grants its own access in the migration that creates it, beside `enable row level security` and its policies: `authenticated` gets only the actions (`select`, `insert`, `update`, `delete`) that a row level security rule decides for it, so row level security is never the only lock, and never `truncate`, `references` or `trigger`; `service_role` all; `anon` nothing; or the table is closed to members with `revoke all` when the app reaches it only through functions (and is listed in the grants test). A `serial` column's sequence is granted to the same roles; `generated always as identity` is preferred. A security check refuses a new table or sequence no grant or revoke names, and functions that expose data.
+- Decided: Matt, 14 December 2026 (flaw 2 of the architecture review, `docs/architecture/review-2026-12-05.md`): grant only the actions a rule backs; unused grants removed by `20261214000000_grants_only_where_rules.sql`
+- Superseded: "`authenticated` gets what the app needs", which the guidance read as usually `select, insert, update, delete` (Matt, 21 and 22 October 2026, #165, #167), because 40 tables were left granted actions no rule decided
+- Code: `scripts/check-migration-security.py`, `supabase/migrations/20261214000000_grants_only_where_rules.sql`
+- Tests: `supabase/tests/table-grants.sql::every grant signed-in members hold has a rule for that action`, `supabase/tests/table-grants.sql::every table has row level security on`, `supabase/tests/table-grants.sql::tables reached through functions stay closed to signed-in members`, `supabase/tests/table-grants.sql::signed-out visitors get no table`, `scripts/test-check-migration-security.py`
 
 ### ENG-4 One version number per migration, and merged migrations are never edited
 Each migration has its own version number (the digits before the first `_`), checked against main and every open pull request, because two files with one number stop every deploy after them. A merged migration is never edited: a fix is a new migration.
