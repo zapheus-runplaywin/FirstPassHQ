@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
-          version: 2.121.0
+          version: 2.122.1
       # No JWT check (the workflow has no member's sign-in); the function
       # checks the PURGE_SECRET function secret sent below instead.
       - run: >
@@ -55,7 +55,7 @@ jobs:
       - if: steps.test.outputs.ready == 'true'
         uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
-          version: 2.121.0
+          version: 2.122.1
       - if: steps.test.outputs.ready == 'true'
         run: >
           supabase functions deploy purge-expired-injuries
@@ -87,7 +87,7 @@ jobs:
       - if: steps.test.outputs.ready == 'true'
         uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
-          version: 2.121.0
+          version: 2.122.1
       - if: steps.test.outputs.ready == 'true'
         run: >
           supabase functions deploy purge-expired-injuries

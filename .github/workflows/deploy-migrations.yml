@@ -82,7 +82,7 @@ jobs:
       - if: steps.test.outputs.ready == 'true'
         uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
-          version: 2.121.0
+          version: 2.122.1
       - if: steps.test.outputs.ready == 'true'
         name: Link the test project
         run: |
@@ -148,7 +148,7 @@ jobs:
       - if: steps.test.outputs.ready == 'true'
         uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
-          version: 2.121.0
+          version: 2.122.1
       - if: steps.test.outputs.ready == 'true'
         name: Link test club ${{ matrix.club }}
         run: |
@@ -193,7 +193,7 @@ jobs:
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
           # Pinned: the deploy script reads this version's dry-run output. Keep it on the newest release (AGENTS.md).
-          version: 2.121.0
+          version: 2.122.1
       # Secrets go only to the steps that use them.
       - run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
         env:
