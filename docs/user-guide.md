@@ -7017,6 +7017,16 @@ its periods starts on those.
   was later. A year is long enough to answer a question or appeal about a selection; export the
   Selection audit report and the season's Selection register first if the club wants to keep
   the record of the process.
+- **Tours**: a tour, with its touring teams, every task and who was given or did it, who wasn't
+  touring and the places of athletes brought in for it, goes 1 (recommended), 2, 3 or 5 years
+  after the tour's last day, or choose **Keep for good**.
+- **Playing up**: each time an athlete was brought in or asked for a game, who released or
+  declined it, the steps the **Playing up** report shows, and the place the athlete had for that
+  day, go 3, 5, 7 (recommended) or 10 years after the game, or choose **Keep for good**. Seven years
+  is long enough to answer a later question about eligibility or a child's welfare. The
+  competition's play-up moves and limits stay.
+- **Milestones**: milestones on the club's wall are kept for good (recommended), as part of the
+  club's history, or go 5, 10 or 20 years after the day each was reached.
 
 A period the club saved before these choices changed (such as 7 years for attendance) stays as it
 is, shown as its own choice, until an admin picks another.
@@ -7025,7 +7035,7 @@ Concerns are never removed, including the copy of any message reported with them
 is removed either, whatever these periods say: their attendance and the sessions they were at, messages they
 sent or received, check-ins, game goals, season KPIs, absences, training certificates, injuries
 and their documents, safeguarding records, who viewed their records and who viewed what with
-them, award votes, survey answers given by name, any selection round they were assessed in, and a join request that's still waiting. Their
+them, award votes, survey answers given by name, any selection round they were assessed in, any tour they were on, their play-ups, their milestones, and a join request that's still waiting. Their
 squad and team places and roles are never removed by the clean-up anyway. This legal hold lasts as
 long as the concern names them, so the club can still answer an investigation, insurer or court.
 A member whose messages the Child Safety Officer or Complaints Manager has asked to read is on the
