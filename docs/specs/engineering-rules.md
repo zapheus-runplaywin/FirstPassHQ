@@ -77,3 +77,9 @@ No key, token, password, `.env` file, signing file or real member's data is comm
 A pull request describes what changed and why, lists any spec rules it changes under **Spec changes** (docs/specs/README.md), includes screenshots when it changes a screen, updates the user guide for anything a member sees (DOC-1), and says whether the change goes out as an OTA update or needs a new build, and what must run first (REL-1).
 - Decided: Matt, 7 October 2026 (screenshots); 1 December 2026 (OTA or build); 3 December 2026 (specs as the source of truth)
 - Tests: not testable: what a pull request description says
+
+### ENG-13 Live secrets only in the production environment, from main
+The secrets that can change the live club or every installed app (`SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `EXPO_TOKEN`, `DEMO_PASSWORD`, `PURGE_SECRET`) are kept only in the GitHub **production** environment, which only `main` can use, never as repository secrets. Every workflow job that reads one runs in that environment, so no other branch can use them; builds, updates, data checks, the demo club reset and every deploy run from main only.
+- Decided: Matt, 13 December 2026 (security audit run 2, setting D; "Ok" to doing C and D first)
+- Code: `.github/workflows/ota-update.yml`, `.github/workflows/beta-build.yml`, `.github/workflows/deploy-migrations.yml`, `.github/workflows/data-checks.yml`, `.github/workflows/reset-demo-club.yml`, `docs/environments.md::Live secrets`
+- Tests: `scripts/test-workflow-environments.py`

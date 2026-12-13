@@ -81,7 +81,8 @@ Until these secrets exist the workflows only warn and carry on updating the live
    stops the moment it opens.
 3. Protect the daily injury purge. Make up a long random value, set it on the live project's
    function (`npx supabase secrets set --project-ref <live-project-ref> PURGE_SECRET=<value>`), and
-   add the same value as the GitHub repository secret `PURGE_SECRET`. The purge then refuses any
+   add the same value as the `PURGE_SECRET` secret in the GitHub **production** environment
+   ([Live secrets](#live-secrets)). The purge then refuses any
    call without it. Until both are set, the function warns in its logs and anyone who finds its
    address can start a (harmless, but free-plan-quota-eating) purge run.
 
@@ -189,12 +190,14 @@ clubs are easy to tell apart. Do the same for `FALCONS`.
 
 The **OTA update** workflow publishes an over-the-air update from the code on main. It only runs
 when you press **Run workflow**; nothing goes out on its own after a merge. It uses the
-`EXPO_TOKEN` repository secret that Beta builds already use, so there's nothing new to set up.
+`EXPO_TOKEN` secret that Beta builds already use, kept in the GitHub **production** environment
+(see [Live secrets](#live-secrets)), so there's nothing new to set up.
 
 1. Merge the pull request, and wait for **Tests** on main to go green.
 2. In GitHub, open **Actions > OTA update > Run workflow**.
-3. Leave **Use workflow from** on `main`. Production updates only go out from main; a preview
-   update can come from any branch.
+3. Leave **Use workflow from** on `main`. Every update goes out from main: the Expo token is in
+   the production environment, which only main can use (13 December 2026; before then a preview
+   update could come from any branch).
 4. Pick the channel: **production** for the TestFlight and Google Play builds, **preview** for the
    install-link builds.
 5. Type what changed (testers don't see it; it's shown on expo.dev).
@@ -224,7 +227,8 @@ dashboard and run **Deploy migrations** again.
 The code `DEMO` opens the **Perth Pumpkins**, a made-up demo club: 20 sample accounts on the **test** project, one
 for each kind of member, for app store reviewers and for anyone trying a screen as another role.
 It's the only club that signs in with an email and password. Every account uses the same password,
-which lives in the `DEMO_PASSWORD` repository secret and nowhere in the repo.
+which lives in the `DEMO_PASSWORD` secret of the GitHub **production** environment and nowhere in
+the repo.
 
 The accounts are `<name>@demo.firstpass.example`, listed with what each one is for in
 `supabase/demo-club.sql`: `admin`, `committee` (the Secretary), `headcoach` (Head Coach of the
@@ -242,8 +246,8 @@ feature is off.
    whole project, so turning it off would stop every first Google or Apple sign-in there, and the
    demo accounts are made already confirmed. Leave Email **off** in the live project: that's what
    keeps password sign-in away from real members, whatever a build contains.
-2. Add a `DEMO_PASSWORD` repository secret of at least 12 characters (GitHub > Settings > Secrets
-   and variables > Actions).
+2. Add a `DEMO_PASSWORD` secret of at least 12 characters to the **production** environment
+   (GitHub > Settings > Environments > production > Environment secrets).
 3. Run **Reset demo club** (Actions > Reset demo club > Run workflow). It ends by signing in as
    `admin@demo.firstpass.example`, so a green run proves a demo account signs in; if the Email
    provider is still off it says so. If it says to run `supabase/test-data.sql` first, run that in
@@ -326,3 +330,29 @@ artifacts.
 
 `scripts/test-export-club-data.sh` tests the script against a local Postgres; the "Tests" workflow
 runs it.
+
+## Live secrets
+
+The secrets that can change the live club or every installed app are kept only in the GitHub
+**production** environment, never as repository secrets (security audit run 2, setting D, Matt,
+13 December 2026):
+
+| Secret | What it can do |
+| --- | --- |
+| `SUPABASE_ACCESS_TOKEN` | Deploy migrations and edge functions to the live project (and the test project when it shares the token) |
+| `SUPABASE_DB_PASSWORD` | Connect to the live database |
+| `EXPO_TOKEN` | Start builds and publish updates to every installed app |
+| `DEMO_PASSWORD` | Sign in to the demo club |
+| `PURGE_SECRET` | Start the live purge of records past their keep period |
+
+In GitHub, **Settings > Environments > production**: **Deployment branches and tags** is
+**Selected branches and tags** with `main` only, and there are no required reviewers (every deploy
+would wait). Each secret above is under **Environment secrets** there, and not under **Settings >
+Secrets and variables > Actions > Repository secrets**. Test project secrets
+(`SUPABASE_TEST_...`) and project ids stay repository secrets.
+
+Every job that reads one of them says `environment: production`, so it runs only from main;
+`scripts/test-workflow-environments.py` (run by **Tests**) fails a branch that adds a job reading
+one without it. So **Beta build**, **OTA update**, **Data checks**, **Reset demo club** and the
+deploy workflows all run from main only.
+

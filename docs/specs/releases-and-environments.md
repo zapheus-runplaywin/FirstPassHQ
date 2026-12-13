@@ -17,8 +17,9 @@ After every merge, Matt is told straight away whether the change can go out as a
 - Manual: `install-and-open`
 
 ### REL-2 OTA updates go out by hand, from main, only to builds that can run them
-The OTA update workflow runs only when someone presses Run workflow; nothing is published on its own after a merge. Production updates come from main only. Before publishing, it works out the code's runtime version and stops unless each platform has a finished build on that channel with the same one, and it builds the update with the channel's live settings, never a `.env` address or the demo club on the live project. Publishing on merge and EAS Update code signing are not built.
-- Decided: Matt, 27 November 2026 (#330); fingerprint runtime 7 October 2026 (#35)
+The OTA update workflow runs only when someone presses Run workflow; nothing is published on its own after a merge. Every update, production or preview, comes from main only, since the Expo token is kept in the production environment (ENG-13). Before publishing, it works out the code's runtime version and stops unless each platform has a finished build on that channel with the same one, and it builds the update with the channel's live settings, never a `.env` address or the demo club on the live project. Publishing on merge and EAS Update code signing are not built.
+- Decided: Matt, 27 November 2026 (#330); fingerprint runtime 7 October 2026 (#35); preview updates from main too, Matt, 13 December 2026 (security audit run 2, setting D)
+- Superseded: a preview update could come from any branch (27 November 2026, #330), replaced 13 December 2026 when the Expo token moved into the production environment
 - Code: `.github/workflows/ota-update.yml`, `scripts/publish-update.sh`, `app.json::fingerprint`
 - Tests: `scripts/test-ota-update-workflow.py`, `scripts/test-publish-update.sh::a demo club on the live project is refused`, `scripts/test-publish-update.sh::it uses the live project`
 - Guide: [Which version you have](../user-guide.md#which-version-you-have)

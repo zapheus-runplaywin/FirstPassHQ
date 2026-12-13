@@ -108,6 +108,9 @@ jobs:
       - name: Tests still run on every push
         if: ${{ !cancelled() }}
         run: python3 scripts/test-workflow-triggers.py
+      - name: Live secrets are read only in the production environment
+        if: ${{ !cancelled() }}
+        run: python3 scripts/test-workflow-environments.py
       - name: Store builds go to the Google Play closed test
         if: ${{ !cancelled() }}
         run: python3 scripts/test-store-build.py
