@@ -2,15 +2,18 @@ name: Deploy Apple revoke function
 
 # Deploys the revoke-apple function, which revokes a member's Sign in with
 # Apple when they delete their account, to the live and test projects (and
-# the extra test clubs when TEST_CLUBS lists them). It runs only when Matt
-# presses Run workflow (decided 17 November 2026): never on a push or a
-# schedule, so run it after a merge that changes the function.
+# the extra test clubs when TEST_CLUBS lists them). It deploys by
+# itself when the function or this file merges to main, and can be run by
+# hand (Matt, 14 December 2026: every function deploys itself; REL-6).
 #
 # The function needs the APPLE_TEAM_ID, APPLE_KEY_ID and APPLE_PRIVATE_KEY
 # function secrets on each project (docs/new-club-setup.md). Until they're
 # set it answers 503 and accounts are still deleted; only the revoke is
 # skipped.
 on:
+  push:
+    branches: [main]
+    paths: ['supabase/functions/revoke-apple/**', '.github/workflows/revoke-apple-function.yml']
   workflow_dispatch:
 
 permissions:

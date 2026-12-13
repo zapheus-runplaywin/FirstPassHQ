@@ -1,9 +1,11 @@
 name: Deploy HQ connector function
 
 # Deploys hq-mcp, the AI connector for admins (docs/specs/ai-connector.md):
-# the address an admin adds to Claude or another AI assistant. It runs only
-# when Matt presses Run workflow: never on a push or a schedule, so run it
-# after a merge that changes the function.
+# the address an admin adds to Claude or another AI assistant. It deploys by
+# itself when the function or this file merges to main, and can be run by
+# hand (Matt, 14 December 2026: every function deploys itself; REL-6). On a
+# merge it deploys to the demo club only; live needs a run by hand with
+# "Where" set.
 #
 # The pilot starts on the demo club (the test project) and only reaches the
 # live club when "Where" says so (Matt, 8 December 2026: demo club first).
@@ -14,6 +16,9 @@ name: Deploy HQ connector function
 # in (WWW-Authenticate); the database refuses everything without one. Until an
 # admin turns the AI connector on in the app, every tool is refused.
 on:
+  push:
+    branches: [main]
+    paths: ['supabase/functions/hq-mcp/**', '.github/workflows/hq-mcp-function.yml']
   workflow_dispatch:
     inputs:
       where:

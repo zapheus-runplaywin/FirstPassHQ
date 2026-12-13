@@ -2,13 +2,16 @@ name: Deploy calendar feed function
 
 # Deploys the calendar-feed function, which serves the phone link of a
 # club-wide calendar kept in the app as a calendar file, to the live and test
-# projects (and the extra test clubs when TEST_CLUBS lists them). It runs only
-# when Matt presses Run workflow: never on a push or a schedule, so run it
-# after a merge that changes the function.
+# projects (and the extra test clubs when TEST_CLUBS lists them). It deploys by
+# itself when the function or this file merges to main, and can be run by
+# hand (Matt, 14 December 2026: every function deploys itself; REL-6).
 #
 # The function needs no secrets of its own. Until it's deployed a phone link
 # answers "not found" and nothing else in the app changes.
 on:
+  push:
+    branches: [main]
+    paths: ['supabase/functions/calendar-feed/**', '.github/workflows/calendar-feed-function.yml']
   workflow_dispatch:
 
 permissions:
