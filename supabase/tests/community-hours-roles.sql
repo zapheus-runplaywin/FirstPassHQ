@@ -1,4 +1,4 @@
--- Tests for 20261213500000_community_hours_roles.sql: an admin chooses who
+-- Tests for 20261213700000_community_hours_roles.sql: an admin chooses who
 -- community hours apply to, athletes, coaches and/or managers
 -- (docs/specs/community-hours.md, CH-22). Who may choose and who is refused,
 -- that athletes only is the default and nothing changes until an admin
