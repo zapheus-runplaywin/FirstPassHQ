@@ -24,23 +24,22 @@
 -- - No rule on any table reads the 8 tables that lose select.
 -- - Edge functions use the service role, which keeps every table.
 --
--- It also takes away from signed-out visitors (anon) everything, and from
--- signed-in members truncate, references and trigger, on every table.
--- Projects created before 30 October 2026 may still hold Supabase's old
--- default grants for these; truncate skips row level security altogether.
+-- It also takes away everything signed-out visitors (anon) hold on any
+-- table or sequence. Projects created before 30 October 2026 may still hold
+-- Supabase's old default grants for them.
 --
--- A last step revokes any other grant that has no rule behind it, so a
--- project that drifted from the migrations ends up the same; it says what it
--- revoked. supabase/tests/table-grants.sql now fails any grant without a
+-- A last step changes nothing: it warns, in the deploy log, about any grant
+-- a project still gives members with no rule behind it, so drift on an
+-- older project shows up and can be taken back by name in a later
+-- migration. supabase/tests/table-grants.sql now fails any grant without a
 -- rule.
---
+
 -- Only revokes; no rows are read, changed or deleted. Safe to re-run.
 
 begin;
 
 revoke all on all tables in schema public from anon;
 revoke all on all sequences in schema public from anon;
-revoke truncate, references, trigger on all tables in schema public from authenticated;
 
 -- No rule lets a member add, change or delete rows in these tables.
 revoke insert, update, delete on table
@@ -102,8 +101,8 @@ revoke select on table
   public.verification_codes
 from authenticated;
 
--- Anything else a project still grants members with no permissive rule
--- behind it (none on a project built from the migrations).
+-- Warn about (never change) any other grant a project still gives members
+-- with no rule behind it; a project built from the migrations has none.
 do $$
 declare
   t record;
@@ -112,7 +111,7 @@ declare
 begin
   for t in
     select c.oid, c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
-    where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relrowsecurity
+    where n.nspname = 'public' and c.relkind in ('r', 'p')
   loop
     foreach action in array array['select', 'insert', 'update', 'delete'] loop
       command := case action when 'select' then 'r' when 'insert' then 'a' when 'update' then 'w' else 'd' end;
@@ -122,8 +121,7 @@ begin
           where p.polrelid = t.oid and p.polpermissive and p.polcmd in (command, '*')
             and (0 = any(p.polroles) or 'authenticated'::regrole::oid = any(p.polroles)))
       then
-        execute format('revoke %s on table public.%I from authenticated', action, t.relname);
-        raise notice 'revoked % on public.% from authenticated (no rule)', action, t.relname;
+        raise warning 'public.% still grants % to authenticated with no rule', t.relname, action;
       end if;
     end loop;
   end loop;
