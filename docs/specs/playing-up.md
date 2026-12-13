@@ -6,7 +6,7 @@
 
 Competitions let an athlete play up: a 20 & Under athlete fills in for Open for a game, or Open A athletes join Open for a tour. Each competition sets its own rules, such as four games before the athlete must move up for good, and it is the competition that enforces them, for finals eligibility and for athletes elevated too many times. HQ keeps a clean record so the club knows where each athlete stands: which moves each competition allows, who was brought in for which game, and how many games each athlete has actually played up. It warns at a limit and never blocks, because the competition decides.
 
-An athlete brought in for a game keeps their own team and is in the higher team for that game's day only, using the temporary team places tours use (TEAM-2, TOUR-10), so they're on its roster, chat groups and the game. Matt's choices are in the thread "Add tour rosters and tasks for managers" (12 December 2026: "Build it then we can test it in real life"; card "Build it as planned").
+An athlete brought in for a game keeps their own team and is in the higher team for that game's day only, using the temporary team places tours use (TEAM-2, TOUR-9), so they're on its roster, chat groups and the game. Matt's choices are in the thread "Add tour rosters and tasks for managers" (12 December 2026: "Build it then we can test it in real life"; card "Build it as planned").
 
 ## Rules
 

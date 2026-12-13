@@ -126,6 +126,37 @@ describe('the store pack', () => {
     expect(privacy).toMatch(/without signing in/);
   });
 
+  it('lists the features merged in December 2026 in the data inventory and the privacy page', () => {
+    const inventory = read('data-inventory.md').split('\n');
+    const rows: Record<number, string[]> = {
+      12: ['`chat_reactions`', '`chat_group_pinned`', '`chat_group_muted`'],
+      28: ['`chat_files`', '`chat-files`'],
+      29: ['`fitness_tests`', '`fitness_results`', '`fitness_goals`', '`fitness_club_records`'],
+      30: ['`milestones`'],
+      31: ['`tours`', '`tour_teams`', '`tour_tasks`', '`tour_task_days`', '`tour_not_touring`', '`team_temporary_places`'],
+      32: ['`play_up_moves`', '`play_ups`'],
+      33: ['`game_day_cards`', '`team_kits`'],
+      34: ['`ai_connector_log`'],
+    };
+    for (const [number, tables] of Object.entries(rows)) {
+      const row = inventory.find((line) => line.startsWith(`| ${number} |`));
+      expect({ number, found: row !== undefined }).toEqual({ number, found: true });
+      for (const table of tables) expect(row).toContain(table);
+    }
+    const privacy = read('public-pages/privacy.md').replace(/\s+/g, ' ');
+    for (const words of [/Community hours/, /Fitness and strength tests/, /Club records/, /Milestones/, /Tours/, /Playing up/, /game day card/, /AI assistant/, /photos and files/]) {
+      expect({ words: String(words), found: words.test(privacy) }).toEqual({ words: String(words), found: true });
+    }
+  });
+
+  it('asks for the camera and photo library in words that cover chat groups', () => {
+    const app = JSON.parse(readFileSync('app.json', 'utf8')) as { expo: { plugins: unknown[] } };
+    const picker = app.expo.plugins.find((p) => Array.isArray(p) && p[0] === 'expo-image-picker') as [string, Record<string, string>];
+    expect(picker[1].photosPermission).toMatch(/chat groups/);
+    expect(picker[1].cameraPermission).toMatch(/chat groups/);
+    expect(existsSync('src/app/messages/group/[id].tsx')).toBe(true);
+  });
+
   it('sends people to My account to delete their account', () => {
     expect(existsSync('src/app/my-account.tsx')).toBe(true);
     for (const file of ['public-pages/delete-account.md', 'public-pages/support.md', 'review-notes.md', 'play-data-safety.md']) {

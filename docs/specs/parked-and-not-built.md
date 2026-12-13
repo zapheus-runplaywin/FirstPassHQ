@@ -26,10 +26,10 @@ Decided (sign-in design C, SIGN-9) and then parked on 19 November 2026 to save m
 - Not built: central identity, the directory, one-button club creation.
 
 ### PARK-3 Placing a child in an older age group
-A temporary "play up" placement, such as a 21 & Under athlete playing a set number of games in the Open team while staying in their own, is not built; build it only when Matt asks (TEAM-11).
-- Decided: Matt, 20 November 2026
-- Tests: `supabase/tests/one-team-per-athlete.sql::there is one current team place per athlete in the squad`
-- Not built: play-up placement.
+Built on 12 December 2026 and no longer parked. An athlete is brought into a higher team for one PlayHQ game (PLAY-3) or for a tour (TOUR-10), keeps their own team, and holds a temporary place beside it (TOUR-9, TEAM-2). The rule number stays so the history of the decision is in one place.
+- Decided: Matt, 12 December 2026, thread "Add tour rosters and tasks for managers" ("Build it then we can test it in real life"; PLAY-1 to PLAY-6, TOUR-9, TOUR-10)
+- Superseded: until 12 December 2026 a temporary "play up" placement, such as a 21 & Under athlete playing a set number of games in the Open team while staying in their own, was not built, to be built only when Matt asked (Matt, 20 November 2026)
+- Tests: `supabase/tests/one-team-per-athlete.sql::there is one current team place per athlete in the squad`, `supabase/tests/playing-up.sql::and keeps their own team`
 
 ### PARK-4 Keeping sensitive data unreadable to the operator
 A design for encrypting sensitive records on members' phones with keys the club holds, so the platform operator can't read them (recommended option C), is on hold. Decisions to make when it resumes: option A or C, whether dates of birth stay readable, which records are in, a web passphrase, and who holds the recovery key.

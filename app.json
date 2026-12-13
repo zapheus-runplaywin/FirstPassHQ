@@ -56,8 +56,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow $(PRODUCT_NAME) to attach photos of session plans from your library.",
-          "cameraPermission": "Allow $(PRODUCT_NAME) to take photos of session plans.",
+          "photosPermission": "Allow $(PRODUCT_NAME) to attach photos from your library to session plans and chat groups.",
+          "cameraPermission": "Allow $(PRODUCT_NAME) to take photos for session plans and chat groups.",
           "microphonePermission": false
         }
       ],

@@ -28,7 +28,7 @@ flowchart LR
 
   subgraph club["One Supabase project per club"]
     auth["Sign-in<br/>Google, Apple"]
-    db[("Club database<br/>128 tables, access rules")]
+    db[("Club database<br/>tables, access rules")]
     files["File storage"]
     fns["Edge functions"]
     live["Live channel<br/>(game events)"]
@@ -67,7 +67,7 @@ flowchart LR
   stores -.->|"policy links"| site
 ```
 
-Solid lines cross the internet; dotted lines stay on the venue's network or are links, not data. The club list (a code, a name, the project's address and its public key) is built into each app: `src/constants/clubs.ts` here, `apps/vantage/src/lib/clubs.ts` and `apps/vision/src/lib/clubs.ts` in `firstpassvisionvantage`, and `hqclubs.json` in `firstpassstudio`. One central sign-in and a club directory are decided but parked (SIGN-9).
+Solid lines cross the internet; dotted lines stay on the venue's network or are links, not data. The club list (a code, a name, the project's address and its public key) is built into each app: `src/constants/clubs.ts` here, `packages/clubs/clubs.json` (one list for Vantage and Vision) in `firstpassvisionvantage`, and `hqclubs.json` in `firstpassstudio`. One central sign-in and a club directory are decided but parked (SIGN-9).
 
 ## 2. Inside one club's project
 
@@ -87,7 +87,7 @@ flowchart TB
     subgraph database["Postgres"]
       fnsdb["Database functions<br/>every change, most reads,<br/>and the access rules"]
       rls["Read rules<br/>(row-level security)"]
-      tables[("131 tables<br/>in 20 areas")]
+      tables[("Tables, by area<br/>(see the data model)")]
       jobs["6 jobs on a timer<br/>pushes every 1 to 5 min,<br/>concern escalation and<br/>temporary team places hourly"]
     end
 
