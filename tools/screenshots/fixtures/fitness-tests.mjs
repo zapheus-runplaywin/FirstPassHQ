@@ -58,7 +58,7 @@ const tests = [
 const t = (key) => tests.find((x) => x.key === key).id;
 
 const r = (n, key, done_on, value, extra = {}) => ({
-  id: uuid(300 + n), test_id: t(key), done_on, value, reps: null, body_weight_kg: null, checked: true,
+  id: uuid(300 + n), test_id: t(key), done_on, value, reps: null, ratio: null, checked: true,
   recorded_by_name: 'Chris Moore', ...extra,
 });
 const g = (n, key, target, extra = {}) => ({
@@ -71,7 +71,7 @@ const taylaPage = {
   results: [
     r(1, 'bronco', '2026-12-09', 298),
     r(2, 'yoyo_ir1', '2026-11-18', 19.2),
-    r(3, 'back_squat', '2026-11-25', 95, { reps: 3, body_weight_kg: 68.5 }),
+    r(3, 'back_squat', '2026-11-25', 95, { reps: 3, ratio: 1.39 }),
     r(4, 'chin_ups', '2026-11-25', 12),
     r(5, 'bronco', '2026-09-02', 306),
     r(6, 'yoyo_ir1', '2026-09-02', 18.6),

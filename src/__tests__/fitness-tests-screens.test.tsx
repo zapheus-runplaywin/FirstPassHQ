@@ -83,7 +83,7 @@ function result(extra: Partial<FitnessResult>): FitnessResult {
     done_on: '2026-10-09',
     value: 298,
     reps: null,
-    body_weight_kg: null,
+    ratio: null,
     checked: true,
     recorded_by_name: 'Casey Coach',
     ...extra,
@@ -105,7 +105,7 @@ function page(extra: Partial<AthleteFitness> = {}): AthleteFitness {
     results: [
       result({ id: 'r1' }),
       result({ id: 'r2', test_id: 'yoyo', value: 19.2, done_on: '2026-09-18' }),
-      result({ id: 'r3', test_id: 'squat', value: 110, reps: 3, body_weight_kg: 75, done_on: '2026-10-01' }),
+      result({ id: 'r3', test_id: 'squat', value: 110, reps: 3, ratio: 1.47, done_on: '2026-10-01' }),
     ],
     ...extra,
   };
@@ -266,7 +266,8 @@ describe('personal bests', () => {
     await press('Personal bests');
     expect(screen.getByText(`4:58 · ${formatDateString('2026-10-09')}`)).toBeTruthy();
     expect(screen.getByText(`110 kg × 3 · ${formatDateString('2026-10-01')}`)).toBeTruthy();
-    expect(screen.getByText('About 121 kg for one · 1.61 × body weight')).toBeTruthy();
+    expect(screen.getByText('About 121 kg for one · 1.47 × body weight')).toBeTruthy();
+    expect(screen.queryByText(/\d kg body/)).toBeNull();
   });
 
   it('shows an under 18 no lift, even one saved before lifts closed', async () => {
@@ -372,7 +373,7 @@ describe('recording a test for a squad or team', () => {
       p_test_id: 'bronco',
       p_team_id: 'team-open-a',
       p_done_on: '2026-10-18',
-      p_results: [{ athlete_id: 'kai', value: 292, reps: null, body_weight_kg: null }],
+      p_results: [{ athlete_id: 'kai', value: 292, reps: null, ratio: null }],
     });
     expect(screen.getByText('1 result saved')).toBeTruthy();
   });
@@ -385,21 +386,35 @@ describe('recording a test for a squad or team', () => {
     expect(rpcNames()).not.toContain('save_fitness_results');
   });
 
-  it('asks an adult’s lift for weight, reps and an optional body weight (the database leaves under 18s off lift sheets)', async () => {
+  it('asks an adult’s lift for weight, reps and an optional ratio for body weight, never a body weight (the database leaves under 18s off lift sheets)', async () => {
     await openSheet({ fitness_team_sheet: SHEET.filter((r) => !r.minor) });
     await press('Back squat');
-    expect(screen.getAllByText('Body weight (optional)')).toHaveLength(1);
+    expect(screen.getAllByText('For body weight (optional)')).toHaveLength(1);
+    expect(screen.queryByText(/^Body weight/)).toBeNull();
     expect(screen.queryByText('Jordan Sample')).toBeNull();
     const inputs = () => screen.container.queryAll((n) => n.type === 'TextInput');
-    // Kai: weight, reps, body weight.
+    // Kai: weight, reps, lift for body weight.
+    await fireEvent.changeText(inputs()[0], '120');
+    await fireEvent.changeText(inputs()[1], '1');
+    await fireEvent.changeText(inputs()[2], '1.45');
+    await settle(2);
+    await press('Save results');
+    expect(onlyRpcCall('save_fitness_results').p_results).toEqual([
+      { athlete_id: 'kai', value: 120, reps: 1, ratio: 1.45 },
+    ]);
+  });
+
+  it('refuses a body weight typed where the ratio goes', async () => {
+    await openSheet({ fitness_team_sheet: SHEET.filter((r) => !r.minor) });
+    await press('Back squat');
+    const inputs = () => screen.container.queryAll((n) => n.type === 'TextInput');
     await fireEvent.changeText(inputs()[0], '120');
     await fireEvent.changeText(inputs()[1], '1');
     await fireEvent.changeText(inputs()[2], '82');
     await settle(2);
     await press('Save results');
-    expect(onlyRpcCall('save_fitness_results').p_results).toEqual([
-      { athlete_id: 'kai', value: 120, reps: 1, body_weight_kg: 82 },
-    ]);
+    expect(screen.getByText('Kai: A lift for body weight is 0.1 to 5, such as 1.4')).toBeTruthy();
+    expect(rpcNames()).not.toContain('save_fitness_results');
   });
 
   it('opens an athlete’s page from their name', async () => {
