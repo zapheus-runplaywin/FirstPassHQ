@@ -38,13 +38,13 @@ personalisation or fraud prevention. "Required" means a member can't use the app
 | Personal info | Address, Race and ethnicity, Political or religious beliefs, Sexual orientation | No | | | |
 | Financial info | All types | No | | | |
 | Health and fitness | Health info | Yes | Optional | App functionality | 7, 8, 9 |
-| Health and fitness | Fitness info | Yes | Optional | App functionality | 10 |
+| Health and fitness | Fitness info | Yes | Optional | App functionality | 10, 29 |
 | Messages | Other in-app messages | Yes | Optional | App functionality | 12 |
 | Messages | Emails, SMS or MMS | No | | | |
-| Photos and videos | Photos | Yes | Optional | App functionality | 7, 15, 16 |
+| Photos and videos | Photos | Yes | Optional | App functionality | 7, 15, 16, 28 |
 | Photos and videos | Videos | No | | | |
 | Audio files | All types | No | | | |
-| Files and docs | Files and docs | Yes | Optional | App functionality | 6, 7, 15, 16 |
+| Files and docs | Files and docs | Yes | Optional | App functionality | 6, 7, 15, 16, 28 |
 | Calendar | Calendar events | No | The app reads the club's calendar, not the phone's. Events added in the app are the club's own (row 25) | | |
 | Contacts | Contacts | No | | | |
 | App activity | App interactions | Yes | Required (attendance, read receipts, who opened a child's records) | App functionality, Fraud prevention, security and compliance | 11, 12, 18 |

@@ -47,6 +47,22 @@ check(not unpinned, 'every Supabase CLI step pins a release'
 check(len(pins) <= 1, 'every workflow pins the same release'
       + (f": {', '.join(f'{v} in {len(w)} step(s)' for v, w in sorted(pins.items()))}" if len(pins) > 1 else ''))
 
+# Since version 3 the CLI refuses to change a hosted project from a workflow
+# unless the command says --yes (13 December 2026: a deploy without it stopped
+# with "Confirmation required" on the test project).
+unconfirmed = []
+for path in sorted(WORKFLOWS.glob('*.yml')):
+    data = yaml.safe_load(path.read_text()) or {}
+    for job_name, job in (data.get('jobs') or {}).items():
+        for step in job.get('steps') or []:
+            run = ' '.join(str(step.get('run', '')).split())
+            for command in ('supabase functions deploy', 'supabase secrets set'):
+                for part in run.split(command)[1:]:
+                    if '--yes' not in part.split('&&')[0].split(';')[0]:
+                        unconfirmed.append(f'{path.name} ({job_name})')
+check(not unconfirmed, 'every function deploy and secret a workflow sets says --yes'
+      + (f": {', '.join(unconfirmed)}" if unconfirmed else ''))
+
 if failures:
     sys.exit(f'{len(failures)} Supabase CLI pin check(s) failed')
 print(f'All Supabase CLI pins are {next(iter(pins), "unset")}')

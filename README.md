@@ -14,17 +14,27 @@ reviews are in [docs/security](docs/security/).
 
 | Path | What it is |
 | --- | --- |
-| `src/app/` | Screens (Expo Router): sign-in, home, join request, team roster, and `admin/` for approving members. |
-| `src/lib/` | Supabase client, sign-in, and the signed-in member's profile and teams. |
-| `supabase/migrations/` | Database schema: roles, profiles, squads and the teams named from them each season, membership, join requests, calendars, security rules. Run them in filename order. |
+| `docs/specs/` | **The source of truth** for what the app does and why: every rule, who decided it, the code that carries it out and the tests that hold it. Read an area's spec before changing it ([index](docs/specs/README.md)). |
+| `src/app/` | Screens (Expo Router): the tabs (Today, Calendar, Messages, Team, Family, Club, Me) and every screen behind them, with `admin/` for the admin's areas. |
+| `src/lib/`, `src/components/` | The app's logic (sign-in, roles and access, each feature's rules) and shared screen parts. Tests sit next to them in `__tests__/`. |
+| `supabase/migrations/` | The database: tables, access rules and the functions every change goes through. They deploy by themselves after a merge to main; never edit a merged one. |
+| `supabase/tests/`, `e2e/` | Database tests and browser smoke tests. |
+| `supabase/functions/` | Edge functions: PlayHQ, game stats, the calendar feed, the Apple revoke, the nightly clean-up and the AI connector. |
+| `docs/user-guide.md`, `docs/pdfs/`, `docs/guides-web/`, `docs/videos/` | The user guide by role, and the PDFs, phone pages and how-to videos built from it. |
+| `docs/architecture/` | How the app is put together, and the data model drawn from the database. |
+| `docs/store/`, `docs/policies/` | The app store answers, the public pages and the club's policy templates. |
+| `scripts/`, `tools/` | Checks the workflows run, and the builders for guides, screenshots, videos and diagrams. |
+| `AGENTS.md` | The standing rules for every change. |
 
 ## One-time setup
 
 ### 1. Create the Supabase project
 
 1. Create a free project at [supabase.com](https://supabase.com). Pick the Sydney region.
-2. Open **SQL Editor** and run each file in `supabase/migrations/` in filename order. When a
-   new migration is added later, run just that file.
+2. Bring its database up to date with the Supabase CLI, from a copy of this repository:
+   `supabase link --project-ref <project id>`, then `FIRST_RUN_OK=true scripts/deploy-migrations.sh`.
+   After that, the **Deploy migrations** workflow applies each new migration when it merges to
+   main ([Test and live](docs/environments.md)); nothing is pasted into the SQL Editor.
 3. Under **Project Settings > API**, copy the project URL and the `anon` public key.
 4. Copy `.env.example` to `.env` and paste both values in. Never commit `.env`.
 
@@ -113,7 +123,13 @@ Before committing, run:
 ```bash
 npx expo lint
 npx tsc --noEmit
+npm test                    # Jest unit tests
+scripts/run-sql-tests.sh    # database tests, against a local Postgres 16
+python3 scripts/check-specs.py
 ```
+
+The **Tests** workflow runs all of these, and the browser smoke tests, on every push
+([testing-strategy.md](docs/testing-strategy.md)).
 
 ## Installable test builds
 

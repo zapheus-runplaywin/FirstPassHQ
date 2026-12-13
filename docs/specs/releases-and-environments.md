@@ -51,9 +51,9 @@ The app talks to the live project (real members, preview and store builds) or a 
 - Not built: removing the test project, with the demo club's project as the first stop for deploys (Matt, 30 November 2026; #344 open).
 
 ### REL-6 Edge functions are deployed by hand
-Each edge function (PlayHQ, Purge expired injuries, Apple revoke, Game stats, Calendar feed) has its own deploy workflow that Matt runs after a change to it merges; the after-merge note names it (REL-1). The nightly clean-up runs on a GitHub schedule (REC-3).
-- Decided: Matt, October and November 2026, as each function was added (#39, #115, #221, #273, #331)
-- Code: `.github/workflows/playhq-function.yml`, `.github/workflows/purge-expired-injuries.yml`, `.github/workflows/revoke-apple-function.yml`, `.github/workflows/game-stats-function.yml`, `.github/workflows/calendar-feed-function.yml`
+Each edge function (PlayHQ, Purge expired injuries, Apple revoke, Game stats, Calendar feed, HQ connector) has its own deploy workflow that Matt runs after a change to it merges; the after-merge note names it (REL-1). The nightly clean-up runs on a GitHub schedule (REC-3).
+- Decided: Matt, October and November 2026, as each function was added (#39, #115, #221, #273, #331); the HQ connector, 8 December 2026 (#414)
+- Code: `.github/workflows/playhq-function.yml`, `.github/workflows/purge-expired-injuries.yml`, `.github/workflows/revoke-apple-function.yml`, `.github/workflows/game-stats-function.yml`, `.github/workflows/calendar-feed-function.yml`, `.github/workflows/hq-mcp-function.yml`
 - Tests: `supabase/functions/playhq/__tests__`, `supabase/functions/game-stats/__tests__`, `supabase/functions/calendar-feed/__tests__/feed.test.ts`, `supabase/functions/revoke-apple/__tests__/revoke.test.ts`, `supabase/functions/purge-expired-injuries/__tests__/purge.test.ts`
 
 ### REL-7 Long runs go on GitHub, and Actions minutes are spent deliberately

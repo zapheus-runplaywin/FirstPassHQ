@@ -5,7 +5,7 @@ Pictures of how FirstPass HQ is put together, kept next to the [specs](../specs/
 | Start here | What it shows | How it is kept |
 | --- | --- | --- |
 | [System design](system.md) | Six pictures: the whole system, inside a club's project, how a request is let in, from a merge to a phone, game day, and how the documents fit. | Drawn by hand. The check fails when a workflow or edge function isn't named in it. |
-| [The data model, by area](data-model/README.md) | The 128 tables in 20 areas, one page each: a diagram, what each table holds, how the app reaches it, and what happens to its rows when a person's account is deleted. | Drawn by `scripts/build-data-model.py` from a database built from the migrations. Never edited. |
+| [The data model, by area](data-model/README.md) | Every table, grouped into areas, one page each (the page itself gives the counts): a diagram, what each table holds, how the app reaches it, and what happens to its rows when a person's account is deleted. | Drawn by `scripts/build-data-model.py` from a database built from the migrations. Never edited. |
 | [What runs where](inventory.md) | Every workflow, edge function, storage bucket and timed job. | Drawn by the same script. |
 | [Flaws found, 5 December 2026](review-2026-12-05.md) | What drawing them turned up, in priority order. | A dated review. Not updated. |
 
@@ -14,7 +14,7 @@ Pictures of how FirstPass HQ is put together, kept next to the [specs](../specs/
 Matt asked (5 December 2026) for diagrams to keep the data model and the system design in his head, and the best way to build them and keep them up to date. Three ways were weighed:
 
 1. **A drawing tool or a one-off picture.** Best looking on day one. Wrong within a week: 195 migrations landed in the first two months, and nothing tells anyone the picture is stale.
-2. **Diagrams as text in the repository, drawn by hand.** They sit next to the specs, change in the same pull request and show on GitHub. But 128 tables by hand is slow and drifts quietly.
+2. **Diagrams as text in the repository, drawn by hand.** They sit next to the specs, change in the same pull request and show on GitHub. But well over a hundred tables by hand is slow and drifts quietly.
 3. **Diagrams as text, with the data model drawn from the database and a check on every branch.** The database is the one thing that can't be wrong about itself, so the script reads it and writes the pictures; a table that changes without its picture fails the branch, like a test.
 
 This folder is the third. The data model is generated, because it is large and exact. The system design is drawn by hand, because what matters there is what to leave out, and a check makes sure every workflow and edge function is at least named in it. A page for reading on a phone or tablet is built from the same files with `tools/architecture/build-page.py`.

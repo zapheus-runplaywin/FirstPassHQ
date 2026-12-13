@@ -56,10 +56,10 @@ Expo changes every SDK release, so code that touches Expo, EAS or React Native f
 - Tests: `scripts/test-dependabot-config.py`, `scripts/test-dependency-floors.py`
 
 ### ENG-9 The newest Supabase CLI, pinned the same everywhere
-The workflows run the newest Supabase CLI release, pinned with `version:` on every `supabase/setup-cli` step and bumped together in one pull request when a new release is out, after checking the dry run still lists `migrations` with it. Check migrations alone runs `latest`.
-- Decided: Matt, 15 October 2026 (#125)
+The workflows run the newest Supabase CLI release, pinned with `version:` on every `supabase/setup-cli` step and bumped together in one pull request when a new release is out, after checking the dry run still lists `migrations` with it. Check migrations alone runs `latest`. A new major version is proved on the test project before the pins move. Since version 3 the deploy script names the linked project with `--remote`, and every function deploy in a workflow passes `--yes`, because the CLI works on a local database and refuses to change a hosted project from a workflow otherwise.
+- Decided: Matt, 15 October 2026 (#125); version 3 proved on the test project first, Matt, 13 December 2026 (#448)
 - Code: `AGENTS.md::Supabase CLI version`, `scripts/deploy-migrations.sh`
-- Tests: `scripts/test-supabase-cli-pins.py`
+- Tests: `scripts/test-supabase-cli-pins.py`, `scripts/test-deploy-migrations.sh`
 
 ### ENG-10 Dates follow the club, and tests don't depend on the day
 The database and the app use the club's day (CLUB-6), never the UTC day or Perth written in. A test that depends on today's date pins it; CI runs in UTC. The database tests survive a run that crosses midnight by building the database again.

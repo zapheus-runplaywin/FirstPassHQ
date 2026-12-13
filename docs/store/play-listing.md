@@ -2,7 +2,7 @@
 
 Play Console > FirstPass HQ > Grow users > Store presence > Main store listing. Every feature named
 here is merged and described in the [user guide](../user-guide.md). Screenshots and the feature
-graphic come in step 3 (Fri 4 Dec), in `docs/store/screenshots/`.
+graphic come in step 3, which hasn't been done yet (it was planned for Fri 4 Dec); they will go in a new folder, `docs/store/screenshots/`.
 
 ## App details
 

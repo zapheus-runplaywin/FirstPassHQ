@@ -67,6 +67,50 @@ npx supabase functions deploy calendar-feed --project-ref <the club's project id
 West Coast Thunder's own projects are deployed by pressing **Actions > Deploy calendar feed
 function**. Until it is deployed, a phone link an admin turns on doesn't open.
 
+Fixtures, the game day card's final score and the lineups that confirm who played up all come
+from PlayHQ through the `playhq` edge function. It needs no secrets, and only signed-in members
+can call it:
+
+```bash
+npx supabase functions deploy playhq --project-ref <the club's project id> --use-api
+```
+
+West Coast Thunder's own projects get it from the **Deploy PlayHQ function** workflow. Until it is
+deployed, **Fixtures** can't import from PlayHQ, the game day card shows no PlayHQ score and games
+played up stay **To confirm**.
+
+The nightly clean-up, which removes old records once an admin turns on **Remove old records**, is
+the `purge-expired-injuries` edge function. Deploy it and give it a purge key, a long random value
+nobody else knows, so only a caller holding the key can start a run:
+
+```bash
+npx supabase secrets set --project-ref <the club's project id> PURGE_SECRET=<a long random value>
+npx supabase functions deploy purge-expired-injuries --project-ref <the club's project id> --no-verify-jwt --use-api
+```
+
+The **Purge expired injury records** workflow calls West Coast Thunder's projects each night and
+doesn't reach other clubs yet, like **Deploy migrations**. Until it does, call the club's function
+on a timer of your own with the purge key, or nothing is removed for that club and its **Record
+keeping** page shows no last run.
+
+The AI connector for admins and the committee is the `hq-mcp` edge function. It needs no secrets
+of its own; it is deployed without the gateway's sign-in check because it tells an assistant where
+to sign in, and every call carries the member's own sign-in:
+
+```bash
+npx supabase functions deploy hq-mcp --project-ref <the club's project id> --no-verify-jwt --use-api
+```
+
+West Coast Thunder's own projects get it from **Actions > Deploy HQ connector function**. The
+connector stays off until an admin turns it on in **Club setup > AI connector**
+([ai-connector.md](specs/ai-connector.md)). An assistant signs in through the club's own Supabase
+sign-in, so the project also needs, under **Authentication**: the OAuth server turned on, with
+dynamic client registration, its authorization path set to `/connect/<the club's project id>/`,
+and the guides site's `/connect/**` address added to the redirect addresses (keep
+`firstpasshq://auth-callback` in them). The approval page itself is published with the guides.
+These settings were worked out on the demo club; check each against it before a second club's
+admins connect an assistant.
+
 The key comes from the Apple Developer site: **Certificates, Identifiers & Profiles > Keys**, a new
 key with **Sign in with Apple** ticked and the app's App ID chosen as its primary App ID. Apple
 lets you download the `.p8` file once, so keep it somewhere safe. Until the secrets are set the
@@ -105,6 +149,16 @@ In `src/constants/clubs.ts`, add the club to `OtherClubs`:
 The public key is meant to be public: it only reaches what the database's security rules allow.
 Merge it and publish an update (`scripts/publish-update.sh production "Add Hawks"`). No new store
 build is needed.
+
+The other FirstPass apps keep their own club lists, so a club that records games or streams them
+is added there too, with the same code, name, address and public key:
+
+- **Vantage and Vision:** `packages/clubs/clubs.json` in the FirstPassVisionVantage repository,
+  one list for both apps. They have no over-the-air updates, so the club appears in the next
+  build of each, and in Vision on the web after **Deploy web**.
+- **Studio:** `hqclubs.json` in the FirstPassStudio repository, in the next Studio release. The
+  club's project also allows `http://127.0.0.1:*/**` as a redirect address, which Studio's
+  sign-in uses.
 
 ## 4. Make the first admin
 

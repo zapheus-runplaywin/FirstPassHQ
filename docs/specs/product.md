@@ -9,7 +9,7 @@ FirstPass HQ is the administration app for a sports club, starting with netball 
 ## Rules
 
 ### PRD-1 A club administration tool, not social media
-HQ runs a club's administration. For members under 18 it never has replies to messages, direct messages, feeds, profile pictures or browsable profiles, following or friends, likes or sharing, or posts seen outside their own squads and teams, except the narrow, assessed features in CS-17 (questions with set answers, chat groups inside a coach-led team, reactions where an admin lets them in). A change that would break this needs Matt's explicit yes, and the privacy and social media assessment is redone before it is built.
+HQ runs a club's administration. For members under 18 it never has replies to messages, direct messages, feeds, profile pictures or browsable profiles, following or friends, likes or sharing, or posts seen outside their own squads and teams, except the narrow, assessed features listed in CS-17, which is the one list of them. A change that would break this needs Matt's explicit yes, and the privacy and social media assessment is redone before it is built.
 - Decided: Matt, 13 October 2026 (`docs/security/privacy-and-social-media-assessment-2026-10-13.md`, #114)
 - Code: `AGENTS.md::No social media features for children`, `docs/security/privacy-and-social-media-assessment-2026-10-13.md`
 - Tests: `supabase/tests/chat-groups.sql`, `supabase/tests/message-questions.sql`, `supabase/tests/chat-reactions.sql`

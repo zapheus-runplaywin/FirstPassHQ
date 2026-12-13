@@ -89,11 +89,13 @@ A coach's or manager's Team tab leads with readiness tiles (numbers), then the c
 - Guide: [Team, Family and Club](../user-guide.md#team-family-and-club)
 - Manual: `hubs`
 
-### TEAM-11 Placing a child in an older age group is not built
-Playing a child up into an older team's squad (play-up placement) was discussed and is not built; an athlete is in one current team (TEAM-2).
-- Decided: Matt, 20 November 2026 (not built; build only when he asks; see [parked-and-not-built.md](parked-and-not-built.md))
-- Tests: `supabase/tests/one-team-per-athlete.sql::there is one current team place per athlete in the squad`
-- Not built: play-up placement across squads.
+### TEAM-11 Playing up is a temporary place beside the athlete's own team
+An athlete who plays up is never moved: they keep their one current team (TEAM-2) and hold a temporary place in the higher team, for one PlayHQ game's day ([playing-up.md](playing-up.md), PLAY-3) or for a tour's dates ([tours.md](tours.md), TOUR-9 and TOUR-10). Nothing else puts an athlete in two teams at once.
+- Decided: Matt, 12 December 2026, thread "Add tour rosters and tasks for managers" ("Build it then we can test it in real life")
+- Superseded: until 12 December 2026 playing a child up into an older team's squad (play-up placement) was discussed and not built, to be built only when Matt asked (Matt, 20 November 2026)
+- Code: `db:bring_in_for_game`, `db:give_play_up_place`
+- Tests: `supabase/tests/one-team-per-athlete.sql::there is one current team place per athlete in the squad`, `supabase/tests/playing-up.sql::and keeps their own team`, `supabase/tests/playing-up.sql::their place is the game''s day only`
+- Guide: [Playing up](../user-guide.md#playing-up)
 
 ### TEAM-12 Placing a new member when approving them
 A join request's summary lets an admin correct the squad an athlete, coach, manager or physio asked for (or choose one when they asked for none), and place them straight into a team of the newest season's squads. Choosing a team puts them in its squad too, since team members come from their squad (TEAM-3). An athlete is in one squad and one team, so choosing another moves them (TEAM-2); a coach, manager or physio can be in several. An athlete's team comes from selections, so an athlete is offered only the teams of squads whose squad phase is complete (TEAM-4); a coach, manager or physio is offered every team of the newest season's squads, whatever the phase. A coach's **Coach title**, Head Coach (the default) or Assistant Coach, is chosen on the summary too, and applies to every squad and team they're placed in there; a different title in each is set in the full record, and the summary then shows none chosen until the admin picks one for all. A club without squads joins teams straight away (TEAM-1). Parents follow their child and the other roles have no squad, so they get neither choice. Approve saves through the same checks as the full record.
