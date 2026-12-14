@@ -115,12 +115,12 @@ select pg_temp.ok('marking a missing message unread does nothing', (select count
 
 -- Members can't skip the functions.
 select pg_temp.as_member('32');
-update public.message_recipients set inbox_state = 'read', read_at = now() where profile_id = pg_temp.id('31');
+select pg_temp.fails('Kai is refused a direct write to Jordan''s copies', $$update public.message_recipients set inbox_state = 'read', read_at = now() where profile_id = pg_temp.id('31')$$, '%permission denied%');
 reset role;
 select pg_temp.ok('Kai cannot change Jordan''s copies directly', (select bool_and(read_at is null and inbox_state is null) from public.message_recipients where profile_id = pg_temp.id('31')), true);
 set role authenticated;
 select pg_temp.as_member('32');
-update public.message_recipients set read_at = now() where profile_id = pg_temp.id('32') and message_id = pg_temp.m('water');
+select pg_temp.fails('Kai is refused a direct write to their own copy', $$update public.message_recipients set read_at = now() where profile_id = pg_temp.id('32') and message_id = pg_temp.m('water')$$, '%permission denied%');
 select pg_temp.ok('Kai cannot fake a receipt on their own copy', pg_temp.read_at('water', '32') is null, true);
 
 -- ---------------------------------------------------------------------------

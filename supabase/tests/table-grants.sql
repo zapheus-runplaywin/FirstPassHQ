@@ -38,7 +38,10 @@ insert into through_functions values
   ('fitness_tests'), ('fitness_results'), ('fitness_goals'), ('fitness_club_records'),
   ('tours'), ('tour_teams'), ('tour_tasks'), ('tour_task_days'),
   ('team_temporary_places'), ('tour_not_touring'), ('play_up_moves'), ('play_ups'), ('play_up_history'),
-  ('award_nominations'), ('award_nominee_removals');
+  ('award_nominations'), ('award_nominee_removals'),
+  -- No read rule, so no grant at all since 20261214000000 (Matt, 14 December 2026).
+  ('child_consents'), ('club_settings'), ('concern_events'), ('concerns'),
+  ('injury_document_events'), ('injury_photo_declarations'), ('safeguarding_settings'), ('verification_codes');
 
 -- Every other table is granted to signed-in members. A new table whose
 -- migration forgot its grant shows up here.
@@ -88,8 +91,8 @@ select pg_temp.none('the service role reaches every table',
     where not has_table_privilege('service_role', oid, 'select,insert,update,delete')$$);
 
 -- Tables with narrower grants keep exactly what they have on live.
-select pg_temp.ok('profiles: select, insert, delete (names change through functions)',
-  pg_temp.privs('authenticated', 'profiles') = 'select,insert,delete', true);
+select pg_temp.ok('profiles: read only (made, changed and removed through functions)',
+  pg_temp.privs('authenticated', 'profiles') = 'select', true);
 select pg_temp.ok('games are read-only to members',
   pg_temp.privs('authenticated', 'games') = 'select', true);
 select pg_temp.ok('game events are read-only to members',
@@ -100,8 +103,23 @@ select pg_temp.ok('session plan files are read-only to members',
   pg_temp.privs('authenticated', 'session_plan_files') = 'select', true);
 select pg_temp.ok('absence reasons can''t be deleted by members',
   pg_temp.privs('authenticated', 'absence_categories') = 'select,insert,update', true);
-select pg_temp.ok('injuries: full access, row level security decides rows',
-  pg_temp.privs('authenticated', 'injuries') = 'select,insert,update,delete', true);
+select pg_temp.ok('injuries: read only, row level security decides rows; changes go through functions',
+  pg_temp.privs('authenticated', 'injuries') = 'select', true);
+select pg_temp.ok('calendars keep every action their rules decide',
+  pg_temp.privs('authenticated', 'calendars') = 'select,insert,update,delete', true);
+
+-- Grant only what a rule backs (Matt, 14 December 2026): every action
+-- signed-in members are granted on a table has a permissive row level
+-- security rule for it, so row level security is never the only lock.
+select pg_temp.none('every grant signed-in members hold has a rule for that action',
+  $$select t.relname || ' ' || a.action
+      from public_tables t
+      cross join (values ('select', 'r'), ('insert', 'a'), ('update', 'w'), ('delete', 'd')) a(action, command)
+     where has_table_privilege('authenticated', t.oid, a.action)
+       and not exists (
+         select 1 from pg_policy p
+          where p.polrelid = t.oid and p.polpermissive and p.polcmd in (a.command::"char", '*')
+            and (0 = any(p.polroles) or 'authenticated'::regrole::oid = any(p.polroles)))$$);
 
 -- Signed in as a member, a table read works through the grant and row level
 -- security still filters: an athlete sees their own injury, not Jordan's.
