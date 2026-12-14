@@ -30,7 +30,7 @@ parts:
 
       Inside the app the look is the club's own. The FirstPass HQ name and mark show on the app's icon and the opening screen, and on Find your club before a club is picked, and nowhere else.
 
-      The opening screen, Find your club, the sign-in screen and the foot of the Me tab show the app's version and build in small print, such as Version 1.0.0 (23) · Build 1229. When the club has sent a fix over the air, a second line names the update and when it was made. If something goes wrong, read these lines out or send a screenshot of them.
+      The opening screen, Find your club, the sign-in screen and the foot of the Me tab show the app's version and build in small print, such as Version 1.0.0 (23) · Build 1283. When the club has sent a fix over the air, a second line names the update and when it was made. If something goes wrong, read these lines out or send a screenshot of them.
     points:
     - The build number matches the build on the guides and PDFs made from the same code.
     - The app's icon and name under the icon are always FirstPass HQ.
@@ -1182,7 +1182,7 @@ parts:
     - Admins
     switch: Off by default. Admins switch on Community hours in Club features.
     body: |
-      An admin sets the season's target in hours, and can give any athlete extra hours on top under a name the club chooses, such as AUSTEAM. Only athletes have a target.
+      An admin sets the season's target in hours, and can give any athlete extra hours on top under a name the club chooses, such as AUSTEAM. Community hours are for athletes unless an admin also gives them to coaches or managers, under Who community hours apply to: then a coach or manager has a target, logs their own hours and signs up to opportunities just as an athlete does, and the lists say Members' hours. Taking a role off keeps its hours for when it's chosen again.
 
       An athlete opens Community hours in the Me tab. The screen leads with their approved hours against their target, what's left and what's waiting. They tap Log hours, pick the day, tap the hours and say what they did and where, then Send for approval. A verified parent or guardian does the same for a child under 18 from the Family tab, and the log names the parent.
 
@@ -2453,7 +2453,7 @@ parts:
     body: 'Open any member and go to Roles to change their roles, squads, teams or title, then tap Save changes. Roles they hold is one list: tick every role the member holds, such as Coach for an athlete who coaches juniors, Guardian for a coach whose child plays, or Coach for a committee member, who stays on the committee. When they hold more than one, Main role picks which comes first beside their name and which tab the app opens on for them. The page says what''s wrong before you save.
   
   
-      Remove access, at the end of Overview, stops someone using the app but keeps their account; it needs a reason. Delete member, also at the end of Overview, permanently deletes their account, details, squad and team places and guardian links. The club''s safeguarding records about them stay under the name they had, such as attendance, training certificates, message receipts, consents, exemptions and stand-downs, until each one''s keep period ends. Messages they sent stay, and their injury records are kept for the club''s period for cleared injuries (7 years recommended), counted from when they left. A member a concern names can''t be deleted: their account and records stay while the concern names them.
+      Remove access, at the end of Overview, stops someone using the app but keeps their account; it needs a reason. From then on they read no message, chat group post, photo or file, ones they sent included; nothing is deleted, and giving access again brings it all back. Delete member, also at the end of Overview, permanently deletes their account, details, squad and team places and guardian links. The club''s safeguarding records about them stay under the name they had, such as attendance, training certificates, message receipts, consents, exemptions and stand-downs, until each one''s keep period ends. Messages they sent stay, and their injury records are kept for the club''s period for cleared injuries (7 years recommended), counted from when they left. A member a concern names can''t be deleted: their account and records stay while the concern names them.
   
       '
     points:
@@ -3300,7 +3300,7 @@ parts:
     who:
     - Admins
     switch: null
-    body: 'In Club features the switches are listed A to Z by name. Admins can switch off Attendance, Awards, Calendar, Captains'' polls, Daily check-ins, Game goals, Injuries, Integrity training, Live streams, Messages, Session plans and Surveys. A switched-off feature disappears from every member''s tabs, to-do list and menus, and nothing is deleted. Club records, Community hours, Game day card, Milestones, the policy and conflict registers, Season KPIs, Selection assessments, Squad and team events, Tests and records and Training load flags work the other way: off until an admin turns them on. Video tutorials have no switch: a video about a feature shows only while that feature is on. Chat groups, and their reactions, are switched in Club setup > Chat groups instead: a card under Messages says whether they''re on and opens that page (see Chat groups for admins). With Training load flags on, admins choose when a rise in load flags (1.5 or more, the default, or above 1.3, or off) and whether to flag hours over age for under 18s.
+    body: 'In Club features the switches are listed A to Z by name. Admins can switch off Attendance, Awards, Calendar, Captains'' polls, Daily check-ins, Game goals, Injuries, Integrity training, Live streams, Messages, Session plans and Surveys. A switched-off feature disappears from every member''s tabs, to-do list and menus, and nothing is deleted. Club records, Community hours, Game day card, Milestones, Playing up, the policy and conflict registers, Season KPIs, Selection assessments, Squad and team events, Tests and records, Tours and Training load flags work the other way: off until an admin turns them on. Video tutorials have no switch: a video about a feature shows only while that feature is on. Chat groups, and their reactions, are switched in Club setup > Chat groups instead: a card under Messages says whether they''re on and opens that page (see Chat groups for admins). With Training load flags on, admins choose when a rise in load flags (1.5 or more, the default, or above 1.3, or off) and whether to flag hours over age for under 18s.
   
   
       Switching a feature off pauses work under way. For Injuries, every injury, update, document and clearance is kept and carries on from where it was when the feature comes back; when you switch Injuries off, the screen says how many injuries are open and how many clearances are waiting. Registers still show Injured and the expected return. Parents'' consent questions follow the switches too (see Consent for check-ins, injuries and live streams).

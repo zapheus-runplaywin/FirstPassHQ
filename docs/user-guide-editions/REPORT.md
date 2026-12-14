@@ -217,3 +217,35 @@ hand (#429, #431, #435, #440), the milestones wall, tests and club records (#430
   order, and named Video tutorials as a switch without the game day card, milestones, tests and
   club records; and Video tutorials didn't mention the new features' videos and still counted the
   install video removed in #410 (the guide said so too). Both fixed. Manual 276 pages.
+
+## Build 1283 (14 December 2026)
+
+After #443 to #458: tours (#443, #444, #445), playing up and its report (#446, #447), award
+nominations and score cards (#451), who community hours apply to (#452), lifts by ratio for body
+weight (#457), the security fixes (#449, #450), the HQ notification tag (#458) and keep periods
+(#456).
+
+- One web export of main at 1283 (`node scripts/write-build-info.js` first, then put back), copied
+  for Warriors and generic with `code:'THUNDER',name:'West Coast Thunder'` swapped in
+  `__common-*.js`.
+- 18 guide images given Warriors and generic versions, from the fixtures `award-nominations`
+  (athlete, coach, admin), `community-hours` (roles, settings), `playing-up` (moves, games, game,
+  report) and `tours` (athlete, day, manager, managerday, event, coach, adminbring). Thunder was
+  shot too and every Thunder image retaken with them, so the three editions show the same dates:
+  `tours-roster-athlete` and `tours-tasks-manager` no longer showed the **Going** tab.
+  `playing-up-game`, `-games`, `-moves` and `tours-edit-admin` are whole shots scaled down.
+  `tours-edit-admin` is the `adminbring` shot (Bring in athletes on), named `tours-edit-admin`,
+  with the phone's clock pinned to 12 December 2026 so day 12 can be tapped.
+- `tests-bests` and `tests-record-lift` (changed by #457) given edition copies; `tests-record-lift`
+  is the top 128 rows of the shot with rows 458 onwards under them, as the Thunder image is.
+- Retaken in all three editions because the screen changed: `awards` and `awards-coach` ("Votes
+  and nominations are secret", #451), `fixtures` and `playhq-check` (the competition's kind and
+  **What it's for**, #446; `playhq-check.mjs` with MODE=admin GUIDE=1).
+- `opening` (build strip pasted in, rows 1305 to 1365 from `intro-thunder-1100` rows 1593 to
+  1653), `sign-in` (`user-guide` MODE=signin, `sign-in-guide`) and `me-safety` (`guide-tabs.py`)
+  retaken at 1283.
+- Trap: `awards.mjs` MODE=admin stops at `7-new-award` (it waits for "Season and voting dates"),
+  so `9-fixtures` was shot through a wrapper fixture holding only that shot.
+- The manual had fallen behind in three places: Community hours still said only athletes have a
+  target (#452), Club features didn't list Playing up and Tours among the switches that start off,
+  and Remove access didn't say the person's messages close too (#449). All fixed. Manual 282 pages.

@@ -1,10 +1,10 @@
 # West Coast Warriors: user guide for coaches
 
-Build 1229 · App 1.0.0 · 12 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 1283 · App 1.0.0 · 14 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
-Head coaches and assistant coaches. Both have the same permissions, except that a head coach sets Season KPIs for the group's assistant coaches; otherwise the title only shows who is who. If the club uses tests, coaches record their athletes' results and set their goals. The app gives each coach a title from their team, or their squad until they're in a team, such as "Head Coach, Open A". Need a current Working With Children Check; the role pauses while it's missing or expired, and they add the card from Today for an admin to check (see Sending in your own check). An admin can approve them before a card is recorded, with the role paused until it is. Someone who has applied for one, new or a renewal, can work while it's assessed (see Checks applied for). A parent volunteering at their child's club, a volunteer under 18, or a short-term visitor or national event helper from outside WA has an exemption instead (see Volunteer exemptions).
+Head coaches and assistant coaches. Both have the same permissions, except that a head coach sets Season KPIs for the group's assistant coaches; otherwise the title only shows who is who. If the club uses tests, coaches record their athletes' results and set their goals. If the club uses Playing up, a team's head coach brings athletes up from a lower team for a game. The app gives each coach a title from their team, or their squad until they're in a team, such as "Head Coach, Open A". Need a current Working With Children Check; the role pauses while it's missing or expired, and they add the card from Today for an admin to check (see Sending in your own check). An admin can approve them before a card is recorded, with the role paused until it is. Someone who has applied for one, new or a renewal, can work while it's assessed (see Checks applied for). A parent volunteering at their child's club, a volunteer under 18, or a short-term visitor or national event helper from outside WA has an exemption instead (see Volunteer exemptions).
 
 ## 1. Getting started
 
@@ -32,13 +32,13 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1229**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 1283**, and so do Find your club, the sign-in screen and the foot of
 the **Me** tab (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1229** is the build of the club's app code. It matches the "build 1229" on the guides and
+- **Build 1283** is the build of the club's app code. It matches the "build 1283" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -801,6 +801,9 @@ of your groups. Tap it to open the message or the group.
 - It says who the message is from, or which group the post is in and who posted it, and never
   what it says, because notifications can show on a locked phone. A message with a question to
   answer says so.
+- A notice HQ sends by itself, such as a **Club safeguarding** notice that a parent or guardian
+  was linked, comes as **HQ notification**, "From Club safeguarding. Open it in Messages", never
+  as a message from a person.
 - A parent or guardian is told about their copy of a message sent to their child, naming the
   child, the same as the copy in their inbox.
 - The same quiet hours apply: nothing between 8 pm and 7 am club time. A message sent then is in
@@ -931,9 +934,15 @@ and the squad or team's coaches and managers see what you picked; other members 
 If the sender shares the totals, you see how many picked each answer, never who. If you're under 18,
 a parent or guardian can answer for you, and the message then says who answered.
 
-Every message you get is a broadcast, tagged **Broadcast** beside the sender's name in the inbox: it goes one way, from
+Every message a person sends you is a broadcast, tagged **Broadcast** beside the sender's name in the inbox: it goes one way, from
 the sender to everyone it went to, and nobody replies to it or reacts to it. Conversations happen
 only in chat groups.
+
+A message HQ sends by itself, such as a **Club safeguarding** notice that a parent or guardian was
+linked, is tagged **HQ notification** instead, with the club's house in the circle, and says
+**HQ notification, sent automatically** under the sender's name when you open it. Nobody wrote or
+sent it; HQ tells the people it concerns, and the club's admins, when something changes. Its phone
+notification says **HQ notification** too. Like a broadcast, it can't be replied to.
 
 Who a message went to is shown under the sender's name, for example "To Mixed Open Squad",
 "To Physios" or "To Everyone in the club". Messages from **Club safeguarding** tell a family about a change, such
@@ -1073,7 +1082,8 @@ on your phone before they're sent, so they send quickly and don't use up the clu
 where and when a photo was taken stays on your phone. Word, Excel and PowerPoint files must be the
 current kind (.docx, .xlsx, .pptx); save an older .doc, .xls or .ppt again in the new format
 first. A file that isn't really what its name says, such as a web page renamed as a PDF, can't be
-sent. Words
+sent, and a file always keeps the ending of its kind: a PDF called "Fixtures.exe" arrives as
+"Fixtures.exe.pdf", so it only ever opens as a PDF. Words
 are optional: a post with only a photo says "Sent a photo" in the Inbox and notifications. What you
 chose waits inside the box, photos as small pictures and files by name: tap the **x** on one to
 take it off before you post. In the conversation a photo stands on its own, and a file shows as a
@@ -1335,8 +1345,23 @@ the time the club set for that award (two days unless the club changed it), neve
 award's closing date. If the award has a day voting opens, only matches from that day on get a
 vote. Each vote shows when it closes.
 
+**Nominations.** Some awards start with nominations. While they're open, the award is under
+**Waiting for your nomination** on **Awards** and in your to-do list as "Nominate for ...". Tap it,
+tap the person (or up to two or three people, as the award says) you nominate, and tap
+**Nominate**. You can't nominate yourself. Adults can add a line on why, for the admins; members
+under 18 just pick names. You can change your nominations until they close. Nominations are
+secret: only admins see them, and nobody, admins included, sees who nominated whom. When voting
+opens, the ballot holds the people nominated, unless an admin took someone off.
+
+**Score cards.** Some awards with a winner for each squad or team use a score card instead of
+places. Each person you can vote for is on a row: tap a row and pick a score from 0 to 10 (or 0
+to 5), and the next person opens. Tap **Skip** for anyone who didn't play. Tap **Send my
+scores**, or **Change my scores** later. The highest total wins.
+
 [Screen: Award votes open to you]
 [Screen: A 3-2-1 vote]
+[Screen: Nominating for Club person of the year, with a reason for the admins]
+[Screen: A score card after a match: each athlete scored from 0 to 10]
 
 ### Club milestones
 
@@ -1475,7 +1500,10 @@ When the club turns on **Community hours**, athletes log the time they give back
 its community, such as helping at a junior clinic, scoring or setting up courts, and the committee
 approves it. The club sets a **target** in hours for the season. Some athletes have **extra hours**
 on top, under a name the club chooses, such as "AUSTEAM", shown as "Target 4 hours + 2 AUSTEAM".
-Only athletes have a target.
+Community hours are for athletes unless an admin also gives them to **coaches** or **managers**
+(see Community hours target and extra hours): then a
+coach or manager has a target too, logs their own hours, and finds **Community hours** in **Me**,
+just as an athlete does. Nobody else has a target.
 
 Open **Community hours**: it's in **Me** for an athlete, **Family** for a parent or guardian,
 **Team** for coaches and managers and **Club** for the committee and admins.
@@ -1508,7 +1536,8 @@ see them and can log hours for you (see Your child's community hours).
 Coaches and managers open **Community hours** in the **Team** tab for **Athletes’ hours**: how many
 of their athletes have reached their target, and each athlete's approved hours against their
 target, with **Still to do**, **Reached** and **All** to choose between. It shows totals only, and
-nothing opens. Coaches and managers don't log or approve hours.
+nothing opens. Coaches and managers never see each other's hours or approve anyone's, and log
+their own only when the club gives community hours to coaches or managers.
 
 [Screen: An athlete's community hours: 2.5 of 6 hours with AUSTEAM hours, Log hours, a log sent back with the reason and the logs under it]
 [Screen: Log hours: the day, the hours to tap and what you did and where]
@@ -1564,6 +1593,41 @@ they're on the committee or an admin.
 [Screen: The Opportunities tab: three opportunities with the day, place, hours and places taken, one showing You have a place, and Finished folded away]
 [Screen: An opportunity for an athlete under 18: Ask to sign up, and a line saying a parent or guardian says yes first]
 [Screen: A full opportunity for an athlete on its waiting list: You're 2nd on the waiting list, and Leave the waiting list]
+
+### Tours
+
+When the club turns on **Tours**, an admin sets up a tour, such as a weekend away to play the
+Diamonds or ten days at nationals, and picks the touring teams. Each touring team's managers make a
+**roster** of jobs for the team: meals (prep and cleanup), collecting the team bag at the airport,
+picking up ice on the way to games, or anything else. Open **Tours** (in the **Team** tab for the
+team's athletes, coaches, managers and physios, **Family** for parents) and tap your team.
+
+- **Mine** comes first, with each job you've been given: the day, any time, and where it's up to.
+  Tap **Accept** to say you'll do it, and **Done** once it's done. If you can't do it, tap **Can’t
+  do it**: it goes back to your manager to give to someone else, with nothing to write.
+- **By day** shows every job on each day of the tour and who has it, so the team can see who is
+  doing what. Opens on today during the tour.
+- **To-dos.** When you're given jobs you get a to-do, **Accept 2 tour tasks**, and on a day you
+  have a job, **You have a tour task today**. Neither says what the job is, so nothing shows on a
+  locked phone.
+- A day the manager **skipped**, such as dinner prep when the team eats out, shows as
+  **Skipped**: nobody needs to do it.
+- **Going** lists who is on the tour: the team's people, and anyone brought in for it (see
+  Bringing athletes in for a tour). An athlete marked **Not
+  touring** isn't on the tour: no jobs, and it isn't on their calendar.
+- **On the calendar.** Each tour shows on the **Calendar** by itself, across every day from its
+  first to its last, in your team's colour. Tap it and **Open the tour** to go to the roster. The
+  entry comes from the tour, so it's changed there: the touring team's coaches and managers see
+  **Edit**, which tells them to ask an admin to update the tour. Athletes, parents and physios
+  don't see Edit.
+
+The touring team's coaches, managers and physios, everyone on the tour, the parents of its athletes
+on the tour, and admins
+see the roster. Nobody else does. There are no comments or replies on a job.
+
+[Screen: A tour roster for an athlete: Mine first, with a job to accept, Done and Can't do it]
+[Screen: A tour roster by day: each job that day with who has it and whether they've accepted, done it or the day is skipped]
+[Screen: A tour on the calendar: its days, Open the tour, and Edit, which tells the team's manager to ask an admin to update the tour]
 
 ### Raising a concern
 
@@ -2211,9 +2275,10 @@ athlete shows their last result and this season's goal. An athlete with an open 
 consent for injuries). Times are minutes and seconds, such as 4:58, and a yo-yo result is the level
 and shuttle, such as 19.2.
 
-- **Lifts** take a weight and reps. For an athlete 18 or over you can add their body weight, which
-  only they and their coaches see. Athletes under 18 aren't on a lift's sheet: HQ records no lifts
-  and no body weight for them.
+- **Lifts** take a weight and reps. For an athlete 18 or over you can also fill in **For body
+  weight**: the weight lifted over their body weight, as a ratio such as 1.4. Leave it blank if you
+  don't know it. HQ never takes a body weight itself. Athletes under 18 aren't on a lift's sheet: HQ
+  records no lifts for them.
 - **Goals.** Tap an athlete's name to open their tests, and on **Goals** choose a test under **Set
   a goal** and enter it. A lift's goal is a weight for a number of reps. Change or remove a goal the
   same way. A goal counts as reached only from results you or another coach recorded after it was
@@ -2227,7 +2292,7 @@ athletes against each other. You never record or set goals for yourself. Each ti
 tests of an athlete under 18 it is shown in their parents' **Who has viewed your child's records**.
 
 [Screen: Recording a Bronco for a team, with an injured athlete left out]
-[Screen: Recording a squat: adults only, with an optional body weight]
+[Screen: Recording a squat: adults only, with an optional ratio for body weight]
 [Screen: Setting an athlete's goal for this season]
 
 ### Match awards
@@ -2236,7 +2301,8 @@ Awards such as the coach's MVP can be voted on by coaches after every match. Eac
 plays opens its own vote when it starts, under **Awards** with the match beneath the award's name,
 such as "Mixed Open A · Round 3 v Rockets", and in your to-do list as "Vote for Coach's MVP" (or
 "Vote in N awards"). Some awards also have one **Preseason** vote, which counts for a set share of
-the result.
+the result. A best and fairest can use a score card instead: after each match you score every athlete
+from 0 to 10, skipping anyone who didn't play (see Club awards).
 
 [Screen: A coach's match and preseason votes]
 
@@ -2617,6 +2683,56 @@ event**, **This and following events** or **All events**.
 [Screen: Your own suggestion while it waits: Suggested by you, waiting for an admin, with Change and Take it back]
 [Screen: A suggestion that wasn't added: who declined it, why, and Clear it away]
 
+### Bringing athletes in for a tour
+
+When the club uses Tours and an admin lets a tour **Bring in athletes**, the head coach
+of a touring team can add athletes to the team just for that tour, such as when some of the team
+can't make it. Open the tour from **Tours** in your **Team** tab, then **Going**, then **Bring in
+athletes**. The list starts with your squad's athletes, such as Open A for Open, and shows athletes
+from outside the squad only if the admin allowed that for this tour. Anyone touring with another
+team on the same tour is never offered. Tap an athlete to bring them in.
+
+- **They keep their own team.** For the tour's days, plus a few days either side that the admin
+  set, they're also in yours: its roster, chat groups, games, goals and attendance. The team's
+  page shows them as **Temporary until** their last day.
+- **It ends by itself** after the last day. Anything recorded while they were with you stays with
+  your team.
+- **Take off the tour** on **Going** ends it early. Any jobs they hadn't done go back to the
+  managers.
+- A child brought in has the same protections in your team as in their own: they post only in
+  team chat groups with a coach in them, and their parents get copies.
+
+Moving someone into your team for good is still an admin's change on their member page.
+
+[Screen: A head coach's Going tab: Bring in athletes, the team with Not touring beside each athlete, and an athlete brought in with Take off the tour]
+
+### Playing up
+
+When the club turns on **Playing up** in Club features, the head coach of a team
+can bring an athlete from a lower team into it for one PlayHQ game, such as a 20 & Under athlete
+filling in for Open. Open the game in the calendar and tap **Playing up**. Only the moves the game's
+competition allows are offered (an admin lists them, see
+What each competition is for), grouped by the athlete's own team,
+each with how many games they've played up in this competition, such as **Played up 2 of 4**. Tap
+**Bring in**.
+
+- **They keep their own team.** For that game's day they're also in yours: its roster, chat groups
+  and the game. If PlayHQ moves the game, their place moves with it, and it ends by itself.
+- **Their own head coach is told.** A to-do on their Today names the athlete and the game.
+- **Asking first.** If the club turns on **Ask before bringing in**, the button says **Ask their
+  head coach**. Their head coach gets a to-do and taps **Release** or **Keep them**; only once
+  released is the athlete in. An ask nobody answers within 24 hours, or by 7 am on game day if
+  that's sooner, goes to the admins. A head coach who kept an athlete can be asked again.
+- **At a limit**, such as four games before an athlete must move up for good, HQ warns you but
+  doesn't stop you: the competition decides.
+- **Take off this game** (or **Take back the ask**) undoes it until the game is counted.
+
+Games played are never guessed: an admin confirms each one from PlayHQ's lineup or by hand. A
+child brought in has the same protections in your team as in their own. Every ask and answer is
+kept for the **Playing up** report admins and the committee read (see Reports).
+
+[Screen: Playing up on a game: an athlete brought in, and athletes to ask for, one with a warning at the limit]
+
 ## 4. Game day: FirstPass Vantage and Vision
 
 FirstPass HQ runs the club. Two other FirstPass apps cover what happens on court during a game, and
@@ -2947,7 +3063,11 @@ dates of birth were needed show under **Needs checking** until an admin adds one
 
 - **Chat groups with children are yours to lead.** An under 18 can post in your squad's or team's
   groups, including a whole squad or team group an admin turned on, only while you (or another of
-  its coaches) are in the group, and their parents or guardians see every post. Keep it about the team, and swipe to hide a post that isn't
+  its coaches) are in the group with a cleared check and not stood down, and their parents or
+  guardians see every post. A coach whose check has lapsed and who is also a parent in the squad
+  is just a parent in its groups until the check is renewed: they read but don't post or hide
+  posts, and children there can't post on their account. The same goes in a group an admin sets
+  up, even one that names you. Keep it about the team, and swipe to hide a post that isn't
   right: it goes from everyone but its author, the coaches and the author's parents, and the club
   keeps the text. Raise anything worrying as a concern
   (see Chat groups). Reactions stay out of any group with a child in it unless an
@@ -3001,8 +3121,10 @@ dates of birth were needed show under **Needs checking** until an admin adds one
   an admin has checked it with the Screening Unit and accepted it, which records their validation
   at the same time (see Sending in your own check). While it's paused the database closes your groups' rosters, calendars, fixtures,
   attendance, plans, team goals and the athletes' comments on them; they aren't only hidden on the
-  screen. Messages are hidden from the screen
-  while your check has lapsed, and closed at the database too while you're stood down. Admins are
+  screen. Messages sent to you as a coach, manager or physio
+  (to your squads and teams, or to your role) are closed at the database too while your check has
+  lapsed or you're stood down, with no notifications of them; club messages and your copies as a
+  parent still reach you, and the rest come back once your check is renewed. Admins are
   reminded 60 days ahead, and 60 days before a parent or under-18 exemption ends.
 - **Helping for a day still needs a check.** WA has no exemption for a few hours or a day, and
   being supervised by a cardholder doesn't count. Someone helping briefly joins as a **Temporary

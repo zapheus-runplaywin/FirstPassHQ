@@ -1,6 +1,6 @@
 # FirstPass HQ: user guide for temporary helpers
 
-Build 1229 · App 1.0.0 · 12 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 1283 · App 1.0.0 · 14 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
@@ -32,13 +32,13 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1229**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 1283**, and so do Find your club, the sign-in screen and the foot of
 the **Me** tab (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1229** is the build of the club's app code. It matches the "build 1229" on the guides and
+- **Build 1283** is the build of the club's app code. It matches the "build 1283" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -372,7 +372,11 @@ by a day because a phone is set to another zone or it's late in the evening.
 
 - **Chat groups with children are yours to lead.** An under 18 can post in your squad's or team's
   groups, including a whole squad or team group an admin turned on, only while you (or another of
-  its coaches) are in the group, and their parents or guardians see every post. Keep it about the team, and swipe to hide a post that isn't
+  its coaches) are in the group with a cleared check and not stood down, and their parents or
+  guardians see every post. A coach whose check has lapsed and who is also a parent in the squad
+  is just a parent in its groups until the check is renewed: they read but don't post or hide
+  posts, and children there can't post on their account. The same goes in a group an admin sets
+  up, even one that names you. Keep it about the team, and swipe to hide a post that isn't
   right: it goes from everyone but its author, the coaches and the author's parents, and the club
   keeps the text. Raise anything worrying as a concern
   (see Chat groups). Reactions stay out of any group with a child in it unless an
@@ -426,8 +430,10 @@ by a day because a phone is set to another zone or it's late in the evening.
   an admin has checked it with the Screening Unit and accepted it, which records their validation
   at the same time (see Sending in your own check). While it's paused the database closes your groups' rosters, calendars, fixtures,
   attendance, plans, team goals and the athletes' comments on them; they aren't only hidden on the
-  screen. Messages are hidden from the screen
-  while your check has lapsed, and closed at the database too while you're stood down. Admins are
+  screen. Messages sent to you as a coach, manager or physio
+  (to your squads and teams, or to your role) are closed at the database too while your check has
+  lapsed or you're stood down, with no notifications of them; club messages and your copies as a
+  parent still reach you, and the rest come back once your check is renewed. Admins are
   reminded 60 days ahead, and 60 days before a parent or under-18 exemption ends.
 - **Helping for a day still needs a check.** WA has no exemption for a few hours or a day, and
   being supervised by a cardholder doesn't count. Someone helping briefly joins as a **Temporary

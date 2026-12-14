@@ -1,6 +1,6 @@
 # West Coast Thunder: user guide for parents and guardians
 
-Build 1229 · App 1.0.0 · 12 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 1283 · App 1.0.0 · 14 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
@@ -32,13 +32,13 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1229**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 1283**, and so do Find your club, the sign-in screen and the foot of
 the **Me** tab (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1229** is the build of the club's app code. It matches the "build 1229" on the guides and
+- **Build 1283** is the build of the club's app code. It matches the "build 1283" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -608,6 +608,9 @@ of your groups. Tap it to open the message or the group.
 - It says who the message is from, or which group the post is in and who posted it, and never
   what it says, because notifications can show on a locked phone. A message with a question to
   answer says so.
+- A notice HQ sends by itself, such as a **Club safeguarding** notice that a parent or guardian
+  was linked, comes as **HQ notification**, "From Club safeguarding. Open it in Messages", never
+  as a message from a person.
 - A parent or guardian is told about their copy of a message sent to their child, naming the
   child, the same as the copy in their inbox.
 - The same quiet hours apply: nothing between 8 pm and 7 am club time. A message sent then is in
@@ -709,9 +712,15 @@ and the squad or team's coaches and managers see what you picked; other members 
 If the sender shares the totals, you see how many picked each answer, never who. If you're under 18,
 a parent or guardian can answer for you, and the message then says who answered.
 
-Every message you get is a broadcast, tagged **Broadcast** beside the sender's name in the inbox: it goes one way, from
+Every message a person sends you is a broadcast, tagged **Broadcast** beside the sender's name in the inbox: it goes one way, from
 the sender to everyone it went to, and nobody replies to it or reacts to it. Conversations happen
 only in chat groups.
+
+A message HQ sends by itself, such as a **Club safeguarding** notice that a parent or guardian was
+linked, is tagged **HQ notification** instead, with the club's house in the circle, and says
+**HQ notification, sent automatically** under the sender's name when you open it. Nobody wrote or
+sent it; HQ tells the people it concerns, and the club's admins, when something changes. Its phone
+notification says **HQ notification** too. Like a broadcast, it can't be replied to.
 
 Who a message went to is shown under the sender's name, for example "To Mixed Open Squad",
 "To Physios" or "To Everyone in the club". Messages from **Club safeguarding** tell a family about a change, such
@@ -827,7 +836,8 @@ on your phone before they're sent, so they send quickly and don't use up the clu
 where and when a photo was taken stays on your phone. Word, Excel and PowerPoint files must be the
 current kind (.docx, .xlsx, .pptx); save an older .doc, .xls or .ppt again in the new format
 first. A file that isn't really what its name says, such as a web page renamed as a PDF, can't be
-sent. Words
+sent, and a file always keeps the ending of its kind: a PDF called "Fixtures.exe" arrives as
+"Fixtures.exe.pdf", so it only ever opens as a PDF. Words
 are optional: a post with only a photo says "Sent a photo" in the Inbox and notifications. What you
 chose waits inside the box, photos as small pictures and files by name: tap the **x** on one to
 take it off before you post. In the conversation a photo stands on its own, and a file shows as a
@@ -1169,11 +1179,11 @@ To add another child later, tap **Add another child** at the end of the **Family
 code** until you have a child linked). An admin then links you from your page or the child's.
 
 Whenever a guardian is linked to or unlinked from your child, you and your child's other guardians
-get a message from **Club safeguarding** in **Messages**, naming the guardian and the admin who made
-the change. Your child gets it too if they're 13 or over. If it isn't right, tell the club's Child
+get a message from **Club safeguarding** in **Messages**, tagged **HQ notification** because HQ sends
+it by itself, naming the guardian and the admin who made the change. Your child gets it too if they're 13 or over. If it isn't right, tell the club's Child
 Safety Officer or an admin.
 
-[Screen: The message guardians get when another guardian is unlinked]
+[Screen: The HQ notification guardians get when another guardian is unlinked, from Club safeguarding, sent automatically]
 
 Until an admin links you to a child, the **Family** tab starts with a **Guardian of** card that
 says "Nobody yet" and asks for your child's link code. Tap it to open **Your children**, which
@@ -1268,7 +1278,7 @@ As a guardian you:
 [Screen: An athlete's games, opened by their guardian]
 [Screen: A guardian reading their athlete's goals, reflections and coach comments]
 [Screen: A parent reading their child's check-ins and notes]
-[Screen: A parent's messages, each copy naming the children it's for]
+[Screen: A parent's messages, each copy naming the children it's for, and a Club safeguarding notice tagged HQ notification]
 
 ### A child who won't use the app
 
@@ -1501,6 +1511,15 @@ organiser gets none of your child's details from the app. You don't sign up your
 also an athlete.
 
 [Screen: A parent's view of an opportunity: their child asked to sign up, with Say yes and Say no]
+
+### Your child's tour tasks
+
+If the club uses Tours and your child's team is touring, **Tours** in the **Family**
+tab shows the team's roster. Your child's jobs are marked **(your child)**, and their own tab
+**Mine** lists them. You get a to-do when your child has jobs to accept, such as **Mia has 2 tour
+tasks to accept**, and on a day they have one, **Mia has a tour task today**. Your child accepts
+the job and marks it done in their own app; you can't do it for them. Parents aren't given jobs on
+the roster, even if they travel with the team.
 
 ### Your child's surveys
 
@@ -1858,8 +1877,8 @@ to-do list, only on the other admins'.
   included. If an admin turns on a group for your child's whole squad or team, you're in it and
   read it there instead (unless the admin leaves parents out); you post in it only for a child of
   yours under 18 with no account of their own, while a coach is in it. Your child's groups stay hidden from them until a verified parent or guardian is
-  linked, and when you're linked you get a copy of every group post they were sent or wrote
-  before then. If the club lets children react to posts (it's off unless an admin chooses it),
+  linked, and when you're linked you get a copy of every message and group post they were sent or
+  wrote before then, each naming your child. If the club lets children react to posts (it's off unless an admin chooses it),
   you see your child's reaction when you open your copy. You can read their daily check-ins and notes, their game
   goals, their season KPIs and reviews, and their injuries, and whether they were at each session.
   If the club uses Community hours, you see your child's hours and logs and can log hours for them,
@@ -1961,7 +1980,7 @@ to-do list, only on the other admins'.
   or reply to, no photos and no notifications (see Club milestones).
 - **Tests are your child's own.** If the club uses tests, you see your child's goals, personal
   bests and results, which their coaches record. Nobody else sees them but their coaches and
-  admins, nothing is ranked or compared with teammates, and no body weight and no lifts are
-  recorded for a child (see Tests and personal
+  admins, nothing is ranked or compared with teammates, and no lifts are recorded for a child, and
+  HQ keeps nobody's body weight (see Tests and personal
   bests). Club records are for adults only: your child is never on
   them and doesn't see them (see Club records).
