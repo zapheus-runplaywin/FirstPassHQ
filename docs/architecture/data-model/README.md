@@ -2,14 +2,14 @@
 
 # The data model, by area
 
-Each club has its own database with the same 157 tables, so no table carries a club id. They are grouped here into 24 areas, one per specification in [docs/specs](../../specs/README.md). Start with the picture below, then open an area.
+Each club has its own database with the same 158 tables, so no table carries a club id. They are grouped here into 24 areas, one per specification in [docs/specs](../../specs/README.md). Start with the picture below, then open an area.
 
 ```mermaid
 flowchart TB
   subgraph g0["People"]
     direction TB
     members["Members, roles and joining<br/>7 tables"]
-    family["Children, parents and consent<br/>8 tables"]
+    family["Children, parents and consent<br/>9 tables"]
     screening["Screening checks<br/>5 tables"]
   end
   subgraph g1["Keeping people safe"]
@@ -55,14 +55,14 @@ flowchart TB
   teams -->|3| tours
 ```
 
-Two tables hold everything together, and their links are left out of the picture because they would bury it. `profiles` is the one row each person has: 217 links from 141 of the other 156 tables point at it. `teams` holds every squad and team: 39 links from 15 other areas point at it. The table below counts both for each area. An arrow in the picture is any other link from one area to another.
+Two tables hold everything together, and their links are left out of the picture because they would bury it. `profiles` is the one row each person has: 219 links from 142 of the other 157 tables point at it. `teams` holds every squad and team: 39 links from 15 other areas point at it. The table below counts both for each area. An arrow in the picture is any other link from one area to another.
 
 ## Areas
 
 | Group | Area | Tables | Links to people | Links to squads and teams | What is in it | Rules |
 | --- | --- | --- | --- | --- | --- | --- |
 | People | [Members, roles and joining](members.md) | 7 | 12 | 1 | One row per person in `profiles`, which nearly every other table points at. A person's roles, join request, date of birth and Working With Children Check card all sit on that row. | [roles-and-access.md](../../specs/roles-and-access.md) |
-| People | [Children, parents and consent](family.md) | 8 | 12 | 1 | Who is a parent or guardian of which child, how that link was made, and what a parent has agreed to for their child. | [child-safety.md](../../specs/child-safety.md) |
+| People | [Children, parents and consent](family.md) | 9 | 14 | 1 | Who is a parent or guardian of which child, how that link was made, and what a parent has agreed to for their child. | [child-safety.md](../../specs/child-safety.md) |
 | People | [Screening checks](screening.md) | 5 | 9 | 0 | Working With Children Checks beyond the card on a person's `profiles` row: applications, cards sent in, notices, exemptions and helpers' policy acceptance. | [screening-checks.md](../../specs/screening-checks.md) |
 | Keeping people safe | [Safeguarding and concerns](safeguarding.md) | 11 | 15 | 0 | Concerns, who handles them and how they escalate, and the logged, time-limited access a safeguarding officer can be given to messages. | [safeguarding.md](../../specs/safeguarding.md) |
 | Keeping people safe | [Records and retention](records.md) | 3 | 2 | 0 | Who looked at whose sensitive records, and what the nightly clean-up did. Keep periods are settings on `club_settings`. | [records-and-retention.md](../../specs/records-and-retention.md) |
@@ -150,6 +150,7 @@ Two tables hold everything together, and their links are left out of the picture
 | `concerns` | [Safeguarding and concerns](safeguarding.md) |
 | `conduct_acceptances` | [Integrity training and registers](registers.md) |
 | `conflict_declarations` | [Integrity training and registers](registers.md) |
+| `date_of_birth_corrections` | [Children, parents and consent](family.md) |
 | `escalation_steps` | [Safeguarding and concerns](safeguarding.md) |
 | `event_change_notices` | [Notifications](notifications.md) |
 | `fitness_club_records` | [Tests and personal bests](fitness.md) |

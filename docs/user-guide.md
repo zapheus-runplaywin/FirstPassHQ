@@ -1357,7 +1357,7 @@ top, then **Blocked people**, and tap **Unblock** beside their name.
 
 - A member under 18 can block anyone, adults included.
 - An adult can't block a member under 18, because what a child writes must stay in front of the
-  adults in their group. If a child's posts worry you, ask the group's coach to hide the post, or
+  adults in their group. A block made before the club found someone was under 18 stops counting. If a child's posts worry you, ask the group's coach to hide the post, or
   raise a concern.
 - Blocking never hides a parent's or guardian's copy of a post to or from their child: parents
   always see everything in their child's groups.
@@ -5528,6 +5528,33 @@ teams you changed, so their parents' **What's changed** lists only real moves.
 <img src="user-guide/screening-notice-told.png" width="210" alt="Next: tell the governing body, with the date you told them and Governing body told">
 <img src="user-guide/member-screening-notice.png" width="210" alt="A Screening Unit notice on Checks, waiting for the governing body to be told, with Record a notice below it">
 
+#### Correcting a date of birth
+
+If you find a member is younger than they told the club, correct **Date of birth** on **Checks**
+and tap **Save changes**. When the new date makes them under 18, or under 13, and the date they
+gave or had didn't, the page says so in an orange line before you save, because a child giving an
+older age is a safeguarding red flag:
+
+- **They're locked at once.** An athlete under 18 with no verified parent or guardian sees only
+  their link code, and is told their club checked their date of birth. Under 13, their app stays
+  locked until their 13th birthday, whoever is linked to them, because FirstPass HQ is for members
+  aged 13 and over; a request to join from someone under 13 is declined.
+- **Every admin and Child Safety Officer gets a Club safeguarding message** naming who corrected
+  it, the date they gave and their real age, with what to do: contact their parent or guardian,
+  check who has been in touch with them through the club, and raise a concern if anything worries
+  you. Parents already linked are told when it locks their child until 13. The correction stays on
+  **Checks**, with who made it and when.
+- **Add a parent's email.** A child with no parent linked has a **Parent or guardian's email**
+  field, so you can reach them; an adult's request to join keeps none.
+- **Their roles must still fit.** A date that would make a parent, guest or manager under 18, or
+  give someone under 13 a role other than athlete, is refused and nothing is saved: change their
+  roles and save first, then correct the date.
+- **If the account turns out to be a parent's,** it can't become a parent or guardian account on
+  an earlier check: tick **Guardian** and the page asks you to verify again who uses it (their
+  code in person, or checked against PlayHQ or ID). The earlier check is kept in the note.
+- **Blocks:** an adult's block on them in a chat group stops counting, as an adult can't block a
+  member under 18.
+
 ### Squads, teams and selections
 
 **Starting setup.** A new club starts with no squads or teams. The first time an admin opens
@@ -7789,10 +7816,34 @@ are Google and Apple sign-in, so both stores are told the app is for people aged
   makes under 13; the app tells them to decline the request.
 - **Dates can be typed falsely**, so the second check is the one approval already has: an admin
   checks every athlete's date of birth against PlayHQ or ID before approving them.
-- **Nobody already approved is removed.** A person can join from their 13th birthday.
+- **Nobody already approved is removed, but nobody under 13 uses the app.** If an admin finds an
+  approved athlete is under 13, their app is locked until their 13th birthday, whoever is linked
+  to them, by the club's database. Their parents still see their records and the club's messages
+  to them. A person can join from their 13th birthday.
 
 Athletes under 13 can still be in the club's records through a parent, with no sign-in of their
 own (see [Children who don't use the app](#children-who-dont-use-the-app)).
+
+### A child who gave an older age
+
+A child giving an older age to join is a red flag, and the app treats it as one. When an admin
+checks a member's date of birth and finds them under 18, or under 13, though the date they gave or
+had said otherwise:
+
+- **They're locked at once,** by the club's database: until a verified parent or guardian is
+  linked, or under 13 until their 13th birthday whoever is linked. Their screen says their club
+  checked their date of birth.
+- **Every admin and Child Safety Officer is told straight away** in a **Club safeguarding**
+  message, with the date they gave, their real age, who corrected it and what to do: contact their
+  parent or guardian, check who has been in touch with them through the club, and raise a concern
+  if anything worries you. Parents already linked are told when it locks their child until 13. The
+  club keeps every such correction, with who made it and when.
+- **A parent's email is asked for,** so the club can reach the family.
+- **Nothing they did is lost or hidden from their parents.** Once a parent is linked, they get a
+  copy of every message and chat post the child sent or received, from before the correction too.
+  An adult's block on them stops counting.
+- **An account can't quietly become a parent's.** If the account turns out to be a parent's, an
+  admin must verify again who uses it before it becomes a parent or guardian account.
 
 ### Children who don't use the app
 
@@ -7855,6 +7906,8 @@ before.
   unlinked, loses access or deletes their account, the child is locked again with a new code, and
   every admin gets a **Club safeguarding** message.
 - **It opens at 18.** On their 18th birthday a child no longer needs a parent or guardian linked.
+- **Under 13, it stays locked until their 13th birthday,** even with a parent linked (see [Nobody
+  under 13 signs in](#nobody-under-13-signs-in)), and their screen says so.
 - **Parents follow their children.** A linked parent or guardian joins and leaves their child's
   squads and teams with them, so they see the same calendar and people. Athletes approved before
 dates of birth were needed show under **Needs checking** until an admin adds one.

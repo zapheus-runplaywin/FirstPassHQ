@@ -27,6 +27,7 @@
         "guardianships": "A verified parent or guardian and their child. The row that unlocks a child's account and gives the parent the child's view.",
         "guardianship_history": "Every link added or removed, with names as they were. Kept after the people are gone.",
         "guardian_link_codes": "A child's code for a parent to enter.",
+        "date_of_birth_corrections": "Each time an admin corrected a member's date of birth to show them under 18 or 13 when they had said otherwise: a safeguarding red flag.",
         "guardian_link_code_attempts": "Wrong tries at a child's code.",
         "guardian_link_requests": "A parent who entered a child's code, waiting for an admin.",
         "no_app_child_requests": "A parent's request to add a child who won't use the app.",
