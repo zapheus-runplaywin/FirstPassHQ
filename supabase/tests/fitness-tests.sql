@@ -1,11 +1,12 @@
--- Tests for 20261211720000_fitness_tests.sql and
--- 20261212110000_fitness_no_lifts_under_18.sql: tests, personal bests and
+-- Tests for 20261211720000_fitness_tests.sql,
+-- 20261212110000_fitness_no_lifts_under_18.sql and
+-- 20261214200000_fitness_lift_ratio.sql: tests, personal bests and
 -- coach-set goals. Coaches of the athlete and admins record results and set
 -- goals, never their own; an athlete adds their own 1 km or 2 km time, not
 -- checked until a coach confirms it; only the athlete, a junior's verified
 -- parents, their coaches and admins see anyone's results; under 18s have no
--- body weight and no lifts at all; body weight only for the athlete and
--- their coaches. Run on a fresh database with the migrations and
+-- lifts at all; a lift's ratio for body weight is entered, never a body
+-- weight, and no body weight is shown to anyone. Run on a fresh database with the migrations and
 -- seed-members.sql loaded. Prints one line per check.
 \set ON_ERROR_STOP 0
 \pset tuples_only on
@@ -155,13 +156,17 @@ select pg_temp.fails('a yo-yo level is 5 to 23', $$select public.save_fitness_re
 select pg_temp.works('a yo-yo of 19.2', $$select public.save_fitness_results((select id from public.fitness_tests where key = 'yoyo_ir1'), '00000000-0000-0000-0000-0000000000a1', public.club_today(), '[{"athlete_id": "00000000-0000-0000-0000-000000000032", "value": 19.2}]')$$);
 select pg_temp.fails('reps are whole', $$select public.save_fitness_results((select id from public.fitness_tests where key = 'chin_ups'), '00000000-0000-0000-0000-0000000000a1', public.club_today(), '[{"athlete_id": "00000000-0000-0000-0000-000000000032", "value": 8.5}]')$$);
 select pg_temp.fails('a lift needs reps', $$select public.save_fitness_results((select id from public.fitness_tests where key = 'back_squat'), '00000000-0000-0000-0000-0000000000a1', public.club_today(), '[{"athlete_id": "00000000-0000-0000-0000-000000000032", "value": 120}]')$$);
-select pg_temp.fails('only a lift has body weight', $$select public.save_fitness_results((select id from public.fitness_tests where key = 'bronco'), '00000000-0000-0000-0000-0000000000a1', public.club_today(), '[{"athlete_id": "00000000-0000-0000-0000-000000000032", "value": 290, "body_weight_kg": 80}]')$$);
-select pg_temp.works('an adult''s single-rep squat with body weight', $$select public.save_fitness_results((select id from public.fitness_tests where key = 'back_squat'), '00000000-0000-0000-0000-0000000000a1', public.club_today(), '[{"athlete_id": "00000000-0000-0000-0000-000000000032", "value": 130, "reps": 1, "body_weight_kg": 81.5}]')$$);
+select pg_temp.fails('only a lift has a lift for body weight', $$select public.save_fitness_results((select id from public.fitness_tests where key = 'bronco'), '00000000-0000-0000-0000-0000000000a1', public.club_today(), '[{"athlete_id": "00000000-0000-0000-0000-000000000032", "value": 290, "ratio": 1.4}]')$$);
+select pg_temp.fails('a body weight is refused', $$select public.save_fitness_results((select id from public.fitness_tests where key = 'back_squat'), '00000000-0000-0000-0000-0000000000a1', public.club_today(), '[{"athlete_id": "00000000-0000-0000-0000-000000000032", "value": 130, "reps": 1, "body_weight_kg": 81.5}]')$$);
+select pg_temp.fails('a lift for body weight is 0.1 to 5', $$select public.save_fitness_results((select id from public.fitness_tests where key = 'back_squat'), '00000000-0000-0000-0000-0000000000a1', public.club_today(), '[{"athlete_id": "00000000-0000-0000-0000-000000000032", "value": 130, "reps": 1, "ratio": 7}]')$$);
+select pg_temp.fails('a lift for body weight has two decimals at most', $$select public.save_fitness_results((select id from public.fitness_tests where key = 'back_squat'), '00000000-0000-0000-0000-0000000000a1', public.club_today(), '[{"athlete_id": "00000000-0000-0000-0000-000000000032", "value": 130, "reps": 1, "ratio": 1.605}]')$$);
+select pg_temp.works('an adult''s single-rep squat with a lift for body weight', $$select public.save_fitness_results((select id from public.fitness_tests where key = 'back_squat'), '00000000-0000-0000-0000-0000000000a1', public.club_today(), '[{"athlete_id": "00000000-0000-0000-0000-000000000032", "value": 130, "reps": 1, "ratio": 1.6}]')$$);
+select pg_temp.ok('no body weight is stored with it', (select body_weight_kg is null and bw_ratio = 1.6 from public.fitness_results where athlete_id = pg_temp.m('32') and value = 130), true);
 
 -- Under 18s: no lifts at all (Matt, "Close lifts for under 18s").
 select pg_temp.fails('no 1-rep max for an under 18', $$select public.save_fitness_results((select id from public.fitness_tests where key = 'back_squat'), '00000000-0000-0000-0000-0000000000a1', public.club_today(), '[{"athlete_id": "00000000-0000-0000-0000-000000000031", "value": 60, "reps": 1}]')$$);
 select pg_temp.fails('no lift of any reps for an under 18', $$select public.save_fitness_results((select id from public.fitness_tests where key = 'back_squat'), '00000000-0000-0000-0000-0000000000a1', public.club_today(), '[{"athlete_id": "00000000-0000-0000-0000-000000000031", "value": 40, "reps": 5}]')$$);
-select pg_temp.fails('no body weight for an under 18', $$select public.save_fitness_results((select id from public.fitness_tests where key = 'back_squat'), '00000000-0000-0000-0000-0000000000a1', public.club_today(), '[{"athlete_id": "00000000-0000-0000-0000-000000000031", "value": 40, "reps": 5, "body_weight_kg": 55}]')$$);
+select pg_temp.fails('no lift for body weight for an under 18', $$select public.save_fitness_results((select id from public.fitness_tests where key = 'back_squat'), '00000000-0000-0000-0000-0000000000a1', public.club_today(), '[{"athlete_id": "00000000-0000-0000-0000-000000000031", "value": 40, "reps": 5, "ratio": 0.7}]')$$);
 select pg_temp.ok('no lift is stored for Jordan', exists (select 1 from public.fitness_results r join public.fitness_tests t on t.id = r.test_id where r.athlete_id = pg_temp.m('31') and t.kind = 'lift'), false);
 select pg_temp.eq('the squat sheet leaves Jordan out', (select string_agg(athlete_name, ', ' order by athlete_name) from public.fitness_team_sheet('00000000-0000-0000-0000-0000000000a1', pg_temp.test('back_squat'))), 'Kai Senior');
 select pg_temp.ok('the bronco sheet still has Jordan', exists (select 1 from public.fitness_team_sheet('00000000-0000-0000-0000-0000000000a1', pg_temp.test('bronco')) where athlete_id = pg_temp.m('31')), true);
@@ -256,9 +261,15 @@ select pg_temp.eq('Kai''s page: four results', jsonb_array_length(pg_temp.page('
 select pg_temp.eq('Kai''s page: one goal', jsonb_array_length(pg_temp.page('32', '32') -> 'goals')::text, '1');
 select pg_temp.ok('Kai''s page: not a coach of themselves', (pg_temp.page('32', '32') ->> 'can_coach')::boolean, false);
 select pg_temp.ok('Casey''s look: can coach', (pg_temp.page('11', '32') ->> 'can_coach')::boolean, true);
-select pg_temp.eq('Kai sees their body weight', (select r ->> 'body_weight_kg' from jsonb_array_elements(pg_temp.page('32', '32') -> 'results') r where r ->> 'body_weight_kg' is not null), '81.5');
-select pg_temp.eq('Casey sees it', (select r ->> 'body_weight_kg' from jsonb_array_elements(pg_temp.page('11', '32') -> 'results') r where r ->> 'body_weight_kg' is not null), '81.5');
-select pg_temp.ok('an admin doesn''t', exists (select 1 from jsonb_array_elements(pg_temp.page('01', '32') -> 'results') r where r ->> 'body_weight_kg' is not null), false);
+select pg_temp.eq('Kai sees their lift for body weight', (select r ->> 'ratio' from jsonb_array_elements(pg_temp.page('32', '32') -> 'results') r where r ->> 'ratio' is not null), '1.60');
+select pg_temp.eq('Casey sees it', (select r ->> 'ratio' from jsonb_array_elements(pg_temp.page('11', '32') -> 'results') r where r ->> 'ratio' is not null), '1.60');
+select pg_temp.eq('an admin sees it too, like the result', (select r ->> 'ratio' from jsonb_array_elements(pg_temp.page('01', '32') -> 'results') r where r ->> 'ratio' is not null), '1.60');
+-- A body weight saved before 14 December 2026 is never shown, only its ratio.
+insert into public.fitness_results (test_id, athlete_id, done_on, value, reps, body_weight_kg, checked, recorded_by_name)
+  values (pg_temp.test('bench_press'), pg_temp.m('32'), public.club_today() - 30, 90, 3, 75, true, 'Casey Coach');
+select pg_temp.eq('an old body weight shows only as its ratio', (select r ->> 'ratio' from jsonb_array_elements(pg_temp.page('32', '32') -> 'results') r where r ->> 'test_id' = pg_temp.test('bench_press')::text), '1.20');
+select pg_temp.ok('no page holds a body weight', exists (select 1 from jsonb_array_elements(pg_temp.page('32', '32') -> 'results') r where r ? 'body_weight_kg'), false);
+delete from public.fitness_results where test_id = pg_temp.test('bench_press') and athlete_id = pg_temp.m('32');
 select pg_temp.ok('Jordan''s page says under 18', (pg_temp.page('41', '31') ->> 'minor')::boolean, true);
 select pg_temp.ok('Logan can''t coach', (pg_temp.page('41', '31') ->> 'can_coach')::boolean, false);
 -- A lift saved for an under 18 before lifts closed stays stored but isn't shown.

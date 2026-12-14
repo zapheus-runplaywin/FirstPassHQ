@@ -100,7 +100,7 @@ Each column here points at a person. When that person's account is deleted, the 
 
 </details>
 
-<details><summary><code>fitness_results</code>: 14 columns</summary>
+<details><summary><code>fitness_results</code>: 15 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -118,6 +118,7 @@ Each column here points at a person. When that person's account is deleted, the 
 | `checked_by` | uuid |  | `profiles` |
 | `checked_at` | timestamptz |  |  |
 | `created_at` | timestamptz | yes |  |
+| `bw_ratio` | numeric(4,2) |  |  |
 
 </details>
 

@@ -39,8 +39,12 @@ export type FitnessResult = {
   done_on: string;
   value: number;
   reps: number | null;
-  /** Only for the athlete and their coaches, and never an under 18's. */
-  body_weight_kg: number | null;
+  /**
+   * An adult's lift for body weight as the coach entered it (the weight
+   * lifted over their body weight, such as 1.4). Lifts only; no body weight
+   * is ever taken or shown.
+   */
+  ratio: number | null;
   /** False for an athlete's own time until a coach confirms it. */
   checked: boolean;
   recorded_by_name: string | null;
@@ -196,11 +200,17 @@ export function repsProblem(text: string): string | null {
   return null;
 }
 
-/** A body weight from what was typed: blank is fine; null and a problem otherwise. */
-export function bodyWeightProblem(text: string): string | null {
-  if (!text.trim()) return null;
-  const v = Number(text.trim());
-  return Number.isFinite(v) && v >= 25 && v <= 250 ? null : 'A body weight is 25 to 250 kg';
+/**
+ * A lift for body weight from what was typed, such as "1.4": blank is fine;
+ * otherwise 0.1 to 5 with at most two decimals (the database's rule).
+ */
+export function ratioProblem(text: string): string | null {
+  const t = text.trim();
+  if (!t) return null;
+  const v = Number(t);
+  return /^\d+(\.\d{1,2})?$/.test(t) && v >= 0.1 && v <= 5
+    ? null
+    : 'A lift for body weight is 0.1 to 5, such as 1.4';
 }
 
 /** "4:58", "19.2", "1,850 m", "8" or "110 kg × 3". */
@@ -237,11 +247,11 @@ export function estimatedMax(weight: number, reps: number) {
   return Math.round(max * 2) / 2;
 }
 
-/** An adult's lift for their body weight, such as "1.60 ×", if a body weight was recorded. */
-export function forBodyWeight(result: Pick<FitnessResult, 'value' | 'reps' | 'body_weight_kg'>) {
-  const bw = num(result.body_weight_kg);
-  if (!bw) return null;
-  return `${(estimatedMax(Number(result.value), result.reps ?? 1) / bw).toFixed(2)} ×`;
+/** An adult's lift for their body weight, such as "1.60 ×", if the coach entered one. */
+export function forBodyWeight(result: Pick<FitnessResult, 'ratio'>) {
+  const ratio = num(result.ratio);
+  if (!ratio) return null;
+  return `${ratio.toFixed(2)} ×`;
 }
 
 /**

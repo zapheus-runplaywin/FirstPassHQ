@@ -2908,8 +2908,8 @@ parts:
 
       Only the athlete, their coaches, admins and, for an athlete under 18, their verified parents and guardians see them. There are no leaderboards or places. An athlete can add their own 1 km or 2 km time, which waits for a coach to confirm it before it counts.
     points:
-    - Under 18s have no body weight and no lifts recorded.
-    - An adult's lifts show about how much they could lift once and, if a coach recorded it, their lift for body weight, seen only by them and their coaches.
+    - Under 18s have no lifts recorded, and HQ keeps nobody's body weight.
+    - An adult's lifts show about how much they could lift once and, if a coach entered it, their lift for body weight as a ratio, such as 1.4.
     - Results and goals are kept like game goals under Record keeping.
     cards:
     - img: tests-goals.png
@@ -2957,7 +2957,7 @@ parts:
     points:
     - Members under 18 are never on the records and never see them.
     - One name for each record, with no leaderboards or places.
-    - No body weight is shown, and a body-weight record shows no weight lifted.
+    - No body weight is taken or shown. Coaches enter the ratio, and a body-weight record shows no weight lifted.
     - A record stays with the holder's name if their result or account goes, until someone beats it.
     cards:
     - img: club-records.png
