@@ -197,13 +197,13 @@ flowchart LR
   subgraph auto["Goes out by itself"]
     dbdeploy["Deploy migrations<br/>test first, then live"]
     guides["Publish guides<br/>to GitHub Pages"]
-    fnauto["Deploy PlayHQ function,<br/>Purge expired injury records<br/>(live and test together)"]
+    fnauto["Deploy PlayHQ function,<br/>Purge expired injury records,<br/>Deploy calendar feed function,<br/>Deploy game stats function,<br/>Deploy Apple revoke function<br/>(live and test together);<br/>Deploy HQ connector function<br/>(demo club only)"]
   end
 
   subgraph hand["Goes out when Matt presses Run"]
     ota["OTA update<br/>JavaScript and pictures"]
     beta["Beta build<br/>a new app, for native changes"]
-    fnhand["Deploy calendar feed function,<br/>Deploy game stats function,<br/>Deploy Apple revoke function,<br/>Deploy HQ connector function"]
+    fnhand["Deploy HQ connector function<br/>to the live club, with Where set"]
   end
 
   subgraph reach["Where it lands"]
@@ -219,7 +219,7 @@ flowchart LR
   merge -->|"that function changed"| fnauto --> clubdb
   merge -.->|"app code changed"| ota -->|"same runtime only"| installed
   merge -.->|"package, app.json or plugin changed"| beta --> testers --> installed
-  merge -.->|"that function changed"| fnhand --> clubdb
+  fnhand --> clubdb
 ```
 
 Because the database deploys by itself and the app does not, the database is usually ahead of the app on members' phones. A migration therefore has to keep working with the app that is already installed.

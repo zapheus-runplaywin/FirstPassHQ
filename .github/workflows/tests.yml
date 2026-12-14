@@ -7,9 +7,9 @@ name: Tests
 # request adds tests for what it changes (AGENTS.md "Tests").
 #
 # From 20 to 22 November 2026 this ran on pull requests only, to save Actions
-# minutes. Every FirstPass repo is public since 22 November, so minutes are free
-# and it runs on every push again (Matt). scripts/test-workflow-triggers.py
-# keeps it that way.
+# minutes. It has run on every push again since 22 November (Matt). HQ is
+# public for now (14 December 2026, REL-7), so its minutes are free; that may
+# change. scripts/test-workflow-triggers.py keeps it running on every push.
 on:
   push:
   workflow_dispatch:

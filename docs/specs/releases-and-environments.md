@@ -51,15 +51,16 @@ The app talks to the live project (real members, preview and store builds) or a 
 - Manual: `install-and-open`
 - Not built: removing the test project, with the demo club's project as the first stop for deploys (Matt, 30 November 2026; #344 open).
 
-### REL-6 Edge functions are deployed by hand
-Each edge function (PlayHQ, Purge expired injuries, Apple revoke, Game stats, Calendar feed, HQ connector) has its own deploy workflow that Matt runs after a change to it merges; the after-merge note names it (REL-1). The nightly clean-up runs on a GitHub schedule (REC-3).
-- Decided: Matt, October and November 2026, as each function was added (#39, #115, #221, #273, #331); the HQ connector, 8 December 2026 (#414)
+### REL-6 Edge functions deploy themselves when they merge
+Each edge function (PlayHQ, Purge expired injuries, Apple revoke, Game stats, Calendar feed, HQ connector) has its own deploy workflow. It runs by itself when the function's code or its workflow merges to main, to the live and test projects together, and Matt can also run it by hand. The HQ connector deploys itself to the demo club only; it reaches the live club only when Matt runs it by hand with "Where" set (AI-1, demo club first). The nightly clean-up runs on a GitHub schedule (REC-3).
+- Decided: Matt, 14 December 2026, thread "Review docs and specs against the code" ("Every function deploys itself")
+- Superseded: "Each edge function has its own deploy workflow that Matt runs after a change to it merges; the after-merge note names it (REL-1)." Matt, October and November 2026, as each function was added (#39, #115, #221, #273, #331); the HQ connector, 8 December 2026 (#414). In practice PlayHQ and Purge expired injuries already deployed on merge.
 - Code: `.github/workflows/playhq-function.yml`, `.github/workflows/purge-expired-injuries.yml`, `.github/workflows/revoke-apple-function.yml`, `.github/workflows/game-stats-function.yml`, `.github/workflows/calendar-feed-function.yml`, `.github/workflows/hq-mcp-function.yml`
-- Tests: `supabase/functions/playhq/__tests__`, `supabase/functions/game-stats/__tests__`, `supabase/functions/calendar-feed/__tests__/feed.test.ts`, `supabase/functions/revoke-apple/__tests__/revoke.test.ts`, `supabase/functions/purge-expired-injuries/__tests__/purge.test.ts`
+- Tests: `scripts/test-workflow-triggers.py`, `supabase/functions/playhq/__tests__`, `supabase/functions/game-stats/__tests__`, `supabase/functions/calendar-feed/__tests__/feed.test.ts`, `supabase/functions/revoke-apple/__tests__/revoke.test.ts`, `supabase/functions/purge-expired-injuries/__tests__/purge.test.ts`
 
 ### REL-7 Long runs go on GitHub, and Actions minutes are spent deliberately
-Full test suites, builds and anything over 10 minutes run on GitHub from a pushed branch, and their checks are read there; short runs (the tests a change touches, lint, typecheck) run locally. The HQ and Vantage repositories are private, so their Actions minutes count. Mutation, scale and data-check workflows run only by hand, and no workflow is made to run on its own (on push, pull request or a schedule) without Matt's yes. Ask Matt again where long runs go after 25 December 2026.
-- Decided: Matt, 19 October 2026 (minutes are limited; mutation and scale tests by hand); 25 November 2026 (long runs on GitHub); repositories private again 2 December 2026
+Full test suites, builds and anything over 10 minutes run on GitHub from a pushed branch, and their checks are read there; short runs (the tests a change touches, lint, typecheck) run locally. The HQ and Vantage repositories are public for now, because the account's private Actions minutes ran out (Matt, 14 December 2026); public repositories' minutes are free, but the rules here stay, ready for when they go private again. Studio is private, so its minutes count. Mutation, scale and data-check workflows run only by hand, and no workflow is made to run on its own (on push, pull request or a schedule) without Matt's yes. Ask Matt again where long runs go after 25 December 2026.
+- Decided: Matt, 19 October 2026 (minutes are limited; mutation and scale tests by hand); 25 November 2026 (long runs on GitHub); repositories private again 2 December 2026; HQ and Vantage public for now, 14 December 2026 ("I've run out of GitHub minutes so they have to stay public for now")
 - Code: `.github/workflows/mutation-tests.yml`, `.github/workflows/scale-tests.yml`, `.github/workflows/data-checks.yml`, `.github/workflows/tests.yml`
 - Tests: `scripts/test-workflow-triggers.py`
 

@@ -39,6 +39,12 @@ type Retention = {
   awards_months: number;
   /** Months after it ends a selection round and its assessments are kept. */
   assessments_months: number;
+  /** Months after its last day a tour, its rosters and tasks are kept; 0 keeps them for good. */
+  tours_months: number;
+  /** Months after the game a play-up and its history are kept; 0 keeps them for good. */
+  play_ups_months: number;
+  /** Months after it was reached a milestone is kept; 0 keeps them for good. */
+  milestones_months: number;
 };
 
 type SurveyRetention = Pick<Retention, 'surveys_months' | 'shared_surveys_months' | 'team_polls_months'>;
@@ -47,6 +53,8 @@ type MoreRetention = Pick<
   Retention,
   'injuries_months' | 'safeguarding_months' | 'award_votes_months' | 'awards_months'
 >;
+
+type LaterRetention = Pick<Retention, 'tours_months' | 'play_ups_months' | 'milestones_months'>;
 
 type PeriodKey = Exclude<
   keyof Retention,
@@ -62,6 +70,7 @@ async function loadRetention() {
     { data: moreData },
     { data: medicalMonths },
     { data: assessmentMonths },
+    { data: laterData },
   ] = await Promise.all([
     supabase.rpc('record_retention').maybeSingle(),
     supabase.rpc('child_messages_keep_months'),
@@ -70,10 +79,12 @@ async function loadRetention() {
     supabase.rpc('more_record_retention').maybeSingle(),
     supabase.rpc('medical_keep_months'),
     supabase.rpc('assessment_keep_months'),
+    supabase.rpc('tours_play_ups_milestones_keep_months').maybeSingle(),
   ]);
   if (!data) return null;
   const survey = surveys as SurveyRetention | null;
   const more = moreData as MoreRetention | null;
+  const later = laterData as LaterRetention | null;
   return {
     ...(data as Omit<
       Retention,
@@ -83,6 +94,7 @@ async function loadRetention() {
       | 'assessments_months'
       | keyof SurveyRetention
       | keyof MoreRetention
+      | keyof LaterRetention
     >),
     child_messages_months: typeof childMonths === 'number' ? childMonths : 84,
     injury_documents_days: typeof days === 'number' ? days : 365,
@@ -95,6 +107,9 @@ async function loadRetention() {
     award_votes_months: more?.award_votes_months ?? 12,
     awards_months: more?.awards_months ?? 120,
     assessments_months: typeof assessmentMonths === 'number' ? assessmentMonths : 12,
+    tours_months: later?.tours_months ?? 12,
+    play_ups_months: later?.play_ups_months ?? 84,
+    milestones_months: later?.milestones_months ?? 0,
   } as Retention;
 }
 
@@ -206,6 +221,24 @@ const laterPeriods: { key: PeriodKey; label: string; note: string; choices: numb
     note: 'A selection round with its panel, dates and every observation, from the day the round ends, or the day it was closed if that was later. A round stays while a concern names anyone assessed in it. Recommended: 1 year, long enough to answer a question or appeal about a selection.',
     choices: [12, 24, 36, 60, 84],
   },
+  {
+    key: 'tours_months',
+    label: 'Tours',
+    note: 'A tour with its touring teams, tasks and who did them, and the places of athletes brought in for it, from the tour’s last day. A tour stays while a concern names anyone on it. Recommended: 1 year.',
+    choices: [12, 24, 36, 60, 0],
+  },
+  {
+    key: 'play_ups_months',
+    label: 'Playing up',
+    note: 'Who was brought in or asked for each game, who released or declined it, and the place they had for the day, from the day of the game. The Playing up report reads these. Recommended: 7 years, long enough to answer a later question about eligibility or a child’s welfare.',
+    choices: [36, 60, 84, 120, 0],
+  },
+  {
+    key: 'milestones_months',
+    label: 'Milestones',
+    note: 'Milestones on the club’s wall, from the day each was reached. Recommended: keep for good, as part of the club’s history.',
+    choices: [60, 120, 240, 0],
+  },
 ];
 
 /** The choices, plus the club's saved period when it's one no longer offered. */
@@ -298,7 +331,16 @@ export function RecordRetention() {
     const { error: assessmentError } = firstError || surveyError || moreError || medicalError
       ? { error: null }
       : await supabase.rpc('admin_set_assessment_keep_months', { p_months: draft.assessments_months });
-    const rpcError = firstError ?? surveyError ?? moreError ?? medicalError ?? assessmentError;
+    const { error: laterError } =
+      firstError || surveyError || moreError || medicalError || assessmentError
+        ? { error: null }
+        : await supabase.rpc('admin_set_tours_play_ups_milestones_keep_months', {
+            p_tours_months: draft.tours_months,
+            p_play_ups_months: draft.play_ups_months,
+            p_milestones_months: draft.milestones_months,
+          });
+    const rpcError =
+      firstError ?? surveyError ?? moreError ?? medicalError ?? assessmentError ?? laterError;
     if (rpcError) {
       setError(rpcError.message ?? 'That didn’t save. Try again.');
       return;

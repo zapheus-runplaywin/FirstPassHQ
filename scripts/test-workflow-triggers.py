@@ -61,6 +61,31 @@ def audit_problems(text: str) -> list[str]:
     return []
 
 
+# Every edge function deploys itself when its code merges (REL-6, Matt,
+# 14 December 2026), and can still be run by hand.
+FUNCTION_WORKFLOWS = {
+    'playhq': 'playhq-function.yml',
+    'purge-expired-injuries': 'purge-expired-injuries.yml',
+    'revoke-apple': 'revoke-apple-function.yml',
+    'game-stats': 'game-stats-function.yml',
+    'calendar-feed': 'calendar-feed-function.yml',
+    'hq-mcp': 'hq-mcp-function.yml',
+}
+
+
+def function_deploy_problems(function: str, workflow: str, text: str) -> list[str]:
+    on = triggers(text)
+    push = on.get('push') or {}
+    problems = []
+    if 'push' not in on or 'main' not in (push.get('branches') or []):
+        problems.append(f'{workflow} must deploy {function} when it merges to main')
+    elif f'supabase/functions/{function}/**' not in (push.get('paths') or []):
+        problems.append(f'{workflow} must deploy when supabase/functions/{function} changes')
+    if 'workflow_dispatch' not in on:
+        problems.append(f'{workflow} must be runnable by hand')
+    return problems
+
+
 def main() -> int:
     failures = []
 
@@ -79,6 +104,20 @@ def main() -> int:
     check('Tests runs the browser smoke tests', 'npm run e2e' in tests)
     check('No separate browser workflow can drift from Tests',
           not (WORKFLOWS / 'browser-tests.yml').exists())
+
+    functions = sorted(p.name for p in (WORKFLOWS.parent.parent / 'supabase' / 'functions').iterdir() if p.is_dir())
+    check('Every edge function has a deploy workflow', functions == sorted(FUNCTION_WORKFLOWS))
+    for function, workflow in FUNCTION_WORKFLOWS.items():
+        problems = function_deploy_problems(function, workflow, (WORKFLOWS / workflow).read_text())
+        for problem in problems or ['']:
+            check(problem or f'{workflow} deploys {function} on merge and by hand', not problem)
+    mcp = yaml.safe_load((WORKFLOWS / 'hq-mcp-function.yml').read_text())['jobs']['deploy']
+    check('The HQ connector reaches the live club only when run by hand with Where set',
+          "inputs.where == 'demo club and live'" in str(mcp.get('if', '')))
+    check('Catches a function deploy that only runs by hand',
+          bool(function_deploy_problems('x', 'x.yml', 'on:\n  workflow_dispatch:\n')))
+    check('Catches a function deploy watching the wrong folder',
+          bool(function_deploy_problems('x', 'x.yml', "on:\n  push:\n    branches: [main]\n    paths: ['supabase/functions/y/**']\n  workflow_dispatch:\n")))
 
     jobs = '\njobs:\n  app: {}\n  database: {}\n  browser: {}\n'
     # Broken workflows are caught.

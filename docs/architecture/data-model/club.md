@@ -34,7 +34,7 @@ Each column here points at a person. When that person's account is deleted, the 
 
 ## Columns
 
-<details><summary><code>club_settings</code>: 58 columns</summary>
+<details><summary><code>club_settings</code>: 61 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -96,5 +96,8 @@ Each column here points at a person. When that person's account is deleted, the 
 | `chat_files_under_18` | text | yes |  |
 | `play_up_ask_first` | bool | yes |  |
 | `community_hours_roles` | text[] | yes |  |
+| `retention_tours_months` | int | yes |  |
+| `retention_play_ups_months` | int | yes |  |
+| `retention_milestones_months` | int | yes |  |
 
 </details>

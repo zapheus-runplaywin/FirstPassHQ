@@ -53,7 +53,7 @@ The Jest coverage floor is set in `package.json` (`jest.coverageThreshold`): 91%
 1. **Database change:** add or update `supabase/tests/<feature>.sql`.
    - Cover who may call each function, who is refused, the rows it changes, and the child-safety and visibility rules.
    - Copy the PASS/FAIL style of `record-access.sql`. Catch expected refusals with `pg_temp.fails`, because any `ERROR` fails the run.
-   - If the change adds a table, add it to `role-table-access.sql`. `access-guards.sql` picks it up automatically.
+   - If the change adds a table, add it to `role-table-access.sql`: rows in the read matrix and the direct writes for a table members reach, or `revoked_tables` for one reached only through functions. The test fails on any table it doesn't name. `access-guards.sql` picks it up automatically.
    - In a row level security policy, write a check on the member as `(select public.is_admin())` or `(select auth.uid())` so it runs once per read, not once per row. A check that needs the row, such as "may see this athlete", goes in a security definer function that returns the whole set the member may see, used as `athlete_id in (select ...)`, with a test in `access-rule-speed.sql` that it matches the per-row rule.
 2. **New or changed role rule in the app:** add rows for every kind of member to `role-access.test.tsx`.
 3. **New screen:** put it behind the right guard in `src/app/_layout.tsx`. The route tests sweep every file under `src/app/admin`, so an admin screen outside the admin guard fails them. A member screen needs a rule in `useRouteAccess` and a row in `route-guards-roles.test.tsx`, which fails when a screen is missing from its table.

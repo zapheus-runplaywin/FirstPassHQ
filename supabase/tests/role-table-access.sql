@@ -42,21 +42,29 @@ $$ begin execute statement; return 'FAIL ' || label || ' (no error)';
 create or replace function pg_temp.row_json(t text, key text) returns jsonb language plpgsql as
 $$ declare r jsonb; begin execute format('select to_jsonb(x) from public.%I x where %s limit 1', t, key) into r; return r; end $$;
 -- One direct write by a persona: an insert must be refused; an update or
--- delete must change nothing, or be refused where there's no privilege.
+-- delete must change nothing, or be refused where there's no privilege. A
+-- refusal passes either way, so the test holds whether a table keeps a grant
+-- that row level security blocks or has the grant taken away (HQ #455).
 create or replace function pg_temp.write(n text, who text, t text, what text, statement text, expect_refusal boolean) returns text language plpgsql as
 $$ declare got bigint; label text := t || ': ' || who || ' cannot ' || what || ' directly'; begin
      perform pg_temp.as_member(n);
      if expect_refusal then return pg_temp.refused(label, statement); end if;
      got := pg_temp.changed(statement);
      return case when got = 0 then 'PASS ' else 'FAIL ' end || label || ' (changed ' || got || ' rows)';
-   exception when others then return 'FAIL ' || label || ' (' || sqlerrm || ')'; end $$;
+   exception when insufficient_privilege then return 'PASS ' || label || ' (' || sqlerrm || ')';
+   when others then return 'FAIL ' || label || ' (' || sqlerrm || ')'; end $$;
 -- One matrix cell: signs in as the persona and counts the rows they read.
 create or replace function pg_temp.cell(label text, who text, n text, q text, expected int) returns text language plpgsql as
 $$ declare got bigint; begin
      perform pg_temp.as_member(n);
      got := pg_temp.n(q);
      return case when got = expected then 'PASS ' else 'FAIL ' end || label || ' | ' || who || ' reads ' || expected || ' (got ' || got || ')';
-   exception when others then return 'FAIL ' || label || ' | ' || who || ' (' || sqlerrm || ')'; end $$;
+   exception
+     -- A table with no grant for this member reads nothing at all, which is
+     -- what a check expecting 0 rows asks; anything they should see still fails.
+     when insufficient_privilege then
+       return case when expected = 0 then 'PASS ' else 'FAIL ' end || label || ' | ' || who || ' reads ' || expected || ' (refused: ' || sqlerrm || ')';
+     when others then return 'FAIL ' || label || ' | ' || who || ' (' || sqlerrm || ')'; end $$;
 
 -- ---------------------------------------------------------------------------
 -- Personas. The seed has the admin, committee members (current, lapsed),
@@ -196,6 +204,66 @@ insert into public.session_plans (id, team_id, team_name, title, session_on, sha
   ('00000000-0000-0000-0000-0000000000a7', '00000000-0000-0000-0000-0000000000a1', 'Sample Squad', 'Private plan', public.club_today() + 1, false, false, '00000000-0000-0000-0000-000000000011', 'Casey Coach', 'Head coach'),
   ('00000000-0000-0000-0000-0000000000a8', '00000000-0000-0000-0000-0000000000a1', 'Sample Squad', 'Athletes plan', public.club_today() + 1, false, true, '00000000-0000-0000-0000-000000000011', 'Casey Coach', 'Head coach'),
   ('00000000-0000-0000-0000-0000000000a9', '00000000-0000-0000-0000-0000000000a1', 'Sample Squad', 'Coaches plan', public.club_today() + 1, true, false, '00000000-0000-0000-0000-000000000011', 'Casey Coach', 'Head coach');
+
+-- Tables members reach directly that had no role checks until 14 December
+-- 2026 (Matt: cover every table). Sample rows for each.
+update public.club_settings set features = features || '{"teamEvents": true, "calendar": true}'::jsonb where id;
+insert into public.club_captains (season, profile_id) values (2026, '00000000-0000-0000-0000-000000000032');
+insert into public.team_captains (team_id, profile_id, captain_role)
+values ('00000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-000000000031', 'captain');
+insert into public.playhq_seasons (playhq_season_id, name, url, season)
+values ('phq-s1', 'Sample league 2026', 'https://example.test/league', 2026);
+insert into public.playhq_teams (playhq_team_id, playhq_season_id, playhq_name, team_id)
+values ('phq-t1', 'phq-s1', 'Sample Squad', '00000000-0000-0000-0000-0000000000a1');
+-- Calendars: one for everyone, one for Sample Squad, one for coaches only.
+insert into public.calendars (id, name, in_hq) values
+  ('00000000-0000-0000-0000-0000000000d5', 'Club calendar', true),
+  ('00000000-0000-0000-0000-0000000000d6', 'Sample Squad calendar', true),
+  ('00000000-0000-0000-0000-0000000000d7', 'Coaches calendar', true);
+insert into public.calendar_audiences (calendar_id, kind, role, team_id) values
+  ('00000000-0000-0000-0000-0000000000d5', 'everyone', null, null),
+  ('00000000-0000-0000-0000-0000000000d6', 'team', null, '00000000-0000-0000-0000-0000000000a1'),
+  ('00000000-0000-0000-0000-0000000000d7', 'role', 'coach', null);
+insert into public.hq_calendar_events (calendar_id, title, starts_at, ends_at, status, created_by, created_by_name)
+select c, t, now() + interval '3 days', now() + interval '3 days 1 hour', s, b, 'Sample'
+from (values
+  ('00000000-0000-0000-0000-0000000000d5'::uuid, 'Club day', 'on', '00000000-0000-0000-0000-000000000001'::uuid),
+  ('00000000-0000-0000-0000-0000000000d6'::uuid, 'Squad night', 'on', '00000000-0000-0000-0000-000000000001'::uuid),
+  ('00000000-0000-0000-0000-0000000000d7'::uuid, 'Coaches meeting', 'on', '00000000-0000-0000-0000-000000000001'::uuid),
+  ('00000000-0000-0000-0000-0000000000d5'::uuid, 'Kai''s suggestion', 'suggested', '00000000-0000-0000-0000-000000000032'::uuid)
+) as v(c, t, s, b);
+-- Squad events: one for the squad, one for its staff only.
+insert into public.calendar_events (team_id, title, starts_at, ends_at, staff_only) values
+  ('00000000-0000-0000-0000-0000000000a1', 'Squad training', now() + interval '1 day', now() + interval '1 day 2 hours', false),
+  ('00000000-0000-0000-0000-0000000000a1', 'Selection meeting', now() + interval '1 day', now() + interval '1 day 1 hour', true);
+-- A recorded game for Sample Squad's fixture: Casey records it, Kai is paired as a viewer.
+insert into public.games (id, team_id, fixture_id, playhq_game_id, config, status, recorder_id) values
+  ('00000000-0000-0000-0000-0000000000e5', '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000f1', 'phq-g1', '{}', 'live', '00000000-0000-0000-0000-000000000011');
+insert into public.game_members (game_id, profile_id, game_role) values
+  ('00000000-0000-0000-0000-0000000000e5', '00000000-0000-0000-0000-000000000011', 'recorder'),
+  ('00000000-0000-0000-0000-0000000000e5', '00000000-0000-0000-0000-000000000032', 'viewer');
+insert into public.game_events (game_id, stream, seq, id, type, payload, recorded_at) values
+  ('00000000-0000-0000-0000-0000000000e5', 'primary', 1, gen_random_uuid(), 'goal', '{}', now()),
+  ('00000000-0000-0000-0000-0000000000e5', 'helper:x', 1, gen_random_uuid(), 'goal', '{}', now()),
+  ('00000000-0000-0000-0000-0000000000e5', 'shadow:00000000-0000-0000-0000-000000000011', 1, gen_random_uuid(), 'goal', '{}', now());
+insert into public.game_snapshots (game_id, through_seq, engine_version, state)
+values ('00000000-0000-0000-0000-0000000000e5', 1, '0.3.0', '{}');
+-- Goals: a team goal for the fixture with a comment, and a comment on Jordan's goal.
+insert into public.team_game_goals (id, fixture_id, body, set_by, set_by_name)
+values ('00000000-0000-0000-0000-0000000000e6', '00000000-0000-0000-0000-0000000000f1', 'Win the centre passes', '00000000-0000-0000-0000-000000000011', 'Casey Coach');
+insert into public.team_game_goal_comments (goal_id, author_id, author_name, author_role, body)
+values ('00000000-0000-0000-0000-0000000000e6', '00000000-0000-0000-0000-000000000011', 'Casey Coach', 'coach', 'Focus on the first pass');
+insert into public.game_goal_comments (goal_id, author_id, author_name, body)
+select id, '00000000-0000-0000-0000-000000000011', 'Casey Coach', 'Nice work' from public.game_goals where athlete_id = '00000000-0000-0000-0000-000000000031';
+-- Files on each of Casey's plans, and her private plan shared by name with
+-- Kai, an athlete: plans go by name to coaches only, so Kai still can't see it.
+insert into public.session_plan_files (plan_id, path, name, content_type)
+select id, 'plans/' || id || '/drill.pdf', 'drill.pdf', 'application/pdf' from public.session_plans;
+insert into public.session_plan_shares (plan_id, profile_id)
+values ('00000000-0000-0000-0000-0000000000a7', '00000000-0000-0000-0000-000000000032');
+-- A declaration that a photo on Kai's injury is the injury itself.
+insert into public.injury_photo_declarations (injury_id, document_path, kind, declared_by, declared_by_name)
+select id, 'x/photo.jpg', 'injury', athlete_id, athlete_name from public.injuries where body_area = 'Knee';
 
 -- ---------------------------------------------------------------------------
 -- The read matrix. Each row is a set of records and how many of them each
@@ -405,13 +473,85 @@ insert into matrix (phase, label, q, counts) values
   (6, 'attendance_sessions: the session Olly took, his check lapsed', $$select 1 from public.attendance_sessions where id = '00000000-0000-0000-0000-0000000000b5'$$,
       '{1,1,0,0,0,0,0,0,0,0,0,0,0,0}');
 
+-- Tables members reach directly that had no role checks until 14 December
+-- 2026 (Matt: "All meant the table coverage").
+insert into matrix (phase, label, q, counts) values
+  -- Absence reasons: every approved member, to choose one.
+  (1, 'absence_categories: the club''s absence reasons (11)', $$select 1 from public.absence_categories$$,
+      '{11,11,11,11,11,11,11,11,11,11,11,11,11,0}'),
+  -- Club captains: every approved member.
+  (1, 'club_captains: the club captain', $$select 1 from public.club_captains$$,
+      '{1,1,1,1,1,1,1,1,1,1,1,1,1,0}'),
+  -- Team captains: the team's own people and admins.
+  (1, 'team_captains: Sample Team''s captain', $$select 1 from public.team_captains$$,
+      '{1,0,0,1,0,0,0,0,1,1,1,0,0,0}'),
+  -- PlayHQ competitions and teams: admins only.
+  (1, 'playhq_seasons: the club''s PlayHQ competitions', $$select 1 from public.playhq_seasons$$,
+      '{1,0,0,0,0,0,0,0,0,0,0,0,0,0}'),
+  (1, 'playhq_teams: the club''s PlayHQ teams', $$select 1 from public.playhq_teams$$,
+      '{1,0,0,0,0,0,0,0,0,0,0,0,0,0}'),
+  -- Calendars: admins see all three; the rest see Club (everyone approved),
+  -- Sample Squad's (its members) and Coaches' (coaches with a current check).
+  (1, 'calendars: the calendars each member is shown', $$select 1 from public.calendars$$,
+      '{3,1,1,3,1,2,2,2,2,2,3,2,1,0}'),
+  (1, 'calendar_audiences: who each calendar is for', $$select 1 from public.calendar_audiences$$,
+      '{3,1,1,3,1,2,2,2,2,2,3,2,1,0}'),
+  -- Events follow their calendar; a suggestion only its author and admins.
+  (1, 'hq_calendar_events: events on calendars shown', $$select 1 from public.hq_calendar_events$$,
+      '{4,1,1,3,1,2,2,3,2,2,3,2,1,0}'),
+  (1, 'hq_calendar_events: Kai''s suggested event', $$select 1 from public.hq_calendar_events where status = 'suggested'$$,
+      '{1,0,0,0,0,0,0,1,0,0,0,0,0,0}'),
+  -- Squad events: the squad's people; staff-only ones its coaches and managers.
+  (1, 'calendar_events: Sample Squad''s events', $$select 1 from public.calendar_events$$,
+      '{2,0,0,2,0,2,1,1,1,1,2,0,0,0}'),
+  (1, 'calendar_events: the staff-only event', $$select 1 from public.calendar_events where staff_only$$,
+      '{1,0,0,1,0,1,0,0,0,0,1,0,0,0}'),
+  -- Recorded games: admins (who count as statisticians) and the team's coaches
+  -- and managers with a current check. Athletes never, even when paired.
+  (1, 'games: the recorded game', $$select 1 from public.games$$,
+      '{1,0,0,1,0,1,0,0,0,0,1,0,0,0}'),
+  (1, 'game_members: who is paired with the game', $$select 1 from public.game_members$$,
+      '{2,0,0,2,0,2,0,1,0,0,2,0,0,0}'),
+  -- Game events and snapshots: admins and paired members who may see the game.
+  (1, 'game_events: the game''s events', $$select 1 from public.game_events$$,
+      '{3,0,0,3,0,0,0,0,0,0,0,0,0,0}'),
+  (1, 'game_snapshots: the game''s snapshot', $$select 1 from public.game_snapshots$$,
+      '{1,0,0,1,0,0,0,0,0,0,0,0,0,0}'),
+  -- Team goals: the team's athletes, their guardians and coaches. Not admins.
+  (1, 'team_game_goals: Sample Squad''s team goal', $$select 1 from public.team_game_goals$$,
+      '{0,0,0,1,0,0,0,1,1,1,1,0,0,0}'),
+  (1, 'team_game_goal_comments: a comment on it', $$select 1 from public.team_game_goal_comments$$,
+      '{0,0,0,1,0,0,0,1,1,1,1,0,0,0}'),
+  -- Comments follow the goal they're on (game_goals above).
+  (1, 'game_goal_comments: a comment on Jordan''s goal', $$select 1 from public.game_goal_comments$$,
+      '{0,0,0,1,0,0,0,0,1,1,1,0,0,0}'),
+  -- Plan files follow their plan: shared by name only with coaches.
+  (1, 'session_plan_files: files on Casey''s plans', $$select 1 from public.session_plan_files$$,
+      '{3,0,0,3,0,0,0,1,1,1,2,0,0,0}'),
+  (1, 'session_plan_files: the private plan''s file', $$select 1 from public.session_plan_files where plan_id = '00000000-0000-0000-0000-0000000000a7'$$,
+      '{1,0,0,1,0,0,0,0,0,0,0,0,0,0}'),
+  -- Who a plan is shared with: its author and admins only.
+  (1, 'session_plan_shares: who a plan is shared with by name', $$select 1 from public.session_plan_shares$$,
+      '{1,0,0,1,0,0,0,0,0,0,0,0,0,0}');
+-- Injury photo declarations are read only through functions: nobody reads a
+-- row directly, whether row level security finds none or the read is refused.
+create or replace function pg_temp.reads_nothing(n text, who text, t text) returns text language plpgsql as
+$$ declare got bigint; begin
+     perform pg_temp.as_member(n);
+     got := pg_temp.n(format('select 1 from public.%I', t));
+     return case when got = 0 then 'PASS ' else 'FAIL ' end || t || ': ' || who || ' reads no row directly (got ' || got || ')';
+   exception when insufficient_privilege then return 'PASS ' || t || ': ' || who || ' reads no row directly (refused)';
+   when others then return 'FAIL ' || t || ': ' || who || ' (' || sqlerrm || ')'; end $$;
+
 -- The sample records are there to be read (checked as the database owner).
 select pg_temp.ok('sample records loaded', (select count(*) = 2 from public.injuries) and (select count(*) = 2 from public.check_ins)
   and (select count(*) = 2 from public.guardianship_history) and (select count(*) = 1 from public.injury_document_events), true);
 
 set role authenticated;
 select pg_temp.cell(x.label, p.who, p.n, x.q, x.counts[p.ord]) from matrix x cross join personas p where x.phase = 1 order by x.ord, p.ord;
+select pg_temp.reads_nothing(p.n, p.who, 'injury_photo_declarations') from personas p order by p.ord;
 reset role;
+select pg_temp.ok('injury_photo_declarations: has a row to find', (select count(*) = 1 from public.injury_photo_declarations), true);
 
 -- Logan, a verified guardian, consents to data and health for Jordan.
 select pg_temp.as_member('41');
@@ -459,7 +599,20 @@ insert into revoked_tables values
   ('assessment_criteria'), ('assessment_criteria_sets'), ('assessment_criteria_set_groups'), ('assessment_criteria_set_events'), ('selection_round_events'), ('selection_rounds'), ('selection_round_panel'), ('selection_round_auditors'), ('selection_round_milestones'), ('assessment_observations'), ('assessment_summaries'), ('assessment_summary_events'), ('assessment_feedback'), ('assessment_feedback_events'), ('assessment_releases'), ('assessment_release_events'),
   ('assessment_observation_ratings'),
   ('community_hour_entries'), ('community_hour_extras'), ('community_hour_seasons'), ('community_hour_reminders'), ('community_hour_adjustments'),
-  ('community_opportunities'), ('community_opportunity_signups'), ('community_opportunity_looks');
+  ('community_opportunities'), ('community_opportunity_signups'), ('community_opportunity_looks'),
+  -- Added 14 December 2026 with the coverage check below.
+  ('ai_connector_log'), ('award_nominations'), ('award_nominee_removals'), ('calendar_phone_links'),
+  ('chat_blocks'), ('chat_files'), ('chat_group_hidden'), ('chat_group_muted'), ('chat_group_pinned'),
+  ('chat_groups'), ('chat_reactions'), ('clearance_governance_checks'), ('club_setup_code_attempts'),
+  ('club_setup_codes'), ('concern_about_members'), ('concern_escalated_views'), ('concern_escalations'),
+  ('concern_guardian_views'), ('escalation_steps'), ('event_change_notices'), ('fitness_club_records'),
+  ('fitness_goals'), ('fitness_results'), ('fitness_tests'), ('game_day_cards'), ('injury_log_seen'),
+  ('load_flag_reviews'), ('medical_profiles'), ('message_access_requests'), ('message_access_views'),
+  ('message_sender_archived'), ('milestones'), ('no_app_child_requests'), ('play_up_history'),
+  ('play_up_moves'), ('play_ups'), ('purge_runs'), ('push_settings'), ('push_todo_log'),
+  ('safeguarding_post_holders'), ('season_kpi_review_notes'), ('selection_round_deletions'), ('team_kits'),
+  ('team_temporary_places'), ('tour_not_touring'), ('tour_task_days'), ('tour_tasks'), ('tour_teams'),
+  ('tours'), ('wwcc_applications'), ('wwcc_submissions');
 grant select on revoked_tables to authenticated;
 select pg_temp.ok(t || ': signed-in members have no privilege on it',
   has_table_privilege('authenticated', 'public.' || t, 'select') or has_table_privilege('authenticated', 'public.' || t, 'insert')
@@ -468,6 +621,9 @@ from revoked_tables order by t;
 set role authenticated;
 select pg_temp.as_member('01');
 select pg_temp.refused(t || ': even an admin cannot select it', format('select * from public.%I', t)) from revoked_tables order by t;
+-- Nor anyone else.
+select pg_temp.write(p.n, p.who, r.t, 'select', format('select * from public.%I', r.t), true)
+from revoked_tables r cross join personas p where p.key <> 'admin' order by r.t, p.ord;
 reset role;
 
 -- Row level security with no select policy, and rows in them to find.
@@ -525,7 +681,25 @@ insert into writes values
   ('guardian_link_requests', $$true$$, 'created_at', 'select only'),
   ('injury_document_events', $$true$$, 'kind', 'rls'),
   ('club_settings', $$true$$, 'features', 'rls'),
-  ('safeguarding_settings', $$true$$, 'policy_version', 'rls');
+  ('safeguarding_settings', $$true$$, 'policy_version', 'rls'),
+  -- Added 14 December 2026.
+  ('club_captains', $$true$$, 'season', 'rls'),
+  ('team_captains', $$true$$, 'captain_role', 'rls'),
+  ('playhq_seasons', $$true$$, 'name', 'rls'),
+  ('playhq_teams', $$true$$, 'playhq_name', 'rls'),
+  ('game_goal_comments', $$true$$, 'body', 'rls'),
+  ('team_game_goals', $$true$$, 'body', 'rls'),
+  ('team_game_goal_comments', $$true$$, 'body', 'rls'),
+  ('injury_photo_declarations', $$true$$, 'kind', 'rls'),
+  ('session_plan_files', $$true$$, 'name', 'select only'),
+  ('session_plan_shares', $$true$$, 'created_at', 'select only'),
+  ('games', $$true$$, 'config', 'select only'),
+  ('game_members', $$true$$, 'game_role', 'select only'),
+  ('game_events', $$true$$, 'payload', 'select only'),
+  ('game_snapshots', $$true$$, 'state', 'select only'),
+  ('calendar_audiences', $$true$$, 'kind', 'select only'),
+  ('calendar_events', $$true$$, 'title', 'select only'),
+  ('hq_calendar_events', $$true$$, 'title', 'select only');
 -- A copy of one existing row of each, with a fresh id where it has one (the
 -- settings tables have a single row keyed by true). Generated columns, such
 -- as message_recipients.unread and concerns.ref_no, are left for the database
@@ -558,6 +732,43 @@ reset role;
 select pg_temp.ok('every row is still there', (select bool_and(pg_temp.row_json(t, key) is not null) from write_rows), true);
 select pg_temp.ok('Jordan''s injury unchanged', (select description = 'Rolled ankle at training' from public.injuries where athlete_id = pg_temp.m('31')), true);
 select pg_temp.ok('Jordan''s name unchanged', (select full_name = 'Jordan Junior' from public.profiles where id = pg_temp.m('31')), true);
+
+-- Calendars and absence reasons: admins manage them directly; nobody else does.
+set role authenticated;
+select pg_temp.write(n, who, 'calendars', 'add a calendar', $$insert into public.calendars (name) values ('Sneaky calendar')$$, true)
+from personas where key <> 'admin' order by ord;
+select pg_temp.write(n, who, 'calendars', 'rename a calendar', $$update public.calendars set name = 'Renamed' where id = '00000000-0000-0000-0000-0000000000d5'$$, false)
+from personas where key <> 'admin' order by ord;
+select pg_temp.write(n, who, 'calendars', 'delete a calendar', $$delete from public.calendars where id = '00000000-0000-0000-0000-0000000000d7'$$, false)
+from personas where key <> 'admin' order by ord;
+select pg_temp.write(n, who, 'absence_categories', 'add an absence reason', $$insert into public.absence_categories (name) values ('Sneaky reason')$$, true)
+from personas where key <> 'admin' order by ord;
+select pg_temp.write(n, who, 'absence_categories', 'rename an absence reason', $$update public.absence_categories set name = name || '!'$$, false)
+from personas where key <> 'admin' order by ord;
+select pg_temp.write(n, who, 'absence_categories', 'delete an absence reason', $$delete from public.absence_categories$$, true)
+from personas order by ord;
+select pg_temp.as_member('01');
+select pg_temp.ok('calendars: admin renames a calendar', pg_temp.changed($$update public.calendars set name = 'Club calendar' where id = '00000000-0000-0000-0000-0000000000d5'$$) = 1, true);
+select pg_temp.works('absence_categories: admin adds an absence reason', $$insert into public.absence_categories (name) values ('Admin reason')$$);
+reset role;
+select pg_temp.ok('calendars and absence reasons unchanged by members', (select count(*) from public.calendars) = 3
+  and (select count(*) from public.absence_categories) = 12 and not exists (select 1 from public.absence_categories where name like '%!'), true);
+
+-- Every table is covered here: read by role in the matrix, closed to the
+-- app's role, read through functions only, or written by role above. A new
+-- table fails this until it's added (Matt, 14 December 2026).
+create temp table covered (t text);
+insert into covered select split_part(label, ':', 1) from matrix;
+insert into covered select t from revoked_tables;
+insert into covered select t from policy_free_tables;
+insert into covered select t from writes;
+insert into covered values ('teams'), ('team_members'), ('calendars'), ('absence_categories'), ('injury_photo_declarations');
+select pg_temp.ok('every table has role checks in this file'
+    || coalesce(': missing ' || (select string_agg(c.relname, ', ' order by c.relname)
+       from pg_class c join pg_namespace n on n.oid = c.relnamespace
+       where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relname not in (select t from covered)), ''),
+  not exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relname not in (select t from covered)), true);
 
 -- Squads, teams and their members: admins manage them directly; nobody else does.
 set role authenticated;

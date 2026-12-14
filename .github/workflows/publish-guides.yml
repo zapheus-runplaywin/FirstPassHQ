@@ -14,8 +14,9 @@ name: Publish guides
 #
 # The video tutorials in docs/videos go out beside them, at
 #   https://zapheus-runplaywin.github.io/FirstPassHQ/videos/<name>.mp4
-# which the app's Help lists (src/lib/videos.ts). The repository is private,
-# but a Pages site is not: everything here is for anyone, with made-up people.
+# which the app's Help lists (src/lib/videos.ts). Whether the repository is
+# private or public (public for now, REL-7), the Pages site is public:
+# everything here is for anyone, with made-up people.
 #
 # The AI connector's approval page goes out too, at
 #   https://zapheus-runplaywin.github.io/FirstPassHQ/connect/<club project ref>/
