@@ -64,6 +64,10 @@ create index if not exists date_of_birth_corrections_profile_idx
 comment on table public.date_of_birth_corrections is
   'Each time an admin corrected a member''s date of birth to show them under 18 or under 13 when they had said otherwise. Reached only through functions.';
 alter table public.date_of_birth_corrections enable row level security;
+drop policy if exists "no AI assistant sign-ins" on public.date_of_birth_corrections;
+create policy "no AI assistant sign-ins" on public.date_of_birth_corrections
+  as restrictive for all to authenticated
+  using (not public.is_agent_session()) with check (not public.is_agent_session());
 revoke all on public.date_of_birth_corrections from public, anon, authenticated;
 grant all on public.date_of_birth_corrections to service_role;
 
