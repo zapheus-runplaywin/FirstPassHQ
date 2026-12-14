@@ -4,7 +4,7 @@
  * holds its store slot's size, and every PNG is plain RGB (colour type 2, no alpha).
  */
 const { readFileSync, readdirSync } = jest.requireActual("fs") as {
-  readFileSync(path: string): Buffer;
+  readFileSync(path: string): Uint8Array;
   readdirSync(path: string): string[];
 };
 
@@ -19,10 +19,11 @@ const SLOTS: [string, number, number, number][] = [
 
 function png(file: string) {
   const b = readFileSync(file);
-  expect(b.subarray(1, 4).toString("latin1")).toBe("PNG");
+  expect(String.fromCharCode(b[1], b[2], b[3])).toBe("PNG");
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
   return {
-    width: b.readUInt32BE(16),
-    height: b.readUInt32BE(20),
+    width: view.getUint32(16),
+    height: view.getUint32(20),
     colourType: b[25],
   };
 }
