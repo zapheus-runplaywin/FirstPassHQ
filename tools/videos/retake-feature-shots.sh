@@ -21,6 +21,10 @@ for m in athlete coach admin parent records; do shoot fitness-tests MODE=$m; don
 for m in athlete log guardian coach approve committee admin settings; do shoot community-hours MODE=$m; done
 for m in list child parent post signups committee waiting waitlist calendar report reminder remind adjust adjusted; do shoot community-opportunities MODE=$m; done
 for p in before after edit manager; do shoot game-day-card PHASE=$p; done
+for m in roles coachown; do shoot community-hours MODE=$m; done
+for m in athlete parent parentday day manager managerday calendar eventathlete coach bringin adminbring admin; do shoot tours MODE=$m; done
+for m in moves games game ask fixtures report reportlist; do shoot playing-up MODE=$m; done
+for m in athlete minor coach admin; do shoot award-nominations MODE=$m; done
 
 # Each shot the videos use, cropped to the points (half the pixels) they show: name, from, to.
 python3 - "$RAW" "$(dirname "$0")/source/shots" <<'PY'
@@ -51,6 +55,15 @@ SHOTS = {
     'community-hours-adjust': None, 'community-hours-adjusted': (0, 800),
     'community-hours-report': None, 'community-hours-reminder': None, 'community-hours-remind': None,
     'club-records': (0, 700), 'club-records-link': (0, 650),
+    'community-hours-roles': None, 'community-hours-coach-own': None,
+    'tours-roster-athlete': None, 'tours-roster-parent': None, 'tours-roster-parent-day': None, 'tours-roster-day': None, 'tours-tasks-manager': None, 'tours-day-manager': None,
+    'tours-calendar': None, 'tours-event-athlete': None, 'tours-going-coach': None,
+    'tours-bring-in': None, 'tours-edit-bring-in': None, 'tours-edit-admin': None,
+    'playing-up-moves': None, 'playing-up-games': None, 'playing-up-game': None, 'playing-up-ask': None,
+    'playing-up-fixtures': None, 'playing-up-report': None, 'playing-up-report-list': None,
+    'awards-nominations': None, 'award-nominate': None, 'award-nominate-under-18': None, 'award-score-card': None,
+    'award-nominations-step': None, 'award-nominations-dates': None, 'award-score-card-step': None,
+    'admin-award-nominations': None,
 }
 for name, cut in SHOTS.items():
     im = Image.open(raw / f'{name}.png').convert('RGB')

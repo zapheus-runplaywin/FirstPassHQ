@@ -25,7 +25,9 @@ Scene ids: `01`-`16` coaches, `a` athletes (a16 is the captains' one), `m` manag
 Registration Officers, `q` committee, `d` admins, `e` everyone, `s` staff and volunteers,
 `t` statisticians, `g` guests; for the newer features, shown on real screenshots, `nw` the
 milestones wall (everyone) and `na` athletes, `np` parents, `nc` coaches, `nm` managers, `nq` the
-committee and `nd` admins. Selection videos are left out for now (Matt, 7 December 2026).
+committee and `nd` admins; for tours, playing up and award nominations, also on real screenshots,
+`ue` everyone, `ua` athletes, `up` parents, `um` managers, `uc` coaches, `uq` the committee and
+`ud` admins. Selection videos are left out for now (Matt, 7 December 2026).
 
 ## Rules
 
@@ -68,7 +70,7 @@ new or changed video before building it.
 
 ## Real screenshots
 
-The videos on the newer features (`nw`, `na`, `np`, `nc`, `nm`, `nq`, `nd`) show the app itself, not a
+The videos on the newer features (`nw`, `na`, `np`, `nc`, `nm`, `nq`, `nd`, and the `u` ones) show the app itself, not a
 drawing of it. `./retake-feature-shots.sh` builds the web app, takes each screen from its fixture in
 `tools/screenshots/fixtures/` (sample people only) and crops it into `source/shots/`. In a scene,
 `shot('name', { y, hl, tap })` puts one in the phone (`rphone`): `y` scrolls it, in the app's points

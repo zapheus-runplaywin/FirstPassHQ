@@ -900,6 +900,13 @@ community hours. The committee gets three: approving community hours, posting co
 opportunities (with the waiting list), and the community hours season report. Admins get six:
 turning on the new features, approving milestones, the club's tests, the community hours target,
 extra hours and adjusting hours by hand, reminding athletes to log hours, and club records (while **Club records** is on).
+Tours, playing up and award nominations have videos too, each only while its feature is on.
+Everyone who can nominate (not guests, physios or a parent with no other role) gets **Nominating
+for an award**. Athletes get their tour roster, parents and guardians their child's tour jobs,
+and managers running a tour roster. Coaches get three: bringing athletes in for a tour, bringing
+an athlete in for a game, and score cards after each match. The committee gets the playing up
+report, and admins three: setting up a tour, competitions and playing up, and nominations and
+score cards.
 
 - **Where**: at the top of **Help** in the **Me** tab, the **Video tutorials** card opens the list. Where
   there are videos for more than one group, they're under **For everyone**, **For athletes and parents**, **For staff and volunteers**, **For coaches**,
@@ -935,7 +942,7 @@ extra hours and adjusting hours by hand, reminding athletes to log hours, and cl
 
 Like the guides, the videos are on the web for anyone, and watching one tells nobody at the club.
 
-<img src="user-guide/me-video-tutorials.png" width="210" alt="Help in the Me tab with the Video tutorials card first, above the user guides"> <img src="user-guide/video-tutorials.png" width="210" alt="Video tutorials for a coach: For everyone first, with Play all, from video 1 and its videos"> <img src="user-guide/video-playlist.png" width="210" alt="A coaches' video playing in the app: Video 1 of 12, Previous and Next, what's up next, and the playlist"> <img src="user-guide/video-tutorials-admin.png" width="210" alt="The end of an admin's Video tutorials: one row for each other role's videos, under For other roles">
+<img src="user-guide/me-video-tutorials.png" width="210" alt="Help in the Me tab with the Video tutorials card first, above the user guides"> <img src="user-guide/video-tutorials.png" width="210" alt="Video tutorials for a coach: For everyone first, with Play all, from video 1 and its videos"> <img src="user-guide/video-playlist.png" width="210" alt="A coaches' video playing in the app: Video 1 of 13, Previous and Next, what's up next, and the playlist"> <img src="user-guide/video-tutorials-admin.png" width="210" alt="The end of an admin's Video tutorials: one row for each other role's videos, under For other roles">
 
 ### Using HQ on a tablet
 

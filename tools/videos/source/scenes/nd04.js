@@ -1,5 +1,5 @@
-// The community hours target, extra hours and adjusting an athlete's hours, for admins (docs/specs/community-hours.md, CH-2, CH-3, CH-21).
-// Real screenshots: tools/screenshots/fixtures/community-hours.mjs (MODE=admin, settings).
+// The community hours target, extra hours and adjusting an athlete's hours, for admins (docs/specs/community-hours.md, CH-2, CH-3, CH-21, CH-22).
+// Real screenshots: tools/screenshots/fixtures/community-hours.mjs (MODE=admin, settings, roles).
 SERIES.label = 'More for admins'; SERIES.total = 6;
 const SCENES = [
   title(4, 'Community hours<br>target and extra hours', 'The season’s target,<br>and more for some athletes',
@@ -9,10 +9,15 @@ const SCENES = [
       'With **Community hours** on, its card is in the **Club** tab. Like the committee, you approve hours, see every athlete’s, and read the **Season report**.',
       'Tap **Target and extra hours**.',
     ]),
+  rscene('Who it’s for', 'Target and extra hours', 'Who it applies to', chip('Alex', 'Admin', '#94A3B8'),
+    shot('community-hours-roles', { hl: [[18, 88, 354, 60, '0:1'], [24, 172, 342, 64, '1:2']] }), [
+      'At the top, choose **Who community hours apply to**. It starts on **Athletes**. Tap **Coaches** or **Managers** to give them community hours too.',
+      'Each then has a target, logs their own hours for the committee to approve, and signs up to opportunities. Taking a role off keeps its hours for when you choose it again.',
+    ]),
   rscene('The target', 'Target and extra hours', 'The season’s target', chip('Alex', 'Admin', '#94A3B8'),
-    shot('community-hours-settings', { hl: [[24, 88, 342, 50, '0:1'], [24, 155, 342, 72, '0:2'], [24, 255, 342, 72, '2:3'], [24, 416, 342, 48, '3:4']] }), [
-      'Set the hours every athlete aims for this season, in half hours.',
-      'A new season keeps this target until you change it. Only athletes have a target.',
+    shot('community-hours-settings', { y: 30, hl: [[24, 245, 342, 52, '0:2'], [24, 320, 342, 82, '0:1'], [24, 420, 342, 82, '2:3'], [24, 588, 342, 48, '3:4']] }), [
+      'Set the hours each of them aims for this season, in half hours.',
+      'A new season keeps this target until you change it.',
       'Name the club’s extra hours once for everyone, such as AUSTEAM.',
       'Tap **Save**.',
     ]),
@@ -38,5 +43,5 @@ const SCENES = [
       'The adjustment shows above their logs, with the reason, who made it and the day.',
       '**Remove** takes it away. It’s kept, marked as removed, and no longer counts.',
     ]),
-  end(['<b>Target and extra hours</b> on the card', 'One target a season, for athletes', 'Extra hours, under the club’s own name', '<b>Adjust hours</b> on an athlete’s page'], 'Reminding athletes to log hours'),
+  end(['<b>Target and extra hours</b> on the card', 'Athletes, coaches or managers', 'Extra hours, under the club’s own name', '<b>Adjust hours</b> on an athlete’s page'], 'Reminding athletes to log hours'),
 ];
