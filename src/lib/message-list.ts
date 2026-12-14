@@ -28,6 +28,27 @@ export function audienceLabel(
   return label ?? 'A squad or team';
 }
 
+/**
+ * Sent by HQ itself, never written by a person: a notice to a family and the
+ * club's admins, such as a parent or guardian linked to a child. The database
+ * sends these with the audience 'notice' and no sender.
+ */
+export function isHqNotification(message: { audience: MessageAudience }) {
+  return message.audience === 'notice';
+}
+
+/**
+ * The word beside the sender's name. **Broadcast** is kept for what a person
+ * wrote and sent; what HQ sends by itself says **HQ notification**, so a
+ * safeguarding notice never looks like someone broadcast it (Matt, 13
+ * December 2026).
+ */
+export function messageTag(message: { audience: MessageAudience }) {
+  return isHqNotification(message)
+    ? { word: 'HQ notification', label: 'HQ notification, sent automatically by HQ', testID: 'hq-notification-tag' }
+    : { word: 'Broadcast', label: 'Broadcast, no replies', testID: 'broadcast-tag' };
+}
+
 /** How many messages a list loads at a time; "Show older messages" loads this many more. */
 export const MESSAGES_PAGE = 100;
 
@@ -59,6 +80,8 @@ export function inboxSearchTexts(copy: InboxMessage) {
     message.sender_name ?? 'Club',
     audienceLabel(message.audience, message.audience_role, message.audience_label),
     message.body,
+    // So "notification" or "broadcast" in the search box finds them.
+    messageTag(message).word,
     ...(copy.for_child_names ?? []),
   ];
 }

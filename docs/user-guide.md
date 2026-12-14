@@ -1102,6 +1102,9 @@ of your groups. Tap it to open the message or the group.
 - It says who the message is from, or which group the post is in and who posted it, and never
   what it says, because notifications can show on a locked phone. A message with a question to
   answer says so.
+- A notice HQ sends by itself, such as a **Club safeguarding** notice that a parent or guardian
+  was linked, comes as **HQ notification**, "From Club safeguarding. Open it in Messages", never
+  as a message from a person.
 - A parent or guardian is told about their copy of a message sent to their child, naming the
   child, the same as the copy in their inbox.
 - The same quiet hours apply: nothing between 8 pm and 7 am club time. A message sent then is in
@@ -1232,9 +1235,15 @@ and the squad or team's coaches and managers see what you picked; other members 
 If the sender shares the totals, you see how many picked each answer, never who. If you're under 18,
 a parent or guardian can answer for you, and the message then says who answered.
 
-Every message you get is a broadcast, tagged **Broadcast** beside the sender's name in the inbox: it goes one way, from
+Every message a person sends you is a broadcast, tagged **Broadcast** beside the sender's name in the inbox: it goes one way, from
 the sender to everyone it went to, and nobody replies to it or reacts to it. Conversations happen
 only in [chat groups](#chat-groups).
+
+A message HQ sends by itself, such as a **Club safeguarding** notice that a parent or guardian was
+linked, is tagged **HQ notification** instead, with the club's house in the circle, and says
+**HQ notification, sent automatically** under the sender's name when you open it. Nobody wrote or
+sent it; HQ tells the people it concerns, and the club's admins, when something changes. Its phone
+notification says **HQ notification** too. Like a broadcast, it can't be replied to.
 
 Who a message went to is shown under the sender's name, for example "To Mixed Open Squad",
 "To Physios" or "To Everyone in the club". Messages from **Club safeguarding** tell a family about a change, such
@@ -2505,11 +2514,11 @@ To add another child later, tap **Add another child** at the end of the **Family
 code** until you have a child linked). An admin then links you from your page or the child's.
 
 Whenever a guardian is linked to or unlinked from your child, you and your child's other guardians
-get a message from **Club safeguarding** in **Messages**, naming the guardian and the admin who made
-the change. Your child gets it too if they're 13 or over. If it isn't right, tell the club's Child
+get a message from **Club safeguarding** in **Messages**, tagged **HQ notification** because HQ sends
+it by itself, naming the guardian and the admin who made the change. Your child gets it too if they're 13 or over. If it isn't right, tell the club's Child
 Safety Officer or an admin.
 
-<img src="user-guide/message-guardian-notice.png" width="210" alt="The message guardians get when another guardian is unlinked">
+<img src="user-guide/message-guardian-notice.png" width="210" alt="The HQ notification guardians get when another guardian is unlinked, from Club safeguarding, sent automatically">
 
 Until an admin links you to a child, the **Family** tab starts with a **Guardian of** card that
 says "Nobody yet" and asks for your child's link code. Tap it to open **Your children**, which
@@ -2605,7 +2614,7 @@ As a guardian you:
 <img src="user-guide/goals-guardian.png" width="210" alt="An athlete's games, opened by their guardian">
 <img src="user-guide/goals-guardian-played.png" width="210" alt="A guardian reading their athlete's goals, reflections and coach comments">
 <img src="user-guide/check-ins-guardian.png" width="210" alt="A parent reading their child's check-ins and notes">
-<img src="user-guide/messages-guardian.png" width="210" alt="A parent's messages, each copy naming the children it's for">
+<img src="user-guide/messages-guardian.png" width="210" alt="A parent's messages, each copy naming the children it's for, and a Club safeguarding notice tagged HQ notification">
 
 ### A child who won't use the app
 

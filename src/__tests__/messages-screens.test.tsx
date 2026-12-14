@@ -74,6 +74,18 @@ const MESSAGE: Message = {
   created_at: '2026-10-17T07:00:00Z',
 };
 
+/** A notice HQ sends by itself, such as a parent linked to a child. */
+const NOTICE: Message = {
+  id: 'msg-notice',
+  sender_id: null,
+  sender_name: 'Club safeguarding',
+  body: 'Logan Parent is now linked to Jordan Junior as a parent or guardian.',
+  audience: 'notice',
+  audience_role: null,
+  audience_label: 'Parents and guardians of Jordan Junior',
+  created_at: '2026-10-17T09:00:00Z',
+};
+
 const RECEIPTS: MessageReceipt[] = [
   { profile_id: 'athlete', full_name: 'Sample athlete', read_at: '2026-10-17T08:00:00Z' },
   { profile_id: 'child-1', full_name: 'Sample Child', read_at: null },
@@ -260,6 +272,17 @@ async function openMessage(who: Who, shown: Message | null, copy: object[] = [])
 }
 
 describe('one message', () => {
+  it('says a notice HQ sent by itself is an HQ notification', async () => {
+    await openMessage('admin', NOTICE, [{ read_at: null, for_children: null, for_child_names: null }]);
+    expect(screen.getByText('HQ notification, sent automatically')).toBeTruthy();
+    expect(screen.queryByText(/Broadcast/)).toBeNull();
+  });
+
+  it('says nothing of the kind on a message a person sent', async () => {
+    await openMessage('coach', MESSAGE);
+    expect(screen.queryByTestId('hq-notification-line')).toBeNull();
+  });
+
   it('shows its sender the read receipts', async () => {
     await openMessage('coach', MESSAGE);
     expect(screen.getByText('Read by 1 of 2')).toBeTruthy();
@@ -779,6 +802,22 @@ describe('finding a message', () => {
       const sent = lineOf(screen.getByText('Bring a water bottle'));
       expect(sent.getByLabelText('Sent')).toBeTruthy();
       expect(sent.queryByLabelText('Broadcast, no replies')).toBeNull();
+    });
+
+    // Matt, 13 December 2026: only what a person sent is a Broadcast.
+    it('tags what HQ sent by itself HQ notification, never Broadcast', async () => {
+      await openList('admin', [
+        inboxRow(),
+        inboxRow({ message: NOTICE }),
+      ]);
+      const notice = lineOf(screen.getByText('Club safeguarding'));
+      expect(notice.getByText('HQ notification')).toBeTruthy();
+      expect(notice.getByLabelText('HQ notification, sent automatically by HQ')).toBeTruthy();
+      expect(notice.queryByText('Broadcast')).toBeNull();
+      // The coach's message is still a broadcast.
+      expect(lineOf(screen.getByText('Sample coach')).getByLabelText('Broadcast, no replies')).toBeTruthy();
+      expect(screen.getAllByTestId('broadcast-tag')).toHaveLength(1);
+      expect(screen.getAllByTestId('hq-notification-tag')).toHaveLength(1);
     });
 
     it('heads Archived with its name, and offers the way back to the Inbox', async () => {
