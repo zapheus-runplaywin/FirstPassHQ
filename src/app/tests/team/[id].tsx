@@ -10,12 +10,12 @@ import { Button, Card, ChipGroup, ErrorText, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { clubToday } from '@/lib/club-time';
 import {
-  bodyWeightProblem,
   formatResult,
   goalText,
   kindHint,
   kindPlaceholder,
   parseValue,
+  ratioProblem,
   repsProblem,
   useFitnessTests,
   type FitnessTeam,
@@ -24,14 +24,14 @@ import {
 } from '@/lib/fitness-tests';
 import { supabase } from '@/lib/supabase';
 
-type Entry = { value: string; reps: string; weight: string };
-const BLANK: Entry = { value: '', reps: '', weight: '' };
+type Entry = { value: string; reps: string; ratio: string };
+const BLANK: Entry = { value: '', reps: '', ratio: '' };
 
 /**
  * For a squad's or team's coaches and admins: one test for the whole squad
  * or team at once. Athletes with an open injury are left out. Leave anyone
- * who didn't do it blank. Under 18s get no body weight and lift for 3 or more
- * reps. Nothing is ranked: each athlete sees only their own.
+ * who didn't do it blank. Under 18s aren't on lift sheets. A lift for body
+ * weight is entered as a ratio, never a body weight. Nothing is ranked: each athlete sees only their own.
  */
 export default function RecordTestScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -94,7 +94,7 @@ export default function RecordTestScreen() {
       }
       const problem =
         test.kind === 'lift'
-          ? (repsProblem(entry.reps) ?? bodyWeightProblem(entry.weight))
+          ? (repsProblem(entry.reps) ?? ratioProblem(entry.ratio))
           : null;
       if (problem) {
         setError(`${first}: ${problem}`);
@@ -104,8 +104,7 @@ export default function RecordTestScreen() {
         athlete_id: row.athlete_id,
         value: parsed.value,
         reps: test.kind === 'lift' ? Number(entry.reps) : null,
-        body_weight_kg:
-          test.kind === 'lift' && entry.weight.trim() ? Number(entry.weight) : null,
+        ratio: test.kind === 'lift' && entry.ratio.trim() ? Number(entry.ratio) : null,
       });
     }
     if (results.length === 0) {
@@ -138,6 +137,12 @@ export default function RecordTestScreen() {
           ? 'Enter what you saw, and leave anyone who didn’t do it blank. Under 18s aren’t on lift sheets. Nothing is ranked.'
           : 'Enter what you saw, and leave anyone who didn’t do it blank. Nothing is ranked.'}
       </ThemedText>
+      {test?.kind === 'lift' ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          For body weight is the weight lifted over their body weight, such as 1.4. Leave it blank if you
+          don’t know it. Body weight itself isn’t recorded.
+        </ThemedText>
+      ) : null}
       <ChipGroup
         label="Test"
         options={tests.map((t) => ({ value: t.id, label: t.name }))}
@@ -238,10 +243,10 @@ function AthleteEntry({
           {test.kind === 'lift' ? (
             <View style={styles.field}>
               <TextField
-                label="Body weight (optional)"
-                value={entry.weight}
-                onChangeText={(weight) => onChange({ weight })}
-                placeholder="kg"
+                label="For body weight (optional)"
+                value={entry.ratio}
+                onChangeText={(ratio) => onChange({ ratio })}
+                placeholder="1.4"
                 keyboardType="decimal-pad"
               />
             </View>

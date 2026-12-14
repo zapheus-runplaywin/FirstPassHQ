@@ -64,7 +64,7 @@ export const FEATURES = [
     key: 'fitnessTests',
     label: 'Tests and records',
     detail:
-      'Fitness and strength tests, such as the yo-yo, Bronco, time trials and lifts. Coaches record results and set each athlete goals; athletes and a child’s parents see their own goals and personal bests. Nothing is ranked. Under 18s have no body weight and no lifts.',
+      'Fitness and strength tests, such as the yo-yo, Bronco, time trials and lifts. Coaches record results and set each athlete goals; athletes and a child’s parents see their own goals and personal bests. Nothing is ranked. Lifts take a ratio for body weight, never a body weight, and under 18s have no lifts.',
     offByDefault: true,
   },
   {

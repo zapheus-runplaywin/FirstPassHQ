@@ -51,6 +51,8 @@ import {
   guardianCopyShort,
   type InboxFilter,
   MESSAGES_PAGE,
+  isHqNotification,
+  messageTag,
 } from "@/lib/message-list";
 import { questionTag, questionTagTone } from "@/lib/message-questions";
 import {
@@ -1205,7 +1207,7 @@ function FlatRow({
   );
 }
 
-/** A small word in an outline beside a name, such as Broadcast or Sent. */
+/** A small word in an outline beside a name, such as Broadcast, HQ notification or Sent. */
 function Tag({
   children,
   label,
@@ -1252,6 +1254,8 @@ function MessageRow({
   const { message, read_at, unread, for_children, for_child_names, answer } =
     copy;
   const isNew = isUnread({ read_at, unread });
+  const tag = messageTag(message);
+  const fromHq = isHqNotification(message);
   const copyLine = guardianCopyShort(
     message.sender_id,
     for_children,
@@ -1265,10 +1269,10 @@ function MessageRow({
       selected={chosenId === null ? undefined : message.id === chosenId}
     >
       <View style={styles.rowLine}>
-        {/* A message with no sender is from the club itself. */}
+        {/* A message with no sender, or one HQ sent by itself, is from the club. */}
         <Monogram
           name={message.sender_name}
-          icon={message.sender_name ? undefined : "home"}
+          icon={message.sender_name && !fromHq ? undefined : "home"}
           size={CIRCLE}
           onPage
         />
@@ -1289,9 +1293,10 @@ function MessageRow({
             >
               {message.sender_name ?? "Club"}
             </ThemedText>
-            {/* A message outside a group goes one way: no replies or reactions (Matt, 1 December 2026). */}
-            <Tag label="Broadcast, no replies" testID="broadcast-tag">
-              Broadcast
+            {/* A message outside a group goes one way: no replies or reactions (Matt, 1 December 2026).
+                Only what a person sent is a Broadcast; what HQ sends by itself is an HQ notification (Matt, 13 December 2026). */}
+            <Tag label={tag.label} testID={tag.testID}>
+              {tag.word}
             </Tag>
             <View style={styles.grow} />
             <ThemedText

@@ -28,6 +28,7 @@ import {
   RECIPIENT_COLUMNS,
 } from '@/lib/messages';
 import { hiddenNote } from '@/lib/inbox';
+import { isHqNotification } from '@/lib/message-list';
 import { peopleCount } from '@/lib/chat-groups';
 import { supabase } from '@/lib/supabase';
 import type { InboxMessage, Message, MessageReceipt } from '@/lib/types';
@@ -215,12 +216,18 @@ export default function MessageScreen() {
         {/* Initials only: members have no pictures, and the circle opens nothing. */}
         <Monogram
           name={message.sender_name}
-          icon={message.sender_name ? undefined : 'home'}
+          icon={message.sender_name && !isHqNotification(message) ? undefined : 'home'}
           size={40}
           onPage
         />
         <View style={styles.headerText}>
           <ThemedText style={styles.sender}>{message.sender_name ?? 'Club'}</ThemedText>
+          {/* What HQ sends by itself is never called a broadcast (Matt, 13 December 2026). */}
+          {isHqNotification(message) ? (
+            <ThemedText type="small" themeColor="textSecondary" testID="hq-notification-line">
+              HQ notification, sent automatically
+            </ThemedText>
+          ) : null}
           <ThemedText type="small" themeColor="textSecondary">
             To {audienceLabel(message.audience, message.audience_role, message.audience_label)}
           </ThemedText>

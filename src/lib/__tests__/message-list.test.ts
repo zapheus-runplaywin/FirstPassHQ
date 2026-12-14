@@ -11,7 +11,9 @@ import {
   guardianCopyShort,
   inboxSearchTexts,
   initials,
+  isHqNotification,
   matchesSearch,
+  messageTag,
   needsAnswer,
   readShare,
   sameDay,
@@ -44,6 +46,37 @@ function copy(extra: Partial<InboxMessage> = {}, message: Partial<Message> = {})
 
 /** A local time, so the test reads the same in any time zone. */
 const at = (day: number, hour = 12) => new Date(2026, 10, day, hour).toISOString();
+
+// Matt, 13 December 2026: "Only use broadcast for human initiated messages."
+describe('the word beside the sender', () => {
+  it('calls a notice HQ sent by itself an HQ notification', () => {
+    const notice = { ...MESSAGE, sender_id: null, sender_name: 'Club safeguarding', audience: 'notice' as const };
+    expect(isHqNotification(notice)).toBe(true);
+    expect(messageTag(notice)).toEqual({
+      word: 'HQ notification',
+      label: 'HQ notification, sent automatically by HQ',
+      testID: 'hq-notification-tag',
+    });
+  });
+
+  it.each(['club', 'role', 'group'] as const)('keeps Broadcast for a message a person sent to the %s', (audience) => {
+    const sent = { ...MESSAGE, audience };
+    expect(isHqNotification(sent)).toBe(false);
+    expect(messageTag(sent).word).toBe('Broadcast');
+    expect(messageTag(sent).label).toBe('Broadcast, no replies');
+  });
+
+  it('keeps Broadcast for a message whose sender has since deleted their account', () => {
+    const orphaned: Message = { ...MESSAGE, sender_id: null };
+    expect(messageTag(orphaned).word).toBe('Broadcast');
+  });
+
+  it('finds each by its word in the search box', () => {
+    expect(matchesSearch(inboxSearchTexts(copy({}, { audience: 'notice' })), 'hq notification')).toBe(true);
+    expect(matchesSearch(inboxSearchTexts(copy()), 'notification')).toBe(false);
+    expect(matchesSearch(inboxSearchTexts(copy()), 'broadcast')).toBe(true);
+  });
+});
 
 describe('search', () => {
   it('splits what is typed into words, in lower case and without accents', () => {

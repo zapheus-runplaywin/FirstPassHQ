@@ -9,19 +9,19 @@ The moving parts outside the tables, read from the repository. The system diagra
 | Workflow | File | Starts on |
 | --- | --- | --- |
 | Beta build | `beta-build.yml` | by hand |
-| Deploy calendar feed function | `calendar-feed-function.yml` | by hand |
+| Deploy calendar feed function | `calendar-feed-function.yml` | a push, by hand |
 | Check migrations | `check-migrations.yml` | a pull request |
 | Data checks | `data-checks.yml` | by hand |
 | Deploy migrations | `deploy-migrations.yml` | a push, by hand |
-| Deploy game stats function | `game-stats-function.yml` | by hand |
-| Deploy HQ connector function | `hq-mcp-function.yml` | by hand |
+| Deploy game stats function | `game-stats-function.yml` | a push, by hand |
+| Deploy HQ connector function | `hq-mcp-function.yml` | a push, by hand |
 | Mutation tests | `mutation-tests.yml` | by hand |
 | OTA update | `ota-update.yml` | by hand |
 | Deploy PlayHQ function | `playhq-function.yml` | a push, by hand |
 | Publish guides | `publish-guides.yml` | a push, by hand |
 | Purge expired injury records | `purge-expired-injuries.yml` | a push, a timer, by hand (`17 16 * * *` UTC) |
 | Reset demo club | `reset-demo-club.yml` | by hand |
-| Deploy Apple revoke function | `revoke-apple-function.yml` | by hand |
+| Deploy Apple revoke function | `revoke-apple-function.yml` | a push, by hand |
 | Scale tests | `scale-tests.yml` | by hand |
 | Security audit | `security-audit.yml` | a push, a pull request, a timer, by hand (`23 22 * * 0` UTC) |
 | Tag build | `tag-build.yml` | a push, by hand |

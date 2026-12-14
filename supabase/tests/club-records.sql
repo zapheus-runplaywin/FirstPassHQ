@@ -37,12 +37,12 @@ $$ declare r text; v text := current_setting('request.jwt.claim.sub', true);
      return coalesce(r, '');
    end $$;
 -- Saves one result as member n (a coach or admin) for the squad.
-create or replace function pg_temp.save(n text, k text, athlete text, val numeric, reps int, bw numeric, d date) returns void language plpgsql as
+create or replace function pg_temp.save(n text, k text, athlete text, val numeric, reps int, ratio numeric, d date) returns void language plpgsql as
 $$ declare v text := current_setting('request.jwt.claim.sub', true);
    begin
      perform pg_temp.as_member(n);
      perform public.save_fitness_results(pg_temp.test(k), '00000000-0000-0000-0000-0000000000a1', d,
-       jsonb_build_array(jsonb_strip_nulls(jsonb_build_object('athlete_id', pg_temp.m(athlete), 'value', val, 'reps', reps, 'body_weight_kg', bw))));
+       jsonb_build_array(jsonb_strip_nulls(jsonb_build_object('athlete_id', pg_temp.m(athlete), 'value', val, 'reps', reps, 'ratio', ratio))));
      perform set_config('request.jwt.claim.sub', coalesce(v, ''), false);
    end $$;
 create or replace function pg_temp.suggested(k text, label text) returns boolean language plpgsql as
@@ -122,13 +122,17 @@ select pg_temp.save('11', 'run_1km', '32', 190, null, null, public.club_today() 
 select pg_temp.ok('a 1 km a coach recorded is', pg_temp.records('11') like '%1 km best: K. Senior 190.0%', true);
 
 -- Lifts: heaviest, and for body weight. Body weight never shown.
-select pg_temp.save('11', 'back_squat', '32', 150, 3, 90, public.club_today() - 10);
-select pg_temp.save('11', 'back_squat', '63', 140, 5, 70, public.club_today() - 9);
+select pg_temp.save('11', 'back_squat', '32', 150, 3, 1.67, public.club_today() - 10);
+select pg_temp.save('11', 'back_squat', '63', 140, 5, 2.0, public.club_today() - 9);
 select pg_temp.ok('heaviest: Kai''s 150 kg', pg_temp.records('11') like '%Back squat best: K. Senior 150.0 x3 %', true);
 select pg_temp.ok('for body weight: Sam''s 2.00, with no weight shown', pg_temp.records('11') like '%Back squat body_weight: S. Ortiz - x5 r2.00 %', true);
 select pg_temp.save('11', 'back_squat', '63', 150, 5, null, public.club_today() - 8);
 select pg_temp.ok('the same weight for more reps takes heaviest', pg_temp.records('11') like '%Back squat best: S. Ortiz 150.0 x5 %', true);
-select pg_temp.ok('without a body weight, no body-weight record changes', pg_temp.records('11') like '%Back squat body_weight: S. Ortiz - x5 r2.00 %', true);
+select pg_temp.ok('without a ratio, no body-weight record changes', pg_temp.records('11') like '%Back squat body_weight: S. Ortiz - x5 r2.00 %', true);
+-- A squat saved before 14 December 2026 with a body weight counts by its ratio.
+insert into public.fitness_results (test_id, athlete_id, team_id, done_on, value, reps, body_weight_kg, checked, recorded_by, recorded_by_name)
+  values (pg_temp.test('back_squat'), pg_temp.m('63'), '00000000-0000-0000-0000-0000000000a1', public.club_today() - 7, 130, 1, 60, true, pg_temp.m('11'), 'Casey Coach');
+select pg_temp.ok('an old body weight counts only as its ratio', pg_temp.records('11') like '%Back squat body_weight: S. Ortiz - x1 r2.17 %', true);
 select pg_temp.ok('no body weight in what members get', exists (
   select 1 from information_schema.routines r
   join information_schema.parameters p on p.specific_name = r.specific_name
@@ -159,7 +163,7 @@ select pg_temp.ok('back in, back again', pg_temp.records('11') like '%Bronco bes
 -- Records on the milestones wall
 -- ---------------------------------------------------------------------------
 select pg_temp.ok('Sam''s Bronco record is suggested', pg_temp.suggested('record', 'Club record: Bronco, 4:40'), true);
-select pg_temp.ok('and his squat for body weight', pg_temp.suggested('record', 'Club record: Back squat for body weight, 2.00 × body weight'), true);
+select pg_temp.ok('and his squat for body weight', pg_temp.suggested('record', 'Club record: Back squat for body weight, 2.17 × body weight'), true);
 select pg_temp.ok('his heaviest squat', pg_temp.suggested('record', 'Club record: Back squat, 150 kg × 5'), true);
 select pg_temp.as_member('01');
 select pg_temp.works('an admin approves Sam''s Bronco record', $$select public.admin_save_milestone('00000000-0000-0000-0000-000000000063', 'record', null, null, 'Bronco', 'Club record: Bronco, 4:40', public.club_today() - 4, true)$$);

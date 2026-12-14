@@ -1102,6 +1102,9 @@ of your groups. Tap it to open the message or the group.
 - It says who the message is from, or which group the post is in and who posted it, and never
   what it says, because notifications can show on a locked phone. A message with a question to
   answer says so.
+- A notice HQ sends by itself, such as a **Club safeguarding** notice that a parent or guardian
+  was linked, comes as **HQ notification**, "From Club safeguarding. Open it in Messages", never
+  as a message from a person.
 - A parent or guardian is told about their copy of a message sent to their child, naming the
   child, the same as the copy in their inbox.
 - The same quiet hours apply: nothing between 8 pm and 7 am club time. A message sent then is in
@@ -1232,9 +1235,15 @@ and the squad or team's coaches and managers see what you picked; other members 
 If the sender shares the totals, you see how many picked each answer, never who. If you're under 18,
 a parent or guardian can answer for you, and the message then says who answered.
 
-Every message you get is a broadcast, tagged **Broadcast** beside the sender's name in the inbox: it goes one way, from
+Every message a person sends you is a broadcast, tagged **Broadcast** beside the sender's name in the inbox: it goes one way, from
 the sender to everyone it went to, and nobody replies to it or reacts to it. Conversations happen
 only in [chat groups](#chat-groups).
+
+A message HQ sends by itself, such as a **Club safeguarding** notice that a parent or guardian was
+linked, is tagged **HQ notification** instead, with the club's house in the circle, and says
+**HQ notification, sent automatically** under the sender's name when you open it. Nobody wrote or
+sent it; HQ tells the people it concerns, and the club's admins, when something changes. Its phone
+notification says **HQ notification** too. Like a broadcast, it can't be replied to.
 
 Who a message went to is shown under the sender's name, for example "To Mixed Open Squad",
 "To Physios" or "To Everyone in the club". Messages from **Club safeguarding** tell a family about a change, such
@@ -2147,9 +2156,9 @@ they saw at a session, and set you a goal for each test this season.
 
 - **Goals** shows each goal with your best since it was set, a tick when you've reached it, and
   how many you've reached.
-- **Personal bests** shows your best in each test and when you did it. If you're 18 or over and
-  your coach recorded your body weight with a lift, it also shows about how much you could lift
-  once and your lift for body weight. Nobody but you and your coaches sees your body weight.
+- **Personal bests** shows your best in each test and when you did it. If you're 18 or over, a
+  lift also shows about how much you could lift once and, if your coach entered it, your lift for
+  body weight, such as "1.40 × body weight". HQ never takes or shows your body weight itself.
 - **All results** lists every result, newest first, with who recorded it.
 - **Your own 1 km or 2 km time.** Under **Personal bests**, **Add your own 1 km or 2 km time**
   adds a time trial you ran on your own. It shows as **Waiting for a coach** and counts for no goal or personal best
@@ -2157,8 +2166,8 @@ they saw at a session, and set you a goal for each test this season.
 
 Nothing is ranked: there are no leaderboards or places, and you never see anyone else's results.
 Only you, your coaches and the club's admins see yours, and if you're under 18, your parents or
-guardians too, from **Tests** in their **Family** tab. Athletes under 18 have no body weight
-recorded and no lifts: their tests are the running and conditioning ones, and chin-ups.
+guardians too, from **Tests** in their **Family** tab. Athletes under 18 have no lifts
+recorded: their tests are the running and conditioning ones, and chin-ups.
 
 <img src="user-guide/tests-goals.png" width="210" alt="Tests: goals this season, with the ones reached ticked">
 <img src="user-guide/tests-bests.png" width="210" alt="Personal bests, with an adult's lift for one and for body weight">
@@ -2172,8 +2181,8 @@ best result a coach has recorded for an adult, at open level, not by age. Each s
 the holder's initial and surname, such as "S. Ortiz", and the year.
 
 - **Lifts** have two: **Heaviest** (the most weight, then the most reps at that weight) and **For
-  body weight** (the weight lifted over the body weight the coach recorded with it, such as "2.00 ×
-  body weight for 5 reps"). Nobody's body weight or weight lifted for body weight is shown.
+  body weight** (the ratio the coach entered with the lift, such as "2.00 × body weight for 5
+  reps"). Nobody's body weight is taken or shown, nor the weight lifted for that record.
 - **Only what a coach saw.** A time you add yourself never sets a record, even once confirmed. A
   tie doesn't take a record: the first to set it keeps it.
 - **Adults only.** Only a result from a day the athlete was 18 or over counts, so nobody is on the
@@ -2505,11 +2514,11 @@ To add another child later, tap **Add another child** at the end of the **Family
 code** until you have a child linked). An admin then links you from your page or the child's.
 
 Whenever a guardian is linked to or unlinked from your child, you and your child's other guardians
-get a message from **Club safeguarding** in **Messages**, naming the guardian and the admin who made
-the change. Your child gets it too if they're 13 or over. If it isn't right, tell the club's Child
+get a message from **Club safeguarding** in **Messages**, tagged **HQ notification** because HQ sends
+it by itself, naming the guardian and the admin who made the change. Your child gets it too if they're 13 or over. If it isn't right, tell the club's Child
 Safety Officer or an admin.
 
-<img src="user-guide/message-guardian-notice.png" width="210" alt="The message guardians get when another guardian is unlinked">
+<img src="user-guide/message-guardian-notice.png" width="210" alt="The HQ notification guardians get when another guardian is unlinked, from Club safeguarding, sent automatically">
 
 Until an admin links you to a child, the **Family** tab starts with a **Guardian of** card that
 says "Nobody yet" and asks for your child's link code. Tap it to open **Your children**, which
@@ -2605,7 +2614,7 @@ As a guardian you:
 <img src="user-guide/goals-guardian.png" width="210" alt="An athlete's games, opened by their guardian">
 <img src="user-guide/goals-guardian-played.png" width="210" alt="A guardian reading their athlete's goals, reflections and coach comments">
 <img src="user-guide/check-ins-guardian.png" width="210" alt="A parent reading their child's check-ins and notes">
-<img src="user-guide/messages-guardian.png" width="210" alt="A parent's messages, each copy naming the children it's for">
+<img src="user-guide/messages-guardian.png" width="210" alt="A parent's messages, each copy naming the children it's for, and a Club safeguarding notice tagged HQ notification">
 
 ### A child who won't use the app
 
@@ -3529,9 +3538,10 @@ athlete shows their last result and this season's goal. An athlete with an open 
 consent for injuries). Times are minutes and seconds, such as 4:58, and a yo-yo result is the level
 and shuttle, such as 19.2.
 
-- **Lifts** take a weight and reps. For an athlete 18 or over you can add their body weight, which
-  only they and their coaches see. Athletes under 18 aren't on a lift's sheet: HQ records no lifts
-  and no body weight for them.
+- **Lifts** take a weight and reps. For an athlete 18 or over you can also fill in **For body
+  weight**: the weight lifted over their body weight, as a ratio such as 1.4. Leave it blank if you
+  don't know it. HQ never takes a body weight itself. Athletes under 18 aren't on a lift's sheet: HQ
+  records no lifts for them.
 - **Goals.** Tap an athlete's name to open their tests, and on **Goals** choose a test under **Set
   a goal** and enter it. A lift's goal is a weight for a number of reps. Change or remove a goal the
   same way. A goal counts as reached only from results you or another coach recorded after it was
@@ -3545,7 +3555,7 @@ athletes against each other. You never record or set goals for yourself. Each ti
 tests of an athlete under 18 it is shown in their parents' **Who has viewed your child's records**.
 
 <img src="user-guide/tests-record.png" width="210" alt="Recording a Bronco for a team, with an injured athlete left out">
-<img src="user-guide/tests-record-lift.png" width="210" alt="Recording a squat: adults only, with an optional body weight">
+<img src="user-guide/tests-record-lift.png" width="210" alt="Recording a squat: adults only, with an optional ratio for body weight">
 <img src="user-guide/tests-set-goal.png" width="210" alt="Setting an athlete's goal for this season">
 
 ### Match awards
@@ -5819,7 +5829,7 @@ the 1 km and 2 km time trials.
 
 Admins can record any squad's or team's tests and set any athlete's goals, the same way coaches do
 (see [Recording tests and setting goals](#recording-tests-and-setting-goals)), but never their own.
-You see athletes' results, but not their body weight. Tests send no notifications.
+You see athletes' results, including a lift's ratio for body weight; HQ keeps no body weight. Tests send no notifications.
 
 <img src="user-guide/tests-setup.png" width="210" alt="The club's tests: the set list, switched on and off, and adding the club's own">
 
@@ -7017,6 +7027,16 @@ its periods starts on those.
   was later. A year is long enough to answer a question or appeal about a selection; export the
   Selection audit report and the season's Selection register first if the club wants to keep
   the record of the process.
+- **Tours**: a tour, with its touring teams, every task and who was given or did it, who wasn't
+  touring and the places of athletes brought in for it, goes 1 (recommended), 2, 3 or 5 years
+  after the tour's last day, or choose **Keep for good**.
+- **Playing up**: each time an athlete was brought in or asked for a game, who released or
+  declined it, the steps the **Playing up** report shows, and the place the athlete had for that
+  day, go 3, 5, 7 (recommended) or 10 years after the game, or choose **Keep for good**. Seven years
+  is long enough to answer a later question about eligibility or a child's welfare. The
+  competition's play-up moves and limits stay.
+- **Milestones**: milestones on the club's wall are kept for good (recommended), as part of the
+  club's history, or go 5, 10 or 20 years after the day each was reached.
 
 A period the club saved before these choices changed (such as 7 years for attendance) stays as it
 is, shown as its own choice, until an admin picks another.
@@ -7025,7 +7045,7 @@ Concerns are never removed, including the copy of any message reported with them
 is removed either, whatever these periods say: their attendance and the sessions they were at, messages they
 sent or received, check-ins, game goals, season KPIs, absences, training certificates, injuries
 and their documents, safeguarding records, who viewed their records and who viewed what with
-them, award votes, survey answers given by name, any selection round they were assessed in, and a join request that's still waiting. Their
+them, award votes, survey answers given by name, any selection round they were assessed in, any tour they were on, their play-ups, their milestones, and a join request that's still waiting. Their
 squad and team places and roles are never removed by the clean-up anyway. This legal hold lasts as
 long as the concern names them, so the club can still answer an investigation, insurer or court.
 A member whose messages the Child Safety Officer or Complaints Manager has asked to read is on the
@@ -7622,7 +7642,7 @@ Pull down to read the club again after doing a step.
 | Selection assessments | Only the panel of the athlete's selection round, while each is approved, not stood down and holds a current check: every observation, its ratings and evidence. Each selector's summary of an athlete is theirs alone until they sign it; a selector sees the other selectors' signed summaries of that athlete only once their own is signed, and can then save the completed sheet as a PDF. The head coach of the squad or team, or an admin, can reopen a signed summary, and every reopening is kept. A panel member never sees or writes the assessment or summary of an athlete they are a parent or guardian of, or their own. Admins see the criteria sets and each set's history, the rounds, the panels and counts, and see who has signed which summaries and when, and build the Selection audit report (counts and dates, never a rating, evidence, recommendation or criterion) and the season's Selection register (counts, dates and the names of selectors and auditors; no athlete named); an admin reads an assessment or a summary only if they're on that panel. A round's auditors (committee members with a current check, chosen for that round by an admin and never on its panel) read everything in it, read only, never their own child's, and each opening of an under 18's is in their record views; admins still read no assessment unless they are on the panel. Other committee members, managers, physios and other coaches see nothing of them. An athlete in an open round, and the verified parents of one under 18, see the round's phase and round number, its criteria, the name of the criteria set it uses and the dates the club chooses to share, never an observation, a count or who is on the panel. Feedback is written by the head coach of the round's squad or team only (never for their own child) and is theirs alone while a draft; once shared it is read by the athlete, the verified parents and guardians of an athlete under 18, and the round's panel, in open and closed rounds, until the head coach takes it back. Nobody can reply to it. Admins see who was given feedback, when, by whom and whether it was read, never what it says. The head coach (never for their own child) can release chosen parts of their own signed summary of an athlete: the steps for the criteria groups they pick, strengths, development priorities, and, only if ticked, comments and recommendation; never an observation, evidence or another selector's summary. It is read by the athlete and the verified parents and guardians of one under 18, at the same moment, in open and closed rounds, until the head coach takes it back or reopens the summary. Nobody can reply to it. The panel and the round's auditors see what was released; admins see whose was released, when, which parts and whether it was read, never what it says. Each selector can keep internal notes beside the criteria in their summary: read by the selector, by the other selectors once they have signed their own, and by the round's auditors; never by admins (who see one count per round), the athlete or parents, never released and never in the PDF. The panel also sees the round's description, if an admin wrote one; athletes and parents don't. The panel also sees two attendance counts for each athlete (sessions held in the round and sessions marked at), never an absence or its reason, and each selector who can assess an athlete sees that athlete's own stats from recorded games played between the round's first and last day. |
 | Consents for a child    | The athlete, their parents or guardians and admins, with every consent given and withdrawn. Only a verified parent or guardian can give or withdraw one. FirstPass Studio sees only whether an athlete of a streamed game may be named with their own stats. |
 | Club milestones | Only once an admin approves each one, while the club has Milestones on. An adult's: every approved member with a role (not guests, temporary helpers or Studio on its own), unless they left the wall. A child's (under 18): the same people, only with a verified parent's yes, by first name and last initial. Members under 18 see the same wall as adults. What HQ counted, the year a member started and their games before HQ: admins only. Nobody can like, share or reply. |
-| Tests and personal bests | While the club has Tests and records on: the athlete, their current coaches (with a current check, not stood down) and admins; for an athlete under 18, their verified parents and guardians too. Never teammates, other athletes, managers, physios or the committee, and nothing is ranked. A body weight (adults only): the athlete and their coaches. A coach's or admin's opening of an under 18's tests is in their record views. Kept like game goals under Record keeping. |
+| Tests and personal bests | While the club has Tests and records on: the athlete, their current coaches (with a current check, not stood down) and admins; for an athlete under 18, their verified parents and guardians too. Never teammates, other athletes, managers, physios or the committee, and nothing is ranked. No body weight is taken or shown; an adult's lift may carry a ratio for body weight, seen like the result. A coach's or admin's opening of an under 18's tests is in their record views. Kept like game goals under Record keeping. |
 | Club records | While the club has Club records and Tests and records on: approved members 18 or over with a role (not guests, temporary helpers or Studio on its own). Never members under 18, and nobody under 18 is on them. One holder for each record, by initial and surname, and no body weight. Kept with the holder's name when their result or account goes. |
 | Club policies           | Everyone signed in, including people asking to join.                                                                        |
 | App version and build   | Everyone, signed in or not: it's the app's own version, not anything about you or the club. |
@@ -8063,8 +8083,8 @@ to-do list, only on the other admins'.
   or reply to, no photos and no notifications (see [Club milestones](#club-milestones)).
 - **Tests are your child's own.** If the club uses tests, you see your child's goals, personal
   bests and results, which their coaches record. Nobody else sees them but their coaches and
-  admins, nothing is ranked or compared with teammates, and no body weight and no lifts are
-  recorded for a child (see [Tests and personal
+  admins, nothing is ranked or compared with teammates, and no lifts are recorded for a child, and
+  HQ keeps nobody's body weight (see [Tests and personal
   bests](#tests-and-personal-bests)). Club records are for adults only: your child is never on
   them and doesn't see them (see [Club records](#club-records)).
 
@@ -8536,7 +8556,7 @@ to-do list, only on the other admins'.
   outside the club). HQ doesn't suggest debuts, and nobody can like, share, comment or add photos. Adults can leave the wall (see
   [Milestones](#milestones)).
 - **Tests rank nobody.** Test results are seen only by the athlete, their coaches, admins and a
-  child's parents; there are no leaderboards. No body weight and no lifts are recorded for under 18s,
+  child's parents; there are no leaderboards. No lifts are recorded for under 18s, HQ keeps nobody's body weight,
   and a coach's look at a child's tests is in the child's record views (see
   [The club's tests](#the-clubs-tests)). Club records leave children out: only a result from 18 or
   over counts, and members under 18 never see the records or a record on the wall (see

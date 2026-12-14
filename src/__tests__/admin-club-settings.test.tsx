@@ -100,6 +100,7 @@ const RETENTION_RPCS = {
   more_record_retention: MORE,
   medical_keep_months: 24,
   assessment_keep_months: 12,
+  tours_play_ups_milestones_keep_months: { tours_months: 12, play_ups_months: 84, milestones_months: 0 },
 };
 
 const PAGES = {
@@ -1276,8 +1277,12 @@ describe('Keeping records', () => {
       more_record_retention: null,
       medical_keep_months: null,
       assessment_keep_months: null,
+      tours_play_ups_milestones_keep_months: null,
     });
     expect(chosen('Selection assessments', '1 year')).toBe(true);
+    expect(chosen('Tours', '1 year')).toBe(true);
+    expect(chosen('Playing up', '7 years')).toBe(true);
+    expect(chosen('Milestones', 'Keep for good')).toBe(true);
     expect(chosen('Message text involving a child', '7 years')).toBe(true);
     expect(chosen('Medical and emergency details', '2 years')).toBe(true);
     expect(chosen('Injury documents', '1 year')).toBe(true);
@@ -1310,6 +1315,40 @@ describe('Keeping records', () => {
     for (const choice of ['3 years', '5 years', '10 years', '20 years', 'Keep for good']) {
       expect(chip('Awards and their results', choice)).toBeTruthy();
     }
+  });
+
+  it('keeps tours a year, playing up 7 years and milestones for good, and saves them last', async () => {
+    await openRetention();
+    expect(chosen('Tours', '1 year')).toBe(true);
+    expect(chosen('Playing up', '7 years')).toBe(true);
+    expect(chosen('Milestones', 'Keep for good')).toBe(true);
+    for (const choice of ['1 year', '2 years', '3 years', '5 years', 'Keep for good']) expect(chip('Tours', choice)).toBeTruthy();
+    for (const choice of ['3 years', '5 years', '7 years', '10 years', 'Keep for good']) {
+      expect(chip('Playing up', choice)).toBeTruthy();
+    }
+    for (const choice of ['5 years', '10 years', '20 years', 'Keep for good']) expect(chip('Milestones', choice)).toBeTruthy();
+    expect(screen.getByText(/A tour stays while a concern names anyone on it/)).toBeTruthy();
+    expect(screen.getByText(/The Playing up report reads these/)).toBeTruthy();
+    await fireEvent.press(chip('Tours', 'Keep for good'));
+    await fireEvent.press(chip('Playing up', '10 years'));
+    await fireEvent.press(chip('Milestones', '20 years'));
+    await saveKeepPeriods();
+    expect(callsTo('admin_set_tours_play_ups_milestones_keep_months')).toEqual([
+      { p_tours_months: 0, p_play_ups_months: 120, p_milestones_months: 240 },
+    ]);
+    const names = rpcNames();
+    expect(names.indexOf('admin_set_assessment_keep_months')).toBeLessThan(
+      names.indexOf('admin_set_tours_play_ups_milestones_keep_months'),
+    );
+    expect(screen.getByText('Saved.')).toBeTruthy();
+  });
+
+  it('doesn’t save tours, playing up or milestones when an earlier period is refused', async () => {
+    await openRetention({}, { admin_set_assessment_keep_months: 'Assessments refused' });
+    await fireEvent.press(chip('Tours', '2 years'));
+    await saveKeepPeriods();
+    expect(screen.getByText('Assessments refused')).toBeTruthy();
+    expect(callsTo('admin_set_tours_play_ups_milestones_keep_months')).toEqual([]);
   });
 
   it('offers attendance for 10 or 15 years and safeguarding for 45 years or for good', async () => {

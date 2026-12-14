@@ -1,5 +1,4 @@
 import {
-  bodyWeightProblem,
   estimatedMax,
   forBodyWeight,
   formatResult,
@@ -12,6 +11,7 @@ import {
   parseValue,
   parseYoyo,
   personalBests,
+  ratioProblem,
   reachedLine,
   recordGroups,
   recordResult,
@@ -38,7 +38,7 @@ function result(over: Partial<FitnessResult>): FitnessResult {
     done_on: '2026-11-01',
     value: 300,
     reps: null,
-    body_weight_kg: null,
+    ratio: null,
     checked: true,
     recorded_by_name: 'Casey Coach',
     ...over,
@@ -134,10 +134,13 @@ describe('under 18s: no lifts and no body weight', () => {
     expect(repsProblem('60')).toBe('Enter the reps, 1 to 50');
   });
 
-  it('body weight is optional, 25 to 250 kg', () => {
-    expect(bodyWeightProblem('')).toBeNull();
-    expect(bodyWeightProblem('81.5')).toBeNull();
-    expect(bodyWeightProblem('300')).toBe('A body weight is 25 to 250 kg');
+  it('a lift for body weight is optional, 0.1 to 5 with two decimals at most', () => {
+    expect(ratioProblem('')).toBeNull();
+    expect(ratioProblem('1.4')).toBeNull();
+    expect(ratioProblem('2.25')).toBeNull();
+    expect(ratioProblem('7')).toBe('A lift for body weight is 0.1 to 5, such as 1.4');
+    expect(ratioProblem('1.605')).toBe('A lift for body weight is 0.1 to 5, such as 1.4');
+    expect(ratioProblem('82')).toBe('A lift for body weight is 0.1 to 5, such as 1.4');
   });
 
   it('an under 18’s lifts compare by weight, then reps, never an estimated max', () => {
@@ -184,9 +187,10 @@ describe('an adult’s strength', () => {
     expect(estimatedMax(110, 3)).toBe(121);
   });
 
-  it('for body weight, only when one was recorded', () => {
-    expect(forBodyWeight({ value: 110, reps: 3, body_weight_kg: 75 })).toBe('1.61 ×');
-    expect(forBodyWeight({ value: 110, reps: 3, body_weight_kg: null })).toBeNull();
+  it('for body weight, the ratio the coach entered, only when there is one', () => {
+    expect(forBodyWeight({ ratio: 1.47 })).toBe('1.47 ×');
+    expect(forBodyWeight({ ratio: 1.4 })).toBe('1.40 ×');
+    expect(forBodyWeight({ ratio: null })).toBeNull();
   });
 });
 
