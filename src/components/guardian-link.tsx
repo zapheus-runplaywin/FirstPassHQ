@@ -10,6 +10,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { formatDateString } from '@/lib/injuries';
 import { useAuth } from '@/lib/auth';
 import { useClub } from '@/lib/club';
+import { type LockReason, lockMessage } from '@/lib/date-of-birth-corrections';
 import { formatLinkCode, linkCodeMessage, looksLikeLinkCode } from '@/lib/guardian-links';
 import {
   ANOTHER_CHILD,
@@ -32,6 +33,15 @@ export function WaitingForGuardian() {
   const [copied, setCopied] = useState(false);
   const [making, setMaking] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Why they're locked: under 13, or a date of birth the club corrected.
+  const [reason, setReason] = useState<LockReason | null>(null);
+
+  useEffect(() => {
+    if (!isLocked) return;
+    supabase
+      .rpc('my_lock_reason')
+      .then(({ data }) => setReason((data as LockReason | null) ?? null));
+  }, [isLocked]);
 
   if (!waitingForGuardian) return null;
   const { code, expires_at, parents_waiting } = waitingForGuardian;
@@ -49,14 +59,23 @@ export function WaitingForGuardian() {
 
   return (
     <Card>
-      <ThemedText type="smallBold">Waiting for your parent or guardian</ThemedText>
+      <ThemedText type="smallBold">
+        {reason === 'under_13'
+          ? 'Your app opens when you’re 13'
+          : 'Waiting for your parent or guardian'}
+      </ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         {isLocked
-          ? 'You’re under 18, so the app stays locked until a parent or guardian is linked to you.'
+          ? lockMessage(reason)
           : 'You’re under 18, so a parent or guardian needs to join the club in the app too.'}{' '}
-        Share this code with them. They sign in, ask to join as a parent or guardian and enter it.
-        A club admin checks who they are and links you
-        {isLocked ? ', and then the app opens for you.' : ' before approving you.'}
+        {reason === 'under_13' ? 'If they haven’t joined yet, share' : 'Share'} this code with
+        them. They sign in, ask to join as a parent or guardian and enter it. A club admin checks
+        who they are and links you
+        {!isLocked
+          ? ' before approving you.'
+          : reason === 'under_13'
+            ? '.'
+            : ', and then the app opens for you.'}
       </ThemedText>
       {code ? (
         <View

@@ -33,7 +33,15 @@ import {
 } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { formatDate, isMinor, parseDate } from '@/lib/age';
+import { formatDate, isMinor, isUnder13, parseDate } from '@/lib/age';
+import {
+  correctionCrossing,
+  correctionLine,
+  correctionWarning,
+  type DobCorrection,
+  needsVerifyingAgain,
+  parentAccountWarning,
+} from '@/lib/date-of-birth-corrections';
 import { PROFILE_COLUMNS, useAuth } from '@/lib/auth';
 import { unlocksChild } from '@/lib/guardian-links';
 import {
@@ -210,6 +218,10 @@ export default function MemberScreen() {
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dobRecord, setDobRecord] = useState<DobRecord | null>(null);
+  // Corrections to a younger date than they said, newest first.
+  const [corrections, setCorrections] = useState<DobCorrection[]>([]);
+  // A parent or guardian's email, for a child who gave none.
+  const [guardianEmail, setGuardianEmail] = useState('');
   // A join request opens on its summary; the full record is one tap away.
   const [fullRecord, setFullRecord] = useState(false);
   const [declining, setDeclining] = useState(false);
@@ -242,6 +254,7 @@ export default function MemberScreen() {
         exemptionsResult,
         dobResult,
         requestsResult,
+        correctionsResult,
       ] = await Promise.all([
         supabase.from('profiles').select(PROFILE_COLUMNS).eq('id', id).single(),
         supabase
@@ -267,6 +280,7 @@ export default function MemberScreen() {
           .from('guardian_link_requests')
           .select('guardian_id, athlete_id')
           .or(`guardian_id.eq.${id},athlete_id.eq.${id}`),
+        supabase.rpc('admin_date_of_birth_corrections', { p_profile_id: id }),
       ]);
       const profile = profileResult.data as Profile | null;
       if (!profile) {
@@ -278,6 +292,8 @@ export default function MemberScreen() {
       setUnder18(profile.under_17);
       setDateOfBirth(null);
       setDobRecord((dobResult.data as DobRecord | null) ?? null);
+      setCorrections((correctionsResult.data as DobCorrection[] | null) ?? []);
+      setGuardianEmail(profile.guardian_email ?? '');
       const theirs = ((exemptionsResult.data as VolunteerExemption[] | null) ?? []).filter(
         (e) => e.profile_id === id,
       );
@@ -417,6 +433,20 @@ export default function MemberScreen() {
   const openExemption = exemptions.find((e) => !e.ended_at);
   const volunteerBasis = canVolunteer ? (openExemption?.basis ?? null) : null;
   const comboProblem = roleCombinationProblem(roles, dob, under18, adminsCanBeAthletes);
+  // An account corrected to a child's date of birth becomes a parent or
+  // guardian account only once it's verified again (the database refuses too).
+  const becomesParentAccount =
+    isGuardian &&
+    !(member?.status === 'approved' && hasRole(member, 'guardian')) &&
+    needsVerifyingAgain(corrections);
+  // A new date younger than they said or had, across 13 or 18: locked and flagged.
+  const claimedDob = member?.date_of_birth ?? member?.declared_date_of_birth ?? null;
+  const crossing =
+    dob && dob !== member?.date_of_birth && !member?.no_sign_in
+      ? correctionCrossing(claimedDob, dob)
+      : null;
+  // A child with no parent linked: the admin is asked for a parent's email.
+  const asksGuardianEmail = hasGuardians && guardianIds.length === 0 && !member?.no_sign_in;
   const isSelf = id === session?.user.id;
   // A parent who is also an admin leaves their child's guardians to another admin.
   const myChild = !!session && savedGuardianIds.includes(session.user.id);
@@ -554,6 +584,7 @@ export default function MemberScreen() {
           verification_note: null,
         },
     );
+    setCorrections((current) => current.map((c) => ({ ...c, needs_verifying: false })));
     listChanged();
   }
 
@@ -587,6 +618,7 @@ export default function MemberScreen() {
           verification_note: verifyNote.trim(),
         },
     );
+    setCorrections((current) => current.map((c) => ({ ...c, needs_verifying: false })));
     listChanged();
   }
 
@@ -615,6 +647,10 @@ export default function MemberScreen() {
       refuse(comboProblem, 'roles');
       return;
     }
+    if (status === 'approved' && becomesParentAccount) {
+      refuse(parentAccountWarning, 'checks');
+      return;
+    }
     const firstDay = parseDate(volunteerFrom);
     const lastDay = parseDate(volunteerUntil);
     if (isVolunteer && (firstDay === undefined || lastDay === undefined)) {
@@ -641,6 +677,18 @@ export default function MemberScreen() {
       setSaving(null);
       setError(detailsError.message);
       return;
+    }
+    // After the date, because only a member under 18 has a parent's email.
+    if (asksGuardianEmail && guardianEmail.trim() !== (member?.guardian_email ?? '')) {
+      const { error: emailError } = await supabase.rpc('admin_set_guardian_email', {
+        p_profile_id: id,
+        p_email: guardianEmail,
+      });
+      if (emailError) {
+        setSaving(null);
+        setError(emailError.message);
+        return;
+      }
     }
     // An exemption with a reason ends when they take a role that can't be exempt.
     if (member?.wwcc_exempt_reason && !exemptable) {
@@ -1055,7 +1103,9 @@ export default function MemberScreen() {
 
   // What each tab holds for this member. A tab with nothing in it isn't offered.
   const isApproved = member.status === 'approved';
-  const showVerify = (!isApproved || isGuardian) && !member.verified_at;
+  const showVerify =
+    ((!isApproved || isGuardian) && !member.verified_at) ||
+    (isGuardian && needsVerifyingAgain(corrections));
   const showNotices =
     isApproved && !isSelf && (!!member.stood_down_at || hasRole(member, ...standDownRoles, 'guardian'));
   const showStandDown =
@@ -1215,6 +1265,9 @@ export default function MemberScreen() {
               selected={roles}
               onToggle={toggleRole}
             />
+            {becomesParentAccount ? (
+              <StatusLine tone="attention" text={parentAccountWarning} />
+            ) : null}
             {comboProblem ? (
               <ErrorText>{comboProblem}</ErrorText>
             ) : (
@@ -1416,6 +1469,9 @@ export default function MemberScreen() {
           {showVerify ? (
             <View style={styles.group}>
               <ThemedText type="smallBold">Verify who they are</ThemedText>
+              {becomesParentAccount ? (
+                <StatusLine tone="attention" text={parentAccountWarning} />
+              ) : null}
               <ThemedText type="small" themeColor="textSecondary">
                 {isGuardian
                   ? 'Parents and guardians must be verified before you approve them or link them to a child. '
@@ -1490,9 +1546,11 @@ export default function MemberScreen() {
                 <ThemedText type="small" themeColor="textSecondary">
                   {!minor
                     ? '18 or over.'
-                    : isAthlete
-                      ? 'Under 18, so their app stays locked until a verified parent or guardian is linked.'
-                      : 'Under 18. Guests must be 18 or over: approve them as an athlete with a parent or guardian linked instead.'}
+                    : isAthlete && isUnder13(dob) && !member.no_sign_in
+                      ? 'Under 13. FirstPass HQ is for members aged 13 and over, so their app stays locked until they turn 13, whoever is linked.'
+                      : isAthlete
+                        ? 'Under 18, so their app stays locked until a verified parent or guardian is linked.'
+                        : 'Under 18. Guests must be 18 or over: approve them as an athlete with a parent or guardian linked instead.'}
                 </ThemedText>
               ) : dob === null ? (
                 <ThemedText type="small" themeColor="textSecondary">
@@ -1511,6 +1569,26 @@ export default function MemberScreen() {
                   onPress={() => setDateOfBirth(formatDate(member.declared_date_of_birth))}
                 />
               ) : null}
+              {crossing && claimedDob ? (
+                <StatusLine
+                  tone="attention"
+                  text={correctionWarning(crossing, claimedDob, member.status === 'approved')}
+                />
+              ) : null}
+              {asksGuardianEmail && (crossing || member.status === 'approved') ? (
+                <TextField
+                  label="Parent or guardian’s email"
+                  value={guardianEmail}
+                  onChangeText={setGuardianEmail}
+                  placeholder="So you can reach them"
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  maxLength={254}
+                />
+              ) : null}
+              {corrections.map((c) => (
+                <StatusLine key={c.corrected_at} tone="attention" text={correctionLine(c)} />
+              ))}
               {dobRecord?.recorded_at && dob === member.date_of_birth ? (
                 <ThemedText type="small" themeColor="textSecondary">
                   Recorded by {dobRecord.recorded_by_name ?? 'an admin'} on{' '}

@@ -4,7 +4,7 @@
 
 Who is a parent or guardian of which child, how that link was made, and what a parent has agreed to for their child.
 
-8 tables. The rules for this area are in [child-safety.md](../../specs/child-safety.md). [All areas](README.md).
+9 tables. The rules for this area are in [child-safety.md](../../specs/child-safety.md). [All areas](README.md).
 
 ```mermaid
 erDiagram
@@ -17,6 +17,11 @@ erDiagram
     uuid athlete_id "id kept, not enforced"
     uuid given_by FK
     uuid withdrawn_by FK
+  }
+  date_of_birth_corrections {
+    uuid id PK
+    uuid profile_id FK
+    uuid corrected_by FK
   }
   guardian_link_code_attempts {
     int8 id PK
@@ -60,6 +65,7 @@ How to read it: each box is a table, showing only its key and link columns (ever
 | --- | --- | --- |
 | `child_activity_seen` | When each parent last opened each child's What's changed list. | Functions only |
 | `child_consents` | Each consent a parent gave or withdrew for a child (data, health, publishing), with the policy version. | Functions only |
+| `date_of_birth_corrections` | Each time an admin corrected a member's date of birth to show them under 18 or 13 when they had said otherwise: a safeguarding red flag. | Functions only |
 | `guardian_link_code_attempts` | Wrong tries at a child's code. | Functions only |
 | `guardian_link_codes` | A child's code for a parent to enter. | Functions only |
 | `guardian_link_requests` | A parent who entered a child's code, waiting for an admin. | Read rule, and functions |
@@ -77,6 +83,7 @@ Each column here points at a person. When that person's account is deleted, the 
 | --- | --- | --- | --- |
 | `child_activity_seen` | `athlete_id`, `guardian_id` |  |  |
 | `child_consents` |  | `given_by`, `withdrawn_by` | `athlete_id` |
+| `date_of_birth_corrections` | `profile_id` | `corrected_by` |  |
 | `guardian_link_code_attempts` | `profile_id` |  |  |
 | `guardian_link_codes` | `athlete_id` | `used_by` |  |
 | `guardian_link_requests` | `athlete_id`, `guardian_id` |  |  |
@@ -112,6 +119,22 @@ Each column here points at a person. When that person's account is deleted, the 
 | `withdrawn_by_name` | text |  |  |
 | `athlete_name` | text |  |  |
 | `athlete_left_at` | timestamptz |  |  |
+
+</details>
+
+<details><summary><code>date_of_birth_corrections</code>: 9 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | yes |  |
+| `profile_id` | uuid | yes | `profiles` |
+| `claimed_date_of_birth` | date | yes |  |
+| `date_of_birth` | date | yes |  |
+| `crossed` | text | yes |  |
+| `was_approved` | bool | yes |  |
+| `corrected_by` | uuid |  | `profiles` |
+| `corrected_by_name` | text |  |  |
+| `corrected_at` | timestamptz | yes |  |
 
 </details>
 

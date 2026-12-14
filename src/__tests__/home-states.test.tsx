@@ -441,6 +441,26 @@ describe('a locked child', () => {
     expect(screen.queryByText('Athlete')).toBeNull();
   });
 
+  it('is told when the club corrected their date of birth to under 18', async () => {
+    await openHome(locked, {}, { rpcs: { my_lock_reason: 'date_of_birth_corrected' } });
+    expect(screen.getByText('Waiting for your parent or guardian')).toBeTruthy();
+    expect(
+      screen.getByText(/Your club has checked your date of birth and you’re under 18, so the app stays locked/),
+    ).toBeTruthy();
+    expect(screen.getByText(/and then the app opens for you\./)).toBeTruthy();
+  });
+
+  it('under 13, waits for their 13th birthday, still with a code for a parent not yet linked', async () => {
+    await openHome(locked, {}, { rpcs: { my_lock_reason: 'under_13' } });
+    expect(screen.getByText('Your app opens when you’re 13')).toBeTruthy();
+    expect(screen.queryByText('Waiting for your parent or guardian')).toBeNull();
+    expect(screen.getByText(/the app stays locked until you turn 13\./)).toBeTruthy();
+    expect(screen.getByText(/If they haven’t joined yet, share this code/)).toBeTruthy();
+    expect(screen.queryByText(/and then the app opens for you/)).toBeNull();
+    expect(screen.getByText('7KQ-4MD')).toBeTruthy();
+    expect(screen.getByText('Raise a concern')).toBeTruthy();
+  });
+
   it('is unlocked once the database says a verified parent is linked', async () => {
     await openHome(personas.minorAthlete, {}, {
       rpcs: { my_link_code: { waiting: false, code: null, expires_at: null, parents_waiting: [] } },

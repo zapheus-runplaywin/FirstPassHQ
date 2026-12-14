@@ -601,7 +601,7 @@ insert into revoked_tables values
   ('community_hour_entries'), ('community_hour_extras'), ('community_hour_seasons'), ('community_hour_reminders'), ('community_hour_adjustments'),
   ('community_opportunities'), ('community_opportunity_signups'), ('community_opportunity_looks'),
   -- Added 14 December 2026 with the coverage check below.
-  ('ai_connector_log'), ('award_nominations'), ('award_nominee_removals'), ('calendar_phone_links'),
+  ('ai_connector_log'), ('award_nominations'), ('date_of_birth_corrections'), ('award_nominee_removals'), ('calendar_phone_links'),
   ('chat_blocks'), ('chat_files'), ('chat_group_hidden'), ('chat_group_muted'), ('chat_group_pinned'),
   ('chat_groups'), ('chat_reactions'), ('clearance_governance_checks'), ('club_setup_code_attempts'),
   ('club_setup_codes'), ('concern_about_members'), ('concern_escalated_views'), ('concern_escalations'),

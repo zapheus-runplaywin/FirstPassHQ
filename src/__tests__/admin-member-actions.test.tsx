@@ -14,6 +14,8 @@ import { router } from 'expo-router';
 import { act, fireEvent, screen } from 'expo-router/testing-library';
 
 import MemberScreen from '@/app/admin/[id]';
+import { formatDate } from '@/lib/age';
+import { type DobCorrection, parentAccountWarning } from '@/lib/date-of-birth-corrections';
 import type { NoAppChildRequest } from '@/lib/no-app-child';
 import { roleLabels } from '@/lib/labels';
 import { tellMemberChanged, tellScreeningChanged } from '@/lib/member-changes';
@@ -152,6 +154,8 @@ async function openMember(
     teams = [SQUAD, SQUAD_TEAM] as Team[],
     // The club lets admins also be athletes (Club options).
     adminsCanBeAthletes = false,
+    // Corrections of their date of birth to a younger one than they said.
+    corrections = [] as DobCorrection[],
   } = {},
 ) {
   await openScreen(
@@ -188,6 +192,7 @@ async function openMember(
         admin_no_app_child_requests: noAppRequests,
         admin_wwcc_submissions: submissions,
         admins_can_be_athletes: adminsCanBeAthletes,
+        admin_date_of_birth_corrections: corrections,
       },
       rpcErrors,
     },
@@ -1300,6 +1305,121 @@ describe('a card a paused coach sent in', () => {
     expect(screen.queryByText('Card they sent in')).toBeNull();
     expect(screen.queryByText('Check the card they sent in')).toBeNull();
     expect(screen.getByText('Add your card')).toBeTruthy();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Correcting a date of birth to a younger one than they said (Matt, 14
+// December 2026): a red flag, locked, a parent's email asked for, and a
+// parent's account verified again.
+
+/** A date of birth `years` years and `days` days before today, as YYYY-MM-DD. */
+function yearsAgo(years: number, days = 0) {
+  const d = new Date();
+  d.setFullYear(d.getFullYear() - years);
+  d.setDate(d.getDate() - days);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+describe('correcting a date of birth to a younger one', () => {
+  // An adult athlete, approved, who is really a child.
+  const ADULT_ATHLETE: Profile = { ...p('athlete'), id: 'taylor', full_name: 'Taylor Tall', date_of_birth: '1990-05-05' };
+
+  it('warns that an adult corrected to under 18 is locked and flagged, and asks for a parent’s email', async () => {
+    await openMember(ADULT_ATHLETE);
+    expect(screen.queryByText('Parent or guardian’s email')).toBeNull();
+    await typeInto('Date of birth', formatDate(yearsAgo(15, 30)));
+    expect(
+      screen.getByText(
+        'They told the club they were born on 05/05/1990. Saving locks their app until a verified parent ' +
+          'or guardian is linked. Every admin and Child Safety Officer is sent a safeguarding red flag: a ' +
+          'child giving an older age must be handled with care.',
+      ),
+    ).toBeTruthy();
+    await typeInto('Parent or guardian’s email', 'parent.tall@example.test');
+    await press('Save changes');
+    expect(writeNames()).toEqual(['admin_set_member_details', 'admin_set_guardian_email', 'admin_save_member']);
+    expect(rpcsNamed('admin_set_guardian_email')[0][1]).toEqual({
+      p_profile_id: 'taylor',
+      p_email: 'parent.tall@example.test',
+    });
+    expect(savedMember()).toMatchObject({ p_under_17: true, p_guardian_ids: [] });
+  });
+
+  it('sends no parent’s email when none is typed', async () => {
+    await openMember(ADULT_ATHLETE);
+    await typeInto('Date of birth', formatDate(yearsAgo(15, 30)));
+    await press('Save changes');
+    expect(writeNames()).toEqual(['admin_set_member_details', 'admin_save_member']);
+  });
+
+  it('says an approved member corrected to under 13 is locked until 13, whoever is linked', async () => {
+    await openMember(ADULT_ATHLETE);
+    await typeInto('Date of birth', formatDate(yearsAgo(12, 30)));
+    expect(
+      screen.getByText(
+        'Under 13. FirstPass HQ is for members aged 13 and over, so their app stays locked until they turn 13, whoever is linked.',
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText(/Saving locks their app until they turn 13, whoever is linked to them\./)).toBeTruthy();
+  });
+
+  it('says nothing of a red flag for a date that crosses no line', async () => {
+    await openMember(ADULT_ATHLETE);
+    await typeInto('Date of birth', '06/05/1991');
+    expect(screen.queryByText(/safeguarding red flag/)).toBeNull();
+  });
+
+  it('shows the database’s refusal of a date their roles can’t have, and stays', async () => {
+    const refusal = 'Parents and guardians must be 18 or over. Change their roles and save first, then correct their date of birth';
+    await openMember(ADULT_ATHLETE, { rpcErrors: { admin_set_member_details: refusal } });
+    await typeInto('Date of birth', formatDate(yearsAgo(16)));
+    await press('Save changes');
+    expect(screen.getByText(refusal)).toBeTruthy();
+    expect(writeNames()).toEqual(['admin_set_member_details']);
+    expect(back).not.toHaveBeenCalled();
+  });
+
+  const correction: DobCorrection = {
+    claimed_date_of_birth: '1990-05-05',
+    date_of_birth: '2011-03-02',
+    crossed: 'under_18',
+    corrected_by_name: 'Other admin',
+    corrected_at: '2026-12-01T03:00:00Z',
+    needs_verifying: true,
+  };
+
+  it('shows each correction kept', async () => {
+    await openMember({ ...ADULT_ATHLETE, date_of_birth: '2011-03-02' }, { corrections: [correction] });
+    expect(
+      screen.getByText(
+        'Other admin corrected their date of birth to 02/03/2011 (under 18) on 01/12/2026. They had said 05/05/1990.',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('won’t make a corrected account a parent’s until it is verified again', async () => {
+    const corrected: Profile = { ...ADULT_ATHLETE, date_of_birth: '1985-01-01', verified_at: '2026-11-01T00:00:00Z' };
+    await openMember(corrected, { corrections: [correction] });
+    expect(screen.queryByText(parentAccountWarning)).toBeNull();
+    await pressInSection('Roles they hold', roleLabels.guardian);
+    expect(screen.getAllByText(parentAccountWarning).length).toBeGreaterThan(0);
+    await press('Save changes');
+    expect(writeNames()).toEqual([]);
+    expect(back).not.toHaveBeenCalled();
+  });
+
+  it('lets a corrected account become a parent’s once verified again', async () => {
+    const corrected: Profile = { ...ADULT_ATHLETE, date_of_birth: '1985-01-01', verified_at: '2026-11-01T00:00:00Z' };
+    await openMember(corrected, { corrections: [correction] });
+    await pressInSection('Roles they hold', roleLabels.guardian);
+    await typeInto('Their code', '123456');
+    await press('Check code');
+    expect(rpcsNamed('admin_verify_member')).toHaveLength(1);
+    expect(screen.queryByText(parentAccountWarning)).toBeNull();
+    expect(screen.queryByText('Verify who they are')).toBeNull();
+    await press('Save changes');
+    expect(savedMember()).toMatchObject({ p_profile_id: 'taylor' });
   });
 });
 
