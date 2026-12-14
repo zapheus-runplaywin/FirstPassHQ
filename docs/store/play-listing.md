@@ -2,7 +2,7 @@
 
 Play Console > FirstPass HQ > Grow users > Store presence > Main store listing. Every feature named
 here is merged and described in the [user guide](../user-guide.md). Screenshots and the feature
-graphic come in step 3, which hasn't been done yet (it was planned for Fri 4 Dec); they will go in a new folder, `docs/store/screenshots/`.
+graphic are in [`docs/store/screenshots/`](screenshots/README.md) (step 3, 14 December 2026).
 
 ## App details
 
@@ -82,8 +82,9 @@ price claims in these fields; the text has none.
 ## Graphics (step 3)
 
 - App icon: 512 × 512 PNG, from the brand kit's HQ mark.
-- Feature graphic: 1024 × 500.
-- Phone screenshots: at least 2, sample people only, made with `tools/screenshots`.
+- Feature graphic: 1024 × 500, `screenshots/play/feature-graphic.png`.
+- Phone screenshots: eight, 1080 × 1920, `screenshots/play/phone/`, in their numbered order.
 - Tablet screenshots: HQ runs as a tablet app (see "Using HQ on a tablet" in the user guide), so
-  add at least 4 for 7-inch and 4 for 10-inch tablets, between 1,080 and 7,680 px. Play shows them
-  to people on tablets. Made with `tools/screenshots` at tablet widths (`fixtures/tablet.mjs`).
+  five for 7-inch tablets (1920 × 1080, `screenshots/play/tablet-7/`) and five for 10-inch tablets
+  (2560 × 1440, `screenshots/play/tablet-10/`), on their side. Play shows them to people on tablets.
+- How they are made, and when to make them again: [screenshots/README.md](screenshots/README.md).

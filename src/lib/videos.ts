@@ -1241,7 +1241,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     title: 'Your athletes’ community hours',
     detail:
       'The totals you see for the athletes you coach.',
-    length: '1 minute',
+    length: '1½ minutes',
     audience: 'coaches',
     features: ['communityHours'],
   },
@@ -1339,6 +1339,106 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     length: '2 minutes',
     audience: 'admins',
     features: ['fitnessTests', 'clubRecords'],
+  },
+  {
+    file: 'newer-everyone-01-nominating-for-an-award',
+    title: 'Nominating for an award',
+    detail:
+      'Nominating people for an award before the vote, and who sees your nominations.',
+    length: '1½ minutes',
+    audience: 'everyone',
+    features: ['awards'],
+    notFor: ['guest', 'volunteer', 'studio', 'guardian', 'physio', 'statistician'],
+  },
+  {
+    file: 'newer-athletes-01-your-tour-roster',
+    title: 'Your tour roster',
+    detail:
+      'Finding your tour, accepting and finishing your jobs, handing one back, and who does what each day.',
+    length: '2 minutes',
+    audience: 'athletes',
+    features: ['tours'],
+  },
+  {
+    file: 'newer-parents-01-your-childs-tour-jobs',
+    title: 'Your child’s tour jobs',
+    detail:
+      'Seeing your child’s tour jobs and the to-dos you get.',
+    length: '1½ minutes',
+    audience: 'guardians',
+    features: ['tours'],
+  },
+  {
+    file: 'newer-managers-01-running-a-tour-roster',
+    title: 'Running a tour roster',
+    detail:
+      'Adding meals and tasks, giving days out evenly, skipping a day, and handed-back jobs.',
+    length: '2 minutes',
+    audience: 'managers',
+    features: ['tours'],
+  },
+  {
+    file: 'newer-coaches-01-bringing-athletes-in-for-a-tour',
+    title: 'Bringing athletes in for a tour',
+    detail:
+      'Adding athletes to your team for a tour, taking them off, and marking an athlete not touring.',
+    length: '2 minutes',
+    audience: 'coaches',
+    features: ['tours'],
+  },
+  {
+    file: 'newer-coaches-02-bringing-an-athlete-in-for-a-game',
+    title: 'Bringing an athlete in for a game',
+    detail:
+      'Playing up for one game, asking their head coach, and releasing or keeping your own athlete.',
+    length: '2 minutes',
+    audience: 'coaches',
+    features: ['playingUp'],
+  },
+  {
+    file: 'newer-coaches-03-score-cards-after-each-match',
+    title: 'Score cards after each match',
+    detail:
+      'Scoring each athlete from 0 to 10 after a match, and skipping anyone who didn’t play.',
+    length: '1½ minutes',
+    audience: 'coaches',
+    features: ['awards'],
+  },
+  {
+    file: 'newer-committee-01-the-playing-up-report',
+    title: 'The playing up report',
+    detail:
+      'Every ask to bring an athlete in, the answers and how long they took, and saving it as a PDF.',
+    length: '1½ minutes',
+    audience: 'committee',
+    features: ['playingUp'],
+  },
+  {
+    file: 'newer-admins-01-setting-up-a-tour',
+    title: 'Setting up a tour',
+    detail:
+      'A tour’s name, days and touring teams, bringing athletes in, and changing it later.',
+    length: '2 minutes',
+    audience: 'admins',
+    features: ['tours'],
+  },
+  {
+    file: 'newer-admins-02-competitions-and-playing-up',
+    title: 'Competitions and playing up',
+    detail:
+      'What each competition is for, the moves it allows, and confirming games played.',
+    length: '2 minutes',
+    audience: 'admins',
+    features: ['playingUp'],
+  },
+  {
+    file: 'newer-admins-03-nominations-and-score-cards',
+    title: 'Nominations and score cards',
+    detail:
+      'Setting up nominations first or a score card, and looking after the shortlist.',
+    length: '2 minutes',
+    audience: 'admins',
+    features: ['awards'],
   },
 ];
 

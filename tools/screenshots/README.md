@@ -251,3 +251,5 @@ Club features A to Z (12 December 2026, CLUB-1): the switches are listed by name
 Tours on the calendar (12 December 2026, TOUR-8): `fixtures/tours.mjs` MODE=calendar shoots the athlete's month with the tour across its days (`tours-calendar`, PR only), MODE=event the tour's calendar entry for the team's manager after tapping Edit (`tours-event`, cropped 0-1240 px for the guide).
 
 Award nominations and score cards PR (13 December 2026): `fixtures/award-nominations.mjs` takes `MODE=athlete|minor|coach|admin`. Athlete shoots `awards-nominations` (not in the guide) and `award-nominate`; minor shoots `award-nominate-under-18` (no reason boxes, not in the guide); coach shoots `award-score-card`; admin shoots `award-nominations-step`, `award-nominations-dates` (not in the guide), `award-score-card-step` and `admin-award-nominations`. Every guide shot is cropped 0-1400.
+
+`shoot-ed.mjs` takes `SCALE=3` (default 2) for sharper shots; the store screenshots use it (`tools/store/`, `docs/store/screenshots/README.md`).

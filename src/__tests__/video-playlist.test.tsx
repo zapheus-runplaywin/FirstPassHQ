@@ -136,6 +136,9 @@ const ALL_ON = {
   communityHours: true,
   milestones: true,
   clubRecords: true,
+  // Tours, playing up (Matt, 12 December 2026).
+  tours: true,
+  playingUp: true,
 };
 
 const COACH_VIDEOS = VIDEO_TUTORIALS.filter((video) => video.audience === 'coaches');

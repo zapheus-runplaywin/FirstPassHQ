@@ -6,6 +6,7 @@
 // eventathlete: the same entry for an athlete, with no Edit.
 // calendar: the athlete's calendar month, the tour across its days (TOUR-8).
 // event: the tour's calendar entry for the team's manager, after tapping Edit (asked to see an admin).
+// parent, parentday: Mia's parent, her jobs marked (your child), Mine and By day.
 // coach: the head coach's Going tab, one athlete brought in, one marked Not touring (TOUR-10, TOUR-11).
 // bringin: the head coach's Bring in athletes list (TOUR-10).
 // adminbring: an admin setting up a tour with Bring in athletes on (TOUR-9).
@@ -26,8 +27,10 @@ const people = {
   manager: { ...base, id: uuid(13), email: 'jo@example.com', full_name: 'Jo Barker', role: 'manager', wwcc_number: 'WWC13', wwcc_expires_on: '2028-01-01' },
   coach: { ...base, id: uuid(11), email: 'sam@example.com', full_name: 'Sam Rivera', role: 'coach', wwcc_number: 'WWC11', wwcc_expires_on: '2028-01-01' },
   admin: { ...base, id: uuid(1), email: 'alex@example.com', full_name: 'Alex Morgan', role: 'admin', wwcc_number: 'WWC2', wwcc_expires_on: '2028-01-01' },
+  // Mia's parent: her jobs are marked (your child), and parents are never given jobs.
+  parent: { ...base, id: uuid(51), email: 'li@example.com', full_name: 'Li Chen', role: 'guardian' },
 };
-const who = { bringin: 'coach', adminbring: 'admin', day: 'athlete', managerday: 'manager', calendar: 'athlete', event: 'manager', eventathlete: 'athlete' }[mode] ?? mode;
+const who = { bringin: 'coach', adminbring: 'admin', day: 'athlete', managerday: 'manager', calendar: 'athlete', event: 'manager', eventathlete: 'athlete', parentday: 'parent' }[mode] ?? mode;
 const me = people[who];
 export const user = { id: me.id, email: me.email };
 
@@ -91,11 +94,11 @@ const roster = {
   can_bring_in: who === 'coach', can_mark_touring: who === 'coach' || who === 'manager',
   not_touring: who === 'coach' ? [{ id: uuid(35), name: 'Ella Brooks' }] : [],
   can_run: who === 'manager', can_skip: who === 'manager', is_admin: who === 'admin',
-  me: me.id, my_children: [], people: roster_people, tasks, days,
+  me: me.id, my_children: who === 'parent' ? [uuid(31)] : [], people: roster_people, tasks, days,
 };
 
 const home = {
-  to_accept: who === 'athlete' ? [{ profile_id: uuid(31), full_name: 'Mia Chen', relation: 'self', tour_id: tour.id, team_id: team.id, count: 3 }] : [],
+  to_accept: who === 'athlete' || who === 'parent' ? [{ profile_id: uuid(31), full_name: 'Mia Chen', relation: who === 'parent' ? 'guardian' : 'self', tour_id: tour.id, team_id: team.id, count: 3 }] : [],
   today: [], handed_back: who === 'manager' ? [{ tour_id: tour.id, team_id: team.id, count: 1 }] : [], has_tours: true,
 };
 
@@ -124,6 +127,8 @@ const rosterPath = `/tours/roster?tour=${tour.id}&team=${team.id}`;
 const iceDay = days.find((d) => d.task_id === uuid(604) && d.day === ymd(8));
 export const shots = {
   athlete: [{ name: 'tours-roster-athlete', path: rosterPath, height: 1100, cachedClub: true }],
+  parent: [{ name: 'tours-roster-parent', path: rosterPath, height: 1100, cachedClub: true }],
+  parentday: [{ name: 'tours-roster-parent-day', path: rosterPath, height: 1100, cachedClub: true, click: ['By day'] }],
   day: [{ name: 'tours-roster-day', path: rosterPath, height: 1100, cachedClub: true, click: ['By day'] }],
   manager: [{ name: 'tours-tasks-manager', path: rosterPath, height: 1100, cachedClub: true, click: ['Tasks (6)'] }],
   managerday: [{ name: 'tours-day-manager', path: `/tours/day?tour=${tour.id}&team=${team.id}&id=${iceDay.id}`, height: 1000, cachedClub: true }],
@@ -134,10 +139,10 @@ export const shots = {
   bringin: [{ name: 'tours-bring-in', path: `/tours/bring-in?tour=${tour.id}&team=${team.id}`, height: 900, cachedClub: true }],
   adminbring: [{
     name: 'tours-edit-bring-in', path: '/tours/edit', height: 1300, cachedClub: true,
-    fill: [['Such as Nationals', 'Nationals']], click: ['12', 'Open A'], toggle: ['Bring in athletes'], settle: 1000,
+    fill: [['Such as Nationals', 'Nationals']], click: [String(new Date().getDate()), 'Open A'], toggle: ['Bring in athletes'], settle: 1000,
   }],
   admin: [{
     name: 'tours-edit-admin', path: '/tours/edit', height: 1100, cachedClub: true,
-    fill: [['Such as Nationals', 'Nationals']], click: ['12'], then: { click: ['Open A'] },
+    fill: [['Such as Nationals', 'Nationals']], click: [String(new Date().getDate())], then: { click: ['Open A'] },
   }],
 }[mode];
