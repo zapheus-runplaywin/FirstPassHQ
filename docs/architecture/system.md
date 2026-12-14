@@ -197,7 +197,7 @@ flowchart LR
   subgraph auto["Goes out by itself"]
     dbdeploy["Deploy migrations<br/>test first, then live"]
     guides["Publish guides<br/>to GitHub Pages"]
-    fnauto["Deploy PlayHQ function,<br/>Purge expired injury records,<br/>Deploy calendar feed function,<br/>Deploy game stats function,<br/>Deploy Apple revoke function<br/>(live and test together);<br/>Deploy HQ connector function<br/>(demo club only)"]
+    fnauto["Deploy PlayHQ function,<br/>Purge expired injury records,<br/>Deploy calendar feed function,<br/>Deploy game stats function,<br/>Deploy Apple revoke function<br/>(after this commit's database deploy,<br/>test first, then live);<br/>Deploy HQ connector function<br/>(demo club only)"]
   end
 
   subgraph hand["Goes out when Matt presses Run"]
@@ -217,6 +217,7 @@ flowchart LR
   merge -->|"a migration changed"| dbdeploy --> clubdb
   merge -->|"the PDFs or phone pages changed"| guides --> web
   merge -->|"that function changed"| fnauto --> clubdb
+  dbdeploy -.->|"waits for it"| fnauto
   merge -.->|"app code changed"| ota -->|"same runtime only"| installed
   merge -.->|"package, app.json or plugin changed"| beta --> testers --> installed
   fnhand --> clubdb

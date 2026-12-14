@@ -33,7 +33,23 @@ permissions:
   contents: read
 
 jobs:
+  # Waits for this commit's database deploy, so the function never reaches a
+  # database that lacks what it calls (REL-6). Then the test project, then live.
+  database-first:
+    if: ${{ github.event_name != 'schedule' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Wait for this commit's database deploy
+        run: python3 scripts/wait-for-database-deploy.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
   deploy-test:
+    needs: database-first
     runs-on: ubuntu-24.04
     # Falls back to the live token when the test project shares it, so it
     # runs in the production environment too (main only).
@@ -59,6 +75,7 @@ jobs:
           SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_TEST_PROJECT_ID }}
 
   deploy:
+    needs: deploy-test
     if: ${{ inputs.where == 'demo club and live' }}
     runs-on: ubuntu-24.04
     environment: production

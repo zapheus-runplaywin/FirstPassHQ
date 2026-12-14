@@ -55,13 +55,11 @@ jobs:
         # and run out of memory. Two workers, each replaced once it holds over
         # 1GB (workerIdleMemoryLimit in package.json), fit in about 3 minutes.
         run: npx jest --ci --coverage --maxWorkers=2
-      # The edge functions run on Deno, which tsc doesn't check.
+      # The edge functions run on Deno, which tsc doesn't check. Every
+      # function's entry point, so a new one is checked without a change here.
       - name: Typecheck the edge functions
         if: ${{ !cancelled() }}
-        run: >
-          npx -y deno@2.5.6 check
-          supabase/functions/purge-expired-injuries/index.ts supabase/functions/playhq/index.ts
-          supabase/functions/revoke-apple/index.ts supabase/functions/game-stats/index.ts
+        run: npx -y deno@2.5.6 check supabase/functions/*/index.ts
 
   database:
     runs-on: ubuntu-24.04
@@ -108,6 +106,9 @@ jobs:
       - name: Tests still run on every push
         if: ${{ !cancelled() }}
         run: python3 scripts/test-workflow-triggers.py
+      - name: Edge functions wait for the database, then go to test, then live
+        if: ${{ !cancelled() }}
+        run: python3 scripts/test-wait-for-database-deploy.py
       - name: Live secrets are read only in the production environment
         if: ${{ !cancelled() }}
         run: python3 scripts/test-workflow-environments.py

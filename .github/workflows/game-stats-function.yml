@@ -19,7 +19,23 @@ permissions:
   contents: read
 
 jobs:
+  # Waits for this commit's database deploy, so the function never reaches a
+  # database that lacks what it calls (REL-6). Then the test project, then live.
+  database-first:
+    if: ${{ github.event_name != 'schedule' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Wait for this commit's database deploy
+        run: python3 scripts/wait-for-database-deploy.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
   deploy:
+    needs: deploy-test
     runs-on: ubuntu-24.04
     environment: production
     steps:
@@ -38,6 +54,7 @@ jobs:
   # The same function in the test project, when there is one (see
   # docs/environments.md).
   deploy-test:
+    needs: database-first
     if: ${{ github.event_name != 'schedule' }}
     runs-on: ubuntu-24.04
     # Falls back to the live token when the test project shares it, so it
@@ -67,6 +84,7 @@ jobs:
   # docs/environments.md). Off for now: they only run when the TEST_CLUBS
   # repository variable lists them, such as [2, 3].
   deploy-test-clubs:
+    needs: database-first
     if: ${{ vars.TEST_CLUBS != '' && github.event_name != 'schedule' }}
     runs-on: ubuntu-24.04
     strategy:
