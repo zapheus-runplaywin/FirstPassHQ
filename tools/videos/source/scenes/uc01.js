@@ -4,23 +4,23 @@ SERIES.label = 'Newer, for coaches'; SERIES.total = 3;
 const SCENES = [
   title(1, 'Bringing athletes<br>in for a tour', 'When some of the team<br>can’t make it',
     'Adding athletes to your team for a tour, and marking an athlete not touring.'),
-  rscene('Going', 'Tour roster', 'Who is on the tour', chip('Sam', 'Head Coach', '#F1C40F'),
+  rscene('Going', 'Tour roster', 'Who is on the tour', chip('Sam', 'Head Coach', '#E09F00'),
     shot('tours-going-coach', { hl: [[100, 152, 74, 36, '0:1'], [24, 212, 342, 48, '1:2']], tap: [[195, 236, '1+1']] }), [
       'Open the tour from **Tours** in your **Team** tab, then **Going**.',
       'If the admin let this tour **Bring in athletes**, the head coach sees **Bring in athletes**. Tap it.',
     ]),
-  rscene('Choosing', 'Bring in athletes', 'From your squad', chip('Sam', 'Head Coach', '#F1C40F'),
+  rscene('Choosing', 'Bring in athletes', 'From your squad', chip('Sam', 'Head Coach', '#E09F00'),
     shot('tours-bring-in', { hl: [[18, 90, 354, 60, '0:1'], [24, 215, 342, 80, '1:2']], tap: [[195, 255, '1+1']] }), [
       'The list starts with your squad’s athletes. Athletes from outside it show only if the admin allowed that for this tour, and anyone touring with another team is never offered.',
       'Tap an athlete to bring them in.',
     ]),
-  rscene('Brought in', 'Tour roster', 'For the tour only', chip('Sam', 'Head Coach', '#F1C40F'),
+  rscene('Brought in', 'Tour roster', 'For the tour only', chip('Sam', 'Head Coach', '#E09F00'),
     shot('tours-going-coach', { y: 720, hl: [[24, 1100, 342, 104, '0:2'], [24, 1160, 342, 40, '2:3']] }), [
       'They keep their own team. For the tour’s days, and a few days either side, they’re also in yours: its roster, chat groups and games.',
       'It ends by itself after the tour. A child brought in has the same protections as in their own team.',
       '**Take off the tour** ends it early. Any jobs they hadn’t done go back to the managers.',
     ]),
-  rscene('Not touring', 'Tour roster', 'When someone can’t go', chip('Sam', 'Head Coach', '#F1C40F'),
+  rscene('Not touring', 'Tour roster', 'When someone can’t go', chip('Sam', 'Head Coach', '#E09F00'),
     shot('tours-going-coach', { hl: [[24, 436, 342, 108, '0:1']], tap: [[110, 504, '0+1.4']] }), [
       'When one of your athletes can’t go, tap **Not touring** beside them. They stay in the team, but come off the tour: no jobs, and it leaves their calendar and their parents’.',
       '**Put back** undoes it. The managers and admins can do this too.',

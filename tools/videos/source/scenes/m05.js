@@ -56,7 +56,7 @@ const SCENES = [
     name: 'Chat groups',
     html: hdr('Chat groups', 'You’re put in automatically', role('sam')) + flag('If your club has turned on Chat groups', 0) + body(stack(
       point('1', 'Coaches and managers', 'of each squad and team you manage', '#F75C03', 1) +
-      point('2', 'All managers', 'everyone managing a current squad or team', '#F1C40F', 2) +
+      point('2', 'All managers', 'everyone managing a current squad or team', '#E09F00', 2) +
       point('3', 'Whole team', 'athletes, staff and parents, if an admin turns it on', '#2274A5', 3) +
       point('🛡', 'Under 18s', 'post only while a coach is in the group; parents see every post', '#4ADE80', 4)), 380),
     captions: [

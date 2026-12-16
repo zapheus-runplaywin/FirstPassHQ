@@ -29,7 +29,7 @@ const SCENES = [
     html: hdr('Club setup', 'Club options') + body(stack(
       point('S', 'Members join a squad first', 'off: members join a team straight away', '#2274A5', 0) +
       point('♥', 'Wellbeing flags', 'the roles that get adults’ flags: physios, coaches, officers, admins', '#F472B6', 1) +
-      point('🕐', 'Time zone', 'decides “today” everywhere in the app', '#F1C40F', 2) +
+      point('🕐', 'Time zone', 'decides “today” everywhere in the app', '#E09F00', 2) +
       point('A', 'Admins can also be athletes', 'off unless the club decides otherwise', '#94A3B8', 3)), 380),
     captions: [
       '**Club options** shapes how the club runs. **Members join a squad first** is on unless you switch it off.',

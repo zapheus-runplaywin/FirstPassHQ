@@ -19,7 +19,7 @@ const SCENES = [
   {
     name: 'Polls and groups',
     html: hdr('Captains', 'Polls and your group', role('priya')) + body(stack(
-      point('?', 'Send a poll', 'Team tab, Surveys, New survey: up to 5 questions', '#F1C40F', 0) +
+      point('?', 'Send a poll', 'Team tab, Surveys, New survey: up to 5 questions', '#E09F00', 0) +
       point('👀', 'Your coaches see it too', 'and can close it', '#2274A5', 1) +
       point('💬', 'Coaches and captains group', 'to talk things through with your coaches', '#4ADE80', 2)), 380),
     captions: [

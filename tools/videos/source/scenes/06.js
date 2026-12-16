@@ -1,5 +1,5 @@
 const score = (l, v) => `<span style="display:inline-block;margin:4px 8px 0 0;font-size:20px;padding:4px 12px;border-radius:999px;background:${v <= 2 ? '#7F1D1D' : '#14532D'}">${l} ${v}</span>`;
-const spark = (pts, col = '#F1C40F') => `<svg viewBox="0 0 300 100" style="width:100%;height:110px"><line x1="0" y1="${100 - 2 * 20}" x2="300" y2="${100 - 2 * 20}" stroke="#F28B82" stroke-width="2" stroke-dasharray="6 6"/><polyline fill="none" stroke="${col}" stroke-width="4" points="${pts.map((v, i) => `${i * 300 / (pts.length - 1)},${100 - v * 20}`).join(' ')}"/></svg>`;
+const spark = (pts, col = '#E09F00') => `<svg viewBox="0 0 300 100" style="width:100%;height:110px"><line x1="0" y1="${100 - 2 * 20}" x2="300" y2="${100 - 2 * 20}" stroke="#F28B82" stroke-width="2" stroke-dasharray="6 6"/><polyline fill="none" stroke="${col}" stroke-width="4" points="${pts.map((v, i) => `${i * 300 / (pts.length - 1)},${100 - v * 20}`).join(' ')}"/></svg>`;
 const SCENES = [
   title(6, 'Athletes’<br>check-ins', 'How your athletes<br>are feeling today',
     'How to read your athletes’ daily check-ins, and spot who needs a chat.'),

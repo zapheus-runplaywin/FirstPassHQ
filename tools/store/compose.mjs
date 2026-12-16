@@ -36,7 +36,7 @@ body { background: #0F172A; color: #FFFFFF; font-family: M, sans-serif; overflow
 .page { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
 .glow { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 110%, rgba(34,116,165,0.35), transparent 60%); }
 h1 { font-weight: 900; font-style: italic; letter-spacing: -0.02em; line-height: 1.04; }
-h1 em { color: #F1C40F; font-style: italic; }
+h1 em { color: #E09F00; font-style: italic; }
 p { font-weight: 400; color: #CBD5E1; }
 .shot { position: absolute; border-radius: var(--r); border: var(--b) solid #334155; overflow: hidden; background: #0F172A;
   box-shadow: 0 30px 80px rgba(0,0,0,0.55); }

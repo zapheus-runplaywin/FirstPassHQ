@@ -27,7 +27,7 @@ const SCENES = [
     name: 'Through the season',
     html: hdr('Season KPIs', 'Through the season', role('casey') + role('mia')) + body(stack(
       point('1', 'Record progress', 'you and the athlete both can', '#2274A5', 0) +
-      point('2', 'Write your review', 'at each review date the club sets', '#F1C40F', 1) +
+      point('2', 'Write your review', 'at each review date the club sets', '#E09F00', 1) +
       point('3', 'They confirm it', 'and can add their own view', '#F75C03', 2) +
       point('4', 'Season result', 'pick each KPI’s Result and save it', '#4ADE80', 3)), 400),
     captions: [
@@ -39,7 +39,7 @@ const SCENES = [
   },
   {
     name: 'Assistant coaches',
-    html: hdr('Head coaches', 'Your assistants’ plans', role('casey') + role('alex')) + body(`<div class="big-card" style="margin:0 60px" data-cap="0">A head coach sets the assistant coaches’ KPIs: their <b style="color:#F1C40F">coaching development plan</b> for the season.</div>
+    html: hdr('Head coaches', 'Your assistants’ plans', role('casey') + role('alex')) + body(`<div class="big-card" style="margin:0 60px" data-cap="0">A head coach sets the assistant coaches’ KPIs: their <b style="color:#E09F00">coaching development plan</b> for the season.</div>
       <div class="big-card" style="margin:30px 60px 0" data-cap="1">What they’re working on, how they’re tracking, and your reviews with them.</div>
       <div class="big-card" style="margin:30px 60px 0" data-cap="2">The committee and admins see these plans too.</div>`, 560),
     captions: [

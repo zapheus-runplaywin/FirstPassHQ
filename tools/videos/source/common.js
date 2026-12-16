@@ -7,7 +7,7 @@ const PEOPLE = {
   jordan: { n: 'Jordan', r: 'Athlete, 16', c: '#2274A5', fg: '#fff' },
   priya: { n: 'Priya', r: 'Athlete', c: '#60A5FA' },
   mia: { n: 'Mia', r: 'Athlete, 17', c: '#93C5FD' },
-  logan: { n: 'Logan', r: 'Jordan’s parent', c: '#F1C40F' },
+  logan: { n: 'Logan', r: 'Jordan’s parent', c: '#E09F00' },
   ella: { n: 'Ella', r: 'Athlete, 19', c: '#A78BFA' },
   finley: { n: 'Finley', r: 'Club physio', c: '#4ADE80' },
   morgan: { n: 'Morgan', r: 'Committee', c: '#FFFFFF' },
@@ -65,7 +65,7 @@ PEOPLE.robin = { n: 'Robin', r: 'Complaints Manager', c: '#FCA5A5' };
 const lights = (n = 1, p = 2, c = 1, at = '') => `<div class="lights" ${at}><span><i style="background:#E5484D">${n}</i>New</span><span><i style="background:#F28C28">${p}</i>In progress</span><span><i style="background:#30A46C">${c}</i>Closed, 4 weeks</span></div>`;
 const sgRow = (t, sub, tag = '', col = '#E5484D', at = '') => `<div class="sgrow" style="border-left-color:${col}" ${at}><b>${t}</b><div class="k">${sub}</div>${tag ? `<span class="tag2" style="background:${col}">${tag}</span>` : ''}</div>`;
 const sgPanel = (rows, at = {}) => `<div class="card" style="padding:16px 20px"><div class="row" ${at.h || ''}><b>🛡 Safeguarding</b><span class="mini">Concerns register ›</span></div><div ${at.l || ''}>${lights()}</div>${rows}</div>`;
-const joTop = () => `<div class="row"><span class="mini">Mon Dec 7</span><span class="pill" style="margin:0;border:2px solid #333;background:#000;font-size:21px;padding:8px 16px">🛡 Raise a concern</span></div><div class="app-h1" style="margin-top:8px">Hi Jo</div><div class="app-sub" style="margin-bottom:4px">Committee</div><div class="mini" style="color:#F1C40F;margin-bottom:14px">Child Safety Officer</div>`;
+const joTop = () => `<div class="row"><span class="mini">Mon Dec 7</span><span class="pill" style="margin:0;border:2px solid #333;background:#000;font-size:21px;padding:8px 16px">🛡 Raise a concern</span></div><div class="app-h1" style="margin-top:8px">Hi Jo</div><div class="app-sub" style="margin-bottom:4px">Committee</div><div class="mini" style="color:#E09F00;margin-bottom:14px">Child Safety Officer</div>`;
 const robinTop = () => joTop().replace('Hi Jo', 'Hi Robin').replace('>Child Safety Officer<', '>Complaints Manager<');
 const cso = (s, on = 'Club') => phone(s, on, undefined, 'Club');
 const ccard = (ref, head, txt, meta, at = '') => `<div class="card" ${at}><b>${ref} · ${head}</b><div style="font-size:23px;margin:6px 0">${txt}</div><div class="k" style="font-size:21px">${meta}</div></div>`;
@@ -90,7 +90,7 @@ const end = (recap, next) => ({
   html: `
     <div class="hdr"><div class="tag">Recap</div><div class="title">In short</div></div>
     ${body(stack(recap.map((r, i) => `<div class="big-card row" style="justify-content:flex-start;gap:26px;padding:22px 30px" data-cap="0+${i * 0.6}"><div class="num" style="background:#4ADE80;color:#0F172A;width:60px;height:60px;font-size:32px">✓</div><div style="font-size:34px">${r}</div></div>`).join('') +
-      `<div style="text-align:center;margin-top:30px;font-size:32px;color:#CBD5E1" data-cap="1">${next ? `Next: <b style="color:#F1C40F">${next}</b><br>` : ''}The full guide: <b style="color:#fff">Me</b> tab, then <b style="color:#fff">Help</b></div>
+      `<div style="text-align:center;margin-top:30px;font-size:32px;color:#CBD5E1" data-cap="1">${next ? `Next: <b style="color:#E09F00">${next}</b><br>` : ''}The full guide: <b style="color:#fff">Me</b> tab, then <b style="color:#fff">Help</b></div>
       <img src="assets/firstpass-hq-dark.svg" style="width:440px;margin:40px auto 0" data-cap="1+1" data-move="none">`, 22), 300)}`,
   captions: [
     'In short: ' + recap.map((r) => r.replace(/<[^>]+>/g, '')).join('. ') + '.',
@@ -119,31 +119,31 @@ const mopen = (who, to, when, icons = ['✉', '▣'], at = '') => `<div class="r
 
 // Extra styles for the coach videos.
 document.head.insertAdjacentHTML('beforeend', `<style>
-.flag { position:absolute; left:60px; top:318px; display:inline-block; background:#334155; color:#F1C40F; font-weight:700; font-size:26px; border-radius:999px; padding:8px 22px; }
+.flag { position:absolute; left:60px; top:318px; display:inline-block; background:#334155; color:#E09F00; font-weight:700; font-size:26px; border-radius:999px; padding:8px 22px; }
 .tile { flex:1; padding:18px 18px; font-size:22px; margin-bottom:0; }
 .tile .big { font-weight:800; font-size:48px; margin:6px 0; }
 .tile .warn { font-weight:700; margin-top:6px; }
 .seg { display:flex; background:#1F1F1F; border-radius:16px; padding:5px; margin:8px 0 14px; }
 .seg div { flex:1; text-align:center; font-size:22px; padding:12px 4px; border-radius:12px; color:#D4D4D4; }
-.seg div.on { background:#F1C40F; color:#000; font-weight:700; }
+.seg div.on { background:#E09F00; color:#000; font-weight:700; }
 .reg { display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid #262626; font-size:25px; }
 .reg .k { font-size:21px; }
 .pm { display:flex; gap:8px; }
 .pm span { border:2px solid #3F3F46; border-radius:14px; padding:8px 14px; font-size:21px; font-weight:600; }
 .pm span.on { background:#4ADE80; border-color:#4ADE80; color:#000; }
 .pm span.off.on { background:#F28B82; border-color:#F28B82; color:#000; }
-.away { color:#F1C40F; font-size:20px; font-weight:600; }
+.away { color:#E09F00; font-size:20px; font-weight:600; }
 .mrow { display:flex; gap:16px; padding:14px 0; border-bottom:2px solid #262626; align-items:flex-start; }
 .mrow .ini, .gpost .ini { flex:none; width:56px; height:56px; border-radius:50%; background:#1F1F1F; display:grid; place-items:center; font-weight:700; font-size:20px; color:#D4D4D4; }
 .mrow .tx { flex:1; min-width:0; font-size:22px; line-height:1.3; }
 .mrow .top { display:flex; align-items:center; gap:10px; font-size:23px; }
 .mrow .when { margin-left:auto; flex:none; font-size:18px; color:#A3A3A3; }
 .mtag { flex:none; border:2px solid #3F3F46; border-radius:999px; padding:0 10px; font-size:16px; color:#A3A3A3; font-weight:600; }
-.mdot { flex:none; width:16px; height:16px; border-radius:50%; background:#F1C40F; margin-top:34px; }
+.mdot { flex:none; width:16px; height:16px; border-radius:50%; background:#E09F00; margin-top:34px; }
 .boxbtn { flex:none; border-radius:999px; background:#1F1F1F; padding:12px 20px; font-size:21px; font-weight:700; }
 .msearch { flex:1; border-radius:999px; background:#1F1F1F; padding:12px 20px; font-size:21px; color:#A3A3A3; }
 .mchip { display:inline-block; border-radius:999px; padding:7px 16px; background:#1F1F1F; font-size:20px; margin-right:8px; }
-.mchip.on { background:#F1C40F; color:#000; font-weight:600; }
+.mchip.on { background:#E09F00; color:#000; font-weight:600; }
 .mhead { display:flex; justify-content:space-between; align-items:center; margin:12px 0 0; font-size:20px; font-weight:700; color:#A3A3A3; }
 .rnd { flex:none; width:58px; height:58px; border-radius:50%; background:#1F1F1F; display:grid; place-items:center; font-size:28px; font-weight:700; }
 .rnd.send { background:#fff; color:#000; }
@@ -157,19 +157,19 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .gbox { position:absolute; left:24px; right:24px; bottom:16px; background:#1F1F1F; border-radius:36px; padding:8px 10px; font-size:23px; }
 .bubble { background:#1F1F1F; border-radius:22px; padding:14px 20px; font-size:23px; margin:8px 0; max-width:82%; line-height:1.3; }
 .bubble.me { background:#3F3F00; margin-left:auto; }
-.bubble .nm { color:#F1C40F; font-weight:700; font-size:20px; }
+.bubble .nm { color:#E09F00; font-weight:700; font-size:20px; }
 .bar { height:12px; border-radius:6px; background:#333; overflow:hidden; margin-top:8px; }
 .bar i { display:block; height:100%; background:#4ADE80; }
 .mini { font-size:21px; color:#A3A3A3; }
 .tk .box { width:34px;height:34px;border-radius:8px;border:3px solid #555;color:transparent;display:grid;place-items:center;font-weight:800;flex:none; }
-.tk.on .box { border-color:#F1C40F;background:#F1C40F;color:#000; }
+.tk.on .box { border-color:#E09F00;background:#E09F00;color:#000; }
 .lights { display:flex; flex-wrap:wrap; gap:10px 18px; margin:12px 0 6px; font-size:22px; }
 .lights i { display:inline-grid; place-items:center; width:38px; height:38px; border-radius:50%; color:#fff; font-style:normal; font-weight:800; margin-right:8px; }
 .sgrow { border-left:6px solid #E5484D; padding:12px 16px; margin:10px 0 0; background:#111; border-radius:12px; font-size:23px; }
 .sgrow .k { font-size:20px; }
 .tag2 { display:inline-block; margin-top:6px; color:#000; font-weight:700; font-size:19px; border-radius:8px; padding:2px 12px; }
 .redbox { border:2px solid #E5484D; border-radius:18px; padding:14px 18px; font-size:22px; margin-bottom:14px; }
-.y { color:#F1C40F; }
+.y { color:#E09F00; }
 .g { color:#4ADE80; }
 .r { color:#F28B82; }
 </style>`);
@@ -196,7 +196,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .stap { position:absolute; width:2px; height:2px; }
 </style>`);
 // Who the screenshots belong to, as a chip under the title: the sample people in the fixtures.
-const chip = (n, r, c = '#F1C40F') =>
+const chip = (n, r, c = '#E09F00') =>
   `<span class="role"><span class="av" style="background:${c};color:#0F172A">${n[0]}</span>${n} <small>${r}</small></span>`;
 // One scene of real screenshots: the header, the phone, and its captions.
 const rscene = (name, tag, heading, who, screens, captions) =>

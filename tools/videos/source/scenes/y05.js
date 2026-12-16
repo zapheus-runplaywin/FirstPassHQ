@@ -18,7 +18,7 @@ const SCENES = [
     name: 'Never seen',
     html: hdr('Committee', 'What nobody browses', role('morgan')) + body(stack(
       point('📊', 'Check-ins as averages', 'never who said what', '#A78BFA', 0) +
-      point('✉', 'Messages stay private', 'reading one takes a request and a trail', '#F1C40F', 1) +
+      point('✉', 'Messages stay private', 'reading one takes a request and a trail', '#E09F00', 1) +
       point('🛡', 'Concerns stay safe', 'never shown to anyone named', '#F472B6', 2)), 400),
     captions: [
       'The committee, physios and admins see check-ins only as group averages, never who checked in or what they said.',

@@ -10,7 +10,7 @@ const SCENES = [
   {
     name: 'Verify',
     html: hdr('People', 'Verify who they are', role('dana') + role('logan')) + body(stack(
-      point('6', 'Their 6-digit code', 'from their app, in person or a channel you trust', '#F1C40F', 0) +
+      point('6', 'Their 6-digit code', 'from their app, in person or a channel you trust', '#E09F00', 0) +
       point('P', 'Matched to PlayHQ', 'their email matches the registration', '#2274A5', 1) +
       point('ID', 'ID sighted', 'write what you checked', '#4ADE80', 2)), 400),
     captions: [
@@ -36,7 +36,7 @@ const SCENES = [
   {
     name: 'No app',
     html: hdr('People', 'A child who won’t use the app') + body(stack(
-      point('👪', 'The parent asks', 'with the child’s name, date of birth and squad', '#F1C40F', 0) +
+      point('👪', 'The parent asks', 'with the child’s name, date of birth and squad', '#E09F00', 0) +
       point('✓', 'Check and add', 'against PlayHQ, on the parent’s Family tab', '#4ADE80', 1) +
       point('🚫', 'No sign-in', 'only ever an athlete; the parent does everything', '#94A3B8', 2)), 400),
     captions: [

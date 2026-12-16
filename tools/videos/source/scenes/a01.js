@@ -35,7 +35,7 @@ const SCENES = [
         <div class="btn" style="margin-top:24px">Next</div>`) +
       scr(`<div class="bar" style="margin:0 0 20px"><i style="width:40%"></i></div><div class="app-h1" style="font-size:38px">Your role</div>
         <div class="mini" style="margin-bottom:12px">Choose the one that best describes you. A club admin can add other roles later.</div>
-        <div class="card" style="border:2px solid #F1C40F" data-hl="1:2"><b>Athlete</b><div class="k" style="font-size:21px">You play or train with the club.</div></div>
+        <div class="card" style="border:2px solid #E09F00" data-hl="1:2"><b>Athlete</b><div class="k" style="font-size:21px">You play or train with the club.</div></div>
         <div class="card"><b>Guardian</b><div class="k" style="font-size:21px">A parent or guardian of an athlete under 18.</div></div>
         <div class="card"><b>Coach</b><div class="k" style="font-size:21px">A head coach or assistant coach.</div></div>
         <div class="btn">Next</div>`, 'data-cap="1"') +
@@ -57,7 +57,7 @@ const SCENES = [
       scr(`<div class="app-h1" style="font-size:38px">Waiting for your parent or guardian</div>
         <div class="card" style="text-align:center" data-hl="1:2"><div class="k">Your link code</div><div style="font-size:54px;font-weight:800;letter-spacing:.1em;margin:10px 0">7KQ-4MD</div>
           <div class="row" style="gap:10px"><div class="btn" style="flex:1;margin:0" data-tap="1+1.5">Share code</div><div class="btn2" style="flex:1;margin:0">Copy code</div></div></div>
-        <div class="mini" style="margin-top:16px">If anything worries you, these people can help:</div><div class="card" style="font-size:21px"><b>If a child is in danger now, call 000.</b><div>Child Safety Officer: Jo</div><div>Complaints Manager: Robin</div><div>Kids Helpline · <span style="color:#F1C40F">1800 55 1800</span></div></div>`), '', 'left:220px; top:5px;').replace(/<div class="tabs">[\s\S]*?<\/div><\/div>$/, '</div>'), 400),
+        <div class="mini" style="margin-top:16px">If anything worries you, these people can help:</div><div class="card" style="font-size:21px"><b>If a child is in danger now, call 000.</b><div>Child Safety Officer: Jo</div><div>Complaints Manager: Robin</div><div>Kids Helpline · <span style="color:#E09F00">1800 55 1800</span></div></div>`), '', 'left:220px; top:5px;').replace(/<div class="tabs">[\s\S]*?<\/div><\/div>$/, '</div>'), 400),
     captions: [
       'An admin checks your request against the club’s PlayHQ registrations, and adds you to your squad.',
       'Under 18? You get a **link code**. Tap **Share code** to send it to your parent or guardian.',

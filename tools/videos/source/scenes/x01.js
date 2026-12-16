@@ -39,7 +39,7 @@ const SCENES = [
     name: 'Ask an AI assistant',
     html: hdr('Help', 'Ask an AI assistant', role('casey')) + body(stack(
       point('18', 'For members 18 and over', 'under 18s aren’t shown the tip', '#2274A5', 0) +
-      point('⧉', 'Copy the AI-ready guide', 'the guide’s words as plain text', '#F1C40F', 1) +
+      point('⧉', 'Copy the AI-ready guide', 'the guide’s words as plain text', '#E09F00', 1) +
       point('?', 'Paste it, then ask', 'how do I take attendance?', '#4ADE80', 2) +
       point('!', 'Keep real names out', 'and check the answer in the app', '#F28B82', 3)), 400),
     captions: [
@@ -58,7 +58,7 @@ const SCENES = [
         <div class="sec">In this playlist</div>
         <div class="card row" data-hl="2:3"><span>1. Your team after selections</span><span class="g" style="font-size:20px">Watched</span></div>
         <div class="card row"><span>2. Adding team events</span><span class="g" style="font-size:20px">Watched</span></div>
-        <div class="card row" style="border:2px solid #F1C40F"><span><b>3. Taking attendance</b></span><span>▶</span></div>`), 'Me'), 400),
+        <div class="card row" style="border:2px solid #E09F00"><span><b>3. Taking attendance</b></span><span>▶</span></div>`), 'Me'), 400),
     captions: [
       '**Video tutorials** lists the videos for the roles and titles you hold, in groups such as **For everyone** and **For coaches**.',
       'Each group is a playlist. **Play all, from video 1** starts at the beginning, and when a video ends, the next one starts by itself.',

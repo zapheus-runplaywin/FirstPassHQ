@@ -1,5 +1,5 @@
 SERIES.label = 'For athletes';
-const q = (t, sel, at = '') => `<div class="card" style="padding:16px 20px" ${at}><b>${t}</b><div class="row" style="gap:8px;margin-top:10px">${[1, 2, 3, 4, 5].map((n) => `<span style="flex:1;text-align:center;border-radius:12px;padding:12px 0;font-weight:700;${n === sel ? 'background:#F1C40F;color:#000' : 'background:#2a2a2a'}">${n}</span>`).join('')}</div></div>`;
+const q = (t, sel, at = '') => `<div class="card" style="padding:16px 20px" ${at}><b>${t}</b><div class="row" style="gap:8px;margin-top:10px">${[1, 2, 3, 4, 5].map((n) => `<span style="flex:1;text-align:center;border-radius:12px;padding:12px 0;font-weight:700;${n === sel ? 'background:#E09F00;color:#000' : 'background:#2a2a2a'}">${n}</span>`).join('')}</div></div>`;
 const SCENES = [
   title(3, 'Daily<br>check-in', 'Four taps, once a day',
     'How to do your daily check-in, and who sees it.'),
@@ -35,7 +35,7 @@ const SCENES = [
     name: 'Who sees it',
     html: hdr('Check-in', 'Who sees it') + body(stack(
       point('✓', 'Your coaches', 'under 18? once a parent has given consent', '#4ADE80', 0) +
-      point('!', 'A 2 or less flags you', 'so a coach knows to check in with you', '#F1C40F', 1) +
+      point('!', 'A 2 or less flags you', 'so a coach knows to check in with you', '#E09F00', 1) +
       point('🛡', 'Something worrying you?', 'tell the club safely, from the check-in', '#2274A5', 2)), 380),
     captions: [
       'Your coaches see your answers, so they can adjust training. Under 18? Once a parent has given consent.',

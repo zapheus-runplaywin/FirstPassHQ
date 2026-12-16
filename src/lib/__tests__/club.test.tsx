@@ -192,7 +192,7 @@ describe('the FirstPass mark that stands in for a club logo', () => {
     ['#0F172A', MARK_ON_DARK],
     ['#000000', MARK_ON_DARK],
     ['#FFFFFF', MARK_ON_LIGHT],
-    ['#F1C40F', MARK_ON_LIGHT],
+    ['#E09F00', MARK_ON_LIGHT],
   ])('on %s', (background, mark) => {
     expect(defaultLogo(background)).toBe(mark);
   });

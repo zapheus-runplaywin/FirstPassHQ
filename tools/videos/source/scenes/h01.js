@@ -1,5 +1,5 @@
 SERIES.label = 'For the Head Physio'; SERIES.total = 3;
-PEOPLE.harper = { n: 'Harper', r: 'Head Physio', c: '#F1C40F' };
+PEOPLE.harper = { n: 'Harper', r: 'Head Physio', c: '#E09F00' };
 const field = (l, v, at = '') => `<div class="lbl">${l}</div><div class="inp" ${at}>${v}</div>`;
 const SCENES = [
   title(1, 'Being<br>Head Physio', 'The same as a physio,<br>for every athlete',
@@ -8,7 +8,7 @@ const SCENES = [
     name: 'Same jobs',
     html: hdr('Your role', 'The same jobs', role('harper')) + body(stack(
       point('✓', 'Everything a physio does', 'confirm injuries, updates, Clear to play, concussion', '#4ADE80', 0) +
-      point('★', 'For every athlete', 'in a squad or team or not, placed or not', '#F1C40F', 1) +
+      point('★', 'For every athlete', 'in a squad or team or not, placed or not', '#E09F00', 1) +
       point('✓', 'A current check', 'your role pauses if it lapses, like any physio', '#2274A5', 2)), 380),
     captions: [
       'As **Head Physio** you do the same jobs as any physio. The **For physios** videos all apply to you.',
@@ -19,7 +19,7 @@ const SCENES = [
   {
     name: 'Who looks after whom',
     html: hdr('Your role', 'Who looks after whom', role('harper') + role('finley')) + body(stack(
-      point('★', 'Head Physio', 'every athlete', '#F1C40F', 0) +
+      point('★', 'Head Physio', 'every athlete', '#E09F00', 0) +
       point('1', 'Squad or team physio', 'the athletes in their squads and teams', '#4ADE80', 1) +
       point('0', 'A physio placed nowhere', 'nobody, until placed or made Head Physio', '#F28B82', 2)), 380),
     captions: [

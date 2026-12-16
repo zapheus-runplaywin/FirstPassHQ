@@ -42,7 +42,7 @@ const SCENES = [
   {
     name: 'Before you delete',
     html: hdr('Delete account', 'Before you delete') + body(stack(
-      point('👪', 'Parents', 'if you’re a child’s only verified parent, their app locks until another is linked', '#F1C40F', 0) +
+      point('👪', 'Parents', 'if you’re a child’s only verified parent, their app locks until another is linked', '#E09F00', 0) +
       point('↩', 'Coming back', 'sign in again and ask to join again', '#2274A5', 1) +
       point('⚖', 'Sometimes it waits', 'the club may need to keep an account for a legal matter', '#F28B82', 2)), 380),
     captions: [

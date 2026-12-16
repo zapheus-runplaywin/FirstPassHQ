@@ -11,7 +11,7 @@ const SCENES = [
     name: 'The to-do',
     html: hdr('Checks', 'Sort out checks', role('dana')) + body(stack(
       point('!', 'One to-do', 'Sort out Working With Children Checks', '#E5484D', 0) +
-      point('#', 'Counted once each', 'missing, expiring, to validate, to register', '#F1C40F', 1) +
+      point('#', 'Counted once each', 'missing, expiring, to validate, to register', '#E09F00', 1) +
       point('→', 'Opens the member', 'at the button that starts the steps', '#2274A5', 2)), 400),
     captions: [
       'Every card problem shares one to-do: **Sort out Working With Children Checks**. It’s red when anyone’s check is missing or expired.',
@@ -22,7 +22,7 @@ const SCENES = [
   {
     name: 'Check a card',
     html: hdr('Checks', 'Four short steps', role('dana')) + body(stack(
-      point('1', 'The card', 'number and expiry, as printed', '#F1C40F', 0) +
+      point('1', 'The card', 'number and expiry, as printed', '#E09F00', 0) +
       point('2', 'Check it', 'online, card sighted, or the Screening Unit’s letter', '#2274A5', 1) +
       point('3', 'Register them', 'with the Screening Unit, for your club', '#F472B6', 2) +
       point('4', 'Confirm', 'Record check saves the card and your check', '#4ADE80', 3)), 380),
@@ -37,7 +37,7 @@ const SCENES = [
     name: 'Other ways',
     html: hdr('Checks', 'Sent in, applied for, exempt') + body(stack(
       point('📨', 'Cards members send in', 'count only once you check them', '#2274A5', 0) +
-      point('🧾', 'Applied for a check', 'with the receipt; confirm it every 30 days', '#F1C40F', 1) +
+      point('🧾', 'Applied for a check', 'with the receipt; confirm it every 30 days', '#E09F00', 1) +
       point('?', 'Which rule applies?', 'parent volunteer, under-18 volunteer, visitor…', '#4ADE80', 2) +
       point('⏸', 'Roles pause', 'the day after a check expires; admins’ don’t', '#E5484D', 3)), 380),
     captions: [

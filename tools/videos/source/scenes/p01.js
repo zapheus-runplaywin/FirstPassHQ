@@ -38,7 +38,7 @@ const SCENES = [
     name: 'Getting verified',
     html: hdr('Step 3', 'Getting verified', role('logan') + role('admin')) + body(phone(
       scr(`<div class="app-h1" style="margin-top:10px">Hi Logan</div>
-        <div class="card" style="border-left:6px solid #F1C40F" data-hl="1:2"><b>Confirm who you are</b><div class="k" style="font-size:21px">A club admin verifies you before linking you to your child, against PlayHQ, by sighting your ID, or with this code in person or over a channel they already trust. Never share it with anyone else.</div><div class="k" style="text-align:center;margin-top:10px">Your code</div><div style="font-size:54px;font-weight:800;letter-spacing:.15em;margin:4px 0 10px;text-align:center;color:#F1C40F">482 913</div></div>`), 'Today', undefined, 'Family'), 400),
+        <div class="card" style="border-left:6px solid #E09F00" data-hl="1:2"><b>Confirm who you are</b><div class="k" style="font-size:21px">A club admin verifies you before linking you to your child, against PlayHQ, by sighting your ID, or with this code in person or over a channel they already trust. Never share it with anyone else.</div><div class="k" style="text-align:center;margin-top:10px">Your code</div><div style="font-size:54px;font-weight:800;letter-spacing:.15em;margin:4px 0 10px;text-align:center;color:#E09F00">482 913</div></div>`), 'Today', undefined, 'Family'), 400),
     captions: [
       'A club admin checks who you are: against PlayHQ, by sighting your ID, or with a code.',
       'Until you’re verified, **Confirm who you are** at the top of **Today** shows a 6-digit code to give the admin.',

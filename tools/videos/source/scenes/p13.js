@@ -36,7 +36,7 @@ const SCENES = [
     name: 'Surveys',
     html: hdr('Surveys', 'Your child’s surveys') + flag('If your club uses surveys', 0) + body(stack(
       point('📋', 'You get a copy', 'naming your child, so you see what they’re asked', '#2274A5', 0) +
-      point('✍', 'Only your child answers', 'except a child who doesn’t use the app', '#F1C40F', 1) +
+      point('✍', 'Only your child answers', 'except a child who doesn’t use the app', '#E09F00', 1) +
       point('👁', 'Named surveys', 'you can read your child’s answers once sent', '#4ADE80', 2) +
       point('🔒', 'Anonymous surveys', 'nobody sees their answers, including you', '#A78BFA', 3)), 380),
     captions: [

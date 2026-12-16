@@ -26,7 +26,7 @@ const SCENES = [
     html: hdr('Checks', 'Screening Unit notices') + body(stack(
       point('1', 'Who it’s about', 'check the name and date of birth', '#2274A5', 0) +
       point('2', 'What it says', 'interim negative, negative, cancelled…', '#E5484D', 1) +
-      point('3', 'When it arrived', 'and what the club did', '#F1C40F', 2) +
+      point('3', 'When it arrived', 'and what the club did', '#E09F00', 2) +
       point('4', 'Confirm', 'most kinds stand them down at once', '#4ADE80', 3)), 380),
     captions: [
       'When a letter arrives from the Screening Unit, open **Screening Unit notice** under **Safety and conduct**. First, find the member and check the name and date of birth.',

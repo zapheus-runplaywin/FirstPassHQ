@@ -46,7 +46,7 @@ const SCENES = [
     name: 'What managers see',
     html: hdr('Your role', 'Logistics, not coaching') + body(stack(
       point('✓', 'Yours', 'messages, surveys, events, attendance, absences, logging injuries', '#4ADE80', 0) +
-      point('👁', 'Medical and emergency details', 'for your team, and every opening is recorded', '#F1C40F', 1) +
+      point('👁', 'Medical and emergency details', 'for your team, and every opening is recorded', '#E09F00', 1) +
       point('✕', 'Coaches only', 'check-ins, injury records, game goals, session plans, attendance figures', '#F28B82', 2) +
       point('↺', 'Squad phase complete?', 'you look after your named team', '#2274A5', 3)), 380),
     captions: [

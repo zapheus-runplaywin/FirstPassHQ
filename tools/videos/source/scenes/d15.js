@@ -25,7 +25,7 @@ const SCENES = [
     html: hdr('Concerns', 'Good to know') + body(stack(
       point('🔒', 'Only they read', 'the person who asked, for 24 hours', '#2274A5', 0) +
       point('🚫', 'Not your own', 'a request you made, or about you', '#E5484D', 1) +
-      point('2', 'A second admin', 'so someone can always answer', '#F1C40F', 2) +
+      point('2', 'A second admin', 'so someone can always answer', '#E09F00', 2) +
       point('📜', 'Never removed', 'every list and message opened is logged', '#4ADE80', 3)), 400),
     captions: [
       'Approving opens the messages to the person who asked, read only, for 24 hours. Not to you.',

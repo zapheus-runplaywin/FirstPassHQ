@@ -7,7 +7,7 @@ const SCENES = [
     html: hdr('Training load', 'Three patterns', role('jo')) + flag('If your club uses Training load flags', 0) + body(stack(
       point('1', 'More hours than their age', 'hours of sport a week, 2 weeks running', '#F28C28', 0) +
       point('2', 'Load and low check-ins', 'a load flag with 2 or more low check-ins this week', '#E5484D', 1) +
-      point('3', 'Not talked about', 'a load flag a week ago no coach has marked as talked about', '#F1C40F', 2)), 400),
+      point('3', 'Not talked about', 'a load flag a week ago no coach has marked as talked about', '#E09F00', 2)), 400),
     captions: [
       'When the club uses Training load flags, HQ watches under 18s’ logged training for three patterns. First: more hours of sport a week than their age, 2 weeks running.',
       'Second: a load flag alongside 2 or more low check-ins this week.',

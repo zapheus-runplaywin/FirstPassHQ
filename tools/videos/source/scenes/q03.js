@@ -27,7 +27,7 @@ const SCENES = [
     name: 'Results',
     html: hdr('Surveys', 'Results', role('morgan')) + body(stack(
       point('3', 'Anonymous: once closed', 'and only with at least 3 answers', '#2274A5', 0) +
-      point('👤', 'Named: from your target', 'until then, who still has to answer', '#F1C40F', 1) +
+      point('👤', 'Named: from your target', 'until then, who still has to answer', '#E09F00', 1) +
       point('⇩', 'PDF or spreadsheet', 'files with names: keep them safe', '#4ADE80', 2)), 400),
     captions: [
       'Open it from **Club surveys** and tap **See results**. An anonymous survey shows results only once it’s closed, or everyone has answered, and at least 3 have.',

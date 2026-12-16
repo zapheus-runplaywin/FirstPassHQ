@@ -42,7 +42,7 @@ const SCENES = [
     name: 'Checks for adults',
     html: hdr('People', 'Coaches and other adults') + body(stack(
       point('✓', 'A Working With Children Check', 'for coaches, managers, physios and more', '#4ADE80', 0) +
-      point('⏸', 'None yet?', 'you can approve, but the role waits for one', '#F1C40F', 1) +
+      point('⏸', 'None yet?', 'you can approve, but the role waits for one', '#E09F00', 1) +
       point('A', 'A new admin', 'needs a check first: the role never pauses', '#E5484D', 2) +
       point('🏷', 'A coach’s place and title', 'squad, team, and Head or Assistant Coach', '#2274A5', 3)), 400),
     captions: [

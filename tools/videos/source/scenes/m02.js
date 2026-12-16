@@ -1,6 +1,6 @@
 SERIES.label = 'For managers'; SERIES.total = 10;
 const week = (sel, dots = []) => `<div class="row" style="gap:6px;margin:6px 0 10px">${['M 7', 'T 8', 'W 9', 'T 10', 'F 11', 'S 12', 'S 13'].map((d, i) =>
-  `<div style="flex:1;text-align:center;border-radius:14px;padding:10px 0;font-size:21px;${i === sel ? 'background:#F1C40F;color:#000;font-weight:700' : 'background:#1F1F1F'}">${d.replace(' ', '<br>')}<div style="height:10px">${dots.includes(i) ? '•' : ''}</div></div>`).join('')}</div>`;
+  `<div style="flex:1;text-align:center;border-radius:14px;padding:10px 0;font-size:21px;${i === sel ? 'background:#E09F00;color:#000;font-weight:700' : 'background:#1F1F1F'}">${d.replace(' ', '<br>')}<div style="height:10px">${dots.includes(i) ? '•' : ''}</div></div>`).join('')}</div>`;
 const SCENES = [
   title(2, 'Adding team<br>events', 'Your team’s calendar,<br>and suggesting club events',
     'How to put your team’s events on the calendar, and suggest one for the club’s.'),
@@ -48,7 +48,7 @@ const SCENES = [
     name: 'Change or cancel',
     html: hdr('Calendar', 'Change or call it off', role('sam')) + body(phone(
       scr(`${back('Calendar')}<div class="app-h1" style="font-size:40px">Training</div><div class="app-sub">Thu 10 Dec · 6:00 to 7:30 PM · Main courts<br>17 & Under · Added by Sam</div>
-        <div class="btn2" data-hl="1:2">Change</div><div class="btn2" data-hl="2:3" data-tap="3+0.3">Cancel event</div><div style="color:#F1C40F;font-size:23px;margin-top:14px" data-hl="4:5">Added by mistake? Remove it</div>`) +
+        <div class="btn2" data-hl="1:2">Change</div><div class="btn2" data-hl="2:3" data-tap="3+0.3">Cancel event</div><div style="color:#E09F00;font-size:23px;margin-top:14px" data-hl="4:5">Added by mistake? Remove it</div>`) +
       scr(`<div style="padding-top:220px"><div class="card" style="font-size:24px"><b style="font-size:28px">Cancel a repeating event?</b><div style="margin:10px 0;font-size:22px">It stays on the calendar, marked cancelled, so everyone can see it’s off. You can put it back on later.</div><div class="k" style="margin-bottom:10px;font-size:21px">Weeks that have already happened stay as they were.</div>
         <div class="btn2" data-hl="3+1:3+3">This event</div><div class="btn2">This and following events</div><div class="btn2">All events</div></div></div>`, 'data-cap="3+0.8" data-hide="4"') +
       scr(`${back('Calendar')}<div class="app-h1" style="font-size:40px;text-decoration:line-through;color:#A3A3A3">Training</div><span class="chip">Cancelled by Sam</span>
@@ -64,7 +64,7 @@ const SCENES = [
   {
     name: 'Who is told',
     html: hdr('Calendar', 'Who gets told') + body(stack(
-      point('🔔', 'Cancelled, moved or removed', 'one notification, 15 minutes after your last change', '#F1C40F', 0) +
+      point('🔔', 'Cancelled, moved or removed', 'one notification, 15 minutes after your last change', '#E09F00', 0) +
       point('↺', 'Fixed a slip straight away?', 'cancelled and put back on within 15 minutes sends nothing', '#4ADE80', 1) +
       point('✎', 'New name or note', 'sends nothing', '#CBD5E1', 2) +
       point('⇄', 'Copy or move', 'to another of your teams or a club calendar that takes suggestions', '#2274A5', 3)), 380),
@@ -79,7 +79,7 @@ const SCENES = [
     name: 'Suggest a club event',
     html: hdr('Calendar', 'Suggest a club event', role('sam')) + flag('Where an admin lets the club calendar take suggestions', 0) + body(phone(
       scr(`<div class="app-h1" style="font-size:38px">Suggest an event</div><div class="lbl">For</div><span class="pill">17 & Under · Team</span><span class="pill on" data-hl="1:2">Club calendar</span>
-        <div class="card" style="font-size:22px;border-left:6px solid #F1C40F" data-cap="1+0.6">An admin checks it before it goes on the calendar.</div>
+        <div class="card" style="font-size:22px;border-left:6px solid #E09F00" data-cap="1+0.6">An admin checks it before it goes on the calendar.</div>
         <div class="lbl">Name</div><div class="inp"><span data-type="2+0.3">Quiz night</span></div><div class="lbl">Day</div><div class="inp">Fri 18 Dec · 7:00 PM</div><div class="lbl">Where</div><div class="inp">Clubrooms</div>
         <div class="btn" data-tap="2+2">Send to an admin</div>`) +
       scr(`${back('Calendar')}<div class="app-h1" style="font-size:40px;color:#A3A3A3">Quiz night</div><span class="chip">Suggested</span>

@@ -26,7 +26,7 @@ const SCENES = [
   {
     name: 'Removing',
     html: hdr('People', 'When someone leaves') + body(stack(
-      point('🚪', 'Remove access', 'keeps their account; choose a reason', '#F1C40F', 0) +
+      point('🚪', 'Remove access', 'keeps their account; choose a reason', '#E09F00', 0) +
       point('🗑', 'Delete member', 'at the end of Overview', '#E5484D', 1) +
       point('2y', 'No team or role for 2 years', 'listed for you to check; never deleted by itself', '#94A3B8', 2)), 400),
     captions: [

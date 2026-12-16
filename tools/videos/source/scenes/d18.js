@@ -8,7 +8,7 @@ const SCENES = [
   {
     name: 'Guests',
     html: hdr('People', 'Guests', role('dana')) + body(stack(
-      point('18+', 'Adults only', 'a guest under 18 can’t be approved', '#F1C40F', 0) +
+      point('18+', 'Adults only', 'a guest under 18 can’t be approved', '#E09F00', 0) +
       point('📅', 'What they see', 'the club calendar, and calendars you share with Guests', '#2274A5', 1) +
       point('✓', 'No check needed', 'record one only for a safeguarding post', '#4ADE80', 2) +
       point('🛡', 'An independent officer', 'a guest with a check can be Child Safety Officer or Complaints Manager', '#F472B6', 3)), 380),
@@ -40,7 +40,7 @@ const SCENES = [
   {
     name: 'Statisticians',
     html: hdr('People', 'Statisticians', role('dana')) + body(stack(
-      point('+', 'Add the role', 'on a member’s page, alongside another role', '#F1C40F', 0) +
+      point('+', 'Add the role', 'on a member’s page, alongside another role', '#E09F00', 0) +
       point('✓', 'They need a check', 'or an application, a volunteer exemption, or an exemption with a reason', '#4ADE80', 1) +
       point('📆', 'Statistician checks required from', 'under Safeguarding. You can bring it forward, not push it back', '#2274A5', 2) +
       point('⏹', 'Stand-downs', 'stop the role at once, in HQ and in Vantage', '#F28B82', 3)), 380),

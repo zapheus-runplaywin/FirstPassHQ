@@ -6,7 +6,7 @@ const SCENES = [
     name: 'Your check',
     html: hdr('Staff', 'Your check', role('casey')) + body(stack(
       point('✓', 'A check before you start', 'coaches, managers and physios', '#4ADE80', 0) +
-      point('⏸', 'Paused the day after it expires', 'back once an admin accepts the new card', '#F1C40F', 1) +
+      point('⏸', 'Paused the day after it expires', 'back once an admin accepts the new card', '#E09F00', 1) +
       point('🔒', 'Closed, not just hidden', 'the database shuts your groups’ records', '#E5484D', 2) +
       point('1', 'A day still needs a check', 'helpers join as temporary helpers', '#2274A5', 3)), 400),
     captions: [
@@ -19,7 +19,7 @@ const SCENES = [
   {
     name: 'Messages and chat',
     html: hdr('Staff', 'Messages and chat', role('casey')) + body(stack(
-      point('✉', 'No direct messages', 'parents copied on anything to their child', '#F1C40F', 0) +
+      point('✉', 'No direct messages', 'parents copied on anything to their child', '#E09F00', 0) +
       point('💬', 'You lead the group', 'children post only while a coach is in it', '#2274A5', 1) +
       point('👁', 'Hide what isn’t right', 'swipe a post; the club keeps the text', '#F28B82', 2)), 400),
     captions: [

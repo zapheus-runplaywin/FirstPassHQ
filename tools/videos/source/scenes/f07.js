@@ -27,7 +27,7 @@ const SCENES = [
   {
     name: 'Under 18s',
     html: hdr('Wellbeing flags', 'Under 18s') + body(stack(
-      point('🛡', 'The Child Safety Officer', 'always gets under 18s’ flags', '#F1C40F', 0) +
+      point('🛡', 'The Child Safety Officer', 'always gets under 18s’ flags', '#E09F00', 0) +
       point('☑', 'Under 18s: also include physios', 'if the club turns it on, you get them too', '#2274A5', 1) +
       point('👁', 'Recorded', 'each opening is in the child’s record views', '#4ADE80', 2)), 400),
     captions: [

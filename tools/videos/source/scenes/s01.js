@@ -5,7 +5,7 @@ const SCENES = [
   {
     name: 'Who needs one',
     html: hdr('Working With Children', 'Who needs a check') + body(stack(
-      point('✓', 'Coaches, managers, physios', 'need a current check. The role pauses the day after it expires', '#F1C40F', 0) +
+      point('✓', 'Coaches, managers, physios', 'need a current check. The role pauses the day after it expires', '#E09F00', 0) +
       point('✓', 'Committee and statisticians', 'need one from the club’s start date, unless an admin exempts them', '#2274A5', 1) +
       point('✓', 'Admins', 'need one too, but the admin role never pauses', '#94A3B8', 2) +
       point('–', 'Guests', 'never need one, but can send one in', '#4ADE80', 3)), 380),
@@ -42,7 +42,7 @@ const SCENES = [
     html: hdr('Today', 'Renewing', role('casey')) + body(phone(
       scr(`<div class="mini">Mon Dec 7</div><div class="app-h1" style="margin-top:14px">Hi Casey</div><div class="app-sub">Coach · Head Coach, 17 & Under</div>
         <div class="row" style="justify-content:flex-start;gap:12px;margin:10px 0 10px"><b style="font-size:26px">Needs you</b><span class="pill on" style="margin:0;padding:4px 16px">1</span></div>
-        <div class="card todo" style="border-left:8px solid #F1C40F" data-hl="0+0.5:2"><span class="bang y">!</span><span>Add your renewed Working With Children Check<div style="font-weight:700;color:#F1C40F;font-size:22px">Expires in 42 days</div></span></div>`), 'Today'), 400),
+        <div class="card todo" style="border-left:8px solid #E09F00" data-hl="0+0.5:2"><span class="bang y">!</span><span>Add your renewed Working With Children Check<div style="font-weight:700;color:#E09F00;font-size:22px">Expires in 42 days</div></span></div>`), 'Today'), 400),
     captions: [
       'From 60 days before your card expires, an amber to-do asks for the new one: **Add your renewed Working With Children Check**.',
       'Send the new card before the old one expires, and your role never pauses. Cards last three years.',
@@ -51,7 +51,7 @@ const SCENES = [
   {
     name: 'Applied, or exempt',
     html: hdr('Working With Children', 'No card yet?') + body(stack(
-      point('🧾', 'You’ve applied', 'show an admin the receipt, then confirm the declaration from your to-do list', '#F1C40F', 0) +
+      point('🧾', 'You’ve applied', 'show an admin the receipt, then confirm the declaration from your to-do list', '#E09F00', 0) +
       point('30', 'Checked every 30 days', 'it counts until your card is recorded, and lapses after 90 days', '#2274A5', 1) +
       point('👪', 'Volunteer exemptions', 'a parent at their own child’s club, or a volunteer under 18', '#4ADE80', 2) +
       point('✍', 'Accept the declaration', 'your role starts once you agree', '#F75C03', 3)), 380),

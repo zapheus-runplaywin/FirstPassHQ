@@ -8,7 +8,7 @@ const SCENES = [
       point('13', 'Nobody under 13 signs in', 'a younger child is added for a parent', '#2274A5', 0) +
       point('✓', 'You’re verified first', 'before you’re linked to your child', '#4ADE80', 2) +
       point('🔒', 'Locked until you’re linked', 'and locked again if the last parent goes', '#F472B6', 3) +
-      point('18', 'Your access ends at 18', 'on your child’s 18th birthday', '#F1C40F', 4)), 400),
+      point('18', 'Your access ends at 18', 'on your child’s 18th birthday', '#E09F00', 4)), 400),
     captions: [
       'Nobody under 13 signs in to HQ. Apple’s sign-in isn’t open to under 13s, so the app stores are told HQ is for 13 and over.',
       'A younger child can still be in the club. You ask an admin to add them as a child who won’t use the app, and you look after things for them.',
@@ -21,7 +21,7 @@ const SCENES = [
     name: 'Messages',
     html: hdr('For parents', 'Messages and chat', role('logan')) + body(stack(
       point('🚫', 'No private messages', 'no direct messages, replies, feeds or likes', '#E5484D', 0) +
-      point('✉', 'You get a copy', 'of every message and group post', '#F1C40F', 1) +
+      point('✉', 'You get a copy', 'of every message and group post', '#E09F00', 1) +
       point('💬', 'A coach in the group', 'before a child can post', '#2274A5', 2) +
       point('🌙', 'Quiet at night', 'nothing between 8 pm and 7 am', '#94A3B8', 3)), 400),
     captions: [
@@ -36,7 +36,7 @@ const SCENES = [
     html: hdr('For parents', 'Your child’s records', role('logan')) + body(stack(
       point('✓', 'Nothing without consent', 'check-ins and injuries wait for you', '#4ADE80', 0) +
       point('👁', 'Every look is recorded', 'Who has viewed shows you', '#2274A5', 1) +
-      point('★', 'No rankings', 'their game stats aren’t shown to other families', '#F1C40F', 2)), 400),
+      point('★', 'No rankings', 'their game stats aren’t shown to other families', '#E09F00', 2)), 400),
     captions: [
       'Your child’s check-ins and injuries are seen by their coaches, physios and screened committee members only after you give consent in the app.',
       'Every time a coach, physio, committee member, admin or safeguarding contact opens your child’s records, it’s recorded. **Who has viewed** shows you who, and when.',

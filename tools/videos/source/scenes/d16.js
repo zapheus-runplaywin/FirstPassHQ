@@ -28,7 +28,7 @@ const SCENES = [
     name: 'Registers',
     html: hdr('Reports and registers', 'Registers') + flag('If your club keeps the registers', 0) + body(stack(
       point('📄', 'Policies', 'owner, version, link and next review', '#2274A5', 0) +
-      point('🔔', 'Review to-dos', 'to the owner 30 days before', '#F1C40F', 1) +
+      point('🔔', 'Review to-dos', 'to the owner 30 days before', '#E09F00', 1) +
       point('⚖', 'Conflicts of interest', 'committee and coaches declare each season', '#4ADE80', 2)), 400),
     captions: [
       '**Registers** holds the club’s policies. Tap **Add a policy**: its name, an owner, the version, a link and the next review date.',

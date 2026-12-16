@@ -38,7 +38,7 @@ const SCENES = [
     name: 'Copies',
     html: hdr('Family', 'You see what they’re sent') + body(stack(
       point('✉', 'Every message', 'sent to your child, as your copy', '#2274A5', 0) +
-      point('📅', 'Their calendar', 'you follow them into and out of squads and teams', '#F1C40F', 1) +
+      point('📅', 'Their calendar', 'you follow them into and out of squads and teams', '#E09F00', 1) +
       point('🩹', 'Injuries', 'report them and ask for clearance, as your child can', '#F28B82', 2) +
       point('🎂', 'At 18', 'your access to their records ends', '#4ADE80', 3)), 380),
     captions: [

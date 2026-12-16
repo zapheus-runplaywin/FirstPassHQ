@@ -22,7 +22,7 @@ const SCENES = [
       point('✓', 'Your coaches, managers and physios', 'under 18? once a parent gives consent', '#4ADE80', 0) +
       point('✕', 'Not admins or the committee', '', '#F28B82', 1) +
       point('👁', 'Who has opened them', 'shows you who looked, and when', '#2274A5', 2) +
-      point('📅', 'Check them once a year', 'tap Still correct when asked', '#F1C40F', 3)), 380),
+      point('📅', 'Check them once a year', 'tap Still correct when asked', '#E09F00', 3)), 380),
     captions: [
       'Your team’s coaches, managers and physios can open them. Under 18? Only once a parent has given consent.',
       'Admins and the committee can’t.',

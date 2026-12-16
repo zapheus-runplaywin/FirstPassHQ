@@ -12,7 +12,7 @@ const SCENES = [
     name: 'Open it',
     html: hdr('Reports', 'Open the report', role('taylor')) + body(phone(
       scr(`<div class="mini">Mon Dec 7</div><div class="app-h1" style="margin-top:20px">Hi Taylor</div><div class="app-sub">Coach</div>
-        <div class="mini" style="color:#F1C40F;margin-bottom:14px">WWC Registration Officer</div>
+        <div class="mini" style="color:#E09F00;margin-bottom:14px">WWC Registration Officer</div>
         ${clubRow('Working With Children Checks', 'Who needs a check, cards to record, check and register', 'data-hl="0+0.6:1"')}`), 'Today', undefined, 'Team'), 400),
     captions: [
       'Tap the **Working With Children Checks** card on **Today**. If you’re an admin or on the committee, it’s under **Reports** in the **Club** tab instead.',
@@ -25,7 +25,7 @@ const SCENES = [
       scr(`${back('Today')}<div class="app-h1" style="font-size:34px">Working With Children Checks</div>
         <div class="mini" style="margin-bottom:8px" data-hl="0+0.5:1">Approved coaches, managers, physios, statisticians, temporary helpers, committee members and admins. WWC Registration Officer: Taylor</div>
         <div class="row" style="gap:10px;flex-wrap:wrap" data-hl="1:2">
-          <span class="pill" style="margin:0">Need a check 34</span><span class="pill on" style="margin:0">Current 30</span><span class="pill" style="margin:0;border-color:#F1C40F">Expire within 60 days 2</span><span class="pill" style="margin:0;border-color:#E5484D">Expired 1</span><span class="pill" style="margin:0">Check applied for 1</span><span class="pill" style="margin:0">To validate 1</span></div>
+          <span class="pill" style="margin:0">Need a check 34</span><span class="pill on" style="margin:0">Current 30</span><span class="pill" style="margin:0;border-color:#E09F00">Expire within 60 days 2</span><span class="pill" style="margin:0;border-color:#E5484D">Expired 1</span><span class="pill" style="margin:0">Check applied for 1</span><span class="pill" style="margin:0">To validate 1</span></div>
         <div data-hl="2:3" style="border-radius:20px;margin-top:12px">${clubRow('Needs attention', '4 lines · 4 to look at')}</div>
         ${clubRow('Screening Unit notices', '1 notice')}${clubRow('Stand-downs', 'None')}`)), 400),
     captions: [
@@ -38,9 +38,9 @@ const SCENES = [
     name: 'Each person',
     html: hdr('Reports', 'What each row shows', role('taylor')) + body(club(
       scr(`${back('Working With Children Checks')}<div class="sec" style="margin-top:0">Needs attention</div>
-        <div data-hl="0+0.5:1" style="border-radius:20px">${chk('Alex Kim', 'Coach · 17 & Under · expires 12 Jan 2027', '!', '#F1C40F')}</div>
-        <div data-hl="1:2" style="border-radius:20px">${chk('Sam Ortiz', 'Manager · last validated Nov 2025', '!', '#F1C40F')}
-        ${chk('Finley Ross', 'Physio · not registered with the Screening Unit', '!', '#F1C40F')}</div>
+        <div data-hl="0+0.5:1" style="border-radius:20px">${chk('Alex Kim', 'Coach · 17 & Under · expires 12 Jan 2027', '!', '#E09F00')}</div>
+        <div data-hl="1:2" style="border-radius:20px">${chk('Sam Ortiz', 'Manager · last validated Nov 2025', '!', '#E09F00')}
+        ${chk('Finley Ross', 'Physio · not registered with the Screening Unit', '!', '#E09F00')}</div>
         <div class="sec">Current</div>${chk('Casey Morgan', 'Head Coach · validated 3 Nov 2026 by Dana')}`)), 400),
     captions: [
       'Each row has the name on the card, roles, squads and teams, card number, expiry, and when and how it was last validated, and by whom.',
@@ -52,7 +52,7 @@ const SCENES = [
     html: hdr('Reports', 'Further down', role('taylor')) + body(stack(
       point('E', 'Exempted with a reason', 'with who exempted them, and when', '#4ADE80', 0) +
       point('V', 'Exempt from a check', 'parent and under-18 volunteers, visitors', '#2274A5', 1) +
-      point('🧾', 'Checks applied for', 'lodged applications, and how they ended', '#F1C40F', 2) +
+      point('🧾', 'Checks applied for', 'lodged applications, and how they ended', '#E09F00', 2) +
       point('!', 'Notices and stand-downs', 'every one, kept for good', '#E5484D', 3)), 380),
     captions: [
       'Further down are the people exempted with a reason, with who exempted them and when.',

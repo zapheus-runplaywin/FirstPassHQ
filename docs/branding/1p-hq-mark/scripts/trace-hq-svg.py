@@ -5,7 +5,7 @@ import potrace
 from PIL import Image
 W = np.load('labels.npy')
 S = 4.0  # master is 4x the original artwork
-BLUE, ORANGE, GOLD, NAVY = '#2274A5', '#F75C03', '#F1C40F', '#0F172A'
+BLUE, ORANGE, GOLD, NAVY = '#2274A5', '#F75C03', '#E09F00', '#0F172A'
 groups = {'blue': [3, 6], 'orange': [2, 5], 'arrow': [4], 'hq': [7, 8]}
 
 def f(v):

@@ -12,7 +12,7 @@ Matt supplied the 1P HQ mark on 15 October 2026: the FirstPass 1P with a gold "H
 | `app-icon-screenshots.html` | The PR #121 screenshot page, self-contained (open it in a browser) |
 | `scripts/` | The scripts that made all of the above |
 
-The SVGs use the brand colours (pacific blue #2274A5, blaze orange #F75C03, electric gold #F1C40F), with the arrow fading from orange-gold at its tail to gold. They were traced from a small image, so a few corners are slightly rounded. They are fine for screens and print up to about A4, but signage needs a hand redraw.
+The SVGs use the brand colours (pacific blue #2274A5, blaze orange #F75C03, electric gold #E09F00), with the arrow fading from orange-gold at its tail to gold. They were traced from a small image, so a few corners are slightly rounded. They are fine for screens and print up to about A4, but signage needs a hand redraw.
 
 ## Rebuilding
 

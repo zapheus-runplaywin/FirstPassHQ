@@ -15,7 +15,7 @@ export const FirstPass = {
   navy: '#0F172A',
   orange: '#F75C03',
   blue: '#2274A5',
-  gold: '#F1C40F',
+  gold: '#E09F00',
   /** The brand guide's dark-theme panels (`surface-soft`) and secondary text (`ink-muted`). */
   panel: '#1E293B',
   inkMuted: '#CBD5E1',

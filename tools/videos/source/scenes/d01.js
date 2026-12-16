@@ -12,7 +12,7 @@ const SCENES = [
     html: hdr('Your role', 'Five areas', role('dana')) + body(adm(
       scr(`${clubTop()}<div class="inp mini" data-hl="3:4">🔍 Find a member or a setting</div>
         ${clubRow('People <span class="pill on" style="margin:0 0 0 8px;padding:2px 12px">2</span>', 'Members, check-ins, attendance and 5 more', 'data-hl="0+0.5:1"')}
-        <div class="sgrow" style="border-left-color:#F1C40F;margin:-6px 0 14px" data-hl="1:2"><b>! 2 join requests</b></div>
+        <div class="sgrow" style="border-left-color:#E09F00;margin:-6px 0 14px" data-hl="1:2"><b>! 2 join requests</b></div>
         ${clubRow('Safety and conduct', 'Concerns, safeguarding, code of conduct and 3 more')}
         ${clubRow('Season', 'Session plans, Season KPIs, seasons and 4 more')}
         ${clubRow('Reports and registers', 'Reports and registers')}
@@ -28,7 +28,7 @@ const SCENES = [
     name: 'Needs you',
     html: hdr('Every day', 'Your to-do list', role('dana')) + body(stack(
       point('!', 'Child-safety first', 'new concerns, locked children, checks to sort out', '#E5484D', 0) +
-      point('→', 'Straight to the job', 'a to-do opens the member at the right tab', '#F1C40F', 1) +
+      point('→', 'Straight to the job', 'a to-do opens the member at the right tab', '#E09F00', 1) +
       point('2', 'Never your own', 'another admin checks your card and roles', '#94A3B8', 2)), 400),
     captions: [
       'Your to-do list on **Today** holds join requests, clearances to sign off and child-safety follow-ups. New concerns are always first.',

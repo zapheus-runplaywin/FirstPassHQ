@@ -1,6 +1,6 @@
 SERIES.label = 'For athletes';
 const week = (sel, dots = []) => `<div class="row" style="gap:6px;margin:6px 0 10px">${['M 7', 'T 8', 'W 9', 'T 10', 'F 11', 'S 12', 'S 13'].map((d, i) =>
-  `<div style="flex:1;text-align:center;border-radius:14px;padding:10px 0;font-size:21px;${i === sel ? 'background:#F1C40F;color:#000;font-weight:700' : 'background:#1F1F1F'}">${d.replace(' ', '<br>')}<div style="height:10px">${dots.includes(i) ? '•' : ''}</div></div>`).join('')}</div>`;
+  `<div style="flex:1;text-align:center;border-radius:14px;padding:10px 0;font-size:21px;${i === sel ? 'background:#E09F00;color:#000;font-weight:700' : 'background:#1F1F1F'}">${d.replace(' ', '<br>')}<div style="height:10px">${dots.includes(i) ? '•' : ''}</div></div>`).join('')}</div>`;
 const SCENES = [
   title(6, 'The<br>calendar', 'Training, games<br>and club events',
     'How to use the calendar to see what’s on.'),
@@ -12,7 +12,7 @@ const SCENES = [
         ${week(3, [3, 6])}
         <div class="card" style="border-left:8px solid #2274A5"><b>Training</b> · Thu 6:00 PM<div class="k">17 & Under · Main courts</div></div>
         <div class="card" style="border-left:8px solid #F75C03" data-hl="3:4"><b>17 & Under v Comets</b> · Sun 10:00 AM<div class="k">Court 3 · from PlayHQ</div></div>
-        <div class="card" style="border-left:8px solid #F1C40F"><b>Club presentation night</b> · Sat 19 Dec<div class="k">Club</div></div>`), 'Calendar'), 400),
+        <div class="card" style="border-left:8px solid #E09F00"><b>Club presentation night</b> · Sat 19 Dec<div class="k">Club</div></div>`), 'Calendar'), 400),
     captions: [
       'The **Calendar** tab shows your team’s events, your club’s calendars, and your team’s games.',
       '**List** shows a week at a time. **Month** shows a month grid. **Today** brings you back to today.',

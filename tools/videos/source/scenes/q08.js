@@ -23,7 +23,7 @@ const SCENES = [
   {
     name: 'Reviews',
     html: hdr('Season KPIs', 'Reviews and results') + body(stack(
-      point('✎', 'Write their review', 'a to-do comes for each person', '#F1C40F', 0) +
+      point('✎', 'Write their review', 'a to-do comes for each person', '#E09F00', 0) +
       point('2', 'Two notes', 'yours and the head coach’s; they see both', '#2274A5', 1) +
       point('🚫', 'Never your own', 'and never athletes’ KPIs', '#94A3B8', 2)), 400),
     captions: [

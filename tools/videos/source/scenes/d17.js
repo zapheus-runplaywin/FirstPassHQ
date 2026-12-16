@@ -22,7 +22,7 @@ const SCENES = [
   {
     name: 'Remove old records',
     html: hdr('Club setup', 'Remove old records') + body(stack(
-      point('⏻', 'Off to start', 'nothing is removed while it’s off', '#F1C40F', 0) +
+      point('⏻', 'Off to start', 'nothing is removed while it’s off', '#E09F00', 0) +
       point('🌙', 'Each night', 'records past their period go, for good', '#E5484D', 1) +
       point('!', 'Watch the last run', 'a red to-do if it stops', '#2274A5', 2)), 400),
     captions: [

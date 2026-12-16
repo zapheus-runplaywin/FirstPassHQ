@@ -2,7 +2,7 @@
 // part appear with caption N (0-based), data-tap taps it, data-on switches it.
 const PEOPLE = {
   jordan: { n: 'Jordan', r: 'Athlete, 16', c: '#2274A5', fg: '#fff' },
-  logan: { n: 'Logan', r: 'Parent', c: '#F1C40F' },
+  logan: { n: 'Logan', r: 'Parent', c: '#E09F00' },
   casey: { n: 'Casey', r: 'Coach', c: '#F75C03' },
   sam: { n: 'Sam', r: 'Team manager', c: '#CBD5E1' },
   finley: { n: 'Finley', r: 'Club physio', c: '#4ADE80' },
@@ -90,7 +90,7 @@ const SCENES = [
         <div style="padding:0 60px; height:1080px; justify-content:center; display:flex; flex-direction:column; gap:26px">
           ${[['1', 'Injury reported', 'by the athlete, a parent, or team staff', '#2274A5'],
             ['2', 'Clearance asked for', 'with proof, such as a physio’s letter', '#F75C03'],
-            ['3', 'Endorsed by a coach or physio', 'they check the athlete is ready', '#F1C40F'],
+            ['3', 'Endorsed by a coach or physio', 'they check the athlete is ready', '#E09F00'],
             ['4', 'Accepted by the committee', 'the second sign-off', '#4ADE80']]
             .map(([n, t, w, c], i) => `<div class="big-card row" style="justify-content:flex-start;gap:30px" data-cap="${['1', '1+2', '2', '2+2'][i]}"><div class="num" style="background:${c};color:#0F172A">${n}</div><div><div style="font-weight:800">${t}</div><div class="who">${w}</div></div></div>`).join('')}
           <div style="text-align:center;font-size:36px;font-weight:800;margin-top:18px;color:#4ADE80" data-cap="3">Two people sign off every return to play</div>
@@ -301,8 +301,8 @@ const SCENES = [
       <div class="body" style="top:380px">
         <div style="padding:0 60px; height:1080px; justify-content:center; display:flex; flex-direction:column; gap:30px">
           <div class="big-card" data-cap="1"><div class="row" style="justify-content:flex-start;gap:24px"><div class="num" style="background:#4ADE80;color:#0F172A">1</div><b>The physio clears Jordan</b></div>
-            <div class="who" style="margin-top:14px">Finley taps <b style="color:#F1C40F">Clear to play</b>. Jordan is cleared straight away.</div></div>
-          <div class="big-card" data-cap="2"><div class="row" style="justify-content:flex-start;gap:24px"><div class="num" style="background:#F1C40F;color:#0F172A">2</div><b>Jordan asks for clearance</b></div>
+            <div class="who" style="margin-top:14px">Finley taps <b style="color:#E09F00">Clear to play</b>. Jordan is cleared straight away.</div></div>
+          <div class="big-card" data-cap="2"><div class="row" style="justify-content:flex-start;gap:24px"><div class="num" style="background:#E09F00;color:#0F172A">2</div><b>Jordan asks for clearance</b></div>
             <div class="who" style="margin-top:14px">With proof. Then a coach or physio endorses it.</div></div>
           <div class="big-card" data-cap="3" style="border:3px solid #4ADE80"><div class="row" style="justify-content:flex-start;gap:24px">${av('morgan', 76)}<b>Either way, the committee signs off too</b></div></div>
         </div>
@@ -380,7 +380,7 @@ const SCENES = [
               <div class="sec">Injured athletes</div><div class="card"><b>Priya Shah</b><div class="k">Right knee</div></div>`) +
           scr(`<div class="row"><div class="app-h1">Left ankle</div><span class="chip">Injured</span></div><div class="app-sub">Jordan Lee</div>
               <div class="sec">History</div>
-              <div class="hist row"><span><b>Jordan Lee</b> asked for clearance. 📄 clearance-letter.pdf</span><span style="color:#F1C40F;font-weight:700" data-tap="1+0.8">View</span></div>
+              <div class="hist row"><span><b>Jordan Lee</b> asked for clearance. 📄 clearance-letter.pdf</span><span style="color:#E09F00;font-weight:700" data-tap="1+0.8">View</span></div>
               <div class="btn" data-tap="2+2" data-hl="2+0.4:2+2">Endorse clearance</div><div class="btn2" data-hl="2+2.8:3">Send back</div>`, 'data-cap="1-0.1"') +
           scr(`<div class="doc"><b>Northside Sports Physio</b><br><br>To the club,<br><br>Jordan Lee has completed rehabilitation for a left ankle sprain and is fit to return to full training and games.<br><br>Jo Mitchell<br>Physiotherapist</div>
               <div class="k" style="text-align:center;margin-top:20px;font-size:21px">Pinch to zoom · no save or share</div>`, 'data-cap="1+1.4" data-hide="2+0.2"'),
@@ -400,7 +400,7 @@ const SCENES = [
       <div class="body">
         ${phone(
           scr(`<div class="app-h1">Club</div>
-              <div class="card"><div class="row"><b>People</b><span class="chip" style="border-color:#F1C40F;color:#F1C40F">1</span></div>
+              <div class="card"><div class="row"><b>People</b><span class="chip" style="border-color:#E09F00;color:#E09F00">1</span></div>
               <div class="k" style="margin-top:6px">Check-ins · Attendance · <span style="color:#fff;font-weight:700" data-hl="0+0.5:1" data-tap="1-0.4">Injuries</span> · Surveys</div></div>
               <div class="card"><b>Safety and conduct</b></div><div class="card"><b>Season</b></div>`) +
           scr(`<div class="row"><div class="app-h1">Left ankle</div><span class="chip">Injured</span></div><div class="app-sub">Jordan Lee</div>
@@ -464,7 +464,7 @@ const SCENES = [
         <div style="padding:0 60px; height:1080px; justify-content:center; display:flex; flex-direction:column; gap:24px">
           <div class="big-card" data-cap="1"><div style="font-weight:800;color:#4ADE80;margin-bottom:12px">Sees the injury</div>
             <div style="display:flex;flex-wrap:wrap;gap:12px">${role('jordan')}${role('logan')}${role('casey')}${role('finley')}${role('morgan')}${role('admin')}</div></div>
-          <div class="big-card" data-cap="3"><div style="font-weight:800;color:#F1C40F;margin-bottom:12px">Sees only “Injured” or “Cleared”</div>
+          <div class="big-card" data-cap="3"><div style="font-weight:800;color:#E09F00;margin-bottom:12px">Sees only “Injured” or “Cleared”</div>
             <div style="display:flex;flex-wrap:wrap;gap:12px">${role('sam')}</div></div>
           <div class="big-card" data-cap="3+1.2"><div style="font-weight:800;color:#CBD5E1">Sees nothing</div><div class="who">Teammates and other parents</div></div>
         </div>
@@ -486,7 +486,7 @@ const SCENES = [
           ${[['1', 'Report it, or staff log it', 'Athlete, parent, coach, manager or physio', '#2274A5', '0+0.5'],
             ['✓', 'The physio confirms it', 'and adds updates as it heals', '#2274A5', '0+2.5'],
             ['2', 'Ask for clearance with proof', 'or the physio clears you', '#F75C03', 1],
-            ['3', 'A coach or physio endorses it', 'a physio’s sign-off clears you at once', '#F1C40F', '1+2'],
+            ['3', 'A coach or physio endorses it', 'a physio’s sign-off clears you at once', '#E09F00', '1+2'],
             ['4', 'The committee accepts it', 'and you’re back on court', '#4ADE80', 2]]
             .map(([n, t, w, c, k]) => `<div class="big-card row" style="justify-content:flex-start;gap:28px;padding:24px 32px" data-cap="${k}"><div class="num" style="background:${c};color:#0F172A">${n}</div><div><div style="font-weight:800">${t}</div><div class="who">${w}</div></div></div>`).join('')}
         </div>
@@ -505,7 +505,7 @@ const SCENES = [
       <div class="center" style="top:700px; width:900px; text-align:center">
         <div style="font-weight:900; font-style:italic; font-size:80px; line-height:1.05; letter-spacing:-1px" data-cap="0-0.4">Questions?</div>
         <div style="font-size:40px; color:#CBD5E1; margin-top:30px; line-height:1.4" data-cap="0">Ask your coach<br>or a club admin.</div>
-        <div class="big-card" style="margin-top:70px; font-size:36px" data-cap="1">The full guide is in HQ:<br><b style="color:#F1C40F">Me</b> tab, then <b style="color:#F1C40F">Help</b></div>
+        <div class="big-card" style="margin-top:70px; font-size:36px" data-cap="1">The full guide is in HQ:<br><b style="color:#E09F00">Me</b> tab, then <b style="color:#E09F00">Help</b></div>
         <img src="../source/assets/firstpass-hq-dark.svg" style="width:560px; margin-top:120px" data-cap="1+1" data-move="none">
       </div>`,
     captions: [

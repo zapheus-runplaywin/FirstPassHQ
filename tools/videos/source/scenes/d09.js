@@ -12,7 +12,7 @@ const SCENES = [
     html: hdr('People', 'Squads and teams', role('dana')) + body(stack(
       point('+', 'Add a squad or team', 'a team is named from its squad', '#2274A5', 0) +
       point('✓', 'Name a team', 'Final team, Training partner or Not selected', '#4ADE80', 1) +
-      point('1', 'One team each', 'picking another team moves the athlete', '#F1C40F', 2) +
+      point('1', 'One team each', 'picking another team moves the athlete', '#E09F00', 2) +
       point('⚑', 'Mark squad phase complete', 'coaches then look after their own team', '#F472B6', 3)), 380),
     captions: [
       '**Squads and teams**, under **People**, lists this season’s squads and the teams named from each. Add a squad, or a team named from a squad.',
@@ -25,7 +25,7 @@ const SCENES = [
     name: 'Seasons',
     html: hdr('Season', 'Changing over', role('dana')) + body(stack(
       point('1', 'Start the next season', 'empty squads with the same names', '#2274A5', 0) +
-      point('2', 'Place returning members', 'pick who’s back in each squad', '#F1C40F', 1) +
+      point('2', 'Place returning members', 'pick who’s back in each squad', '#E09F00', 1) +
       point('3', 'Archive the old season', 'once it has finished; nothing is deleted', '#4ADE80', 2)), 400),
     captions: [
       '**Seasons** tracks the change-over in three steps. First, **Start the next season**: empty squads with the same names. Last season keeps running alongside.',

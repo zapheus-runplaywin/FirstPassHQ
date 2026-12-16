@@ -24,7 +24,7 @@ const SCENES = [
     html: hdr('Notices', 'Four short steps', role('dana')) + body(stack(
       point('1', 'Who it’s about', 'check the name and date of birth', '#2274A5', 0) +
       point('2', 'What it says', 'interim negative, negative, cancelled…', '#E5484D', 1) +
-      point('3', 'When it arrived', 'and what the club did', '#F1C40F', 2) +
+      point('3', 'When it arrived', 'and what the club did', '#E09F00', 2) +
       point('4', 'Confirm', 'read back, then record and stand down', '#4ADE80', 3)), 380),
     captions: [
       'First, find the member and check the name and date of birth match the letter.',

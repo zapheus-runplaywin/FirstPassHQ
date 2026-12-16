@@ -738,7 +738,7 @@ export function constantsClubMock() {
     navy: '#0F172A',
     orange: '#F75C03',
     blue: '#2274A5',
-    gold: '#F1C40F',
+    gold: '#E09F00',
     panel: '#1E293B',
     inkMuted: '#CBD5E1',
     splash: 3,

@@ -23,7 +23,7 @@ const SCENES = [
     html: hdr('Reports', 'Every plan', role('dana')) + body(stack(
       point('📄', 'Plans, in the report', 'every plan the club has', '#2274A5', 0) +
       point('🗑', 'Delete this plan', 'for everyone, with its photos and files', '#E5484D', 1) +
-      point('!', 'It can’t be undone', 'so check it’s the right one', '#F1C40F', 2)), 400),
+      point('!', 'It can’t be undone', 'so check it’s the right one', '#E09F00', 2)), 400),
     captions: [
       'Admins can open every plan, from **Plans** in the **Session plans** report.',
       '**Delete this plan** removes a plan, and its photos and files, for everyone, such as one added by mistake.',

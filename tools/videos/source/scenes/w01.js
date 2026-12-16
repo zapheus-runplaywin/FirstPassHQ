@@ -12,7 +12,7 @@ const SCENES = [
     html: hdr('Your role', 'The post', role('taylor')) + body(stack(
       point('✓', 'Any adult member', 'with a current check, named by an admin', '#F472B6', 0) +
       point('📋', 'You keep the records', 'cards, the Screening Unit and its notices', '#2274A5', 1) +
-      point('5', 'Up to five', 'a larger club can name several', '#F1C40F', 2)), 380),
+      point('5', 'Up to five', 'a larger club can name several', '#E09F00', 2)), 380),
     captions: [
       'An admin names the club’s **WWC Registration Officer** under **Safeguarding**. It can be any adult member with a current check, such as a coach, a manager or someone on the committee.',
       'You keep the club’s Working With Children Check records, register members’ cards with the Screening Unit, and receive its notices.',
@@ -23,7 +23,7 @@ const SCENES = [
     name: 'Today',
     html: hdr('Every day', 'Your title on Today', role('taylor')) + body(phone(
       scr(`<div class="mini">Mon Dec 7</div><div class="app-h1" style="margin-top:20px">Hi Taylor</div><div class="app-sub">Coach</div>
-        <div class="mini" style="color:#F1C40F;margin-bottom:14px" data-hl="0+0.5:1">WWC Registration Officer</div>
+        <div class="mini" style="color:#E09F00;margin-bottom:14px" data-hl="0+0.5:1">WWC Registration Officer</div>
         <div data-hl="1:2" style="border-radius:20px">${clubRow('Working With Children Checks', 'Who needs a check, cards to record, check and register')}</div>`), 'Today', undefined, 'Team'), 400),
     captions: [
       'Your post shows as a title under your role on **Today**, so you always know it’s yours.',
@@ -35,7 +35,7 @@ const SCENES = [
     name: 'What you can do',
     html: hdr('Your role', 'What you can do', role('taylor') + role('dana')) + body(stack(
       point('✓', 'Keep cards up to date', 'record, check and register them in HQ', '#4ADE80', 0) +
-      point('✋', 'Never your own card', 'another officer or an admin does it', '#F1C40F', 1) +
+      point('✋', 'Never your own card', 'another officer or an admin does it', '#E09F00', 1) +
       point('A', 'Admins keep the rest', 'notices, stand-downs and exemptions', '#94A3B8', 2)), 380),
     captions: [
       'You read the **Working With Children Checks** report, and record, check and register members’ cards from it. You also accept or send back cards members send in.',
@@ -47,7 +47,7 @@ const SCENES = [
     name: 'Empty post',
     html: hdr('No officer', 'Admins act in it', role('dana')) + body(phone(
       scr(`<div class="mini">Mon Dec 7</div><div class="app-h1" style="margin-top:20px">Hi Dana</div><div class="app-sub">Admin</div>
-        <div class="mini" style="color:#F1C40F;margin-bottom:14px" data-hl="0+0.5:1">WWC Registration Officer (acting)</div>
+        <div class="mini" style="color:#E09F00;margin-bottom:14px" data-hl="0+0.5:1">WWC Registration Officer (acting)</div>
         <div class="sec">Needs you</div><div data-hl="1:2" style="border-radius:20px">${todo('Choose a WWC Registration Officer', 'Safety and conduct · Safeguarding')}</div>`), 'Today', undefined, 'Club'), 400),
     captions: [
       'While nobody named can act, each admin with a current check is **WWC Registration Officer (acting)**. It’s the title only: admins already keep the records.',

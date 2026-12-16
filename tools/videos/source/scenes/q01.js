@@ -10,7 +10,7 @@ const SCENES = [
     name: 'A check first',
     html: hdr('Your role', 'A check first', role('morgan')) + body(stack(
       point('✓', 'A current check', 'a Working With Children Check, recorded by an admin', '#4ADE80', 0) +
-      point('📅', 'The committee checks date', 'without one, your role pauses from that day', '#F1C40F', 1) +
+      point('📅', 'The committee checks date', 'without one, your role pauses from that day', '#E09F00', 1) +
       point('✎', 'Your title', 'such as President or Secretary, under Your details', '#2274A5', 2)), 400),
     captions: [
       'Like coaches, committee members need a current Working With Children Check, recorded by an admin or the WWC Registration Officer, unless an admin exempts you with a reason.',

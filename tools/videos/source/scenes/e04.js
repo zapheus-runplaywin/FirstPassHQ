@@ -1,7 +1,7 @@
 SERIES.label = 'For everyone'; SERIES.total = 5;
 // The Raise a concern screen as the app draws it (src/app/concern/new.tsx and
 // SafeguardingContactsCard in src/components/safeguarding.tsx): one card of who to talk to, then the form.
-const link = (t, at = '') => `<div style="color:#F1C40F" ${at}>${t}</div>`;
+const link = (t, at = '') => `<div style="color:#E09F00" ${at}>${t}</div>`;
 const line = (t, sub = '', at = '') => `<div style="margin-top:12px" ${at}>${t}${sub ? ` <span class="k">· ${sub}</span>` : ''}</div>`;
 const concernTop = () => `${back('Team')}<div class="app-h1" style="font-size:36px;margin-bottom:14px">Raise a concern</div>`;
 const SCENES = [

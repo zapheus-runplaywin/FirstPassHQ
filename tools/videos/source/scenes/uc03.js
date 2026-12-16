@@ -4,18 +4,18 @@ SERIES.label = 'Newer, for coaches'; SERIES.total = 3;
 const SCENES = [
   title(3, 'Score cards after<br>each match', 'Score every athlete<br>from 0 to 10',
     'Filling in a score card for an award such as a best and fairest.'),
-  rscene('The card', 'Best and fairest', 'Mixed Open A, Round 3', chip('Cam', 'Coach', '#F1C40F'),
+  rscene('The card', 'Best and fairest', 'Mixed Open A, Round 3', chip('Cam', 'Coach', '#E09F00'),
     shot('award-score-card', { hl: [[24, 98, 342, 150, '0:1'], [18, 270, 354, 40, '1:2']] }), [
       'Some awards with a winner for each squad or team use a score card instead of places. After each match it’s in your to-do list and under **Awards**.',
       'Score each person from 0 to 10, or 0 to 5 if the award says so.',
     ]),
-  rscene('Scoring', 'Best and fairest', 'One row at a time', chip('Cam', 'Coach', '#F1C40F'),
+  rscene('Scoring', 'Best and fairest', 'One row at a time', chip('Cam', 'Coach', '#E09F00'),
     shot('award-score-card', { y: 250, hl: [[24, 500, 342, 160, '0:1'], [348, 610, 44, 36, '1:2'], [24, 806, 342, 48, '2:3']], tap: [[355, 576, '0+1'], [195, 830, '2+1']] }), [
       'Tap a row and pick a score, and the next person opens.',
       'Tap **Skip** for anyone who didn’t play.',
       'Tap **Send my scores**. You can **Change my scores** until it closes.',
     ]),
-  rscene('Secret', 'Awards', 'Like any vote', chip('Cam', 'Coach', '#F1C40F'),
+  rscene('Secret', 'Awards', 'Like any vote', chip('Cam', 'Coach', '#E09F00'),
     shot('award-score-card', { hl: [[24, 98, 342, 150, '0:2']] }), [
       'The highest total wins. A score card is as secret as any vote: only admins see the results.',
       'A member on an older version of the app is asked to update before they can fill one in.',

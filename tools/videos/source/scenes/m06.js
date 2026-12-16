@@ -23,7 +23,7 @@ const SCENES = [
     name: 'Who else sees it',
     html: hdr('Surveys', 'Who else sees it?', role('sam')) + body(stack(
       point('1', 'Just me', 'a quick poll: up to 5 questions, no written answers', '#4ADE80', 0) +
-      point('2', 'Admins', 'needed for anything longer, or with a written answer', '#F1C40F', 1) +
+      point('2', 'Admins', 'needed for anything longer, or with a written answer', '#E09F00', 1) +
       point('3', 'Admins and committee', 'for a survey the committee should read', '#2274A5', 2)), 400),
     captions: [
       '**Just me** keeps a quick poll in the team: up to 5 questions with choices or ratings, and no written answers.',

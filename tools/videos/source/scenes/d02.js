@@ -12,7 +12,7 @@ const SCENES = [
     html: hdr('Club setup', 'Set up your club', role('dana')) + body(adm(
       scr(`${back('Club')}<div class="app-h1" style="font-size:34px">Set up your club</div><div class="mini">3 of 8 done</div>
         ${chk('Name, logo and colours')}${chk('Time zone and club options')}${chk('Features to start with')}
-        ${chk('Club password', 'Next', '○', '#F1C40F', 'data-hl="1:2"')}${chk('Squads and teams', '', '○', '#A3A3A3')}
+        ${chk('Club password', 'Next', '○', '#E09F00', 'data-hl="1:2"')}${chk('Squads and teams', '', '○', '#A3A3A3')}
         ${chk('Safeguarding contacts', 'Still to name: a Complaints Manager', '○', '#A3A3A3', 'data-hl="2:3"')}${chk('A second admin', '', '○', '#A3A3A3')}${chk('Invite members', '', '○', '#A3A3A3')}`)), 400),
     captions: [
       '**Set up your club**, under **Club setup**, lists what a new club needs, in the order it’s best done. Each step opens the screen that does it.',
@@ -24,7 +24,7 @@ const SCENES = [
     name: 'The steps',
     html: hdr('Club setup', 'What each step does') + body(stack(
       point('🎨', 'Club brand', 'name, square logo and colours', '#F75C03', 0) +
-      point('🔑', 'Club password', 'new members need it to ask to join', '#F1C40F', 1) +
+      point('🔑', 'Club password', 'new members need it to ask to join', '#E09F00', 1) +
       point('🛡', 'Safeguarding contacts', 'Child Safety Officer, Complaints Manager, governing body', '#F472B6', 2) +
       point('2', 'A second admin', 'nobody checks their own record', '#94A3B8', 3)), 380),
     captions: [

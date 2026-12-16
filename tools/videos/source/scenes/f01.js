@@ -10,7 +10,7 @@ const SCENES = [
   {
     name: 'Who you look after',
     html: hdr('Your role', 'Who you look after', role('finley')) + body(stack(
-      point('★', 'Head Physio', 'every athlete in the club, in a squad or team or not', '#F1C40F', 0) +
+      point('★', 'Head Physio', 'every athlete in the club, in a squad or team or not', '#E09F00', 0) +
       point('1', 'A physio in squads or teams', 'the athletes in them, even after selections', '#4ADE80', 1) +
       point('0', 'In no squad or team', 'no athletes yet: ask an admin to place you', '#F28B82', 2) +
       point('✓', 'A current check', 'your physio role pauses if it lapses', '#2274A5', 3)), 380),

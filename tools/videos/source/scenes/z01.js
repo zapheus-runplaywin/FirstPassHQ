@@ -2,7 +2,7 @@ SERIES.label = 'Game day'; SERIES.total = 1;
 PEOPLE.riley = { n: 'Riley', r: 'Statistician', c: '#FDE68A' };
 // A tablet held sideways, for FirstPass Vantage.
 const tablet = (inner, attrs = '') => `<div style="position:absolute;left:40px;top:120px;width:1000px;height:660px;border-radius:44px;background:#000;border:10px solid #334155;box-shadow:0 30px 80px rgba(0,0,0,.55);overflow:hidden;padding:26px 30px;font-size:22px" ${attrs}>${inner}</div>`;
-const vbtn = (t, at = '', on = false) => `<span style="display:inline-block;border:2px solid ${on ? '#F1C40F' : '#3F3F46'};background:${on ? '#F1C40F' : 'transparent'};color:${on ? '#000' : '#fff'};border-radius:12px;padding:8px 14px;margin:4px;font-weight:700;font-size:20px" ${at}>${t}</span>`;
+const vbtn = (t, at = '', on = false) => `<span style="display:inline-block;border:2px solid ${on ? '#E09F00' : '#3F3F46'};background:${on ? '#E09F00' : 'transparent'};color:${on ? '#000' : '#fff'};border-radius:12px;padding:8px 14px;margin:4px;font-weight:700;font-size:20px" ${at}>${t}</span>`;
 const court = (at = '') => `<div style="width:470px;height:300px;border:3px solid #94A3B8;border-radius:10px;display:flex;position:relative" ${at}><div style="flex:1;border-right:2px solid #94A3B8"></div><div style="flex:1;border-right:2px solid #94A3B8;display:grid;place-items:center"><div style="width:60px;height:60px;border:2px solid #94A3B8;border-radius:50%"></div></div><div style="flex:1"></div><div style="position:absolute;left:330px;top:120px;width:26px;height:26px;border-radius:50%;background:#F75C03" data-cap="0+0.8"></div></div>`;
 const SCENES = [
   title(1, 'Recording a game<br>in Vantage', 'Game day,<br>three taps at a time',
@@ -50,7 +50,7 @@ const SCENES = [
   {
     name: 'On the game screen',
     html: hdr('Vantage', 'On the game screen', role('riley')) + body(stack(
-      point('↩', 'Last events and Undo', 'tap one to change or delete it', '#F1C40F', 0) +
+      point('↩', 'Last events and Undo', 'tap one to change or delete it', '#E09F00', 0) +
       point('⚑', 'Flag and Subs', 'mark a moment; change who’s on court', '#F28B82', 1) +
       point('📊', 'Stats', 'the game so far', '#2274A5', 2) +
       point('⤓', 'Export', 'the whole game as one file', '#4ADE80', 3)), 400),

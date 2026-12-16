@@ -10,7 +10,7 @@ const SCENES = [
   {
     name: 'Six steps',
     html: hdr('Season', 'New award', role('dana')) + flag('If your club uses Awards', 0) + body(stack(
-      point('1', 'The award', 'name, description and season', '#F1C40F', 0) +
+      point('1', 'The award', 'name, description and season', '#E09F00', 0) +
       point('2', 'Who votes', 'the whole club, or chosen squads and teams', '#2274A5', 1) +
       point('3', 'Who can be voted for', 'athletes, coaches, anyone, or names you list', '#4ADE80', 2) +
       point('4', 'How they vote', 'one vote, 3-2-1 or 5-4-3-2-1', '#F472B6', 3) +
@@ -27,7 +27,7 @@ const SCENES = [
     name: 'Results',
     html: hdr('Season', 'Standings and results') + body(stack(
       point('📊', 'Standings', 'for each squad or team, and how many voted', '#2274A5', 0) +
-      point('🔒', 'Fixed once voting starts', 'only names, dates and descriptions change', '#F1C40F', 1) +
+      point('🔒', 'Fixed once voting starts', 'only names, dates and descriptions change', '#E09F00', 1) +
       point('⧉', 'Duplicate', 'run it again next season', '#4ADE80', 2)), 400),
     captions: [
       'Open an award to see its standings and how many have voted. Once voting closes, **Full results report** saves the result as a PDF.',

@@ -21,7 +21,7 @@ const SCENES = [
     name: 'Mark the register',
     html: hdr('Attendance', 'Mark the register', role('casey')) + body(phone(
       scr(`<div class="app-h1" style="font-size:38px">Training · 17 & Under</div>
-        <div class="card" style="font-size:22px;border-left:6px solid #F1C40F" data-hl="1:2">1 athlete reported they’re away. They’re marked Absent for you.</div>
+        <div class="card" style="font-size:22px;border-left:6px solid #E09F00" data-hl="1:2">1 athlete reported they’re away. They’re marked Absent for you.</div>
         ${ath('Ella Brooks', '', 'p')}
         ${ath('Jordan Lee', 'Injured · back Sat 20 Dec', '', 'data-hl="2:3"')}
         ${ath('Priya Shah', 'Away · Planned holidays', 'a', 'data-hl="1:2"')}
@@ -43,7 +43,7 @@ const SCENES = [
   {
     name: 'Good to know',
     html: hdr('Attendance', 'Good to know') + body(stack(
-      point('⚠', 'Taken twice?', 'a warning shows if someone took it within 3 hours', '#F1C40F', 0) +
+      point('⚠', 'Taken twice?', 'a warning shows if someone took it within 3 hours', '#E09F00', 0) +
       point('7', 'Up to 7 days later', 'from the session’s page in the calendar', '#2274A5', 1) +
       point('✎', 'Change attendance', 'open a past session to correct it', '#4ADE80', 2) +
       point('🏟', 'Whole squad or whole club', 'for combined sessions and club events', '#F75C03', 3)), 380),

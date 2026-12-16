@@ -5,7 +5,7 @@ const SCENES = [
   {
     name: 'Where concerns come from',
     html: hdr('Concerns', 'How they reach you', role('jo')) + body(stack(
-      point('🛡', 'Raise a concern', 'any member, from the top of every tab', '#F1C40F', 0) +
+      point('🛡', 'Raise a concern', 'any member, from the top of every tab', '#E09F00', 0) +
       point('♥', 'From a check-in', 'Something worrying you? Tell the club safely', '#F472B6', 1) +
       point('✉', 'Report this message', 'with a copy of the message, kept for good', '#2274A5', 2) +
       point('C', 'A reference', 'such as C-0007, shown to whoever raised it', '#94A3B8', 3)), 380),

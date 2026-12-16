@@ -11,7 +11,7 @@ const SCENES = [
     name: 'Courses',
     html: hdr('Safety and conduct', 'Integrity training courses', role('dana')) + flag('If your club uses Integrity training', 0) + body(stack(
       point('+', 'Add training', 'the course, its link and a due date', '#2274A5', 0) +
-      point('👥', 'For roles', 'whole club, or chosen squads and teams', '#F1C40F', 1) +
+      point('👥', 'For roles', 'whole club, or chosen squads and teams', '#E09F00', 1) +
       point('✓', 'Certificates', 'checked by admins and the committee', '#4ADE80', 2)), 400),
     captions: [
       '**Integrity training courses**, under **Safety and conduct**, lists what members must complete each season. Tap **Add training**: the course, a link such as Sports Integrity Australia’s, and a due date.',
@@ -23,7 +23,7 @@ const SCENES = [
     name: 'KPI reviews',
     html: hdr('Season', 'Season KPI reviews', role('dana')) + flag('If your club uses Season KPIs', 0) + body(stack(
       point('📅', 'Add a review date', 'such as a mid-season review', '#2274A5', 0) +
-      point('✎', 'A to-do a week before', 'for whoever set each person’s KPIs', '#F1C40F', 1) +
+      point('✎', 'A to-do a week before', 'for whoever set each person’s KPIs', '#E09F00', 1) +
       point('✓', 'They confirm it', 'the person confirms the review was done', '#4ADE80', 2)), 400),
     captions: [
       '**Season KPI reviews**, under **Season**, sets when each season’s KPIs are reviewed. Tap **Add a review date** and name it.',

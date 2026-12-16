@@ -10,7 +10,7 @@ const SCENES = [
     name: 'Waiting for you',
     html: hdr('Injuries', 'Waiting for your sign-off', role('morgan')) + flag('If your club uses Injuries', 0) + body(com(
       scr(`${back('Club')}<div class="app-h1" style="font-size:36px">Injuries</div><div class="sec">Waiting for your sign-off</div>
-        <div class="card" data-hl="0+0.6:2" data-tap="2"><b>Priya Shah · Right hamstring</b><div><span class="chip" style="border-color:#F1C40F;color:#F1C40F">Waiting for the committee</span></div><div class="k" style="font-size:21px">Endorsed by Finley, physio</div><div class="y" style="font-size:21px">ⓘ Waiting for your sign-off</div></div>
+        <div class="card" data-hl="0+0.6:2" data-tap="2"><b>Priya Shah · Right hamstring</b><div><span class="chip" style="border-color:#E09F00;color:#E09F00">Waiting for the committee</span></div><div class="k" style="font-size:21px">Endorsed by Finley, physio</div><div class="y" style="font-size:21px">ⓘ Waiting for your sign-off</div></div>
         <div class="sec">Injured athletes</div><div class="card"><b>Jordan Lee · Left ankle</b><div><span class="chip">Injured</span></div></div>`)), 400),
     captions: [
       'When a coach endorses a clearance, or HQ leaves a physio’s with you, it shows under **Waiting for your sign-off** in **Injuries**, and on the to-do list of every committee member who sees injuries.',

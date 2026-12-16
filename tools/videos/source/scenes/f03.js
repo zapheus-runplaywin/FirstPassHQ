@@ -31,7 +31,7 @@ const SCENES = [
     html: hdr('Injuries', 'Good to know') + body(stack(
       point('👪', 'Athletes and parents add updates too', 'but only they ask for clearance', '#2274A5', 0) +
       point('🧠', 'Possible concussion', 'you can mark it in an update', '#F28B82', 1) +
-      point('👁', 'Documents are private', 'every opening is recorded', '#F1C40F', 2)), 400),
+      point('👁', 'Documents are private', 'every opening is recorded', '#E09F00', 2)), 400),
     captions: [
       'The athlete and their parents can add updates too, but only they ask for clearance.',
       'You can mark **Possible concussion** in an update. The concussion video shows what follows.',

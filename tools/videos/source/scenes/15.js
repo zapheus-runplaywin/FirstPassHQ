@@ -26,7 +26,7 @@ const SCENES = [
     name: 'Privacy',
     html: hdr('Medical details', 'Kept private') + body(stack(
       point('✎', 'Athletes and parents keep them', 'you can read them, not change them', '#2274A5', 0) +
-      point('👁', 'Every opening is recorded', 'with your name, for the athlete or their parents', '#F1C40F', 1) +
+      point('👁', 'Every opening is recorded', 'with your name, for the athlete or their parents', '#E09F00', 1) +
       point('↺', 'Squad phase complete?', 'the squad’s list closes; your team’s stays', '#4ADE80', 2)), 400),
     captions: [
       'Each athlete keeps their own details, or a parent does for an under 18. You can’t change them.',

@@ -5,7 +5,7 @@ const SCENES = [
   {
     name: 'You’re told',
     html: hdr('Chat groups', 'A block comes to you', role('jo')) + flag('If your club uses chat groups', 0) + body(cso(
-      scr(`${joTop()}${sgPanel(sgRow('Follow up a block in chat groups', 'Check in with the member who blocked', '', '#F1C40F', 'data-hl="0+1:2"'))}`), 'Today'), 400),
+      scr(`${joTop()}${sgPanel(sgRow('Follow up a block in chat groups', 'Check in with the member who blocked', '', '#E09F00', 'data-hl="0+1:2"'))}`), 'Today'), 400),
     captions: [
       'A member can block someone in a chat group. A child can block anyone, but an adult can’t block a child.',
       'When they do, the admins, the Child Safety Officers and the Complaints Managers see **Follow up a block in chat groups** on Today, and a phone notification that names nobody.',

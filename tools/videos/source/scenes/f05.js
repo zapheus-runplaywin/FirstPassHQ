@@ -30,7 +30,7 @@ const SCENES = [
       point('✓', 'Your own athlete', 'you look after them as their physio', '#4ADE80', 0) +
       point('📎', 'Proof attached', 'your report, or their letter', '#4ADE80', 1) +
       point('U18', 'Under 18s', 'your current check, the letter, a parent’s consent', '#F472B6', 2) +
-      point('⚠', 'Not a concussion', 'the committee always accepts those', '#F1C40F', 3)), 400),
+      point('⚠', 'Not a concussion', 'the committee always accepts those', '#E09F00', 3)), 400),
     captions: [
       'HQ checks your clearance straight away: that you look after the athlete as their physio,',
       'and that proof is attached, so attach **My report**.',

@@ -24,7 +24,7 @@ const SCENES = [
   {
     name: 'What happens next',
     html: hdr('Injuries', 'What happens next', role('mia') + role('finley')) + body(stack(
-      point('🔔', 'Told straight away', 'the athlete and their parents', '#F1C40F', 0) +
+      point('🔔', 'Told straight away', 'the athlete and their parents', '#E09F00', 0) +
       point('📋', 'On their injury record', 'they add the physio’s updates and ask for clearance', '#2274A5', 1) +
       point('🔒', 'Private', 'managers don’t see injury records, even ones they log', '#F28B82', 2)), 400),
     captions: [

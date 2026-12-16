@@ -26,7 +26,7 @@ const SCENES = [
     name: 'Acting',
     html: hdr('Safeguarding', 'An empty post') + body(stack(
       point('0', 'Nobody can act', 'none named, or none with a current check', '#E5484D', 0) +
-      point('A', 'You act in it', 'shown as “(acting)”, with its full powers', '#F1C40F', 1) +
+      point('A', 'You act in it', 'shown as “(acting)”, with its full powers', '#E09F00', 1) +
       point('!', 'Name someone', 'your to-do keeps asking', '#2274A5', 2)), 400),
     captions: [
       'While nobody named in a post can act, every admin with a current check acts in it, so the club is never without one.',
@@ -37,7 +37,7 @@ const SCENES = [
   {
     name: 'Times and chains',
     html: hdr('Safeguarding', 'Concern times and escalation') + body(stack(
-      point('⏱', 'Concern times', 'how long concerns and requests can wait', '#F1C40F', 0) +
+      point('⏱', 'Concern times', 'how long concerns and requests can wait', '#E09F00', 0) +
       point('→', 'Escalation chains', 'up to 4 steps, ending with Admins', '#2274A5', 1) +
       point('🚫', 'No loops', 'the screen says why a step isn’t allowed', '#94A3B8', 2)), 400),
     captions: [

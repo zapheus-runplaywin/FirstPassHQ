@@ -4,14 +4,14 @@ SERIES.label = 'Newer, for coaches'; SERIES.total = 3;
 const SCENES = [
   title(2, 'Bringing an athlete<br>in for a game', 'Playing up,<br>within the competition’s rules',
     'Bringing an athlete from a lower team into yours for one game, and answering when one of yours is asked for.'),
-  rscene('The game', 'Playing up', 'Open v Comets', chip('Sam', 'Head Coach, Open', '#F1C40F'),
+  rscene('The game', 'Playing up', 'Open v Comets', chip('Sam', 'Head Coach, Open', '#E09F00'),
     shot('playing-up-game', { hl: [[18, 90, 354, 100, '0:1'], [24, 440, 342, 80, '1:2']] }) +
     shot('playing-up-game', { y: 400, at: 'data-cap="2"', hl: [[24, 590, 342, 200, '2:3']] }), [
       'When your club turns on **Playing up**, open your team’s game in the calendar and tap **Playing up**.',
       'Only the moves the game’s competition allows are offered, grouped by the athlete’s own team.',
       'Each shows how many games they’ve played up, such as **Played up 4 of 4**. At a limit HQ warns you, but doesn’t stop you: the competition decides.',
     ]),
-  rscene('Bringing in', 'Playing up', 'Ask their head coach', chip('Sam', 'Head Coach, Open', '#F1C40F'),
+  rscene('Bringing in', 'Playing up', 'Ask their head coach', chip('Sam', 'Head Coach, Open', '#E09F00'),
     shot('playing-up-game', { y: 320, hl: [[24, 810, 342, 100, '0:1']], tap: [[195, 896, '0+1.2']] }) +
     shot('playing-up-game', { at: 'data-cap="1"', hl: [[24, 260, 342, 150, '1:2']] }), [
       'Tap **Bring in**. If your club asks first, the button says **Ask their head coach**.',
@@ -24,7 +24,7 @@ const SCENES = [
       '**Release** lets the athlete play up.',
       '**Keep them** says no. An ask nobody answers within 24 hours, or by 7 am on game day, goes to the admins.',
     ]),
-  rscene('Counting', 'Playing up', 'Never guessed', chip('Sam', 'Head Coach, Open', '#F1C40F'),
+  rscene('Counting', 'Playing up', 'Never guessed', chip('Sam', 'Head Coach, Open', '#E09F00'),
     shot('playing-up-game', { hl: [[24, 260, 342, 150, '0:2']] }), [
       'Games played up are never guessed: an admin confirms each one from PlayHQ’s lineup, or by hand.',
       'A child brought in has the same protections in your team as in their own.',

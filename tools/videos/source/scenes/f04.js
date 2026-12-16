@@ -28,7 +28,7 @@ const SCENES = [
     name: 'What happens',
     html: hdr('Injuries', 'What happens next', role('finley') + role('ella')) + body(stack(
       point('✓', 'Confirmed by you', 'as you log it: nothing more to confirm', '#4ADE80', 0) +
-      point('🔔', 'Told straight away', 'the athlete and their parents', '#F1C40F', 1) +
+      point('🔔', 'Told straight away', 'the athlete and their parents', '#E09F00', 1) +
       point('📋', 'On their record', 'they ask for clearance when ready', '#2274A5', 2)), 400),
     captions: [
       'An injury you log is confirmed by you as you log it.',

@@ -26,7 +26,7 @@ const SCENES = [
       point('📄', 'A doctor’s clearance', 'attached, and marked as one', '#2274A5', 0) +
       point('✓', 'Only a physio endorses it', 'never a coach', '#4ADE80', 1) +
       point('✕', 'Only a physio rules it out', 'once a doctor says it isn’t one', '#F28B82', 2) +
-      point('⏳', 'Clear to play waits', 'for the club’s minimum days', '#F1C40F', 3)), 380),
+      point('⏳', 'Clear to play waits', 'for the club’s minimum days', '#E09F00', 3)), 380),
     captions: [
       'To be cleared, the athlete needs a doctor’s clearance attached, marked **This is a doctor’s clearance**.',
       'Only a physio endorses a concussion clearance, never a coach. A committee member then accepts it for the record.',

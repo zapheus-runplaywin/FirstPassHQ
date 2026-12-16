@@ -3,7 +3,7 @@ PEOPLE.pat = { n: 'Pat', r: 'Tom’s parent', c: '#FDE68A' };
 const fam = (s, on = 'Family') => phone(s, on, undefined, 'Family');
 // The Raise a concern screen as the app draws it (src/app/concern/new.tsx and
 // SafeguardingContactsCard in src/components/safeguarding.tsx).
-const link = (t) => `<div style="color:#F1C40F">${t}</div>`;
+const link = (t) => `<div style="color:#E09F00">${t}</div>`;
 const line = (t, sub = '') => `<div style="margin-top:12px">${t}${sub ? ` <span class="k">· ${sub}</span>` : ''}</div>`;
 const SCENES = [
   title(12, 'Raising a<br>concern', 'If something<br>worries you',

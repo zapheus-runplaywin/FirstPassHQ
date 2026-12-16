@@ -26,7 +26,7 @@ const SCENES = [
     name: 'Records',
     html: hdr('Attendance', 'Everyone’s records') + body(stack(
       point('☰', 'Every session', 'and every athlete’s attendance', '#2274A5', 0) +
-      point('📅', 'Away in the next 4 weeks', 'everyone’s reported absences', '#F1C40F', 1) +
+      point('📅', 'Away in the next 4 weeks', 'everyone’s reported absences', '#E09F00', 1) +
       point('✓', 'Reviewing absences', 'stays with each group’s coaches and managers', '#94A3B8', 2)), 400),
     captions: [
       'You see every session and every athlete’s attendance.',

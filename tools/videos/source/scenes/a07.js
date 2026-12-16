@@ -5,7 +5,7 @@ const SCENES = [
   {
     name: 'Messages',
     html: hdr('Messages', 'Your inbox', role('jordan')) + body(phone(
-      scr(`${mtop()}${mchips(['Groups', 'Messages'], '', '<span class="mchip" style="background:none;color:#F1C40F;font-weight:700;padding-left:0">2 unread</span>')}${mhead('Today', true)}
+      scr(`${mtop()}${mchips(['Groups', 'Messages'], '', '<span class="mchip" style="background:none;color:#E09F00;font-weight:700;padding-left:0">2 unread</span>')}${mhead('Today', true)}
         ${mrow('Casey Reid', 'To 17 & Under: Training moves to Court 2 on Thursday', { tag: 'Broadcast', dot: 1, at: 'data-hl="0+0.8:1"' })}
         ${mrow('Casey Reid', 'To 17 & Under: Extra session on Saturday?', { tag: 'Broadcast', dot: 1, when: '3:20 pm', at: 'data-hl="1:2" data-tap="2"', under: '<div style="font-weight:700;margin-top:4px">ⓘ Question: tap to answer</div>' })}
         ${mrow('17 & Under whole team', 'Mia: See you all at 6', { icon: '👥', when: '2:30 pm' })}`) +
@@ -40,7 +40,7 @@ const SCENES = [
     html: hdr('Chat groups', 'Staying safe') + body(stack(
       point('🚫', 'Block someone', 'their posts disappear for you', '#F28B82', 0) +
       point('🛡', 'Report this message', 'raises a concern about a post', '#2274A5', 1) +
-      point('👁', 'Coaches can hide a post', 'that isn’t OK', '#F1C40F', 2)), 380),
+      point('👁', 'Coaches can hide a post', 'that isn’t OK', '#E09F00', 2)), 380),
     captions: [
       'Don’t want to see someone’s posts? Open one and tap **Block**. Admins and the Child Safety Officer are told, so someone can check you’re OK.',
       'Worried about a post? Open it and tap **Report this message**.',

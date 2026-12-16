@@ -22,7 +22,7 @@ const SCENES = [
   {
     name: 'The check',
     html: hdr('Working With Children', 'The role needs a check') + body(stack(
-      point('✓', 'A current check', 'or an application being assessed, or a volunteer exemption', '#F1C40F', 0) +
+      point('✓', 'A current check', 'or an application being assessed, or a volunteer exemption', '#E09F00', 0) +
       point('📹', 'Never with children?', 'an admin can exempt you, with the reason', '#2274A5', 1) +
       point('⏸', 'If it lapses', 'the role pauses, in HQ and in Vantage', '#F28B82', 2)), 380),
     captions: [
@@ -49,7 +49,7 @@ const SCENES = [
   {
     name: 'Good to know',
     html: hdr('Statisticians', 'Good to know') + body(stack(
-      point('+', 'Alongside another role', 'such as a manager, or an athlete 18 or over who isn’t playing', '#F1C40F', 0) +
+      point('+', 'Alongside another role', 'such as a manager, or an athlete 18 or over who isn’t playing', '#E09F00', 0) +
       point('🏆', 'Awards', 'statisticians don’t vote, unless another role of theirs does', '#2274A5', 1) +
       point('⏹', 'Stand-downs', 'the role stops at once, even during a game', '#F28B82', 2)), 380),
     captions: [

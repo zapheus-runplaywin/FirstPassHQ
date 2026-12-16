@@ -38,7 +38,7 @@ const SCENES = [
     name: 'Whole team groups',
     html: hdr('Chat groups', 'Whole team groups') + flag('If an admin turns one on', 0) + body(stack(
       point('👁', 'Read only', 'parents read the whole team group', '#2274A5', 1) +
-      point('✋', 'A child without the app', 'their parent posts for them, while a coach is in it', '#F1C40F', 2)), 400),
+      point('✋', 'A child without the app', 'their parent posts for them, while a coach is in it', '#E09F00', 2)), 400),
     captions: [
       'An admin can turn on a whole squad or team group, with its athletes, staff and parents.',
       'Parents read it, but don’t post.',
