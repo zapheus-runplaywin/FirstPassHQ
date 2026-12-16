@@ -39,18 +39,21 @@ let waitingHref: { club: string; href: string } | null = null;
 const handled = new Set<string>();
 
 /**
- * Registers this phone for notifications while an approved member is signed
- * in who hasn't turned every kind off (to-dos, messages, chat group posts, event changes), and opens the right club and screen
- * when one is tapped. Screens open once the app has loaded (`ready`).
+ * Registers this phone for notifications while a member is signed in who is
+ * approved, or waiting for approval (so they can be told when they're approved,
+ * PUSH-9), and hasn't turned every kind off (to-dos, messages, chat group
+ * posts, event changes), and opens the right club and screen when one is
+ * tapped. Screens open once the app has loaded (`ready`).
  */
 export function usePushNotifications(ready: boolean) {
-  const { session, profile } = useAuth();
+  const { session, profile, refresh } = useAuth();
   const { club, choose } = useClubChoice();
   const approved = !!session && profile?.status === 'approved';
+  const waiting = !!session && profile?.status === 'pending';
   const clubCode = club?.code ?? null;
 
   useEffect(() => {
-    if (!approved || !canGetPush) return;
+    if (!(approved || waiting) || !canGetPush) return;
     (async () => {
       const [{ data }, { data: events }] = await Promise.all([
         supabase.rpc('my_notification_settings').maybeSingle<NotificationSettings>(),
@@ -61,7 +64,17 @@ export function usePushNotifications(ready: boolean) {
       if (data && !data.todos && !data.messages && !data.chat && events === false) return;
       await registerForPush(clubCode);
     })().catch((error) => console.warn('Push registration failed', error));
-  }, [approved, clubCode]);
+  }, [approved, waiting, clubCode]);
+
+  // Told they're approved while the app is open on the waiting screen: load
+  // their membership again, so the app opens up without a pull to refresh.
+  useEffect(() => {
+    if (Platform.OS === 'web' || !waiting) return;
+    const subscription = Notifications.addNotificationReceivedListener?.((notification) => {
+      if (isApprovedNotice(notification.request.content.data)) refresh?.();
+    });
+    return () => subscription?.remove();
+  }, [waiting, refresh]);
 
   // Open a screen held over from a tap that switched club.
   useEffect(() => {
@@ -78,6 +91,8 @@ export function usePushNotifications(ready: boolean) {
       if (handled.has(id)) return;
       handled.add(id);
       const data = response.notification.request.content.data ?? {};
+      // Told they're approved: load their membership again first.
+      if (isApprovedNotice(data)) refresh?.();
       const href = notificationHref(data);
       const fromClub = typeof data.club === 'string' ? data.club : null;
       if (fromClub && fromClub !== clubCode) {
@@ -92,7 +107,12 @@ export function usePushNotifications(ready: boolean) {
     if (last) open(last);
     const subscription = Notifications.addNotificationResponseReceivedListener(open);
     return () => subscription.remove();
-  }, [ready, clubCode, choose]);
+  }, [ready, clubCode, choose, refresh]);
+}
+
+/** The notification that tells a member they're approved (PUSH-9). */
+function isApprovedNotice(data: Record<string, unknown> | undefined) {
+  return data?.kind === 'approved';
 }
 
 /** The screen a notification opens: a path inside the app, a join request or a session plan. */

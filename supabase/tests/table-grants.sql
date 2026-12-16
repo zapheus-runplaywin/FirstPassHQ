@@ -30,7 +30,7 @@ insert into through_functions values
   ('calendar_phone_links'), ('chat_blocks'), ('chat_files'), ('chat_reactions'), ('chat_group_hidden'), ('chat_group_muted'), ('chat_group_pinned'), ('chat_groups'), ('former_partner_roles'), ('game_day_cards'), ('game_pair_attempts'), ('group_membership_changes'), ('guardian_link_code_attempts'), ('guardian_link_codes'), ('injury_log_seen'), ('clearance_governance_checks'),
   ('event_change_notices'), ('join_password_attempts'), ('load_flag_reviews'), ('medical_profiles'), ('message_access_requests'), ('message_access_views'), ('message_sender_archived'), ('no_app_child_requests'), ('policy_register'), ('purge_runs'), ('push_settings'), ('push_todo_log'), ('record_access_log'), ('safeguarding_post_holders'), ('season_kpi_measures'), ('selection_round_milestones'), ('selection_round_panel'), ('selection_round_auditors'), ('selection_round_deletions'), ('assessment_releases'), ('assessment_release_events'), ('selection_rounds'),
   ('season_kpi_review_notes'), ('season_kpi_review_points'), ('season_kpi_reviews'), ('season_kpis'),
-  ('session_plan_notices'), ('session_plan_views'), ('survey_answers'), ('survey_questions'),
+  ('approval_notices'), ('session_plan_notices'), ('session_plan_views'), ('survey_answers'), ('survey_questions'),
   ('survey_recipients'), ('survey_responses'), ('surveys'), ('escalation_steps'), ('wwcc_applications'),
   ('wwcc_submissions'), ('ai_connector_log'), ('team_kits'), ('milestones'), ('date_of_birth_corrections'),
   ('community_hour_entries'), ('community_hour_extras'), ('community_hour_seasons'), ('community_hour_reminders'), ('community_hour_adjustments'),

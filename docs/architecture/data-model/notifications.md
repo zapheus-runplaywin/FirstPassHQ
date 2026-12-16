@@ -4,10 +4,13 @@
 
 Where pushes go and what has already been sent. The database sends pushes itself, on a timer, straight to Expo's push service.
 
-4 tables. The rules for this area are in [notifications.md](../../specs/notifications.md). [All areas](README.md).
+5 tables. The rules for this area are in [notifications.md](../../specs/notifications.md). [All areas](README.md).
 
 ```mermaid
 erDiagram
+  approval_notices {
+    uuid profile_id PK, FK
+  }
   event_change_notices {
     int8 id PK
     uuid team_event_id "id kept, not enforced"
@@ -43,6 +46,7 @@ How to read it: each box is a table, showing only its key and link columns (ever
 
 | Table | What it holds | How the app reaches it |
 | --- | --- | --- |
+| `approval_notices` | Members approved with a phone registered, and when they were told they're approved. | Functions only |
 | `event_change_notices` | Changes to calendar events waiting to be grouped into one push. | Functions only |
 | `push_settings` | A member's notification choices. No row means the defaults. | Functions only |
 | `push_todo_log` | The to-dos each member has already been told about, so each is pushed once. | Functions only |
@@ -56,12 +60,23 @@ Each column here points at a person. When that person's account is deleted, the 
 
 | Table | Row is removed | Row stays, the link is emptied | Row stays, the id stays |
 | --- | --- | --- | --- |
+| `approval_notices` | `profile_id` |  |  |
 | `event_change_notices` |  |  | `changed_by` |
 | `push_settings` | `profile_id` |  |  |
 | `push_todo_log` | `profile_id` |  |  |
 | `push_tokens` | `profile_id` |  |  |
 
 ## Columns
+
+<details><summary><code>approval_notices</code>: 3 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `profile_id` (key) | uuid | yes | `profiles` |
+| `approved_at` | timestamptz | yes |  |
+| `notified_at` | timestamptz |  |  |
+
+</details>
 
 <details><summary><code>event_change_notices</code>: 16 columns</summary>
 

@@ -529,6 +529,13 @@ An admin checks your request against the club's PlayHQ registrations, sets your 
 to your squad. Pull down on the waiting screen to check again, or tap **Edit request** to change
 what you sent.
 
+On an installed app, your phone asks whether the app may send notifications while you wait: tap
+**Allow**, and you get one notification, **You're approved**, when an admin approves you. Tap it to
+open the app; if the app is already open on the waiting screen, it opens up by itself. Approved
+between 8 pm and 7 am club time, the notification arrives at 7 am, unless you've opened the app by
+then. An athlete under 18 is told once their parent or guardian is linked and verified, because
+that's when the app opens up for them. Nothing else is sent to you until you're approved.
+
 If the admin can't match you to a registration, they may ask you for the **6-digit code** shown on
 your waiting screen. The code proves who you are, so the admin needs to get it from you in person or
 over a channel they already trust. Only ever give it to a club admin, and never share it with
@@ -5094,7 +5101,9 @@ it:
   you pick one for all.
 - **Approve**, with their name, such as **Approve Robin**. It saves exactly what the full record
   would: their checked date of birth, role, squad and team. No check is skipped: anything the club's
-  rules still refuse shows in red and nothing is saved.
+  rules still refuse shows in red and nothing is saved. If their app is installed, they get a
+  **You're approved** notification (at 7 am if you approve them overnight; for a child under 18,
+  once a verified parent or guardian is linked). See [Wait for approval](#wait-for-approval).
 - **Don't approve** shows the reasons. Choose one, which the member sees, and tap **Don't
   approve** again.
 - **Full record** opens the member's whole page, on **Overview** (see [A member's
@@ -8058,6 +8067,9 @@ to-do list, only on the other admins'.
 - **Your child's phone isn't woken at night.** Notifications about to-dos, session plans,
   messages and chat group posts aren't sent between 8 pm and 7 am club time, to children or to
   adults. Anything sent late is there to read straight away, and its notification arrives at 7 am.
+- **Your child isn't told they're approved until you're linked.** A child waiting to join gets
+  no notifications. Their **You're approved** notification comes only once a verified parent or
+  guardian is linked and the app opens up for them (see [Wait for approval](#wait-for-approval)).
 - **You're told when your child gets a message.** Your phone gets a notification for your copy
   of each message sent to your child, naming your child, as soon as your child's does. Neither
   notification shows what the message says, so nothing private shows on a locked phone (see

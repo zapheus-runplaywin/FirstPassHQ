@@ -1,5 +1,6 @@
 /**
- * Push notifications (src/lib/push.ts): every approved member's phone
+ * Push notifications (src/lib/push.ts): every approved member's phone, and the
+ * phone of someone waiting for approval (so they're told when approved, PUSH-9),
  * registers for notifications with its club, unless they've turned every
  * kind off (to-dos, messages and chat group posts). Tapping one opens its screen, switching club first when it came
  * from another club. The Your details switch saves the choice. Signing out
@@ -32,6 +33,7 @@ jest.mock('expo-notifications', () => ({
   setNotificationHandler: jest.fn(),
   getLastNotificationResponse: jest.fn(() => null),
   addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
+  addNotificationReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
   setNotificationChannelAsync: jest.fn(async () => {}),
   getPermissionsAsync: jest.fn(async () => ({ status: 'granted' })),
   requestPermissionsAsync: jest.fn(async () => ({ status: 'granted' })),
@@ -124,8 +126,23 @@ describe('registering', () => {
     });
   });
 
-  it('nobody signed out or waiting for approval registers', async () => {
+  it('someone waiting for approval registers, so they can be told when they’re approved', async () => {
     useAuth.mockReturnValue({ session: { user: { id: 'u-1' } }, profile: { status: 'pending' } });
+    await renderHook(() => usePushNotifications(true));
+    await flush();
+    expect(rpc).toHaveBeenCalledWith('register_push_device', {
+      p_token: 'ExponentPushToken[abc]',
+      p_platform: Platform.OS,
+      p_club: 'THUNDER',
+    });
+  });
+
+  it.each([
+    ['signed out', { session: null, profile: null }],
+    ['not approved', { session: { user: { id: 'u-1' } }, profile: { status: 'rejected' } }],
+    ['with no profile yet', { session: { user: { id: 'u-1' } }, profile: null }],
+  ])('nobody %s registers', async (_, auth) => {
+    useAuth.mockReturnValue(auth);
     await renderHook(() => usePushNotifications(true));
     await flush();
     expect(N.getPermissionsAsync).not.toHaveBeenCalled();
@@ -300,6 +317,21 @@ describe('tapping a notification', () => {
     expect(router.push).toHaveBeenCalledWith('/admin/m-2');
   });
 
+  it('“You’re approved” loads their membership again, then opens the app', async () => {
+    const refresh = jest.fn();
+    useAuth.mockReturnValue({ session: { user: { id: 'u-1' } }, profile: { status: 'pending' }, refresh });
+    (await listen())(response({ kind: 'approved', href: '/', club: 'THUNDER' }));
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(router.push).toHaveBeenCalledWith('/');
+  });
+
+  it('any other notification doesn’t load the membership again', async () => {
+    const refresh = jest.fn();
+    useAuth.mockReturnValue({ session: { user: { id: 'u-1' } }, profile: { status: 'approved' }, refresh });
+    (await listen())(response({ kind: 'todo', href: '/check-in', club: 'THUNDER' }));
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
   it('stops listening when the screen goes', async () => {
     const remove = jest.fn();
     N.addNotificationResponseReceivedListener.mockReturnValueOnce({ remove });
@@ -442,5 +474,34 @@ describe('signing out', () => {
     N.getExpoPushTokenAsync.mockRejectedValueOnce(new Error('offline'));
     await unregisterForPush();
     expect(rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe('told they’re approved while the app is open', () => {
+  const notification = (data: Record<string, unknown>) => ({ request: { content: { data } } });
+
+  it('the waiting screen loads their membership again, without a pull to refresh', async () => {
+    const refresh = jest.fn();
+    useAuth.mockReturnValue({ session: { user: { id: 'u-1' } }, profile: { status: 'pending' }, refresh });
+    await renderHook(() => usePushNotifications(true));
+    const received = N.addNotificationReceivedListener.mock.calls[0][0];
+    received(notification({ kind: 'approved', href: '/', club: 'THUNDER' }));
+    expect(refresh).toHaveBeenCalledTimes(1);
+    received(notification({ kind: 'todo', href: '/check-in' }));
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('an approved member isn’t listened for', async () => {
+    await renderHook(() => usePushNotifications(true));
+    expect(N.addNotificationReceivedListener).not.toHaveBeenCalled();
+  });
+
+  it('stops listening once approved, or when the screen goes', async () => {
+    const remove = jest.fn();
+    N.addNotificationReceivedListener.mockReturnValueOnce({ remove });
+    useAuth.mockReturnValue({ session: { user: { id: 'u-1' } }, profile: { status: 'pending' }, refresh: jest.fn() });
+    const { unmount } = await renderHook(() => usePushNotifications(true));
+    await unmount();
+    expect(remove).toHaveBeenCalled();
   });
 });
