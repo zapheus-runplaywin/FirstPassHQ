@@ -592,7 +592,7 @@ create temp table revoked_tables (t text);
 insert into revoked_tables values
   ('record_access_log'), ('attendance_absences'), ('absence_reviews'), ('group_membership_changes'),
   ('child_activity_seen'), ('conduct_acceptances'), ('season_kpis'), ('season_kpi_review_points'),
-  ('season_kpi_measures'), ('season_kpi_reviews'), ('session_plan_views'), ('session_plan_notices'),
+  ('season_kpi_measures'), ('season_kpi_reviews'), ('session_plan_views'), ('session_plan_notices'), ('approval_notices'),
   ('surveys'), ('survey_questions'), ('survey_recipients'), ('survey_responses'), ('survey_answers'),
   ('join_password_attempts'), ('former_partner_roles'), ('game_pair_attempts'), ('policy_register'),
   ('conflict_declarations'), ('guardian_link_codes'), ('guardian_link_code_attempts'),

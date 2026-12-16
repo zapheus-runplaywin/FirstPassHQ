@@ -32,6 +32,11 @@ create table if not exists public.approval_notices (
   notified_at timestamptz
 );
 alter table public.approval_notices enable row level security;
+-- Shut to AI assistants, like every table (AI-1).
+drop policy if exists "no AI assistant sign-ins" on public.approval_notices;
+create policy "no AI assistant sign-ins" on public.approval_notices
+  as restrictive for all to authenticated
+  using (not public.is_agent_session()) with check (not public.is_agent_session());
 -- Reached only through the functions below.
 revoke all on table public.approval_notices from public, anon, authenticated;
 grant all on table public.approval_notices to service_role;
