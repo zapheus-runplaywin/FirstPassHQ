@@ -1,24 +1,31 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { usePathname } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { Platform, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/icon';
 import { BrandFonts } from '@/constants/theme';
 import { useWideLayout } from '@/hooks/use-layout';
 import { useTheme } from '@/hooks/use-theme';
-import { useAuth } from '@/lib/auth';
 import { useClub } from '@/lib/club';
 import { clubWaitingTotal } from '@/lib/club-areas';
 import { HomeProvider, useHome } from '@/lib/home';
-import { defaultHub, HUB_TITLES, HUBS, tabsFor, type HubName } from '@/lib/home-layout';
+import {
+  HUB_TITLES,
+  HUBS,
+  TAB_LABEL_REACH,
+  tabLabelSize,
+  tabsFor,
+  type HubName,
+} from '@/lib/home-layout';
 import { useRouteAccess } from '@/lib/route-access';
 import { useClubAreas } from '@/lib/use-club-areas';
 
 /**
- * The tab bar: Today, Calendar, Messages, the member's hub (Team, Family or
- * Club) and Me. Which tabs a member has is src/lib/home-layout.ts; what they
+ * The tab bar: Today, Calendar, Messages and a button for each of the
+ * member's hubs (Team, Family, Club). Me has no button: the member's name on
+ * Today opens it. Which tabs a member has is src/lib/home-layout.ts; what they
  * share is loaded once here (src/lib/home.tsx).
  *
  * Every other screen opens over the tabs from the root stack
@@ -42,9 +49,6 @@ const HUB_ICONS: Record<HubName, IconName> = {
 /** The bar's height on a phone, before the space the phone keeps at the bottom. */
 const TAB_BAR_HEIGHT = 60;
 
-/** Where the hub a member last opened is remembered on this device. */
-export const hubStorageKey = (userId: string) => `hub:${userId}`;
-
 function tabIcon(name: IconName) {
   function TabIcon({ color, size }: { color: unknown; size: number }) {
     return <Icon name={name} size={size} color={typeof color === 'string' ? color : undefined} />;
@@ -52,53 +56,16 @@ function tabIcon(name: IconName) {
   return TabIcon;
 }
 
-/**
- * The hub the tab bar shows for someone with more than one: the one they are
- * on, else the one they last opened, else the one for their main role.
- */
-function useCurrentHub(hubs: HubName[]) {
-  const { session, profile } = useAuth();
-  const userId = session?.user.id;
-  const pathname = usePathname();
-  const [chosen, setChosen] = useState<HubName | null>(null);
-  const onHub = HUBS.find((hub) => pathname === `/${hub}`) ?? null;
-
-  useEffect(() => {
-    if (!userId) return;
-    let stale = false;
-    AsyncStorage.getItem(hubStorageKey(userId))
-      .then((saved) => {
-        if (!stale && HUBS.includes(saved as HubName)) setChosen((now) => now ?? (saved as HubName));
-      })
-      .catch(() => {});
-    return () => {
-      stale = true;
-    };
-  }, [userId]);
-
-  // Opening a hub makes it the one the bar shows from then on.
-  if (onHub && onHub !== chosen) setChosen(onHub);
-
-  useEffect(() => {
-    if (!onHub || !userId) return;
-    AsyncStorage.setItem(hubStorageKey(userId), onHub).catch(() => {});
-  }, [onHub, userId]);
-
-  if (onHub && hubs.includes(onHub)) return onHub;
-  if (chosen && hubs.includes(chosen)) return chosen;
-  return defaultHub(hubs, profile?.role);
-}
-
 function TabBar() {
   const theme = useTheme();
   const { features } = useClub();
   const can = useRouteAccess();
   const { single, hubs, getsMessages, unreadCount, reloadUnread, activityNew } = useHome();
-  const hub = useCurrentHub(hubs);
   // On a tablet the bar becomes a rail down the left, so the screen keeps its height.
   const wide = useWideLayout();
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
 
   // The unread count follows the member from tab to tab.
   useEffect(() => {
@@ -109,8 +76,17 @@ function TabBar() {
     single: !!single,
     calendar: features.calendar && can.open,
     messages: features.messages && can.readMessages,
-    hub,
+    hubs,
   });
+  // Labels shrink only where the longest wouldn't fit whole, such as six
+  // buttons on the narrowest phones.
+  const labelSize = wide ? 11 : tabLabelSize(tabs.length, width);
+  // Me is a route of the bar with no button, so VoiceOver's "2 of 5" counts
+  // the buttons that show rather than every route.
+  const spoken = (name: (typeof tabs)[number], title: string) =>
+    Platform.OS === 'ios'
+      ? `${title}, tab, ${tabs.indexOf(name) + 1} of ${tabs.length}`
+      : undefined;
   const childChanges = Object.values(activityNew).reduce((sum, n) => sum + n, 0);
   // Work waiting in the Club tab's areas, such as requests to join.
   const clubWaiting = clubWaitingTotal(useClubAreas());
@@ -129,7 +105,18 @@ function TabBar() {
         tabBarPosition: wide ? 'left' : 'bottom',
         tabBarVariant: wide ? 'material' : 'uikit',
         tabBarLabelPosition: 'below-icon',
-        tabBarLabelStyle: { fontFamily: BrandFonts.bold, fontSize: 11, lineHeight: 14 },
+        tabBarLabelStyle: {
+          fontFamily: BrandFonts.bold,
+          fontSize: labelSize,
+          lineHeight: 14,
+          // A label may use most of its button's own padding, so six fit the narrowest phone.
+          ...(wide
+            ? null
+            : {
+                marginHorizontal: -TAB_LABEL_REACH,
+                maxWidth: width / Math.max(tabs.length, 1) - 2 * (5 - TAB_LABEL_REACH),
+              }),
+        },
         tabBarBadgeStyle: badgeStyle,
         // People with one job to do keep one screen and no bar.
         tabBarStyle: single
@@ -143,11 +130,22 @@ function TabBar() {
             },
         sceneStyle: { backgroundColor: theme.background },
       }}>
-      <Tabs.Screen name="index" options={{ title: 'Today', tabBarIcon: tabIcon('home') }} />
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: 'Today',
+          tabBarIcon: tabIcon('home'),
+          tabBarAccessibilityLabel: spoken('index', 'Today'),
+        }}
+      />
       <Tabs.Protected guard={tabs.includes('calendar')}>
         <Tabs.Screen
           name="calendar"
-          options={{ title: 'Calendar', tabBarIcon: tabIcon('calendar') }}
+          options={{
+            title: 'Calendar',
+            tabBarIcon: tabIcon('calendar'),
+            tabBarAccessibilityLabel: spoken('calendar', 'Calendar'),
+          }}
         />
       </Tabs.Protected>
       <Tabs.Protected guard={tabs.includes('messages')}>
@@ -155,6 +153,7 @@ function TabBar() {
           name="messages"
           options={{
             title: 'Messages',
+            tabBarAccessibilityLabel: spoken('messages', 'Messages'),
             tabBarIcon: tabIcon('message-square'),
             tabBarBadge: getsMessages && unreadCount > 0 ? unreadCount : undefined,
           }}
@@ -166,9 +165,8 @@ function TabBar() {
             name={name}
             options={{
               title: HUB_TITLES[name],
+              tabBarAccessibilityLabel: spoken(name, HUB_TITLES[name]),
               tabBarIcon: tabIcon(HUB_ICONS[name]),
-              // One hub button: the others are reached from the switch at its top.
-              href: tabs.includes(name) ? undefined : null,
               tabBarBadge:
                 name === 'family' && childChanges > 0
                   ? childChanges
@@ -179,8 +177,9 @@ function TabBar() {
           />
         </Tabs.Protected>
       ))}
-      <Tabs.Protected guard={tabs.includes('me')}>
-        <Tabs.Screen name="me" options={{ title: 'Me', tabBarIcon: tabIcon('user') }} />
+      {/* Me has no button: the member's name on Today opens it. */}
+      <Tabs.Protected guard={!single}>
+        <Tabs.Screen name="me" options={{ title: 'Me', tabBarItemStyle: { display: 'none' } }} />
       </Tabs.Protected>
     </Tabs>
   );

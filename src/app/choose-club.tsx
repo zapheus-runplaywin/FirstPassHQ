@@ -111,7 +111,7 @@ export default function ChooseClubScreen() {
             </View>
           ) : null}
           <ThemedText type="small" themeColor="textSecondary">
-            You can switch clubs any time: tap Switch club in the Me tab.
+            You can switch clubs any time: tap your name on Today, then Switch club.
           </ThemedText>
           <ThemedText type="smallBold" style={styles.another}>
             Another club

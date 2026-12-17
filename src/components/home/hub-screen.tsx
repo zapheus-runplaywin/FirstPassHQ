@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { CardGrid, Columns } from '@/components/columns';
 import { HomeCardView, SECTION_CARDS } from '@/components/home/cards';
 import { ClubHub } from '@/components/home/club-hub';
-import { HubSwitch, TabHeader } from '@/components/home/tab-header';
+import { TabHeader } from '@/components/home/tab-header';
 import { ReadinessTiles, TeamPeople } from '@/components/home/team-hub';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -40,10 +40,10 @@ const EMPTY: Record<HubName, string> = {
 };
 
 /**
- * A hub: the fourth tab, named for what the member looks after. Team for
- * athletes, coaches, managers and physios; Family for parents and guardians;
- * Club for the committee and admins. Someone with more than one gets a switch
- * at the top. Every card here opens a screen that has its own rule for who may
+ * A hub: a tab named for what the member looks after. Team for athletes,
+ * coaches, managers and physios; Family for parents and guardians; Club for
+ * the committee and admins. Someone with more than one has a button for each
+ * in the tab bar. Every card here opens a screen that has its own rule for who may
  * open it (src/lib/route-access.ts).
  *
  * Club groups what it holds into areas (src/components/home/club-hub.tsx).
@@ -96,7 +96,6 @@ export function HubScreen({ hub }: { hub: HubName }) {
       refreshing={home.refreshing}
       onRefresh={home.onRefresh}
       header={<TabHeader title={HUB_TITLES[hub]} />}>
-      <HubSwitch hubs={home.hubs} current={hub} />
       {inAreas ? <ClubHub areas={areas} /> : null}
       {leads.map((card) => (
         <HomeCardView key={card} card={card} />

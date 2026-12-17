@@ -9,12 +9,13 @@ import * as fc from 'fast-check';
 
 import {
   cardsIn,
-  defaultHub,
   HOME_CARDS,
   HUBS,
   HUB_TITLES,
   hubsFor,
   placesFor,
+  TAB_LABEL_REACH,
+  tabLabelSize,
   tabsFor,
   type HomeCard,
   type HubName,
@@ -65,69 +66,113 @@ describe('hubsFor', () => {
   });
 });
 
-describe('defaultHub', () => {
-  it.each<[string, HubName[], string | null, HubName | null]>([
-    ['an admin who coaches starts on Club', ['team', 'club'], 'admin', 'club'],
-    ['a committee member who coaches starts on Club', ['team', 'club'], 'committee', 'club'],
-    ['a coach who is on the committee starts on Team', ['team', 'club'], 'coach', 'team'],
-    ['a parent who coaches starts on Family', ['team', 'family'], 'guardian', 'family'],
-    ['a coach who is a parent starts on Team', ['team', 'family'], 'coach', 'team'],
-    ['an athlete starts on Team', ['team'], 'athlete', 'team'],
-    ['a main role with no hub of its own takes the first they have', ['family', 'club'], 'coach', 'family'],
-    ['an admin whose admin role is paused takes the first they have', ['team'], 'admin', 'team'],
-    ['no role recorded takes the first they have', ['family'], null, 'family'],
-    ['no hubs, no hub', [], 'guest', null],
-  ])('%s', (_what, hubs, role, hub) => {
-    expect(defaultHub(hubs, role)).toBe(hub);
-  });
-});
-
 describe('tabsFor', () => {
-  it('everything on: Today, Calendar, Messages, the hub, Me', () => {
-    expect(tabsFor({ single: false, calendar: true, messages: true, hub: 'team' })).toEqual([
-      'index',
-      'calendar',
-      'messages',
-      'team',
-      'me',
-    ]);
+  it('everything on: Today, Calendar, Messages, then the hub; Me has no button', () => {
+    expect(
+      tabsFor({
+        single: false,
+        calendar: true,
+        messages: true,
+        hubs: ['team'],
+      }),
+    ).toEqual(['index', 'calendar', 'messages', 'team']);
+  });
+
+  it('an admin who coaches has a button for Team and one for Club (Matt, 17 December 2026)', () => {
+    expect(
+      tabsFor({
+        single: false,
+        calendar: true,
+        messages: true,
+        hubs: ['team', 'club'],
+      }),
+    ).toEqual(['index', 'calendar', 'messages', 'team', 'club']);
+  });
+
+  it('a coach who is a parent has Team and Family side by side', () => {
+    expect(
+      tabsFor({
+        single: false,
+        calendar: true,
+        messages: true,
+        hubs: ['team', 'family'],
+      }),
+    ).toEqual(['index', 'calendar', 'messages', 'team', 'family']);
+  });
+
+  it('someone with all three hubs has six buttons, hubs in the order Team, Family, Club', () => {
+    expect(
+      tabsFor({
+        single: false,
+        calendar: true,
+        messages: true,
+        hubs: ['club', 'family', 'team'],
+      }),
+    ).toEqual(['index', 'calendar', 'messages', 'team', 'family', 'club']);
   });
 
   it('a guest: no messages and no hub', () => {
-    expect(tabsFor({ single: false, calendar: true, messages: false, hub: null })).toEqual([
+    expect(tabsFor({ single: false, calendar: true, messages: false, hubs: [] })).toEqual([
       'index',
       'calendar',
-      'me',
     ]);
   });
 
   it('the calendar switched off drops its tab only', () => {
-    expect(tabsFor({ single: false, calendar: false, messages: true, hub: 'club' })).toEqual([
-      'index',
-      'messages',
-      'club',
-      'me',
-    ]);
+    expect(
+      tabsFor({
+        single: false,
+        calendar: false,
+        messages: true,
+        hubs: ['club'],
+      }),
+    ).toEqual(['index', 'messages', 'club']);
   });
 
   it('someone with one job to do has their one screen and nothing else, whatever is on', () => {
-    expect(tabsFor({ single: true, calendar: true, messages: true, hub: 'team' })).toEqual(['index']);
+    expect(
+      tabsFor({
+        single: true,
+        calendar: true,
+        messages: true,
+        hubs: ['team', 'club'],
+      }),
+    ).toEqual(['index']);
   });
 
-  it('always starts with Today and, with the tabs, ends with Me', () => {
+  it('always starts with Today, never has Me, a button for every hub, and at most six', () => {
     fc.assert(
-      fc.property(
-        fc.boolean(),
-        fc.boolean(),
-        fc.constantFrom<HubName | null>(null, ...HUBS),
-        (calendar, messages, hub) => {
-          const tabs = tabsFor({ single: false, calendar, messages, hub });
-          expect(tabs[0]).toBe('index');
-          expect(tabs.at(-1)).toBe('me');
-          expect(new Set(tabs).size).toBe(tabs.length);
-          expect(tabs.length).toBeLessThanOrEqual(5);
-        },
-      ),
+      fc.property(fc.boolean(), fc.boolean(), fc.subarray(HUBS), (calendar, messages, hubs) => {
+        const tabs = tabsFor({ single: false, calendar, messages, hubs });
+        expect(tabs[0]).toBe('index');
+        expect(tabs).not.toContain('me');
+        for (const hub of hubs) expect(tabs).toContain(hub);
+        expect(new Set(tabs).size).toBe(tabs.length);
+        expect(tabs.length).toBeLessThanOrEqual(6);
+      }),
+    );
+  });
+});
+
+describe('tabLabelSize', () => {
+  it.each<[string, number, number, number]>([
+    ['five buttons on the narrowest phone keep 11pt', 5, 320, 11],
+    ['six buttons on the narrowest phone drop to 10pt', 6, 320, 10],
+    ['six buttons at 340pt drop to 10.5pt', 6, 340, 10.5],
+    ['six buttons from 360pt keep 11pt', 6, 360, 11],
+    ['four buttons anywhere keep 11pt', 4, 320, 11],
+  ])('%s', (_what, buttons, width, size) => {
+    expect(tabLabelSize(buttons, width)).toBe(size);
+  });
+
+  it('the longest label always fits its button, and is never below 9pt or above 11pt', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 1, max: 6 }), fc.integer({ min: 320, max: 1400 }), (n, w) => {
+        const size = tabLabelSize(n, w);
+        expect(size).toBeGreaterThanOrEqual(9);
+        expect(size).toBeLessThanOrEqual(11);
+        expect(size * 5.1).toBeLessThanOrEqual(w / n - 2 * (5 - TAB_LABEL_REACH));
+      }),
     );
   });
 });

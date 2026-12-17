@@ -30,7 +30,7 @@ parts:
 
       Inside the app the look is the club's own. The FirstPass HQ name and mark show on the app's icon and the opening screen, and on Find your club before a club is picked, and nowhere else.
 
-      The opening screen, Find your club, the sign-in screen and the foot of the Me tab show the app's version and build in small print, such as Version 1.0.0 (23) · Build 1283. When the club has sent a fix over the air, a second line names the update and when it was made. If something goes wrong, read these lines out or send a screenshot of them.
+      The opening screen, Find your club, the sign-in screen and the foot of Me show the app's version and build in small print, such as Version 1.0.0 (23) · Build 1283. When the club has sent a fix over the air, a second line names the update and when it was made. If something goes wrong, read these lines out or send a screenshot of them.
     points:
     - The build number matches the build on the guides and PDFs made from the same code.
     - The app's icon and name under the icon are always FirstPass HQ.
@@ -170,13 +170,13 @@ parts:
     who:
     - Everyone
     switch: null
-    body: 'If you''re in two clubs that use FirstPass HQ, tap Switch club in the Me tab (at the foot of the screen while you''re waiting to join), enter the other club''s code and sign in. You ask to join each club separately, and each club only sees what you do in that club.
+    body: 'If you''re in two clubs that use FirstPass HQ, tap Switch club in Me (at the foot of the screen while you''re waiting to join), enter the other club''s code and sign in. You ask to join each club separately, and each club only sees what you do in that club.
   
   
       After that, Switch club lists Your clubs, each with its logo once you''ve signed in to it on this phone. Tap one to go straight back to it. The app stays signed in to each club, so switching doesn''t need another sign-in.
   
   
-      Once there''s more than one club in Your clubs, the app opens on Find your club each time, so you pick which club to go into, with the club you used last at the top. If you''d rather not be asked, turn on Remember my choice before you tap a club: the app then opens straight into that club, and Switch club in the Me tab still changes clubs. With one club it goes straight in, and tapping a notification always opens the club it came from.
+      Once there''s more than one club in Your clubs, the app opens on Find your club each time, so you pick which club to go into, with the club you used last at the top. If you''d rather not be asked, turn on Remember my choice before you tap a club: the app then opens straight into that club, and Switch club in Me still changes clubs. With one club it goes straight in, and tapping a notification always opens the club it came from.
   
   
       To take a club off the list, swipe it to the left and tap Remove. It only changes this phone: the app signs out of that club here and forgets the logo it saved. Your membership and everything at the club stay as they were. To add it back, enter its code under Another club and sign in again.
@@ -196,17 +196,17 @@ parts:
   features:
   - id: the-tabs
     title: The tabs
-    summary: 'A row of tabs along the bottom: Today, Calendar, Messages, a fourth for what you look after, and Me.'
+    summary: 'A row of tabs along the bottom: Today, Calendar, Messages and one for each thing you look after; Me opens from your name on Today.'
     who:
     - Everyone
     switch: null
-    body: 'Once you''re approved, the app has a row of tabs along the bottom, or down the left side on a tablet. Everyone has Today and Me. Calendar shows when the club uses the calendar, and Messages for everyone who gets messages, with the number of unread messages on the tab.
+    body: 'Once you''re approved, the app has a row of tabs along the bottom, or down the left side on a tablet. Everyone has Today. Calendar shows when the club uses the calendar, and Messages for everyone who gets messages, with the number of unread messages on the tab.
   
   
-      The fourth tab is named for what you look after. Team is for athletes, coaches, managers and physios: your squads and teams, and the work of looking after them. Family is for parents and guardians: your children, with the number of changes since you last looked. Club is for committee members and admins: running the club, in areas, with the number of things waiting for you. If you have more than one, such as a coach who is also a parent, the tab opens the one for your main role and a switch at its top swaps between them. The app remembers the one you used last.
+      The other tabs are named for what you look after. Team is for athletes, coaches, managers and physios: your squads and teams, and the work of looking after them. Family is for parents and guardians: your children, with the number of changes since you last looked. Club is for committee members and admins: running the club, in areas, with the number of things waiting for you. If you have more than one, such as an admin who coaches or a coach who is also a parent, each has its own tab, side by side, so you go between them in one tap and see each one''s count.
   
   
-      Me holds your own things, whatever your role: Your details, your own cards (such as Daily check-in, My attendance and Injuries for athletes), Your tasks, then Safety, with Raise a concern, the club''s safeguarding contacts and the helplines, Help, with the user guide for each of your roles, and Account, with My account (how you sign in, and deleting your account), Switch club and Sign out.
+      Me has no tab of its own: tap your name at the top of Today, with the person icon before it, to open it, and Today at the top of Me to go back. Me holds your own things, whatever your role: Your details, your own cards (such as Daily check-in, My attendance and Injuries for athletes), Your tasks, then Safety, with Raise a concern, the club''s safeguarding contacts and the helplines, Help, with the user guide for each of your roles, and Account, with My account (how you sign in, and deleting your account), Switch club and Sign out.
   
       '
     points:
@@ -221,23 +221,23 @@ parts:
       text: 'An athlete''s Today: the next event, one thing that needs them, and later this week, with the tabs along the bottom.'
     - img: hub-two-roles.png
       title: Two roles at once
-      text: A coach who is also a guardian, with the switch between Team and Family at the top of the fourth tab.
+      text: A coach who is also a guardian, with a Team tab and a Family tab side by side.
     - img: me-athlete.png
       title: Me
-      text: 'An athlete''s Me tab: Your details, Daily check-in, My attendance, Injuries and Your tasks.'
+      text: 'An athlete''s Me: Your details, Daily check-in, My attendance, Injuries and Your tasks.'
     - img: me-safety.png
       title: Safety, Help and Account
-      text: 'The end of the Me tab: Ask an AI assistant at the end of Help, then My account, Switch club and Sign out.'
+      text: 'The end of Me: Ask an AI assistant at the end of Help, then My account, Switch club and Sign out.'
   - id: user-guides
     title: The user guides
-    summary: A user guide for each role, made for reading on a phone, one tap away under Help in the Me tab, with a version to print.
+    summary: A user guide for each role, made for reading on a phone, one tap away under Help in Me, with a version to print.
     who:
     - Everyone
     switch: null
     body: |
       There's a user guide for each role: athletes, parents and guardians, coaches, managers, physios, statisticians, committee members, admins, temporary helpers and guests. Each has getting started, what everyone can do, that role's own part and the child-safety parts written for that role.
 
-      Under Help in the Me tab there's a card for each role you hold, such as Guide for coaches. Tap it and the guide opens in your phone's browser as a page made for a phone: the text is at your phone's own reading size, each topic is folded under its heading until you tap it, Search this guide finds the topics that mention a word, and a screen opens full size when you tap it. It needs the internet. At the foot of the page, Print version (PDF) opens the same guide laid out for paper, to save or print.
+      Under Help in Me there's a card for each role you hold, such as Guide for coaches. Tap it and the guide opens in your phone's browser as a page made for a phone: the text is at your phone's own reading size, each topic is folded under its heading until you tap it, Search this guide finds the topics that mention a word, and a screen opens full size when you tap it. It needs the internet. At the foot of the page, Print version (PDF) opens the same guide laid out for paper, to save or print.
 
       Members 18 or over also have Ask an AI assistant under Help. Copy the AI-ready guide for (your role) copies the AI-ready version, the guide's words as plain text; paste it into an AI assistant you use and ask it how to do something in the app. Each guide's page has the same under Ask an AI assistant, with Share the guide to send it as a file. Keep real names and details out of your questions, and check an answer against the app.
 
@@ -253,15 +253,15 @@ parts:
     cards:
     - img: me-help.png
       title: Help
-      text: Help in the Me tab for a coach who is also a parent, with a guide for each of their roles and Ask an AI assistant.
+      text: Help in Me for a coach who is also a parent, with a guide for each of their roles and Ask an AI assistant.
   - id: video-tutorials
     title: Video tutorials
-    summary: Short videos under Help in the Me tab, each walking through one job from start to finish, such as reporting an injury through to clearance.
+    summary: Short videos under Help in Me, each walking through one job from start to finish, such as reporting an injury through to clearance.
     who:
     - Everyone
     switch: null
     body: |
-      At the top of Help in the Me tab, the Video tutorials card opens a list of short videos, each walking through one job from start to finish with made-up people. The first is Reporting an injury, through to clearance: how an athlete or parent reports an injury, the physio confirms it, the coach follows it and the athlete is cleared to play, and athletes and parents get a two-minute version, Injured? How it works. Everyone gets five more on the basics, from the to-do list and the Inbox to raising a concern and deleting an account, and coaches, managers, physios, committee members and statisticians two on their own Working With Children Check, integrity training, the code of conduct and conflicts of interest. Coaches get sixteen more, one for each job in running a named team after selections, from adding team events and taking attendance to game goals, injuries and season KPIs. Athletes get fifteen, from getting started and the daily check-in to club awards and getting help, and captains, vice captains and club captains one more, Being a captain. Managers get ten, from their role and team events to logging an injury and awards and live stats. Parents and guardians get thirteen, from getting started and giving consent to a child who won't use the app, raising a concern and the code of conduct for their child. Physios get ten, from confirming a new injury and clear to play to concussion and wellbeing flags, and the Head Physio three more on how the role differs. Child Safety Officers get ten, from the Safeguarding panel and opening a concern to concern clocks, reading messages for a concern and the child safety protections in HQ. Complaints Managers get seven, from their role to concern clocks and reading messages for a concern, WWC Registration Officers five, from the checks report to Screening Unit notices, statisticians and guests one each, the committee ten, from messages to the club and surveys to accepting clearances and reports, and admins nineteen, from setting up the club and approving members to safeguarding settings, record keeping and the injury and conduct settings. Everyone also gets one on getting help (the guides, asking an AI assistant and the playlists), each audience one on the child safety protections written for it (two for parents: their child's protections, and injury photos and documents; two for the committee: child safety and who sees what, with where the club's data is kept), statisticians one on recording a game in Vantage, and admins two more, on session plans for admins and the injury report.
+      At the top of Help in Me, the Video tutorials card opens a list of short videos, each walking through one job from start to finish with made-up people. The first is Reporting an injury, through to clearance: how an athlete or parent reports an injury, the physio confirms it, the coach follows it and the athlete is cleared to play, and athletes and parents get a two-minute version, Injured? How it works. Everyone gets five more on the basics, from the to-do list and the Inbox to raising a concern and deleting an account, and coaches, managers, physios, committee members and statisticians two on their own Working With Children Check, integrity training, the code of conduct and conflicts of interest. Coaches get sixteen more, one for each job in running a named team after selections, from adding team events and taking attendance to game goals, injuries and season KPIs. Athletes get fifteen, from getting started and the daily check-in to club awards and getting help, and captains, vice captains and club captains one more, Being a captain. Managers get ten, from their role and team events to logging an injury and awards and live stats. Parents and guardians get thirteen, from getting started and giving consent to a child who won't use the app, raising a concern and the code of conduct for their child. Physios get ten, from confirming a new injury and clear to play to concussion and wellbeing flags, and the Head Physio three more on how the role differs. Child Safety Officers get ten, from the Safeguarding panel and opening a concern to concern clocks, reading messages for a concern and the child safety protections in HQ. Complaints Managers get seven, from their role to concern clocks and reading messages for a concern, WWC Registration Officers five, from the checks report to Screening Unit notices, statisticians and guests one each, the committee ten, from messages to the club and surveys to accepting clearances and reports, and admins nineteen, from setting up the club and approving members to safeguarding settings, record keeping and the injury and conduct settings. Everyone also gets one on getting help (the guides, asking an AI assistant and the playlists), each audience one on the child safety protections written for it (two for parents: their child's protections, and injury photos and documents; two for the committee: child safety and who sees what, with where the club's data is kept), statisticians one on recording a game in Vantage, and admins two more, on session plans for admins and the injury report.
 
       The newer features have their own videos, shown on real screens from the app, each only while the club has that feature on. Everyone but guests and temporary helpers gets The club milestones wall. Athletes get four more, on the game day card, their tests and personal bests, logging community hours and community opportunities; parents and guardians four, on game day, their child's milestones, tests and community hours; coaches three, on the game day card, recording tests and setting goals, and their athletes' community hours; managers two, on game day kit and the score, and their athletes' community hours; the committee three, on approving community hours, posting opportunities with the waiting list, and the season report; and admins six, from turning on the new features and approving milestones to the community hours target, adjusting hours by hand, reminders and club records. Tours, playing up and award nominations have eleven more: Nominating for an award for everyone who can nominate, a tour roster video each for athletes, parents and managers, three for coaches (bringing athletes in for a tour or a game, and score cards after each match), the playing up report for the committee, and three for admins (setting up a tour, competitions and playing up, and nominations and score cards).
 
@@ -276,7 +276,7 @@ parts:
     cards:
     - img: me-video-tutorials.png
       title: Video tutorials in Help
-      text: The Video tutorials card under Help in the Me tab.
+      text: The Video tutorials card under Help in Me.
     - img: video-tutorials.png
       title: The list
       text: Each group starts with Play all, or Continue once you've begun.
@@ -358,7 +358,7 @@ parts:
       text: A coach's line, the team's kit and a score PlayHQ hasn't got.
   - id: hubs
     title: Team, Family and Club
-    summary: 'The fourth tab holds the cards for what you look after: your squads and teams, your children, or the club.'
+    summary: 'The Team, Family and Club tabs hold the cards for what you look after: your squads and teams, your children, or the club.'
     who:
     - Athletes
     - Guardians
@@ -384,7 +384,7 @@ parts:
     - A tile only shows a number you could already see on the screen it opens. A manager's tiles say what they open, because managers take attendance and log injuries but don't see the records.
     - A row is left out of a child's page while the club has that feature switched off, and the page only ever shows your own children.
     - Committee members and admins see My squads and teams only when they're in a squad or team, for example as a coach too, and then it's in their Team tab.
-    - Someone with no fourth tab, such as a guest, finds My squads and teams in Me.
+    - Someone with no Team, Family or Club tab, such as a guest, finds My squads and teams in Me.
     cards:
     - img: team-coach.png
       title: A coach's Team tab
@@ -442,7 +442,7 @@ parts:
     body: |
       Tap + Add a task under your to-do list on Today and say what it is, such as "Book a physio follow-up". To give it a due date, tap a day in the week strip, then tap Add task. Your tasks sit under the club's items, marked Personal, soonest due first.
 
-      Tap the circle to tick one off, and Undo if you tapped by mistake. Tap a task to change it, or tap Mark as done when you've finished it: marking it done there deletes the task, so it won't come back. Your tasks, on Today or in the Me tab, shows everything still to do and the last 30 you ticked off, and Delete done tasks clears those.
+      Tap the circle to tick one off, and Undo if you tapped by mistake. Tap a task to change it, or tap Mark as done when you've finished it: marking it done there deletes the task, so it won't come back. Your tasks, on Today or in Me, shows everything still to do and the last 30 you ticked off, and Delete done tasks clears those.
     points:
     - Only you see your tasks. Coaches, parents, the committee and admins can't.
     - Tasks can't be shared, assigned or sent to anyone.
@@ -470,7 +470,7 @@ parts:
       Nothing is sent between 8 pm and 7 am, club time: anything still waiting arrives at 7 am, several to-dos in one notification. Each to-do is sent once, daily items once a day. Your own personal tasks aren''t sent.
   
   
-      To stop them, turn off To-do notifications under Your details, in the Me tab. It only changes your own.
+      To stop them, turn off To-do notifications under Your details, in Me. It only changes your own.
   
       '
     points:
@@ -531,7 +531,7 @@ parts:
     - Everyone
     switch: null
     body: |
-      Today greets you by name. To be called something else, tap Your details in the Me tab, enter a Preferred name and tap Save. Leave it blank to go back to your full name.
+      Today greets you by name. To be called something else, tap Your details in Me, enter a Preferred name and tap Save. Leave it blank to go back to your full name.
 
       Committee members and admins also have a Title field, for a position such as President or Secretary. It shows with their role, like "Committee · President".
 
@@ -832,7 +832,7 @@ parts:
     - Admins
     switch: On by default. Admins can switch it off in Club features.
     body: |
-      The committee and admins send surveys to everyone, a role, or a squad or team. Coaches and managers send surveys and quick polls to their own squads and teams, and captains and vice captains send polls to their own team. A survey you need to answer stays in your to-do list until you answer it or it closes, and the Surveys card in the Me tab counts how many are waiting.
+      The committee and admins send surveys to everyone, a role, or a squad or team. Coaches and managers send surveys and quick polls to their own squads and teams, and captains and vice captains send polls to their own team. A survey you need to answer stays in your to-do list until you answer it or it closes, and the Surveys card in Me counts how many are waiting.
 
       Each survey says at the top how answers are kept. Anonymous: nobody can see who gave which answers, not whoever sent it and not admins. Named: your name goes with your answers. Name optional: you choose before you send. Answer each question and tap Send answers. You answer once, and can't change your answers after.
 
@@ -938,7 +938,7 @@ parts:
       '
     points:
     - 'It is names and positions only: there are no photos and no profile pages, and tapping a name does nothing (a team''s coach opens an athlete''s game goals that way).'
-    - Parents and guardians find My squads and teams in the Family tab, and someone with no fourth tab, such as a guest, in Me.
+    - Parents and guardians find My squads and teams in the Family tab, and someone with no Team, Family or Club tab, such as a guest, in Me.
     - 'Admins open a squad or team from Club > People > Squads and teams: its people, and for a team Change who''s in it and Choose captains.'
     cards:
     - img: team-athlete.png
@@ -1128,7 +1128,7 @@ parts:
     - Guardians
     switch: On by default. Admins can switch it off in Club features.
     body: |
-      My attendance, in the Me tab, shows every session your coaches took attendance for, and whether you were Present or Absent, over 4 weeks, 3 months or 12 months. The card itself says where you stand, such as "At 11 of 12 sessions in 4 weeks". You see only your own marks.
+      My attendance, in Me, shows every session your coaches took attendance for, and whether you were Present or Absent, over 4 weeks, 3 months or 12 months. The card itself says where you stand, such as "At 11 of 12 sessions in 4 weeks". You see only your own marks.
 
       To tell the club you'll be away, tap Report an absence, choose the first and last day, pick a reason from the club's list, add details if you like and tap Report absence. You can report up to 12 months ahead, or up to 14 days after, for up to 3 months at a time. Withdraw takes it back. The quickest way to say you'll miss one session is Can't make it, under Next up on Today or on the session's page in the calendar: it opens the same form with that session's day chosen, so you only pick the reason.
 
@@ -1156,7 +1156,7 @@ parts:
     body: |
       A KPI is one measure with a target, such as "Squad attendance of 85%". An OKR is an objective with up to 5 key results. Each belongs to one person in one squad or team for the season, up to 10 each. Unlike game goals, they're about the whole season. For assistant coaches, they're the development plan their head coach sets with them (see Setting season KPIs).
 
-      Open Season KPIs in the Me tab and pick the squad or team under Yours. Type where you're up to and tap Save, or tap Mark as done. A bar shows how close you are.
+      Open Season KPIs in Me and pick the squad or team under Yours. Type where you're up to and tap Save, or tap Mark as done. A bar shows how close you are.
 
       At each review date the club sets, whoever set your KPIs writes a review. Each reviewer writes their own note, and you see every one. You confirm each review was done, and can add Your own view. At the end of the season they record each result: Met, Partly met or Not met.
     points:
@@ -1184,7 +1184,7 @@ parts:
     body: |
       An admin sets the season's target in hours, and can give any athlete extra hours on top under a name the club chooses, such as AUSTEAM. Community hours are for athletes unless an admin also gives them to coaches or managers, under Who community hours apply to: then a coach or manager has a target, logs their own hours and signs up to opportunities just as an athlete does, and the lists say Members' hours. Taking a role off keeps its hours for when it's chosen again.
 
-      An athlete opens Community hours in the Me tab. The screen leads with their approved hours against their target, what's left and what's waiting. They tap Log hours, pick the day, tap the hours and say what they did and where, then Send for approval. A verified parent or guardian does the same for a child under 18 from the Family tab, and the log names the parent.
+      An athlete opens Community hours in Me. The screen leads with their approved hours against their target, what's left and what's waiting. They tap Log hours, pick the day, tap the hours and say what they did and where, then Send for approval. A verified parent or guardian does the same for a child under 18 from the Family tab, and the log names the parent.
 
       The committee and admins open Approve hours from the Club tab and approve each log in one tap, or send it back with a reason for the athlete to fix. Only approved hours count. Athletes' hours lists every athlete against their target and how many have reached it. Coaches and managers see the same list for their own athletes in the Team tab, totals only.
 
@@ -1277,7 +1277,7 @@ parts:
     - Athletes
     - Guardians
     switch: Off by default. Admins switch on Selection assessments in Club features.
-    body: 'When your squad or team is in a selection round, Selection shows on Today and in the Me tab with the round''s next date, or when the next round starts. Each round is named by its phase and round number, such as "Phase 1, Round 2 · Trials". Now is the round running now, with its squad or team, its dates and Assessed against, the name of the criteria set it uses. Under it, Dates opens the steps the club has chosen to share, such as when trials are and when teams are named, each with its day and Done once it has happened, and What the selectors look for opens the round''s criteria, group by group, with the three steps each is seen against. Coming up lists rounds set up for later, and Finished a round past its end date that hasn''t been closed yet.
+    body: 'When your squad or team is in a selection round, Selection shows on Today and in Me with the round''s next date, or when the next round starts. Each round is named by its phase and round number, such as "Phase 1, Round 2 · Trials". Now is the round running now, with its squad or team, its dates and Assessed against, the name of the criteria set it uses. Under it, Dates opens the steps the club has chosen to share, such as when trials are and when teams are named, each with its day and Done once it has happened, and What the selectors look for opens the round''s criteria, group by group, with the three steps each is seen against. Coming up lists rounds set up for later, and Finished a round past its end date that hasn''t been closed yet.
   
   
       Selectors watch training, trials and games across the whole round and write down what they see against these criteria. There''s no score or ranking. You don''t see what selectors write, and there''s nothing to answer or send.
@@ -1394,7 +1394,7 @@ parts:
     - Guardians
     switch: null
     body: |
-      Your details, in the Me tab, has Medical and emergency details: up to three emergency contacts, and allergies, conditions, medications and an action plan, such as what to do in an asthma attack or a reaction. Tap a contact's phone number to call them. Numbers are shown spaced for reading, such as 0412 345 678.
+      Your details, in Me, has Medical and emergency details: up to three emergency contacts, and allergies, conditions, medications and an action plan, such as what to do in an asthma attack or a reaction. Tap a contact's phone number to call them. Numbers are shown spaced for reading, such as 0412 345 678.
 
       Athletes 18 or over keep their own: tap Change details, fill in what's needed and tap Save. For an under 18, any of their verified parents or guardians keeps them, from Medical and emergency on the child's page in the Family tab, and the athlete can read them. At 18 the athlete takes them over.
 
@@ -3482,7 +3482,7 @@ parts:
     - Everyone
     switch: null
     body: |
-      Raise a concern is at the top right of every tab, under Safety in the Me tab, and on the one screen people have before they're approved or while they help for a day: it's for everyone signed in, including guests, temporary helpers and people waiting for approval. The same link is on the check-in screen, every injury and every message. You don't need to be sure.
+      Raise a concern is at the top right of every tab, under Safety in Me, and on the one screen people have before they're approved or while they help for a day: it's for everyone signed in, including guests, temporary helpers and people waiting for approval. The same link is on the check-in screen, every injury and every message. You don't need to be sure.
 
       The screen starts with who to talk to: the club's Child Safety Officer and Complaints Manager (every one, if the club has named more than one), the governing body if the club has added it, and Police (000), Kids Helpline and the Safe Sport Hotline. Then say what happened, and optionally who it's about and when, and whether a child's safety is involved. Under Who is it about? start typing a name and tap a coach, manager, physio, committee member, admin or temporary helper to add them. They appear in the box under the search, with a ✕ to take them off, and you can name up to 10 people. Describe anyone else under Anyone else, in your words. Choose whether to show your name, and tap Send to the club.
 
@@ -3495,7 +3495,7 @@ parts:
     cards:
     - img: safeguarding-me.png
       title: One tap away
-      text: Raise a concern at the top of the Me tab and under Safety, above the club's safeguarding contacts.
+      text: Raise a concern at the top of Me and under Safety, above the club's safeguarding contacts.
     - img: raise-concern-form.png
       title: The concern
       text: What happened, two people named under the search, anyone else in your words, and when.
@@ -4355,7 +4355,7 @@ parts:
       text: What's next and what needs them, with the Team tab for the groups they manage.
     - img: today-guest.png
       title: A guest's Today
-      text: Their own tasks and the club calendar, with only the Today, Calendar and Me tabs.
+      text: Their own tasks and the club calendar, with only the Today and Calendar tabs.
     - img: guest-details-check.png
       title: A guest's optional check
       text: Your details says guests don't need a check, and lets one who has a card send it in.
@@ -4438,12 +4438,12 @@ parts:
   features:
   - id: delete-account
     title: Deleting your account
-    summary: Members can permanently delete their account at a club, from My account in the Me tab.
+    summary: Members can permanently delete their account at a club, from My account in Me.
     who:
     - Everyone
     switch: null
     body: |
-      My account, under Account in the Me tab, shows the Apple or Google account you sign in with and your club. Delete my account sits on its own at the bottom of it, in red, so it can't be tapped by mistake for Switch club or Sign out. It opens the Delete account screen, which permanently deletes your account at the club you're in: your profile, your squad and team places, guardian links, your personal tasks and your messages inbox. Messages you sent to a group stay with the people who received them. If you signed in with Apple on an iPhone or iPad, Apple asks you to confirm, and the app stops using your Apple sign-in. Now and then the club has to keep an account for a legal matter; then the app says it can't be deleted at the moment and asks you to contact a club admin.
+      My account, under Account in Me, shows the Apple or Google account you sign in with and your club. Delete my account sits on its own at the bottom of it, in red, so it can't be tapped by mistake for Switch club or Sign out. It opens the Delete account screen, which permanently deletes your account at the club you're in: your profile, your squad and team places, guardian links, your personal tasks and your messages inbox. Messages you sent to a group stay with the people who received them. If you signed in with Apple on an iPhone or iPad, Apple asks you to confirm, and the app stops using your Apple sign-in. Now and then the club has to keep an account for a legal matter; then the app says it can't be deleted at the moment and asks you to contact a club admin.
 
       The club keeps your injury records after you leave, where only the committee and admins can see them, for its keep period for injuries (7 years unless the club chose 3, 5 or 10), counted from when you leave, and then deletes them. Nothing is deleted while the club has Remove old records switched off. Clearance documents may go sooner, after the club's keep period. The club also keeps, under your name, your code of conduct acceptances, concerns you raised (unless you hid your name) and, if you coach or manage, your season KPIs.
 

@@ -6,7 +6,7 @@ club at a time, picked by its **club code**:
 
 - The first open shows **Find your club**, where members type their club's code. A link such as
   `firstpasshq://club/HAWKS` fills it in. The app remembers the club after that.
-- **Change club** on the sign-in screen and **Switch club** in the Me tab go back
+- **Change club** on the sign-in screen and **Switch club** in Me go back
   to the code screen. Every club's sign-in stays saved on the device, so people in two clubs
   switch without signing in again.
 - Each club's look (Club settings) is saved on the device per club, so one club never opens in

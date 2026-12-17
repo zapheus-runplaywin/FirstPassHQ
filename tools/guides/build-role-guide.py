@@ -113,7 +113,7 @@ NEW_CONCERN = ("""  A new concern is more urgent than anything else:""", """regi
 """, "")
 TAB_PICTURES = """<img src="user-guide/today-athlete.png" width="210" alt="An athlete's Today: the next event, one thing that needs them, and later this week, with the tabs along the bottom">
 <img src="user-guide/team-coach.png" width="210" alt="A coach's Team tab: Check-ins, Attendance and Injuries as tiles that lead with their number, Surveys, then their team and its people">
-<img src="user-guide/me-athlete.png" width="210" alt="An athlete's Me tab: Your details, Daily check-in, My attendance, Injuries and Your tasks">
+<img src="user-guide/me-athlete.png" width="210" alt="An athlete's Me: Your details, Daily check-in, My attendance, Injuries and Your tasks">
 """
 ROW_MESSAGES = """| **Messages** | Your inbox, what you've sent and your chat groups, with the number of unread messages on the tab | Everyone who gets messages (not guests), when the club uses messages |
 """
@@ -162,7 +162,7 @@ OWN_CARDS = """- **Your own cards**: **Daily check-in**, **My attendance** and *
   squad or team is in a selection round. Athletes have **Community hours** here too when the club
   uses them.
 """
-NO_FOURTH_TAB = """Someone with no fourth tab, such as a guest, finds **My squads and teams** here too.
+NO_FOURTH_TAB = """Someone with no Team, Family or Club tab, such as a guest, finds **My squads and teams** here too.
 """
 TABLET_COACH = ("""HQ runs on iPads and Android tablets as a full tablet app, so a coach can take attendance or
 look over a squad on a bigger screen at training. Everything""", """HQ runs on iPads and Android tablets as a full tablet app. Everything""")
@@ -185,7 +185,7 @@ TRIM = {
         # The tabs
         (ROW_TEAM, ""),
         (ROW_CLUB, ""),
-        (TAB_PICTURES, """<img src="user-guide/today-guardian.png" width="210" alt="A parent's Today with nothing waiting, and the Today, Calendar, Messages, Family and Me tabs along the bottom">
+        (TAB_PICTURES, """<img src="user-guide/today-guardian.png" width="210" alt="A parent's Today with nothing waiting, and the Today, Calendar, Messages and Family tabs along the bottom">
 """),
         ("""<img src="user-guide/today-guardian.png" width="210" alt="A guardian's Today with nothing waiting">
 """, ""),
@@ -301,9 +301,9 @@ injury and,"""),
         (ROW_TEAM, ""),
         (ROW_FAMILY, ""),
         (ROW_CLUB, ""),
-        ("""Everyone has **Today** and **Me**. The others depend on your role and what the club has switched
-on:""", """Everyone has **Today** and **Me**. A guest also has **Calendar** when the club uses it:"""),
-        ("""Team, Family and Club share the fourth place in the row.""", """The app remembers the one you used last.
+        ("""Everyone has **Today**. The others depend on your role and what the club has switched on:""",
+         """Everyone has **Today**. A guest also has **Calendar** when the club uses it:"""),
+        ("""If you have more than one of Team, Family and Club,""", """each one's count.
 
 """, ""),
         ("""such as a message, an event or an injury, covers the tabs""", """such as an event, covers the tabs"""),

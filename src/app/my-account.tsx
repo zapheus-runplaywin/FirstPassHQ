@@ -10,9 +10,9 @@ import { useClub } from '@/lib/club';
 import { signInMethod } from '@/lib/sign-in';
 
 /**
- * My account, from the Me tab: how the member signs in, and the way to delete
+ * My account, from Me: how the member signs in, and the way to delete
  * their account. Delete sits here, alone at the bottom in red, rather than on
- * the Me tab beside Switch club and Sign out, where it could be tapped for one
+ * Me beside Switch club and Sign out, where it could be tapped for one
  * of them. Pressing it opens the delete screen, which explains what is removed
  * and asks again before anything happens.
  */

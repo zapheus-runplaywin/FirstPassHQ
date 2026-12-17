@@ -14,7 +14,7 @@ import { canPlayVideosInApp } from '@/lib/video-support';
 import { videoUrl, type VideoGroup, type VideoTutorial } from '@/lib/videos';
 
 /**
- * Video tutorials, from the top of Help in the Me tab: short videos that each
+ * Video tutorials, from the top of Help in Me: short videos that each
  * walk through one process, grouped by who they're for. Each group is a
  * playlist that plays in the app (DOC-11): tap a video to start there, or a
  * group's Continue line to pick up where you got to. A member's own groups
