@@ -81,6 +81,7 @@ type CalendarRow = {
   calendar_audiences: AudienceRow[];
   in_hq?: boolean;
   takes_suggestions?: boolean;
+  holiday?: boolean;
   moved_in_at?: string | null;
   moved_in_by_name?: string | null;
   hq_calendar_events?: { count: number }[];
@@ -555,6 +556,32 @@ describe('Calendars', () => {
     await settle();
     expect(writes(log, 'calendars')).toEqual([
       { method: 'update', values: { color: 'pink' }, filters: [['id', 'cal-club']] },
+    ]);
+  });
+
+  it('marks a calendar as a holiday calendar straight away (CAL-12)', async () => {
+    await openCalendars([CLUB_CAL]);
+    expect(isOn('Holiday calendar')).toBe(false);
+    expect(screen.getByText('Its events show in Next up on Today like any other.')).toBeTruthy();
+    await flip('Holiday calendar', true);
+    await settle();
+    expect(writes(log, 'calendars')).toEqual([
+      { method: 'update', values: { holiday: true }, filters: [['id', 'cal-club']] },
+    ]);
+  });
+
+  it('shows a holiday calendar as one, and turns it back into an ordinary one', async () => {
+    await openCalendars([{ ...CLUB_CAL, holiday: true }]);
+    expect(isOn('Holiday calendar')).toBe(true);
+    expect(
+      screen.getByText(
+        'Its events show in a small card above Next up on Today, not in Next up. The calendar shows them as usual.',
+      ),
+    ).toBeTruthy();
+    await flip('Holiday calendar', false);
+    await settle();
+    expect(writes(log, 'calendars')).toEqual([
+      { method: 'update', values: { holiday: false }, filters: [['id', 'cal-club']] },
     ]);
   });
 

@@ -125,7 +125,7 @@ Each column here points at a person. When that person's account is deleted, the 
 
 </details>
 
-<details><summary><code>calendars</code>: 12 columns</summary>
+<details><summary><code>calendars</code>: 13 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -141,6 +141,7 @@ Each column here points at a person. When that person's account is deleted, the 
 | `imported_from_url` | text |  |  |
 | `moved_in_at` | timestamptz |  |  |
 | `moved_in_by_name` | text |  |  |
+| `holiday` | bool | yes |  |
 
 </details>
 

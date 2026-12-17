@@ -18,6 +18,7 @@ import { HomeCardView } from '@/components/home/cards';
 import { GameDayCard, useGameDayCard } from '@/components/home/game-day-card';
 import { TabHeader } from '@/components/home/tab-header';
 import {
+  AwayCard,
   CHECK_IN_SAVED_MS,
   CheckInSaved,
   ClubAndDate,
@@ -45,7 +46,7 @@ import { useHome, type SingleScreen } from '@/lib/home';
 import { sessionActions } from '@/lib/session';
 import { useSessionBasics } from '@/lib/use-session-actions';
 import type { HomeCard } from '@/lib/home-layout';
-import { splitSafeguarding, upcoming } from '@/lib/today';
+import { awayEvents, splitSafeguarding, upcoming } from '@/lib/today';
 import type { CalendarEvent } from '@/lib/calendar';
 import { arriveBy, gameDayOf } from '@/lib/game-day';
 
@@ -137,16 +138,21 @@ function Today() {
       />
     ) : null;
 
+  // Holidays and tours, in a small card of their own above Next up (CAL-12).
+  const away = home.events !== null ? awayEvents(home.events, now) : [];
   const nextUp =
     club.features.calendar && home.events !== null ? (
-      gameCard && (!next || next.id === game?.event.id) ? (
-        gameCard
-      ) : (
-        <>
-          {gameCard}
-          <NextUp event={next} alongside={alongside} now={now} actions={shortcuts(next)} />
-        </>
-      )
+      <>
+        <AwayCard events={away} now={now} />
+        {gameCard && (!next || next.id === game?.event.id) ? (
+          gameCard
+        ) : (
+          <>
+            {gameCard}
+            <NextUp event={next} alongside={alongside} now={now} actions={shortcuts(next)} />
+          </>
+        )}
+      </>
     ) : null;
   const laterEvents =
     club.features.calendar && home.events !== null && next ? (
