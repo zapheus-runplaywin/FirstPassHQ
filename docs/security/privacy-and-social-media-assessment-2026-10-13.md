@@ -236,7 +236,9 @@ For members under 18, the app must never have:
   coach-led chat group of their own squad or team is allowed: see "Chat
   groups" below;
 - feeds, timelines or stories;
-- profile pictures, or profiles members can browse;
+- profile pictures, or profiles members can browse (one exception: an
+  emoji from the club's set list in place of their initials, only where the
+  club has switched it on for under 18s: see "Emoji pictures" below);
 - following, friends or contacts lists;
 - likes, reactions or sharing, except reactions on posts in a chat group
   they may post in, as set out in "Reactions in chat groups" below, and only
@@ -670,6 +672,46 @@ like, answer or follow. For adults it is an honour board.
 them, age-group records, more than one name for a record (a top ten or
 leaderboard), a body weight shown, or likes, comments or notifications on
 records.
+
+### Emoji pictures (assessed 17 December 2026)
+
+Matt asked (17 December 2026) to "Allow generic emojis for members to use as
+a profile pic", and chose "Everyone, admin switch for kids": adults always,
+members under 18 only once an admin turns it on. An emoji beside a child's
+name is a kind of profile picture under the design rule above, so this
+section assesses it before it is built. Built in
+`20261217300000_picture_emoji.sql` (spec `docs/specs/app-design.md`, UI-13).
+
+- **Off for children by default.** **Emoji pictures for under 18s** (Club
+  features) starts off. Until an admin turns it on, a member under 18 can't
+  pick one and none shows for them. Parents and guardians are adults.
+  Turning it off hides every child's emoji at once and deletes none.
+- **A fixed set, never a likeness.** 40 emoji the same for every club:
+  animals, sport, nature and a few things. No faces, people, hands, flags or
+  skin tones, no photos, no uploads and nothing typed, so a picture says
+  nothing about what a child looks like, where they are or who they are.
+  The database refuses anything off the list.
+- **Only where the name already is.** It shows in the circle before the
+  member's own name on Today and Me, and in place of the initials beside a
+  sender's name in Messages and chat groups, to people who already get that
+  message. It adds no list of members, no search and no new way to reach
+  anyone.
+- **Nothing to open or like.** Tapping someone's picture does nothing: no
+  profile, no follow, no reaction, no count, no notification.
+- **The child's own choice, and easy to take back.** Only the member sets
+  their own, and anyone can take theirs away at any time, switch on or off.
+
+**Why it stays inside the rule.** The rule keeps out profile pictures
+because a photo shows who a child is and a profile invites browsing and
+contact. A generic emoji from a vetted list does neither: it is a
+decoration on the initials circle the app already shows, seen only by
+people who already get the child's messages, and by default it doesn't
+reach children at all.
+
+**What would reopen this:** photos or uploaded pictures, emoji outside the
+set list (faces, people, skin tones, flags), anything typed, a picture that
+opens a profile, a list or search of members by picture, or a picture shown
+to people who don't already get the member's messages.
 
 ### What would change this
 

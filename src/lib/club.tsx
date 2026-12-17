@@ -19,6 +19,13 @@ export const FEATURES = [
       'Groups in Messages where adults talk back and forth: automatic ones for each squad’s and team’s coaches, managers, captains and physios, whole squad and team groups admins turn on, and groups admins set up. Members under 18 post only in their own squad’s or team’s groups while a coach is in them, with parents copied.',
     offByDefault: true,
   },
+  {
+    key: 'pictureEmojiUnder18',
+    label: 'Emoji pictures for under 18s',
+    detail:
+      'Members 18 and over can always pick an emoji from a set list as their picture, shown beside their name on Today and in Messages. Turn this on to let members under 18 pick one too. No photos, and tapping a picture opens nothing. Parents and guardians count as adults.',
+    offByDefault: true,
+  },
   { key: 'calendar', label: 'Calendar', detail: 'Club, squad and team calendars and fixtures' },
   {
     key: 'teamEvents',

@@ -7,6 +7,7 @@ import { CardGrid } from '@/components/columns';
 import { HomeCardView, SECTION_CARDS } from '@/components/home/cards';
 import { FeatureCard } from '@/components/home/feature-card';
 import { BackToToday, SectionTitle, TabHeader } from '@/components/home/tab-header';
+import { PictureCircle, useMyPictureEmoji } from '@/components/picture-circle';
 import { SafeguardingContactsCard } from '@/components/safeguarding';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
@@ -16,9 +17,11 @@ import { BrandFonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { isMinor } from '@/lib/age';
 import { useAuth } from '@/lib/auth';
+import { useFeature } from '@/lib/club';
 import { useClubChoice } from '@/lib/club-choice';
 import { guideLinks, type GuideLink } from '@/lib/guides';
 import { useHome } from '@/lib/home';
+import { canPickPictureEmoji } from '@/lib/picture-emoji';
 import { rolesOf } from '@/lib/roles';
 import { useVideoGroups } from '@/lib/use-videos';
 import { videoCount, videosDetail } from '@/lib/videos';
@@ -47,6 +50,8 @@ export default function MeScreen() {
   const tiles = cards.filter((card) => !SECTION_CARDS.includes(card));
   const sections = cards.filter((card) => SECTION_CARDS.includes(card));
   const tasks = home.personalTasks.length;
+  const picture = useMyPictureEmoji();
+  const canPick = canPickPictureEmoji(profile, useFeature('pictureEmojiUnder18'));
 
   return (
     <Screen
@@ -60,18 +65,21 @@ export default function MeScreen() {
           <BackToToday />
         </TabHeader>
       }>
-      <View style={styles.who}>
-        <ThemedText style={styles.title} accessibilityRole="header">
-          Me
-        </ThemedText>
-        <ThemedText style={styles.name} numberOfLines={2}>
-          {profile?.full_name || profile?.preferred_name || session?.user.email || home.name}
-        </ThemedText>
-        {home.roles ? (
-          <ThemedText type="small" themeColor="textSecondary">
-            {home.roles}
+      <ThemedText style={styles.title} accessibilityRole="header">
+        Me
+      </ThemedText>
+      <View style={styles.whoRow}>
+        <PictureCircle emoji={picture} size={56} />
+        <View style={styles.who}>
+          <ThemedText style={styles.name} numberOfLines={2}>
+            {profile?.full_name || profile?.preferred_name || session?.user.email || home.name}
           </ThemedText>
-        ) : null}
+          {home.roles ? (
+            <ThemedText type="small" themeColor="textSecondary">
+              {home.roles}
+            </ThemedText>
+          ) : null}
+        </View>
       </View>
 
       <CardGrid gap={Spacing.two}>
@@ -81,6 +89,19 @@ export default function MeScreen() {
           detail="Your name, contact details and notifications"
           onPress={() => router.push('/my-details')}
         />
+        {/* Under 18s only once the club turns on their switch (UI-13). */}
+        {canPick ? (
+          <FeatureCard
+            icon="smile"
+            title="Your picture"
+            detail={
+              picture
+                ? `${picture} beside your name. Change it or take it away.`
+                : 'Pick an emoji to show beside your name'
+            }
+            onPress={() => router.push('/my-picture')}
+          />
+        ) : null}
         {tiles.map((card) => (
           <HomeCardView key={card} card={card} />
         ))}
@@ -219,7 +240,13 @@ function AiAssistantTip({ guides }: { guides: GuideLink[] }) {
 }
 
 const styles = StyleSheet.create({
+  whoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+  },
   who: {
+    flex: 1,
     gap: Spacing.half,
   },
   title: {

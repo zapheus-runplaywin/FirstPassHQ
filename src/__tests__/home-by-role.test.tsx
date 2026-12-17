@@ -15,6 +15,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
 
+import { forgetPictureEmojis } from '@/lib/picture-emoji';
+
 import { argsOf, rpcNames } from './helpers/forms';
 import {
   CHILD_CONSENTS,
@@ -25,6 +27,7 @@ import {
   signInAs,
   TEAM,
   TODAY,
+  type BackendOptions,
   type Persona,
   type PersonaName,
 } from './helpers/harness';
@@ -77,9 +80,10 @@ async function openTab(
   who: PersonaName | Persona,
   url = '/',
   tables: Record<string, unknown[]> = CLUB_TRAINING,
+  options: BackendOptions = {},
 ) {
   jest.useFakeTimers({ now: TODAY });
-  signInAs(typeof who === 'string' ? personas[who] : who, tables);
+  signInAs(typeof who === 'string' ? personas[who] : who, tables, options);
   await renderRouter({ appDir: 'src/app', overrides }, { initialUrl: url });
   await settle();
   expect(screen).toHavePathname(url);
@@ -1536,5 +1540,61 @@ describe('Me, beside the name', () => {
       expect(tabBar()).not.toContain('Me');
       expect(screen.queryByLabelText(/^Me, tab/)).toBeNull();
     }
+  });
+});
+
+describe('emoji pictures', () => {
+  beforeEach(() => forgetPictureEmojis());
+
+  /** Opens Today for a member whose picture the database gives as `emoji`. */
+  const openWithPicture = (who: PersonaName, emoji: string) =>
+    openTab(who, '/', CLUB_TRAINING, {
+      rpcs: { member_picture_emojis: [{ id: personas[who].profile!.id, emoji }] },
+    });
+
+  it.each(['athlete', 'guardian', 'coach', 'admin'] as const)(
+    'an adult %s’s emoji shows before their name on Today and on Me, with Your picture to change it',
+    async (who) => {
+      await openWithPicture(who, '🦘');
+      expect(within(screen.getByTestId('me-button')).getByText('🦘', { includeHiddenElements: true })).toBeTruthy();
+      await fireEvent.press(screen.getByTestId('me-button'));
+      await settle();
+      // Today's circle stays under Me; Me has its own beside the name.
+      expect(screen.getAllByTestId('picture-emoji', { includeHiddenElements: true })).toHaveLength(2);
+      expect(screen.getByText('Your picture')).toBeTruthy();
+      expect(screen.getByText('🦘 beside your name. Change it or take it away.')).toBeTruthy();
+    },
+  );
+
+  it('asks the database for the member’s own picture by their id', async () => {
+    await openWithPicture('athlete', '🦘');
+    expect(argsOf('member_picture_emojis')).toContainEqual({ p_ids: [personas.athlete.profile!.id] });
+  });
+
+  it('an adult with none has the person icon, and Your picture to pick one', async () => {
+    await openHome('athlete');
+    expect(within(screen.getByTestId('me-button')).getByTestId('picture-icon', { includeHiddenElements: true })).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('me-button'));
+    await settle();
+    expect(screen.getByText('Pick an emoji to show beside your name')).toBeTruthy();
+  });
+
+  it('a member under 18 has no picture and no way to pick one while the club switch is off', async () => {
+    await openWithPicture('minorAthlete', '🐬');
+    expect(screen.queryByText('🐬', { includeHiddenElements: true })).toBeNull();
+    expect(within(screen.getByTestId('me-button')).getByTestId('picture-icon', { includeHiddenElements: true })).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('me-button'));
+    await settle();
+    expect(screen.queryByText('Your picture')).toBeNull();
+    expect(screen.queryByText('🐬', { includeHiddenElements: true })).toBeNull();
+  });
+
+  it('a member under 18 has theirs, and can change it, once an admin turns the switch on', async () => {
+    setClubFeatures({ pictureEmojiUnder18: true });
+    await openWithPicture('minorAthlete', '🐬');
+    expect(within(screen.getByTestId('me-button')).getByText('🐬', { includeHiddenElements: true })).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('me-button'));
+    await settle();
+    expect(screen.getByText('Your picture')).toBeTruthy();
   });
 });

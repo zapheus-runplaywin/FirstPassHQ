@@ -86,9 +86,10 @@ describe('resolveClub', () => {
     expect(club.squads).toBe(true);
   });
 
-  it('starts every feature on except chat groups, squad and team events, training load flags, milestones, tests and records, club records, the game day card, Season KPIs, community hours, tours, playing up, the registers and selection assessments', () => {
+  it('starts every feature on except chat groups, squad and team events, training load flags, milestones, tests and records, club records, the game day card, Season KPIs, community hours, tours, playing up, the registers, selection assessments and emoji pictures for under 18s', () => {
     const offs = [
       'chatGroups',
+      'pictureEmojiUnder18',
       'teamEvents',
       'trainingLoad',
       'milestones',

@@ -74,6 +74,7 @@ import {
   moveSent,
   sentMovedToInbox,
 } from "@/lib/inbox";
+import { usePictureEmojis } from "@/lib/picture-emoji";
 import { supabase } from "@/lib/supabase";
 import {
   groupCircle,
@@ -443,6 +444,11 @@ export default function MessagesScreen() {
           { muted, sent: sentArchived },
         );
 
+  // The senders' emoji pictures, shown in place of their initials (UI-13).
+  const pictures = usePictureEmojis(
+    [...(inbox ?? []), ...(archived ?? [])].map((copy) => copy.message.sender_id),
+  );
+
   // What More offers on a row.
   function menuItems(row: InboxRow): RowMenuItem[] {
     const unread = rowUnread(row) > 0;
@@ -618,6 +624,7 @@ export default function MessagesScreen() {
           onOlder={() => setInboxLimit((limit) => limit + MESSAGES_PAGE)}
           chosenId={chosenId}
           looks={looks}
+          pictures={pictures}
           onOpen={open}
         />
       ) : (
@@ -630,6 +637,7 @@ export default function MessagesScreen() {
           onOlder={() => setArchivedLimit((limit) => limit + MESSAGES_PAGE)}
           chosenId={chosenId}
           looks={looks}
+          pictures={pictures}
           onOpen={open}
         />
       )}
@@ -704,7 +712,11 @@ function chosenFor(row: InboxRow): Chosen {
 type Opening = { chosenId: string | null; onOpen: (row: InboxRow) => void };
 
 /** The icon and colour an admin gave each chat group, by group. */
-type Looks = { looks: ReadonlyMap<string, GroupLook> };
+type Looks = {
+  looks: ReadonlyMap<string, GroupLook>;
+  /** Senders' emoji pictures by member id (src/lib/picture-emoji.ts). */
+  pictures: ReadonlyMap<string, string>;
+};
 
 /** The search box over a list, and what is typed in it. */
 type Searching = { query: string; onQuery: (text: string) => void };
@@ -771,6 +783,7 @@ function Inbox({
   onOlder,
   chosenId,
   looks,
+  pictures,
   onOpen,
 }: {
   rows: InboxRow[] | null;
@@ -897,6 +910,7 @@ function Inbox({
                 look={
                   row.type === "group" ? looks.get(row.group.id) : undefined
                 }
+                pictures={pictures}
                 last={i === section.items.length - 1}
                 actions={
                   // What the member sent can be archived; read and unread don't apply to it.
@@ -969,6 +983,7 @@ function Archived({
   onOlder,
   chosenId,
   looks,
+  pictures,
   onOpen,
 }: {
   rows: InboxRow[] | null;
@@ -1002,6 +1017,7 @@ function Archived({
               key={row.key}
               row={row}
               look={row.type === "group" ? looks.get(row.group.id) : undefined}
+              pictures={pictures}
               last={i === shown.length - 1}
               actions={[
                 {
@@ -1077,6 +1093,7 @@ function BoxButton({
 function InboxRowView({
   row,
   look,
+  pictures,
   actions,
   last,
   chosenId,
@@ -1085,6 +1102,8 @@ function InboxRowView({
   row: InboxRow;
   /** A group's icon and colour, when an admin gave it one. */
   look?: GroupLook;
+  /** Senders' emoji pictures by member id. */
+  pictures: ReadonlyMap<string, string>;
   actions: SwipeRowAction[];
   /** The last row under its heading, which has no line under it. */
   last: boolean;
@@ -1117,6 +1136,11 @@ function InboxRowView({
           ) : row.type === "message" ? (
             <MessageRow
               copy={row.copy}
+              picture={
+                row.copy.message.sender_id
+                  ? pictures.get(row.copy.message.sender_id)
+                  : undefined
+              }
               actions={rowActions}
               last={last}
               chosenId={chosenId}
@@ -1239,12 +1263,15 @@ function Tag({
 
 function MessageRow({
   copy,
+  picture,
   actions,
   last,
   chosenId,
   onPress,
 }: {
   copy: InboxMessage;
+  /** The sender's emoji picture, if they picked one. */
+  picture?: string;
   actions: { label: string; onPress: () => void }[];
   last: boolean;
   chosenId: string | null;
@@ -1272,6 +1299,7 @@ function MessageRow({
         {/* A message with no sender, or one HQ sent by itself, is from the club. */}
         <Monogram
           name={message.sender_name}
+          emoji={picture}
           icon={message.sender_name && !fromHq ? undefined : "home"}
           size={CIRCLE}
           onPage

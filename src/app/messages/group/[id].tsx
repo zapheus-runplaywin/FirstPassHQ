@@ -104,6 +104,7 @@ import { hasRole } from "@/lib/roles";
 import { useChatReactionsOn } from "@/lib/club";
 import { formatPastDay, formatSentAt } from "@/lib/format";
 import { sameDay } from "@/lib/message-list";
+import { usePictureEmojis } from "@/lib/picture-emoji";
 import { supabase } from "@/lib/supabase";
 
 const MAX_LENGTH = 4000;
@@ -179,6 +180,8 @@ export default function ChatGroupScreen() {
   );
   /** The club's own reaction, such as a lightning bolt, when an admin chose one. */
   const [clubReaction, setClubReaction] = useState<ClubReaction>(null);
+  // Senders' emoji pictures, in place of their initials (UI-13).
+  const pictures = usePictureEmojis(posts.map((post) => post.sender_id));
   /** The post whose reaction bar is open. */
   const [pickerFor, setPickerFor] = useState<string | null>(null);
   // Every post on screen, for the reactions to load with them.
@@ -824,9 +827,9 @@ export default function ChatGroupScreen() {
         {picker}
       </View>
     );
-    // Someone else's: plain words beside their initials, with their name and
-    // the time on one line. Initials only: members have no pictures, and the
-    // circle opens nothing (CS-17).
+    // Someone else's: plain words beside their emoji picture or initials,
+    // with their name and the time on one line. Never a photo, and the
+    // circle opens nothing (CS-17, UI-13).
     const theirs = (swiped?: () => boolean) => (
       <View
         style={[
@@ -838,7 +841,12 @@ export default function ChatGroupScreen() {
         <View style={styles.gutter}>
           {named ? (
             <View style={hidden ? styles.hidden : undefined}>
-              <Monogram name={p.sender_name} size={28} onPage />
+              <Monogram
+                name={p.sender_name}
+                emoji={p.sender_id ? pictures.get(p.sender_id) : undefined}
+                size={28}
+                onPage
+              />
             </View>
           ) : null}
         </View>

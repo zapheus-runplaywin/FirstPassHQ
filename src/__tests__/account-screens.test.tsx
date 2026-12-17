@@ -20,12 +20,14 @@ import DeclarationScreen from '@/app/declaration';
 import DeleteAccountScreen from '@/app/delete-account';
 import MyAccountScreen from '@/app/my-account';
 import MyDetailsScreen from '@/app/my-details';
+import MyPictureScreen from '@/app/my-picture';
 import EditTaskScreen from '@/app/tasks/[id]';
 import TasksScreen from '@/app/tasks/index';
 import NewTaskScreen from '@/app/tasks/new';
 import WwccApplicationScreen from '@/app/wwcc-application';
 import { formatDate } from '@/lib/age';
 import type { PersonalTask } from '@/lib/personal-tasks';
+import { forgetPictureEmojis, PICTURE_EMOJI } from '@/lib/picture-emoji';
 import { localDay } from '@/lib/reports';
 import { revokeAppleSignIn } from '@/lib/sign-in';
 import { supabase } from '@/lib/supabase';
@@ -1060,5 +1062,66 @@ describe('the milestones wall choice', () => {
     await open('athlete');
     expect(screen.queryByLabelText('On the milestones wall')).toBeNull();
     expect(rpcNames()).not.toContain('my_milestones_off');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Your picture (UI-13)
+
+describe('your picture', () => {
+  async function open(who: Who, options: BackendOptions = {}) {
+    await openScreen(who, { 'my-picture': MyPictureScreen }, '/my-picture', {}, options);
+  }
+  beforeEach(() => forgetPictureEmojis());
+
+  it.each<[string, Who]>([
+    ['athlete', 'athlete'],
+    ['guardian', 'guardian'],
+    ['coach', 'coach'],
+    ['admin', 'admin'],
+  ])('lets an adult %s pick any of the 40 emoji, saved at once', async (_l, who) => {
+    await open(who);
+    expect(screen.getAllByRole('radio')).toHaveLength(PICTURE_EMOJI.length);
+    await fireEvent.press(screen.getByTestId('picture-🐶'));
+    await settle();
+    expect(argsOf('set_my_picture_emoji')).toEqual([{ p_emoji: '🐶' }]);
+  });
+
+  it('marks the one they have, and takes it away', async () => {
+    await open('athlete', {
+      rpcs: { member_picture_emojis: [{ id: personas.athlete.profile!.id, emoji: '🦘' }] },
+    });
+    expect(screen.getByTestId('picture-🦘').props.accessibilityState).toMatchObject({ checked: true });
+    expect(screen.getByTestId('picture-🐶').props.accessibilityState).toMatchObject({ checked: false });
+    await fireEvent.press(screen.getByText('Take my picture away'));
+    await settle();
+    expect(argsOf('set_my_picture_emoji')).toEqual([{ p_emoji: null }]);
+  });
+
+  it('has nothing to take away when they have none', async () => {
+    await open('athlete');
+    expect(screen.queryByText('Take my picture away')).toBeNull();
+  });
+
+  it('offers a member under 18 nothing while the club switch is off', async () => {
+    await open('minorAthlete');
+    expect(screen.getByText('Your club hasn’t turned on emoji pictures for members under 18.')).toBeTruthy();
+    expect(screen.queryAllByRole('radio')).toHaveLength(0);
+    expect(rpcNames()).not.toContain('set_my_picture_emoji');
+  });
+
+  it('lets a member under 18 pick one once an admin turns the switch on', async () => {
+    setClubFeatures({ pictureEmojiUnder18: true });
+    await open('minorAthlete');
+    await fireEvent.press(screen.getByTestId('picture-🐬'));
+    await settle();
+    expect(argsOf('set_my_picture_emoji')).toEqual([{ p_emoji: '🐬' }]);
+  });
+
+  it('shows the database’s refusal', async () => {
+    await open('athlete', { rpcErrors: { set_my_picture_emoji: 'Pick one of the emoji on the list' } });
+    await fireEvent.press(screen.getByTestId('picture-🐶'));
+    await settle();
+    expect(screen.getByText('Pick one of the emoji on the list')).toBeTruthy();
   });
 });

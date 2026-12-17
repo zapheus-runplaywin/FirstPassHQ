@@ -12,6 +12,7 @@ import type { FeatureKey, Features } from '@/lib/club';
 const KEYS = Object.keys({
   messages: true,
   chatGroups: true,
+  pictureEmojiUnder18: true,
   calendar: true,
   teamEvents: true,
   checkIns: true,

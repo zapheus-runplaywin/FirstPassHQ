@@ -12,6 +12,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { ConcernLights, concernLightsLabel } from '@/components/concern-lights';
 import { CountBadge, IconSquare } from '@/components/home/feature-card';
 import { Icon } from '@/components/icon';
+import { PictureCircle, useMyPictureEmoji } from '@/components/picture-circle';
 import { TaskRow } from '@/components/task-row';
 import { ThemedText } from '@/components/themed-text';
 import { AlertBadge, AlertEdge, AlertIcon } from '@/components/todo-alert';
@@ -74,6 +75,7 @@ export function Greeting({
   titles?: string;
 }) {
   const theme = useTheme();
+  const picture = useMyPictureEmoji();
   // The whole row opens Me: the member's own things, Help and their account
   // live there rather than in the tab bar (Matt, 17 December 2026), so the
   // bar has room for a button for each hub. The round person icon before the
@@ -86,13 +88,8 @@ export function Greeting({
       accessibilityHint="Your details, your own things, help and your account"
       onPress={() => router.navigate('/me')}
       style={({ pressed }) => [styles.greetingRow, pressed && { opacity: 0.7 }]}>
-      <View
-        style={[
-          styles.meCircle,
-          { borderColor: theme.tint, backgroundColor: theme.backgroundElement },
-        ]}>
-        <Icon name="user" size={24} color={theme.tint} />
-      </View>
+      {/* Their emoji picture when they've picked one (UI-13), else the person icon. */}
+      <PictureCircle emoji={picture} size={48} />
       <View style={styles.greetingBlock}>
         <ThemedText
           style={styles.greeting}
@@ -650,14 +647,6 @@ const styles = StyleSheet.create({
   greetingBlock: {
     flex: 1,
     gap: Spacing.half,
-  },
-  meCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   greeting: {
     fontFamily: BrandFonts.extraBold,

@@ -599,6 +599,7 @@ describe('Club features', () => {
       'Club records',
       'Community hours',
       'Daily check-ins',
+      'Emoji pictures for under 18s',
       'Game day card',
       'Game goals',
       'Injuries',

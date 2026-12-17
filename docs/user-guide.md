@@ -797,7 +797,8 @@ green tick, or green words such as **Present**, means done or fine. Anything els
 
 Me holds your own things, whatever your role:
 
-- **Your name and roles**, then **Your details** (see [Your preferred name](#your-preferred-name)).
+- **Your picture, name and roles**, then **Your details** (see [Your preferred name](#your-preferred-name))
+  and **Your picture** (see [Your picture](#your-picture)).
 - **Your own cards**: **Daily check-in**, **My attendance** and **Injuries** for athletes,
   **Surveys** when you have one to answer or have answered one, **Awards** while an award vote is
   open to you, your own **Integrity training** and **Season KPIs**, and **Selection** while your
@@ -1094,6 +1095,23 @@ Titles come from what admins and coaches set, so there's nothing to fill in.
 <img src="user-guide/your-details.png" width="210" alt="Your details: the title and the notification switches for to-dos, messages and event changes">
 <img src="user-guide/your-details-coach.png" width="210" alt="Your details for a coach: the title the app sets from their teams">
 
+### Your picture
+
+You can pick an emoji as your picture. It shows in the round circle before your name on
+**Today** and **Me**, and in place of your initials beside your name in **Messages** and chat
+groups. Tap your name on **Today**, then **Your picture**, and tap one of the 40 emoji (animals,
+sport, nature and a few things). It saves straight away. **Take my picture away** goes back to the
+plain person icon.
+
+- Only emoji from the list: no photos, no faces or people, and nothing typed.
+- It shows only where your name already shows, to people who already get your messages. Tapping
+  someone's picture does nothing: there are no profiles to open.
+- If you're under 18, you can pick one only once your club has turned on **Emoji pictures for under
+  18s**. If it's off, **Your picture** isn't there and nobody sees a picture for you. If the club
+  turns it off later, your picture is hidden, not deleted, and you can still take it away.
+
+<img src="user-guide/your-picture.png" width="210" alt="Your picture: the emoji on the list, with the dog chosen and shown in the circle at the top">
+
 ### To-do notifications
 
 On an installed app, your phone gets a notification when something new appears on your
@@ -1180,9 +1198,9 @@ the Calendar.
 ### Messages
 
 Messages from your coaches, managers, captains, the committee and the club arrive in
-**Messages**. Each message is a row: who sent it, with their initials in a circle (letters only:
-nobody has a picture, and the circle doesn't open anything), when, then who it went to and its
-first words. Unread messages have a dot in the club's colour and their sender in bold, and the
+**Messages**. Each message is a row: who sent it, with their emoji picture in a circle if they
+picked one (see [Your picture](#your-picture)) or otherwise their initials (never a photo, and the
+circle doesn't open anything), when, then who it went to and its first words. Unread messages have a dot in the club's colour and their sender in bold, and the
 **Messages** tab shows how many are new. Opening a message marks it as read, and the
 sender can see that you've read it.
 
@@ -1312,7 +1330,7 @@ at the top of the Inbox shows only them, and **Search messages** finds one by it
 post. Swipe a group left for **More** (mark read or unread, pin it to the top, mute its
 notifications) and **Archive** (see [Messages](#messages)). A group reads like a
 conversation: it opens at the newest post and marks its posts read. Everyone else's posts are plain
-words beside their initials, with their name and the time above them (once for a run of posts from
+words beside their emoji picture or initials, with their name and the time above them (once for a run of posts from
 the same person within ten minutes). Your own posts sit in a soft bubble on the right, with nothing
 under them: tap one to see when it went and who has read it. Each day's posts sit under the day (**Today**,
 **Yesterday** or the date), and a line marked **New** shows where the posts you hadn't read start.
@@ -6660,6 +6678,10 @@ the club refuses a change, the line says why and the switch goes back to how it 
   adds the club's open records for members 18 or over, from **Tests** and the milestones wall, and
   suggests adults' new records and goals reached as milestones (see [Club records](#club-records)).
   Switching it off hides them; records keep being worked out, so they're up to date when it's back.
+- **Emoji pictures for under 18s**: off unless you turn it on. Members 18 and over can always pick
+  an emoji from a set list as their picture (see [Your picture](#your-picture)); this lets members
+  under 18 pick one too. Parents and guardians count as adults. Switching it off hides every
+  child's picture at once and deletes none.
 - **Selection assessments**: off unless you turn it on. It adds **Selection rounds and criteria** to
   the admin's Season area, and **Selection assessments** to **Today** for anyone you put on a selection round's panel (see
   [Selection assessments](#selection-assessments-for-admins)). Like other features it can be on
@@ -7659,6 +7681,7 @@ Pull down to read the club again after doing a step.
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Your profile and squads | You, the people in your squads and teams (names and positions only), and admins. Your name also shows to anyone choosing who a concern is about if you're a coach, manager, physio, committee member, admin or temporary helper, and on absences you report. The committee and admins see every athlete's name on the whole-club register, attendance histories and absences, every coach's and manager's name under Season KPIs, and the name of everyone who must complete a training course. |
 | Preferred name and title | You and admins; your preferred name then shows wherever your name does.                                                 |
+| Your picture (an emoji) | Wherever your name shows beside it: your own Today and Me, and Messages and chat groups for people who get your messages. A member under 18's shows only while the club has turned on **Emoji pictures for under 18s**. |
 | Searching the club's members by name or email | Admins only: from the search at the top of their Club tab, and in the Members list. Nobody else can search the club's members, and the Club tab's search only looks through what is in the admin's own tab. |
 | To-do notifications     | Only you, on the phones you're signed in on. They name the to-do but never injury details or reviewers' notes. Your on/off choice is yours alone. |
 | Message and chat group notifications | Only you, on the phones you're signed in on, and for a child's messages their parents and guardians, about their own copies. They name the sender or the group, never what a message says. Your on/off choices are yours alone. |
@@ -8194,6 +8217,9 @@ to-do list, only on the other admins'.
   or guardian is linked to you. Groups an admin sets up are read only for you. A message can ask a
   question with answers to tap, but there's nothing to type, your teammates never see what you
   picked, and your parents or guardians see your answer and can give it for you.
+- **No photos of you.** Nobody has a photo as their picture. If your club turns on **Emoji
+  pictures for under 18s**, you can pick an emoji from a set list to show beside your name, and
+  tapping it opens nothing (see [Your picture](#your-picture)).
 - **Milestones need a parent's yes.** If the club celebrates milestones, yours show on the club's
   wall only with a parent's yes, with your first name and the first letter of your surname. You see
   the same wall as everyone, and nobody can like, comment or reply.
@@ -8754,8 +8780,10 @@ to-do list, only on the other admins'.
   included, and are off in groups with children unless an admin chooses otherwise. A photo's
   location never leaves the phone it was taken on, and only photos, PDFs, current Office files and
   text are taken, each checked to be what its name says. A chat group's own icon and colour are
-  chosen by an admin from a set list and belong to the group: no member, child or adult, has a
-  picture. That keeps it
+  chosen by an admin from a set list and belong to the group. A member's only picture is an emoji
+  from a set list of 40 (no photos, faces or people), shown where their name already shows; members
+  under 18 have one only once an admin turns on **Emoji pictures for under 18s** (see [Your
+  picture](#your-picture)). That keeps it
   outside the under-16 social
   media ban, and the rule is written into how the app is built. Whether the Privacy Act binds a club
   depends on its turnover and whether keeping injury records makes it a health service provider.

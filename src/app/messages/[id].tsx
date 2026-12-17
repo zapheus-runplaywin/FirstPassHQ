@@ -30,6 +30,7 @@ import {
 import { hiddenNote } from '@/lib/inbox';
 import { isHqNotification } from '@/lib/message-list';
 import { peopleCount } from '@/lib/chat-groups';
+import { usePictureEmojis } from '@/lib/picture-emoji';
 import { supabase } from '@/lib/supabase';
 import type { InboxMessage, Message, MessageReceipt } from '@/lib/types';
 
@@ -63,6 +64,8 @@ export default function MessageScreen() {
   const [viewing, setViewing] = useState<ChatFile | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const links = useChatFileLinks(files);
+  // The sender's emoji picture, in place of their initials (UI-13).
+  const pictures = usePictureEmojis([message?.sender_id]);
   // The "opened" mark, so "Mark as unread" can't land before it.
   const markedRead = useRef<PromiseLike<unknown>>(Promise.resolve());
 
@@ -213,9 +216,10 @@ export default function MessageScreen() {
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       <View style={styles.header}>
-        {/* Initials only: members have no pictures, and the circle opens nothing. */}
+        {/* Their emoji picture or initials, never a photo; the circle opens nothing. */}
         <Monogram
           name={message.sender_name}
+          emoji={message.sender_id ? pictures.get(message.sender_id) : undefined}
           icon={message.sender_name && !isHqNotification(message) ? undefined : 'home'}
           size={40}
           onPage
