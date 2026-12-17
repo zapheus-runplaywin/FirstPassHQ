@@ -5,7 +5,7 @@ const SCENES = [
   {
     name: 'Needs you',
     html: hdr('Today', 'Needs you', role('jordan')) + body(phone(
-      scr(`<div class="mini">Mon Dec 7</div><div class="app-h1" style="margin-top:14px">Hi Jordan</div><div class="app-sub">Athlete · 17 & Under</div>
+      scr(`<div class="mini">Mon Dec 7</div><div class="me-row" style="margin-top:14px"><span class="me-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><div style="flex:1"><div class="app-h1" style="margin-top:0">Hi Jordan</div><div class="app-sub">Athlete · 17 & Under</div></div><span class="me-chev">›</span></div>
         <div class="row" style="justify-content:flex-start;gap:12px;margin:10px 0 10px" data-hl="0+0.4:1"><b style="font-size:26px">Needs you</b><span class="pill on" style="margin:0;padding:4px 16px">4</span></div>
         <div data-hl="3:4" style="border-radius:20px"><div class="card todo" style="border-left:8px solid #E5484D;color:#F28B82"><span class="bang">!</span><span style="color:#fff">Complete: Integrity induction<div style="font-weight:700;color:#F28B82;font-size:22px">Overdue · was due Fri 4 Dec</div></span></div></div>
         <div data-hl="2:3" style="border-radius:20px"><div class="card todo" style="border-left:8px solid #F1C40F;color:#F1C40F"><span class="bang">!</span><span style="color:#fff">Set your goals for Round 6 v Comets<div style="font-weight:700;color:#F1C40F;font-size:22px">Due soon · Sun 13 Dec</div></span></div></div>
@@ -42,12 +42,12 @@ const SCENES = [
   {
     name: 'Your tasks',
     html: hdr('Your own tasks', 'Private to you') + body(stack(
-      point('☰', 'Your tasks', 'on Today and in the Me tab: everything still to do, and the last 30 you ticked off', '#2274A5', 0) +
+      point('☰', 'Your tasks', 'on Today and in Me: everything still to do, and the last 30 you ticked off', '#2274A5', 0) +
       point('✎', 'Change a task', 'tap it, change it and Save, or Mark as done', '#F1C40F', 1) +
       point('🔒', 'Only you see them', 'not coaches, parents, the committee or admins', '#4ADE80', 2) +
       point('100', 'Up to 100 tasks', 'kept until you finish or delete them', '#F75C03', 3)), 380),
     captions: [
-      '**Your tasks**, on Today and in the **Me** tab, lists everything still to do, and the last 30 you ticked off.',
+      '**Your tasks**, on Today and in **Me**, lists everything still to do, and the last 30 you ticked off.',
       'Tap a task to change it and **Save**, or tap **Mark as done** when you’ve finished it.',
       'Only you can see your tasks. Coaches, parents, the committee and admins can’t, and a task can’t be shared or sent to anyone.',
       'You can have up to 100 tasks still to do. Members under 18 can add tasks too, with the same privacy.',

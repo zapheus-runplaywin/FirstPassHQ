@@ -33,7 +33,7 @@ const ICON = {
   Me: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/>',
 };
 const tabs = (hub, on) =>
-  `<div class="tabs">${['Today', 'Calendar', 'Messages', hub, 'Me'].map((t) =>
+  `<div class="tabs">${['Today', 'Calendar', 'Messages', hub].map((t) =>
     `<div class="${t === on ? 'on' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[t]}</svg>${t}</div>`).join('')}</div>`;
 const phone = (screens, on = 'Team', style = 'left:220px; top:5px;', hub = 'Team') =>
   `<div class="phone" style="${style}"><div class="sb"><span>9:41</span><span>●●● ▮</span></div>${screens}${tabs(hub, on)}</div>`;
@@ -65,7 +65,7 @@ PEOPLE.robin = { n: 'Robin', r: 'Complaints Manager', c: '#FCA5A5' };
 const lights = (n = 1, p = 2, c = 1, at = '') => `<div class="lights" ${at}><span><i style="background:#E5484D">${n}</i>New</span><span><i style="background:#F28C28">${p}</i>In progress</span><span><i style="background:#30A46C">${c}</i>Closed, 4 weeks</span></div>`;
 const sgRow = (t, sub, tag = '', col = '#E5484D', at = '') => `<div class="sgrow" style="border-left-color:${col}" ${at}><b>${t}</b><div class="k">${sub}</div>${tag ? `<span class="tag2" style="background:${col}">${tag}</span>` : ''}</div>`;
 const sgPanel = (rows, at = {}) => `<div class="card" style="padding:16px 20px"><div class="row" ${at.h || ''}><b>🛡 Safeguarding</b><span class="mini">Concerns register ›</span></div><div ${at.l || ''}>${lights()}</div>${rows}</div>`;
-const joTop = () => `<div class="row"><span class="mini">Mon Dec 7</span><span class="pill" style="margin:0;border:2px solid #333;background:#000;font-size:21px;padding:8px 16px">🛡 Raise a concern</span></div><div class="app-h1" style="margin-top:8px">Hi Jo</div><div class="app-sub" style="margin-bottom:4px">Committee</div><div class="mini" style="color:#F1C40F;margin-bottom:14px">Child Safety Officer</div>`;
+const joTop = () => `<div class="row"><span class="mini">Mon Dec 7</span><span class="pill" style="margin:0;border:2px solid #333;background:#000;font-size:21px;padding:8px 16px">🛡 Raise a concern</span></div><div class="me-row" style="margin-top:8px"><span class="me-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><div style="flex:1"><div class="app-h1" style="margin-top:0">Hi Jo</div><div class="app-sub" style="margin-bottom:4px">Committee</div><div class="mini" style="color:#F1C40F;margin-bottom:14px">Child Safety Officer</div></div><span class="me-chev">›</span></div>`;
 const robinTop = () => joTop().replace('Hi Jo', 'Hi Robin').replace('>Child Safety Officer<', '>Complaints Manager<');
 const cso = (s, on = 'Club') => phone(s, on, undefined, 'Club');
 const ccard = (ref, head, txt, meta, at = '') => `<div class="card" ${at}><b>${ref} · ${head}</b><div style="font-size:23px;margin:6px 0">${txt}</div><div class="k" style="font-size:21px">${meta}</div></div>`;
@@ -90,11 +90,11 @@ const end = (recap, next) => ({
   html: `
     <div class="hdr"><div class="tag">Recap</div><div class="title">In short</div></div>
     ${body(stack(recap.map((r, i) => `<div class="big-card row" style="justify-content:flex-start;gap:26px;padding:22px 30px" data-cap="0+${i * 0.6}"><div class="num" style="background:#4ADE80;color:#0F172A;width:60px;height:60px;font-size:32px">✓</div><div style="font-size:34px">${r}</div></div>`).join('') +
-      `<div style="text-align:center;margin-top:30px;font-size:32px;color:#CBD5E1" data-cap="1">${next ? `Next: <b style="color:#F1C40F">${next}</b><br>` : ''}The full guide: <b style="color:#fff">Me</b> tab, then <b style="color:#fff">Help</b></div>
+      `<div style="text-align:center;margin-top:30px;font-size:32px;color:#CBD5E1" data-cap="1">${next ? `Next: <b style="color:#F1C40F">${next}</b><br>` : ''}The full guide: tap your <b style="color:#fff">name</b> on Today, then <b style="color:#fff">Help</b></div>
       <img src="assets/firstpass-hq-dark.svg" style="width:440px;margin:40px auto 0" data-cap="1+1" data-move="none">`, 22), 300)}`,
   captions: [
     'In short: ' + recap.map((r) => r.replace(/<[^>]+>/g, '')).join('. ') + '.',
-    next ? `Next video: **${next}**. The full guide is in HQ: **Me** tab, then **Help**.` : 'The full guide is in HQ: **Me** tab, then **Help**.',
+    next ? `Next video: **${next}**. The full guide is in HQ: tap your name on **Today**, then **Help**.` : 'The full guide is in HQ: tap your name on **Today**, then **Help**.',
   ],
 });
 

@@ -1,14 +1,14 @@
 SERIES.label = 'For statisticians'; SERIES.total = 1;
 PEOPLE.riley = { n: 'Riley', r: 'Statistician', c: '#FDE68A' };
 const tabBar = (names, on) => `<div class="tabs">${names.map((t) => `<div class="${t === on ? 'on' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[t]}</svg>${t}</div>`).join('')}</div>`;
-const sphone = (screens, on) => `<div class="phone" style="left:220px; top:5px;"><div class="sb"><span>9:41</span><span>●●● ▮</span></div>${screens}${tabBar(['Today', 'Calendar', 'Messages', 'Me'], on)}</div>`;
+const sphone = (screens, on) => `<div class="phone" style="left:220px; top:5px;"><div class="sb"><span>9:41</span><span>●●● ▮</span></div>${screens}${tabBar(['Today', 'Calendar', 'Messages'], on)}</div>`;
 const SCENES = [
   title(1, 'Your role as<br>statistician', 'What HQ gives you,<br>and what it needs',
     'What a statistician sees in HQ, the check the role needs, and where the stats go.'),
   {
     name: 'What you see',
     html: hdr('Today', 'What you see in HQ', role('riley')) + body(sphone(
-      scr(`<div class="mini">Mon Dec 7</div><div class="app-h1" style="margin-top:14px">Hi Riley</div><div class="app-sub">Statistician</div>
+      scr(`<div class="mini">Mon Dec 7</div><div class="me-row" style="margin-top:14px"><span class="me-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><div style="flex:1"><div class="app-h1" style="margin-top:0">Hi Riley</div><div class="app-sub">Statistician</div></div><span class="me-chev">›</span></div>
         <div class="card" data-hl="1:2"><div class="sec" style="margin-top:0">Next up</div><b>Round 6 v Comets</b> · Sat 2:00 PM<div class="k">17 & Under · Court 1</div></div>
         <div class="card" data-hl="1:2"><b>Round 6 v Storm</b> · Sat 3:30 PM<div class="k">Open A · Court 2 · Straight after</div></div>
         <div class="card" data-hl="2:3" style="font-size:22px"><b>✉ To Statisticians</b><div class="k">Morgan: Tablets are charged and in the office.</div></div>`), 'Today'), 400),

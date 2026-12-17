@@ -35,7 +35,7 @@ const SCENES = [
     ]),
   rscene('Leaving the wall', 'Your details', 'On the milestones wall', chip('Tayla', 'Athlete'),
     shot('milestones-leave', { hl: [[24, 41, 342, 175, '0:2']], tap: [[332, 127, '1+0.6']] }), [
-      'If you’re 18 or over, you can leave the wall. In the **Me** tab, open **Your details**.',
+      'If you’re 18 or over, you can leave the wall. Tap your name on **Today**, then open **Your details**.',
       'Turn off **On the milestones wall**. Nothing of yours is suggested or shown, to anyone. Turn it back on and what was approved comes back.',
       'For a member under 18, a parent answers for them, on the child’s consent screen.',
     ]),

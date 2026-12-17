@@ -8,7 +8,7 @@ const SCENES = [
   {
     name: 'One session',
     html: hdr('Absences', 'Can’t make one session?', role('logan')) + body(fam(
-      scr(`<div class="mini">Mon Dec 7</div><div class="app-h1" style="margin-top:20px">Hi Logan</div>
+      scr(`<div class="mini">Mon Dec 7</div><div class="me-row" style="margin-top:20px"><span class="me-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><div style="flex:1"><div class="app-h1" style="margin-top:0">Hi Logan</div></div><span class="me-chev">›</span></div>
         <div class="card"><div class="sec" style="margin-top:0">Next up</div><b>Training</b> · Thu 6:00 PM<div class="k">17 & Under · Main courts</div>
         <div class="btn2" style="padding:14px;font-size:23px" data-hl="0+0.8:1" data-tap="1">Jordan can’t make it</div></div>`) +
       scr(`<div class="app-h1" style="font-size:38px">Report an absence</div><div class="mini">Tell Jordan’s coaches and managers they’ll be away, or were away. Jordan and their other parents or guardians see it too.</div>

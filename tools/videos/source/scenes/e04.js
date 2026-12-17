@@ -14,7 +14,7 @@ const SCENES = [
         <div class="sec">My squads and teams</div><span class="pill on">17 & Under · Team</span><div class="mini">Team · Manager</div>
         <div class="card" style="margin-top:20px" data-cap="2"><b>Also on</b><div class="k">the daily check-in, every injury, and every message, as <b style="color:#fff">Report this message</b></div></div>`), 'Team'), 400),
     captions: [
-      '**Raise a concern** is at the top of every tab, and under **Safety** in the **Me** tab.',
+      '**Raise a concern** is at the top of every tab, and under **Safety** in **Me**.',
       'It’s for anyone signed in. Use it for anything that worries you about a child, or about how someone at the club behaves. You don’t need to be sure.',
       'The same link is on the daily check-in, on every injury, and on every message, as **Report this message**.',
     ],
