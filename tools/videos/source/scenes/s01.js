@@ -19,7 +19,7 @@ const SCENES = [
   {
     name: 'Send in your card',
     html: hdr('Today', 'Send in your card', role('casey')) + body(phone(
-      scr(`<div class="mini">Mon Dec 7</div><div class="app-h1" style="margin-top:14px">Hi Casey</div><div class="app-sub">Coach (paused)</div>
+      scr(`<div class="mini">Mon Dec 7</div><div class="me-row" style="margin-top:14px"><span class="me-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><div style="flex:1"><div class="app-h1" style="margin-top:0">Hi Casey</div><div class="app-sub">Coach (paused)</div></div><span class="me-chev">›</span></div>
         <div class="redbox" data-hl="0+0.5:1"><b>Your coach role is paused</b><div class="k">Your Working With Children Check isn’t recorded.</div><div class="btn" style="padding:12px;font-size:22px;margin-top:10px" data-tap="1+1">Add your card</div></div>
         <div class="card todo" style="border-left:8px solid #E5484D"><span class="bang r">!</span><span>Add your Working With Children Check</span></div>`, 'data-hide="2"') +
       scr(`${back('Today')}<div class="app-h1" style="font-size:34px">Your Working With Children Check</div>
@@ -40,7 +40,7 @@ const SCENES = [
   {
     name: 'Renewing',
     html: hdr('Today', 'Renewing', role('casey')) + body(phone(
-      scr(`<div class="mini">Mon Dec 7</div><div class="app-h1" style="margin-top:14px">Hi Casey</div><div class="app-sub">Coach · Head Coach, 17 & Under</div>
+      scr(`<div class="mini">Mon Dec 7</div><div class="me-row" style="margin-top:14px"><span class="me-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><div style="flex:1"><div class="app-h1" style="margin-top:0">Hi Casey</div><div class="app-sub">Coach · Head Coach, 17 & Under</div></div><span class="me-chev">›</span></div>
         <div class="row" style="justify-content:flex-start;gap:12px;margin:10px 0 10px"><b style="font-size:26px">Needs you</b><span class="pill on" style="margin:0;padding:4px 16px">1</span></div>
         <div class="card todo" style="border-left:8px solid #F1C40F" data-hl="0+0.5:2"><span class="bang y">!</span><span>Add your renewed Working With Children Check<div style="font-weight:700;color:#F1C40F;font-size:22px">Expires in 42 days</div></span></div>`), 'Today'), 400),
     captions: [

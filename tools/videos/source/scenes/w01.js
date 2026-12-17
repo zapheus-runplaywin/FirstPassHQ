@@ -22,7 +22,7 @@ const SCENES = [
   {
     name: 'Today',
     html: hdr('Every day', 'Your title on Today', role('taylor')) + body(phone(
-      scr(`<div class="mini">Mon Dec 7</div><div class="app-h1" style="margin-top:20px">Hi Taylor</div><div class="app-sub">Coach</div>
+      scr(`<div class="mini">Mon Dec 7</div><div class="me-row" style="margin-top:20px"><span class="me-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><div style="flex:1"><div class="app-h1" style="margin-top:0">Hi Taylor</div><div class="app-sub">Coach</div></div><span class="me-chev">›</span></div>
         <div class="mini" style="color:#F1C40F;margin-bottom:14px" data-hl="0+0.5:1">WWC Registration Officer</div>
         <div data-hl="1:2" style="border-radius:20px">${clubRow('Working With Children Checks', 'Who needs a check, cards to record, check and register')}</div>`), 'Today', undefined, 'Team'), 400),
     captions: [
@@ -46,7 +46,7 @@ const SCENES = [
   {
     name: 'Empty post',
     html: hdr('No officer', 'Admins act in it', role('dana')) + body(phone(
-      scr(`<div class="mini">Mon Dec 7</div><div class="app-h1" style="margin-top:20px">Hi Dana</div><div class="app-sub">Admin</div>
+      scr(`<div class="mini">Mon Dec 7</div><div class="me-row" style="margin-top:20px"><span class="me-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><div style="flex:1"><div class="app-h1" style="margin-top:0">Hi Dana</div><div class="app-sub">Admin</div></div><span class="me-chev">›</span></div>
         <div class="mini" style="color:#F1C40F;margin-bottom:14px" data-hl="0+0.5:1">WWC Registration Officer (acting)</div>
         <div class="sec">Needs you</div><div data-hl="1:2" style="border-radius:20px">${todo('Choose a WWC Registration Officer', 'Safety and conduct · Safeguarding')}</div>`), 'Today', undefined, 'Club'), 400),
     captions: [

@@ -36,7 +36,7 @@ const ICON = {
   Me: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/>',
 };
 const tabs = (hub, on) =>
-  `<div class="tabs">${['Today', 'Calendar', 'Messages', hub, 'Me'].map((t) =>
+  `<div class="tabs">${['Today', 'Calendar', 'Messages', hub].map((t) =>
     `<div class="${t === on ? 'on' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[t]}</svg>${t}</div>`).join('')}</div>`;
 // A phone; screens are layered .screen divs that fade in turn.
 const phone = (screens, hub, on, style = '') =>
@@ -178,7 +178,7 @@ const SCENES = [
       </div>`,
     captions: [
       'Hurt away from training? Report it yourself.',
-      'Athletes: **Me** tab, **Injuries**, **Report an injury**. Parents start from the **Family** tab.',
+      'Athletes: tap your name on **Today**, then **Injuries**, **Report an injury**. Parents start from the **Family** tab.',
       'Say where it hurts, what happened, any restrictions, and when you expect to be back.',
       'Could it be a concussion? Switch on **Possible concussion**.',
       'Seen a physio? Switch on **Seen a physio about it** and say who.',
@@ -505,12 +505,12 @@ const SCENES = [
       <div class="center" style="top:700px; width:900px; text-align:center">
         <div style="font-weight:900; font-style:italic; font-size:80px; line-height:1.05; letter-spacing:-1px" data-cap="0-0.4">Questions?</div>
         <div style="font-size:40px; color:#CBD5E1; margin-top:30px; line-height:1.4" data-cap="0">Ask your coach<br>or a club admin.</div>
-        <div class="big-card" style="margin-top:70px; font-size:36px" data-cap="1">The full guide is in HQ:<br><b style="color:#F1C40F">Me</b> tab, then <b style="color:#F1C40F">Help</b></div>
+        <div class="big-card" style="margin-top:70px; font-size:36px" data-cap="1">The full guide is in HQ:<br>tap your <b style="color:#F1C40F">name</b> on Today,<br>then <b style="color:#F1C40F">Help</b></div>
         <img src="../source/assets/firstpass-hq-dark.svg" style="width:560px; margin-top:120px" data-cap="1+1" data-move="none">
       </div>`,
     captions: [
       'Questions? Ask your coach or a club admin.',
-      'The full user guide is in HQ. Open the **Me** tab, then **Help**.',
+      'The full user guide is in HQ. Tap your name on **Today**, then **Help**.',
     ],
   },
 ];

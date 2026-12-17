@@ -37,7 +37,7 @@ const SCENES = [
   {
     name: 'Getting verified',
     html: hdr('Step 3', 'Getting verified', role('logan') + role('admin')) + body(phone(
-      scr(`<div class="app-h1" style="margin-top:10px">Hi Logan</div>
+      scr(`<div class="me-row" style="margin-top:10px"><span class="me-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><div style="flex:1"><div class="app-h1" style="margin-top:0">Hi Logan</div></div><span class="me-chev">›</span></div>
         <div class="card" style="border-left:6px solid #F1C40F" data-hl="1:2"><b>Confirm who you are</b><div class="k" style="font-size:21px">A club admin verifies you before linking you to your child, against PlayHQ, by sighting your ID, or with this code in person or over a channel they already trust. Never share it with anyone else.</div><div class="k" style="text-align:center;margin-top:10px">Your code</div><div style="font-size:54px;font-weight:800;letter-spacing:.15em;margin:4px 0 10px;text-align:center;color:#F1C40F">482 913</div></div>`), 'Today', undefined, 'Family'), 400),
     captions: [
       'A club admin checks who you are: against PlayHQ, by sighting your ID, or with a code.',

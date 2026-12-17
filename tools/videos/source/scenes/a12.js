@@ -10,7 +10,7 @@ const SCENES = [
         <div class="card"><b>Allergies</b><div class="k">None</div></div><div class="card" data-hl="2:3"><b>Conditions</b><div class="k">Asthma</div><b>Action plan</b><div class="k">Blue puffer in kit bag. Two puffs, then sit out.</div></div>
         <div class="btn2" data-tap="3">Change details</div>`), 'Me'), 400),
     captions: [
-      '**Medical and emergency details** is under **Your details** in the **Me** tab.',
+      '**Medical and emergency details** is under **Your details** in **Me**.',
       'Add up to three emergency contacts. Each needs a name and a phone number.',
       'Add any allergies, conditions, medications, and an action plan, such as what to do in an asthma attack.',
       'If you’re 18 or over, tap **Change details**, fill it in, and **Save**. Under 18? Your parents keep them, and you can read them.',

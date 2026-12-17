@@ -35,7 +35,7 @@ SCENES.push(
           'Team', 'Me', PH)}
       </div>`,
     captions: [
-      'Athletes: tap the **Me** tab, then **Injuries**. Parents: start from the **Family** tab.',
+      'Athletes: tap your name on **Today**, then **Injuries**. Parents: start from the **Family** tab.',
       'Tap **Report an injury**. Say where it hurts, what happened, and when you expect to be back.',
       'Hurt at training? A coach, manager or physio may log it for you. You and your parents are told straight away.',
     ],
@@ -127,9 +127,9 @@ SCENES.push(
       <div class="center" style="top:700px; width:900px; text-align:center">
         <div style="font-weight:900; font-style:italic; font-size:80px; line-height:1.05; letter-spacing:-1px" data-cap="0-0.4">Questions?</div>
         <div style="font-size:40px; color:#CBD5E1; margin-top:30px; line-height:1.4" data-cap="0">Ask your coach<br>or a club admin.</div>
-        <div class="big-card" style="margin-top:70px; font-size:36px" data-cap="0+1">The full guide is in HQ:<br><b style="color:#F1C40F">Me</b> tab, then <b style="color:#F1C40F">Help</b></div>
+        <div class="big-card" style="margin-top:70px; font-size:36px" data-cap="0+1">The full guide is in HQ:<br>tap your <b style="color:#F1C40F">name</b> on Today,<br>then <b style="color:#F1C40F">Help</b></div>
         <img src="../source/assets/firstpass-hq-dark.svg" style="width:560px; margin-top:120px" data-cap="0+1.6" data-move="none">
       </div>`,
-    captions: ['Questions? Ask your coach. The full guide is in HQ: **Me** tab, then **Help**.'],
+    captions: ['Questions? Ask your coach. The full guide is in HQ: tap your name on **Today**, then **Help**.'],
   },
 );
