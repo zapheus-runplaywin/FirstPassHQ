@@ -13,6 +13,7 @@ import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { fireEvent, screen } from 'expo-router/testing-library';
+import { StyleSheet } from 'react-native';
 
 import CalendarScreen from '@/app/(tabs)/calendar';
 import EventScreen from '@/app/event/[id]';
@@ -370,6 +371,32 @@ describe('the month view', () => {
     await settle();
     expect(screen.queryByText('Last month’s quiz night')).toBeNull();
     expect(screen.getByText('Nothing on today.')).toBeTruthy();
+  });
+
+  // Matt, 17 December 2026: scrolled down a busy day to answer its events,
+  // choosing a quieter day snapped the screen back. No snatching (UI-12).
+  it('keeps a busier day’s space when a quieter day is chosen, so the screen stays where it was scrolled', async () => {
+    const layout = (height: number) => ({
+      nativeEvent: { layout: { x: 0, y: 400, width: 300, height } },
+    });
+    const minHeight = () =>
+      StyleSheet.flatten(screen.getByTestId('keep-height').props.style).minHeight;
+    await openCalendar();
+    await fireEvent.press(screen.getByText('Month'));
+    await settle();
+    await fireEvent.press(screen.getByLabelText(new Date(2026, 9, 20).toDateString()));
+    await fireEvent(screen.getByTestId('keep-height'), 'layout', layout(640));
+    await fireEvent.press(screen.getByLabelText(new Date(2026, 9, 22).toDateString()));
+    await fireEvent(screen.getByTestId('keep-height'), 'layout', layout(40));
+    expect(screen.getByText(`Nothing on ${longDay.format(new Date(2026, 9, 22))}.`)).toBeTruthy();
+    expect(minHeight()).toBe(640);
+    // Changing month keeps it too: the arrows sit above the space.
+    await fireEvent.press(screen.getByLabelText('Next month'));
+    await settle();
+    expect(minHeight()).toBe(640);
+    // Today is the person asking to start afresh.
+    await fireEvent.press(screen.getByLabelText('Go to today'));
+    expect(minHeight()).toBe(0);
   });
 
   it('Today chooses today again after another day was tapped', async () => {

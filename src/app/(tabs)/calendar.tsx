@@ -4,6 +4,7 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { AgendaRow, agendaRows } from '@/components/agenda';
 import { TabHeader } from '@/components/home/tab-header';
+import { KeepHeight } from '@/components/keep-height';
 import { MonthGrid } from '@/components/month-grid';
 import { Screen, useScrollToY } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
@@ -130,7 +131,10 @@ export default function CalendarScreen() {
       />
     ) : null;
   // Suggestions waiting for an admin's answer, above everything else on their calendar.
-  const waiting = useMemo(() => (isAdmin ? waitingSuggestions(events ?? []).length : 0), [events, isAdmin]);
+  const waiting = useMemo(
+    () => (isAdmin ? waitingSuggestions(events ?? []).length : 0),
+    [events, isAdmin],
+  );
   const toAnswer =
     waiting > 0 ? (
       <Pressable
@@ -275,15 +279,22 @@ export default function CalendarScreen() {
             loadThrough(next);
           }}
         />
-        {shown.length > 0 ? (
-          shown.map((event, i) => (
-            <AgendaRow key={event.id} event={event} day={chosen} showDate={i === 0} />
-          ))
-        ) : (
-          <ThemedText type="small" themeColor="textSecondary">
-            {`Nothing on ${nothingOnDay(chosen)}.`}
-          </ThemedText>
-        )}
+        {/*
+          A quieter day keeps the busier day's space, so choosing it never
+          moves the screen from where the person scrolled it (UI-12). Today
+          starts afresh.
+        */}
+        <KeepHeight key={todayPresses} gap={Spacing.three}>
+          {shown.length > 0 ? (
+            shown.map((event, i) => (
+              <AgendaRow key={event.id} event={event} day={chosen} showDate={i === 0} />
+            ))
+          ) : (
+            <ThemedText type="small" themeColor="textSecondary">
+              {`Nothing on ${nothingOnDay(chosen)}.`}
+            </ThemedText>
+          )}
+        </KeepHeight>
       </Screen>
     );
   }

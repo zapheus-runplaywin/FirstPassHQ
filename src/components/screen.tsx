@@ -32,15 +32,28 @@ const FOCUS_MARGIN = 96;
 
 const RevealFocusedInput = createContext<() => void>(() => {});
 const ScrollToY = createContext<(y: number) => void>(() => {});
+const LastDrag = createContext<() => number>(() => 0);
 
 /** Scrolls the screen so the field being typed in sits above the keyboard. */
 export function useRevealFocusedInput() {
   return use(RevealFocusedInput);
 }
 
-/** Scrolls the screen to a position within its content. */
+/**
+ * Scrolls the screen to a position within its content. Only ever in answer to
+ * something the person just did (UI-12, no snatching).
+ */
 export function useScrollToY() {
   return use(ScrollToY);
+}
+
+/**
+ * When the person last started scrolling the screen themselves (a time from
+ * `Date.now()`, 0 if never), so anything that scrolls for them can stop once
+ * they take over (UI-12).
+ */
+export function useLastDrag() {
+  return use(LastDrag);
 }
 
 export function Screen({
@@ -100,6 +113,8 @@ export function Screen({
   const contentHeight = useRef(0);
   const viewportHeight = useRef(0);
   const dragging = useRef(false);
+  const lastDrag = useRef(0);
+  const lastDragAt = useCallback(() => lastDrag.current, []);
   // Room under the content for the keyboard to cover. This is added as padding
   // on both platforms rather than letting iOS adjust the scroll insets itself:
   // those insets are native state that could be left behind when a screen lost
@@ -158,69 +173,72 @@ export function Screen({
 
   return (
     <ScrollToY value={scrollToY}>
-      <RevealFocusedInput value={revealFocusedInput}>
-        <ThemedView style={styles.container}>
-          <SafeAreaView
-            style={[styles.safeArea, wide && styles.wide]}
-            edges={tab ? TAB_EDGES : withTopInset ? undefined : ['bottom', 'left', 'right']}>
-            {header ? <View style={styles.header}>{header}</View> : null}
-            <ScrollView
-              ref={scrollRef}
-              contentContainerStyle={[
-                styles.content,
-                { gap },
-                keyboardHeight > 0 && { paddingBottom: keyboardHeight + Spacing.four },
-              ]}
-              stickyHeaderIndices={stickyHeaderIndices}
-              keyboardShouldPersistTaps="handled"
-              keyboardDismissMode="interactive"
-              scrollEventThrottle={16}
-              onScroll={(event) => {
-                scrollY.current = event.nativeEvent.contentOffset.y;
-              }}
-              onScrollBeginDrag={() => {
-                dragging.current = true;
-              }}
-              onScrollEndDrag={() => {
-                dragging.current = false;
-              }}
-              onMomentumScrollEnd={keepContentInView}
-              onContentSizeChange={(_width, height) => {
-                contentHeight.current = height;
-                keepContentInView();
-              }}
-              onLayout={(event) => {
-                viewportHeight.current = event.nativeEvent.layout.height;
-                keepContentInView();
-              }}
-              refreshControl={
-                onRefresh ? (
-                  <RefreshControl refreshing={refreshing ?? false} onRefresh={onRefresh} />
-                ) : undefined
-              }>
-              {children}
-              {tab && showVersion ? <AppVersion /> : null}
-            </ScrollView>
-            {/*
-              No FirstPass logo inside the app: the app icon and the opening
-              screen carry the brand (Matt, 26 November 2026). The version
-              stays at the foot of the few screens that show it, and steps
-              aside for the keyboard.
-            */}
-            {showVersion && !tab && keyboardHeight === 0 ? (
-              <View style={styles.version}>
-                <AppVersion />
-              </View>
-            ) : null}
-            {floating && keyboardHeight === 0 ? (
-              // Only the button takes touches; the list under the rest still scrolls.
-              <View style={styles.floating} pointerEvents="box-none">
-                {floating}
-              </View>
-            ) : null}
-          </SafeAreaView>
-        </ThemedView>
-      </RevealFocusedInput>
+      <LastDrag value={lastDragAt}>
+        <RevealFocusedInput value={revealFocusedInput}>
+          <ThemedView style={styles.container}>
+            <SafeAreaView
+              style={[styles.safeArea, wide && styles.wide]}
+              edges={tab ? TAB_EDGES : withTopInset ? undefined : ['bottom', 'left', 'right']}>
+              {header ? <View style={styles.header}>{header}</View> : null}
+              <ScrollView
+                ref={scrollRef}
+                contentContainerStyle={[
+                  styles.content,
+                  { gap },
+                  keyboardHeight > 0 && { paddingBottom: keyboardHeight + Spacing.four },
+                ]}
+                stickyHeaderIndices={stickyHeaderIndices}
+                keyboardShouldPersistTaps="handled"
+                keyboardDismissMode="interactive"
+                scrollEventThrottle={16}
+                onScroll={(event) => {
+                  scrollY.current = event.nativeEvent.contentOffset.y;
+                }}
+                onScrollBeginDrag={() => {
+                  dragging.current = true;
+                  lastDrag.current = Date.now();
+                }}
+                onScrollEndDrag={() => {
+                  dragging.current = false;
+                }}
+                onMomentumScrollEnd={keepContentInView}
+                onContentSizeChange={(_width, height) => {
+                  contentHeight.current = height;
+                  keepContentInView();
+                }}
+                onLayout={(event) => {
+                  viewportHeight.current = event.nativeEvent.layout.height;
+                  keepContentInView();
+                }}
+                refreshControl={
+                  onRefresh ? (
+                    <RefreshControl refreshing={refreshing ?? false} onRefresh={onRefresh} />
+                  ) : undefined
+                }>
+                {children}
+                {tab && showVersion ? <AppVersion /> : null}
+              </ScrollView>
+              {/*
+                No FirstPass logo inside the app: the app icon and the opening
+                screen carry the brand (Matt, 26 November 2026). The version
+                stays at the foot of the few screens that show it, and steps
+                aside for the keyboard.
+              */}
+              {showVersion && !tab && keyboardHeight === 0 ? (
+                <View style={styles.version}>
+                  <AppVersion />
+                </View>
+              ) : null}
+              {floating && keyboardHeight === 0 ? (
+                // Only the button takes touches; the list under the rest still scrolls.
+                <View style={styles.floating} pointerEvents="box-none">
+                  {floating}
+                </View>
+              ) : null}
+            </SafeAreaView>
+          </ThemedView>
+        </RevealFocusedInput>
+      </LastDrag>
     </ScrollToY>
   );
 }
