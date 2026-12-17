@@ -14,6 +14,7 @@ import {
   HUB_TITLES,
   hubsFor,
   placesFor,
+  TAB_LABEL_REACH,
   tabLabelSize,
   tabsFor,
   type HomeCard,
@@ -157,10 +158,22 @@ describe('tabLabelSize', () => {
   it.each<[string, number, number, number]>([
     ['five buttons on the narrowest phone keep 11pt', 5, 320, 11],
     ['six buttons on the narrowest phone drop to 10pt', 6, 320, 10],
-    ['six buttons from 360pt wide keep 11pt', 6, 360, 11],
+    ['six buttons at 340pt drop to 10.5pt', 6, 340, 10.5],
+    ['six buttons from 360pt keep 11pt', 6, 360, 11],
     ['four buttons anywhere keep 11pt', 4, 320, 11],
   ])('%s', (_what, buttons, width, size) => {
     expect(tabLabelSize(buttons, width)).toBe(size);
+  });
+
+  it('the longest label always fits its button, and is never below 9pt or above 11pt', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 1, max: 6 }), fc.integer({ min: 320, max: 1400 }), (n, w) => {
+        const size = tabLabelSize(n, w);
+        expect(size).toBeGreaterThanOrEqual(9);
+        expect(size).toBeLessThanOrEqual(11);
+        expect(size * 5.1).toBeLessThanOrEqual(w / n - 2 * (5 - TAB_LABEL_REACH));
+      }),
+    );
   });
 });
 

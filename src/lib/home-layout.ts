@@ -83,11 +83,20 @@ export function tabsFor({
 }
 
 /**
- * The bar's labels shrink a point when six buttons share the narrowest
- * phones, so "Calendar" and "Messages" keep a gap between them.
+ * How far a label may reach into the padding the bar keeps inside each button
+ * (5pt a side), in points: it keeps 1pt clear at each edge.
+ */
+export const TAB_LABEL_REACH = 4;
+
+/**
+ * The size of the bar's labels: 11pt wherever the longest ("Messages", about
+ * 5.1 times the font size in Montserrat Bold) fits whole in its button, else
+ * down in half points until it does, so six buttons on the narrowest phone
+ * (320pt) still show every label whole, at 10pt. Never below 9pt.
  */
 export function tabLabelSize(buttons: number, width: number): number {
-  return buttons > 5 && width < 360 ? 10 : 11;
+  const room = width / Math.max(buttons, 1) - 2 * (5 - TAB_LABEL_REACH);
+  return Math.max(9, Math.min(11, Math.floor((room / 5.1) * 2) / 2));
 }
 
 /** Everything that used to be a card or section on the one Home screen. */

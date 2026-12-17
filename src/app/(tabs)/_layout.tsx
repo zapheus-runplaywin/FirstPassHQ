@@ -11,7 +11,14 @@ import { useTheme } from '@/hooks/use-theme';
 import { useClub } from '@/lib/club';
 import { clubWaitingTotal } from '@/lib/club-areas';
 import { HomeProvider, useHome } from '@/lib/home';
-import { HUB_TITLES, HUBS, tabLabelSize, tabsFor, type HubName } from '@/lib/home-layout';
+import {
+  HUB_TITLES,
+  HUBS,
+  TAB_LABEL_REACH,
+  tabLabelSize,
+  tabsFor,
+  type HubName,
+} from '@/lib/home-layout';
 import { useRouteAccess } from '@/lib/route-access';
 import { useClubAreas } from '@/lib/use-club-areas';
 
@@ -71,7 +78,8 @@ function TabBar() {
     messages: features.messages && can.readMessages,
     hubs,
   });
-  // Six buttons on the narrowest phones take a point off the labels.
+  // Labels shrink only where the longest wouldn't fit whole, such as six
+  // buttons on the narrowest phones.
   const labelSize = wide ? 11 : tabLabelSize(tabs.length, width);
   // Me is a route of the bar with no button, so VoiceOver's "2 of 5" counts
   // the buttons that show rather than every route.
@@ -101,6 +109,13 @@ function TabBar() {
           fontFamily: BrandFonts.bold,
           fontSize: labelSize,
           lineHeight: 14,
+          // A label may use most of its button's own padding, so six fit the narrowest phone.
+          ...(wide
+            ? null
+            : {
+                marginHorizontal: -TAB_LABEL_REACH,
+                maxWidth: width / Math.max(tabs.length, 1) - 2 * (5 - TAB_LABEL_REACH),
+              }),
         },
         tabBarBadgeStyle: badgeStyle,
         // People with one job to do keep one screen and no bar.

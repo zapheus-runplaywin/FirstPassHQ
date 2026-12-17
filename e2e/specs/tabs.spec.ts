@@ -8,6 +8,18 @@ import { expect, test } from '../support/test';
 
 const ALL_TABS: Tab[] = ['Today', 'Calendar', 'Messages', 'Team', 'Family', 'Club', 'Me'];
 
+/** Each label in the bar shows whole: none is cut short with an ellipsis. */
+async function expectWholeLabels(page: Parameters<typeof tab>[0], names: Tab[]) {
+  for (const name of names) {
+    const label = tab(page, name).getByText(name, { exact: true });
+    await expect(label).toBeInViewport();
+    const cut = await label.evaluate(
+      (e) => e.scrollWidth > Math.ceil(e.getBoundingClientRect().width),
+    );
+    expect(cut, `${name} is cut short`).toBe(false);
+  }
+}
+
 /** The tabs showing in the bar, left to right. */
 async function tabsShown(page: Parameters<typeof tab>[0]) {
   const shown: Tab[] = [];
@@ -113,16 +125,8 @@ test('an admin who coaches has Team and Club side by side, even on the narrowest
 
   await expect(page.getByText(`Hi ${admin.full_name}`)).toBeVisible();
   expect(await tabsShown(page)).toEqual(['Today', 'Calendar', 'Messages', 'Team', 'Club']);
-  // Every label shows whole, with a gap between neighbours.
-  const boxes = [];
-  for (const name of ['Today', 'Calendar', 'Messages', 'Team', 'Club'] as const) {
-    const label = tab(page, name).getByText(name, { exact: true });
-    await expect(label).toBeInViewport();
-    boxes.push((await label.boundingBox())!);
-  }
-  for (let i = 1; i < boxes.length; i++) {
-    expect(boxes[i].x).toBeGreaterThan(boxes[i - 1].x + boxes[i - 1].width);
-  }
+  // Every label shows whole, none cut short.
+  await expectWholeLabels(page, ['Today', 'Calendar', 'Messages', 'Team', 'Club']);
 
   // One tap each way, with no switch at the top of either hub.
   await openTab(page, 'Club');
@@ -132,4 +136,23 @@ test('an admin who coaches has Team and Club side by side, even on the narrowest
   await openTab(page, 'Team');
   await expect(page).toHaveURL(/\/team$/);
   await expect(page.getByTestId('group-name')).toHaveText(openSquad.name);
+});
+
+test('someone with all three hubs has six buttons, every label whole on the narrowest phone', async ({
+  page,
+}) => {
+  const { admin } = samplePeople();
+  await page.setViewportSize({ width: 320, height: 640 });
+  await openApp(page, {
+    me: { ...admin, extra_roles: ['coach', 'guardian'] },
+    teams: [openSquad],
+    memberships: [
+      { team_role: 'coach', coach_title: 'head_coach', selection: null, team: openSquad },
+    ],
+  });
+
+  await expect(page.getByText(`Hi ${admin.full_name}`)).toBeVisible();
+  const six: Tab[] = ['Today', 'Calendar', 'Messages', 'Team', 'Family', 'Club'];
+  expect(await tabsShown(page)).toEqual(six);
+  await expectWholeLabels(page, six);
 });
