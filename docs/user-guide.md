@@ -1514,7 +1514,9 @@ has lapsed or that is paused doesn't count, and nor does a post you can't act in
 - **Month** shows a month grid with the chosen day's events below it: today to start with, or the
   1st when you move to another month. Tap any day to see its events instead. Dots under a day are
   events, coloured by calendar, and a day with nothing on says so. Days from the months either side
-  are greyed out. Use **List** to see events across the weeks.
+  are greyed out. Use **List** to see events across the weeks. The screen stays where you
+  scrolled it when you choose another day: a quieter day keeps the busier day's space below it,
+  so nothing jumps, until you press **Today**.
 - An event over several days, such as a trip, shows on every day it covers, with **Day 2 of 3**
   and so on beside its time.
 - Switching from **Month** to **List** keeps the month you were looking at: the list starts at the

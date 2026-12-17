@@ -1,7 +1,7 @@
-import { createContext, use, useEffect, useRef, type ReactNode } from 'react';
+import { createContext, use, useCallback, useEffect, useRef, type ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { useScrollToY } from '@/components/screen';
+import { useLastDrag, useScrollToY } from '@/components/screen';
 import { Spacing } from '@/constants/theme';
 
 /** How long after it first appears the anchor keeps up with content loading above it. */
@@ -25,20 +25,27 @@ export function FocusOffset({ y, children }: { y: number; children: ReactNode })
  * Put it straight inside a `Screen`, or straight inside a block that a
  * `FocusOffset` describes, just above the part to show. Content that loads
  * above it in the first moments moves it, so it follows for a short while,
- * then leaves the scrolling to the person.
+ * then leaves the scrolling to the person. It stops following the moment the
+ * person scrolls themselves (UI-12, no snatching).
  */
 export function FocusAnchor({ active, children }: { active: boolean; children?: ReactNode }) {
   const scrollToY = useScrollToY();
+  const lastDrag = useLastDrag();
   const offset = use(Offset);
   const settleBy = useRef(0);
+  /** Still settling, and the person hasn't scrolled since it appeared. */
+  const following = useCallback(
+    (now: number) => now <= settleBy.current && lastDrag() < settleBy.current - SETTLE_MS,
+    [lastDrag],
+  );
   // Where it sits in its block, once laid out.
   const own = useRef<number | null>(null);
 
   // The block it sits in was laid out after it, or moved: follow, for the same short while.
   useEffect(() => {
-    if (!active || own.current === null || Date.now() > settleBy.current) return;
+    if (!active || own.current === null || !following(Date.now())) return;
     scrollToY(offset + own.current - Spacing.three);
-  }, [active, offset, scrollToY]);
+  }, [active, offset, scrollToY, following]);
 
   if (!active) return null;
   return (
@@ -48,7 +55,7 @@ export function FocusAnchor({ active, children }: { active: boolean; children?: 
         const now = Date.now();
         if (!settleBy.current) settleBy.current = now + SETTLE_MS;
         own.current = event.nativeEvent.layout.y;
-        if (now <= settleBy.current) scrollToY(offset + own.current - Spacing.three);
+        if (following(now)) scrollToY(offset + own.current - Spacing.three);
       }}>
       {children}
     </View>

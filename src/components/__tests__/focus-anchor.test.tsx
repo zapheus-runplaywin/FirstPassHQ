@@ -10,7 +10,11 @@ import { Text } from 'react-native';
 import { FocusAnchor } from '@/components/focus-anchor';
 
 const mockScrollToY = jest.fn();
-jest.mock('@/components/screen', () => ({ useScrollToY: () => mockScrollToY }));
+let mockLastDrag = 0;
+jest.mock('@/components/screen', () => ({
+  useScrollToY: () => mockScrollToY,
+  useLastDrag: () => () => mockLastDrag,
+}));
 jest.mock('@/global.css', () => ({}));
 jest.mock('@/constants/club', () =>
   jest.requireActual('../../__tests__/helpers/harness').constantsClubMock(),
@@ -18,6 +22,7 @@ jest.mock('@/constants/club', () =>
 
 beforeEach(() => {
   mockScrollToY.mockClear();
+  mockLastDrag = 0;
   jest.useFakeTimers({ now: new Date('2026-10-18T02:00:00Z') });
 });
 afterEach(() => jest.useRealTimers());
@@ -57,5 +62,17 @@ describe('FocusAnchor', () => {
     jest.advanceTimersByTime(1000);
     await fireEvent(anchor, 'layout', layout(1200));
     expect(mockScrollToY).toHaveBeenCalledTimes(2);
+  });
+
+  it('stops following the moment the person scrolls themselves (UI-12, no snatching)', async () => {
+    await render(<FocusAnchor active />);
+    const anchor = screen.getByTestId('focus-anchor');
+    await fireEvent(anchor, 'layout', layout(500));
+    expect(mockScrollToY).toHaveBeenCalledTimes(1);
+    jest.advanceTimersByTime(300);
+    mockLastDrag = Date.now();
+    jest.advanceTimersByTime(300);
+    await fireEvent(anchor, 'layout', layout(800));
+    expect(mockScrollToY).toHaveBeenCalledTimes(1);
   });
 });

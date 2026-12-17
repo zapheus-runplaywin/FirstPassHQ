@@ -58,6 +58,10 @@ Every EAS build first runs `scripts/check-build-settings.js` (the `eas-build-pre
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
 
+## No snatching
+
+RULE (Matt, 17 December 2026; `docs/specs/app-design.md`, UI-12): keep the user in control. Never move a screen's scroll position, focus or view unless the person has just done something that asks for it (a tap, sending, opening a field). Loading, refreshing, timers and content changing size never move them: when content gets shorter, keep its space (`src/components/keep-height.tsx`) rather than letting the screen jump. `src/__tests__/no-snatching.test.ts` counts every place the app scrolls or focuses from code, with what the person did to cause it; a new one goes there with its reason.
+
 ## Database migrations (Supabase)
 
 RULE: migrations must be safe to run on the production database and must never throw away data without Matt's explicit permission.
