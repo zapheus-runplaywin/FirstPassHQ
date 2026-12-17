@@ -56,6 +56,7 @@ The moving parts outside the tables, read from the repository. The system diagra
 | Job | When (cron, UTC) | Set by |
 | --- | --- | --- |
 | `escalate-concerns` | `7 * * * *` | `20261124800000_concern_clocks_and_escalation.sql` |
+| `send-approval-pushes` | `*/5 * * * *` | `20261217000000_approval_pushes.sql` |
 | `send-event-change-pushes` | `* * * * *` | `20261204200000_event_change_pushes.sql` |
 | `send-held-session-plan-pushes` | `*/5 * * * *` | `20261120400000_session_plan_quiet_hours.sql` |
 | `send-message-pushes` | `* * * * *` | `20261130100000_message_push_notifications.sql` |

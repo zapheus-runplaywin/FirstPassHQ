@@ -110,6 +110,7 @@
         "push_tokens": "Each device a member gets notifications on.",
         "push_settings": "A member's notification choices. No row means the defaults.",
         "push_todo_log": "The to-dos each member has already been told about, so each is pushed once.",
+        "approval_notices": "Members approved with a phone registered, and when they were told they're approved.",
         "event_change_notices": "Changes to calendar events waiting to be grouped into one push."
       }
     },
