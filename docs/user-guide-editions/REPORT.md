@@ -249,3 +249,36 @@ weight (#457), the security fixes (#449, #450), the HQ notification tag (#458) a
 - The manual had fallen behind in three places: Community hours still said only athletes have a
   target (#452), Club features didn't list Playing up and Tours among the switches that start off,
   and Remove access didn't say the person's messages close too (#449). All fixed. Manual 282 pages.
+
+## Build 1311 (17 December 2026)
+
+After #459 to #468: approval notifications (#464), the Holidays and tours card and Holiday calendar
+(#465), all-day events up to a year (#466), no snatching (#467), a child who gave an older age
+(#462) and, above all, Me beside the name on Today with a tab button for each hub (#468). Built
+from #468's branch before it merged, numbered by a local merge of it into main (`git commit-tree
+-p origin/main -p <#468 head>`, then `BUILD_REF=<that commit> N=1311`), which is what main counts
+once #468 merges with a merge commit.
+
+- One web export (`npm run e2e:build` with `build-info.json` set to 9999, then put back), copied
+  per edition with the club code swapped in `__common-*.js`; the build expression set to 1311
+  before the opening, sign-in and Me shots.
+- The 68 Thunder images #468 retook given Warriors and generic copies: `guide-tabs.py` run with
+  `SHOOT=shoot-ed.mjs ED=<edition> BASE=<port>` (every Thunder shot came out identical to #468's,
+  so the editions match it), `club-admin*` from `club-hub.mjs`, and `calendar-month` shot with
+  `then: {click: ['24']}` (the day a week from today) and cut 160-1560 px.
+- 13 Thunder images #468 missed still showed the Me button in the tab bar or the name row with no
+  round icon, found by matching the old Me button and the old name row across every guide image:
+  `chat-groups` and `inbox-swipe` (`inbox-unified.mjs` coach), `inbox-sent-swipe` and
+  `inbox-archived-sent` (`sent-archive.mjs` default and archived), `inbox-empty` and `inbox-search`
+  (`msg-shots.py`), `check-in-saved` (`check-ins.mjs` sheet), `today-next-up`, `-coach` and
+  `-parent` (`session.mjs`), `today-up-next-together` (rows 288-1688), `today-holidays-tours`
+  (`holidays-tours.mjs`, rows 0-1300) and `admin-own-wwcc-todo` (`admin-own-record.mjs` today,
+  rows 0-1400). Retaken in all three editions.
+- New in the editions: `event-all-day` (`hq-calendars.mjs` admin `hq-event-all-day-admin`, rows
+  1050-1960) and `today-holidays-tours`.
+- `opening` (build strip pasted in, rows 1305-1365 from `intro-thunder-1100` rows 1593-1653),
+  `sign-in` (`user-guide.mjs` signin, `sign-in-guide`), `me-safety` and `me-help` retaken at 1311.
+- The manual had fallen behind: Waiting for approval didn't have the You're approved
+  notification (#464), Today, Tours and The club's calendars didn't have the Holidays and tours
+  card or Holiday calendar (#465), Team events had no all-day card (#466), and Nobody under 13 and
+  child safety didn't have a child who gave an older age (#462, now its own feature). All fixed.

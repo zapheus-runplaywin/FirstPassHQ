@@ -1,6 +1,6 @@
 # West Coast Thunder: user guide for temporary helpers
 
-Build 1283 · App 1.0.0 · 14 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 1311 · App 1.0.0 · 17 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
@@ -32,13 +32,13 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1283**, and so do Find your club, the sign-in screen and the foot of
-the **Me** tab (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
+**Version 1.0.0 (23) · Build 1311**, and so do Find your club, the sign-in screen and the foot of
+**Me** (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1283** is the build of the club's app code. It matches the "build 1283" on the guides and
+- **Build 1311** is the build of the club's app code. It matches the "build 1311" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -94,7 +94,7 @@ company's logo beside the words.
 
 ### Belonging to more than one club
 
-If you're in two clubs that both use FirstPass HQ, tap **Switch club** in the **Me** tab (at the
+If you're in two clubs that both use FirstPass HQ, tap **Switch club** in **Me** (at the
 foot of the screen while you're waiting to join) and enter the other club's code. You ask to join each club separately, and each club only
 sees what you do in that club. After that, **Switch club** lists **Your clubs**: tap one to go
 straight back to it. The app stays signed in to each club, so switching doesn't need another
@@ -106,7 +106,7 @@ goes straight into that club as before. Tapping a notification still opens the c
 
 If you'd rather not be asked each time, turn on **Remember my choice** under **Your clubs** before
 you tap a club: the app then opens straight into that club. To change clubs after that, tap
-**Switch club** in the **Me** tab, as the note on the screen says. **Switch club** still shows the
+**Switch club** in **Me**, as the note on the screen says. **Switch club** still shows the
 list with **Remember my choice** on; pick another club with it on to remember that one instead, or
 turn it off before you pick to be asked again each time. Removing the remembered club from the list
 turns it off too.
@@ -117,7 +117,7 @@ were in that club, so it shows even without a connection. A club you haven't sig
 phone yet, or one with no logo, shows its initials in a circle instead (such as **PP** for the
 Perth Pumpkins).
 
-[Screen: Find your club: your clubs, each with its logo, Remember my choice turned on, the note about Switch club in the Me tab, and another club]
+[Screen: Find your club: your clubs, each with its logo, Remember my choice turned on, the note about Switch club in Me, and another club]
 
 To take a club off the list, swipe it to the left and tap **Remove**. (With VoiceOver or
 TalkBack, **Remove** is in the club's actions.) It only changes this phone: the app signs out of
@@ -230,6 +230,13 @@ An admin checks your request against the club's PlayHQ registrations, sets your 
 to your squad. Pull down on the waiting screen to check again, or tap **Edit request** to change
 what you sent.
 
+On an installed app, your phone asks whether the app may send notifications while you wait: tap
+**Allow**, and you get one notification, **You're approved**, when an admin approves you. Tap it to
+open the app; if the app is already open on the waiting screen, it opens up by itself. Approved
+between 8 pm and 7 am club time, the notification arrives at 7 am, unless you've opened the app by
+then. An athlete under 18 is told once their parent or guardian is linked and verified, because
+that's when the app opens up for them. Nothing else is sent to you until you're approved.
+
 If the admin can't match you to a registration, they may ask you for the **6-digit code** shown on
 your waiting screen. The code proves who you are, so the admin needs to get it from you in person or
 over a channel they already trust. Only ever give it to a club admin, and never share it with
@@ -319,9 +326,9 @@ for temporary helpers in your browser.
 
 Anyone signed in can raise a concern, and can hide their name (see Raising a
 concern). **Raise a concern** is at the top of every tab, so it is one tap
-away wherever a member is, and it is also under **Safety** in the Me tab, on the one screen people
+away wherever a member is, and it is also under **Safety** in Me, on the one screen people
 have before they're approved, on the check-in screen, and on any injury or message. The club's
-safeguarding contacts and the helplines are listed under **Safety** in the Me tab too, without
+safeguarding contacts and the helplines are listed under **Safety** in Me too, without
 opening the form. It goes to the
 club's Child Safety Officers, Complaints Managers and admins, never to anyone it's about when
 they were named from the list (a concern can name up to 10 people), and never to their parents
