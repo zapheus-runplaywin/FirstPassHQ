@@ -10,7 +10,7 @@ const SCENES = [
           <div class="row" style="gap:10px;margin-top:10px"><div class="inp" style="flex:1" data-hl="1:2"><span data-type="1+0.4">72</span> %</div><div class="btn" style="margin:0;padding:18px 26px" data-tap="1+1.8">Save</div></div></div>
         <div class="card"><b>Attend every gym session</b><div class="btn2" style="padding:14px" data-hl="2:3">Mark as done</div></div>`), 'Me'), 430),
     captions: [
-      'Your coaches may set you KPIs for the season. Open **Season KPIs** in the **Me** tab.',
+      'Your coaches may set you KPIs for the season. Open **Season KPIs** in **Me**: tap your name on **Today**.',
       'As the season goes, type where you’re up to and tap **Save**.',
       'For a done-or-not-done KPI, tap **Mark as done**.',
     ],
@@ -27,5 +27,5 @@ const SCENES = [
       'Your coaches and admins see your KPIs, and your parents if you’re under 18. Teammates can’t.',
     ],
   },
-  end(['<b>Season KPIs</b> in the Me tab', 'Save your progress as you go', 'Confirm each review'], 'Medical and emergency details'),
+  end(['<b>Season KPIs</b> in Me', 'Save your progress as you go', 'Confirm each review'], 'Medical and emergency details'),
 ];

@@ -6,7 +6,7 @@ const SCENES = [
   {
     name: 'Start from the session',
     html: hdr('Attendance', 'Start where you are', role('sam')) + body(phone(
-      scr(`<div class="mini">Thu Dec 10</div><div class="app-h1" style="margin-top:20px">Hi Sam</div><div class="app-sub">Manager · Manager, 17 & Under</div>
+      scr(`<div class="mini">Thu Dec 10</div><div class="me-row" style="margin-top:20px"><span class="me-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><div style="flex:1"><div class="app-h1" style="margin-top:0">Hi Sam</div><div class="app-sub">Manager · Manager, 17 & Under</div></div><span class="me-chev">›</span></div>
         <div class="card"><div class="sec" style="margin-top:0">Next up</div><b>Training</b> · Now · 6:00 PM<div class="k">17 & Under · Main courts</div>
           <div class="btn" style="padding:14px;font-size:23px" data-hl="1:2" data-tap="2+0.4">Take attendance</div></div>`, '') +
       scr(`<div class="app-h1" style="font-size:40px">Take attendance</div><div class="lbl">Squad or team</div><span class="pill on">17 & Under · Team</span>

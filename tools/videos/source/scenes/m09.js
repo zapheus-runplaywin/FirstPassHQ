@@ -10,7 +10,7 @@ const SCENES = [
         <div class="card" data-hl="2:3"><b>Run the end-of-season dinner</b><div class="k">Done or not done</div><div class="btn2" style="margin-top:10px">Mark as done</div></div>`), 'Me'), 400),
     captions: [
       'The committee or an admin can set you KPIs for the season: what you’re working to achieve as manager.',
-      'Open **Season KPIs** in the **Me** tab. Yours are under your team. A bar shows how close each is to its target.',
+      'Open **Season KPIs** in **Me**: tap your name on **Today**. Yours are under your team. A bar shows how close each is to its target.',
       'As the season goes, type where you’re up to and tap **Save**. For a done-or-not-done KPI, tap **Mark as done**.',
     ],
   },
@@ -28,5 +28,5 @@ const SCENES = [
       'At the end of the season, the committee records each KPI’s result. You can’t record your own.',
     ],
   },
-  end(['<b>Season KPIs</b> in the Me tab', 'Record your progress as you go', 'Confirm each review'], 'Awards and live stats'),
+  end(['<b>Season KPIs</b> in Me', 'Record your progress as you go', 'Confirm each review'], 'Awards and live stats'),
 ];

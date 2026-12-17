@@ -24,7 +24,7 @@ const SCENES = [
   {
     name: 'Today',
     html: hdr('Every day', 'Start on Today', role('finley')) + body(phone(
-      scr(`<div class="mini">Mon Dec 7</div><div class="app-h1" style="margin-top:20px">Hi Finley</div><div class="app-sub">Physio</div>
+      scr(`<div class="mini">Mon Dec 7</div><div class="me-row" style="margin-top:20px"><span class="me-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><div style="flex:1"><div class="app-h1" style="margin-top:0">Hi Finley</div><div class="app-sub">Physio</div></div><span class="me-chev">›</span></div>
         <div class="row" style="justify-content:flex-start;gap:12px;margin:18px 0 10px"><b style="font-size:26px">Needs you</b><span class="pill on" style="margin:0;padding:4px 16px">2</span></div>
         <div data-hl="1:2" style="border-radius:20px">${todo('Confirm Mia Chen’s injury', 'Right wrist · logged at training')}
         ${todo('Review Priya Shah’s clearance', 'Right hamstring · waiting for your sign-off')}</div>`), 'Today'), 400),
