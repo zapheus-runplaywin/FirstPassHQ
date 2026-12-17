@@ -5,7 +5,7 @@ import { MonthGrid } from '@/components/month-grid';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { dayKey } from '@/lib/format';
+import { addDays, dayKey } from '@/lib/format';
 import { formatDateString, parseDateString, toDateString } from '@/lib/injuries';
 
 const noEvents = new Map<string, string[]>();
@@ -18,10 +18,16 @@ export function MonthDateField({
   label,
   value,
   onChange,
+  earliest,
+  latest,
 }: {
   label: string;
   value: string | null;
   onChange: (value: string) => void;
+  /** The first day that can be picked ("2026-10-07"); earlier months can't be shown. */
+  earliest?: string;
+  /** The last day that can be picked ("2026-10-07"); later months can't be shown. */
+  latest?: string;
 }) {
   const theme = useTheme();
   const [month, setMonth] = useState(() => (value ? parseDateString(value) : new Date()));
@@ -51,6 +57,8 @@ export function MonthDateField({
           selectedDay={value ? dayKey(parseDateString(value)) : null}
           onSelect={(date) => onChange(toDateString(date))}
           onChangeMonth={setMonth}
+          earliest={earliest ? parseDateString(earliest) : undefined}
+          latest={latest ? addDays(parseDateString(latest), 1) : undefined}
         />
       </View>
     </View>

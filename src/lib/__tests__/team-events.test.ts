@@ -26,6 +26,8 @@ import {
   toCalendarEvent,
   type EventForm,
   type TeamEventRow,
+  latestLastDay,
+  MAX_EVENT_DAYS,
 } from '@/lib/team-events';
 import type { Team } from '@/lib/types';
 
@@ -285,10 +287,18 @@ describe('saveEventArgs', () => {
     expect(error(form({ startText: '6pm', endText: '6pm' }))).toBe('The finish time must be after the start.');
   });
 
-  it('asks for a last day on or after the first, and at most 14 days in all', () => {
+  it('asks for a last day on or after the first, and up to a year in all', () => {
     expect(error(form({ allDay: true, endDay: '2026-11-30' }))).toBe('The last day must be on or after the first.');
-    expect(error(form({ allDay: true, endDay: '2026-12-14' }))).toBeNull();
-    expect(error(form({ allDay: true, endDay: '2026-12-15' }))).toBe('An event can run for up to 14 days.');
+    expect(error(form({ allDay: true, endDay: '2026-12-15' }))).toBeNull();
+    expect(error(form({ allDay: true, endDay: '2027-06-30' }))).toBeNull();
+    expect(error(form({ allDay: true, endDay: '2027-12-01' }))).toBeNull();
+    expect(error(form({ allDay: true, endDay: '2027-12-02' }))).toBe('An event can run for up to a year.');
+  });
+
+  it('lets the last day be up to 365 days after the first, across a leap year too', () => {
+    expect(latestLastDay('2026-12-01')).toBe('2027-12-01');
+    expect(latestLastDay('2027-03-01')).toBe('2028-02-29');
+    expect(MAX_EVENT_DAYS).toBe(366);
   });
 });
 

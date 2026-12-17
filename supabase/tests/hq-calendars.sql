@@ -139,6 +139,18 @@ select pg_temp.works('an all-day event over two days',
 select pg_temp.eq('runs from the first midnight to the one after the last day, on the club''s clock',
   (select ((ends_at at time zone public.club_timezone())::date - (starts_at at time zone public.club_timezone())::date)::text
    from public.hq_calendar_events where title = 'Club camp'), '2');
+-- Up to a year: the last day at most 365 days after the first (Matt, 17 December 2026).
+select pg_temp.works('an all-day event can run for a whole year',
+  format($$select public.save_hq_event(null, %L, 'other', 'Club year', %s, %s, true, null, null, null, null, null)$$, pg_temp.cal('Club'), pg_temp.day(20), pg_temp.day(20 + 365)));
+select pg_temp.fails('but not more than a year',
+  format($$select public.save_hq_event(null, %L, 'other', 'Too long', %s, %s, true, null, null, null, null, null)$$, pg_temp.cal('Club'), pg_temp.day(20), pg_temp.day(20 + 366)));
+reset role;
+select pg_temp.eq('366 whole days, on the club''s clock',
+  (select ((ends_at at time zone public.club_timezone())::date - (starts_at at time zone public.club_timezone())::date)::text
+   from public.hq_calendar_events where title = 'Club year'), '366');
+delete from public.hq_calendar_events where title = 'Club year';
+set role authenticated;
+select pg_temp.as_member('01');
 
 select pg_temp.eq('an admin sees every event', pg_temp.sees('01'), 'Club camp,Committee meeting,Presentation night');
 select pg_temp.eq('a coach sees the club ones', pg_temp.sees('11'), 'Club camp,Presentation night');
