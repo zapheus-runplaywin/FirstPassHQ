@@ -407,6 +407,9 @@ const EVERYONE_SIGNED_IN = [
   'tasks/[id]',
   'my-details',
   'my-account',
+  // Every member; a member under 18 sees only a note until an admin turns on
+  // emoji pictures for them (UI-13).
+  'my-picture',
   // Every member, with no club switch: each sees the videos for their own
   // roles and titles (Matt, 7 December 2026; DOC-10).
   'video-tutorials/index',
