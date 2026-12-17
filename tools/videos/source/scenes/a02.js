@@ -19,11 +19,11 @@ const SCENES = [
   },
   {
     name: 'The tabs',
-    html: hdr('Your tabs', 'Five tabs') + body(stack(
+    html: hdr('Your tabs', 'Four tabs, and Me') + body(stack(
       point('📅', 'Calendar', 'your team’s events, club events and games', '#2274A5', 0) +
       point('✉', 'Messages', 'from coaches and the club, and chat groups', '#F75C03', 1) +
       point('👥', 'Team', 'your squad and team, game goals, session plans', '#F1C40F', 2) +
-      point('👤', 'Me', 'check-in, attendance, injuries, your details, Help', '#4ADE80', 3)), 380),
+      point('👤', 'Me', 'tap your name on Today: check-in, attendance, injuries, your details, Help', '#4ADE80', 3)), 380),
     captions: [
       '**Calendar** shows your team’s training and games, and club events.',
       '**Messages** has messages from your coaches and the club, and your team’s chat groups.',
