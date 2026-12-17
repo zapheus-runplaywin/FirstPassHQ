@@ -24,7 +24,7 @@ import type { ConcernCounts } from '@/lib/concerns';
 import { formatEventTime, formatShortDay } from '@/lib/format';
 import type { PersonalTask } from '@/lib/personal-tasks';
 import type { SessionAction } from '@/lib/session';
-import { alongsideNote, laterLabel, needsYouGroups, startTime, todayLabel, whenLabel } from '@/lib/today';
+import { alongsideNote, awayLabel, laterLabel, needsYouGroups, startTime, todayLabel, whenLabel } from '@/lib/today';
 import { todoIcon } from '@/lib/todo-icons';
 import type { Todo } from '@/lib/todos';
 
@@ -208,6 +208,48 @@ export function NextUp({
         </Card>
       ) : null}
     </View>
+  );
+}
+
+/**
+ * Holidays and tours, small, above Next up (CAL-12): each one on now or
+ * starting within the week, with which day of it this is. Each opens its
+ * event. Next up and the list under it leave them out.
+ */
+export function AwayCard({ events, now }: { events: CalendarEvent[]; now: Date }) {
+  const theme = useTheme();
+  if (events.length === 0) return null;
+  return (
+    <Card style={styles.list} testID="away-card">
+      {events.map((event, index) => {
+        const kind = event.tour ? 'Tour' : 'Holiday';
+        const when = awayLabel(event, now);
+        return (
+          <Pressable
+            key={event.id}
+            accessibilityRole="button"
+            accessibilityLabel={`${kind}, ${event.title}, ${when}`}
+            onPress={() => router.push({ pathname: '/event/[id]', params: { id: event.id } })}
+            style={({ pressed }) => [
+              styles.awayRow,
+              index > 0 && { borderTopWidth: 1, borderTopColor: theme.backgroundSelected },
+              pressed && { backgroundColor: theme.backgroundSelected },
+            ]}
+          >
+            <Icon name={event.tour ? 'map' : 'sun'} size={18} color={event.color} />
+            <View style={styles.rowText}>
+              <ThemedText type="smallBold" numberOfLines={1}>
+                {event.title}
+              </ThemedText>
+              <ThemedText type="small" themeColor="textSecondary" numberOfLines={2}>
+                {when}
+              </ThemedText>
+            </View>
+            <Icon name="chevron-right" size={18} color={theme.textSecondary} />
+          </Pressable>
+        );
+      })}
+    </Card>
   );
 }
 
@@ -667,6 +709,13 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingRight: Spacing.three,
     paddingLeft: Spacing.three,
+  },
+  awayRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+    paddingVertical: Spacing.two,
+    paddingHorizontal: Spacing.three,
   },
   eventBar: {
     width: 4,

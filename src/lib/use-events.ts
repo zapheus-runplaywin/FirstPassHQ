@@ -74,6 +74,8 @@ type CalendarRow = {
   /** The squads and teams the calendar is for. */
   teamIds: string[];
   forAthletes: boolean;
+  /** A holiday calendar: Today shows its events above Next up (CAL-12). */
+  holiday: boolean;
 };
 
 /**
@@ -227,7 +229,7 @@ async function fetchEvents(
     supabase
       .from('calendars')
       .select(
-        'id, name, url, in_hq, color, team:teams (id, name, kind), calendar_audiences (kind, role, post, team_id, team:teams (kind))',
+        'id, name, url, in_hq, color, holiday, team:teams (id, name, kind), calendar_audiences (kind, role, post, team_id, team:teams (kind))',
       )
       .order('created_at'),
     fetchGroupColours(),
@@ -259,6 +261,7 @@ async function fetchEvents(
         calendarColorHex(row.color, colourAudience(shownTo, teamKinds)),
       teamIds: [...new Set([...shownTo.teamIds, ...(team?.id ? [team.id] : [])])],
       forAthletes: shownTo.roles.includes('athlete'),
+      holiday: row.holiday === true,
     };
   });
 
@@ -291,9 +294,11 @@ async function fetchEvents(
     tours ? fetchTourEvents(rangeStart, rangeEnd, groupColour) : [],
   ]);
 
-  const events = dedupe([...perCalendar.flat(), ...fixtures, ...added, ...kept, ...opportunities, ...tourDates]).sort(
-    (a, b) => a.start.getTime() - b.start.getTime(),
-  );
+  const holidays = new Set(calendars.filter((calendar) => calendar.holiday).map((calendar) => calendar.id));
+  const events = markHolidays(
+    dedupe([...perCalendar.flat(), ...fixtures, ...added, ...kept, ...opportunities, ...tourDates]),
+    holidays,
+  ).sort((a, b) => a.start.getTime() - b.start.getTime());
   for (const event of events) loadedEvents.set(event.id, event);
   return { events, failed };
 }
@@ -470,6 +475,14 @@ async function fetchIcs(url: string, fresh = true): Promise<string | null> {
 }
 
 /** The same event can appear in the club calendar and a team calendar. */
+/** Marks the events on holiday calendars (CAL-12), so Today keeps them out of Next up. */
+export function markHolidays(events: CalendarEvent[], holidayCalendarIds: Set<string>): CalendarEvent[] {
+  if (holidayCalendarIds.size === 0) return events;
+  return events.map((event) =>
+    holidayCalendarIds.has(event.calendarId) ? { ...event, holiday: true } : event,
+  );
+}
+
 function dedupe(events: CalendarEvent[]) {
   const seen = new Set<string>();
   return events.filter((event) => {

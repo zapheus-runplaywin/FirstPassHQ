@@ -45,6 +45,11 @@ export type CalendarEvent = {
    * session shortcuts such as absences or attendance.
    */
   tour?: { id: string; teamIds: string[] };
+  /**
+   * On a holiday calendar (CAL-12): Today shows it in the small card above
+   * Next up, not in Next up or the list under it.
+   */
+  holiday?: boolean;
 };
 
 /** What the app keeps about an event added in it, beyond what every event has. */

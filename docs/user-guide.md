@@ -629,6 +629,13 @@ the top:
   counts and references only, never what a concern says. Tap its heading for the register, or a
   line for that piece of work. With nothing waiting it says so in one line. This work isn't
   repeated under **Needs you** (see [The concerns register](#the-concerns-register)).
+- **Holidays and tours**: a small card above Next up, with each holiday or tour that is on now
+  or starts within the week, and which day of it this is ("Day 3 of 10 · until Sun 24 Jan") or
+  when it starts ("Starts tomorrow · to Fri 8 Jan"). Holidays come from a calendar an admin has
+  marked as a **Holiday calendar** (see [Calendars](#calendars)); tours are your team's tours
+  (see [Tours](#tours)). Tap one to open it. They stay on the Calendar as usual, but never take
+  Next up's place or show in the list under it, so a two-week school break doesn't hide the
+  training that's still on.
 - **Next up**: the next event on your calendars that hasn't finished, with when it is (Now, Today,
   Tonight, Tomorrow, or its day), its start time, name and place. Tap it to open the event. With
   nothing ahead it says "Nothing on the calendar yet." It shows when the club uses the calendar.
@@ -674,6 +681,7 @@ the top:
 <img src="user-guide/today-next-up-coach.png" width="210" alt="A coach's Today on the day of training, with Take attendance under Next up">
 <img src="user-guide/today-next-up-parent.png" width="210" alt="A parent's Today with a Can't make it shortcut for each child under Next up">
 <img src="user-guide/today-up-next-together.png" width="210" alt="An athlete's Today with Tuesday training under Next up, and a strength session at the same time and a squad meeting straight after listed with it">
+<img src="user-guide/today-holidays-tours.png" width="210" alt="An athlete's Today with the Holidays and tours card above Next up: the school holidays on day 3 of 10, and a tour starting on Friday">
 
 While a selection round is running, **Selection assessments** (for the round's panel),
 **Selection audits** (for a committee member an admin has made its auditor) or **Selection** (for
@@ -1935,6 +1943,9 @@ team's athletes, coaches, managers and physios, **Family** for parents) and tap 
   entry comes from the tour, so it's changed there: the touring team's coaches and managers see
   **Edit**, which tells them to ask an admin to update the tour. Athletes, parents and physios
   don't see Edit.
+- **On Today.** From a week before it starts until its last day, the tour shows in the small
+  **Holidays and tours** card above Next up, with which day of the tour it is, rather than in
+  Next up (see [Today](#today)).
 
 The touring team's coaches, managers and physios, everyone on the tour, the parents of its athletes
 on the tour, and admins
@@ -5974,7 +5985,10 @@ such as "Shown to Physios, Statisticians and Open Squad". Each calendar has a co
 events in the app. There are 12 to choose from, and the one you pick is kept for that calendar:
 no squad or team is given it. Until you pick one, a calendar for everyone is yellow and one for
 the committee alone is pink (both kept the same way), and one shown only to squads or teams takes
-its squad's or team's colour. **Change name, link or who sees it** and **Delete** change
+its squad's or team's colour. **Holiday calendar**, on each calendar's card, marks it as the
+club's holidays, such as school holidays or a summer break: its events stay on the Calendar, but
+Today shows them in a small card above Next up instead of in Next up (see [Today](#today)). It
+saves as you switch it, and starts off. **Change name, link or who sees it** and **Delete** change
 or remove one. Calendars added before this choice existed keep who they were shown to: everyone,
 the committee, or their squad or team. A calendar shown to a squad or team is also shown to the
 squad or team of the same name when you start the next season.

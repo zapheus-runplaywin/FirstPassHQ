@@ -10,6 +10,11 @@ import type { CalendarEvent } from '@/lib/calendar';
 import { setClubTimeZone } from '@/lib/club-time';
 import type { PersonalTask } from '@/lib/personal-tasks';
 import {
+  AWAY_AHEAD_DAYS,
+  AWAY_COUNT,
+  awayEvents,
+  awayLabel,
+  isAway,
   COMING_UP_COUNT,
   GROUP_FROM,
   isSafeguardingTodo,
@@ -331,6 +336,115 @@ describe('upcoming: the club’s day', () => {
     });
   });
 });
+
+describe('holidays and tours (CAL-12)', () => {
+  /** An all-day event from `days` after today, `length` days long. */
+  const days = (from: number, length: number, extra: Partial<CalendarEvent> = {}) =>
+    event(at(from), 0, { allDay: true, end: at(from + length), ...extra });
+  const holiday = (from: number, length: number, title = 'School holidays') =>
+    days(from, length, { holiday: true, title, calendarName: 'School holidays' });
+  const tour = (from: number, length: number, title = 'Nationals') =>
+    days(from, length, { tour: { id: 't1', teamIds: ['team-1'] }, title });
+
+  it('knows a holiday and a tour from any other event', () => {
+    expect(isAway(holiday(0, 3))).toBe(true);
+    expect(isAway(tour(0, 3))).toBe(true);
+    expect(isAway(days(0, 3))).toBe(false);
+    expect(isAway(event(at(0, 18)))).toBe(false);
+  });
+
+  it('leaves holidays and tours out of Up next and the list under it', () => {
+    const training = event(at(1, 18));
+    const game = event(at(2, 9));
+    const result = upcoming([holiday(-2, 10), tour(0, 5), training, game, holiday(3, 1)], NOW);
+    expect(result.next).toBe(training);
+    expect(result.alongside).toEqual([]);
+    expect(result.later).toEqual([game]);
+  });
+
+  it('an all-day ordinary event still joins Up next as before', () => {
+    const carnival = days(1, 1);
+    const training = event(at(1, 18));
+    expect(upcoming([carnival, training], NOW).alongside).toEqual([carnival]);
+  });
+
+  it('with only a holiday ahead, Up next has nothing', () => {
+    expect(upcoming([holiday(0, 14)], NOW)).toMatchObject({ next: null, alongside: [], later: [] });
+  });
+
+  it('shows the one on now, then those starting within the week, soonest first', () => {
+    const now = holiday(-3, 10, 'Term break');
+    const soon = tour(2, 4, 'Nationals');
+    const later = holiday(5, 1, 'Public holiday');
+    expect(awayEvents([soon, later, now, event(at(0, 18))], NOW)).toEqual([now, soon, later]);
+  });
+
+  it(`shows one from ${AWAY_AHEAD_DAYS} days before it starts, not sooner`, () => {
+    expect(awayEvents([holiday(AWAY_AHEAD_DAYS, 2)], NOW)).toHaveLength(1);
+    expect(awayEvents([holiday(AWAY_AHEAD_DAYS + 1, 2)], NOW)).toEqual([]);
+  });
+
+  it('drops one once its last day is over', () => {
+    expect(awayEvents([holiday(-5, 5)], NOW)).toEqual([]);
+    expect(awayEvents([holiday(-5, 6)], NOW)).toHaveLength(1);
+  });
+
+  it(`lists at most ${AWAY_COUNT}`, () => {
+    const many = [0, 1, 2, 3, 4].map((d) => holiday(d, 1));
+    expect(awayEvents(many, NOW)).toEqual(many.slice(0, AWAY_COUNT));
+  });
+
+  it('never lists an ordinary event', () => {
+    expect(awayEvents([days(0, 3), event(at(0, 18))], NOW)).toEqual([]);
+  });
+
+  it('says which day it is while one is on, and when it ends', () => {
+    expect(awayLabel(holiday(-1, 10), NOW)).toBe(`Day 2 of 10 · until ${dayName(8)}`);
+    expect(awayLabel(holiday(0, 3), NOW)).toBe(`Day 1 of 3 · until ${dayName(2)}`);
+    expect(awayLabel(holiday(-2, 3), NOW)).toBe('Last day, day 3 of 3');
+    expect(awayLabel(holiday(0, 1), NOW)).toBe('Today');
+  });
+
+  it('says when one starts and ends before it is on', () => {
+    expect(awayLabel(tour(1, 5), NOW)).toBe(`Starts tomorrow · to ${dayName(5)}`);
+    expect(awayLabel(tour(3, 2), NOW)).toBe(`Starts ${dayName(3)} · to ${dayName(4)}`);
+    expect(awayLabel(holiday(4, 1), NOW)).toBe(`Starts ${dayName(4)}`);
+  });
+
+  it('a holiday or tour never shows in Up next, and everything else shows as it would without them', () => {
+    const anEvent = fc
+      .record({
+        day: fc.integer({ min: -3, max: 12 }),
+        hour: fc.integer({ min: 0, max: 23 }),
+        allDay: fc.boolean(),
+        length: fc.integer({ min: 1, max: 5 }),
+        kind: fc.constantFrom('plain', 'holiday', 'tour'),
+      })
+      .map(({ day, hour, allDay, length, kind }) =>
+        allDay
+          ? days(day, length, kind === 'holiday' ? { holiday: true } : kind === 'tour' ? { tour: { id: 't', teamIds: [] } } : {})
+          : event(at(day, hour), 60 * length, kind === 'holiday' ? { holiday: true } : {}),
+      );
+    fc.assert(
+      fc.property(fc.array(anEvent, { maxLength: 12 }), (list) => {
+        const sorted = [...list].sort((a, b) => a.start.getTime() - b.start.getTime());
+        const result = upcoming(sorted, NOW);
+        const shown = [result.next, ...result.alongside, ...result.later].filter(Boolean) as CalendarEvent[];
+        expect(shown.some(isAway)).toBe(false);
+        expect(result).toEqual(upcoming(sorted.filter((e) => !isAway(e)), NOW));
+        expect(awayEvents(sorted, NOW).every(isAway)).toBe(true);
+      }),
+      { numRuns: 300 },
+    );
+  });
+});
+
+/** Such as "Mon 26 Oct", `days` after today. */
+function dayName(days: number) {
+  return new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' })
+    .format(at(days))
+    .replace(',', '');
+}
 
 describe('alongsideNote', () => {
   const lead = event(at(0, 18), 60);

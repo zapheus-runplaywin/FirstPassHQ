@@ -50,7 +50,8 @@ export const UP_NEXT_COUNT = 3;
  * hides the training that's on it. The rest go under it.
  */
 export function upcoming(events: CalendarEvent[], now: Date): Upcoming {
-  const ahead = events.filter((event) => !isOver(event, now));
+  // Holidays and tours have their own card above Next up (CAL-12).
+  const ahead = events.filter((event) => !isAway(event) && !isOver(event, now));
   const group = upNext(ahead, now);
   const [next = null, ...alongside] = group;
   const rest = ahead.filter((event) => !group.includes(event));
@@ -139,6 +140,64 @@ function isOver(event: CalendarEvent, now: Date) {
     return endOfDay <= now;
   }
   return event.end > event.start ? event.end <= now : event.start < now;
+}
+
+// ---------------------------------------------------------------------------
+// Holidays and tours
+
+/**
+ * Whether an event is a holiday (on a holiday calendar) or a tour: Today
+ * shows these in their own small card above Next up, never in Next up or
+ * the list under it (CAL-12). They stay on the calendar as they are.
+ */
+export function isAway(event: CalendarEvent) {
+  return !!event.holiday || !!event.tour;
+}
+
+/** The away card shows a holiday or tour from this many days before it starts. */
+export const AWAY_AHEAD_DAYS = 7;
+/** The away card lists at most this many. */
+export const AWAY_COUNT = 3;
+
+/**
+ * The holidays and tours the away card shows: any on now, then any starting
+ * in the next AWAY_AHEAD_DAYS days, soonest first, at most AWAY_COUNT.
+ */
+export function awayEvents(events: CalendarEvent[], now: Date): CalendarEvent[] {
+  const today = clubToday(now);
+  const until = localDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() + AWAY_AHEAD_DAYS));
+  return events
+    .filter((event) => isAway(event) && !isOver(event, now) && eventDay(event) <= until)
+    .sort((a, b) => {
+      const onA = eventDay(a) <= today ? 0 : 1;
+      const onB = eventDay(b) <= today ? 0 : 1;
+      return onA - onB || a.start.getTime() - b.start.getTime();
+    })
+    .slice(0, AWAY_COUNT);
+}
+
+/**
+ * When a holiday or tour is, on one short line: "Day 2 of 10 · until Sun 24
+ * Jan" while it's on, "Starts tomorrow · to Fri 8 Jan" or "Starts Mon 21 Dec
+ * · to Sun 24 Jan" before, and "Today" or "Tomorrow" for one day.
+ */
+export function awayLabel(event: CalendarEvent, now: Date): string {
+  const first = startOfDay(event.start);
+  const last = startOfDay(lastMoment(event));
+  const days = Math.round((last.getTime() - first.getTime()) / DAY_MS) + 1;
+  const fromToday = Math.round((first.getTime() - startOfDay(now).getTime()) / DAY_MS);
+  if (fromToday <= 0) {
+    if (days <= 1) return 'Today';
+    const day = Math.round((startOfDay(now).getTime() - first.getTime()) / DAY_MS) + 1;
+    return day >= days ? `Last day, day ${days} of ${days}` : `Day ${day} of ${days} · until ${shortDate(last)}`;
+  }
+  const starts = fromToday === 1 ? 'Starts tomorrow' : `Starts ${shortDate(first)}`;
+  return days <= 1 ? starts : `${starts} · to ${shortDate(last)}`;
+}
+
+/** The last moment an event covers: an all-day one ends the day before its end date. */
+function lastMoment(event: CalendarEvent) {
+  return event.end > event.start ? new Date(event.end.getTime() - 1) : event.start;
 }
 
 /** From this hour, something on today is "tonight". */

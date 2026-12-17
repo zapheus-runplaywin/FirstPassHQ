@@ -46,6 +46,8 @@ type CalendarRow = {
   /** Kept in the app: admins add its events here, and no link is read. */
   in_hq: boolean;
   takes_suggestions: boolean;
+  /** A holiday calendar: Today shows its events above Next up, not in it (CAL-12). */
+  holiday: boolean;
   /** When a linked calendar was moved in, and by whom. */
   moved_in_at: string | null;
   moved_in_by_name: string | null;
@@ -120,7 +122,7 @@ export default function CalendarsScreen() {
         supabase
           .from('calendars')
           .select(
-            'id, name, url, color, in_hq, takes_suggestions, moved_in_at, moved_in_by_name, calendar_audiences (kind, role, post, team_id), hq_calendar_events (count)',
+            'id, name, url, color, in_hq, takes_suggestions, holiday, moved_in_at, moved_in_by_name, calendar_audiences (kind, role, post, team_id), hq_calendar_events (count)',
           )
           .order('created_at'),
         supabase.rpc('admin_calendar_phone_links'),
@@ -505,6 +507,7 @@ function CalendarCard({
             <CalendarPhoneLink calendarId={calendar.id} token={phoneLink} onChanged={onChanged} />
           ) : null}
           <ColorPicker selected={colorKey} onSelect={(key) => update({ color: key })} compact />
+          <HolidaySwitch value={calendar.holiday} onChange={(holiday) => update({ holiday })} />
           <ErrorText>{error}</ErrorText>
           <View style={styles.cardActions}>
             <Pressable accessibilityRole="button" onPress={() => setEditing(true)}>
@@ -539,6 +542,31 @@ function CalendarCard({
         </>
       )}
     </Card>
+  );
+}
+
+export const HOLIDAY_LABEL = 'Holiday calendar';
+
+/**
+ * Whether a calendar is a holiday calendar (CAL-12): its events show in a
+ * small card above Next up on Today, not in Next up. Saves as it changes.
+ */
+function HolidaySwitch({ value, onChange }: { value: boolean; onChange: (on: boolean) => void }) {
+  const styles = useThemedStyles(makeStyles);
+  return (
+    <View style={styles.pickerField}>
+      <View style={styles.cardTitle}>
+        <ThemedText type="smallBold" style={styles.flex}>
+          {HOLIDAY_LABEL}
+        </ThemedText>
+        <SettingSwitch label={HOLIDAY_LABEL} value={value} onValueChange={onChange} />
+      </View>
+      <ThemedText type="small" themeColor="textSecondary">
+        {value
+          ? 'Its events show in a small card above Next up on Today, not in Next up. The calendar shows them as usual.'
+          : 'Its events show in Next up on Today like any other.'}
+      </ThemedText>
+    </View>
   );
 }
 
