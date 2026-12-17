@@ -30,7 +30,7 @@ parts:
 
       Inside the app the look is the club's own. The FirstPass HQ name and mark show on the app's icon and the opening screen, and on Find your club before a club is picked, and nowhere else.
 
-      The opening screen, Find your club, the sign-in screen and the foot of Me show the app's version and build in small print, such as Version 1.0.0 (23) · Build 1283. When the club has sent a fix over the air, a second line names the update and when it was made. If something goes wrong, read these lines out or send a screenshot of them.
+      The opening screen, Find your club, the sign-in screen and the foot of Me show the app's version and build in small print, such as Version 1.0.0 (23) · Build 1311. When the club has sent a fix over the air, a second line names the update and when it was made. If something goes wrong, read these lines out or send a screenshot of them.
     points:
     - The build number matches the build on the guides and PDFs made from the same code.
     - The app's icon and name under the icon are always FirstPass HQ.
@@ -115,8 +115,11 @@ parts:
       If the admin can't match you to a registration, they may ask for the 6-digit code shown on your waiting screen. Only ever give it to a club admin, in person or over a channel you already trust.
 
       If your request isn't approved, the screen says why. Fix your details and tap Request again.
+
+      On an installed app, your phone asks whether the app may send notifications while you wait. Tap Allow and you get one notification, You're approved, when an admin approves you; tap it to open the app. Approved between 8 pm and 7 am club time, it arrives at 7 am, unless you've opened the app by then. Nothing else is sent until you're approved.
     points:
     - The code proves who you are. Never share it with anyone but a club admin.
+    - An athlete under 18 is told they're approved only once a verified parent or guardian is linked, because that's when the app opens up for them.
     cards:
     - img: waiting-for-approval.png
       title: Waiting, with a code
@@ -295,6 +298,9 @@ parts:
     body: 'Today starts with the club''s logo, the date and Raise a concern, then Hi and your name, with your roles and any titles under it. Anything that can''t wait comes next: a notice when one of your roles is paused or about to pause, Confirm who you are for a parent or guardian not yet verified, and, for the people who handle concerns, the Safeguarding panel (see The concerns register).
   
   
+      Holidays and tours, a small card above Next up, lists each holiday or tour that is on now or starts within the week, with which day of it this is (Day 3 of 10 · until Sun 24 Jan) or when it starts. Holidays come from a calendar an admin has marked as a Holiday calendar, and tours are your team''s tours. Tap one to open it. They stay on the Calendar, but never take Next up''s place or show in the list under it, so a two-week school break doesn''t hide the training that''s still on.
+
+
       Next up is the next event on your calendars that hasn''t finished, with when it is, its start time, name and place. Tap it to open the event. Under it are the one or two things you''re most likely to do about that session: Can''t make it for an athlete, (your child''s name) can''t make it for a parent or guardian, and, on the day, Take attendance for its coaches and managers. Events on at the same time, or starting the moment it finishes, are listed with it under the card, marked Same time or Straight after, and an all-day event that day is listed there too, marked All day. Up to three show there; any more move to the list below.
   
   
@@ -316,6 +322,9 @@ parts:
     - img: today-next-up.png
       title: Next up
       text: An athlete's Today with Can't make it under Next up.
+    - img: today-holidays-tours.png
+      title: Holidays and tours
+      text: The school holidays on day 3 of 10, and a tour starting on Friday, in a small card above Next up.
     - img: todo-athlete.png
       title: Needs you
       text: An overdue injury update and the daily check-in, each one tap from the screen that clears it.
@@ -1235,6 +1244,7 @@ parts:
 
       Everyone on the team sees the roster day by day, with their own jobs first. They tap Accept, then Done, or Can't do it to hand a job back for the manager to give out again. Parents of athletes under 18 see the roster with their child's jobs marked, and get the same to-dos as their child.
     points:
+    - From a week before it starts until its last day, a tour shows in the small Holidays and tours card above Next up on Today, with which day of the tour it is, rather than in Next up.
     - Only the team's managers set up the roster, give jobs out and skip a day. Admins set up the tour and read every roster.
     - Jobs go to the team's athletes, coaches, managers and physios, never parents.
     - Nobody writes anything on a job, so there are no comments or replies.
@@ -1849,6 +1859,9 @@ parts:
     - img: team-event-add.png
       title: Adding an event
       text: What it is, the day, the times and the place, filled in from the team's last training.
+    - img: event-all-day.png
+      title: All day, for days on end
+      text: The first day on the week strip, the last day picked from a month calendar, and how many days that is, up to a year.
     - img: team-event-weekly.png
       title: Every week
       text: Set to every week for 8 weeks, with the date of the last one and how many events it adds.
@@ -2978,6 +2991,9 @@ parts:
       When different people need different events, split them into separate calendars, such as one for physios and statisticians and one for the safeguarding posts. Each card says who it''s shown to, and each calendar has a colour, used for its events in the app: there are 12 to choose from, and the one you pick is kept for that calendar, so no squad or team is given it. Change name, link or who sees it and Delete change or remove one.
   
   
+      Holiday calendar, on each calendar''s card, marks it as the club''s holidays, such as school holidays or a summer break: its events stay on the Calendar, but Today shows them in a small Holidays and tours card above Next up instead of in Next up. It saves as you switch it, and starts off.
+  
+  
       On a linked calendar''s card, Move into the app reads the link one last time and says how many events it found and between which dates: a year back and a year ahead. Move N events into the app copies them in. From then on you change the calendar in the app and the app stops reading Outlook. The same people see it, in the same colour.
   
       '
@@ -3782,8 +3798,30 @@ parts:
   
       '
     points:
-    - A person can join from their 13th birthday. Nobody already approved is removed.
+    - A person can join from their 13th birthday. Nobody already approved is removed, but nobody under 13 uses the app. If an admin finds an approved athlete is under 13, their app is locked until their 13th birthday, whoever is linked to them, by the club's database. Their parents still see their records and the club's messages to them.
     - Athletes under 13 can still be in the club's records through a parent, with no sign-in of their own (see Children who don't use the app).
+    cards: []
+  - id: child-older-age
+    title: A child who gave an older age
+    summary: When an admin finds a member is younger than they said, the app locks them at once and tells the club's safeguarding people.
+    who:
+    - Admins
+    - Guardians
+    switch: null
+    body: 'A child giving an older age to join is a safeguarding red flag, and the app treats it as one. An admin corrects Date of birth on the member''s Checks tab and taps Save changes; when the new date makes them under 18, or under 13, and the date they gave didn''t, an orange line says so before the admin saves.
+
+
+      They''re locked at once, by the club''s database: until a verified parent or guardian is linked, or under 13 until their 13th birthday whoever is linked. Their screen says their club checked their date of birth. Every admin and Child Safety Officer gets a Club safeguarding message with the date they gave, their real age, who corrected it and what to do: contact their parent or guardian, check who has been in touch with them through the club, and raise a concern if anything worries you. Parents already linked are told when it locks their child until 13.
+
+
+      A child with no parent linked gets a Parent or guardian''s email field, so the club can reach the family. Once a parent is linked, they get a copy of every message and chat post the child sent or received, from before the correction too.
+
+      '
+    points:
+    - The correction stays on Checks, with who made it and when.
+    - A date that would make a parent, guest or manager under 18, or give someone under 13 a role other than athlete, is refused and nothing is saved.
+    - An adult's block on the child in a chat group stops counting, as an adult can't block a member under 18.
+    - If the account turns out to be a parent's, an admin must verify again who uses it before it becomes a parent or guardian account.
     cards: []
   - id: children-without-app
     title: Children who don't use the app

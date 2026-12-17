@@ -1,6 +1,6 @@
 # FirstPass HQ: user guide for parents and guardians
 
-Build 1283 · App 1.0.0 · 14 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 1311 · App 1.0.0 · 17 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
@@ -32,13 +32,13 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1283**, and so do Find your club, the sign-in screen and the foot of
-the **Me** tab (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
+**Version 1.0.0 (23) · Build 1311**, and so do Find your club, the sign-in screen and the foot of
+**Me** (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1283** is the build of the club's app code. It matches the "build 1283" on the guides and
+- **Build 1311** is the build of the club's app code. It matches the "build 1311" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -94,7 +94,7 @@ company's logo beside the words.
 
 ### Belonging to more than one club
 
-If you're in two clubs that both use FirstPass HQ, tap **Switch club** in the **Me** tab (at the
+If you're in two clubs that both use FirstPass HQ, tap **Switch club** in **Me** (at the
 foot of the screen while you're waiting to join) and enter the other club's code. You ask to join each club separately, and each club only
 sees what you do in that club. After that, **Switch club** lists **Your clubs**: tap one to go
 straight back to it. The app stays signed in to each club, so switching doesn't need another
@@ -106,7 +106,7 @@ goes straight into that club as before. Tapping a notification still opens the c
 
 If you'd rather not be asked each time, turn on **Remember my choice** under **Your clubs** before
 you tap a club: the app then opens straight into that club. To change clubs after that, tap
-**Switch club** in the **Me** tab, as the note on the screen says. **Switch club** still shows the
+**Switch club** in **Me**, as the note on the screen says. **Switch club** still shows the
 list with **Remember my choice** on; pick another club with it on to remember that one instead, or
 turn it off before you pick to be asked again each time. Removing the remembered club from the list
 turns it off too.
@@ -117,7 +117,7 @@ were in that club, so it shows even without a connection. A club you haven't sig
 phone yet, or one with no logo, shows its initials in a circle instead (such as **PP** for the
 Perth Pumpkins).
 
-[Screen: Find your club: your clubs, each with its logo, Remember my choice turned on, the note about Switch club in the Me tab, and another club]
+[Screen: Find your club: your clubs, each with its logo, Remember my choice turned on, the note about Switch club in Me, and another club]
 
 To take a club off the list, swipe it to the left and tap **Remove**. (With VoiceOver or
 TalkBack, **Remove** is in the club's actions.) It only changes this phone: the app signs out of
@@ -230,6 +230,13 @@ An admin checks your request against the club's PlayHQ registrations, sets your 
 to your squad. Pull down on the waiting screen to check again, or tap **Edit request** to change
 what you sent.
 
+On an installed app, your phone asks whether the app may send notifications while you wait: tap
+**Allow**, and you get one notification, **You're approved**, when an admin approves you. Tap it to
+open the app; if the app is already open on the waiting screen, it opens up by itself. Approved
+between 8 pm and 7 am club time, the notification arrives at 7 am, unless you've opened the app by
+then. An athlete under 18 is told once their parent or guardian is linked and verified, because
+that's when the app opens up for them. Nothing else is sent to you until you're approved.
+
 If the admin can't match you to a registration, they may ask you for the **6-digit code** shown on
 your waiting screen. The code proves who you are, so the admin needs to get it from you in person or
 over a channel they already trust. Only ever give it to a club admin, and never share it with
@@ -273,8 +280,7 @@ fixing your details.
 ### The tabs
 
 Once you're approved, the app has a row of tabs along the bottom (down the left side on a tablet).
-Everyone has **Today** and **Me**. The others depend on your role and what the club has switched
-on:
+Everyone has **Today**. The others depend on your role and what the club has switched on:
 
 | Tab | What's in it | Who has it |
 | --- | --- | --- |
@@ -282,11 +288,14 @@ on:
 | **Calendar** | Your calendars (see Calendar) | Everyone, when the club uses the calendar |
 | **Messages** | Your inbox, what you've sent and your chat groups, with the number of unread messages on the tab | Everyone who gets messages (not guests), when the club uses messages |
 | **Family** | Your children, with the number of changes since you last looked on the tab | Parents and guardians |
-| **Me** | Your own things, safety and your account | Everyone |
 
-Team, Family and Club share the fourth place in the row. If you have more than one, such as a
-coach who is also a parent, the tab opens the one for your main role, and a switch at its top
-(such as **Team** and **Family**) swaps between them. The app remembers the one you used last.
+If you have more than one of Team, Family and Club, such as an admin who coaches or a coach who
+is also a parent, each has its own button in the row, so you go between them in one tap and see
+each one's count.
+
+**Me** has your own things, safety, help and your account. It has no button in the row: tap your
+name at the top of **Today**, with the person icon before it, to open it, and **‹ Today** at the
+top of Me to go back.
 
 - **Raise a concern** is at the top right of every tab, for anyone signed in (see Raising a
   concern).
@@ -298,7 +307,7 @@ coach who is also a parent, the tab opens the one for your main role, and a swit
   Studio. That screen has **Raise a concern** and the Sign out, Switch club and Delete account
   links at its foot, with Your details for everyone but the athlete under 18.
 
-[Screen: A parent's Today with nothing waiting, and the Today, Calendar, Messages, Family and Me tabs along the bottom]
+[Screen: A parent's Today with nothing waiting, and the Today, Calendar, Messages and Family tabs along the bottom]
 
 #### Today
 
@@ -307,9 +316,17 @@ the top:
 
 - **The club's logo, the date and Raise a concern.**
 - **Hi, and your name**, with your roles and any titles under it (see Your preferred
-  name).
+  name). The person icon before it and the arrow after it say it opens
+  **Me**: tap anywhere on it for your own things, Help and your account.
 - **Anything that can't wait.** **Confirm who you are**, with your 6-digit code, until an admin
   has verified you.
+- **Holidays and tours**: a small card above Next up, with each holiday or tour that is on now
+  or starts within the week, and which day of it this is ("Day 3 of 10 · until Sun 24 Jan") or
+  when it starts ("Starts tomorrow · to Fri 8 Jan"). Holidays come from a calendar an admin has
+  marked as a **Holiday calendar** (see Calendars); tours are your team's tours
+  (see Tours). Tap one to open it. They stay on the Calendar as usual, but never take
+  Next up's place or show in the list under it, so a two-week school break doesn't hide the
+  training that's still on.
 - **Next up**: the next event on your calendars that hasn't finished, with when it is (Now, Today,
   Tonight, Tomorrow, or its day), its start time, name and place. Tap it to open the event. With
   nothing ahead it says "Nothing on the calendar yet." It shows when the club uses the calendar.
@@ -344,6 +361,7 @@ the top:
 
 [Screen: A parent's Today with a Can't make it shortcut for each child under Next up]
 [Screen: An athlete's Today with Tuesday training under Next up, and a strength session at the same time and a squad meeting straight after listed with it]
+[Screen: An athlete's Today with the Holidays and tours card above Next up: the school holidays on day 3 of 10, and a tour starting on Friday]
 
 While a selection round is running for your child's squad or team, **Selection** also sits on
 Today, just above Needs you.
@@ -428,7 +446,7 @@ Me holds your own things, whatever your role:
 - **Account**: **My account** (how you sign in, and deleting your account), then **Switch club**
   and **Sign out**.
 
-[Screen: The end of the Me tab: Ask an AI assistant at the end of Help, then My account, Switch club and Sign out under Account]
+[Screen: The end of Me: Ask an AI assistant at the end of Help, then My account, Switch club and Sign out under Account]
 
 ### The user guides
 
@@ -437,7 +455,7 @@ physios, statisticians, committee members, admins, temporary helpers and guests.
 started, what everyone can do, that role's own part and the child-safety parts written for that
 role.
 
-- **Where**: under **Help** in the **Me** tab there's a card for each role you hold, such as
+- **Where**: under **Help** in **Me** there's a card for each role you hold, such as
   **Guide for coaches**. A coach who is also a parent has two. If your roles are paused, the cards
   are still for the roles you hold. A guest has the **Guide for guests**.
 - **Opening one**: tap the card. The guide opens in your phone's browser as a page made for
@@ -467,7 +485,7 @@ role.
 Every person in the guides is made up, and opening one tells nobody at the club: the app sends
 nothing about you with it, and records nothing.
 
-[Screen: Help in the Me tab for a coach who is also a parent: a guide for each of their roles, then Ask an AI assistant, which copies the AI-ready version of each]
+[Screen: Help in Me for a coach who is also a parent: a guide for each of their roles, then Ask an AI assistant, which copies the AI-ready version of each]
 
 ### Using HQ on a tablet
 
@@ -534,7 +552,7 @@ with the club's items (see Today).
 - **Change it or mark it done**: tap the task, change it and tap **Save**, or tap **Mark as done**
   when you've finished it. The note under the button says it: marking it done there deletes the
   task, so it won't come back.
-- **See them all**: tap **Your tasks**, on Today or in the Me tab, for everything still to do and the last 30 you ticked off.
+- **See them all**: tap **Your tasks**, on Today or in Me, for everything still to do and the last 30 you ticked off.
   Tap a ticked-off task's circle to put it back on your list, or **Delete done tasks** (then
   **Delete them**) to clear them. **Add a task** is at the top of this screen too.
 
@@ -551,7 +569,7 @@ mark them done from the task, clear your done tasks, or delete your account.
 ### Your preferred name
 
 Today greets you by name. To be called something else, such as a nickname, tap **Your
-details** in the **Me** tab, enter your **Preferred name** and tap **Save**. Leave it
+details** in **Me**, enter your **Preferred name** and tap **Save**. Leave it
 blank to go back to your full name. Admins still see your full name, with your preferred name on
 your member page, and can search for you by either.
 
@@ -594,7 +612,7 @@ first time, your phone asks whether the app may send notifications: tap **Allow*
   notes. Open the app to see those.
 - If you belong to more than one club, tapping a notification opens the club it came from.
 
-To stop them, tap **Your details** in the **Me** tab and turn off **To-do
+To stop them, tap **Your details** in **Me** and turn off **To-do
 notifications**. It saves straight away and only changes your own notifications. If your phone is
 blocking notifications from the app, Your details says so and **Open phone settings** takes you
 there to allow them.
@@ -803,7 +821,7 @@ top, then **Blocked people**, and tap **Unblock** beside their name.
 
 - A member under 18 can block anyone, adults included.
 - An adult can't block a member under 18, because what a child writes must stay in front of the
-  adults in their group. If a child's posts worry you, ask the group's coach to hide the post, or
+  adults in their group. A block made before the club found someone was under 18 stops counting. If a child's posts worry you, ask the group's coach to hide the post, or
   raise a concern.
 - Blocking never hides a parent's or guardian's copy of a post to or from their child: parents
   always see everything in their child's groups.
@@ -890,7 +908,7 @@ The committee and admins send surveys to everyone, a role, or a squad or team. C
 managers send surveys and quick polls to their own squads and teams, and captains and vice captains
 send polls to their own team, for example to find a night everyone is free. A survey you need
 to answer shows in your to-do list until you answer it or it closes, and the **Surveys** card in
-the **Me** tab counts how many are waiting.
+**Me** counts how many are waiting.
 
 [Screen: Today with a survey to answer under Needs you]
 
@@ -945,7 +963,9 @@ has lapsed or that is paused doesn't count, and nor does a post you can't act in
 - **Month** shows a month grid with the chosen day's events below it: today to start with, or the
   1st when you move to another month. Tap any day to see its events instead. Dots under a day are
   events, coloured by calendar, and a day with nothing on says so. Days from the months either side
-  are greyed out. Use **List** to see events across the weeks.
+  are greyed out. Use **List** to see events across the weeks. The screen stays where you
+  scrolled it when you choose another day: a quieter day keeps the busier day's space below it,
+  so nothing jumps, until you press **Today**.
 - An event over several days, such as a trip, shows on every day it covers, with **Day 2 of 3**
   and so on beside its time.
 - Switching from **Month** to **List** keeps the month you were looking at: the list starts at the
@@ -1093,7 +1113,7 @@ list both say **Waiting for verification**.
 
 ### Raising a concern
 
-**Raise a concern** is at the top of every tab, under **Safety** in the **Me** tab, and on the one
+**Raise a concern** is at the top of every tab, under **Safety** in **Me**, and on the one
 screen people see before they're approved. It's for anyone signed in: athletes, parents,
 coaches, guests and people still waiting for approval. Use it for anything that worries you about a
 child or about how someone at the club behaves. You don't need to be sure. The same link is on every
@@ -1129,7 +1149,7 @@ looked into or Closed. Quote the reference if you talk to the club about it.
 
 ### Deleting your account
 
-**My account**, under **Account** in the **Me** tab, shows the Apple or Google account you sign in
+**My account**, under **Account** in **Me**, shows the Apple or Google account you sign in
 with and your club. **Delete my account** sits on its own at the bottom of it, in red, so it can't
 be tapped by mistake for **Switch club** or **Sign out**. It opens the **Delete account** screen,
 which permanently deletes your account at the club you're in: your profile, your squad and team places, guardian links, your personal tasks and your
@@ -1615,9 +1635,9 @@ child's 18th birthday.
 
 Anyone signed in can raise a concern, and can hide their name (see Raising a
 concern). **Raise a concern** is at the top of every tab, so it is one tap
-away wherever a member is, and it is also under **Safety** in the Me tab, on the one screen people
+away wherever a member is, and it is also under **Safety** in Me, on the one screen people
 have before they're approved, on the check-in screen, and on any injury or message. The club's
-safeguarding contacts and the helplines are listed under **Safety** in the Me tab too, without
+safeguarding contacts and the helplines are listed under **Safety** in Me too, without
 opening the form. It goes to the
 club's Child Safety Officers, Complaints Managers and admins, never to anyone it's about when
 they were named from the list (a concern can name up to 10 people), and never to their parents
@@ -1679,7 +1699,10 @@ are Google and Apple sign-in, so both stores are told the app is for people aged
   makes under 13; the app tells them to decline the request.
 - **Dates can be typed falsely**, so the second check is the one approval already has: an admin
   checks every athlete's date of birth against PlayHQ or ID before approving them.
-- **Nobody already approved is removed.** A person can join from their 13th birthday.
+- **Nobody already approved is removed, but nobody under 13 uses the app.** If an admin finds an
+  approved athlete is under 13, their app is locked until their 13th birthday, whoever is linked
+  to them, by the club's database. Their parents still see their records and the club's messages
+  to them. A person can join from their 13th birthday.
 
 Athletes under 13 can still be in the club's records through a parent, with no sign-in of their
 own (see Children who don't use the app).
@@ -1745,6 +1768,8 @@ before.
   unlinked, loses access or deletes their account, the child is locked again with a new code, and
   every admin gets a **Club safeguarding** message.
 - **It opens at 18.** On their 18th birthday a child no longer needs a parent or guardian linked.
+- **Under 13, it stays locked until their 13th birthday,** even with a parent linked (see Nobody
+  under 13 signs in), and their screen says so.
 - **Parents follow their children.** A linked parent or guardian joins and leaves their child's
   squads and teams with them, so they see the same calendar and people. Athletes approved before
 dates of birth were needed show under **Needs checking** until an admin adds one.
@@ -1895,6 +1920,9 @@ to-do list, only on the other admins'.
 - **Your child's phone isn't woken at night.** Notifications about to-dos, session plans,
   messages and chat group posts aren't sent between 8 pm and 7 am club time, to children or to
   adults. Anything sent late is there to read straight away, and its notification arrives at 7 am.
+- **Your child isn't told they're approved until you're linked.** A child waiting to join gets
+  no notifications. Their **You're approved** notification comes only once a verified parent or
+  guardian is linked and the app opens up for them (see Wait for approval).
 - **You're told when your child gets a message.** Your phone gets a notification for your copy
   of each message sent to your child, naming your child, as soon as your child's does. Neither
   notification shows what the message says, so nothing private shows on a locked phone (see
