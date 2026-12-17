@@ -128,6 +128,8 @@ const SHOTS = {
     { name: 'hq-suggestion-weekly', path: '/admin/event-suggestions', height: 860, click: ['Umpiring course'], ...at },
     { name: 'hq-suggestion-decline', path: '/admin/event-suggestions', height: 900, click: ['Quiz night', 'Decline'], ...at },
     { name: 'hq-event-add-admin', path: `/event/edit?calendar=${CLUB}&day=2026-12-08`, height: 1180, ...at },
+    // An all-day event from a first day to a last day picked from the month calendar, up to a year (CAL-13).
+    { name: 'hq-event-all-day-admin', path: `/event/edit?calendar=${CLUB}&day=2026-12-08`, height: 1400, toggle: ['All day'], then: { press: ['Next month', 'Next month', 'Next month', 'Thu Mar 18 2027'] }, ...at },
     { name: 'hq-admin-calendars', path: '/admin/calendars', height: 900, ...at },
     { name: 'hq-admin-calendars-app', path: '/admin/calendars', height: 2100, click: ['Add another calendar', 'In the app'], ...at },
     { name: 'hq-admin-move-in', path: '/admin/calendars', height: 1000, click: ['Move into the app'], ...at },

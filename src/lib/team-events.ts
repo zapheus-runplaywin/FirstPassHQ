@@ -299,8 +299,16 @@ export type EventForm = {
 
 /** The most weeks a weekly event can run for, as the database allows. */
 export const MAX_REPEAT_WEEKS = 52;
-/** The longest an all-day event can run, in days. */
-export const MAX_EVENT_DAYS = 14;
+/**
+ * The longest an all-day event can run, in days: up to a year, its last day at
+ * most 365 days after its first (Matt, 17 December 2026; it was 14 days).
+ */
+export const MAX_EVENT_DAYS = 366;
+
+/** The latest last day an all-day event starting on `day` can have. */
+export function latestLastDay(day: string) {
+  return shiftDay(day, MAX_EVENT_DAYS - 1);
+}
 
 /** The time `minutes` after a "18:00" style time, or null if that passes midnight. */
 export function timeAfter(time: string, minutes: number): string | null {
@@ -381,8 +389,8 @@ export function saveEventArgs(
   if (form.allDay) {
     endDay = form.endDay && form.endDay !== form.day ? form.endDay : null;
     if (endDay && endDay < form.day) return { error: 'The last day must be on or after the first.' };
-    if (endDay && endDay > shiftDay(form.day, MAX_EVENT_DAYS - 1)) {
-      return { error: `An event can run for up to ${MAX_EVENT_DAYS} days.` };
+    if (endDay && endDay > latestLastDay(form.day)) {
+      return { error: 'An event can run for up to a year.' };
     }
   } else {
     if (!form.startText.trim()) return { error: 'Give a start time, or make it all day.' };

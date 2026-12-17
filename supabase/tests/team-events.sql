@@ -248,10 +248,19 @@ select pg_temp.eq('runs from the first day to the last on the club''s calendar',
   (public.club_today() + 20)::text || ' to ' || (public.club_today() + 22)::text || ' true');
 select pg_temp.fails('the last day can''t be before the first',
   format($s$ select public.save_team_event(null, %L, 'game', 'Backwards days', %s, %s, true, null, null, null, null, false, null) $s$, pg_temp.id('a1'), pg_temp.day(20), pg_temp.day(19)));
-select pg_temp.fails('or more than 14 days in all',
-  format($s$ select public.save_team_event(null, %L, 'game', 'Too long', %s, %s, true, null, null, null, null, false, null) $s$, pg_temp.id('a1'), pg_temp.day(20), pg_temp.day(34)));
+-- Up to a year: the last day at most 365 days after the first (Matt, 17
+-- December 2026; it was 14 days).
+select pg_temp.works('an event can run for a whole year',
+  format($s$ select public.save_team_event(null, %L, 'other', 'A whole year', %s, %s, true, null, null, null, null, false, null) $s$, pg_temp.id('a1'), pg_temp.day(20), pg_temp.day(20 + 365)));
+select pg_temp.fails('but not more than a year in all',
+  format($s$ select public.save_team_event(null, %L, 'game', 'Too long', %s, %s, true, null, null, null, null, false, null) $s$, pg_temp.id('a1'), pg_temp.day(20), pg_temp.day(20 + 366)));
 reset role;
 select pg_temp.eq('three whole days', (select (ends_at - starts_at)::text from public.calendar_events where title = 'Tournament'), '3 days');
+select pg_temp.eq('366 whole days, on the club''s clock',
+  (select ((ends_at at time zone public.club_timezone())::date - (starts_at at time zone public.club_timezone())::date)::text
+   from public.calendar_events where title = 'A whole year'), '366');
+select pg_temp.eq('the longer one wasn''t saved', (select count(*)::text from public.calendar_events where title = 'Too long'), '0');
+delete from public.calendar_events where title = 'A whole year';
 
 -- ---------------------------------------------------------------------------
 -- Repeating weekly

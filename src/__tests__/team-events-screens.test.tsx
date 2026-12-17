@@ -596,28 +596,46 @@ describe('adding an event', () => {
     expect(saved()).toMatchObject({ p_repeat_until: null });
   });
 
-  it('an all-day event needs no times, and can run for several days', async () => {
+  it('an all-day event needs no times, and runs from its first day to the last day picked', async () => {
     await openForm('coach');
     await fireEvent(screen.getByLabelText('All day'), 'valueChange', true);
     expect(screen.queryByText('Starts')).toBeNull();
-    expect(screen.getByText('One day')).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('One day more'));
-    await fireEvent.press(screen.getByLabelText('One day more'));
-    expect(screen.getByText(`3 days, until ${formatDateString('2026-10-20')}`)).toBeTruthy();
+    expect(screen.getByText('First day')).toBeTruthy();
+    expect(screen.getByText('Last day')).toBeTruthy();
+    expect(screen.getByTestId('event-length').props.children).toBe('One day. An event can run for up to a year.');
+    await fireEvent.press(screen.getByLabelText(new Date(2026, 9, 20).toDateString()));
+    expect(screen.getByTestId('event-length').props.children).toBe('3 days. An event can run for up to a year.');
     await fireEvent.press(screen.getByText('Add to the calendar'));
     await settle();
     expect(saved()).toMatchObject({ p_all_day: true, p_start: null, p_end: null, p_day: '2026-10-18', p_end_day: '2026-10-20' });
   });
 
+  it('an all-day event can run for months, up to a year and no further (Matt, 17 December 2026)', async () => {
+    await openForm('coach');
+    await fireEvent(screen.getByLabelText('All day'), 'valueChange', true);
+    // The last day can't be before the first, so the months before it aren't shown.
+    expect(screen.getByLabelText('Previous month').props.accessibilityState).toMatchObject({ disabled: true });
+    for (let i = 0; i < 8; i++) await fireEvent.press(screen.getByLabelText('Next month'));
+    await fireEvent.press(screen.getByLabelText(new Date(2027, 5, 30).toDateString()));
+    expect(screen.getByTestId('event-length').props.children).toBe('256 days. An event can run for up to a year.');
+    // A year on from the first day is the last month offered.
+    for (let i = 0; i < 4; i++) await fireEvent.press(screen.getByLabelText('Next month'));
+    expect(screen.getByLabelText('Next month').props.accessibilityState).toMatchObject({ disabled: true });
+    await fireEvent.press(screen.getByText('Add to the calendar'));
+    await settle();
+    expect(saved()).toMatchObject({ p_all_day: true, p_day: '2026-10-18', p_end_day: '2027-06-30' });
+  });
+
   it('a longer event keeps its length when its first day moves', async () => {
     await openForm('coach');
     await fireEvent(screen.getByLabelText('All day'), 'valueChange', true);
-    await fireEvent.press(screen.getByLabelText('One day more'));
+    await fireEvent.press(screen.getByLabelText(new Date(2026, 9, 19).toDateString()));
     await fireEvent.press(screen.getByLabelText('Next week'));
-    await fireEvent.press(screen.getByLabelText(new Date(2026, 9, 23).toDateString()));
-    expect(screen.getByText(`2 days, until ${formatDateString('2026-10-24')}`)).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('One day fewer'));
-    expect(screen.getByText('One day')).toBeTruthy();
+    await fireEvent.press(screen.getAllByLabelText(new Date(2026, 9, 23).toDateString())[0]);
+    expect(screen.getByTestId('event-length').props.children).toBe('2 days. An event can run for up to a year.');
+    await fireEvent.press(screen.getByText('Add to the calendar'));
+    await settle();
+    expect(saved()).toMatchObject({ p_day: '2026-10-23', p_end_day: '2026-10-24' });
   });
 
   it('keeps who sees it and the note folded away, with a line saying what’s set', async () => {
@@ -889,7 +907,8 @@ describe('changing an event', () => {
 
   it('opens an all-day event over several days as it is', async () => {
     await openForm('coach', { rows: [row({ can_manage: true, all_day: true, day: '2026-10-23', end_day: '2026-10-25' })] }, '?id=team-event%3Ae1');
-    expect(screen.getByText(`3 days, until ${formatDateString('2026-10-25')}`)).toBeTruthy();
+    expect(screen.getByTestId('event-length').props.children).toBe('3 days. An event can run for up to a year.');
+    expect(screen.getAllByText(formatDateString('2026-10-25')).length).toBeGreaterThan(0);
     expect(screen.queryByText('Starts')).toBeNull();
   });
 

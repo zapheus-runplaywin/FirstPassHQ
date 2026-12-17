@@ -3867,8 +3867,10 @@ to the calendar. Managers do the same, and admins can for any squad or team.
 5. Tap **Starts** and choose the time with your phone's own time picker: the clock on Android, or
    the wheels under the times on an iPhone (tap **Done** when it's right). Then tap **1 hour**,
    **1½ hours** or **2 hours**, or tap **Finishes** and choose it the same way. Both start empty. In
-   a web browser you type the times instead, like 6pm or 18:00. For a carnival or a trip switch on
-   **All day** and say how many days (up to 14).
+   a web browser you type the times instead, like 6pm or 18:00. For a carnival, a trip or anything
+   longer, switch on **All day**: the day you picked becomes the **First day**, and you pick the
+   **Last day** from the month calendar under it. The form says how many days that is. An event can
+   run for up to a year.
 6. Type **Where**, or tap one of the places your squad or team has used before.
 7. For something that happens every week, choose **Every week** and how many weeks (8 to start
    with, up to 52). The form says the date of the last one, and the button says how many events it
@@ -3937,6 +3939,7 @@ the app. Choose **Copy** or **Move**, then where it goes, and for a weekly event
 You can't choose the colour: the app gives each squad and team one that no club calendar uses.
 
 <img src="user-guide/team-event-add.png" width="210" alt="Adding an event: what it is, the day on a week strip, the times with length buttons and the place, filled in from the team's last training">
+<img src="user-guide/event-all-day.png" width="210" alt="An all-day event: the first day on the week strip, the last day picked from a month calendar, and how many days it runs for, up to a year">
 <img src="user-guide/team-event-weekly.png" width="210" alt="The same form set to every week for 8 weeks, with the date of the last one and an Add 8 events button">
 <img src="user-guide/team-event-coach.png" width="210" alt="An event as its coach sees it: Take attendance, Add a session plan, the note, then Change and Cancel event">
 <img src="user-guide/team-event-cancel.png" width="210" alt="Cancelling a weekly event: This event, This and following events or All events">

@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { FormSection } from '@/components/form-section';
+import { MonthDateField } from '@/components/month-date-field';
 import { Screen } from '@/components/screen';
 import { SettingSwitch } from '@/components/setting-switch';
 import { ThemedText } from '@/components/themed-text';
@@ -26,8 +27,8 @@ import {
   eventKindTitles,
   eventKinds,
   isEventKind,
+  latestLastDay,
   manageErrorMessage,
-  MAX_EVENT_DAYS,
   MAX_REPEAT_WEEKS,
   MAX_WEEKS_AFTER,
   placeSuggestions,
@@ -404,7 +405,7 @@ function EventFormScreen({
       />
 
       <DayField
-        label={form.allDay && days > 1 ? 'First day' : 'Day'}
+        label={form.allDay ? 'First day' : 'Day'}
         value={form.day}
         busyDays={busyDays}
         onChange={(day) =>
@@ -436,16 +437,20 @@ function EventFormScreen({
       </View>
 
       {form.allDay ? (
-        <Stepper
-          label="Runs for"
-          value={days === 1 ? 'One day' : `${days} days, until ${formatDateString(form.endDay!)}`}
-          lessLabel="One day fewer"
-          moreLabel="One day more"
-          canLess={days > 1}
-          canMore={days < MAX_EVENT_DAYS}
-          onLess={() => set({ endDay: days > 2 ? shiftDay(form.day, days - 2) : null })}
-          onMore={() => set({ endDay: shiftDay(form.day, days) })}
-        />
+        <View style={styles.block}>
+          <MonthDateField
+            label="Last day"
+            value={form.endDay ?? form.day}
+            earliest={form.day}
+            latest={latestLastDay(form.day)}
+            onChange={(endDay) => set({ endDay: endDay === form.day ? null : endDay })}
+          />
+          <ThemedText type="small" themeColor="textSecondary" testID="event-length">
+            {days < 1
+              ? 'The last day must be on or after the first.'
+              : `${days === 1 ? 'One day' : `${days} days`}. An event can run for up to a year.`}
+          </ThemedText>
+        </View>
       ) : (
         <View style={styles.block}>
           <View style={styles.times}>
