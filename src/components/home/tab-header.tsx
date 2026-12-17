@@ -6,7 +6,6 @@ import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { BrandFonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { HUB_TITLES, type HubName } from '@/lib/home-layout';
 
 /**
  * Raise a concern, at the top of every tab: a shield and the words, so a
@@ -54,36 +53,24 @@ export function TabHeader({ title, children }: { title?: string; children?: Reac
 }
 
 /**
- * Team · Family · Club, for someone with more than one hub: a coach who is
- * also a parent, or an admin who coaches. One hub shows no switch.
+ * Back to Today, at the top of Me. Me opens from the button beside the
+ * member's name on Today rather than from the tab bar, so it leads back there.
  */
-export function HubSwitch({ hubs, current }: { hubs: HubName[]; current: HubName }) {
+export function BackToToday() {
   const theme = useTheme();
-  if (hubs.length < 2) return null;
   return (
-    <View
-      accessibilityRole="tablist"
-      style={[styles.switch, { backgroundColor: theme.backgroundElement }]}>
-      {hubs.map((hub) => {
-        const selected = hub === current;
-        return (
-          <Pressable
-            key={hub}
-            accessibilityRole="tab"
-            accessibilityState={{ selected }}
-            onPress={() => {
-              if (!selected) router.navigate(`/${hub}`);
-            }}
-            style={[styles.segment, selected && { backgroundColor: theme.accent }]}>
-            <ThemedText
-              type="smallBold"
-              style={{ color: selected ? theme.onAccent : theme.textSecondary }}>
-              {HUB_TITLES[hub]}
-            </ThemedText>
-          </Pressable>
-        );
-      })}
-    </View>
+    <Pressable
+      testID="back-to-today"
+      accessibilityRole="link"
+      accessibilityLabel="Back to Today"
+      hitSlop={8}
+      onPress={() => router.navigate('/')}
+      style={({ pressed }) => [styles.back, pressed && { opacity: 0.7 }]}>
+      <Icon name="chevron-left" size={20} color={theme.tint} />
+      <ThemedText type="smallBold" style={[styles.backText, { color: theme.tint }]}>
+        Today
+      </ThemedText>
+    </Pressable>
   );
 }
 
@@ -134,18 +121,15 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
   },
-  switch: {
+  back: {
     flexDirection: 'row',
-    borderRadius: 12,
-    padding: 4,
-    gap: 4,
-  },
-  segment: {
-    flex: 1,
-    height: 36,
-    borderRadius: 9,
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 2,
+    minHeight: 36,
+  },
+  backText: {
+    fontSize: 15,
+    lineHeight: 20,
   },
   sectionTitle: {
     fontSize: 12,

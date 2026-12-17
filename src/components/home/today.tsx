@@ -73,27 +73,48 @@ export function Greeting({
   /** Titles held, such as "Captain, Open A · Child Safety Officer", under the roles. */
   titles?: string;
 }) {
+  const theme = useTheme();
+  // The whole row opens Me: the member's own things, Help and their account
+  // live there rather than in the tab bar (Matt, 17 December 2026), so the
+  // bar has room for a button for each hub. The round person icon before the
+  // name and the chevron after it say it opens.
   return (
-    <View style={styles.greetingBlock}>
-      <ThemedText
-        style={styles.greeting}
-        numberOfLines={2}
-        adjustsFontSizeToFit
-        minimumFontScale={0.8}
-        accessibilityRole="header">
-        Hi {name}
-      </ThemedText>
-      {roles ? (
-        <ThemedText type="small" themeColor="textSecondary">
-          {roles}
+    <Pressable
+      testID="me-button"
+      accessibilityRole="button"
+      accessibilityLabel={`Me. Hi ${name}`}
+      accessibilityHint="Your details, your own things, help and your account"
+      onPress={() => router.navigate('/me')}
+      style={({ pressed }) => [styles.greetingRow, pressed && { opacity: 0.7 }]}>
+      <View
+        style={[
+          styles.meCircle,
+          { borderColor: theme.tint, backgroundColor: theme.backgroundElement },
+        ]}>
+        <Icon name="user" size={24} color={theme.tint} />
+      </View>
+      <View style={styles.greetingBlock}>
+        <ThemedText
+          style={styles.greeting}
+          numberOfLines={2}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+          accessibilityRole="header">
+          Hi {name}
         </ThemedText>
-      ) : null}
-      {titles ? (
-        <ThemedText type="small" testID="home-titles" themeColor="textSecondary">
-          {titles}
-        </ThemedText>
-      ) : null}
-    </View>
+        {roles ? (
+          <ThemedText type="small" themeColor="textSecondary">
+            {roles}
+          </ThemedText>
+        ) : null}
+        {titles ? (
+          <ThemedText type="small" testID="home-titles" themeColor="textSecondary">
+            {titles}
+          </ThemedText>
+        ) : null}
+      </View>
+      <Icon name="chevron-right" size={22} color={theme.textSecondary} />
+    </Pressable>
   );
 }
 
@@ -621,8 +642,22 @@ const styles = StyleSheet.create({
     width: TODAY_LOGO_SIZE,
     height: TODAY_LOGO_SIZE,
   },
+  greetingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+  },
   greetingBlock: {
+    flex: 1,
     gap: Spacing.half,
+  },
+  meCircle: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   greeting: {
     fontFamily: BrandFonts.extraBold,

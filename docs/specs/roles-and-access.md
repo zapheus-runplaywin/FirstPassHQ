@@ -88,7 +88,7 @@ A physio sees injuries only for athletes they look after: the Head Physio looks 
 A guest is an adult (18 or over when approved) who views squads and teams and the club calendars meant for them. A guest has no Messages, can't vote or answer for anyone, holds no other role, and is never asked for a check. A guest who chooses to send in a current check may hold a safeguarding post (SG-2) or sit on a selection panel as an independent selector (SEL-9).
 - Decided: Matt, 8 October 2026 (#46); 19 October (#152 adult guests); 21 November 2026 (#271 optional check)
 - Code: `db:is_view_only_member`, `db:is_view_only_role`
-- Tests: `src/__tests__/home-by-role.test.tsx::a guest never has the Messages tab`, `src/__tests__/admin-member-actions.test.tsx::refuses a guest saved with another role`, `src/__tests__/join-request-screen.test.tsx::never offers Approve for a guest under 18`, `src/__tests__/home-states.test.tsx::never asks a guest for a check`, `e2e/specs/tabs.spec.ts::a guest has Today, Calendar and Me, and no Messages or hub`, `supabase/tests/guests-in-safeguarding-posts.sql`
+- Tests: `src/__tests__/home-by-role.test.tsx::a guest never has the Messages tab`, `src/__tests__/admin-member-actions.test.tsx::refuses a guest saved with another role`, `src/__tests__/join-request-screen.test.tsx::never offers Approve for a guest under 18`, `src/__tests__/home-states.test.tsx::never asks a guest for a check`, `e2e/specs/tabs.spec.ts::a guest has Today and Calendar, and no Messages or hub`, `supabase/tests/guests-in-safeguarding-posts.sql`
 - Guide: [Guests](../user-guide.md#guests)
 - Manual: `roles`
 

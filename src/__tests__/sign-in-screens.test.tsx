@@ -194,7 +194,7 @@ describe('finding the club', () => {
         screen.getByText('Open straight into the club you pick next time, instead of asking.'),
       ).toBeTruthy();
       expect(
-        screen.getByText('You can switch clubs any time: tap Switch club in the Me tab.'),
+        screen.getByText('You can switch clubs any time: tap your name on Today, then Switch club.'),
       ).toBeTruthy();
     });
 
@@ -202,7 +202,7 @@ describe('finding the club', () => {
       await open('/choose-club', { 'club-codes-used': JSON.stringify(['STORM']) });
       expect(screen.queryByLabelText('Remember my choice')).toBeNull();
       expect(
-        screen.getByText('You can switch clubs any time: tap Switch club in the Me tab.'),
+        screen.getByText('You can switch clubs any time: tap your name on Today, then Switch club.'),
       ).toBeTruthy();
     });
 

@@ -201,13 +201,13 @@ const BY_ROLE: {
 }[] = [
   {
     who: 'athlete',
-    tabs: ['Today', 'Calendar', 'Messages', 'Team', 'Me'],
+    tabs: ['Today', 'Calendar', 'Messages', 'Team'],
     hubs: { team: ['groups'] },
     me: ['dailyCheckIn', 'myAttendance', 'injuries'],
   },
   {
     who: 'guardian',
-    tabs: ['Today', 'Calendar', 'Messages', 'Family', 'Me'],
+    tabs: ['Today', 'Calendar', 'Messages', 'Family'],
     hubs: {
       // What each child has (consent, attendance, game goals and the rest)
       // is on the child's own page, opened from their card.
@@ -216,25 +216,25 @@ const BY_ROLE: {
   },
   {
     who: 'coach',
-    tabs: ['Today', 'Calendar', 'Messages', 'Team', 'Me'],
+    tabs: ['Today', 'Calendar', 'Messages', 'Team'],
     hubs: { team: ['groups', 'checkIns', 'takeAttendance', 'injuries', 'sendSurveys'] },
   },
   {
     // Managers don't see injuries (section 11), only log them, and only take attendance.
     who: 'manager',
-    tabs: ['Today', 'Calendar', 'Messages', 'Team', 'Me'],
+    tabs: ['Today', 'Calendar', 'Messages', 'Team'],
     hubs: { team: ['groups', 'takeAttendance', 'logInjuries', 'sendSurveys'] },
   },
   {
     // Averages only; no surveys to send, no attendance.
     who: 'physio',
-    tabs: ['Today', 'Calendar', 'Messages', 'Team', 'Me'],
+    tabs: ['Today', 'Calendar', 'Messages', 'Team'],
     hubs: { team: ['groups', 'checkIns', 'injuries'] },
   },
   {
     // Not in a squad, so no Team hub and no squads section.
     who: 'committee',
-    tabs: ['Today', 'Calendar', 'Messages', 'Club', 'Me'],
+    tabs: ['Today', 'Calendar', 'Messages', 'Club'],
     hubs: {
       club: ['checkIns', 'takeAttendance', 'injuries', 'reports', 'sendSurveys', 'integrity'],
     },
@@ -243,31 +243,31 @@ const BY_ROLE: {
     // The reports name children: a committee member exempted with a reason
     // has no Reports card (customer review C14).
     who: 'committeeExempt',
-    tabs: ['Today', 'Calendar', 'Messages', 'Club', 'Me'],
+    tabs: ['Today', 'Calendar', 'Messages', 'Club'],
     hubs: { club: ['checkIns', 'takeAttendance', 'injuries', 'sendSurveys', 'integrity'] },
   },
   {
     who: 'committeeBeforeChecksDate',
-    tabs: ['Today', 'Calendar', 'Messages', 'Club', 'Me'],
+    tabs: ['Today', 'Calendar', 'Messages', 'Club'],
     hubs: { club: ['checkIns', 'takeAttendance', 'injuries', 'sendSurveys', 'integrity'] },
   },
   {
     // The club chose who on the committee sees injuries and left them out
     // (customer review R7): no Injuries card.
     who: 'committeeNotChosen',
-    tabs: ['Today', 'Calendar', 'Messages', 'Club', 'Me'],
+    tabs: ['Today', 'Calendar', 'Messages', 'Club'],
     hubs: { club: ['checkIns', 'takeAttendance', 'reports', 'sendSurveys', 'integrity'] },
   },
   {
     who: 'committeeVolunteerExempt',
-    tabs: ['Today', 'Calendar', 'Messages', 'Club', 'Me'],
+    tabs: ['Today', 'Calendar', 'Messages', 'Club'],
     hubs: {
       club: ['checkIns', 'takeAttendance', 'injuries', 'reports', 'sendSurveys', 'integrity'],
     },
   },
   {
     who: 'admin',
-    tabs: ['Today', 'Calendar', 'Messages', 'Club', 'Me'],
+    tabs: ['Today', 'Calendar', 'Messages', 'Club'],
     // Safeguarding work leads Today, and is in the Club hub too.
     today: ['safeguardingPanel'],
     hubs: {
@@ -285,7 +285,7 @@ const BY_ROLE: {
   {
     // An expired check doesn't pause the admin role.
     who: 'adminExpiredCheck',
-    tabs: ['Today', 'Calendar', 'Messages', 'Club', 'Me'],
+    tabs: ['Today', 'Calendar', 'Messages', 'Club'],
     today: ['safeguardingPanel'],
     hubs: {
       club: [
@@ -300,11 +300,11 @@ const BY_ROLE: {
     },
   },
   // Guests can only look: the calendar, and their squads in Me. No messages, no hub.
-  { who: 'guest', tabs: ['Today', 'Calendar', 'Me'], me: ['groups'] },
+  { who: 'guest', tabs: ['Today', 'Calendar'], me: ['groups'] },
   // Paused roles leave a guest: nothing the role gave, and no Club or Team hub.
-  { who: 'stoodDownAdmin', tabs: ['Today', 'Calendar', 'Me'], me: ['groups'] },
-  { who: 'stoodDownCoach', tabs: ['Today', 'Calendar', 'Me'], me: ['groups'] },
-  { who: 'coachExpiredCheck', tabs: ['Today', 'Calendar', 'Me'], me: ['groups'] },
+  { who: 'stoodDownAdmin', tabs: ['Today', 'Calendar'], me: ['groups'] },
+  { who: 'stoodDownCoach', tabs: ['Today', 'Calendar'], me: ['groups'] },
+  { who: 'coachExpiredCheck', tabs: ['Today', 'Calendar'], me: ['groups'] },
 ];
 
 describe.each(BY_ROLE)('$who', ({ who, tabs, today = [], hubs = {}, me = [] }) => {
@@ -564,71 +564,54 @@ describe('the order of each tab', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Someone with two jobs has two hubs: one button in the bar, a switch at the
-// top of the hub, and the bar remembers the one they last opened.
+// Someone with two jobs has two hubs, a button for each in the bar (Matt,
+// 17 December 2026). Me has no button: it opens from beside their name.
 
 describe('more than one hub', () => {
   const adminCoach: Persona = {
     ...personas.coach,
-    profile: { ...personas.coach.profile!, role: 'admin', extra_roles: ['coach'] },
+    profile: {
+      ...personas.coach.profile!,
+      role: 'admin',
+      extra_roles: ['coach'],
+    },
   };
   const coachParent: Persona = {
     ...personas.coach,
     profile: { ...personas.coach.profile!, extra_roles: ['guardian'] },
     rpcs: { my_child_consents: CHILD_CONSENTS },
   };
+  const committeeAthlete: Persona = {
+    ...personas.athlete,
+    profile: { ...personas.athlete.profile!, extra_roles: ['committee'] },
+  };
 
-  /** The switch at the top of a hub: each hub in it, and the one selected. */
-  function hubSwitch() {
-    return ['Team', 'Family', 'Club'].flatMap((hub) =>
-      screen.queryAllByRole('tab', { name: hub }).map((tab) => ({
-        hub,
-        selected: !!tab.props.accessibilityState?.selected,
-      })),
-    );
-  }
-
-  it('the bar shows the hub for their main role first', async () => {
+  it('an admin who coaches has a button for Team and one for Club', async () => {
     await openHome(adminCoach);
-    expect(tabBar()).toEqual(['Today', 'Calendar', 'Messages', 'Club', 'Me']);
-    await openHome(coachParent);
-    expect(tabBar()).toEqual(['Today', 'Calendar', 'Messages', 'Team', 'Me']);
+    expect(tabBar()).toEqual(['Today', 'Calendar', 'Messages', 'Team', 'Club']);
   });
 
-  it('the switch at the top of a hub opens the other, and the bar follows', async () => {
+  it('a committee member who plays has a button for Team and one for Club', async () => {
+    await openHome(committeeAthlete);
+    expect(tabBar()).toEqual(['Today', 'Calendar', 'Messages', 'Team', 'Club']);
+  });
+
+  it('a coach who is a parent has a button for Team and one for Family', async () => {
+    await openHome(coachParent);
+    expect(tabBar()).toEqual(['Today', 'Calendar', 'Messages', 'Team', 'Family']);
+  });
+
+  it('the bar counts only the buttons it shows', async () => {
+    await openHome(adminCoach);
+    expect(screen.getByLabelText('Club, tab, 5 of 5')).toBeTruthy();
+    expect(screen.queryByLabelText(/^Me, tab/)).toBeNull();
+  });
+
+  it('no hub has a switch at its top any more', async () => {
+    await openTab(adminCoach, '/club');
+    expect(screen.queryAllByRole('tab', { name: 'Team' })).toEqual([]);
     await openTab(coachParent, '/team');
-    expect(hubSwitch()).toEqual([
-      { hub: 'Team', selected: true },
-      { hub: 'Family', selected: false },
-    ]);
-    await fireEvent.press(screen.getByRole('tab', { name: 'Family' }));
-    await settle();
-    expect(screen).toHavePathname('/family');
-    expect(tabBar()).toEqual(['Today', 'Calendar', 'Messages', 'Family', 'Me']);
-    expect(screen.getByText(ITEMS.child)).toBeTruthy();
-  });
-
-  it('remembers the hub last opened, the next time the app opens', async () => {
-    await openTab(coachParent, '/family');
-    await openHome(coachParent);
-    expect(tabBar()).toEqual(['Today', 'Calendar', 'Messages', 'Family', 'Me']);
-  });
-
-  it('remembers it for that member only', async () => {
-    await openTab(coachParent, '/family');
-    // Another coach-parent on the same phone starts on their own main hub.
-    const session = coachParent.session!;
-    await openHome({
-      ...coachParent,
-      session: { ...session, user: { ...session.user, id: 'another-coach-parent' } },
-      profile: { ...coachParent.profile!, id: 'another-coach-parent' },
-    });
-    expect(tabBar()).toEqual(['Today', 'Calendar', 'Messages', 'Team', 'Me']);
-  });
-
-  it('someone with one hub has no switch', async () => {
-    await openTab('coach', '/team');
-    expect(hubSwitch()).toEqual([]);
+    expect(screen.queryAllByRole('tab', { name: 'Family' })).toEqual([]);
   });
 
   it('a hub that isn’t theirs sends them back to Today', async () => {
@@ -778,7 +761,7 @@ describe('administration and concerns', () => {
     await openHome({ ...personas.coach, isSafeguardingOfficer: true });
     expect(screen.getByTestId('safeguarding-panel')).toBeTruthy();
     expect(screen.getByTestId('concern-lights')).toBeTruthy();
-    expect(tabBar()).toEqual(['Today', 'Calendar', 'Messages', 'Team', 'Me']);
+    expect(tabBar()).toEqual(['Today', 'Calendar', 'Messages', 'Team']);
     await goTo('/team');
     expect(screen.queryByText(ITEMS.adminMenu)).toBeNull();
   });
@@ -909,7 +892,7 @@ describe('Studio operators', () => {
     await openHome('managerStudio');
     expect(screen.queryByText('You can show this club’s live game stats')).toBeNull();
     expect(screen.getByText(ITEMS.nextUp)).toBeTruthy();
-    expect(tabBar()).toEqual(['Today', 'Calendar', 'Messages', 'Team', 'Me']);
+    expect(tabBar()).toEqual(['Today', 'Calendar', 'Messages', 'Team']);
   });
 });
 
@@ -1524,5 +1507,34 @@ describe('the WWC Registration Officer', () => {
       rpcs: { my_safeguarding_posts: { wwc_registration_officer: true } },
     });
     expect(screen.queryByText(ITEMS.wwccChecks)).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Me opens from the Me button beside the member's name on Today, not from the
+// tab bar (Matt, 17 December 2026), and leads back to Today.
+
+describe('Me, beside the name', () => {
+  it.each(['athlete', 'guardian', 'coach', 'committee', 'admin', 'guest'] as const)(
+    '%s opens Me from the button beside their name, and goes back to Today',
+    async (who) => {
+      await openHome(who);
+      expect(screen.getByText(/^Hi /)).toBeTruthy();
+      await fireEvent.press(screen.getByTestId('me-button'));
+      await settle();
+      expect(screen).toHavePathname('/me');
+      expect(screen.getByText('Your details')).toBeTruthy();
+      await fireEvent.press(screen.getByTestId('back-to-today'));
+      await settle();
+      expect(screen).toHavePathname('/');
+    },
+  );
+
+  it('Me has no button in the bar, for anyone with the tabs', async () => {
+    for (const who of ['athlete', 'admin', 'guest'] as const) {
+      await openHome(who);
+      expect(tabBar()).not.toContain('Me');
+      expect(screen.queryByLabelText(/^Me, tab/)).toBeNull();
+    }
   });
 });

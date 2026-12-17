@@ -1,4 +1,5 @@
-// The tab bar: Today, Calendar, Messages, the member's hub and Me, in the real
+// The tab bar: Today, Calendar, Messages and a button for each of the
+// member's hubs, with Me opened from beside their name on Today, in the real
 // web build. Which tabs each role has is covered role by role in
 // src/__tests__/home-by-role.test.tsx; this checks the bar itself works.
 import { openApp, openTab, tab, type Tab } from '../support/app';
@@ -16,7 +17,9 @@ async function tabsShown(page: Parameters<typeof tab>[0]) {
   return shown;
 }
 
-test('a coach moves between Today, their Team hub and Me from the tab bar', async ({ page }) => {
+test('a coach moves between Today and their Team hub from the tab bar, and opens Me from their name', async ({
+  page,
+}) => {
   const { coach } = samplePeople();
   await openApp(page, {
     me: coach,
@@ -25,7 +28,7 @@ test('a coach moves between Today, their Team hub and Me from the tab bar', asyn
   });
 
   await expect(page.getByText(`Hi ${coach.full_name}`)).toBeVisible();
-  expect(await tabsShown(page)).toEqual(['Today', 'Calendar', 'Messages', 'Team', 'Me']);
+  expect(await tabsShown(page)).toEqual(['Today', 'Calendar', 'Messages', 'Team']);
   // Today says what needs them, or that nothing does. Raise a concern is at the top of every tab.
   await expect(page.getByText('You’re set for today')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Raise a concern' })).toBeVisible();
@@ -38,7 +41,9 @@ test('a coach moves between Today, their Team hub and Me from the tab bar', asyn
   // The tab's own heading, with Raise a concern beside it.
   await expect(page.getByRole('heading', { name: 'Team', exact: true })).toBeVisible();
 
-  await openTab(page, 'Me');
+  // Me has no button in the bar: their name on Today opens it.
+  await openTab(page, 'Today');
+  await page.getByRole('button', { name: /^Me\. Hi / }).click();
   await expect(page).toHaveURL(/\/me$/);
   await expect(page.getByRole('button', { name: /^Your details/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
@@ -49,16 +54,17 @@ test('a coach moves between Today, their Team hub and Me from the tab bar', asyn
   await page.goBack();
   await expect(page).toHaveURL(/\/me$/);
 
-  await openTab(page, 'Today');
+  // Me leads back to Today.
+  await page.getByRole('link', { name: 'Back to Today' }).click();
   await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/);
   await expect(page.getByText(`Hi ${coach.full_name}`)).toBeVisible();
 });
 
-test('a guest has Today, Calendar and Me, and no Messages or hub', async ({ page }) => {
+test('a guest has Today and Calendar, and no Messages or hub', async ({ page }) => {
   const { guest } = samplePeople();
   await openApp(page, { me: guest });
   await expect(page.getByText(`Hi ${guest.full_name}`)).toBeVisible();
-  expect(await tabsShown(page)).toEqual(['Today', 'Calendar', 'Me']);
+  expect(await tabsShown(page)).toEqual(['Today', 'Calendar']);
 
   // A hub that isn't theirs, typed as an address, sends them back to Today.
   await page.goto('/club');
@@ -85,4 +91,45 @@ test('a member waiting for approval keeps one screen, with no tab bar', async ({
     await expect(page.getByText('Waiting for approval', { exact: true })).toBeVisible();
     await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/);
   }
+});
+
+test('an admin who coaches has Team and Club side by side, even on the narrowest phone', async ({
+  page,
+}) => {
+  const { admin } = samplePeople();
+  await page.setViewportSize({ width: 320, height: 640 });
+  await openApp(page, {
+    me: { ...admin, extra_roles: ['coach'] },
+    teams: [openSquad],
+    memberships: [
+      {
+        team_role: 'coach',
+        coach_title: 'head_coach',
+        selection: null,
+        team: openSquad,
+      },
+    ],
+  });
+
+  await expect(page.getByText(`Hi ${admin.full_name}`)).toBeVisible();
+  expect(await tabsShown(page)).toEqual(['Today', 'Calendar', 'Messages', 'Team', 'Club']);
+  // Every label shows whole, with a gap between neighbours.
+  const boxes = [];
+  for (const name of ['Today', 'Calendar', 'Messages', 'Team', 'Club'] as const) {
+    const label = tab(page, name).getByText(name, { exact: true });
+    await expect(label).toBeInViewport();
+    boxes.push((await label.boundingBox())!);
+  }
+  for (let i = 1; i < boxes.length; i++) {
+    expect(boxes[i].x).toBeGreaterThan(boxes[i - 1].x + boxes[i - 1].width);
+  }
+
+  // One tap each way, with no switch at the top of either hub.
+  await openTab(page, 'Club');
+  await expect(page).toHaveURL(/\/club$/);
+  // Team is the bar's own button only: no switch over the hub repeats it.
+  await expect(page.getByRole('tab', { name: 'Team', exact: true })).toHaveCount(1);
+  await openTab(page, 'Team');
+  await expect(page).toHaveURL(/\/team$/);
+  await expect(page.getByTestId('group-name')).toHaveText(openSquad.name);
 });

@@ -10,7 +10,7 @@
  */
 import type { KpiRelation } from '@/lib/kpis';
 
-/** The fourth tab, named for what the member looks after. */
+/** A hub: a tab named for what the member looks after. */
 export type HubName = 'team' | 'family' | 'club';
 
 export const HUBS: HubName[] = ['team', 'family', 'club'];
@@ -41,7 +41,7 @@ export type Jobs = {
   clubOfficer: boolean;
 };
 
-/** The hubs a member has, in the order the switch shows them. */
+/** The hubs a member has, in the order the tab bar shows them. */
 export function hubsFor(jobs: Jobs): HubName[] {
   const hubs: HubName[] = [];
   if (jobs.athlete || jobs.staff) hubs.push('team');
@@ -51,29 +51,19 @@ export function hubsFor(jobs: Jobs): HubName[] {
 }
 
 /**
- * The hub the tab bar opens until the member picks another: the one for their
- * main role, or the first they have.
- */
-export function defaultHub(hubs: HubName[], mainRole: string | null | undefined): HubName | null {
-  const wanted: HubName | null =
-    mainRole === 'admin' || mainRole === 'committee'
-      ? 'club'
-      : mainRole === 'guardian'
-        ? 'family'
-        : 'team';
-  return hubs.includes(wanted) ? wanted : (hubs[0] ?? null);
-}
-
-/**
- * The tabs in the bar, left to right. People with one job to do (waiting for
- * approval, a child waiting for a parent, temporary helpers, Studio on its
- * own) keep a single screen and no bar.
+ * The tabs in the bar, left to right: Today, Calendar, Messages, then a
+ * button for each hub the member has (Matt, 17 December 2026). Me has no
+ * button: the member's name on Today opens it, so
+ * even someone with all three hubs has six buttons, which fit the narrowest
+ * phone. People with one job to do (waiting for approval, a child waiting for
+ * a parent, temporary helpers, Studio on its own) keep a single screen and no
+ * bar.
  */
 export function tabsFor({
   single,
   calendar,
   messages,
-  hub,
+  hubs,
 }: {
   /** One focused screen, no tab bar. */
   single: boolean;
@@ -81,16 +71,23 @@ export function tabsFor({
   calendar: boolean;
   /** Messages are switched on and this member gets them. */
   messages: boolean;
-  /** The hub the bar shows, if the member has one. */
-  hub: HubName | null;
+  /** The hubs the member has, in order. */
+  hubs: HubName[];
 }): TabName[] {
   if (single) return ['index'];
   const tabs: TabName[] = ['index'];
   if (calendar) tabs.push('calendar');
   if (messages) tabs.push('messages');
-  if (hub) tabs.push(hub);
-  tabs.push('me');
+  tabs.push(...HUBS.filter((hub) => hubs.includes(hub)));
   return tabs;
+}
+
+/**
+ * The bar's labels shrink a point when six buttons share the narrowest
+ * phones, so "Calendar" and "Messages" keep a gap between them.
+ */
+export function tabLabelSize(buttons: number, width: number): number {
+  return buttons > 5 && width < 360 ? 10 : 11;
 }
 
 /** Everything that used to be a card or section on the one Home screen. */

@@ -69,5 +69,5 @@ personalisation or fraud prevention. "Required" means a member can't use the app
 - **Game stats** (row 21) are recorded in FirstPass Vantage, not this app, and are declared on
   Vantage's form.
 - **Data deletion.** Members delete their account in the app (My account in the
-  Me tab, then Delete my account) or through the public delete page. Some records are kept by the club for set
+  Me, then Delete my account) or through the public delete page. Some records are kept by the club for set
   periods; the delete page lists them.

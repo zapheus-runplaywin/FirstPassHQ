@@ -6,7 +6,7 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { CardGrid } from '@/components/columns';
 import { HomeCardView, SECTION_CARDS } from '@/components/home/cards';
 import { FeatureCard } from '@/components/home/feature-card';
-import { SectionTitle, TabHeader } from '@/components/home/tab-header';
+import { BackToToday, SectionTitle, TabHeader } from '@/components/home/tab-header';
 import { SafeguardingContactsCard } from '@/components/safeguarding';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
@@ -24,7 +24,8 @@ import { useVideoGroups } from '@/lib/use-videos';
 import { videoCount, videosDetail } from '@/lib/videos';
 
 /**
- * Me, the last tab: the member's own records, their tasks, who to talk to
+ * Me, opened from the member's name on Today (it has no button in the tab
+ * bar since 17 December 2026): the member's own records, their tasks, who to talk to
  * about a child's safety, the user guide for each of their roles and the video tutorials, and their
  * account. Anything of theirs that has no hub to live in lands here too, so
  * nothing they could reach before is lost.
@@ -54,8 +55,15 @@ export default function MeScreen() {
       showVersion
       refreshing={home.refreshing}
       onRefresh={home.onRefresh}
-      header={<TabHeader title="Me" />}>
+      header={
+        <TabHeader>
+          <BackToToday />
+        </TabHeader>
+      }>
       <View style={styles.who}>
+        <ThemedText style={styles.title} accessibilityRole="header">
+          Me
+        </ThemedText>
         <ThemedText style={styles.name} numberOfLines={2}>
           {profile?.full_name || profile?.preferred_name || session?.user.email || home.name}
         </ThemedText>
@@ -213,6 +221,11 @@ function AiAssistantTip({ guides }: { guides: GuideLink[] }) {
 const styles = StyleSheet.create({
   who: {
     gap: Spacing.half,
+  },
+  title: {
+    fontFamily: BrandFonts.extraBold,
+    fontSize: 26,
+    lineHeight: 32,
   },
   name: {
     fontFamily: BrandFonts.extraBold,

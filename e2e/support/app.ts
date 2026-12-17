@@ -45,7 +45,10 @@ export async function openApp(page: Page, options: AppOptions = {}) {
   return backend;
 }
 
-/** The tabs in the bar at the bottom of the screen, left to right. */
+/**
+ * The tabs of the bar at the bottom of the screen, left to right. Me is one of
+ * them but has no button: the member's name on Today opens it.
+ */
 export type Tab = 'Today' | 'Calendar' | 'Messages' | 'Team' | 'Family' | 'Club' | 'Me';
 
 const TAB_PATHS: Record<Tab, string> = {
@@ -63,8 +66,16 @@ export function tab(page: Page, name: Tab) {
   return page.locator(`a[role="tab"][href="${TAB_PATHS[name]}"]`);
 }
 
-/** Taps a tab in the bar, as a member does to move between Today, their hub and Me. */
+/**
+ * Taps a tab in the bar, as a member does to move between Today and their
+ * hubs. Me is reached as a member reaches it: Today, then their name.
+ */
 export async function openTab(page: Page, name: Tab) {
+  if (name === 'Me') {
+    await tab(page, 'Today').click();
+    await page.getByTestId('me-button').click();
+    return;
+  }
   await tab(page, name).click();
 }
 

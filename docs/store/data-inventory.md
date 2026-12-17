@@ -126,7 +126,7 @@ contacts, the calendar on the phone, health platforms (Apple Health, Health Conn
 
 ## Deleting an account
 
-**My account** in the Me tab (`src/app/(tabs)/me.tsx`) opens `src/app/my-account.tsx`, where
+**My account** in Me (`src/app/(tabs)/me.tsx`) opens `src/app/my-account.tsx`, where
 **Delete my account** (also at the foot of the one screen people waiting for approval see,
 `src/app/(tabs)/index.tsx`) opens `src/app/delete-account.tsx`, which calls `delete_my_account`
 (`20261007110000_delete_members.sql`) and so `delete_member_now`
