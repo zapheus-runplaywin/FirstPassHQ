@@ -6227,14 +6227,15 @@ up can be deleted.
 **Icon and colour.** Every chat group shows the same group icon in a circle until you give it its
 own look. Open a group you're in, tap the pill at the top, then **Icon and colour**; for a group
 admins set up, the same choices are on its page in **Chat groups**. Under **Icon** choose
-**Group** (the usual one), **Solid circle** (a circle of block colour with nothing in it) or one of
-23 icons, such as a star, a flag or a clipboard. Under **Colour** choose **None** or one of the
-twelve calendar colours: the icon is drawn in it, and a solid circle is filled with it. Each tap
-saves, and everyone in the group sees it in their Inbox and at the top of the group. Only admins
+**Group** (the usual one) or one of 23 icons, such as a star, a flag or a clipboard. Under
+**Colour** choose **None** or one of the twelve calendar colours: the icon is drawn in it. Switch
+on **Invert colours** to fill the circle with the colour instead, with the icon cut out of it; the
+icons show as they will look while you choose. A group that had the old solid circle now shows
+the group icon this way. Each tap saves, and everyone in the group sees it in their Inbox and at the top of the group. Only admins
 can change it, on automatic groups too. The choices are a set list: there are no photos, uploads
 or emoji, and it's the group's circle, not anyone's picture.
 
-<img src="user-guide/chat-group-icon.png" width="210" alt="A chat group’s details open on Icon and colour: the icons, with a star chosen, and the colours, with yellow chosen">
+<img src="user-guide/chat-group-icon.png" width="210" alt="A chat group’s details open on Icon and colour: Invert colours on, the icons cut out of yellow circles with a star chosen, and the colours, with yellow chosen">
 
 **Reactions.** On the same page, with Chat groups on, switch on **Reactions** to
 let members react to posts with one of seven emoji (it starts off). The heart is the built-in

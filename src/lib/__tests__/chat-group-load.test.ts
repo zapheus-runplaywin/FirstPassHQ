@@ -2,7 +2,7 @@
  * Reading one open chat group quickly (src/lib/chat-group-load.ts; Matt,
  * 10 December 2026: "The performance of the app seems to have dropped").
  */
-import { isMissingFunction, loadOneGroup, unlessSame } from '@/lib/chat-group-load';
+import { isMissingFunction, loadOneGroup, saveGroupLook, unlessSame } from '@/lib/chat-group-load';
 import { supabase } from '@/lib/supabase';
 
 jest.mock('@/lib/supabase', () => ({ supabase: { rpc: jest.fn() } }));
@@ -34,12 +34,17 @@ describe('loadOneGroup', () => {
     const one = await loadOneGroup('g1');
     expect(rpc).toHaveBeenCalledTimes(1);
     expect(rpc).toHaveBeenCalledWith('my_chat_group', { p_group_id: 'g1' });
-    expect(one).toEqual({ group: ROW, look: { icon: 'flag', colour: 'teal' }, failed: false });
+    expect(one).toEqual({ group: ROW, look: { icon: 'flag', colour: 'teal', inverted: false }, failed: false });
+  });
+
+  it('reads Invert colours with the look', async () => {
+    rpc.mockResolvedValue({ data: [{ ...ROW, icon: 'flag', colour: 'teal', inverted: true }], error: null });
+    expect(await loadOneGroup('g1')).toEqual({ group: ROW, look: { icon: 'flag', colour: 'teal', inverted: true }, failed: false });
   });
 
   it('gives the default look when the group has none', async () => {
     rpc.mockResolvedValue({ data: [{ ...ROW, icon: null, colour: null }], error: null });
-    expect((await loadOneGroup('g1')).look).toEqual({ icon: null, colour: null });
+    expect((await loadOneGroup('g1')).look).toEqual({ icon: null, colour: null, inverted: false });
   });
 
   it('says the group is gone when the member can no longer see it', async () => {
@@ -63,7 +68,7 @@ describe('loadOneGroup', () => {
       if (name === 'my_chat_group_icons') return { data: [{ group_id: 'g1', icon: 'star', colour: 'red' }], error: null };
       return { data: null, error: null };
     });
-    expect(await loadOneGroup('g1')).toEqual({ group: ROW, look: { icon: 'star', colour: 'red' }, failed: false });
+    expect(await loadOneGroup('g1')).toEqual({ group: ROW, look: { icon: 'star', colour: 'red', inverted: false }, failed: false });
   });
 
   it('keeps the default look in the fallback when the icons fail', async () => {
@@ -72,7 +77,7 @@ describe('loadOneGroup', () => {
       if (name === 'my_chat_groups') return { data: [ROW], error: null };
       return { data: null, error: { message: 'cannot execute INSERT in a read-only transaction' } };
     });
-    expect(await loadOneGroup('g1')).toEqual({ group: ROW, look: { icon: null, colour: null }, failed: false });
+    expect(await loadOneGroup('g1')).toEqual({ group: ROW, look: { icon: null, colour: null, inverted: false }, failed: false });
   });
 
   it('says the fallback failed when the list fails', async () => {
@@ -137,5 +142,21 @@ describe('unlessSame', () => {
     expect(unlessSame(list, map)).toBe(map);
     expect(unlessSame(obj, list)).toBe(list);
     expect(unlessSame(map, obj)).toBe(obj);
+  });
+});
+
+describe('saveGroupLook', () => {
+  it('saves Invert colours alone when only it changed', async () => {
+    rpc.mockResolvedValue({ data: null, error: null });
+    const look = { icon: 'star', colour: 'red', inverted: false };
+    expect(await saveGroupLook('g1', look, { ...look, inverted: true })).toBeNull();
+    expect(rpc.mock.calls).toEqual([['admin_set_chat_group_inverted', { p_group_id: 'g1', p_inverted: true }]]);
+  });
+
+  it('gives back the first error and stops there', async () => {
+    rpc.mockResolvedValue({ data: null, error: { message: 'Only admins can choose a chat group’s icon' } });
+    const error = await saveGroupLook('g1', { icon: 'solid', colour: 'red' }, { icon: null, colour: 'red', inverted: true });
+    expect(error?.message).toMatch(/Only admins/);
+    expect(rpc).toHaveBeenCalledTimes(1);
   });
 });

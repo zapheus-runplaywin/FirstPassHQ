@@ -12,13 +12,18 @@
 import {
   DEFAULT_LOOK,
   groupLooks,
+  lookSaves,
   type GroupLook,
 } from "@/lib/chat-group-icons";
 import type { ChatGroup } from "@/lib/chat-groups";
 import { supabase } from "@/lib/supabase";
 
 /** One group as `my_chat_group` gives it: the list's row, with its look. */
-type GroupRow = ChatGroup & { icon: string | null; colour: string | null };
+type GroupRow = ChatGroup & {
+  icon: string | null;
+  colour: string | null;
+  inverted?: boolean | null;
+};
 
 export type OneGroup = {
   /** The group, or null when the member can't see it (or it's gone). */
@@ -48,10 +53,10 @@ export async function loadOneGroup(id: string): Promise<OneGroup> {
   if (!error) {
     const row = ((data as GroupRow[] | null) ?? [])[0];
     if (!row) return { group: null, look: DEFAULT_LOOK, failed: false };
-    const { icon, colour, ...group } = row;
+    const { icon, colour, inverted, ...group } = row;
     return {
       group,
-      look: { icon: icon ?? null, colour: colour ?? null },
+      look: { icon: icon ?? null, colour: colour ?? null, inverted: !!inverted },
       failed: false,
     };
   }
@@ -115,4 +120,20 @@ function sameValue(a: unknown, b: unknown): boolean {
     );
   }
   return false;
+}
+
+/**
+ * Saves an admin's change to a group's look: the icon and colour, and
+ * Invert colours, each only when it changed. The first error, or null.
+ */
+export async function saveGroupLook(
+  groupId: string,
+  before: GroupLook,
+  next: GroupLook,
+): Promise<{ message: string } | null> {
+  for (const call of lookSaves(groupId, before, next)) {
+    const { error } = await supabase.rpc(call.fn, call.args);
+    if (error) return error;
+  }
+  return null;
 }

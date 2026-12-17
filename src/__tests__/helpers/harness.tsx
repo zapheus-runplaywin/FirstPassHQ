@@ -602,11 +602,11 @@ export function signInAs(
   const oneChatGroup = (args: Record<string, unknown>, q: never) => {
     if (rpcHandlers.my_chat_group || 'my_chat_group' in backend.rpcs) return answer('my_chat_group', args, q);
     const groups = (answer('my_chat_groups', {}, q) as { id: string }[] | null) ?? [];
-    const looks = (answer('my_chat_group_icons', {}, q) as { group_id: string; icon: string | null; colour: string | null }[] | null) ?? [];
+    const looks = (answer('my_chat_group_icons', {}, q) as { group_id: string; icon: string | null; colour: string | null; inverted?: boolean }[] | null) ?? [];
     const found = groups.find((g) => g.id === args.p_group_id);
     if (!found) return [];
     const look = looks.find((l) => l.group_id === found.id);
-    return [{ ...found, icon: look?.icon ?? null, colour: look?.colour ?? null }];
+    return [{ ...found, icon: look?.icon ?? null, colour: look?.colour ?? null, inverted: look?.inverted ?? false }];
   };
   client.rpc.mockImplementation((name: string, args: Record<string, unknown> = {}) =>
     query(

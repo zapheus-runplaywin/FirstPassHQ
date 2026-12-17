@@ -1,4 +1,4 @@
-import { StyleSheet, Text, type StyleProp, type TextStyle } from 'react-native';
+import { StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
 
 import { useTheme } from '@/hooks/use-theme';
 
@@ -102,37 +102,89 @@ export const iconFonts = {
 export const ICON_NAMES = Object.keys(GLYPHS) as IconName[];
 
 /**
+ * Where the extra copies of a heavy icon sit, as a share of its size: eight
+ * around a ring, so every line grows the same on all sides.
+ */
+const HEAVY_RING = Array.from({ length: 8 }, (_, i) => {
+  const angle = (i * Math.PI) / 4;
+  return { x: Math.cos(angle), y: Math.sin(angle) };
+});
+
+/**
+ * How far a heavy icon's copies sit from the middle, as a share of its size.
+ * Feather's lines are 2 of its 24 units (about 0.083 of the size); this adds
+ * about 0.07, so the lines come out a little under twice as thick.
+ */
+export const HEAVY_SPREAD = 0.035;
+
+/**
  * One icon. It is decoration: screen readers skip it, so whatever it sits in
  * needs its own words or label.
+ *
+ * `heavy` draws its lines thicker (Matt, 17 December 2026: "make the icon
+ * line weights heavier", for chat group circles). The font has one weight,
+ * so the glyph is drawn again eight times around a small ring, which
+ * thickens every line evenly and still works over the air.
  */
 export function Icon({
   name,
   size = 20,
   color,
   style,
+  heavy = false,
 }: {
   name: IconName;
   size?: number;
   /** Defaults to the club's text colour. */
   color?: string;
   style?: StyleProp<TextStyle>;
+  /** Thicker lines. */
+  heavy?: boolean;
 }) {
   const theme = useTheme();
+  const glyph = String.fromCodePoint(GLYPHS[name]);
+  const look = [
+    styles.icon,
+    { fontSize: size, lineHeight: size, width: size, height: size, color: color ?? theme.text },
+  ];
+  if (!heavy) {
+    return (
+      <Text
+        accessible={false}
+        accessibilityElementsHidden
+        importantForAccessibility="no"
+        aria-hidden
+        allowFontScaling={false}
+        selectable={false}
+        style={[...look, style]}>
+        {glyph}
+      </Text>
+    );
+  }
+  const spread = size * HEAVY_SPREAD;
   return (
-    <Text
+    <View
+      testID="icon-heavy"
       accessible={false}
       accessibilityElementsHidden
-      importantForAccessibility="no"
+      importantForAccessibility="no-hide-descendants"
       aria-hidden
-      allowFontScaling={false}
-      selectable={false}
-      style={[
-        styles.icon,
-        { fontSize: size, lineHeight: size, width: size, height: size, color: color ?? theme.text },
-        style,
-      ]}>
-      {String.fromCodePoint(GLYPHS[name])}
-    </Text>
+      pointerEvents="none"
+      style={[{ width: size, height: size }, style]}>
+      {[{ x: 0, y: 0 }, ...HEAVY_RING].map((at, i) => (
+        <Text
+          key={i}
+          allowFontScaling={false}
+          selectable={false}
+          style={[
+            ...look,
+            styles.layer,
+            { transform: [{ translateX: at.x * spread }, { translateY: at.y * spread }] },
+          ]}>
+          {glyph}
+        </Text>
+      ))}
+    </View>
   );
 }
 
@@ -142,5 +194,10 @@ const styles = StyleSheet.create({
     fontWeight: 'normal',
     fontStyle: 'normal',
     textAlign: 'center',
+  },
+  layer: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
   },
 });

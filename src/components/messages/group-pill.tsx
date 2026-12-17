@@ -83,7 +83,13 @@ export function GroupPill({
             accessibilityState={{ expanded: open }}
             onPress={onToggle}
             style={({ pressed }) => [styles.head, pressed && styles.pressed]}>
-            <Monogram icon={circle.icon} colour={circle.hex} solid={circle.solid} size={36} />
+            <Monogram
+              icon={circle.icon}
+              colour={circle.hex}
+              inverted={circle.inverted}
+              heavy
+              size={36}
+            />
             <View style={styles.words}>
               <ThemedText type="smallBold" numberOfLines={1} accessibilityRole="header">
                 {name}

@@ -188,7 +188,7 @@ Each column here points at a person. When that person's account is deleted, the 
 
 </details>
 
-<details><summary><code>chat_groups</code>: 23 columns</summary>
+<details><summary><code>chat_groups</code>: 24 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -215,6 +215,7 @@ Each column here points at a person. When that person's account is deleted, the 
 | `deleted_by_name` | text |  |  |
 | `icon` | text |  |  |
 | `colour` | text |  |  |
+| `icon_inverted` | bool | yes |  |
 
 </details>
 
