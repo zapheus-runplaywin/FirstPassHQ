@@ -1538,3 +1538,50 @@ describe('Me, beside the name', () => {
     }
   });
 });
+
+describe('emoji pictures', () => {
+  const withPicture = (who: PersonaName, emoji: string): Persona => ({
+    ...personas[who],
+    profile: { ...personas[who].profile!, picture_emoji: emoji },
+  });
+
+  it.each(['athlete', 'guardian', 'coach', 'admin'] as const)(
+    'an adult %s’s emoji shows before their name on Today and on Me, with Your picture to change it',
+    async (who) => {
+      await openHome(withPicture(who, '🦘'));
+      expect(within(screen.getByTestId('me-button')).getByText('🦘')).toBeTruthy();
+      await fireEvent.press(screen.getByTestId('me-button'));
+      await settle();
+      expect(screen.getByTestId('picture-emoji')).toBeTruthy();
+      expect(screen.getByText('Your picture')).toBeTruthy();
+      expect(screen.getByText('🦘 beside your name. Change it or take it away.')).toBeTruthy();
+    },
+  );
+
+  it('an adult with none has the person icon, and Your picture to pick one', async () => {
+    await openHome('athlete');
+    expect(within(screen.getByTestId('me-button')).getByTestId('picture-icon')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('me-button'));
+    await settle();
+    expect(screen.getByText('Pick an emoji to show beside your name')).toBeTruthy();
+  });
+
+  it('a member under 18 has no picture and no way to pick one while the club switch is off', async () => {
+    await openHome(withPicture('minorAthlete', '🐬'));
+    expect(screen.queryByText('🐬')).toBeNull();
+    expect(within(screen.getByTestId('me-button')).getByTestId('picture-icon')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('me-button'));
+    await settle();
+    expect(screen.queryByText('Your picture')).toBeNull();
+    expect(screen.queryByText('🐬')).toBeNull();
+  });
+
+  it('a member under 18 has theirs, and can change it, once an admin turns the switch on', async () => {
+    setClubFeatures({ pictureEmojiUnder18: true });
+    await openHome(withPicture('minorAthlete', '🐬'));
+    expect(within(screen.getByTestId('me-button')).getByText('🐬')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('me-button'));
+    await settle();
+    expect(screen.getByText('Your picture')).toBeTruthy();
+  });
+});

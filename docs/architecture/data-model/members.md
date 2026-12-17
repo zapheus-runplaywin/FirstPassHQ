@@ -133,7 +133,7 @@ Each column here points at a person. When that person's account is deleted, the 
 
 </details>
 
-<details><summary><code>profiles</code>: 47 columns</summary>
+<details><summary><code>profiles</code>: 48 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -184,6 +184,7 @@ Each column here points at a person. When that person's account is deleted, the 
 | `club_since_year` | int2 |  |  |
 | `games_before_hq` | int2 | yes |  |
 | `milestones_off` | bool | yes |  |
+| `picture_emoji` | text |  |  |
 
 </details>
 

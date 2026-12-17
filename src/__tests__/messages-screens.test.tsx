@@ -20,6 +20,7 @@ import MessagesScreen from '@/app/(tabs)/messages';
 import { Keyboard, StyleSheet } from 'react-native';
 
 import { BrandFonts, Colors } from '@/constants/theme';
+import { forgetPictureEmojis } from '@/lib/picture-emoji';
 import { supabase } from '@/lib/supabase';
 import type { MessageQuestion } from '@/lib/message-questions';
 import type { InboxMessage, Message, MessageReceipt, SentMessage } from '@/lib/types';
@@ -1549,5 +1550,46 @@ describe('the messages list on a phone', () => {
     } finally {
       push.mockRestore();
     }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Emoji pictures (UI-13)
+
+describe('senders’ emoji pictures', () => {
+  beforeEach(() => forgetPictureEmojis());
+
+  it('shows a sender’s emoji in place of their initials in the inbox', async () => {
+    await openScreen('athlete', { 'messages/index': MessagesScreen }, '/messages', { message_recipients: [inboxRow()] }, {
+      rpcs: { member_picture_emojis: [{ id: 'coach', emoji: '🔥' }] },
+    });
+    expect(screen.getByTestId('monogram-emoji')).toBeTruthy();
+    expect(screen.getByText('🔥')).toBeTruthy();
+    expect(screen.queryByText('SC')).toBeNull();
+    // Asked once for the senders on screen, by id.
+    const asks = (supabase.rpc as jest.Mock).mock.calls.filter(([name]) => name === 'member_picture_emojis');
+    expect(asks).toHaveLength(1);
+    expect(asks[0][1]).toEqual({ p_ids: ['coach'] });
+  });
+
+  it('keeps the initials when the sender has none', async () => {
+    await openScreen('athlete', { 'messages/index': MessagesScreen }, '/messages', { message_recipients: [inboxRow()] }, {
+      rpcs: { member_picture_emojis: [] },
+    });
+    expect(screen.queryByTestId('monogram-emoji')).toBeNull();
+    expect(screen.getByText('SC')).toBeTruthy();
+  });
+
+  it('shows it on an open message, and the circle opens nothing', async () => {
+    await openScreen('athlete', { 'messages/[id]': MessageScreen }, '/messages/msg-1', {
+      messages: [MESSAGE],
+      message_recipients: [{ read_at: null, for_children: null, for_child_names: null }],
+    }, {
+      rpcs: { member_picture_emojis: [{ id: 'coach', emoji: '🔥' }] },
+    });
+    const circle = screen.getByTestId('monogram');
+    expect(within(circle).getByText('🔥')).toBeTruthy();
+    expect(circle.props.onPress).toBeUndefined();
+    expect(circle.props.accessibilityRole).toBeUndefined();
   });
 });

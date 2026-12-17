@@ -29,6 +29,7 @@ import type { KpiRelation } from '@/lib/kpis';
 const KEYS = Object.keys({
   messages: true,
   chatGroups: true,
+  pictureEmojiUnder18: true,
   calendar: true,
   teamEvents: true,
   checkIns: true,

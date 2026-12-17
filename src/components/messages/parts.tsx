@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
@@ -14,14 +14,15 @@ import { initials, readShare } from '@/lib/message-list';
  */
 
 /**
- * The circle at the start of a message: the sender's initials, or an icon for
- * a group or the club. Letters and icons only. Members have no pictures, and
- * tapping it does nothing: there are no profiles to open (AGENTS.md, "No
- * social media features for children"). Screen readers skip it; the name is
- * beside it.
+ * The circle at the start of a message: the sender's emoji picture when they
+ * picked one from the set list (UI-13), otherwise their initials, or an icon
+ * for a group or the club. Never a photo, and tapping it does nothing: there
+ * are no profiles to open (AGENTS.md, "No social media features for
+ * children"). Screen readers skip it; the name is beside it.
  */
 export function Monogram({
   name,
+  emoji,
   icon,
   size = 40,
   onPage = false,
@@ -29,6 +30,8 @@ export function Monogram({
   solid = false,
 }: {
   name?: string | null;
+  /** The sender's emoji picture, shown instead of their initials (src/lib/picture-emoji.ts). */
+  emoji?: string | null;
   /** Shown instead of initials, for a group, a role or the whole club. */
   icon?: IconName;
   /** A chat group's own colour, as a hex string: its icon is drawn in it. */
@@ -58,7 +61,14 @@ export function Monogram({
             solid && colour ? colour : onPage ? theme.backgroundElement : theme.background,
         },
       ]}>
-      {solid && colour ? null : letters ? (
+      {solid && colour ? null : emoji && !icon ? (
+        <Text
+          testID="monogram-emoji"
+          allowFontScaling={false}
+          style={{ fontSize: size * 0.55, lineHeight: size * 0.75 }}>
+          {emoji}
+        </Text>
+      ) : letters ? (
         <ThemedText
           allowFontScaling={false}
           style={[styles.monogramText, { fontSize: size * 0.36, lineHeight: size * 0.5 }]}>

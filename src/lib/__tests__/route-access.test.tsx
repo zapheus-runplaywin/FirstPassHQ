@@ -29,6 +29,7 @@ function features(overrides: Partial<Features> = {}): Features {
   return {
     messages: true,
     chatGroups: true,
+    pictureEmojiUnder18: true,
     calendar: true,
     teamEvents: true,
     checkIns: true,
