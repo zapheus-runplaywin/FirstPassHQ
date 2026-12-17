@@ -159,6 +159,19 @@ describe('senders’ pictures', () => {
     await waitFor(() => expect(second.result.current.get('me')).toBe('🐱'));
   });
 
+  it('a screen on show asks again, and shows the new one, when the member changes theirs', async () => {
+    rpc.mockResolvedValueOnce({ data: [{ id: 'me', emoji: '🐶' }], error: null });
+    const shown = await renderHook(() => usePictureEmojis(['me']));
+    await waitFor(() => expect(shown.result.current.get('me')).toBe('🐶'));
+    rpc.mockResolvedValueOnce({ error: null });
+    rpc.mockResolvedValueOnce({ data: [], error: null });
+    await act(async () => {
+      await savePictureEmoji(null);
+    });
+    await waitFor(() => expect(shown.result.current.has('me')).toBe(false));
+    expect(rpc).toHaveBeenCalledTimes(3);
+  });
+
   it('ignores anything off the list, and shows initials when the ask fails', async () => {
     rpc.mockResolvedValueOnce({ data: [{ id: 'x', emoji: '😈' }], error: null });
     const odd = await renderHook(() => usePictureEmojis(['x']));

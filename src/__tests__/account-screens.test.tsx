@@ -27,7 +27,7 @@ import NewTaskScreen from '@/app/tasks/new';
 import WwccApplicationScreen from '@/app/wwcc-application';
 import { formatDate } from '@/lib/age';
 import type { PersonalTask } from '@/lib/personal-tasks';
-import { PICTURE_EMOJI } from '@/lib/picture-emoji';
+import { forgetPictureEmojis, PICTURE_EMOJI } from '@/lib/picture-emoji';
 import { localDay } from '@/lib/reports';
 import { revokeAppleSignIn } from '@/lib/sign-in';
 import { supabase } from '@/lib/supabase';
@@ -1072,10 +1072,7 @@ describe('your picture', () => {
   async function open(who: Who, options: BackendOptions = {}) {
     await openScreen(who, { 'my-picture': MyPictureScreen }, '/my-picture', {}, options);
   }
-  const withPicture = (who: PersonaName, emoji: string): Persona => ({
-    ...personas[who],
-    profile: { ...personas[who].profile!, picture_emoji: emoji },
-  });
+  beforeEach(() => forgetPictureEmojis());
 
   it.each<[string, Who]>([
     ['athlete', 'athlete'],
@@ -1091,7 +1088,9 @@ describe('your picture', () => {
   });
 
   it('marks the one they have, and takes it away', async () => {
-    await open(withPicture('athlete', '🦘'));
+    await open('athlete', {
+      rpcs: { member_picture_emojis: [{ id: personas.athlete.profile!.id, emoji: '🦘' }] },
+    });
     expect(screen.getByTestId('picture-🦘').props.accessibilityState).toMatchObject({ checked: true });
     expect(screen.getByTestId('picture-🐶').props.accessibilityState).toMatchObject({ checked: false });
     await fireEvent.press(screen.getByText('Take my picture away'));

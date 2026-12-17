@@ -19,7 +19,7 @@ import { canPickPictureEmoji, PICTURE_EMOJI, savePictureEmoji } from '@/lib/pict
  */
 export default function MyPictureScreen() {
   const theme = useTheme();
-  const { profile, refresh } = useAuth();
+  const { profile } = useAuth();
   const under18 = useFeature('pictureEmojiUnder18');
   const current = useMyPictureEmoji();
   const [saving, setSaving] = useState<string | null>(null);
@@ -39,8 +39,8 @@ export default function MyPictureScreen() {
     setSaving(emoji ?? 'none');
     setError(null);
     const refused = await savePictureEmoji(emoji);
+    // Saving forgets the pictures on this phone, so every circle asks again.
     if (refused) setError(refused);
-    else await refresh();
     setSaving(null);
   }
 

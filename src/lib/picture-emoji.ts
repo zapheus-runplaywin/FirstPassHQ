@@ -70,13 +70,16 @@ export async function savePictureEmoji(emoji: string | null): Promise<string | n
   return null;
 }
 
-// Senders' pictures the app has already asked for on this phone, by member
-// id: an emoji, or null for none. Cleared when the member changes theirs.
+// Pictures the app has already asked for on this phone, by member id: an
+// emoji, or null for none. Cleared when the member changes theirs, and the
+// screens showing pictures then ask again.
 const known = new Map<string, string | null>();
+const listeners = new Set<() => void>();
 
-/** Forgets every picture asked for, so screens ask again. */
+/** Forgets every picture asked for, so screens on show ask again. */
 export function forgetPictureEmojis() {
   known.clear();
+  for (const listener of listeners) listener();
 }
 
 /** The most the app asks for at once; the database gives no more. */
@@ -85,12 +88,22 @@ export const PICTURE_BATCH = 500;
 /**
  * The pictures of these members, for the circles beside their names: id to
  * emoji, with no entry for someone with none. Asks the database only for ids
- * it hasn't asked about yet, and shows none while it waits (initials).
+ * it hasn't asked about yet, and shows none while it waits (initials). The
+ * member's own picture comes this way too, so an app on a database from
+ * before emoji pictures just shows none.
  */
 export function usePictureEmojis(ids: readonly (string | null | undefined)[]): Map<string, string> {
   const key = [...new Set(ids.filter((id): id is string => !!id))].sort().join(',');
   const wanted = useMemo(() => (key ? key.split(',') : []), [key]);
   const [version, setVersion] = useState(0);
+
+  useEffect(() => {
+    const listener = () => setVersion((v) => v + 1);
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  }, []);
 
   useEffect(() => {
     const missing = wanted.filter((id) => !known.has(id)).slice(0, PICTURE_BATCH);
@@ -109,7 +122,8 @@ export function usePictureEmojis(ids: readonly (string | null | undefined)[]): M
     return () => {
       live = false;
     };
-  }, [wanted]);
+    // `version` changes when the pictures were forgotten: ask again.
+  }, [wanted, version]);
 
   return useMemo(() => {
     const found = new Map<string, string>();

@@ -4,17 +4,19 @@ import { Icon } from '@/components/icon';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { useFeature } from '@/lib/club';
-import { shownPictureEmoji } from '@/lib/picture-emoji';
+import { shownPictureEmoji, usePictureEmojis } from '@/lib/picture-emoji';
 
 /**
  * The signed-in member's own emoji picture as it shows now, or null for the
- * plain icon: none picked, or under 18 with the club's switch off
- * (src/lib/picture-emoji.ts).
+ * plain icon: none picked, or under 18 with the club's switch off. Asked of
+ * the database like anyone's (which keeps the rule too), so an app on a
+ * database from before emoji pictures shows the icon (src/lib/picture-emoji.ts).
  */
 export function useMyPictureEmoji(): string | null {
   const { profile } = useAuth();
   const under18 = useFeature('pictureEmojiUnder18');
-  return shownPictureEmoji(profile, under18);
+  const picked = usePictureEmojis([profile?.id]).get(profile?.id ?? '') ?? null;
+  return profile ? shownPictureEmoji({ ...profile, picture_emoji: picked }, under18) : null;
 }
 
 /**

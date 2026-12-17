@@ -56,11 +56,6 @@ export type Profile = {
   preferred_name: string | null;
   /** Committee members and admins only, e.g. President or Secretary. */
   title: string | null;
-  /**
-   * The emoji the member picked as their picture, from the set list
-   * (src/lib/picture-emoji.ts). Missing on a database from before it.
-   */
-  picture_emoji?: string | null;
   /** Physios only: a Head Physio looks after every athlete, in a team or not. */
   head_physio: boolean;
   playhq_email: string | null;

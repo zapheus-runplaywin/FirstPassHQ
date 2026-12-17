@@ -149,9 +149,13 @@ const SENT: SentMessage[] = [
   },
 ];
 
-async function openList(who: Who, inbox: InboxMessage[] = [inboxRow()]) {
+async function openList(
+  who: Who,
+  inbox: InboxMessage[] = [inboxRow()],
+  rpcs: Record<string, unknown> = {},
+) {
   await openScreen(who, { 'messages/index': MessagesScreen }, '/messages', { message_recipients: inbox }, {
-    rpcs: { my_sent_messages: SENT },
+    rpcs: { my_sent_messages: SENT, ...rpcs },
   });
 }
 
@@ -1560,12 +1564,10 @@ describe('senders’ emoji pictures', () => {
   beforeEach(() => forgetPictureEmojis());
 
   it('shows a sender’s emoji in place of their initials in the inbox', async () => {
-    await openScreen('athlete', { 'messages/index': MessagesScreen }, '/messages', { message_recipients: [inboxRow()] }, {
-      rpcs: { member_picture_emojis: [{ id: 'coach', emoji: '🔥' }] },
-    });
-    expect(screen.getByTestId('monogram-emoji')).toBeTruthy();
-    expect(screen.getByText('🔥')).toBeTruthy();
-    expect(screen.queryByText('SC')).toBeNull();
+    await openList('athlete', [inboxRow()], { member_picture_emojis: [{ id: 'coach', emoji: '🔥' }] });
+    expect(screen.getByTestId('monogram-emoji', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByText('🔥', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.queryByText('SC', { includeHiddenElements: true })).toBeNull();
     // Asked once for the senders on screen, by id.
     const asks = (supabase.rpc as jest.Mock).mock.calls.filter(([name]) => name === 'member_picture_emojis');
     expect(asks).toHaveLength(1);
@@ -1573,11 +1575,9 @@ describe('senders’ emoji pictures', () => {
   });
 
   it('keeps the initials when the sender has none', async () => {
-    await openScreen('athlete', { 'messages/index': MessagesScreen }, '/messages', { message_recipients: [inboxRow()] }, {
-      rpcs: { member_picture_emojis: [] },
-    });
-    expect(screen.queryByTestId('monogram-emoji')).toBeNull();
-    expect(screen.getByText('SC')).toBeTruthy();
+    await openList('athlete', [inboxRow()], { member_picture_emojis: [] });
+    expect(screen.queryByTestId('monogram-emoji', { includeHiddenElements: true })).toBeNull();
+    expect(screen.getByText('SC', { includeHiddenElements: true })).toBeTruthy();
   });
 
   it('shows it on an open message, and the circle opens nothing', async () => {
@@ -1587,8 +1587,8 @@ describe('senders’ emoji pictures', () => {
     }, {
       rpcs: { member_picture_emojis: [{ id: 'coach', emoji: '🔥' }] },
     });
-    const circle = screen.getByTestId('monogram');
-    expect(within(circle).getByText('🔥')).toBeTruthy();
+    const circle = screen.getByTestId('monogram', { includeHiddenElements: true });
+    expect(within(circle).getByText('🔥', { includeHiddenElements: true })).toBeTruthy();
     expect(circle.props.onPress).toBeUndefined();
     expect(circle.props.accessibilityRole).toBeUndefined();
   });

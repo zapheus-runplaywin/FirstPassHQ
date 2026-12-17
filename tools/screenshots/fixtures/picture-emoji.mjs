@@ -14,17 +14,14 @@ export const user = messages.user;
 
 export function handle(req) {
   const table = req.path.replace('/rest/v1/', '');
-  if (table === 'profiles') {
-    const row = messages.handle(req);
-    return row && !Array.isArray(row) ? { ...row, picture_emoji: mine } : row;
-  }
   if (table === 'rpc/set_my_picture_emoji') {
     mine = req.body?.p_emoji ?? null;
     return null;
   }
   if (table === 'rpc/member_picture_emojis') {
+    const all = { ...others, ...(mine ? { [messages.user.id]: mine } : {}) };
     const ids = req.body?.p_ids ?? [];
-    return ids.filter((id) => others[id]).map((id) => ({ id, emoji: others[id] }));
+    return ids.filter((id) => all[id]).map((id) => ({ id, emoji: all[id] }));
   }
   return messages.handle(req);
 }
