@@ -1,12 +1,10 @@
-// An admin's own record (Matt, 1 December 2026). MODE=today|roles|checks|athlete|own-dob.
+// An admin's own record (Matt, 1 December 2026). MODE=today|roles|checks|athlete.
 // today: an admin with no Working With Children Check is asked for it on Today
 //        ("Add your Working With Children Check"), without another role.
 // roles: the admin's own page, Roles tab: Roles you hold, no ticks, Main role.
 // checks: the admin's own page, Checks tab: their card with Add your card.
 // athlete: another admin (with no date of birth on record) given Athlete: the
 //          page asks for their date of birth (Matt, 18 December 2026).
-// own-dob: the admin's own page, Checks tab, with no date of birth: they add
-//          their own (18 or over; other admins are told).
 // Sample people only.
 const uuid = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const mode = process.env.MODE ?? 'today';
@@ -24,7 +22,6 @@ const blank = {
 const me = {
   ...blank, id: uuid(1), email: 'robin@example.com', full_name: 'Robin Admin', role: 'admin',
   extra_roles: ['committee'], title: 'Secretary',
-  date_of_birth: mode === 'own-dob' ? null : blank.date_of_birth,
 };
 const other = {
   ...blank, date_of_birth: mode === 'athlete' ? null : blank.date_of_birth, id: uuid(2), email: 'alex@example.com', full_name: 'Alex Admin', role: 'admin',
@@ -71,5 +68,4 @@ export const shots = {
   roles: [{ name: 'admin-own-roles', path: `/admin/${me.id}`, click: ['Roles'], settle: 800 }],
   checks: [{ name: 'admin-own-checks', path: `/admin/${me.id}`, click: ['Checks'], settle: 800, height: 1100 }],
   athlete: [{ name: 'member-admin-athlete-dob', path: `/admin/${other.id}`, click: ['Roles', 'Athlete'], settle: 800, height: 1400 }],
-  'own-dob': [{ name: 'admin-own-date-of-birth', path: `/admin/${me.id}`, click: ['Checks'], then: { fill: [['DD/MM/YYYY', '05/05/1985']] }, settle: 800, height: 1100 }],
 }[mode];

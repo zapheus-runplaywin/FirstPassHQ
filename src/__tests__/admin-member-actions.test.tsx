@@ -259,60 +259,6 @@ describe('saving a member', () => {
     expect(back).toHaveBeenCalledTimes(1);
   });
 
-  // Matt, 18 December 2026: the first admin had no date of birth and nobody
-  // else to enter it, so they couldn't be made an athlete.
-  describe('an admin’s own date of birth', () => {
-    const NO_DOB_ADMIN: Profile = { ...p('admin'), date_of_birth: null, declared_date_of_birth: null };
-
-    it('lets an admin with none record their own adult date of birth', async () => {
-      await openMember(NO_DOB_ADMIN);
-      await typeInto('Your date of birth', '05/05/1985');
-      await press('Save my date of birth');
-      expect(adminWrites()).toEqual([['admin_set_my_date_of_birth', { p_date_of_birth: '1985-05-05' }]]);
-      expect(screen.getByText('05/05/1985')).toBeTruthy();
-      expect(screen.queryByPlaceholderText('DD/MM/YYYY')).toBeNull();
-    });
-
-    it('refuses an own date under 18 before sending anything', async () => {
-      await openMember(NO_DOB_ADMIN);
-      await typeInto('Your date of birth', '01/01/2012');
-      await press('Save my date of birth');
-      expect(screen.getByText('A date of birth under 18 is recorded by another admin.')).toBeTruthy();
-      expect(adminWrites()).toEqual([]);
-    });
-
-    it('refuses a date that isn’t a real day', async () => {
-      await openMember(NO_DOB_ADMIN);
-      await typeInto('Your date of birth', '31/02/1985');
-      await press('Save my date of birth');
-      expect(screen.getByText('Enter your date of birth as DD/MM/YYYY.')).toBeTruthy();
-      expect(adminWrites()).toEqual([]);
-    });
-
-    it('shows the database’s refusal', async () => {
-      await openMember(NO_DOB_ADMIN, {
-        rpcErrors: { admin_set_my_date_of_birth: 'Another admin recorded your date of birth. Ask another admin to correct it' },
-      });
-      await typeInto('Your date of birth', '05/05/1985');
-      await press('Save my date of birth');
-      expect(screen.getByText('Another admin recorded your date of birth. Ask another admin to correct it')).toBeTruthy();
-    });
-
-    it('shows a recorded date read-only, to be corrected by another admin', async () => {
-      await openMember(p('admin'));
-      expect(screen.getByText('Your date of birth')).toBeTruthy();
-      expect(screen.getByText(/If it’s wrong, ask another admin to correct it\./)).toBeTruthy();
-      expect(screen.queryByText('Save my date of birth')).toBeNull();
-    });
-
-    it('never sends their own date with Save changes, even as an athlete', async () => {
-      await openMember({ ...NO_DOB_ADMIN, extra_roles: ['athlete'], declared_date_of_birth: '1985-05-05' });
-      await press('Save changes');
-      expect(screen.getAllByText('Add your date of birth under Checks before you can be an athlete.').length).toBeGreaterThan(0);
-      expect(adminWrites()).toEqual([]);
-    });
-  });
-
   it('shows an admin their own card to send in, not fields to change it (Matt, 1 December 2026)', async () => {
     const admin = p('admin');
     await openMember(admin);

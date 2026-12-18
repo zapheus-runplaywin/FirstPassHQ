@@ -218,10 +218,6 @@ export default function MemberScreen() {
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dobRecord, setDobRecord] = useState<DobRecord | null>(null);
-  // An admin's own date of birth, typed on their own page.
-  const [ownDob, setOwnDob] = useState('');
-  const [ownDobError, setOwnDobError] = useState<string | null>(null);
-  const [savingOwnDob, setSavingOwnDob] = useState(false);
   // Corrections to a younger date than they said, newest first.
   const [corrections, setCorrections] = useState<DobCorrection[]>([]);
   // A parent or guardian's email, for a child who gave none.
@@ -409,11 +405,9 @@ export default function MemberScreen() {
   // or ID. Only for them, the roles whose field shows, so no unchecked date
   // is ever saved for anyone else.
   const declaredDob = !member?.date_of_birth ? (member?.declared_date_of_birth ?? null) : null;
-  // An admin's own date is recorded in its own step (saveOwnDob), never by Save changes.
-  const isSelf = id === session?.user.id;
   const dateOfBirth =
     typedDateOfBirth ??
-    formatDate(member?.date_of_birth ?? (hasDateOfBirth && !isSelf ? declaredDob : null));
+    formatDate(member?.date_of_birth ?? (hasDateOfBirth ? declaredDob : null));
   const isPhysio = roles.includes('physio');
   const dob = parseDate(dateOfBirth);
   // The card on their record. It changes only in the steps that check it (admin/wwcc-check.tsx).
@@ -453,6 +447,7 @@ export default function MemberScreen() {
       : null;
   // A child with no parent linked: the admin is asked for a parent's email.
   const asksGuardianEmail = hasGuardians && guardianIds.length === 0 && !member?.no_sign_in;
+  const isSelf = id === session?.user.id;
   // A parent who is also an admin leaves their child's guardians to another admin.
   const myChild = !!session && savedGuardianIds.includes(session.user.id);
   const guardiansChanged =
@@ -628,35 +623,6 @@ export default function MemberScreen() {
   }
 
   /** Refuses a save before anything is sent, and opens the tab holding what to fix. */
-  /**
-   * An admin records their own date of birth, 18 or over, when no other admin
-   * has recorded one; every other admin is told (Matt, 18 December 2026).
-   */
-  async function saveOwnDob() {
-    const day = parseDate(ownDob);
-    if (!day) {
-      setOwnDobError('Enter your date of birth as DD/MM/YYYY.');
-      return;
-    }
-    if (isMinor(day, false)) {
-      setOwnDobError('A date of birth under 18 is recorded by another admin.');
-      return;
-    }
-    setSavingOwnDob(true);
-    setOwnDobError(null);
-    const { error: dobError } = await supabase.rpc('admin_set_my_date_of_birth', {
-      p_date_of_birth: day,
-    });
-    setSavingOwnDob(false);
-    if (dobError) {
-      setOwnDobError(dobError.message);
-      return;
-    }
-    setMember((m) => (m ? { ...m, date_of_birth: day } : m));
-    setDobRecord({ recorded_by_name: 'you', recorded_at: new Date().toISOString() });
-    await refresh();
-  }
-
   function refuse(message: string, at: MemberTab) {
     setError(message);
     setTab(at);
@@ -702,10 +668,11 @@ export default function MemberScreen() {
     setSaving(status);
     setError(null);
     // Saved first, because the member rules below depend on them. Admins
-    // don't change their own here: their card goes to another admin, and
-    // their date of birth is recorded in its own step (saveOwnDob).
+    // can't change their own, so their own page only sends them when changed,
+    // and the database then says to ask another admin.
+    const detailsChanged = dob !== (member?.date_of_birth ?? null);
     const { error: detailsError } =
-      isSelf
+      isSelf && !detailsChanged
         ? { error: null }
         : await supabase.rpc('admin_set_member_details', {
             p_profile_id: id,
@@ -1161,7 +1128,7 @@ export default function MemberScreen() {
   const showGuardianHistory = hasGuardians || showGuardianOf;
   const endedExemptions = exemptions.filter((e) => e.ended_at);
   const tabs = shownTabs({
-    checks: isSelf || showVerify || hasDateOfBirth || needsWwcc || showNotices || showStandDown,
+    checks: showVerify || hasDateOfBirth || needsWwcc || showNotices || showStandDown,
     family: hasGuardians || showNoAppChild || showGuardianOf || showChildCodes,
     history: showRecordViews || showGuardianHistory || endedExemptions.length > 0,
   });
@@ -1577,45 +1544,7 @@ export default function MemberScreen() {
 
           <FocusAnchor active={section === 'date-of-birth'}>{todoCard}</FocusAnchor>
 
-          {isSelf ? (
-            <View style={styles.group}>
-              {member.date_of_birth ? (
-                <>
-                  <Detail label="Your date of birth" value={formatDate(member.date_of_birth)} />
-                  <ThemedText type="small" themeColor="textSecondary">
-                    {dobRecord?.recorded_by_name
-                      ? `Recorded by ${dobRecord.recorded_by_name}. `
-                      : ''}
-                    If it’s wrong, ask another admin to correct it.
-                  </ThemedText>
-                </>
-              ) : (
-                <>
-                  <TextField
-                    label="Your date of birth"
-                    value={ownDob}
-                    onChangeText={setOwnDob}
-                    placeholder="DD/MM/YYYY"
-                    keyboardType="numbers-and-punctuation"
-                    maxLength={10}
-                  />
-                  <ThemedText type="small" themeColor="textSecondary">
-                    Needed before another admin can make you an athlete. Every other admin is told,
-                    so they can check it against PlayHQ or ID.
-                  </ThemedText>
-                  <ErrorText>{ownDobError}</ErrorText>
-                  <Button
-                    title="Save my date of birth"
-                    variant="secondary"
-                    onPress={saveOwnDob}
-                    busy={savingOwnDob}
-                  />
-                </>
-              )}
-            </View>
-          ) : null}
-
-          {hasDateOfBirth && !isSelf ? (
+          {hasDateOfBirth ? (
             <View style={styles.group}>
               <TextField
                 label="Date of birth"
@@ -2101,7 +2030,7 @@ function WwcSources() {
  * An admin's own is recorded by another admin (ACC-3).
  */
 function missingDobMessage(isAthlete: boolean, isSelf: boolean): string {
-  if (isSelf) return 'Add your date of birth under Checks before you can be an athlete.';
+  if (isSelf) return 'Ask another admin to add your date of birth, checked against PlayHQ or ID.';
   return isAthlete
     ? 'Add their date of birth under Checks, checked against PlayHQ or ID, before they can be an athlete.'
     : 'Add their date of birth under Checks, checked against PlayHQ or ID, before they can be a guest.';
