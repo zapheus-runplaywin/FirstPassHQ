@@ -5283,7 +5283,7 @@ guardian until they're verified), in person or over a channel you already trust,
 it under **Their code** and tap **Check code**. Or, under **How you checked**, choose **Matched to
 PlayHQ** (their PlayHQ email matches the parent on the registration) or **ID sighted**, write what
 you checked under **What you checked**, and tap **Record check**. The member then shows as
-"Verified", with how and, under **What was checked**, your note. You can't verify yourself, change your own date of birth, card details or roles, or exempt yourself; ask another admin. An admin can't approve a member who hasn't given their name.
+"Verified", with how and, under **What was checked**, your note. You can't verify yourself, change your own card details or roles, or exempt yourself; ask another admin. If no admin has recorded your date of birth, you can add it yourself under **Checks** on your own page (**Your date of birth**, then **Save my date of birth**): only a date that makes you 18 or over, and every other admin is told so they can check it. Once it's recorded, another admin corrects it. An admin can't approve a member who hasn't given their name.
 
 **Cards members send in.** A coach, manager, physio, committee member, statistician or admin who
 needs a check can send in their own card from **Today** (see [Sending in your own
@@ -8014,8 +8014,10 @@ images to stay inside the club. So for athletes under 18:
 
 Athletes who are 18 or over attach a PDF or a photo, and see who opened their documents too.
 
-Nobody checks themselves: an admin can't verify themselves, record their own date of birth or
-Working With Children Check, or add or remove their own roles, and another admin must do it. An
+Nobody checks themselves: an admin can't verify themselves, record their own Working With Children
+Check, or add or remove their own roles, and another admin must do it. The one exception is an
+admin's own date of birth when no other admin has recorded it: they may add it, only as 18 or over,
+and every other admin is told so they can check it. An
 admin sends their own card in for another admin to check, and their own card is never on their own
 to-do list, only on the other admins'.
 

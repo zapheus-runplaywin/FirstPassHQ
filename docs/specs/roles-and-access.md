@@ -29,10 +29,11 @@ The app and the database refuse the same combinations: a guest holds no other ro
 - Manual: `roles`
 
 ### ACC-3 Admins can't change their own roles or status
-An admin can't add or take away their own roles, approve or unapprove themselves, verify themselves, or change their own check details. Another admin does it. This keeps one person from granting themselves access.
-- Decided: Matt, 1 December 2026 (#345); verification and card details #101
-- Code: `db:admin_save_member`, `db:admin_set_admins_can_be_athletes`
-- Tests: `supabase/tests/admin-own-record.sql::nor unapprove themselves`, `supabase/tests/admin-own-record.sql::a former admin can`, `supabase/tests/security-follow-ups.sql::an admin cannot change their own card details`, `supabase/tests/security-follow-ups.sql::an admin cannot verify themselves`, `src/__tests__/admin-member-actions.test.tsx::shows an admin their own roles without letting them add or remove one`
+An admin can't add or take away their own roles, approve or unapprove themselves, verify themselves, or change their own check details. Another admin does it. This keeps one person from granting themselves access. The one exception is their own date of birth: an admin with none recorded by another admin may record their own, only if it makes them 18 or over; it is kept as recorded by themselves and every other admin is told, so it can be checked (CS-2). A date under 18, or a change to one another admin recorded, is still another admin's.
+- Decided: Matt, 1 December 2026 (#345); verification and card details #101; own adult date of birth, Matt, 18 December 2026 (the first admin couldn't be given the athlete role with nobody else to record their date)
+- Superseded: "nor their own date of birth" (an admin's own date of birth was only ever recorded by another admin, #101 to 18 December 2026)
+- Code: `db:admin_save_member`, `db:admin_set_admins_can_be_athletes`, `db:admin_set_my_date_of_birth`
+- Tests: `supabase/tests/admin-own-date-of-birth.sql::an admin records their own adult date of birth`, `supabase/tests/admin-own-date-of-birth.sql::an admin can''t record a date under 18 for themselves`, `supabase/tests/admin-own-date-of-birth.sql::Blair can''t change a date another admin recorded`, `supabase/tests/admin-own-date-of-birth.sql::every other admin is told`, `src/__tests__/admin-member-actions.test.tsx::lets an admin with none record their own adult date of birth`, `src/__tests__/admin-member-actions.test.tsx::refuses an own date under 18 before sending anything`, `src/__tests__/admin-member-actions.test.tsx::never sends their own date with Save changes, even as an athlete`, `supabase/tests/admin-own-record.sql::nor unapprove themselves`, `supabase/tests/admin-own-record.sql::a former admin can`, `supabase/tests/security-follow-ups.sql::an admin cannot change their own card details`, `supabase/tests/security-follow-ups.sql::an admin cannot verify themselves`, `src/__tests__/admin-member-actions.test.tsx::shows an admin their own roles without letting them add or remove one`
 - Guide: [Who can become an admin](../user-guide.md#who-can-become-an-admin)
 - Manual: `changing-members`
 
