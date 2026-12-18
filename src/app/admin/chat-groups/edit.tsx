@@ -12,7 +12,6 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import {
-  type AdminChatGroup,
   CLUB_POSTS,
   DELETE_GROUP_WARNING,
   type ClubPost,
@@ -26,7 +25,8 @@ import {
   TEAM_ROLES,
   under18Note,
 } from '@/lib/chat-groups';
-import { DEFAULT_LOOK, groupLooks, type GroupLook } from '@/lib/chat-group-icons';
+import { DEFAULT_LOOK, type GroupLook } from '@/lib/chat-group-icons';
+import { loadAdminGroup } from '@/lib/chat-group-load';
 import { pluralRoleLabels } from '@/lib/labels';
 import { type PickablePerson, withoutPerson, withPerson } from '@/lib/people-picker';
 import { memberName } from '@/lib/reports';
@@ -82,14 +82,14 @@ export default function EditChatGroupScreen() {
   const [deleteAsked, setDeleteAsked] = useState(false);
 
   const load = useCallback(async () => {
-    const [{ data: members }, groupsResult, looksResult] = await Promise.all([
+    // Only this group, with its look, not every group (MSG-22).
+    const [{ data: members }, one] = await Promise.all([
       supabase
         .from('profiles')
         .select('id, full_name, email')
         .eq('status', 'approved')
         .order('full_name'),
-      id ? supabase.rpc('admin_chat_groups') : Promise.resolve({ data: [] }),
-      id ? supabase.rpc('my_chat_group_icons') : Promise.resolve({ data: [] }),
+      id ? loadAdminGroup(id) : Promise.resolve(null),
     ]);
     const pickable = ((members as Person[] | null) ?? []).map((m) => ({
       id: m.id,
@@ -98,7 +98,7 @@ export default function EditChatGroupScreen() {
     }));
     setEveryone(pickable);
     if (id) {
-      const group = ((groupsResult.data as AdminChatGroup[] | null) ?? []).find((g) => g.id === id);
+      const group = one?.group;
       if (group) {
         setName(group.name);
         // Roles saved under "Only these roles in them" show among the rest.
@@ -108,7 +108,7 @@ export default function EditChatGroupScreen() {
         setTeamIds(group.team_ids);
         setPeople(pickable.filter((p) => group.people.includes(p.id)));
         setClosedAt(group.closed_at);
-        setLook(groupLooks(looksResult.data).get(group.id) ?? DEFAULT_LOOK);
+        setLook(one?.look ?? DEFAULT_LOOK);
       }
       setLoaded(true);
     } else {

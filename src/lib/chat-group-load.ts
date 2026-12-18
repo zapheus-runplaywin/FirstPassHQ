@@ -14,7 +14,7 @@ import {
   groupLooks,
   type GroupLook,
 } from "@/lib/chat-group-icons";
-import type { ChatGroup } from "@/lib/chat-groups";
+import type { AdminChatGroup, ChatGroup } from "@/lib/chat-groups";
 import { supabase } from "@/lib/supabase";
 
 /** One group as `my_chat_group` gives it: the list's row, with its look. */
@@ -115,4 +115,41 @@ function sameValue(a: unknown, b: unknown): boolean {
     );
   }
   return false;
+}
+
+/** One group admins set up, as `admin_chat_group` gives it, with its look. */
+type AdminGroupRow = AdminChatGroup & {
+  icon: string | null;
+  colour: string | null;
+};
+
+/**
+ * One group admins set up, for the admin's page of it, with its icon and
+ * colour (Matt, 18 December 2026; MSG-22). The page used to read every such
+ * group, each with its people counted, and every group's look, to show one.
+ * A club whose database isn't updated yet doesn't have `admin_chat_group`, so
+ * the page falls back to the old way there.
+ */
+export async function loadAdminGroup(
+  id: string,
+): Promise<{ group: AdminChatGroup | null; look: GroupLook }> {
+  const { data, error } = await supabase.rpc("admin_chat_group", { p_id: id });
+  if (!error || !isMissingFunction(error)) {
+    const row = ((data as AdminGroupRow[] | null) ?? [])[0];
+    if (!row) return { group: null, look: DEFAULT_LOOK };
+    const { icon, colour, ...group } = row;
+    return { group, look: { icon: icon ?? null, colour: colour ?? null } };
+  }
+  const [groupsResult, looksResult] = await Promise.all([
+    supabase.rpc("admin_chat_groups"),
+    supabase.rpc("my_chat_group_icons"),
+  ]);
+  const group =
+    ((groupsResult.data as AdminChatGroup[] | null) ?? []).find(
+      (g) => g.id === id,
+    ) ?? null;
+  return {
+    group,
+    look: groupLooks(looksResult.data).get(id) ?? DEFAULT_LOOK,
+  };
 }
