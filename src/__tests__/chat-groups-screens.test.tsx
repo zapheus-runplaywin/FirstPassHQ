@@ -679,6 +679,41 @@ describe('groups in the Inbox', () => {
       expect(rpcCalls('my_chat_group')).toContainEqual({ p_group_id: 'g-captains' });
     });
 
+    it('reloads the list once an admin stops tapping icons and colours, not at every tap', async () => {
+      await openSplit('admin');
+      await fireEvent.press(list().getByText(STAFF));
+      await settle();
+      await fireEvent.press(beside().getByLabelText(/About this group$/));
+      await fireEvent.press(beside().getByText('Icon and colour'));
+      const before = rpcCalls('my_chat_groups').length;
+      for (const label of ['Icon: Star', 'Icon: Flag', 'Colour: Teal', 'Colour: Red']) {
+        await fireEvent.press(beside().getByLabelText(label));
+        await settle();
+      }
+      expect(rpcCalls('admin_set_chat_group_icon')).toHaveLength(4);
+      expect(rpcCalls('my_chat_groups')).toHaveLength(before);
+      await act(async () => {
+        jest.advanceTimersByTime(1500);
+      });
+      await settle();
+      expect(rpcCalls('my_chat_groups')).toHaveLength(before + 1);
+    });
+
+    it('reloads the list straight away when the group closes before the taps settle', async () => {
+      await openSplit('admin');
+      await fireEvent.press(list().getByText(STAFF));
+      await settle();
+      await fireEvent.press(beside().getByLabelText(/About this group$/));
+      await fireEvent.press(beside().getByText('Icon and colour'));
+      await fireEvent.press(beside().getByLabelText('Icon: Star'));
+      await settle();
+      const before = rpcCalls('my_chat_groups').length;
+      // Another row replaces the group beside the list.
+      await fireEvent.press(list().getByText('Training moves to 6pm'));
+      await settle();
+      expect(rpcCalls('my_chat_groups').length).toBeGreaterThan(before);
+    });
+
     it('swaps between a group and a message in the one pane', async () => {
       await openSplit('coach');
       await fireEvent.press(list().getByText(STAFF));
@@ -1779,6 +1814,48 @@ describe('admins’ chat groups', () => {
     ]);
     expect(rpcCalls('admin_set_chat_group_icon')).toHaveLength(0);
     expect(rpcCalls('admin_save_chat_group')).toHaveLength(0);
+  });
+
+  it('reads only the group it shows, with its look, never every group or every look', async () => {
+    await openScreen(
+      'admin',
+      { 'admin/chat-groups/edit': AdminChatGroupEdit },
+      '/admin/chat-groups/edit?id=g-selectors',
+      { teams: [TEAM], profiles: [{ id: 'admin', full_name: 'Sample admin', email: null }] },
+      {
+        rpcs: {
+          admin_chat_group: [{ ...ADMIN_GROUP, icon: 'flag', colour: 'red' }],
+          admin_chat_group_preview: [{ member_count: 5, under_18_count: 0 }],
+        },
+      },
+    );
+    expect(screen.getByDisplayValue(ADMIN_GROUP.name)).toBeTruthy();
+    expect(screen.getByLabelText('Icon: Flag')).toBeSelected();
+    expect(rpcCalls('admin_chat_group')).toEqual([{ p_id: 'g-selectors' }]);
+    expect(rpcCalls('admin_chat_groups')).toHaveLength(0);
+    expect(rpcCalls('my_chat_group_icons')).toHaveLength(0);
+  });
+
+  it('still opens a group’s page on a club whose database isn’t updated yet', async () => {
+    await openScreen(
+      'admin',
+      { 'admin/chat-groups/edit': AdminChatGroupEdit },
+      '/admin/chat-groups/edit?id=g-selectors',
+      { teams: [TEAM], profiles: [{ id: 'admin', full_name: 'Sample admin', email: null }] },
+      {
+        rpcs: {
+          admin_chat_groups: [ADMIN_GROUP],
+          admin_chat_group_preview: [{ member_count: 5, under_18_count: 0 }],
+          my_chat_group_icons: [{ group_id: 'g-selectors', icon: 'flag', colour: 'red' }],
+        },
+        rpcErrors: {
+          admin_chat_group: 'Could not find the function public.admin_chat_group(p_id) in the schema cache',
+        },
+      },
+    );
+    expect(screen.getByDisplayValue(ADMIN_GROUP.name)).toBeTruthy();
+    expect(screen.getByLabelText('Icon: Flag')).toBeSelected();
+    expect(rpcCalls('admin_chat_groups')).toHaveLength(1);
   });
 
   it('offers no icon or colour while setting up a new group: it has no circle yet', async () => {

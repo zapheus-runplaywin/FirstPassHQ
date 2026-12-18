@@ -1,4 +1,4 @@
--- Tests for 20261217400000_chat_group_icon_inverted.sql: Invert colours for
+-- Tests for 20261218200000_chat_group_icon_inverted.sql: Invert colours for
 -- a chat group's circle (the circle filled with its colour, the icon cut out).
 -- Run on a database with the migrations and seed-members.sql loaded. Prints
 -- one line per check.
@@ -122,12 +122,22 @@ select pg_temp.works('a member''s looks load in a read-only transaction', $$sele
 select pg_temp.works('the open group loads in a read-only transaction', $$select count(*) from public.my_chat_group(pg_temp.staff())$$);
 rollback;
 
+-- The admin's page of a group admins set up (admin_chat_group)
+select pg_temp.as_member('01');
+select pg_temp.works('an admin sets up a group', $$select public.admin_save_chat_group(null, 'Inverted selectors', array['admin']::public.app_role[], '{}', '{}')$$);
+create temp table made as select id from public.chat_groups where name = 'Inverted selectors';
+grant select on made to public;
+select pg_temp.works('and inverts it', $$select public.admin_set_chat_group_inverted((select id from made), true)$$);
+select pg_temp.ok('the admin''s page of it says it is inverted', (select inverted from public.admin_chat_group((select id from made))), true);
+select pg_temp.as_member('11');
+select pg_temp.ok('a coach is told nothing of that page', exists (select 1 from public.admin_chat_group((select id from made))), false);
+
 -- Switching it off, and an old solid circle
 select pg_temp.as_member('01');
 select pg_temp.works('an admin switches it off', $$select public.admin_set_chat_group_inverted(pg_temp.staff(), false)$$);
 select pg_temp.works('null switches it off too', $$select public.admin_set_chat_group_inverted(pg_temp.managers(), null)$$);
 select pg_temp.as_member('');
-select pg_temp.ok('neither is inverted now', exists (select 1 from public.chat_groups where icon_inverted), false);
+select pg_temp.ok('neither is inverted now', exists (select 1 from public.chat_groups where icon_inverted and id in (pg_temp.staff(), pg_temp.managers())), false);
 select pg_temp.as_member('01');
 select pg_temp.works('an older app can still set a solid circle', $$select public.admin_set_chat_group_icon(pg_temp.staff(), 'solid', 'pink')$$);
 select pg_temp.as_member('11');

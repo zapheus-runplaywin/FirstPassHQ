@@ -4,7 +4,11 @@
 -- 20261211200000_faster_chat_groups.sql, gives every sample member exactly the
 -- rows it gave before (the function as it was in 20261208200000 is kept
 -- here, word for word), and that my_chat_group(id) gives the same row for each
--- of them and nothing for any other group. Runs in a transaction it rolls
+-- of them and nothing for any other group. Also checks that
+-- my_chat_group_icons, made faster in 20261218100000_quicker_chat_group_looks.sql,
+-- tells every sample member the looks of exactly the groups it told them
+-- before, with every group given a look (the function as it was in
+-- 20261213400000 is kept here, word for word). Runs in a transaction it rolls
 -- back, so the including test carries on as it was.
 begin;
 update public.club_settings set features = coalesce(features, '{}') || '{"chatGroups": true}' where id;
@@ -167,4 +171,77 @@ select case when count(*) > 0 and coalesce(sum(single_differ), 0) = 0 then 'PASS
   || coalesce(sum(single_differ), 0) || ' different'
   || coalesce(': ' || string_agg(right(member::text, 4), ', ') filter (where single_differ > 0), '') || ')'
 from speed_answers;
+
+-- my_chat_group_icons before 20261218100000.
+create or replace function pg_temp.old_my_chat_group_icons()
+ RETURNS TABLE(group_id uuid, icon text, colour text)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  select g.id, g.icon, g.colour
+  from public.chat_groups g
+  where (g.icon is not null or g.colour is not null)
+    and g.deleted_at is null
+    and public.chat_groups_on()
+    and exists (
+      select 1 from public.profiles p where p.id = auth.uid() and p.status = 'approved'
+    )
+    and (
+      -- Admins choose them, so are told every group's.
+      public.is_admin()
+      or (
+        -- As my_chat_groups(): nothing for a child with no verified parent
+        -- or guardian, or of a whole squad or team group that's turned off.
+        not public.chat_minor_unguarded(auth.uid())
+        and (g.kind <> 'team_all' or g.turned_on_at is not null)
+        and (
+          -- In it now: an automatic group shows once someone else is in it,
+          -- and coaches and physios only when it has a physio.
+          (
+            auth.uid() in (select x from public.chat_group_people(g) x)
+            and (g.kind = 'custom' or (select count(*) from public.chat_group_people(g) x) >= 2)
+            and (g.kind <> 'team_physio' or exists (
+              select 1 from public.chat_group_people(g) x
+              join public.profiles p on p.id = x
+              where 'physio' = any (public.roles_of(p.role, p.extra_roles))
+            ))
+          )
+          -- Or left it, while they can still read a post in it.
+          or exists (
+            select 1 from public.message_recipients r
+            where r.profile_id = auth.uid() and r.chat_group_id = g.id
+              and public.is_message_recipient(r.message_id)
+          )
+          or exists (
+            select 1 from public.messages m
+            where m.chat_group_id = g.id and m.sender_id = auth.uid() and not public.is_stood_down() and public.has_open_account()
+          )
+        )
+      )
+    );
+$function$;
+
+-- Every group with a look, so every group counts. Rolled back at the end.
+update public.chat_groups set colour = 'lime' where colour is null;
+create temp table looks_answers (member uuid, old_rows bigint, differ bigint) on commit drop;
+do $$
+declare v uuid;
+begin
+  for v in select p.id from public.profiles p order by p.id loop
+    perform set_config('request.jwt.claim.sub', v::text, true);
+    insert into looks_answers values (v,
+      (select count(*) from pg_temp.old_my_chat_group_icons()),
+      (select count(*) from (
+        (select * from pg_temp.old_my_chat_group_icons() except all select group_id, icon, colour from public.my_chat_group_icons())
+        union all
+        (select group_id, icon, colour from public.my_chat_group_icons() except all select * from pg_temp.old_my_chat_group_icons())) d));
+  end loop;
+end $$;
+select set_config('request.jwt.claim.sub', '', true);
+select case when count(*) > 0 and sum(old_rows) > 0 and coalesce(sum(differ), 0) = 0 then 'PASS ' else 'FAIL ' end
+  || 'faster my_chat_group_icons tells every member the same looks as before ('
+  || count(*) || ' members, ' || sum(old_rows) || ' rows, ' || coalesce(sum(differ), 0) || ' different'
+  || coalesce(': ' || string_agg(right(member::text, 4), ', ') filter (where differ > 0), '') || ')'
+from looks_answers;
 rollback;

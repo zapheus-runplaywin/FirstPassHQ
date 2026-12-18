@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from "expo-router";
-import { type ReactNode, useCallback, useState } from "react";
+import { type ReactNode, useCallback, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import MessageScreen from "@/app/messages/[id]";
@@ -81,6 +81,7 @@ import {
   groupLooks,
   type GroupLook,
 } from "@/lib/chat-group-icons";
+import { oneAtATime } from "@/lib/one-at-a-time";
 import { hasRole } from "@/lib/roles";
 import type { InboxMessage, SentMessage } from "@/lib/types";
 
@@ -149,7 +150,7 @@ export default function MessagesScreen() {
   // The Messages tab's count, which a message read beside the list changes.
   const reloadUnread = useReloadUnread();
 
-  const load = useCallback(async () => {
+  const loadNow = useCallback(async () => {
     if (!userId) return;
     // Posts in the member's own chat groups show as their group's row. A
     // parent's copy of a post to their child is a message of its own.
@@ -236,6 +237,8 @@ export default function MessagesScreen() {
     if (ok(looksResult)) setLooks(groupLooks(looksResult.data));
     return true;
   }, [userId, canSend, groupsOn, inboxLimit, archivedLimit]);
+  // One load at a time: asks while one runs share one more after it (MSG-22).
+  const load = useMemo(() => oneAtATime(loadNow), [loadNow]);
 
   useFocusEffect(
     useCallback(() => {

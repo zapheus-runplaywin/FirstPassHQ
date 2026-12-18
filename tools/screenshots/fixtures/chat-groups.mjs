@@ -89,7 +89,7 @@ export function handle({ path, single, body }) {
   if (table === 'message_recipients') return [];
   if (table === 'rpc/my_sent_messages') return [];
   if (table === 'rpc/my_chat_groups') return groups;
-  // One open group with its look (20261211200000, 20261217400000).
+  // One open group with its look (20261211200000, 20261218200000).
   if (table === 'rpc/my_chat_group') {
     const look = handle({ path: '/rest/v1/rpc/my_chat_group_icons' }).find((l) => l.group_id === body?.p_group_id);
     return groups.filter((g) => g.id === body?.p_group_id)

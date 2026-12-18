@@ -608,11 +608,30 @@ export function signInAs(
     const look = looks.find((l) => l.group_id === found.id);
     return [{ ...found, icon: look?.icon ?? null, colour: look?.colour ?? null, inverted: look?.inverted ?? false }];
   };
+  // One group admins set up, as the database gives it (20261218100000): the
+  // test's own answer when it has one, or else its row from the test's
+  // admin_chat_groups with its look from my_chat_group_icons.
+  const oneAdminGroup = (args: Record<string, unknown>, q: never) => {
+    if (rpcHandlers.admin_chat_group || 'admin_chat_group' in backend.rpcs) return answer('admin_chat_group', args, q);
+    const groups = (answer('admin_chat_groups', {}, q) as { id: string }[] | null) ?? [];
+    const looks = (answer('my_chat_group_icons', {}, q) as { group_id: string; icon: string | null; colour: string | null }[] | null) ?? [];
+    const found = groups.find((g) => g.id === args.p_id);
+    if (!found) return [];
+    const look = looks.find((l) => l.group_id === found.id);
+    return [{ ...found, icon: look?.icon ?? null, colour: look?.colour ?? null }];
+  };
+  const derived: Record<string, (args: Record<string, unknown>, q: never) => unknown> = {
+    my_chat_group: oneChatGroup,
+    admin_chat_group: oneAdminGroup,
+  };
   client.rpc.mockImplementation((name: string, args: Record<string, unknown> = {}) =>
     query(
       name,
-      (q) => (name === 'my_chat_group' ? oneChatGroup(args, q as never) : answer(name, args, q as never)),
-      rpcErrors[name] ?? (name === 'my_chat_group' ? (rpcErrors.my_chat_groups ?? null) : null),
+      (q) => (derived[name] ? derived[name](args, q as never) : answer(name, args, q as never)),
+      rpcErrors[name] ??
+        (name === 'my_chat_group' ? rpcErrors.my_chat_groups : undefined) ??
+        (name === 'admin_chat_group' ? rpcErrors.admin_chat_groups : undefined) ??
+        null,
     ),
   );
   client.storage.from.mockImplementation(() => ({

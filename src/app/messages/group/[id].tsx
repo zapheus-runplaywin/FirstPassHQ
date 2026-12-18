@@ -114,6 +114,8 @@ import { supabase } from "@/lib/supabase";
 const MAX_LENGTH = 4000;
 /** How often an open group looks for new posts. */
 const REFRESH_MS = 15000;
+/** How long after an admin's last tap on a look the Inbox beside it reloads. */
+const LOOK_SETTLE_MS = 1500;
 
 /**
  * One chat group, laid out like a messaging app: it opens at the newest post
@@ -170,6 +172,22 @@ export default function ChatGroupScreen() {
   // The icon and colour an admin gave the group, and an admin's chooser for them.
   const [look, setLook] = useState<GroupLook>(DEFAULT_LOOK);
   const [choosingLook, setChoosingLook] = useState(false);
+  // Beside the Inbox, a change of look reloads it once the taps stop, not at
+  // every tap (MSG-22); leaving the group reloads it straight away.
+  const lookChanged = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const listChangedNow = useRef(listChanged);
+  useEffect(() => {
+    listChangedNow.current = listChanged;
+  }, [listChanged]);
+  useEffect(
+    () => () => {
+      if (lookChanged.current) {
+        clearTimeout(lookChanged.current);
+        listChangedNow.current();
+      }
+    },
+    [],
+  );
   const isAdmin = !!profile && hasRole(profile, "admin");
   const [error, setError] = useState<string | null>(null);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
@@ -586,7 +604,13 @@ export default function ChatGroupScreen() {
     if (lookError) {
       setLook(before);
       setError(lookError.message);
-    } else listChanged();
+      return;
+    }
+    if (lookChanged.current) clearTimeout(lookChanged.current);
+    lookChanged.current = setTimeout(() => {
+      lookChanged.current = null;
+      listChangedNow.current();
+    }, LOOK_SETTLE_MS);
   }
 
   if (group === undefined && loadFailed) {
