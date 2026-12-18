@@ -24,6 +24,8 @@ const quoted = [
   'public-pages/privacy.md',
   'public-pages/support.md',
   'public-pages/delete-account.md',
+  'apple-listing.md',
+  'apple-privacy-labels.md',
 ];
 
 // Claims that stopped being true when chat groups merged.
@@ -35,6 +37,9 @@ const outdated = [
   /group messages only/i,
   // Blocking merged with 20261125400000_chat_blocks.sql.
   /no per-member block/i,
+  // Emoji pictures merged with 20261217300000_picture_emoji.sql: only photo pictures are ruled out.
+  /\bno (feeds, )?profile pictures/i,
+  /feeds, profile pictures/i,
 ];
 
 describe('the store pack', () => {

@@ -71,7 +71,7 @@ App Store Connect > TestFlight > Test Information. Every field, step by step:
 > clear them to play. The app gives no diagnosis or treatment.
 >
 > Athletes under 18 can't use the app until a verified parent or guardian is linked. There are no
-> direct messages, feeds, profile pictures, likes or following. Messages go from coaches,
+> direct messages, feeds, photo profile pictures, likes or following. Messages go from coaches,
 > managers, the committee and admins to whole squads, teams or roles. A club can also turn on
 > chat groups (off by default) for groups the club sets up by squad, team and role: under 18s
 > post only in their own team's group while a coach is in it, the group's coaches can hide any

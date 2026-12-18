@@ -17,7 +17,8 @@ guide doesn't change, because nothing a member sees or does changes.
 | [public-pages/privacy.md](public-pages/privacy.md) | Privacy policy page | 1 |
 | [public-pages/support.md](public-pages/support.md) | Support page | 1 |
 | [public-pages/delete-account.md](public-pages/delete-account.md) | Delete-my-account page | 1 |
-| `apple-privacy-labels.md`, `apple-listing.md` | Apple's privacy questions and listing, age rating, export compliance | 2, Fri 27 Nov |
+| [apple-listing.md](apple-listing.md) | App Store listing, age rating, review information, pricing and countries, release, and the checks before Submit for Review | 2, 18 Dec |
+| [apple-privacy-labels.md](apple-privacy-labels.md) | Apple's App Privacy questions, type by type, from the data inventory | 2, 18 Dec |
 | `screenshots/` | Store screenshots and Google's feature graphic, sample people only. HQ runs as an iPad app (`supportsTablet` in `app.json`), so the App Store needs a 13-inch iPad set (2064 × 2752 or 2048 × 2732) as well as the iPhone set, and Play takes 7-inch and 10-inch tablet sets ([how they are made](screenshots/README.md)) | 3, done 14 Dec |
 
 The public pages are published by the small site in the Vantage and Vision repo (`apps/site`,

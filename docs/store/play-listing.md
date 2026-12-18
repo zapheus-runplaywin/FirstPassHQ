@@ -46,7 +46,7 @@ name.
 > BUILT FOR CHILD SAFETY
 > • Athletes under 18 stay locked until a verified parent or guardian is linked
 > • Parents get a copy of every message to or from their child
-> • No direct messages, feeds, profile pictures, likes or following
+> • No direct messages, feeds, photo profile pictures, likes or following
 > • Chat groups only if your club turns them on. Under 18s post only in their own team's
 >   coach-led group, coaches can hide any post, and parents get a copy of every post
 > • Parents see who opened their child's records
