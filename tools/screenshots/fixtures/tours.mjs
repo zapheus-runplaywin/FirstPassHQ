@@ -9,6 +9,7 @@
 // parent, parentday: Mia's parent, her jobs marked (your child), Mine and By day.
 // coach: the head coach's Going tab, one athlete brought in, one marked Not touring (TOUR-10, TOUR-11).
 // bringin: the head coach's Bring in athletes list (TOUR-10).
+// partners: the head coach's Going tab with a training partner taken on and two left at home (TOUR-13).
 // adminbring: an admin setting up a tour with Bring in athletes on (TOUR-9).
 // Tours start off, so this exports a club profile with them on, and every shot sets cachedClub.
 import { thunderProfile } from './thunder-club.mjs';
@@ -30,7 +31,7 @@ const people = {
   // Mia's parent: her jobs are marked (your child), and parents are never given jobs.
   parent: { ...base, id: uuid(51), email: 'li@example.com', full_name: 'Li Chen', role: 'guardian' },
 };
-const who = { bringin: 'coach', adminbring: 'admin', day: 'athlete', managerday: 'manager', calendar: 'athlete', event: 'manager', eventathlete: 'athlete', parentday: 'parent' }[mode] ?? mode;
+const who = { partners: 'coach', bringin: 'coach', adminbring: 'admin', day: 'athlete', managerday: 'manager', calendar: 'athlete', event: 'manager', eventathlete: 'athlete', parentday: 'parent' }[mode] ?? mode;
 const me = people[who];
 export const user = { id: me.id, email: me.email };
 
@@ -56,6 +57,7 @@ const roster_people = [
   ...(who === 'coach' ? [{ id: uuid(41), name: 'Grace Wilson', role: 'athlete', brought_in: true }] : []),
   { id: uuid(11), name: 'Sam Rivera', role: 'coach' },
   { id: uuid(13), name: 'Jo Barker', role: 'manager' },
+  ...(mode === 'partners' ? [{ id: uuid(37), name: 'Isla Murphy', role: 'athlete', elevated: true }] : []),
 ];
 const name = (id) => roster_people.find((p) => p.id === id)?.name ?? null;
 const tasks = [
@@ -93,6 +95,8 @@ const roster = {
   tour: { ...tour, bring_in: true, bring_in_outside: false }, team: { id: team.id, name: team.name, kind: 'team' },
   can_bring_in: who === 'coach', can_mark_touring: who === 'coach' || who === 'manager',
   not_touring: who === 'coach' ? [{ id: uuid(35), name: 'Ella Brooks' }] : [],
+  can_elevate: who === 'coach',
+  training_partners: mode === 'partners' ? [{ id: uuid(38), name: 'Chloe Kim' }, { id: uuid(39), name: 'Harper Lee' }] : [],
   can_run: who === 'manager', can_skip: who === 'manager', is_admin: who === 'admin',
   me: me.id, my_children: who === 'parent' ? [uuid(31)] : [], people: roster_people, tasks, days,
 };
@@ -136,6 +140,7 @@ export const shots = {
   event: [{ name: 'tours-event', path: `/event/${encodeURIComponent(`tour:${tour.id}`)}`, height: 900, cachedClub: true, click: ['Edit'] }],
   eventathlete: [{ name: 'tours-event-athlete', path: `/event/${encodeURIComponent(`tour:${tour.id}`)}`, height: 900, cachedClub: true }],
   coach: [{ name: 'tours-going-coach', path: rosterPath, height: 1300, cachedClub: true, click: ['Going (8)'] }],
+  partners: [{ name: 'tours-going-partners', path: rosterPath, height: 2100, cachedClub: true, click: ['Going (9)'] }],
   bringin: [{ name: 'tours-bring-in', path: `/tours/bring-in?tour=${tour.id}&team=${team.id}`, height: 900, cachedClub: true }],
   adminbring: [{
     name: 'tours-edit-bring-in', path: '/tours/edit', height: 1300, cachedClub: true,

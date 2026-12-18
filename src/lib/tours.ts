@@ -63,6 +63,8 @@ export type TourPerson = {
   role: string;
   /** Brought in for the tour from outside the team (TOUR-10). */
   brought_in?: boolean;
+  /** One of the team's training partners, elevated for this tour (TOUR-13). */
+  elevated?: boolean;
 };
 
 export type TourRoster = {
@@ -83,6 +85,10 @@ export type TourRoster = {
   can_mark_touring?: boolean;
   /** The team's athletes marked Not touring, for whoever marks it. */
   not_touring?: { id: string; name: string }[];
+  /** An admin or the team's head coach, who elevate training partners (TOUR-13). */
+  can_elevate?: boolean;
+  /** The team's training partners left off the tour, for whoever elevates them. */
+  training_partners?: { id: string; name: string }[];
   is_admin: boolean;
   me: string;
   my_children: string[];
@@ -613,6 +619,26 @@ export function setNotTouring(
 }
 
 /**
+ * Takes one of the team's training partners on the tour, or leaves them at
+ * home again (TOUR-13). Leaving them at home hands back their tasks not done.
+ */
+export function setTourElevated(
+  tourId: string,
+  teamId: string,
+  profileId: string,
+  elevated: boolean,
+) {
+  return attempt(
+    supabase.rpc("set_tour_elevated", {
+      p_tour_id: tourId,
+      p_team_id: teamId,
+      p_profile_id: profileId,
+      p_elevated: elevated,
+    }),
+  );
+}
+
+/**
  * Who is going on the tour, for the Going tab: the team's own people first,
  * by role (managers, coaches, physios, then athletes), then those brought in.
  */
@@ -626,8 +652,12 @@ export function goingList(roster: Pick<TourRoster, "people">) {
   );
 }
 
-/** "Athlete", "Coach", "Brought in" and so on, for a person on the Going tab. */
+/**
+ * "Athlete", "Coach", "Brought in", "Training partner" and so on, for a
+ * person on the Going tab.
+ */
 export function goingLabel(person: TourPerson) {
   if (person.brought_in) return "Brought in";
+  if (person.elevated) return "Training partner";
   return person.role.charAt(0).toUpperCase() + person.role.slice(1);
 }

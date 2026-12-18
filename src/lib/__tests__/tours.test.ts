@@ -446,4 +446,8 @@ describe("temporary places (TOUR-9)", () => {
     expect(goingList({ people }).map((p) => p.id)).toEqual(["m", "s", "r"]);
     expect(people.map(goingLabel)).toEqual(["Brought in", "Athlete", "Manager"]);
   });
+  it("labels a training partner elevated for the tour (TOUR-13)", () => {
+    expect(goingLabel({ id: "t", name: "Toni", role: "athlete", elevated: true })).toBe("Training partner");
+    expect(goingLabel({ id: "s", name: "Sam", role: "athlete" })).toBe("Athlete");
+  });
 });
