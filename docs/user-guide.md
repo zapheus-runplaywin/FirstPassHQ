@@ -769,9 +769,11 @@ green tick, or green words such as **Present**, means done or fine. Anything els
   coaches, managers and physios, each with their position
   (see [Squads and teams](#squads-and-teams)). There is no second page to open. For athletes, the
   tab starts with their own **My attendance** and **Injuries** cards and, when the club uses them,
-  **Community hours**, with **Session plans** once a coach has shared one and **Surveys** for
+  **Community hours** and their own **Season KPIs**, with **Awards** only while a vote or
+  nomination is open to them, with **Session plans** once a coach has shared one and **Surveys** for
   captains to send a poll, then **My squads and teams**. A coach or manager who also plays, or who
-  has community hours of their own, finds theirs here too, in the one card.
+  has community hours, Season KPIs or an award vote of their own, finds theirs here too, in the
+  one card.
 - **Family** starts with one card for each of your children. The card says where things stand
   for that child (consent, a current injury, medical details to add or check, changes since you
   last looked) and opens the child's own page, which has **Attendance**, **Game goals**,
@@ -804,10 +806,11 @@ Me holds your own things, whatever your role:
 - **Your picture, name and roles**, then **Your details** (see [Your preferred name](#your-preferred-name))
   and **Your picture** (see [Your picture](#your-picture)).
 - **Your own cards**: **Daily check-in** for athletes, **Surveys** when you have one to answer
-  or have answered one, **Awards** while an award vote is open to you, your own **Integrity
-  training** and **Season KPIs**, and **Selection** while your squad or team is in a selection
-  round. An athlete's **My attendance**, **Injuries** and **Community hours** are in the **Team**
-  tab, with their squad or team.
+  or have answered one, your own **Integrity training**, and **Selection** while your squad or
+  team is in a selection round. An athlete's **My attendance**, **Injuries** and **Community
+  hours**, and your own **Season KPIs** and **Awards** (while a vote is open to you) are in the
+  **Team** tab, with your squad or team. Someone with no Team tab, such as a committee member who
+  votes, finds **Awards** and their own **Season KPIs** here.
 - **Your tasks** (see [Your own tasks](#your-own-tasks)).
 - **Safety**: **Raise a concern**, then the club's safeguarding contacts and the helplines.
 - **Help**: **Video tutorials** first (see [Video
@@ -1674,7 +1677,8 @@ In a club without squads the list is called **My teams**.
 ### Club awards
 
 If the club has turned on awards, when it runs an award vote that includes you, it appears in your to-do list and on the
-**Awards** card once voting opens. An admin can set a day for voting to open; until then you don't
+**Awards** card in the **Team** tab (in **Me** if you have no Team tab) once voting opens. The card
+shows only while a vote or nomination is open to you, and goes when it closes. An admin can set a day for voting to open; until then you don't
 see the award at all, and the app won't take a vote for it. Who can vote depends on the award: for example, every member votes for Volunteer
 of the year, and athletes vote for their own team's Players' player. When an award has a winner for
 each squad or team, you only see and vote for members of your own squad or team, even if it is open to
@@ -1831,7 +1835,7 @@ all as a PDF for the board.
 - **Past seasons.** When an admin archives a season, its KPIs, results and reviews stay, under
   **Past seasons**, and can be read but not changed. KPIs don't carry over to the next season.
 
-Open **Season KPIs**: it's in **Me** for your own, in **Team** for the people you set them for, in
+Open **Season KPIs**: it's in **Team** for your own and for the people you set them for, in
 **Family** for your children's and in **Club** for the committee. **Yours** lists your own KPIs in each squad or team you're
 in; below are the people you set KPIs for, by squad or team, with how many results and reviews are
 in.
@@ -2200,7 +2204,7 @@ from games played during the round.
 ### Your season KPIs
 
 If the club uses [Season KPIs](#season-kpis), your coaches may set you KPIs or OKRs for the season
-in your squad or team. Open **Season KPIs** in **Me** and pick the squad or team under
+in your squad or team. Open **Season KPIs** in the **Team** tab and pick the squad or team under
 **Yours**. Type where you're up to on a number and tap **Save**, or tap **Mark as done**, as the
 season goes. At each review date, read what your coach wrote, tap **Confirm this review was done**,
 and add **Your own view** if you want to. Your coaches record the result at the end of the season.
@@ -6668,7 +6672,7 @@ the club refuses a change, the line says why and the switch goes back to how it 
   [game day card](#the-game-day-card) at the top of Today for the team's athletes, parents and
   guardians, coaches, managers and physios, with the coaches' line, what to wear and, after the
   game, the score. It needs **Calendar** on.
-- **Season KPIs**: off unless you turn it on. It adds **Season KPIs** to Me and the Club, Team and Family tabs of the
+- **Season KPIs**: off unless you turn it on. It adds **Season KPIs** to the Club, Team and Family tabs of the
   committee, coaches, managers, athletes and parents, **Season KPI reviews** to the admin's Season area and
   the **Season KPIs** report (see [Season KPIs](#season-kpis)).
 - **Community hours**: off unless you turn it on. It adds **Community hours** to the Team tab of

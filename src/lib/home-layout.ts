@@ -171,7 +171,9 @@ const WANTED: Record<HomeCard, (f: PlacementFacts) => Wanted> = {
   // Your own attendance, with your squad or team (Matt, 18 December 2026); Me
   // only for someone with no Team hub.
   myAttendance: (f) => [f.athlete && 'team'],
-  awards: () => ['me'],
+  // Award votes, with your squad or team (Matt, 18 December 2026); Me for
+  // someone who votes and has no Team tab, such as a committee member.
+  awards: (f) => [f.athlete || f.staff ? 'team' : 'me'],
   // Other people's check-ins and attendance: the people who coach them, and the club.
   checkIns: (f) => [f.staff && 'team', f.clubOfficer && 'club'],
   // Wellbeing flags the club sends a head coach, manager or committee member:
@@ -207,7 +209,8 @@ const WANTED: Record<HomeCard, (f: PlacementFacts) => Wanted> = {
   // the family for a parent, else with the club for an admin.
   tests: (f) => first((f.athlete || f.staff) && 'team', f.guardian && 'family', f.clubOfficer && 'club'),
   kpis: (f) => [
-    f.kpiRelations.includes('self') && 'me',
+    // Your own, with your squad or team (Matt, 18 December 2026), else Me.
+    f.kpiRelations.includes('self') && (f.athlete || f.staff ? 'team' : 'me'),
     f.kpiRelations.includes('guardian') && f.guardian && 'family',
     f.kpiRelations.includes('setter') && f.staff && 'team',
     (f.kpiRelations.includes('viewer') || f.kpiRelations.includes('setter')) &&

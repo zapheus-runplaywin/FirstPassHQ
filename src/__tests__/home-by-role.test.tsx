@@ -1354,13 +1354,23 @@ describe('feature switches', () => {
         ],
       },
     };
-    await openTab(voter, '/me');
+    // With the squad or team, not Me (Matt, 18 December 2026).
+    await openTab(voter, '/team');
     expect(screen.getByText('1 vote waiting for you')).toBeTruthy();
-    setClubFeatures({ awards: false });
     await openTab(voter, '/me');
+    expect(screen.queryByText('1 vote waiting for you')).toBeNull();
+    setClubFeatures({ awards: false });
+    await openTab(voter, '/team');
     expect(screen.queryByText('1 vote waiting for you')).toBeNull();
     await goTo('/');
     expect(screen.queryByText(/Best and fairest/)).toBeNull();
+  });
+
+  it('has no Awards card in Team or Me while no vote or nomination is open to them', async () => {
+    await openTab('athlete', '/team');
+    expect(screen.queryByText('Awards')).toBeNull();
+    await openTab('athlete', '/me');
+    expect(screen.queryByText('Awards')).toBeNull();
   });
 
   it('Season KPIs stay hidden until an admin turns them on', async () => {
@@ -1373,12 +1383,15 @@ describe('feature switches', () => {
       },
     };
     setClubFeatures({});
-    await openTab(withKpis, '/me');
+    await openTab(withKpis, '/team');
     expect(screen.queryByText('Season KPIs')).toBeNull();
     setClubFeatures({ kpis: true });
-    await openTab(withKpis, '/me');
+    // With the squad or team, not Me (Matt, 18 December 2026).
+    await openTab(withKpis, '/team');
     expect(screen.getByText('Season KPIs')).toBeTruthy();
     expect(screen.getByText('2 of yours')).toBeTruthy();
+    await openTab(withKpis, '/me');
+    expect(screen.queryByText('Season KPIs')).toBeNull();
   });
 
   it('the milestones wall stays hidden until an admin turns it on', async () => {
