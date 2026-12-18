@@ -56,7 +56,7 @@ No other company's names (PlayHQ, Netball WA, Netball Australia) in keywords: Ap
 | Support URL | `https://firstpass-hq.expo.app/support` |
 | Marketing URL | Leave blank |
 | Version | `1.0.0` (from the build) |
-| Copyright | `2026 Matthew Brown`, or `2026 PIVT Media Pty Ltd` once the Apple account is in the company's name (**Matt to confirm**) |
+| Copyright | `2026 Matthew Brown`. The Apple account is in Matt's own name (Matt, 18 December 2026), so the store shows him as the seller. Change it if the account moves to PIVT Media Pty Ltd |
 | Routing app coverage file | None |
 
 **Screenshots:** iPhone 6.9-inch, the eight in `screenshots/app-store/iphone-6.9/` in their
