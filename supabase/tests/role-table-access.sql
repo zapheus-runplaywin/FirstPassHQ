@@ -611,7 +611,7 @@ insert into revoked_tables values
   ('message_sender_archived'), ('milestones'), ('no_app_child_requests'), ('play_up_history'),
   ('play_up_moves'), ('play_ups'), ('purge_runs'), ('push_settings'), ('push_todo_log'),
   ('safeguarding_post_holders'), ('season_kpi_review_notes'), ('selection_round_deletions'), ('team_kits'),
-  ('team_temporary_places'), ('tour_not_touring'), ('tour_task_days'), ('tour_tasks'), ('tour_teams'),
+  ('team_temporary_places'), ('tour_not_touring'), ('tour_elevated'), ('tour_task_days'), ('tour_tasks'), ('tour_teams'),
   ('tours'), ('wwcc_applications'), ('wwcc_submissions');
 grant select on revoked_tables to authenticated;
 select pg_temp.ok(t || ': signed-in members have no privilege on it',
