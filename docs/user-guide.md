@@ -6720,7 +6720,9 @@ the club refuses a change, the line says why and the switch goes back to how it 
   flags. It starts off. See [Wellbeing flags](#wellbeing-flags).
 - **Admins can also be athletes**: off unless the club turns it on, and then nobody can be both an
   admin and an athlete. On, another admin can give an admin the Athlete role, or an adult athlete
-  the Admin role; an athlete under 18 still can't be an admin. An admin who plays can read every
+  the Admin role; an athlete under 18 still can't be an admin. An athlete needs a checked date of
+  birth, and an admin may never have had one recorded: once **Athlete** is ticked, their page says
+  so, and **Add their date of birth** opens **Checks** to enter it before you save. An admin who plays can read every
   member's records, their teammates' included, so it's one for the club to decide. It can't be
   turned off while anyone is both: take one of those roles off them first.
 - **Time zone**: where the club is. The club's day starts at midnight there, and it decides
