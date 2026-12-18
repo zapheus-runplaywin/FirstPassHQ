@@ -11,6 +11,7 @@ import { useCallback, useState } from 'react';
 
 import type { IconName } from '@/components/icon';
 import { attendanceCountLabel } from '@/lib/attendance';
+import { progressHeadline, type CommunityHoursPerson } from '@/lib/community-hours';
 import { asksCheckIns, type ChildConsent, consentTodoDetail, needsConsent } from '@/lib/consents';
 import { consentSummary } from '@/lib/home-labels';
 import { formatDateString, injuriesSummary } from '@/lib/injuries';
@@ -87,6 +88,11 @@ export type ChildFacts = {
   medicalReviews: Pick<MedicalReview, 'athlete_id' | 'status' | 'due_on'>[];
   /** This child's sessions in the last four weeks, on their own page. */
   attendance?: { present: boolean }[] | null;
+  /**
+   * The community hours the parent sees (community_hours_home's people), on
+   * the child's own page; the link shows only for a child listed there.
+   */
+  communityHours?: CommunityHoursPerson[];
 };
 
 export type ChildStatusLine = {
@@ -134,6 +140,7 @@ export type ChildLink = {
     | 'goals'
     | 'checkIns'
     | 'injuries'
+    | 'communityHours'
     | 'consent'
     | 'medical'
     | 'changes'
@@ -148,7 +155,8 @@ export type ChildLink = {
 
 /**
  * Everything a parent or guardian opens for one child, always in the same
- * order: day to day first (attendance, game goals, check-ins, injuries), then what the
+ * order: day to day first (attendance, game goals, check-ins, injuries,
+ * community hours), then what the
  * parent decides and keeps (consent, medical details), then who has been near
  * the child's records. A feature the club has switched off is left out, and
  * medical details and record views are for verified parents, as before.
@@ -172,6 +180,7 @@ export function childLinks(
   const { id, name } = child;
   const review = facts.medicalReviews.find((r) => r.athlete_id === id);
   const current = facts.injuries.filter((i) => i.athlete_id === id);
+  const hours = facts.communityHours?.find((p) => p.profile_id === id && p.relation === 'guardian');
   const links: (ChildLink | false)[] = [
     features.attendance && {
       key: 'attendance',
@@ -209,6 +218,20 @@ export function childLinks(
       attention: current.length > 0,
       badge: current.filter((i) => i.waiting_for_me).length,
       href: '/injuries',
+    },
+    // The child's community hours, as an athlete has theirs in Team (Matt, 18
+    // December 2026): only for a child the database lists as the parent's.
+    !!hours && {
+      key: 'communityHours',
+      icon: 'clock',
+      title: 'Community hours',
+      detail:
+        hours.returned_count > 0
+          ? `${progressHeadline(hours)} · ${hours.returned_count} sent back`
+          : progressHeadline(hours),
+      attention: hours.returned_count > 0,
+      badge: 0,
+      href: { pathname: '/community-hours/person', params: { profile: id } },
     },
     {
       key: 'consent',

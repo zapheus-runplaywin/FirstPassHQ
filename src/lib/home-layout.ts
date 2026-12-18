@@ -168,7 +168,9 @@ const WANTED: Record<HomeCard, (f: PlacementFacts) => Wanted> = {
   wwccChecks: () => ['today'],
   // Their own things.
   dailyCheckIn: () => ['me'],
-  myAttendance: () => ['me'],
+  // Your own attendance, with your squad or team (Matt, 18 December 2026); Me
+  // only for someone with no Team hub.
+  myAttendance: (f) => [f.athlete && 'team'],
   awards: () => ['me'],
   // Other people's check-ins and attendance: the people who coach them, and the club.
   checkIns: (f) => [f.staff && 'team', f.clubOfficer && 'club'],
@@ -176,9 +178,10 @@ const WANTED: Record<HomeCard, (f: PlacementFacts) => Wanted> = {
   // with their team, or with the club's work. (The 3-in-7 to-do is on Today.)
   wellbeingFlags: (f) => first(f.staff && 'team', f.clubOfficer && 'club'),
   attendance: (f) => [f.staff && 'team', f.clubOfficer && 'club'],
-  // Injuries: your own, your child's, your athletes', the club's clearances.
+  // Injuries: your own and your athletes' with your squad or team (Matt, 18
+  // December 2026), your child's, the club's clearances.
   injuries: (f) => [
-    f.athlete && 'me',
+    f.athlete && 'team',
     f.guardian && 'family',
     f.staff && 'team',
     f.clubOfficer && 'club',
@@ -211,10 +214,12 @@ const WANTED: Record<HomeCard, (f: PlacementFacts) => Wanted> = {
       f.clubOfficer &&
       'club',
   ],
-  // Community hours: your own, your child's, your athletes' totals, and the
-  // committee's approving.
+  // Community hours: your own (an athlete's, or a coach's or manager's where
+  // the club gives them hours) and your athletes' totals with your squad or
+  // team (Matt, 18 December 2026), your child's, and the committee's approving.
+  // Me only for someone with hours and no Team hub.
   communityHours: (f) => [
-    !!f.communityHours?.own && 'me',
+    !!f.communityHours?.own && ((f.athlete || f.staff) ? 'team' : 'me'),
     !!f.communityHours?.child && f.guardian && 'family',
     !!f.communityHours?.athletes && f.staff && 'team',
     !!f.communityHours?.athletes && f.clubOfficer && 'club',

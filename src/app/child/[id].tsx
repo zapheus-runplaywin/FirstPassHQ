@@ -8,6 +8,7 @@ import { Button, Card } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { useMyChildren } from '@/lib/children';
 import { useClub } from '@/lib/club';
+import { useCommunityHoursHome } from '@/lib/community-hours';
 import { useOpenInjuries } from '@/lib/injuries';
 import { useMyMedicalReviews } from '@/lib/medical';
 import { hasRole } from '@/lib/roles';
@@ -32,6 +33,8 @@ export default function ChildScreen() {
   const { medicalReviews, reloadMedicalReviews } = useMyMedicalReviews(
     isGuardian && !!profile?.verified_at,
   );
+  // Null while the club has Community hours off for the parent.
+  const { communityHours, reloadCommunityHours } = useCommunityHoursHome();
   const [refreshing, setRefreshing] = useState(false);
 
   const child = children.find((c) => c.id === id);
@@ -48,6 +51,7 @@ export default function ChildScreen() {
       reloadInjuries(),
       reloadMedicalReviews(),
       reloadAttendance(),
+      reloadCommunityHours(),
     ]);
     setRefreshing(false);
   }
@@ -67,6 +71,7 @@ export default function ChildScreen() {
             injuries: features.injuries ? openInjuries : [],
             medicalReviews,
             attendance,
+            communityHours: communityHours?.people ?? [],
           }}
         />
       ) : waiting ? null : (

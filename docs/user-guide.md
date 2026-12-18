@@ -614,7 +614,7 @@ top of Me to go back.
 
 <img src="user-guide/today-athlete.png" width="210" alt="An athlete's Today: the next event, one thing that needs them, and later this week, with the tabs along the bottom">
 <img src="user-guide/team-coach.png" width="210" alt="A coach's Team tab: Check-ins, Attendance and Injuries as tiles that lead with their number, Surveys, then their team and its people">
-<img src="user-guide/me-athlete.png" width="210" alt="An athlete's Me: Your details, Daily check-in, My attendance, Injuries and Your tasks">
+<img src="user-guide/me-athlete.png" width="210" alt="An athlete's Me: Your details, Your picture, Daily check-in and Your tasks">
 
 #### Today
 
@@ -767,13 +767,17 @@ green tick, or green words such as **Present**, means done or fine. Anything els
   and coaches, **Medical and emergency details** for its coaches, managers and physios, and
   **Choose captains** for its coaches. Then comes everyone in it, once: athletes first, then
   coaches, managers and physios, each with their position
-  (see [Squads and teams](#squads-and-teams)). There is no second page to open. For athletes this is the whole tab, with **Session
-  plans** above it once a coach has shared one, and **Surveys** for captains to send a poll.
+  (see [Squads and teams](#squads-and-teams)). There is no second page to open. For athletes, the
+  tab starts with their own **My attendance** and **Injuries** cards and, when the club uses them,
+  **Community hours**, with **Session plans** once a coach has shared one and **Surveys** for
+  captains to send a poll, then **My squads and teams**. A coach or manager who also plays, or who
+  has community hours of their own, finds theirs here too, in the one card.
 - **Family** starts with one card for each of your children. The card says where things stand
   for that child (consent, a current injury, medical details to add or check, changes since you
   last looked) and opens the child's own page, which has **Attendance**, **Game goals**,
-  **Check-ins**, **Injuries**, **Consent**, **Medical and emergency**, **What's changed** and
-  **Who has viewed their records** for that child, always in that order. Under the children come
+  **Check-ins**, **Injuries**, **Community hours** (when the club uses them), **Consent**,
+  **Medical and emergency**, **What's changed** and **Who has viewed their records** for that
+  child, always in that order. Under the children come
   **Injuries**, plus **Session plans**, **Season KPIs** and **Selection** when there's something
   in them, and **Community hours** when the club uses them, then **My squads and teams**, and **Add another child** at the end (see
   [Parents and guardians](#5-parents-and-guardians)).
@@ -799,11 +803,11 @@ Me holds your own things, whatever your role:
 
 - **Your picture, name and roles**, then **Your details** (see [Your preferred name](#your-preferred-name))
   and **Your picture** (see [Your picture](#your-picture)).
-- **Your own cards**: **Daily check-in**, **My attendance** and **Injuries** for athletes,
-  **Surveys** when you have one to answer or have answered one, **Awards** while an award vote is
-  open to you, your own **Integrity training** and **Season KPIs**, and **Selection** while your
-  squad or team is in a selection round. Athletes have **Community hours** here too when the club
-  uses them.
+- **Your own cards**: **Daily check-in** for athletes, **Surveys** when you have one to answer
+  or have answered one, **Awards** while an award vote is open to you, your own **Integrity
+  training** and **Season KPIs**, and **Selection** while your squad or team is in a selection
+  round. An athlete's **My attendance**, **Injuries** and **Community hours** are in the **Team**
+  tab, with their squad or team.
 - **Your tasks** (see [Your own tasks](#your-own-tasks)).
 - **Safety**: **Raise a concern**, then the club's safeguarding contacts and the helplines.
 - **Help**: **Video tutorials** first (see [Video
@@ -1665,7 +1669,7 @@ and **Choose captains** for a team's coaches. You only see the rows that are you
 on this one screen: there is no separate page for a squad or team to open.
 In a club without squads the list is called **My teams**.
 
-<img src="user-guide/team-athlete.png" width="210" alt="An athlete's Team tab: the switch between their team and squad, My game goals and Played games, and everyone in the team by name and position">
+<img src="user-guide/team-athlete.png" width="210" alt="An athlete's Team tab: My attendance and Injuries, then the switch between their team and squad, My game goals and Played games, and everyone in the team by name and position">
 
 ### Club awards
 
@@ -1850,11 +1854,12 @@ approves it. The club sets a **target** in hours for the season. Some athletes h
 on top, under a name the club chooses, such as "AUSTEAM", shown as "Target 4 hours + 2 AUSTEAM".
 Community hours are for athletes unless an admin also gives them to **coaches** or **managers**
 (see [Community hours target and extra hours](#community-hours-target-and-extra-hours)): then a
-coach or manager has a target too, logs their own hours, and finds **Community hours** in **Me**,
+coach or manager has a target too, logs their own hours, and finds **Community hours** in **Team**,
 just as an athlete does. Nobody else has a target.
 
-Open **Community hours**: it's in **Me** for an athlete, **Family** for a parent or guardian,
-**Team** for coaches and managers and **Club** for the committee and admins.
+Open **Community hours**: it's in **Team** for athletes, coaches and managers, **Family** for a
+parent or guardian (and on each child's own page, after **Injuries**, with where that child
+stands) and **Club** for the committee and admins.
 
 - **Where you stand.** The screen leads with your approved hours against your target, such as
   "2.5 of 6 hours", with a bar, what's left to do and any hours still waiting for the committee.
@@ -2255,7 +2260,7 @@ record can also go on the milestones wall once an admin approves it.
 
 ### Reporting an injury
 
-1. Tap **Injuries**, then **Report an injury**.
+1. Tap **Injuries** (in the **Team** tab for athletes), then **Report an injury**.
 2. Say where the injury is, what happened and when.
 3. Add any restrictions (for example "no jumping") and choose when you expect to be back. It's
    required, but a best guess is fine; a physio update can change it.
@@ -2434,7 +2439,7 @@ only your coaches and managers can download them. Polls are on unless an admin s
 
 ### Your attendance and absences
 
-**My attendance** in **Me** shows every session your coaches took attendance for, and
+**My attendance** in the **Team** tab shows every session your coaches took attendance for, and
 whether you were marked **Present** or **Absent**, over 4 weeks, 3 months or 12 months. The card
 itself says where you stand, such as "At 11 of 12 sessions in 4 weeks". You see only
 your own marks, not anyone else's. If you're under 18, your parents or guardians see the same.
@@ -2606,6 +2611,7 @@ every time, so you always know where to look:
 | **Game goals** | Their goals and reflections for each game. |
 | **Check-ins** | Their daily check-ins and notes from the last four weeks. |
 | **Injuries** | Their current injuries, in the injuries list you already use. |
+| **Community hours** | Their hours this season against the target, their logs and where you log hours for them (see [Community hours](#community-hours)). The row says where they stand, such as "1.5 of 4 hours", and how many logs were sent back. Only while the club uses community hours. |
 | **Consent** | The consents you've given or still need to give (see [Giving consent](#giving-consent)). |
 | **Medical and emergency** | Emergency contacts, allergies, conditions and medications, once you're verified (see [Your child's medical and emergency details](#your-childs-medical-and-emergency-details)). |
 | **What's changed** | New adults in their groups, guardians, consents and shared documents (see [What's changed for your child](#whats-changed-for-your-child)). |
@@ -6665,8 +6671,8 @@ the club refuses a change, the line says why and the switch goes back to how it 
 - **Season KPIs**: off unless you turn it on. It adds **Season KPIs** to Me and the Club, Team and Family tabs of the
   committee, coaches, managers, athletes and parents, **Season KPI reviews** to the admin's Season area and
   the **Season KPIs** report (see [Season KPIs](#season-kpis)).
-- **Community hours**: off unless you turn it on. It adds **Community hours** to Me for athletes, the
-  Family tab of their parents, the Team tab of coaches and managers and the Club tab of the committee and
+- **Community hours**: off unless you turn it on. It adds **Community hours** to the Team tab of
+  athletes, coaches and managers, the Family tab of parents and the Club tab of the committee and
   admins (see [Community hours](#community-hours)). Set the season's target once it's on (see [Community hours
   target and extra hours](#community-hours-target-and-extra-hours)). It also adds the **Opportunities** tab, where the committee and admins post things athletes sign up to (see [Community opportunities](#community-opportunities)). Turning it off hides it and keeps every log, target, extra hour, opportunity and sign-up.
 - **Training load flags**: off unless you turn it on, and only while Daily check-ins is on. It

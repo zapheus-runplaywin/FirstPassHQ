@@ -206,8 +206,9 @@ const BY_ROLE: {
   {
     who: 'athlete',
     tabs: ['Today', 'Calendar', 'Messages', 'Team'],
-    hubs: { team: ['groups'] },
-    me: ['dailyCheckIn', 'myAttendance', 'injuries'],
+    // Their own attendance and injuries sit with their team (Matt, 18 December 2026).
+    hubs: { team: ['groups', 'myAttendance', 'injuries'] },
+    me: ['dailyCheckIn'],
   },
   {
     who: 'guardian',
@@ -448,14 +449,14 @@ describe('the order of each tab', () => {
   it('an athlete’s My attendance says how many sessions they were at, asking only about themselves', async () => {
     await openTab(
       { ...personas.athlete, rpcs: { ...personas.athlete.rpcs, athlete_attendance: [{ present: true }, { present: false }] } },
-      '/me',
+      '/team',
     );
     expect(screen.getByText('At 1 of 2 sessions in 4 weeks')).toBeTruthy();
     expect(argsOf('athlete_attendance').map((args) => args?.p_profile_id)).toEqual(['athlete']);
   });
 
   it('with no sessions yet, My attendance says what it opens', async () => {
-    await openTab('athlete', '/me');
+    await openTab('athlete', '/team');
     expect(screen.getByText('Your sessions and absences')).toBeTruthy();
   });
 
@@ -468,13 +469,14 @@ describe('the order of each tab', () => {
     },
   );
 
-  it('an athlete’s Me: details, check-in, attendance, injuries, tasks, safety, then account', async () => {
+  it('an athlete’s Me: details, check-in, tasks, safety, then account', async () => {
     await openTab('athlete', '/me');
+    // Their attendance and injuries are on Team (Matt, 18 December 2026).
+    expect(screen.queryByText('My attendance')).toBeNull();
+    expect(screen.queryByText('Injuries')).toBeNull();
     expectInOrder([
       'Your details',
       'Daily check-in',
-      'My attendance',
-      'Injuries',
       'Your tasks',
       'Safety',
       'Account',
@@ -482,6 +484,12 @@ describe('the order of each tab', () => {
       'Switch club',
       'Sign out',
     ]);
+  });
+
+  it('an athlete’s Team: their attendance and injuries as cards, no readiness tiles, then their squads', async () => {
+    await openTab('athlete', '/team');
+    expect(screen.queryByTestId('readiness-tiles')).toBeNull();
+    expectInOrder(['My attendance', 'Injuries', 'My squads and teams']);
   });
 
   it('a coach’s Team: check-ins, attendance, injuries, then session plans, surveys, and their squads last', async () => {
@@ -700,6 +708,81 @@ describe('counts on the tabs', () => {
   it('Team never carries a count', async () => {
     await openHome('coach', { ...CLUB_TRAINING, message_recipients: UNREAD });
     expect(badge('Team')).toBeNull();
+  });
+});
+
+describe('community hours, with the squad or team', () => {
+  const hours = (people: { relation: 'self' }[], seesAthletes: boolean) => ({
+    season: 2026,
+    target_hours: 6,
+    extra_label: 'AUSTEAM',
+    target_set: true,
+    people: people.map((p) => ({
+      profile_id: 'me',
+      full_name: 'Me',
+      target_hours: 6,
+      extra_hours: 0,
+      approved_hours: 2.5,
+      pending_hours: 0,
+      returned_count: 0,
+      ...p,
+    })),
+    can_approve: false,
+    to_approve: 0,
+    sees_athletes: seesAthletes,
+    can_set: false,
+    reminders: [],
+  });
+
+  it.each<[PersonaName, boolean]>([
+    ['athlete', false],
+    ['coach', true],
+    ['manager', true],
+  ])('%s has their own community hours on Team, not Me (Matt, 18 December 2026)', async (who, sees) => {
+    setClubFeatures({ communityHours: true });
+    const persona = { ...personas[who], rpcs: { ...personas[who].rpcs, community_hours_home: hours([{ relation: 'self' }], sees) } };
+    await openTab(persona, '/team');
+    expect(screen.getByText('Community hours')).toBeTruthy();
+    expect(screen.getByText('2.5 of 6 hours')).toBeTruthy();
+    await openTab(persona, '/me');
+    expect(screen.queryByText('Community hours')).toBeNull();
+  });
+});
+
+describe('community hours on a child’s page', () => {
+  it('shows the child’s hours after Injuries, and nothing while the club has them off', async () => {
+    setClubFeatures({ communityHours: true });
+    const home = {
+      season: 2026,
+      target_hours: 6,
+      extra_label: 'AUSTEAM',
+      target_set: true,
+      people: [
+        {
+          profile_id: 'child-1',
+          full_name: 'Sample Child',
+          relation: 'guardian',
+          target_hours: 6,
+          extra_hours: 0,
+          approved_hours: 2.5,
+          pending_hours: 0,
+          returned_count: 0,
+        },
+      ],
+      can_approve: false,
+      to_approve: 0,
+      sees_athletes: false,
+      can_set: false,
+      reminders: [],
+    };
+    const persona = { ...personas.guardian, rpcs: { ...personas.guardian.rpcs, community_hours_home: home } };
+    await openTab(persona, '/child/child-1');
+    expectInOrder(['Injuries', 'Community hours', 'Consent']);
+    expect(screen.getByText('2.5 of 6 hours')).toBeTruthy();
+
+    setClubFeatures({ communityHours: false });
+    await openTab(persona, '/child/child-1');
+    expect(screen.queryByText('Community hours')).toBeNull();
   });
 });
 
@@ -1178,11 +1261,11 @@ describe('feature switches', () => {
     { feature: 'checkIns', who: 'athlete', item: 'dailyCheckIn', tab: '/me' },
     { feature: 'checkIns', who: 'guardian', item: 'childCheckIns', tab: '/child/child-1' },
     { feature: 'injuries', who: 'admin', item: 'injuries', tab: '/club' },
-    { feature: 'injuries', who: 'athlete', item: 'injuries', tab: '/me' },
+    { feature: 'injuries', who: 'athlete', item: 'injuries', tab: '/team' },
     { feature: 'injuries', who: 'manager', item: 'logInjuries', tab: '/team' },
     { feature: 'attendance', who: 'admin', item: 'takeAttendance', tab: '/club' },
     { feature: 'attendance', who: 'coach', item: 'takeAttendance', tab: '/team' },
-    { feature: 'attendance', who: 'athlete', item: 'myAttendance', tab: '/me' },
+    { feature: 'attendance', who: 'athlete', item: 'myAttendance', tab: '/team' },
     { feature: 'attendance', who: 'guardian', item: 'childAttendance', tab: '/child/child-1' },
     { feature: 'calendar', who: 'admin', item: 'nextUp', tab: '/' },
     { feature: 'calendar', who: 'guest', item: 'nextUp', tab: '/' },
