@@ -172,3 +172,43 @@ select pg_temp.works('an admin takes it away', $$select public.admin_set_chat_gr
 select pg_temp.works('an empty choice takes one away too', $$select public.admin_set_chat_group_icon(pg_temp.managers(), ' ', null)$$);
 select pg_temp.as_member('');
 select pg_temp.ok('back to the default for both', exists (select 1 from public.chat_groups where icon is not null or colour is not null), false);
+
+-- One group admins set up, for its page (20261218100000): admins only, with
+-- its look, the same row admin_chat_groups gives, and nothing for an
+-- automatic or deleted group.
+select pg_temp.ok('the app can ask for one admin group', has_function_privilege('authenticated', 'public.admin_chat_group(uuid)', 'execute'), true);
+select pg_temp.ok('anon can''t', has_function_privilege('anon', 'public.admin_chat_group(uuid)', 'execute'), false);
+select pg_temp.as_member('01');
+create temp table selectors as
+  select public.admin_save_chat_group(null, 'Selectors', '{}', '{}', array[pg_temp.id('01'), pg_temp.id('11')], '{}', '{}', '{}') as id;
+grant select on selectors to public;
+select pg_temp.works('an admin gives it a look', $$select public.admin_set_chat_group_icon((select id from selectors), 'target', 'violet')$$);
+select pg_temp.eq('an admin gets the group with its look', (select name || ' ' || icon || ' ' || colour from public.admin_chat_group((select id from selectors))), 'Selectors target violet');
+select pg_temp.ok('the same row admin_chat_groups gives for it',
+  (select row(id, name, roles, team_ids, people, member_count, under_18_count, post_count, created_by_name, created_at, closed_at, club_roles, posts, coach_titles)::text
+     from public.admin_chat_group((select id from selectors)))
+  = (select row(id, name, roles, team_ids, people, member_count, under_18_count, post_count, created_by_name, created_at, closed_at, club_roles, posts, coach_titles)::text
+     from public.admin_chat_groups() where id = (select id from selectors)), true);
+select pg_temp.as_member('02');
+select pg_temp.ok('Blair, the other admin, gets it too', (select count(*) = 1 from public.admin_chat_group((select id from selectors))), true);
+select pg_temp.as_member('01');
+select pg_temp.ok('an automatic group is not one admins set up', exists (select 1 from public.admin_chat_group(pg_temp.staff())), false);
+select pg_temp.ok('a group that doesn''t exist gives nothing', exists (select 1 from public.admin_chat_group(gen_random_uuid())), false);
+create or replace function pg_temp.told_admin_group(n text) returns text language plpgsql as $f$
+begin
+  perform pg_temp.as_member(n);
+  return pg_temp.ok('member ' || n || ' who isn''t an admin is told nothing of it', exists (select 1 from public.admin_chat_group((select id from selectors))), false);
+end $f$;
+-- Casey (11) is in the group; the head coach, manager, physio, committee,
+-- athletes and parent are all refused, as is anyone signed out.
+select pg_temp.told_admin_group(n) from unnest(array['11', '13', '14', '21', '31', '32', '41', '']) n;
+select pg_temp.as_member('01');
+select pg_temp.works('an admin deletes it', $$select public.admin_delete_chat_group((select id from selectors))$$);
+select pg_temp.ok('a deleted group gives nothing', exists (select 1 from public.admin_chat_group((select id from selectors))), false);
+begin transaction read only;
+select pg_temp.works('one admin group loads in a read-only transaction', $$select count(*) from public.admin_chat_group(gen_random_uuid())$$);
+rollback;
+
+-- The faster looks tell each member the same as before (20261218100000).
+\ir setup/same-chat-groups.sql
+select pg_temp.as_member('');
