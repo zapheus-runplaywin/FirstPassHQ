@@ -304,6 +304,69 @@ describe('saving a member', () => {
     expect(screen.queryByText(/Admins can’t also be athletes/)).toBeNull();
   });
 
+  // Matt, 18 December 2026: the first admin, with no date of birth on record,
+  // was given the athlete role by another admin and the save was refused with
+  // the date's field on another tab. The page now says so and goes there.
+  describe('another admin adding the athlete role to an admin with no date of birth', () => {
+    const OTHER_ADMIN: Profile = {
+      ...p('admin'),
+      id: 'first-admin',
+      full_name: 'First Admin',
+      date_of_birth: null,
+      declared_date_of_birth: null,
+    };
+
+    it('asks for their date of birth as soon as Athlete is ticked', async () => {
+      await openMember(OTHER_ADMIN, { adminsCanBeAthletes: true });
+      await press('Roles');
+      await press('Athlete');
+      expect(
+        screen.getAllByText(
+          'Add their date of birth under Checks, checked against PlayHQ or ID, before they can be an athlete.',
+        ).length,
+      ).toBeGreaterThan(0);
+      expect(fieldFor('Date of birth').props.value).toBe('');
+    });
+
+    it('refuses the save before sending anything, and says where to add it', async () => {
+      await openMember(OTHER_ADMIN, { adminsCanBeAthletes: true });
+      await press('Roles');
+      await press('Athlete');
+      await press('Save changes');
+      expect(
+        screen.getAllByText(
+          'Add their date of birth under Checks, checked against PlayHQ or ID, before they can be an athlete.',
+        ).length,
+      ).toBeGreaterThan(1);
+      expect(adminWrites()).toEqual([]);
+      expect(back).not.toHaveBeenCalled();
+    });
+
+    it('saves the date first and then the athlete role once it is added', async () => {
+      await openMember(OTHER_ADMIN, { adminsCanBeAthletes: true });
+      await press('Roles');
+      await press('Athlete');
+      await typeInto('Date of birth', '05/05/1985');
+      expect(screen.queryByText(/^Add their date of birth under Checks/)).toBeNull();
+      await press('Save changes');
+      expect(writeNames()).toEqual(['admin_set_member_details', 'admin_save_member']);
+      expect(adminWrites()[0][1]).toMatchObject({ p_profile_id: 'first-admin', p_date_of_birth: '1985-05-05' });
+      expect(savedMember()).toMatchObject({ p_role: 'admin', p_extra_roles: ['athlete'] });
+      expect(back).toHaveBeenCalledTimes(1);
+    });
+
+    it('asks a guest’s date of birth the same way', async () => {
+      await openMember({ ...p('guest'), id: 'dobless-guest', date_of_birth: null, declared_date_of_birth: null });
+      await press('Save changes');
+      expect(
+        screen.getAllByText(
+          'Add their date of birth under Checks, checked against PlayHQ or ID, before they can be a guest.',
+        ).length,
+      ).toBeGreaterThan(0);
+      expect(adminWrites()).toEqual([]);
+    });
+  });
+
   it('still lets an admin tick roles for someone else', async () => {
     await openMember(p('coach'));
     await press('Roles');

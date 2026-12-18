@@ -643,6 +643,14 @@ export default function MemberScreen() {
       refuse('Enter the date of birth as DD/MM/YYYY.', 'checks');
       return;
     }
+    // An athlete or guest is approved only on a date of birth an admin has
+    // checked (CS-2). The field is under Checks, so take the admin there rather
+    // than send a save the database refuses, such as another admin adding the
+    // athlete role to an admin who joined without one.
+    if (status === 'approved' && dob === null && hasDateOfBirth) {
+      refuse(missingDobMessage(isAthlete, isSelf), 'checks');
+      return;
+    }
     if (comboProblem && status === 'approved') {
       refuse(comboProblem, 'roles');
       return;
@@ -1267,6 +1275,16 @@ export default function MemberScreen() {
             />
             {becomesParentAccount ? (
               <StatusLine tone="attention" text={parentAccountWarning} />
+            ) : null}
+            {hasDateOfBirth && dob === null ? (
+              <>
+                <StatusLine tone="attention" text={missingDobMessage(isAthlete, false)} />
+                <Button
+                  title="Add their date of birth"
+                  variant="secondary"
+                  onPress={() => setTab('checks')}
+                />
+              </>
             ) : null}
             {comboProblem ? (
               <ErrorText>{comboProblem}</ErrorText>
@@ -2007,6 +2025,17 @@ function WwcSources() {
 }
 
 /** Who recorded a member's checked date of birth, and when. */
+/**
+ * Why an athlete or guest can't be saved yet: no checked date of birth (CS-2).
+ * An admin's own is recorded by another admin (ACC-3).
+ */
+function missingDobMessage(isAthlete: boolean, isSelf: boolean): string {
+  if (isSelf) return 'Ask another admin to add your date of birth, checked against PlayHQ or ID.';
+  return isAthlete
+    ? 'Add their date of birth under Checks, checked against PlayHQ or ID, before they can be an athlete.'
+    : 'Add their date of birth under Checks, checked against PlayHQ or ID, before they can be a guest.';
+}
+
 type DobRecord = { recorded_by_name: string | null; recorded_at: string | null };
 
 /**

@@ -1,8 +1,10 @@
-// An admin's own record (Matt, 1 December 2026). MODE=today|roles|checks.
+// An admin's own record (Matt, 1 December 2026). MODE=today|roles|checks|athlete.
 // today: an admin with no Working With Children Check is asked for it on Today
 //        ("Add your Working With Children Check"), without another role.
 // roles: the admin's own page, Roles tab: Roles you hold, no ticks, Main role.
 // checks: the admin's own page, Checks tab: their card with Add your card.
+// athlete: another admin (with no date of birth on record) given Athlete: the
+//          page asks for their date of birth (Matt, 18 December 2026).
 // Sample people only.
 const uuid = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const mode = process.env.MODE ?? 'today';
@@ -22,7 +24,7 @@ const me = {
   extra_roles: ['committee'], title: 'Secretary',
 };
 const other = {
-  ...blank, id: uuid(2), email: 'alex@example.com', full_name: 'Alex Admin', role: 'admin',
+  ...blank, date_of_birth: mode === 'athlete' ? null : blank.date_of_birth, id: uuid(2), email: 'alex@example.com', full_name: 'Alex Admin', role: 'admin',
   wwcc_number: '1234567A', wwcc_expires_on: '2029-06-30', wwcc_validated_at: '2026-06-01T00:00:00Z',
   wwcc_unit_linked_at: '2026-06-01T00:00:00Z',
 };
@@ -46,6 +48,7 @@ export function handle({ path, params, single }) {
   if (table === 'team_members' || table === 'guardianships') return [];
   if (table === 'calendars' || table === 'message_recipients') return [];
   if (table === 'rpc/admin_date_of_birth_record') return null;
+  if (table === 'rpc/admins_can_be_athletes') return mode === 'athlete';
   if (table === 'rpc/admin_volunteer_exemptions') return [];
   if (table === 'rpc/admin_wwcc_submissions') return [];
   if (table === 'rpc/my_wwcc_submission') return single ? null : [];
@@ -64,4 +67,5 @@ export const shots = {
   today: [{ name: 'admin-own-wwcc-todo', path: '/', height: 1400, settle: 1500 }],
   roles: [{ name: 'admin-own-roles', path: `/admin/${me.id}`, click: ['Roles'], settle: 800 }],
   checks: [{ name: 'admin-own-checks', path: `/admin/${me.id}`, click: ['Checks'], settle: 800, height: 1100 }],
+  athlete: [{ name: 'member-admin-athlete-dob', path: `/admin/${other.id}`, click: ['Roles', 'Athlete'], settle: 800, height: 1400 }],
 }[mode];
