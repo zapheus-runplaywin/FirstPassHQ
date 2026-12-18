@@ -5,7 +5,7 @@
  */
 import { render, screen } from '@testing-library/react-native';
 
-import { Icon, ICON_FONT_FAMILY, ICON_NAMES, iconFonts } from '@/components/icon';
+import { HEAVY_SPREAD, Icon, ICON_FONT_FAMILY, ICON_NAMES, iconFonts } from '@/components/icon';
 
 /** As much of a file's bytes as reading a font's tables needs. */
 type Bytes = {
@@ -127,5 +127,23 @@ describe('Icon', () => {
       fontSize: 32,
       height: 32,
     });
+  });
+
+  it('draws heavier lines by drawing the glyph again around a small ring, all hidden from screen readers', async () => {
+    await render(<Icon name="star" size={20} color="#FF0000" heavy />);
+    const style = (node: { props: Record<string, unknown> }) =>
+      Object.assign({}, ...[node.props.style].flat(Infinity)) as Record<string, unknown>;
+    const copies = screen.getAllByText(/./, { includeHiddenElements: true });
+    expect(copies).toHaveLength(9);
+    const moves = copies.map((c) => {
+      const t = style(c).transform as { translateX?: number; translateY?: number }[];
+      return Math.hypot(t[0].translateX ?? 0, t[1].translateY ?? 0);
+    });
+    // One in the middle, eight around it at the same distance.
+    expect(moves.filter((m) => m === 0)).toHaveLength(1);
+    for (const m of moves.filter((m) => m > 0)) expect(m).toBeCloseTo(20 * HEAVY_SPREAD);
+    for (const c of copies) expect(style(c)).toMatchObject({ color: '#FF0000', fontSize: 20 });
+    expect(screen.queryAllByText(/./)).toHaveLength(0);
+    expect(screen.getByTestId('icon-heavy', { includeHiddenElements: true })).toHaveStyle({ width: 20, height: 20 });
   });
 });

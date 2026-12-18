@@ -233,9 +233,9 @@ begin
     insert into looks_answers values (v,
       (select count(*) from pg_temp.old_my_chat_group_icons()),
       (select count(*) from (
-        (select * from pg_temp.old_my_chat_group_icons() except all select * from public.my_chat_group_icons())
+        (select * from pg_temp.old_my_chat_group_icons() except all select group_id, icon, colour from public.my_chat_group_icons())
         union all
-        (select * from public.my_chat_group_icons() except all select * from pg_temp.old_my_chat_group_icons())) d));
+        (select group_id, icon, colour from public.my_chat_group_icons() except all select * from pg_temp.old_my_chat_group_icons())) d));
   end loop;
 end $$;
 select set_config('request.jwt.claim.sub', '', true);

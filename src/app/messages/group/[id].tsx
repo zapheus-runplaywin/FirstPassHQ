@@ -98,7 +98,11 @@ import {
   withMyReaction,
 } from "@/lib/chat-reactions";
 import { DEFAULT_LOOK, type GroupLook } from "@/lib/chat-group-icons";
-import { loadOneGroup, unlessSame } from "@/lib/chat-group-load";
+import {
+  loadOneGroup,
+  saveGroupLook,
+  unlessSame,
+} from "@/lib/chat-group-load";
 import { LookChooser } from "@/components/messages/look-chooser";
 import { hasRole } from "@/lib/roles";
 import { useChatReactionsOn } from "@/lib/club";
@@ -596,10 +600,7 @@ export default function ChatGroupScreen() {
     const before = look;
     setLook(next);
     setError(null);
-    const { error: lookError } = await supabase.rpc(
-      "admin_set_chat_group_icon",
-      { p_group_id: id, p_icon: next.icon, p_colour: next.colour },
-    );
+    const lookError = await saveGroupLook(id, before, next);
     if (lookError) {
       setLook(before);
       setError(lookError.message);

@@ -5,7 +5,8 @@
 //   admins (Matt, 8 December 2026), with the under-18 warning after the first Save (admin-chat-group.png;
 //   admin-chat-group-warning in guide-status.py takes a whole squad plus admins and the CSO).
 // icons: Matt, an admin in the Selectors group, with its pill open and Icon and colour open: a yellow
-//   star in place of the default group icon (chat-group-icon.png; Matt, 10 December 2026, MSG-19).
+//   star in place of the default group icon, with Invert colours on (chat-group-icon.png; Matt, 10 and
+//   17 December 2026, MSG-19).
 // The feature starts off, so this exports a club profile with it on and every shot sets cachedClub.
 // Sample people only. Dates are relative to today.
 import { thunderProfile } from './thunder-club.mjs';
@@ -78,7 +79,7 @@ const allPeople = [
   ['Matt', 1], ['Cam Roberts', 2], ['Jo Bennett', 5], ['Dee Walker', 6], ['Sam Rivera', 11], ['Priya Shah', 14],
 ].map(([full_name, n]) => ({ id: uuid(n), full_name, email: null }));
 
-export function handle({ path, single }) {
+export function handle({ path, single, body }) {
   const table = path.replace('/rest/v1/', '');
   if (table === 'profiles') return single ? me : mode === 'admin' ? allPeople : [me];
   if (table === 'team_members') return memberships;
@@ -88,8 +89,15 @@ export function handle({ path, single }) {
   if (table === 'message_recipients') return [];
   if (table === 'rpc/my_sent_messages') return [];
   if (table === 'rpc/my_chat_groups') return groups;
-  if (table === 'rpc/my_chat_group_icons') return mode === 'icons' ? [{ group_id: uuid(703), icon: 'star', colour: 'yellow' }] : [];
+  // One open group with its look (20261211200000, 20261218200000).
+  if (table === 'rpc/my_chat_group') {
+    const look = handle({ path: '/rest/v1/rpc/my_chat_group_icons' }).find((l) => l.group_id === body?.p_group_id);
+    return groups.filter((g) => g.id === body?.p_group_id)
+      .map((g) => ({ ...g, icon: look?.icon ?? null, colour: look?.colour ?? null, inverted: look?.inverted ?? false }));
+  }
+  if (table === 'rpc/my_chat_group_icons') return mode === 'icons' ? [{ group_id: uuid(703), icon: 'star', colour: 'yellow', inverted: true }] : [];
   if (table === 'rpc/admin_set_chat_group_icon') return null;
+  if (table === 'rpc/admin_set_chat_group_inverted') return null;
   if (table === 'rpc/chat_group_posts') return posts;
   if (table === 'rpc/chat_group_members') return mode === 'icons' ? [{ profile_id: uuid(1), full_name: 'Matt', detail: 'Admin', under_18: false }, { profile_id: uuid(5), full_name: 'Jo Bennett', detail: 'Coach', under_18: false }] : groupMembers;
   if (table === 'rpc/mark_chat_group_read') return 2;
@@ -115,7 +123,7 @@ export const shots = {
     },
   ],
   icons: [
-    // The pill opened out, then Icon and colour: the chooser, with the yellow star chosen.
+    // The pill opened out, then Icon and colour: the chooser, with the yellow star chosen, inverted.
     { name: 'chat-group-icon', path: `/messages/group/${uuid(703)}`, height: 1200, cachedClub: true, click: ['Selectors', 'Icon and colour'] },
   ],
 }[mode];

@@ -1496,7 +1496,8 @@ function GroupRow({
         <Monogram
           icon={circle.icon}
           colour={circle.hex}
-          solid={circle.solid}
+          inverted={circle.inverted}
+          heavy
           size={CIRCLE}
           onPage
         />

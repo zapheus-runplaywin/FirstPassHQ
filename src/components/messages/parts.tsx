@@ -27,7 +27,8 @@ export function Monogram({
   size = 40,
   onPage = false,
   colour,
-  solid = false,
+  inverted = false,
+  heavy = false,
 }: {
   name?: string | null;
   /** The sender's emoji picture, shown instead of their initials (src/lib/picture-emoji.ts). */
@@ -36,14 +37,22 @@ export function Monogram({
   icon?: IconName;
   /** A chat group's own colour, as a hex string: its icon is drawn in it. */
   colour?: string | null;
-  /** A chat group's solid circle: filled with its colour, with nothing in it. */
-  solid?: boolean;
+  /**
+   * A chat group's inverted circle: filled with its colour (the text colour
+   * without one), with the icon cut out of it, showing what is behind.
+   */
+  inverted?: boolean;
+  /** Thicker icon lines, for a chat group's circle. */
+  heavy?: boolean;
   size?: number;
   /** Set when it sits on the page itself and not on a card, so it still shows as a circle. */
   onPage?: boolean;
 }) {
   const theme = useTheme();
   const letters = icon ? '' : initials(name);
+  // What the circle sits on: a card, or the page itself.
+  const behind = onPage ? theme.background : theme.backgroundElement;
+  const fill = inverted ? (colour ?? theme.text) : onPage ? theme.backgroundElement : theme.background;
   return (
     <View
       testID="monogram"
@@ -57,11 +66,10 @@ export function Monogram({
           width: size,
           height: size,
           borderRadius: size / 2,
-          backgroundColor:
-            solid && colour ? colour : onPage ? theme.backgroundElement : theme.background,
+          backgroundColor: fill,
         },
       ]}>
-      {solid && colour ? null : emoji && !icon ? (
+      {emoji && !icon ? (
         <Text
           testID="monogram-emoji"
           allowFontScaling={false}
@@ -75,7 +83,12 @@ export function Monogram({
           {letters}
         </ThemedText>
       ) : (
-        <Icon name={icon ?? 'shield'} size={size * 0.45} color={colour ?? theme.text} />
+        <Icon
+          name={icon ?? 'shield'}
+          size={size * 0.45}
+          color={inverted ? behind : (colour ?? theme.text)}
+          heavy={heavy}
+        />
       )}
     </View>
   );

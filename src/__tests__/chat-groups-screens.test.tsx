@@ -170,7 +170,7 @@ async function openList(
     messages?: InboxMessage[];
     muted?: string[];
     pinned?: string[];
-    looks?: { group_id: string; icon: string | null; colour: string | null }[];
+    looks?: { group_id: string; icon: string | null; colour: string | null; inverted?: boolean }[];
     errors?: Record<string, string>;
   } = {},
 ) {
@@ -375,8 +375,22 @@ describe('groups in the Inbox', () => {
     });
     const circles = screen.getAllByTestId('monogram', { includeHiddenElements: true });
     expect(circles).toHaveLength(2);
-    expect(screen.getByText(String.fromCharCode(GLYPH_FLAG), { includeHiddenElements: true })).toHaveStyle({ color: '#FF7A00' });
-    expect(screen.getAllByText(String.fromCharCode(GLYPH_USERS), { includeHiddenElements: true })).toHaveLength(1);
+    // Each drawn with heavier lines: the glyph again around a small ring.
+    const flags = screen.getAllByText(String.fromCharCode(GLYPH_FLAG), { includeHiddenElements: true });
+    expect(flags).toHaveLength(9);
+    for (const f of flags) expect(f).toHaveStyle({ color: '#FF7A00' });
+    expect(screen.getAllByText(String.fromCharCode(GLYPH_USERS), { includeHiddenElements: true })).toHaveLength(9);
+    expect(screen.getAllByTestId('icon-heavy', { includeHiddenElements: true })).toHaveLength(2);
+  });
+
+  it('draws an inverted group’s row filled with its colour, the icon cut out to the page behind', async () => {
+    await openList('coach', [group({ id: 'g-staff', name: 'Sample Squad staff' })], {
+      looks: [{ group_id: 'g-staff', icon: 'flag', colour: 'orange', inverted: true }],
+    });
+    const circle = screen.getByTestId('monogram', { includeHiddenElements: true });
+    expect(circle).toHaveStyle({ backgroundColor: '#FF7A00' });
+    const flag = within(circle).getAllByText(String.fromCharCode(GLYPH_FLAG), { includeHiddenElements: true })[0];
+    expect(flag).toHaveStyle({ color: Colors.background });
   });
 
   it('says the Inbox didn’t load, never that it’s empty, when the first load fails, and loads on Try again', async () => {
@@ -787,7 +801,7 @@ async function openGroup(
   extra: {
     members?: ChatGroupMember[];
     posts?: ChatPost[];
-    look?: { icon: string | null; colour: string | null };
+    look?: { icon: string | null; colour: string | null; inverted?: boolean };
     errors?: Record<string, string>;
   } = {},
 ) {
@@ -950,23 +964,31 @@ describe('a chat group', () => {
     ]);
   });
 
-  it('shows the icon and colour an admin gave the group on its pill, and a solid circle with nothing in it', async () => {
+  it('shows the icon and colour an admin gave the group on its pill, with heavier lines', async () => {
     await openGroup('coach', group(), { look: { icon: 'star', colour: 'teal' } });
     const circle = within(screen.getByLabelText(/About this group$/)).getByTestId('monogram', { includeHiddenElements: true });
-    expect(within(circle).getByText(String.fromCharCode(GLYPH_STAR), { includeHiddenElements: true })).toHaveStyle({ color: '#00C9A7' });
+    expect(within(circle).getByTestId('icon-heavy', { includeHiddenElements: true })).toBeTruthy();
+    expect(within(circle).getAllByText(String.fromCharCode(GLYPH_STAR), { includeHiddenElements: true })[0]).toHaveStyle({ color: '#00C9A7' });
   });
 
-  it('draws a solid circle of the group’s colour with nothing in it', async () => {
+  it('draws an inverted circle filled with the group’s colour, the icon cut out to the pill behind', async () => {
+    await openGroup('coach', group(), { look: { icon: 'star', colour: 'pink', inverted: true } });
+    const circle = within(screen.getByLabelText(/About this group$/)).getByTestId('monogram', { includeHiddenElements: true });
+    expect(circle).toHaveStyle({ backgroundColor: '#FF3EA5' });
+    expect(within(circle).getAllByText(String.fromCharCode(GLYPH_STAR), { includeHiddenElements: true })[0]).toHaveStyle({ color: Colors.backgroundElement });
+  });
+
+  it('draws an old solid circle as the group icon, inverted', async () => {
     await openGroup('coach', group(), { look: { icon: 'solid', colour: 'pink' } });
-    const solid = within(screen.getByLabelText(/About this group$/)).getByTestId('monogram', { includeHiddenElements: true });
-    expect(solid).toHaveStyle({ backgroundColor: '#FF3EA5' });
-    expect(solid.children).toHaveLength(0);
+    const circle = within(screen.getByLabelText(/About this group$/)).getByTestId('monogram', { includeHiddenElements: true });
+    expect(circle).toHaveStyle({ backgroundColor: '#FF3EA5' });
+    expect(within(circle).getAllByText(String.fromCharCode(GLYPH_USERS), { includeHiddenElements: true })[0]).toHaveStyle({ color: Colors.backgroundElement });
   });
 
   it('keeps the default group icon when the club’s database has no icons yet', async () => {
     await openGroup('coach', group(), { errors: { my_chat_group_icons: 'function does not exist' } });
     const circle = within(screen.getByLabelText(/About this group$/)).getByTestId('monogram', { includeHiddenElements: true });
-    expect(within(circle).getByText(String.fromCharCode(GLYPH_USERS), { includeHiddenElements: true })).toBeTruthy();
+    expect(within(circle).getAllByText(String.fromCharCode(GLYPH_USERS), { includeHiddenElements: true }).length).toBeGreaterThan(0);
   });
 
   it('offers the icon and colour to admins only', async () => {
@@ -989,15 +1011,44 @@ describe('a chat group', () => {
       { p_group_id: 'g-captains', p_icon: 'star', p_colour: 'teal' },
     ]);
     expect(screen.getByLabelText('Icon: Star')).toBeSelected();
-    // A solid circle keeps the colour; with none it would take the first.
-    await fireEvent.press(screen.getByLabelText('Icon: Solid circle'));
+    // The solid circle is gone: Invert colours fills the circle instead.
+    expect(screen.queryByLabelText('Icon: Solid circle')).toBeNull();
+    expect(screen.getByLabelText('Invert colours')).not.toBeChecked();
+    await fireEvent(screen.getByLabelText('Invert colours'), 'valueChange', true);
     await settle();
+    expect(rpcCalls('admin_set_chat_group_inverted')).toEqual([
+      { p_group_id: 'g-captains', p_inverted: true },
+    ]);
+    expect(rpcCalls('admin_set_chat_group_icon')).toHaveLength(2);
+    expect(screen.getByLabelText('Invert colours')).toBeChecked();
+    // The pill's circle shows it at once.
+    const circle = within(screen.getByLabelText(/About this group$/)).getByTestId('monogram', { includeHiddenElements: true });
+    expect(circle).toHaveStyle({ backgroundColor: '#00C9A7' });
+    // Picking another icon keeps it inverted, and saves only the icon.
     await fireEvent.press(screen.getByLabelText('Colour: None'));
     await settle();
     expect(rpcCalls('admin_set_chat_group_icon').slice(2)).toEqual([
-      { p_group_id: 'g-captains', p_icon: 'solid', p_colour: 'teal' },
-      { p_group_id: 'g-captains', p_icon: null, p_colour: null },
+      { p_group_id: 'g-captains', p_icon: 'star', p_colour: null },
     ]);
+    expect(rpcCalls('admin_set_chat_group_inverted')).toHaveLength(1);
+    await fireEvent(screen.getByLabelText('Invert colours'), 'valueChange', false);
+    await settle();
+    expect(rpcCalls('admin_set_chat_group_inverted')).toEqual([
+      { p_group_id: 'g-captains', p_inverted: true },
+      { p_group_id: 'g-captains', p_inverted: false },
+    ]);
+  });
+
+  it('switches Invert colours back if it doesn’t save', async () => {
+    await openGroup('admin', group(), {
+      errors: { admin_set_chat_group_inverted: 'Only admins can choose a chat group’s icon' },
+    });
+    await fireEvent.press(screen.getByLabelText(/About this group$/));
+    await fireEvent.press(screen.getByText('Icon and colour'));
+    await fireEvent(screen.getByLabelText('Invert colours'), 'valueChange', true);
+    await settle();
+    expect(screen.getByText('Only admins can choose a chat group’s icon')).toBeTruthy();
+    expect(screen.getByLabelText('Invert colours')).not.toBeChecked();
   });
 
   it('puts the circle back and says why when an admin’s choice doesn’t save', async () => {
@@ -1756,11 +1807,12 @@ describe('admins’ chat groups', () => {
     expect(screen.getByText('Icon and colour')).toBeTruthy();
     expect(screen.getByLabelText('Icon: Flag')).toBeSelected();
     expect(screen.getByLabelText('Colour: Red')).toBeSelected();
-    await fireEvent.press(screen.getByLabelText('Icon: Solid circle'));
+    await fireEvent(screen.getByLabelText('Invert colours'), 'valueChange', true);
     await settle();
-    expect(rpcCalls('admin_set_chat_group_icon')).toEqual([
-      { p_group_id: 'g-selectors', p_icon: 'solid', p_colour: 'red' },
+    expect(rpcCalls('admin_set_chat_group_inverted')).toEqual([
+      { p_group_id: 'g-selectors', p_inverted: true },
     ]);
+    expect(rpcCalls('admin_set_chat_group_icon')).toHaveLength(0);
     expect(rpcCalls('admin_save_chat_group')).toHaveLength(0);
   });
 

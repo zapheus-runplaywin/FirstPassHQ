@@ -26,7 +26,7 @@ import {
   under18Note,
 } from '@/lib/chat-groups';
 import { DEFAULT_LOOK, type GroupLook } from '@/lib/chat-group-icons';
-import { loadAdminGroup } from '@/lib/chat-group-load';
+import { loadAdminGroup, saveGroupLook } from '@/lib/chat-group-load';
 import { pluralRoleLabels } from '@/lib/labels';
 import { type PickablePerson, withoutPerson, withPerson } from '@/lib/people-picker';
 import { memberName } from '@/lib/reports';
@@ -180,14 +180,11 @@ export default function EditChatGroupScreen() {
 
   // The choice shows at once, and goes back if it didn't save.
   async function saveLook(next: GroupLook) {
+    if (!id) return;
     const before = look;
     setLook(next);
     setError(null);
-    const { error: lookError } = await supabase.rpc('admin_set_chat_group_icon', {
-      p_group_id: id,
-      p_icon: next.icon,
-      p_colour: next.colour,
-    });
+    const lookError = await saveGroupLook(id, before, next);
     if (lookError) {
       setLook(before);
       setError(lookError.message);

@@ -3119,7 +3119,7 @@ parts:
     - While a member under 18 is in an admin's group, nobody posts until a coach or admin is in it too.
     - Guests and temporary helpers are never in a group, and nor is anyone stood down.
     - Admins see each group's members and how many posts it has, never the posts, unless they're in it.
-    - 'Icon and colour, in a group''s details or on the page of a group admins set up, gives a group its own circle: one of 23 icons or a solid circle, in one of the twelve calendar colours. Admins only, a set list, never a photo; everyone in the group sees it.'
+    - 'Icon and colour, in a group''s details or on the page of a group admins set up, gives a group its own circle: one of 23 icons in one of the twelve calendar colours, or inverted (Invert colours fills the circle with the colour and cuts the icon out). Admins only, a set list, never a photo; everyone in the group sees it.'
     - Close the group keeps every post but stops new ones. Delete the group removes it for everyone for good, with no undo, after a warning; its posts are kept in the club's records and parents keep their copies.
     - Turning a whole squad or team group off keeps every post, and turning it on again brings them back.
     - Switching Reactions off hides the reactions already made and keeps them, and switching it back on brings them back. Nothing is deleted.
