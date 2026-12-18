@@ -11,7 +11,7 @@ field, for the app record `6836314611`. TestFlight is covered in
 | Field | Value |
 | --- | --- |
 | Name (30 at most) | **FirstPass HQ** (12) |
-| Subtitle (30 at most) | **Netball club admin and safety** (29) |
+| Subtitle (30 at most) | **Club admin and child safety** (27, Matt's wording, 18 Dec) |
 | Category | Primary **Sports**, secondary **Productivity** |
 | Content rights | **No**, the app doesn't contain, show or access third-party content (PlayHQ fixtures are the club's own, imported by its admin) |
 | Age rating | See "Age rating" below |
