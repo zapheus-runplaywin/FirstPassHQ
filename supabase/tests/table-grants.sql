@@ -37,7 +37,7 @@ insert into through_functions values
   ('community_opportunities'), ('community_opportunity_signups'), ('community_opportunity_looks'),
   ('fitness_tests'), ('fitness_results'), ('fitness_goals'), ('fitness_club_records'),
   ('tours'), ('tour_teams'), ('tour_tasks'), ('tour_task_days'),
-  ('team_temporary_places'), ('tour_not_touring'), ('play_up_moves'), ('play_ups'), ('play_up_history'),
+  ('team_temporary_places'), ('tour_not_touring'), ('tour_elevated'), ('play_up_moves'), ('play_ups'), ('play_up_history'),
   ('award_nominations'), ('award_nominee_removals'),
   -- No read rule, so no grant at all since 20261214000000 (Matt, 14 December 2026).
   ('child_consents'), ('club_settings'), ('concern_events'), ('concerns'),

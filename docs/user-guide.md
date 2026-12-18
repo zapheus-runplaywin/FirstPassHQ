@@ -1963,6 +1963,10 @@ team's athletes, coaches, managers and physios, **Family** for parents) and tap 
 - **Going** lists who is on the tour: the team's people, and anyone brought in for it (see
   [Bringing athletes in for a tour](#bringing-athletes-in-for-a-tour)). An athlete marked **Not
   touring** isn't on the tour: no jobs, and it isn't on their calendar.
+- **Training partners** aren't on the team's tours unless the head coach or an admin takes them
+  on one. Until then they and their parents don't see the tour at all: no Tours card, no roster,
+  no jobs or to-dos, and nothing on the calendar. Once taken on, a training partner is on that
+  tour like the rest of the team, marked **Training partner** on **Going**.
 - **On the calendar.** Each tour shows on the **Calendar** by itself, across every day from its
   first to its last, in your team's colour. Tap it and **Open the tour** to go to the roster. The
   entry comes from the tour, so it's changed there: the touring team's coaches and managers see
@@ -2901,7 +2905,8 @@ also an athlete.
 ### Your child's tour tasks
 
 If the club uses [Tours](#tours) and your child's team is touring, **Tours** in the **Family**
-tab shows the team's roster. Your child's jobs are marked **(your child)**, and their own tab
+tab shows the team's roster (if your child is a training partner, only once the head coach or an
+admin takes them on the tour). Your child's jobs are marked **(your child)**, and their own tab
 **Mine** lists them. You get a to-do when your child has jobs to accept, such as **Mia has 2 tour
 tasks to accept**, and on a day they have one, **Mia has a tour task today**. Your child accepts
 the job and marks it done in their own app; you can't do it for them. Parents aren't given jobs on
@@ -4133,8 +4138,9 @@ everyone else read it.
 3. **Give it out.** Open a task and choose people under **Share out to**, then tap **Share out**:
    its days go to them in turn, in the order you picked. The number beside each name is how many
    days of tour jobs they already have, so you can keep it even. Or open one day on **By day** and
-   choose who has it. Anyone in the team can be given a job: athletes, coaches, managers and
-   physios, never parents.
+   choose who has it. Anyone on the tour can be given a job: athletes, coaches, managers and
+   physios, never parents. Training partners can be given jobs only once they're taken on the
+   tour.
 4. **Change your mind.** Choose someone else on a day to reassign it (they accept it afresh), tap
    the person who has it to take it back, or **Delete task** to remove every day of it.
 5. **Skip a day** when nobody needs to do it, such as dinner prep when the team goes out for a
@@ -4147,6 +4153,16 @@ it to someone else. You can also mark a job **done** for someone.
 beside them. They stay in the team, but come off the tour: any jobs they had and haven't done go
 back for you to give out, and the tour leaves their calendar and their parents'. **Put back**
 undoes it. The head coach and admins can do this too.
+
+**Training partners.** A team's training partners aren't on its tours, and don't see them, until
+the head coach or an admin takes them on one. The head coach opens **Going**, where **Training
+partners** lists those left at home, and taps **Take on tour** beside one. They join that tour
+only, marked **Training partner**, and see it with their parents like the rest of the team.
+**Leave at home** beside them takes them off again, and any jobs they hadn't done come back for
+you to give out. Managers can't take training partners on a tour. A job you gave a training
+partner before this shows as not given out, so give it to someone on the tour.
+
+<img src="user-guide/tours-going-partners.png" width="210" alt="A head coach's Going tab: a training partner taken on the tour with Leave at home, and Training partners left at home with Take on tour">
 
 <img src="user-guide/tours-tasks-manager.png" width="210" alt="A manager's Tasks tab: Add a task, Add meals and each task with how many days are given out">
 <img src="user-guide/tours-day-manager.png" width="210" alt="One day of a task for a manager: who to give it to, with how many days each person has, Mark done and Skip this day">

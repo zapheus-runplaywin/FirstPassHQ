@@ -1255,13 +1255,15 @@ parts:
 
       An admin can let a tour Bring in athletes: a touring team's head coach then adds athletes from its squad (or, if allowed, from outside it) for the tour's days and a few days either side. They keep their own team and are in the touring team for those days, on its roster, chat groups and games, and the place ends by itself. The head coach, managers and admins can also mark a team's athlete Not touring, which takes them off the tour's jobs and calendar.
 
+      A team's training partners aren't on its tours, and they and their parents don't see them, until the head coach or an admin taps Take on tour beside one on the Going tab. They're then on that tour only, marked Training partner, and Leave at home takes them off again.
+
       Each touring team's managers open the tour from the Team tab. Add meals adds breakfast, lunch and dinner, each split into prep and cleanup, every day of the tour; Add a task adds anything else, on one day or every day, with a time if it helps. They give each day to someone in the team, or Share out a task to chosen people in turn, with a count beside each name to keep it even. They reassign or delete tasks as plans change, and skip one day of a task, such as dinner prep when the team eats out.
 
       Everyone on the team sees the roster day by day, with their own jobs first. They tap Accept, then Done, or Can't do it to hand a job back for the manager to give out again. Parents of athletes under 18 see the roster with their child's jobs marked, and get the same to-dos as their child.
     points:
     - From a week before it starts until its last day, a tour shows in the small Holidays and tours card above Next up on Today, with which day of the tour it is, rather than in Next up.
     - Only the team's managers set up the roster, give jobs out and skip a day. Admins set up the tour and read every roster.
-    - Jobs go to the team's athletes, coaches, managers and physios, never parents.
+    - Jobs go to the people on the tour (the team's athletes, coaches, managers and physios), never parents, and to training partners only once they're taken on the tour.
     - Nobody writes anything on a job, so there are no comments or replies.
     - To-dos and notifications never say what the job is.
     - Only the touring team, its athletes' parents and admins see a roster.

@@ -101,6 +101,7 @@ async function openGoing(who: PersonaName, data: TourRoster) {
       bring_in_for_tour: "place",
       take_off_tour: null,
       set_not_touring: null,
+      set_tour_elevated: null,
     },
   });
   await settle(6);
@@ -149,6 +150,45 @@ describe("the Going tab", () => {
       p_tour_id: "tour", p_team_id: "team", p_profile_id: "jordan", p_not_touring: false,
     });
     expect(screen.queryByText("Bring in athletes")).toBeNull();
+  });
+
+  it("lets the head coach take a training partner on the tour and leave one at home", async () => {
+    await openGoing("coach", roster({
+      me: "coach",
+      can_elevate: true,
+      people: [
+        { id: "athlete", name: "Sam Athlete", role: "athlete" },
+        { id: "toni", name: "Toni Partner", role: "athlete", elevated: true },
+      ],
+      training_partners: [{ id: "ash", name: "Ash Partner" }],
+    }));
+    expect(screen.getByText("Training partner")).toBeTruthy();
+    expect(screen.getByText("Training partners")).toBeTruthy();
+    // An elevated training partner is left at home, not marked Not touring.
+    expect(screen.queryByText("Not touring")).toBeNull();
+    await press("Take on tour");
+    expect(onlyRpcCall("set_tour_elevated")).toEqual({
+      p_tour_id: "tour", p_team_id: "team", p_profile_id: "ash", p_elevated: true,
+    });
+    clearCalls();
+    await press("Leave at home");
+    expect(onlyRpcCall("set_tour_elevated")).toEqual({
+      p_tour_id: "tour", p_team_id: "team", p_profile_id: "toni", p_elevated: false,
+    });
+  });
+
+  it("gives a manager no way to elevate training partners", async () => {
+    await openGoing("manager", roster({
+      me: "manager",
+      can_mark_touring: true,
+      can_elevate: false,
+      people: [{ id: "toni", name: "Toni Partner", role: "athlete", elevated: true }],
+      training_partners: [],
+    }));
+    expect(screen.getByText("Training partner")).toBeTruthy();
+    expect(screen.queryByText("Take on tour")).toBeNull();
+    expect(screen.queryByText("Leave at home")).toBeNull();
+    expect(screen.queryByText("Training partners")).toBeNull();
   });
 });
 

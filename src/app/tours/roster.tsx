@@ -26,6 +26,7 @@ import {
   goingLabel,
   goingList,
   setNotTouring,
+  setTourElevated,
   takeOffTour,
   myDays,
   openingDay,
@@ -129,6 +130,16 @@ export default function TourRosterScreen() {
     setBusy(`touring-${profileId}`);
     setError(null);
     const failure = await setNotTouring(roster!.tour.id, roster!.team.id, profileId, notTouring);
+    setBusy(null);
+    if (failure) setError(failure);
+    load();
+  }
+
+  /** Takes a training partner on the tour, or leaves them at home (TOUR-13). */
+  async function elevate(profileId: string, elevated: boolean) {
+    setBusy(`elevate-${profileId}`);
+    setError(null);
+    const failure = await setTourElevated(roster!.tour.id, roster!.team.id, profileId, elevated);
     setBusy(null);
     if (failure) setError(failure);
     load();
@@ -380,7 +391,17 @@ export default function TourRosterScreen() {
                   />
                 </View>
               ) : null}
-              {!person.brought_in && person.role === "athlete" && roster.can_mark_touring ? (
+              {person.elevated && roster.can_elevate ? (
+                <View style={styles.actions}>
+                  <Button
+                    title="Leave at home"
+                    variant="secondary"
+                    onPress={() => elevate(person.id, false)}
+                    busy={busy === `elevate-${person.id}`}
+                  />
+                </View>
+              ) : null}
+              {!person.brought_in && !person.elevated && person.role === "athlete" && roster.can_mark_touring ? (
                 <View style={styles.actions}>
                   <Button
                     title="Not touring"
@@ -410,6 +431,30 @@ export default function TourRosterScreen() {
                       variant="secondary"
                       onPress={() => touring(person.id, false)}
                       busy={busy === `touring-${person.id}`}
+                    />
+                  </View>
+                </Card>
+              ))}
+            </>
+          ) : null}
+          {roster.can_elevate && (roster.training_partners ?? []).length > 0 ? (
+            <>
+              <ThemedText type="smallBold">Training partners</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                Not on this tour unless you take them: until then they get no tasks,
+                and they and their parents don’t see the tour.
+              </ThemedText>
+              {(roster.training_partners ?? []).map((person) => (
+                <Card key={person.id} style={styles.card}>
+                  <View style={styles.row}>
+                    <ThemedText type="smallBold" style={styles.grow}>
+                      {person.name}
+                    </ThemedText>
+                    <Button
+                      title="Take on tour"
+                      variant="secondary"
+                      onPress={() => elevate(person.id, true)}
+                      busy={busy === `elevate-${person.id}`}
                     />
                   </View>
                 </Card>
