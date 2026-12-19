@@ -138,9 +138,24 @@ rebuild_if_new_day() {
   fi
 }
 
+# A file that changes something every database shares (a role's settings,
+# say, as ai-connector.sql does to the authenticator role) would reach the
+# files running beside it, so it runs on its own, after the rest.
+shared=(); side_by_side=()
+for f in "${files[@]}"; do
+  if grep -qiE '^[[:space:]]*(alter|create|drop) role|^[[:space:]]*alter system' "$f"; then
+    shared+=("$f")
+  else
+    side_by_side+=("$f")
+  fi
+done
+batches=()
+for ((i = 0; i < ${#side_by_side[@]}; i += jobs)); do batches+=("${side_by_side[*]:i:jobs}"); done
+for f in "${shared[@]}"; do batches+=("$f"); done
+
 failed=0; checks=0
-for ((i = 0; i < ${#files[@]}; i += jobs)); do
-  batch=("${files[@]:i:jobs}")
+for b in "${batches[@]}"; do
+  read -r -a batch <<<"$b"
   rebuild_if_new_day
   for f in "${batch[@]}"; do start_file "$f"; done
   for f in "${batch[@]}"; do run_file "$f" & done
