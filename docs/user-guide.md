@@ -1107,8 +1107,8 @@ Titles come from what admins and coaches set, so there's nothing to fill in.
 Until you pick a picture, a circle with your initials (from your first and last name) shows before
 your name on **Today** and **Me**, and beside your name in **Messages** and chat groups. You can
 pick an emoji to show there instead: it shows bigger, with no circle round it. Tap your name on
-**Today**, then **Your picture**, and tap one of the 80 emoji (animals, sport, nature and a few
-things). It saves straight away. **Take my picture away** goes back to your initials.
+**Today**, then **Your picture**, and tap one of the 104 emoji (animals, sport, nature, transport and a
+few things). It saves straight away. **Take my picture away** goes back to your initials.
 
 - Only emoji from the list: no photos, no faces or people, and nothing typed.
 - It shows only where your name already shows, to people who already get your messages. Tapping
@@ -8809,7 +8809,7 @@ to-do list, only on the other admins'.
   location never leaves the phone it was taken on, and only photos, PDFs, current Office files and
   text are taken, each checked to be what its name says. A chat group's own icon and colour are
   chosen by an admin from a set list and belong to the group. A member's only picture is an emoji
-  from a set list of 80 (no photos, faces or people), shown where their name already shows; members
+  from a set list of 104 (no photos, faces or people), shown where their name already shows; members
   under 18 have one only once an admin turns on **Emoji pictures for under 18s** (see [Your
   picture](#your-picture)). That keeps it
   outside the under-16 social

@@ -54,9 +54,9 @@ select pg_temp.ok('the inner rule isn''t for the app to call',
   has_function_privilege('authenticated', 'public.picture_emoji_allowed(public.profiles)', 'execute'), false);
 select pg_temp.ok('members can''t write the column directly',
   has_column_privilege('authenticated', 'public.profiles', 'picture_emoji', 'update'), false);
-select pg_temp.eq('the set list has 80 emoji', array_length(public.picture_emoji_choices(), 1)::text, '80');
+select pg_temp.eq('the set list has 104 emoji', array_length(public.picture_emoji_choices(), 1)::text, '104');
 select pg_temp.ok('every emoji on the list is different',
-  (select count(distinct e) from unnest(public.picture_emoji_choices()) e) = 80, true);
+  (select count(distinct e) from unnest(public.picture_emoji_choices()) e) = 104, true);
 
 -- ---------------------------------------------------------------------------
 -- Adults always pick one, from the list only

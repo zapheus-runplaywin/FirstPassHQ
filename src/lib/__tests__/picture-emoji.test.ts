@@ -44,9 +44,9 @@ const noDateAdult = { date_of_birth: null, under_17: false };
 const noDateChild = { date_of_birth: null, under_17: true };
 
 describe('the set list', () => {
-  it('has 80 different emoji', () => {
-    expect(PICTURE_EMOJI).toHaveLength(80);
-    expect(new Set(PICTURE_EMOJI).size).toBe(80);
+  it('has 104 different emoji', () => {
+    expect(PICTURE_EMOJI).toHaveLength(104);
+    expect(new Set(PICTURE_EMOJI).size).toBe(104);
   });
 
   it('is the same list, in the same order, as the database', () => {

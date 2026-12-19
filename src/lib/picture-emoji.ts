@@ -18,7 +18,7 @@ import { supabase } from '@/lib/supabase';
  */
 
 /**
- * The set list, the same for every club: animals, sport, nature and a few
+ * The set list, the same for every club: animals, sport, nature, transport and a few
  * things, never a face, a flag, a skin tone or a hand sign. In step with
  * `public.picture_emoji_choices()` (src/lib/__tests__/picture-emoji.test.ts).
  */
@@ -32,6 +32,9 @@ export const PICTURE_EMOJI = [
   '⚾', '🥎', '🏓', '🏸', '🏒', '⛳', '🎳', '🥏', '🏹', '🥅',
   '🌸', '🌵', '🌴', '🍁', '🌋', '🌺', '🍄', '🌍',
   '🎧', '🎮', '🎲', '🧩', '💎', '🎈', '🍩', '🍉',
+  // Transport and more nature, added 19 December 2026 (Matt: "Add some transport ones and more nature to get it over 100").
+  '🚗', '🚌', '🚑', '🚒', '🚜', '🚲', '🛵', '🚂', '🚁', '⛵', '🚤', '🛸',
+  '🌲', '🌳', '🌷', '🌹', '🌼', '🍂', '🌾', '🌿', '🐚', '🌕', '🌱', '🌏',
 ] as const;
 
 /** The club switch that lets members under 18 pick one. */

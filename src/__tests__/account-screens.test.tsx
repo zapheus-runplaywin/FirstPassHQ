@@ -1079,7 +1079,7 @@ describe('your picture', () => {
     ['guardian', 'guardian'],
     ['coach', 'coach'],
     ['admin', 'admin'],
-  ])('lets an adult %s pick any of the 80 emoji, saved at once', async (_l, who) => {
+  ])('lets an adult %s pick any of the 104 emoji, saved at once', async (_l, who) => {
     await open(who);
     expect(screen.getAllByRole('radio')).toHaveLength(PICTURE_EMOJI.length);
     await fireEvent.press(screen.getByTestId('picture-🐶'));

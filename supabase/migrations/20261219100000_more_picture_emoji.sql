@@ -1,7 +1,8 @@
--- 40 more emoji for members' pictures (Matt, 19 December 2026: "Can we add
--- some more emojis?"), making 80 on the set list from
--- 20261217300000_picture_emoji.sql. The same kinds as before: animals, sport,
--- nature and a few things, never a face, person, hand, flag or skin tone.
+-- 64 more emoji for members' pictures (Matt, 19 December 2026: "Can we add
+-- some more emojis?", then "Add some transport ones and more nature to get it
+-- over 100"), making 104 on the set list from
+-- 20261217300000_picture_emoji.sql. Animals, sport, nature, transport and a
+-- few things, never a face, person, hand, flag or skin tone.
 -- Every rule stays as it was (members under 18 only while "Emoji pictures
 -- for under 18s" is on, shown only where the name already shows, opening
 -- nothing).
@@ -32,7 +33,9 @@ as $$
     '🐴', '🦄', '🐙', '🦈', '🐳', '🦋', '🐞', '🦒', '🐘', '🦓', '🐺', '🦜', '🐊', '🦔',
     '⚾', '🥎', '🏓', '🏸', '🏒', '⛳', '🎳', '🥏', '🏹', '🥅',
     '🌸', '🌵', '🌴', '🍁', '🌋', '🌺', '🍄', '🌍',
-    '🎧', '🎮', '🎲', '🧩', '💎', '🎈', '🍩', '🍉'
+    '🎧', '🎮', '🎲', '🧩', '💎', '🎈', '🍩', '🍉',
+    '🚗', '🚌', '🚑', '🚒', '🚜', '🚲', '🛵', '🚂', '🚁', '⛵', '🚤', '🛸',
+    '🌲', '🌳', '🌷', '🌹', '🌼', '🍂', '🌾', '🌿', '🐚', '🌕', '🌱', '🌏'
   ]::text[];
 $$;
 

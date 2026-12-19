@@ -238,7 +238,7 @@ parts:
     - Everyone
     switch: Emoji pictures for under 18s
     body: |
-      Until a member picks a picture, a circle with their initials (first and last name) shows before their name on Today and Me, and beside their name in Messages and chat groups. Under Me, **Your picture** lets them pick one of 80 emoji (animals, sport, nature and a few things) to show there instead, bigger and with no circle round it. A tap saves it, and **Take my picture away** goes back to the initials.
+      Until a member picks a picture, a circle with their initials (first and last name) shows before their name on Today and Me, and beside their name in Messages and chat groups. Under Me, **Your picture** lets them pick one of 104 emoji (animals, sport, nature, transport and a few things) to show there instead, bigger and with no circle round it. A tap saves it, and **Take my picture away** goes back to the initials.
 
       Adults can always pick one. Members under 18 can pick one only once an admin turns on **Emoji pictures for under 18s** in Club features, which starts off. Turning it off hides every child's emoji at once, and deletes none.
     points:
