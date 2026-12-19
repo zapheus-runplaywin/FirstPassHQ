@@ -8,7 +8,8 @@
  * Each export is read back with the PDF decoder in helpers/documents.ts, so
  * the tests check what the saved file actually holds.
  */
-import { fireEvent, screen } from 'expo-router/testing-library';
+import { router } from 'expo-router';
+import { act, fireEvent, screen } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 import * as Sharing from 'expo-sharing';
 
@@ -23,6 +24,7 @@ import PlayingUpReportScreen from '@/app/admin/reports/playing-up';
 import SessionPlanReportScreen from '@/app/admin/reports/session-plans';
 import Under18sReportScreen from '@/app/admin/reports/under-18s';
 import WwccReportScreen from '@/app/admin/reports/wwcc';
+import { ReportView } from '@/components/report-view';
 import { formatDateString } from '@/lib/injuries';
 import type { MedicalComplianceRow } from '@/lib/medical';
 import { supabase } from '@/lib/supabase';
@@ -150,10 +152,12 @@ async function open(
   options: BackendOptions = {},
   url = `/${route}`,
   as: 'admin' | 'committee' | Persona = 'admin',
+  extra: Record<string, React.ComponentType> = {},
 ) {
   await openScreen(
     as,
     {
+      ...extra,
       [route]: Component,
       'session-plans/[id]': PlanPlaceholder,
       'admin/reports/award': AwardReportScreen,
@@ -174,6 +178,10 @@ function CardStepsPlaceholder() {
 
 function MemberPlaceholder() {
   return <Text>screen:member</Text>;
+}
+
+function StartPlaceholder() {
+  return <Text>screen:start</Text>;
 }
 
 function SessionPlaceholder() {
@@ -857,14 +865,21 @@ describe('Attendance', () => {
     { session_id: 's2', profile_id: 'cal', present: true, member_name: null },
     { session_id: 'c1', profile_id: 'amy', present: true, member_name: null },
   ];
+  const reported = (id: string, athlete_id: string, from_day: string, to_day: string, category: string, category_order: number) => ({
+    id, athlete_id, from_day, to_day, category, category_order, reported_as: 'guardian', reported_at: noon('2026-09-30'), withdrawn_at: null,
+  });
   const absences = [
-    { athlete_id: 'ben', from_day: '2026-10-06', to_day: '2026-10-06', category: 'Personal illness', category_order: 1 },
-    { athlete_id: 'cal', from_day: '2026-10-01', to_day: '2026-10-02', category: 'Planned holidays', category_order: 2 },
+    reported('e1', 'ben', '2026-10-06', '2026-10-06', 'Personal illness', 1),
+    reported('e2', 'cal', '2026-10-01', '2026-10-02', 'Planned holidays', 2),
   ];
+  // Ben's absence was reported before the register, so it is explained.
+  const absentMarks = [{ session_id: 's1', athlete_id: 'ben', explained_by: 'e1', reported_late_by: null }];
   let absenceArgs: Record<string, unknown>[] = [];
+  let markArgs: Record<string, unknown>[] = [];
 
-  async function openAttendance() {
+  async function openAttendance(url?: string, extra: Record<string, React.ComponentType> = {}) {
     absenceArgs = [];
+    markArgs = [];
     await open('admin/reports/attendance', AttendanceReportScreen, { teams: [SQUAD, TEAM_A, U12], attendance_marks: marks }, {
       tableHandlers: {
         attendance_sessions: recordTable(sessions),
@@ -880,12 +895,16 @@ describe('Attendance', () => {
           { id: 'amy', full_name: 'Amy Sample' },
           { id: 'cal', full_name: 'Cal Sample' },
         ],
-        absence_report: (args) => {
+        absence_report_details: (args) => {
           absenceArgs.push(args);
           return absences;
         },
+        attendance_absence_marks: (args) => {
+          markArgs.push(args);
+          return absentMarks;
+        },
       },
-    });
+    }, url, 'admin', extra);
   }
 
   const sessionWindow = () => {
@@ -903,9 +922,13 @@ describe('Attendance', () => {
     expect(screen.getByText(`${day('2026-09-20')} to ${day('2026-10-18')} · All squads, teams and club events`)).toBeTruthy();
     expect(stat('Sessions')).toBe('3');
     expect(stat('Athletes')).toBe('3');
-    expect(stat('Times present')).toBe('3');
+    expect(markArgs[markArgs.length - 1]).toEqual({ p_from: '2026-09-20', p_to: '2026-10-18' });
+    expect(stat('Present')).toBe('3');
     expect(stat('Attendance')).toBe('75%');
+    expect(stat('Explained absences')).toBe('1');
+    expect(stat('Unexplained absences')).toBe('0');
     expect(stat('Reported absences')).toBe('2');
+    expect(screen.queryByText('Times present')).toBeNull();
     // A member who has left is shown by the name kept on their mark.
     await tapTile('Athletes');
     expect(texts()).toContain('Ben Sample');
@@ -947,8 +970,36 @@ describe('Attendance', () => {
     expect(texts()).toContain('Session: Training B');
     await backToReport();
     await tapTile('Reported absences');
-    expect(screen.getByText('Planned holidays')).toBeTruthy();
-    expect(screen.queryByText('Personal illness')).toBeNull();
+    expect(texts()).toContain('Reason: Planned holidays');
+    expect(texts()).not.toContain('Reason: Personal illness');
+  });
+
+  it('lists the explained absences against their athletes, with the reason and who reported it', async () => {
+    await openAttendance();
+    await tapTile('Explained absences');
+    expect(texts()).toEqual(expect.arrayContaining([
+      'Ben Sample',
+      'Absence: Explained',
+      'Reason: Personal illness',
+      'Reported: Parent or guardian, 30 Sep',
+    ]));
+  });
+
+  it('goes back one step from a list a figure opened, then leaves the report', async () => {
+    await openAttendance('/start', { start: StartPlaceholder });
+    await act(() => router.push('/admin/reports/attendance'));
+    await settle();
+    await tapTile('Reported absences');
+    expect(screen.getByText('Back to Attendance')).toBeTruthy();
+    // The header's back arrow, Android's back button and a swipe all go back like this.
+    await act(() => router.back());
+    await settle();
+    expect(screen).toHavePathname('/admin/reports/attendance');
+    expect(screen.queryByText('Back to Attendance')).toBeNull();
+    expect(screen.getByText('Tap a figure to see who or what is behind it.')).toBeTruthy();
+    await act(() => router.back());
+    await settle();
+    expect(screen).toHavePathname('/start');
   });
 
   it('opens a session from Sessions', async () => {
@@ -1012,6 +1063,36 @@ describe('Attendance', () => {
 });
 
 // ---------------------------------------------------------------------------
+
+describe('Back from an opened section', () => {
+  function FoldedReport() {
+    return (
+      <ReportView
+        folded
+        report={{
+          title: 'Sample register',
+          sections: [{ title: 'Round one', columns: [{ label: 'Name' }], rows: [{ cells: ['Sam Sample'] }] }],
+        }}
+      />
+    );
+  }
+
+  it('closes a section a tap opened before it leaves the report', async () => {
+    await open('report', FoldedReport, {}, {}, '/start', 'admin', { start: StartPlaceholder });
+    await act(() => router.push('/report'));
+    await settle();
+    await fireEvent.press(screen.getByText('Round one'));
+    await settle();
+    expect(screen.getByText('Sam Sample')).toBeTruthy();
+    await act(() => router.back());
+    await settle();
+    expect(screen).toHavePathname('/report');
+    expect(screen.queryByText('Sam Sample')).toBeNull();
+    await act(() => router.back());
+    await settle();
+    expect(screen).toHavePathname('/start');
+  });
+});
 
 describe('Session plans', () => {
   const SQUAD = team('sq', '17 & Under Squad', { kind: 'squad', sort_order: 1 });

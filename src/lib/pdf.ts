@@ -54,6 +54,11 @@ export type ReportSection = {
    * report's tiles open lists. The PDF still prints it.
    */
   inTiles?: boolean;
+  /**
+   * Only in the PDF (such as a column per session, too wide for a phone) or
+   * only on screen (the same people, laid out for a phone).
+   */
+  only?: 'pdf' | 'screen';
 };
 
 export type Report = {
@@ -360,7 +365,9 @@ export function reportPdf(
   pages.y += 14;
 
   if (report.stats?.length) drawStats(pages, report.stats);
-  for (const section of report.sections) drawSection(pages, section);
+  for (const section of report.sections) {
+    if (section.only !== 'screen') drawSection(pages, section);
+  }
   if (report.footnote) pages.paragraph(report.footnote, { colour: GREY });
 
   // Footers, now the page count is known.

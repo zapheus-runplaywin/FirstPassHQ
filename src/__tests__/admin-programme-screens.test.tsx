@@ -762,6 +762,24 @@ describe('Injury report', () => {
     expect(screen.getByText('Export PDF')).toBeTruthy();
   });
 
+  it('goes back one step from a list a figure opened, then leaves the report', async () => {
+    await openScreen('admin', { start: Placeholder, 'admin/injuries': InjuryReportScreen }, '/start', {}, {
+      rpcs: { injury_report: INJURIES },
+    });
+    await act(() => router.push('/admin/injuries'));
+    await settle();
+    await fireEvent.press(screen.getByLabelText(/^1 Not cleared\. Shows the list$/));
+    await settle();
+    // The header's back arrow, Android's back button and a swipe all go back like this.
+    await act(() => router.back());
+    await settle();
+    expect(screen).toHavePathname('/admin/injuries');
+    expect(screen.getByText('Export PDF')).toBeTruthy();
+    await act(() => router.back());
+    await settle();
+    expect(screen).toHavePathname('/start');
+  });
+
   it('opens an injury', async () => {
     await openInjuries();
     await fireEvent.press(screen.getByLabelText(/^1 Not cleared\. Shows the list$/));

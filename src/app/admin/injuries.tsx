@@ -9,6 +9,7 @@ import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Button, ErrorText, PressableCard, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { useBackCloses } from '@/hooks/use-back-closes';
 import { useTheme } from '@/hooks/use-theme';
 import {
   formatDateString,
@@ -44,6 +45,8 @@ export default function InjuryReportScreen() {
   const [error, setError] = useState<string | null>(null);
   // The figures lead; tapping one shows the injuries behind it, each opening the injury.
   const [shown, setShown] = useState<Shown | null>(null);
+  // Back closes the list a figure opened, before it leaves the report.
+  useBackCloses(shown !== null, () => setShown(null));
 
   const months = Math.min(Math.max(parseInt(monthsText, 10) || DEFAULT_MONTHS, 1), 120);
   const since = new Date();

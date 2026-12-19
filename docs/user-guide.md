@@ -2458,6 +2458,11 @@ out of the details. An injury isn't an absence: report it under **Injuries**, an
 to support the team. **Withdraw** takes an absence back if your plans change. An
 absence your parent or guardian reported shows here too, and you can withdraw it.
 
+Report an absence before the session where you can. The club's attendance report counts an
+absence as explained only when it was reported before the coach took the register. If you report
+it afterwards, it's still sent and your coaches see it, but that session stays an unexplained
+absence. When you choose a day already past, the form says so.
+
 The quickest way to say you'll miss one session is **Can't make it**, under **Next up** on Today
 or on the session's page in the calendar: it opens the same form with that session's day chosen,
 so you only pick the reason (see [A session's page](#a-sessions-page)).
@@ -6466,6 +6471,8 @@ behind it: tap **Expired** on the Working With Children Checks report, for examp
 the people whose check has expired. **Back to** (the report) returns to the totals. Lists no total
 covers, such as **Needs attention** or **Screening Unit notices**, are one line each under the
 totals, saying how many they hold and how many need a look; tap one to open it the same way.
+Going back on the phone (the back arrow at the top, Android's back button or a swipe from the
+edge) closes the list first, the same as **Back to**, and only then leaves the report.
 **Tap a person** in a list to open their member page, with their details, checks and roles; an
 injury opens the injury, an attendance session opens that session, a session plan opens the plan
 and a coach's KPIs open their KPIs. A row that needs attention has a **!** in a circle beside its
@@ -6521,13 +6528,26 @@ everyone ever stood down, newest first, with the
 - **Injuries** (when Injuries is on): opens the [Injury report](#injury-report).
 - **Attendance** (when Attendance is on): pick the **Period** (last 4 weeks, last 3 months, this
   season, or **Choose dates** for a from and to date) and the **Squads and teams**: **All**,
-  **Whole club events**, or any squads and teams. A squad includes the teams named from it. Each
-  group lists its athletes with sessions present, absent and their attendance rate, followed by
-  every session with who took it. **Reported absences by reason** then counts the absences
-  athletes or their parents reported in the period by reason (**Planned holidays**, **Personal illness** and
-  so on): how many, for how many athletes, and the days away inside the period. For chosen squads and
-  teams it counts the athletes marked on their registers in the period. It shows reasons only, never the details
-  people typed.
+  **Whole club events**, or any squads and teams. A squad includes the teams named from it. The
+  totals are **Sessions**, **Athletes**, **Attendance** (the share of marks that were present),
+  **Present**, **Explained absences**, **Unexplained absences** and **Reported absences**. Every
+  mark is present, an explained absence or an unexplained one. An absence is **explained** when the
+  athlete or a parent or guardian reported it before the coach took the register. It's locked in
+  when the coach marks the athlete absent: if the absence is reported later, the session stays
+  unexplained and the late report shows beside it, and withdrawing an absence later doesn't change
+  it either. Only the coach changing the mark works it out again. Tap **Explained absences** or
+  **Unexplained absences** for each one, with the athlete, the session, the reason and who reported
+  it and when. Tap **Reported absences** for each absence reported in the period, with its days,
+  reason, who reported it and the sessions it covered. Each squad or team lists its athletes with
+  their totals and the sessions they missed, and **Absences by reason** names the athletes for each
+  reason. Athletes with an unexplained absence are in red. The PDF prints across the page: for each
+  squad or team, a row for each athlete with a column for each session (**P** present, **E**
+  explained, **U** unexplained, a dash where they weren't on that register), then their totals.
+  When there are more sessions than fit, they run on over the next page and the totals come after
+  the last. Then come every session with who took it, every absence at a session, every reported
+  absence and the totals by reason. For chosen squads and teams it shows the absences of the
+  athletes marked on their registers in the period. It shows the reason chosen from the club's list
+  only, never the details people typed.
 - **Session plans** (when Session plans are on): pick the **Period** (last 3 months to start, last
   4 weeks, this season or **Choose dates**) and the **Squads and teams**. **By squad or team** shows
   how many plans each has, on how many days, and its latest session, with groups that have none in
@@ -6566,7 +6586,8 @@ addresses, so keep them somewhere only the committee can reach.
 <img src="user-guide/report-medical.png" width="210" alt="The Medical details checks report">
 <img src="user-guide/report-medical-squad.png" width="210" alt="The Medical details checks report for the 17 &amp; Under Squad">
 <img src="user-guide/report-attendance.png" width="210" alt="Attendance report for the 17 &amp; Under Squad over the last 4 weeks">
-<img src="user-guide/report-attendance-absences.png" width="210" alt="Reported absences by reason in the Attendance report">
+<img src="user-guide/report-attendance-absences.png" width="210" alt="Unexplained absences in the Attendance report, each with its athlete and session">
+<img src="user-guide/report-attendance-pdf.png" width="420" alt="The Attendance report saved as a PDF across the page: a column for each session, then the totals">
 <img src="user-guide/report-award-results.png" width="210" alt="Full results of a closed match award">
 <img src="user-guide/report-session-plans.png" width="210" alt="The Session plans report">
 <img src="user-guide/report-kpis.png" width="210" alt="The Season KPIs report">
@@ -7786,7 +7807,7 @@ Pull down to read the club again after doing a step.
 | Attendance records      | The committee and admins see every session. Coaches and managers see their own groups' sessions, whole-club sessions and any they took themselves, while their check is current and they aren't stood down. An athlete sees their own marks, and their parents or guardians see them until the athlete turns 18; neither sees other athletes on the register. |
 | What's changed for a child | Their parents or guardians (until the child turns 18) and admins: adults joining or leaving the child's squads and teams, the child's own group changes, guardian links, consents and shared injury documents. A stand-down shows only as the adult leaving. |
 | Session plans           | The coach or admin who added the plan (while their check is current and they aren't stood down), and admins. The people the author shares it with: the other coaches of its squad or team, its athletes and the parents and guardians of those under 18, and coaches of other groups chosen by name. Read only: nobody can reply or react. Only the author and admins change it; only admins delete it. Managers, physios and the committee don't see plans unless they also coach. |
-| Reported absences       | The athlete, their parents or guardians, the coaches and managers of the athlete's squads and teams, the committee and admins, with the reason and details. Physios don't see them. The Attendance report counts reasons only, never the details. |
+| Reported absences       | The athlete, their parents or guardians, the coaches and managers of the athlete's squads and teams, the committee and admins, with the reason and details. Physios don't see them. The Attendance report shows the reason only, never the details. |
 | Absence reasons         | Every approved member sees the list. Only admins switch reasons off or add them.                                             |
 | Calendars               | Admins see every calendar and its link. Members see a calendar, and its link, only if an admin shared it with everyone in the club, one of their usable roles, a safeguarding post they can act in, or one of their squads or teams. Temporary helpers see none. |
 | Committee calendar      | Committee members (and anyone else the admin shared it with) and admins.                                                    |
