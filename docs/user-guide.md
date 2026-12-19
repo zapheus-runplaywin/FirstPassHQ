@@ -5159,6 +5159,10 @@ it:
   several. For an athlete only the teams of a squad whose squad phase is complete show (see
   [Squads, teams and selections](#squads-teams-and-selections)), because selections decide an
   athlete's team; an athlete is in one team, so choosing another moves them.
+- **Selected as**, for an athlete once you choose their team: **Final team athlete** (chosen to
+  start with) or **Training partner**, as selections would have picked them. A training partner
+  trains with the team but isn't in its final team, and isn't on its tours unless elevated for one
+  (see [Tours](#tours)).
 - **Coach title**, for a coach: **Head Coach** (chosen to start with) or **Assistant Coach**. It
   applies to every squad and team you place them in here, so their title in the app, such as
   "Assistant Coach, Open A", is right from their first day. To make them Head Coach in one team
@@ -5184,7 +5188,7 @@ A temporary helper's request opens on the full record, because they're set up th
 <img src="user-guide/join-request-parent.png" width="210" alt="A parent's request: not verified yet in bold with Their code and Check code under the checks, and Open the full record in place of Approve">
 <img src="user-guide/join-request-decline.png" width="210" alt="The foot of a request after Don't approve: the reasons to choose from, which the member sees, above Approve, Don't approve and Full record">
 <img src="user-guide/join-request-no-wwcc.png" width="210" alt="A coach's request with no Working With Children Check: an i line says they can still be approved, can't act as a coach and are asked to add their card until it is recorded, then Squad to join and Coach title with Head Coach chosen, and Approve Jamie below">
-<img src="user-guide/join-request-team.png" width="210" alt="An athlete's request once the squad phase is complete: Squad to join with Open Squad chosen, and Team to join with Open A chosen, above Approve Jordan">
+<img src="user-guide/join-request-team.png" width="210" alt="An athlete's request once the squad phase is complete: Squad to join with Open Squad chosen, Team to join with Open A chosen, and Selected as with Final team athlete chosen, above Approve Jordan">
 <img src="user-guide/join-request-coach.png" width="210" alt="A coach's request: Squad to join with Open Squad chosen, Team to join with Open A chosen, and Coach title with Assistant Coach chosen, above Approve Casey">
 
 Nobody under 13 can be approved this year, whatever role they asked for. The app turns away a

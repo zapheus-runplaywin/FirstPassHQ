@@ -1,7 +1,8 @@
 // Placing a new member when approving them (4 December 2026). An athlete asked
 // to join Open Squad, whose squad phase is complete: the request's summary
 // corrects the squad under Squad to join and places them in a team under
-// Team to join. MODE=squad (nothing chosen yet) | team (Open A chosen).
+// Team to join, then Selected as (19 December 2026). MODE=squad (nothing
+// chosen yet) | team (Open A chosen) | partner (and Training partner chosen).
 const uuid = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const mode = process.env.MODE ?? 'team';
 const base = {
@@ -51,4 +52,5 @@ export function handle({ path, params, single }) {
 export const shots = {
   squad: [{ name: 'join-request-squad', path: `/admin/${person.id}`, height: 1400, settle: 500 }],
   team: [{ name: 'join-request-team', path: `/admin/${person.id}`, height: 1400, click: ['Open A'], settle: 500 }],
+  partner: [{ name: 'join-request-training-partner', path: `/admin/${person.id}`, height: 1400, click: ['Open A', 'Training partner'], settle: 500 }],
 }[mode];

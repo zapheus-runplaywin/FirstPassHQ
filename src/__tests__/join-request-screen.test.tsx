@@ -551,6 +551,44 @@ describe('placing them from the summary (Matt, 4 December 2026)', () => {
     });
   });
 
+  it('makes a new athlete a training partner in the team chosen (Matt, 19 December 2026)', async () => {
+    await openRequest(athlete(), { teams: AFTER });
+    // Nothing to choose until they're placed in a team.
+    expect(screen.queryByText('Selected as')).toBeNull();
+    await pressInSection('Team to join', 'Open A');
+    expect(optionsUnder('Selected as')).toEqual(['Final team athlete', 'Training partner']);
+    // Final team athlete until the admin says otherwise.
+    expect(isChosen(inSection('Selected as', 'Final team athlete'))).toBe(true);
+    await pressInSection('Selected as', 'Training partner');
+    expect(isChosen(inSection('Selected as', 'Training partner'))).toBe(true);
+    expect(isChosen(inSection('Selected as', 'Final team athlete'))).toBe(false);
+    await press('Approve Robin');
+    expect(savedMember()).toMatchObject({
+      p_teams: [
+        { team_id: SQUAD.id, team_role: 'athlete', coach_title: null, selection: null },
+        { team_id: OPEN_A.id, team_role: 'athlete', coach_title: null, selection: 'training_partner' },
+      ],
+    });
+  });
+
+  it('asks whether an athlete is final team or training partner only once they’re in a team', async () => {
+    await openRequest(athlete(), { teams: AFTER });
+    await pressInSection('Team to join', 'Open A');
+    expect(screen.getByText('Selected as')).toBeTruthy();
+    // Taking them out of the team takes the choice away.
+    await pressInSection('Team to join', 'Open A');
+    expect(screen.queryByText('Selected as')).toBeNull();
+  });
+
+  it.each<AppRole>(['coach', 'manager', 'physio'])(
+    'asks a %s nothing about final team or training partner',
+    async (role) => {
+      await openRequest(asking(role, { ...CARD, requested_team_id: SQUAD.id }), { teams: AFTER });
+      await pressInSection('Team to join', 'Open A (Open Squad)');
+      expect(screen.queryByText('Selected as')).toBeNull();
+    },
+  );
+
   it('puts an athlete who asked for another squad, or none, into the team’s squad instead', async () => {
     await openRequest(athlete({ requested_team_id: U20_SQUAD.id }), { teams: AFTER });
     await pressInSection('Team to join', 'Open A');
