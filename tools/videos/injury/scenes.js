@@ -159,9 +159,9 @@ const SCENES = [
     html: hdr('Step 1 · Reporting', 'Or report it yourself', role('jordan') + role('logan')) + stepper(0, 1) + `
       <div class="body">
         ${phone(
-          scr(`<div class="app-h1">Me</div><div class="app-sub">Jordan Lee · Athlete</div>
-              <div class="card">Daily check-in</div><div class="card">My attendance</div>
-              <div class="card row" data-tap="1+0.8" data-hl="1+0.2:1+1"><b>Injuries</b><span>›</span></div><div class="card">Your tasks</div>`) +
+          scr(`<div class="app-h1">Team</div>
+              <div class="card">My attendance</div>
+              <div class="card row" data-tap="1+0.8" data-hl="1+0.2:1+1"><b>Injuries</b><span>›</span></div><div class="sec">My squads and teams</div><div class="card">17 & Under · Team</div>`) +
           scr(`<div class="app-back">‹ Injuries</div><div class="app-h1" style="font-size:40px">Report an injury</div>
               <div class="lbl">Where is the injury?</div><div class="inp"><span data-type="2+0.3">Left ankle</span></div>
               <div class="lbl">What happened?</div><div class="inp"><span data-type="2+1.2">Rolled it at a game</span></div>
@@ -174,11 +174,11 @@ const SCENES = [
               <div class="lbl">Their name</div><div class="inp"><span data-type="4+2.8">Jo Mitchell</span></div>
               <div class="lbl">Practice</div><div class="inp"><span data-type="4+3.6">Northside Sports Physio</span></div></div>
               <div class="btn" data-tap="5+0.5">Report injury</div>`, 'data-cap="4"'),
-          'Team', 'Me', PH)}
+          'Team', 'Team', PH)}
       </div>`,
     captions: [
       'Hurt away from training? Report it yourself.',
-      'Athletes: tap your name on **Today**, then **Injuries**, **Report an injury**. Parents start from the **Family** tab.',
+      'Athletes: open the **Team** tab, then **Injuries**, **Report an injury**. Parents start from the **Family** tab.',
       'Say where it hurts, what happened, any restrictions, and when you expect to be back.',
       'Could it be a concussion? Switch on **Possible concussion**.',
       'Seen a physio? Switch on **Seen a physio about it** and say who.',
@@ -359,7 +359,7 @@ const SCENES = [
                 <div class="s next"><span>3. Endorsed by a coach or physio</span></div>
                 <div class="nx">Next: one of the athlete’s coaches or a physio endorses it.</div>
                 <div class="s"><span>4. Accepted by the committee</span></div>`, 'Getting cleared to play', '2 of 4 done')}`, 'data-cap="1+1.2"'),
-          'Team', 'Me', PH)}
+          'Team', 'Team', PH)}
       </div>`,
     captions: [
       'Or Jordan taps **Ask for clearance** and attaches proof, such as a physio’s letter. Proof is required.',

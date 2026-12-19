@@ -8,6 +8,16 @@ import { chromium } from 'playwright';
 import path from 'node:path';
 
 const [fixturesPath, outDir, base = 'http://127.0.0.1:8099'] = process.argv.slice(2);
+// CLOCK_SHIFT_HOURS moves the fixtures' "now" and every phone's clock by that many hours, so a
+// shoot at 2 am gives the same Today and Yesterday groups as one in the working day.
+const SHIFT = Number(process.env.CLOCK_SHIFT_HOURS ?? 0) * 3600e3;
+if (SHIFT) {
+  const RealDate = Date;
+  globalThis.Date = class extends RealDate {
+    constructor(...a) { if (a.length) super(...a); else super(RealDate.now() + SHIFT); }
+    static now() { return RealDate.now() + SHIFT; }
+  };
+}
 const fx = await import(path.resolve(fixturesPath));
 // The app's built-in look is FirstPass; screenshots show Thunder's saved
 // Club settings unless the fixture exports its own clubProfile or CLUB=generic.
@@ -43,6 +53,7 @@ for (const shot of fx.shots) {
   // pinned to, so a session can be "tonight" whenever the screenshot is taken.
   const context = await browser.newContext({ viewport: { width: shot.width ?? 390, height: shot.height ?? 844 }, deviceScaleFactor: Number(process.env.SCALE ?? 2), ...(shot.timezone ? { timezoneId: shot.timezone } : {}) });
   if (shot.clock) await context.clock.setFixedTime(new Date(shot.clock));
+  else if (SHIFT) await context.clock.setFixedTime(new Date());
   // cachedClub: start with the club's settings already saved on the device, as after a first sign-in.
   if (shot.cachedClub && clubProfile) {
     // 'club-profile' for builds before the club code screen (PR #71), 'club-profile:THUNDER' after.

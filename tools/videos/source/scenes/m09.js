@@ -7,10 +7,10 @@ const SCENES = [
     html: hdr('Season KPIs', 'Yours, set by the committee', role('sam') + role('morgan')) + flag('If your club has turned on Season KPIs', 0) + body(phone(
       scr(`<div class="app-h1" style="font-size:40px">Season KPIs</div><div class="sec">Yours · 17 & Under</div>
         <div class="card" data-hl="1:2"><b>Kit returned by the last game</b><div class="k">Target 100% · now 75%</div><div class="bar"><i style="width:75%"></i></div><div class="mini" style="margin-top:6px">Updated by Sam, Mon 7 Dec</div></div>
-        <div class="card" data-hl="2:3"><b>Run the end-of-season dinner</b><div class="k">Done or not done</div><div class="btn2" style="margin-top:10px">Mark as done</div></div>`), 'Me'), 400),
+        <div class="card" data-hl="2:3"><b>Run the end-of-season dinner</b><div class="k">Done or not done</div><div class="btn2" style="margin-top:10px">Mark as done</div></div>`), 'Team'), 400),
     captions: [
       'The committee or an admin can set you KPIs for the season: what you’re working to achieve as manager.',
-      'Open **Season KPIs** in **Me**: tap your name on **Today**. Yours are under your team. A bar shows how close each is to its target.',
+      'Open **Season KPIs** in the **Team** tab. Yours are under your team. A bar shows how close each is to its target.',
       'As the season goes, type where you’re up to and tap **Save**. For a done-or-not-done KPI, tap **Mark as done**.',
     ],
   },
@@ -28,5 +28,5 @@ const SCENES = [
       'At the end of the season, the committee records each KPI’s result. You can’t record your own.',
     ],
   },
-  end(['<b>Season KPIs</b> in Me', 'Record your progress as you go', 'Confirm each review'], 'Awards and live stats'),
+  end(['<b>Season KPIs</b> in Team', 'Record your progress as you go', 'Confirm each review'], 'Awards and live stats'),
 ];

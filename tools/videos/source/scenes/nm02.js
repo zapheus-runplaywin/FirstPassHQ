@@ -14,7 +14,7 @@ const SCENES = [
   rscene('Your part', 'Community hours', 'Logging and approving', chip('Jess', 'Team manager', '#CBD5E1'),
     shot('community-hours-coach', { hl: [[24, 85, 342, 105, '0:2']] }), [
       'Managers never approve hours. Athletes log their own, or a parent logs for a child, and the committee approves.',
-      'If the club gives community hours to managers too, you log your own in **Me**, just as an athlete does, and never see another manager’s hours.',
+      'If the club gives community hours to managers too, you log your own from the **Team** tab, just as an athlete does, and never see another manager’s hours.',
       'There’s no leaderboard, and no reminders about hours still to do.',
     ]),
   end(['<b>Athletes’ hours</b> in the <b>Team</b> tab', 'Totals only', 'The committee approves'], ''),

@@ -96,7 +96,7 @@ const allPeople = [
   ['Matt', 1], ['Cam Roberts', 2], ['Jo Bennett', 5], ['Dee Walker', 6], ['Sam Rivera', 11], ['Priya Shah', 14],
 ].map(([full_name, n]) => ({ id: uuid(n), full_name, email: null }));
 
-export function handle({ path, single }) {
+export function handle({ path, single, body }) {
   const table = path.replace('/rest/v1/', '');
   if (table === 'profiles') return single ? me : mode === 'admin' ? allPeople : [me];
   if (table === 'team_members') return memberships;
@@ -106,6 +106,8 @@ export function handle({ path, single }) {
   if (table === 'message_recipients') return [];
   if (table === 'rpc/my_sent_messages') return [];
   if (table === 'rpc/my_chat_groups') return groups;
+  // One open group (20261218200000): the same row, with no icon of its own.
+  if (table === 'rpc/my_chat_group') return groups.filter((g) => g.id === body?.p_group_id).map((g) => ({ icon: null, colour: null, inverted: false, ...g }));
   if (table === 'rpc/chat_group_posts') return staffPosts;
   // The staff group is adults only.
   if (table === 'rpc/chat_group_members') return groupMembers.filter((m) => !m.under_18);

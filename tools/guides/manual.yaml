@@ -30,7 +30,7 @@ parts:
 
       Inside the app the look is the club's own. The FirstPass HQ name and mark show on the app's icon and the opening screen, and on Find your club before a club is picked, and nowhere else.
 
-      The opening screen, Find your club, the sign-in screen and the foot of Me show the app's version and build in small print, such as Version 1.0.0 (23) · Build 1311. When the club has sent a fix over the air, a second line names the update and when it was made. If something goes wrong, read these lines out or send a screenshot of them.
+      The opening screen, Find your club, the sign-in screen and the foot of Me show the app's version and build in small print, such as Version 1.0.0 (23) · Build 1339. When the club has sent a fix over the air, a second line names the update and when it was made. If something goes wrong, read these lines out or send a screenshot of them.
     points:
     - The build number matches the build on the guides and PDFs made from the same code.
     - The app's icon and name under the icon are always FirstPass HQ.
@@ -398,7 +398,7 @@ parts:
       Team, for coaches, managers and physios, starts with up to three tiles that lead with the number that matters: Check-ins (how many have checked in today, and how many are flagged), Attendance (attendance at sessions in the last 4 weeks, and any new or changed absences) and Injuries (current injuries, and how many are waiting for you). A coach has them in that order, a physio has Injuries first and a manager has Attendance first. Then come Session plans, Surveys and Season KPIs, and My squads and teams, with everyone in each squad or team. For athletes, My squads and teams is the whole tab, with Session plans above it once a coach has shared one, and Surveys for captains to send a poll.
   
   
-      Family starts with one card for each of your children. The card says where things stand for that child (consent, a current injury, medical details to add or check, changes since you last looked) and opens the child''s own page, which has Attendance, Game goals, Check-ins, Injuries, Consent, Medical and emergency, What''s changed and Who has viewed their records, always in that order. Under the children come Injuries, plus Session plans, Season KPIs and Selection when there''s something in them, then My squads and teams, and Add another child at the end.
+      Family starts with one card for each of your children. The card says where things stand for that child (consent, a current injury, medical details to add or check, changes since you last looked) and opens the child''s own page, which has Attendance, Game goals, Check-ins, Injuries, Community hours (when the club uses them), Consent, Medical and emergency, What''s changed and Who has viewed their records, always in that order. Under the children come Injuries, plus Session plans, Season KPIs and Selection when there''s something in them, then My squads and teams, and Add another child at the end.
   
   
       Club groups what the committee and admins look after into areas, each a row that names what''s inside and opens where it is when you tap it: People, Safety and conduct, Season, and Reports and registers. Admins have more in each area and a fifth, Club setup (see The Club tab and the admin to-do list). An area shows only what you have, and if you have five things or fewer they''re simply listed, with no areas. A number on an area''s row counts what''s waiting inside it, and whatever is waiting shows under the row without opening it.
@@ -1066,7 +1066,7 @@ parts:
     - Athletes
     - Guardians
     switch: On by default. Admins can switch it off in Club features.
-    body: 'Tap Injuries, then Report an injury. Say where it is, what happened and when, add any restrictions such as "no jumping", and when you expect to be back. A best guess is fine. For a knock to the head, face or neck, or any sign of concussion, switch on Possible concussion. If you''ve seen a physio, switch on Seen a physio about it and say whether it was the club''s or team''s physio or someone else, with their name and practice. Change it later with Change who they''ve seen.
+    body: 'Tap Injuries (in the Team tab for athletes), then Report an injury. Say where it is, what happened and when, add any restrictions such as "no jumping", and when you expect to be back. A best guess is fine. For a knock to the head, face or neck, or any sign of concussion, switch on Possible concussion. If you''ve seen a physio, switch on Seen a physio about it and say whether it was the club''s or team''s physio or someone else, with their name and practice. Change it later with Change who they''ve seen.
   
   
       Open the injury later to see its details, where its clearance is up to and its history. Under the details, Getting cleared to play lists the four steps in order, ticks the ones that are done and says under the next one whose turn it is. Add physio update records what the physio said, any new restrictions and the expected return date, with an optional report up to 10 MB. For an athlete under 18 the attachment is the letter, as a PDF or a photo of the letter, not a photo of the injury unless the club lets parents add one.
@@ -2755,7 +2755,7 @@ parts:
     - Admins
     switch: On by default. Admins can switch it off in Club features.
     body: |
-      When an award vote includes you, it appears in your to-do list and on the Awards card. It appears once voting opens: an admin can set a day for that, and until then you don't see the award at all. Tap it to see the award, what to think about and when voting closes. Tap who you're voting for; for a 3-2-1 vote, tap three people in order. Then tap Vote. You can change your vote until it closes.
+      When an award vote includes you, it appears in your to-do list and on the Awards card, in the Team tab (in Me for someone with no Team tab), which shows only while a vote or nomination is open to you. It appears once voting opens: an admin can set a day for that, and until then you don't see the award at all. Tap it to see the award, what to think about and when voting closes. Tap who you're voting for; for a 3-2-1 vote, tap three people in order. Then tap Vote. You can change your vote until it closes.
 
       Some awards, such as a coach's MVP, are voted on after every match. Each match opens its own vote when it starts, open for the time the award sets: 24 hours to a week. Some also have one preseason vote.
     points:
@@ -3376,7 +3376,7 @@ parts:
       Wellbeing flags, shown while Daily check-ins are on, says who gets athletes'' wellbeing flags besides their coaches. For adults'' flags, admins pick any number of roles: Their physios (the starting choice), Child Safety Officer, Team head coach, Team manager, Complaints Manager, A committee member they name, and Admins. Under 18s'' flags always go to the Child Safety Officer; turn on Under 18s: also include physios to send them to their physios as well, and no other role (see Wellbeing flags).
   
   
-      Admins can also be athletes is off unless the club turns it on, and then nobody can be both an admin and an athlete. On, another admin can give an admin the Athlete role, or an adult athlete the Admin role; an athlete under 18 still can''t be an admin. An admin who plays can read every member''s records, their teammates'' included, so it''s one for the club to decide.
+      Admins can also be athletes is off unless the club turns it on, and then nobody can be both an admin and an athlete. On, another admin can give an admin the Athlete role, or an adult athlete the Admin role; an athlete under 18 still can''t be an admin. An athlete needs a checked date of birth: once Athlete is ticked for an admin who has none, their page says so, and Add their date of birth opens Checks to enter it before you save. An admin who plays can read every member''s records, their teammates'' included, so it''s one for the club to decide.
   
   
       Time zone says where the club is. The club''s day starts at midnight there, and it decides "today" everywhere in the app, for every member wherever their phone is: the day a check-in or training session is for, due dates and reminders, when Working With Children Checks, volunteer exemptions and policy reviews run out, birthdays (turning 13 and 18), the 8 pm to 7 am quiet hours for notifications, and the dates printed on notices. A new club starts in Perth; choose another city from the list.

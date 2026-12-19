@@ -282,3 +282,33 @@ once #468 merges with a merge commit.
   notification (#464), Today, Tours and The club's calendars didn't have the Holidays and tours
   card or Holiday calendar (#465), Team events had no all-day card (#466), and Nobody under 13 and
   child safety didn't have a child who gave an older age (#462, now its own feature). All fixed.
+
+## Build 1339 (19 December 2026)
+
+After #470 to #477: emoji pictures (#470, Your picture), Invert colours for chat group circles
+(#472, #473), an admin given Athlete is asked for a date of birth (#474), training partners left
+off tours unless taken on one (#476), and an athlete's attendance, injuries, community hours,
+Season KPIs and awards moved from Me to Team, with Community hours on a child's page (#477).
+Numbered by a local merge of one commit into main (`git commit-tree`), which is what main counts
+once this pull request merges as one commit with a merge commit.
+
+- One web export (build-info left empty), copied per edition with `code:'THUNDER',name:'West
+  Coast Thunder'` swapped in `__common-*.js` and `build:null,commit:null` set to 1339.
+- `shoot-ed.mjs` has `CLOCK_SHIFT_HOURS`: it moves the fixtures' now and the phone's clock, so a
+  shoot at 2 am UTC gives the same Today and Yesterday groups as one in the working day (7 used).
+- New in the editions: `your-picture` (`picture-emoji.mjs` MODE=member, rows 120-1520) and
+  `tours-going-partners` (`tours.mjs` MODE=partners, rows 2460-3800). Retaken in the editions
+  from the feature pull requests' Thunder images: `chat-group-icon` (`chat-groups.mjs` icons,
+  rows 100-1500), `me-athlete`, `team-athlete`, `video-playlist` (`guide-tabs.py`).
+- Thunder images the feature pull requests missed, retaken in all three editions:
+  `safeguarding-me` (still the Me of before #468, with no round icon), `me-video-tutorials`
+  (Your picture pushed Help down: `guide-tabs.py` now scrolls 870), `admin-chat-groups-settings`
+  (`chat-reactions.mjs` admin, rows 0-1400; the Chat groups text had changed) and `tablet-group`
+  (the side rail still had Me). `inbox-unified.mjs` and `chat-reactions.mjs` now answer
+  `my_chat_group` (#473), or an open group says it isn't available.
+- `opening` (build strip from `intro-thunder-1100`), `sign-in` (`sign-in-guide`), `me-safety` and
+  `me-help` retaken at 1339.
+- Heavier group icon lines (#472) change every chat screen by a few pixels; left as they are.
+- The manual had fallen behind: the child's page had no Community hours (#477), Admins can also be
+  athletes had no date of birth step (#474), Club awards didn't say the card is in Team (#477) and
+  Report an injury didn't say where athletes find Injuries. All fixed.

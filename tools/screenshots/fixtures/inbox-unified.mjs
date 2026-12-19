@@ -80,7 +80,7 @@ const groupMembers = [
   { profile_id: uuid(32), full_name: 'Mia Chen', detail: 'Vice captain', under_18: true },
 ];
 
-export function handle({ method, path, params, single }) {
+export function handle({ method, path, params, single, body }) {
   const table = path.replace('/rest/v1/', '');
   if (table === 'profiles') return single ? me : [me];
   if (table === 'team_members') return memberships;
@@ -94,6 +94,8 @@ export function handle({ method, path, params, single }) {
   }
   if (table === 'rpc/my_sent_messages') return mode === 'admin' ? [] : sent;
   if (table === 'rpc/my_chat_groups') return mode === 'admin' ? [] : groups;
+  // One open group (20261218200000): the same row, with no icon of its own.
+  if (table === 'rpc/my_chat_group') return groups.filter((g) => g.id === body?.p_group_id).map((g) => ({ icon: null, colour: null, inverted: false, ...g }));
   if (table === 'rpc/my_pinned_chat_groups') return pinned.map((group_id) => ({ group_id }));
   if (table === 'rpc/my_muted_chat_groups') return muted.map((group_id) => ({ group_id }));
   if (table === 'rpc/chat_group_posts') return posts;

@@ -20,9 +20,9 @@ SCENES.push(
     html: hdr('1 · Report it', 'Tell the club', role('jordan') + role('logan')) + stepper(0, 1) + `
       <div class="body">
         ${phone(
-          scr(`<div class="app-h1">Me</div><div class="app-sub">Jordan Lee · Athlete</div>
-              <div class="card">Daily check-in</div><div class="card">My attendance</div>
-              <div class="card row" data-tap="0+2.6" data-hl="0+1.4:0+2.6"><b>Injuries</b><span>›</span></div><div class="card">Your tasks</div>`) +
+          scr(`<div class="app-h1">Team</div>
+              <div class="card">My attendance</div>
+              <div class="card row" data-tap="0+2.6" data-hl="0+1.4:0+2.6"><b>Injuries</b><span>›</span></div><div class="sec">My squads and teams</div><div class="card">17 & Under · Team</div>`) +
           scr(`<div class="app-back">‹ Injuries</div><div class="app-h1" style="font-size:40px">Report an injury</div>
               <div class="lbl">Where is the injury?</div><div class="inp"><span data-type="1+0.2">Left ankle</span></div>
               <div class="lbl">What happened?</div><div class="inp"><span data-type="1+1">Rolled it at a game</span></div>
@@ -32,10 +32,10 @@ SCENES.push(
               <div class="btn" data-tap="2-0.6">Report injury</div>`, 'data-cap="0+3.2"') +
           scr(`<div class="app-h1">Today</div><div class="app-sub">Hi Jordan</div><div class="sec">To do</div>
               <div class="card todo" data-hl="2+1:3"><span class="bang">!</span><span>Look at the injury Casey Coach logged for you</span></div>`, 'data-cap="2"'),
-          'Team', 'Me', PH)}
+          'Team', 'Team', PH)}
       </div>`,
     captions: [
-      'Athletes: tap your name on **Today**, then **Injuries**. Parents: start from the **Family** tab.',
+      'Athletes: open the **Team** tab, then **Injuries**. Parents: start from the **Family** tab.',
       'Tap **Report an injury**. Say where it hurts, what happened, and when you expect to be back.',
       'Hurt at training? A coach, manager or physio may log it for you. You and your parents are told straight away.',
     ],
@@ -73,7 +73,7 @@ SCENES.push(
               <div class="lbl">What did the physio say?</div><div class="inp" style="min-height:110px"><span data-type="1+2">Healing well. Start light running.</span></div>
               <div class="lbl">Physio report</div><div class="inp row" data-hl="2:3"><span>📄 physio-letter.pdf</span><span class="k">PDF</span></div>
               <div class="btn">Save update</div>`, 'data-cap="1+1.6"'),
-          'Team', 'Me', PH)}
+          'Team', 'Team', PH)}
       </div>`,
     captions: [
       'The club physio confirms the injury and says when you should be back.',

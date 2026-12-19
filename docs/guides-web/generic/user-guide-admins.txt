@@ -1,6 +1,6 @@
 # FirstPass HQ: user guide for admins
 
-Build 1311 · App 1.0.0 · 17 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 1339 · App 1.0.0 · 19 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
@@ -32,13 +32,13 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1311**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 1339**, and so do Find your club, the sign-in screen and the foot of
 **Me** (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1311** is the build of the club's app code. It matches the "build 1311" on the guides and
+- **Build 1339** is the build of the club's app code. It matches the "build 1339" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -311,7 +311,7 @@ top of Me to go back.
 
 [Screen: An athlete's Today: the next event, one thing that needs them, and later this week, with the tabs along the bottom]
 [Screen: A coach's Team tab: Check-ins, Attendance and Injuries as tiles that lead with their number, Surveys, then their team and its people]
-[Screen: An athlete's Me: Your details, Daily check-in, My attendance, Injuries and Your tasks]
+[Screen: An athlete's Me: Your details, Your picture, Daily check-in and Your tasks]
 
 #### Today
 
@@ -464,13 +464,19 @@ green tick, or green words such as **Present**, means done or fine. Anything els
   and coaches, **Medical and emergency details** for its coaches, managers and physios, and
   **Choose captains** for its coaches. Then comes everyone in it, once: athletes first, then
   coaches, managers and physios, each with their position
-  (see Squads and teams). There is no second page to open. For athletes this is the whole tab, with **Session
-  plans** above it once a coach has shared one, and **Surveys** for captains to send a poll.
+  (see Squads and teams). There is no second page to open. For athletes, the
+  tab starts with their own **My attendance** and **Injuries** cards and, when the club uses them,
+  **Community hours** and their own **Season KPIs**, with **Awards** only while a vote or
+  nomination is open to them, with **Session plans** once a coach has shared one and **Surveys** for
+  captains to send a poll, then **My squads and teams**. A coach or manager who also plays, or who
+  has community hours, Season KPIs or an award vote of their own, finds theirs here too, in the
+  one card.
 - **Family** starts with one card for each of your children. The card says where things stand
   for that child (consent, a current injury, medical details to add or check, changes since you
   last looked) and opens the child's own page, which has **Attendance**, **Game goals**,
-  **Check-ins**, **Injuries**, **Consent**, **Medical and emergency**, **What's changed** and
-  **Who has viewed their records** for that child, always in that order. Under the children come
+  **Check-ins**, **Injuries**, **Community hours** (when the club uses them), **Consent**,
+  **Medical and emergency**, **What's changed** and **Who has viewed their records** for that
+  child, always in that order. Under the children come
   **Injuries**, plus **Session plans**, **Season KPIs** and **Selection** when there's something
   in them, and **Community hours** when the club uses them, then **My squads and teams**, and **Add another child** at the end (see
   Parents and guardians).
@@ -494,12 +500,14 @@ green tick, or green words such as **Present**, means done or fine. Anything els
 
 Me holds your own things, whatever your role:
 
-- **Your name and roles**, then **Your details** (see Your preferred name).
-- **Your own cards**: **Daily check-in**, **My attendance** and **Injuries** for athletes,
-  **Surveys** when you have one to answer or have answered one, **Awards** while an award vote is
-  open to you, your own **Integrity training** and **Season KPIs**, and **Selection** while your
-  squad or team is in a selection round. Athletes have **Community hours** here too when the club
-  uses them.
+- **Your picture, name and roles**, then **Your details** (see Your preferred name)
+  and **Your picture** (see Your picture).
+- **Your own cards**: **Daily check-in** for athletes, **Surveys** when you have one to answer
+  or have answered one, your own **Integrity training**, and **Selection** while your squad or
+  team is in a selection round. An athlete's **My attendance**, **Injuries** and **Community
+  hours**, and your own **Season KPIs** and **Awards** (while a vote is open to you) are in the
+  **Team** tab, with your squad or team. Someone with no Team tab, such as a committee member who
+  votes, finds **Awards** and their own **Season KPIs** here.
 - **Your tasks** (see Your own tasks).
 - **Safety**: **Raise a concern**, then the club's safeguarding contacts and the helplines.
 - **Help**: **Video tutorials** first (see Video
@@ -791,6 +799,23 @@ Titles come from what admins and coaches set, so there's nothing to fill in.
 [Screen: Your details: the title and the notification switches for to-dos, messages and event changes]
 [Screen: Your details for a coach: the title the app sets from their teams]
 
+### Your picture
+
+You can pick an emoji as your picture. It shows in the round circle before your name on
+**Today** and **Me**, and in place of your initials beside your name in **Messages** and chat
+groups. Tap your name on **Today**, then **Your picture**, and tap one of the 40 emoji (animals,
+sport, nature and a few things). It saves straight away. **Take my picture away** goes back to the
+plain person icon.
+
+- Only emoji from the list: no photos, no faces or people, and nothing typed.
+- It shows only where your name already shows, to people who already get your messages. Tapping
+  someone's picture does nothing: there are no profiles to open.
+- If you're under 18, you can pick one only once your club has turned on **Emoji pictures for under
+  18s**. If it's off, **Your picture** isn't there and nobody sees a picture for you. If the club
+  turns it off later, your picture is hidden, not deleted, and you can still take it away.
+
+[Screen: Your picture: the emoji on the list, with the dog chosen and shown in the circle at the top]
+
 ### To-do notifications
 
 On an installed app, your phone gets a notification when something new appears on your
@@ -877,9 +902,9 @@ the Calendar.
 ### Messages
 
 Messages from your coaches, managers, captains, the committee and the club arrive in
-**Messages**. Each message is a row: who sent it, with their initials in a circle (letters only:
-nobody has a picture, and the circle doesn't open anything), when, then who it went to and its
-first words. Unread messages have a dot in the club's colour and their sender in bold, and the
+**Messages**. Each message is a row: who sent it, with their emoji picture in a circle if they
+picked one (see Your picture) or otherwise their initials (never a photo, and the
+circle doesn't open anything), when, then who it went to and its first words. Unread messages have a dot in the club's colour and their sender in bold, and the
 **Messages** tab shows how many are new. Opening a message marks it as read, and the
 sender can see that you've read it.
 
@@ -1009,7 +1034,7 @@ at the top of the Inbox shows only them, and **Search messages** finds one by it
 post. Swipe a group left for **More** (mark read or unread, pin it to the top, mute its
 notifications) and **Archive** (see Messages). A group reads like a
 conversation: it opens at the newest post and marks its posts read. Everyone else's posts are plain
-words beside their initials, with their name and the time above them (once for a run of posts from
+words beside their emoji picture or initials, with their name and the time above them (once for a run of posts from
 the same person within ten minutes). Your own posts sit in a soft bubble on the right, with nothing
 under them: tap one to see when it went and who has read it. Each day's posts sit under the day (**Today**,
 **Yesterday** or the date), and a line marked **New** shows where the posts you hadn't read start.
@@ -1344,12 +1369,13 @@ and **Choose captains** for a team's coaches. You only see the rows that are you
 on this one screen: there is no separate page for a squad or team to open.
 In a club without squads the list is called **My teams**.
 
-[Screen: An athlete's Team tab: the switch between their team and squad, My game goals and Played games, and everyone in the team by name and position]
+[Screen: An athlete's Team tab: My attendance and Injuries, then the switch between their team and squad, My game goals and Played games, and everyone in the team by name and position]
 
 ### Club awards
 
 If the club has turned on awards, when it runs an award vote that includes you, it appears in your to-do list and on the
-**Awards** card once voting opens. An admin can set a day for voting to open; until then you don't
+**Awards** card in the **Team** tab (in **Me** if you have no Team tab) once voting opens. The card
+shows only while a vote or nomination is open to you, and goes when it closes. An admin can set a day for voting to open; until then you don't
 see the award at all, and the app won't take a vote for it. Who can vote depends on the award: for example, every member votes for Volunteer
 of the year, and athletes vote for their own team's Players' player. When an award has a winner for
 each squad or team, you only see and vote for members of your own squad or team, even if it is open to
@@ -1506,7 +1532,7 @@ all as a PDF for the board.
 - **Past seasons.** When an admin archives a season, its KPIs, results and reviews stay, under
   **Past seasons**, and can be read but not changed. KPIs don't carry over to the next season.
 
-Open **Season KPIs**: it's in **Me** for your own, in **Team** for the people you set them for, in
+Open **Season KPIs**: it's in **Team** for your own and for the people you set them for, in
 **Family** for your children's and in **Club** for the committee. **Yours** lists your own KPIs in each squad or team you're
 in; below are the people you set KPIs for, by squad or team, with how many results and reviews are
 in.
@@ -1529,11 +1555,12 @@ approves it. The club sets a **target** in hours for the season. Some athletes h
 on top, under a name the club chooses, such as "AUSTEAM", shown as "Target 4 hours + 2 AUSTEAM".
 Community hours are for athletes unless an admin also gives them to **coaches** or **managers**
 (see Community hours target and extra hours): then a
-coach or manager has a target too, logs their own hours, and finds **Community hours** in **Me**,
+coach or manager has a target too, logs their own hours, and finds **Community hours** in **Team**,
 just as an athlete does. Nobody else has a target.
 
-Open **Community hours**: it's in **Me** for an athlete, **Family** for a parent or guardian,
-**Team** for coaches and managers and **Club** for the committee and admins.
+Open **Community hours**: it's in **Team** for athletes, coaches and managers, **Family** for a
+parent or guardian (and on each child's own page, after **Injuries**, with where that child
+stands) and **Club** for the committee and admins.
 
 - **Where you stand.** The screen leads with your approved hours against your target, such as
   "2.5 of 6 hours", with a bar, what's left to do and any hours still waiting for the committee.
@@ -1642,6 +1669,10 @@ team's athletes, coaches, managers and physios, **Family** for parents) and tap 
 - **Going** lists who is on the tour: the team's people, and anyone brought in for it (see
   Bringing athletes in for a tour). An athlete marked **Not
   touring** isn't on the tour: no jobs, and it isn't on their calendar.
+- **Training partners** aren't on the team's tours unless the head coach or an admin takes them
+  on one. Until then they and their parents don't see the tour at all: no Tours card, no roster,
+  no jobs or to-dos, and nothing on the calendar. Once taken on, a training partner is on that
+  tour like the rest of the team, marked **Training partner** on **Going**.
 - **On the calendar.** Each tour shows on the **Calendar** by itself, across every day from its
   first to its last, in your team's colour. Tap it and **Open the tour** to go to the roster. The
   entry comes from the tour, so it's changed there: the touring team's coaches and managers see
@@ -3068,14 +3099,15 @@ up can be deleted.
 **Icon and colour.** Every chat group shows the same group icon in a circle until you give it its
 own look. Open a group you're in, tap the pill at the top, then **Icon and colour**; for a group
 admins set up, the same choices are on its page in **Chat groups**. Under **Icon** choose
-**Group** (the usual one), **Solid circle** (a circle of block colour with nothing in it) or one of
-23 icons, such as a star, a flag or a clipboard. Under **Colour** choose **None** or one of the
-twelve calendar colours: the icon is drawn in it, and a solid circle is filled with it. Each tap
-saves, and everyone in the group sees it in their Inbox and at the top of the group. Only admins
+**Group** (the usual one) or one of 23 icons, such as a star, a flag or a clipboard. Under
+**Colour** choose **None** or one of the twelve calendar colours: the icon is drawn in it. Switch
+on **Invert colours** to fill the circle with the colour instead, with the icon cut out of it; the
+icons show as they will look while you choose. A group that had the old solid circle now shows
+the group icon this way. Each tap saves, and everyone in the group sees it in their Inbox and at the top of the group. Only admins
 can change it, on automatic groups too. The choices are a set list: there are no photos, uploads
 or emoji, and it's the group's circle, not anyone's picture.
 
-[Screen: A chat group’s details open on Icon and colour: the icons, with a star chosen, and the colours, with yellow chosen]
+[Screen: A chat group’s details open on Icon and colour: Invert colours on, the icons cut out of yellow circles with a star chosen, and the colours, with yellow chosen]
 
 **Reactions.** On the same page, with Chat groups on, switch on **Reactions** to
 let members react to posts with one of seven emoji (it starts off). The heart is the built-in
@@ -3486,11 +3518,11 @@ the club refuses a change, the line says why and the switch goes back to how it 
   game day card at the top of Today for the team's athletes, parents and
   guardians, coaches, managers and physios, with the coaches' line, what to wear and, after the
   game, the score. It needs **Calendar** on.
-- **Season KPIs**: off unless you turn it on. It adds **Season KPIs** to Me and the Club, Team and Family tabs of the
+- **Season KPIs**: off unless you turn it on. It adds **Season KPIs** to the Club, Team and Family tabs of the
   committee, coaches, managers, athletes and parents, **Season KPI reviews** to the admin's Season area and
   the **Season KPIs** report (see Season KPIs).
-- **Community hours**: off unless you turn it on. It adds **Community hours** to Me for athletes, the
-  Family tab of their parents, the Team tab of coaches and managers and the Club tab of the committee and
+- **Community hours**: off unless you turn it on. It adds **Community hours** to the Team tab of
+  athletes, coaches and managers, the Family tab of parents and the Club tab of the committee and
   admins (see Community hours). Set the season's target once it's on (see Community hours
   target and extra hours). It also adds the **Opportunities** tab, where the committee and admins post things athletes sign up to (see Community opportunities). Turning it off hides it and keeps every log, target, extra hour, opportunity and sign-up.
 - **Training load flags**: off unless you turn it on, and only while Daily check-ins is on. It
@@ -3519,6 +3551,10 @@ the club refuses a change, the line says why and the switch goes back to how it 
   adds the club's open records for members 18 or over, from **Tests** and the milestones wall, and
   suggests adults' new records and goals reached as milestones (see Club records).
   Switching it off hides them; records keep being worked out, so they're up to date when it's back.
+- **Emoji pictures for under 18s**: off unless you turn it on. Members 18 and over can always pick
+  an emoji from a set list as their picture (see Your picture); this lets members
+  under 18 pick one too. Parents and guardians count as adults. Switching it off hides every
+  child's picture at once and deletes none.
 - **Selection assessments**: off unless you turn it on. It adds **Selection rounds and criteria** to
   the admin's Season area, and **Selection assessments** to **Today** for anyone you put on a selection round's panel (see
   Selection assessments). Like other features it can be on
@@ -3556,7 +3592,9 @@ the club refuses a change, the line says why and the switch goes back to how it 
   flags. It starts off. See Wellbeing flags.
 - **Admins can also be athletes**: off unless the club turns it on, and then nobody can be both an
   admin and an athlete. On, another admin can give an admin the Athlete role, or an adult athlete
-  the Admin role; an athlete under 18 still can't be an admin. An admin who plays can read every
+  the Admin role; an athlete under 18 still can't be an admin. An athlete needs a checked date of
+  birth, and an admin may never have had one recorded: once **Athlete** is ticked, their page says
+  so, and **Add their date of birth** opens **Checks** to enter it before you save. An admin who plays can read every
   member's records, their teammates' included, so it's one for the club to decide. It can't be
   turned off while anyone is both: take one of those roles off them first.
 - **Time zone**: where the club is. The club's day starts at midnight there, and it decides
@@ -4560,6 +4598,7 @@ card, is why their role is paused.
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Your profile and squads | You, the people in your squads and teams (names and positions only), and admins. Your name also shows to anyone choosing who a concern is about if you're a coach, manager, physio, committee member, admin or temporary helper, and on absences you report. The committee and admins see every athlete's name on the whole-club register, attendance histories and absences, every coach's and manager's name under Season KPIs, and the name of everyone who must complete a training course. |
 | Preferred name and title | You and admins; your preferred name then shows wherever your name does.                                                 |
+| Your picture (an emoji) | Wherever your name shows beside it: your own Today and Me, and Messages and chat groups for people who get your messages. A member under 18's shows only while the club has turned on **Emoji pictures for under 18s**. |
 | Searching the club's members by name or email | Admins only: from the search at the top of their Club tab, and in the Members list. Nobody else can search the club's members, and the Club tab's search only looks through what is in the admin's own tab. |
 | To-do notifications     | Only you, on the phones you're signed in on. They name the to-do but never injury details or reviewers' notes. Your on/off choice is yours alone. |
 | Message and chat group notifications | Only you, on the phones you're signed in on, and for a child's messages their parents and guardians, about their own copies. They name the sender or the group, never what a message says. Your on/off choices are yours alone. |
@@ -5093,6 +5132,9 @@ to-do list, only on the other admins'.
   or guardian is linked to you. Groups an admin sets up are read only for you. A message can ask a
   question with answers to tap, but there's nothing to type, your teammates never see what you
   picked, and your parents or guardians see your answer and can give it for you.
+- **No photos of you.** Nobody has a photo as their picture. If your club turns on **Emoji
+  pictures for under 18s**, you can pick an emoji from a set list to show beside your name, and
+  tapping it opens nothing (see Your picture).
 - **Milestones need a parent's yes.** If the club celebrates milestones, yours show on the club's
   wall only with a parent's yes, with your first name and the first letter of your surname. You see
   the same wall as everyone, and nobody can like, comment or reply.
@@ -5653,8 +5695,10 @@ to-do list, only on the other admins'.
   included, and are off in groups with children unless an admin chooses otherwise. A photo's
   location never leaves the phone it was taken on, and only photos, PDFs, current Office files and
   text are taken, each checked to be what its name says. A chat group's own icon and colour are
-  chosen by an admin from a set list and belong to the group: no member, child or adult, has a
-  picture. That keeps it
+  chosen by an admin from a set list and belong to the group. A member's only picture is an emoji
+  from a set list of 40 (no photos, faces or people), shown where their name already shows; members
+  under 18 have one only once an admin turns on **Emoji pictures for under 18s** (see Your
+  picture). That keeps it
   outside the under-16 social
   media ban, and the rule is written into how the app is built. Whether the Privacy Act binds a club
   depends on its turnover and whether keeping injury records makes it a health service provider.
