@@ -10,12 +10,16 @@ import { Button, ErrorText, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useAwayNotes } from '@/lib/absences';
 import { marksToSave } from '@/lib/attendance';
+import { useAuth } from '@/lib/auth';
 import { formatDateTime } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import type { AttendanceMark, AttendanceSession } from '@/lib/types';
 
 export default function AttendanceSessionScreen() {
   const { id } = useScreenParams<{ id: string }>();
+  const { session: auth } = useAuth();
+  // Nobody changes their own mark (ACC-19); someone else does.
+  const myId = auth?.user.id ?? null;
   // Beside the list on a tablet, the list shows the new count.
   const listChanged = useListChanged();
   const [session, setSession] = useState<AttendanceSession | null | undefined>(undefined);
@@ -71,7 +75,7 @@ export default function AttendanceSessionScreen() {
       p_team_id: session.team_id,
       p_name: name,
       p_held_at: session.held_at,
-      p_marks: marksToSave(register),
+      p_marks: marksToSave(register, myId),
     });
     setSaving(false);
     if (saveError) {
@@ -115,7 +119,12 @@ export default function AttendanceSessionScreen() {
         </ThemedText>
       </View>
 
-      <AttendanceRegister register={register} onChange={editing ? mark : undefined} away={away} />
+      <AttendanceRegister
+        register={register}
+        onChange={editing ? mark : undefined}
+        away={away}
+        ownId={myId}
+      />
 
       <ErrorText>{error}</ErrorText>
       {session.can_edit ? (

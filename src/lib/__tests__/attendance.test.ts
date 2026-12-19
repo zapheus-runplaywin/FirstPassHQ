@@ -2,6 +2,7 @@ import {
   attendanceCountLabel,
   filledFromAbsences,
   marksToSave,
+  unmarkedCount,
   percent,
   presentLabel,
   withReportedAbsences,
@@ -47,6 +48,32 @@ describe('marksToSave', () => {
 
   it('is empty when nobody was marked', () => {
     expect(marksToSave([{ profile_id: 'a', full_name: null, present: null }])).toEqual([]);
+  });
+
+  it('never sends the mark of the person taking it (ACC-19)', () => {
+    const register = [
+      { profile_id: 'me', full_name: 'Me', present: true },
+      { profile_id: 'b', full_name: 'B', present: false },
+    ];
+    expect(marksToSave(register, 'me')).toEqual([{ profile_id: 'b', present: false }]);
+    expect(marksToSave(register, null)).toHaveLength(2);
+  });
+});
+
+describe('unmarkedCount', () => {
+  const register = [
+    { profile_id: 'me', full_name: 'Me', present: null },
+    { profile_id: 'b', full_name: 'B', present: null },
+    { profile_id: 'c', full_name: 'C', present: true },
+  ];
+
+  it('counts everyone not marked yet', () => {
+    expect(unmarkedCount(register)).toBe(2);
+  });
+
+  it('leaves out the person taking it, whom someone else marks', () => {
+    expect(unmarkedCount(register, 'me')).toBe(1);
+    expect(unmarkedCount(register.slice(0, 1), 'me')).toBe(0);
   });
 });
 

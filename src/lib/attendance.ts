@@ -35,11 +35,21 @@ export function percent(present: number, total: number) {
   return total === 0 ? '' : `${Math.round((present / total) * 100)}%`;
 }
 
-/** The marks to save: only athletes who have been marked. */
-export function marksToSave(register: AttendanceMark[]) {
+/**
+ * The marks to save: only athletes who have been marked, and never the person
+ * taking the register (`myId`). Nobody marks their own attendance, so an admin
+ * or committee member who is also an athlete is marked by someone else
+ * (ACC-19; the database leaves an own mark out too).
+ */
+export function marksToSave(register: AttendanceMark[], myId?: string | null) {
   return register
-    .filter((m) => m.present !== null)
+    .filter((m) => m.present !== null && m.profile_id !== myId)
     .map((m) => ({ profile_id: m.profile_id, present: m.present }));
+}
+
+/** Athletes still to mark: everyone not marked yet except the person taking it. */
+export function unmarkedCount(register: AttendanceMark[], myId?: string | null) {
+  return register.filter((m) => m.present === null && m.profile_id !== myId).length;
 }
 
 /**

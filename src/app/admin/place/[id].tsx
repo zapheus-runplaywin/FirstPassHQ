@@ -7,6 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Button, ErrorText } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useAuth } from '@/lib/auth';
 import { roleLabels } from '@/lib/labels';
 import { supabase } from '@/lib/supabase';
 import type { AppRole } from '@/lib/types';
@@ -24,6 +25,8 @@ type ReturningMember = {
 export default function PlaceMembersScreen() {
   const theme = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { session } = useAuth();
+  const myId = session?.user.id ?? null;
   const squad = useTeams().find((t) => t.id === id);
   const [members, setMembers] = useState<ReturningMember[] | null>(null);
   const [chosen, setChosen] = useState<Set<string>>(new Set());
@@ -32,10 +35,13 @@ export default function PlaceMembersScreen() {
 
   useEffect(() => {
     supabase.rpc('returning_members', { p_squad_id: id }).then(({ data }) => {
-      const loaded = (data as ReturningMember[] | null) ?? [];
+      // An admin doesn't place themselves (ACC-19): another admin does.
+      const loaded = ((data as ReturningMember[] | null) ?? []).filter(
+        (m) => m.profile_id !== myId,
+      );
       setMembers(loaded);
     });
-  }, [id]);
+  }, [id, myId]);
 
   // Last season's squads, the one with the same name first.
   const groups = [...new Set(members?.map((m) => m.last_squad_name) ?? [])].sort(

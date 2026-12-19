@@ -7,6 +7,7 @@ import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ChipGroup, ErrorText } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { useAuth } from '@/lib/auth';
 import { useClub } from '@/lib/club';
 import { formatDateString } from '@/lib/injuries';
 import { coachTitleLabels, teamPositionLabel } from '@/lib/labels';
@@ -46,6 +47,10 @@ const staffOptions: { value: Pick; label: string }[] = [
 export default function NameTeamScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const club = useClub();
+  const { session } = useAuth();
+  // An admin who is also an athlete doesn't pick themselves (ACC-19): their
+  // own line shows where they are, and another admin changes it.
+  const myId = session?.user.id ?? null;
   const [team, setTeam] = useState<Team | null>(null);
   const [squad, setSquad] = useState<Team | null>(null);
   const [squadMembers, setSquadMembers] = useState<RosterEntry[] | null>(null);
@@ -241,12 +246,24 @@ export default function NameTeamScreen() {
       ) : (
         squadMembers.map((member) => (
           <View key={member.profile_id} style={styles.member}>
-            <ChipGroup
-              label={`${member.full_name ?? 'Unnamed member'} · ${teamPositionLabel(member.team_role, titles[member.profile_id] ?? null)}`}
-              options={member.team_role === 'athlete' ? athleteOptions : staffOptions}
-              selected={[picks[member.profile_id] ?? 'out']}
-              onToggle={(pick) => setPicks((current) => ({ ...current, [member.profile_id]: pick }))}
-            />
+            {member.team_role === 'athlete' && member.profile_id === myId ? (
+              <>
+                <ThemedText type="smallBold">
+                  {`${member.full_name ?? 'Unnamed member'} · ${teamPositionLabel(member.team_role, null)}`}
+                </ThemedText>
+                <ThemedText type="small" themeColor="textSecondary">
+                  {athleteOptions.find((o) => o.value === (picks[member.profile_id] ?? 'out'))?.label}
+                  . Another admin picks you.
+                </ThemedText>
+              </>
+            ) : (
+              <ChipGroup
+                label={`${member.full_name ?? 'Unnamed member'} · ${teamPositionLabel(member.team_role, titles[member.profile_id] ?? null)}`}
+                options={member.team_role === 'athlete' ? athleteOptions : staffOptions}
+                selected={[picks[member.profile_id] ?? 'out']}
+                onToggle={(pick) => setPicks((current) => ({ ...current, [member.profile_id]: pick }))}
+              />
+            )}
             {club.features.injuries && member.team_role === 'athlete' && markers[member.profile_id] ? (
               <StatusLine
                 text={

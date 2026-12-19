@@ -21,6 +21,8 @@ import { Colors } from '@/constants/theme';
 import { supabase } from '@/lib/supabase';
 import type { AttendanceMark, AttendanceSession } from '@/lib/types';
 
+import { argsOf } from './helpers/forms';
+
 import {
   colourOf,
   morePersonas,
@@ -229,6 +231,20 @@ describe('one register', () => {
     expect(screen.getByText('Cancel')).toBeTruthy();
     expect(screen.getAllByRole('radio')).toHaveLength(REGISTER.length * 2);
     expect(screen.getByText('Session')).toBeTruthy(); // the name can be changed too
+  });
+
+  it('an admin changing a register they are on can’t change their own mark (ACC-19)', async () => {
+    await openRegister('admin', session({ can_edit: true }), {
+      attendance_register: [...REGISTER, { profile_id: 'admin', full_name: 'Alex Admin', present: true }],
+    });
+    await fireEvent.press(screen.getByText('Change attendance'));
+    expect(screen.getByText('Someone else marks you')).toBeTruthy();
+    expect(screen.getAllByRole('radio')).toHaveLength(REGISTER.length * 2);
+    await fireEvent.press(screen.getByText('Save changes'));
+    await settle();
+    const marks = (argsOf('save_attendance')[0] as { p_marks: { profile_id: string }[] }).p_marks;
+    expect(marks.map((m) => m.profile_id)).not.toContain('admin');
+    expect(marks.map((m) => m.profile_id)).toEqual(['child-1', 'a-2']);
   });
 
   it.each<[string, Who]>([
