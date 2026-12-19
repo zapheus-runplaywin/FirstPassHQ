@@ -7,6 +7,9 @@ tests running on a branch before its pull request merges (AGENTS.md "Tests").
   November 2026 it ran on pull requests only, to save Actions minutes; every
   repo is public since 22 November, so minutes are free and it runs on every
   push again (Matt, 22 November 2026).
+- Only the browser smoke tests and the script self-tests named in SKIPPABLE
+  may be skipped for a push that can't affect them (scripts/changed-areas.py;
+  Matt, 19 December 2026). Every other step runs on every push.
 - The Security audit still runs on every merge to main.
 
 It also checks a few broken workflows are caught. Run by the "Tests"
@@ -48,6 +51,34 @@ def tests_problems(text: str) -> list[str]:
     for job in JOBS:
         if job not in jobs:
             problems.append(f'Tests must run the {job} job')
+    return problems
+
+
+# Steps of the database job that run only when a script, the database or a
+# workflow changed; in the browser job, everything after working out what changed.
+SKIPPABLE = {
+    'Database tests survive a run across midnight',
+    'Row count check catches lost rows',
+    'Club data export copies everything',
+    'First admin setup code works once, in a club with no admin',
+    'Deploy script pushes new migrations every time',
+    'Reset demo club puts the demo accounts back',
+    'Reset demo club signs in as a demo account',
+    'Reset demo club gives the club its logo',
+}
+
+
+def skip_problems(text: str) -> list[str]:
+    jobs = (yaml.safe_load(text) or {}).get('jobs') or {}
+    problems = []
+    for job in ('app', 'database'):
+        for step in (jobs.get(job) or {}).get('steps') or []:
+            name = step.get('name') or step.get('run') or step.get('uses') or ''
+            if 'steps.changed' in str(step.get('if', '')) and name not in SKIPPABLE:
+                problems.append(f'{job}: "{name}" must run on every push')
+    for step in (jobs.get('database') or {}).get('steps') or []:
+        if step.get('name') == 'Database tests' and step.get('if'):
+            problems.append('database: the database tests must run on every push')
     return problems
 
 
@@ -102,6 +133,12 @@ def main() -> int:
     for problem in audit_problems(audit) or ['']:
         check(problem or 'Security audit runs on every merge to main', not problem)
     check('Tests runs the browser smoke tests', 'npm run e2e' in tests)
+    for problem in skip_problems(tests) or ['']:
+        check(problem or 'Only the browser tests and the script self-tests can be skipped', not problem)
+    check('Catches a skipped unit test step', bool(skip_problems(
+        "jobs:\n  app:\n    steps:\n      - name: Unit tests\n        if: steps.changed.outputs.tooling == 'true'\n")))
+    check('Catches skipped database tests', bool(skip_problems(
+        "jobs:\n  database:\n    steps:\n      - name: Database tests\n        if: steps.changed.outputs.tooling == 'true'\n")))
     check('No separate browser workflow can drift from Tests',
           not (WORKFLOWS / 'browser-tests.yml').exists())
 
