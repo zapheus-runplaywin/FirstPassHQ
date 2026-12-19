@@ -100,6 +100,26 @@ describe('club captains', () => {
     expect(back).toHaveBeenCalledTimes(1);
   });
 
+  it('leaves an admin’s own club captaincy as it is, for another admin to change (ACC-19)', async () => {
+    await openScreen('admin', { 'admin/captains': ClubCaptainsScreen }, '/admin/captains', {
+      teams: [squad('squad-2026', 2026)],
+    }, {
+      rpcHandlers: {
+        club_captain_choices: () => [
+          ...CHOICES_2026,
+          { profile_id: 'admin', full_name: 'Alex Admin', is_captain: true, is_minor: false },
+        ],
+      },
+    });
+    expect(screen.queryByText('Alex Admin')).toBeNull();
+    expect(
+      screen.getByText('You’re a club captain this season. Another admin chooses whether you’re a club captain.'),
+    ).toBeTruthy();
+    await press('Ava Adult');
+    await press('Save club captains');
+    expect(rpcsNamed('admin_set_club_captains')[0][1]).toEqual({ p_season: 2026, p_profile_ids: ['admin'] });
+  });
+
   it('can save with no club captains', async () => {
     await openCaptains([2026]);
     await press('Ava Adult');

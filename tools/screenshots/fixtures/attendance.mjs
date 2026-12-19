@@ -1,4 +1,4 @@
-// Attendance. MODE=coach|manager|committee.
+// Attendance. MODE=coach|manager|committee|admin (an admin who also plays, ACC-19).
 const uuid = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const mode = process.env.MODE ?? 'coach';
 const base = { playhq_email: null, requested_role: null, requested_team_id: null, join_requested_at: null, under_17: false, rejection_reason: null, verified_at: null, status: 'approved', extra_roles: [], wwcc_number: 'WWC0100002', wwcc_expires_on: '2028-03-01', stood_down_at: null };
@@ -6,6 +6,8 @@ const people = {
   coach: { ...base, id: uuid(2), email: 'cam@example.com', full_name: 'Cam Roberts', role: 'coach' },
   manager: { ...base, id: uuid(4), email: 'jess@example.com', full_name: 'Jess Patel', role: 'manager' },
   committee: { ...base, id: uuid(3), email: 'kim@example.com', full_name: 'Kim Walsh', role: 'committee' },
+  // Alex Nguyen, first on the register, is an admin who also plays.
+  admin: { ...base, id: uuid(500), email: 'alex@example.com', full_name: 'Alex Nguyen', role: 'admin', extra_roles: ['athlete'] },
 };
 const me = people[mode];
 export const user = { id: me.id, email: me.email };
@@ -15,6 +17,7 @@ const memberships = {
   coach: [{ team_role: 'coach', coach_title: 'head_coach', selection: null, team: openSquad }],
   manager: [{ team_role: 'manager', coach_title: null, selection: null, team: openSquad }],
   committee: [],
+  admin: [{ team_role: 'athlete', coach_title: null, selection: null, team: openSquad }],
 }[mode];
 
 const names = ['Alex Nguyen', 'Bo Tran', 'Kai Thompson', 'Lena Ortiz', 'Jordan Kim', 'Priya Shah', 'Riley Evans', 'Sam Lee', 'Tom Becker'];
@@ -111,4 +114,5 @@ export const shots = review ? [
     { name: '8-committee-sessions', path: '/attendance', height: 900 },
     { name: '9-committee-whole-club', path: '/attendance/new', height: 1250, click: ['Whole club'] },
   ],
+  admin: [{ name: '10-admin-own-line', path: '/attendance/new', height: 1400, click: ['Mixed Open Squad'] }],
 }[mode];

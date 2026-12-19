@@ -497,6 +497,28 @@ describe('naming a team from its squad', () => {
     expect(screen.queryByText(/^Injured since /)).toBeNull();
   });
 
+  it('shows an admin their own place as an athlete without letting them change it (ACC-19)', async () => {
+    await openTeam(TEAM_A.id, {
+      rosters: {
+        ...rosters,
+        [SQUAD.id]: [...SQUAD_ROSTER, entry('admin', 'Alex Admin', 'athlete')],
+        [TEAM_A.id]: [...rosters[TEAM_A.id], entry('admin', 'Alex Admin', 'athlete', { selection: 'touring' })],
+      },
+    });
+    expect(screen.getByText('Alex Admin · Athlete')).toBeTruthy();
+    expect(screen.getByText('Final team. Another admin picks you.')).toBeTruthy();
+    // Only the others have Final team chips to press.
+    expect(screen.getAllByText('Final team')).toHaveLength(2);
+    expect(screen.getByText('1 final team · 1 training partners')).toBeTruthy();
+    await press('Save team');
+    // Their place goes back as it was, so the save doesn't change it.
+    expect(rpcsNamed('admin_set_team_members')[0]?.[1]).toMatchObject({
+      p_members: expect.arrayContaining([
+        { profile_id: 'admin', team_role: 'athlete', selection: 'touring', coach_title: null },
+      ]),
+    });
+  });
+
   it('starts from who is in the team, and saves the people picked with their roles', async () => {
     await openTeam(TEAM_A.id, { rosters });
     expect(screen.getByText('0 final team · 1 training partners')).toBeTruthy();
@@ -727,6 +749,17 @@ describe('placing returning members', () => {
       ['admin_place_members', { p_squad_id: NEW_SQUAD.id, p_profile_ids: ['r2', 'r3', 'r1'] }],
     ]);
     expect(back).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves the admin out: another admin places them (ACC-19)', async () => {
+    await openPlace([
+      ...RETURNING,
+      { profile_id: 'admin', full_name: 'Alex Admin', role: 'admin', last_squad_id: 'old-2', last_squad_name: 'Open Squad' },
+    ]);
+    expect(screen.queryByText('Alex Admin')).toBeNull();
+    await fireEvent.press(screen.getAllByText('Pick all')[0]);
+    await press('Add 2 to Open Squad');
+    expect(rpcsNamed('admin_place_members')[0]?.[1]).toEqual({ p_squad_id: NEW_SQUAD.id, p_profile_ids: ['r2', 'r3'] });
   });
 
   it('clears a squad picked by mistake', async () => {

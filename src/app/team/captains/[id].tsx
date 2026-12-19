@@ -25,7 +25,9 @@ const options: { value: Pick; label: string }[] = [
  */
 export default function ChooseCaptainsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { refresh } = useAuth();
+  const { refresh, session } = useAuth();
+  // Nobody makes themselves a captain or takes it away (ACC-19).
+  const myId = session?.user.id ?? null;
   const teams = useTeams();
   const team = teams.find((t) => t.id === id);
   const [athletes, setAthletes] = useState<RosterEntry[] | null>(null);
@@ -74,7 +76,6 @@ export default function ChooseCaptainsScreen() {
       setError(rpcError.message);
       return;
     }
-    // The member may have made themselves a captain.
     refresh();
     router.back();
   }
@@ -110,12 +111,22 @@ export default function ChooseCaptainsScreen() {
       ) : (
         athletes.map((athlete) => (
           <View key={athlete.profile_id} style={styles.athlete}>
-            <ChipGroup
-              label={athlete.full_name ?? 'Unnamed member'}
-              options={options}
-              selected={[picks[athlete.profile_id] ?? 'none']}
-              onToggle={(pick) => choose(athlete.profile_id, pick)}
-            />
+            {athlete.profile_id === myId ? (
+              <>
+                <ThemedText type="smallBold">{athlete.full_name ?? 'Unnamed member'}</ThemedText>
+                <ThemedText type="small" themeColor="textSecondary">
+                  {options.find((o) => o.value === (picks[athlete.profile_id] ?? 'none'))?.label}
+                  . Someone else chooses you.
+                </ThemedText>
+              </>
+            ) : (
+              <ChipGroup
+                label={athlete.full_name ?? 'Unnamed member'}
+                options={options}
+                selected={[picks[athlete.profile_id] ?? 'none']}
+                onToggle={(pick) => choose(athlete.profile_id, pick)}
+              />
+            )}
           </View>
         ))
       )}

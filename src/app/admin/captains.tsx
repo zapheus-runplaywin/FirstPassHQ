@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Button, ChipGroup, ErrorText } from '@/components/ui';
+import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import { seasonLabel, useTeams } from '@/lib/use-teams';
 
@@ -15,6 +16,10 @@ type Choice = { profile_id: string; full_name: string | null; is_captain: boolea
  */
 export default function ClubCaptainsScreen() {
   const teams = useTeams();
+  const { session } = useAuth();
+  // An admin doesn't make themselves a club captain (ACC-19): it's left as it
+  // is and another admin changes it.
+  const myId = session?.user.id ?? null;
   const seasons = [...new Set(teams.map((t) => t.season))].sort((a, b) => b - a);
   const [season, setSeason] = useState<number | null>(null);
   const shownSeason = season ?? seasons[0] ?? null;
@@ -49,6 +54,7 @@ export default function ClubCaptainsScreen() {
   }
 
   function toggle(profileId: string) {
+    if (profileId === myId) return;
     setSelected((current) =>
       current.includes(profileId)
         ? current.filter((p) => p !== profileId)
@@ -79,15 +85,25 @@ export default function ClubCaptainsScreen() {
       ) : (
         <ChipGroup
           label={`Club captains${shownSeason === null ? '' : ` for ${seasonLabel(shownSeason)}`}`}
-          options={choices.map((c) => ({
-            value: c.profile_id,
-            label: `${c.full_name ?? 'Unnamed member'}${c.is_minor ? ' (under 18)' : ''}`,
-          }))}
+          options={choices
+            .filter((c) => c.profile_id !== myId)
+            .map((c) => ({
+              value: c.profile_id,
+              label: `${c.full_name ?? 'Unnamed member'}${c.is_minor ? ' (under 18)' : ''}`,
+            }))}
           selected={selected}
           onToggle={toggle}
         />
       )}
 
+      {choices?.some((c) => c.profile_id === myId) ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          {choices.find((c) => c.profile_id === myId)?.is_captain
+            ? 'You’re a club captain this season. '
+            : ''}
+          Another admin chooses whether you’re a club captain.
+        </ThemedText>
+      ) : null}
       <ThemedText type="small" themeColor="textSecondary">
         {selected.length === 0
           ? 'No club captains chosen.'

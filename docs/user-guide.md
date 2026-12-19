@@ -3412,7 +3412,9 @@ team under **My squads and teams** in the **Team** tab and tap **Choose captains
 the captains it has now. For
 each athlete choose **Captain**, **Vice captain** or **Neither**, then tap **Save captains**. A
 team can have any number of captains and any number of vice captains, so it's up to you: co-captains
-and no vice captains, one captain and four vice captains, or anything in between.
+and no vice captains, one captain and four vice captains, or anything in between. An admin who
+plays in the team sees their own line with their pick and "Someone else chooses you.": another
+admin or the team's coach makes them captain or takes it away.
 
 Captains and vice captains can then message everyone in that team, like you. They must be
 athletes in it, and they stop being captain if they leave it (for example when an admin moves them
@@ -3762,6 +3764,12 @@ its athletes' details, as with check-ins; the Head Physio sees every athlete's.
    anyone else. A child who doesn't use the app shows **No app** beside their name: mark them like
    anyone else; their parent sees the marks (see [A child who won't use the app](#a-child-who-wont-use-the-app)).
 5. Tap **Save attendance**.
+
+If you're on the register yourself (an admin who also plays, say, taking a whole-squad or
+whole-club register), your own line says **Someone else marks you** and has no buttons, and you can
+save without it: another coach, manager or admin marks you, and correcting the register later
+leaves your own mark as it was. Tell your coaches you'll be away the way every athlete does, from
+**Attendance** (see [Your attendance and absences](#your-attendance-and-absences)).
 
 If attendance was already taken for the same group within 3 hours of the session's time, a warning
 shows who took it, in case it's a duplicate. You can open that record, or carry on if it really is a different
@@ -5516,6 +5524,16 @@ On your own page, **Roles** shows **Roles you hold** instead, without the list t
 admin adds or removes your roles, including taking away your admin role. You can still pick your
 **Main role**.
 
+If you're an admin who also plays (see **Admins can also be athletes** in
+[Club options](#club-options)), the same goes for your own athlete record in squads and teams.
+Another admin, or your coach, places you in a squad or team and picks your selection, makes you a
+captain or club captain, marks your attendance, brings you in for a tour or a game and records your
+games played up, approves your milestones and changes your milestone details, and takes you off an
+award shortlist. The app and the club's database both refuse you doing it yourself; your own line
+shows where you stand. As already, nobody clears their own injury, adjusts or approves their own
+community hours, assesses themselves in selections, sets their own KPIs or records their own
+fitness results. You still report your own absences and injuries, as every athlete does.
+
 **Roles they hold** is one list: tick every role the member holds. Ticking a role adds it and keeps
 the others, so a committee member who also coaches, manages a team, plays or is a parent stays on
 the committee and gets what each role can do; untick a role to take it away. Someone always holds
@@ -5697,7 +5715,8 @@ With squads on:
   managers and physios. For a coach in the team, choose **Head Coach** or **Assistant Coach**; they
   start with the one they have in the squad. An athlete is in one team at a time: one already in
   another of the season's teams shows "In Open B now.", and selecting them shows "Moves here from
-  Open B when you save." Saving moves them, and any captaincy they had in the other team ends, so
+  Open B when you save." An admin who plays sees their own line with where they are ("Final team.
+  Another admin picks you.") and no choices: another admin picks them. Saving moves them, and any captaincy they had in the other team ends, so
   each team ends up with its own athletes. A coach can be in as many of the squad's teams as the
   club likes: "Also coaches Open B." shows the others. People not selected stay in the squad, and so do the
   athletes, coaches and managers selected. A physio selected for a team moves out of the squad
@@ -6163,7 +6182,9 @@ athletes are still expected at training, and their injury is recorded under **In
 Tap the athletes who are club captains (yellow means chosen) and tap **Save club captains**. Club
 captains can message everyone in the club until that season is archived; choose new ones each
 season. If last season is still running alongside the new one, pick the season first. Athletes
-under 18 are marked, and their parents or guardians get a copy of everything they send.
+under 18 are marked, and their parents or guardians get a copy of everything they send. An admin
+who plays isn't on the list to tap: a line says whether you're a club captain, and another admin
+chooses.
 
 Admins can also choose any team's captains and vice captains, the same way coaches do (see
 [Choosing captains](#choosing-captains)).
@@ -6749,7 +6770,9 @@ the club refuses a change, the line says why and the switch goes back to how it 
   the Admin role; an athlete under 18 still can't be an admin. An athlete needs a checked date of
   birth, and an admin may never have had one recorded: once **Athlete** is ticked, their page says
   so, and **Add their date of birth** opens **Checks** to enter it before you save. An admin who plays can read every
-  member's records, their teammates' included, so it's one for the club to decide. It can't be
+  member's records, their teammates' included, so it's one for the club to decide. They can't change
+  their own records as an athlete, such as their attendance, team place or captaincy: another admin
+  or their coach does (see [Changing or removing members](#changing-or-removing-members)). It can't be
   turned off while anyone is both: take one of those roles off them first.
 - **Time zone**: where the club is. The club's day starts at midnight there, and it decides
   "today" everywhere in the app, for every member wherever their phone is: the day a check-in or

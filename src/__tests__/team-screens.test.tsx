@@ -508,6 +508,27 @@ describe('the captains screen', () => {
     expect(screen.getByText(/Messages from athletes under\s+18 are copied to their parents or guardians\./)).toBeTruthy();
   });
 
+  it('shows an admin who plays in the team their own pick without letting them change it (ACC-19)', async () => {
+    await openScreen('admin', { 'team/captains/[id]': ChooseCaptainsScreen }, `/team/captains/${TEAM.id}`, { teams: TEAMS }, {
+      tableHandlers: {
+        team_captains: (q) =>
+          q.eq('team_id') ? [{ team_id: TEAM.id, profile_id: 'admin', captain_role: 'vice_captain' }] : undefined,
+      },
+      rpcs: {
+        team_roster: [...ROSTER, { profile_id: 'admin', full_name: 'Alex Admin', team_role: 'athlete', coach_title: null, selection: 'touring' }],
+      },
+    });
+    expect(screen.getByText('Alex Admin')).toBeTruthy();
+    expect(screen.getByText('Vice captain. Someone else chooses you.')).toBeTruthy();
+    // Captain, Vice captain and Neither for the three others only.
+    expect(screen.getAllByText('Neither')).toHaveLength(3);
+    await fireEvent.press(screen.getAllByText('Captain')[0]);
+    await fireEvent.press(screen.getByText('Save captains'));
+    await settle();
+    // Their own vice captaincy goes back as it was.
+    expect(argsOf('set_group_captains')[0]).toMatchObject({ p_vice_captain_ids: ['admin'] });
+  });
+
   it('saves any number of captains and vice captains', async () => {
     await openCaptains({}, [{ team_id: TEAM.id, profile_id: 'a2', captain_role: 'vice_captain' }]);
     const [alice, bea, unnamed] = [0, 1, 2];

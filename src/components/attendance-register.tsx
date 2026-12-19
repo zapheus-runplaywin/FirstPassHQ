@@ -37,15 +37,19 @@ function useNoAppIds(ids: string[]) {
 /**
  * Each athlete with Present and Absent buttons. Read-only when `onChange` is
  * left out. `away` notes athletes reported away that day, by profile id.
+ * `ownId` is the person taking the register: if they are on it as an athlete,
+ * their own line has no buttons, because someone else marks them (ACC-19).
  */
 export function AttendanceRegister({
   register,
   onChange,
   away = {},
+  ownId,
 }: {
   register: AttendanceMark[];
   onChange?: (profileId: string, present: boolean) => void;
   away?: Record<string, string>;
+  ownId?: string | null;
 }) {
   const theme = useTheme();
   const noApp = useNoAppIds(register.map((m) => m.profile_id));
@@ -76,8 +80,13 @@ export function AttendanceRegister({
                   {away[mark.profile_id]}
                 </ThemedText>
               ) : null}
+              {onChange && mark.profile_id === ownId ? (
+                <ThemedText type="small" themeColor="textSecondary">
+                  Someone else marks you
+                </ThemedText>
+              ) : null}
             </View>
-            {onChange ? (
+            {onChange && mark.profile_id !== ownId ? (
               <View style={styles.toggle}>
                 <Choice
                   label="Present"

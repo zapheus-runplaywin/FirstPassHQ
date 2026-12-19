@@ -11,7 +11,13 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { CalendarEvent } from '@/lib/calendar';
 import { useAwayOn } from '@/lib/absences';
-import { filledFromAbsences, marksToSave, withReportedAbsences } from '@/lib/attendance';
+import {
+  filledFromAbsences,
+  marksToSave,
+  unmarkedCount,
+  withReportedAbsences,
+} from '@/lib/attendance';
+import { useAuth } from '@/lib/auth';
 import { useSquads } from '@/lib/club';
 import { formatSentAt } from '@/lib/format';
 import { useLedGroups } from '@/lib/messages';
@@ -30,6 +36,9 @@ const BEFORE_START_MS = 60 * 60 * 1000;
 const AFTER_END_MS = 30 * 60 * 1000;
 
 export default function TakeAttendanceScreen() {
+  const { session } = useAuth();
+  // Nobody marks themselves (ACC-19): an admin who is also an athlete is marked by someone else.
+  const myId = session?.user.id ?? null;
   // Opened from a session on the calendar: its squad or team (or the whole
   // club) and the session itself start chosen. Only a group this member is
   // offered below can be chosen this way, and the database checks the save.
@@ -74,7 +83,9 @@ export default function TakeAttendanceScreen() {
   const name = editedName ?? event?.title ?? '';
   const heldAt = (event?.start ?? takenAt).toISOString();
   const teamId = selected === CLUB ? null : selected;
-  const { notes: away, reportedAway } = useAwayOn(teamId, heldAt, !!selected);
+  const { notes: away, reportedAway: allAway } = useAwayOn(teamId, heldAt, !!selected);
+  // Their own line stays not marked, even when they reported themselves away.
+  const reportedAway = allAway.filter((id) => id !== myId);
   // What the screen shows and saves: athletes reported away that day start as
   // Absent, until someone marks them by hand. Worked out each time, so it
   // follows the session's day when another event is chosen.
@@ -137,7 +148,9 @@ export default function TakeAttendanceScreen() {
     setMarks(
       (r) =>
         r?.map((m) =>
-          m.present === null && !keep.has(m.profile_id) ? { ...m, present: true } : m,
+          m.present === null && !keep.has(m.profile_id) && m.profile_id !== myId
+            ? { ...m, present: true }
+            : m,
         ) ?? r,
     );
   }
@@ -151,7 +164,7 @@ export default function TakeAttendanceScreen() {
       setError('Name the session, for example Tuesday training.');
       return;
     }
-    if (register.some((m) => m.present === null)) {
+    if (unmarkedCount(register, myId) > 0) {
       setError('Mark everyone present or absent first.');
       return;
     }
@@ -162,7 +175,7 @@ export default function TakeAttendanceScreen() {
       p_team_id: teamId,
       p_name: name,
       p_held_at: heldAt,
-      p_marks: marksToSave(register),
+      p_marks: marksToSave(register, myId),
     });
     setSaving(false);
     if (saveError) {
@@ -172,7 +185,7 @@ export default function TakeAttendanceScreen() {
     router.replace({ pathname: '/attendance/[id]', params: { id: data as string } });
   }
 
-  const unmarked = register?.filter((m) => m.present === null).length ?? 0;
+  const unmarked = register ? unmarkedCount(register, myId) : 0;
 
   return (
     <Screen>
@@ -240,7 +253,7 @@ export default function TakeAttendanceScreen() {
                   Tap Present for anyone who came after all.
                 </ThemedText>
               ) : null}
-              <AttendanceRegister register={register} onChange={mark} away={away} />
+              <AttendanceRegister register={register} onChange={mark} away={away} ownId={myId} />
               {unmarked > 0 ? (
                 <Button
                   title="Mark the rest present"

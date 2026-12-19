@@ -257,6 +257,26 @@ describe('marking and saving', () => {
     ]);
   });
 
+  it('an admin who is also an athlete on the register is marked by someone else (ACC-19)', async () => {
+    await open('admin', {
+      rpcs: { attendance_roster: [...ROSTER, { profile_id: 'admin', full_name: 'Alex Admin' }] },
+    });
+    await fireEvent.press(screen.getByText(TEAM_B.name));
+    await settle();
+    await type('Session', 'Training');
+    expect(screen.getByText(/^Alex Admin/)).toBeTruthy();
+    expect(screen.getByText('Someone else marks you')).toBeTruthy();
+    // Present and Absent for the other three only.
+    expect(screen.getAllByRole('radio')).toHaveLength(ROSTER.length * 2);
+    await fireEvent.press(screen.getByText('Mark the rest present'));
+    expect(screen.queryByText('Mark the rest present')).toBeNull();
+    await save();
+    expect(screen.queryByText('Mark everyone present or absent first.')).toBeNull();
+    expect(argsOf('save_attendance')[0]?.p_marks).toEqual(
+      ROSTER.map((r) => ({ profile_id: r.profile_id, present: true })),
+    );
+  });
+
   it('a club-wide session is saved with no squad or team', async () => {
     await open('coach');
     await fireEvent.press(screen.getByText('Whole club'));
