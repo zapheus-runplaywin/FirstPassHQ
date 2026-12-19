@@ -74,36 +74,148 @@ revoke execute on function public.own_team_record() from public, anon, authentic
 -- Rename each function's current body out of the way, once.
 -- ---------------------------------------------------------------------------
 do $$
-declare
-  f text;
 begin
-  foreach f in array array[
-    'save_attendance(uuid, uuid, text, timestamptz, jsonb)',
-    'admin_save_member(uuid, public.app_role, public.member_status, jsonb, boolean, uuid[], public.rejection_reason, public.app_role[], text)',
-    'admin_set_team_members(uuid, jsonb)',
-    'admin_place_members(uuid, uuid[])',
-    'set_group_captains(uuid, uuid, uuid[])',
-    'set_group_captains(uuid, uuid[], uuid[])',
-    'admin_set_club_captains(integer, uuid[])',
-    'bring_in_for_tour(uuid, uuid, uuid)',
-    'take_off_tour(uuid, uuid, uuid)',
-    'set_not_touring(uuid, uuid, uuid, boolean)',
-    'set_tour_elevated(uuid, uuid, uuid, boolean)',
-    'bring_in_for_game(uuid, uuid)',
-    'admin_set_play_up_played(uuid, boolean)',
-    'admin_save_milestone(uuid, text, integer, uuid, text, text, date, boolean)',
-    'admin_set_milestone_details(uuid, integer, integer)',
-    'admin_set_award_nominee_removed(uuid, uuid, uuid, boolean)'
-  ] loop
-    if to_regprocedure('public.' || regexp_replace(f, '^(\w+)', '\1_before_own_record')) is null then
-      execute format('alter function public.%s rename to %s',
-        f, substring(f from '^\w+') || '_before_own_record');
-    end if;
-    execute format('revoke execute on function public.%s from public, anon, authenticated',
-      regexp_replace(f, '^(\w+)', '\1_before_own_record'));
-  end loop;
+  if to_regprocedure('public.save_attendance_before_own_record(uuid, uuid, text, timestamptz, jsonb)') is null then
+    alter function public.save_attendance(uuid, uuid, text, timestamptz, jsonb) rename to save_attendance_before_own_record;
+  end if;
 end;
 $$;
+revoke execute on function public.save_attendance_before_own_record(uuid, uuid, text, timestamptz, jsonb) from public, anon, authenticated;
+
+do $$
+begin
+  if to_regprocedure('public.admin_save_member_before_own_record(uuid, public.app_role, public.member_status, jsonb, boolean, uuid[], public.rejection_reason, public.app_role[], text)') is null then
+    alter function public.admin_save_member(uuid, public.app_role, public.member_status, jsonb, boolean, uuid[], public.rejection_reason, public.app_role[], text) rename to admin_save_member_before_own_record;
+  end if;
+end;
+$$;
+revoke execute on function public.admin_save_member_before_own_record(uuid, public.app_role, public.member_status, jsonb, boolean, uuid[], public.rejection_reason, public.app_role[], text) from public, anon, authenticated;
+
+do $$
+begin
+  if to_regprocedure('public.admin_set_team_members_before_own_record(uuid, jsonb)') is null then
+    alter function public.admin_set_team_members(uuid, jsonb) rename to admin_set_team_members_before_own_record;
+  end if;
+end;
+$$;
+revoke execute on function public.admin_set_team_members_before_own_record(uuid, jsonb) from public, anon, authenticated;
+
+do $$
+begin
+  if to_regprocedure('public.admin_place_members_before_own_record(uuid, uuid[])') is null then
+    alter function public.admin_place_members(uuid, uuid[]) rename to admin_place_members_before_own_record;
+  end if;
+end;
+$$;
+revoke execute on function public.admin_place_members_before_own_record(uuid, uuid[]) from public, anon, authenticated;
+
+do $$
+begin
+  if to_regprocedure('public.set_group_captains_before_own_record(uuid, uuid, uuid[])') is null then
+    alter function public.set_group_captains(uuid, uuid, uuid[]) rename to set_group_captains_before_own_record;
+  end if;
+end;
+$$;
+revoke execute on function public.set_group_captains_before_own_record(uuid, uuid, uuid[]) from public, anon, authenticated;
+
+do $$
+begin
+  if to_regprocedure('public.set_group_captains_before_own_record(uuid, uuid[], uuid[])') is null then
+    alter function public.set_group_captains(uuid, uuid[], uuid[]) rename to set_group_captains_before_own_record;
+  end if;
+end;
+$$;
+revoke execute on function public.set_group_captains_before_own_record(uuid, uuid[], uuid[]) from public, anon, authenticated;
+
+do $$
+begin
+  if to_regprocedure('public.admin_set_club_captains_before_own_record(integer, uuid[])') is null then
+    alter function public.admin_set_club_captains(integer, uuid[]) rename to admin_set_club_captains_before_own_record;
+  end if;
+end;
+$$;
+revoke execute on function public.admin_set_club_captains_before_own_record(integer, uuid[]) from public, anon, authenticated;
+
+do $$
+begin
+  if to_regprocedure('public.bring_in_for_tour_before_own_record(uuid, uuid, uuid)') is null then
+    alter function public.bring_in_for_tour(uuid, uuid, uuid) rename to bring_in_for_tour_before_own_record;
+  end if;
+end;
+$$;
+revoke execute on function public.bring_in_for_tour_before_own_record(uuid, uuid, uuid) from public, anon, authenticated;
+
+do $$
+begin
+  if to_regprocedure('public.take_off_tour_before_own_record(uuid, uuid, uuid)') is null then
+    alter function public.take_off_tour(uuid, uuid, uuid) rename to take_off_tour_before_own_record;
+  end if;
+end;
+$$;
+revoke execute on function public.take_off_tour_before_own_record(uuid, uuid, uuid) from public, anon, authenticated;
+
+do $$
+begin
+  if to_regprocedure('public.set_not_touring_before_own_record(uuid, uuid, uuid, boolean)') is null then
+    alter function public.set_not_touring(uuid, uuid, uuid, boolean) rename to set_not_touring_before_own_record;
+  end if;
+end;
+$$;
+revoke execute on function public.set_not_touring_before_own_record(uuid, uuid, uuid, boolean) from public, anon, authenticated;
+
+do $$
+begin
+  if to_regprocedure('public.set_tour_elevated_before_own_record(uuid, uuid, uuid, boolean)') is null then
+    alter function public.set_tour_elevated(uuid, uuid, uuid, boolean) rename to set_tour_elevated_before_own_record;
+  end if;
+end;
+$$;
+revoke execute on function public.set_tour_elevated_before_own_record(uuid, uuid, uuid, boolean) from public, anon, authenticated;
+
+do $$
+begin
+  if to_regprocedure('public.bring_in_for_game_before_own_record(uuid, uuid)') is null then
+    alter function public.bring_in_for_game(uuid, uuid) rename to bring_in_for_game_before_own_record;
+  end if;
+end;
+$$;
+revoke execute on function public.bring_in_for_game_before_own_record(uuid, uuid) from public, anon, authenticated;
+
+do $$
+begin
+  if to_regprocedure('public.admin_set_play_up_played_before_own_record(uuid, boolean)') is null then
+    alter function public.admin_set_play_up_played(uuid, boolean) rename to admin_set_play_up_played_before_own_record;
+  end if;
+end;
+$$;
+revoke execute on function public.admin_set_play_up_played_before_own_record(uuid, boolean) from public, anon, authenticated;
+
+do $$
+begin
+  if to_regprocedure('public.admin_save_milestone_before_own_record(uuid, text, integer, uuid, text, text, date, boolean)') is null then
+    alter function public.admin_save_milestone(uuid, text, integer, uuid, text, text, date, boolean) rename to admin_save_milestone_before_own_record;
+  end if;
+end;
+$$;
+revoke execute on function public.admin_save_milestone_before_own_record(uuid, text, integer, uuid, text, text, date, boolean) from public, anon, authenticated;
+
+do $$
+begin
+  if to_regprocedure('public.admin_set_milestone_details_before_own_record(uuid, integer, integer)') is null then
+    alter function public.admin_set_milestone_details(uuid, integer, integer) rename to admin_set_milestone_details_before_own_record;
+  end if;
+end;
+$$;
+revoke execute on function public.admin_set_milestone_details_before_own_record(uuid, integer, integer) from public, anon, authenticated;
+
+do $$
+begin
+  if to_regprocedure('public.admin_set_award_nominee_removed_before_own_record(uuid, uuid, uuid, boolean)') is null then
+    alter function public.admin_set_award_nominee_removed(uuid, uuid, uuid, boolean) rename to admin_set_award_nominee_removed_before_own_record;
+  end if;
+end;
+$$;
+revoke execute on function public.admin_set_award_nominee_removed_before_own_record(uuid, uuid, uuid, boolean) from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- 1. Attendance: the caller's own mark is left out.
