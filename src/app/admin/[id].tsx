@@ -1012,6 +1012,37 @@ export default function MemberScreen() {
               .join(' '),
           }
         : null;
+    // Once an athlete is placed in a team, whether they were picked for the final
+    // team or as a training partner (Matt, 19 December 2026). Final team athlete
+    // until the admin chooses otherwise, as in the full record.
+    const athleteTeamIds = selectedIds.filter(
+      (t) =>
+        selection[t].team_role === 'athlete' && teams.find((g) => g.id === t)?.kind === 'team',
+    );
+    const selectedAsNow = [...new Set(athleteTeamIds.map((t) => selection[t].selection))];
+    const selectedAsChoice: JoinPlaceChoice | null =
+      teamChoice && athleteTeamIds.length > 0
+        ? {
+            label: 'Selected as',
+            options: selections.map((s) => ({ value: s, label: selectionLabels[s] })),
+            selected: selectedAsNow.length === 1 && selectedAsNow[0] ? [selectedAsNow[0]] : [],
+            onToggle: (value) => {
+              const chosen = value as TeamSelection;
+              setSelection((current) =>
+                Object.fromEntries(
+                  Object.entries(current).map(([teamId, placement]) => [
+                    teamId,
+                    placement.team_role === 'athlete' &&
+                    teams.find((g) => g.id === teamId)?.kind === 'team'
+                      ? { ...placement, selection: chosen }
+                      : placement,
+                  ]),
+                ),
+              );
+            },
+            hint: 'A training partner trains with the team but isn’t in its final team, and isn’t on its tours unless elevated for one.',
+          }
+        : null;
     // A coach's title, Head or Assistant Coach, for every group they're placed in
     // (Matt, 8 December 2026). A different title in each is set in the full record.
     const coachedIds = selectedIds.filter((t) => selection[t].team_role === 'coach');
@@ -1064,6 +1095,7 @@ export default function MemberScreen() {
               ]
             : []),
           ...(teamChoice ? [teamChoice] : []),
+          ...(selectedAsChoice ? [selectedAsChoice] : []),
           ...(coachTitleChoice ? [coachTitleChoice] : []),
         ]
       : [];
