@@ -17,11 +17,11 @@ import { BrandFonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { isMinor } from '@/lib/age';
 import { useAuth } from '@/lib/auth';
-import { useFeature, useOwnClubLogo } from '@/lib/club';
+import { useFeature } from '@/lib/club';
 import { useClubChoice } from '@/lib/club-choice';
 import { guideLinks, type GuideLink } from '@/lib/guides';
 import { useHome } from '@/lib/home';
-import { canPickPictureEmoji, CLUB_LOGO_PICTURE } from '@/lib/picture-emoji';
+import { canPickPictureEmoji } from '@/lib/picture-emoji';
 import { rolesOf } from '@/lib/roles';
 import { useVideoGroups } from '@/lib/use-videos';
 import { videoCount, videosDetail } from '@/lib/videos';
@@ -52,7 +52,6 @@ export default function MeScreen() {
   const tasks = home.personalTasks.length;
   const picture = useMyPictureEmoji();
   const canPick = canPickPictureEmoji(profile, useFeature('pictureEmojiUnder18'));
-  const clubLogo = useOwnClubLogo();
 
   return (
     <Screen
@@ -96,13 +95,9 @@ export default function MeScreen() {
             icon="smile"
             title="Your picture"
             detail={
-              picture === CLUB_LOGO_PICTURE
-                ? 'The club’s logo beside your name. Change it or take it away.'
-                : picture
-                  ? `${picture} beside your name. Change it or take it away.`
-                  : clubLogo
-                    ? 'Pick an emoji or the club’s logo to show beside your name'
-                    : 'Pick an emoji to show beside your name'
+              picture
+                ? `${picture} beside your name. Change it or take it away.`
+                : 'Pick an emoji to show beside your name'
             }
             onPress={() => router.push('/my-picture')}
           />

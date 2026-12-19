@@ -40,7 +40,6 @@ import {
   personas,
   resetClub,
   setClubFeatures,
-  setClubLogo,
   settle,
   type BackendOptions,
   type QueryInfo,
@@ -1080,7 +1079,7 @@ describe('your picture', () => {
     ['guardian', 'guardian'],
     ['coach', 'coach'],
     ['admin', 'admin'],
-  ])('lets an adult %s pick any of the 40 emoji, saved at once', async (_l, who) => {
+  ])('lets an adult %s pick any of the 80 emoji, saved at once', async (_l, who) => {
     await open(who);
     expect(screen.getAllByRole('radio')).toHaveLength(PICTURE_EMOJI.length);
     await fireEvent.press(screen.getByTestId('picture-🐶'));
@@ -1099,29 +1098,8 @@ describe('your picture', () => {
     expect(argsOf('set_my_picture_emoji')).toEqual([{ p_emoji: null }]);
   });
 
-  it('offers the club’s logo first once the club has one, and saves it', async () => {
-    setClubLogo('https://example.test/logo.png');
-    await open('athlete');
-    expect(screen.getAllByRole('radio')).toHaveLength(PICTURE_EMOJI.length + 1);
-    expect(screen.getAllByRole('radio')[0]).toBe(screen.getByLabelText('The club’s logo'));
-    await fireEvent.press(screen.getByLabelText('The club’s logo'));
-    await settle();
-    expect(argsOf('set_my_picture_emoji')).toEqual([{ p_emoji: 'club' }]);
-  });
 
-  it('doesn’t offer the club’s logo while the club has none', async () => {
-    await open('athlete');
-    expect(screen.queryByLabelText('The club’s logo')).toBeNull();
-  });
 
-  it('marks the club’s logo when it is theirs', async () => {
-    setClubLogo('https://example.test/logo.png');
-    await open('athlete', {
-      rpcs: { member_picture_emojis: [{ id: personas.athlete.profile!.id, emoji: 'club' }] },
-    });
-    expect(screen.getByLabelText('The club’s logo').props.accessibilityState).toMatchObject({ checked: true });
-    expect(screen.getByText('Take my picture away')).toBeTruthy();
-  });
 
   it('has nothing to take away when they have none', async () => {
     await open('athlete');

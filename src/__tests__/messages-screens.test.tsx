@@ -32,7 +32,6 @@ import {
   openScreen,
   personas,
   resetClub,
-  setClubLogo,
   settle,
   TEAM,
   colourOf,
@@ -1586,20 +1585,7 @@ describe('senders’ emoji pictures', () => {
     expect(screen.getByText('SC', { includeHiddenElements: true })).toBeTruthy();
   });
 
-  it('shows the club’s logo for a sender who picked it', async () => {
-    setClubLogo('https://example.test/logo.png');
-    await openList('athlete', [inboxRow()], { member_picture_emojis: [{ id: 'coach', emoji: 'club' }] });
-    const logo = screen.getByTestId('picture-club-logo', { includeHiddenElements: true });
-    expect(JSON.stringify(logo.props.source)).toContain('https://example.test/logo.png');
-    expect(screen.getByTestId('monogram-logo', { includeHiddenElements: true })).toBeTruthy();
-    expect(screen.queryByText('SC', { includeHiddenElements: true })).toBeNull();
-  });
 
-  it('shows initials, never the FirstPass mark, for a club logo pick while the club has no logo', async () => {
-    await openList('athlete', [inboxRow()], { member_picture_emojis: [{ id: 'coach', emoji: 'club' }] });
-    expect(screen.queryByTestId('picture-club-logo', { includeHiddenElements: true })).toBeNull();
-    expect(screen.getByText('SC', { includeHiddenElements: true })).toBeTruthy();
-  });
 
   it('shows it on an open message, and the circle opens nothing', async () => {
     await openScreen('athlete', { 'messages/[id]': MessageScreen }, '/messages/msg-1', {

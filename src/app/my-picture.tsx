@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -9,19 +8,13 @@ import { Button, ErrorText } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
-import { useFeature, useOwnClubLogo } from '@/lib/club';
-import {
-  canPickPictureEmoji,
-  CLUB_LOGO_PICTURE,
-  PICTURE_EMOJI,
-  savePictureEmoji,
-} from '@/lib/picture-emoji';
+import { useFeature } from '@/lib/club';
+import { canPickPictureEmoji, PICTURE_EMOJI, savePictureEmoji } from '@/lib/picture-emoji';
 
 /**
- * Your picture, opened from Me: pick an emoji from the set list, or the
- * club's logo once the club has one, to show before your name on Today and
- * Me and beside your name in Messages and chat groups, in place of the
- * circle with your initials; or take it away (UI-13). A tap saves it at once. Members under
+ * Your picture, opened from Me: pick an emoji from the set list to show in
+ * place of the circle with your initials before your name on Today and Me
+ * and beside your name in Messages and chat groups, or take it away (UI-13). A tap saves it at once. Members under
  * 18 reach it only while the club's switch is on; the database checks again.
  */
 export default function MyPictureScreen() {
@@ -29,7 +22,6 @@ export default function MyPictureScreen() {
   const { profile } = useAuth();
   const under18 = useFeature('pictureEmojiUnder18');
   const current = useMyPictureEmoji();
-  const clubLogo = useOwnClubLogo();
   const [saving, setSaving] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -62,26 +54,7 @@ export default function MyPictureScreen() {
         </ThemedText>
       </View>
 
-      <View style={styles.grid} accessibilityRole="radiogroup" accessibilityLabel="Pictures">
-        {clubLogo ? (
-          <Pressable
-            testID="picture-club"
-            accessibilityRole="radio"
-            accessibilityState={{ checked: current === CLUB_LOGO_PICTURE, disabled: saving !== null }}
-            accessibilityLabel="The club’s logo"
-            disabled={saving !== null}
-            onPress={() => pick(CLUB_LOGO_PICTURE)}
-            style={({ pressed }) => [
-              styles.choice,
-              {
-                borderColor: current === CLUB_LOGO_PICTURE ? theme.tint : 'transparent',
-                backgroundColor:
-                  current === CLUB_LOGO_PICTURE || pressed ? theme.backgroundSelected : theme.backgroundElement,
-              },
-            ]}>
-            <Image source={clubLogo} contentFit="contain" style={styles.logo} />
-          </Pressable>
-        ) : null}
+      <View style={styles.grid} accessibilityRole="radiogroup" accessibilityLabel="Emoji pictures">
         {PICTURE_EMOJI.map((emoji) => {
           const chosen = emoji === current;
           return (
@@ -143,10 +116,6 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  logo: {
-    width: 34,
-    height: 34,
   },
   emoji: {
     fontSize: 28,

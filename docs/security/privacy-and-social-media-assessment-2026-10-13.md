@@ -686,7 +686,7 @@ section assesses it before it is built. Built in
   features) starts off. Until an admin turns it on, a member under 18 can't
   pick one and none shows for them. Parents and guardians are adults.
   Turning it off hides every child's emoji at once and deletes none.
-- **A fixed set, never a likeness.** 40 emoji the same for every club:
+- **A fixed set, never a likeness.** 80 emoji the same for every club:
   animals, sport, nature and a few things. No faces, people, hands, flags or
   skin tones, no photos, no uploads and nothing typed, so a picture says
   nothing about what a child looks like, where they are or who they are.
@@ -708,22 +708,17 @@ decoration on the initials circle the app already shows, seen only by
 people who already get the child's messages, and by default it doesn't
 reach children at all.
 
-**The club's logo, and how it looks (assessed again 19 December 2026).**
-Matt asked (19 December 2026) for the emoji to show "bigger without the
-circle", for a circle with the member's initials (first and last name) by
-default, and to "Include the club logo as an option also". Built in
-`20261219100000_picture_club_logo.sql`. The club's logo is one more choice
-on the set list, stored as the word `club`: the same picture for every
-member who picks it, uploaded by an admin, never by the member, and saying
-nothing about what a child looks like or who they are. It follows every
-rule above: under 18s only while **Emoji pictures for under 18s** is on,
-only where the name already shows, opening nothing. Where the club has no
-logo of its own the member's initials show (never the FirstPass mark).
-Drawing the emoji bigger with no circle, and initials in the default circle,
-changes how it looks, not who sees it. This stays inside the rule.
+**How it looks, and 40 more (assessed again 19 December 2026).** Matt
+asked (19 December 2026) for the emoji to show "bigger without the circle",
+for a circle with the member's initials (first and last name) by default,
+and "Can we add some more emojis?". Built in
+`20261219100000_more_picture_emoji.sql`: 40 more from the same kinds
+(animals, sport, nature and a few things, none a face, person, hand, flag or
+skin tone), 80 in all. Drawing the emoji bigger with no circle, and initials
+in the default circle, changes how it looks, not who sees it. This stays
+inside the rule.
 
-**What would reopen this:** photos or uploaded pictures (other than the
-club's own logo, which an admin uploads), emoji outside the
+**What would reopen this:** photos or uploaded pictures, emoji outside the
 set list (faces, people, skin tones, flags), anything typed, a picture that
 opens a profile, a list or search of members by picture, or a picture shown
 to people who don't already get the member's messages.

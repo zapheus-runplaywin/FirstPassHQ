@@ -8,12 +8,9 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import {
   canPickPictureEmoji,
-  CLUB_LOGO_PICTURE,
   forgetPictureEmojis,
-  isPicture,
   isPictureEmoji,
   PICTURE_BATCH,
-  PICTURE_CHOICES,
   PICTURE_EMOJI,
   savePictureEmoji,
   shownPictureEmoji,
@@ -47,27 +44,19 @@ const noDateAdult = { date_of_birth: null, under_17: false };
 const noDateChild = { date_of_birth: null, under_17: true };
 
 describe('the set list', () => {
-  it('has 40 different emoji', () => {
-    expect(PICTURE_EMOJI).toHaveLength(40);
-    expect(new Set(PICTURE_EMOJI).size).toBe(40);
+  it('has 80 different emoji', () => {
+    expect(PICTURE_EMOJI).toHaveLength(80);
+    expect(new Set(PICTURE_EMOJI).size).toBe(80);
   });
 
-  it('is the same list, in the same order, as the database: the emoji, then the club’s logo', () => {
+  it('is the same list, in the same order, as the database', () => {
     // The newest migration that sets the list is the one the database has.
-    const sql = readFileSync('supabase/migrations/20261219100000_picture_club_logo.sql', 'utf8');
+    const sql = readFileSync('supabase/migrations/20261219100000_more_picture_emoji.sql', 'utf8');
     const body = sql.slice(sql.indexOf('select array['), sql.indexOf(']::text[]'));
     const inSql = [...body.matchAll(/'([^']+)'/g)].map((m) => m[1]);
-    expect(inSql).toEqual([...PICTURE_CHOICES]);
-    expect(PICTURE_CHOICES).toEqual([...PICTURE_EMOJI, CLUB_LOGO_PICTURE]);
+    expect(inSql).toEqual([...PICTURE_EMOJI]);
   });
 
-  it('knows the club’s logo as a picture but not as an emoji', () => {
-    expect(isPicture(CLUB_LOGO_PICTURE)).toBe(true);
-    expect(isPicture('🐶')).toBe(true);
-    expect(isPicture('Casey')).toBe(false);
-    expect(isPicture(null)).toBe(false);
-    expect(isPictureEmoji(CLUB_LOGO_PICTURE)).toBe(false);
-  });
 
   it('has no faces, people, hands, flags or skin tones', () => {
     for (const emoji of PICTURE_EMOJI) {
@@ -118,11 +107,6 @@ describe('what shows', () => {
     expect(jordan.picture_emoji).toBe('🐬');
   });
 
-  it('the club’s logo shows like an emoji, a child’s only while the switch is on', () => {
-    expect(shownPictureEmoji({ ...adult, picture_emoji: CLUB_LOGO_PICTURE }, false)).toBe(CLUB_LOGO_PICTURE);
-    expect(shownPictureEmoji({ ...child, picture_emoji: CLUB_LOGO_PICTURE }, false)).toBeNull();
-    expect(shownPictureEmoji({ ...child, picture_emoji: CLUB_LOGO_PICTURE }, true)).toBe(CLUB_LOGO_PICTURE);
-  });
 
   it('nothing for none, or anything off the list', () => {
     expect(shownPictureEmoji({ ...adult, picture_emoji: null }, true)).toBeNull();
@@ -191,11 +175,6 @@ describe('senders’ pictures', () => {
     expect(rpc).toHaveBeenCalledTimes(3);
   });
 
-  it('gives a sender’s club logo pick', async () => {
-    rpc.mockResolvedValueOnce({ data: [{ id: 'casey', emoji: CLUB_LOGO_PICTURE }], error: null });
-    const { result } = await renderHook(() => usePictureEmojis(['casey']));
-    await waitFor(() => expect(result.current.get('casey')).toBe(CLUB_LOGO_PICTURE));
-  });
 
   it('ignores anything off the list, and shows initials when the ask fails', async () => {
     rpc.mockResolvedValueOnce({ data: [{ id: 'x', emoji: '😈' }], error: null });

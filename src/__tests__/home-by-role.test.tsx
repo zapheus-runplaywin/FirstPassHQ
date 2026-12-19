@@ -25,7 +25,6 @@ import {
   placeholderScreens,
   resetClub,
   setClubFeatures,
-  setClubLogo,
   signInAs,
   TEAM,
   TODAY,
@@ -1675,20 +1674,7 @@ describe('emoji pictures', () => {
     expect((StyleSheet.flatten(emoji.props.style) as { fontSize: number }).fontSize).toBeGreaterThan(48 * 0.8);
   });
 
-  it('the club’s logo shows when they picked it and the club has one', async () => {
-    setClubLogo('https://example.test/logo.png');
-    await openWithPicture('athlete', 'club');
-    expect(within(screen.getByTestId('me-button')).getByTestId('picture-logo', { includeHiddenElements: true })).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('me-button'));
-    await settle();
-    expect(screen.getByText('The club’s logo beside your name. Change it or take it away.')).toBeTruthy();
-  });
 
-  it('initials, never the FirstPass mark, when they picked the club’s logo and the club has none', async () => {
-    await openWithPicture('athlete', 'club');
-    expect(within(screen.getByTestId('me-button')).queryByTestId('picture-club-logo', { includeHiddenElements: true })).toBeNull();
-    expect(within(screen.getByTestId('me-button')).getByTestId('picture-initials', { includeHiddenElements: true })).toBeTruthy();
-  });
 
   it('asks the database for the member’s own picture by their id', async () => {
     await openWithPicture('athlete', '🦘');

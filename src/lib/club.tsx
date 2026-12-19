@@ -351,16 +351,6 @@ export function useClub() {
   return club;
 }
 
-/**
- * The club's own logo, or null when an admin hasn't uploaded one (the
- * FirstPass mark never stands in) or outside the club's screens. For a
- * member who picked the club's logo as their picture (UI-13).
- */
-export function useOwnClubLogo(): { uri: string } | null {
-  const club = use(ClubContext);
-  return club?.hasLogo && typeof club.logo === 'object' ? club.logo : null;
-}
-
 /** Whether the club has a feature turned on. */
 export function useFeature(key: FeatureKey) {
   return useClub().features[key];
