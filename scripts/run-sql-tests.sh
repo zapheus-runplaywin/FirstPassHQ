@@ -75,48 +75,102 @@ else
   done
 fi
 
-failed=0; checks=0
-for f in "${files[@]}"; do
-  name=$(basename "$f" .sql)
-  db="firstpass_test_$(echo "$name" | tr -c 'a-z0-9\n' '_')"
-  # A file runs a second time only when midnight passed while it ran, so its
-  # result mixed two dates. The second run starts from a template built today.
-  for attempt in 1 2; do
-    if [ "$(db_date)" != "$built_on" ]; then
-      echo "The date changed since the test database was built; rebuilding it"
-      build_template
-    fi
-    psql_q -d postgres -c "drop database if exists $db" -c "create database $db template $template" >/dev/null || exit 1
-    log="$out/$name.log"
-    # Files that print PASS and FAIL lines turn ON_ERROR_STOP off themselves;
-    # the rest raise on the first failure.
-    psql -X -v ON_ERROR_STOP=1 -d "$db" -f "$f" >"$log" 2>&1
-    status=$?
-    psql_q -d postgres -c "drop database $db" >/dev/null
-    # A check from supabase/checks (run with \ir) prints OK and GAP notices.
-    pass=$(grep -cE '^PASS|NOTICE:  OK ' "$log")
-    fail=$(grep -cE '^FAIL|NOTICE:  GAP ' "$log")
-    errors=$(grep -c 'ERROR:' "$log")
-    printed=$(grep -c 'ON_ERROR_STOP 0' "$f")
-    bad=0
-    if [ "$fail" -gt 0 ] || [ "$errors" -gt 0 ] || [ $status -ne 0 ] || { [ "$printed" -gt 0 ] && [ "$pass" -eq 0 ]; }; then bad=1; fi
-    if [ $bad -eq 1 ] && [ $attempt -eq 1 ] && [ "$(db_date)" != "$built_on" ]; then
-      echo "The date changed while $name ran; running it again"
-      continue
-    fi
-    break
-  done
+# Files run SQL_TESTS_JOBS at a time (the runner's cores, at most 4): each has
+# its own copy of the test database, so nothing one file does reaches another
+# (Matt, 19 December 2026; they took 6 minutes one after another). The date
+# is checked before each batch, and a file that fails while midnight passed
+# runs once more, on its own, on a database rebuilt for the new day.
+jobs=${SQL_TESTS_JOBS:-$(nproc 2>/dev/null || echo 2)}
+[ "$jobs" -gt 4 ] && jobs=4
+[ "$jobs" -lt 1 ] && jobs=1
+
+db_of() { echo "firstpass_test_$(echo "$1" | tr -c 'a-z0-9\n' '_')"; }
+
+start_file() {
+  local f=$1 name db
+  name=$(basename "$f" .sql); db=$(db_of "$name")
+  psql_q -d postgres -c "drop database if exists $db" -c "create database $db template $template" >/dev/null || exit 1
+}
+
+# Files that print PASS and FAIL lines turn ON_ERROR_STOP off themselves;
+# the rest raise on the first failure.
+run_file() {
+  local f=$1 name db
+  name=$(basename "$f" .sql); db=$(db_of "$name")
+  psql -X -v ON_ERROR_STOP=1 -d "$db" -f "$f" >"$out/$name.log" 2>&1
+  echo $? >"$out/$name.status"
+}
+
+# Sets pass, fail, errors and bad for a file that has run.
+judge() {
+  local f=$1 name log status printed
+  name=$(basename "$f" .sql); log="$out/$name.log"; status=$(cat "$out/$name.status")
+  psql_q -d postgres -c "drop database $(db_of "$name")" >/dev/null
+  # A check from supabase/checks (run with \ir) prints OK and GAP notices.
+  pass=$(grep -cE '^PASS|NOTICE:  OK ' "$log")
+  fail=$(grep -cE '^FAIL|NOTICE:  GAP ' "$log")
+  errors=$(grep -c 'ERROR:' "$log")
+  printed=$(grep -c 'ON_ERROR_STOP 0' "$f")
+  bad=0
+  if [ "$fail" -gt 0 ] || [ "$errors" -gt 0 ] || [ "$status" -ne 0 ] || { [ "$printed" -gt 0 ] && [ "$pass" -eq 0 ]; }; then bad=1; fi
+}
+
+report() {
+  local f=$1 name printed
+  name=$(basename "$f" .sql); printed=$(grep -c 'ON_ERROR_STOP 0' "$f")
   checks=$((checks + pass))
   if [ $bad -eq 1 ]; then
     failed=$((failed + 1))
     echo "FAILED $name ($pass passed, $fail failed, $errors errors)"
-    grep -E '^FAIL|NOTICE:  GAP |ERROR:' "$log" | sed 's/^/    /'
+    grep -E '^FAIL|NOTICE:  GAP |ERROR:' "$out/$name.log" | sed 's/^/    /'
     echo "::error file=supabase/tests/$name.sql::$fail failed checks, $errors errors"
   elif [ "$printed" -gt 0 ]; then
     echo "ok     $name ($pass checks)"
   else
     echo "ok     $name"
   fi
+}
+
+rebuild_if_new_day() {
+  if [ "$(db_date)" != "$built_on" ]; then
+    echo "The date changed since the test database was built; rebuilding it"
+    build_template
+  fi
+}
+
+# A file that changes something every database shares (a role's settings,
+# say, as ai-connector.sql does to the authenticator role) would reach the
+# files running beside it, so it runs on its own, after the rest.
+shared=(); side_by_side=()
+for f in "${files[@]}"; do
+  if grep -qiE '^[[:space:]]*(alter|create|drop) role|^[[:space:]]*alter system' "$f"; then
+    shared+=("$f")
+  else
+    side_by_side+=("$f")
+  fi
+done
+batches=()
+for ((i = 0; i < ${#side_by_side[@]}; i += jobs)); do batches+=("${side_by_side[*]:i:jobs}"); done
+for f in "${shared[@]}"; do batches+=("$f"); done
+
+failed=0; checks=0
+for b in "${batches[@]}"; do
+  read -r -a batch <<<"$b"
+  rebuild_if_new_day
+  for f in "${batch[@]}"; do start_file "$f"; done
+  for f in "${batch[@]}"; do run_file "$f" & done
+  wait
+  for f in "${batch[@]}"; do
+    judge "$f"
+    # A file runs a second time only when midnight passed while it ran, so its
+    # result mixed two dates. The second run starts from a template built today.
+    if [ $bad -eq 1 ] && [ "$(db_date)" != "$built_on" ]; then
+      echo "The date changed while $(basename "$f" .sql) ran; running it again"
+      rebuild_if_new_day
+      start_file "$f"; run_file "$f"; judge "$f"
+    fi
+    report "$f"
+  done
 done
 
 psql_q -d postgres -c "drop database $template" >/dev/null

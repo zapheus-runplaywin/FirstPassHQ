@@ -33,8 +33,23 @@ check 'a run on one day passes' "$([ $status -eq 0 ] && echo yes || echo no)"
 check 'a run on one day builds the database once' "$([ "$(count '^Building the test database')" -eq 1 ] && echo yes || echo no)"
 check 'a run on one day does not rebuild' "$([ "$(count 'rebuilding it')" -eq 0 ] && echo yes || echo no)"
 
+# Files run several at a time: one build, every file, and still passes.
+SQL_TESTS_JOBS=2 "$root/scripts/run-sql-tests.sh" "${files[@]}" >"$log" 2>&1
+status=$?
+check 'files run side by side pass' "$([ $status -eq 0 ] && echo yes || echo no)"
+check 'files run side by side build the database once' "$([ "$(count '^Building the test database')" -eq 1 ] && echo yes || echo no)"
+check 'files run side by side all report' "$([ "$(count '^ok ')" -eq ${#files[@]} ] && echo yes || echo no)"
+
+# A file that changes a role's settings, which every database shares, runs on
+# its own: ai-connector.sql turns the connector off for a moment, which once
+# failed ai-connector-reports.sql running beside it.
+SQL_TESTS_JOBS=2 "$root/scripts/run-sql-tests.sh" ai-connector ai-connector-reports >"$log" 2>&1
+status=$?
+check 'a file that changes a shared role runs on its own' "$([ $status -eq 0 ] && [ "$(count '^ok ')" -eq 2 ] && echo yes || echo no)"
+
 # The date moves before every file: rebuilt before each one, and still passes.
-SQL_TESTS_DATE_QUERY='select clock_timestamp()::text' \
+# One file at a time, so a rebuild comes before each file, not each batch.
+SQL_TESTS_JOBS=1 SQL_TESTS_DATE_QUERY='select clock_timestamp()::text' \
   "$root/scripts/run-sql-tests.sh" "${files[@]}" >"$log" 2>&1
 status=$?
 check 'a run across midnight passes' "$([ $status -eq 0 ] && echo yes || echo no)"
