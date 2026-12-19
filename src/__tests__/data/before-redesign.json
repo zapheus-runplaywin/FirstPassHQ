@@ -282,7 +282,7 @@
   "/xl/workbook.xml"
  ],
  "databaseFunctions": [
-  "absence_report",
+  "absence_report_details",
   "absences_on",
   "absences_to_review",
   "accept_clearance",
