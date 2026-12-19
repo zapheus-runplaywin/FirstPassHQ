@@ -1,9 +1,11 @@
--- Tests for 20261217300000_picture_emoji.sql: an emoji as a member's picture.
+-- Tests for 20261217300000_picture_emoji.sql and
+-- 20261219100000_picture_club_logo.sql: an emoji, or the club's logo, as a
+-- member's picture.
 -- Run on a database with the migrations and seed-members.sql loaded. Prints
 -- one line per check.
 --
 -- The rules under test, each for every kind of member, both ways:
---   - only an emoji from the set list, or none;
+--   - only an emoji from the set list, the club's logo ('club'), or none;
 --   - adults (athletes, coaches, parents, admins) always may pick one;
 --   - a member under 18 may pick one only while the club's "Emoji pictures
 --     for under 18s" switch is on, which starts off; a parent is an adult;
@@ -53,9 +55,10 @@ select pg_temp.ok('the inner rule isn''t for the app to call',
   has_function_privilege('authenticated', 'public.picture_emoji_allowed(public.profiles)', 'execute'), false);
 select pg_temp.ok('members can''t write the column directly',
   has_column_privilege('authenticated', 'public.profiles', 'picture_emoji', 'update'), false);
-select pg_temp.eq('the set list has 40 emoji', array_length(public.picture_emoji_choices(), 1)::text, '40');
-select pg_temp.ok('every emoji on the list is different',
-  (select count(distinct e) from unnest(public.picture_emoji_choices()) e) = 40, true);
+select pg_temp.eq('the set list has 40 emoji and the club''s logo', array_length(public.picture_emoji_choices(), 1)::text, '41');
+select pg_temp.ok('every choice on the list is different',
+  (select count(distinct e) from unnest(public.picture_emoji_choices()) e) = 41, true);
+select pg_temp.eq('the club''s logo comes last', (public.picture_emoji_choices())[41], 'club');
 
 -- ---------------------------------------------------------------------------
 -- Adults always pick one, from the list only
@@ -73,6 +76,9 @@ select pg_temp.eq('Kai, an adult athlete, picks the kangaroo', pg_temp.pick('�
 select pg_temp.as_member('41');
 select pg_temp.eq('Logan, a parent, picks the koala', pg_temp.pick('🐨'), 'picked');
 select pg_temp.as_member('01');
+select pg_temp.eq('Alex the admin picks the club''s logo', pg_temp.pick('club'), 'picked');
+select pg_temp.eq('the club''s logo is saved', pg_temp.stored('01'), 'club');
+select pg_temp.eq('but not in capitals or any other word', pg_temp.pick('Club'), 'refused: Pick one of the emoji on the list');
 select pg_temp.eq('Alex the admin picks the trophy', pg_temp.pick('🏆'), 'picked');
 
 -- ---------------------------------------------------------------------------
@@ -82,10 +88,16 @@ select pg_temp.as_member('31');
 select pg_temp.eq('with the switch never set, Jordan (14) can''t pick one', pg_temp.pick('🐬'),
   'refused: Your club hasn''t turned on emoji pictures for members under 18');
 select pg_temp.eq('nothing is saved for Jordan', pg_temp.stored('31'), null);
+select pg_temp.eq('nor the club''s logo', pg_temp.pick('club'),
+  'refused: Your club hasn''t turned on emoji pictures for members under 18');
 select pg_temp.features('{"pictureEmojiUnder18": false}');
 select pg_temp.eq('switch off: Jordan still can''t', pg_temp.pick('🐬'),
   'refused: Your club hasn''t turned on emoji pictures for members under 18');
 select pg_temp.features('{"pictureEmojiUnder18": true}');
+select pg_temp.eq('switch on: Jordan picks the club''s logo', pg_temp.pick('club'), 'picked');
+select pg_temp.as_member('11');
+select pg_temp.eq('and Casey sees it', pg_temp.seen(array['31']), 'Jordan club');
+select pg_temp.as_member('31');
 select pg_temp.eq('switch on: Jordan picks the dolphin', pg_temp.pick('🐬'), 'picked');
 select pg_temp.eq('Jordan still can''t pick one off the list', pg_temp.pick('💋'), 'refused: Pick one of the emoji on the list');
 

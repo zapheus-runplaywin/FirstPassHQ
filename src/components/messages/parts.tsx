@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/icon';
+import { BarePicture, useShownPicture } from '@/components/picture-circle';
 import { ThemedText } from '@/components/themed-text';
 import { BrandFonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -14,9 +15,10 @@ import { initials, readShare } from '@/lib/message-list';
  */
 
 /**
- * The circle at the start of a message: the sender's emoji picture when they
- * picked one from the set list (UI-13), otherwise their initials, or an icon
- * for a group or the club. Never a photo, and tapping it does nothing: there
+ * The circle at the start of a message: the sender's initials, or an icon
+ * for a group or the club. A sender who picked a picture (an emoji from the
+ * set list, or the club's logo; UI-13) has it instead, bigger and with no
+ * circle round it. Never a photo, and tapping it does nothing: there
  * are no profiles to open (AGENTS.md, "No social media features for
  * children"). Screen readers skip it; the name is beside it.
  */
@@ -31,7 +33,7 @@ export function Monogram({
   heavy = false,
 }: {
   name?: string | null;
-  /** The sender's emoji picture, shown instead of their initials (src/lib/picture-emoji.ts). */
+  /** The sender's picture, shown instead of their initials and the circle (src/lib/picture-emoji.ts). */
   emoji?: string | null;
   /** Shown instead of initials, for a group, a role or the whole club. */
   icon?: IconName;
@@ -49,6 +51,12 @@ export function Monogram({
   onPage?: boolean;
 }) {
   const theme = useTheme();
+  const shown = useShownPicture(icon ? null : emoji);
+  if (shown) {
+    return (
+      <BarePicture shown={shown} size={size} testID={'emoji' in shown ? 'monogram-emoji' : 'monogram-logo'} />
+    );
+  }
   const letters = icon ? '' : initials(name);
   // What the circle sits on: a card, or the page itself.
   const behind = onPage ? theme.background : theme.backgroundElement;
@@ -69,14 +77,7 @@ export function Monogram({
           backgroundColor: fill,
         },
       ]}>
-      {emoji && !icon ? (
-        <Text
-          testID="monogram-emoji"
-          allowFontScaling={false}
-          style={{ fontSize: size * 0.55, lineHeight: size * 0.75 }}>
-          {emoji}
-        </Text>
-      ) : letters ? (
+      {letters ? (
         <ThemedText
           allowFontScaling={false}
           style={[styles.monogramText, { fontSize: size * 0.36, lineHeight: size * 0.5 }]}>

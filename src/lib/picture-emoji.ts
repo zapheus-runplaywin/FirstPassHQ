@@ -5,9 +5,10 @@ import { supabase } from '@/lib/supabase';
 
 /**
  * An emoji as a member's picture (Matt, 17 December 2026). A member picks one
- * from a set list; it shows in the round circle before their name on Today
- * and in place of their initials beside their name in Messages and chat
- * groups. No photos, no uploads, and tapping someone's picture opens nothing.
+ * from a set list, or the club's own logo; it shows in place of the circle
+ * with their initials before their name on Today and Me, and beside their
+ * name in Messages and chat groups, drawn bigger and with no circle round it
+ * (Matt, 19 December 2026). No photos, no uploads, and tapping someone's picture opens nothing.
  *
  * Members 18 and over always may pick one. Members under 18 only while the
  * club's "Emoji pictures for under 18s" switch is on (off until an admin turns
@@ -28,11 +29,27 @@ export const PICTURE_EMOJI = [
   '🚀', '🎸', '🎯', '🍕', '🎨',
 ] as const;
 
+/**
+ * The club's own logo as a member's picture (Matt, 19 December 2026: "Include
+ * the club logo as an option also"). Stored as this word in place of an
+ * emoji, and offered and shown only while the club has uploaded its own logo:
+ * without one the member's initials show, never the FirstPass mark.
+ */
+export const CLUB_LOGO_PICTURE = 'club';
+
+/** Every picture a member may pick: the set list, then the club's logo. */
+export const PICTURE_CHOICES: readonly string[] = [...PICTURE_EMOJI, CLUB_LOGO_PICTURE];
+
 /** The club switch that lets members under 18 pick one. */
 export const UNDER_18_SWITCH = 'pictureEmojiUnder18';
 
 export function isPictureEmoji(value: string | null | undefined): value is string {
   return !!value && (PICTURE_EMOJI as readonly string[]).includes(value);
+}
+
+/** An emoji from the set list or the club's logo: anything a member may pick. */
+export function isPicture(value: string | null | undefined): value is string {
+  return !!value && PICTURE_CHOICES.includes(value);
 }
 
 type Person = {
@@ -53,16 +70,16 @@ export function canPickPictureEmoji(
   return !isMinor(person.date_of_birth, person.under_17) || under18SwitchOn;
 }
 
-/** The member's own emoji as it shows now, or null for the plain icon. */
+/** The member's own picture as it shows now, or null for their initials. */
 export function shownPictureEmoji(
   person: Person | null | undefined,
   under18SwitchOn: boolean,
 ): string | null {
   const emoji = person?.picture_emoji;
-  return isPictureEmoji(emoji) && canPickPictureEmoji(person, under18SwitchOn) ? emoji : null;
+  return isPicture(emoji) && canPickPictureEmoji(person, under18SwitchOn) ? emoji : null;
 }
 
-/** Saves the member's pick, or none (null). Returns the refusal, if any. */
+/** Saves the member's pick (an emoji or the club's logo), or none (null). Returns the refusal, if any. */
 export async function savePictureEmoji(emoji: string | null): Promise<string | null> {
   const { error } = await supabase.rpc('set_my_picture_emoji', { p_emoji: emoji });
   if (error) return error.message;
@@ -88,7 +105,8 @@ export const PICTURE_BATCH = 500;
 /**
  * The pictures of these members, for the circles beside their names: id to
  * emoji, with no entry for someone with none. Asks the database only for ids
- * it hasn't asked about yet, and shows none while it waits (initials). The
+ * it hasn't asked about yet, and shows none while it waits (initials). An
+ * entry may be CLUB_LOGO_PICTURE for the club's logo. The
  * member's own picture comes this way too, so an app on a database from
  * before emoji pictures just shows none.
  */
@@ -114,7 +132,7 @@ export function usePictureEmojis(ids: readonly (string | null | undefined)[]): M
         if (error) return;
         for (const id of missing) known.set(id, null);
         for (const row of (data ?? []) as { id: string; emoji: string }[]) {
-          if (isPictureEmoji(row.emoji)) known.set(row.id, row.emoji);
+          if (isPicture(row.emoji)) known.set(row.id, row.emoji);
         }
         if (live) setVersion((v) => v + 1);
       })

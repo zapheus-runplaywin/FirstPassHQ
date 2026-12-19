@@ -32,6 +32,7 @@ import {
   openScreen,
   personas,
   resetClub,
+  setClubLogo,
   settle,
   TEAM,
   colourOf,
@@ -1563,9 +1564,14 @@ describe('the messages list on a phone', () => {
 describe('senders’ emoji pictures', () => {
   beforeEach(() => forgetPictureEmojis());
 
-  it('shows a sender’s emoji in place of their initials in the inbox', async () => {
+  it('shows a sender’s emoji in place of their initials in the inbox, bigger and with no circle', async () => {
     await openList('athlete', [inboxRow()], { member_picture_emojis: [{ id: 'coach', emoji: '🔥' }] });
-    expect(screen.getByTestId('monogram-emoji', { includeHiddenElements: true })).toBeTruthy();
+    const picture = screen.getByTestId('monogram-emoji', { includeHiddenElements: true });
+    expect(StyleSheet.flatten(picture.props.style)).not.toHaveProperty('borderRadius');
+    expect(StyleSheet.flatten(picture.props.style)).not.toHaveProperty('backgroundColor');
+    const emoji = within(picture).getByText('🔥', { includeHiddenElements: true });
+    const { width } = StyleSheet.flatten(picture.props.style) as { width: number };
+    expect((StyleSheet.flatten(emoji.props.style) as { fontSize: number }).fontSize).toBeGreaterThan(width * 0.8);
     expect(screen.getByText('🔥', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.queryByText('SC', { includeHiddenElements: true })).toBeNull();
     // Asked once for the senders on screen, by id.
@@ -1580,6 +1586,21 @@ describe('senders’ emoji pictures', () => {
     expect(screen.getByText('SC', { includeHiddenElements: true })).toBeTruthy();
   });
 
+  it('shows the club’s logo for a sender who picked it', async () => {
+    setClubLogo('https://example.test/logo.png');
+    await openList('athlete', [inboxRow()], { member_picture_emojis: [{ id: 'coach', emoji: 'club' }] });
+    const logo = screen.getByTestId('picture-club-logo', { includeHiddenElements: true });
+    expect(JSON.stringify(logo.props.source)).toContain('https://example.test/logo.png');
+    expect(screen.getByTestId('monogram-logo', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.queryByText('SC', { includeHiddenElements: true })).toBeNull();
+  });
+
+  it('shows initials, never the FirstPass mark, for a club logo pick while the club has no logo', async () => {
+    await openList('athlete', [inboxRow()], { member_picture_emojis: [{ id: 'coach', emoji: 'club' }] });
+    expect(screen.queryByTestId('picture-club-logo', { includeHiddenElements: true })).toBeNull();
+    expect(screen.getByText('SC', { includeHiddenElements: true })).toBeTruthy();
+  });
+
   it('shows it on an open message, and the circle opens nothing', async () => {
     await openScreen('athlete', { 'messages/[id]': MessageScreen }, '/messages/msg-1', {
       messages: [MESSAGE],
@@ -1587,7 +1608,7 @@ describe('senders’ emoji pictures', () => {
     }, {
       rpcs: { member_picture_emojis: [{ id: 'coach', emoji: '🔥' }] },
     });
-    const circle = screen.getByTestId('monogram', { includeHiddenElements: true });
+    const circle = screen.getByTestId('monogram-emoji', { includeHiddenElements: true });
     expect(within(circle).getByText('🔥', { includeHiddenElements: true })).toBeTruthy();
     expect(circle.props.onPress).toBeUndefined();
     expect(circle.props.accessibilityRole).toBeUndefined();

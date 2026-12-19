@@ -669,6 +669,7 @@ export const TEST_CLUB = {
 let hasClub = true;
 let clubValue: unknown = null;
 let clubFeatures: Partial<Record<string, boolean>> = {};
+let clubLogo: string | null = null;
 
 /**
  * The club's saved feature switches, as an admin set them in Club settings.
@@ -680,6 +681,12 @@ export function setClubFeatures(features: Partial<Record<string, boolean>> = {})
   clubValue = null;
 }
 
+/** The address of the club's own logo, as if an admin had uploaded one, or null for none. */
+export function setClubLogo(uri: string | null) {
+  clubLogo = uri;
+  clubValue = null;
+}
+
 /** Whether a club has been picked on this device. */
 export function setClubChosen(chosen: boolean) {
   hasClub = chosen;
@@ -687,6 +694,7 @@ export function setClubChosen(chosen: boolean) {
 
 export function resetClub() {
   hasClub = true;
+  clubLogo = null;
   setClubFeatures({});
 }
 
@@ -710,6 +718,7 @@ export function clubModuleMock() {
           features: clubFeatures,
           updated_at: null,
         }),
+        ...(clubLogo ? { logo: { uri: clubLogo }, hasLogo: true } : {}),
       };
     }
     return clubValue as ReturnType<typeof actual.useClub>;
@@ -726,6 +735,10 @@ export function clubModuleMock() {
       return club.features.messages && club.features.chatGroups && club.chatReactions.on;
     },
     useClubColors: () => current().colors,
+    useOwnClubLogo: () => {
+      const club = current();
+      return club.hasLogo && typeof club.logo === 'object' ? club.logo : null;
+    },
   };
 }
 
