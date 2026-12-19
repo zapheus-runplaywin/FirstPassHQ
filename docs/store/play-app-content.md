@@ -46,7 +46,7 @@ The IARC questionnaire. The category and answers are below; the exact question w
     while one of its coaches is in it, and read only in other groups. Every post in a group
     with a child in it is copied to the child's verified parents, and a child with no verified
     parent linked can't see or post in groups until one is.
-  - There are no direct messages, no feeds, no profile pictures, no likes and no following, and
+  - There are no direct messages, no feeds, no photo profile pictures (only an emoji from a set list), no likes and no following, and
     no way to contact a member outside the club's own squads, teams and roles. For under 18s
     every message and group post is copied to their parents (user guide, Messages and Chat
     groups; `docs/security/privacy-and-social-media-assessment-2026-10-13.md`, section 2).
