@@ -3771,6 +3771,8 @@ save without it: another coach, manager or admin marks you, and correcting the r
 leaves your own mark as it was. Tell your coaches you'll be away the way every athlete does, from
 **Attendance** (see [Your attendance and absences](#your-attendance-and-absences)).
 
+<img src="user-guide/take-attendance-own-line.png" width="210" alt="An admin who plays on the register: their own line says Someone else marks you, with no buttons">
+
 If attendance was already taken for the same group within 3 hours of the session's time, a warning
 shows who took it, in case it's a duplicate. You can open that record, or carry on if it really is a different
 session.
