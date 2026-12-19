@@ -1,4 +1,4 @@
--- Tests for 20261219200000_explained_absences.sql: the attendance report tells
+-- Tests for 20261219500000_explained_absences.sql: the attendance report tells
 -- explained absences from unexplained ones, locked in when the coach takes the
 -- register (docs/specs/attendance.md, ATT-9), and lists each reported absence
 -- with its reason but never its details. Admins and committee members with a
