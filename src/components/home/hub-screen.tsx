@@ -12,7 +12,7 @@ import { useAuth } from '@/lib/auth';
 import { useHome } from '@/lib/home';
 import { HUB_TITLES, type HomeCard, type HubName } from '@/lib/home-layout';
 import { rolesOf } from '@/lib/roles';
-import { READINESS_CARDS, readinessTiles, staffKind } from '@/lib/team-hub';
+import { readinessTiles, staffKind } from '@/lib/team-hub';
 import { useClubAreas } from '@/lib/use-club-areas';
 
 /** What each hub leads with, before its other cards. */
@@ -64,12 +64,13 @@ export function HubScreen({ hub }: { hub: HubName }) {
   );
   const last = LAST[hub].filter((card) => cards.includes(card) && !leads.includes(card));
   const rest = cards.filter((card) => !leads.includes(card) && !last.includes(card));
-  // Team: check-ins, attendance and injuries as tiles that lead with their number.
-  const readiness = isTeam
-    ? readinessTiles(rest, staffKind(profile ? rolesOf(profile) : [], memberships))
-    : [];
+  // Team: check-ins, attendance and injuries as tiles that lead with their
+  // number, for the people who look after a squad or team. An athlete's own
+  // injuries are an ordinary card, like their attendance and community hours.
+  const kind = staffKind(profile ? rolesOf(profile) : [], memberships);
+  const readiness = isTeam && kind ? readinessTiles(rest, kind) : [];
   const tiles = rest.filter(
-    (card) => !SECTION_CARDS.includes(card) && !(isTeam && READINESS_CARDS.includes(card)),
+    (card) => !SECTION_CARDS.includes(card) && !readiness.includes(card),
   );
   const sections = rest.filter((card) => SECTION_CARDS.includes(card));
   const tools = (

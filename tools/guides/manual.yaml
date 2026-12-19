@@ -1152,7 +1152,7 @@ parts:
     - Guardians
     switch: On by default. Admins can switch it off in Club features.
     body: |
-      My attendance, in Me, shows every session your coaches took attendance for, and whether you were Present or Absent, over 4 weeks, 3 months or 12 months. The card itself says where you stand, such as "At 11 of 12 sessions in 4 weeks". You see only your own marks.
+      My attendance, in the Team tab, shows every session your coaches took attendance for, and whether you were Present or Absent, over 4 weeks, 3 months or 12 months. The card itself says where you stand, such as "At 11 of 12 sessions in 4 weeks". You see only your own marks.
 
       To tell the club you'll be away, tap Report an absence, choose the first and last day, pick a reason from the club's list, add details if you like and tap Report absence. You can report up to 12 months ahead, or up to 14 days after, for up to 3 months at a time. Withdraw takes it back. The quickest way to say you'll miss one session is Can't make it, under Next up on Today or on the session's page in the calendar: it opens the same form with that session's day chosen, so you only pick the reason.
 
@@ -1180,7 +1180,7 @@ parts:
     body: |
       A KPI is one measure with a target, such as "Squad attendance of 85%". An OKR is an objective with up to 5 key results. Each belongs to one person in one squad or team for the season, up to 10 each. Unlike game goals, they're about the whole season. For assistant coaches, they're the development plan their head coach sets with them (see Setting season KPIs).
 
-      Open Season KPIs in Me and pick the squad or team under Yours. Type where you're up to and tap Save, or tap Mark as done. A bar shows how close you are.
+      Open Season KPIs in the Team tab and pick the squad or team under Yours. Type where you're up to and tap Save, or tap Mark as done. A bar shows how close you are.
 
       At each review date the club sets, whoever set your KPIs writes a review. Each reviewer writes their own note, and you see every one. You confirm each review was done, and can add Your own view. At the end of the season they record each result: Met, Partly met or Not met.
     points:
@@ -1208,7 +1208,7 @@ parts:
     body: |
       An admin sets the season's target in hours, and can give any athlete extra hours on top under a name the club chooses, such as AUSTEAM. Community hours are for athletes unless an admin also gives them to coaches or managers, under Who community hours apply to: then a coach or manager has a target, logs their own hours and signs up to opportunities just as an athlete does, and the lists say Members' hours. Taking a role off keeps its hours for when it's chosen again.
 
-      An athlete opens Community hours in Me. The screen leads with their approved hours against their target, what's left and what's waiting. They tap Log hours, pick the day, tap the hours and say what they did and where, then Send for approval. A verified parent or guardian does the same for a child under 18 from the Family tab, and the log names the parent.
+      An athlete opens Community hours in the Team tab. The screen leads with their approved hours against their target, what's left and what's waiting. They tap Log hours, pick the day, tap the hours and say what they did and where, then Send for approval. A verified parent or guardian does the same for a child under 18 from the Family tab, and the log names the parent.
 
       The committee and admins open Approve hours from the Club tab and approve each log in one tap, or send it back with a reason for the athlete to fix. Only approved hours count. Athletes' hours lists every athlete against their target and how many have reached it. Coaches and managers see the same list for their own athletes in the Team tab, totals only.
 

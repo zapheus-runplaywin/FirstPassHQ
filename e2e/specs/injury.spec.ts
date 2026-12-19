@@ -77,8 +77,8 @@ test('an athlete reports their own injury, and it opens with their next steps', 
   });
 
   await expect(page.getByText(`Hi ${athlete.full_name}`)).toBeVisible();
-  // An athlete's own injuries are with their own things, in Me.
-  await openTab(page, 'Me');
+  // An athlete's own injuries are with their squad or team, in Team (Matt, 18 December 2026).
+  await openTab(page, 'Team');
   await page.getByRole('button', { name: 'Injuries No current injuries' }).click();
   await expect(page.getByText('No current injuries.')).toBeVisible();
   await page.getByRole('button', { name: 'Report an injury' }).click();

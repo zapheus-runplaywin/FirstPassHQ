@@ -164,6 +164,43 @@ describe('a child’s page', () => {
     });
   });
 
+  describe('community hours, as an athlete has theirs in Team', () => {
+    const person = (over = {}) => ({
+      profile_id: 'child-1',
+      full_name: 'Sample Child',
+      relation: 'guardian' as const,
+      target_hours: 6,
+      extra_hours: 0,
+      approved_hours: 2.5,
+      pending_hours: 0,
+      returned_count: 0,
+      ...over,
+    });
+
+    it('follows Injuries, saying where the child stands, and opens the child’s hours', () => {
+      const all = links({ facts: { ...QUIET, communityHours: [person()] } });
+      expect(all.map((l) => l.key).slice(3, 5)).toEqual(['injuries', 'communityHours']);
+      const hours = all.find((l) => l.key === 'communityHours')!;
+      expect(hours.detail).toBe('2.5 of 6 hours');
+      expect(hours.attention).toBe(false);
+      expect(hours.href).toEqual({ pathname: '/community-hours/person', params: { profile: 'child-1' } });
+    });
+
+    it('says how many logs were sent back', () => {
+      const hours = links({ facts: { ...QUIET, communityHours: [person({ returned_count: 2 })] } }).find(
+        (l) => l.key === 'communityHours',
+      )!;
+      expect(hours.detail).toBe('2.5 of 6 hours · 2 sent back');
+      expect(hours.attention).toBe(true);
+    });
+
+    it('is left out for a child the database doesn’t list, and while the club has it off', () => {
+      expect(links({ facts: { ...QUIET, communityHours: [person({ profile_id: 'child-2' })] } }).map((l) => l.key)).not.toContain('communityHours');
+      expect(links({ facts: { ...QUIET, communityHours: [person({ relation: 'self' })] } }).map((l) => l.key)).not.toContain('communityHours');
+      expect(links({ facts: { ...QUIET, communityHours: [] } }).map((l) => l.key)).not.toContain('communityHours');
+    });
+  });
+
   it('keeps medical details and record views for a verified parent', () => {
     const keys = links({ verified: false }).map((l) => l.key);
     expect(keys).not.toContain('medical');

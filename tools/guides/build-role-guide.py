@@ -113,7 +113,7 @@ NEW_CONCERN = ("""  A new concern is more urgent than anything else:""", """regi
 """, "")
 TAB_PICTURES = """<img src="user-guide/today-athlete.png" width="210" alt="An athlete's Today: the next event, one thing that needs them, and later this week, with the tabs along the bottom">
 <img src="user-guide/team-coach.png" width="210" alt="A coach's Team tab: Check-ins, Attendance and Injuries as tiles that lead with their number, Surveys, then their team and its people">
-<img src="user-guide/me-athlete.png" width="210" alt="An athlete's Me: Your details, Daily check-in, My attendance, Injuries and Your tasks">
+<img src="user-guide/me-athlete.png" width="210" alt="An athlete's Me: Your details, Your picture, Daily check-in and Your tasks">
 """
 ROW_MESSAGES = """| **Messages** | Your inbox, what you've sent and your chat groups, with the number of unread messages on the tab | Everyone who gets messages (not guests), when the club uses messages |
 """
@@ -156,11 +156,12 @@ CAL_EVENTS = ("""#### Events your coaches and managers add
 
 """, "")
 CAL_CANCELLED = ("""in the app can be cancelled like a squad's or team's: it stays,""", """in the app can be cancelled: it stays,""")
-OWN_CARDS = """- **Your own cards**: **Daily check-in**, **My attendance** and **Injuries** for athletes,
-  **Surveys** when you have one to answer or have answered one, **Awards** while an award vote is
-  open to you, your own **Integrity training** and **Season KPIs**, and **Selection** while your
-  squad or team is in a selection round. Athletes have **Community hours** here too when the club
-  uses them.
+OWN_CARDS = """- **Your own cards**: **Daily check-in** for athletes, **Surveys** when you have one to answer
+  or have answered one, your own **Integrity training**, and **Selection** while your squad or
+  team is in a selection round. An athlete's **My attendance**, **Injuries** and **Community
+  hours**, and your own **Season KPIs** and **Awards** (while a vote is open to you) are in the
+  **Team** tab, with your squad or team. Someone with no Team tab, such as a committee member who
+  votes, finds **Awards** and their own **Season KPIs** here.
 """
 NO_FOURTH_TAB = """Someone with no Team, Family or Club tab, such as a guest, finds **My squads and teams** here too.
 """
@@ -219,7 +220,7 @@ Family holds the cards for your children."""),
         ("""something to sort out or look at, such as "Waiting for your sign-off" on an injury, "Stood down"
 under a member's name, a concern nobody has picked up yet or an athlete flagged at check-in.""",
          """something to sort out or look at."""),
-        ("""- **Team**, for coaches, managers and physios, starts""", """for captains to send a poll.
+        ("""- **Team**, for coaches, managers and physios, starts""", """  one card.
 """, ""),
         ("""- **Club** groups what you look after""", """and then it's in their Team tab.
 """, ""),
