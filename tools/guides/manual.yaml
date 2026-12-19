@@ -209,7 +209,7 @@ parts:
       The other tabs are named for what you look after. Team is for athletes, coaches, managers and physios: your squads and teams, and the work of looking after them. Family is for parents and guardians: your children, with the number of changes since you last looked. Club is for committee members and admins: running the club, in areas, with the number of things waiting for you. If you have more than one, such as an admin who coaches or a coach who is also a parent, each has its own tab, side by side, so you go between them in one tap and see each one''s count.
   
   
-      Me has no tab of its own: tap your name at the top of Today, with the person icon before it, to open it, and Today at the top of Me to go back. Me holds your own things, whatever your role: Your details, your own cards (such as Daily check-in, My attendance and Injuries for athletes), Your tasks, then Safety, with Raise a concern, the club''s safeguarding contacts and the helplines, Help, with the user guide for each of your roles, and Account, with My account (how you sign in, and deleting your account), Switch club and Sign out.
+      Me has no tab of its own: tap your name at the top of Today, with your picture or initials before it, to open it, and Today at the top of Me to go back. Me holds your own things, whatever your role: Your details, your own cards (such as Daily check-in, My attendance and Injuries for athletes), Your tasks, then Safety, with Raise a concern, the club''s safeguarding contacts and the helplines, Help, with the user guide for each of your roles, and Account, with My account (how you sign in, and deleting your account), Switch club and Sign out.
   
       '
     points:
@@ -233,12 +233,12 @@ parts:
       text: 'The end of Me: Ask an AI assistant at the end of Help, then My account, Switch club and Sign out.'
   - id: your-picture
     title: Your picture
-    summary: 'Pick an emoji from a set list to show in your circle on Today and in place of your initials in Messages. Under 18s once the club turns it on.'
+    summary: 'Your initials in a circle by default, or pick an emoji from a set list to show bigger in their place on Today, Me and Messages. Under 18s once the club turns it on.'
     who:
     - Everyone
     switch: Emoji pictures for under 18s
     body: |
-      Under Me, **Your picture** lets you pick one of 40 emoji (animals, sport, nature and a few things) to show in the round circle before your name on Today and Me, and in place of your initials beside your name in Messages and chat groups. A tap saves it, and **Take my picture away** goes back to the plain icon.
+      Until a member picks a picture, a circle with their initials (first and last name) shows before their name on Today and Me, and beside their name in Messages and chat groups. Under Me, **Your picture** lets them pick one of 104 emoji (animals, sport, nature, transport and a few things) to show there instead, bigger and with no circle round it. A tap saves it, and **Take my picture away** goes back to the initials.
 
       Adults can always pick one. Members under 18 can pick one only once an admin turns on **Emoji pictures for under 18s** in Club features, which starts off. Turning it off hides every child's emoji at once, and deletes none.
     points:

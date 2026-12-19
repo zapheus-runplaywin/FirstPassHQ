@@ -13,8 +13,8 @@ import { canPickPictureEmoji, PICTURE_EMOJI, savePictureEmoji } from '@/lib/pict
 
 /**
  * Your picture, opened from Me: pick an emoji from the set list to show in
- * the circle before your name on Today and beside your name in Messages and
- * chat groups, or take it away (UI-13). A tap saves it at once. Members under
+ * place of the circle with your initials before your name on Today and Me
+ * and beside your name in Messages and chat groups, or take it away (UI-13). A tap saves it at once. Members under
  * 18 reach it only while the club's switch is on; the database checks again.
  */
 export default function MyPictureScreen() {
@@ -50,7 +50,7 @@ export default function MyPictureScreen() {
         <PictureCircle emoji={current} size={72} />
         <ThemedText type="small" themeColor="textSecondary" style={styles.nowText}>
           Shown beside your name on Today and in Messages, to people who already get your
-          messages. Tap one to use it.
+          messages. Tap one to use it. With none, your initials show.
         </ThemedText>
       </View>
 

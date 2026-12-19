@@ -5,9 +5,10 @@ import { supabase } from '@/lib/supabase';
 
 /**
  * An emoji as a member's picture (Matt, 17 December 2026). A member picks one
- * from a set list; it shows in the round circle before their name on Today
- * and in place of their initials beside their name in Messages and chat
- * groups. No photos, no uploads, and tapping someone's picture opens nothing.
+ * from a set list; it shows in place of the circle
+ * with their initials before their name on Today and Me, and beside their
+ * name in Messages and chat groups, drawn bigger and with no circle round it
+ * (Matt, 19 December 2026). No photos, no uploads, and tapping someone's picture opens nothing.
  *
  * Members 18 and over always may pick one. Members under 18 only while the
  * club's "Emoji pictures for under 18s" switch is on (off until an admin turns
@@ -17,7 +18,7 @@ import { supabase } from '@/lib/supabase';
  */
 
 /**
- * The set list, the same for every club: animals, sport, nature and a few
+ * The set list, the same for every club: animals, sport, nature, transport and a few
  * things, never a face, a flag, a skin tone or a hand sign. In step with
  * `public.picture_emoji_choices()` (src/lib/__tests__/picture-emoji.test.ts).
  */
@@ -26,6 +27,14 @@ export const PICTURE_EMOJI = [
   '🏀', '🏐', '⚽', '🏈', '🏉', '🎾', '🏏', '🏑', '🏆', '🥇',
   '⭐', '🌈', '🔥', '⚡', '🌊', '🌻', '🍀', '🌙', '🌟',
   '🚀', '🎸', '🎯', '🍕', '🎨',
+  // 40 more, added 19 December 2026 (Matt: "Can we add some more emojis?").
+  '🐴', '🦄', '🐙', '🦈', '🐳', '🦋', '🐞', '🦒', '🐘', '🦓', '🐺', '🦜', '🐊', '🦔',
+  '⚾', '🥎', '🏓', '🏸', '🏒', '⛳', '🎳', '🥏', '🏹', '🥅',
+  '🌸', '🌵', '🌴', '🍁', '🌋', '🌺', '🍄', '🌍',
+  '🎧', '🎮', '🎲', '🧩', '💎', '🎈', '🍩', '🍉',
+  // Transport and more nature, added 19 December 2026 (Matt: "Add some transport ones and more nature to get it over 100").
+  '🚗', '🚌', '🚑', '🚒', '🚜', '🚲', '🛵', '🚂', '🚁', '⛵', '🚤', '🛸',
+  '🌲', '🌳', '🌷', '🌹', '🌼', '🍂', '🌾', '🌿', '🐚', '🌕', '🌱', '🌏',
 ] as const;
 
 /** The club switch that lets members under 18 pick one. */
@@ -34,6 +43,7 @@ export const UNDER_18_SWITCH = 'pictureEmojiUnder18';
 export function isPictureEmoji(value: string | null | undefined): value is string {
   return !!value && (PICTURE_EMOJI as readonly string[]).includes(value);
 }
+
 
 type Person = {
   date_of_birth: string | null;
@@ -53,7 +63,7 @@ export function canPickPictureEmoji(
   return !isMinor(person.date_of_birth, person.under_17) || under18SwitchOn;
 }
 
-/** The member's own emoji as it shows now, or null for the plain icon. */
+/** The member's own emoji as it shows now, or null for their initials. */
 export function shownPictureEmoji(
   person: Person | null | undefined,
   under18SwitchOn: boolean,

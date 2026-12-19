@@ -686,7 +686,7 @@ section assesses it before it is built. Built in
   features) starts off. Until an admin turns it on, a member under 18 can't
   pick one and none shows for them. Parents and guardians are adults.
   Turning it off hides every child's emoji at once and deletes none.
-- **A fixed set, never a likeness.** 40 emoji the same for every club:
+- **A fixed set, never a likeness.** 104 emoji the same for every club:
   animals, sport, nature and a few things. No faces, people, hands, flags or
   skin tones, no photos, no uploads and nothing typed, so a picture says
   nothing about what a child looks like, where they are or who they are.
@@ -707,6 +707,17 @@ contact. A generic emoji from a vetted list does neither: it is a
 decoration on the initials circle the app already shows, seen only by
 people who already get the child's messages, and by default it doesn't
 reach children at all.
+
+**How it looks, and 64 more (assessed again 19 December 2026).** Matt
+asked (19 December 2026) for the emoji to show "bigger without the circle",
+for a circle with the member's initials (first and last name) by default,
+"Can we add some more emojis?" and "Add some transport ones and more nature
+to get it over 100". Built in `20261219100000_more_picture_emoji.sql`: 64
+more (animals, sport, nature, transport and a few things, none a face,
+person, hand, flag or skin tone), 104 in all. Vehicles are generic and carry
+no words, numbers or places. Drawing the emoji bigger with no circle, and initials
+in the default circle, changes how it looks, not who sees it. This stays
+inside the rule.
 
 **What would reopen this:** photos or uploaded pictures, emoji outside the
 set list (faces, people, skin tones, flags), anything typed, a picture that

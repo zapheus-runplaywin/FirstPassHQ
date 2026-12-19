@@ -13,6 +13,7 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
+import { StyleSheet } from 'react-native';
 import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
 
 import { forgetPictureEmojis } from '@/lib/picture-emoji';
@@ -1662,14 +1663,30 @@ describe('emoji pictures', () => {
     },
   );
 
+  it('an emoji shows bigger, with no circle round it', async () => {
+    await openWithPicture('athlete', '🦘');
+    const picture = within(screen.getByTestId('me-button')).getByTestId('picture-emoji', { includeHiddenElements: true });
+    const box = StyleSheet.flatten(picture.props.style);
+    expect(box).toMatchObject({ width: 48, height: 48 });
+    expect(box).not.toHaveProperty('borderWidth');
+    expect(box).not.toHaveProperty('borderRadius');
+    const emoji = within(picture).getByText('🦘', { includeHiddenElements: true });
+    expect((StyleSheet.flatten(emoji.props.style) as { fontSize: number }).fontSize).toBeGreaterThan(48 * 0.8);
+  });
+
+
+
   it('asks the database for the member’s own picture by their id', async () => {
     await openWithPicture('athlete', '🦘');
     expect(argsOf('member_picture_emojis')).toContainEqual({ p_ids: [personas.athlete.profile!.id] });
   });
 
-  it('an adult with none has the person icon, and Your picture to pick one', async () => {
+  it('an adult with none has a circle with their initials, and Your picture to pick one', async () => {
     await openHome('athlete');
-    expect(within(screen.getByTestId('me-button')).getByTestId('picture-icon', { includeHiddenElements: true })).toBeTruthy();
+    const circle = within(screen.getByTestId('me-button')).getByTestId('picture-initials', { includeHiddenElements: true });
+    // Sample athlete: first and last name.
+    expect(within(circle).getByText('SA', { includeHiddenElements: true })).toBeTruthy();
+    expect(StyleSheet.flatten(circle.props.style)).toMatchObject({ borderRadius: 24, borderWidth: 2 });
     await fireEvent.press(screen.getByTestId('me-button'));
     await settle();
     expect(screen.getByText('Pick an emoji to show beside your name')).toBeTruthy();
@@ -1678,7 +1695,7 @@ describe('emoji pictures', () => {
   it('a member under 18 has no picture and no way to pick one while the club switch is off', async () => {
     await openWithPicture('minorAthlete', '🐬');
     expect(screen.queryByText('🐬', { includeHiddenElements: true })).toBeNull();
-    expect(within(screen.getByTestId('me-button')).getByTestId('picture-icon', { includeHiddenElements: true })).toBeTruthy();
+    expect(within(screen.getByTestId('me-button')).getByTestId('picture-initials', { includeHiddenElements: true })).toBeTruthy();
     await fireEvent.press(screen.getByTestId('me-button'));
     await settle();
     expect(screen.queryByText('Your picture')).toBeNull();

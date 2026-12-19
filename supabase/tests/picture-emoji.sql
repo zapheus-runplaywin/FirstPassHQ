@@ -1,4 +1,5 @@
--- Tests for 20261217300000_picture_emoji.sql: an emoji as a member's picture.
+-- Tests for 20261217300000_picture_emoji.sql and
+-- 20261219100000_more_picture_emoji.sql: an emoji as a member's picture.
 -- Run on a database with the migrations and seed-members.sql loaded. Prints
 -- one line per check.
 --
@@ -53,9 +54,9 @@ select pg_temp.ok('the inner rule isn''t for the app to call',
   has_function_privilege('authenticated', 'public.picture_emoji_allowed(public.profiles)', 'execute'), false);
 select pg_temp.ok('members can''t write the column directly',
   has_column_privilege('authenticated', 'public.profiles', 'picture_emoji', 'update'), false);
-select pg_temp.eq('the set list has 40 emoji', array_length(public.picture_emoji_choices(), 1)::text, '40');
+select pg_temp.eq('the set list has 104 emoji', array_length(public.picture_emoji_choices(), 1)::text, '104');
 select pg_temp.ok('every emoji on the list is different',
-  (select count(distinct e) from unnest(public.picture_emoji_choices()) e) = 40, true);
+  (select count(distinct e) from unnest(public.picture_emoji_choices()) e) = 104, true);
 
 -- ---------------------------------------------------------------------------
 -- Adults always pick one, from the list only
@@ -73,6 +74,7 @@ select pg_temp.eq('Kai, an adult athlete, picks the kangaroo', pg_temp.pick('�
 select pg_temp.as_member('41');
 select pg_temp.eq('Logan, a parent, picks the koala', pg_temp.pick('🐨'), 'picked');
 select pg_temp.as_member('01');
+select pg_temp.eq('Alex the admin picks the unicorn, one of the newer 40', pg_temp.pick('🦄'), 'picked');
 select pg_temp.eq('Alex the admin picks the trophy', pg_temp.pick('🏆'), 'picked');
 
 -- ---------------------------------------------------------------------------

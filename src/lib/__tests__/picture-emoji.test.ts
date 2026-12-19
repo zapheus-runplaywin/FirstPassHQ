@@ -44,17 +44,19 @@ const noDateAdult = { date_of_birth: null, under_17: false };
 const noDateChild = { date_of_birth: null, under_17: true };
 
 describe('the set list', () => {
-  it('has 40 different emoji', () => {
-    expect(PICTURE_EMOJI).toHaveLength(40);
-    expect(new Set(PICTURE_EMOJI).size).toBe(40);
+  it('has 104 different emoji', () => {
+    expect(PICTURE_EMOJI).toHaveLength(104);
+    expect(new Set(PICTURE_EMOJI).size).toBe(104);
   });
 
   it('is the same list, in the same order, as the database', () => {
-    const sql = readFileSync('supabase/migrations/20261217300000_picture_emoji.sql', 'utf8');
+    // The newest migration that sets the list is the one the database has.
+    const sql = readFileSync('supabase/migrations/20261219100000_more_picture_emoji.sql', 'utf8');
     const body = sql.slice(sql.indexOf('select array['), sql.indexOf(']::text[]'));
     const inSql = [...body.matchAll(/'([^']+)'/g)].map((m) => m[1]);
     expect(inSql).toEqual([...PICTURE_EMOJI]);
   });
+
 
   it('has no faces, people, hands, flags or skin tones', () => {
     for (const emoji of PICTURE_EMOJI) {
@@ -104,6 +106,7 @@ describe('what shows', () => {
     expect(shownPictureEmoji(jordan, false)).toBeNull();
     expect(jordan.picture_emoji).toBe('🐬');
   });
+
 
   it('nothing for none, or anything off the list', () => {
     expect(shownPictureEmoji({ ...adult, picture_emoji: null }, true)).toBeNull();
@@ -171,6 +174,7 @@ describe('senders’ pictures', () => {
     await waitFor(() => expect(shown.result.current.has('me')).toBe(false));
     expect(rpc).toHaveBeenCalledTimes(3);
   });
+
 
   it('ignores anything off the list, and shows initials when the ask fails', async () => {
     rpc.mockResolvedValueOnce({ data: [{ id: 'x', emoji: '😈' }], error: null });
