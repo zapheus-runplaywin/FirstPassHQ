@@ -1,6 +1,6 @@
 # FirstPass HQ: user guide for parents and guardians
 
-Build 1311 · App 1.0.0 · 17 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 1339 · App 1.0.0 · 19 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
@@ -32,13 +32,13 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1311**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 1339**, and so do Find your club, the sign-in screen and the foot of
 **Me** (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1311** is the build of the club's app code. It matches the "build 1311" on the guides and
+- **Build 1339** is the build of the club's app code. It matches the "build 1339" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -425,8 +425,9 @@ green tick, or green words such as **Present**, means done or fine. Anything els
 - **Family** starts with one card for each of your children. The card says where things stand
   for that child (consent, a current injury, medical details to add or check, changes since you
   last looked) and opens the child's own page, which has **Attendance**, **Game goals**,
-  **Check-ins**, **Injuries**, **Consent**, **Medical and emergency**, **What's changed** and
-  **Who has viewed their records** for that child, always in that order. Under the children come
+  **Check-ins**, **Injuries**, **Community hours** (when the club uses them), **Consent**,
+  **Medical and emergency**, **What's changed** and **Who has viewed their records** for that
+  child, always in that order. Under the children come
   **Injuries**, plus **Session plans**, **Season KPIs** and **Selection** when there's something
   in them, and **Community hours** when the club uses them, then **My squads and teams**, and **Add another child** at the end (see
   Parents and guardians).
@@ -435,7 +436,8 @@ green tick, or green words such as **Present**, means done or fine. Anything els
 
 Me holds your own things, whatever your role:
 
-- **Your name and roles**, then **Your details** (see Your preferred name).
+- **Your picture, name and roles**, then **Your details** (see Your preferred name)
+  and **Your picture** (see Your picture).
 - **Your own cards**: **Surveys** when you have one to answer or have answered one, and your own
   **Integrity training**.
 - **Your tasks** (see Your own tasks).
@@ -648,9 +650,9 @@ notifications**.
 ### Messages
 
 Messages from your coaches, managers, captains, the committee and the club arrive in
-**Messages**. Each message is a row: who sent it, with their initials in a circle (letters only:
-nobody has a picture, and the circle doesn't open anything), when, then who it went to and its
-first words. Unread messages have a dot in the club's colour and their sender in bold, and the
+**Messages**. Each message is a row: who sent it, with their emoji picture in a circle if they
+picked one (see Your picture) or otherwise their initials (never a photo, and the
+circle doesn't open anything), when, then who it went to and its first words. Unread messages have a dot in the club's colour and their sender in bold, and the
 **Messages** tab shows how many are new. Opening a message marks it as read, and the
 sender can see that you've read it.
 
@@ -777,7 +779,7 @@ at the top of the Inbox shows only them, and **Search messages** finds one by it
 post. Swipe a group left for **More** (mark read or unread, pin it to the top, mute its
 notifications) and **Archive** (see Messages). A group reads like a
 conversation: it opens at the newest post and marks its posts read. Everyone else's posts are plain
-words beside their initials, with their name and the time above them (once for a run of posts from
+words beside their emoji picture or initials, with their name and the time above them (once for a run of posts from
 the same person within ten minutes). Your own posts sit in a soft bubble on the right, with nothing
 under them: tap one to see when it went and who has read it. Each day's posts sit under the day (**Today**,
 **Yesterday** or the date), and a line marked **New** shows where the posts you hadn't read start.
@@ -1237,6 +1239,7 @@ every time, so you always know where to look:
 | **Game goals** | Their goals and reflections for each game. |
 | **Check-ins** | Their daily check-ins and notes from the last four weeks. |
 | **Injuries** | Their current injuries, in the injuries list you already use. |
+| **Community hours** | Their hours this season against the target, their logs and where you log hours for them (see Community hours). The row says where they stand, such as "1.5 of 4 hours", and how many logs were sent back. Only while the club uses community hours. |
 | **Consent** | The consents you've given or still need to give (see Giving consent). |
 | **Medical and emergency** | Emergency contacts, allergies, conditions and medications, once you're verified (see Your child's medical and emergency details). |
 | **What's changed** | New adults in their groups, guardians, consents and shared documents (see What's changed for your child). |
@@ -1535,7 +1538,8 @@ also an athlete.
 ### Your child's tour tasks
 
 If the club uses Tours and your child's team is touring, **Tours** in the **Family**
-tab shows the team's roster. Your child's jobs are marked **(your child)**, and their own tab
+tab shows the team's roster (if your child is a training partner, only once the head coach or an
+admin takes them on the tour). Your child's jobs are marked **(your child)**, and their own tab
 **Mine** lists them. You get a to-do when your child has jobs to accept, such as **Mia has 2 tour
 tasks to accept**, and on a day they have one, **Mia has a tour task today**. Your child accepts
 the job and marks it done in their own app; you can't do it for them. Parents aren't given jobs on

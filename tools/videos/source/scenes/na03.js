@@ -6,7 +6,7 @@ const SCENES = [
     'Logging the community hours you’ve done, and seeing what’s left for the season.'),
   rscene('Where you stand', 'Community hours', 'Where you stand', chip('Mia', 'Athlete', '#93C5FD'),
     shot('community-hours-athlete', { hl: [[24, 148, 342, 164, '0:3']] }), [
-      'When your club has turned on **Community hours**, open the **Community hours** card in **Me**.',
+      'When your club has turned on **Community hours**, open the **Community hours** card in the **Team** tab.',
       'It opens on where you stand: approved hours against your goal for the season, what’s left, and what’s waiting.',
       'Your goal is the club’s target, plus any extra hours the club has given you, such as for AUSTEAM.',
     ]),
@@ -26,5 +26,5 @@ const SCENES = [
       'Tap **Fix and send again**, change what they asked, and send it.',
       'Once approved, it says who approved it, and it can’t be changed.',
     ]),
-  end(['<b>Community hours</b> is in <b>Me</b>', '<b>Log hours</b>, then the committee approves', 'Fix a log that’s sent back'], 'Community opportunities'),
+  end(['<b>Community hours</b> is in <b>Team</b>', '<b>Log hours</b>, then the committee approves', 'Fix a log that’s sent back'], 'Community opportunities'),
 ];

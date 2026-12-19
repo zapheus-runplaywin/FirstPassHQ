@@ -1259,7 +1259,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     title: 'Your athletes’ community hours',
     detail:
       'The totals you see for the athletes you manage.',
-    length: '1 minute',
+    length: '1½ minutes',
     audience: 'managers',
     features: ['communityHours'],
   },

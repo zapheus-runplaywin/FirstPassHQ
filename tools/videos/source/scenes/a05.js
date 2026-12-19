@@ -41,9 +41,9 @@ const SCENES = [
         <div class="reg"><span>Training · Thu 3 Dec</span><span class="g">Present</span></div>
         <div class="reg"><span>Round 5 v Rockets · Sun 6 Dec</span><span class="g">Present</span></div>
         <div class="reg"><span>Training · Tue 1 Dec</span><span class="r">Absent</span></div>
-        <div class="btn2">Report an absence</div>`), 'Me'), 400),
+        <div class="btn2">Report an absence</div>`), 'Team'), 400),
     captions: [
-      '**My attendance** in **Me** shows every session your coaches marked, and whether you were there.',
+      '**My attendance**, in the **Team** tab, shows every session your coaches marked, and whether you were there.',
       'You see only your own marks. If you’re under 18, your parents see them too.',
     ],
   },

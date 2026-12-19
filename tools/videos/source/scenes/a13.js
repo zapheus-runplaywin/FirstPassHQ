@@ -11,7 +11,7 @@ const SCENES = [
         ${pick('Mia Chen', '1st · 3', 'data-cap="2+0.4"')}${pick('Priya Shah', '2nd · 2', 'data-cap="2+1.2"')}${pick('Ella Brooks', '3rd · 1', 'data-cap="2+2"')}${pick('Tom Ward', '')}
         <div class="btn" data-tap="3+0.4">Vote</div>`, 'data-cap="1+0.4"'), 'Today'), 430),
     captions: [
-      'When a vote that includes you opens, it’s on your to-do list and on the **Awards** card in **Me**.',
+      'When a vote that includes you opens, it’s on your to-do list and on the **Awards** card in the **Team** tab.',
       'Tap it. It says what to think about, and when voting closes.',
       'Tap who you’re voting for. For a 3-2-1 vote, tap three people in order. Tap again to take someone off.',
       'Tap **Vote**. You can’t vote for yourself.',
