@@ -83,6 +83,13 @@ export default function ReportAbsenceScreen() {
           { label: 'In a week', days: 7 },
         ]}
       />
+      {from < today ? (
+        // ATT-9: an absence is explained only when it was reported before the register was taken.
+        <ThemedText type="small" themeColor="textSecondary">
+          If a coach has already taken the register for a session on these days, that session stays
+          an unexplained absence. Report absences before the session where you can.
+        </ThemedText>
+      ) : null}
       {reasons?.length ? (
         <ChipGroup
           label="Reason"

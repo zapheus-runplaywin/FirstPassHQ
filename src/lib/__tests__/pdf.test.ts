@@ -91,6 +91,20 @@ describe('reportPdf', () => {
     expect(pdf({ landscape: true }).pages[0]).toMatchObject({ width: 841.89, height: 595.28 });
   });
 
+  it('leaves out a section laid out only for the screen, and prints one only for the PDF', () => {
+    const [page] = pdf({
+      sections: [
+        { title: 'For the phone', columns: [{ label: 'Name' }], rows: [{ cells: ['On screen'] }], only: 'screen' },
+        { title: 'For paper', columns: [{ label: 'Name' }], rows: [{ cells: ['In print'] }], only: 'pdf' },
+      ],
+    }).pages;
+    const text = drawnText(page);
+    expect(text).not.toContain('For the phone');
+    expect(text).not.toContain('On screen');
+    expect(text).toContain('For paper');
+    expect(text).toContain('In print');
+  });
+
   it('opens with the club, the title, the subtitle and when it was made', () => {
     const [page] = pdf({ subtitle: 'Season 2026–27' }).pages;
     expect(drawnText(page).slice(0, 4)).toEqual(['Sample Club', 'Sample report', 'Season 2026–27', made]);

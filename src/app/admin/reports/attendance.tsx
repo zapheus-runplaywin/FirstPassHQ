@@ -8,6 +8,7 @@ import { ChipGroup, ErrorText } from '@/components/ui';
 import { clubToday } from '@/lib/club-time';
 import { formatDateString, parseDateString, toDateString } from '@/lib/injuries';
 import {
+  type AbsenceMarkRow,
   type AbsenceReportRow,
   attendanceReport,
   chunk,
@@ -33,6 +34,7 @@ const CLUB = 'club';
 
 type Data = {
   absences: AbsenceReportRow[];
+  absentMarks: AbsenceMarkRow[];
   sessions: AttendanceSessionRow[];
   marks: AttendanceMarkRow[];
   names: Map<string, string>;
@@ -88,9 +90,17 @@ export default function AttendanceReportScreen() {
           ),
         )
       ).flat();
-      const absences = await fetchAll<AbsenceReportRow>((start, stop) =>
-        supabase.rpc('absence_report', { p_from: from, p_to: to }).range(start, stop),
-      );
+      // Each reported absence with its reason (never its details), and each
+      // absent mark with the absence that explains it, if one was reported
+      // before the register was taken (ATT-9).
+      const [absences, absentMarks] = await Promise.all([
+        fetchAll<AbsenceReportRow>((start, stop) =>
+          supabase.rpc('absence_report_details', { p_from: from, p_to: to }).range(start, stop),
+        ),
+        fetchAll<AbsenceMarkRow>((start, stop) =>
+          supabase.rpc('attendance_absence_marks', { p_from: from, p_to: to }).range(start, stop),
+        ),
+      ]);
       // Names from public.report_members, which admins and checked committee
       // members both read; a member who has left keeps the name on their mark.
       const people = await fetchAll<{ id: string; full_name: string | null }>((start, stop) =>
@@ -100,7 +110,7 @@ export default function AttendanceReportScreen() {
       for (const m of marks) {
         if (!names.has(m.profile_id)) names.set(m.profile_id, m.member_name || 'Unnamed member');
       }
-      setData({ absences, sessions, marks, names });
+      setData({ absences, absentMarks, sessions, marks, names });
       setError(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'The report didn’t load. Try again.');
@@ -152,6 +162,7 @@ export default function AttendanceReportScreen() {
   // For chosen groups, the absences of the athletes on their registers.
   const marked = new Set(marks.map((m) => m.profile_id));
   const absences = data?.absences.filter((a) => all || marked.has(a.athlete_id)) ?? [];
+  const absentMarks = data?.absentMarks.filter((m) => sessionIds.has(m.session_id)) ?? [];
   const groupsLabel = all
     ? 'All squads, teams and club events'
     : groupOptions
@@ -188,7 +199,7 @@ export default function AttendanceReportScreen() {
             sessions,
             marks,
             data.names,
-            { rows: absences, from, to },
+            { rows: absences, marks: absentMarks },
           )}
         />
       ) : null}

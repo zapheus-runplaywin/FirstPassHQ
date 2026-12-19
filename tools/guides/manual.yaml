@@ -1159,6 +1159,7 @@ parts:
       Parents and guardians do the same for each child under 18, from Attendance, which is first on the child's page in the Family tab.
     points:
     - Coaches and managers see reported absences when they take attendance. The committee and admins see them too.
+    - Report before the session where you can. An absence reported after the coach took the register still counts as unexplained for that session.
     - Leave medical details out. An injury goes under Injuries, not here.
     - Parents stop seeing attendance on their child's 18th birthday.
     cards:
@@ -3163,7 +3164,7 @@ parts:
     body: |
       Absence reasons starts with a list including Planned holidays, Personal illness, Caring duties, National team, Representative or elite program, School or uni exam, Work commitment and Other. Switch off any the club doesn't use, and add your own under Add a reason.
 
-      Reasons can't be deleted, so an absence keeps its reason even after it's switched off. If every reason is off, members report absences without one. The Attendance report counts absences by these reasons.
+      Reasons can't be deleted, so an absence keeps its reason even after it's switched off. If every reason is off, members report absences without one. The Attendance report shows each absence's reason and totals them by reason.
     points:
     - Injury isn't an absence reason. Injuries are recorded under Injuries.
     cards:
@@ -3221,11 +3222,12 @@ parts:
     body: |
       Reports, in the Club tab's Reports and registers area, shows each report on screen with its totals, and Export PDF saves it with the club's name, the date and page numbers. On screen, a row that needs attention has a ! in a circle beside its name.
 
-      The lists don't run on below the totals. Tap a total to see the people or records behind it, such as the people whose check has expired, and Back to the report returns to the totals. Tap a person in a list to open their member page.
+      The lists don't run on below the totals. Tap a total to see the people or records behind it, such as the people whose check has expired, and Back to the report returns to the totals; going back on the phone closes the list first, too. Tap a person in a list to open their member page.
 
-      The safeguarding reports are described in the Child safety part, and Medical details checks under Checking medical details each year. The others: Integrity training; Injuries, with every injury not yet cleared and recent clearances (also as CSV, without medical documents); Attendance, with each athlete's rate for a period and absences counted by reason; Session plans; Season KPIs; and Award results. Each shows only while its feature is on.
+      The safeguarding reports are described in the Child safety part, and Medical details checks under Checking medical details each year. The others: Integrity training; Injuries, with every injury not yet cleared and recent clearances (also as CSV, without medical documents); Attendance, with each athlete's rate for a period, explained and unexplained absences against each athlete and session, and each reported absence with its reason, printed across the page with a column for each session and then the totals; Session plans; Season KPIs; and Award results. Each shows only while its feature is on.
     points:
-    - The attendance report counts reasons, never the details people typed.
+    - The attendance report shows the reason from the club's list, never the details people typed.
+    - An absence is explained only when it was reported before the coach took the register. A report made later leaves that session unexplained.
     - Report PDFs hold personal details. Keep them where only the committee can reach.
     cards:
     - img: reports.png
@@ -3236,7 +3238,7 @@ parts:
       text: The people behind the Expired total, each opening their member page.
     - img: report-attendance.png
       title: Attendance by group
-      text: Each athlete's sessions and attendance rate.
+      text: Sessions, attendance, and explained and unexplained absences.
     - img: injury-report.png
       title: Injury report
       text: Current injuries and recent clearances, with totals.

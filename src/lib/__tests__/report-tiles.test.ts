@@ -147,27 +147,35 @@ describe('attendance figures', () => {
     [session('s1', 'Open A'), session('s2', 'U12')],
     [mark('s1', 'amy', true), mark('s2', 'amy', false), mark('s1', 'ben', false, 'Ben Sample')],
     names,
-    { rows: [{ athlete_id: 'amy', from_day: '2026-10-06', to_day: '2026-10-06', category: 'Illness', category_order: 1 }], from: '2026-10-01', to: '2026-10-31' },
+    {
+      rows: [{ id: 'e1', athlete_id: 'amy', from_day: '2026-10-06', to_day: '2026-10-06', category: 'Illness', category_order: 1, reported_as: 'athlete', reported_at: '2026-10-05T02:00:00Z', withdrawn_at: null }],
+      marks: [
+        { session_id: 's2', athlete_id: 'amy', explained_by: 'e1', reported_late_by: null },
+        { session_id: 's1', athlete_id: 'ben', explained_by: null, reported_late_by: null },
+      ],
+    },
   );
 
-  it('lists sessions, athletes across every group, and absences by reason', () => {
+  it('lists sessions, athletes across every group, and each kind of absence', () => {
     expect(listed(report, 'Sessions')).toHaveLength(2);
     expect(tile(report, 'Sessions').list!.rows[0].open).toEqual({ pathname: '/attendance/[id]', params: { id: 's1' } });
     const athletes = tile(report, 'Athletes').list!;
     expect(athletes.rows.map((r) => r.cells)).toEqual([
-      ['Amy Sample', '1', '1', '50%'],
-      ['Ben Sample', '0', '1', '0%'],
+      ['Amy Sample', '1', '1', '0', '50%', '6 Oct Training s2 (Illness)'],
+      ['Ben Sample', '0', '0', '1', '0%', '6 Oct Training s1 (unexplained)'],
     ]);
     expect(athletes.rows[0].open).toEqual(member('amy'));
     // Ben's account is deleted: the name stays on his mark, with no page to open.
     expect(athletes.rows[1].open).toBeUndefined();
-    expect(listed(report, 'Reported absences')).toEqual(['Illness']);
-    expect(tile(report, 'Times present').list).toBeUndefined();
+    expect(listed(report, 'Reported absences')).toEqual(['Amy Sample']);
+    expect(tile(report, 'Explained absences').list!.rows.map((r) => r.cells[0])).toEqual(['Amy Sample']);
+    expect(tile(report, 'Unexplained absences').list!.rows.map((r) => r.cells[0])).toEqual(['Ben Sample']);
+    expect(tile(report, 'Present').list).toBeUndefined();
     expect(tile(report, 'Attendance').list).toBeUndefined();
   });
 
-  it('keeps each squad and team as a line, and leaves sessions and absences to the figures', () => {
-    expect(report.sections.filter((s) => !s.inTiles).map((s) => s.title)).toEqual(['Open A', 'U12']);
+  it('keeps each squad and team, and the reasons, as a line, and leaves sessions and absences to the figures', () => {
+    expect(report.sections.filter((s) => !s.inTiles && s.only !== 'pdf').map((s) => s.title)).toEqual(['Open A', 'U12', 'Absences by reason']);
     expect(report.sections[0].rows.map((r) => r.open)).toEqual([member('amy'), undefined]);
   });
 });

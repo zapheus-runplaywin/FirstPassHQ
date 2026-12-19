@@ -70,13 +70,25 @@ const sessions = [
   { id: uuid(508), club_wide: true, team_id: null, team_name: 'Whole club', name: 'Club fitness testing', held_at: day(8, 9), taken_by_name: 'Matt' },
 ];
 const roster = { [uuid(111)]: [16, 17, 14], [uuid(103)]: [11, 12, 13, 15] };
-const absent = new Set([`${uuid(502)}:${uuid(17)}`, `${uuid(505)}:${uuid(12)}`, `${uuid(506)}:${uuid(14)}`, `${uuid(507)}:${uuid(15)}`, `${uuid(507)}:${uuid(12)}`, `${uuid(508)}:${uuid(16)}`]);
-// Absences athletes or parents reported, by reason (absence categories).
+const absent = new Set([`${uuid(502)}:${uuid(17)}`, `${uuid(504)}:${uuid(17)}`, `${uuid(505)}:${uuid(12)}`, `${uuid(506)}:${uuid(14)}`, `${uuid(507)}:${uuid(15)}`, `${uuid(507)}:${uuid(12)}`, `${uuid(508)}:${uuid(16)}`]);
+// Absences athletes or parents reported (absence_report_details): the reason,
+// who reported it and when, never the details. Reported days before the
+// session, except Charlie's holiday, reported after the register was taken.
 const absenceDay = (offset) => day(offset).slice(0, 10);
 const absences = [
-  [17, 22, 22, 'Personal illness', 2], [12, 12, 12, 'School or uni exam', 8], [14, 13, 13, 'Personal illness', 2], [15, 5, 5, 'Planned holidays', 1], [12, 6, 4, 'Planned holidays', 1],
-  [16, 9, 7, 'National team', 5], [11, 3, 3, 'Caring duties', 3], [13, 18, 18, 'West Coast Fever', 7], [10, 25, 25, null, null],
-].map(([n, from, to, category, category_order]) => ({ athlete_id: uuid(n), from_day: absenceDay(from), to_day: absenceDay(to), category, category_order }));
+  [1, 17, 22, 22, 'Personal illness', 2, 'guardian', 23], [2, 12, 12, 12, 'School or uni exam', 8, 'guardian', 16], [3, 14, 13, 13, 'Personal illness', 2, 'athlete', 13.5], [4, 15, 5, 5, 'Planned holidays', 1, 'guardian', 9], [5, 12, 6, 4, 'Planned holidays', 1, 'guardian', 4],
+  [6, 16, 9, 7, 'National team', 5, 'athlete', 15], [7, 11, 3, 3, 'Caring duties', 3, 'guardian', 4], [8, 13, 18, 18, 'West Coast Fever', 7, 'guardian', 20], [9, 10, 25, 25, null, null, 'guardian', 27],
+].map(([id, n, from, to, category, category_order, reported_as, ago]) => ({
+  id: uuid(700 + id), athlete_id: uuid(n), from_day: absenceDay(from), to_day: absenceDay(to), category, category_order, reported_as,
+  reported_at: new Date(Date.now() - ago * 86400000).toISOString(), withdrawn_at: null,
+}));
+// Each absent mark with the absence that explains it (attendance_absence_marks).
+const absenceMarks = [...absent].map((key) => {
+  const [session_id, athlete_id] = key.split(':');
+  const explained = { [`${uuid(505)}:${uuid(12)}`]: 702, [`${uuid(506)}:${uuid(14)}`]: 703, [`${uuid(507)}:${uuid(15)}`]: 704, [`${uuid(508)}:${uuid(16)}`]: 706 }[key];
+  const late = key === `${uuid(507)}:${uuid(12)}` ? 705 : null;
+  return { session_id, athlete_id, explained_by: explained ? uuid(explained) : null, reported_late_by: late ? uuid(late) : null };
+});
 const marks = sessions.flatMap((s) =>
   (s.club_wide ? [10, 11, 12, 13, 14, 15, 16, 17] : roster[s.team_id]).map((n) => ({
     session_id: s.id, profile_id: uuid(n), present: !absent.has(`${s.id}:${uuid(n)}`),
@@ -175,7 +187,8 @@ export function handle({ path, params, body, single }) {
   if (table === 'training_requirements') return requirements;
   if (table === 'attendance_sessions') return sessions;
   if (table === 'attendance_marks') return marks;
-  if (table === 'rpc/absence_report') return absences;
+  if (table === 'rpc/absence_report_details') return absences;
+  if (table === 'rpc/attendance_absence_marks') return absenceMarks;
   if (table === 'awards') {
     const id = eq(params, 'id');
     if (id) return single ? awards.find((a) => a.id === id) : awards.filter((a) => a.id === id);
@@ -200,6 +213,7 @@ const screens = [
   { name: 'report-integrity', path: '/admin/reports/integrity', height: 1400 },
   { name: 'report-attendance', path: '/admin/reports/attendance', height: 1500 },
   { name: 'report-attendance-squad', path: '/admin/reports/attendance', height: 1400, click: ['17 & Under Squad'], settle: 600 },
+  { name: 'report-attendance-absences', path: '/admin/reports/attendance', height: 1400, click: ['Unexplained absences'], settle: 600 },
   { name: 'report-awards', path: '/admin/reports/awards', height: 700 },
   { name: 'report-award', path: `/admin/reports/award?id=${uuid(601)}`, height: 1500 },
   { name: 'award-full-results', path: `/admin/awards/${uuid(601)}`, height: 1100 },

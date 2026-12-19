@@ -912,52 +912,75 @@ export type AttendanceMarkRow = {
   member_name?: string | null;
 };
 
-/** A reported absence overlapping the report's period, without its details. */
+/**
+ * A reported absence overlapping the report's period (absence_report_details):
+ * its reason from the club's list and who reported it, never the details a
+ * family typed.
+ */
 export type AbsenceReportRow = {
+  id: string;
   athlete_id: string;
   from_day: string;
   to_day: string;
   category: string | null;
   /** The reason's place in the club's list. */
   category_order: number | null;
+  reported_as: 'athlete' | 'guardian';
+  reported_at: string;
+  withdrawn_at: string | null;
 };
 
-/** Days from "2026-10-01" to "2026-10-03", counting both: 3. */
-function daysBetween(from: string, to: string) {
-  return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1;
+/**
+ * An athlete marked absent at a session (attendance_absence_marks), with the
+ * absence reported before the register was taken that explains it, or one
+ * reported afterwards, which doesn't (ATT-9).
+ */
+export type AbsenceMarkRow = {
+  session_id: string;
+  athlete_id: string;
+  explained_by: string | null;
+  reported_late_by: string | null;
+};
+
+/** How many sessions fit across a landscape page beside the athlete and totals. */
+export const SESSIONS_PER_PAGE = 12;
+
+const NO_REASON = 'Not given (reported before reasons)';
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "2026-12-06" as "6 Dec". */
+function shortDate(day: string) {
+  const [, month, date] = day.split('-').map(Number);
+  return `${date} ${MONTHS[month - 1]}`;
 }
 
-/**
- * Reported absences by reason: how many, for how many athletes, and how many
- * of their days fell in the period (from and to are "2026-10-01" days).
- */
-export function absenceBreakdown(absences: AbsenceReportRow[], from: string, to: string) {
-  const kinds = new Map<string | null, { order: number; rows: AbsenceReportRow[] }>();
-  for (const a of absences) {
-    const kind = kinds.get(a.category) ?? {
-      order: a.category === null ? Infinity : (a.category_order ?? 0),
-      rows: [],
-    };
-    kind.rows.push(a);
-    kinds.set(a.category, kind);
-  }
-  return [...kinds.entries()]
-    .sort(([a, x], [b, y]) => x.order - y.order || (a ?? '').localeCompare(b ?? ''))
-    .map(([category, { rows }]) => ({
-      label: category ?? 'Not given (reported before reasons)',
-      absences: rows.length,
-      athletes: new Set(rows.map((a) => a.athlete_id)).size,
-      days: rows.reduce(
-        (sum, a) =>
-          sum + daysBetween(a.from_day > from ? a.from_day : from, a.to_day < to ? a.to_day : to),
-        0,
-      ),
-    }));
+/** A session's club day as "6 Dec". */
+function shortDay(iso: string) {
+  return shortDate(clubDay(iso));
+}
+
+function daysLabel(from: string, to: string) {
+  return from === to ? formatDateString(from) : `${formatDateString(from)} to ${formatDateString(to)}`;
+}
+
+function reportedLabel(a: AbsenceReportRow) {
+  const who = a.reported_as === 'guardian' ? 'Parent or guardian' : 'Athlete';
+  return `${who}, ${shortDay(a.reported_at)}`;
+}
+
+function reasonLabel(a: AbsenceReportRow) {
+  const reason = a.category ?? NO_REASON;
+  return a.withdrawn_at ? `${reason} (withdrawn ${shortDay(a.withdrawn_at)})` : reason;
 }
 
 export function rateLabel(present: number, total: number) {
   return total === 0 ? '' : `${Math.round((present / total) * 100)}%`;
 }
+
+type Mark = 'present' | 'explained' | 'unexplained';
+
+/** P, E or U in a session's column; a dash where the athlete wasn't on that register. */
+const MARK_LETTER: Record<Mark, string> = { present: 'P', explained: 'E', unexplained: 'U' };
 
 export function attendanceReport(
   periodLabel: string,
@@ -965,91 +988,255 @@ export function attendanceReport(
   sessions: AttendanceSessionRow[],
   marks: AttendanceMarkRow[],
   names: Map<string, string>,
-  absences?: { rows: AbsenceReportRow[]; from: string; to: string },
+  absences?: { rows: AbsenceReportRow[]; marks: AbsenceMarkRow[] },
 ): Report {
   const groupOf = (s: AttendanceSessionRow) => (s.club_wide ? 'Whole club' : s.team_name);
-  const sessionById = new Map(sessions.map((s) => [s.id, s]));
-  const groups = [...new Set(sessions.map(groupOf))];
-  const present = marks.filter((m) => m.present).length;
+  const ordered = [...sessions].sort((a, b) => a.held_at.localeCompare(b.held_at));
+  const sessionById = new Map(ordered.map((s) => [s.id, s]));
+  const groups = [...new Set(ordered.map(groupOf))];
+  const sessionLabel = (s: AttendanceSessionRow) => `${shortDay(s.held_at)} ${s.name}`;
 
-  const sessionRows = [...sessions]
-    .sort((a, b) => a.held_at.localeCompare(b.held_at))
-    .map((s) => {
-      const own = marks.filter((m) => m.session_id === s.id);
-      const here = own.filter((m) => m.present).length;
-      return {
-        cells: [
-          localDay(s.held_at),
-          groupOf(s),
-          s.name,
-          String(here),
-          String(own.length - here),
-          rateLabel(here, own.length),
-          s.taken_by_name ?? '',
-        ],
-        open: { pathname: '/attendance/[id]', params: { id: s.id } },
-      };
-    });
+  const reports = new Map((absences?.rows ?? []).map((a) => [a.id, a]));
+  const why = new Map(
+    (absences?.marks ?? []).map((m) => [`${m.session_id}:${m.athlete_id}`, m]),
+  );
+  /** A mark as present, or an absence explained or not, with the reports behind it. */
+  const kindOf = (m: AttendanceMarkRow) => {
+    if (m.present) return { kind: 'present' as Mark };
+    const found = why.get(`${m.session_id}:${m.profile_id}`);
+    const explainedBy = found?.explained_by ? reports.get(found.explained_by) : undefined;
+    const lateBy = found?.reported_late_by ? reports.get(found.reported_late_by) : undefined;
+    return explainedBy
+      ? { kind: 'explained' as Mark, report: explainedBy }
+      : { kind: 'unexplained' as Mark, late: lateBy };
+  };
+
+  const deleted = new Set(marks.filter((m) => m.member_name).map((m) => m.profile_id));
+  const nameOf = (id: string) => {
+    const kept = marks.find((m) => m.profile_id === id && m.member_name)?.member_name;
+    return names.get(id) ?? (kept ? `${kept} (deleted)` : 'Unnamed member');
+  };
+  // A deleted member has no page to open.
+  const linkOf = (id: string) => (deleted.has(id) ? undefined : memberLink(id));
+
+  const counts = (list: AttendanceMarkRow[]) => {
+    const c = { present: 0, explained: 0, unexplained: 0 };
+    for (const m of list) c[kindOf(m).kind] += 1;
+    return c;
+  };
+  const all = counts(marks);
+
+  // Sessions
   const sessionColumns = [
     { label: 'Date', width: 1.1 },
     { label: 'Squad or team', width: 1.2 },
     { label: 'Session', width: 1.6 },
     { label: 'Present', width: 0.7 },
-    { label: 'Absent', width: 0.7 },
+    { label: 'Explained', width: 0.8 },
+    { label: 'Unexplained', width: 0.9 },
     { label: 'Rate', width: 0.6 },
     { label: 'Taken by', width: 1.2 },
   ];
-  const tallyColumns = [
-    { label: 'Athlete', width: 2 },
+  const sessionRows = ordered.map((s) => {
+    const own = marks.filter((m) => m.session_id === s.id);
+    const c = counts(own);
+    return {
+      cells: [
+        localDay(s.held_at),
+        groupOf(s),
+        s.name,
+        String(c.present),
+        String(c.explained),
+        String(c.unexplained),
+        rateLabel(c.present, own.length),
+        s.taken_by_name ?? '',
+      ],
+      open: { pathname: '/attendance/[id]', params: { id: s.id } },
+    };
+  });
+
+  // Each athlete's totals in some sessions, by name.
+  const totalColumns = [
     { label: 'Present', width: 0.8 },
-    { label: 'Absent', width: 0.8 },
-    { label: 'Attendance', width: 0.9 },
+    { label: 'Explained', width: 0.9 },
+    { label: 'Unexplained', width: 1 },
+    { label: 'Attendance', width: 1 },
   ];
-  /** Each athlete's marks in the sessions `include` keeps, by name. */
-  const tallyRows = (include: (session: AttendanceSessionRow) => boolean): ReportRow[] => {
-    const tally = new Map<
-      string,
-      { id: string; name: string; left: boolean; present: number; total: number }
-    >();
-    for (const mark of marks) {
-      const session = sessionById.get(mark.session_id);
-      if (!session || !include(session)) continue;
-      const t = tally.get(mark.profile_id) ?? {
-        id: mark.profile_id,
-        name:
-          names.get(mark.profile_id) ??
-          (mark.member_name ? `${mark.member_name} (deleted)` : 'Unnamed member'),
-        left: false,
-        present: 0,
-        total: 0,
-      };
-      // A mark keeps the member's name only once their account is deleted.
-      if (mark.member_name) t.left = true;
-      t.total += 1;
-      if (mark.present) t.present += 1;
-      tally.set(mark.profile_id, t);
+  const athletesIn = (list: AttendanceSessionRow[]) => {
+    const ids = new Set(list.map((s) => s.id));
+    const byAthlete = new Map<string, AttendanceMarkRow[]>();
+    for (const m of marks) {
+      if (!ids.has(m.session_id)) continue;
+      byAthlete.set(m.profile_id, [...(byAthlete.get(m.profile_id) ?? []), m]);
     }
-    return [...tally.values()].sort(byName).map((t) => ({
-      cells: [t.name, String(t.present), String(t.total - t.present), rateLabel(t.present, t.total)],
-      // A deleted member has no page to open.
-      open: t.left ? undefined : memberLink(t.id),
-    }));
+    return [...byAthlete.entries()]
+      .map(([id, own]) => ({ id, name: nameOf(id), own, c: counts(own) }))
+      .sort(byName);
   };
-  const absenceColumns = [
-    { label: 'Reason', width: 2 },
-    { label: 'Absences', width: 0.8 },
-    { label: 'Athletes', width: 0.8 },
-    { label: 'Days away', width: 0.8 },
+  const totalCells = (a: { own: AttendanceMarkRow[]; c: ReturnType<typeof counts> }) => [
+    String(a.c.present),
+    String(a.c.explained),
+    String(a.c.unexplained),
+    rateLabel(a.c.present, a.own.length),
   ];
-  const absenceRows = absences
-    ? absenceBreakdown(absences.rows, absences.from, absences.to).map((row) => ({
-        cells: [row.label, String(row.absences), String(row.athletes), String(row.days)],
-      }))
-    : [];
+  /** On screen: each athlete's totals and the sessions they missed, with why. */
+  const awayLines = (own: AttendanceMarkRow[]) =>
+    own
+      .filter((m) => !m.present)
+      .map((m) => ({ m, s: sessionById.get(m.session_id)! }))
+      .sort((a, b) => a.s.held_at.localeCompare(b.s.held_at))
+      .map(({ m, s }) => {
+        const k = kindOf(m);
+        return `${sessionLabel(s)} (${k.kind === 'explained' ? (k.report!.category ?? NO_REASON) : 'unexplained'})`;
+      })
+      .join('\n');
+  const tallyColumns = [{ label: 'Athlete', width: 2 }, ...totalColumns, { label: 'Away', width: 2 }];
+  const tallyRows = (list: AttendanceSessionRow[]): ReportRow[] =>
+    athletesIn(list).map((a) => ({
+      cells: [a.name, ...totalCells(a), awayLines(a.own)],
+      flag: a.c.unexplained > 0,
+      open: linkOf(a.id),
+    }));
+
+  /** In the PDF: a column per session, then the totals, a page's worth of sessions at a time. */
+  const gridSections = (group: string, list: AttendanceSessionRow[]): ReportSection[] => {
+    const athletes = athletesIn(list);
+    const pages: AttendanceSessionRow[][] = [];
+    for (let i = 0; i < list.length; i += SESSIONS_PER_PAGE) pages.push(list.slice(i, i + SESSIONS_PER_PAGE));
+    return pages.map((page, p) => {
+      const last = p === pages.length - 1;
+      const first = p * SESSIONS_PER_PAGE + 1;
+      return {
+        title: pages.length > 1 ? `${group}, sessions ${first} to ${first + page.length - 1} of ${list.length}` : group,
+        note: `${list.length} ${list.length === 1 ? 'session' : 'sessions'}. P present, E explained absence, U unexplained absence, – not on that register.${last ? ' Red: at least one unexplained absence.' : ''}`,
+        columns: [
+          { label: 'Athlete', width: 2.2 },
+          ...page.map((s) => ({ label: `${shortDay(s.held_at)}\n${s.name.slice(0, 24)}`, width: 0.75 })),
+          ...(last ? totalColumns : []),
+        ],
+        rows: athletes.map((a) => ({
+          cells: [
+            a.name,
+            ...page.map((s) => {
+              const m = a.own.find((x) => x.session_id === s.id);
+              return m ? MARK_LETTER[kindOf(m).kind] : '–';
+            }),
+            ...(last ? totalCells(a) : []),
+          ],
+          flag: last && a.c.unexplained > 0,
+        })),
+        empty: 'No athletes marked.',
+        only: 'pdf' as const,
+      };
+    });
+  };
+
+  // Absences at sessions, explained or not.
+  const absent = marks
+    .filter((m) => !m.present && sessionById.has(m.session_id))
+    .map((m) => ({ m, s: sessionById.get(m.session_id)!, k: kindOf(m), name: nameOf(m.profile_id) }))
+    .sort((a, b) => a.s.held_at.localeCompare(b.s.held_at) || a.name.localeCompare(b.name));
+  const absentColumns = [
+    { label: 'Athlete', width: 1.5 },
+    { label: 'Date', width: 1.1 },
+    { label: 'Squad or team', width: 1.1 },
+    { label: 'Session', width: 1.3 },
+    { label: 'Absence', width: 1 },
+    { label: 'Reason', width: 1.8 },
+    { label: 'Reported', width: 1.3 },
+  ];
+  const absentRow = ({ m, s, k, name }: (typeof absent)[number]): ReportRow => ({
+    cells: [
+      name,
+      localDay(s.held_at),
+      groupOf(s),
+      s.name,
+      k.kind === 'explained' ? 'Explained' : 'Unexplained',
+      k.kind === 'explained'
+        ? reasonLabel(k.report!)
+        : k.late
+          ? `Reported after the register: ${k.late.category ?? NO_REASON}`
+          : 'None reported',
+      k.kind === 'explained' ? reportedLabel(k.report!) : k.late ? reportedLabel(k.late) : '',
+    ],
+    flag: k.kind === 'unexplained',
+    open: linkOf(m.profile_id),
+  });
+  const explainedRows = absent.filter((a) => a.k.kind === 'explained').map(absentRow);
+  const unexplainedRows = absent.filter((a) => a.k.kind === 'unexplained').map(absentRow);
+
+  // Reported absences: the ones still standing, and any withdrawn after explaining a session.
+  const used = new Set(absent.flatMap((a) => (a.k.report ? [a.k.report.id] : [])));
+  const shown = (absences?.rows ?? [])
+    .filter((a) => !a.withdrawn_at || used.has(a.id))
+    .map((a) => ({ a, name: nameOf(a.athlete_id) }))
+    .sort((x, y) => x.a.from_day.localeCompare(y.a.from_day) || x.name.localeCompare(y.name));
+  const missedBy = (a: AbsenceReportRow) =>
+    absent
+      .filter((x) => x.k.report?.id === a.id || x.k.late?.id === a.id)
+      .map((x) => `${sessionLabel(x.s)} (${x.k.report?.id === a.id ? 'explained' : 'reported after the register'})`);
+  const reportColumns = [
+    { label: 'Athlete', width: 1.5 },
+    { label: 'Days away', width: 1.6 },
+    { label: 'Reason', width: 1.6 },
+    { label: 'Reported', width: 1.3 },
+    { label: 'Sessions missed', width: 2.2 },
+  ];
+  const reportRows: ReportRow[] = shown.map(({ a, name }) => {
+    const missed = missedBy(a);
+    return {
+      cells: [name, daysLabel(a.from_day, a.to_day), reasonLabel(a), reportedLabel(a), missed.length ? missed.join('\n') : 'None in this report'],
+      open: linkOf(a.athlete_id),
+    };
+  });
+
+  // By reason, naming the athletes.
+  const reasons = new Map<string | null, { order: number; rows: typeof shown }>();
+  for (const row of shown) {
+    const r = reasons.get(row.a.category) ?? {
+      order: row.a.category === null ? Infinity : (row.a.category_order ?? 0),
+      rows: [],
+    };
+    r.rows.push(row);
+    reasons.set(row.a.category, r);
+  }
+  const reasonRows: ReportRow[] = [...reasons.entries()]
+    .sort(([a, x], [b, y]) => x.order - y.order || (a ?? '').localeCompare(b ?? ''))
+    .map(([category, { rows }]) => {
+      const ids = new Set(rows.map((r) => r.a.id));
+      return {
+        cells: [
+          category ?? NO_REASON,
+          [...new Set(rows.map((r) => r.name))].sort((a, b) => a.localeCompare(b)).join(', '),
+          String(rows.length),
+          String(absent.filter((x) => x.k.report && ids.has(x.k.report.id)).length),
+        ],
+      };
+    });
+  const reasonColumns = [
+    { label: 'Reason', width: 1.6 },
+    { label: 'Athletes', width: 3 },
+    { label: 'Reports', width: 0.7 },
+    { label: 'Sessions explained', width: 1 },
+  ];
+
+  const explainedList = {
+    columns: absentColumns,
+    rows: explainedRows,
+    note: 'Reported by the athlete or a parent or guardian before the register was taken.',
+    empty: 'No explained absences in this period.',
+  };
+  const unexplainedList = {
+    columns: absentColumns,
+    rows: unexplainedRows,
+    note: 'Marked absent with no absence reported before the register was taken. A report made later shows beside it but doesn’t change it.',
+    empty: 'No unexplained absences in this period.',
+  };
 
   return {
     title: 'Attendance',
     subtitle: `${periodLabel} · ${groupsLabel}`,
+    landscape: true,
     stats: [
       {
         label: 'Sessions',
@@ -1061,38 +1248,44 @@ export function attendanceReport(
         value: new Set(marks.map((m) => m.profile_id)).size,
         list: {
           columns: tallyColumns,
-          rows: tallyRows(() => true),
+          rows: tallyRows(ordered),
           note: 'Across every squad and team in the report.',
           empty: 'No athletes marked.',
         },
       },
-      { label: 'Times present', value: present },
-      { label: 'Attendance', value: rateLabel(present, marks.length) || '–' },
+      { label: 'Attendance', value: rateLabel(all.present, marks.length) || '–' },
+      { label: 'Present', value: all.present },
       ...(absences
         ? [
+            { label: 'Explained absences', value: explainedRows.length, list: explainedList },
+            { label: 'Unexplained absences', value: unexplainedRows.length, list: unexplainedList },
             {
               label: 'Reported absences',
-              value: absences.rows.length,
+              value: reportRows.length,
               list: {
-                columns: absenceColumns,
-                rows: absenceRows,
-                note: 'By reason. Absences athletes or their parents or guardians reported, overlapping this period.',
+                columns: reportColumns,
+                rows: reportRows,
+                note: 'Each absence the athlete or a parent or guardian reported, overlapping this period, with the sessions it covered.',
                 empty: 'No absences reported in this period.',
               },
             },
           ]
-        : []),
+        : [{ label: 'Absent', value: all.explained + all.unexplained }]),
     ],
     sections: [
-      ...groups.map((group) => {
-        const count = sessions.filter((s) => groupOf(s) === group).length;
-        return {
-          title: group,
-          note: `${count} ${count === 1 ? 'session' : 'sessions'}`,
-          columns: tallyColumns,
-          rows: tallyRows((session) => groupOf(session) === group),
-          empty: 'No athletes marked.',
-        };
+      ...groups.flatMap((group) => {
+        const list = ordered.filter((s) => groupOf(s) === group);
+        return [
+          {
+            title: group,
+            note: `${list.length} ${list.length === 1 ? 'session' : 'sessions'}`,
+            columns: tallyColumns,
+            rows: tallyRows(list),
+            empty: 'No athletes marked.',
+            only: 'screen' as const,
+          },
+          ...gridSections(group, list),
+        ];
       }),
       {
         title: 'Sessions',
@@ -1104,18 +1297,32 @@ export function attendanceReport(
       ...(absences
         ? [
             {
-              title: 'Reported absences by reason',
-              note: 'Absences athletes or their parents or guardians reported, overlapping this period',
-              columns: absenceColumns,
-              rows: absenceRows,
+              title: 'Absences at sessions',
+              note: 'Every athlete marked absent. Explained: reported before the register was taken. Unexplained: nothing reported before then.',
+              columns: absentColumns,
+              rows: [...absent.map(absentRow)],
+              empty: 'Nobody was marked absent in this period.',
+              inTiles: true,
+            },
+            {
+              title: 'Reported absences',
+              note: 'Each absence the athlete or a parent or guardian reported, overlapping this period',
+              columns: reportColumns,
+              rows: reportRows,
               empty: 'No absences reported in this period.',
               inTiles: true,
+            },
+            {
+              title: 'Absences by reason',
+              note: 'The reported absences above, by the reason chosen from the club’s list',
+              columns: reasonColumns,
+              rows: reasonRows,
+              empty: 'No absences reported in this period.',
             },
           ]
         : []),
     ],
-    footnote:
-      'Attendance is the share of marked sessions an athlete was present for. Days away count only the days inside the period.',
+    footnote: `Attendance is the share of marks that were Present (${all.present} of ${marks.length}); every mark is Present, an explained absence or an unexplained one. An absence is explained when the athlete or a parent or guardian reported it before the coach took the register. It is locked in when the coach marks the athlete absent: a report made later doesn’t change it, and withdrawing one later doesn’t either. Only the reason from the club’s list shows, never the details a family typed.`,
   };
 }
 

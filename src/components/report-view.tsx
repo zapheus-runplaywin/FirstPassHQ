@@ -7,6 +7,7 @@ import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ErrorText, PressableCard } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { useBackCloses } from '@/hooks/use-back-closes';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { useClub } from '@/lib/club';
@@ -88,6 +89,11 @@ export function ReportView({
   }
 
   const drill = !buttonOnly && opensFromTiles(report);
+  // Back closes the list a figure opened, or the open section, before it leaves the report.
+  useBackCloses(
+    (drill && opened !== null) || (!drill && folded && open !== null),
+    () => (drill ? setOpened(null) : setOpen(null)),
+  );
 
   // A tile's list, or a section, opened on its own: the figures and the PDF button wait behind it.
   const shown = drill && opened ? openedList(report, opened) : null;
@@ -174,7 +180,7 @@ export function ReportView({
       {drill
         ? // Under tappable figures, the lists no figure opens are one line each, and open the same way.
           report.sections.map((section, s) =>
-            section.inTiles ? null : (
+            section.inTiles || section.only === 'pdf' ? null : (
               <PressableCard
                 key={`${section.title}-${s}`}
                 onPress={() => setOpened({ kind: 'section', index: s })}>
@@ -186,6 +192,7 @@ export function ReportView({
             ),
           )
         : (buttonOnly ? [] : report.sections).map((section, s) => {
+            if (section.only === 'pdf') return null;
             if (folded && open !== s) {
               return (
                 <PressableCard key={`${section.title}-${s}`} onPress={() => setOpen(s)}>

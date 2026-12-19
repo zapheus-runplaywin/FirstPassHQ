@@ -130,4 +130,16 @@ describe('reporting an absence', () => {
       expect.objectContaining({ p_from: '2026-10-18', p_to: '2026-10-18' }),
     ]);
   });
+
+  it('says a register already taken stays unexplained, only for days already past', async () => {
+    const note = /stays an unexplained absence/;
+    await openAbsence(REASONS);
+    expect(screen.queryByText(note)).toBeNull();
+    await openAbsence(REASONS, '2026-10-16');
+    expect(screen.getByText(note)).toBeTruthy();
+    // A report made after the register is still sent: it just doesn't explain that session.
+    await fireEvent.press(screen.getByText('Planned holidays'));
+    await fireEvent.press(screen.getByText('Report absence'));
+    expect(argsOf('report_absence')).toEqual([expect.objectContaining({ p_from: '2026-10-16' })]);
+  });
 });

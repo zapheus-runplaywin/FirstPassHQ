@@ -11,7 +11,9 @@ import { Platform } from 'react-native';
 
 import { formatDateString } from '@/lib/injuries';
 import {
-  absenceBreakdown,
+  type AbsenceMarkRow,
+  type AbsenceReportRow,
+  SESSIONS_PER_PAGE,
   attendanceReport,
   awardReport,
   chunk,
@@ -343,120 +345,159 @@ describe('attendance', () => {
     ['ben', 'Ben Sample'],
   ]);
 
-  describe('absenceBreakdown', () => {
-    it('counts absences, athletes and the days inside the period, in the club’s order of reasons', () => {
-      const rows = absenceBreakdown(
-        [
-          { athlete_id: 'amy', from_day: '2026-09-28', to_day: '2026-10-03', category: 'Personal illness', category_order: 2 },
-          { athlete_id: 'amy', from_day: '2026-10-10', to_day: '2026-10-10', category: 'Personal illness', category_order: 2 },
-          { athlete_id: 'ben', from_day: '2026-10-05', to_day: '2026-10-25', category: 'Planned holidays', category_order: 1 },
-          { athlete_id: 'cal', from_day: '2026-10-02', to_day: '2026-10-02', category: null, category_order: null },
-        ],
-        '2026-10-01',
-        '2026-10-18',
-      );
-      expect(rows).toEqual([
-        { label: 'Planned holidays', absences: 1, athletes: 1, days: 14 },
-        // 1 to 3 October, and 10 October.
-        { label: 'Personal illness', absences: 2, athletes: 1, days: 4 },
-        { label: 'Not given (reported before reasons)', absences: 1, athletes: 1, days: 1 },
-      ]);
-    });
-
-    it('orders reasons with the same place by name', () => {
-      const rows = absenceBreakdown(
-        [
-          { athlete_id: 'a', from_day: '2026-10-01', to_day: '2026-10-01', category: 'Work', category_order: 1 },
-          { athlete_id: 'a', from_day: '2026-10-01', to_day: '2026-10-01', category: 'School', category_order: 1 },
-        ],
-        '2026-10-01',
-        '2026-10-01',
-      );
-      expect(rows.map((r) => r.label)).toEqual(['School', 'Work']);
-    });
-
-    it('counts whole days across the start of daylight saving in early October', () => {
-      // Days are counted from the dates alone, so a clock change inside the period doesn't matter.
-      const [row] = absenceBreakdown(
-        [{ athlete_id: 'a', from_day: '2026-09-30', to_day: '2026-10-10', category: 'Work', category_order: 1 }],
-        '2026-09-01',
-        '2026-10-31',
-      );
-      expect(row.days).toBe(11);
-    });
+  // Amy's parent reported 8 Oct before the register (and withdrew it after,
+  // so it still explains it); nobody reported the club day before the
+  // register, and Ben's holiday covers no session. Jordan's withdrawn absence
+  // explains nothing, so it isn't listed.
+  const report_ = (over: Partial<AbsenceReportRow> & Pick<AbsenceReportRow, 'id' | 'athlete_id'>): AbsenceReportRow => ({
+    from_day: '2026-10-08',
+    to_day: '2026-10-08',
+    category: 'Personal illness',
+    category_order: 1,
+    reported_as: 'guardian',
+    reported_at: '2026-10-07T02:00:00Z',
+    withdrawn_at: null,
+    ...over,
   });
-
+  const reported = [
+    report_({ id: 'e1', athlete_id: 'amy', withdrawn_at: '2026-10-09T02:00:00Z' }),
+    report_({ id: 'e2', athlete_id: 'nobody', from_day: '2026-10-04', to_day: '2026-10-04', category: 'Work commitment', category_order: 3, reported_as: 'athlete', reported_at: '2026-10-05T02:00:00Z' }),
+    report_({ id: 'e3', athlete_id: 'jordan', withdrawn_at: '2026-10-07T03:00:00Z' }),
+    report_({ id: 'e4', athlete_id: 'ben', from_day: '2026-10-20', to_day: '2026-10-22', category: 'Planned holidays', category_order: 0 }),
+    report_({ id: 'e5', athlete_id: 'ben', from_day: '2026-10-25', to_day: '2026-10-25', category: null, category_order: null }),
+  ];
+  const absentMarks: AbsenceMarkRow[] = [
+    { session_id: 's2', athlete_id: 'amy', explained_by: 'e1', reported_late_by: null },
+    { session_id: 'c1', athlete_id: 'nobody', explained_by: null, reported_late_by: 'e2' },
+  ];
   const report = attendanceReport(
     `${day('2026-09-20')} to ${day('2026-10-18')}`,
     'All squads, teams and club events',
     sessions,
     marks,
     names,
-    {
-      rows: [{ athlete_id: 'amy', from_day: '2026-10-08', to_day: '2026-10-09', category: 'Personal illness', category_order: 1 }],
-      from: '2026-09-20',
-      to: '2026-10-18',
-    },
+    { rows: reported, marks: absentMarks },
   );
+  const section = (title: string) => report.sections.find((s) => s.title === title)!;
 
-  it('names the period and groups', () => {
+  it('names the period and groups, and prints across the page', () => {
     expect(report.title).toBe('Attendance');
     expect(report.subtitle).toBe(`${day('2026-09-20')} to ${day('2026-10-18')} · All squads, teams and club events`);
+    expect(report.landscape).toBe(true);
   });
 
-  it('totals the sessions, athletes, times present, rate and reported absences', () => {
+  it('totals sessions, athletes, attendance, and present, explained and unexplained marks', () => {
     expect(stats(report)).toEqual({
       Sessions: 3,
       Athletes: 4,
-      'Times present': 5,
       Attendance: '71%',
-      'Reported absences': 1,
+      Present: 5,
+      'Explained absences': 1,
+      'Unexplained absences': 1,
+      'Reported absences': 4,
     });
+    expect(report.footnote).toContain('Present (5 of 7)');
+    expect(report.footnote).toContain('locked in when the coach marks the athlete absent');
   });
 
-  it('gives each group its athletes’ attendance, by name, with a deleted member kept by name', () => {
-    const [openA, club] = report.sections;
-    expect(openA.title).toBe('Open A');
+  it('gives each group its athletes’ totals on screen, with the sessions they missed and why', () => {
+    const openA = report.sections.find((s) => s.title === 'Open A' && s.only === 'screen')!;
     expect(openA.note).toBe('2 sessions');
+    expect(openA.columns.map((c) => c.label)).toEqual(['Athlete', 'Present', 'Explained', 'Unexplained', 'Attendance', 'Away']);
     expect(cellsOf(openA)).toEqual([
-      ['Amy Sample', '1', '1', '50%'],
-      ['Ben Sample', '2', '0', '100%'],
-      ['Gail Left (deleted)', '1', '0', '100%'],
+      ['Amy Sample', '1', '1', '0', '50%', '8 Oct Training (Personal illness)'],
+      ['Ben Sample', '2', '0', '0', '100%', ''],
+      ['Gail Left (deleted)', '1', '0', '0', '100%', ''],
     ]);
-    expect(club.title).toBe('Whole club');
-    expect(club.note).toBe('1 session');
+    const club = report.sections.find((s) => s.title === 'Whole club' && s.only === 'screen')!;
     expect(cellsOf(club)).toEqual([
-      ['Amy Sample', '1', '0', '100%'],
-      ['Unnamed member', '0', '1', '0%'],
+      ['Amy Sample', '1', '0', '0', '100%', ''],
+      ['Unnamed member', '0', '0', '1', '0%', '4 Oct Club day (unexplained)'],
+    ]);
+    // An unexplained absence needs a look.
+    expect(club.rows.map((r) => r.flag)).toEqual([false, true]);
+  });
+
+  it('prints a column per session, P, E, U or a dash, then the totals', () => {
+    const grid = report.sections.find((s) => s.title === 'Open A' && s.only === 'pdf')!;
+    expect(grid.columns.map((c) => c.label)).toEqual([
+      'Athlete', '1 Oct\nMatch prep', '8 Oct\nTraining', 'Present', 'Explained', 'Unexplained', 'Attendance',
+    ]);
+    expect(cellsOf(grid)).toEqual([
+      ['Amy Sample', 'P', 'E', '1', '1', '0', '50%'],
+      ['Ben Sample', 'P', 'P', '2', '0', '0', '100%'],
+      ['Gail Left (deleted)', '–', 'P', '1', '0', '0', '100%'],
+    ]);
+    expect(grid.note).toContain('P present, E explained absence, U unexplained absence, – not on that register.');
+    const club = report.sections.find((s) => s.title === 'Whole club' && s.only === 'pdf')!;
+    expect(cellsOf(club)).toEqual([
+      ['Amy Sample', 'P', '1', '0', '0', '100%'],
+      ['Unnamed member', 'U', '0', '0', '1', '0%'],
     ]);
   });
 
-  it('lists every session by date with who took it', () => {
-    const sessionsSection = report.sections.find((s) => s.title === 'Sessions')!;
-    expect(cellsOf(sessionsSection)).toEqual([
-      [day('2026-10-01'), 'Open A', 'Match prep', '2', '0', '100%', 'Sample coach'],
-      [day('2026-10-04'), 'Whole club', 'Club day', '1', '1', '50%', ''],
-      [day('2026-10-08'), 'Open A', 'Training', '2', '1', '67%', 'Sample coach'],
+  it('splits many sessions across pages, with the totals after the last', () => {
+    const many = Array.from({ length: SESSIONS_PER_PAGE + 1 }, (_, i) =>
+      session(`m${i}`, noon(`2026-09-${String(i + 1).padStart(2, '0')}`)),
+    );
+    const long = attendanceReport('p', 'g', many, many.map((s) => mark(s.id, 'amy', true)), names);
+    const grids = long.sections.filter((s) => s.only === 'pdf');
+    expect(grids.map((s) => s.title)).toEqual(['Open A, sessions 1 to 12 of 13', 'Open A, sessions 13 to 13 of 13']);
+    expect(grids[0].columns).toHaveLength(13);
+    expect(grids[0].columns.map((c) => c.label)).not.toContain('Present');
+    expect(cellsOf(grids[1])).toEqual([['Amy Sample', 'P', '13', '0', '0', '100%']]);
+  });
+
+  it('lists every session by date with its present, explained and unexplained counts', () => {
+    expect(cellsOf(section('Sessions'))).toEqual([
+      [day('2026-10-01'), 'Open A', 'Match prep', '2', '0', '0', '100%', 'Sample coach'],
+      [day('2026-10-04'), 'Whole club', 'Club day', '1', '0', '1', '50%', ''],
+      [day('2026-10-08'), 'Open A', 'Training', '2', '1', '0', '67%', 'Sample coach'],
     ]);
   });
 
-  it('counts reported absences by reason, never their details', () => {
-    const absences = report.sections[report.sections.length - 1];
-    expect(absences.title).toBe('Reported absences by reason');
-    expect(absences.columns.map((c) => c.label)).toEqual(['Reason', 'Absences', 'Athletes', 'Days away']);
-    expect(cellsOf(absences)).toEqual([['Personal illness', '1', '1', '2']]);
+  it('lists each absence at a session against its athlete, with the reason or a report made too late', () => {
+    expect(cellsOf(section('Absences at sessions'))).toEqual([
+      ['Unnamed member', day('2026-10-04'), 'Whole club', 'Club day', 'Unexplained', 'Reported after the register: Work commitment', 'Athlete, 5 Oct'],
+      ['Amy Sample', day('2026-10-08'), 'Open A', 'Training', 'Explained', 'Personal illness (withdrawn 9 Oct)', 'Parent or guardian, 7 Oct'],
+    ]);
+    expect(section('Absences at sessions').rows.map((r) => r.flag)).toEqual([true, false]);
   });
 
-  it('leaves out the absences section when no absences are given, and shows a dash with nothing marked', () => {
+  it('lists each reported absence with its reason and the sessions it covered, never its details', () => {
+    const list = section('Reported absences');
+    expect(list.columns.map((c) => c.label)).toEqual(['Athlete', 'Days away', 'Reason', 'Reported', 'Sessions missed']);
+    expect(cellsOf(list)).toEqual([
+      ['Unnamed member', day('2026-10-04'), 'Work commitment', 'Athlete, 5 Oct', '4 Oct Club day (reported after the register)'],
+      ['Amy Sample', day('2026-10-08'), 'Personal illness (withdrawn 9 Oct)', 'Parent or guardian, 7 Oct', '8 Oct Training (explained)'],
+      ['Ben Sample', `${day('2026-10-20')} to ${day('2026-10-22')}`, 'Planned holidays', 'Parent or guardian, 7 Oct', 'None in this report'],
+      ['Ben Sample', day('2026-10-25'), 'Not given (reported before reasons)', 'Parent or guardian, 7 Oct', 'None in this report'],
+    ]);
+  });
+
+  it('sums the reported absences by reason in the club’s order, naming the athletes', () => {
+    expect(cellsOf(section('Absences by reason'))).toEqual([
+      ['Planned holidays', 'Ben Sample', '1', '0'],
+      ['Personal illness', 'Amy Sample', '1', '1'],
+      ['Work commitment', 'Unnamed member', '1', '0'],
+      ['Not given (reported before reasons)', 'Ben Sample', '1', '0'],
+    ]);
+  });
+
+  it('counts an absence with nothing behind it as unexplained', () => {
+    const bare = attendanceReport('p', 'g', sessions, marks, names, { rows: [], marks: [] });
+    expect(stats(bare)).toMatchObject({ 'Explained absences': 0, 'Unexplained absences': 2, 'Reported absences': 0 });
+  });
+
+  it('leaves out the absence lists when no absences are given, and shows a dash with nothing marked', () => {
     const empty = attendanceReport('p', 'g', [], [], new Map());
     expect(empty.sections.map((s) => s.title)).toEqual(['Sessions']);
     expect(empty.sections[0].empty).toBe('No attendance taken in this period.');
-    expect(stats(empty)).toEqual({ Sessions: 0, Athletes: 0, 'Times present': 0, Attendance: '–' });
+    expect(stats(empty)).toEqual({ Sessions: 0, Athletes: 0, Attendance: '–', Present: 0, Absent: 0 });
   });
 });
 
 // ---------------------------------------------------------------------------
-
 describe('award results', () => {
   const vote = (
     nominee_key: string,
