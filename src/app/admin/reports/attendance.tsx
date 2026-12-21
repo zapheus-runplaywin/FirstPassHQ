@@ -13,8 +13,10 @@ import {
   attendanceReport,
   chunk,
   fetchAll,
+  leaveOutBeforeJoining,
   type AttendanceMarkRow,
   type AttendanceSessionRow,
+  type TeamJoinRow,
 } from '@/lib/reports';
 import { supabase } from '@/lib/supabase';
 import { currentSeason } from '@/lib/training';
@@ -38,6 +40,7 @@ type Data = {
   sessions: AttendanceSessionRow[];
   marks: AttendanceMarkRow[];
   names: Map<string, string>;
+  joins: TeamJoinRow[];
 };
 
 /** Attendance for a period and chosen squads and teams, for admins. */
@@ -110,7 +113,12 @@ export default function AttendanceReportScreen() {
       for (const m of marks) {
         if (!names.has(m.profile_id)) names.set(m.profile_id, m.member_name || 'Unnamed member');
       }
-      setData({ absences, absentMarks, sessions, marks, names });
+      // The day each athlete joined each squad and team (ATT-11). A database
+      // without it yet leaves every absence in.
+      const joins = await fetchAll<TeamJoinRow>((start, stop) =>
+        supabase.rpc('athlete_team_joins').range(start, stop),
+      ).catch(() => [] as TeamJoinRow[]);
+      setData({ absences, absentMarks, sessions, marks, names, joins });
       setError(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'The report didn’t load. Try again.');
@@ -158,10 +166,18 @@ export default function AttendanceReportScreen() {
       all ? true : s.club_wide ? selected.includes(CLUB) : !!s.team_id && teamIds.has(s.team_id),
     ) ?? [];
   const sessionIds = new Set(sessions.map((s) => s.id));
-  const marks = data?.marks.filter((m) => sessionIds.has(m.session_id)) ?? [];
+  // Absences from before an athlete joined the squad or team don't count (ATT-11).
+  const counted = leaveOutBeforeJoining(
+    sessions,
+    data?.marks.filter((m) => sessionIds.has(m.session_id)) ?? [],
+    data?.absences ?? [],
+    data?.joins ?? [],
+    all ? null : teamIds,
+  );
+  const marks = counted.marks;
   // For chosen groups, the absences of the athletes on their registers.
   const marked = new Set(marks.map((m) => m.profile_id));
-  const absences = data?.absences.filter((a) => all || marked.has(a.athlete_id)) ?? [];
+  const absences = counted.absences.filter((a) => all || marked.has(a.athlete_id));
   const absentMarks = data?.absentMarks.filter((m) => sessionIds.has(m.session_id)) ?? [];
   const groupsLabel = all
     ? 'All squads, teams and club events'

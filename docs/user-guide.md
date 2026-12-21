@@ -3750,14 +3750,21 @@ its athletes' details, as with check-ins; the Head Physio sees every athlete's.
 
 1. Tap **Attendance**, then **Take attendance**. Or tap **Take attendance** under **Next up** on
    Today, or on the session's page in the calendar, on the day or up to 7 days after: the squad or
-   team and the session's name are then chosen for you, and a session from an earlier day says
-   "From the calendar" with its day and time (see [A session's page](#a-sessions-page)).
+   team and the session's name are then chosen for you, and the register is linked to that
+   calendar event: a line says "Linked to the calendar" with its day and time (see
+   [A session's page](#a-sessions-page)).
 2. Choose the squad or team (it's already chosen if you lead only one). You can also choose
    **Whole squad** for any current squad (**Another team**, in a club without squads), or
    **Whole club** for club events, where every approved athlete is on the register.
 3. Name the session. If a calendar event is on now (from an hour before it starts to 30 minutes
-   after it ends), its name is filled in for you; other events from today are offered as chips.
-   You can change the name after it's filled in.
+   after it ends), its name is filled in for you and the register is linked to it. Under
+   **Recent events without attendance**, the group's events from the last 14 days and the rest of
+   today that have no attendance yet are offered as chips, newest first: tap one to take its
+   register late, at its time. You can change the name after it's filled in; the register stays
+   linked to the event. Tap **Not a calendar event** for a session that isn't on the calendar. If
+   you type a name with a date in it, such as "Training 15/10" or "Training 15 October", and the
+   group has an event that day, you're asked "Is this … on …?": tap **Yes, link it**, or **No,
+   it's not that event**.
 4. Mark each athlete **Present** or **Absent**, or tap **Mark the rest present**; everyone must be
    marked before you can save a new session (when correcting one later, athletes can stay **Not
    marked**). Athletes whose
@@ -3778,9 +3785,25 @@ leaves your own mark as it was. Tell your coaches you'll be away the way every a
 
 <img src="user-guide/take-attendance-own-line.png" width="210" alt="An admin who plays on the register: their own line says Someone else marks you, with no buttons">
 
+Each calendar event has one attendance record for each squad, team or the whole club. If the event
+you've chosen already has one, the screen says **Attendance has already been taken for this
+event**: tap **Open that record** to change its marks, choose another event, or tap **It's a
+different session, not from the calendar** to save a new one linked to no event.
+
+The register lists the athletes in the squad or team on the session's day: an athlete added to the
+team after that day isn't on a register you take late, and isn't counted absent.
+
 If attendance was already taken for the same group within 3 hours of the session's time, a warning
 shows who took it, in case it's a duplicate. You can open that record, or carry on if it really is a different
 session.
+
+An attendance record saved before it was linked to the calendar asks, for anyone who can correct
+it, whether it's one of the group's events on the day in its name, or the day it was taken: tap
+**Yes, link it** (or the event, when there are several), and the record moves to the event's time
+with every mark kept. A linked record says **From the calendar** and the event's name.
+
+<img src="user-guide/take-attendance-date-match.png" width="210" alt="A session named Shooting 14/12: Is this Shooting practice on Monday 14 December? with Yes, link it">
+<img src="user-guide/attendance-link-event.png" width="210" alt="An attendance record saved without an event asks whether it is one of that day's calendar events">
 
 <img src="user-guide/take-attendance.png" width="210" alt="Taking attendance">
 <img src="user-guide/take-attendance-notes.png" width="210" alt="The register with an injured athlete and two reported absences, already marked Absent">
@@ -6569,8 +6592,11 @@ everyone ever stood down, newest first, with the
   When there are more sessions than fit, they run on over the next page and the totals come after
   the last. Then come every session with who took it, every absence at a session, every reported
   absence and the totals by reason. For chosen squads and teams it shows the absences of the
-  athletes marked on their registers in the period. It shows the reason chosen from the club's list
-  only, never the details people typed.
+  athletes marked on their registers in the period. Absences from before an athlete was added to
+  a squad or team don't count: an absent mark at that squad's or team's session from before they
+  joined is left out, and so are the days of a reported absence before they joined (present marks
+  always count). It shows the reason chosen from the club's list only, never the details people
+  typed.
 - **Session plans** (when Session plans are on): pick the **Period** (last 3 months to start, last
   4 weeks, this season or **Choose dates**) and the **Squads and teams**. **By squad or team** shows
   how many plans each has, on how many days, and its latest session, with groups that have none in

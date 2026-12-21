@@ -1737,9 +1737,12 @@ parts:
 
       Mark each athlete Present or Absent, or tap Mark the rest present, then Save attendance. Everyone must be marked before a new session saves. Athletes with a reported absence show Away with the reason and start already marked Absent, and a line above the register says how many were filled in for you: tap Present for anyone who came after all. Injured athletes show Injured and when they're expected back, and nothing else about the injury, even while the club has Injuries switched off. A child who doesn't use the app shows No app beside their name: mark them like anyone else, and their parent sees the marks.
 
+      Each register is linked to its calendar event, and each event has one register for each squad, team or the whole club: the event on now, the one the register was opened from, or one picked from Recent events without attendance (the last 14 days). If the event already has its register, the screen says so and opens it. Type a name with a date in it, such as Training 15/10, and the screen asks whether it's that day's event. A record saved before it was linked asks the same, and linking it keeps every mark.
+
       If the same group's attendance was taken within 3 hours of the session's time, a warning shows who took it, in case it's a duplicate.
     points:
     - Injured athletes are still expected to come and support the team.
+    - A register taken late lists the athletes in the squad or team on that day, so someone added afterwards isn't counted absent.
     cards:
     - img: take-attendance.png
       title: The register
@@ -1747,6 +1750,9 @@ parts:
     - img: take-attendance-notes.png
       title: Away and injured
       text: Reported absences show their reason. Injured athletes show only their expected return.
+    - img: take-attendance-date-match.png
+      title: A date in the name
+      text: The screen asks whether it's that day's calendar event, and links it on Yes.
   - id: attendance-records
     title: Attendance records and absences
     summary: Past sessions, each athlete's attendance rate, and the absences reported for your athletes.
@@ -3228,6 +3234,7 @@ parts:
     points:
     - The attendance report shows the reason from the club's list, never the details people typed.
     - An absence is explained only when it was reported before the coach took the register. A report made later leaves that session unexplained.
+    - Absences from before an athlete joined a squad or team don't count in the attendance report.
     - Report PDFs hold personal details. Keep them where only the committee can reach.
     cards:
     - img: reports.png

@@ -121,7 +121,7 @@ Each column here points at a person. When that person's account is deleted, the 
 
 </details>
 
-<details><summary><code>attendance_sessions</code>: 10 columns</summary>
+<details><summary><code>attendance_sessions</code>: 11 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -135,5 +135,6 @@ Each column here points at a person. When that person's account is deleted, the 
 | `taken_by_name` | text |  |  |
 | `created_at` | timestamptz | yes |  |
 | `updated_at` | timestamptz | yes |  |
+| `event_key` | text |  |  |
 
 </details>

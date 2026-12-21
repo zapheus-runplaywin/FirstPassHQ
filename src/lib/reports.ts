@@ -942,6 +942,48 @@ export type AbsenceMarkRow = {
   reported_late_by: string | null;
 };
 
+/** The day an athlete was added to a squad or team (athlete_team_joins). */
+export type TeamJoinRow = { athlete_id: string; team_id: string; joined_on: string };
+
+/**
+ * Leaves out absences from before an athlete joined (ATT-11): an absent mark
+ * at a squad's or team's session held before the athlete was added to it, and
+ * the days of a reported absence before the athlete joined the first of the
+ * report's squads and teams (`teamIds`, or every one when null). An athlete
+ * with no joining day for a group, and whole-club sessions, are left as they
+ * are. Present marks always count: the athlete came.
+ */
+export function leaveOutBeforeJoining(
+  sessions: AttendanceSessionRow[],
+  marks: AttendanceMarkRow[],
+  absences: AbsenceReportRow[],
+  joins: TeamJoinRow[],
+  teamIds: Set<string> | null,
+) {
+  const joined = new Map(joins.map((j) => [`${j.team_id}:${j.athlete_id}`, j.joined_on]));
+  const sessionById = new Map(sessions.map((s) => [s.id, s]));
+  const keptMarks = marks.filter((m) => {
+    if (m.present) return true;
+    const s = sessionById.get(m.session_id);
+    if (!s || s.club_wide || !s.team_id) return true;
+    const on = joined.get(`${s.team_id}:${m.profile_id}`);
+    return !on || clubDay(s.held_at) >= on;
+  });
+  const first = new Map<string, string>();
+  for (const j of joins) {
+    if (teamIds && !teamIds.has(j.team_id)) continue;
+    const was = first.get(j.athlete_id);
+    if (!was || j.joined_on < was) first.set(j.athlete_id, j.joined_on);
+  }
+  const keptAbsences = absences.flatMap((a) => {
+    const on = first.get(a.athlete_id);
+    if (!on || a.from_day >= on) return [a];
+    if (a.to_day < on) return [];
+    return [{ ...a, from_day: on }];
+  });
+  return { marks: keptMarks, absences: keptAbsences };
+}
+
 /** How many sessions fit across a landscape page beside the athlete and totals. */
 export const SESSIONS_PER_PAGE = 12;
 

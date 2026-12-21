@@ -293,6 +293,106 @@ describe('one register', () => {
 });
 
 // ---------------------------------------------------------------------------
+// A register and its calendar event (docs/specs/attendance.md, ATT-10)
+
+describe('a register and its calendar event', () => {
+  const TEAM_ICS = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    ...[
+      ['tue', 'Tuesday training', '20261013T093000Z', '20261013T110000Z'],
+      ['tue-late', 'Tuesday goalers', '20261013T110000Z', '20261013T120000Z'],
+      ['thu', 'Thursday training', '20261015T093000Z', '20261015T110000Z'],
+    ].flatMap(([uid, summary, start, end]) => ['BEGIN:VEVENT', `UID:${uid}`, `SUMMARY:${summary}`, `DTSTART:${start}`, `DTEND:${end}`, 'END:VEVENT']),
+    'END:VCALENDAR',
+  ].join('\r\n');
+  const CALENDARS = [
+    { id: 'c2', name: 'x', url: 'https://example.test/team.ics', color: null, team: { name: TEAM.name, kind: 'team' }, calendar_audiences: [{ kind: 'team', role: null, post: null, team_id: 'team-x', team: { kind: 'team' } }] },
+  ];
+  const TUE = 'tue:2026-10-13T09:30:00.000Z';
+  const THU = 'thu:2026-10-15T09:30:00.000Z';
+
+  async function open(who: Who, shown: AttendanceSession, rpcs: Record<string, unknown> = {}) {
+    globalThis.fetch = jest.fn(async (url: string) =>
+      url === 'https://example.test/team.ics'
+        ? { ok: true, status: 200, text: async () => TEAM_ICS }
+        : { ok: false, status: 404, text: async () => '' },
+    ) as unknown as typeof fetch;
+    await openScreen(who, { 'attendance/[id]': AttendanceSessionScreen }, '/attendance/sess-1', { calendars: CALENDARS }, {
+      rpcs: {
+        attendance_sessions_list: [shown],
+        attendance_register: REGISTER,
+        absences_on: [],
+        injured_on: [],
+        attendance_session_event_key: null,
+        attendance_events_taken: [],
+        save_attendance: 'sess-1',
+        ...rpcs,
+      },
+    });
+    await settle();
+  }
+
+  it('names the event a linked register is for, and asks nothing', async () => {
+    await open('coach', session({ can_edit: true }), { attendance_session_event_key: TUE });
+    expect(screen.getByText('From the calendar: “Tuesday training”')).toBeTruthy();
+    expect(screen.queryByText(/^Is this /)).toBeNull();
+  });
+
+  it('asks whether an unlinked register is one of the events on its day, and links the one chosen', async () => {
+    await open('coach', session({ can_edit: true }));
+    expect(screen.getByText('Is this one of these calendar events?')).toBeTruthy();
+    await fireEvent.press(screen.getByText(/^Tuesday goalers · /));
+    await settle();
+    // Linking keeps every mark: it sends none, and moves the record to the event's time.
+    expect(argsOf('save_attendance')[0]).toEqual({
+      p_session_id: 'sess-1',
+      p_team_id: TEAM.id,
+      p_name: 'Tuesday training',
+      p_held_at: '2026-10-13T11:00:00.000Z',
+      p_marks: [],
+      p_event_key: 'tue-late:2026-10-13T11:00:00.000Z',
+    });
+  });
+
+  it('goes by the date in the name over the day it was saved, leaving out events that have attendance', async () => {
+    await open('manager', session({ can_edit: true, name: 'Training 15/10' }));
+    expect(screen.getByText(/^Is this the calendar event “Thursday training” on /)).toBeTruthy();
+    await fireEvent.press(screen.getByText('Yes, link it'));
+    await settle();
+    expect(argsOf('save_attendance')[0]).toMatchObject({ p_event_key: THU, p_held_at: '2026-10-15T09:30:00.000Z' });
+  });
+
+  it('asks nothing about an event that already has its attendance', async () => {
+    await open('coach', session({ can_edit: true, name: 'Training 15/10' }), {
+      attendance_events_taken: [{ event_key: THU, team_id: TEAM.id, club_wide: false, session_id: 'sess-9' }],
+    });
+    expect(screen.queryByText(/^Is this /)).toBeNull();
+  });
+
+  it('No puts the question away', async () => {
+    await open('coach', session({ can_edit: true, name: 'Training 15/10' }));
+    await fireEvent.press(screen.getByText('No, it’s not that event'));
+    await settle();
+    expect(screen.queryByText(/^Is this /)).toBeNull();
+    expect(rpcNames()).not.toContain('save_attendance');
+  });
+
+  it.each<[string, Who]>([
+    ['committee member who can’t correct it', 'committee'],
+    ['physio', 'physio'],
+  ])('asks a %s nothing', async (_l, who) => {
+    await open(who, session({ can_edit: false }));
+    expect(screen.queryByText(/^Is this /)).toBeNull();
+  });
+
+  it('says when the linked event is no longer on the calendar', async () => {
+    await open('coach', session({ can_edit: true }), { attendance_session_event_key: 'gone:2026-10-13T08:00:00.000Z' });
+    expect(screen.getByText('From the calendar: an event no longer on it')).toBeTruthy();
+  });
+});
+
+// ---------------------------------------------------------------------------
 // An athlete's own attendance, for them and their family
 
 const SESSIONS = [
