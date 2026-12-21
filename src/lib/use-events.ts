@@ -225,6 +225,50 @@ async function fetchEvents(
   tours = false,
 ): Promise<{ events: CalendarEvent[]; failed: string[] }> {
   if (!approved) return { events: [], failed: [] };
+  const rangeStart = monthsBack > 0 ? earliestDay(monthsBack) : startOfToday();
+  const rangeEnd = monthsFromToday(monthsAhead);
+  // Everything the database holds is asked for at once, beside the calendars
+  // and colours it's drawn with, so the calendar waits one trip, not two
+  // (docs/specs/engineering-rules.md, ENG-14).
+  const colours = fetchGroupColours();
+  const listed = fetchCalendars(colours);
+  const [calendars, fixtures, added, kept, opportunities, tourDates] = await Promise.all([
+    listed,
+    fetchFixtures(rangeStart, rangeEnd, colours),
+    teamEvents ? fetchTeamEvents(rangeStart, rangeEnd, colours) : [],
+    fetchHqEvents(rangeStart, rangeEnd, listed),
+    communityHours ? fetchOpportunityEvents(rangeStart, rangeEnd) : [],
+    tours ? fetchTourEvents(rangeStart, rangeEnd, colours) : [],
+  ]);
+  const failed: string[] = [];
+
+  const perCalendar = await Promise.all(
+    calendars.map(async (calendar) => {
+      if (!calendar.url) return [];
+      const text = await fetchIcs(calendar.url, fresh);
+      if (text) {
+        try {
+          return parseIcs(text, calendar, rangeStart, rangeEnd);
+        } catch {
+          // Fall through to report it as failed.
+        }
+      }
+      failed.push(calendar.name);
+      return [];
+    }),
+  );
+
+  const holidays = new Set(calendars.filter((calendar) => calendar.holiday).map((calendar) => calendar.id));
+  const events = markHolidays(
+    dedupe([...perCalendar.flat(), ...fixtures, ...added, ...kept, ...opportunities, ...tourDates]),
+    holidays,
+  ).sort((a, b) => a.start.getTime() - b.start.getTime());
+  for (const event of events) loadedEvents.set(event.id, event);
+  return { events, failed };
+}
+
+/** The calendars the member can see, each with its colour. */
+async function fetchCalendars(colours: Promise<GroupColour>): Promise<CalendarRow[]> {
   const [{ data }, groupColour] = await Promise.all([
     supabase
       .from('calendars')
@@ -232,9 +276,9 @@ async function fetchEvents(
         'id, name, url, in_hq, color, holiday, team:teams (id, name, kind), calendar_audiences (kind, role, post, team_id, team:teams (kind))',
       )
       .order('created_at'),
-    fetchGroupColours(),
+    colours,
   ]);
-  const calendars: CalendarRow[] = (data ?? []).map((row) => {
+  return (data ?? []).map((row) => {
     // A squad's or team's calendar added before calendars had audiences shows
     // under the squad's or team's name.
     const team = row.team as unknown as { id?: string; name: string; kind: GroupKind } | null;
@@ -264,43 +308,6 @@ async function fetchEvents(
       holiday: row.holiday === true,
     };
   });
-
-  const rangeStart = monthsBack > 0 ? earliestDay(monthsBack) : startOfToday();
-  const rangeEnd = monthsFromToday(monthsAhead);
-  const failed: string[] = [];
-
-  const perCalendar = await Promise.all(
-    calendars.map(async (calendar) => {
-      if (!calendar.url) return [];
-      const text = await fetchIcs(calendar.url, fresh);
-      if (text) {
-        try {
-          return parseIcs(text, calendar, rangeStart, rangeEnd);
-        } catch {
-          // Fall through to report it as failed.
-        }
-      }
-      failed.push(calendar.name);
-      return [];
-    }),
-  );
-
-  const inApp = calendars.filter((calendar) => !calendar.url);
-  const [fixtures, added, kept, opportunities, tourDates] = await Promise.all([
-    fetchFixtures(rangeStart, rangeEnd, groupColour),
-    teamEvents ? fetchTeamEvents(rangeStart, rangeEnd, groupColour) : [],
-    inApp.length > 0 ? fetchHqEvents(rangeStart, rangeEnd, inApp) : [],
-    communityHours ? fetchOpportunityEvents(rangeStart, rangeEnd) : [],
-    tours ? fetchTourEvents(rangeStart, rangeEnd, groupColour) : [],
-  ]);
-
-  const holidays = new Set(calendars.filter((calendar) => calendar.holiday).map((calendar) => calendar.id));
-  const events = markHolidays(
-    dedupe([...perCalendar.flat(), ...fixtures, ...added, ...kept, ...opportunities, ...tourDates]),
-    holidays,
-  ).sort((a, b) => a.start.getTime() - b.start.getTime());
-  for (const event of events) loadedEvents.set(event.id, event);
-  return { events, failed };
 }
 
 type GroupColour = (teamId: string | null | undefined) => string | undefined;
@@ -337,7 +344,7 @@ const PAGE = 1000;
 async function fetchTeamEvents(
   rangeStart: Date,
   rangeEnd: Date,
-  groupColour: GroupColour,
+  colours: Promise<GroupColour>,
 ): Promise<CalendarEvent[]> {
   const rows: TeamEventRow[] = [];
   // An admin of a busy club looking 12 months each way can pass one page.
@@ -349,6 +356,7 @@ async function fetchTeamEvents(
     rows.push(...page);
     if (page.length < PAGE) break;
   }
+  const groupColour = await colours;
   return rows.map((row) =>
     toCalendarEvent(row, groupColour(row.team_id) ?? calendarColorHex(null, row.team_kind)),
   );
@@ -362,7 +370,7 @@ async function fetchTeamEvents(
 async function fetchHqEvents(
   rangeStart: Date,
   rangeEnd: Date,
-  calendars: CalendarRow[],
+  listed: Promise<CalendarRow[]>,
 ): Promise<CalendarEvent[]> {
   const rows: HqEventRow[] = [];
   for (let from = 0; ; from += PAGE) {
@@ -373,6 +381,10 @@ async function fetchHqEvents(
     rows.push(...page);
     if (page.length < PAGE) break;
   }
+  // Only calendars kept in the app have events here; with none of them
+  // among the member's calendars there's nothing to show.
+  const calendars = (await listed).filter((calendar) => !calendar.url);
+  if (calendars.length === 0) return [];
   const looks = new Map(calendars.map((c) => [c.id, c]));
   // A declined suggestion is shown to the person who made it, to read why. An
   // admin has answered it, so it leaves their calendar.
@@ -406,9 +418,9 @@ async function fetchOpportunityEvents(rangeStart: Date, rangeEnd: Date): Promise
 async function fetchTourEvents(
   rangeStart: Date,
   rangeEnd: Date,
-  groupColour: GroupColour,
+  colours: Promise<GroupColour>,
 ): Promise<CalendarEvent[]> {
-  const { data } = await supabase.rpc('tour_list');
+  const [{ data }, groupColour] = await Promise.all([supabase.rpc('tour_list'), colours]);
   return tourEvents((data as Tour[] | null) ?? [], groupColour, calendarColorHex(null, 'club')).filter(
     (event) => event.end > rangeStart && event.start < rangeEnd,
   );
@@ -424,16 +436,19 @@ const MATCH_MINUTES = 60;
 async function fetchFixtures(
   rangeStart: Date,
   rangeEnd: Date,
-  groupColour: GroupColour,
+  colours: Promise<GroupColour>,
 ): Promise<CalendarEvent[]> {
-  const { data } = await supabase
-    .from('fixtures')
-    .select(
-      'id, team_id, team_name, opponent, round_name, grade_name, starts_at, time_tbc, venue, court, is_home, team:teams (kind)',
-    )
-    .gte('starts_at', rangeStart.toISOString())
-    .lt('starts_at', rangeEnd.toISOString())
-    .order('starts_at');
+  const [{ data }, groupColour] = await Promise.all([
+    supabase
+      .from('fixtures')
+      .select(
+        'id, team_id, team_name, opponent, round_name, grade_name, starts_at, time_tbc, venue, court, is_home, team:teams (kind)',
+      )
+      .gte('starts_at', rangeStart.toISOString())
+      .lt('starts_at', rangeEnd.toISOString())
+      .order('starts_at'),
+    colours,
+  ]);
   return (data ?? []).map((f) => {
     const team = f.team as unknown as { kind: GroupKind } | null;
     const start = new Date(f.starts_at);

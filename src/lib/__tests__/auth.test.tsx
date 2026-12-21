@@ -451,6 +451,27 @@ describe('loading the member', () => {
     expect(result.current.isAdmin).toBe(false);
   });
 
+  it('loads the member once when the app opens, not again for the session it opened with', async () => {
+    const { result } = await signIn({ profile: profile('admin') });
+    // supabase-js tells its listener about the session the app opened with.
+    await act(async () => {
+      authListener?.('INITIAL_SESSION', session('user-1'));
+      jest.runAllTimers();
+    });
+    expect(result.current.auth.profile?.id).toBe('user-1');
+    expect(jest.mocked(supabase.from).mock.calls.filter(([t]) => t === 'profiles')).toHaveLength(1);
+    expect(jest.mocked(supabase.rpc).mock.calls.filter(([f]) => f === 'my_safeguarding_posts')).toHaveLength(1);
+
+    // A refreshed sign-in still loads the member again.
+    await act(async () => {
+      authListener?.('TOKEN_REFRESHED', session('user-1'));
+      jest.runAllTimers();
+    });
+    await waitFor(() =>
+      expect(jest.mocked(supabase.from).mock.calls.filter(([t]) => t === 'profiles')).toHaveLength(2),
+    );
+  });
+
   it('loads the new member when someone else signs in, and clears them on sign out', async () => {
     const { result } = await signIn({ profile: profile('admin') });
     expect(result.current.auth.isAdmin).toBe(true);

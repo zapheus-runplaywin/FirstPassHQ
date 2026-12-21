@@ -501,6 +501,11 @@ export type BackendOptions = {
   tableHandlers?: Record<string, TableHandler>;
   /** What the club's edge functions answer, by name; one not listed answers nothing. */
   functions?: Record<string, { data?: unknown; error?: unknown }>;
+  /**
+   * Wraps every table query and RPC before the screen gets it, as
+   * screen-speed.test.tsx does to hold the answers and count the round trips.
+   */
+  wrapQuery?: (name: string, built: unknown) => unknown;
 };
 
 /**
@@ -584,13 +589,16 @@ export function signInAs(
       ...options.rpcs,
     },
   };
-  const { tableHandlers = {}, rpcHandlers = {}, rpcErrors = {} } = options;
+  const { tableHandlers = {}, rpcHandlers = {}, rpcErrors = {}, wrapQuery = (_n: string, q: unknown) => q } = options;
   const client = supabase as unknown as MockedClient;
   client.from.mockImplementation((table: string) =>
-    query(table, (q) => {
-      const handled = tableHandlers[table]?.(q);
-      return handled !== undefined ? handled : (backend.tables[table] ?? []);
-    }),
+    wrapQuery(
+      table,
+      query(table, (q) => {
+        const handled = tableHandlers[table]?.(q);
+        return handled !== undefined ? handled : (backend.tables[table] ?? []);
+      }),
+    ),
   );
   const answer = (name: string, args: Record<string, unknown>, q: never) => {
     if (rpcHandlers[name]) return rpcHandlers[name](args, q);
@@ -625,13 +633,16 @@ export function signInAs(
     admin_chat_group: oneAdminGroup,
   };
   client.rpc.mockImplementation((name: string, args: Record<string, unknown> = {}) =>
-    query(
-      name,
-      (q) => (derived[name] ? derived[name](args, q as never) : answer(name, args, q as never)),
-      rpcErrors[name] ??
-        (name === 'my_chat_group' ? rpcErrors.my_chat_groups : undefined) ??
-        (name === 'admin_chat_group' ? rpcErrors.admin_chat_groups : undefined) ??
-        null,
+    wrapQuery(
+      `rpc/${name}`,
+      query(
+        name,
+        (q) => (derived[name] ? derived[name](args, q as never) : answer(name, args, q as never)),
+        rpcErrors[name] ??
+          (name === 'my_chat_group' ? rpcErrors.my_chat_groups : undefined) ??
+          (name === 'admin_chat_group' ? rpcErrors.admin_chat_groups : undefined) ??
+          null,
+      ),
     ),
   );
   client.storage.from.mockImplementation(() => ({
@@ -650,9 +661,12 @@ export function signInAs(
     })),
   };
   client.auth.getSession = jest.fn(async () => ({ data: { session: backend.session }, error: null }));
-  client.auth.onAuthStateChange = jest.fn(() => ({
-    data: { subscription: { unsubscribe: jest.fn() } },
-  }));
+  // As supabase-js does, the listener first hears of the session the app
+  // opened with (INITIAL_SESSION), just after it's added.
+  client.auth.onAuthStateChange = jest.fn((listener?: (event: string, session: Session | null) => void) => {
+    void Promise.resolve().then(() => listener?.('INITIAL_SESSION', backend.session));
+    return { data: { subscription: { unsubscribe: jest.fn() } } };
+  });
   client.auth.signOut = jest.fn(async () => ({ error: null }));
 }
 
