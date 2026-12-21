@@ -3,18 +3,32 @@ name: Mutation tests
 # Tests the tests: Stryker (stryker.config.json) makes small changes to the
 # child-safety and access rules in src/lib, such as turning a < into a <= or
 # a role name into "", and runs the unit tests against each one. A change no
-# test notices is a gap in the tests. Fails when the mutation score drops
-# below the floor in stryker.config.json (thresholds.break).
+# test notices is a gap in the tests. Fails when the mutation score of all the
+# parts together drops below the floor in stryker.config.json
+# (thresholds.break).
 #
-# Run by hand only, to save Actions minutes. Runs are incremental: Stryker's
-# results are kept in the Actions cache, so only the first run is long (about two
-# hours for 1,168 changes, 28 November 2026), and later runs only test again
-# what changed since.
+# Run by hand only (docs/specs/engineering-rules.md, ENG-7).
+#
+# Why it is in parts (21 December 2026): a full run grew to about 4 hours
+# (1,714 changes, 6,651 tests) and was stopped at 67% by the 3 hour limit,
+# which kept nothing. Now the files run as four parts side by side, each well
+# inside its limit, and each part keeps its own results.
+#
+# Why the results are artifacts, not the Actions cache: a cache made on one
+# branch can't be read from another, and GitHub deletes a cache nobody reads
+# for 7 days, so no run ever found the last one and every run was a full run.
+# Artifacts can be read from any branch for 90 days. Each part starts from the
+# newest results of that part and only tests again the changes whose code or
+# tests changed since (Stryker's incremental mode).
+#
+# The parts must name every file in `mutate` in stryker.config.json exactly
+# once: scripts/test-mutation-workflow.py checks this in the Tests workflow.
 on:
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: mutation-tests-${{ github.ref }}
@@ -22,34 +36,99 @@ concurrency:
 
 jobs:
   mutation:
+    name: Mutation tests (${{ matrix.part }})
     runs-on: ubuntu-24.04
-    # A full first run was stopped at 90 minutes with 72% done (28 November 2026).
-    timeout-minutes: 180
+    # A full run of the biggest part (safety.ts, 568 changes) takes about
+    # 70 minutes.
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: safety
+            mutate: src/lib/safety.ts
+          - part: routes
+            mutate: src/lib/route-access.ts,src/lib/report-access.ts
+          - part: sign-in-and-roles
+            mutate: src/lib/auth.tsx,src/lib/roles.ts
+          - part: age-consents-and-flags
+            mutate: src/lib/age.ts,src/lib/consents.ts,src/lib/wellbeing-flags.ts,src/lib/conduct.ts,src/lib/record-access.ts
+    env:
+      INCREMENTAL: reports/stryker-incremental-${{ matrix.part }}.json
+      RESULTS: stryker-incremental-${{ matrix.part }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: npm ci --no-audit --no-fund
-      # The newest results from an earlier run on this branch, or on main.
-      - name: Restore the last run's results
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: reports/stryker-incremental.json
-          key: stryker-incremental-${{ github.run_id }}
-          restore-keys: stryker-incremental-
+      # The newest results of this part from any earlier run, on any branch.
+      - name: Restore the last results of this part
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$RESULTS&per_page=30" \
+            --jq '[.artifacts[] | select(.expired | not)][0].id // empty')
+          if [ -z "$id" ]; then
+            echo "No earlier results for this part, so it runs in full."
+            exit 0
+          fi
+          mkdir -p reports
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/results.zip"
+          unzip -o "$RUNNER_TEMP/results.zip" -d reports
+          ls -l "$INCREMENTAL"
+      # Four test runners: the runner has four cores. The score is judged for
+      # all the parts together in the next job, so a part below the floor on
+      # its own still keeps its results and its report.
       - name: Mutation tests
-        run: npm run test:mutation
-      # Saved even when the score is below the floor, so the next run is quick.
-      - name: Keep this run's results
-        if: ${{ !cancelled() && hashFiles('reports/stryker-incremental.json') != '' }}
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        env:
+          MUTATE: ${{ matrix.mutate }}
+        run: |
+          set +e
+          npx stryker run --mutate "$MUTATE" --concurrency 4 --incrementalFile "$INCREMENTAL"
+          status=$?
+          set -e
+          if [ ! -f reports/mutation/mutation.json ]; then
+            echo "::error::Stryker stopped before writing its report (exit $status)."
+            exit 1
+          fi
+      - name: Keep this part's results
+        if: ${{ !cancelled() && hashFiles(env.INCREMENTAL) != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          path: reports/stryker-incremental.json
-          key: stryker-incremental-${{ github.run_id }}
+          name: ${{ env.RESULTS }}
+          path: ${{ env.INCREMENTAL }}
+          retention-days: 90
       - name: Keep the mutation report
         # Each surviving change, with the line it changed and the tests that ran.
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: mutation-report
+          name: mutation-report-${{ matrix.part }}
           path: reports/mutation
           retention-days: 30
           if-no-files-found: ignore
+
+  score:
+    name: Mutation score
+    needs: mutation
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            scripts
+            stryker.config.json
+      - name: Fetch every part's report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/reports"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.name | startswith("mutation-report-")) | "\(.id) \(.name)"' |
+          while read -r id name; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/$name.zip"
+            unzip -o -q "$RUNNER_TEMP/$name.zip" mutation.json -d "$RUNNER_TEMP/reports/$name"
+          done
+      # Fails below thresholds.break, or when a file in `mutate` has no report.
+      - name: Score of all the parts together
+        run: python3 scripts/mutation-score.py "$RUNNER_TEMP"/reports/*/mutation.json
