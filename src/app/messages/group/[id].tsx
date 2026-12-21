@@ -149,6 +149,7 @@ export default function ChatGroupScreen() {
   const theme = useTheme();
   const { width: windowWidth } = useWindowDimensions();
   const { profile } = useAuth();
+  const myId = profile?.id;
   const under18 = !!profile && isMinor(profile.date_of_birth, profile.under_17);
   const [group, setGroup] = useState<ChatGroup | null | undefined>(undefined);
   // The last load failed (no connection, or the sign-in was being renewed).
@@ -232,17 +233,18 @@ export default function ChatGroupScreen() {
   // The files on the posts on screen, when files show in this group.
   // Whether files show is asked when the group opens, not at every refresh.
   const fileStatusRef = useRef<ChatFileStatus | null>(null);
+  const askFileStatus = useCallback(async () => {
+    const { data: status } = await supabase.rpc("chat_group_file_status", {
+      p_group_id: id,
+    });
+    const known = (status as ChatFileStatus | null) ?? "off";
+    fileStatusRef.current = known;
+    setFileStatus(known);
+  }, [id]);
   const loadFiles = useCallback(
     async (ids: string[], askStatus = true) => {
-      let known = fileStatusRef.current;
-      if (askStatus || known === null) {
-        const { data: status } = await supabase.rpc("chat_group_file_status", {
-          p_group_id: id,
-        });
-        known = (status as ChatFileStatus | null) ?? "off";
-        fileStatusRef.current = known;
-        setFileStatus(known);
-      }
+      if (askStatus || fileStatusRef.current === null) await askFileStatus();
+      const known = fileStatusRef.current;
       if (known === "off" || known === "under_18") {
         setFiles((shown) => unlessSame(shown, new Map()));
         return;
@@ -250,7 +252,7 @@ export default function ChatGroupScreen() {
       const found = await loadChatFiles(ids);
       setFiles((shown) => unlessSame(shown, found));
     },
-    [id],
+    [askFileStatus],
   );
 
   // The counts under the posts on screen, when reactions show in this group.
@@ -260,6 +262,19 @@ export default function ChatGroupScreen() {
     status: ReactionStatus;
     club: ClubReaction;
   } | null>(null);
+  const askReactionStatus = useCallback(async () => {
+    if (!reactionsOn) return;
+    const [{ data: status }, { data: club }] = await Promise.all([
+      supabase.rpc("chat_group_reaction_status", { p_group_id: id }),
+      supabase.rpc("chat_club_reaction"),
+    ]);
+    reactionAsked.current = {
+      status: (status as ReactionStatus | null) ?? "off",
+      club: (club as ClubReaction | undefined) ?? null,
+    };
+    setReactionStatus(reactionAsked.current.status);
+    setClubReaction(reactionAsked.current.club);
+  }, [id, reactionsOn]);
   const loadReactions = useCallback(
     async (ids: string[], askStatus = true) => {
       if (!reactionsOn) {
@@ -268,18 +283,9 @@ export default function ChatGroupScreen() {
         setReactions((shown) => unlessSame(shown, new Map()));
         return;
       }
-      if (askStatus || reactionAsked.current === null) {
-        const [{ data: status }, { data: club }] = await Promise.all([
-          supabase.rpc("chat_group_reaction_status", { p_group_id: id }),
-          supabase.rpc("chat_club_reaction"),
-        ]);
-        reactionAsked.current = {
-          status: (status as ReactionStatus | null) ?? "off",
-          club: (club as ClubReaction | undefined) ?? null,
-        };
-        setReactionStatus(reactionAsked.current.status);
-        setClubReaction(reactionAsked.current.club);
-      }
+      if (askStatus || reactionAsked.current === null)
+        await askReactionStatus();
+      if (reactionAsked.current === null) return;
       const { status: known, club: clubEmoji } = reactionAsked.current;
       if (known !== "on" && known !== "read_only") {
         setReactions((shown) => unlessSame(shown, new Map()));
@@ -295,14 +301,19 @@ export default function ChatGroupScreen() {
       );
       setReactions((shown) => unlessSame(shown, found));
     },
-    [id, reactionsOn],
+    [id, reactionsOn, askReactionStatus],
   );
 
   // The group, its members and its latest posts, joined with any older posts
   // already loaded. Opening the group (full) also asks who is in it and
-  // whether reactions and files work here; the refresh every 15 seconds asks
-  // only for the group and its posts, and changes nothing on screen unless
-  // something new came.
+  // whether reactions and files work here; the refresh every 15 seconds, and
+  // the reload after the member posts, ask only for the group and its posts,
+  // and change nothing on screen unless something new came.
+  //
+  // Every question that doesn't need another's answer goes at once, so the
+  // group opens in two trips to the database and a post shows in one or two,
+  // not one trip after another (MSG-23; Matt, 20 December 2026: "After
+  // posting a group chat things really slowed down").
   const load = useCallback(
     async (full: boolean = true) => {
       const [one, postsResult, membersResult] = await Promise.all([
@@ -312,6 +323,10 @@ export default function ChatGroupScreen() {
         full
           ? supabase.rpc("chat_group_members", { p_group_id: id })
           : Promise.resolve(null),
+        // Whether reactions and files work here, asked beside the group
+        // rather than after it.
+        full ? askReactionStatus() : null,
+        full ? askFileStatus() : null,
       ]);
       // A call that failed says nothing about the group: keep what is showing
       // and let the next refresh try again. Only an answer without the group in
@@ -326,16 +341,13 @@ export default function ChatGroupScreen() {
       const latest = (postsResult.data as ChatPost[] | null) ?? [];
       setGroup((shown) => unlessSame(shown, found));
       setLook((shown) => unlessSame(shown, one.look));
+      // Someone else's post came: the member's own just sent is read already.
       let arrived = false;
       for (const p of latest) {
-        if (!postIds.current.has(p.id)) arrived = true;
+        if (!postIds.current.has(p.id) && p.sender_id !== myId) arrived = true;
         postIds.current.add(p.id);
       }
       setPosts((shown) => unlessSame(shown, mergePosts(shown, latest)));
-      await Promise.all([
-        loadReactions([...postIds.current], full),
-        loadFiles([...postIds.current], full),
-      ]);
       if (firstLoad.current) {
         firstLoad.current = false;
         setOlderLeft(latest.length >= POSTS_PAGE);
@@ -352,14 +364,32 @@ export default function ChatGroupScreen() {
             (membersResult.data as ChatGroupMember[] | null) ?? [],
           ),
         );
-      // Marked read as it opens, and again only when something new came.
-      if (found && (full || arrived || found.unread_count > 0)) {
-        await supabase.rpc("mark_chat_group_read", { p_group_id: id });
-        // Beside the Inbox, the group's unread count there clears too.
-        if (found.unread_count > 0) listChanged();
-      }
+      // Marked read as it opens, and again only when something new came,
+      // alongside the posts' reactions and files rather than after them.
+      const markRead =
+        !!found && (full || arrived || found.unread_count > 0);
+      await Promise.all([
+        loadReactions([...postIds.current], false),
+        loadFiles([...postIds.current], false),
+        markRead
+          ? Promise.resolve(
+              supabase.rpc("mark_chat_group_read", { p_group_id: id }),
+            ).then(() => {
+              // Beside the Inbox, the group's unread count there clears too.
+              if (found && found.unread_count > 0) listChanged();
+            })
+          : null,
+      ]);
     },
-    [id, loadReactions, loadFiles, listChanged],
+    [
+      id,
+      myId,
+      askReactionStatus,
+      askFileStatus,
+      loadReactions,
+      loadFiles,
+      listChanged,
+    ],
   );
 
   async function retry() {
@@ -399,9 +429,10 @@ export default function ChatGroupScreen() {
     const page = (data as ChatPost[] | null) ?? [];
     setPosts((shown) => mergePosts(shown, page));
     for (const p of page) postIds.current.add(p.id);
+    // Whether reactions and files work here was asked as the group opened.
     await Promise.all([
-      loadReactions([...postIds.current]),
-      loadFiles([...postIds.current]),
+      loadReactions([...postIds.current], false),
+      loadFiles([...postIds.current], false),
     ]);
     setOlderLeft(page.length >= POSTS_PAGE);
     setLoadingOlder(false);
@@ -464,7 +495,9 @@ export default function ChatGroupScreen() {
       }
     }
     writeBox.current?.set("");
-    await load();
+    // Only the posts changed: who is in the group, and whether reactions and
+    // files work here, are as they were (MSG-23).
+    await load(false);
     setSending(null);
     setPosting(false);
     listRef.current?.scrollToOffset({ offset: 0, animated: true });

@@ -803,6 +803,7 @@ async function openGroup(
     posts?: ChatPost[];
     look?: { icon: string | null; colour: string | null; inverted?: boolean };
     errors?: Record<string, string>;
+    rpcs?: Record<string, unknown>;
   } = {},
 ) {
   await openScreen(
@@ -816,6 +817,7 @@ async function openGroup(
         chat_group_posts: extra.posts ?? POSTS,
         chat_group_members: extra.members ?? MEMBERS,
         my_chat_group_icons: extra.look ? [{ group_id: g.id, ...extra.look }] : [],
+        ...extra.rpcs,
       },
       rpcErrors: extra.errors,
     },
@@ -1186,10 +1188,107 @@ describe('a chat group', () => {
       const posts = [...POSTS];
       await openGroup('coach', group(), { posts });
       const marked = count('mark_chat_group_read');
-      posts.push({ ...POSTS[0], id: 'new-post', body: 'Bus leaves at 4', created_at: '2026-11-24T09:00:00Z' });
+      // Someone else's post (MSG-23: the member's own needs no marking).
+      posts.push({ ...POSTS[1], id: 'new-post', body: 'Bus leaves at 4', removed_by_name: null, created_at: '2026-11-24T09:00:00Z' });
       await tick();
       expect(screen.getByText('Bus leaves at 4')).toBeTruthy();
       expect(count('mark_chat_group_read')).toBe(marked + 1);
+    });
+
+    it('marks nothing read when the only new post is the member’s own', async () => {
+      const posts = [...POSTS];
+      await openGroup('coach', group(), { posts });
+      const marked = count('mark_chat_group_read');
+      posts.push({ ...POSTS[0], id: 'my-post', body: 'From my iPad', mine: true, created_at: '2026-11-24T09:00:00Z' });
+      await tick();
+      expect(screen.getByText('From my iPad')).toBeTruthy();
+      expect(count('mark_chat_group_read')).toBe(marked);
+    });
+
+    describe('trips to the database (MSG-23; Matt, 20 December 2026: "After posting a group chat things really slowed down")', () => {
+      /**
+       * Holds every call to the database until the test lets them all go, one
+       * trip at a time, and counts the trips until nothing more is asked:
+       * questions asked together are one trip, a question that waits for
+       * another's answer is one more.
+       */
+      async function tripsFor(action: () => unknown) {
+        const rpc = supabase.rpc as jest.Mock;
+        const real = rpc.getMockImplementation()!;
+        let held: (() => void)[] = [];
+        const names: string[] = [];
+        let trips = 0;
+        rpc.mockImplementation((name: string, args?: Record<string, unknown>) =>
+          new Promise((resolve) => {
+            held.push(() => resolve(real(name, args)));
+            names.push(`${trips}:${name}`);
+          }),
+        );
+        try {
+          // Not awaited: what it starts waits on the held calls.
+          const done = act(async () => {
+            await action();
+          });
+          await settle();
+          while (held.length > 0) {
+            trips += 1;
+            if (trips > 8) throw new Error(`Still asking after 8 trips: ${names.join(', ')}`);
+            const now = held;
+            held = [];
+            await act(async () => {
+              for (const release of now) release();
+            });
+            await settle();
+          }
+          await done;
+          return trips;
+        } finally {
+          rpc.mockImplementation(real);
+        }
+      }
+      const everything = {
+        chat_group_reaction_status: 'on',
+        chat_group_file_status: 'on',
+        chat_group_reactions: [],
+        chat_post_files: [],
+      };
+
+      beforeEach(() => {
+        setClubFeatures({ chatGroups: true, chatReactions: true, chatFiles: true });
+      });
+
+      it('shows a post in three trips, asking nothing that posting can’t change', async () => {
+        await openGroup('coach', group(), { rpcs: everything });
+        expect(count('chat_group_reactions')).toBeGreaterThan(0);
+        (supabase.rpc as jest.Mock).mockClear();
+        await fireEvent.changeText(screen.getByPlaceholderText('Write a message'), 'See you there');
+        const trips = await tripsFor(() => fireEvent.press(screen.getByLabelText('Post')));
+        // The post itself, then the group and its posts, then the posts'
+        // reactions and files together. It used to be five, one after another.
+        expect(trips).toBe(3);
+        expect(count('post_to_chat_group')).toBe(1);
+        expect(count('chat_group_posts')).toBe(1);
+        for (const unchanged of ['chat_group_members', 'chat_group_reaction_status', 'chat_club_reaction',
+          'chat_group_file_status', 'mark_chat_group_read', 'my_chat_groups'])
+          expect([unchanged, count(unchanged)]).toEqual([unchanged, 0]);
+      });
+
+      it('opens in two trips: the group with what works in it, then its reactions, files and read mark', async () => {
+        const errors: Record<string, string> = { my_chat_group: 'Network request failed' };
+        await openGroup('coach', group(), { rpcs: everything, errors });
+        expect(screen.getByText('Try again')).toBeTruthy();
+        delete errors.my_chat_group;
+        (supabase.rpc as jest.Mock).mockClear();
+        const trips = await tripsFor(() => fireEvent.press(screen.getByText('Try again')));
+        expect(trips).toBe(2);
+        expect(screen.getByText(POSTS[0].body)).toBeTruthy();
+        expect(count('chat_group_members')).toBe(1);
+        expect(count('chat_group_reaction_status')).toBe(1);
+        expect(count('chat_group_file_status')).toBe(1);
+        expect(count('chat_group_reactions')).toBe(1);
+        expect(count('chat_post_files')).toBe(1);
+        expect(count('mark_chat_group_read')).toBe(1);
+      });
     });
 
     it('asks again who is in it and what works here each time the group opens', async () => {
