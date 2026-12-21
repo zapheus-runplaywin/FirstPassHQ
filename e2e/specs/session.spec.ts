@@ -97,7 +97,10 @@ test('a coach takes attendance from the session’s page, with the squad and its
 
   // The register opens for the session's squad, named after the session.
   await expect(page.getByText('0 of 3 present · 3 not marked')).toBeVisible();
-  expect(backend.rpcCalls('attendance_roster')).toEqual([{ p_team_id: openSquad.id }]);
+  // The squad's athletes on the session's day (ATT-11).
+  await expect
+    .poll(() => backend.rpcCalls('attendance_roster').pop())
+    .toEqual({ p_team_id: openSquad.id, p_held_at: '2026-10-18T10:30:00.000Z' });
   await expect(page.getByPlaceholder('For example, Tuesday training')).toHaveValue('Mixed Open Squad v Rockets');
   await page.getByRole('button', { name: 'Mark the rest present' }).click();
   await page.getByRole('button', { name: 'Save attendance' }).click();
@@ -110,4 +113,6 @@ test('a coach takes attendance from the session’s page, with the squad and its
     // The register is for the session, so it is held when the session starts.
     p_held_at: '2026-10-18T10:30:00.000Z',
   });
+  // Linked to the session it was opened from (ATT-10).
+  expect(backend.rpcCalls('save_attendance')[0].p_event_key).toBe(`fixture:${game.id}`);
 });

@@ -49,7 +49,8 @@ test('a coach takes attendance for their squad', async ({ page }) => {
 
   // Their one squad is chosen for them, and its athletes are listed unmarked.
   await expect(page.getByText('0 of 3 present · 3 not marked')).toBeVisible();
-  expect(backend.rpcCalls('attendance_roster')).toEqual([{ p_team_id: openSquad.id }]);
+  // The squad's athletes on the session's day (ATT-11).
+  expect(backend.rpcCalls('attendance_roster')).toEqual([{ p_team_id: openSquad.id, p_held_at: TODAY.toISOString() }]);
   await page.getByPlaceholder('For example, Tuesday training').fill('Sunday skills session');
 
   // One Present and one Absent choice per athlete, in register order.
@@ -74,6 +75,8 @@ test('a coach takes attendance for their squad', async ({ page }) => {
       { profile_id: openSquadAthletes[1].profile_id, present: false },
       { profile_id: openSquadAthletes[2].profile_id, present: true },
     ],
+    // Not linked to a calendar event (ATT-10).
+    p_event_key: null,
   });
 
   // The saved session opens, showing who was there.
