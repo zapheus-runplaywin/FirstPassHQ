@@ -103,6 +103,11 @@ import {
   saveGroupLook,
   unlessSame,
 } from "@/lib/chat-group-load";
+import {
+  forgetGroup,
+  recallGroup,
+  rememberGroup,
+} from "@/lib/chat-group-cache";
 import { LookChooser } from "@/components/messages/look-chooser";
 import { hasRole } from "@/lib/roles";
 import { useChatReactionsOn } from "@/lib/club";
@@ -151,16 +156,24 @@ export default function ChatGroupScreen() {
   const { profile } = useAuth();
   const myId = profile?.id;
   const under18 = !!profile && isMinor(profile.date_of_birth, profile.under_17);
-  const [group, setGroup] = useState<ChatGroup | null | undefined>(undefined);
+  // What the Inbox or an earlier visit already knows, shown at the tap while
+  // the database is asked (MSG-24; Matt, 21 December 2026: "Opening a group
+  // chat can take 0.5-2 seconds … 2 seconds is too much").
+  const [seen] = useState(() => recallGroup(myId, id));
+  const [group, setGroup] = useState<ChatGroup | null | undefined>(
+    seen?.group,
+  );
   // The last load failed (no connection, or the sign-in was being renewed).
   const [loadFailed, setLoadFailed] = useState(false);
   // The pill is this screen's bar; beside the Inbox the pane leaves its own out.
   const { beside, close } = useOwnBar(!!group);
   // Newest first: the list is drawn upside down so it starts at the newest.
-  const [posts, setPosts] = useState<ChatPost[]>([]);
+  const [posts, setPosts] = useState<ChatPost[]>(seen?.posts ?? []);
   const [olderLeft, setOlderLeft] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
-  const [members, setMembers] = useState<ChatGroupMember[]>([]);
+  const [members, setMembers] = useState<ChatGroupMember[]>(
+    seen?.members ?? [],
+  );
   // The box to write in keeps its own words, so typing redraws only the box.
   const writeBox = useRef<WriteBoxHandle>(null);
   // Trying again after a load failed.
@@ -168,10 +181,10 @@ export default function ChatGroupScreen() {
   const [posting, setPosting] = useState(false);
   const [hiding, setHiding] = useState(false);
   // Whether the member muted this group's notifications, once known.
-  const [muted, setMuted] = useState<boolean | null>(null);
+  const [muted, setMuted] = useState<boolean | null>(seen?.muted ?? null);
   const [muting, setMuting] = useState(false);
   // The icon and colour an admin gave the group, and an admin's chooser for them.
-  const [look, setLook] = useState<GroupLook>(DEFAULT_LOOK);
+  const [look, setLook] = useState<GroupLook>(seen?.look ?? DEFAULT_LOOK);
   const [choosingLook, setChoosingLook] = useState(false);
   // Beside the Inbox, a change of look reloads it once the taps stop, not at
   // every tap (MSG-22); leaving the group reloads it straight away.
@@ -196,23 +209,31 @@ export default function ChatGroupScreen() {
   const firstLoad = useRef(true);
   const reactionsOn = useChatReactionsOn();
   const [reactionStatus, setReactionStatus] = useState<ReactionStatus | null>(
-    null,
+    reactionsOn ? (seen?.reactionStatus ?? null) : null,
   );
-  const [reactions, setReactions] = useState<Map<string, PostReactions>>(
-    new Map(),
-  );
+  const [reactions, setReactions] = useState<
+    ReadonlyMap<string, PostReactions>
+  >((reactionsOn && seen?.reactions) || new Map());
   /** The club's own reaction, such as a lightning bolt, when an admin chose one. */
-  const [clubReaction, setClubReaction] = useState<ClubReaction>(null);
+  const [clubReaction, setClubReaction] = useState<ClubReaction>(
+    seen?.clubReaction ?? null,
+  );
   // Senders' emoji pictures, in place of their initials (UI-13).
   const pictures = usePictureEmojis(posts.map((post) => post.sender_id));
   /** The post whose reaction bar is open. */
   const [pickerFor, setPickerFor] = useState<string | null>(null);
   // Every post on screen, for the reactions to load with them.
-  const postIds = useRef<Set<string>>(new Set());
+  const postIds = useRef<Set<string>>(
+    new Set((seen?.posts ?? []).map((p) => p.id)),
+  );
   // Files and photos: whether they work here, the ones on the posts shown,
   // those chosen for the next post, and the photo open full screen.
-  const [fileStatus, setFileStatus] = useState<ChatFileStatus | null>(null);
-  const [files, setFiles] = useState<Map<string, ChatFile[]>>(new Map());
+  const [fileStatus, setFileStatus] = useState<ChatFileStatus | null>(
+    seen?.fileStatus ?? null,
+  );
+  const [files, setFiles] = useState<ReadonlyMap<string, ChatFile[]>>(
+    seen?.files ?? new Map(),
+  );
   const [pending, setPending] = useState<PendingFile[]>([]);
   const [attaching, setAttaching] = useState(false);
   const [preparing, setPreparing] = useState(false);
@@ -314,19 +335,32 @@ export default function ChatGroupScreen() {
   // group opens in two trips to the database and a post shows in one or two,
   // not one trip after another (MSG-23; Matt, 20 December 2026: "After
   // posting a group chat things really slowed down").
+  //
+  // The group shows as soon as it and its posts are in: who is in it, and
+  // whether reactions and files work here, fill in as they come rather than
+  // holding the group back until the slowest answer (MSG-24).
   const load = useCallback(
     async (full: boolean = true) => {
-      const [one, postsResult, membersResult] = await Promise.all([
+      // Empty for members under 18, who don't see who else is in a group.
+      const membersAsked = full
+        ? Promise.resolve(
+            supabase.rpc("chat_group_members", { p_group_id: id }),
+          ).then(({ data, error }) => {
+            // One that failed keeps who was showing.
+            if (!error)
+              setMembers((shown) =>
+                unlessSame(shown, (data as ChatGroupMember[] | null) ?? []),
+              );
+          })
+        : null;
+      // Whether reactions and files work here, asked beside the group
+      // rather than after it.
+      const statusesAsked = full
+        ? Promise.all([askReactionStatus(), askFileStatus()])
+        : null;
+      const [one, postsResult] = await Promise.all([
         loadOneGroup(id),
         supabase.rpc("chat_group_posts", { p_group_id: id }),
-        // Empty for members under 18, who don't see who else is in a group.
-        full
-          ? supabase.rpc("chat_group_members", { p_group_id: id })
-          : Promise.resolve(null),
-        // Whether reactions and files work here, asked beside the group
-        // rather than after it.
-        full ? askReactionStatus() : null,
-        full ? askFileStatus() : null,
       ]);
       // A call that failed says nothing about the group: keep what is showing
       // and let the next refresh try again. Only an answer without the group in
@@ -357,20 +391,16 @@ export default function ChatGroupScreen() {
         if (unread > 0 && unread < newest.length)
           setNewFrom(newest[unread - 1].id);
       }
-      if (membersResult)
-        setMembers((shown) =>
-          unlessSame(
-            shown,
-            (membersResult.data as ChatGroupMember[] | null) ?? [],
-          ),
-        );
       // Marked read as it opens, and again only when something new came,
       // alongside the posts' reactions and files rather than after them.
       const markRead =
         !!found && (full || arrived || found.unread_count > 0);
+      const ids = [...postIds.current];
       await Promise.all([
-        loadReactions([...postIds.current], false),
-        loadFiles([...postIds.current], false),
+        Promise.resolve(statusesAsked).then(() =>
+          Promise.all([loadReactions(ids, false), loadFiles(ids, false)]),
+        ),
+        membersAsked,
         markRead
           ? Promise.resolve(
               supabase.rpc("mark_chat_group_read", { p_group_id: id }),
@@ -391,6 +421,37 @@ export default function ChatGroupScreen() {
       listChanged,
     ],
   );
+
+  // What this visit learnt, for the next time the group opens (MSG-24).
+  useEffect(() => {
+    if (group === null) forgetGroup(id);
+    if (!group) return;
+    rememberGroup(myId, id, {
+      group,
+      look,
+      posts,
+      members,
+      files,
+      ...(muted === null ? {} : { muted }),
+      ...(reactionStatus === null
+        ? {}
+        : { reactionStatus, clubReaction, reactions }),
+      ...(fileStatus === null ? {} : { fileStatus }),
+    });
+  }, [
+    myId,
+    id,
+    group,
+    look,
+    posts,
+    members,
+    files,
+    muted,
+    reactionStatus,
+    clubReaction,
+    reactions,
+    fileStatus,
+  ]);
 
   async function retry() {
     setRetrying(true);

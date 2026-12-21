@@ -1,5 +1,11 @@
 import { router, useFocusEffect } from "expo-router";
-import { type ReactNode, useCallback, useMemo, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import MessageScreen from "@/app/messages/[id]";
@@ -27,6 +33,7 @@ import { Button } from "@/components/ui";
 import { BrandFonts, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/lib/auth";
+import { rememberGroups } from "@/lib/chat-group-cache";
 import {
   type ChatGroup,
   lastPostLine,
@@ -147,6 +154,10 @@ export default function MessagesScreen() {
   // The row whose More menu is open, or the New menu.
   const [menu, setMenu] = useState<InboxRow | "new" | null>(null);
   const userId = session?.user.id;
+  // Each group's row, look and mute, so a group opens at the tap (MSG-24).
+  useEffect(() => {
+    if (groups) rememberGroups(userId, groups, looks, muted);
+  }, [userId, groups, looks, muted]);
   // The Messages tab's count, which a message read beside the list changes.
   const reloadUnread = useReloadUnread();
 

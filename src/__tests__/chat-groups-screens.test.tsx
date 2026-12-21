@@ -1291,6 +1291,159 @@ describe('a chat group', () => {
       });
     });
 
+    describe('opens at the tap (MSG-24; Matt, 21 December 2026: "Opening a group chat can take 0.5-2 seconds … 2 seconds is too much. Even on empty group chats with very few people in them")', () => {
+      /**
+       * Holds the answers to the calls named (every call when none are), as a
+       * slow connection would, until `release`; the rest answer at once.
+       */
+      function hold(names?: string[]) {
+        const rpc = supabase.rpc as jest.Mock;
+        const real = rpc.getMockImplementation()!;
+        let held: (() => void)[] = [];
+        rpc.mockImplementation((name: string, args?: Record<string, unknown>) =>
+          !names || names.includes(name)
+            ? new Promise((resolve) => held.push(() => resolve(real(name, args))))
+            : real(name, args),
+        );
+        return {
+          held: () => held.length,
+          async release() {
+            rpc.mockImplementation(real);
+            const now = held;
+            held = [];
+            await act(async () => {
+              for (const go of now) go();
+            });
+            await settle();
+          },
+        };
+      }
+
+      const everything = {
+        chat_group_reaction_status: 'on',
+        chat_group_file_status: 'on',
+        chat_group_reactions: [],
+        chat_post_files: [],
+      };
+
+      beforeEach(() => {
+        setClubFeatures({ chatGroups: true, chatReactions: true, chatFiles: true });
+      });
+
+      const both = {
+        'messages/index': MessagesScreen,
+        'messages/group/[id]': ChatGroupScreen,
+      };
+
+      async function openInboxAndGroup(g: ChatGroup) {
+        await openScreen('coach', both, '/messages', { message_recipients: [] }, {
+          rpcs: {
+            my_sent_messages: [],
+            my_chat_groups: [g],
+            my_muted_chat_groups: [],
+            my_pinned_chat_groups: [],
+            my_chat_group_icons: [],
+            chat_group_posts: POSTS,
+            chat_group_members: MEMBERS,
+            ...everything,
+          },
+        });
+      }
+
+      it('shows a group the Inbox listed, with its name and box to write in, before the database answers', async () => {
+        const g = group({ last_post: 'Nothing yet' });
+        await openInboxAndGroup(g);
+        const slow = hold();
+        await act(async () => {
+          router.push(`/messages/group/${g.id}`);
+        });
+        await tick();
+        expect(slow.held()).toBeGreaterThan(0);
+        expect(screen.getAllByText(g.name).length).toBeGreaterThan(0);
+        expect(screen.getByPlaceholderText('Write a message')).toBeTruthy();
+        await slow.release();
+        expect(screen.getByText(POSTS[0].body)).toBeTruthy();
+        // The database is still asked, and has the last word.
+        expect(rpcCalls('my_chat_group')).toContainEqual({ p_group_id: g.id });
+        expect(rpcCalls('chat_group_posts')).toContainEqual({ p_group_id: g.id });
+      });
+
+      it('shows the posts from the last visit straight away when the group opens again', async () => {
+        const g = group();
+        await openInboxAndGroup(g);
+        await act(async () => {
+          router.push(`/messages/group/${g.id}`);
+        });
+        await settle();
+        expect(screen.getByText(POSTS[0].body)).toBeTruthy();
+        await act(async () => {
+          router.back();
+        });
+        await settle();
+        const slow = hold();
+        await act(async () => {
+          router.push(`/messages/group/${g.id}`);
+        });
+        await tick();
+        expect(slow.held()).toBeGreaterThan(0);
+        expect(screen.getByText(POSTS[0].body)).toBeTruthy();
+        await slow.release();
+        expect(screen.getByText(POSTS[0].body)).toBeTruthy();
+      });
+
+      it('puts the database’s answer in place of what it remembered', async () => {
+        const g = group();
+        await openInboxAndGroup(g);
+        await act(async () => {
+          router.push(`/messages/group/${g.id}`);
+        });
+        await settle();
+        await act(async () => {
+          router.back();
+        });
+        await settle();
+        // Since the last visit a coach took the member out of the group.
+        const rpc = supabase.rpc as jest.Mock;
+        const real = rpc.getMockImplementation()!;
+        rpc.mockImplementation((name: string, args?: Record<string, unknown>) =>
+          name === 'my_chat_group' || name === 'chat_group_posts'
+            ? Promise.resolve({ data: [], error: null })
+            : real(name, args),
+        );
+        await act(async () => {
+          router.push(`/messages/group/${g.id}`);
+        });
+        await settle();
+        expect(screen.getByText('This group isn’t available.')).toBeTruthy();
+        expect(screen.queryByText(POSTS[0].body)).toBeNull();
+      });
+
+      it('shows the group and its posts without waiting for who is in it or what works there', async () => {
+        const slowNames = ['rpc/chat_group_members', 'rpc/chat_group_reaction_status', 'rpc/chat_club_reaction', 'rpc/chat_group_file_status'];
+        let held: (() => void)[] = [];
+        await openScreen('coach', { 'messages/group/[id]': ChatGroupScreen }, '/messages/group/g-captains', {}, {
+          rpcs: { my_chat_groups: [group()], chat_group_posts: POSTS, chat_group_members: MEMBERS, ...everything },
+          wrapQuery: (name, built) =>
+            slowNames.includes(name) && held !== null
+              ? new Promise((resolve) => held.push(() => resolve(built)))
+              : built,
+        });
+        expect(held.length).toBe(4);
+        expect(screen.getByText(POSTS[0].body)).toBeTruthy();
+        expect(screen.getByPlaceholderText('Write a message')).toBeTruthy();
+        // Reactions and files wait for whether they work here.
+        expect(count('chat_group_reactions')).toBe(0);
+        const now = held;
+        held = [];
+        await act(async () => {
+          for (const go of now) go();
+        });
+        await settle();
+        expect(count('chat_group_reactions')).toBe(1);
+        expect(count('chat_post_files')).toBe(1);
+      });
+    });
+
     it('asks again who is in it and what works here each time the group opens', async () => {
       await openGroup('coach', group());
       expect(count('chat_group_members')).toBe(1);
