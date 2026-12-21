@@ -51,7 +51,16 @@ declare
   v_bad int;
   v_key text := nullif(trim(coalesce(p_event_key, '')), '');
   v_taken uuid;
+  v_marks jsonb := p_marks;
 begin
+  -- Nobody marks themselves (ACC-19): the caller's own mark is left out, so
+  -- what was there stays and someone else marks them.
+  if jsonb_typeof(p_marks) = 'array' then
+    select coalesce(jsonb_agg(m), '[]'::jsonb) into v_marks
+    from jsonb_array_elements(p_marks) as m
+    where (m ->> 'profile_id') is distinct from auth.uid()::text;
+  end if;
+
   if p_session_id is null then
     v_team_id := p_team_id;
     v_club := p_team_id is null;
@@ -83,7 +92,7 @@ begin
   end if;
 
   select count(*) into v_bad
-  from jsonb_array_elements(p_marks) m
+  from jsonb_array_elements(v_marks) m
   where jsonb_typeof(m -> 'present') <> 'boolean'
     or not (
       (v_club and public.is_club_athlete((m ->> 'profile_id')::uuid))
@@ -154,7 +163,7 @@ begin
 
   insert into public.attendance_marks (session_id, profile_id, present, marked_by)
   select v_id, (m ->> 'profile_id')::uuid, (m ->> 'present')::boolean, auth.uid()
-  from jsonb_array_elements(p_marks) m
+  from jsonb_array_elements(v_marks) m
   on conflict (session_id, profile_id) do update
     set present = excluded.present,
         marked_by = excluded.marked_by,
