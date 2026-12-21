@@ -226,7 +226,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, newSession) => {
+      // The session the app opened with: getSession above already loads the
+      // member, so loading them again here asked every question twice on
+      // every start (docs/specs/engineering-rules.md, ENG-14).
+      if (event === 'INITIAL_SESSION') return;
       setSession(newSession);
       // Supabase warns against awaiting its own calls inside this callback.
       setTimeout(() => loadMember(newSession?.user.id), 0);

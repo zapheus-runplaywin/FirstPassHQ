@@ -1,0 +1,172 @@
+[
+ {
+  "name": "coach",
+  "id": "00000000-0000-0000-0001-000000000008",
+  "steps": [
+   {
+    "label": "Team tab",
+    "tab": "/team"
+   },
+   {
+    "label": "Family tab",
+    "tab": "/family"
+   },
+   {
+    "label": "Club tab",
+    "tab": "/club"
+   },
+   {
+    "label": "Calendar tab",
+    "tab": "/calendar"
+   },
+   {
+    "label": "Messages tab",
+    "tab": "/messages"
+   },
+   {
+    "label": "Today tab again",
+    "tab": "/"
+   },
+   {
+    "label": "Me (name on Today)",
+    "testid": "me-button"
+   }
+  ]
+ },
+ {
+  "name": "athlete",
+  "id": "00000000-0000-0000-0001-000000000098",
+  "steps": [
+   {
+    "label": "Team tab",
+    "tab": "/team"
+   },
+   {
+    "label": "Family tab",
+    "tab": "/family"
+   },
+   {
+    "label": "Club tab",
+    "tab": "/club"
+   },
+   {
+    "label": "Calendar tab",
+    "tab": "/calendar"
+   },
+   {
+    "label": "Messages tab",
+    "tab": "/messages"
+   },
+   {
+    "label": "Today tab again",
+    "tab": "/"
+   },
+   {
+    "label": "Me (name on Today)",
+    "testid": "me-button"
+   }
+  ]
+ },
+ {
+  "name": "guardian",
+  "id": "00000000-0000-0000-0001-000000000138",
+  "steps": [
+   {
+    "label": "Team tab",
+    "tab": "/team"
+   },
+   {
+    "label": "Family tab",
+    "tab": "/family"
+   },
+   {
+    "label": "Club tab",
+    "tab": "/club"
+   },
+   {
+    "label": "Calendar tab",
+    "tab": "/calendar"
+   },
+   {
+    "label": "Messages tab",
+    "tab": "/messages"
+   },
+   {
+    "label": "Today tab again",
+    "tab": "/"
+   },
+   {
+    "label": "Me (name on Today)",
+    "testid": "me-button"
+   }
+  ]
+ },
+ {
+  "name": "committee",
+  "id": "00000000-0000-0000-0001-000000000003",
+  "steps": [
+   {
+    "label": "Team tab",
+    "tab": "/team"
+   },
+   {
+    "label": "Family tab",
+    "tab": "/family"
+   },
+   {
+    "label": "Club tab",
+    "tab": "/club"
+   },
+   {
+    "label": "Calendar tab",
+    "tab": "/calendar"
+   },
+   {
+    "label": "Messages tab",
+    "tab": "/messages"
+   },
+   {
+    "label": "Today tab again",
+    "tab": "/"
+   },
+   {
+    "label": "Me (name on Today)",
+    "testid": "me-button"
+   }
+  ]
+ },
+ {
+  "name": "admin",
+  "id": "00000000-0000-0000-0001-000000000001",
+  "steps": [
+   {
+    "label": "Team tab",
+    "tab": "/team"
+   },
+   {
+    "label": "Family tab",
+    "tab": "/family"
+   },
+   {
+    "label": "Club tab",
+    "tab": "/club"
+   },
+   {
+    "label": "Calendar tab",
+    "tab": "/calendar"
+   },
+   {
+    "label": "Messages tab",
+    "tab": "/messages"
+   },
+   {
+    "label": "Today tab again",
+    "tab": "/"
+   },
+   {
+    "label": "Me (name on Today)",
+    "testid": "me-button"
+   }
+  ]
+ }
+]
