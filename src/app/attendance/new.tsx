@@ -11,6 +11,7 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { CalendarEvent } from '@/lib/calendar';
 import { useAwayOn } from '@/lib/absences';
+import { dayInName, matchesForName, recentWithoutRegister } from '@/lib/attendance-events';
 import {
   filledFromAbsences,
   marksToSave,
@@ -18,12 +19,14 @@ import {
   withReportedAbsences,
 } from '@/lib/attendance';
 import { useAuth } from '@/lib/auth';
+import { clubToday } from '@/lib/club-time';
 import { useSquads } from '@/lib/club';
-import { formatSentAt } from '@/lib/format';
+import { formatDateTime, formatDay, formatSentAt } from '@/lib/format';
 import { useLedGroups } from '@/lib/messages';
 import { supabase } from '@/lib/supabase';
-import type { AttendanceMark, Team } from '@/lib/types';
-import { useEvent, useEvents } from '@/lib/use-events';
+import type { AttendanceMark } from '@/lib/types';
+import { useAttendanceEvents } from '@/lib/use-attendance-events';
+import { useEvent } from '@/lib/use-events';
 import { teamLabel, topGroups, useTeams } from '@/lib/use-teams';
 
 type NearbySession = { id: string; name: string; held_at: string; taken_by_name: string | null };
@@ -36,6 +39,7 @@ const BEFORE_START_MS = 60 * 60 * 1000;
 const AFTER_END_MS = 30 * 60 * 1000;
 
 export default function TakeAttendanceScreen() {
+  const theme = useTheme();
   const { session } = useAuth();
   // Nobody marks themselves (ACC-19): an admin who is also an athlete is marked by someone else.
   const myId = session?.user.id ?? null;
@@ -54,6 +58,10 @@ export default function TakeAttendanceScreen() {
   const [choice, setChoice] = useState<string | null>(null);
   const [editedName, setEditedName] = useState<string | null>(null);
   const [chosenEvent, setChosenEvent] = useState<CalendarEvent | null>(null);
+  // "Not a calendar event": the register is linked to no event.
+  const [noEvent, setNoEvent] = useState(false);
+  // The day in the session's name that the member said isn't the event's.
+  const [notThatDay, setNotThatDay] = useState<string | null>(null);
   // The session the register was opened from counts as chosen, until another
   // group is picked.
   const [linkOff, setLinkOff] = useState(false);
@@ -73,14 +81,31 @@ export default function TakeAttendanceScreen() {
     choice ?? (offered ? params.team! : null) ?? (ledGroups.length === 1 ? ledGroups[0].id : null);
   const team =
     selected && selected !== CLUB ? (teams.find((t) => t.id === selected) ?? null) : null;
-  const { today, now: eventNow } = useCalendarEvents(
-    selected ? { club: selected === CLUB, team } : null,
+  const typedName = editedName ?? '';
+  const today = clubToday();
+  const opened = chosenEvent ?? linked;
+  // The group's events, and which already have a register (one for each event, ATT-10).
+  const { events: groupEvents, taken } = useAttendanceEvents(
+    selected ? { club: selected === CLUB, teamId: team?.id ?? null, teamName: team?.name ?? null } : null,
+    opened ? [opened.id] : [],
+    editedName !== null ? dayInName(typedName, today) : null,
   );
+  const recent = recentWithoutRegister(groupEvents, new Set(taken.keys()), takenAt);
+  const eventNow = happeningNow(groupEvents, takenAt);
 
   // The event on now is suggested as the session until something else is chosen.
-  const picked = chosenEvent ?? linked;
-  const event = picked ?? eventNow;
+  const picked = noEvent ? null : opened;
+  const event = noEvent ? null : (picked ?? eventNow);
   const name = editedName ?? event?.title ?? '';
+  // A register already taken for the chosen event: open that one instead.
+  const takenFor = event ? (taken.get(event.id) ?? null) : null;
+  // A day in a typed name: is it that day's event?
+  const match =
+    editedName !== null
+      ? matchesForName(groupEvents, editedName, today, new Set(taken.keys()))
+      : null;
+  const suggestions =
+    match && match.day !== notThatDay ? match.events.filter((e) => e.id !== event?.id) : [];
   const heldAt = (event?.start ?? takenAt).toISOString();
   const teamId = selected === CLUB ? null : selected;
   const { notes: away, reportedAway: allAway } = useAwayOn(teamId, heldAt, !!selected);
@@ -92,25 +117,26 @@ export default function TakeAttendanceScreen() {
   const register = marks ? withReportedAbsences(marks, reportedAway) : null;
   const filled = marks ? filledFromAbsences(marks, reportedAway) : [];
 
-  // The athletes in the chosen squad, team or club, all unmarked.
+  // The athletes in the chosen squad, team or club on the session's day, all
+  // unmarked: an athlete added to the team after it isn't on the register
+  // (ATT-11). Marks already made stay when another event is chosen.
   useEffect(() => {
     if (!selected) return;
     let current = true;
     supabase
-      .rpc('attendance_roster', { p_team_id: selected === CLUB ? null : selected })
+      .rpc('attendance_roster', { p_team_id: selected === CLUB ? null : selected, p_held_at: heldAt })
       .then(({ data }) => {
         if (!current) return;
-        setMarks(
-          ((data as { profile_id: string; full_name: string | null }[] | null) ?? []).map((r) => ({
-            ...r,
-            present: null,
-          })),
-        );
+        const rows = (data as { profile_id: string; full_name: string | null }[] | null) ?? [];
+        setMarks((before) => {
+          const made = new Map((before ?? []).map((m) => [m.profile_id, m.present]));
+          return rows.map((r) => ({ ...r, present: made.get(r.profile_id) ?? null }));
+        });
       });
     return () => {
       current = false;
     };
-  }, [selected]);
+  }, [selected, heldAt]);
 
   // Attendance already taken for this group within 3 hours.
   useEffect(() => {
@@ -132,10 +158,18 @@ export default function TakeAttendanceScreen() {
   function choose(value: string) {
     setChoice(value);
     setChosenEvent(null);
+    setNoEvent(false);
     setLinkOff(true);
     setMarks(null);
     setNearby([]);
     setError(null);
+  }
+
+  /** Not a calendar event: the name stays, and the register is for when it's taken. */
+  function unlink() {
+    setEditedName(name);
+    setNoEvent(true);
+    setChosenEvent(null);
   }
 
   function mark(profileId: string, present: boolean) {
@@ -164,6 +198,10 @@ export default function TakeAttendanceScreen() {
       setError('Name the session, for example Tuesday training.');
       return;
     }
+    if (takenFor) {
+      setError('Attendance has already been taken for this event. Open that record to change it.');
+      return;
+    }
     if (unmarkedCount(register, myId) > 0) {
       setError('Mark everyone present or absent first.');
       return;
@@ -176,6 +214,7 @@ export default function TakeAttendanceScreen() {
       p_name: name,
       p_held_at: heldAt,
       p_marks: marksToSave(register, myId),
+      p_event_key: event?.id ?? null,
     });
     setSaving(false);
     if (saveError) {
@@ -216,26 +255,69 @@ export default function TakeAttendanceScreen() {
             placeholder="For example, Tuesday training"
             maxLength={100}
           />
-          {event && !picked && editedName === null ? (
-            <ThemedText type="small" themeColor="textSecondary">
-              Suggested from the calendar: it’s on now, from {formatSentAt(event.start)}.
-            </ThemedText>
+          {event && !takenFor ? (
+            <View style={styles.linkRow}>
+              <ThemedText type="small" themeColor="textSecondary" style={styles.grow}>
+                {!picked && editedName === null
+                  ? `Suggested from the calendar: “${event.title}” is on now, from ${formatSentAt(event.start)}.`
+                  : `Linked to the calendar: “${event.title}”, ${formatDateTime(event.start)}.`}
+              </ThemedText>
+              <Pressable
+                accessibilityRole="button"
+                onPress={unlink}
+                style={styles.link}>
+                <ThemedText type="smallBold" style={{ color: theme.tint }}>
+                  Not a calendar event
+                </ThemedText>
+              </Pressable>
+            </View>
           ) : null}
-          {picked && !today.some((e) => e.id === picked.id) ? (
-            <ThemedText type="small" themeColor="textSecondary">
-              From the calendar: {formatSentAt(picked.start)}.
-            </ThemedText>
+          {event && takenFor ? (
+            <TakenNotice
+              title={event.title}
+              sessionId={takenFor}
+              onDifferent={unlink}
+            />
           ) : null}
-          {today.length > 0 ? (
+          {suggestions.length > 0 ? (
+            <Card style={[styles.warning, { borderColor: theme.tint }]}>
+              <ThemedText type="smallBold">
+                {suggestions.length === 1
+                  ? `Is this “${suggestions[0].title}” on ${formatDateTime(suggestions[0].start)}?`
+                  : `Is this one of these events on ${formatDay(suggestions[0].start)}?`}
+              </ThemedText>
+              {suggestions.map((e) => (
+                <Button
+                  key={e.id}
+                  title={suggestions.length === 1 ? 'Yes, link it' : `${e.title} · ${formatSentAt(e.start)}`}
+                  variant="secondary"
+                  onPress={() => {
+                    setChosenEvent(e);
+                    setNoEvent(false);
+                  }}
+                />
+              ))}
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setNotThatDay(match!.day)}
+                style={styles.link}>
+                <ThemedText type="smallBold" style={{ color: theme.tint }}>
+                  {suggestions.length === 1 ? 'No, it’s not that event' : 'None of these'}
+                </ThemedText>
+              </Pressable>
+            </Card>
+          ) : null}
+          {recent.length > 0 ? (
             <ChipGroup
-              label="From today’s calendar"
-              options={today.map((e) => ({
+              label="Recent events without attendance"
+              options={recent.map((e) => ({
                 value: e.id,
                 label: `${e.title} · ${formatSentAt(e.start)}`,
               }))}
-              selected={event && editedName === null ? [event.id] : []}
+              selected={event ? [event.id] : []}
               onToggle={(id) => {
-                setChosenEvent(today.find((e) => e.id === id) ?? null);
+                setChosenEvent(recent.find((e) => e.id === id) ?? null);
+                setNoEvent(false);
                 setEditedName(null);
               }}
             />
@@ -303,28 +385,52 @@ function NearbyWarning({ sessions }: { sessions: NearbySession[] }) {
 }
 
 /**
- * Today's timed calendar events for the chosen group: club events, plus the
- * squad or team's own calendar. `now` is the one happening at the moment.
+ * The group's event happening at the moment, if any: from an hour before it
+ * starts until 30 minutes after it ends. The group's own event comes before a
+ * club one.
  */
-function useCalendarEvents(group: { club: boolean; team: Team | null } | null) {
-  const { eventsOn: events } = useEvents();
-  if (!group || !events) return { today: [], now: null };
-  const now = new Date();
-  const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-  const today = events.filter(
-    (e) =>
-      !e.allDay &&
-      e.start < endOfToday &&
-      (e.clubWide || (!group.club && e.calendarName === group.team?.name)),
-  );
-  const happening = today.filter(
+function happeningNow(events: CalendarEvent[], now: Date) {
+  const happening = events.filter(
     (e) =>
       e.start.getTime() - BEFORE_START_MS <= now.getTime() &&
       now.getTime() <= e.end.getTime() + AFTER_END_MS,
   );
-  // Prefer the group's own event over a club one.
-  const current = happening.find((e) => !e.clubWide) ?? happening[0] ?? null;
-  return { today: today.slice(0, 6), now: current };
+  return happening.find((e) => !e.clubWide) ?? happening[0] ?? null;
+}
+
+/** One register for each calendar event (ATT-10): this one already has one. */
+function TakenNotice({
+  title,
+  sessionId,
+  onDifferent,
+}: {
+  title: string;
+  sessionId: string;
+  onDifferent: () => void;
+}) {
+  const theme = useTheme();
+  return (
+    <Card style={[styles.warning, { borderColor: theme.attention }]}>
+      <StatusLine text="Attendance has already been taken for this event" tone="attention" />
+      <ThemedText type="small">
+        “{title}” has its attendance record. Open it to change any marks, or choose another event
+        below.
+      </ThemedText>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => router.replace({ pathname: '/attendance/[id]', params: { id: sessionId } })}
+        style={styles.link}>
+        <ThemedText type="smallBold" style={{ color: theme.tint }}>
+          Open that record
+        </ThemedText>
+      </Pressable>
+      <Pressable accessibilityRole="button" onPress={onDifferent} style={styles.link}>
+        <ThemedText type="smallBold" style={{ color: theme.tint }}>
+          It’s a different session, not from the calendar
+        </ThemedText>
+      </Pressable>
+    </Card>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -337,5 +443,14 @@ const styles = StyleSheet.create({
   },
   link: {
     paddingVertical: Spacing.one,
+  },
+  linkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: Spacing.two,
+  },
+  grow: {
+    flexShrink: 1,
   },
 });

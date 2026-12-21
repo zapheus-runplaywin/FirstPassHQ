@@ -876,6 +876,11 @@ describe('Attendance', () => {
   const absentMarks = [{ session_id: 's1', athlete_id: 'ben', explained_by: 'e1', reported_late_by: null }];
   let absenceArgs: Record<string, unknown>[] = [];
   let markArgs: Record<string, unknown>[] = [];
+  // When each athlete joined each squad and team (ATT-11): nobody joined late unless a test says so.
+  let joins: { athlete_id: string; team_id: string; joined_on: string }[] = [];
+  beforeEach(() => {
+    joins = [];
+  });
 
   async function openAttendance(url?: string, extra: Record<string, React.ComponentType> = {}) {
     absenceArgs = [];
@@ -903,6 +908,7 @@ describe('Attendance', () => {
           markArgs.push(args);
           return absentMarks;
         },
+        athlete_team_joins: () => joins,
       },
     }, url, 'admin', extra);
   }
@@ -972,6 +978,24 @@ describe('Attendance', () => {
     await tapTile('Reported absences');
     expect(texts()).toContain('Reason: Planned holidays');
     expect(texts()).not.toContain('Reason: Personal illness');
+  });
+
+  it('leaves out absences from before an athlete joined the team (ATT-11)', async () => {
+    // Ben was added to 17 & Under A on 7 October, the day after Training A.
+    joins = [{ athlete_id: 'ben', team_id: 'ta', joined_on: '2026-10-07' }];
+    await openAttendance();
+    expect(stat('Present')).toBe('3');
+    expect(stat('Explained absences')).toBe('0');
+    expect(stat('Attendance')).toBe('100%');
+    // His reported absence on 6 October was before he joined too.
+    expect(stat('Reported absences')).toBe('1');
+  });
+
+  it('counts an absence from the day the athlete joined', async () => {
+    joins = [{ athlete_id: 'ben', team_id: 'ta', joined_on: '2026-10-06' }];
+    await openAttendance();
+    expect(stat('Explained absences')).toBe('1');
+    expect(stat('Reported absences')).toBe('2');
   });
 
   it('lists the explained absences against their athletes, with the reason and who reported it', async () => {

@@ -57,7 +57,15 @@ const pad = (n) => String(n).padStart(2, '0');
 const stamp = (minutes) => { const d = new Date(now + minutes * 60000); return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`; };
 const vevent = (uid, from, to, title) => ['BEGIN:VEVENT', `UID:${uid}`, `DTSTART:${stamp(from)}`, `DTEND:${stamp(to)}`, `SUMMARY:${title}`, 'END:VEVENT'].join('\r\n');
 export const ics = (url) => ['BEGIN:VCALENDAR', 'VERSION:2.0',
-  ...(url.includes('club') ? [vevent('c1', -20, 100, 'Club fitness testing')] : [vevent('m1', -30, 90, 'Mixed Open training')]),
+  ...(url.includes('club')
+    ? [vevent('c1', -20, 100, 'Club fitness testing')]
+    : [
+        vevent('m1', -30, 90, 'Mixed Open training'),
+        // Earlier sessions (ATT-10): the skills session has its register, the others don't yet.
+        vevent('m2', -2 * 1440 - 60, -2 * 1440 + 60, 'Scrimmage'),
+        vevent('m3', -5 * 1440 - 60, -5 * 1440 + 60, 'Skills session'),
+        vevent('m4', -7 * 1440 - 60, -7 * 1440 + 60, 'Shooting practice'),
+      ]),
   'END:VCALENDAR'].join('\r\n');
 
 export function handle({ path, params, body }) {
@@ -81,6 +89,12 @@ export function handle({ path, params, body }) {
     return id ? sessions.find((s) => s.id === id) : visibleSessions;
   }
   if (table === 'rpc/attendance_register') return register;
+  // Thursday's event has its register; the rest have none yet, and no record is linked yet.
+  if (table === 'rpc/attendance_events_taken') {
+    const keys = body?.p_event_keys ?? [];
+    return keys.filter((k) => k.startsWith('m3:')).map((event_key) => ({ event_key, team_id: uuid(101), club_wide: false, session_id: uuid(703) }));
+  }
+  if (table === 'rpc/attendance_session_event_key') return null;
   if (table === 'rpc/athlete_attendance_summary') return summary;
   // Everyone taking attendance sees that Bo is injured and when he's expected back, never the injury itself (2026-11-19).
   if (table === 'rpc/injured_on') return [{ profile_id: uuid(501), expected_return: isoDay(10) }];
@@ -104,8 +118,11 @@ export const shots = review ? [
     { name: '1-coach-home', path: '/', height: 760 },
     { name: '2-take-attendance', path: '/attendance/new', height: 1350, click: ['Absent'] },
     { name: '2b-register-notes', path: '/attendance/new', height: 2700 },
+    // A date in the name: is it that day's event? (ATT-10)
+    { name: '2c-date-in-name', path: '/attendance/new', height: 1100, fill: { 'For example, Tuesday training': `Shooting ${new Date(now - 7 * 86400000).getDate()}/${new Date(now - 7 * 86400000).getMonth() + 1}` } },
     { name: '3-sessions', path: '/attendance', height: 844 },
     { name: '4-session', path: `/attendance/${uuid(701)}`, height: 1000 },
+    { name: '4b-session-link', path: `/attendance/${uuid(701)}`, height: 1000 },
     { name: '5-athletes', path: '/attendance', height: 1000, click: ['Athletes'] },
     { name: '6-athlete', path: `/attendance/athlete/${uuid(502)}?name=Kai%20Thompson`, height: 700 },
   ],
