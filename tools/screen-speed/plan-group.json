@@ -1,0 +1,20 @@
+[
+ {
+  "name": "coach",
+  "id": "00000000-0000-0000-0001-000000000008",
+  "steps": [
+   { "label": "Messages tab", "tab": "/messages" },
+   { "label": "open Tiny", "text": "Tiny", "exact": true, "seeBox": "Write a message" },
+   { "label": "Messages again (reload)", "goto": "/messages" },
+   { "label": "open Tiny again", "text": "Tiny", "exact": true, "seeBox": "Write a message" }
+  ]
+ },
+ {
+  "name": "athlete",
+  "id": "00000000-0000-0000-0001-000000000098",
+  "steps": [
+   { "label": "Messages tab", "tab": "/messages" },
+   { "label": "open Tiny", "text": "Tiny", "exact": true, "seeBox": "Write a message" }
+  ]
+ }
+]

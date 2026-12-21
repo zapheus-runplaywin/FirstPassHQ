@@ -11,7 +11,8 @@
 # Needs a local Postgres 16 (PGHOST, PGUSER, PGPASSWORD; the user creates
 # databases and roles), Node, the Playwright Chromium, and a web build from
 # `npm run e2e:build`. Downloads PostgREST into $TMPDIR the first time.
-# SKIP_DB=1 reuses the database from the last run.
+# SKIP_DB=1 reuses the database from the last run; PLAN=<file> times another
+# plan (plan-group.json: opening a small group from the Inbox, twice).
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -69,4 +70,4 @@ web=$!
 trap 'kill $rest $web 2>/dev/null || true' EXIT
 sleep 3
 
-node "$here/measure.cjs" "$latency" "$cpu" "$here/plan.json" ${out:+"$out"}
+node "$here/measure.cjs" "$latency" "$cpu" "${PLAN:-$here/plan.json}" ${out:+"$out"}

@@ -66,6 +66,11 @@ insert into check_ins (athlete_id, day, sleep, soreness, stress, mood)
 select p.id, d::date, 3 + floor(random() * 3)::int, 3 + floor(random() * 3)::int, 3 + floor(random() * 3)::int,
   case when random() < 0.1 then 2 else 3 + floor(random() * 3)::int end from profiles p, generate_series(current_date - 90, current_date - 1, interval '1 day') d
 where p.role = 'athlete' and random() < 0.7 on conflict do nothing;
+-- A small, empty group a coach set up with one athlete: plan-group.json opens it.
+insert into chat_groups (id, kind, name, people, created_by)
+values ('00000000-0000-0000-00cc-000000000001', 'custom', 'Tiny',
+  array['00000000-0000-0000-0001-000000000008', '00000000-0000-0000-0001-000000000098']::uuid[],
+  '00000000-0000-0000-0001-000000000008') on conflict do nothing;
 vacuum analyze;
 select (select count(*) from messages) messages, (select count(*) from message_recipients) recipients,
   (select count(*) from hq_calendar_events) hq_events, (select count(*) from calendar_events) team_events, (select count(*) from check_ins) check_ins;

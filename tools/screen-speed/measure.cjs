@@ -138,8 +138,19 @@ async function run() {
         else if (step.text) await page.getByText(step.text, { exact: step.exact ?? false }).first().click({ timeout: 5000 });
         else if (step.goto) await page.goto(`${BASE}${step.goto}`);
       } catch (e) { console.log(`skip ${who.name} ${step.label}: ${e.message.split('\n')[0]}`); continue; }
+      // see: words the screen shows once it is usable (seeBox: a box's
+      // placeholder), timed from the tap.
+      let shownMs;
+      if (step.see || step.seeBox) {
+        try {
+          const shown = step.seeBox ? page.getByPlaceholder(step.seeBox) : page.getByText(step.see, { exact: true });
+          await shown.last().waitFor({ state: 'visible', timeout: 15000 });
+          shownMs = Date.now() - t0;
+        } catch { shownMs = -1; }
+      }
       await settle(t0);
-      summarise(step.label, t0);
+      summarise(step.label, t0, shownMs === undefined ? {} : { shownMs });
+      if (shownMs !== undefined) console.log(`${''.padEnd(10)} ${'  shown after'.padEnd(28)} ${shownMs}ms`);
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${who.name}-${step.label.replace(/\W+/g, '-')}.png` });
     }
     await context.close();

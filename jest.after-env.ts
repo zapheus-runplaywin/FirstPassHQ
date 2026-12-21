@@ -17,8 +17,11 @@
 //   scheduler calls thousands of times a test, and the Supabase client mock
 //   (jest.setup.ts) keeps every query. Both live for the whole file, so their
 //   calls are cleared too.
+// - The app's memory of chat groups (src/lib/chat-group-cache.ts) lives for
+//   the whole file too, so one test's groups and posts never open in the next.
 import { cleanup } from '@testing-library/react-native';
 
+import { forgetChatGroups } from '@/lib/chat-group-cache';
 import { supabase } from '@/lib/supabase';
 
 // Untyped; the methods are the jest.fn mocks every native component shares.
@@ -32,6 +35,7 @@ const performanceNow = performance.now;
 afterEach(async () => {
   for (const method of Object.values(MockNativeMethods)) method.mockClear();
   await cleanup();
+  forgetChatGroups();
   if ('clock' in setTimeout) {
     jest.runAllTicks();
     jest.clearAllTimers();

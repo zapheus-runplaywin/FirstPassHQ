@@ -36,6 +36,20 @@ What was slow:
 
 All of these are backwards compatible: the database functions keep their names, arguments and answers, and the app changes work against a database that hasn't had the migration yet (they're just slower there).
 
+## Opening a chat group (21 December 2026, later)
+
+Matt: "Opening a group chat can take 0.5-2 seconds … 2 seconds is too much. Even on empty group chats with very few people in them."
+
+Timed with `PLAN=tools/screen-speed/plan-group.json` (a small, empty group of a coach and one athlete), the database answered every question in under 0.1 s, and the group opened in two trips. The wait was the screen: it stayed blank until the slowest of the seven questions it asks as it opens had come back (the group, its posts, who is in it, whether reactions and files work there, the mute, the unread count), and opened while the Inbox was still loading it took 1.2 s.
+
+| Opening the small group (phone in Perth) | Before | After |
+|---|---|---|
+| Coach, first time | 0.6 s | 0.4 s |
+| Coach, again after the Inbox reloads | 1.2 s | 0.4 s |
+| Athlete, first time | 0.5 s | 0.3 s |
+
+The group now shows at the tap from what the Inbox and the last visit already know (`src/lib/chat-group-cache.ts`; MSG-24), and the database's answer replaces it when it comes. What's left is the phone drawing the screen.
+
 ## Still slower than the rest
 
 Measured after the changes, in order of who it touches:
@@ -55,4 +69,4 @@ npm run e2e:build
 PGHOST=localhost PGUSER=postgres PGPASSWORD=... tools/screen-speed/run.sh 90 4 /tmp/after.json
 ```
 
-`run.sh 0 1` leaves out the phone's distance and speed, to see the database and app alone. `SKIP_DB=1` reuses the last database. To compare with main, build main's web app into another folder, serve it, and pass `BASE` (see `tools/screen-speed/measure.cjs`). Run `VACUUM ANALYZE` after changing the data, or the timings are far off.
+`run.sh 0 1` leaves out the phone's distance and speed, to see the database and app alone. `SKIP_DB=1` reuses the last database, and `PLAN=<file>` times another plan, such as `plan-group.json`. A step with `see` (words) or `seeBox` (a box's placeholder) also times how long until the screen shows them. To compare with main, build main's web app into another folder, serve it, and pass `BASE` (see `tools/screen-speed/measure.cjs`). Run `VACUUM ANALYZE` after changing the data, or the timings are far off.
