@@ -41,7 +41,10 @@ const LINKS_AND_BUTTONS: Record<string, number> = {
   'components/home/tab-header.tsx': 1, // ‹ Today at the top of Me, a link
   'app/join.tsx': 1,
   'app/sign-in.tsx': 1,
-  'app/attendance/new.tsx': 1,
+  // Open that record (twice), Not a calendar event, It's a different session, No, it's not that event (ATT-10).
+  'app/attendance/new.tsx': 5,
+  // No, it's not that event (ATT-10).
+  'app/attendance/[id].tsx': 1,
   'app/attendance/family/[id].tsx': 1,
   'app/admin/[id].tsx': 1,
   'app/admin/calendars.tsx': 3,
