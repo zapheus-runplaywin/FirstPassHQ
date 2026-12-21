@@ -482,12 +482,16 @@ describe('the lines lists show', () => {
   });
 
   it('tells Home what is open', () => {
-    expect(roundsLabel([myRound()])).toBe('2027 selection phase · 14 athletes');
-    expect(roundsLabel([myRound({ athletes: 1 })])).toBe('2027 selection phase · 1 athlete');
-    expect(roundsLabel([myRound(), myRound({ id: 'r2' }), myRound({ id: 'r3', closed_at: '2026-11-01T00:00:00Z' })])).toBe(
-      '2 selection rounds open',
-    );
-    expect(roundsLabel([myRound({ closed_at: '2026-11-01T00:00:00Z' })])).toBe('Past selection rounds');
+    // Pinned inside the round (16 Nov to 20 Dec 2026): unpinned, this broke the day after it ended.
+    const today = '2026-12-01';
+    expect(roundsLabel([myRound()], today)).toBe('2027 selection phase · 14 athletes');
+    expect(roundsLabel([myRound({ athletes: 1 })], today)).toBe('2027 selection phase · 1 athlete');
+    expect(
+      roundsLabel([myRound(), myRound({ id: 'r2' }), myRound({ id: 'r3', closed_at: '2026-11-01T00:00:00Z' })], today),
+    ).toBe('2 selection rounds open');
+    expect(roundsLabel([myRound({ closed_at: '2026-11-01T00:00:00Z' })], today)).toBe('Past selection rounds');
+    expect(roundsLabel([myRound()], '2026-12-20')).toBe('2027 selection phase · 14 athletes');
+    expect(roundsLabel([myRound()], '2026-12-21')).toBe('Past selection rounds');
   });
 });
 
