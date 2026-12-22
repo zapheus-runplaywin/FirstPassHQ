@@ -29,7 +29,7 @@ function match(startsAt: string) {
   };
 }
 
-test('an athlete says they can’t make the next session, straight from Today', async ({ page }) => {
+test('an athlete says they can’t make the next session, from the session’s page', async ({ page }) => {
   const { athlete } = samplePeople();
   // Tuesday 20 October, 6:30 pm in Perth: two days after "today".
   const game = match('2026-10-20T10:30:00Z');
@@ -47,9 +47,11 @@ test('an athlete says they can’t make the next session, straight from Today', 
   });
 
   await expect(page.getByText(`Hi ${athlete.full_name}`)).toBeVisible();
-  // Next up is their squad's match, with the one thing they might do about it.
+  // Next up is their squad's match. Can't make it is on its page, not on Today.
   await expect(page.getByTestId('next-up')).toContainText('Mixed Open Squad v Rockets');
-  await page.getByTestId('next-up-actions').getByRole('button', { name: 'Can’t make it' }).click();
+  await expect(page.getByText('Can’t make it')).toHaveCount(0);
+  await page.getByTestId('next-up').click();
+  await page.getByRole('button', { name: /^Can’t make it/ }).click();
 
   // The absence form opens on the day of the match, so only the reason is left.
   await expect(page).toHaveURL(/\/attendance\/absence\?.*day=2026-10-20/);

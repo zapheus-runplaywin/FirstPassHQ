@@ -2,7 +2,7 @@
 // An athlete's Today on Tuesday 24 November 2026, 4:10 pm in Perth: training 6:00 to
 // 7:30 pm, a gym session 6:30 to 7:15 pm (same time), a squad meeting 7:30 pm (straight
 // after), and Thursday's training under Later this week. Sample people only.
-// Reuses session.mjs (MODE=athlete). For the guide, crop 288-1688 px to today-up-next-together.png.
+// Reuses session.mjs (MODE=athlete). For the guide, crop 288-1688 px to today-up-next-together.png (no Can't make it on Today since 23 December 2026).
 import { handle as sessionHandle, user as sessionUser } from './session.mjs';
 
 export const user = sessionUser;

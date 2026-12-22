@@ -265,3 +265,5 @@ The calendar's controls in one row (22 December 2026, UX review item 11, CAL-14)
 UX review item 12, reports (2026-12-22): every report picture retaken with the **Needs action** and **Everything else** tiles and the folded filter line: `reports.mjs`, `kpis.mjs`, `session-plans.mjs`, `playing-up.mjs` and `community-opportunities.mjs` MODE=report, `injuries.mjs` MODE=admin (`9-admin-report` to `injury-report.png`), `registers.mjs` MODE=committee, each cropped 0-1400 px. `assessments.mjs` MODE=admin: `admin-assessments-audit` and `-register` 0-1400, `-audit-criteria` 1554-2954, `-audit-selectors` 2494-3894, `-audit-feedback` 3244-4644.
 
 UX review item 13, tour jobs (2026-12-22): `tours.mjs` MODE=athlete and MODE=day retaken with jobs as rows under each day, and MODE=manager and MODE=managerday with am and pm times; cropped 0-1100 or 0-1400 px.
+
+No Can't make it on Today (23 December 2026, UI-2): `today-next-up`, `-coach`, `-parent`, `today-up-next-together`, `today-holidays-tours` and `game-day-card` (crop 240-1330 px) retaken.

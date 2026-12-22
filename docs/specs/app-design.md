@@ -18,10 +18,11 @@ A signed-in, approved member has a row of tabs (down the left side on a tablet):
 - Manual: `the-tabs`
 
 ### UI-2 Today answers what's next and what needs you
-Today is where the app opens. From the top: the club's logo, the date and Raise a concern; then, for those who handle it, safeguarding work (SG-14); what's next on the calendar, with shortcuts such as Can't make it and Take attendance; and what needs the member. A parent confirming who they are comes before everything.
-- Decided: Matt, 25 November 2026 (#302, #306)
+Today is where the app opens. From the top: the club's logo, the date and Raise a concern; then, for those who handle it, safeguarding work (SG-14); what's next on the calendar, with Take attendance under it on the day for whoever takes the register; and what needs the member. Can't make it is on the session's own page, one tap from Next up, and never on Today. A parent confirming who they are comes before everything.
+- Decided: Matt, 25 November 2026 (#302, #306); no Can't make it on Today, Matt, 23 December 2026, UX review thread ("Remove the "can't go" from the Home Screen for athletes and parents")
+- Superseded: Can't make it was a button under Next up and the game day card for athletes, and one for each child for parents (25 November 2026)
 - Code: `src/app/(tabs)/index.tsx`, `src/lib/today.ts`
-- Tests: `src/__tests__/home-by-role.test.tsx::Today: Raise a concern at the top, then what is next, then what needs you`, `src/__tests__/today-screen.test.tsx::a parent confirming who they are comes before everything`, `src/__tests__/today-screen.test.tsx::safeguarding work comes before the calendar`, `src/__tests__/today-screen.test.tsx::Take attendance opens the register for that team and session`
+- Tests: `src/__tests__/home-by-role.test.tsx::Today: Raise a concern at the top, then what is next, then what needs you`, `src/__tests__/today-screen.test.tsx::a parent confirming who they are comes before everything`, `src/__tests__/today-screen.test.tsx::safeguarding work comes before the calendar`, `src/__tests__/today-screen.test.tsx::Take attendance opens the register for that team and session`, `src/__tests__/game-day-card.test.tsx::has no buttons under it for an athlete: Can’t make it is on the game’s own page`
 - Guide: [Today](../user-guide.md#today)
 - Manual: `today`
 

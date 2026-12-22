@@ -644,10 +644,9 @@ the top:
 - **Next up**: the next event on your calendars that hasn't finished, with when it is (Now, Today,
   Tonight, Tomorrow, or its day), its start time, name and place. Tap it to open the event. With
   nothing ahead it says "Nothing on the calendar yet." It shows when the club uses the calendar.
-  Under it are the one or two things you're most likely to do about that session: **Can't make
-  it** for an athlete, **(your child's name) can't make it** for a parent or guardian, and, on the
-  day, **Take attendance** for its coaches and managers. They're the same shortcuts as on the
-  session's page (see [A session's page](#a-sessions-page)), which also has its plan and check-ins.
+  Under it, on the day, its coaches and managers have **Take attendance**. To say you or your child
+  can't make it, tap the card: **Can't make it** is on the session's page (see [A session's
+  page](#a-sessions-page)), with its plan and check-ins.
   Events on at the same time, or starting the moment it finishes, are listed with it under the
   card, marked **Same time** or **Straight after**, so two sessions at once or a game straight
   after warm-up show together. An all-day event on that day is listed there too, marked **All
@@ -682,9 +681,9 @@ the top:
   when they're all on today (the club's day, in its time zone). When the week has nothing
   else, **Coming up** shows the next two instead. Tap **Full calendar** to see them all.
 
-<img src="user-guide/today-next-up.png" width="210" alt="An athlete's Today with Can't make it under Next up">
+<img src="user-guide/today-next-up.png" width="210" alt="An athlete's Today with training under Next up">
 <img src="user-guide/today-next-up-coach.png" width="210" alt="A coach's Today on the day of training, with Take attendance under Next up">
-<img src="user-guide/today-next-up-parent.png" width="210" alt="A parent's Today with a Can't make it shortcut for each child under Next up">
+<img src="user-guide/today-next-up-parent.png" width="210" alt="A parent's Today with their children's training under Next up">
 <img src="user-guide/today-up-next-together.png" width="210" alt="An athlete's Today with Tuesday training under Next up, and a strength session at the same time and a squad meeting straight after listed with it">
 <img src="user-guide/today-holidays-tours.png" width="210" alt="An athlete's Today with the Holidays and tours card above Next up: the school holidays on day 3 of 10, and a tour starting on Friday">
 
@@ -706,8 +705,8 @@ confirmed" while PlayHQ has no time), the opponent, the round and whether it's h
 venue and court with **Directions**, and **Arrive by**, the start of the team's warm-up or meeting
 in its calendar in the two hours before the game. Under that are **Wear:**, the team's kit, and a
 line from the coaches, such as "Tight defence, quick hands.", with who wrote it. Tap the opponent
-to open the game. The card keeps the session's shortcuts, such as **Can't make it**. Once the game
-starts it says **On now**.
+to open the game. The team's coaches and managers keep **Take attendance** under the card; **Can't
+make it** is on the game's own page. Once the game starts it says **On now**.
 
 **After the game** it says **Full time** and shows the score, such as "Won 48–41", with where it
 came from: PlayHQ's result when PlayHQ has one, otherwise the score the team's coach, manager or an
@@ -1663,8 +1662,8 @@ it. You see only what applies to you, so most members see one or two cards and s
 The cards are shortcuts and nothing more: each opens a screen you could already reach from your
 tabs, and that screen's own rules decide what you see and can save. So a card never shows you
 anything new, and a card is missing while the club has its feature switched off (Attendance,
-Session plans or Daily check-ins). **Can't make it** and **Take attendance** are also under
-**Next up** on Today. An event on a calendar shared only with other roles or a safeguarding
+Session plans or Daily check-ins). **Take attendance** is also under **Next up** on
+Today. An event on a calendar shared only with other roles or a safeguarding
 post, such as a committee meeting, isn't a session athletes attend, so it has no cards.
 
 <img src="user-guide/session-athlete.png" width="210" alt="A training session as an athlete sees it: when and where, then Can't make it and the session plan shared with them">
@@ -2508,8 +2507,8 @@ absence as explained only when it was reported before the coach took the registe
 it afterwards, it's still sent and your coaches see it, but that session stays an unexplained
 absence. When you choose a day already past, the form says so.
 
-The quickest way to say you'll miss one session is **Can't make it**, under **Next up** on Today
-or on the session's page in the calendar: it opens the same form with that session's day chosen,
+The quickest way to say you'll miss one session is **Can't make it** on the session's page: tap
+the session under **Next up** on Today or in the calendar. It opens the same form with that session's day chosen,
 so you only pick the reason (see [A session's page](#a-sessions-page)).
 
 <img src="user-guide/attendance-family.png" width="210" alt="An athlete's own attendance and reported absences">

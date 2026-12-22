@@ -62,9 +62,6 @@ export default function TodayScreen() {
   return home.single ? <OneScreen which={home.single} /> : <Today />;
 }
 
-/** How many shortcuts sit under Next up: enough for two children and a register. */
-const NEXT_UP_ACTIONS = 3;
-
 /** The cards that come before everything else on Today. */
 const LEADS: HomeCard[] = ['verification'];
 
@@ -104,20 +101,18 @@ function Today() {
   // A tablet on its side: the calendar on the left, what needs you on the right.
   const sideBySide = useWideLayout(COLUMNS_MIN_WIDTH);
   const { next, alongside, later, laterTitle } = upcoming(home.events ?? [], now);
-  // The two things most people do about a session, one tap from Today. Its
-  // plan and check-ins are on the session's own page.
-  const { approved, isGuardian, ...basics } = useSessionBasics();
+  // Take attendance is one tap from Today for whoever takes the register.
+  // Can't make it, the plan and check-ins are on the session's own page.
+  const { approved, ...basics } = useSessionBasics();
   const shortcuts = (event: CalendarEvent | null) =>
     event && approved
       ? sessionActions(event, {
           ...basics,
           now,
-          children: isGuardian ? home.children.map((c) => ({ id: c.id, name: c.name })) : [],
+          children: [],
           plans: [],
           checkIns: [],
-        })
-          .filter((a) => a.kind === 'absence' || a.kind === 'attendance')
-          .slice(0, NEXT_UP_ACTIONS)
+        }).filter((a) => a.kind === 'attendance')
       : [];
 
   // On the day of one of the member's games, the game day card leads Today

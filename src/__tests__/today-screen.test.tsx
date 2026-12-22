@@ -10,7 +10,6 @@ import { act, fireEvent, screen, within } from 'expo-router/testing-library';
 import { AppState, type AppStateStatus } from 'react-native';
 
 import TodayScreen from '@/app/(tabs)/index';
-import { clubDay } from '@/lib/club-time';
 import { todayLabel } from '@/lib/today';
 
 import { clearCalls } from './helpers/forms';
@@ -172,8 +171,9 @@ describe('Next up', () => {
     };
 
     it.each<[string, PersonaName | Persona, string[]]>([
-      ['an athlete', 'athlete', ['Can’t make it']],
-      ['a parent whose child is in the team', parentInTeam, ['Sample Child can’t make it']],
+      // Can't make it is on the session's page only (Matt, 23 December 2026).
+      ['an athlete', 'athlete', []],
+      ['a parent whose child is in the team', parentInTeam, []],
       ['a parent whose child isn’t', 'guardian', []],
       // The plan and check-ins are on the session's page, not here.
       ['the coach', 'coach', ['Take attendance']],
@@ -185,15 +185,6 @@ describe('Next up', () => {
     ])('%s has the shortcuts for them', async (_label, who, expected) => {
       await openToday(who, tonight());
       expect(actions()).toEqual(expected);
-    });
-
-    it('Can’t make it opens the absence form on the session’s day', async () => {
-      await openToday('athlete', [match('f1', 'Sharks', at(1, 9))]);
-      await fireEvent.press(screen.getByText('Can’t make it'));
-      expect(push).toHaveBeenCalledWith({
-        pathname: '/attendance/absence',
-        params: { id: 'athlete', day: clubDay(at(1, 9)) },
-      });
     });
 
     it('Take attendance opens the register for that team and session', async () => {

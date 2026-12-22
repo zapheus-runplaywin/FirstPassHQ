@@ -336,7 +336,7 @@ parts:
     cards:
     - img: today-next-up.png
       title: Next up
-      text: An athlete's Today with Can't make it under Next up.
+      text: An athlete's Today with training under Next up.
     - img: today-holidays-tours.png
       title: Holidays and tours
       text: The school holidays on day 3 of 10, and a tour starting on Friday, in a small card above Next up.
@@ -933,7 +933,7 @@ parts:
     points:
     - 'The cards are shortcuts and nothing more: each opens a screen you could already reach from your tabs, and that screen''s own rules decide what you see and can save.'
     - A card is missing while the club has its feature switched off (Attendance, Session plans or Daily check-ins).
-    - Can't make it and Take attendance are also under Next up on Today.
+    - Take attendance is also under Next up on Today.
     - An event on a calendar shared only with other roles or a safeguarding post, such as a committee meeting, has no cards.
     cards:
     - img: session-athlete.png
@@ -1362,8 +1362,8 @@ parts:
       title: A parent's Family tab
       text: A card for each child, saying where things stand for them.
     - img: today-next-up-parent.png
-      title: Can't make it
-      text: A parent's Today with a Can't make it shortcut for each child under Next up.
+      title: A parent's Today
+      text: Their children's training under Next up. Tap it to say a child can't make it.
     - img: goals-guardian-played.png
       title: Your child's games
       text: Their goals, how they think each went, and their coaches' comments.
