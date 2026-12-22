@@ -105,6 +105,7 @@ export default function NewInjuryScreen() {
         draft={draft}
         onChange={setDraft}
         describePlaceholder="How it happened and what the doctor or physio said"
+        expectedBackRequired
       />
       <PhysioSeenFields value={physioSeen} onChange={setPhysioSeen} />
       <ThemedText type="small" themeColor="textSecondary">

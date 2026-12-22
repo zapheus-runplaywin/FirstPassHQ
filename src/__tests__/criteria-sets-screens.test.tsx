@@ -26,6 +26,7 @@ import {
 } from '@/lib/assessments';
 import { formatDateString as d } from '@/lib/injuries';
 
+import { pickDay } from './helpers/dates';
 import { clearCalls, fieldLabelled, onlyRpcCall, pushTo, rpcCalls, rpcNames } from './helpers/calls';
 import { openScreen, resetClub, setClubFeatures, settle, type BackendOptions } from './helpers/harness';
 
@@ -442,12 +443,6 @@ describe('a criteria set', () => {
 // ---------------------------------------------------------------------------
 // Opening a round, and changing its set
 
-/** The day's square in the nth month calendar on screen (Starts, then Ends). */
-const pickDay = async (calendar: number, year: number, month: number, day: number) => {
-  await fireEvent.press(screen.getAllByLabelText(new Date(year, month - 1, day).toDateString())[calendar]);
-  await settle(2);
-};
-
 describe('opening a selection round', () => {
   async function openNew(choices: SetChoice[] = [choice()], options: BackendOptions = {}) {
     await openScreen(
@@ -483,8 +478,8 @@ describe('opening a selection round', () => {
     await openNew();
     await press('17 & Under squad');
     await fill('Name', '2027 selection phase');
-    await pickDay(0, 2026, 10, 20);
-    await pickDay(1, 2026, 10, 19);
+    await pickDay('Starts', '2026-10-20');
+    await pickDay('Ends', '2026-10-19');
     await press('Open round');
     expect(screen.getByText('The round ends before it starts.')).toBeTruthy();
     expect(rpcCalls('admin_open_selection_round')).toEqual([]);
@@ -498,8 +493,8 @@ describe('opening a selection round', () => {
     expect(screen.getByText('Chosen for you: it is the set for 17 & Under squad and its teams.')).toBeTruthy();
     expect(screen.getByText('6 groups, 20 items · version 3')).toBeTruthy();
     await fill('Name', '2027 selection phase');
-    await pickDay(0, 2026, 10, 19);
-    await pickDay(1, 2026, 10, 30);
+    await pickDay('Starts', '2026-10-19');
+    await pickDay('Ends', '2026-10-30');
     await press('Open round');
     expect(onlyRpcCall('admin_open_selection_round')).toEqual({
       p_team_id: 't1',
@@ -535,8 +530,8 @@ describe('opening a selection round', () => {
     await openNew([choice({ is_default: false }), choice({ set_id: 's2', name: 'Senior criteria', is_default: false })]);
     await press('17 & Under squad');
     await fill('Name', 'Trials');
-    await pickDay(0, 2026, 10, 19);
-    await pickDay(1, 2026, 10, 19);
+    await pickDay('Starts', '2026-10-19');
+    await pickDay('Ends', '2026-10-19');
     await press('Open round');
     expect(screen.getByText('Choose the criteria for this round.')).toBeTruthy();
     expect(rpcCalls('admin_open_selection_round')).toEqual([]);
@@ -559,8 +554,8 @@ describe('opening a selection round', () => {
     });
     await press('Open A');
     await fill('Name', 'Trials');
-    await pickDay(0, 2026, 10, 19);
-    await pickDay(1, 2026, 10, 19);
+    await pickDay('Starts', '2026-10-19');
+    await pickDay('Ends', '2026-10-19');
     await press('Open round');
     expect(screen.getByText(/^These dates overlap “Trials” for Open A/)).toBeTruthy();
     expect(screen.queryByText('screen:index')).toBeNull();
@@ -570,8 +565,8 @@ describe('opening a selection round', () => {
     await openNew();
     await press('17 & Under squad');
     expect(screen.getByText('Shown as Phase 1, Round 1')).toBeTruthy();
-    await pickDay(0, 2026, 10, 19);
-    await pickDay(1, 2026, 10, 30);
+    await pickDay('Starts', '2026-10-19');
+    await pickDay('Ends', '2026-10-30');
     await press('Open round');
     expect(onlyRpcCall('admin_open_selection_round')).toEqual({
       p_team_id: 't1',
@@ -608,8 +603,8 @@ describe('opening a selection round', () => {
     };
     await openNew([choice()], { rpcs: { admin_selection_round_set_choices: [choice()], admin_selection_round_clashes: [clash] } });
     await press('17 & Under squad');
-    await pickDay(0, 2026, 10, 19);
-    await pickDay(1, 2026, 10, 30);
+    await pickDay('Starts', '2026-10-19');
+    await pickDay('Ends', '2026-10-30');
     expect(rpcCalls('admin_selection_round_clashes').at(-1)).toEqual({
       p_team_id: 't1',
       p_starts_on: '2026-10-19',

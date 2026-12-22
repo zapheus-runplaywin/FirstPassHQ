@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 
-import { MonthDateField } from '@/components/month-date-field';
+import { DateField } from '@/components/date-field';
 import { PersonPicker } from '@/components/person-picker';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -136,7 +136,7 @@ export default function EditPolicyScreen() {
         keyboardType="url"
         maxLength={500}
       />
-      <MonthDateField label="Next review" value={reviewOn} onChange={setReviewOn} />
+      <DateField label="Next review" value={reviewOn} onChange={setReviewOn} />
       <TextField
         label="Notes (optional)"
         value={notes}

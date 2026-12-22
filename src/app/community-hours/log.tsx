@@ -98,8 +98,8 @@ export default function LogCommunityHoursScreen() {
       <DateField
         label="Day"
         value={doneOn}
-        onChange={(value) => setDoneOn(value ?? today)}
-        max={today}
+        onChange={setDoneOn}
+        latest={today}
         quickPicks={[
           { label: 'Today', days: 0 },
           { label: 'Yesterday', days: -1 },

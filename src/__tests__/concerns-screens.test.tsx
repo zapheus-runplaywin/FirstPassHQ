@@ -19,11 +19,13 @@ import ConcernScreen from '@/app/concerns/[id]';
 import ConcernsScreen from '@/app/concerns/index';
 import ConcernsReportScreen from '@/app/concerns/report';
 import WellbeingFlagsScreen from '@/app/concerns/wellbeing';
+import { dateFieldText } from '@/components/date-field';
 import { formatDateString } from '@/lib/injuries';
 import { supabase } from '@/lib/supabase';
 import type { Concern, ConcernEvent, MyConcern, SafeguardingContacts } from '@/lib/types';
 import type { WellbeingFlag } from '@/lib/wellbeing-flags';
 
+import { dateField, dateShown, openCalendarAt, pickDay, quickPick } from './helpers/dates';
 import {
   morePersonas,
   onATablet,
@@ -241,11 +243,11 @@ describe('raising a concern', () => {
     await pushTo('/concern/new');
     await write('Something happened');
     await toStep(2);
-    await fireEvent.changeText(screen.getByPlaceholderText('DD/MM/YYYY'), '01/10/2026');
+    await pickDay('When did it happen? (optional)', '2026-10-01');
     await toStep(3);
     await act(async () => router.back());
     expect(screen.getByText('Step 2 of 3')).toBeTruthy();
-    expect(screen.getByPlaceholderText('DD/MM/YYYY').props.value).toBe('01/10/2026');
+    expect(dateShown('When did it happen? (optional)')).toBe(dateFieldText('2026-10-01'));
     await fireEvent.press(screen.getByText('Back'));
     expect(screen.getByText('Step 1 of 3')).toBeTruthy();
     expect(screen.getByPlaceholderText('What you saw, heard or were told').props.value).toBe('Something happened');
@@ -255,18 +257,32 @@ describe('raising a concern', () => {
     expect(screen).toHavePathname('/me');
   });
 
-  it('stops at a date it can’t read, and sends one it can', async () => {
+  it('sends the day it happened, picked from a calendar that stops at today', async () => {
     await openRaise('athlete');
     await write('Something happened');
     await toStep(2);
-    await fireEvent.changeText(screen.getByPlaceholderText('DD/MM/YYYY'), 'last week');
-    await fireEvent.press(screen.getByText('Next: your name'));
-    expect(screen.getByText('Enter the date as DD/MM/YYYY, or leave it blank.')).toBeTruthy();
-    expect(screen.getByText('Step 2 of 3')).toBeTruthy();
-    await fireEvent.changeText(screen.getByPlaceholderText('DD/MM/YYYY'), '01/10/2026');
+    expect(dateShown('When did it happen? (optional)')).toBe('Not sure');
+    const tomorrow = await openCalendarAt('When did it happen? (optional)', '2026-10-19');
+    expect(tomorrow.props.accessibilityState.disabled).toBe(true);
+    await fireEvent.press(dateField('When did it happen? (optional)'));
+    await pickDay('When did it happen? (optional)', '2026-10-01');
     await sendIt();
     await settle();
     expect(rpcCalls().find(([n]) => n === 'raise_concern')?.[1]).toMatchObject({ p_happened_on: '2026-10-01' });
+  });
+
+  it('sends no day when they’re not sure, even after choosing one', async () => {
+    await openRaise('athlete');
+    await write('Something happened');
+    await toStep(2);
+    await quickPick('When did it happen? (optional)', 'Yesterday');
+    expect(dateShown('When did it happen? (optional)')).toBe(dateFieldText('2026-10-17'));
+    await fireEvent.press(dateField('When did it happen? (optional)'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Not sure' }));
+    expect(dateShown('When did it happen? (optional)')).toBe('Not sure');
+    await sendIt();
+    await settle();
+    expect(rpcCalls().find(([n]) => n === 'raise_concern')?.[1]).toMatchObject({ p_happened_on: null });
   });
 
   it('says the person it’s about won’t see it', async () => {

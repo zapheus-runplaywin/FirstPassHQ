@@ -16,6 +16,7 @@ import { formatDateTime } from '@/lib/format';
 import { formatDateString } from '@/lib/injuries';
 import type { Injury, InjuryUpdate } from '@/lib/types';
 
+import { quickPick } from './helpers/dates';
 import { argsOf, clearCalls, rpcNames, type } from './helpers/forms';
 import {
   morePersonas,
@@ -140,7 +141,7 @@ describe('acknowledging a report', () => {
   it('sets the prognosis with weeks out, and shows it in the history', async () => {
     await openInjury('physio', injury({ can_acknowledge: true, expected_return: null }));
     await fireEvent.press(screen.getByText('Confirm injury'));
-    await fireEvent.press(screen.getByText('4 weeks'));
+    await quickPick('Expected back', '4 weeks');
     await fireEvent.press(screen.getByText('Confirm'));
     await settle();
     expect(argsOf('acknowledge_injury')).toEqual([

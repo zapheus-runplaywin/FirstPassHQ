@@ -27,6 +27,7 @@ import { supabase } from '@/lib/supabase';
 import type { Profile, WwccApplication } from '@/lib/types';
 import { uploadReceipt, viewReceiptUrl } from '@/lib/wwcc-applications';
 
+import { openCalendarAt, pickDay } from './helpers/dates';
 import { onEveryTab, press, rpcsNamed, typeInto } from './helpers/admin-screens';
 import {
   morePersonas,
@@ -210,11 +211,11 @@ describe('who it’s shown for', () => {
 });
 
 describe('recording an application', () => {
-  async function fill() {
+  async function fill({ day = true } = {}) {
     await openMember(coach());
     await press('Record an application');
     await typeInto('Application number', 'apl 123');
-    await typeInto('Day it was lodged', '10/10/2026');
+    if (day) await pickDay('Day it was lodged', '2026-10-10');
     await press('Renewal');
   }
 
@@ -252,7 +253,6 @@ describe('recording an application', () => {
 
   it.each([
     ['the number', async () => typeInto('Application number', ' '), 'Enter the application number from the receipt.'],
-    ['the day', async () => typeInto('Day it was lodged', '31/02/2026'), 'Enter the day it was lodged as DD/MM/YYYY.'],
     ['new or renewal', async () => press('Renewal'), 'Choose whether it’s a new check or a renewal.'],
   ])('asks for %s before sending anything', async (_what, undo, message) => {
     pickDocument.mockResolvedValue({ canceled: false, assets: [{ uri: 'f', name: 'r.pdf' }] });
@@ -263,6 +263,15 @@ describe('recording an application', () => {
     expect(screen.getByText(message)).toBeTruthy();
     expect(rpcsNamed('admin_record_wwcc_application')).toEqual([]);
     expect(uploadReceipt).not.toHaveBeenCalled();
+  });
+
+  it('asks for the day before sending anything, and offers none after today', async () => {
+    await fill({ day: false });
+    const tomorrow = await openCalendarAt('Day it was lodged', '2026-10-19');
+    expect(tomorrow.props.accessibilityState.disabled).toBe(true);
+    await press('Save application');
+    expect(screen.getByText('Choose the day it was lodged.')).toBeTruthy();
+    expect(rpcsNamed('admin_record_wwcc_application')).toEqual([]);
   });
 
   it('asks for the receipt, and keeps none when picking is cancelled', async () => {
@@ -284,7 +293,7 @@ describe('recording an application', () => {
     });
     await press('Record an application');
     await typeInto('Application number', 'APL 1');
-    await typeInto('Day it was lodged', '10/10/2026');
+    await pickDay('Day it was lodged', '2026-10-10');
     await press('New check');
     await press('Attach the receipt');
     await press('Save application');

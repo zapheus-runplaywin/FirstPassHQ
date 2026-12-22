@@ -11,7 +11,8 @@ const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 /**
  * A classic month calendar with coloured dots under days that have events.
  * Days from the months either side are greyed out, with no dots, and can't be
- * tapped, so only the month being viewed shows events.
+ * tapped, so only the month being viewed shows events. Days outside
+ * `earliest` and `latest` are greyed out the same way.
  */
 export function MonthGrid({
   month,
@@ -29,7 +30,7 @@ export function MonthGrid({
   selectedDay: string | null;
   onSelect: (date: Date) => void;
   onChangeMonth: (month: Date) => void;
-  /** The first day the grid may reach; earlier months are out of bounds. */
+  /** The first day the grid may reach; earlier days are out of bounds. */
   earliest?: Date;
   /** Days on or after this are out of bounds. */
   latest?: Date;
@@ -76,15 +77,19 @@ export function MonthGrid({
           {week.map((date) => {
             const key = dayKey(date);
             const inMonth = date.getMonth() === first.getMonth();
+            const allowed =
+              inMonth &&
+              (earliest === undefined || date >= earliest) &&
+              (latest === undefined || date < latest);
             const selected = key === selectedDay;
             const today = isToday(date);
             return (
               <Pressable
                 key={key}
                 accessibilityRole="button"
-                accessibilityState={{ selected, disabled: !inMonth }}
+                accessibilityState={{ selected, disabled: !allowed }}
                 accessibilityLabel={date.toDateString()}
-                disabled={!inMonth}
+                disabled={!allowed}
                 onPress={() => onSelect(date)}
                 style={[
                   styles.cell,
@@ -93,8 +98,8 @@ export function MonthGrid({
                 ]}>
                 <ThemedText
                   type="small"
-                  themeColor={inMonth ? 'text' : 'textSecondary'}
-                  style={[!inMonth && styles.outside, selected && styles.onAccent]}>
+                  themeColor={allowed ? 'text' : 'textSecondary'}
+                  style={[!allowed && styles.outside, selected && styles.onAccent]}>
                   {date.getDate()}
                 </ThemedText>
                 <DayDots colors={inMonth ? eventDays.get(key) : undefined} selected={selected} />

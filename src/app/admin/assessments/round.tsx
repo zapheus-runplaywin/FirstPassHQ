@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { CardGrid } from '@/components/columns';
-import { MonthDateField } from '@/components/month-date-field';
+import { DateField } from '@/components/date-field';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ChipGroup, ErrorText, PressableCard, TextField } from '@/components/ui';
@@ -367,8 +367,8 @@ export default function AdminRoundScreen() {
           multiline
         />
       ) : null}
-      <MonthDateField label="Starts" value={startsOn} onChange={setStartsOn} />
-      <MonthDateField label="Ends" value={endsOn} onChange={setEndsOn} />
+      <DateField label="Starts" value={startsOn} onChange={setStartsOn} />
+      <DateField label="Ends" value={endsOn} onChange={setEndsOn} />
       {clashes.length > 0 ? (
         <Card style={[styles.clash, { borderColor: theme.attention }]} accessibilityRole="alert">
           <ThemedText type="cardTitle">These dates overlap another round</ThemedText>

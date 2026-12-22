@@ -12,6 +12,7 @@ import type { HomeCard } from '@/lib/home-layout';
 import { teamPositionLabel } from '@/lib/labels';
 import type {
   AthleteAttendanceSummary,
+  GoalBoardRow,
   Injury,
   RosterEntry,
   Team,
@@ -77,6 +78,8 @@ export type RosterStatus = {
   injuryId: string | null;
   /** Cleared in the last 14 days, shown in green. */
   cleared?: boolean;
+  /** This member's to answer, such as a clearance to review. */
+  waitingForMe?: boolean;
 };
 
 /** One athlete's marker from team_injury_markers: no details from the record. */
@@ -138,7 +141,11 @@ export function rosterStatuses(injuries: OpenInjury[]): Map<string, RosterStatus
     .sort((a, b) => injuryRank(a) - injuryRank(b));
   for (const injury of open) {
     if (!statuses.has(injury.athlete_id)) {
-      statuses.set(injury.athlete_id, { label: injuryLabel(injury), injuryId: injury.id });
+      statuses.set(injury.athlete_id, {
+        label: injuryLabel(injury),
+        injuryId: injury.id,
+        ...(injury.waiting_for_me ? { waitingForMe: true } : {}),
+      });
     }
   }
   return statuses;
@@ -152,7 +159,63 @@ export function splitRoster(roster: RosterEntry[]) {
   };
 }
 
-/** Such as "12 athletes · 3 staff". */
+/** Some of a squad's or team's athletes, under one heading. */
+export type RosterGroup = {
+  key: 'look' | 'touring' | 'training_partner' | 'athletes';
+  title: string;
+  members: RosterEntry[];
+};
+
+/**
+ * A squad's or team's athletes as its list shows them (TEAM-10): those who
+ * need a look first, then everyone else by their place in the team, each in
+ * the roster's own order. A cleared injury needs nothing, so it leaves an
+ * athlete where they were. Someone given no statuses and no goals (an
+ * athlete, a parent) has nobody who needs a look.
+ */
+export function rosterGroups(
+  roster: RosterEntry[],
+  statuses: Map<string, RosterStatus>,
+  goals: Map<string, Pick<GoalBoardRow, 'reflections_to_answer'>>,
+): RosterGroup[] {
+  const { athletes } = splitRoster(roster);
+  const rank = (m: RosterEntry) => {
+    const status = statuses.get(m.profile_id);
+    if (status?.waitingForMe) return 0;
+    if ((goals.get(m.profile_id)?.reflections_to_answer ?? 0) > 0) return 1;
+    return status && !status.cleared ? 2 : 3;
+  };
+  const look = athletes.filter((m) => rank(m) < 3).sort((a, b) => rank(a) - rank(b));
+  const rest = athletes.filter((m) => rank(m) === 3);
+  const picked = athletes.some((m) => m.selection);
+  const groups: RosterGroup[] = [
+    { key: 'look', title: 'Needs a look', members: look },
+    { key: 'touring', title: 'Final team', members: rest.filter((m) => m.selection === 'touring') },
+    {
+      key: 'training_partner',
+      title: 'Training partners',
+      members: rest.filter((m) => m.selection === 'training_partner'),
+    },
+    {
+      key: 'athletes',
+      title: picked ? 'Other athletes' : 'Athletes',
+      members: rest.filter((m) => !m.selection),
+    },
+  ];
+  return groups.filter((g) => g.members.length > 0);
+}
+
+/** The game most of a team's athletes are setting goals for, said once above the list. */
+export function sharedNextGame<T extends Pick<GoalBoardRow, 'next_fixture_id'>>(rows: T[]): T | null {
+  const counts = new Map<string, number>();
+  for (const { next_fixture_id: game } of rows) {
+    if (game) counts.set(game, (counts.get(game) ?? 0) + 1);
+  }
+  const [most] = [...counts].sort((a, b) => b[1] - a[1]);
+  return most ? rows.find((row) => row.next_fixture_id === most[0])! : null;
+}
+
+/** Such as "12 athletes, 3 staff". */
 export function rosterCountLabel(roster: RosterEntry[]) {
   const { athletes, staff } = splitRoster(roster);
   const parts: string[] = [];
@@ -160,15 +223,7 @@ export function rosterCountLabel(roster: RosterEntry[]) {
     parts.push(`${athletes.length} ${athletes.length === 1 ? 'athlete' : 'athletes'}`);
   }
   if (staff.length > 0) parts.push(`${staff.length} staff`);
-  return parts.join(' · ');
-}
-
-/** Such as "2 with a current injury", or null when nobody shown has one. */
-export function injuredCountLabel(roster: RosterEntry[], statuses: Map<string, RosterStatus>) {
-  const count = splitRoster(roster).athletes.filter(
-    (m) => statuses.has(m.profile_id) && !statuses.get(m.profile_id)!.cleared,
-  ).length;
-  return count === 0 ? null : `${count} with a current injury`;
+  return parts.join(', ');
 }
 
 /**

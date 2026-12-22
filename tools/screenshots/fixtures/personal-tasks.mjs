@@ -47,7 +47,7 @@ export function handle({ path, params }) {
 export const shots = {
   home: [{ name: 'todo-personal', path: '/', height: 1000 }],
   clear: [{ name: 'todo-personal-clear', path: '/', height: 844 }],
-  new: [{ name: 'task-new', path: '/tasks/new', height: 844, fill: { 'For example, wash my training kit': 'Pack my bag for Saturday' }, click: [String(new Date(Date.now() + 2 * 86400000).getDate())] }],
+  new: [{ name: 'task-new', path: '/tasks/new', height: 844, fill: { 'For example, wash my training kit': 'Pack my bag for Saturday' }, click: ['No due date', String(new Date(Date.now() + 2 * 86400000).getDate())] }],
   edit: [{ name: 'task-edit', path: `/tasks/${uuid(902)}`, height: 844 }],
   list: [{ name: 'tasks-list', path: '/tasks', height: 1000 }],
 }[mode];

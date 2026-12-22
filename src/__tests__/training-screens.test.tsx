@@ -21,6 +21,7 @@ import TrainingProgressScreen from '@/app/training/progress';
 import TrainingRequirementScreen from '@/app/training/requirement/[id]';
 import ReviewCertificatesScreen from '@/app/training/review';
 import SubmitCertificateScreen from '@/app/training/submit';
+import { dateFieldText } from '@/components/date-field';
 import { formatDateString, shareCsv } from '@/lib/injuries';
 import { supabase } from '@/lib/supabase';
 import type {
@@ -31,6 +32,7 @@ import type {
   TrainingRequirement,
 } from '@/lib/training';
 
+import { dateShown, openCalendarAt, quickPick } from './helpers/dates';
 import { clearCalls, onlyRpcCall, pushTo, rpcCalls, rpcNames } from './helpers/calls';
 import {
   openScreen,
@@ -291,7 +293,7 @@ describe('sending a certificate', () => {
     await openSubmit('athlete', two);
     await press('Safeguarding in Sport');
     await press('Anti-doping');
-    await press('Yesterday');
+    await quickPick('Completed on', 'Yesterday');
     attach();
     await press('Attach the certificate');
     expect(screen.getByText('📎 cert.pdf')).toBeTruthy();
@@ -341,9 +343,9 @@ describe('sending a certificate', () => {
 
   it('won’t take a completion day after today', async () => {
     await openSubmit('athlete', two);
-    await fireEvent.press(screen.getByLabelText('Day after'));
-    await settle();
-    expect(screen.getByText(formatDateString('2026-10-18'))).toBeTruthy();
+    expect(dateShown('Completed on')).toBe(dateFieldText('2026-10-18'));
+    const tomorrow = await openCalendarAt('Completed on', '2026-10-19');
+    expect(tomorrow.props.accessibilityState.disabled).toBe(true);
   });
 
   it.each([

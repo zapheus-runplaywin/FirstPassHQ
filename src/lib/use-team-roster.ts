@@ -44,16 +44,29 @@ export function useTeamRoster(id: string | undefined, team: Pick<Team, 'kind' | 
     }, [load]),
   );
 
-  /** Such as "Final team athlete · Captain". */
-  function positionLabel(member: RosterEntry) {
-    const parts = [teamPositionLabel(member.team_role, member.coach_title, member.selection)];
+  /** What sets someone apart from others in the same position: a captaincy or a temporary place. */
+  function extras(member: RosterEntry) {
+    const parts: string[] = [];
     if (member.team_role === 'athlete') {
       const captainRole = captains.get(member.profile_id);
       if (captainRole) parts.push(captainRoleLabels[captainRole]);
       if (clubCaptains.has(member.profile_id)) parts.push('Club captain');
     }
     if (member.temporary_until) parts.push(temporaryLabel(member.temporary_until));
-    return parts.join(' · ');
+    return parts;
+  }
+
+  /** Such as "Final team athlete · Captain". */
+  function positionLabel(member: RosterEntry) {
+    return [
+      teamPositionLabel(member.team_role, member.coach_title, member.selection),
+      ...extras(member),
+    ].join(' · ');
+  }
+
+  /** The same without the position, for a row under a heading that says it; null for most people. */
+  function extrasLabel(member: RosterEntry) {
+    return extras(member).join(' · ') || null;
   }
 
   const roster = loaded && loaded.id === id ? loaded.roster : null;
@@ -74,6 +87,7 @@ export function useTeamRoster(id: string | undefined, team: Pick<Team, 'kind' | 
     roster,
     captainNames,
     positionLabel,
+    extrasLabel,
     reloadRoster: load,
   };
 }

@@ -79,8 +79,8 @@ export type JoinAnswers = {
   childDob: string;
   childCode: string;
   task: string;
-  from: string;
-  until: string;
+  from: string | null;
+  until: string | null;
   screening: VolunteerScreening | null;
   cardNumber: string;
   playhqEmail: string;
@@ -112,8 +112,8 @@ export function joinStepProblem(step: JoinStep, a: JoinAnswers): string | null {
     }
     if (a.role === 'volunteer') {
       if (!a.task.trim()) return 'Please say what you’ll help with.';
-      if (!parseDate(a.from) || !parseDate(a.until)) {
-        return 'Please enter your first and last day as DD/MM/YYYY.';
+      if (!a.from || !a.until) {
+        return 'Please choose your first and last day.';
       }
       if (!a.screening) return 'Please choose how you’re screened to work with children.';
       if (a.screening === 'card' && !a.cardNumber.trim()) {

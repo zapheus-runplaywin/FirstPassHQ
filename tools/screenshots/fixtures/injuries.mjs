@@ -193,8 +193,8 @@ export function handle({ path, params, body }) {
 export const shots = {
   athlete: [
     { name: '1-athlete-home', path: '/', height: 700 },
-    { name: '2-athlete-report', path: '/injuries/new', height: 1300, click: ['2 weeks'] },
-    { name: '2b-athlete-report-physio', path: '/injuries/new', height: 1700, click: ['2 weeks'], toggle: ['Seen a physio about it'], then: { click: ['Someone else'] }, last: { fill: [['For example, Dr Sam Lee', 'Jo Mitchell'], ['For example, City Sports Physio', 'Northside Sports Physio']] } },
+    { name: '2-athlete-report', path: '/injuries/new', height: 1300, click: ['Choose a day', '2 weeks'] },
+    { name: '2b-athlete-report-physio', path: '/injuries/new', height: 1700, click: ['Choose a day', '2 weeks'], toggle: ['Seen a physio about it'], then: { click: ['Someone else'] }, last: { fill: [['For example, Dr Sam Lee', 'Jo Mitchell'], ['For example, City Sports Physio', 'Northside Sports Physio']] } },
     { name: '3-athlete-injury', path: `/injuries/${uuid(801)}`, height: 1500 },
     { name: '4-ask-for-clearance', path: `/injuries/${uuid(801)}`, height: 900, click: ['Ask for clearance'] },
   ],
@@ -226,7 +226,7 @@ export const shots = {
   physio: [
     { name: 'physio-home', path: '/', height: 1000, wait: 3500 },
     { name: 'physio-injuries', path: '/injuries', height: 1000 },
-    { name: 'injury-confirm', path: `/injuries/${uuid(804)}`, height: 1500, click: ['Confirm injury'], then: { fill: [['For example, seen at training: mild sprain, no swelling', 'Seen at training: AC joint sprain, full range, sore overhead. Ice after sessions.']], click: ['2 weeks'] } },
+    { name: 'injury-confirm', path: `/injuries/${uuid(804)}`, height: 1500, click: ['Confirm injury'], then: { fill: [['For example, seen at training: mild sprain, no swelling', 'Seen at training: AC joint sprain, full range, sore overhead. Ice after sessions.']], press: ['Expected back'] }, last: { click: ['2 weeks'] } },
     { name: 'physio-update-own', path: `/injuries/${uuid(804)}`, height: 1600, click: ['Add physio update'] },
     { name: 'physio-injury-open', path: `/injuries/${uuid(804)}`, height: 1500 },
     { name: 'physio-sign-off', path: `/injuries/${uuid(804)}`, height: 1500, click: ['Clear to play'], then: { fill: [['For example, full strength and pain-free at training', 'Full range overhead, pain-free throwing and layouts at Thursday training.']] } },

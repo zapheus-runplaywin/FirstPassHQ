@@ -154,8 +154,8 @@ export default function RecordTestScreen() {
           <DateField
             label="Day"
             value={day}
-            onChange={(v) => setDay(v ?? today)}
-            max={today}
+            onChange={setDay}
+            latest={today}
             quickPicks={[
               { label: 'Today', days: 0 },
               { label: 'Yesterday', days: -1 },

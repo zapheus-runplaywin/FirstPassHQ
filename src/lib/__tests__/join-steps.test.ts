@@ -36,8 +36,8 @@ const adult: JoinAnswers = {
   childDob: '',
   childCode: '',
   task: '',
-  from: '',
-  until: '',
+  from: null,
+  until: null,
   screening: null,
   cardNumber: '',
   playhqEmail: '',
@@ -48,8 +48,8 @@ const helper: JoinAnswers = {
   ...adult,
   role: 'volunteer',
   task: 'Canteen',
-  from: '24/10/2026',
-  until: '25/10/2026',
+  from: '2026-10-24',
+  until: '2026-10-25',
   screening: 'card',
   cardNumber: 'WWC1',
 };
@@ -195,8 +195,8 @@ describe('the role’s own step', () => {
 
   it.each([
     [{ task: ' ' }, 'Please say what you’ll help with.'],
-    [{ from: '' }, 'Please enter your first and last day as DD/MM/YYYY.'],
-    [{ until: '32/10/2026' }, 'Please enter your first and last day as DD/MM/YYYY.'],
+    [{ from: null }, 'Please choose your first and last day.'],
+    [{ until: null }, 'Please choose your first and last day.'],
     [{ screening: null }, 'Please choose how you’re screened to work with children.'],
     [{ cardNumber: ' ' }, 'Please enter your Working With Children Check card number.'],
     [{ screening: 'parent', cardNumber: '' }, null],

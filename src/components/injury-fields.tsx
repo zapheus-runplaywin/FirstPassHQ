@@ -47,14 +47,23 @@ export function InjuryFields({
   draft,
   onChange,
   describePlaceholder,
+  expectedBackRequired = false,
 }: {
   draft: InjuryDraft;
   onChange: (draft: InjuryDraft) => void;
   describePlaceholder: string;
+  /** The athlete's own report has to say when; one logged at the time can leave it. */
+  expectedBackRequired?: boolean;
 }) {
   const theme = useTheme();
   const today = clubToday();
   const set = (patch: Partial<InjuryDraft>) => onChange({ ...draft, ...patch });
+  const expectedBack = {
+    label: 'Expected back',
+    value: draft.expectedReturn,
+    onChange: (expectedReturn: string | null) => set({ expectedReturn }),
+    quickPicks: returnQuickPicks,
+  };
 
   return (
     <>
@@ -76,12 +85,12 @@ export function InjuryFields({
       <DateField
         label="When did it happen?"
         value={draft.injuredOn}
-        onChange={(value) => set({ injuredOn: value ?? today })}
+        onChange={(value) => set({ injuredOn: value })}
         quickPicks={[
           { label: 'Today', days: 0 },
           { label: 'Yesterday', days: -1 },
         ]}
-        max={today}
+        latest={today}
       />
       <TextField
         label="Restrictions (optional)"
@@ -90,12 +99,11 @@ export function InjuryFields({
         placeholder="For example, no jumping or tumbling"
         maxLength={1000}
       />
-      <DateField
-        label="Expected back"
-        value={draft.expectedReturn}
-        onChange={(expectedReturn) => set({ expectedReturn })}
-        quickPicks={returnQuickPicks}
-      />
+      {expectedBackRequired ? (
+        <DateField {...expectedBack} />
+      ) : (
+        <DateField {...expectedBack} emptyLabel="Not sure yet" clearLabel="Not sure yet" />
+      )}
       <View style={styles.group}>
         <Card style={styles.switchRow}>
           <ThemedText type="small" style={styles.grow}>

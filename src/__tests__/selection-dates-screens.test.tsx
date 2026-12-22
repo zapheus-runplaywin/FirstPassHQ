@@ -37,6 +37,7 @@ import {
 } from '@/lib/assessments';
 import { formatDateString } from '@/lib/injuries';
 
+import { pickDay } from './helpers/dates';
 import { clearCalls, fieldLabelled, onlyRpcCall, pushTo, rpcCalls, rpcNames } from './helpers/calls';
 import { readPdf } from './helpers/documents';
 import {
@@ -277,12 +278,6 @@ describe('opening one of a round’s dates', () => {
 // ---------------------------------------------------------------------------
 // An admin: adding and changing a date
 
-/** The day's square in the month calendar on screen. */
-const pickDay = async (year: number, month: number, day: number) => {
-  await fireEvent.press(screen.getAllByLabelText(new Date(year, month - 1, day).toDateString())[0]);
-  await settle(2);
-};
-
 describe('a date in a round, for an admin', () => {
   async function openDate(id: string | null, options: BackendOptions = {}, dates: Milestone[] | null = DATES) {
     await openScreen(
@@ -319,7 +314,7 @@ describe('a date in a round, for an admin', () => {
   it('adds a suggested date for the round, shared, then goes back', async () => {
     await openDate(null);
     await press('Teams named');
-    await pickDay(2026, 10, 28);
+    await pickDay('Date', '2026-10-28');
     await press('Add date');
     expect(onlyRpcCall('admin_save_selection_milestone')).toEqual({
       p_id: null,
@@ -334,7 +329,7 @@ describe('a date in a round, for an admin', () => {
   it('adds a date of the club’s own that only the panel and admins see', async () => {
     await openDate(null);
     await fill('What happens', '  Selectors’ dinner ');
-    await pickDay(2026, 10, 30);
+    await pickDay('Date', '2026-10-30');
     await press('Panel and admins only');
     expect(screen.getByText('Only the panel and admins see this date.')).toBeTruthy();
     await press('Add date');
@@ -350,7 +345,7 @@ describe('a date in a round, for an admin', () => {
   it('shows the database’s refusal and stays on the screen', async () => {
     await openDate(null, { rpcErrors: { admin_save_selection_milestone: 'A round holds 12 dates at most' } });
     await press('Trials');
-    await pickDay(2026, 10, 28);
+    await pickDay('Date', '2026-10-28');
     await press('Add date');
     expect(screen.getByText('A round holds 12 dates at most')).toBeTruthy();
     expect(screen.queryByText('screen:index')).toBeNull();

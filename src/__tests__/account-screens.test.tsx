@@ -25,6 +25,7 @@ import EditTaskScreen from '@/app/tasks/[id]';
 import TasksScreen from '@/app/tasks/index';
 import NewTaskScreen from '@/app/tasks/new';
 import WwccApplicationScreen from '@/app/wwcc-application';
+import { dateFieldText } from '@/components/date-field';
 import { formatDate } from '@/lib/age';
 import type { PersonalTask } from '@/lib/personal-tasks';
 import { forgetPictureEmojis, PICTURE_EMOJI } from '@/lib/picture-emoji';
@@ -33,6 +34,7 @@ import { revokeAppleSignIn } from '@/lib/sign-in';
 import { supabase } from '@/lib/supabase';
 import type { MyVolunteerExemption, MyWwccApplication } from '@/lib/types';
 
+import { dateField, dateShown, openCalendarAt, pickDay } from './helpers/dates';
 import { argsOf, clearCalls, field, recordTable, rpcNames, type } from './helpers/forms';
 import {
   morePersonas,
@@ -765,23 +767,24 @@ describe('adding and changing a task', () => {
     expect(back).toHaveBeenCalled();
   });
 
-  it('picks a due day from the week, moving a week at a time', async () => {
+  it('picks a due day from the month calendar', async () => {
     const t = recordTable();
     await openScreen('athlete', { 'tasks/new': NewTaskScreen }, '/tasks/new', {}, { tableHandlers: { personal_tasks: t.handler } });
     await type('Task', 'Book a physio follow-up');
-    await fireEvent.press(screen.getByLabelText('Next week'));
-    await fireEvent.press(screen.getByLabelText('Wed Oct 21 2026'));
-    expect(screen.getByText('Remove due date')).toBeTruthy();
+    expect(dateShown('Due')).toBe('No due date');
+    await pickDay('Due', '2026-11-04');
+    expect(dateShown('Due')).toBe(dateFieldText('2026-11-04'));
     await fireEvent.press(screen.getByText('Add task'));
     await settle();
-    expect(t.writes('insert')).toEqual([{ title: 'Book a physio follow-up', due_on: '2026-10-21' }]);
+    expect(t.writes('insert')).toEqual([{ title: 'Book a physio follow-up', due_on: '2026-11-04' }]);
   });
 
   it('Remove due date takes it off', async () => {
     const t = recordTable();
     await openScreen('athlete', { 'tasks/new': NewTaskScreen }, '/tasks/new', {}, { tableHandlers: { personal_tasks: t.handler } });
     await type('Task', 'Thing');
-    await fireEvent.press(screen.getByLabelText('Fri Oct 16 2026'));
+    await pickDay('Due', '2026-10-16');
+    await fireEvent.press(dateField('Due'));
     await fireEvent.press(screen.getByText('Remove due date'));
     await fireEvent.press(screen.getByText('Add task'));
     await settle();
@@ -807,7 +810,9 @@ describe('adding and changing a task', () => {
     const t = recordTable((q) => (q.eq('id') === 't9' && !q.calls.some((c) => c.method === 'update') ? [EXISTING] : []));
     await openScreen('athlete', { 'tasks/[id]': EditTaskScreen }, '/tasks/t9', {}, { tableHandlers: { personal_tasks: t.handler } });
     expect(field('Task').props.value).toBe('Return the club bib');
-    expect(screen.getByLabelText('Tue Oct 20 2026').props.accessibilityState).toEqual({ selected: true });
+    expect(dateShown('Due')).toBe(dateFieldText('2026-10-20'));
+    const chosen = await openCalendarAt('Due', '2026-10-20');
+    expect(chosen.props.accessibilityState).toMatchObject({ selected: true });
     await type('Task', 'Return the bib and socks');
     await fireEvent.press(screen.getByText('Save'));
     await settle();

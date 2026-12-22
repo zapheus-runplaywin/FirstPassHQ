@@ -18,10 +18,12 @@ import CopyEventScreen from '@/app/event/copy';
 import EditEventScreen from '@/app/event/edit';
 import { CalendarColors } from '@/constants/calendar-colors';
 import { formatDay } from '@/lib/format';
+import { dateFieldText } from '@/components/date-field';
 import { formatDateString } from '@/lib/injuries';
 import type { TeamEventRow } from '@/lib/team-events';
 import { refreshEvents } from '@/lib/use-events';
 
+import { dateField, dateShown, openCalendarAt, pickDay } from './helpers/dates';
 import {
   argsOf,
   chooseTime,
@@ -467,7 +469,7 @@ describe('adding an event', () => {
     expect(screen.getByText('For Open A')).toBeTruthy();
     expect(isSelected('Training')).toBe(true);
     expect(field('Name').props.value).toBe('Training');
-    expect(screen.getByTestId('event-day').props.children).toBe(formatDateString('2026-10-18'));
+    expect(screen.getByTestId('event-day').props.children).toBe(dateFieldText('2026-10-18'));
     expect(isSelected('Just this once')).toBe(true);
     expect(screen.getByText('Add to the calendar')).toBeTruthy();
   });
@@ -546,12 +548,13 @@ describe('adding an event', () => {
     expect(back).not.toHaveBeenCalled();
   });
 
-  it('picks the day from the week, and moves between weeks', async () => {
+  it('picks the day from a month calendar, up to a year ahead', async () => {
     await openForm('coach');
-    await fireEvent.press(screen.getByLabelText('Next week'));
-    await fireEvent.press(screen.getByLabelText('Next week'));
-    await fireEvent.press(screen.getByLabelText(new Date(2026, 9, 27).toDateString()));
-    expect(screen.getByTestId('event-day').props.children).toBe(formatDateString('2026-10-27'));
+    const pastTheYear = await openCalendarAt('Day', '2027-10-19');
+    expect(pastTheYear.props.accessibilityState.disabled).toBe(true);
+    await fireEvent.press(dateField('Day'));
+    await pickDay('Day', '2026-10-27');
+    expect(screen.getByTestId('event-day').props.children).toBe(dateFieldText('2026-10-27'));
     await chooseTime('Starts', '6pm');
     await fireEvent.press(screen.getByText('Add to the calendar'));
     await settle();
@@ -560,7 +563,7 @@ describe('adding an event', () => {
 
   it('starts on the day and team it was opened for', async () => {
     await openForm('admin', { teams: [TEAM, TEAM_B] }, `?day=2026-10-22&team=${TEAM_B.id}`);
-    expect(screen.getByTestId('event-day').props.children).toBe(formatDateString('2026-10-22'));
+    expect(screen.getByTestId('event-day').props.children).toBe(dateFieldText('2026-10-22'));
     expect(isSelected('17 & Under A')).toBe(true);
   });
 
@@ -603,7 +606,7 @@ describe('adding an event', () => {
     expect(screen.getByText('First day')).toBeTruthy();
     expect(screen.getByText('Last day')).toBeTruthy();
     expect(screen.getByTestId('event-length').props.children).toBe('One day. An event can run for up to a year.');
-    await fireEvent.press(screen.getByLabelText(new Date(2026, 9, 20).toDateString()));
+    await pickDay('Last day', '2026-10-20');
     expect(screen.getByTestId('event-length').props.children).toBe('3 days. An event can run for up to a year.');
     await fireEvent.press(screen.getByText('Add to the calendar'));
     await settle();
@@ -613,12 +616,15 @@ describe('adding an event', () => {
   it('an all-day event can run for months, up to a year and no further (Matt, 17 December 2026)', async () => {
     await openForm('coach');
     await fireEvent(screen.getByLabelText('All day'), 'valueChange', true);
-    // The last day can't be before the first, so the months before it aren't shown.
+    // The last day can't be before the first, so the days before it can't be chosen.
+    const dayBefore = await openCalendarAt('Last day', '2026-10-17');
+    expect(dayBefore.props.accessibilityState).toMatchObject({ disabled: true });
     expect(screen.getByLabelText('Previous month').props.accessibilityState).toMatchObject({ disabled: true });
     for (let i = 0; i < 8; i++) await fireEvent.press(screen.getByLabelText('Next month'));
     await fireEvent.press(screen.getByLabelText(new Date(2027, 5, 30).toDateString()));
     expect(screen.getByTestId('event-length').props.children).toBe('256 days. An event can run for up to a year.');
     // A year on from the first day is the last month offered.
+    await fireEvent.press(dateField('Last day'));
     for (let i = 0; i < 4; i++) await fireEvent.press(screen.getByLabelText('Next month'));
     expect(screen.getByLabelText('Next month').props.accessibilityState).toMatchObject({ disabled: true });
     await fireEvent.press(screen.getByText('Add to the calendar'));
@@ -629,9 +635,8 @@ describe('adding an event', () => {
   it('a longer event keeps its length when its first day moves', async () => {
     await openForm('coach');
     await fireEvent(screen.getByLabelText('All day'), 'valueChange', true);
-    await fireEvent.press(screen.getByLabelText(new Date(2026, 9, 19).toDateString()));
-    await fireEvent.press(screen.getByLabelText('Next week'));
-    await fireEvent.press(screen.getAllByLabelText(new Date(2026, 9, 23).toDateString())[0]);
+    await pickDay('Last day', '2026-10-19');
+    await pickDay('First day', '2026-10-23');
     expect(screen.getByTestId('event-length').props.children).toBe('2 days. An event can run for up to a year.');
     await fireEvent.press(screen.getByText('Add to the calendar'));
     await settle();
@@ -805,7 +810,7 @@ describe('changing an event', () => {
     await openForm('coach', { rows: [weekly] }, '?id=team-event%3Ae1');
     expect(screen.getByText('For Open A')).toBeTruthy();
     expect(field('Name').props.value).toBe('Tuesday training');
-    expect(screen.getByTestId('event-day').props.children).toBe(formatDateString('2026-10-20'));
+    expect(screen.getByTestId('event-day').props.children).toBe(dateFieldText('2026-10-20'));
     expect(timeShown('Starts')).toBe('6:00 pm');
     expect(timeShown('Finishes')).toBe('7:30 pm');
     expect(field('Where').props.value).toBe('Court 1');
@@ -908,7 +913,7 @@ describe('changing an event', () => {
   it('opens an all-day event over several days as it is', async () => {
     await openForm('coach', { rows: [row({ can_manage: true, all_day: true, day: '2026-10-23', end_day: '2026-10-25' })] }, '?id=team-event%3Ae1');
     expect(screen.getByTestId('event-length').props.children).toBe('3 days. An event can run for up to a year.');
-    expect(screen.getAllByText(formatDateString('2026-10-25')).length).toBeGreaterThan(0);
+    expect(dateShown('Last day')).toBe(dateFieldText('2026-10-25'));
     expect(screen.queryByText('Starts')).toBeNull();
   });
 

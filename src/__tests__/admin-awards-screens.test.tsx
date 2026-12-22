@@ -24,6 +24,7 @@ import { formatDateString } from '@/lib/injuries';
 import { supabase } from '@/lib/supabase';
 import type { AdminAwardNomination, Award, AwardResult, AwardTurnout, Team } from '@/lib/types';
 
+import { pickDay } from './helpers/dates';
 import { openScreen, resetClub, settle, TEAM, TEAM_B, toneOf } from './helpers/harness';
 import { input, isDisabled, isSelected, type } from './helpers/settings-forms';
 
@@ -444,7 +445,7 @@ describe('a new award', () => {
     await type('Name', 'Volunteer of the year');
     await type('Description', 'Think about the whole season');
     await section('Season and voting dates');
-    await fireEvent.press(screen.getByLabelText(new Date(2026, 10, 20).toDateString()));
+    await pickDay('Voting closes', '2026-11-20');
     await section('Ballot');
     await fireEvent.press(screen.getByText('3-2-1 votes'));
     await saveAward();
@@ -663,7 +664,7 @@ describe('a new award', () => {
       await setAges('', '21');
       await fireEvent.press(screen.getByText('A day I choose'));
       expect(screen.getByText('Still needed: choose the day ages are measured on.')).toBeTruthy();
-      await fireEvent.press(screen.getAllByLabelText(new Date(2026, 9, 31).toDateString()).at(-1)!);
+      await pickDay('Age measured on', '2026-10-31');
       await saveAward();
       expect(callsTo('admin_set_award_ages')[0]).toMatchObject({ p_max_age: 21, p_age_on: '2026-10-31' });
     });
@@ -693,8 +694,7 @@ describe('a new award', () => {
       expect(
         screen.getByText('Voting opens at the start of that day. Until then members don’t see the award, and the app refuses any vote.'),
       ).toBeTruthy();
-      // The opening calendar comes first, then the closing one.
-      await fireEvent.press(screen.getAllByLabelText(new Date(2026, 9, 25).toDateString())[0]);
+      await pickDay('Voting opens on', '2026-10-25');
       await section('Check');
       expect(
         screen.getByText(`2026–27 · opens ${formatDateString('2026-10-25')} · closes ${formatDateString('2026-11-17')}`),
@@ -715,7 +715,7 @@ describe('a new award', () => {
       await openForm({ url: '/admin/awards/edit?id=aw-1', awards: [award({ closes_at: '2026-10-25T15:59:00Z' })] });
       await section('Season and voting dates');
       await fireEvent.press(screen.getByText('On a day I choose'));
-      await fireEvent.press(screen.getAllByLabelText(new Date(2026, 9, 25).toDateString())[0]);
+      await pickDay('Voting opens on', '2026-10-25');
       expect(screen.queryByText(/^Still needed/)).toBeNull();
       await saveAward();
       expect(callsTo('admin_set_award_opens')[0]).toEqual({ p_award_id: 'aw-new', p_opens_at: startOfDay('2026-10-25') });
@@ -733,7 +733,7 @@ describe('a new award', () => {
 
     it('sends no opening time when switched back to When I save', async () => {
       await chooseOpeningDay();
-      await fireEvent.press(screen.getAllByLabelText(new Date(2026, 9, 25).toDateString())[0]);
+      await pickDay('Voting opens on', '2026-10-25');
       await fireEvent.press(screen.getByText('When I save'));
       await saveAward();
       expect(callsTo('admin_set_award_opens')).toEqual([{ p_award_id: 'aw-new', p_opens_at: null }]);
@@ -1042,7 +1042,7 @@ describe('duplicating an award', () => {
     await section('Season and voting dates');
     expect(screen.getByText('Still needed: when voting closes.')).toBeTruthy();
     expect(isDisabled('Next')).toBe(true);
-    await fireEvent.press(screen.getByLabelText(new Date(2026, 9, 31).toDateString()));
+    await pickDay('Voting closes', '2026-10-31');
     await saveAward();
     expect(callsTo('admin_save_award')[0]).toMatchObject({
       p_id: null,
@@ -1062,7 +1062,7 @@ describe('duplicating an award', () => {
     });
     await section('Season and voting dates');
     expect(isSelected('When I save')).toBe(true);
-    await fireEvent.press(screen.getByLabelText(new Date(2026, 9, 31).toDateString()));
+    await pickDay('Voting closes', '2026-10-31');
     await section('Check');
     expect(screen.getByText(`2026–27 · opens when saved · closes ${formatDateString('2026-10-31')}`)).toBeTruthy();
     await saveAward();
@@ -1099,8 +1099,7 @@ describe('a new award with nominations', () => {
     expect(screen.getByText('Still needed: when nominations close.')).toBeTruthy();
     expect(isSelected('When nominations close')).toBe(true);
     expect(screen.queryByText('When I save')).toBeNull();
-    // The nominations calendar comes first.
-    await fireEvent.press(screen.getAllByLabelText(new Date(2026, 9, 25).toDateString())[0]);
+    await pickDay('Nominations close', '2026-10-25');
     await section('Check');
     expect(screen.getByText('Any member · nominations first, up to 2 each')).toBeTruthy();
     expect(
@@ -1121,12 +1120,11 @@ describe('a new award with nominations', () => {
   it('saves a later day for voting to open', async () => {
     await turnNominationsOn('One person');
     await section('Season and voting dates');
-    await fireEvent.press(screen.getAllByLabelText(new Date(2026, 9, 25).toDateString())[0]);
+    await pickDay('Nominations close', '2026-10-25');
     await fireEvent.press(screen.getByText('On a day I choose'));
-    // Nominations, then voting opens, then voting closes.
-    await fireEvent.press(screen.getAllByLabelText(new Date(2026, 9, 25).toDateString())[1]);
+    await pickDay('Voting opens on', '2026-10-25');
     expect(screen.getByText('Still needed: a voting day after nominations close.')).toBeTruthy();
-    await fireEvent.press(screen.getAllByLabelText(new Date(2026, 9, 28).toDateString())[1]);
+    await pickDay('Voting opens on', '2026-10-28');
     await saveAward();
     expect(callsTo('admin_set_award_nominations')).toEqual([
       { p_award_id: 'aw-new', p_close_at: endOfDay('2026-10-25'), p_each: 1, p_opens_at: startOfDay('2026-10-28') },
@@ -1138,7 +1136,7 @@ describe('a new award with nominations', () => {
     await fireEvent.press(screen.getByText('Nominees'));
     await fireEvent.press(screen.getByText('Nominations first'));
     await fireEvent.press(screen.getByText('Season and voting dates'));
-    await fireEvent.press(screen.getAllByLabelText(new Date(2026, 9, 25).toDateString())[0]);
+    await pickDay('Nominations close', '2026-10-25');
     expect(screen.getByText('Still needed: nominations closing before voting closes.')).toBeTruthy();
     expect(isDisabled('Save award')).toBe(true);
   });
@@ -1149,7 +1147,7 @@ describe('a new award with nominations', () => {
     await section('Nominees');
     await fireEvent.press(screen.getByText('Nominations first'));
     await section('Season and voting dates');
-    await fireEvent.press(screen.getAllByLabelText(new Date(2026, 9, 25).toDateString())[0]);
+    await pickDay('Nominations close', '2026-10-25');
     await saveAward();
     expect(screen.getByText('Nominations must close before voting closes')).toBeTruthy();
     expect(callsTo('admin_set_award_ages')).toEqual([]);

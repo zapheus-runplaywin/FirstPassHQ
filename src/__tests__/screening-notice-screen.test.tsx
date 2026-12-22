@@ -13,9 +13,11 @@ import { fireEvent, screen } from 'expo-router/testing-library';
 import MemberScreen from '@/app/admin/[id]';
 import ScreeningNoticeScreen from '@/app/admin/screening-notice';
 import WwccCheckScreen from '@/app/admin/wwcc-check';
+import { dateFieldText } from '@/components/date-field';
 import { supabase } from '@/lib/supabase';
 import type { Profile } from '@/lib/types';
 
+import { dateField, dateShown, openCalendarAt, pickDay } from './helpers/dates';
 import {
   adminWrites,
   fieldFor,
@@ -173,17 +175,14 @@ describe('a notice that arrives before the member is found', () => {
 
     step(3, 4, 'When it arrived');
     // Dated today unless changed.
-    expect(fieldFor('Date it arrived').props.value).toBe('18/10/2026');
+    expect(dateShown('Date it arrived')).toBe(dateFieldText('2026-10-18'));
     await press('Next');
     expect(screen.getByText('Write what the club did about it.')).toBeTruthy();
-    await typeInto('Date it arrived', 'yesterday');
     await typeInto('What the club did', 'Removed from coaching the same day');
-    await press('Next');
-    expect(screen.getByText('Enter the date it arrived as DD/MM/YYYY.')).toBeTruthy();
-    await typeInto('Date it arrived', '19/10/2026');
-    await press('Next');
-    expect(screen.getByText('The date it arrived can’t be after today.')).toBeTruthy();
-    await typeInto('Date it arrived', '15/10/2026');
+    const tomorrow = await openCalendarAt('Date it arrived', '2026-10-19');
+    expect(tomorrow.props.accessibilityState.disabled).toBe(true);
+    await fireEvent.press(dateField('Date it arrived'));
+    await pickDay('Date it arrived', '2026-10-15');
     await press('Next');
 
     step(4, 4, 'Confirm');
@@ -230,14 +229,9 @@ describe('telling the governing body', () => {
     expect(screen.getByText('Next: tell the governing body')).toBeTruthy();
     expect(screen.getByText(/^Tell Netball WA in writing/)).toBeTruthy();
     expect(screen.getByText('Netball WA: (08) 9380 3700')).toBeTruthy();
-    expect(fieldFor('Date you told them').props.value).toBe('18/10/2026');
+    expect(dateShown('Date you told them')).toBe(dateFieldText('2026-10-18'));
 
-    await typeInto('Date you told them', '');
-    await press('Governing body told');
-    expect(screen.getByText('Enter the date you told them as DD/MM/YYYY.')).toBeTruthy();
-    expect(rpcsNamed('admin_screening_notice_reported')).toEqual([]);
-
-    await typeInto('Date you told them', '17/10/2026');
+    await pickDay('Date you told them', '2026-10-17');
     await press('Governing body told');
     expect(rpcsNamed('admin_screening_notice_reported')).toEqual([
       ['admin_screening_notice_reported', { p_notice_id: 'notice-9', p_told_on: '2026-10-17' }],
@@ -284,7 +278,7 @@ describe('a notice about a member whose page it was opened from', () => {
     await openNotice(COACH);
     await press('Other notice');
     await press('Next');
-    await typeInto('Date it arrived', '12/10/2026');
+    await pickDay('Date it arrived', '2026-10-12');
     await typeInto('What the club did', 'Filed the letter');
     await press('Next');
     const effect = screen.getByText('The notice is kept on Sample coach’s record. Nothing else changes.');

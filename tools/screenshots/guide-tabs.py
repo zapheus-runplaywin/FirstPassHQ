@@ -70,7 +70,7 @@ T = [
  # The squad or team on the Team tab itself (27 November 2026): its rows and its people, no second page.
  ('goals-coach', 'goals.mjs', 'coach', dict(path='/team', height=700, scroll=330)),
  ('captains-team-roster', 'captains.mjs', 'coach', dict(path='/team', height=700, scroll=330)),
- ('team-roster-physio', 'team-physios.mjs', 'roster', dict(path='/team', height=700, scroll=2000)),
+ ('team-roster-physio', 'team-physios.mjs', 'roster', dict(path='/team', height=700, scroll=2000, click=['Staff'])),
  ('goals-athlete', 'goals.mjs', 'athlete', dict(path='/goals/athlete/00000000-0000-0000-0000-000000000010?team=00000000-0000-0000-0000-000000000101', height=700)),
  # An admin's page for a team, from Club > Squads and teams.
  ('team-admin', 'captains.mjs', 'admin', dict(path='/team/00000000-0000-0000-0000-000000000111', height=700)),

@@ -9,12 +9,13 @@ import {
   attendanceRate,
   groupChipLabel,
   myPlaceLabel,
-  injuredCountLabel,
   READINESS_CARDS,
   readinessTiles,
   rosterCountLabel,
+  rosterGroups,
   rosterStatuses,
   seesRosterStatus,
+  sharedNextGame,
   withMarkers,
   splitRoster,
   staffKind,
@@ -146,7 +147,7 @@ describe('rosterStatuses', () => {
       injury('i1', 'a1', 'injured'),
       injury('i2', 'a1', 'clearance_requested', true),
     ]);
-    expect(statuses.get('a1')).toEqual({ label: 'Clearance to review', injuryId: 'i2' });
+    expect(statuses.get('a1')).toEqual({ label: 'Clearance to review', injuryId: 'i2', waitingForMe: true });
   });
 
   it('with two injuries, shows the one still injured before one waiting on someone else', () => {
@@ -183,18 +184,6 @@ describe('withMarkers', () => {
     expect(statuses.get('a2')).toEqual({ label: 'Injured', injuryId: null });
     expect(statuses.get('a3')).toEqual({ label: 'Cleared', injuryId: null, cleared: true });
   });
-
-  it('doesn’t count a cleared athlete as currently injured', () => {
-    const roster = [
-      { profile_id: 'a2', full_name: 'B', team_role: 'athlete', coach_title: null, selection: null },
-      { profile_id: 'a3', full_name: 'C', team_role: 'athlete', coach_title: null, selection: null },
-    ] as RosterEntry[];
-    const statuses = withMarkers(new Map(), [
-      { athlete_id: 'a2', marker: 'injured', since: '2026-12-01' },
-      { athlete_id: 'a3', marker: 'cleared', since: '2026-12-04' },
-    ]);
-    expect(injuredCountLabel(roster, statuses)).toBe('1 with a current injury');
-  });
 });
 
 describe('a squad or team’s people', () => {
@@ -213,22 +202,73 @@ describe('a squad or team’s people', () => {
   });
 
   it('counts them', () => {
-    expect(rosterCountLabel(roster)).toBe('2 athletes · 3 staff');
+    expect(rosterCountLabel(roster)).toBe('2 athletes, 3 staff');
     expect(rosterCountLabel([person('a1', 'athlete')])).toBe('1 athlete');
     expect(rosterCountLabel([person('c1', 'coach')])).toBe('1 staff');
     expect(rosterCountLabel([])).toBe('');
   });
+});
 
-  it('counts the athletes shown with an injury, and never the staff', () => {
-    const statuses = rosterStatuses([
-      injury('i1', 'a1', 'injured'),
-      // A coach's own injury isn't part of the team's readiness.
-      injury('i2', 'c1', 'injured'),
-      // Someone in another of the member's teams.
-      injury('i3', 'elsewhere', 'injured'),
+describe('rosterGroups', () => {
+  const picked = (id: string, selection: RosterEntry['selection']): RosterEntry => ({ ...person(id, 'athlete'), selection });
+  const roster = [
+    person('c1', 'coach'),
+    picked('a1', 'touring'),
+    picked('a2', 'touring'),
+    picked('a3', 'training_partner'),
+    picked('a4', 'touring'),
+    picked('a5', null),
+    picked('a6', 'touring'),
+  ];
+  const shape = (groups: ReturnType<typeof rosterGroups>) =>
+    groups.map((g) => [g.title, g.members.map((m) => m.profile_id)]);
+  const reflections = (id: string, n: number) => new Map([[id, { reflections_to_answer: n }]]);
+
+  it('groups athletes by their place in the team, and never lists staff', () => {
+    expect(shape(rosterGroups(roster, new Map(), new Map()))).toEqual([
+      ['Final team', ['a1', 'a2', 'a4', 'a6']],
+      ['Training partners', ['a3']],
+      ['Other athletes', ['a5']],
     ]);
-    expect(injuredCountLabel(roster, statuses)).toBe('1 with a current injury');
-    expect(injuredCountLabel(roster, new Map())).toBeNull();
+  });
+
+  it('puts those who need a look first: waiting on this member, a reflection to answer, then injured', () => {
+    const statuses = withMarkers(
+      rosterStatuses([
+        injury('i1', 'a1', 'injured'),
+        injury('i2', 'a6', 'clearance_requested', true),
+        // A coach's own injury isn't part of the team's readiness.
+        injury('i3', 'c1', 'injured'),
+        // Someone in another of the member's teams.
+        injury('i4', 'elsewhere', 'injured'),
+      ]),
+      [],
+    );
+    expect(shape(rosterGroups(roster, statuses, reflections('a3', 2)))).toEqual([
+      ['Needs a look', ['a6', 'a3', 'a1']],
+      ['Final team', ['a2', 'a4']],
+      ['Other athletes', ['a5']],
+    ]);
+  });
+
+  it('a cleared injury, or a reflection already answered, needs nothing', () => {
+    const statuses = withMarkers(new Map(), [{ athlete_id: 'a1', marker: 'cleared', since: '2026-12-04' }]);
+    expect(rosterGroups(roster, statuses, reflections('a2', 0)).map((g) => g.title)).not.toContain('Needs a look');
+  });
+
+  it('a squad’s athletes are just Athletes', () => {
+    expect(shape(rosterGroups([person('a1', 'athlete')], new Map(), new Map()))).toEqual([['Athletes', ['a1']]]);
+    expect(rosterGroups([person('c1', 'coach')], new Map(), new Map())).toEqual([]);
+  });
+});
+
+describe('sharedNextGame', () => {
+  const on = (next_fixture_id: string | null) => ({ next_fixture_id });
+
+  it('is the game most of them are in, or none', () => {
+    expect(sharedNextGame([on(null), on('f2'), on('f1'), on('f1')])).toEqual(on('f1'));
+    expect(sharedNextGame([on(null)])).toBeNull();
+    expect(sharedNextGame([])).toBeNull();
   });
 });
 

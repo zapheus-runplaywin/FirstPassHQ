@@ -46,9 +46,9 @@ export const shots = {
   declaration: [{ name: 'wwcc-application-declaration', path: '/wwcc-application', wait: 3000 }],
   record: [{
     name: 'member-wwcc-application', path: `/admin/${coach.id}`, height: 4000, fullPage: true,
-    click: ['Record an application'],
+    click: ['Checks', 'Record an application'],
     choose: { button: 'Attach the receipt', file: 'documents/wwc-receipt.pdf' },
-    then: { fill: { 'From the receipt': 'WWC-A1234567', 'DD/MM/YYYY, on the receipt': '20/10/2026' }, click: ['New check'] },
+    then: { fill: { 'From the receipt': 'WWC-A1234567' }, click: ['New check'], press: ['Day it was lodged', new Date().toDateString()] },
   }],
   open: [{ name: 'member-wwcc-application-open', path: `/admin/${coach.id}`, height: 4000, fullPage: true }],
 }[mode];

@@ -2,7 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { MonthDateField } from '@/components/month-date-field';
+import { DateField } from '@/components/date-field';
 import { Screen } from '@/components/screen';
 import { SeasonChips } from '@/components/training-list';
 import { ThemedText } from '@/components/themed-text';
@@ -131,7 +131,7 @@ function PointForm({
         placeholder="For example, Mid-season review"
         maxLength={80}
       />
-      <MonthDateField label="Date" value={dueOn} onChange={setDueOn} />
+      <DateField label="Date" value={dueOn} onChange={setDueOn} />
       <ErrorText>{error}</ErrorText>
       <Button
         title={point ? 'Save' : 'Add review date'}

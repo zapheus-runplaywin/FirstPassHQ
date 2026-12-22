@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, Switch, View } from 'react-native';
 
-import { MonthDateField } from '@/components/month-date-field';
+import { DateField } from '@/components/date-field';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Button, ChipGroup, ConfirmDelete, ErrorText, TextField } from '@/components/ui';
@@ -174,7 +174,7 @@ export default function EditTrainingScreen() {
         keyboardType="url"
         maxLength={500}
       />
-      <MonthDateField label="Due by" value={dueOn} onChange={setDueOn} />
+      <DateField label="Due by" value={dueOn} onChange={setDueOn} />
 
       <ChipGroup
         label="Who must complete it"

@@ -175,7 +175,7 @@ export default function SubmitCertificateScreen() {
         value={completedOn}
         onChange={setCompletedOn}
         quickPicks={completedQuickPicks}
-        max={clubToday()}
+        latest={clubToday()}
       />
 
       <View style={styles.section}>

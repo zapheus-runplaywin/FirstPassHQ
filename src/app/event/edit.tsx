@@ -2,21 +2,20 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { DateField } from '@/components/date-field';
 import { FormSection } from '@/components/form-section';
-import { MonthDateField } from '@/components/month-date-field';
 import { Screen } from '@/components/screen';
 import { SettingSwitch } from '@/components/setting-switch';
 import { ThemedText } from '@/components/themed-text';
 import { hasTimePicker, TimeField, TimeWheels } from '@/components/time-field';
 import { Button, Card, ChipGroup, ErrorText, TextField } from '@/components/ui';
-import { WeekStrip } from '@/components/week-strip';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import type { CalendarEvent } from '@/lib/calendar';
 import { clubClock, clubDay, clubToday } from '@/lib/club-time';
 import { calendarTargetKey, teamTargetKey, useEventTargets, type EventTarget } from '@/lib/event-targets';
-import { addDays, dayKey, formatMonth, startOfWeek } from '@/lib/format';
+import { addDays, dayKey } from '@/lib/format';
 import { formatDateString, parseDateString, toDateString } from '@/lib/injuries';
 import { formatTime, parseTime } from '@/lib/session-plans';
 import { supabase } from '@/lib/supabase';
@@ -295,6 +294,9 @@ function EventFormScreen({
       ),
     [events, form.teamId, form.calendarId, form.location],
   );
+  const [earliest] = useState(() => toDateString(earliestDay()));
+  // The database takes a day within 12 months, today's date next year included.
+  const [latest] = useState(() => toDateString(latestDay()));
   // Dots under the days this squad or team already has something on.
   const busyDays = useMemo(() => {
     const days = new Map<string, string[]>();
@@ -452,10 +454,13 @@ function EventFormScreen({
         }}
       />
 
-      <DayField
+      <DateField
         label={form.allDay ? 'First day' : 'Day'}
         value={form.day}
-        busyDays={busyDays}
+        eventDays={busyDays}
+        earliest={earliest}
+        latest={latest}
+        testID="event-day"
         onChange={(day) =>
           set({
             day,
@@ -486,7 +491,7 @@ function EventFormScreen({
 
       {form.allDay ? (
         <View style={styles.block}>
-          <MonthDateField
+          <DateField
             label="Last day"
             value={form.endDay ?? form.day}
             earliest={form.day}
@@ -686,53 +691,6 @@ function daysBetween(from: string, to: string) {
   return Math.round((parseDateString(to).getTime() - parseDateString(from).getTime()) / 86400000);
 }
 
-/**
- * Picks the day from a week at a time, with a dot under days the squad or
- * team already has something on.
- */
-function DayField({
-  label,
-  value,
-  busyDays,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  busyDays: Map<string, string[]>;
-  onChange: (day: string) => void;
-}) {
-  const theme = useTheme();
-  const picked = parseDateString(value);
-  const [weekStart, setWeekStart] = useState(() => startOfWeek(picked));
-  const [earliest] = useState(() => earliestDay());
-  const [latest] = useState(() => latestDay());
-  return (
-    <View style={styles.block}>
-      <View style={styles.dayHeader}>
-        <ThemedText type="smallBold">{label}</ThemedText>
-        {/* Thursday decides the month, so a week across two months takes the one it mostly sits in. */}
-        <ThemedText type="small" themeColor="textSecondary">
-          {formatMonth(addDays(weekStart, 3))}
-        </ThemedText>
-      </View>
-      <View style={[styles.strip, { backgroundColor: theme.background, borderColor: theme.outline }]}>
-        <WeekStrip
-          weekStart={weekStart}
-          eventDays={busyDays}
-          selectedDay={dayKey(picked)}
-          onSelect={(date) => onChange(toDateString(date))}
-          onChangeWeek={setWeekStart}
-          earliest={earliest}
-          latest={latest}
-        />
-      </View>
-      <ThemedText type="small" testID="event-day">
-        {formatDateString(value)}
-      </ThemedText>
-    </View>
-  );
-}
-
 /** A value with a button each side to take one off or add one. */
 function Stepper({
   label,
@@ -795,17 +753,6 @@ const styles = StyleSheet.create({
   times: {
     flexDirection: 'row',
     gap: Spacing.three,
-  },
-  dayHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: Spacing.two,
-  },
-  strip: {
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: Spacing.one,
   },
   stepper: {
     borderWidth: 1,

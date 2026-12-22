@@ -68,16 +68,17 @@ export function handle({ path, params, single }) {
 }
 
 const steps = `/admin/screening?id=${coach.id}&roles=coach,guardian`;
-const day = { 'DD/MM/YYYY': '27/11/2026' };
+// Today, picked from the calendar the field opens.
+const day = ['Day they arrived in WA', new Date().toDateString()];
 const height = 900;
 
 export const shots = {
   steps: [
     { name: 'screening-member', path: `/admin/${coach.id}`, click: ['Checks'], settle: 800, height },
     { name: 'screening-which', path: steps, click: ['Short-term visitor'], height: 1100 },
-    { name: 'screening-details', path: steps, click: ['Short-term visitor', 'Next'], then: { fill: day }, height },
-    { name: 'screening-confirm', path: steps, click: ['Short-term visitor', 'Next'], then: { fill: day, click: ['Next'] }, height },
-    { name: 'screening-done', path: steps, click: ['Short-term visitor', 'Next'], then: { fill: day, click: ['Next', 'Record exemption'] }, settle: 600, height: 500 },
+    { name: 'screening-details', path: steps, click: ['Short-term visitor', 'Next'], then: { press: day }, height },
+    { name: 'screening-confirm', path: steps, click: ['Short-term visitor', 'Next'], then: { press: day }, last: { click: ['Next'] }, height },
+    { name: 'screening-done', path: steps, click: ['Short-term visitor', 'Next'], then: { press: day }, last: { click: ['Next', 'Record exemption'] }, settle: 600, height: 500 },
   ],
   exempt: [
     { name: 'screening-member-reason', path: `/admin/${treasurer.id}`, click: ['Checks'], settle: 800, height },

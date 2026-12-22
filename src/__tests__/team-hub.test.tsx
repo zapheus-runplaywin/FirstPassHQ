@@ -104,6 +104,10 @@ const tileOrder = () =>
     .getAllByText(/^(Check-ins|Attendance|Injuries)$/)
     .map((t) => String(t.props.children));
 const people = () => within(screen.getByTestId('people-list'));
+const openStaff = () => fireEvent.press(people().getByLabelText(/^Staff, /));
+/** The headings under "People". */
+const headings = () =>
+  people().getAllByRole('header').map((t) => String(t.props.children)).slice(1);
 const names = () =>
   people()
     .getAllByText(/^(Casey Coach|Morgan Manager|Alex Nguyen|Bo Tran|Jordan Kim)$/)
@@ -306,10 +310,15 @@ describe('injuries', () => {
 });
 
 describe('a squad or team’s people', () => {
-  it('lists its athletes, then its staff, each with their position, and counts them', async () => {
+  it('lists its athletes under their place in the team, folds its staff, and counts them', async () => {
     await openTeam('coach');
+    expect(names()).toEqual(['Alex Nguyen', 'Bo Tran', 'Jordan Kim']);
+    expect(headings()).toEqual(['Final team', 'Other athletes']);
+    expect(screen.getByTestId('people-count').props.children).toBe('3 athletes, 2 staff');
+    expect(people().getByLabelText('Alex Nguyen, Final team athlete')).toBeTruthy();
+    expect(people().getByLabelText('Staff, 2').props.accessibilityState).toEqual({ expanded: false });
+    await openStaff();
     expect(names()).toEqual(['Alex Nguyen', 'Bo Tran', 'Jordan Kim', 'Casey Coach', 'Morgan Manager']);
-    expect(screen.getByTestId('people-count').props.children).toBe('3 athletes · 2 staff');
     expect(people().getByText('Head Coach')).toBeTruthy();
     expect(people().getByText('Manager')).toBeTruthy();
     expect(argsOf('team_roster')).toContainEqual({ p_team_id: TEAM.id });
@@ -325,8 +334,9 @@ describe('a squad or team’s people', () => {
       {},
       { club_captains: [{ profile_id: 'a2', season: 2026 }] },
     );
-    expect(people().getByText('Final team athlete · Captain')).toBeTruthy();
-    expect(people().getByText('Final team athlete · Club captain')).toBeTruthy();
+    expect(people().getByText('Captain')).toBeTruthy();
+    expect(people().getByText('Club captain')).toBeTruthy();
+    expect(people().getByLabelText('Alex Nguyen, Final team athlete · Captain')).toBeTruthy();
   });
 
   it.each<PersonaName>(['coach', 'physio'])(
@@ -336,9 +346,11 @@ describe('a squad or team’s people', () => {
       expect(people().getByText('Injured')).toBeTruthy();
       expect(people().getByText('Clearance to review')).toBeTruthy();
       expect(people().getByLabelText(/^Bo Tran, .*\. Injured$/)).toBeTruthy();
-      expect(screen.getByText('2 with a current injury')).toBeTruthy();
+      // Those who need a look come first, the one waiting on this member before the rest.
+      expect(headings()).toEqual(['Needs a look', 'Final team']);
+      expect(names()).toEqual(['Jordan Kim', 'Bo Tran', 'Alex Nguyen']);
       // An athlete with no injury has nothing beside their name, and isn't a button.
-      expect(people().queryByLabelText(/^Alex Nguyen/)).toBeNull();
+      expect(people().queryByRole('button', { name: /^Alex Nguyen/ })).toBeNull();
     },
   );
 
@@ -351,6 +363,7 @@ describe('a squad or team’s people', () => {
   it('an athlete with no injury opens nothing: there are no profile pages', async () => {
     await openTeam('coach', { visible_injuries: INJURIES });
     await fireEvent.press(people().getByText('Alex Nguyen'));
+    await openStaff();
     await fireEvent.press(people().getByText('Casey Coach'));
     expect(push).not.toHaveBeenCalled();
   });
@@ -366,7 +379,7 @@ describe('a squad or team’s people', () => {
       });
       expect(people().getByText('Me Myself')).toBeTruthy();
       expect(people().queryByText('Injured')).toBeNull();
-      expect(screen.queryByText(/with a current injury/)).toBeNull();
+      expect(headings()).not.toContain('Needs a look');
       await fireEvent.press(people().getByText('Me Myself'));
       expect(push).not.toHaveBeenCalled();
     },
@@ -374,10 +387,10 @@ describe('a squad or team’s people', () => {
 
   it('a manager sees an Injured marker, with nothing to open (Matt, 5 December 2026)', async () => {
     await openTeam('manager', { visible_injuries: INJURIES, team_injury_markers: MARKERS });
-    expect(names()).toHaveLength(5);
+    expect(names()).toEqual(['Bo Tran', 'Alex Nguyen', 'Jordan Kim']);
     expect(argsOf('team_injury_markers')).toContainEqual({ p_team_id: TEAM.id });
     expect(people().getByLabelText(/^Bo Tran, .*\. Injured$/)).toBeTruthy();
-    expect(screen.getByText('1 with a current injury')).toBeTruthy();
+    expect(headings()[0]).toBe('Needs a look');
     expect(people().queryByText('Clearance to review')).toBeNull();
     await fireEvent.press(people().getByText('Bo Tran'));
     expect(push).not.toHaveBeenCalled();
@@ -401,7 +414,8 @@ describe('a squad or team’s people', () => {
       team_injury_markers: [{ athlete_id: 'a1', marker: 'cleared', since: '2026-12-04' }],
     });
     expect(people().getByLabelText(/^Alex Nguyen, .*\. Cleared$/)).toBeTruthy();
-    expect(screen.queryByText(/with a current injury/)).toBeNull();
+    // Cleared needs nothing, so they stay where they were.
+    expect(headings()).toEqual(['Final team', 'Other athletes']);
   });
 
   it.each<PersonaName>(['athlete', 'captain'])(
@@ -415,7 +429,7 @@ describe('a squad or team’s people', () => {
   it('with injuries switched off for the club, nobody sees a status', async () => {
     setClubFeatures({ injuries: false });
     await openTeam('coach', { visible_injuries: INJURIES, team_injury_markers: MARKERS });
-    expect(names()).toHaveLength(5);
+    expect(names()).toHaveLength(3);
     expect(people().queryByText('Injured')).toBeNull();
   });
 
@@ -580,13 +594,20 @@ describe('the chosen team’s rows', () => {
     setClubFeatures({ goals: false });
     await openTeam('athlete');
     expect(screen.queryByTestId('team-rows')).toBeNull();
-    expect(names()).toHaveLength(5);
+    expect(names()).toHaveLength(3);
   });
 
   it('a coach’s athlete row says how their goals stand and opens them; the injury line opens the injury', async () => {
     await openTeam('coach', { goal_board: BOARD, visible_injuries: [INJURIES[0]] });
-    expect(people().getByText(/^Round 3 v Sample Storm · .* · 2 goals$/)).toBeTruthy();
-    expect(people().getByText('1 reflection waiting for a comment')).toBeTruthy();
+    // The game once, above the list; each row only how many goals.
+    expect(screen.getByTestId('people-goals-for').props.children).toMatch(/^Goals for Round 3 v Sample Storm, /);
+    expect(people().getAllByText(/Sample Storm/)).toHaveLength(1);
+    expect(people().getByText('2 goals')).toBeTruthy();
+    expect(people().getByText('1 reflection to answer')).toBeTruthy();
+    // Read out in full, the game included.
+    expect(
+      people().getByLabelText(/^Bo Tran\. Final team athlete\. Round 3 v Sample Storm · .* · 2 goals\. 1 reflection to answer$/),
+    ).toBeTruthy();
     await fireEvent.press(people().getByText('Bo Tran'));
     expect(push).toHaveBeenLastCalledWith({
       pathname: '/goals/athlete/[id]',
@@ -600,6 +621,21 @@ describe('the chosen team’s rows', () => {
     expect(push).not.toHaveBeenCalled();
   });
 
+  it('someone whose next game is another, or who has none, says so on their own row', async () => {
+    const row = { ...BOARD[0], reflections_to_answer: 0 };
+    await openTeam('coach', {
+      goal_board: [
+        row,
+        { ...row, athlete_id: 'a1', next_goal_count: 0 },
+        { ...row, athlete_id: 'a3', next_fixture_id: null, next_label: null, next_starts_at: null, next_goal_count: 0 },
+      ],
+    });
+    expect(headings()).toEqual(['Final team', 'Other athletes']);
+    expect(people().getAllByText(/Sample Storm/)).toHaveLength(1);
+    expect(people().getByText('No goals')).toBeTruthy();
+    expect(people().getByText('No game in the next 7 days')).toBeTruthy();
+  });
+
   // Matt, 4 December 2026: on a squad or team page an admin opens each person's member page.
   it('an admin opens each person’s member page, athletes and staff, and the injury line still opens the injury', async () => {
     // An admin who is also in the team sees its people on the Team tab.
@@ -610,6 +646,7 @@ describe('the chosen team’s rows', () => {
     expect(push).toHaveBeenLastCalledWith({ pathname: '/admin/[id]', params: { id: 'a2' } });
     await fireEvent.press(people().getByText('Injured'));
     expect(push).toHaveBeenLastCalledWith({ pathname: '/injuries/[id]', params: { id: 'inj-1' } });
+    await openStaff();
     await fireEvent.press(people().getByText('Casey Coach'));
     expect(push).toHaveBeenLastCalledWith({ pathname: '/admin/[id]', params: { id: 'coach' } });
   });

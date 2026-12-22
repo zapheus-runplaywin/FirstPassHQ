@@ -186,7 +186,7 @@ export default function PostOpportunityScreen() {
       <DateField
         label="Day"
         value={day}
-        onChange={(value) => setDay(value ?? day)}
+        onChange={setDay}
         quickPicks={[
           { label: 'Tomorrow', days: 1 },
           { label: 'In a week', days: 7 },

@@ -3,12 +3,14 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
+import { DateField } from '@/components/date-field';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ChipGroup, ErrorText, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { formatDate, parseDate } from '@/lib/age';
+import { formatDate } from '@/lib/age';
+import { clubToday } from '@/lib/club-time';
 import { DOCUMENT_TYPES } from '@/lib/injuries';
 import { localDay } from '@/lib/reports';
 import { applicationStatus, wwccApplicationEndLabels } from '@/lib/safety';
@@ -53,7 +55,7 @@ export function WwccApplicationSection({
   const [applications, setApplications] = useState<WwccApplication[]>([]);
   const [adding, setAdding] = useState(false);
   const [number, setNumber] = useState('');
-  const [lodged, setLodged] = useState('');
+  const [lodged, setLodged] = useState<string | null>(null);
   const [kind, setKind] = useState<WwccApplicationKind | null>(null);
   const [receipt, setReceipt] = useState<DocumentPicker.DocumentPickerAsset | null>(null);
   const [ending, setEnding] = useState(false);
@@ -92,13 +94,12 @@ export function WwccApplicationSection({
   }
 
   async function record() {
-    const lodgedOn = parseDate(lodged);
     if (!number.trim()) {
       setError('Enter the application number from the receipt.');
       return;
     }
-    if (!lodgedOn) {
-      setError('Enter the day it was lodged as DD/MM/YYYY.');
+    if (!lodged) {
+      setError('Choose the day it was lodged.');
       return;
     }
     if (!kind) {
@@ -116,7 +117,7 @@ export function WwccApplicationSection({
       const { error: rpcError } = await supabase.rpc('admin_record_wwcc_application', {
         p_profile_id: memberId,
         p_application_number: number,
-        p_lodged_on: lodgedOn,
+        p_lodged_on: lodged,
         p_kind: kind,
         p_receipt_path: path,
         p_receipt_name: receipt.name,
@@ -124,7 +125,7 @@ export function WwccApplicationSection({
       if (rpcError) throw new Error(rpcError.message);
       setAdding(false);
       setNumber('');
-      setLodged('');
+      setLodged(null);
       setKind(null);
       setReceipt(null);
       await load();
@@ -272,13 +273,12 @@ export function WwccApplicationSection({
               autoCapitalize="characters"
               maxLength={40}
             />
-            <TextField
+            <DateField
               label="Day it was lodged"
               value={lodged}
-              onChangeText={setLodged}
-              placeholder="DD/MM/YYYY, on the receipt"
-              keyboardType="numbers-and-punctuation"
-              maxLength={10}
+              onChange={setLodged}
+              latest={clubToday()}
+              emptyLabel="The day on the receipt"
             />
             <ChipGroup
               options={(['new', 'renewal'] as const).map((k) => ({

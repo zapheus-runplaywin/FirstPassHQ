@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 
-import { MonthDateField } from '@/components/month-date-field';
+import { DateField } from '@/components/date-field';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Button, ErrorText, TextField } from '@/components/ui';
@@ -95,7 +95,7 @@ export default function ReviewPolicyScreen() {
         keyboardType="url"
         maxLength={500}
       />
-      <MonthDateField label="Next review" value={nextReview} onChange={setNextReview} />
+      <DateField label="Next review" value={nextReview} onChange={setNextReview} />
       <ErrorText>{error}</ErrorText>
       <Button title="Record review" onPress={save} busy={saving} />
     </Screen>

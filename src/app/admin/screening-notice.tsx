@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { DateField } from '@/components/date-field';
 import { useLeaveScreen } from '@/components/list-detail';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
@@ -9,7 +10,7 @@ import { ChoiceRow, StepHeader, SummaryRow } from '@/components/step-flow';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ErrorText, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
-import { formatDate, parseDate } from '@/lib/age';
+import { formatDate } from '@/lib/age';
 import { useAuth } from '@/lib/auth';
 import { clubToday } from '@/lib/club-time';
 import { useSafeguardingContacts } from '@/lib/concerns';
@@ -70,7 +71,7 @@ export default function ScreeningNoticeScreen() {
   const [search, setSearch] = useState('');
   const [step, setStep] = useState(0);
   const [kind, setKind] = useState<ScreeningNoticeKind | null>(null);
-  const [received, setReceived] = useState(() => formatDate(clubToday()));
+  const [received, setReceived] = useState(() => clubToday());
   const [action, setAction] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -78,7 +79,7 @@ export default function ScreeningNoticeScreen() {
   const [recorded, setRecorded] = useState<{ noticeId: string | null; stoodDown: boolean } | null>(
     null,
   );
-  const [toldOn, setToldOn] = useState(() => formatDate(clubToday()));
+  const [toldOn, setToldOn] = useState(() => clubToday());
   const [told, setTold] = useState(false);
 
   useEffect(() => {
@@ -137,7 +138,7 @@ export default function ScreeningNoticeScreen() {
           }
           tone="done"
         />
-        {told ? <StatusLine text={`Recorded: ${body} told on ${toldOn}.`} tone="done" /> : null}
+        {told ? <StatusLine text={`Recorded: ${body} told on ${formatDate(toldOn)}.`} tone="done" /> : null}
         {tell ? (
           <>
             <ThemedText type="subtitle" accessibilityRole="header" style={styles.title}>
@@ -158,13 +159,11 @@ export default function ScreeningNoticeScreen() {
                   .join(' · ')}
               </ThemedText>
             ) : null}
-            <TextField
+            <DateField
               label="Date you told them"
               value={toldOn}
-              onChangeText={setToldOn}
-              placeholder="DD/MM/YYYY"
-              keyboardType="numbers-and-punctuation"
-              maxLength={10}
+              onChange={setToldOn}
+              latest={clubToday()}
             />
             <ErrorText>{error}</ErrorText>
             <Button title="Governing body told" onPress={reported} busy={busy} />
@@ -197,14 +196,13 @@ export default function ScreeningNoticeScreen() {
 
   async function record() {
     if (!member || !kind) return;
-    const receivedOn = parseDate(received);
     const stoodDown = noticeEffect(kind, member) === 'stand-down';
     setBusy(true);
     setError(null);
     const { data, error: rpcError } = await supabase.rpc('admin_record_screening_notice', {
       p_profile_id: member.id,
       p_kind: kind,
-      p_received_on: receivedOn,
+      p_received_on: received,
       p_action: action.trim(),
     });
     setBusy(false);
@@ -218,11 +216,6 @@ export default function ScreeningNoticeScreen() {
   }
 
   async function reported() {
-    const on = parseDate(toldOn);
-    if (!on) {
-      setError('Enter the date you told them as DD/MM/YYYY.');
-      return;
-    }
     if (!recorded?.noticeId) {
       setError('Record the date on their page, under Screening Unit notices.');
       return;
@@ -231,7 +224,7 @@ export default function ScreeningNoticeScreen() {
     setError(null);
     const { error: rpcError } = await supabase.rpc('admin_screening_notice_reported', {
       p_notice_id: recorded.noticeId,
-      p_told_on: on,
+      p_told_on: toldOn,
     });
     setBusy(false);
     if (rpcError) {
@@ -329,13 +322,11 @@ export default function ScreeningNoticeScreen() {
 
       {current === 'when' ? (
         <>
-          <TextField
+          <DateField
             label="Date it arrived"
             value={received}
-            onChangeText={setReceived}
-            placeholder="DD/MM/YYYY"
-            keyboardType="numbers-and-punctuation"
-            maxLength={10}
+            onChange={setReceived}
+            latest={clubToday()}
           />
           <TextField
             label="What the club did"
@@ -360,7 +351,7 @@ export default function ScreeningNoticeScreen() {
           <Card style={styles.rows}>
             <SummaryRow label="About" value={name} />
             <SummaryRow label="Notice" value={screeningNoticeLabels[kind]} />
-            <SummaryRow label="Arrived" value={formatDate(parseDate(received))} />
+            <SummaryRow label="Arrived" value={formatDate(received)} />
             <SummaryRow label="What the club did" value={action.trim()} />
           </Card>
           <StatusLine
