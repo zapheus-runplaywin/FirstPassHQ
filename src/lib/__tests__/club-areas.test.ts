@@ -182,8 +182,8 @@ describe('the five areas', () => {
     }
   });
 
-  it('whatever the switches and cards, everything given is in one area, once, and nothing else is', () => {
-    fc.assert(
+  it('whatever the switches and cards, everything given is in one area, once, and nothing else is', async () => {
+    await fc.assert(
       fc.property(
         fc.record(Object.fromEntries(KEYS.map((k) => [k, fc.boolean()])) as Record<
           FeatureKey,
@@ -389,11 +389,11 @@ describe('searching the Club tab', () => {
     expect(found(admin, 'zzzz')).toEqual([]);
   });
 
-  it('only looks through what the member was given', () => {
+  it('only looks through what the member was given', async () => {
     expect(found(committee, 'password')).toEqual([]);
     expect(found(committee, 'members')).toEqual([]);
     expect(found(committee, 'attendance')).toEqual(['Attendance', 'Reports']);
-    fc.assert(
+    await fc.assert(
       fc.property(fc.string(), (query) => {
         const keys = keysOf(committee);
         expect(searchClub(committee, query).every((e) => keys.includes(e.key))).toBe(true);

@@ -131,7 +131,7 @@ describe("adminMenuItems", () => {
   // 2^26 mixes, which doubled with each new switch and took 26 minutes of CI
   // on 19 December 2026; the list is sorted in one place, so a sample proves
   // the same rule.
-  it("keeps any combination of switches in alphabetical order, with no title twice", () => {
+  it("keeps any combination of switches in alphabetical order, with no title twice", async () => {
     const ordered = (features: Features, squads: boolean) => {
       const list = titles(features, squads);
       const sorted = [...list].sort((a, b) =>
@@ -158,7 +158,7 @@ describe("adminMenuItems", () => {
         fc.Arbitrary<boolean>
       >,
     );
-    fc.assert(
+    await fc.assert(
       fc.property(mix, fc.boolean(), (features, squads) =>
         ordered(features as Features, squads),
       ),

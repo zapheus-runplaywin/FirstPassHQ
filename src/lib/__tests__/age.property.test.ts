@@ -60,8 +60,8 @@ describe('parseDate, randomised', () => {
   const separator = fc.constantFrom('/', '.', '-');
   const space = fc.constantFrom('', ' ', '  ', '\t');
 
-  it('reads exactly the real dates from 1900 to 2100, whatever the padding and separators', () => {
-    fc.assert(
+  it('reads exactly the real dates from 1900 to 2100, whatever the padding and separators', async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 0, max: 99 }),
         fc.integer({ min: 0, max: 99 }),
@@ -82,8 +82,8 @@ describe('parseDate, randomised', () => {
     );
   });
 
-  it('refuses the impossible days people mistype', () => {
-    fc.assert(
+  it('refuses the impossible days people mistype', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 1900, max: 2100 }), (year) => {
         expect(parseDate(`31/04/${year}`)).toBeUndefined();
         expect(parseDate(`31/06/${year}`)).toBeUndefined();
@@ -98,8 +98,8 @@ describe('parseDate, randomised', () => {
     );
   });
 
-  it('refuses years that are not four digits', () => {
-    fc.assert(
+  it('refuses years that are not four digits', async () => {
+    await fc.assert(
       fc.property(
         realDate(1900, 2100),
         fc.integer({ min: 0, max: 999 }),
@@ -112,8 +112,8 @@ describe('parseDate, randomised', () => {
     );
   });
 
-  it('round-trips with formatDate for every real date', () => {
-    fc.assert(
+  it('round-trips with formatDate for every real date', async () => {
+    await fc.assert(
       fc.property(realDate(1900, 2100), ({ y, m, d }) => {
         const date = iso(y, m, d);
         expect(formatDate(date)).toBe(`${pad(d)}/${pad(m)}/${y}`);
@@ -122,8 +122,8 @@ describe('parseDate, randomised', () => {
     );
   });
 
-  it('is null only for blank text, and anything it reads round-trips', () => {
-    fc.assert(
+  it('is null only for blank text, and anything it reads round-trips', async () => {
+    await fc.assert(
       fc.property(fc.string({ maxLength: 14 }), (text) => {
         const result = parseDate(text);
         if (text.trim() === '') {
@@ -147,8 +147,8 @@ describe('isMinor, randomised', () => {
   const dateOfBirth = realDate(1900, 2100);
   const today = realDate(1950, 2100);
 
-  it('is under 18 exactly until the 18th birthday, at any time of day', () => {
-    fc.assert(
+  it('is under 18 exactly until the 18th birthday, at any time of day', async () => {
+    await fc.assert(
       fc.property(dateOfBirth, today, msIntoDay, fc.boolean(), (dob, now, ms, under18) => {
         setToday(now, ms);
         expect(isMinor(iso(dob.y, dob.m, dob.d), under18)).toBe(iso(now.y, now.m, now.d) < eighteenth(dob));
@@ -156,8 +156,8 @@ describe('isMinor, randomised', () => {
     );
   });
 
-  it('flips on the 18th birthday: under 18 the day before, not on the day', () => {
-    fc.assert(
+  it('flips on the 18th birthday: under 18 the day before, not on the day', async () => {
+    await fc.assert(
       fc.property(dateOfBirth, msIntoDay, msIntoDay, (dob, ms1, ms2) => {
         const [y, m, d] = eighteenth(dob).split('-').map(Number);
         const birthday = { y, m, d };
@@ -175,9 +175,9 @@ describe('isMinor, randomised', () => {
     );
   });
 
-  it('counts a 29 February birthday as 1 March in years without one', () => {
+  it('counts a 29 February birthday as 1 March in years without one', async () => {
     const leapYear = fc.integer({ min: 475, max: 520 }).map((n) => n * 4);
-    fc.assert(
+    await fc.assert(
       fc.property(leapYear, msIntoDay, (year, ms) => {
         const born = `${year}-02-29`;
         const at18 = year + 18;
@@ -189,8 +189,8 @@ describe('isMinor, randomised', () => {
     );
   });
 
-  it('is never under 18 for someone born earlier than an adult', () => {
-    fc.assert(
+  it('is never under 18 for someone born earlier than an adult', async () => {
+    await fc.assert(
       fc.property(dateOfBirth, dateOfBirth, today, msIntoDay, (a, b, now, ms) => {
         setToday(now, ms);
         const [older, younger] = [iso(a.y, a.m, a.d), iso(b.y, b.m, b.d)].sort();
@@ -200,8 +200,8 @@ describe('isMinor, randomised', () => {
     );
   });
 
-  it('stays an adult once 18, as the days go on', () => {
-    fc.assert(
+  it('stays an adult once 18, as the days go on', async () => {
+    await fc.assert(
       fc.property(dateOfBirth, today, fc.integer({ min: 1, max: 400 }), msIntoDay, (dob, now, days, ms) => {
         const born = iso(dob.y, dob.m, dob.d);
         setToday(now, ms);
@@ -215,8 +215,8 @@ describe('isMinor, randomised', () => {
     );
   });
 
-  it('uses the admin choice only when there is no date of birth', () => {
-    fc.assert(
+  it('uses the admin choice only when there is no date of birth', async () => {
+    await fc.assert(
       fc.property(fc.constantFrom(null, undefined, ''), fc.boolean(), today, (dob, under18, now) => {
         setToday(now, 0);
         expect(isMinor(dob, under18)).toBe(under18);
@@ -238,8 +238,8 @@ describe('isUnder13, randomised', () => {
   const dateOfBirth = realDate(1900, 2100);
   const today = realDate(1950, 2100);
 
-  it('is under 13 exactly until the 13th birthday, at any time of day', () => {
-    fc.assert(
+  it('is under 13 exactly until the 13th birthday, at any time of day', async () => {
+    await fc.assert(
       fc.property(dateOfBirth, today, msIntoDay, (dob, now, ms) => {
         setToday(now, ms);
         expect(isUnder13(iso(dob.y, dob.m, dob.d))).toBe(iso(now.y, now.m, now.d) < thirteenth(dob));
@@ -247,8 +247,8 @@ describe('isUnder13, randomised', () => {
     );
   });
 
-  it('is never under 13 when not under 18', () => {
-    fc.assert(
+  it('is never under 13 when not under 18', async () => {
+    await fc.assert(
       fc.property(dateOfBirth, today, msIntoDay, (dob, now, ms) => {
         setToday(now, ms);
         const born = iso(dob.y, dob.m, dob.d);
@@ -257,8 +257,8 @@ describe('isUnder13, randomised', () => {
     );
   });
 
-  it('is never under 13 without a date of birth', () => {
-    fc.assert(
+  it('is never under 13 without a date of birth', async () => {
+    await fc.assert(
       fc.property(fc.constantFrom(null, undefined, ''), today, (dob, now) => {
         setToday(now, 0);
         expect(isUnder13(dob)).toBe(false);

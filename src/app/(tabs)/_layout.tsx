@@ -46,6 +46,9 @@ const HUB_ICONS: Record<HubName, IconName> = {
   club: 'briefcase',
 };
 
+/** Where a tab the member doesn't have sends them (ACC-6). */
+const TODAY = { name: 'index' };
+
 /** The bar's height on a phone, before the space the phone keeps at the bottom. */
 const TAB_BAR_HEIGHT = 60;
 
@@ -138,7 +141,7 @@ function TabBar() {
           tabBarAccessibilityLabel: spoken('index', 'Today'),
         }}
       />
-      <Tabs.Protected guard={tabs.includes('calendar')}>
+      <Tabs.Protected redirectTo={TODAY} guard={tabs.includes('calendar')}>
         <Tabs.Screen
           name="calendar"
           options={{
@@ -148,7 +151,7 @@ function TabBar() {
           }}
         />
       </Tabs.Protected>
-      <Tabs.Protected guard={tabs.includes('messages')}>
+      <Tabs.Protected redirectTo={TODAY} guard={tabs.includes('messages')}>
         <Tabs.Screen
           name="messages"
           options={{
@@ -160,7 +163,7 @@ function TabBar() {
         />
       </Tabs.Protected>
       {HUBS.map((name) => (
-        <Tabs.Protected key={name} guard={hubs.includes(name)}>
+        <Tabs.Protected key={name} redirectTo={TODAY} guard={hubs.includes(name)}>
           <Tabs.Screen
             name={name}
             options={{
@@ -178,7 +181,7 @@ function TabBar() {
         </Tabs.Protected>
       ))}
       {/* Me has no button: the member's name on Today opens it. */}
-      <Tabs.Protected guard={!single}>
+      <Tabs.Protected redirectTo={TODAY} guard={!single}>
         <Tabs.Screen name="me" options={{ title: 'Me', tabBarItemStyle: { display: 'none' } }} />
       </Tabs.Protected>
     </Tabs>
