@@ -690,7 +690,7 @@ describe('the Selection audit report', () => {
       { label: 'Athletes', value: 2 },
       { label: 'On the panel', value: 2 },
       { label: 'Observations', value: 5 },
-      { label: 'Athletes with nothing written', value: 1 },
+      { label: 'Athletes with nothing written', needs: 'with nothing written', value: 1 },
     ]);
   });
 

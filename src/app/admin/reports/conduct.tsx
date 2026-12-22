@@ -1,6 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
+import { ReportFilters } from '@/components/report-filters';
 import { ReportView } from '@/components/report-view';
 import { Screen } from '@/components/screen';
 import { SeasonChips } from '@/components/training-list';
@@ -43,8 +44,10 @@ export default function ConductReportScreen() {
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
-      {data ? <SeasonChips seasons={data.seasons} season={data.season} onChange={setChoice} /> : null}
-      <ChipGroup {...groups.picker} />
+      <ReportFilters showing={[data && seasonLabel(data.season), groups.label ?? 'All squads and teams']}>
+        {data ? <SeasonChips seasons={data.seasons} season={data.season} onChange={setChoice} /> : null}
+        <ChipGroup {...groups.picker} />
+      </ReportFilters>
       <ErrorText>{error ?? groups.error}</ErrorText>
       {data && groups.ready ? (
         <ReportView

@@ -3226,11 +3226,11 @@ parts:
     - Admins
     switch: null
     body: |
-      Reports, in the Club tab's Reports and registers area, shows each report on screen with its totals, and Export PDF saves it with the club's name, the date and page numbers. On screen, a row that needs attention has a ! in a circle beside its name.
+      Reports, in the Club tab's Reports and registers area, opens each report on screen with what it comes to in one sentence, such as 2 expired, 1 missing, then its totals: Needs action first, then the rest, with the ones at zero on one line. Export PDF saves it with the club's name, the date and page numbers. On screen, a row that needs attention has a ! in a circle beside its name.
 
       The lists don't run on below the totals. Tap a total to see the people or records behind it, such as the people whose check has expired, and Back to the report returns to the totals; going back on the phone closes the list first, too. Tap a person in a list to open their member page.
 
-      Choose squads and teams at the top of most reports to see only those, and By squad or team gives each one its own line of totals.
+      The line at the top, with the filter mark, says what the report covers: its period or season, squads and teams. Tap it to choose others, and By squad or team gives each one its own line of totals.
 
       The safeguarding reports are described in the Child safety part, and Medical details checks under Checking medical details each year. The others: Integrity training; Code of conduct, with who has accepted it this season, adults included, and each earlier season's acceptances; Injuries, with every injury not yet cleared and recent clearances (also as CSV, without medical documents); Attendance, with each athlete's rate for a period, explained and unexplained absences against each athlete and session, and each reported absence with its reason, printed across the page with a column for each session and then the totals, and any squad or team with no attendance taken in red; Session plans; Season KPIs; and Award results. Each shows only while its feature is on.
     points:

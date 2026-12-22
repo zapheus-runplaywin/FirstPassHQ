@@ -295,7 +295,7 @@ export function concernsReport(
     subtitle: 'Concerns raised in the app, newest first',
     stats: [
       { label: 'Open', value: open.length },
-      { label: 'Not acted on yet', value: concerns.filter((c) => c.status === 'received').length },
+      { label: 'Not acted on yet', needs: 'not acted on yet', value: concerns.filter((c) => c.status === 'received').length },
       {
         label: 'Referred to Police or the governing body',
         value: concerns.filter((c) =>

@@ -436,6 +436,7 @@ export function wwccReport(
     title: 'Working With Children Checks',
     subtitle: `Approved coaches, managers, physios, statisticians, temporary helpers, committee members, admins and people in safeguarding posts${scopeLine(scope)}. WWC Registration ${officerName?.includes(' and ') ? 'Officers' : 'Officer'}: ${officerName ?? 'not named yet'}`,
     landscape: true,
+    clear: people.length ? 'Every check is current' : undefined,
     stats: [
       {
         label: 'Need a check',
@@ -448,8 +449,8 @@ export function wwccReport(
         value: count('expiring'),
         list: ofKind('expiring'),
       },
-      { label: 'Expired', value: count('expired'), list: ofKind('expired') },
-      { label: 'Missing', value: count('missing'), list: ofKind('missing') },
+      { label: 'Expired', needs: 'expired', value: count('expired'), list: ofKind('expired') },
+      { label: 'Missing', needs: 'missing', value: count('missing'), list: ofKind('missing') },
       {
         label: 'Exempt with a reason',
         value: exempt.length,
@@ -484,6 +485,7 @@ export function wwccReport(
       },
       {
         label: 'To validate',
+        needs: 'to validate',
         value: toValidate.length,
         list: { columns, rows: toValidate.map(row), empty: 'Every current card is validated.' },
       },
@@ -791,11 +793,13 @@ export function under18sReport(
     title: 'Under 18s and their guardians',
     subtitle: `Approved members under 18${scopeLine(scope)} today`,
     landscape: true,
+    clear: athletes.length ? 'Nothing to follow up' : undefined,
     stats: [
       { label: 'Athletes under 18', value: athletes.length, list: list(athletes, 'No athletes under 18.') },
       { label: 'With a verified parent or guardian', value: withGuardian.length, list: list(withGuardian) },
       {
         label: 'No verified parent or guardian',
+        needs: 'with no verified parent',
         value: withoutGuardian.length,
         list: {
           ...list(withoutGuardian, 'Every athlete under 18 has a verified parent or guardian.'),
@@ -804,17 +808,20 @@ export function under18sReport(
       },
       {
         label: 'No date of birth',
+        needs: 'with no date of birth',
         value: noBirthday,
         list: list(athletes.filter((a) => !a.member.date_of_birth)),
       },
       { label: 'Full consent given', value: fullConsent.length, list: list(fullConsent) },
       {
         label: 'Consent missing',
+        needs: 'with consent missing',
         value: consentMissing.length,
         list: list(consentMissing),
       },
       {
         label: 'Code of conduct to accept',
+        needs: 'with the code of conduct to accept',
         value: athletes.filter(conductToAccept).length,
         list: list(athletes.filter(conductToAccept)),
       },
@@ -931,12 +938,13 @@ export function conductReport(
   return {
     title: 'Code of conduct',
     subtitle: `Acceptances for ${seasonName}${scopeLine(scope)}`,
+    clear: thisSeason && rows.length ? 'Everyone asked has accepted it' : undefined,
     stats: [
       ...(thisSeason ? [{ label: 'Members asked', value: rows.length, list: list(rows, 'Nobody is asked to accept it.') }] : []),
       { label: 'Accepted', value: accepted.length, list: list(accepted, 'Nobody has accepted it.') },
       ...(thisSeason
         ? [
-            { label: 'Still to accept', value: toAccept.length, list: list(toAccept, 'Everyone asked has accepted it.') },
+            { label: 'Still to accept', needs: 'still to accept', value: toAccept.length, list: list(toAccept, 'Everyone asked has accepted it.') },
             {
               label: 'Waiting for a verified parent',
               value: toAccept.filter((r) => r.waiting_for_guardian).length,
@@ -983,11 +991,12 @@ export function policyRegisterReport(policies: RegisterPolicy[], today: string):
     title: 'Policy register',
     subtitle: `The club’s policies on ${formatDateString(today)}`,
     landscape: true,
+    clear: rows.length ? 'No policy is overdue' : undefined,
     stats: [
       { label: 'Policies', value: rows.length },
-      { label: 'Overdue for review', value: rows.filter((p) => state(p) === 'overdue').length },
+      { label: 'Overdue for review', needs: 'overdue for review', value: rows.filter((p) => state(p) === 'overdue').length },
       { label: 'Due within 30 days', value: rows.filter((p) => state(p) === 'due').length },
-      { label: 'With no owner', value: rows.filter((p) => !p.owner_id).length },
+      { label: 'With no owner', needs: 'with no owner', value: rows.filter((p) => !p.owner_id).length },
     ],
     sections: [
       {
@@ -1053,7 +1062,7 @@ export function conflictRegisterReport(seasonName: string, rows: ConflictRow[], 
     stats: [
       { label: 'Declared a conflict', value: withConflict.length },
       { label: 'Declared none', value: none.length },
-      ...(thisSeason ? [{ label: 'Still to declare', value: toDeclare.length }] : []),
+      ...(thisSeason ? [{ label: 'Still to declare', needs: 'still to declare', value: toDeclare.length }] : []),
     ],
     sections: [
       { title: 'Declared a conflict', columns, rows: withConflict.map(row), empty: 'Nobody declared a conflict.' },
@@ -1146,6 +1155,7 @@ export function integrityReport(
   return {
     title: 'Integrity training',
     subtitle: `Sports Integrity Australia courses for ${seasonName}${scopeLine(scope)}`,
+    clear: everyone.length ? 'Everyone has finished their training' : undefined,
     stats: [
       { label: 'Courses', value: courses.length },
       {
@@ -1163,11 +1173,13 @@ export function integrityReport(
       },
       {
         label: 'Still to finish',
+        needs: 'still to finish',
         value: outstanding.length,
         list: people_(outstanding, 'Everyone has finished their training.'),
       },
       {
         label: 'Past a due date',
+        needs: 'past a due date',
         value: outstanding.filter((p) => p.overdue).length,
         list: people_(
           outstanding.filter((p) => p.overdue),
@@ -1648,6 +1660,9 @@ export function attendanceReport(
     title: 'Attendance',
     subtitle: `${periodLabel} · ${groupsLabel}`,
     landscape: true,
+    headline: sessions.length
+      ? `${rateLabel(all.present, marks.length) || 'No'} attendance over ${sessions.length} ${sessions.length === 1 ? 'session' : 'sessions'}`
+      : 'No attendance taken',
     stats: [
       {
         label: 'Sessions',
@@ -1984,6 +1999,22 @@ export function waitsForCommittee(r: Pick<InjuryReportRow, 'status' | 'acceptanc
 }
 
 /** The admin injury report: injuries still open, then those cleared in the period. */
+/**
+ * The sentence the injury report opens with: how many aren't cleared and how
+ * many wait for the committee. An admin who can't see under 18s' injuries is
+ * never told every injury is cleared.
+ */
+export function injuryHeadline(rows: InjuryReportRow[], under18sLeftOut: boolean): string {
+  const open = rows.filter((r) => r.status !== 'cleared').length;
+  const waiting = rows.filter(waitsForCommittee).length;
+  const parts = [
+    open ? `${open} not cleared` : '',
+    waiting ? `${waiting} waiting for the committee` : '',
+  ].filter(Boolean);
+  if (parts.length) return parts.join(', ');
+  return under18sLeftOut ? 'Every injury you can see is cleared' : 'Every injury is cleared';
+}
+
 /** Each squad's and team's injuries, for the report and its screen. */
 export function injuriesByGroup(rows: InjuryReportRow[], scope: ReportScope) {
   return groupSection(scope, rows, (r) => r.team_ids, 'Injuries', [
@@ -2165,6 +2196,9 @@ export function sessionPlanReport(
     title: 'Session plans',
     subtitle: `${periodLabel} · ${groupsLabel}`,
     landscape: true,
+    headline: rows.length
+      ? `${rows.length} session ${rows.length === 1 ? 'plan' : 'plans'}`
+      : 'No session plans',
     stats: [
       {
         label: 'Plans',
@@ -2304,6 +2338,7 @@ export function kpiReport(seasonName: string, rows: KpiReportRow[], today: strin
     title: 'Season KPIs',
     subtitle: `Coaches’ and managers’ KPIs and OKRs for ${seasonName}`,
     landscape: true,
+    clear: people.size ? 'Everyone has KPIs, with no review overdue' : undefined,
     stats: [
       {
         label: 'Coaches and managers',
@@ -2312,6 +2347,7 @@ export function kpiReport(seasonName: string, rows: KpiReportRow[], today: strin
       },
       {
         label: 'Without KPIs',
+        needs: 'without KPIs',
         value: withoutKpis,
         list: kpiList(firstOfEach.filter((r) => !r.kpi_id), 'Everyone has KPIs set.'),
       },
@@ -2330,6 +2366,7 @@ export function kpiReport(seasonName: string, rows: KpiReportRow[], today: strin
       { label: 'No result yet', value: count(null), list: kpiList(kpis.filter((r) => r.result === null)) },
       {
         label: 'With a review overdue',
+        needs: 'with a review overdue',
         value: overdue,
         list: kpiList(
           rows.filter((r) => r.kpi_id && r.reviews.some((v) => !v.written && v.due_on < today)),
@@ -2415,6 +2452,7 @@ export function medicalCheckReport(
     title: 'Medical details checks',
     subtitle: `Approved athletes${groups ? ` in ${groups}` : ''} on ${formatDateString(toDateString(today))}`,
     landscape: true,
+    clear: sorted.length ? 'Every athlete’s details are checked' : undefined,
     stats: [
       { label: 'Athletes', value: sorted.length, list: list(sorted, 'No athletes.') },
       {
@@ -2424,11 +2462,13 @@ export function medicalCheckReport(
       },
       {
         label: checkStatusLabels.overdue,
+        needs: 'overdue',
         value: of('overdue').length,
         list: list(of('overdue'), 'Nobody is overdue.'),
       },
       {
         label: checkStatusLabels.missing,
+        needs: 'with nothing saved',
         value: of('missing').length,
         list: list(of('missing'), 'Every athlete has details saved.'),
       },
@@ -2439,11 +2479,13 @@ export function medicalCheckReport(
       },
       {
         label: 'No emergency contacts',
+        needs: 'with no emergency contacts',
         value: sorted.filter((r) => !r.has_contacts).length,
         list: list(sorted.filter((r) => !r.has_contacts)),
       },
       {
         label: 'Under 18s with no verified parent',
+        needs: 'with no verified parent',
         value: sorted.filter(noKeeper).length,
         list: list(sorted.filter(noKeeper)),
       },
@@ -2575,11 +2617,12 @@ export function playUpReport(seasonName: string, lines: PlayUpReportLine[]): Rep
     title: 'Playing up: asks and releases',
     subtitle: seasonName,
     landscape: true,
+    clear: asks.length ? 'Every ask is answered' : undefined,
     stats: [
       { label: 'Asks', value: asks.length, list: askList(asks, 'No asks this season.') },
       { label: 'Released', value: of('Released').length, list: askList(of('Released'), 'None released.') },
       { label: 'Kept by their head coach', value: of('Kept').length, list: askList(of('Kept'), 'None kept.') },
-      { label: 'Not answered', value: of('Not answered').length, list: askList(of('Not answered'), 'Every ask is answered.') },
+      { label: 'Not answered', needs: 'not answered', value: of('Not answered').length, list: askList(of('Not answered'), 'Every ask is answered.') },
       {
         label: 'Went to the admins',
         value: asks.filter((l) => l.went_to_admins).length,

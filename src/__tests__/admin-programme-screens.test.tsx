@@ -37,6 +37,7 @@ import {
   type,
   writes,
   type TableQuery,
+  openSettingRows,
 } from './helpers/settings-forms';
 
 jest.mock('@/lib/club', () => jest.requireActual('./helpers/harness').clubModuleMock());
@@ -649,6 +650,8 @@ async function openInjuries(rows: InjuryReportRow[] | null = INJURIES, rpcErrors
     rpcs: { injury_report: rows },
     rpcErrors,
   });
+  // The months, squads and teams are folded under the line saying what's chosen.
+  await openSettingRows();
 }
 
 describe('Injury report', () => {
@@ -658,13 +661,9 @@ describe('Injury report', () => {
     expect(input('Months to include').props.value).toBe('3');
     expect(screen.getByText(/^Injuries reported or cleared since .*, and every injury that hasn’t been cleared yet\./)).toBeTruthy();
     // The figures lead; no injury is listed until one is tapped.
-    expect(screen.getByText('Tap a figure to see the injuries behind it.')).toBeTruthy();
     expect(screen.queryByText('Sample athlete · Left ankle')).toBeNull();
-    const stat = (label: string) => {
-      let node = screen.getByText(label).parent;
-      while (node && within(node).queryAllByText(/^\d+$/).length === 0) node = node.parent;
-      return within(node!).getByText(/^\d+$/).props.children;
-    };
+    const stat = (label: string) =>
+      Number(screen.getByLabelText(new RegExp(`^\\d+ ${label}\\. Shows the list$`)).props.accessibilityLabel.split(' ')[0]);
     expect(stat('Injuries')).toBe(2);
     expect(stat('Not cleared')).toBe(1);
     expect(stat('Cleared')).toBe(1);

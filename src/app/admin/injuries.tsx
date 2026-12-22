@@ -1,17 +1,18 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
 
 import { InjuryCard } from '@/components/injury-card';
+import { ReportFigures, ReportHeadline } from '@/components/report-figures';
+import { ReportFilters } from '@/components/report-filters';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ChipGroup, ErrorText, PressableCard, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useBackCloses } from '@/hooks/use-back-closes';
 import { useGroupPicker } from '@/hooks/use-group-picker';
-import { useTheme } from '@/hooks/use-theme';
 import {
   formatDateString,
   injuryStatusLabels,
@@ -25,6 +26,7 @@ import { foldedLine, reportPdf } from '@/lib/pdf';
 import {
   acceptanceLabel,
   fileSlug,
+  injuryHeadline,
   injuriesByGroup,
   injuryReport,
   sharePdf,
@@ -244,14 +246,23 @@ export default function InjuryReportScreen() {
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
-      <TextField
-        label="Months to include"
-        value={monthsText}
-        onChangeText={(text) => setMonthsText(text.replace(/[^0-9]/g, ''))}
-        keyboardType="number-pad"
-        maxLength={3}
-      />
-      <ChipGroup {...groups.picker} />
+      <ReportFilters
+        showing={[
+          months === 1 ? 'Last month' : `Last ${months} months`,
+          groups.label ?? 'All squads and teams',
+        ]}>
+        <TextField
+          label="Months to include"
+          value={monthsText}
+          onChangeText={(text) => setMonthsText(text.replace(/[^0-9]/g, ''))}
+          keyboardType="number-pad"
+          maxLength={3}
+        />
+        <ChipGroup {...groups.picker} />
+      </ReportFilters>
+      {rows && inGroups.length > 0 ? (
+        <ReportHeadline>{injuryHeadline(inGroups, childrenLeftOut)}</ReportHeadline>
+      ) : null}
       <ThemedText type="small" themeColor="textSecondary">
         Injuries reported or cleared since {formatDateString(sinceDate)}, and every injury that
         hasn’t been cleared yet. Each time you open this report, the parents of the under 18s in it
@@ -265,21 +276,14 @@ export default function InjuryReportScreen() {
       ) : null}
 
       {rows ? (
-        <View style={styles.summary}>
-          {FIGURES.map((figure) => (
-            <Stat
-              key={figure.label}
-              value={inGroups.filter(figure.shows).length}
-              label={figure.label}
-              onPress={() => setShown(figure)}
-            />
-          ))}
-        </View>
-      ) : null}
-      {rows ? (
-        <ThemedText type="small" themeColor="textSecondary">
-          Tap a figure to see the injuries behind it.
-        </ThemedText>
+        <ReportFigures
+          figures={FIGURES.map((figure) => ({
+            label: figure.label,
+            value: inGroups.filter(figure.shows).length,
+            needsAction: figure.shows === waitsForCommittee,
+            onPress: () => setShown(figure),
+          }))}
+        />
       ) : null}
       {rows && summary ? (
         <PressableCard onPress={() => setByGroup(true)}>
@@ -317,42 +321,7 @@ export default function InjuryReportScreen() {
   );
 }
 
-function Stat({ value, label, onPress }: { value: number; label: string; onPress: () => void }) {
-  const theme = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${value} ${label}. Shows the list`}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.stat,
-        { backgroundColor: pressed ? theme.backgroundSelected : theme.backgroundElement },
-      ]}>
-      <ThemedText type="subtitle">{value}</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary" style={styles.statLabel}>
-        {label}
-      </ThemedText>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
-  summary: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.two,
-  },
-  stat: {
-    flexGrow: 1,
-    flexBasis: '30%',
-    alignItems: 'center',
-    gap: Spacing.half,
-    padding: Spacing.three,
-    borderRadius: 12,
-  },
-  statLabel: {
-    textAlign: 'center',
-  },
   back: {
     flexDirection: 'row',
     alignItems: 'center',

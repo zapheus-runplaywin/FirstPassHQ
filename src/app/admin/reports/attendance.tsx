@@ -2,6 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import { DateField } from '@/components/date-field';
+import { ReportFilters } from '@/components/report-filters';
 import { ReportView } from '@/components/report-view';
 import { Screen } from '@/components/screen';
 import { ChipGroup, ErrorText } from '@/components/ui';
@@ -165,19 +166,27 @@ export default function AttendanceReportScreen() {
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
-      <ChipGroup
-        label="Period"
-        options={periodOptions}
-        selected={[period]}
-        onToggle={(value) => setPeriod(value)}
-      />
-      {period === 'custom' ? (
-        <>
-          <DateField label="From" value={customFrom} onChange={setCustomFrom} />
-          <DateField label="To" value={customTo} onChange={setCustomTo} />
-        </>
-      ) : null}
-      <ChipGroup {...groups.picker} />
+      <ReportFilters
+        showing={[
+          period === 'custom'
+            ? `${formatDateString(from)} to ${formatDateString(to)}`
+            : periodOptions.find((o) => o.value === period)?.label,
+          groupsLabel,
+        ]}>
+        <ChipGroup
+          label="Period"
+          options={periodOptions}
+          selected={[period]}
+          onToggle={(value) => setPeriod(value)}
+        />
+        {period === 'custom' ? (
+          <>
+            <DateField label="From" value={customFrom} onChange={setCustomFrom} />
+            <DateField label="To" value={customTo} onChange={setCustomTo} />
+          </>
+        ) : null}
+        <ChipGroup {...groups.picker} />
+      </ReportFilters>
       <ErrorText>{error ?? groups.error}</ErrorText>
       {data && groups.ready ? (
         <ReportView
