@@ -5756,7 +5756,7 @@ older age is a safeguarding red flag:
 - **Blank**: nothing is added. Add your own squads or teams below.
 
 The squads or teams are added to this season, and squads are switched on or off in
-[Club options](#club-options) to match. Rename, add or remove them afterwards as usual. A club
+[Club options](#club-options) to match. Add, rename or remove them afterwards as usual. A club
 that chose Blank can still pick a setup with **Use a starting setup instead** until it adds its
 first squad or team. Clubs that already had squads or teams don't see this choice.
 
@@ -5798,7 +5798,7 @@ screen does it straight away after an **Are you sure?** step: every team leaves 
 squads are removed from the season. Athletes who are only in a squad, not in a team, then drop off
 coaches' lists and stop getting squad messages until you add them to a team. Nothing is deleted.
 Switching squads on when you only have teams works the other way:
-add squads as usual, and **Put in a squad** under a team puts it in a squad of the same season.
+add squads as usual, and **Put Opens Team in a squad**, under the teams, puts that team in a squad of the same season.
 Everyone in the team joins the squad too and keeps their place in the team.
 
 With squads on:
@@ -5823,9 +5823,10 @@ With squads on:
   squad or team when the athlete is put in it and leaving when the athlete does (unless another of
   their children is in it), so they see its calendar, matches and people. You don't place parents
   and guardians yourself.
-- **Rename** or **Remove** a squad or team. Removing it takes it off this season's lists, members'
-  tabs and coaches' to-dos; its attendance and other records are kept and you can **Bring
-  back** it later.
+- **Rename** or **Remove** a squad or team: tap it to open its page, and both are at the end of it
+  (without squads too). Removing it takes it off this season's lists, members' tabs and coaches'
+  to-dos; its attendance and other records are kept, and you can **Bring back** it later from
+  **Squads and teams**.
 - **Mark squad phase complete** when a squad's teams are named. From then on, coaches only
   look after their own team's athletes. Physios are unchanged: one left in the squad still looks
   after everyone in it. So only the squad's physio or the Head Physio can endorse the clearance of an
@@ -5837,7 +5838,7 @@ With squads on:
 <img src="user-guide/squads-and-teams.png" width="210" alt="Squads and teams">
 <img src="user-guide/name-team.png" width="210" alt="Naming a team from a squad">
 <img src="user-guide/selections-complete.png" width="210" alt="Marking the squad phase complete">
-<img src="user-guide/remove-squad.png" width="210" alt="Removing a squad from this season">
+<img src="user-guide/remove-squad.png" width="210" alt="Removing a squad from this season, on its own page">
 <img src="user-guide/teams-no-squads.png" width="210" alt="Teams, for a club without squads">
 <img src="user-guide/team-no-squad.png" width="210" alt="Choosing who is in a team without a squad">
 
@@ -6784,15 +6785,21 @@ no Save button: each switch, **Who sees it** choice and pilot squad or team save
 change it, one after another, and the line at the top of the page says **Saving…**, then **Saved**. If
 the club refuses a change, the line says why and the switch goes back to how it was saved.
 
-- **Features**: the switches are listed A to Z by name. Switch off any of Attendance, Awards,
+Each feature is a row that says who sees it: **Everyone**, **Pilot teams** or **Off**. Tap a row to
+read what the feature does, switch it and choose who sees it; tap it again to close it. The features
+that are on come first, then the ones that are off, each A to Z. A feature you switch stays where it
+is until you next open the page. **Find a feature** at the top finds one by its name or by what it
+does, such as "goals".
+
+- **Features**: switch off any of Attendance, Awards,
   Calendar, Captains' polls, Daily check-ins, Game goals, Injuries, Integrity training, Live streams,
   Messages, Session plans and Surveys, or switch on any of Club records, Community hours, Game day
   card, Milestones, Playing up, the policy and conflict registers, Season KPIs, Selection
   assessments, Tests and records, Tours and Training load flags, which start off (see below). Video tutorials have no switch:
   a video about a feature shows only while that feature is on (see [Video
   tutorials](#video-tutorials)). **Chat groups**, and their
-  reactions, are switched in **Club setup › Chat groups** instead: a card under Messages says
-  whether they're on and opens that page (see [Chat groups for admins](#chat-groups-for-admins)). **Squad and team events** start off too; switching them off hides the events
+  reactions, are switched in **Club setup › Chat groups** instead: their row here says
+  whether they're on and opens that page, while Messages is on (see [Chat groups for admins](#chat-groups-for-admins)). **Squad and team events** start off too; switching them off hides the events
   coaches and managers added and the **Add an event** button, and keeps every event. They need
   **Calendar** on. Switching
   off **Captains' polls** stops captains sending new polls and leaves the rest of Surveys on; polls
@@ -6818,7 +6825,7 @@ the club refuses a change, the line says why and the switch goes back to how it 
 - **Live streams**: on unless you turn it off. It's for clubs that stream games with FirstPass
   Studio: while it's on, parents of athletes under 18 can choose whether streams name their child
   with their own stats. It never adds a to-do.
-- **Who sees it**: under each feature that's on, choose **Everyone** (the default) or **Pilot
+- **Who sees it**: in the row of each feature that's on, choose **Everyone** (the default) or **Pilot
   teams only**. A pilot-only feature shows just for the members of the squads and teams under
   **Pilot squads and teams**, whatever their role there (coaches, managers, physios, athletes), the
   parents and guardians of those athletes, and every admin and committee member, so they can help.
@@ -6826,7 +6833,7 @@ the club refuses a change, the line says why and the switch goes back to how it 
   list, and the app refuses it for them. Use it to start small and turn features on one team at a
   time, then switch a feature to **Everyone** when the club is ready. A feature that's switched off
   is off for everyone, pilot or not.
-- **Pilot squads and teams**: tap the squads and teams trying the pilot features. A squad brings
+- **Pilot squads and teams**: under **Trying features out**, tap the squads and teams trying the pilot features. A squad brings
   its teams with it. Until you pick one, pilot-only features show only for admins and committee,
   and the screen says so. Ending the pilot (no squads or teams, every feature back to
   **Everyone**) changes nothing else: nobody is moved and no records are touched. Something sent
@@ -6847,7 +6854,7 @@ the club refuses a change, the line says why and the switch goes back to how it 
   gives coaches prompts to talk with an athlete from the sessions they log (see [Training
   load](#training-load)), parents a calm card once a coach has checked in, and the Child Safety
   Officer patterns for under 18s (see [Training load patterns](#training-load-patterns)). Once it's
-  on, **Training load flags**, at the foot of the page, lets you choose when a rise in load flags:
+  on, the same row lets you choose when a rise in load flags:
   **1.5 or more** (the default, Gabbett 2016's "danger zone"), **above 1.3** (above the 0.8 to 1.3
   "sweet spot") or **Off**, and whether to flag **Hours over age (under 18s)** (on to start,
   Jayanthi et al. 2015). Only values from published studies are offered, and **Sources** links
@@ -6878,12 +6885,12 @@ the club refuses a change, the line says why and the switch goes back to how it 
   [Selection assessments](#selection-assessments-for-admins)). Like other features it can be on
   for pilot squads and teams only.
 
-<img src="user-guide/club-settings-features.png" width="210" alt="Club features: turning features on and off, and who sees each">
+<img src="user-guide/club-settings-features.png" width="210" alt="Club features: a row for each feature that is on, with who sees it">
 <img src="user-guide/club-settings-pilot.png" width="210" alt="Club features: pilot squads and teams">
 <img src="user-guide/club-settings-feature-off.png" width="210" alt="Club features: switching Injuries off, with the open injuries and clearances it will pause">
-<img src="user-guide/club-settings-registers.png" width="210" alt="Club features: the Policy and conflict registers switch">
-<img src="user-guide/club-settings-assessments.png" width="210" alt="Club features: the Selection assessments switch">
-<img src="user-guide/club-settings-milestones.png" width="210" alt="Club features: the Milestones switch">
+<img src="user-guide/club-settings-registers.png" width="210" alt="Club features: finding the policy and conflict registers, with their row opened">
+<img src="user-guide/club-settings-assessments.png" width="210" alt="Club features: finding Selection assessments, with its row opened">
+<img src="user-guide/club-settings-milestones.png" width="210" alt="Club features: finding Milestones, with its row opened">
 <img src="user-guide/club-settings-training-load.png" width="210" alt="Club features: training load flag choices">
 
 #### Club options
@@ -7240,8 +7247,10 @@ Appeals, and the selection decision itself (who was selected and why), aren't in
 
 A club should keep personal information only while it needs it. **Record keeping**, in
 **Club > Club setup**, sets how long the club keeps each kind of record, for everyone, adults
-and children alike. Each setting says which period is recommended, and a club that hasn't saved
-its periods starts on those.
+and children alike. Each kind of record is a row with its period, under who it's about:
+**Children**, **Athletes** or **All members**. Tap a row to read what it covers and choose another
+period. A row whose period isn't the recommended one says so under its name, such as
+"Recommended: 1 year", and a club that hasn't saved its periods starts on the recommended ones.
 
 - **Remove old records** starts off, and nothing is removed while it's off. Until you switch it on,
   every admin's to-do list shows **Old records are kept forever**. When it's on, each night (a scheduled job at about 2 am Perth time) the app permanently
@@ -7349,16 +7358,11 @@ Community hours have no keep period yet: an athlete's logs, extra hours and sign
 opportunities (waiting list included) stay until their account is deleted, and go with it.
 Opportunities themselves stay, and so does the record of each reminder an admin sent. Adjustments
 an admin made by hand go with the athlete's account, like their logs.
-Tap **Save keep periods** to save.
+Tap **Save keep periods**, always at the foot of the screen, to save.
 
-<img src="user-guide/club-settings-records.png" width="210" alt="Record keeping, with when the nightly removal last ran">
+<img src="user-guide/club-settings-records.png" width="210" alt="Record keeping: a row for each kind of record with its period, and when the nightly removal last ran">
 <img src="user-guide/records-removal-stalled.png" width="210" alt="An admin's to-do list: old records haven't been removed, in red">
-<img src="user-guide/club-settings-records-safety.png" width="210" alt="Record keeping: keep periods for message text, messages involving a child and attendance">
-<img src="user-guide/club-settings-records-surveys.png" width="210" alt="Record keeping: keep periods for training certificates and surveys">
-<img src="user-guide/club-settings-records-injury.png" width="210" alt="Record keeping: keep periods for team polls, record views and injury documents">
-<img src="user-guide/club-settings-records-medical.png" width="210" alt="Record keeping: how long medical and emergency details are kept without their yearly check">
-<img src="user-guide/club-settings-records-more.png" width="210" alt="Record keeping: keep periods for cleared injuries and safeguarding records">
-<img src="user-guide/club-settings-records-awards.png" width="210" alt="Record keeping: keep periods for who voted for whom, for awards and their results, with Keep for good, and for selection assessments">
+<img src="user-guide/club-settings-records-safety.png" width="210" alt="Record keeping: Attendance opened, kept 5 years where 1 year is recommended">
 
 ### Safeguarding contacts
 
@@ -7366,7 +7370,9 @@ Tap **Save keep periods** to save.
 Manager** and **WWC Registration Officer**. A larger club can name up to 5 people in each post;
 each person named acts in the post exactly as a single holder would. Search for each by name or
 email and tap them to add them: they show straight away in the box under that search, with a ✕ to
-take them off, and "2 of 5" beside the heading. Everyone named must be an approved adult (not a temporary helper) with a current Working With
+take them off, and "2 of 5" beside the heading.
+Each post, contact and setting on this screen is a row that says who holds it or how it's set; tap
+it to change it. A row says so under its name when it needs a look, such as someone who can't act. Everyone named must be an approved adult (not a temporary helper) with a current Working With
 Children Check (or an exemption that applies). A guest with a current check can be named, such as
 an independent Child Safety Officer from outside the club (see [Guests](#guests)). Nobody can be both a Child Safety Officer and a Complaints Manager, so a concern about
 one person can always go to another; someone already in one post isn't offered for the other. You
@@ -7383,12 +7389,12 @@ chooses or nobody else it picked can act (see [Wellbeing flags](#wellbeing-flags
 separate Wellbeing Officer; choose a Child Safety Officer who can take on that role.
 If a contact's check lapses or they're stood down, they stop being shown and stop seeing concerns
 until the check is recorded again or the stand-down is lifted. They stay named on this screen,
-marked "can't act: no current check", so saving other settings doesn't drop them; take them off
+marked "can't act: no current check" (the post's row says so before you open it), so saving other settings doesn't drop them; take them off
 with ✕ to replace them. Your to-do list asks you to name a Child Safety Officer (or Complaints
 Manager) only when nobody in that post can act.
 Each of the three sees their post as a title under their roles on **Today**, such as
 "Statistician" with "Child Safety Officer" beneath it, and loses the title at the same time.
-**Concern times and escalation**, under the two posts, sets how long concerns, requests to read
+**Concern times and escalation**, under the posts, sets how long concerns, requests to read
 messages and clearances can wait, and each post's escalation chain (see [Concern clocks and
 escalation](#concern-clocks-and-escalation)).
 
@@ -7436,18 +7442,18 @@ current again, and admins act in the post meanwhile.
 Whoever holds the post has five short videos under **For WWC Registration Officers** in **Video
 tutorials** (see [Video tutorials](#video-tutorials)).
 
-**Committee checks required from** is the day from which every committee member needs a current
+**Committee checks required from** (in the **Committee** row under **When checks are needed**) is the day from which every committee member needs a current
 check or an exemption. It starts 90 days after the rule came in. Committee members without a check, including any you approve before their card is recorded, keep their role until then; from that day their committee role
 pauses until you record a check or exempt them. You can bring the date forward, for example to
 today, but not push it back, so the club can't keep putting it off. Exempt anyone who never works
 with children, such as a treasurer who works from home, with the reason, on their member page.
 
-<img src="user-guide/admin-committee-checks.png" width="210" alt="Safeguarding settings: committee checks required from">
+<img src="user-guide/admin-committee-checks.png" width="210" alt="Safeguarding: when committee checks are needed from">
 
 An admin with no check recorded stops seeing under 18s' injuries 30 days after the committee
 checks date, until a check, an application or a parent volunteer exemption is recorded.
 
-**Statistician checks required from** works the same way for statisticians. It starts 90 days
+**Statistician checks required from** (the **Statisticians** row) works the same way for statisticians. It starts 90 days
 after statisticians first needed a check. Statisticians without one keep their role until then;
 from that day their statistician role pauses, in HQ and in Vantage, until you record a check, an
 application or a volunteer exemption, or exempt them with a reason, such as one who only records
@@ -7488,10 +7494,10 @@ physio's or doctor's letter, as a PDF or a photo confirmed to show the letter. T
 your club's policy allows photos of injuries; even then, only a verified parent or guardian can add
 one, after confirming their consent, and athletes under 18 can never add one themselves.
 
-<img src="user-guide/admin-safeguarding-photos.png" width="210" alt="Safeguarding settings: club policies and photos of under 18s' injuries">
-<img src="user-guide/admin-safeguarding-conduct.png" width="210" alt="Safeguarding settings: Code of conduct each season switched on">
+<img src="user-guide/admin-safeguarding-photos.png" width="210" alt="Safeguarding: Photos of under 18s' injuries opened, off">
+<img src="user-guide/admin-safeguarding-conduct.png" width="210" alt="Safeguarding: Code of conduct each season opened, off">
 
-Under **Injury clearances**:
+**Injury clearances** and **Concussion: earliest return** are two rows:
 
 - **Only physios endorse clearances** is off by default, so one of the athlete's coaches or a
   physio who looks after them endorses a return to play. Turn it on only if every squad and team
@@ -7504,7 +7510,7 @@ Under **Injury clearances**:
   Australia allows 12. Either way, the athlete needs a doctor's clearance and a physio's
   endorsement (see [Concussion](#concussion)).
 
-<img src="user-guide/admin-injury-clearances.png" width="210" alt="Safeguarding settings: injury clearances, and which committee members see injuries">
+<img src="user-guide/admin-injury-clearances.png" width="210" alt="Safeguarding: Injury clearances and Concussion: earliest return opened">
 
 **Injuries are seen by** is **Whole committee** by default, so every committee member sees
 injuries and accepts clearances as [Accepting clearances](#accepting-clearances) describes. Choose
@@ -7518,7 +7524,7 @@ admins accept clearances; the screen warns you. Going back to **Whole committee*
 so choosing again brings the same people back. Someone who leaves the committee stops seeing
 injuries straight away.
 
-<img src="user-guide/admin-injury-committee.png" width="210" alt="Safeguarding settings: injuries seen by chosen committee members">
+<img src="user-guide/admin-injury-committee.png" width="210" alt="Safeguarding: Injuries are seen by, with two committee members chosen">
 
 **Club > Safety and conduct > Code of conduct** lists who still has to accept the code of conduct this
 season and who has, with the date and, for an under 18, the parent or guardian who accepted. An
@@ -7528,8 +7534,8 @@ someone to see every season they've accepted it and the words accepted.
 
 <img src="user-guide/admin-conduct.png" width="210" alt="Code of conduct: who has accepted it this season">
 
-<img src="user-guide/admin-safeguarding.png" width="210" alt="Safeguarding settings: two Child Safety Officers and a Complaints Manager, each shown under their search">
-<img src="user-guide/admin-wwc-officer.png" width="210" alt="Safeguarding settings: two WWC Registration Officers">
+<img src="user-guide/admin-safeguarding.png" width="210" alt="Safeguarding: a row for each post, contact and setting, with who holds it or how it is set">
+<img src="user-guide/admin-wwc-officer.png" width="210" alt="Safeguarding: two WWC Registration Officers">
 
 ### The concerns register
 

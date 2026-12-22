@@ -14,12 +14,13 @@ const teams = [
   team(3, 'Open', 2, 2),
 ];
 
-export function handle({ path }) {
+export function handle({ path, params }) {
   const table = path.replace('/rest/v1/', '');
   if (table === 'profiles') return me;
   if (table === 'team_members') return [];
-  if (table === 'teams') return teams;
+  if (table === 'teams') return params.get('archived') === 'eq.true' ? [] : teams;
   if (table === 'calendars') return [];
+  if (table === 'rpc/club_team_template') return 'ammna_state_teams';
   if (table === 'rpc/set_selections_complete') return null;
   return undefined;
 }

@@ -11,9 +11,20 @@ import type { Team } from '@/lib/types';
 /**
  * Rename or remove a squad or team during a season, for when divisions
  * change. Removing archives it rather than deleting it, so its members and
- * history are kept and it can be brought back.
+ * history are kept and it can be brought back. On the squad's or team's own
+ * page, not under every name in the list (UI-20).
  */
-export function GroupActions({ group, onChange }: { group: Team; onChange: () => void }) {
+export function GroupActions({
+  group,
+  onChange,
+  onRemoved,
+}: {
+  group: Pick<Team, 'id' | 'name' | 'kind'>;
+  /** It has a new name. */
+  onChange: () => void;
+  /** It has left the season, so there's nothing left to show of it here. */
+  onRemoved: () => void;
+}) {
   const [mode, setMode] = useState<'rename' | 'remove' | null>(null);
   const [name, setName] = useState(group.name);
   const [saving, setSaving] = useState(false);
@@ -58,7 +69,7 @@ export function GroupActions({ group, onChange }: { group: Team; onChange: () =>
       return;
     }
     setMode(null);
-    onChange();
+    onRemoved();
   }
 
   if (mode === 'rename') {
@@ -84,7 +95,7 @@ export function GroupActions({ group, onChange }: { group: Team; onChange: () =>
         <ThemedText type="small">
           {squad ? 'It and its teams leave' : 'It leaves'} this season’s lists, everyone’s tabs and
           coaches’ to-dos. Members, attendance and other records are kept, and you can bring it back
-          further down this screen.
+          from Squads and teams.
         </ThemedText>
         <ErrorText>{error}</ErrorText>
         <Button title="Remove" variant="danger" onPress={remove} busy={saving} />

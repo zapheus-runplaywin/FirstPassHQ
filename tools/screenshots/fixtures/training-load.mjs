@@ -84,5 +84,5 @@ export const shots = {
   athlete: [{ name: 'session-log-big-week-full', cachedClub: true, path: '/check-in', height: 3600 }],
   parent: [{ name: 'training-load-parent-full', cachedClub: true, path: athletePage, height: 3600 }],
   officer: [{ name: 'training-load-patterns', cachedClub: true, path: '/concerns/load', height: 1400 }],
-  admin: [{ name: 'club-settings-training-load-full', cachedClub: true, path: '/admin/club/features', height: 5000, scroll: 9000 }],
+  admin: [{ name: 'club-settings-training-load', cachedClub: true, path: '/admin/club/features', height: 1400, fill: { 'For example, goals': 'training load' }, click: ['Training load flags'] }],
 }[mode];

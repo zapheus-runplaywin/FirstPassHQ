@@ -60,5 +60,5 @@ export function handle({ method, path, params, single }) {
 export const shots = {
   validate: [{ name: 'member-wwcc-validation', path: `/admin/${coach.id}`, height: 3000, fullPage: true, click: ['Checked online'] }],
   notice: [{ name: 'member-screening-notice', path: `/admin/${coach.id}`, height: 3000, fullPage: true }],
-  officer: [{ name: 'admin-wwc-officer', path: '/admin/safeguarding', height: 2000 }],
+  officer: [{ name: 'admin-wwc-officer', path: '/admin/safeguarding', height: 844, click: ['WWC Registration Officer'] }],
 }[mode];

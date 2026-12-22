@@ -25,7 +25,7 @@ import type { Profile, VolunteerExemption } from '@/lib/types';
 
 import { dateField, dateShown, openCalendarAt, pickDay, quickPick } from './helpers/dates';
 import { openScreen, personas, pressWithoutWaiting, refreshControl, resetClub, settle } from './helpers/harness';
-import { fieldGroup, flip, input, isOn, isSelected, pickPerson, type } from './helpers/settings-forms';
+import { choice, fieldGroup, flip, input, isOn, isSelected, openSettingRows, pickPerson, type } from './helpers/settings-forms';
 
 jest.mock('@/lib/club', () => jest.requireActual('./helpers/harness').clubModuleMock());
 jest.mock('@/lib/club-choice', () => jest.requireActual('./helpers/harness').clubChoiceModuleMock());
@@ -188,6 +188,8 @@ async function openSafeguarding(
   await act(() => router.push('/admin/safeguarding'));
   await settle();
   expect(screen).toHavePathname('/admin/safeguarding');
+  // Each setting is a row; a tap opens its choices.
+  await openSettingRows();
 }
 
 async function saveSafeguarding() {
@@ -203,7 +205,7 @@ async function flipAndSave(label: string, on: boolean) {
 
 /** Picks a chip under Settings and waits for it to save. */
 async function pick(text: string) {
-  await fireEvent.press(screen.getByText(text));
+  await fireEvent.press(choice(text));
   await settle();
 }
 
@@ -541,6 +543,7 @@ describe('Safeguarding settings', () => {
     );
     await act(() => router.push('/admin/safeguarding'));
     await settle();
+    await openSettingRows();
     expect(switchDisabled('Only physios endorse clearances')).toBe(true);
     await flipAndSave('Only physios endorse clearances', true);
     expect(callsTo('admin_set_injury_rules')).toEqual([]);
@@ -782,6 +785,73 @@ describe('Safeguarding settings', () => {
 
 // ---------------------------------------------------------------------------
 // Who on the committee sees injuries (customer review R7)
+
+describe('Safeguarding as rows (Matt, 22 December 2026, UX review item 10)', () => {
+  const row = (name: string | RegExp) => screen.queryByRole('button', { name });
+
+  it('says who holds each post and how each setting is set, before anything is opened', async () => {
+    await openSafeguarding({ admin_injury_committee: null, committee_checks_from: '2027-01-15' });
+    for (const name of [
+      'Child Safety Officer, Sample committee',
+      'Complaints Manager, Sample admin',
+      'WWC Registration Officer, Sample admin',
+      'Concern times and escalation',
+      `Committee, ${dateFieldText('2027-01-15')}`,
+      'Governing body, Netball WA',
+      'Club policies, 3 of 3 linked',
+      'Code of conduct each season, On',
+      'Photos of under 18s’ injuries, Off',
+      'Injury clearances, Coach or physio',
+      'Concussion: earliest return, 21 days',
+      'Injuries are seen by, Whole committee',
+    ]) {
+      expect(row(name)).toBeTruthy();
+    }
+  });
+
+  it('says what isn’t set yet', async () => {
+    await openSafeguarding({
+      safeguarding_contacts: null,
+      admin_wwc_officer: null,
+      club_policies: null,
+    });
+    expect(row('Child Safety Officer, Nobody named')).toBeTruthy();
+    expect(row('Complaints Manager, Nobody named')).toBeTruthy();
+    expect(row('Governing body, Not added')).toBeTruthy();
+    expect(row('Club policies, None linked')).toBeTruthy();
+  });
+
+  it('marks a post held by someone who can’t act, by name', async () => {
+    await openSafeguarding({
+      admin_safeguarding_posts: [
+        { post: 'child_safety_officer', profile_id: 'lapsed', name: 'Sample lapsed', can_act: false },
+        { post: 'child_safety_officer', profile_id: 'coach', name: 'Sample coach', can_act: true },
+        { post: 'complaints_manager', profile_id: 'admin', name: 'Sample admin', can_act: true },
+      ],
+    });
+    expect(
+      row('Child Safety Officer, Sample lapsed, Sample coach. Can’t act, no current check: Sample lapsed'),
+    ).toBeTruthy();
+    expect(row('Complaints Manager, Sample admin')).toBeTruthy();
+  });
+
+  it('marks the governing body’s row when its phone isn’t a phone number, and injuries nobody sees', async () => {
+    await openSafeguarding({
+      safeguarding_contacts: { ...SAVED_CONTACTS, governing_body_phone: 'help@netball.example' },
+      admin_injury_committee: { chosen: true, member_ids: [] },
+    });
+    expect(row('Governing body, Netball WA. Check the phone number')).toBeTruthy();
+    expect(row(/^Injuries are seen by, 0 chosen\. With nobody chosen, no committee member sees injuries/)).toBeTruthy();
+  });
+
+  it('opens concern times on its own page', async () => {
+    await openSafeguarding();
+    const push = jest.spyOn(router, 'push').mockImplementation(() => {});
+    await fireEvent.press(row('Concern times and escalation')!);
+    expect(push).toHaveBeenCalledWith('/admin/concern-times');
+    push.mockRestore();
+  });
+});
 
 describe('Injuries are seen by', () => {
   const sees = (name: string) => `${name} sees injuries`;

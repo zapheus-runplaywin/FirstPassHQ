@@ -57,16 +57,35 @@ export async function flip(label: string, value: boolean) {
   await fireEvent(screen.getByLabelText(label), 'valueChange', value);
 }
 
+/** Opens every closed setting row (SettingRow), as an admin tapping each one would. */
+export async function openSettingRows() {
+  for (const row of screen.queryAllByTestId('setting-row')) {
+    if (row.props.accessibilityState?.expanded === false) await fireEvent.press(row);
+  }
+}
+
 /** Whether a Switch is on. */
 export function isOn(label: string) {
   return screen.getByLabelText(label).props.value as boolean;
 }
 
+/**
+ * The one chip or button with this text that can be selected. A setting's row
+ * can show the same words as its value, so those are passed over.
+ */
+export function choice(text: string | RegExp): TestInstance {
+  const holders = screen.getAllByText(text).flatMap((shown) => {
+    let node: TestInstance | null = shown;
+    while (node && node.props.accessibilityState === undefined) node = node.parent;
+    return node && node.props.accessibilityState.selected !== undefined ? [node] : [];
+  });
+  if (holders.length !== 1) throw new Error(`${holders.length} choices say “${String(text)}”`);
+  return holders[0];
+}
+
 /** Whether a chip or button is shown as selected. */
 export function isSelected(text: string | RegExp) {
-  let node: TestInstance | null = screen.getByText(text);
-  while (node && node.props.accessibilityState === undefined) node = node.parent;
-  return node?.props.accessibilityState?.selected === true;
+  return choice(text).props.accessibilityState.selected === true;
 }
 
 /** Whether the button holding this text can't be pressed. */

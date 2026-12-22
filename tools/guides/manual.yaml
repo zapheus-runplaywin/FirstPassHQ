@@ -3344,7 +3344,7 @@ parts:
     who:
     - Admins
     switch: null
-    body: 'In Club features the switches are listed A to Z by name. Admins can switch off Attendance, Awards, Calendar, Captains'' polls, Daily check-ins, Game goals, Injuries, Integrity training, Live streams, Messages, Session plans and Surveys. A switched-off feature disappears from every member''s tabs, to-do list and menus, and nothing is deleted. Club records, Community hours, Game day card, Milestones, Playing up, the policy and conflict registers, Season KPIs, Selection assessments, Squad and team events, Tests and records, Tours and Training load flags work the other way: off until an admin turns them on. Video tutorials have no switch: a video about a feature shows only while that feature is on. Chat groups, and their reactions, are switched in Club setup > Chat groups instead: a card under Messages says whether they''re on and opens that page (see Chat groups for admins). With Training load flags on, admins choose when a rise in load flags (1.5 or more, the default, or above 1.3, or off) and whether to flag hours over age for under 18s.
+    body: 'In Club features each feature is a row that says who sees it: Everyone, Pilot teams or Off. The features that are on come first, then the ones that are off, each A to Z, and Find a feature finds one by its name or by what it does. Tap a row to read what the feature does, switch it and choose who sees it. Admins can switch off Attendance, Awards, Calendar, Captains'' polls, Daily check-ins, Game goals, Injuries, Integrity training, Live streams, Messages, Session plans and Surveys. A switched-off feature disappears from every member''s tabs, to-do list and menus, and nothing is deleted. Club records, Community hours, Game day card, Milestones, Playing up, the policy and conflict registers, Season KPIs, Selection assessments, Squad and team events, Tests and records, Tours and Training load flags work the other way: off until an admin turns them on. Video tutorials have no switch: a video about a feature shows only while that feature is on. Chat groups, and their reactions, are switched in Club setup > Chat groups instead: their row says whether they''re on and opens that page (see Chat groups for admins). With Training load flags on, admins choose in the same row when a rise in load flags (1.5 or more, the default, or above 1.3, or off) and whether to flag hours over age for under 18s.
   
   
       Switching a feature off pauses work under way. For Injuries, every injury, update, document and clearance is kept and carries on from where it was when the feature comes back; when you switch Injuries off, the screen says how many injuries are open and how many clearances are waiting. Registers still show Injured and the expected return. Parents'' consent questions follow the switches too (see Consent for check-ins, injuries and live streams).
@@ -3353,7 +3353,7 @@ parts:
       A feature that''s on can be on for Everyone or for Pilot teams only: then it shows just for the members of the pilot squads and teams, their athletes'' parents and guardians, admins and committee, so a club can start with one team.
 
 
-      There''s no Save button: each switch, Who sees it choice and pilot squad or team saves the moment you change it, and the line at the top of the page says Saving…, then Saved. If the club refuses a change, the line says why and the switch goes back to how it was saved. The training load flags, at the foot of the page, save the same way, and Training load flags saved shows under them.
+      There''s no Save button: each switch, Who sees it choice and pilot squad or team saves the moment you change it, and the line at the top of the page says Saving…, then Saved. If the club refuses a change, the line says why and the switch goes back to how it was saved. The training load flags save the same way, and Training load flags saved shows under them.
   
       '
     points:
@@ -3365,7 +3365,7 @@ parts:
     cards:
     - img: club-settings-features.png
       title: Features
-      text: 'Every feature A to Z, and who sees it: everyone or pilot teams only.'
+      text: 'A row for each feature with who sees it, the ones that are on first.'
     - img: club-settings-feature-off.png
       title: Switching Injuries off
       text: How many injuries are open and how many clearances are waiting, shown as it's switched off.
@@ -3738,12 +3738,13 @@ parts:
     points:
     - A contact whose check lapses, or who is stood down, stops seeing concerns and loses the title. They stay named on the screen, marked as unable to act, until an admin takes them off.
     - The admin's to-do list asks for a Child Safety Officer or Complaints Manager only when nobody in that post can act.
+    - Each post, contact and setting is a row that says who holds it or how it's set, and says so when it needs a look, such as someone who can't act.
     - The governing body's phone must be a phone number, and the app spaces it as it's typed so it's easy to read and call, such as 1800 123 456.
     - Each consent and code of conduct acceptance is kept with the policy version in force.
     cards:
     - img: admin-safeguarding.png
       title: Safeguarding contacts
-      text: Two Child Safety Officers and a Complaints Manager, each shown under their search.
+      text: Who holds each post and how each setting is set, a row each.
   - id: acting-posts
     title: Acting in an empty post
     summary: While nobody named in a safeguarding post can act, the club's admins act in it, so the club is never without one.
@@ -4487,7 +4488,7 @@ parts:
     - Admins
     switch: Remove old records is off by default. Admins are reminded until it's on.
     body: |
-      Record keeping, in Club > Club setup, sets how long the club keeps each kind of record, for adults and children alike. Each setting shows a recommended period and a few other choices. Remove old records starts off, and nothing is removed while it's off. When it's on, each night the app permanently removes records older than their keep period. Under the switch is when the removal last ran; if it hasn't finished for 2 days, every admin's to-do list turns red.
+      Record keeping, in Club > Club setup, sets how long the club keeps each kind of record, for adults and children alike. Each kind of record is a row with its period, under who it's about (children, athletes or all members). Tap one to choose another period; a row says when its period isn't the recommended one. Remove old records starts off, and nothing is removed while it's off. When it's on, each night the app permanently removes records older than their keep period. Under the switch is when the removal last ran; if it hasn't finished for 2 days, every admin's to-do list turns red.
 
       The recommended periods: 1 year for daily check-ins (with training sessions), game goals, athletes' KPIs from archived seasons, attendance with session plans, and training certificates. 3 years for message text, or 7 when a child sent or received it. 6 months to 3 years for surveys, depending on who saw them. 7 years for record views. 1 year for a cleared injury's documents and 7 for the injury. 2 years without a yearly check for medical and emergency details. 30 years for safeguarding records (up to 45, or for good). 1 year for who voted for whom, and 10 for awards and their results. 1 year for a selection round, with its panel, dates, observations, summaries and shared feedback, counted from when the round ends or is closed (or 2, 3, 5 or 7 years). 1 year after a tour ends for the tour, its tasks and rosters. 7 years after the game for playing up. Milestones for good.
     points:
@@ -4499,13 +4500,13 @@ parts:
     cards:
     - img: club-settings-records.png
       title: Remove old records
-      text: The switch, and the first keep periods with the recommended one picked.
+      text: The switch, and a row for each kind of record with its period.
     - img: records-removal-stalled.png
       title: If removal stops
       text: A red to-do for every admin when old records haven't been removed.
     - img: club-settings-records-safety.png
-      title: Messages and attendance
-      text: Message text, messages involving a child and attendance, each with its own period.
+      title: Choosing a period
+      text: Attendance opened, kept 5 years where 1 year is recommended.
 - id: your-account
   title: Your account
   lede: Members can delete their own account at any time.

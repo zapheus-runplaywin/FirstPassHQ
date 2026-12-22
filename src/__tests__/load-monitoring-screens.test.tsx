@@ -33,6 +33,7 @@ import {
   type Persona,
   type PersonaName,
 } from './helpers/harness';
+import { openSettingRows } from './helpers/settings-forms';
 
 jest.mock('@/lib/club', () => jest.requireActual('./helpers/harness').clubModuleMock());
 jest.mock('@/lib/club-choice', () => jest.requireActual('./helpers/harness').clubChoiceModuleMock());
@@ -407,6 +408,8 @@ const RETENTION_RPCS = {
 describe('Club features: training load flags', () => {
   it('offers only published values, with their sources, and saves each choice as it’s made', async () => {
     await openScreen('admin', { 'admin/club/features': ClubFeaturesScreen }, '/admin/club/features', {}, { rpcs: RETENTION_RPCS });
+    await openSettingRows();
+    await settle();
     // No Save button: like the rest of Club features, choices save at once.
     expect(screen.queryByText(/^Save /)).toBeNull();
     expect(screen.getByText('Gabbett 2016’s “danger zone”. Fewer, clearer prompts. The default.')).toBeTruthy();
@@ -426,6 +429,8 @@ describe('Club features: training load flags', () => {
 
   it('saves nothing when the chosen value is picked again', async () => {
     await openScreen('admin', { 'admin/club/features': ClubFeaturesScreen }, '/admin/club/features', {}, { rpcs: RETENTION_RPCS });
+    await openSettingRows();
+    await settle();
     await press(RATIO_CHOICES.find((c) => c.value === 'from_1_5')!.label);
     await settle();
     expect(argsOf('admin_set_load_monitoring')).toEqual([]);
@@ -436,6 +441,8 @@ describe('Club features: training load flags', () => {
       rpcs: RETENTION_RPCS,
       rpcErrors: { admin_set_load_monitoring: 'Only admins can change training load flags' },
     });
+    await openSettingRows();
+    await settle();
     await fireEvent(screen.getByLabelText('Hours over age (under 18s)'), 'valueChange', false);
     await settle();
     expect(screen.getByText('Only admins can change training load flags')).toBeTruthy();
@@ -446,6 +453,8 @@ describe('Club features: training load flags', () => {
   it('hides the choices until the club turns the feature on', async () => {
     setClubFeatures({});
     await openScreen('admin', { 'admin/club/features': ClubFeaturesScreen }, '/admin/club/features', {}, { rpcs: RETENTION_RPCS });
+    await openSettingRows();
+    await settle();
     expect(screen.queryByLabelText('Hours over age (under 18s)')).toBeNull();
     expect(screen.getByLabelText('Training load flags')).toBeTruthy();
   });

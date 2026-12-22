@@ -1,7 +1,8 @@
 /**
  * The admin's squad and team screens: Squads and teams
- * (src/app/admin/squads.tsx, with its Rename, Remove and Bring back controls
- * from src/components/group-actions.tsx), naming a team
+ * (src/app/admin/squads.tsx, with its Bring back control), a squad's or team's
+ * own page where it's renamed or removed (team/[id].tsx, with
+ * src/components/group-actions.tsx), naming a team
  * (admin/team/[id].tsx), placing returning members (admin/place/[id].tsx)
  * and Seasons (admin/seasons.tsx).
  *
@@ -12,13 +13,14 @@
  * checks the exact write sent and what the screen says when it's refused.
  * Only admins reach these screens (the route tests cover that).
  */
-import { fireEvent, screen, within } from 'expo-router/testing-library';
+import { act, fireEvent, screen, within } from 'expo-router/testing-library';
 import { router } from 'expo-router';
 
 import PlaceMembersScreen from '@/app/admin/place/[id]';
 import SeasonsScreen from '@/app/admin/seasons';
 import SquadsScreen from '@/app/admin/squads';
 import NameTeamScreen from '@/app/admin/team/[id]';
+import TeamScreen from '@/app/team/[id]';
 import { supabase } from '@/lib/supabase';
 import type { RosterEntry, Team } from '@/lib/types';
 
@@ -35,7 +37,7 @@ import {
   typeInto,
   type TableWrite,
 } from './helpers/admin-screens';
-import { openScreen, resetClub, setClubFeatures, settle, toneOf, type BackendOptions } from './helpers/harness';
+import { openScreen, resetClub, setClubFeatures, settle, toneOf, type BackendOptions, type PersonaName } from './helpers/harness';
 
 jest.mock('@/lib/club', () => jest.requireActual('./helpers/harness').clubModuleMock());
 jest.mock('@/lib/club-choice', () => jest.requireActual('./helpers/harness').clubChoiceModuleMock());
@@ -123,8 +125,12 @@ describe('Squads and teams, for a club with squads', () => {
     await openSquads();
     expect(screen.getByText(/^Your club uses squads\./)).toBeTruthy();
     expect(screen.getAllByText('Open Squad')[0]).toBeTruthy();
-    expect(screen.getAllByText('2026–27 squad · see everyone in it')).toHaveLength(2);
-    expect(screen.getByText('Team · see it, choose who is selected and its captains')).toBeTruthy();
+    expect(screen.getAllByText('2026–27 squad')).toHaveLength(2);
+    // Open A's own line; the other is the form's Team choice.
+    expect(screen.getAllByText('Team')).toHaveLength(2);
+    // Renaming and removing are on each one's own page (UX review item 10).
+    expect(screen.queryByText('Rename')).toBeNull();
+    expect(screen.queryByText('Remove')).toBeNull();
     expect(screen.getByText('Squad phase in progress. Coaches look after everyone in the squad.')).toBeTruthy();
     expect(screen.getByText('Name the teams from this squad to finish the squad phase.')).toBeTruthy();
     // Only the squad with a team can be marked complete.
@@ -141,6 +147,21 @@ describe('Squads and teams, for a club with squads', () => {
     await fireEvent.press(screen.getByText('Open A'));
     expect(push).toHaveBeenLastCalledWith({ pathname: '/team/[id]', params: { id: TEAM_A.id } });
     push.mockRestore();
+  });
+
+  it('shows a new name, or a group gone, on the way back from its page', async () => {
+    const current = [SQUAD, TEAM_A];
+    await openScreen('admin', { 'admin/squads': SquadsScreen, 'team/[id]': TeamScreen }, '/admin/squads', {}, {
+      tableHandlers: { teams: (q) => teamsTable(current)(q) },
+      rpcs: { club_team_template: 'ammna_state_teams' },
+    });
+    await act(() => router.push({ pathname: '/team/[id]', params: { id: TEAM_A.id } }));
+    await settle();
+    current[1] = { ...TEAM_A, name: 'Open Gold' };
+    await act(() => router.dismissTo('/admin/squads'));
+    await settle();
+    expect(screen.getByText('Open Gold')).toBeTruthy();
+    expect(screen.queryByText('Open A')).toBeNull();
   });
 
   it('needs a name, then a squad, before adding a team named from it', async () => {
@@ -227,7 +248,7 @@ describe('Squads and teams, for a club with squads', () => {
     const ownTeam = group('team-own', 'Opens Team', { kind: 'team', sort_order: 3 });
     const lastSeason = group('squad-old', 'Old Squad', { season: 2025 });
     await openSquads({ current: [SQUAD, ownTeam, lastSeason] });
-    await press('Put in a squad');
+    await press('Put Opens Team in a squad');
     expect(optionsUnder('Put Opens Team in')).toEqual(['Open Squad']);
     await press('Put in squad');
     expect(screen.getByText('Choose a squad.')).toBeTruthy();
@@ -240,10 +261,26 @@ describe('Squads and teams, for a club with squads', () => {
   });
 });
 
+/** A squad's or team's own page, where an admin renames or removes it. */
+async function openGroup(target: Team, { log = [], who = 'admin' }: { log?: TableWrite[]; who?: PersonaName } = {}) {
+  await openScreen(who, { 'team/[id]': TeamScreen }, `/team/${target.id}`, {}, {
+    tableHandlers: { teams: teamsTable([target], [], log) },
+  });
+}
+
 describe('renaming and removing a squad or team', () => {
+  it.each<[string, PersonaName]>([
+    ['a member of the squad', 'athlete'],
+    ['its coach', 'coach'],
+  ])('offers neither to %s', async (_l, who) => {
+    await openGroup(SQUAD, { who });
+    expect(screen.queryByText('Rename')).toBeNull();
+    expect(screen.queryByText('Remove')).toBeNull();
+  });
+
   it('renames a squad, needing a name', async () => {
     const log: TableWrite[] = [];
-    await openSquads({ current: [SQUAD], log });
+    await openGroup(SQUAD, { log });
     await press('Rename');
     await typeInto('Squad name', '   ');
     await press('Save name');
@@ -261,10 +298,12 @@ describe('renaming and removing a squad or team', () => {
       },
     ]);
     expect(screen.queryByText('Save name')).toBeNull();
+    // The page stays open, for the renamed squad.
+    expect(back).not.toHaveBeenCalled();
   });
 
   it('says when the new name is already taken', async () => {
-    await openSquads({ current: [SQUAD] });
+    await openGroup(SQUAD);
     refuseTableWrites('teams', { message: 'duplicate', code: '23505' });
     await press('Rename');
     await typeInto('Squad name', 'Open A');
@@ -274,8 +313,9 @@ describe('renaming and removing a squad or team', () => {
   });
 
   it('removes a squad with its teams after asking, archiving rather than deleting', async () => {
+    const replace = jest.spyOn(router, 'replace').mockImplementation(() => {});
     const log: TableWrite[] = [];
-    await openSquads({ current: [SQUAD], log });
+    await openGroup(SQUAD, { log });
     await press('Remove');
     expect(screen.getByText('Remove Open Squad from this season?')).toBeTruthy();
     expect(screen.getByText(/^It and its teams leave this season’s lists/)).toBeTruthy();
@@ -293,12 +333,15 @@ describe('renaming and removing a squad or team', () => {
       },
     ]);
     expect(log[0].calls.map((c) => c.method)).not.toContain('delete');
+    // Its page has nothing left to show, so the admin is back at the list.
+    expect(replace).toHaveBeenCalledWith('/admin/squads');
+    replace.mockRestore();
   });
 
   it('removes only the team when it’s a team', async () => {
     const log: TableWrite[] = [];
     const ownTeam = group('team-own', 'Opens Team', { kind: 'team' });
-    await openSquads({ current: [ownTeam], log });
+    await openGroup(ownTeam, { log });
     await press('Remove');
     expect(screen.getByText(/^It leaves this season’s lists/)).toBeTruthy();
     await pressInSection('Remove Opens Team from this season?', 'Remove');
@@ -306,7 +349,7 @@ describe('renaming and removing a squad or team', () => {
   });
 
   it('shows a refused removal and keeps asking', async () => {
-    await openSquads({ current: [SQUAD] });
+    await openGroup(SQUAD);
     refuseTableWrites('teams', { message: 'Only admins can remove squads' });
     await press('Remove');
     await pressInSection('Remove Open Squad from this season?', 'Remove');
@@ -398,9 +441,9 @@ describe('Teams, for a club without squads', () => {
     const log: TableWrite[] = [];
     await openSquads({ current: [OWN], log });
     expect(screen.getByText(/^Your club doesn’t use squads/)).toBeTruthy();
-    expect(screen.getByText('2026–27 team · see it, choose who is in it and its captains')).toBeTruthy();
+    expect(screen.getByText('2026–27 team')).toBeTruthy();
     expect(screen.queryByText('Squad')).toBeNull();
-    expect(screen.queryByText('Put in a squad')).toBeNull();
+    expect(screen.queryByText(/^Put .* in a squad$/)).toBeNull();
     expect(screen.queryByText(/squad phase/)).toBeNull();
     expect(screen.queryByText('End squads now instead')).toBeNull();
     await typeInto('Name', 'Futures Team');

@@ -614,5 +614,5 @@ export const shots = {
     { name: 'audits-round', path: `/audits/round?id=${ROUND}`, height: 1600, cachedClub: true },
     { name: 'audits-summaries', path: `/audits/athlete?round=${ROUND}&athlete=${uuid(202)}`, height: 2200, cachedClub: true, click: ['Summaries (2)'] },
   ],
-  settings: [{ name: 'club-settings-assessments-full', path: '/admin/club/features', height: 4000, cachedClub: true, fullPage: true }],
+  settings: [{ name: 'club-settings-assessments', path: '/admin/club/features', height: 700, cachedClub: true, fill: { 'For example, goals': 'selection' }, click: ['Selection assessments'] }],
 }[mode].filter((s) => !process.env.ONLY || process.env.ONLY.split(",").includes(s.name));

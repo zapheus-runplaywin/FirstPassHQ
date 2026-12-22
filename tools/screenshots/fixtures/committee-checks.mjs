@@ -42,7 +42,7 @@ export function handle(req) {
 
 export const shots = {
   home: [{ name: 'committee-check-due', path: '/', height: 1400 }],
-  admin: [{ name: 'admin-committee-checks', path: '/admin/safeguarding', height: 3600, fullPage: true }],
+  admin: [{ name: 'admin-committee-checks', path: '/admin/safeguarding', height: 700, click: ['Committee'], to: 'When checks are needed' }],
   statistician: [{ name: 'statistician-check-due', path: '/', height: 1400 }],
   lapsed: [{ name: 'admin-children-injuries-closed', path: '/', height: 1800 }],
 }[mode];

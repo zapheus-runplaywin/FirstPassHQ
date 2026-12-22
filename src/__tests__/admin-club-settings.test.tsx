@@ -14,6 +14,7 @@
  * exactly as saved.
  */
 import { fireEvent, screen, within } from 'expo-router/testing-library';
+import { router } from 'expo-router';
 import * as DocumentPicker from 'expo-document-picker';
 
 import AdminChatGroupsScreen from '@/app/admin/chat-groups/index';
@@ -22,19 +23,20 @@ import ClubFeaturesScreen from '@/app/admin/club/features';
 import ClubOptionsScreen from '@/app/admin/club/options';
 import RecordKeepingScreen from '@/app/admin/club/records';
 import { RecordRetention } from '@/components/record-retention';
-import { Screen } from '@/components/screen';
 import { NOT_LOADED_ERROR } from '@/lib/club-settings';
 import { SAVES_AS_YOU_GO } from '@/lib/feature-settings';
 import { supabase } from '@/lib/supabase';
 
 import { openScreen, settle, TODAY } from './helpers/harness';
 import {
+  choice,
   clubReload,
   flip,
   input,
   isDisabled,
   isOn,
   isSelected,
+  openSettingRows,
   setSavedClub,
   type,
 } from './helpers/settings-forms';
@@ -141,6 +143,8 @@ async function openClub(
     tables,
     { rpcs: { club_season_start_month: 5, club_season_start_chosen: true, physios_get_club_messages: false, admins_can_be_athletes: false, ...RETENTION_RPCS, ...rpcs }, rpcErrors },
   );
+  // Club features and Record keeping show each setting as a row; a tap opens its choices.
+  await openSettingRows();
 }
 
 /** Presses the open page's save button. */
@@ -586,34 +590,36 @@ describe('Club features', () => {
     });
   });
 
-  it('lists the feature switches A to Z by name, with Chat groups on its own page', async () => {
+  it('lists the features that are on, then the ones that are off, each A to Z', async () => {
     await openClub('features');
-    const labels = screen
-      .getAllByRole('switch')
-      .map((s) => s.props.accessibilityLabel as string);
-    expect(labels).toEqual([
+    const labels = (list: string) =>
+      within(screen.getByTestId(list))
+        .getAllByRole('switch')
+        .map((s) => s.props.accessibilityLabel as string);
+    expect([...labels('features-on'), '---', ...labels('features-off')]).toEqual([
       'Attendance',
       'Awards',
       'Calendar',
       'Captains’ polls',
-      'Club records',
-      'Community hours',
       'Daily check-ins',
-      'Emoji pictures for under 18s',
-      'Game day card',
       'Game goals',
       'Injuries',
       'Integrity training',
       'Live streams',
       'Messages',
+      'Session plans',
+      'Surveys',
+      '---',
+      'Club records',
+      'Community hours',
+      'Emoji pictures for under 18s',
+      'Game day card',
       'Milestones',
       'Playing up',
       'Policy and conflict registers',
       'Season KPIs',
       'Selection assessments',
-      'Session plans',
       'Squad and team events',
-      'Surveys',
       'Tests and records',
       'Tours',
       'Training load flags',
@@ -628,6 +634,69 @@ describe('Club features', () => {
     await flip('Policy and conflict registers', false);
     await settle();
     expect(lastFeatures()).toEqual({});
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Club features as rows
+
+describe('Club features as rows (Matt, 22 December 2026, UX review item 10)', () => {
+  const row = (name: string) => screen.queryByRole('button', { name });
+
+  /** The page as it opens, with every row closed. */
+  async function openClosed(rpcs: Record<string, unknown> = {}, tables: Record<string, unknown[]> = {}) {
+    await openScreen('admin', { 'admin/club/features': ClubFeaturesScreen }, '/admin/club/features', tables, {
+      rpcs: { ...RETENTION_RPCS, ...rpcs },
+    });
+  }
+
+  it('shows each feature with who sees it, and its switch only once its row is opened', async () => {
+    setSavedClub({ features: { awards: false } });
+    await openClosed({ admin_pilot_settings: [{ pilot_features: ['messages'], pilot_team_ids: [] }] });
+    expect(screen.queryAllByRole('switch')).toEqual([]);
+    expect(row('Injuries, Everyone')).toBeTruthy();
+    expect(row('Messages, Pilot teams')).toBeTruthy();
+    expect(row('Awards, Off')).toBeTruthy();
+    await fireEvent.press(row('Injuries, Everyone')!);
+    expect(isOn('Injuries')).toBe(true);
+    expect(screen.getAllByRole('switch')).toHaveLength(1);
+    await fireEvent.press(row('Injuries, Everyone')!);
+    expect(screen.queryAllByRole('switch')).toEqual([]);
+  });
+
+  it('keeps a feature where it is when it’s switched, so it stays under the admin’s finger', async () => {
+    await openClosed();
+    await fireEvent.press(row('Injuries, Everyone')!);
+    await flip('Injuries', false);
+    await settle();
+    expect(within(screen.getByTestId('features-on')).getByRole('button', { name: 'Injuries, Off' })).toBeTruthy();
+    // Opened again, it's with the others that are off.
+    setSavedClub({ features: { injuries: false } });
+    await openClosed();
+    expect(within(screen.getByTestId('features-off')).getByRole('button', { name: 'Injuries, Off' })).toBeTruthy();
+  });
+
+  it('finds a feature by name or by what it does, in both lists, and says when none match', async () => {
+    await openClosed();
+    await type('Find a feature', 'season kpi');
+    expect(row('Season KPIs, Off')).toBeTruthy();
+    expect(row('Injuries, Everyone')).toBeNull();
+    expect(screen.queryByTestId('features-on')).toBeNull();
+    expect(screen.queryByText('Trying features out')).toBeNull();
+    await type('Find a feature', 'zzz');
+    expect(screen.getByText('No feature matches “zzz”.')).toBeTruthy();
+    await type('Find a feature', '');
+    expect(row('Injuries, Everyone')).toBeTruthy();
+    expect(screen.getByText('Trying features out')).toBeTruthy();
+  });
+
+  it('names the pilot group on its row, or counts them', async () => {
+    await openClosed({ admin_pilot_settings: [{ pilot_features: [], pilot_team_ids: ['t-20a'] }] }, TEAMS);
+    expect(row('Pilot squads and teams, 20 & Under A (team)')).toBeTruthy();
+    await openClosed({ admin_pilot_settings: [{ pilot_features: [], pilot_team_ids: ['t-20a', 'sq-open'] }] }, TEAMS);
+    expect(row('Pilot squads and teams, 2 chosen')).toBeTruthy();
+    await openClosed({}, TEAMS);
+    expect(row('Pilot squads and teams, None')).toBeTruthy();
   });
 });
 
@@ -1019,7 +1088,7 @@ async function choose(feature: string, label: string) {
   await settle();
 }
 async function pickGroup(label: string) {
-  await fireEvent.press(screen.getByText(label));
+  await fireEvent.press(choice(label));
   await settle();
 }
 const savedPilot = () => callsTo('admin_set_pilot');
@@ -1239,26 +1308,17 @@ describe('the club logo', () => {
 // ---------------------------------------------------------------------------
 // Keeping records
 
-function RetentionOnly() {
-  return (
-    <Screen>
-      <RecordRetention />
-    </Screen>
-  );
-}
-
 async function openRetention(rpcs: Record<string, unknown> = {}, rpcErrors: Record<string, string> = {}) {
-  await openScreen('admin', { retention: RetentionOnly }, '/retention', {}, {
+  await openScreen('admin', { retention: RecordRetention }, '/retention', {}, {
     rpcs: { ...RETENTION_RPCS, ...rpcs },
     rpcErrors,
   });
+  await openSettingRows();
 }
 
 /** The chip `choice` under the period labelled `period`. */
 function chip(period: string, choice: string) {
-  let node = screen.getByText(period).parent;
-  while (node && within(node).queryAllByText(choice).length === 0) node = node.parent;
-  return within(node!).getByText(choice);
+  return within(screen.getByLabelText(`How long to keep: ${period}`)).getByText(choice);
 }
 
 function chosen(period: string, choice: string) {
@@ -1273,8 +1333,43 @@ async function saveKeepPeriods() {
 }
 
 describe('Keeping records', () => {
+  it('groups the periods by who they’re about, each on a row with its choices closed', async () => {
+    await openScreen('admin', { retention: RecordRetention }, '/retention', {}, { rpcs: RETENTION_RPCS });
+    const rows = (about: string) =>
+      within(screen.getByTestId(`keep-${about}`))
+        .getAllByRole('button')
+        .map((b) => b.props.accessibilityLabel as string);
+    expect(rows('children')).toEqual([
+      'Message text involving a child, 7 years',
+      'Who viewed a child’s records, 7 years',
+    ]);
+    expect(rows('athletes')).toContain('Attendance, 1 year');
+    expect(rows('everyone')).toContain('Milestones, Keep for good');
+    // All 20 kinds of record are listed, once each.
+    expect(rows('children').length + rows('athletes').length + rows('everyone').length).toBe(20);
+    expect(screen.queryByLabelText('How long to keep: Attendance')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Attendance, 1 year' }));
+    expect(chosen('Attendance', '1 year')).toBe(true);
+  });
+
+  it('marks only the periods that differ from the recommended one, saying what that is', async () => {
+    await openRetention({
+      record_retention: { ...RETENTION, attendance_months: 60 },
+      injury_documents_keep_days: 90,
+      tours_play_ups_milestones_keep_months: { tours_months: 12, play_ups_months: 84, milestones_months: 60 },
+    });
+    expect(screen.getAllByText(/^Recommended: [^.]*$/)).toHaveLength(3);
+    expect(screen.getByRole('button', { name: 'Attendance, 5 years. Recommended: 1 year' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Injury documents, 90 days. Recommended: 1 year' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Milestones, 5 years. Recommended: keep for good' })).toBeTruthy();
+    // The mark goes as soon as the recommended period is chosen.
+    await fireEvent.press(chip('Attendance', '1 year'));
+    expect(screen.getByRole('button', { name: 'Attendance, 1 year' })).toBeTruthy();
+  });
+
   it('says injuries of athletes who left follow the Cleared injuries period, not 12 months', async () => {
     await openRetention();
+    await fireEvent.press(screen.getByText('What else stays, and what else goes'));
     expect(
       screen.getByText(/Injuries of athletes who have left follow Cleared injuries below, counted from\s+when they left\./),
     ).toBeTruthy();
@@ -1389,7 +1484,8 @@ describe('Keeping records', () => {
       expect(chip('Safeguarding records', choice)).toBeTruthy();
     }
     expect(screen.getByText(/at least 45 years/)).toBeTruthy();
-    expect(screen.getByText(/while a concern names a member nothing about them is removed/)).toBeTruthy();
+    await fireEvent.press(screen.getByText('What else stays, and what else goes'));
+    expect(screen.getByText(/While a concern names a member nothing about them is removed/)).toBeTruthy();
     await fireEvent.press(chip('Attendance', '15 years'));
     await fireEvent.press(chip('Safeguarding records', 'Keep for good'));
     await saveKeepPeriods();
@@ -1449,12 +1545,9 @@ describe('Keeping records', () => {
 
   it('lists an old saved awards period before Keep for good', async () => {
     await openRetention({ more_record_retention: { ...MORE, awards_months: 180 } });
-    let node = screen.getByText('Awards and their results').parent;
-    while (node && within(node).queryAllByText('Keep for good').length === 0) node = node.parent;
-    const labels = within(node!)
+    const labels = within(screen.getByLabelText('How long to keep: Awards and their results'))
       .getAllByText(/years|Keep for good/)
-      .map((t) => t.props.children as string)
-      .filter((l) => l !== 'Awards and their results');
+      .map((t) => t.props.children as string);
     expect(labels).toEqual(['3 years', '5 years', '10 years', '15 years', '20 years', 'Keep for good']);
     expect(chosen('Awards and their results', '15 years')).toBe(true);
   });
@@ -1605,20 +1698,23 @@ describe('Keeping records: the nightly removal', () => {
 // and each change saves at once. Club features links there instead.
 
 describe('Chat groups settings', () => {
-  it('Club features has no Chat groups or reaction switches, and links to Chat groups', async () => {
+  it('Club features has no Chat groups or reaction switches, only a row that opens Chat groups', async () => {
     setSavedClub({ features: { chatGroups: true, chatReactions: true } });
     await openClub('features');
     expect(screen.queryByLabelText('Chat groups')).toBeNull();
     expect(screen.queryByLabelText('Reactions')).toBeNull();
     expect(screen.queryByLabelText('Who sees Chat groups')).toBeNull();
-    expect(screen.getByText(/^On, with reactions\. Turn off, or set up groups and reactions, in Club setup › Chat groups\./)).toBeTruthy();
+    const push = jest.spyOn(router, 'push').mockImplementation(() => {});
+    await fireEvent.press(screen.getByRole('button', { name: 'Chat groups, On, with reactions' }));
+    expect(push).toHaveBeenCalledWith('/admin/chat-groups');
+    push.mockRestore();
   });
 
-  it('Club features says Chat groups is off, and drops the link while Messages is off', async () => {
+  it('Club features says Chat groups is off, and drops the row while Messages is off', async () => {
     await openClub('features');
-    expect(screen.getByText(/^Off\. Turn on, and set up groups and reactions, in Club setup › Chat groups\./)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Chat groups, Off' })).toBeTruthy();
     await flip('Messages', false);
-    expect(screen.queryByText(/in Club setup › Chat groups/)).toBeNull();
+    expect(screen.queryByText('Chat groups')).toBeNull();
   });
 
   it('switching another feature on Club features keeps the chat switches as saved', async () => {

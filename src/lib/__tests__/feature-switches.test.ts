@@ -1,7 +1,8 @@
 import {
   checkInsOffNote,
   injuriesOffWarning,
-  listedFeatures,
+  featuresAToZ,
+  findFeatures,
   liveStreamsOffNote,
   openInjuryCounts,
 } from '@/lib/feature-switches';
@@ -55,9 +56,9 @@ describe('consent notes', () => {
   });
 });
 
-describe('listedFeatures', () => {
-  it('sorts by the name the admin sees, ignoring case, and leaves out Chat groups', () => {
-    const listed = listedFeatures([
+describe('featuresAToZ', () => {
+  it('sorts by the name the admin sees, ignoring case', () => {
+    const listed = featuresAToZ([
       { key: 'messages', label: 'Messages' },
       { key: 'chatGroups', label: 'Chat groups' },
       { key: 'calendar', label: 'Calendar' },
@@ -69,6 +70,7 @@ describe('listedFeatures', () => {
       'awards',
       'Calendar',
       'Captains’ polls',
+      'Chat groups',
       'Messages',
       'Season KPIs',
     ]);
@@ -79,7 +81,32 @@ describe('listedFeatures', () => {
       { key: 'b', label: 'B' },
       { key: 'a', label: 'A' },
     ];
-    listedFeatures(given);
+    featuresAToZ(given);
     expect(given.map((f) => f.key)).toEqual(['b', 'a']);
+  });
+});
+
+describe('findFeatures', () => {
+  const features = [
+    { key: 'goals', label: 'Goals', detail: 'Coaches set game goals with athletes.' },
+    { key: 'awards', label: 'Awards', detail: 'The club votes for its award winners.' },
+    { key: 'kpis', label: 'Season KPIs', detail: 'Targets for the season, beside the goals.' },
+  ];
+  const found = (query: string) => findFeatures(features, query).map((f) => f.key);
+
+  it('finds a feature by its name or by what it does, ignoring case', () => {
+    expect(found('AWARDS')).toEqual(['awards']);
+    expect(found('votes')).toEqual(['awards']);
+    expect(found('goal')).toEqual(['goals', 'kpis']);
+  });
+
+  it('needs every word, in any order', () => {
+    expect(found('season targets')).toEqual(['kpis']);
+    expect(found('season votes')).toEqual([]);
+  });
+
+  it('shows everything while nothing is typed', () => {
+    expect(found('')).toHaveLength(3);
+    expect(found('   ')).toHaveLength(3);
   });
 });

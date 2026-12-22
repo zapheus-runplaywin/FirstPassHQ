@@ -5,7 +5,7 @@ import { SaveStateLine } from '@/components/chat-group-settings';
 import { WhyThisFlag } from '@/components/load-monitoring';
 import { SettingSwitch } from '@/components/setting-switch';
 import { ThemedText } from '@/components/themed-text';
-import { Card, ChipGroup } from '@/components/ui';
+import { ChipGroup } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { LOAD_CAVEAT, RATIO_CHOICES, type RatioChoice } from '@/lib/load-monitoring';
 import { errorText, useSaveOnChange } from '@/lib/save-on-change';
@@ -14,7 +14,7 @@ import { supabase } from '@/lib/supabase';
 export const LOAD_FLAGS_SAVED = 'Training load flags saved.';
 
 /**
- * Club features > Training load flags. Admins pick only between published
+ * When a flag shows, inside Club features' Training load flags row. Admins pick only between published
  * values, each with its source (Matt, 28 October 2026): no numbers of the
  * club's own. Like the rest of Club features, each choice saves as it's made.
  */
@@ -61,12 +61,11 @@ export function LoadMonitoringSettings() {
   const chosen = RATIO_CHOICES.find((c) => c.value === ratio);
 
   return (
-    <View style={styles.section}>
-      <ThemedText type="section">Training load flags</ThemedText>
+    <View style={styles.body}>
       <ThemedText type="small" themeColor="textSecondary">
-        Prompts for coaches from the sessions athletes log under their check-in. Each choice is a
-        value from a published study. Coaches see the flags for their own athletes; parents see
-        when a coach has checked in; the Child Safety Officer sees patterns for under 18s.
+        Each choice is a value from a published study. Coaches see the flags for their own athletes;
+        parents see when a coach has checked in; the Child Safety Officer sees patterns for under
+        18s.
       </ThemedText>
       <ChipGroup
         label="Flag a rise in load (last 7 days against the last 28)"
@@ -80,7 +79,7 @@ export function LoadMonitoringSettings() {
         </ThemedText>
       ) : null}
       <WhyThisFlag sources={['gabbett2016', 'impellizzeri2020']} label="Sources" />
-      <Card style={styles.row}>
+      <View style={styles.row}>
         <View style={styles.text}>
           <ThemedText type="cardTitle">Hours over age (under 18s)</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
@@ -93,7 +92,7 @@ export function LoadMonitoringSettings() {
           value={hours}
           onValueChange={(on) => change({ hours: on })}
         />
-      </Card>
+      </View>
       <WhyThisFlag sources={['jayanthi2015']} label="Source" />
       <ThemedText type="small" themeColor="textSecondary">
         {LOAD_CAVEAT}
@@ -104,7 +103,7 @@ export function LoadMonitoringSettings() {
 }
 
 const styles = StyleSheet.create({
-  section: { gap: Spacing.two },
+  body: { gap: Spacing.two },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   text: { flex: 1, gap: Spacing.half },
 });
