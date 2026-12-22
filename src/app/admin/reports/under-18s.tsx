@@ -1,6 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
+import { ReportFilters } from '@/components/report-filters';
 import { ReportView } from '@/components/report-view';
 import { Screen } from '@/components/screen';
 import { ChipGroup, ErrorText } from '@/components/ui';
@@ -82,7 +83,9 @@ export default function Under18sReportScreen() {
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
-      <ChipGroup {...groups.picker} />
+      <ReportFilters showing={[groups.label ?? 'All squads and teams']}>
+        <ChipGroup {...groups.picker} />
+      </ReportFilters>
       <ErrorText>{error ?? groups.error}</ErrorText>
       {data && groups.ready ? (
         <ReportView

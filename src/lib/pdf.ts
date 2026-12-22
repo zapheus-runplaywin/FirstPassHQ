@@ -40,6 +40,8 @@ export type ReportStat = {
   value: string | number;
   /** The people or records behind the figure: its tile opens them on screen. */
   list?: ReportList;
+  /** Something to act on: its tile comes first on screen, unless it is at zero. The PDF doesn't use it. */
+  needsAction?: boolean;
 };
 
 export type ReportSection = {
@@ -66,6 +68,8 @@ export type Report = {
   /** Such as the period, season or groups the report covers. */
   subtitle?: string;
   stats?: ReportStat[];
+  /** The sentence the screen opens with when nothing needs action, such as "Every check is current". Left out when nobody is counted. */
+  clear?: string;
   sections: ReportSection[];
   /** A closing note, such as how a figure was worked out. */
   footnote?: string;
@@ -76,6 +80,17 @@ export type Report = {
 /** The report's tiles open lists on screen, so its sections don't show as tables below them. */
 export function opensFromTiles(report: Report): boolean {
   return !!report.stats?.some((stat) => stat.list);
+}
+
+/**
+ * The sentence a report opens with when there is nothing to do, or null: the
+ * tiles say the rest. It never says all is well while a figure needs action or
+ * a list under the tiles has a row to look at.
+ */
+export function reportClear(report: Report): string | null {
+  const acts = report.stats?.some((stat) => stat.needsAction && stat.value !== 0);
+  const flagged = report.sections.some((section) => section.rows.some((row) => row.flag));
+  return acts || flagged ? null : (report.clear ?? null);
 }
 
 /** A folded section's one line: how many rows it has, and how many of them are flagged. */

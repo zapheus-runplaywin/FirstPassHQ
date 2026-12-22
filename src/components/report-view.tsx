@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
+import { ReportFigures, ReportHeadline } from '@/components/report-figures';
+import { RowGroup } from '@/components/row-group';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ErrorText, PressableCard } from '@/components/ui';
@@ -15,6 +17,7 @@ import { clubToday } from '@/lib/club-time';
 import {
   foldedLine,
   opensFromTiles,
+  reportClear,
   reportPdf,
   type Report,
   type ReportColumn,
@@ -23,15 +26,16 @@ import {
 } from '@/lib/pdf';
 import { fileSlug, sharePdf } from '@/lib/reports';
 
-/** A tile's list, or a section under the tiles, opened on its own. */
+/** A figure's list, or a section under the figures, opened on its own. */
 type Opened = { kind: 'stat' | 'section'; index: number };
 
 /**
  * A report on screen, with a button that saves the same report as a PDF. Each
  * table row shows as a card: its first column in bold, then the others.
  *
- * When the report's figures carry their lists (`ReportStat.list`), the screen
- * leads with the figures and no tables: tapping a figure opens the people or
+ * Its figures lead as tiles, the ones that need action first (`ReportFigures`),
+ * under one sentence when nothing does (`reportClear`). When the figures carry
+ * their lists (`ReportStat.list`), no tables follow: tapping a figure opens the people or
  * records behind it, and the sections no figure covers are one line each that
  * open the same way. Admins tap a row to open it, such as the member's page.
  * The PDF is unchanged.
@@ -58,7 +62,12 @@ export function ReportView({
    */
   folded?: boolean;
   /** Replaces the Export PDF button, such as Send return. Runs after the PDF is shared. */
-  action?: { title: string; note: string; disabled?: boolean; onShared: () => Promise<void> | void };
+  action?: {
+    title: string;
+    note: string;
+    disabled?: boolean;
+    onShared: () => Promise<void> | void;
+  };
 }) {
   const club = useClub();
   const theme = useTheme();
@@ -90,9 +99,8 @@ export function ReportView({
 
   const drill = !buttonOnly && opensFromTiles(report);
   // Back closes the list a figure opened, or the open section, before it leaves the report.
-  useBackCloses(
-    (drill && opened !== null) || (!drill && folded && open !== null),
-    () => (drill ? setOpened(null) : setOpen(null)),
+  useBackCloses((drill && opened !== null) || (!drill && folded && open !== null), () =>
+    drill ? setOpened(null) : setOpen(null),
   );
 
   // A tile's list, or a section, opened on its own: the figures and the PDF button wait behind it.
@@ -108,7 +116,9 @@ export function ReportView({
             </ThemedText>
           </View>
         </PressableCard>
-        <ThemedText type="subtitle" accessibilityRole="header">{shown.title}</ThemedText>
+        <ThemedText type="subtitle" accessibilityRole="header">
+          {shown.title}
+        </ThemedText>
         {shown.note ? (
           <ThemedText type="small" themeColor="textSecondary">
             {shown.note}
@@ -119,8 +129,15 @@ export function ReportView({
     );
   }
 
+  const headline = buttonOnly ? null : reportClear(report);
+  // The sections no figure opens. The PDF-only ones stay in the PDF.
+  const lists = report.sections
+    .map((section, index) => ({ section, index }))
+    .filter(({ section }) => !section.inTiles && section.only !== 'pdf');
+
   return (
     <View style={styles.report}>
+      {headline ? <ReportHeadline>{headline}</ReportHeadline> : null}
       {report.subtitle && !buttonOnly ? (
         <ThemedText type="small" themeColor="textSecondary">
           {report.subtitle}
@@ -128,41 +145,43 @@ export function ReportView({
       ) : null}
 
       {report.stats?.length && !buttonOnly ? (
-        <View style={styles.stats}>
-          {report.stats.map((stat, i) =>
-            stat.list ? (
-              <Pressable
-                key={stat.label}
-                accessibilityRole="button"
-                accessibilityLabel={`${stat.value} ${stat.label}. Shows the list`}
-                onPress={() => setOpened({ kind: 'stat', index: i })}
-                style={({ pressed }) => [
-                  styles.tile,
-                  styles.stat,
-                  {
-                    backgroundColor: pressed ? theme.backgroundSelected : theme.backgroundElement,
-                  },
-                ]}>
-                <ThemedText type="subtitle">{stat.value}</ThemedText>
-                <ThemedText type="small" themeColor="textSecondary" style={styles.centred}>
-                  {stat.label}
-                </ThemedText>
-              </Pressable>
-            ) : (
-              <Card key={stat.label} style={styles.stat}>
-                <ThemedText type="subtitle">{stat.value}</ThemedText>
-                <ThemedText type="small" themeColor="textSecondary" style={styles.centred}>
-                  {stat.label}
-                </ThemedText>
-              </Card>
-            ),
-          )}
-        </View>
+        <ReportFigures
+          figures={report.stats.map((stat, i) => ({
+            label: stat.label,
+            value: stat.value,
+            needsAction: stat.needsAction,
+            onPress: stat.list ? () => setOpened({ kind: 'stat', index: i }) : undefined,
+          }))}
+        />
       ) : null}
-      {drill ? (
-        <ThemedText type="small" themeColor="textSecondary">
-          Tap a figure to see who or what is behind it.
-        </ThemedText>
+      {drill && lists.length > 0 ? (
+        <View style={styles.section}>
+          <ThemedText type="section" accessibilityRole="header">
+            Lists
+          </ThemedText>
+          {/* The lists no figure opens are one line each, and open the same way. */}
+          <RowGroup>
+            {lists.map(({ section, index }) => (
+              <Pressable
+                key={`${section.title}-${index}`}
+                accessibilityRole="button"
+                onPress={() => setOpened({ kind: 'section', index })}
+                style={({ pressed }) => [
+                  styles.line,
+                  styles.list,
+                  pressed && { backgroundColor: theme.backgroundSelected },
+                ]}>
+                <View style={styles.words}>
+                  <ThemedText type="cardTitle">{section.title}</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {foldedLine(section)}
+                  </ThemedText>
+                </View>
+                <Icon name="chevron-right" size={18} color={theme.textSecondary} />
+              </Pressable>
+            ))}
+          </RowGroup>
+        </View>
       ) : null}
 
       <Button
@@ -177,53 +196,39 @@ export function ReportView({
       </ThemedText>
       <ErrorText>{error}</ErrorText>
 
-      {drill
-        ? // Under tappable figures, the lists no figure opens are one line each, and open the same way.
-          report.sections.map((section, s) =>
-            section.inTiles || section.only === 'pdf' ? null : (
-              <PressableCard
-                key={`${section.title}-${s}`}
-                onPress={() => setOpened({ kind: 'section', index: s })}>
+      {(buttonOnly || drill ? [] : report.sections).map((section, s) => {
+        if (section.only === 'pdf') return null;
+        if (folded && open !== s) {
+          return (
+            <PressableCard key={`${section.title}-${s}`} onPress={() => setOpen(s)}>
+              <ThemedText type="cardTitle">{section.title}</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                {foldedLine(section)}
+              </ThemedText>
+            </PressableCard>
+          );
+        }
+        return (
+          <View key={`${section.title}-${s}`} style={styles.section}>
+            {folded ? (
+              <PressableCard onPress={() => setOpen(null)}>
                 <ThemedText type="cardTitle">{section.title}</ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
-                  {foldedLine(section)}
+                  Tap to close
                 </ThemedText>
               </PressableCard>
-            ),
-          )
-        : (buttonOnly ? [] : report.sections).map((section, s) => {
-            if (section.only === 'pdf') return null;
-            if (folded && open !== s) {
-              return (
-                <PressableCard key={`${section.title}-${s}`} onPress={() => setOpen(s)}>
-                  <ThemedText type="cardTitle">{section.title}</ThemedText>
-                  <ThemedText type="small" themeColor="textSecondary">
-                    {foldedLine(section)}
-                  </ThemedText>
-                </PressableCard>
-              );
-            }
-            return (
-              <View key={`${section.title}-${s}`} style={styles.section}>
-                {folded ? (
-                  <PressableCard onPress={() => setOpen(null)}>
-                    <ThemedText type="cardTitle">{section.title}</ThemedText>
-                    <ThemedText type="small" themeColor="textSecondary">
-                      Tap to close
-                    </ThemedText>
-                  </PressableCard>
-                ) : (
-                  <ThemedText type="section">{section.title}</ThemedText>
-                )}
-                {section.note ? (
-                  <ThemedText type="small" themeColor="textSecondary">
-                    {section.note}
-                  </ThemedText>
-                ) : null}
-                <Rows list={section} linkFor={linkFor} />
-              </View>
-            );
-          })}
+            ) : (
+              <ThemedText type="section">{section.title}</ThemedText>
+            )}
+            {section.note ? (
+              <ThemedText type="small" themeColor="textSecondary">
+                {section.note}
+              </ThemedText>
+            ) : null}
+            <Rows list={section} linkFor={linkFor} />
+          </View>
+        );
+      })}
 
       {report.footnote ? (
         <ThemedText type="small" themeColor="textSecondary">
@@ -316,24 +321,10 @@ const styles = StyleSheet.create({
   report: {
     gap: Spacing.three,
   },
-  stats: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.two,
-  },
-  stat: {
-    flexGrow: 1,
-    flexBasis: '30%',
-    alignItems: 'center',
-  },
-  // A tappable figure looks like the others (Card in src/components/ui.tsx).
-  tile: {
-    padding: Spacing.three,
-    borderRadius: 12,
-    gap: Spacing.one,
-  },
-  centred: {
-    textAlign: 'center',
+  list: {
+    minHeight: 52,
+    paddingVertical: Spacing.two,
+    paddingHorizontal: Spacing.three,
   },
   line: {
     flexDirection: 'row',

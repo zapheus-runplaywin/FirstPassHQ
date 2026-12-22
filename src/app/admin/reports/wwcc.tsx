@@ -1,6 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
+import { ReportFilters } from '@/components/report-filters';
 import { ReportView } from '@/components/report-view';
 import { Screen } from '@/components/screen';
 import { ChipGroup, ErrorText } from '@/components/ui';
@@ -63,7 +64,11 @@ export default function WwccReportScreen() {
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
-      {seesGroups ? <ChipGroup {...groups.picker} /> : null}
+      {seesGroups ? (
+        <ReportFilters showing={[groups.label ?? 'All squads and teams']}>
+          <ChipGroup {...groups.picker} />
+        </ReportFilters>
+      ) : null}
       <ErrorText>{error ?? groups.error}</ErrorText>
       {report ? (
         <ReportView report={report} openRow={keepsRecords ? toCardSteps : undefined} />

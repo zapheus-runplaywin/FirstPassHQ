@@ -6548,7 +6548,7 @@ keeps who sent each reminder and when.
 ### Injury report
 
 **Injuries** under [Reports](#reports) (when Injuries is on) opens the **Injury report**. It covers injuries reported or cleared in the last few months (3 by default), plus
-every injury not yet cleared, and leads with the totals: **Injuries**, **Not cleared**,
+every injury not yet cleared, and leads with the totals, what waits for the committee first: **Injuries**, **Not cleared**,
 **Cleared**, **Suspected concussions**, **Under 18** and **Waiting for the committee** (a coach's
 endorsement to clear, or a physio's clearance to accept for the record). Tap a total to list those injuries, and tap an injury to open it; **Back to the injury
 report** returns to the totals. **Export PDF** saves it as a PDF, like the other
@@ -6584,20 +6584,24 @@ for everyone, for example one added by mistake. It can't be undone.
 current check, a check application in force or a volunteer exemption read the Working With
 Children Checks, Medical details checks, Integrity training, Attendance, Award results and Playing up reports
 too, from **Reports** in their **Club** tab, read only (see [Reports for the
-committee](#reports-for-the-committee)). Each one leads on screen with its totals, and **Export PDF** saves the whole report as a PDF through the share sheet (on a
+committee](#reports-for-the-committee)). Each one leads on screen with its totals as
+tiles, the ones that need action first under **Needs action**, then the rest. When nothing needs
+action it says so, such as **Every check is current**. **Export PDF** saves the whole report as a PDF through the share sheet (on a
 computer it downloads), ready for the committee, an audit or OneDrive.
 
 On screen, the lists don't run on below the totals. **Tap a total** to see the people or records
 behind it: tap **Expired** on the Working With Children Checks report, for example, to see just
 the people whose check has expired. **Back to** (the report) returns to the totals. Lists no total
-covers, such as **Needs attention** or **Screening Unit notices**, are one line each under the
-totals, saying how many they hold and how many need a look; tap one to open it the same way.
+covers, such as **Needs attention** or **Screening Unit notices**, are one line each under
+**Lists**, below the totals, saying how many they hold and how many need a look; tap one to open it the same way.
 Going back on the phone (the back arrow at the top, Android's back button or a swipe from the
 edge) closes the list first, the same as **Back to**, and only then leaves the report.
 **Tap a person** in a list to open their member page, with their details, checks and roles; an
 injury opens the injury, an attendance session opens that session, a session plan opens the plan
 and a coach's KPIs open their KPIs. A row that needs attention has a **!** in a circle beside its
-name. **Choose squads and teams** at the top of the Working With Children Checks, Under 18s, Integrity
+name. The line at the top, with the filter mark, says what the report covers, such as **Last 3 months ·
+All squads and teams**. Tap it to choose the period or season, and to choose squads and teams on the Working With
+Children Checks, Under 18s, Integrity
 training, Injuries, Attendance, Medical details checks, Session plans and Code of conduct reports to
 see only those (a squad includes the teams named from it); the PDF says which you chose. Most of
 them also have **By squad or team**, one line for each squad and team with its own totals, and a
@@ -6720,7 +6724,7 @@ addresses, so keep them somewhere only the committee can reach.
 
 <img src="user-guide/reports.png" width="210" alt="Reports">
 <img src="user-guide/playing-up-report.png" width="210" alt="The Playing up report: asks, released, kept, not answered, went to the admins, taken back, typical time to answer and brought in without an ask">
-<img src="user-guide/report-wwcc.png" width="210" alt="Working With Children Checks report: the totals, each one tappable, and one line for each other list">
+<img src="user-guide/report-wwcc.png" width="210" alt="Working With Children Checks report: the totals as tiles, what needs action first, each one opening its people">
 <img src="user-guide/report-wwcc-expired.png" width="210" alt="The people behind the Expired total, each opening their member page">
 <img src="user-guide/report-pdf.png" width="420" alt="The Working With Children Checks report saved as a PDF">
 <img src="user-guide/report-under-18s.png" width="210" alt="Under 18s and their guardians report">
@@ -6728,7 +6732,7 @@ addresses, so keep them somewhere only the committee can reach.
 <img src="user-guide/report-conduct.png" width="210" alt="The Code of conduct report: how many members were asked, accepted and are still to accept this season">
 <img src="user-guide/report-medical.png" width="210" alt="The Medical details checks report">
 <img src="user-guide/report-medical-squad.png" width="210" alt="The Medical details checks report for the 17 &amp; Under Squad">
-<img src="user-guide/report-attendance.png" width="210" alt="Attendance report over the last 4 weeks, with how many squads and teams had none taken">
+<img src="user-guide/report-attendance.png" width="210" alt="Attendance report over the last 4 weeks: the totals as tiles, the attendance rate among them">
 <img src="user-guide/report-attendance-absences.png" width="210" alt="Unexplained absences in the Attendance report, each with its athlete and session">
 <img src="user-guide/report-attendance-details.png" width="210" alt="Explained absences, each with its reason and, in quote marks, the details the family typed">
 <img src="user-guide/report-attendance-pdf.png" width="420" alt="The Attendance report saved as a PDF across the page: a column for each session, then the totals">

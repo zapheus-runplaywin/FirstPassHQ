@@ -1,6 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
+import { ReportFilters } from '@/components/report-filters';
 import { ReportView } from '@/components/report-view';
 import { Screen } from '@/components/screen';
 import { SeasonChips } from '@/components/training-list';
@@ -54,8 +55,10 @@ export default function IntegrityReportScreen() {
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
-      <SeasonChips seasons={allSeasons} season={season} onChange={setChoice} />
-      <ChipGroup {...groups.picker} />
+      <ReportFilters showing={[seasonLabel(season), groups.label ?? 'All squads and teams']}>
+        <SeasonChips seasons={allSeasons} season={season} onChange={setChoice} />
+        <ChipGroup {...groups.picker} />
+      </ReportFilters>
       <ErrorText>{error ?? groups.error}</ErrorText>
       {courses && groups.ready ? (
         <ReportView

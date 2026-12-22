@@ -43,6 +43,7 @@ import {
   type Persona,
   type QueryInfo,
 } from './helpers/harness';
+import { choice, isSelected, openSettingRows } from './helpers/settings-forms';
 import { NO_CHECK, noon, person, team } from './helpers/report-fixtures';
 
 jest.mock('@/lib/club', () => jest.requireActual('./helpers/harness').clubModuleMock());
@@ -106,12 +107,11 @@ function texts(): string[] {
   return out;
 }
 
-/** The figure shown above a stat's label. */
+/** The figure on a stat's tile. */
 function stat(label: string) {
-  const all = texts();
-  const at = all.indexOf(label);
-  if (at < 1) throw new Error(`No stat ${label}`);
-  return all[at - 1];
+  const escaped = label.replace(/[()]/g, '\\$&');
+  const tile = screen.getByLabelText(new RegExp(`^\\S+ ${escaped}(\\. Shows the list)?$`));
+  return (tile.props.accessibilityLabel as string).split(' ')[0];
 }
 
 /** Taps a figure, which opens the list behind it in place of the report. */
@@ -141,7 +141,8 @@ const recordTable = (rows: unknown) => (q: QueryInfo) => {
 };
 /** Taps a filter chip; chips come before the report, which may repeat the name. */
 async function chip(label: string) {
-  await fireEvent.press(screen.getAllByText(label)[0]);
+  // Not the line above the choices, which says the same words once one is chosen.
+  await fireEvent.press(choice(label));
 }
 
 const argOf = (q: QueryInfo, method: string) => q.calls.find((c) => c.method === method)?.args;
@@ -154,6 +155,7 @@ async function open(
   url = `/${route}`,
   as: 'admin' | 'committee' | Persona = 'admin',
   extra: Record<string, React.ComponentType> = {},
+  openFilters = true,
 ) {
   await openScreen(
     as,
@@ -171,6 +173,8 @@ async function open(
     tables,
     options,
   );
+  // The period, season, squads and teams are folded under the line saying what's chosen.
+  if (openFilters) await openSettingRows();
 }
 
 function CardStepsPlaceholder() {
@@ -371,7 +375,12 @@ describe('Working With Children Checks', () => {
     expect(stat('Expired')).toBe('1');
     expect(stat('Current')).toBe('1');
     expect(screen.getByText('Tap a figure to see who or what is behind it.')).toBeTruthy();
+    // The tiles that need action come first, and nothing says all is well.
+    expect(screen.queryByText('Every check is current')).toBeNull();
     const all = texts();
+    expect(all.indexOf('Needs action')).toBeLessThan(all.indexOf('Expired'));
+    expect(all.indexOf('Expired')).toBeLessThan(all.indexOf('Everything else'));
+    expect(all.indexOf('Everything else')).toBeLessThan(all.indexOf('Need a check'));
     expect(all).not.toContain('Casey Coach');
     expect(all).not.toContain('Morgan Manager');
     // The lists no figure covers are one line each, with how many need a look.
@@ -411,6 +420,9 @@ describe('Working With Children Checks', () => {
     expect(all).not.toContain('Casey Coach');
 
     await backToReport();
+    // A figure at zero keeps its tile, after the ones that need action.
+    const after = texts();
+    expect(after.indexOf('Missing')).toBeGreaterThan(after.indexOf('Everything else'));
     await tapTile('Missing');
     expect(screen.getByText('Nobody.')).toBeTruthy();
 
@@ -867,7 +879,7 @@ describe('Season KPIs', () => {
   it('shows the database’s message', async () => {
     await open('admin/reports/kpis', KpiReportScreen, { teams: [] }, { rpcErrors: { season_kpi_report: 'Admins only' } });
     expect(screen.getByText('Admins only')).toBeTruthy();
-    expect(screen.queryByText('Tap a figure to see who or what is behind it.')).toBeNull();
+    expect(screen.queryByLabelText(/Shows the list$/)).toBeNull();
     expect(screen.queryByText('Export PDF')).toBeNull();
   });
 });
@@ -1184,7 +1196,7 @@ describe('Attendance', () => {
     await settle();
     expect(screen).toHavePathname('/admin/reports/attendance');
     expect(screen.queryByText('Back to Attendance')).toBeNull();
-    expect(screen.getByText('Tap a figure to see who or what is behind it.')).toBeTruthy();
+    expect(screen.getByLabelText(/^\S+ Sessions\. Shows the list$/)).toBeTruthy();
     await act(() => router.back());
     await settle();
     expect(screen).toHavePathname('/start');
@@ -1413,11 +1425,11 @@ describe('Medical details checks', () => {
     { team_id: 'op', profile_id: 'Ada Adult', team_role: 'athlete' },
     { team_id: 'op', profile_id: 'Bo Overdue', team_role: 'athlete' },
   ];
-  const openFiltered = () =>
+  const openFiltered = (openFilters = true) =>
     open('admin/reports/medical', MedicalCheckReportScreen, { teams: [SQUAD, TEAM_A, OPEN] }, {
       tableHandlers: { team_members: (q) => (q.eq('team_role') === 'athlete' ? PLACES : undefined) },
       rpcs: { medical_review_compliance: ROWS },
-    });
+    }, undefined, undefined, undefined, openFilters);
 
   it('filters by squad, including the teams named from it', async () => {
     await openFiltered();
@@ -1462,6 +1474,22 @@ describe('Medical details checks', () => {
     await chip('17 & Under A');
     await settle();
     expect(screen.getByText('Dee New')).toBeTruthy();
+  });
+
+  it('folds what it covers under one line that says what’s chosen, and stays open while several are picked', async () => {
+    await openFiltered(false);
+    const line = () => screen.getByLabelText(/^Showing: /);
+    expect(line().props.accessibilityLabel).toBe('Showing: All squads and teams');
+    expect(line()).toBeCollapsed();
+    expect(screen.queryByText('Open A')).toBeNull();
+    await fireEvent.press(line());
+    await chip('Open A');
+    await chip('17 & Under A');
+    expect(line()).toBeExpanded();
+    expect(line().props.accessibilityLabel).toBe('Showing: 17 & Under A, Open A');
+    expect(isSelected('Open A')).toBe(true);
+    await fireEvent.press(line());
+    expect(line().props.accessibilityLabel).toBe('Showing: 17 & Under A, Open A');
   });
 
   it('shows the database’s refusal', async () => {
