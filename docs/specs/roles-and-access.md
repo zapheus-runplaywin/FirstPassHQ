@@ -56,7 +56,7 @@ Every table and function a member reaches checks the same role rule as the scree
 Every member screen is in the route table with the roles that may open it, and a member who opens a screen they can't use (by link or by typing the address) is sent home. A screen belonging to a switched-off feature sends everyone home. A new screen can't be added without a place in the table.
 - Decided: Matt, 18 October 2026 (#149, #150)
 - Code: `src/lib/route-access.ts`
-- Tests: `src/__tests__/route-guards-roles.test.tsx::covers every member screen on disk, so a new screen must be placed in it`, `src/lib/__tests__/route-access.test.tsx`, `src/__tests__/route-guards.test.tsx`, `src/__tests__/route-guards-roles.test.tsx`, `src/__tests__/route-guards-features.test.tsx`, `e2e/specs/route-guards.spec.ts`
+- Tests: `src/__tests__/route-guards-roles.test.tsx::covers every member screen on disk, so a new screen must be placed in it`, `src/lib/__tests__/route-access.test.tsx`, `src/__tests__/route-guards.test.tsx`, `src/__tests__/route-guards.test.tsx::every guard says where it sends people, except the signed-in one`, `src/__tests__/route-guards-roles.test.tsx`, `src/__tests__/route-guards-features.test.tsx`, `e2e/specs/route-guards.spec.ts`
 - Manual: `role-based-access`
 
 ### ACC-7 Coaches see their own squads' and teams' athletes

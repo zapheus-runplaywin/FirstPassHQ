@@ -13,18 +13,28 @@
  * or a typed web address would, and checks where the member ends up.
  * Feature switches are in route-guards-features.test.tsx.
  */
+import { router } from 'expo-router';
+import { act, screen } from 'expo-router/testing-library';
+
 import {
   ADMIN_ROUTES,
   expectReaches,
   expectTurnedAway,
   MEMBER_ROUTES,
+  openRoute,
   PUBLIC,
   resetClub,
   ROUTES,
   setClubChosen,
   setClubFeatures,
+  settle,
+  shownRoute,
   type PersonaName,
 } from './helpers/harness';
+
+const { readFileSync } = jest.requireActual('fs') as {
+  readFileSync(path: string, encoding: 'utf8'): string;
+};
 
 jest.mock('@/lib/club', () => jest.requireActual('./helpers/harness').clubModuleMock());
 jest.mock('@/lib/club-choice', () => jest.requireActual('./helpers/harness').clubChoiceModuleMock());
@@ -252,3 +262,47 @@ describe('signed-in members', () => {
   });
 });
 
+
+// A link followed with the app already open, such as a notification. Since
+// Expo Router 58.1 a guard with no `redirectTo` leaves the member where they
+// are, as if the link were broken, instead of sending them home (ACC-6).
+describe('with the app already open', () => {
+  it.each([
+    ['athlete', '/family'],
+    ['athlete', '/club'],
+    ['athlete', '/administration'],
+    ['athlete', '/messages/new'],
+    ['guardian', '/team'],
+    ['committee', '/admin'],
+    ['coach', '/sign-in'],
+  ] as [PersonaName, string][])('a %s who follows a link to %s is sent home', async (who, url) => {
+    await openRoute(who, '/me');
+    expect(shownRoute()).toBe('(tabs)/me');
+    await act(async () => {
+      router.navigate(url as Parameters<typeof router.navigate>[0]);
+    });
+    await settle();
+    expect(shownRoute()).toBe('(tabs)/index');
+    expect(screen).toHavePathname('/');
+  });
+
+  it('someone signed out who follows a link to a member screen stays at sign-in', async () => {
+    await openRoute('signedOut', '/sign-in');
+    await act(async () => {
+      router.navigate('/admin');
+    });
+    await settle();
+    expect(shownRoute()).toBe('sign-in');
+  });
+
+  it('every guard says where it sends people, except the signed-in one', () => {
+    for (const [file, without] of [
+      ['src/app/_layout.tsx', ['<Stack.Protected guard={!!session}>']],
+      ['src/app/(tabs)/_layout.tsx', []],
+    ] as [string, string[]][]) {
+      const guards = readFileSync(file, 'utf8').match(/<(Stack|Tabs)\.Protected\b[^>]*>/g) ?? [];
+      expect(guards.length).toBeGreaterThan(3);
+      expect(guards.filter((g) => !g.includes('redirectTo='))).toEqual(without);
+    }
+  });
+});

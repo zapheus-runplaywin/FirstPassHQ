@@ -89,6 +89,15 @@ function ClubTheme({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Where a screen the member can't use sends them: Today (ACC-6). Without it,
+ * Expo Router leaves them where they are and the link looks broken. A link, not
+ * the name of a screen here, because a name can only say "the tabs", which
+ * stays on whichever tab was open; Expo Router warns about that in development.
+ * The signed-in guard has none, so someone signed out stays at sign-in.
+ */
+const HOME = '/';
+
 function RootStack() {
   const { loading: authLoading, session, isAdmin } = useAuth();
   const { ready, features } = useClub();
@@ -119,217 +128,218 @@ function RootStack() {
         <Stack.Protected guard={!!session}>
           {/* Today, Calendar, Messages, the hubs and Me: src/app/(tabs)/_layout.tsx. */}
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Protected guard={can.join}>
+          <Stack.Protected redirectTo={HOME} guard={can.join}>
             <Stack.Screen name="join" options={{ title: 'Request to join' }} />
           </Stack.Protected>
-          <Stack.Protected guard={can.open}>
+          <Stack.Protected redirectTo={HOME} guard={can.open}>
             <Stack.Screen name="team/[id]" options={{ title: 'Team' }} />
           </Stack.Protected>
-          <Stack.Protected guard={can.chooseCaptains}>
+          <Stack.Protected redirectTo={HOME} guard={can.chooseCaptains}>
             <Stack.Screen name="team/captains/[id]" options={{ title: 'Captains' }} />
           </Stack.Protected>
-          <Stack.Protected guard={features.calendar && can.open}>
+          <Stack.Protected redirectTo={HOME} guard={features.calendar && can.open}>
             <Stack.Screen name="event/[id]" options={{ title: 'Event' }} />
             <Stack.Protected
+              redirectTo={HOME}
               guard={(features.teamEvents && can.addTeamEvents) || can.addCalendarEvents}>
               <Stack.Screen name="event/edit" options={{ title: 'Event' }} />
               <Stack.Screen name="event/copy" options={{ title: 'Copy or move' }} />
             </Stack.Protected>
-            <Stack.Protected guard={features.gameDayCard && can.gameDay}>
+            <Stack.Protected redirectTo={HOME} guard={features.gameDayCard && can.gameDay}>
               <Stack.Screen name="game-day/[id]" options={{ title: 'Game day card' }} />
             </Stack.Protected>
           </Stack.Protected>
-          <Stack.Protected guard={features.messages && can.readMessages}>
+          <Stack.Protected redirectTo={HOME} guard={features.messages && can.readMessages}>
             <Stack.Screen name="messages/[id]" options={{ title: 'Message' }} />
-            <Stack.Protected guard={features.chatGroups}>
+            <Stack.Protected redirectTo={HOME} guard={features.chatGroups}>
               <Stack.Screen name="messages/group/[id]" options={{ title: 'Group' }} />
               <Stack.Screen name="messages/blocked" options={{ title: 'Blocked people' }} />
             </Stack.Protected>
-            <Stack.Protected guard={can.sendMessages}>
+            <Stack.Protected redirectTo={HOME} guard={can.sendMessages}>
               <Stack.Screen name="messages/new" options={{ title: 'New message' }} />
             </Stack.Protected>
           </Stack.Protected>
-          <Stack.Protected guard={features.surveys && can.answerSurveys}>
+          <Stack.Protected redirectTo={HOME} guard={features.surveys && can.answerSurveys}>
             <Stack.Screen name="surveys/index" options={{ title: 'Surveys' }} />
             <Stack.Screen name="surveys/[id]" options={{ title: 'Survey' }} />
-            <Stack.Protected guard={can.sendSurveys}>
+            <Stack.Protected redirectTo={HOME} guard={can.sendSurveys}>
               <Stack.Screen name="surveys/new" options={{ title: 'New survey' }} />
             </Stack.Protected>
-            <Stack.Protected guard={can.surveyResults}>
+            <Stack.Protected redirectTo={HOME} guard={can.surveyResults}>
               <Stack.Screen name="surveys/results" options={{ title: 'Survey results' }} />
             </Stack.Protected>
           </Stack.Protected>
-          <Stack.Protected guard={features.injuries && can.injuries}>
+          <Stack.Protected redirectTo={HOME} guard={features.injuries && can.injuries}>
             <Stack.Screen name="injuries/index" options={{ title: 'Injuries' }} />
             <Stack.Screen name="injuries/[id]" options={{ title: 'Injury' }} />
             <Stack.Screen name="injuries/document" options={{ title: 'Document' }} />
-            <Stack.Protected guard={can.reportInjury}>
+            <Stack.Protected redirectTo={HOME} guard={can.reportInjury}>
               <Stack.Screen name="injuries/new" options={{ title: 'Report an injury' }} />
             </Stack.Protected>
-            <Stack.Protected guard={can.logInjury}>
+            <Stack.Protected redirectTo={HOME} guard={can.logInjury}>
               <Stack.Screen name="injuries/log" options={{ title: 'Log an injury' }} />
             </Stack.Protected>
           </Stack.Protected>
-          <Stack.Protected guard={features.attendance}>
-            <Stack.Protected guard={can.attendance}>
+          <Stack.Protected redirectTo={HOME} guard={features.attendance}>
+            <Stack.Protected redirectTo={HOME} guard={can.attendance}>
               <Stack.Screen name="attendance/index" options={{ title: 'Attendance' }} />
               <Stack.Screen name="attendance/[id]" options={{ title: 'Attendance' }} />
             </Stack.Protected>
-            <Stack.Protected guard={can.takeAttendance}>
+            <Stack.Protected redirectTo={HOME} guard={can.takeAttendance}>
               <Stack.Screen name="attendance/new" options={{ title: 'Take attendance' }} />
             </Stack.Protected>
-            <Stack.Protected guard={can.athleteAttendance}>
+            <Stack.Protected redirectTo={HOME} guard={can.athleteAttendance}>
               <Stack.Screen
                 name="attendance/athlete/[id]"
                 options={{ title: 'Athlete attendance' }}
               />
             </Stack.Protected>
-            <Stack.Protected guard={can.familyAttendance}>
+            <Stack.Protected redirectTo={HOME} guard={can.familyAttendance}>
               <Stack.Screen name="attendance/family/[id]" options={{ title: 'Attendance' }} />
               <Stack.Screen name="attendance/absence" options={{ title: 'Report an absence' }} />
             </Stack.Protected>
           </Stack.Protected>
-          <Stack.Protected guard={features.sessionPlans && can.readSessionPlans}>
+          <Stack.Protected redirectTo={HOME} guard={features.sessionPlans && can.readSessionPlans}>
             <Stack.Screen name="session-plans/index" options={{ title: 'Session plans' }} />
             <Stack.Screen name="session-plans/[id]" options={{ title: 'Session plan' }} />
             <Stack.Screen name="session-plans/file" options={{ title: 'File' }} />
-            <Stack.Protected guard={can.addSessionPlans}>
+            <Stack.Protected redirectTo={HOME} guard={can.addSessionPlans}>
               <Stack.Screen name="session-plans/edit" options={{ title: 'Session plan' }} />
             </Stack.Protected>
           </Stack.Protected>
-          <Stack.Protected guard={features.checkIns}>
-            <Stack.Protected guard={can.checkIn}>
+          <Stack.Protected redirectTo={HOME} guard={features.checkIns}>
+            <Stack.Protected redirectTo={HOME} guard={can.checkIn}>
               <Stack.Screen name="check-in" options={{ title: 'Daily check-in' }} />
             </Stack.Protected>
-            <Stack.Protected guard={can.checkIns}>
+            <Stack.Protected redirectTo={HOME} guard={can.checkIns}>
               <Stack.Screen name="check-ins/index" options={{ title: 'Check-ins' }} />
             </Stack.Protected>
-            <Stack.Protected guard={can.athleteCheckIns}>
+            <Stack.Protected redirectTo={HOME} guard={can.athleteCheckIns}>
               <Stack.Screen name="check-ins/athlete/[id]" options={{ title: 'Check-ins' }} />
             </Stack.Protected>
-            <Stack.Protected guard={features.trainingLoad && can.trainingLoad}>
+            <Stack.Protected redirectTo={HOME} guard={features.trainingLoad && can.trainingLoad}>
               <Stack.Screen name="check-ins/load" options={{ title: 'Training load' }} />
             </Stack.Protected>
           </Stack.Protected>
-          <Stack.Protected guard={features.awards && can.awards}>
+          <Stack.Protected redirectTo={HOME} guard={features.awards && can.awards}>
             <Stack.Screen name="awards/index" options={{ title: 'Awards' }} />
             <Stack.Screen name="awards/vote" options={{ title: 'Vote' }} />
             <Stack.Screen name="awards/nominate" options={{ title: 'Nominate' }} />
           </Stack.Protected>
-          <Stack.Protected guard={features.goals}>
-            <Stack.Protected guard={can.gameGoals}>
+          <Stack.Protected redirectTo={HOME} guard={features.goals}>
+            <Stack.Protected redirectTo={HOME} guard={can.gameGoals}>
               <Stack.Screen name="goals/game" options={{ title: 'Game goals' }} />
             </Stack.Protected>
-            <Stack.Protected guard={can.athleteGoals}>
+            <Stack.Protected redirectTo={HOME} guard={can.athleteGoals}>
               <Stack.Screen name="goals/athlete/[id]" options={{ title: 'Game goals' }} />
             </Stack.Protected>
-            <Stack.Protected guard={can.teamGoals}>
+            <Stack.Protected redirectTo={HOME} guard={can.teamGoals}>
               <Stack.Screen name="goals/team" options={{ title: 'Team goals' }} />
             </Stack.Protected>
           </Stack.Protected>
-          <Stack.Protected guard={features.kpis && can.kpis}>
+          <Stack.Protected redirectTo={HOME} guard={features.kpis && can.kpis}>
             <Stack.Screen name="kpis/index" options={{ title: 'Season KPIs' }} />
             <Stack.Screen name="kpis/person" options={{ title: 'Season KPIs' }} />
-            <Stack.Protected guard={can.setKpis}>
+            <Stack.Protected redirectTo={HOME} guard={can.setKpis}>
               <Stack.Screen name="kpis/edit" options={{ title: 'Add a KPI or OKR' }} />
             </Stack.Protected>
           </Stack.Protected>
-          <Stack.Protected guard={features.tours && can.tours}>
+          <Stack.Protected redirectTo={HOME} guard={features.tours && can.tours}>
             <Stack.Screen name="tours/index" options={{ title: 'Tours' }} />
             <Stack.Screen name="tours/roster" options={{ title: 'Tour roster' }} />
             {/* The database decides who may bring anyone in (TOUR-10). */}
             <Stack.Screen name="tours/bring-in" options={{ title: 'Bring in athletes' }} />
-            <Stack.Protected guard={can.runTours}>
+            <Stack.Protected redirectTo={HOME} guard={can.runTours}>
               <Stack.Screen name="tours/task" options={{ title: 'Tour task' }} />
               <Stack.Screen name="tours/day" options={{ title: 'Give out a task' }} />
             </Stack.Protected>
-            <Stack.Protected guard={can.setUpTours}>
+            <Stack.Protected redirectTo={HOME} guard={can.setUpTours}>
               <Stack.Screen name="tours/edit" options={{ title: 'Tour' }} />
             </Stack.Protected>
           </Stack.Protected>
-          <Stack.Protected guard={features.playingUp && can.playUp}>
+          <Stack.Protected redirectTo={HOME} guard={features.playingUp && can.playUp}>
             <Stack.Screen name="playing-up/[id]" options={{ title: 'Playing up' }} />
           </Stack.Protected>
-          <Stack.Protected guard={features.communityHours && can.communityHours}>
+          <Stack.Protected redirectTo={HOME} guard={features.communityHours && can.communityHours}>
             <Stack.Screen name="community-hours/index" options={{ title: 'Community hours' }} />
-            <Stack.Protected guard={can.logCommunityHours || can.approveCommunityHours}>
+            <Stack.Protected redirectTo={HOME} guard={can.logCommunityHours || can.approveCommunityHours}>
               <Stack.Screen name="community-hours/person" options={{ title: 'Community hours' }} />
             </Stack.Protected>
-            <Stack.Protected guard={can.logCommunityHours}>
+            <Stack.Protected redirectTo={HOME} guard={can.logCommunityHours}>
               <Stack.Screen name="community-hours/log" options={{ title: 'Log hours' }} />
             </Stack.Protected>
-            <Stack.Protected guard={can.approveCommunityHours}>
+            <Stack.Protected redirectTo={HOME} guard={can.approveCommunityHours}>
               <Stack.Screen name="community-hours/approve" options={{ title: 'Approve hours' }} />
               <Stack.Screen name="community-hours/report" options={{ title: 'Community hours report' }} />
             </Stack.Protected>
-            <Stack.Protected guard={can.communityHoursAthletes}>
+            <Stack.Protected redirectTo={HOME} guard={can.communityHoursAthletes}>
               <Stack.Screen name="community-hours/athletes" options={{ title: 'Athletes’ hours' }} />
             </Stack.Protected>
-            <Stack.Protected guard={can.setCommunityHours}>
+            <Stack.Protected redirectTo={HOME} guard={can.setCommunityHours}>
               <Stack.Screen name="community-hours/settings" options={{ title: 'Target and extra hours' }} />
               <Stack.Screen name="community-hours/adjust" options={{ title: 'Adjust hours' }} />
             </Stack.Protected>
             <Stack.Screen name="community-hours/opportunity" options={{ title: 'Opportunity' }} />
-            <Stack.Protected guard={can.postCommunityOpportunities}>
+            <Stack.Protected redirectTo={HOME} guard={can.postCommunityOpportunities}>
               <Stack.Screen name="community-hours/post" options={{ title: 'Post an opportunity' }} />
             </Stack.Protected>
-            <Stack.Protected guard={can.communityOpportunitySignups}>
+            <Stack.Protected redirectTo={HOME} guard={can.communityOpportunitySignups}>
               <Stack.Screen name="community-hours/signups" options={{ title: 'Who signed up' }} />
             </Stack.Protected>
           </Stack.Protected>
-          <Stack.Protected guard={features.integrity && can.training}>
+          <Stack.Protected redirectTo={HOME} guard={features.integrity && can.training}>
             <Stack.Screen name="training/index" options={{ title: 'Integrity training' }} />
             <Stack.Screen name="training/submit" options={{ title: 'Add a certificate' }} />
             <Stack.Screen name="training/document" options={{ title: 'Certificate' }} />
-            <Stack.Protected guard={can.checkTraining}>
+            <Stack.Protected redirectTo={HOME} guard={can.checkTraining}>
               <Stack.Screen name="training/review" options={{ title: 'Check certificates' }} />
               <Stack.Screen name="training/progress" options={{ title: 'Training progress' }} />
               <Stack.Screen name="training/requirement/[id]" options={{ title: 'Training' }} />
             </Stack.Protected>
           </Stack.Protected>
-          <Stack.Protected guard={can.milestones}>
+          <Stack.Protected redirectTo={HOME} guard={can.milestones}>
             <Stack.Screen name="milestones/index" options={{ title: 'Milestones' }} />
           </Stack.Protected>
-          <Stack.Protected guard={can.approveMilestones}>
+          <Stack.Protected redirectTo={HOME} guard={can.approveMilestones}>
             <Stack.Screen name="milestones/approve" options={{ title: 'Approve milestones' }} />
             <Stack.Screen name="milestones/details/[id]" options={{ title: 'Milestone details' }} />
           </Stack.Protected>
-          <Stack.Protected guard={can.fitnessTests}>
+          <Stack.Protected redirectTo={HOME} guard={can.fitnessTests}>
             <Stack.Screen name="tests/index" options={{ title: 'Tests' }} />
             <Stack.Screen name="tests/athlete/[id]" options={{ title: 'Tests' }} />
           </Stack.Protected>
-          <Stack.Protected guard={can.recordFitnessTests}>
+          <Stack.Protected redirectTo={HOME} guard={can.recordFitnessTests}>
             <Stack.Screen name="tests/team/[id]" options={{ title: 'Record a test' }} />
           </Stack.Protected>
-          <Stack.Protected guard={can.fitnessTestSetup}>
+          <Stack.Protected redirectTo={HOME} guard={can.fitnessTestSetup}>
             <Stack.Screen name="tests/setup" options={{ title: 'The club’s tests' }} />
           </Stack.Protected>
-          <Stack.Protected guard={can.clubRecords}>
+          <Stack.Protected redirectTo={HOME} guard={can.clubRecords}>
             <Stack.Screen name="tests/records" options={{ title: 'Club records' }} />
           </Stack.Protected>
-          <Stack.Protected guard={can.registers}>
+          <Stack.Protected redirectTo={HOME} guard={can.registers}>
             <Stack.Screen name="registers/index" options={{ title: 'Registers' }} />
             <Stack.Screen name="registers/conflicts" options={{ title: 'Conflicts of interest' }} />
           </Stack.Protected>
-          <Stack.Protected guard={can.registers || can.reviewPolicy}>
+          <Stack.Protected redirectTo={HOME} guard={can.registers || can.reviewPolicy}>
             <Stack.Screen name="registers/policies" options={{ title: 'Policies' }} />
           </Stack.Protected>
-          <Stack.Protected guard={can.reviewPolicy}>
+          <Stack.Protected redirectTo={HOME} guard={can.reviewPolicy}>
             <Stack.Screen name="registers/review" options={{ title: 'Review a policy' }} />
           </Stack.Protected>
-          <Stack.Protected guard={can.editRegisters}>
+          <Stack.Protected redirectTo={HOME} guard={can.editRegisters}>
             <Stack.Screen name="registers/policy" options={{ title: 'Policy' }} />
             <Stack.Screen name="registers/conflict" options={{ title: 'Conflict of interest' }} />
           </Stack.Protected>
-          <Stack.Protected guard={can.declareConflicts}>
+          <Stack.Protected redirectTo={HOME} guard={can.declareConflicts}>
             <Stack.Screen name="declare-conflicts" options={{ title: 'Conflicts of interest' }} />
           </Stack.Protected>
-          <Stack.Protected guard={can.selectionAudits}>
+          <Stack.Protected redirectTo={HOME} guard={can.selectionAudits}>
             <Stack.Screen name="audits/index" options={{ title: 'Selection audits' }} />
             <Stack.Screen name="audits/round" options={{ title: 'Selection audit' }} />
             <Stack.Screen name="audits/athlete" options={{ title: 'Assessment' }} />
           </Stack.Protected>
-          <Stack.Protected guard={can.assessments}>
+          <Stack.Protected redirectTo={HOME} guard={can.assessments}>
             <Stack.Screen name="assessments/index" options={{ title: 'Selection assessments' }} />
             <Stack.Screen name="assessments/round" options={{ title: 'Selection round' }} />
             <Stack.Screen name="assessments/athlete" options={{ title: 'Assessment' }} />
@@ -338,39 +348,39 @@ function RootStack() {
             <Stack.Screen name="assessments/feedback" options={{ title: 'Feedback' }} />
             <Stack.Screen name="assessments/release" options={{ title: 'Release assessment' }} />
           </Stack.Protected>
-          <Stack.Protected guard={can.selectionInfo}>
+          <Stack.Protected redirectTo={HOME} guard={can.selectionInfo}>
             <Stack.Screen name="selection" options={{ title: 'Selection' }} />
             <Stack.Screen name="selection-assessment" options={{ title: 'Assessment' }} />
           </Stack.Protected>
-          <Stack.Protected guard={can.open}>
+          <Stack.Protected redirectTo={HOME} guard={can.open}>
             <Stack.Screen name="declaration" options={{ title: 'Exemption declaration' }} />
             <Stack.Screen name="wwcc-application" options={{ title: 'Check application' }} />
             <Stack.Screen name="wwcc" options={{ title: 'Your Working With Children Check' }} />
             <Stack.Screen name="conduct/[id]" options={{ title: 'Code of conduct' }} />
           </Stack.Protected>
           <Stack.Screen name="concern/new" options={{ title: 'Raise a concern' }} />
-          <Stack.Protected guard={can.family}>
+          <Stack.Protected redirectTo={HOME} guard={can.family}>
             <Stack.Screen name="children" options={{ title: 'Your children' }} />
             <Stack.Screen name="child/[id]" options={{ title: 'Your child' }} />
             <Stack.Screen name="consent/[id]" options={{ title: 'Consent' }} />
             <Stack.Screen name="records/[id]" options={{ title: 'Who has viewed their records' }} />
             <Stack.Screen name="activity/[id]" options={{ title: 'What’s changed' }} />
           </Stack.Protected>
-          <Stack.Protected guard={can.medical}>
+          <Stack.Protected redirectTo={HOME} guard={can.medical}>
             <Stack.Screen name="medical/[id]" options={{ title: 'Medical and emergency' }} />
           </Stack.Protected>
-          <Stack.Protected guard={can.teamMedical}>
+          <Stack.Protected redirectTo={HOME} guard={can.teamMedical}>
             <Stack.Screen name="medical/team/[id]" options={{ title: 'Medical and emergency' }} />
           </Stack.Protected>
-          <Stack.Protected guard={can.wellbeingFlags}>
+          <Stack.Protected redirectTo={HOME} guard={can.wellbeingFlags}>
             <Stack.Screen name="concerns/wellbeing" options={{ title: 'Wellbeing flags' }} />
           </Stack.Protected>
-          <Stack.Protected guard={can.concerns}>
+          <Stack.Protected redirectTo={HOME} guard={can.concerns}>
             <Stack.Screen name="concerns/index" options={{ title: 'Concerns' }} />
             <Stack.Screen name="concerns/[id]" options={{ title: 'Concern' }} />
             <Stack.Screen name="concerns/report" options={{ title: 'Concerns register' }} />
             <Stack.Screen name="concerns/load" options={{ title: 'Training load patterns' }} />
-            <Stack.Protected guard={features.chatGroups}>
+            <Stack.Protected redirectTo={HOME} guard={features.chatGroups}>
               <Stack.Screen name="concerns/blocks" options={{ title: 'Blocks in chat groups' }} />
             </Stack.Protected>
             <Stack.Screen
@@ -387,7 +397,7 @@ function RootStack() {
             />
             <Stack.Screen name="concerns/message-access/file" options={{ title: 'File' }} />
           </Stack.Protected>
-          <Stack.Protected guard={can.open}>
+          <Stack.Protected redirectTo={HOME} guard={can.open}>
             <Stack.Screen name="tasks/index" options={{ title: 'Your tasks' }} />
             <Stack.Screen name="tasks/new" options={{ title: 'Add a task' }} />
             <Stack.Screen name="tasks/[id]" options={{ title: 'Task' }} />
@@ -401,37 +411,37 @@ function RootStack() {
           <Stack.Screen name="delete-account" options={{ title: 'Delete account' }} />
           {/* Reports admins share with committee members who have a current check, read only. */}
           {/* The checks report, for them and the WWC Registration Officer, whoever holds it. */}
-          <Stack.Protected guard={can.checksReport}>
+          <Stack.Protected redirectTo={HOME} guard={can.checksReport}>
             <Stack.Screen
               name="admin/reports/wwcc"
               options={{ title: 'Working With Children Checks' }}
             />
           </Stack.Protected>
           {/* The card steps: admins and the WWC Registration Officer. */}
-          <Stack.Protected guard={can.wwccRecords}>
+          <Stack.Protected redirectTo={HOME} guard={can.wwccRecords}>
             <Stack.Screen name="admin/wwcc-check" options={{ title: 'Check a card' }} />
           </Stack.Protected>
-          <Stack.Protected guard={can.reports}>
+          <Stack.Protected redirectTo={HOME} guard={can.reports}>
             <Stack.Screen name="admin/reports/index" options={{ title: 'Reports' }} />
             <Stack.Screen name="admin/reports/medical" options={{ title: 'Medical details checks' }} />
-            <Stack.Protected guard={features.attendance}>
+            <Stack.Protected redirectTo={HOME} guard={features.attendance}>
               <Stack.Screen name="admin/reports/attendance" options={{ title: 'Attendance report' }} />
             </Stack.Protected>
-            <Stack.Protected guard={features.awards}>
+            <Stack.Protected redirectTo={HOME} guard={features.awards}>
               <Stack.Screen name="admin/reports/awards" options={{ title: 'Award results' }} />
               <Stack.Screen name="admin/reports/award" options={{ title: 'Award results' }} />
             </Stack.Protected>
-            <Stack.Protected guard={features.playingUp}>
+            <Stack.Protected redirectTo={HOME} guard={features.playingUp}>
               <Stack.Screen name="admin/reports/playing-up" options={{ title: 'Playing up report' }} />
             </Stack.Protected>
-            <Stack.Protected guard={features.integrity}>
+            <Stack.Protected redirectTo={HOME} guard={features.integrity}>
               <Stack.Screen
                 name="admin/reports/integrity"
                 options={{ title: 'Integrity training report' }}
               />
             </Stack.Protected>
           </Stack.Protected>
-          <Stack.Protected guard={isAdmin}>
+          <Stack.Protected redirectTo={HOME} guard={isAdmin}>
             <Stack.Screen name="administration" options={{ title: 'Everything, A to Z' }} />
             <Stack.Screen name="admin/index" options={{ title: 'Members' }} />
             <Stack.Screen name="admin/[id]" options={{ title: 'Member' }} />
@@ -457,13 +467,13 @@ function RootStack() {
             <Stack.Screen name="admin/seasons" options={{ title: 'Seasons' }} />
             <Stack.Screen name="admin/games" options={{ title: 'Games' }} />
             <Stack.Screen name="admin/place/[id]" options={{ title: 'Place members' }} />
-            <Stack.Protected guard={features.messages}>
+            <Stack.Protected redirectTo={HOME} guard={features.messages}>
               <Stack.Screen name="admin/captains" options={{ title: 'Club captains' }} />
             </Stack.Protected>
-            <Stack.Protected guard={features.messages}>
+            <Stack.Protected redirectTo={HOME} guard={features.messages}>
               {/* Where Chat groups is turned on, so it opens while they're off. */}
               <Stack.Screen name="admin/chat-groups/index" options={{ title: 'Chat groups' }} />
-              <Stack.Protected guard={features.chatGroups}>
+              <Stack.Protected redirectTo={HOME} guard={features.chatGroups}>
                 <Stack.Screen name="admin/chat-groups/edit" options={{ title: 'Chat group' }} />
                 <Stack.Screen
                   name="admin/chat-groups/teams"
@@ -473,32 +483,32 @@ function RootStack() {
             </Stack.Protected>
             <Stack.Screen name="admin/reports/under-18s" options={{ title: 'Under 18s' }} />
             <Stack.Screen name="admin/reports/conduct" options={{ title: 'Code of conduct report' }} />
-            <Stack.Protected guard={features.calendar}>
+            <Stack.Protected redirectTo={HOME} guard={features.calendar}>
               <Stack.Screen name="admin/calendars" options={{ title: 'Calendars' }} />
               <Stack.Screen name="admin/event-suggestions" options={{ title: 'Suggested events' }} />
             </Stack.Protected>
-            <Stack.Protected guard={features.injuries}>
+            <Stack.Protected redirectTo={HOME} guard={features.injuries}>
               <Stack.Screen name="admin/injuries" options={{ title: 'Injury report' }} />
             </Stack.Protected>
-            <Stack.Protected guard={features.attendance}>
+            <Stack.Protected redirectTo={HOME} guard={features.attendance}>
               <Stack.Screen name="admin/absence-reasons" options={{ title: 'Absence reasons' }} />
             </Stack.Protected>
-            <Stack.Protected guard={features.sessionPlans}>
+            <Stack.Protected redirectTo={HOME} guard={features.sessionPlans}>
               <Stack.Screen
                 name="admin/reports/session-plans"
                 options={{ title: 'Session plans report' }}
               />
             </Stack.Protected>
-            <Stack.Protected guard={features.awards}>
+            <Stack.Protected redirectTo={HOME} guard={features.awards}>
               <Stack.Screen name="admin/awards/index" options={{ title: 'Awards' }} />
               <Stack.Screen name="admin/awards/edit" options={{ title: 'Award' }} />
               <Stack.Screen name="admin/awards/[id]" options={{ title: 'Award' }} />
             </Stack.Protected>
-            <Stack.Protected guard={features.integrity}>
+            <Stack.Protected redirectTo={HOME} guard={features.integrity}>
               <Stack.Screen name="admin/training/index" options={{ title: 'Integrity training' }} />
               <Stack.Screen name="admin/training/edit" options={{ title: 'Training' }} />
             </Stack.Protected>
-            <Stack.Protected guard={features.selectionAssessments}>
+            <Stack.Protected redirectTo={HOME} guard={features.selectionAssessments}>
               <Stack.Screen name="admin/assessments/index" options={{ title: 'Selection assessments' }} />
               <Stack.Screen name="admin/assessments/criteria" options={{ title: 'Criteria set' }} />
               <Stack.Screen name="admin/assessments/round" options={{ title: 'Selection round' }} />
@@ -507,20 +517,21 @@ function RootStack() {
               <Stack.Screen name="admin/assessments/register" options={{ title: 'Selection register' }} />
               <Stack.Screen name="admin/assessments/summaries" options={{ title: 'Summaries signed' }} />
             </Stack.Protected>
-            <Stack.Protected guard={features.kpis}>
+            <Stack.Protected redirectTo={HOME} guard={features.kpis}>
               <Stack.Screen name="admin/reports/kpis" options={{ title: 'Season KPIs report' }} />
               <Stack.Screen name="admin/kpi-reviews" options={{ title: 'Season KPI reviews' }} />
             </Stack.Protected>
-            <Stack.Protected guard={features.calendar || features.awards || features.goals}>
+            <Stack.Protected redirectTo={HOME} guard={features.calendar || features.awards || features.goals}>
               <Stack.Screen name="admin/fixtures" options={{ title: 'Fixtures' }} />
               <Stack.Screen name="admin/competition" options={{ title: 'Competition' }} />
             </Stack.Protected>
           </Stack.Protected>
         </Stack.Protected>
-        <Stack.Protected guard={!club}>
+        {/* Signed in, they lead home; signed out, to whichever of the two is open. */}
+        <Stack.Protected redirectTo={session ? HOME : undefined} guard={!club}>
           <Stack.Screen name="choose-club" options={{ headerShown: false }} />
         </Stack.Protected>
-        <Stack.Protected guard={!session && !!club}>
+        <Stack.Protected redirectTo={session ? HOME : undefined} guard={!session && !!club}>
           <Stack.Screen name="sign-in" options={{ headerShown: false }} />
         </Stack.Protected>
         <Stack.Screen name="club/[code]" options={{ headerShown: false }} />

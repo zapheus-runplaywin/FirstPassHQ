@@ -153,6 +153,9 @@ async function openApp(who: PersonaName) {
   );
 }
 
+// expo-router/testing-library adds this at run time but ships no type for it.
+const pathname = () => (screen as unknown as { getPathname(): string }).getPathname();
+
 async function go(url: string) {
   return meter(() =>
     act(async () => {
@@ -227,8 +230,11 @@ describe('moving to a tab or page', () => {
   it.each(WHO)('a %s waits one trip for each, asking no more than its budget', async (who) => {
     await openApp(who);
     for (const page of PAGES.filter((p) => !p.who || p.who.includes(who))) {
+      const from = pathname();
       const { trips, asks } = await go(page.url);
-      expect({ who, url: page.url, trips }).toEqual({ who, url: page.url, trips: 1 });
+      // A tab they don't have sends them to Today; already there, nothing changes and nothing is asked.
+      const stayed = from === '/' && pathname() === '/' && page.url !== '/';
+      expect({ who, url: page.url, trips }).toEqual({ who, url: page.url, trips: stayed ? 0 : 1 });
       expect({ who, url: page.url, asks: Math.min(asks, page.asks) }).toEqual({ who, url: page.url, asks });
     }
   }, 30_000);
