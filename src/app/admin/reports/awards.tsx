@@ -1,6 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
+import { RowGroup } from '@/components/row-group';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { ErrorText, PressableCard } from '@/components/ui';
@@ -49,16 +50,20 @@ export default function AwardResultsScreen() {
           No awards have closed yet.
         </ThemedText>
       ) : null}
-      {awards?.map((award) => (
-        <PressableCard
-          key={award.id}
-          onPress={() => router.push({ pathname: '/admin/reports/award', params: { id: award.id } })}>
-          <ThemedText type="smallBold">{award.name}</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            {seasonLabel(award.season)} · {closesLabel(award.closes_at)}
-          </ThemedText>
-        </PressableCard>
-      ))}
+      <RowGroup>
+        {awards?.map((award) => (
+          <PressableCard
+            key={award.id}
+            onPress={() =>
+              router.push({ pathname: '/admin/reports/award', params: { id: award.id } })
+            }>
+            <ThemedText type="cardTitle">{award.name}</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              {seasonLabel(award.season)} · {closesLabel(award.closes_at)}
+            </ThemedText>
+          </PressableCard>
+        ))}
+      </RowGroup>
     </Screen>
   );
 }

@@ -123,7 +123,7 @@ export default function FeedbackScreen() {
 
   const heading = (
     <>
-      <ThemedText type="subtitle">{name}</ThemedText>
+      <ThemedText type="subtitle" accessibilityRole="header">{name}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         {loaded.round_name}
         {loaded.closed ? ' · closed' : ''}
@@ -154,13 +154,13 @@ export default function FeedbackScreen() {
         <ErrorText>{error}</ErrorText>
         {feedback.went_well ? (
           <Card style={styles.card}>
-            <ThemedText type="smallBold">What went well</ThemedText>
+            <ThemedText type="cardTitle">What went well</ThemedText>
             <ThemedText type="small">{feedback.went_well}</ThemedText>
           </Card>
         ) : null}
         {feedback.work_on ? (
           <Card style={styles.card}>
-            <ThemedText type="smallBold">What to work on</ThemedText>
+            <ThemedText type="cardTitle">What to work on</ThemedText>
             <ThemedText type="small">{feedback.work_on}</ThemedText>
           </Card>
         ) : null}

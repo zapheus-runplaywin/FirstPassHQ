@@ -203,7 +203,7 @@ function AiAssistantTip({ guides }: { guides: GuideLink[] }) {
 
   return (
     <Card>
-      <ThemedText type="smallBold">Ask an AI assistant</ThemedText>
+      <ThemedText type="cardTitle">Ask an AI assistant</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         Rather ask than read? Copy the AI-ready version of your guide, paste it into an AI
         assistant you use, and ask it how to do something in the app. Keep real names and

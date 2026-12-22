@@ -126,7 +126,7 @@ export default function AdminAwardScreen() {
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       <Stack.Screen options={{ title: award.name }} />
       <Card>
-        <ThemedText type="smallBold">{award.name}</ThemedText>
+        <ThemedText type="cardTitle">{award.name}</ThemedText>
         {award.description ? <ThemedText type="small">{award.description}</ThemedText> : null}
         <ThemedText type="small" themeColor="textSecondary">
           {awardSummary(award, groupNames)}
@@ -190,7 +190,7 @@ export default function AdminAwardScreen() {
             if (rows.length === 0) return null;
             return (
               <Card key={group.id ?? 'club'}>
-                {group.name ? <ThemedText type="smallBold">{group.name}</ThemedText> : null}
+                {group.name ? <ThemedText type="cardTitle">{group.name}</ThemedText> : null}
                 {rows.map((n) => (
                   <View key={n.nominee_key} style={styles.nomination}>
                     <View style={styles.resultRow}>
@@ -243,7 +243,7 @@ export default function AdminAwardScreen() {
         const next = upcoming.find((g) => g.team_id === group.id);
         return (
           <View key={group.id ?? 'club'} style={styles.section}>
-            <ThemedText type="smallBold">{group.name ?? 'Results'}</ThemedText>
+            <ThemedText type="section">{group.name ?? 'Results'}</ThemedText>
             {standings.length === 0 ? (
               <ThemedText type="small" themeColor="textSecondary">
                 No votes yet.

@@ -111,7 +111,7 @@ function ReleaseOne({ round, athlete }: { round: string; athlete: string }) {
   const total = loaded.criteria.groups.length;
   const heading = (
     <>
-      <ThemedText type="subtitle">{loaded.athlete_name ?? 'Athlete'}</ThemedText>
+      <ThemedText type="subtitle" accessibilityRole="header">{loaded.athlete_name ?? 'Athlete'}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         {roundTitle(loaded)}
       </ThemedText>
@@ -398,7 +398,7 @@ function ReleaseEveryone({ round }: { round: string }) {
 
   return (
     <Screen>
-      <ThemedText type="subtitle">{roundTitle(sheet)}</ThemedText>
+      <ThemedText type="section">{roundTitle(sheet)}</ThemedText>
       <ThemedText type="small">Release to everyone whose summary you have signed.</ThemedText>
       <Tick
         label="Ratings"

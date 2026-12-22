@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
+import { RowGroup } from '@/components/row-group';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
@@ -42,7 +43,12 @@ export default function TrainingScreen() {
   for (const row of myTraining) {
     let person = people.find((p) => p.id === row.profile_id);
     if (!person) {
-      person = { id: row.profile_id, name: row.profile_name ?? 'Athlete', isMe: row.is_me, rows: [] };
+      person = {
+        id: row.profile_id,
+        name: row.profile_name ?? 'Athlete',
+        isMe: row.is_me,
+        rows: [],
+      };
       people.push(person);
     }
     person.rows.push(row);
@@ -53,20 +59,22 @@ export default function TrainingScreen() {
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       {canCheck ? (
         <View style={styles.section}>
-          <PressableCard onPress={() => router.push('/training/review')}>
-            <ThemedText type="smallBold">Check certificates</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              {toCheck === 0
-                ? 'Nothing waiting for you'
-                : `${toCheck} ${toCheck === 1 ? 'certificate' : 'certificates'} waiting for you`}
-            </ThemedText>
-          </PressableCard>
-          <PressableCard onPress={() => router.push('/training/progress')}>
-            <ThemedText type="smallBold">Everyone’s progress</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              Who has completed each course and who hasn’t
-            </ThemedText>
-          </PressableCard>
+          <RowGroup>
+            <PressableCard onPress={() => router.push('/training/review')}>
+              <ThemedText type="cardTitle">Check certificates</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                {toCheck === 0
+                  ? 'Nothing waiting for you'
+                  : `${toCheck} ${toCheck === 1 ? 'certificate' : 'certificates'} waiting for you`}
+              </ThemedText>
+            </PressableCard>
+            <PressableCard onPress={() => router.push('/training/progress')}>
+              <ThemedText type="cardTitle">Everyone’s progress</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                Who has completed each course and who hasn’t
+              </ThemedText>
+            </PressableCard>
+          </RowGroup>
         </View>
       ) : null}
 
@@ -79,7 +87,7 @@ export default function TrainingScreen() {
           const left = person.rows.filter(isOutstanding);
           return (
             <View key={person.id} style={styles.section}>
-              <ThemedText type="smallBold">
+              <ThemedText type="section">
                 {person.isMe ? 'Your training' : `${person.name}’s training`}
               </ThemedText>
               {person.rows.map((row) => (
@@ -116,7 +124,7 @@ function TrainingCard({ row }: { row: MyTraining }) {
 
   return (
     <Card>
-      <ThemedText type="smallBold">{row.name}</ThemedText>
+      <ThemedText type="cardTitle">{row.name}</ThemedText>
       {row.details ? <ThemedText type="small">{row.details}</ThemedText> : null}
       <ThemedText type="small" themeColor="textSecondary">
         {dueLabel(row.due_on)}

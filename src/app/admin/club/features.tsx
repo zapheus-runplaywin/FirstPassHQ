@@ -49,13 +49,13 @@ export default function ClubFeaturesScreen() {
       </ThemedText>
 
       <View style={styles.section}>
-        <ThemedText type="smallBold">Features</ThemedText>
+        <ThemedText type="section">Features</ThemedText>
         {LISTED.map((f) => (
           <View key={f.key} style={styles.section}>
             <Card style={styles.featureCard}>
               <View style={styles.featureRow}>
                 <View style={styles.featureText}>
-                  <ThemedText type="smallBold">{f.label}</ThemedText>
+                  <ThemedText type="cardTitle">{f.label}</ThemedText>
                   <ThemedText type="small" themeColor="textSecondary">
                     {f.detail}
                   </ThemedText>
@@ -80,7 +80,7 @@ export default function ClubFeaturesScreen() {
             </Card>
             {f.key === 'messages' && features.messages ? (
               <PressableCard onPress={() => router.push('/admin/chat-groups')}>
-                <ThemedText type="smallBold">Chat groups</ThemedText>
+                <ThemedText type="cardTitle">Chat groups</ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
                   {features.chatGroups
                     ? `On${club.chatReactions.on ? ', with reactions' : ''}. Turn off, or set up groups and reactions, in Club setup › Chat groups.`
@@ -93,7 +93,7 @@ export default function ClubFeaturesScreen() {
       </View>
 
       <View style={styles.section}>
-        <ThemedText type="smallBold">Pilot squads and teams</ThemedText>
+        <ThemedText type="section">Pilot squads and teams</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           Choose who tries features set to Pilot teams only. A squad brings its teams with it.
           Admins and committee always see them, so they can help.

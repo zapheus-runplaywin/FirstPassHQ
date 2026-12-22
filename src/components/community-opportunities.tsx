@@ -97,7 +97,7 @@ function OpportunityCard({ opportunity: o }: { opportunity: Opportunity }) {
   return (
     <PressableCard
       onPress={() => router.push({ pathname: '/community-hours/opportunity', params: { id: o.id } })}>
-      <ThemedText type="smallBold">{o.title}</ThemedText>
+      <ThemedText type="cardTitle">{o.title}</ThemedText>
       <ThemedText type="small">{whenLine(o)}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         {o.place} · {hoursLine(o)}

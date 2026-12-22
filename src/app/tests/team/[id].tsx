@@ -131,7 +131,7 @@ export default function RecordTestScreen() {
 
   return (
     <Screen>
-      {team ? <ThemedText type="subtitle">{team.name}</ThemedText> : null}
+      {team ? <ThemedText type="subtitle" accessibilityRole="header">{team.name}</ThemedText> : null}
       <ThemedText type="small" themeColor="textSecondary">
         {team?.has_minors
           ? 'Enter what you saw, and leave anyone who didn’t do it blank. Under 18s aren’t on lift sheets. Nothing is ranked.'

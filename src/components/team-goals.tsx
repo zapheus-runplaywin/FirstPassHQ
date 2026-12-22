@@ -29,7 +29,7 @@ export function TeamGoals({
   if (goals.length === 0) return null;
   return (
     <View style={styles.section}>
-      <ThemedText type="smallBold">Team goals</ThemedText>
+      <ThemedText type="section">Team goals</ThemedText>
       {goals.map((goal) => (
         <View key={goal.id} style={styles.section}>
           <Card style={styles.card}>

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { AthleteTests } from '@/components/fitness-tests';
+import { RowGroup } from '@/components/row-group';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { PressableCard } from '@/components/ui';
@@ -35,36 +36,43 @@ export default function TestsScreen() {
     );
   }
 
-  const only = home.teams.length === 0 && !home.can_set_up && home.people.length === 1 ? home.people[0] : null;
+  const only =
+    home.teams.length === 0 && !home.can_set_up && home.people.length === 1 ? home.people[0] : null;
   if (only) return <OnePage athleteId={only.athlete_id} />;
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
-      {home.people.map((p) => (
-        <PressableCard
-          key={p.athlete_id}
-          onPress={() => router.push({ pathname: '/tests/athlete/[id]', params: { id: p.athlete_id } })}>
-          <ThemedText type="smallBold">{p.relation === 'self' ? 'Your tests' : p.athlete_name}</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            Goals this season and personal bests
-          </ThemedText>
-        </PressableCard>
-      ))}
+      <RowGroup>
+        {home.people.map((p) => (
+          <PressableCard
+            key={p.athlete_id}
+            onPress={() =>
+              router.push({ pathname: '/tests/athlete/[id]', params: { id: p.athlete_id } })
+            }>
+            <ThemedText type="cardTitle">
+              {p.relation === 'self' ? 'Your tests' : p.athlete_name}
+            </ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              Goals this season and personal bests
+            </ThemedText>
+          </PressableCard>
+        ))}
+      </RowGroup>
 
-      {home.teams.length > 0 ? (
-        <ThemedText type="smallBold">Record a test</ThemedText>
-      ) : null}
-      {home.teams.map((t) => (
-        <PressableCard
-          key={t.id}
-          onPress={() => router.push({ pathname: '/tests/team/[id]', params: { id: t.id } })}>
-          <ThemedText type="smallBold">{t.name}</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            {t.athletes === 1 ? '1 athlete' : `${t.athletes} athletes`}
-            {t.has_minors ? ' · under 18s' : ''}
-          </ThemedText>
-        </PressableCard>
-      ))}
+      {home.teams.length > 0 ? <ThemedText type="section">Record a test</ThemedText> : null}
+      <RowGroup>
+        {home.teams.map((t) => (
+          <PressableCard
+            key={t.id}
+            onPress={() => router.push({ pathname: '/tests/team/[id]', params: { id: t.id } })}>
+            <ThemedText type="cardTitle">{t.name}</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              {t.athletes === 1 ? '1 athlete' : `${t.athletes} athletes`}
+              {t.has_minors ? ' · under 18s' : ''}
+            </ThemedText>
+          </PressableCard>
+        ))}
+      </RowGroup>
       {home.people.length === 0 && home.teams.length === 0 && !home.can_set_up ? (
         <ThemedText type="small" themeColor="textSecondary">
           Nothing here yet. Athletes, their parents and coaches see tests here.
@@ -75,7 +83,7 @@ export default function TestsScreen() {
 
       {home.can_set_up ? (
         <PressableCard onPress={() => router.push('/tests/setup')}>
-          <ThemedText type="smallBold">The club’s tests</ThemedText>
+          <ThemedText type="cardTitle">The club’s tests</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             Choose the tests the club uses, or add your own
           </ThemedText>
@@ -100,7 +108,11 @@ function OnePage({ athleteId }: { athleteId: string }) {
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       {page ? (
         <>
-          {page.self ? null : <ThemedText type="subtitle">{page.athlete_name}</ThemedText>}
+          {page.self ? null : (
+            <ThemedText type="subtitle" accessibilityRole="header">
+              {page.athlete_name}
+            </ThemedText>
+          )}
           <AthleteTests page={page} tests={tests} onChanged={reloadPage} />
         </>
       ) : null}
@@ -115,7 +127,7 @@ function ClubRecordsLink() {
   if (!can.clubRecords) return null;
   return (
     <PressableCard onPress={() => router.push('/tests/records')}>
-      <ThemedText type="smallBold">Club records</ThemedText>
+      <ThemedText type="cardTitle">Club records</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         The best result in each of the club’s tests, adults only
       </ThemedText>

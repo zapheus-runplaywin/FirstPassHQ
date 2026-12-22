@@ -318,7 +318,7 @@ export default function EditChatGroupScreen() {
 
       {id ? (
         <Card style={styles.summary}>
-          <ThemedText type="smallBold">Icon and colour</ThemedText>
+          <ThemedText type="cardTitle">Icon and colour</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             How the group’s circle looks for everyone in it. Saved as soon as you tap one.
           </ThemedText>

@@ -371,7 +371,7 @@ export default function AdminRoundScreen() {
       <MonthDateField label="Ends" value={endsOn} onChange={setEndsOn} />
       {clashes.length > 0 ? (
         <Card style={[styles.clash, { borderColor: theme.attention }]} accessibilityRole="alert">
-          <ThemedText type="smallBold">These dates overlap another round</ThemedText>
+          <ThemedText type="cardTitle">These dates overlap another round</ThemedText>
           {clashLines(clashes).map((line) => (
             <ThemedText key={line} type="small">
               {line}
@@ -407,7 +407,7 @@ export default function AdminRoundScreen() {
   const groupName = teams.find((t) => t.id === teamId)?.name ?? round?.team_name ?? '';
   const criteriaCard = !teamId ? null : (
     <Card style={styles.card}>
-      <ThemedText type="smallBold">Criteria</ThemedText>
+      <ThemedText type="cardTitle">Criteria</ThemedText>
       {sets === null ? null : sets.length === 0 ? (
         <>
           <ThemedText type="small">
@@ -511,7 +511,7 @@ export default function AdminRoundScreen() {
                     onPress={() =>
                       router.push({ pathname: '/admin/assessments/milestone', params: { round: round.id, id: m.id } })
                     }>
-                    <ThemedText type="smallBold">{m.title}</ThemedText>
+                    <ThemedText type="cardTitle">{m.title}</ThemedText>
                     <ThemedText type={late ? 'smallBold' : 'small'} themeColor={late ? 'text' : 'textSecondary'}>
                       {milestoneLine(m, today)}
                     </ThemedText>
@@ -545,7 +545,7 @@ export default function AdminRoundScreen() {
             <CardGrid gap={Spacing.four}>
               {onPanel.map((member) => (
                 <Card key={`${member.profile_id}-${member.added_at}`} style={styles.card}>
-                  <ThemedText type="smallBold">{member.name}</ThemedText>
+                  <ThemedText type="cardTitle">{member.name}</ThemedText>
                   <ThemedText type="small" themeColor="textSecondary">
                     Added {formatDateString(member.added_at.slice(0, 10))}
                     {member.added_by_name ? ` by ${member.added_by_name}` : ''}
@@ -574,7 +574,7 @@ export default function AdminRoundScreen() {
             <Button title="Add a selector" variant="secondary" onPress={showChoices} />
           ) : (
             <View style={styles.card}>
-              <ThemedText type="smallBold">Add a selector</ThemedText>
+              <ThemedText type="cardTitle">Add a selector</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 Coaches, admins and guests can be selectors. Each needs a current Working With
                 Children Check. For an independent selector, approve the person as a Guest and
@@ -606,7 +606,7 @@ export default function AdminRoundScreen() {
 
           {left.length > 0 ? (
             <>
-              <ThemedText type="smallBold">No longer on the panel</ThemedText>
+              <ThemedText type="section">No longer on the panel</ThemedText>
               {left.map((member) => (
                 <ThemedText key={`${member.profile_id}-${member.added_at}`} type="small" themeColor="textSecondary">
                   {member.name}
@@ -633,7 +633,7 @@ export default function AdminRoundScreen() {
             <CardGrid gap={Spacing.four}>
               {auditing.map((auditor) => (
                 <Card key={`${auditor.profile_id}-${auditor.added_at}`} style={styles.card}>
-                  <ThemedText type="smallBold">{auditor.name}</ThemedText>
+                  <ThemedText type="cardTitle">{auditor.name}</ThemedText>
                   <ThemedText type="small" themeColor="textSecondary">
                     Added {formatDateString(auditor.added_at.slice(0, 10))}
                     {auditor.added_by_name ? ` by ${auditor.added_by_name}` : ''}
@@ -659,7 +659,7 @@ export default function AdminRoundScreen() {
             <Button title="Add an auditor" variant="secondary" onPress={showAuditorChoices} />
           ) : (
             <View style={styles.card}>
-              <ThemedText type="smallBold">Add an auditor</ThemedText>
+              <ThemedText type="cardTitle">Add an auditor</ThemedText>
               {auditorChoices.length === 0 ? (
                 <ThemedText type="small">There is nobody else on the committee to add.</ThemedText>
               ) : (
@@ -682,7 +682,7 @@ export default function AdminRoundScreen() {
           )}
           {pastAuditors.length > 0 ? (
             <>
-              <ThemedText type="smallBold">No longer an auditor</ThemedText>
+              <ThemedText type="section">No longer an auditor</ThemedText>
               {pastAuditors.map((auditor) => (
                 <ThemedText key={`${auditor.profile_id}-${auditor.added_at}`} type="small" themeColor="textSecondary">
                   {auditor.name}: added {formatDateString(auditor.added_at.slice(0, 10))}, removed{' '}
@@ -791,7 +791,7 @@ export default function AdminRoundScreen() {
           ) : null}
           {deleteState !== 'can' ? null : confirmDelete ? (
             <Card style={[styles.clash, { borderColor: theme.attention }]} accessibilityRole="alert">
-              <ThemedText type="smallBold">Delete {roundTitle(round)}?</ThemedText>
+              <ThemedText type="cardTitle">Delete {roundTitle(round)}?</ThemedText>
               <ThemedText type="small">This can’t be undone.</ThemedText>
               <Button title="Delete the round" variant="danger" busy={busy} onPress={deleteRound} />
               <Button title="Keep it" variant="secondary" onPress={() => setConfirmDelete(false)} />

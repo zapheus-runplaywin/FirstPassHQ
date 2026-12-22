@@ -87,7 +87,7 @@ export default function TeamChatGroupsScreen() {
       ].map(({ title, list }) =>
         list.length === 0 ? null : (
           <View key={title} style={styles.list}>
-            <ThemedText type="smallBold">{title}</ThemedText>
+            <ThemedText type="section">{title}</ThemedText>
             {list.map((g) => (
               <TeamGroupCard
                 key={g.team_id}
@@ -130,7 +130,7 @@ function TeamGroupCard({
     <Card style={styles.card}>
       <View style={styles.row}>
         <View style={styles.text}>
-          <ThemedText type="smallBold">{group.team_name}</ThemedText>
+          <ThemedText type="cardTitle">{group.team_name}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             {teamGroupLine(group)}
           </ThemedText>
@@ -168,7 +168,7 @@ function TeamGroupCard({
       {group.is_on && !pending && group.under_18_count > 0 ? (
         <View style={[styles.row, styles.sub, { borderTopColor: theme.backgroundSelected }]}>
           <View style={styles.text}>
-            <ThemedText type="smallBold">Parents and guardians in the group</ThemedText>
+            <ThemedText type="cardTitle">Parents and guardians in the group</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
               {group.include_guardians
                 ? 'Verified parents and guardians of its under 18s read every post here.'

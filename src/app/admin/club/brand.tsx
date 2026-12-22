@@ -163,7 +163,7 @@ export default function ClubBrandScreen() {
       </ThemedText>
 
       <View style={styles.section}>
-        <ThemedText type="smallBold">Club</ThemedText>
+        <ThemedText type="section">Club</ThemedText>
         <TextField
           label="Club name"
           value={name}
@@ -184,7 +184,7 @@ export default function ClubBrandScreen() {
       </View>
 
       <View style={styles.section}>
-        <ThemedText type="smallBold">Logo</ThemedText>
+        <ThemedText type="section">Logo</ThemedText>
         <Card style={[styles.logoCard, { backgroundColor: preview.background }]}>
           <Image
             source={logoPath ? { uri: logoUrl(logoPath) } : defaultLogo(preview.background)}
@@ -209,7 +209,7 @@ export default function ClubBrandScreen() {
       </View>
 
       <View style={styles.section}>
-        <ThemedText type="smallBold">Colours</ThemedText>
+        <ThemedText type="section">Colours</ThemedText>
         {COLOURS.map((c) => (
           <View key={c.key} style={styles.colourRow}>
             <View

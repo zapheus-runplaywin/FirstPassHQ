@@ -65,7 +65,7 @@ export function MessageQuestionCard({ messageId }: { messageId: string }) {
     // A bordered box rather than a Card, so the answer chips (which use the
     // card colour) stand out.
     <View style={[styles.card, { borderColor: theme.backgroundElement }]}>
-      <ThemedText type="smallBold">
+      <ThemedText type="cardTitle">
         {question.closed ? 'Question (closed)' : 'Question'}
       </ThemedText>
 

@@ -2,6 +2,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { RowGroup } from '@/components/row-group';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { ErrorText, PressableCard } from '@/components/ui';
@@ -77,22 +78,24 @@ export default function ConductStatusScreen() {
       ].map((section) =>
         section.list.length > 0 ? (
           <View key={section.title} style={styles.group}>
-            <ThemedText type="smallBold">{section.title}</ThemedText>
-            {section.list.map((row) => (
-              <PressableCard
-                key={row.profile_id}
-                onPress={() =>
-                  router.push({
-                    pathname: '/conduct/[id]',
-                    params: { id: row.profile_id },
-                  })
-                }>
-                <ThemedText type="smallBold">{row.full_name ?? 'Unnamed member'}</ThemedText>
-                <ThemedText type="small" themeColor="textSecondary">
-                  {describe(row)}
-                </ThemedText>
-              </PressableCard>
-            ))}
+            <ThemedText type="section">{section.title}</ThemedText>
+            <RowGroup>
+              {section.list.map((row) => (
+                <PressableCard
+                  key={row.profile_id}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/conduct/[id]',
+                      params: { id: row.profile_id },
+                    })
+                  }>
+                  <ThemedText type="cardTitle">{row.full_name ?? 'Unnamed member'}</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {describe(row)}
+                  </ThemedText>
+                </PressableCard>
+              ))}
+            </RowGroup>
           </View>
         ) : null,
       )}

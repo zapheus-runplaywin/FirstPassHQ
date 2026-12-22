@@ -66,7 +66,7 @@ export default function BlockedPeopleScreen() {
         blocks.map((b) => (
           <Card key={b.profile_id} style={styles.card}>
             <View>
-              <ThemedText type="smallBold">{b.name}</ThemedText>
+              <ThemedText type="cardTitle">{b.name}</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 Blocked {localDay(b.blocked_at)}
                 {b.group_name ? ` in ${b.group_name}` : ''}

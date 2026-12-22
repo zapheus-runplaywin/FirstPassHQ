@@ -139,7 +139,7 @@ export default function ConsentScreen() {
           {kinds.map((kind) => (
             <Card key={kind} style={styles.row}>
               <View style={styles.grow}>
-                <ThemedText type="smallBold">{consentText[kind].title}</ThemedText>
+                <ThemedText type="cardTitle">{consentText[kind].title}</ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
                   {consentText[kind].detail}
                 </ThemedText>
@@ -173,7 +173,7 @@ export default function ConsentScreen() {
 
       {history.length > 0 ? (
         <View style={styles.group}>
-          <ThemedText type="smallBold">History</ThemedText>
+          <ThemedText type="section">History</ThemedText>
           {history.map((h, i) => (
             <ThemedText key={i} type="small" themeColor="textSecondary">
               {consentKindLabels[h.kind]}: given by {h.given_by_name ?? 'a former guardian'}{' '}

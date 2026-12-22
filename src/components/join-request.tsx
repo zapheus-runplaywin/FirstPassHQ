@@ -129,7 +129,7 @@ export function JoinRequestSummary({
       </View>
 
       <Card testID="join-checks" style={styles.checks}>
-        <ThemedText type="smallBold">Checks</ThemedText>
+        <ThemedText type="cardTitle">Checks</ThemedText>
         {checks.map((check) => (
           <CheckRow key={check.key} check={check} />
         ))}

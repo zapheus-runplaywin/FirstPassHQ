@@ -58,7 +58,7 @@ export default function VideoTutorialsScreen() {
         return (
           <View key={group.audience} style={styles.section}>
             {groups.length > 1 ? (
-              <ThemedText type="smallBold" accessibilityRole="header">
+              <ThemedText type="section">
                 {group.title}
               </ThemedText>
             ) : null}
@@ -87,7 +87,7 @@ export default function VideoTutorialsScreen() {
 
       {folded.length > 0 ? (
         <View style={styles.section}>
-          <ThemedText type="smallBold" accessibilityRole="header">
+          <ThemedText type="section">
             For other roles
           </ThemedText>
           <ThemedText type="small" themeColor="textSecondary">

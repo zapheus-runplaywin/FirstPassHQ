@@ -128,7 +128,7 @@ function Goals({
               return (
                 <View key={goal.id} style={styles.row}>
                   <View style={styles.words}>
-                    <ThemedText type="smallBold">{test.name}</ThemedText>
+                    <ThemedText type="cardTitle">{test.name}</ThemedText>
                     <ThemedText type="small" themeColor="textSecondary">
                       {[best ? formatResult(test.kind, best.value, best.reps) : 'Not tested yet', goalText(test.kind, goal)].join(' · ')}
                     </ThemedText>
@@ -216,7 +216,7 @@ function SetGoal({
 
   return (
     <Card>
-      <ThemedText type="smallBold">Set a goal for {page.season}</ThemedText>
+      <ThemedText type="cardTitle">Set a goal for {page.season}</ThemedText>
       <ChipGroup
         options={tests.map((t) => ({ value: t.id, label: t.name }))}
         selected={testId ? [testId] : []}
@@ -280,7 +280,7 @@ function Bests({
               const ratio = lift ? forBodyWeight(best) : null;
               return (
                 <View key={test.id} style={styles.item}>
-                  <ThemedText type="smallBold">{test.name}</ThemedText>
+                  <ThemedText type="cardTitle">{test.name}</ThemedText>
                   <ThemedText type="small">
                     {formatResult(test.kind, best.value, best.reps)} · {formatDateString(best.done_on)}
                   </ThemedText>
@@ -414,7 +414,7 @@ function OwnTimeForm({ tests, onChanged }: { tests: FitnessTest[]; onChanged: ()
 
   return (
     <Card>
-      <ThemedText type="smallBold">Add your own time</ThemedText>
+      <ThemedText type="cardTitle">Add your own time</ThemedText>
       <ChipGroup
         oneLine
         options={tests.map((t) => ({ value: t.id, label: t.name }))}
@@ -487,7 +487,7 @@ function Results({
           const test = testOf(tests, r.test_id)!;
           return (
             <View key={r.id} style={styles.item}>
-              <ThemedText type="smallBold">
+              <ThemedText type="cardTitle">
                 {test.name} · {formatResult(test.kind, r.value, r.reps)}
               </ThemedText>
               <ThemedText type="small" themeColor="textSecondary">

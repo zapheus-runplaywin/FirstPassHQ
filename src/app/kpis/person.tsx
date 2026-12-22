@@ -102,7 +102,7 @@ export default function KpiPersonScreen() {
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       <Stack.Screen options={{ title: own ? 'Your season KPIs' : sheet.full_name }} />
       <View style={styles.heading}>
-        <ThemedText type="subtitle">{own ? 'Your season KPIs' : sheet.full_name}</ThemedText>
+        <ThemedText type="subtitle" accessibilityRole="header">{own ? 'Your season KPIs' : sheet.full_name}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {sheet.team_name} · {seasonLabel(sheet.season)} ·{' '}
           {teamPositionLabel(sheet.team_role, sheet.coach_title)}
@@ -189,7 +189,7 @@ function KpiCard({
         <View style={[styles.badge, { backgroundColor: theme.backgroundSelected }]}>
           <ThemedText type="smallBold">{formatLabels[kpi.format]}</ThemedText>
         </View>
-        <ThemedText type="smallBold" style={styles.flex}>
+        <ThemedText type="cardTitle" style={styles.flex}>
           {kpi.title}
         </ThemedText>
       </View>
@@ -411,7 +411,7 @@ function Review({
   return (
     <View style={styles.section}>
       <View style={styles.heading}>
-        <ThemedText type="subtitle">{review.name}</ThemedText>
+        <ThemedText type="section">{review.name}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           Due {formatDateString(review.due_on)}
         </ThemedText>

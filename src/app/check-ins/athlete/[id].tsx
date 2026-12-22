@@ -75,7 +75,7 @@ export default function AthleteCheckInsScreen() {
         The last four weeks, in the words they picked.
       </ThemedText>
       {checkIns ? <CheckInHistory checkIns={checkIns} /> : null}
-      <ThemedText type="smallBold">Training sessions</ThemedText>
+      <ThemedText type="section">Training sessions</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         Each session the athlete logged: minutes and how hard it felt, 1 (very easy) to 10
         (maximal). Load is minutes times effort.

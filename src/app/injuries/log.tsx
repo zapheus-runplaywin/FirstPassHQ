@@ -74,7 +74,7 @@ export default function LogInjuryScreen() {
     return (
       <Screen>
         <Card>
-          <ThemedText type="smallBold">Injury logged</ThemedText>
+          <ThemedText type="cardTitle">Injury logged</ThemedText>
           <ThemedText type="small">
             {logged} and their parents or guardians have been told. It’s on their injury record
             now, and they add the physio’s updates and ask for clearance from there.

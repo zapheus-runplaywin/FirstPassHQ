@@ -65,7 +65,7 @@ export default function AuditAthleteScreen() {
 
   return (
     <Screen>
-      <ThemedText type="subtitle">{assessment.athlete_name ?? 'Athlete'}</ThemedText>
+      <ThemedText type="subtitle" accessibilityRole="header">{assessment.athlete_name ?? 'Athlete'}</ThemedText>
       <ChipGroup
         options={[
           { value: 'picture' as const, label: 'Picture' },
@@ -89,7 +89,7 @@ export default function AuditAthleteScreen() {
               .filter((group) => group.count > 0)
               .map((group) => (
                 <Card key={group.key} style={styles.card}>
-                  <ThemedText type="smallBold">{group.name}</ThemedText>
+                  <ThemedText type="cardTitle">{group.name}</ThemedText>
                   {group.items
                     .filter((item) => item.count > 0)
                     .map((item) => (
@@ -150,7 +150,7 @@ export default function AuditAthleteScreen() {
               <CardGrid gap={Spacing.four}>
               {assessment.summaries.map((s) => (
                 <Card key={s.id} style={styles.card}>
-                  <ThemedText type="smallBold">{s.author_name}</ThemedText>
+                  <ThemedText type="cardTitle">{s.author_name}</ThemedText>
                   <ThemedText type="small" themeColor="textSecondary">
                     Signed {day(s.signed_at)}
                   </ThemedText>
@@ -180,7 +180,7 @@ export default function AuditAthleteScreen() {
           ) : null}
           {assessment.summary_events.length > 0 ? (
             <>
-              <ThemedText type="smallBold">Signing history</ThemedText>
+              <ThemedText type="section">Signing history</ThemedText>
               {assessment.summary_events.map((e, n) => (
                 <ThemedText key={n} type="small" themeColor="textSecondary">
                   {day(e.at)} · {e.author_name}’s summary {e.kind === 'signed' ? 'signed' : 'reopened'}
@@ -255,7 +255,7 @@ export default function AuditAthleteScreen() {
           )}
           {(assessment.release_events ?? []).length > 0 ? (
             <>
-              <ThemedText type="smallBold">Release history</ThemedText>
+              <ThemedText type="section">Release history</ThemedText>
               {(assessment.release_events ?? []).map((e, n) => (
                 <ThemedText key={n} type="small" themeColor="textSecondary">
                   {day(e.at)} · {e.kind === 'released' ? 'Released' : 'Taken back'} by {e.by_name}

@@ -131,7 +131,7 @@ function AthleteLoadNoteShown({ athleteId }: { athleteId: string }) {
   if (flags.length === 0) return null;
   return (
     <Card style={styles.card}>
-      <ThemedText type="smallBold">A big week</ThemedText>
+      <ThemedText type="cardTitle">A big week</ThemedText>
       <FlagLines flags={flags} words="athlete" />
       <ThemedText type="small" themeColor="textSecondary">
         Your coach may check in about how you’re going. It’s not a warning, just a chance to talk.
@@ -174,7 +174,7 @@ function ParentLoadCard({ load, name }: { load: AthleteLoad; name: string }) {
   const flags = load.reviewed_flags ?? [];
   return (
     <View style={styles.section}>
-      <ThemedText type="smallBold">Training load</ThemedText>
+      <ThemedText type="section">Training load</ThemedText>
       <Card style={styles.card}>
         <ThemedText type="small">
           {parentLine(name || 'your child', load.reviewer_name ?? 'Their coach', flags)}
@@ -226,7 +226,7 @@ function CoachLoadPanel({
 
   return (
     <View style={styles.section}>
-      <ThemedText type="smallBold">Training load</ThemedText>
+      <ThemedText type="section">Training load</ThemedText>
       {load.reviewed_on ? (
         <Card style={styles.card}>
           <ThemedText type="small">
@@ -244,7 +244,7 @@ function CoachLoadPanel({
         </Card>
       ) : flags.length > 0 ? (
         <Card style={styles.card}>
-          <ThemedText type="smallBold">Worth a chat</ThemedText>
+          <ThemedText type="cardTitle">Worth a chat</ThemedText>
           <FlagLines flags={flags} words="coach" />
           <TextField
             label="Note for coaches (optional)"
@@ -346,7 +346,7 @@ export function FitnessChart({ logs }: { logs: SessionLog[] }) {
 
   return (
     <Card style={styles.card}>
-      <ThemedText type="smallBold">Fitness, fatigue and form</ThemedText>
+      <ThemedText type="cardTitle">Fitness, fatigue and form</ThemedText>
       <View
         accessible
         accessibilityLabel={`Fitness ${latest.fitness}, fatigue ${latest.fatigue}, form ${latest.form}`}

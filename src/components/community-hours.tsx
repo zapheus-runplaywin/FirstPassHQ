@@ -198,7 +198,7 @@ function AdjustmentCard({
 
   return (
     <Card>
-      <ThemedText type="smallBold">
+      <ThemedText type="cardTitle">
         {adjustmentLabel(adjustment.hours)}
         {showSeason ? ` · ${seasonLabel(adjustment.season)}` : ''}
       </ThemedText>
@@ -252,7 +252,7 @@ function LogCard({
 
   return (
     <Card>
-      <ThemedText type="smallBold">
+      <ThemedText type="cardTitle">
         {formatDateString(entry.done_on)} · {hoursLabel(entry.hours)}
         {showSeason ? ` · ${seasonLabel(entry.season)}` : ''}
       </ThemedText>

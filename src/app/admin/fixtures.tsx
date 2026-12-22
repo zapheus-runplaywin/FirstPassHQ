@@ -81,7 +81,7 @@ function PlayhqCheck({
   const empty = summary.pastCount + summary.upcomingCount === 0;
   return (
     <View style={[styles.check, inCard && styles.checkInCard]}>
-      <ThemedText type="smallBold">PlayHQ check</ThemedText>
+      <ThemedText type="section">PlayHQ check</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         PlayHQ answered in{' '}
         {found.ms < 1000 ? `${found.ms} ms` : `${(found.ms / 1000).toFixed(1)} s`} with{' '}
@@ -341,7 +341,7 @@ export default function FixturesScreen() {
 
       {saved?.map((s) => (
         <Card key={s.playhq_season_id}>
-          <ThemedText type="smallBold">{s.name}</ThemedText>
+          <ThemedText type="cardTitle">{s.name}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             {competitionKindLabel(s.kind)}
           </ThemedText>
@@ -393,7 +393,7 @@ export default function FixturesScreen() {
 
       {competition ? (
         <View style={styles.section}>
-          <ThemedText type="smallBold">{competition.name}</ThemedText>
+          <ThemedText type="section">{competition.name}</ThemedText>
           {seasons.length > 1 ? (
             <ChipGroup
               label="Club season"
@@ -506,10 +506,10 @@ export default function FixturesScreen() {
 
       {upcoming.length > 0 ? (
         <View style={styles.section}>
-          <ThemedText type="smallBold">Coming up</ThemedText>
+          <ThemedText type="section">Coming up</ThemedText>
           {upcoming.map((f) => (
             <Card key={f.id}>
-              <ThemedText type="smallBold">
+              <ThemedText type="cardTitle">
                 {f.team_name} {f.opponent ? `v ${f.opponent}` : '· Bye'}
               </ThemedText>
               <ThemedText type="small" themeColor="textSecondary">

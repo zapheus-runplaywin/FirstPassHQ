@@ -123,7 +123,7 @@ export default function VoteScreen() {
     <Screen>
       <Stack.Screen options={{ title: slot.award_name }} />
       <Card>
-        <ThemedText type="smallBold">{slot.award_name}</ThemedText>
+        <ThemedText type="cardTitle">{slot.award_name}</ThemedText>
         {detail ? <ThemedText type="small">{detail}</ThemedText> : null}
         {slot.description ? (
           <ThemedText type="small" themeColor="textSecondary">

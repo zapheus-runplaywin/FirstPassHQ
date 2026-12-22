@@ -133,7 +133,7 @@ export default function SurveyResultsScreen() {
       ) : (
         results.questions.map((q, i) => (
           <Card key={q.id} style={styles.question}>
-            <ThemedText type="smallBold">
+            <ThemedText type="cardTitle">
               {i + 1}. {q.prompt}
             </ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
@@ -157,10 +157,10 @@ export default function SurveyResultsScreen() {
 
       {!results.hidden && results.respondents.length > 0 ? (
         <>
-          <ThemedText type="smallBold">Named answers</ThemedText>
+          <ThemedText type="section">Named answers</ThemedText>
           {results.respondents.map((r, n) => (
             <Card key={n}>
-              <ThemedText type="smallBold">{r.name}</ThemedText>
+              <ThemedText type="cardTitle">{r.name}</ThemedText>
               {results.questions.map((q) => {
                 const a = r.answers.find((x) => x.question_id === q.id);
                 return a ? (
@@ -176,7 +176,7 @@ export default function SurveyResultsScreen() {
 
       {results.waiting.length > 0 ? (
         <>
-          <ThemedText type="smallBold">Not answered yet</ThemedText>
+          <ThemedText type="section">Not answered yet</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             {results.waiting.join(', ')}
           </ThemedText>

@@ -68,7 +68,7 @@ export default function AwardsScreen() {
 
       {voted.length > 0 ? (
         <View style={styles.section}>
-          <ThemedText type="smallBold">Voted</ThemedText>
+          <ThemedText type="section">Voted</ThemedText>
           {voted.map((slot) => (
             <SlotRow key={slotKey(slot)} slot={slot} />
           ))}
@@ -77,7 +77,7 @@ export default function AwardsScreen() {
 
       {nominated.length > 0 ? (
         <View style={styles.section}>
-          <ThemedText type="smallBold">Nominated</ThemedText>
+          <ThemedText type="section">Nominated</ThemedText>
           {nominated.map((slot) => (
             <NominationRow key={`${slot.award_id}:${slot.team_id}`} slot={slot} />
           ))}
@@ -115,7 +115,7 @@ function SlotRow({ slot }: { slot: AwardSlot }) {
         })
       }>
       <View style={styles.rowHeader}>
-        <ThemedText type="smallBold" style={styles.flex}>
+        <ThemedText type="cardTitle" style={styles.flex}>
           {slot.award_name}
         </ThemedText>
         {slot.voted ? <ThemedText type="smallBold">✓</ThemedText> : null}
@@ -138,7 +138,7 @@ function NominationRow({ slot }: { slot: AwardNominationSlot }) {
         })
       }>
       <View style={styles.rowHeader}>
-        <ThemedText type="smallBold" style={styles.flex}>
+        <ThemedText type="cardTitle" style={styles.flex}>
           {slot.award_name}
         </ThemedText>
         {slot.nominated > 0 ? <ThemedText type="smallBold">✓</ThemedText> : null}

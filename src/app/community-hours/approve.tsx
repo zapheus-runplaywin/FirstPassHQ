@@ -98,7 +98,7 @@ function WaitingLog({ log, onDecided }: { log: CommunityHoursToApprove; onDecide
 
   return (
     <Card>
-      <ThemedText type="smallBold">
+      <ThemedText type="cardTitle">
         {log.full_name}
         {log.is_child ? ' · under 18' : ''}
       </ThemedText>

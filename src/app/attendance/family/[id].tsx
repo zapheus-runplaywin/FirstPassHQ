@@ -81,7 +81,7 @@ export default function FamilyAttendanceScreen() {
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       <View style={styles.header}>
-        <ThemedText type="subtitle">{self ? 'My attendance' : name || 'Attendance'}</ThemedText>
+        <ThemedText type="subtitle" accessibilityRole="header">{self ? 'My attendance' : name || 'Attendance'}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {!family
             ? `Whether ${name || 'they'} was marked present or absent at each session.`
@@ -103,7 +103,7 @@ export default function FamilyAttendanceScreen() {
           />
 
           <View style={styles.list}>
-            <ThemedText type="smallBold">Reported absences</ThemedText>
+            <ThemedText type="section">Reported absences</ThemedText>
             {upcoming.length === 0 ? (
               <ThemedText type="small" themeColor="textSecondary">
                 None coming up.
@@ -111,7 +111,7 @@ export default function FamilyAttendanceScreen() {
             ) : (
               upcoming.map((a) => (
                 <Card key={a.id}>
-                  <ThemedText type="smallBold">{absenceDays(a)}</ThemedText>
+                  <ThemedText type="cardTitle">{absenceDays(a)}</ThemedText>
                   <ThemedText type="small" themeColor="textSecondary">
                     {absenceWhy(a) ? `${absenceWhy(a)} · ` : ''}Reported by {a.reported_by_name ?? 'a member'}
                   </ThemedText>
@@ -132,7 +132,7 @@ export default function FamilyAttendanceScreen() {
       ) : null}
 
       <View style={styles.list}>
-        <ThemedText type="smallBold">Sessions</ThemedText>
+        <ThemedText type="section">Sessions</ThemedText>
         <ChipGroup options={periods} selected={[days]} onToggle={setDays} />
         <ThemedText themeColor="textSecondary">
           {sessions.length === 0
@@ -144,7 +144,7 @@ export default function FamilyAttendanceScreen() {
           return (
             <Card key={s.session_id}>
               <View style={styles.row}>
-                <ThemedText type="smallBold" style={styles.grow} numberOfLines={1}>
+                <ThemedText type="cardTitle" style={styles.grow} numberOfLines={1}>
                   {s.name}
                 </ThemedText>
                 <ThemedText type="small" style={{ color: s.present ? theme.positive : ABSENT }}>

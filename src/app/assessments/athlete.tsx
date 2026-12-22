@@ -128,7 +128,7 @@ export default function AthleteAssessmentScreen() {
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
-      <ThemedText type="subtitle">{assessment.athlete_name ?? 'Athlete'}</ThemedText>
+      <ThemedText type="subtitle" accessibilityRole="header">{assessment.athlete_name ?? 'Athlete'}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         {assessment.round_name}
         {assessment.closed ? ' · closed' : ''} ·{' '}
@@ -197,7 +197,7 @@ export default function AthleteAssessmentScreen() {
                   const listed = moments[game.fixture_id] ?? [];
                   return (
                     <PressableCard key={game.fixture_id} onPress={() => toggleGame(game)}>
-                      <ThemedText type="smallBold">{roundGameTitle(game)}</ThemedText>
+                      <ThemedText type="cardTitle">{roundGameTitle(game)}</ThemedText>
                       {!isOpen ? (
                         <ThemedText type="small" themeColor="textSecondary">
                           {roundGameLine(game)}
@@ -304,7 +304,7 @@ export default function AthleteAssessmentScreen() {
               const unseen = group.items.filter((item) => item.count === 0);
               return (
                 <Card key={group.key} style={styles.card}>
-                  <ThemedText type="smallBold">{group.name}</ThemedText>
+                  <ThemedText type="cardTitle">{group.name}</ThemedText>
                   {group.items
                     .filter((item) => item.count > 0)
                     .map((item) => (

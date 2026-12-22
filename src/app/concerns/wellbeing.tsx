@@ -86,7 +86,7 @@ export default function WellbeingFlagsScreen() {
       ) : (
         athletes.map((a) => (
           <Card key={a.id} style={styles.card}>
-            <ThemedText type="smallBold">{a.name}</ThemedText>
+            <ThemedText type="cardTitle">{a.name}</ThemedText>
             <StatusLine
               tone={a.repeated ? 'attention' : 'quiet'}
               text={

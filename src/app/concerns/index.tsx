@@ -164,7 +164,7 @@ function Section({
 }) {
   return (
     <View style={styles.group}>
-      <ThemedText type="smallBold">{title}</ThemedText>
+      <ThemedText type="section">{title}</ThemedText>
       {concerns.length === 0 ? (
         <ThemedText type="small" themeColor="textSecondary">
           {empty}
@@ -175,7 +175,7 @@ function Section({
             key={c.id}
             selected={chosenId === null ? undefined : c.id === chosenId}
             onPress={() => onOpen({ id: c.id })}>
-            <ThemedText type="smallBold">
+            <ThemedText type="cardTitle">
               {c.reference ? `${c.reference} · ` : ''}
               {localDay(c.created_at)}
               {concernAboutLine(c) ? ` · about ${concernAboutLine(c)}` : ''}

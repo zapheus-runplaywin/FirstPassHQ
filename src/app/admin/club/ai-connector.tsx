@@ -77,7 +77,7 @@ export default function AiConnectorScreen() {
       <Card>
         <View style={styles.row}>
           <View style={styles.text}>
-            <ThemedText type="smallBold">AI connector</ThemedText>
+            <ThemedText type="cardTitle">AI connector</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
               {state ? switchLine(state) : ' '}
             </ThemedText>
@@ -99,7 +99,7 @@ export default function AiConnectorScreen() {
       </Card>
 
       <Card>
-        <ThemedText type="smallBold">What an assistant can do</ThemedText>
+        <ThemedText type="cardTitle">What an assistant can do</ThemedText>
         {CONNECTOR_CAN.map((line) => (
           <ThemedText key={line} type="small">
             • {line}
@@ -112,7 +112,7 @@ export default function AiConnectorScreen() {
 
       {state?.on ? (
         <Card>
-          <ThemedText type="smallBold">Connect your assistant</ThemedText>
+          <ThemedText type="cardTitle">Connect your assistant</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             In Claude, open Settings › Connectors › Add custom connector and paste this address. Sign
             in with your FirstPass HQ account and approve it.
@@ -129,7 +129,7 @@ export default function AiConnectorScreen() {
       ) : null}
 
       <Card>
-        <ThemedText type="smallBold">Every use</ThemedText>
+        <ThemedText type="cardTitle">Every use</ThemedText>
         {state && uses.length === 0 ? (
           <ThemedText type="small" themeColor="textSecondary">
             No assistant has used it yet.

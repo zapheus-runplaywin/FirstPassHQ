@@ -81,7 +81,7 @@ export default function PoliciesScreen() {
         const canReview = isAdmin || (p.owner_id !== null && p.owner_id === profile?.id);
         return (
           <Card key={p.id} style={styles.card}>
-            <ThemedText type="smallBold">
+            <ThemedText type="cardTitle">
               {p.title}
               {p.version ? ` · version ${p.version}` : ''}
             </ThemedText>

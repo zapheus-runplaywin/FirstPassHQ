@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { CheckInBars } from '@/components/check-in-bars';
+import { RowGroup } from '@/components/row-group';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
@@ -128,7 +129,7 @@ export default function CheckInsScreen() {
 
           {canSeeOverview ? (
             <View style={styles.section}>
-              <ThemedText type="smallBold">Club overview</ThemedText>
+              <ThemedText type="section">Club overview</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 {usesSquads
                   ? 'Average scores out of 5 (5 is best) for each squad, then for each team once the squad phase is complete.'
@@ -150,7 +151,7 @@ export default function CheckInsScreen() {
 
           {isCoach && loadOn ? (
             <PressableCard onPress={() => router.push('/check-ins/load')}>
-              <ThemedText type="smallBold">Training load</ThemedText>
+              <ThemedText type="cardTitle">Training load</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 {loadFlags > 0
                   ? `${loadFlags} ${loadFlags === 1 ? 'athlete' : 'athletes'} worth a chat about their training this week`
@@ -174,16 +175,16 @@ export default function CheckInsScreen() {
 
                 {board === null ? null : board.length === 0 ? (
                   <ThemedText type="small" themeColor="textSecondary">
-                    No athletes to show. Athletes under 18 show here once a parent or guardian
-                    gives consent.
+                    No athletes to show. Athletes under 18 show here once a parent or guardian gives
+                    consent.
                   </ThemedText>
                 ) : (
                   <>
                     <ThemedText type="small" themeColor="textSecondary">
                       {done.length} of {board.length} checked in
-                      {flagged.length > 0 ? ` · ${flagged.length} flagged` : ''}. Either of the
-                      two lowest answers to a question flags an athlete. Athletes under 18 show here once a parent or guardian
-                      gives consent.
+                      {flagged.length > 0 ? ` · ${flagged.length} flagged` : ''}. Either of the two
+                      lowest answers to a question flags an athlete. Athletes under 18 show here
+                      once a parent or guardian gives consent.
                     </ThemedText>
 
                     {flagged.length > 0 ? (
@@ -191,7 +192,7 @@ export default function CheckInsScreen() {
                         <StatusLine
                           text={`Talk to ${flagged.length} ${flagged.length === 1 ? 'athlete' : 'athletes'}`}
                           tone="attention"
-                          bold
+                          section
                         />
                         {flagged.map((r) => (
                           <AthleteRow key={r.athlete_id} row={r} />
@@ -201,28 +202,34 @@ export default function CheckInsScreen() {
 
                     {fine.length > 0 ? (
                       <View style={styles.section}>
-                        <ThemedText type="smallBold">Doing fine</ThemedText>
-                        {fine.map((r) => (
-                          <AthleteRow key={r.athlete_id} row={r} />
-                        ))}
+                        <ThemedText type="section">Doing fine</ThemedText>
+                        <RowGroup>
+                          {fine.map((r) => (
+                            <AthleteRow key={r.athlete_id} row={r} />
+                          ))}
+                        </RowGroup>
                       </View>
                     ) : null}
 
                     {missing.length > 0 ? (
                       <View style={styles.section}>
-                        <ThemedText type="smallBold">Not checked in</ThemedText>
-                        {missing.map((r) => (
-                          <PressableCard
-                            key={r.athlete_id}
-                            onPress={() =>
-                              router.push({
-                                pathname: '/check-ins/athlete/[id]',
-                                params: { id: r.athlete_id, name: r.full_name ?? '' },
-                              })
-                            }>
-                            <ThemedText type="small">{r.full_name ?? 'Unnamed athlete'}</ThemedText>
-                          </PressableCard>
-                        ))}
+                        <ThemedText type="section">Not checked in</ThemedText>
+                        <RowGroup>
+                          {missing.map((r) => (
+                            <PressableCard
+                              key={r.athlete_id}
+                              onPress={() =>
+                                router.push({
+                                  pathname: '/check-ins/athlete/[id]',
+                                  params: { id: r.athlete_id, name: r.full_name ?? '' },
+                                })
+                              }>
+                              <ThemedText type="small">
+                                {r.full_name ?? 'Unnamed athlete'}
+                              </ThemedText>
+                            </PressableCard>
+                          ))}
+                        </RowGroup>
                       </View>
                     ) : null}
                   </>
@@ -305,7 +312,7 @@ function OverviewRow({ row, label }: { row: CheckInOverviewRow; label: string })
   return (
     <Card>
       <View style={styles.rowHeader}>
-        <ThemedText type="smallBold">{label}</ThemedText>
+        <ThemedText type="cardTitle">{label}</ThemedText>
         {row.flagged_count ? (
           <StatusLine text={`${row.flagged_count} flagged`} tone="attention" inline />
         ) : null}
@@ -333,7 +340,7 @@ function AthleteRow({ row }: { row: CheckInBoardRow }) {
           params: { id: row.athlete_id, name: row.full_name ?? '' },
         })
       }>
-      <ThemedText type="smallBold">{row.full_name ?? 'Unnamed athlete'}</ThemedText>
+      <ThemedText type="cardTitle">{row.full_name ?? 'Unnamed athlete'}</ThemedText>
       {flagged ? (
         <StatusLine text={flagged} tone="attention" />
       ) : (

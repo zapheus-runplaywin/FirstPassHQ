@@ -203,7 +203,7 @@ export default function CriteriaSetScreen() {
             openGroup === group.key && !archived ? (
               <Card key={group.key} style={styles.card}>
                 <Pressable accessibilityRole="button" onPress={() => setOpenGroup(null)}>
-                  <ThemedText type="smallBold">
+                  <ThemedText type="cardTitle">
                     {group.name.trim() || `Group ${index + 1}`} · {group.items.length}{' '}
                     {group.items.length === 1 ? 'item' : 'items'}
                   </ThemedText>
@@ -281,7 +281,7 @@ export default function CriteriaSetScreen() {
           {openGroup === RECOMMENDATIONS && !archived ? (
             <Card style={styles.card}>
               <Pressable accessibilityRole="button" onPress={() => setOpenGroup(null)}>
-                <ThemedText type="smallBold">Recommendations · {recommendations.length}</ThemedText>
+                <ThemedText type="cardTitle">Recommendations · {recommendations.length}</ThemedText>
               </Pressable>
               <ThemedText type="small" themeColor="textSecondary">
                 What a selector can recommend when they sign their summary of an athlete. Leave this

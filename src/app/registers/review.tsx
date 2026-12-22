@@ -74,7 +74,7 @@ export default function ReviewPolicyScreen() {
 
   return (
     <Screen>
-      <ThemedText type="subtitle">{policy.title}</ThemedText>
+      <ThemedText type="subtitle" accessibilityRole="header">{policy.title}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         Review due {formatDateString(policy.review_on)}. Read the policy, update it if it needs it,
         then record the version and link here and when it’s next reviewed.

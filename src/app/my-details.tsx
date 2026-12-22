@@ -108,7 +108,7 @@ export default function MyDetailsScreen() {
       {isAthlete && profile ? (
         <PressableCard
           onPress={() => router.push({ pathname: '/medical/[id]', params: { id: profile.id } })}>
-          <ThemedText type="smallBold">Medical and emergency details</ThemedText>
+          <ThemedText type="cardTitle">Medical and emergency details</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             Emergency contacts, allergies, conditions, medications and an action plan for your
             coaches, managers and physios
@@ -117,7 +117,7 @@ export default function MyDetailsScreen() {
       ) : null}
       {profile?.status === 'approved' && isGuest(profile, paused?.roles) ? (
         <PressableCard onPress={() => router.push('/wwcc')}>
-          <ThemedText type="smallBold">Working With Children Check (optional)</ThemedText>
+          <ThemedText type="cardTitle">Working With Children Check (optional)</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             {wwccSubmission
               ? submissionStatusText(wwccSubmission, true)
@@ -173,7 +173,7 @@ function Notifications() {
 
   return (
     <View style={styles.section}>
-      <ThemedText type="smallBold">Notifications</ThemedText>
+      <ThemedText type="section">Notifications</ThemedText>
       <NotificationSwitch
         title="To-do notifications"
         detail="A notification on your phone when something new is on your to-do list."
@@ -230,7 +230,7 @@ function MilestonesChoice() {
   const [error, setError] = useState<string | null>(null);
   return (
     <View style={styles.section}>
-      <ThemedText type="smallBold">Milestones</ThemedText>
+      <ThemedText type="section">Milestones</ThemedText>
       <NotificationSwitch
         title="On the milestones wall"
         detail="Your milestones, such as 50 games or 10 years with the club, show on the club’s wall once an admin approves them. Turn this off to leave the wall: nothing of yours is suggested or shown."
@@ -262,7 +262,7 @@ function NotificationSwitch({
   return (
     <Card style={styles.row}>
       <View style={styles.rowText}>
-        <ThemedText type="smallBold">{title}</ThemedText>
+        <ThemedText type="cardTitle">{title}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {detail}
         </ThemedText>

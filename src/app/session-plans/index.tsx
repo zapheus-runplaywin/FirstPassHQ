@@ -120,7 +120,7 @@ function PlanCard({ plan, showAuthor }: { plan: SessionPlanRow; showAuthor: bool
     <PressableCard
       onPress={() => router.push({ pathname: '/session-plans/[id]', params: { id: plan.id } })}>
       <View style={styles.titleRow}>
-        <ThemedText type="smallBold" style={styles.grow} numberOfLines={2}>
+        <ThemedText type="cardTitle" style={styles.grow} numberOfLines={2}>
           {plan.title}
         </ThemedText>
         {plan.is_new ? (

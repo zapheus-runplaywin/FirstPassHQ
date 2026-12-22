@@ -145,7 +145,7 @@ export default function SquadsScreen() {
         <View key={squad.id} style={styles.squad}>
           <PressableCard
             onPress={() => router.push({ pathname: '/team/[id]', params: { id: squad.id } })}>
-            <ThemedText type="smallBold">{squad.name}</ThemedText>
+            <ThemedText type="cardTitle">{squad.name}</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
               {seasonLabel(squad.season)} squad · see everyone in it
             </ThemedText>
@@ -155,7 +155,7 @@ export default function SquadsScreen() {
             <View key={team.id} style={styles.team}>
               <PressableCard
                 onPress={() => router.push({ pathname: '/team/[id]', params: { id: team.id } })}>
-                <ThemedText type="smallBold">{team.name}</ThemedText>
+                <ThemedText type="cardTitle">{team.name}</ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
                   Team · see it, choose who is selected and its captains
                 </ThemedText>
@@ -177,7 +177,7 @@ export default function SquadsScreen() {
         <View key={team.id} style={styles.squad}>
           <PressableCard
             onPress={() => router.push({ pathname: '/team/[id]', params: { id: team.id } })}>
-            <ThemedText type="smallBold">{team.name}</ThemedText>
+            <ThemedText type="cardTitle">{team.name}</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
               {seasonLabel(team.season)} team · see it, choose who is in it and its captains
             </ThemedText>
@@ -208,7 +208,7 @@ export default function SquadsScreen() {
 
       {loaded && teams.length === 0 && (template === null || choosing) ? null : (
         <View style={styles.form}>
-          <ThemedText type="smallBold">
+          <ThemedText type="section">
             {usesSquads ? 'Add a squad or team' : 'Add a team'}
           </ThemedText>
           {usesSquads && squads.length > 0 ? (
@@ -280,14 +280,14 @@ function ChooseTemplate({
 
   return (
     <View style={styles.form}>
-      <ThemedText type="smallBold">Choose a starting setup</ThemedText>
+      <ThemedText type="section">Choose a starting setup</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         Pick the setup that matches your competition. It adds the squads or teams for this season,
         and you can rename, add or remove them afterwards.
       </ThemedText>
       {TEAM_TEMPLATES.map((t) => (
         <Card key={t.key} style={styles.phase}>
-          <ThemedText type="smallBold">{t.title}</ThemedText>
+          <ThemedText type="cardTitle">{t.title}</ThemedText>
           {t.groups.length > 0 ? <ThemedText type="small">{t.groups.join(', ')}</ThemedText> : null}
           <ThemedText type="small" themeColor="textSecondary">
             {t.detail}
@@ -349,7 +349,7 @@ function EndSquadsNow({ onChange }: { onChange: () => void }) {
 
   return (
     <Card style={styles.phase}>
-      <ThemedText type="smallBold">Are you sure you want to end squads now?</ThemedText>
+      <ThemedText type="cardTitle">Are you sure you want to end squads now?</ThemedText>
       <ThemedText type="small">
         Every team leaves its squad and becomes a team on its own, and the squads are removed from
         this season. Athletes who are only in a squad, not in a team, drop off coaches’ lists,
@@ -482,7 +482,7 @@ function SelectionsPhase({
   if (confirming) {
     return (
       <Card style={styles.team}>
-        <ThemedText type="smallBold">Mark the squad phase complete for {squad.name}?</ThemedText>
+        <ThemedText type="cardTitle">Mark the squad phase complete for {squad.name}?</ThemedText>
         <ThemedText type="small">
           Coaches will only look after the final team athletes and training partners in their teams.
           Athletes left in the squad but not in a team won’t appear on coaches’ to-dos or check-in

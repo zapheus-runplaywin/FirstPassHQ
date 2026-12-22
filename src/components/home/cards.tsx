@@ -393,7 +393,7 @@ function Registers() {
 function Verification() {
   return (
     <Card>
-      <ThemedText type="smallBold">Confirm who you are</ThemedText>
+      <ThemedText type="cardTitle">Confirm who you are</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         A club admin verifies you before linking you to your child, against PlayHQ, by sighting
         your ID, or with this code in person or over a channel they already trust. Never share it
@@ -464,7 +464,7 @@ function Groups() {
   const club = useClub();
   return (
     <View style={styles.section}>
-      <ThemedText type="smallBold">{club.squads ? 'My squads and teams' : 'My teams'}</ThemedText>
+      <ThemedText type="section">{club.squads ? 'My squads and teams' : 'My teams'}</ThemedText>
       {memberships.length === 0 ? (
         <ThemedText type="small" themeColor="textSecondary">
           You are not in a {club.squads ? 'squad' : 'team'} yet.

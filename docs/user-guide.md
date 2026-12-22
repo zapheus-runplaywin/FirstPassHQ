@@ -745,6 +745,12 @@ colour, which is kept for buttons, links and the tab you're on, so what needs yo
 in every club and is never mistaken for a link. Everything you can type in or tap has a thin line
 round it, or is filled in, in every club's colours.
 
+Every screen uses the same sizes: the largest words name the screen or the person it's about, the
+next size heads each part of it, and the one below names a card or a row. Things of one kind, such
+as members or reports, sit in one card with a thin line between them, and an arrow at the right
+means a row opens. A screen reader (VoiceOver or TalkBack) can jump from one part's heading to the
+next.
+
 The same goes for the lists and pages a card opens. A line in bold with the **!** in a circle is
 something to sort out or look at, such as "Waiting for your sign-off" on an injury, "Stood down"
 under a member's name, a concern nobody has picked up yet or an athlete flagged at check-in. A

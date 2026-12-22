@@ -73,7 +73,7 @@ export function ScreeningNotices({ memberId }: { memberId: string }) {
 
   return (
     <View style={styles.group}>
-      <ThemedText type="smallBold">Screening Unit notices</ThemedText>
+      <ThemedText type="section">Screening Unit notices</ThemedText>
       {notices.map((n) => (
         <Card key={n.id}>
           <ThemedText type="small">

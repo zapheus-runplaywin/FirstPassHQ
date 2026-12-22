@@ -62,7 +62,7 @@ export function LoadMonitoringSettings() {
 
   return (
     <View style={styles.section}>
-      <ThemedText type="smallBold">Training load flags</ThemedText>
+      <ThemedText type="section">Training load flags</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         Prompts for coaches from the sessions athletes log under their check-in. Each choice is a
         value from a published study. Coaches see the flags for their own athletes; parents see
@@ -82,7 +82,7 @@ export function LoadMonitoringSettings() {
       <WhyThisFlag sources={['gabbett2016', 'impellizzeri2020']} label="Sources" />
       <Card style={styles.row}>
         <View style={styles.text}>
-          <ThemedText type="smallBold">Hours over age (under 18s)</ThemedText>
+          <ThemedText type="cardTitle">Hours over age (under 18s)</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             Flag an athlete under 18 whose last 7 days add up to more hours of sport than their age
             in years (Jayanthi et al. 2015).

@@ -70,7 +70,7 @@ function Section({
 }) {
   return (
     <View style={styles.group}>
-      <ThemedText type="smallBold">{title}</ThemedText>
+      <ThemedText type="section">{title}</ThemedText>
       {requests.length === 0 ? (
         <ThemedText type="small" themeColor="textSecondary">
           {empty}
@@ -85,7 +85,7 @@ function Section({
                 params: { id: r.id },
               })
             }>
-            <ThemedText type="smallBold">
+            <ThemedText type="cardTitle">
               {r.reference} · concern {r.concern_reference}
             </ThemedText>
             <ThemedText type="small">

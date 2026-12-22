@@ -60,6 +60,7 @@ export default function EventScreen() {
       <View style={styles.header}>
         <ThemedText
           type="subtitle"
+          accessibilityRole="header"
           selectable
           style={event.cancelled || event.pending === 'declined' ? styles.cancelled : undefined}>
           {event.title}
@@ -106,7 +107,7 @@ export default function EventScreen() {
 
       {event.pending === 'declined' && event.teamEvent?.declineReason ? (
         <Card>
-          <ThemedText type="smallBold">Why it wasn’t added</ThemedText>
+          <ThemedText type="cardTitle">Why it wasn’t added</ThemedText>
           <ThemedText type="small" selectable>
             {event.teamEvent.declineReason}
           </ThemedText>
@@ -151,7 +152,7 @@ export default function EventScreen() {
 
       {notes ? (
         <Card>
-          <ThemedText type="smallBold">Notes</ThemedText>
+          <ThemedText type="cardTitle">Notes</ThemedText>
           <ThemedText type="small" selectable>
             {linkify(notes).map((part, i) =>
               part.url ? (

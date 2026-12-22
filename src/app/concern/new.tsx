@@ -104,7 +104,7 @@ export default function RaiseConcernScreen() {
 
       {sent ? (
         <Card>
-          <ThemedText type="smallBold">Thank you for telling us</ThemedText>
+          <ThemedText type="cardTitle">Thank you for telling us</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             The club’s Child Safety Officers, Complaints Managers and admins can see it now. You
             can see where it’s up to below. If a child is in danger, call 000.
@@ -219,7 +219,7 @@ export default function RaiseConcernScreen() {
 
       {mine.length > 0 ? (
         <View style={styles.group}>
-          <ThemedText type="smallBold">Concerns you’ve raised</ThemedText>
+          <ThemedText type="section">Concerns you’ve raised</ThemedText>
           {mine.map((c) => (
             <Card key={c.id}>
               <ThemedText type="small">

@@ -14,7 +14,7 @@ import { statLines, type GameStats } from '@/lib/game-stats';
 export function GameStatsCard({ stats }: { stats: GameStats }) {
   return (
     <View style={styles.section}>
-      <ThemedText type="smallBold">Game stats</ThemedText>
+      <ThemedText type="section">Game stats</ThemedText>
       <Card style={styles.card}>
         {statLines(stats).map((line) => (
           <View key={line.label} style={styles.row}>

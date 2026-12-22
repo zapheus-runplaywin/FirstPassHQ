@@ -44,7 +44,7 @@ export default function BringInScreen() {
   function Choice({ choice }: { choice: BringInChoice }) {
     return (
       <PressableCard onPress={() => (busy ? undefined : pick(choice))}>
-        <ThemedText type="smallBold">{choice.name}</ThemedText>
+        <ThemedText type="cardTitle">{choice.name}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {busy === choice.id ? "Bringing in…" : choice.group}
         </ThemedText>
@@ -65,12 +65,12 @@ export default function BringInScreen() {
           outside the squad.
         </ThemedText>
       ) : null}
-      {squad.length > 0 ? <ThemedText type="smallBold">From the squad</ThemedText> : null}
+      {squad.length > 0 ? <ThemedText type="section">From the squad</ThemedText> : null}
       {squad.map((c) => (
         <Choice key={c.id} choice={c} />
       ))}
       {outside.length > 0 ? (
-        <ThemedText type="smallBold">Outside the squad</ThemedText>
+        <ThemedText type="section">Outside the squad</ThemedText>
       ) : null}
       {outside.map((c) => (
         <Choice key={c.id} choice={c} />

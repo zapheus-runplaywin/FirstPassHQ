@@ -1,6 +1,7 @@
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 
+import { RowGroup } from '@/components/row-group';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
@@ -20,7 +21,9 @@ export default function TeamMedicalScreen() {
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
-    const { data, error: rpcError } = await supabase.rpc('team_medical_profiles', { p_team_id: id });
+    const { data, error: rpcError } = await supabase.rpc('team_medical_profiles', {
+      p_team_id: id,
+    });
     setError(rpcError?.message ?? null);
     setRows((data as TeamMedicalRow[] | null) ?? []);
   }, [id]);
@@ -51,23 +54,30 @@ export default function TeamMedicalScreen() {
           No athletes here yet.
         </ThemedText>
       ) : (
-        rows.map((row) =>
-          row.can_open ? (
-            <PressableCard
-              key={row.athlete_id}
-              onPress={() => router.push({ pathname: '/medical/[id]', params: { id: row.athlete_id } })}>
-              <ThemedText type="smallBold">{row.athlete_name}</ThemedText>
-              <StatusLine text={teamMedicalLine(row)} tone={row.has_contacts ? 'quiet' : 'attention'} />
-            </PressableCard>
-          ) : (
-            <Card key={row.athlete_id}>
-              <ThemedText type="smallBold">{row.athlete_name}</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                {teamMedicalLine(row)}
-              </ThemedText>
-            </Card>
-          ),
-        )
+        <RowGroup>
+          {rows.map((row) =>
+            row.can_open ? (
+              <PressableCard
+                key={row.athlete_id}
+                onPress={() =>
+                  router.push({ pathname: '/medical/[id]', params: { id: row.athlete_id } })
+                }>
+                <ThemedText type="cardTitle">{row.athlete_name}</ThemedText>
+                <StatusLine
+                  text={teamMedicalLine(row)}
+                  tone={row.has_contacts ? 'quiet' : 'attention'}
+                />
+              </PressableCard>
+            ) : (
+              <Card key={row.athlete_id}>
+                <ThemedText type="cardTitle">{row.athlete_name}</ThemedText>
+                <ThemedText type="small" themeColor="textSecondary">
+                  {teamMedicalLine(row)}
+                </ThemedText>
+              </Card>
+            ),
+          )}
+        </RowGroup>
       )}
     </Screen>
   );

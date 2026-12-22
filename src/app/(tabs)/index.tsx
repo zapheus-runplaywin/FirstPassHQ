@@ -318,7 +318,7 @@ function OneScreen({ which }: { which: SingleScreen }) {
       )}
 
       <PressableCard onPress={() => router.push('/concern/new')}>
-        <ThemedText type="smallBold">Raise a concern</ThemedText>
+        <ThemedText type="cardTitle">Raise a concern</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           Worried about a child, or something someone said or did? Tell the club safely. If a child
           is in danger now, call 000.

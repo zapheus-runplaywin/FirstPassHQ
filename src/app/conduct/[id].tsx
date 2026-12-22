@@ -108,10 +108,10 @@ export default function ConductScreen() {
 
       {history.length > 0 ? (
         <View style={styles.history}>
-          <ThemedText type="smallBold">Accepted</ThemedText>
+          <ThemedText type="section">Accepted</ThemedText>
           {history.map((a) => (
             <Card key={`${a.season}-${a.accepted_at}`}>
-              <ThemedText type="smallBold">{seasonLabel(a.season)} season</ThemedText>
+              <ThemedText type="cardTitle">{seasonLabel(a.season)} season</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 {a.accepted_as === 'guardian'
                   ? `By ${a.accepted_by_name ?? 'a parent or guardian'}, as parent or guardian`

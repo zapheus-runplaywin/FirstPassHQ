@@ -32,7 +32,7 @@ export function AiReportsCard() {
   const address = connectorAddress(club.supabaseUrl);
   return (
     <Card>
-      <ThemedText type="smallBold">Ask an AI assistant</ThemedText>
+      <ThemedText type="cardTitle">Ask an AI assistant</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         {CONNECTOR_REPORTS_CAN}
       </ThemedText>

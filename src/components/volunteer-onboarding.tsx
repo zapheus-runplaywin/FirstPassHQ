@@ -68,7 +68,7 @@ export function VolunteerOnboarding({ verificationCode }: { verificationCode: Re
   if (finished) {
     return (
       <Card>
-        <ThemedText type="smallBold">Thanks for helping</ThemedText>
+        <ThemedText type="cardTitle">Thanks for helping</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           Your time as a temporary helper finished on {formatDate(until)}. If you’re helping
           again, ask a club admin to change your dates.
@@ -79,7 +79,7 @@ export function VolunteerOnboarding({ verificationCode }: { verificationCode: Re
 
   return (
     <Card>
-      <ThemedText type="smallBold">
+      <ThemedText type="cardTitle">
         {approved ? 'You’re approved to help' : 'Before you help'}
       </ThemedText>
       <ThemedText type="small" themeColor="textSecondary">

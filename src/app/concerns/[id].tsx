@@ -170,7 +170,7 @@ export default function ConcernScreen() {
       ) : null}
 
       <Card>
-        <ThemedText type="smallBold">
+        <ThemedText type="cardTitle">
           {concern.reference ? `${concern.reference} · ` : ''}
           {concernStatusLabels[concern.status]} · raised {localDay(concern.created_at)}
         </ThemedText>
@@ -202,7 +202,7 @@ export default function ConcernScreen() {
         <Card testID="concern-guardians">
           {guardiansByChild(guardians).map((group) => (
             <View key={group.childName ?? 'child'} style={styles.guardianGroup}>
-              <ThemedText type="smallBold">
+              <ThemedText type="cardTitle">
                 {group.childName ?? aboutNames[0] ?? 'The child'}’s parents and guardians
               </ThemedText>
               {group.guardians.map((g) => (
@@ -235,7 +235,7 @@ export default function ConcernScreen() {
       ) : null}
 
       <View style={styles.group}>
-        <ThemedText type="smallBold">What’s been done</ThemedText>
+        <ThemedText type="section">What’s been done</ThemedText>
         {history.length === 0 ? (
           <ThemedText type="small" themeColor="textSecondary">
             Nothing recorded yet.
@@ -260,7 +260,7 @@ export default function ConcernScreen() {
 
       {escalations.length > 0 ? (
         <Card testID="concern-escalations">
-          <ThemedText type="smallBold">Escalation</ThemedText>
+          <ThemedText type="cardTitle">Escalation</ThemedText>
           {escalations.map((step) => (
             <ThemedText key={`${step.reached_at}${step.target_name}`} type="small">
               {`${localDay(step.reached_at)}: ${escalationLine(step)}`}
@@ -281,7 +281,7 @@ export default function ConcernScreen() {
       ) : null}
 
       <View style={styles.group}>
-        <ThemedText type="smallBold">Record what you did</ThemedText>
+        <ThemedText type="section">Record what you did</ThemedText>
         <TextField
           label="Note"
           value={note}
@@ -328,7 +328,7 @@ export default function ConcernScreen() {
 
       {isSafeguardingOfficer && concern.status !== 'closed' ? (
         <View style={styles.group}>
-          <ThemedText type="smallBold">Messages</ThemedText>
+          <ThemedText type="section">Messages</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             Ask an admin to let you read one person’s messages for this concern, for up to 90 days
             at a time. Nobody else is told.

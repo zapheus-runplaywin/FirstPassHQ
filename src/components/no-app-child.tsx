@@ -72,7 +72,7 @@ export function NoAppChildCard() {
 
   return (
     <Card>
-      <ThemedText type="smallBold">Child who won’t use the app</ThemedText>
+      <ThemedText type="cardTitle">Child who won’t use the app</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         If your child under 18 has no phone or won’t use the app, the club can add them without a
         sign-in of their own. You then do everything for them: consent, absences, injuries and
@@ -227,7 +227,7 @@ export function NoAppChildAdmin({
 
   return (
     <View style={styles.form}>
-      <ThemedText type="smallBold">Children who won’t use the app</ThemedText>
+      <ThemedText type="section">Children who won’t use the app</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         A child added here has no sign-in: {guardianName} does everything for them. Check the
         child’s name, date of birth and that {guardianName} is their parent or guardian against
@@ -241,7 +241,7 @@ export function NoAppChildAdmin({
       ) : null}
       {requests.map((r) => (
         <Card key={r.id}>
-          <ThemedText type="smallBold">{r.full_name}</ThemedText>
+          <ThemedText type="cardTitle">{r.full_name}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             Born {formatDateString(r.date_of_birth)}
             {r.team_name ? ` · Asked for ${r.team_name}` : ''} · Asked{' '}

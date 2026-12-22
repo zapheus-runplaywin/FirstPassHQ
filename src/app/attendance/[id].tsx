@@ -177,7 +177,7 @@ export default function AttendanceSessionScreen() {
         {editing ? (
           <TextField label="Session" value={name} onChangeText={setName} maxLength={100} />
         ) : (
-          <ThemedText type="subtitle">{session.name}</ThemedText>
+          <ThemedText type="subtitle" accessibilityRole="header">{session.name}</ThemedText>
         )}
         <ThemedText themeColor="textSecondary">{session.team_name}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
@@ -195,7 +195,7 @@ export default function AttendanceSessionScreen() {
 
       {suggestions.length > 0 ? (
         <Card style={[styles.ask, { borderColor: theme.tint }]}>
-          <ThemedText type="smallBold">
+          <ThemedText type="cardTitle">
             {suggestions.length === 1
               ? `Is this the calendar event “${suggestions[0].title}” on ${formatDateTime(suggestions[0].start)}?`
               : 'Is this one of these calendar events?'}

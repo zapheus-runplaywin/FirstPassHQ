@@ -106,7 +106,7 @@ export default function GameGoalsScreen() {
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       <Stack.Screen options={{ title: name || 'Game goals' }} />
       <View style={styles.heading}>
-        <ThemedText type="subtitle">{gameTitle(game)}</ThemedText>
+        <ThemedText type="subtitle" accessibilityRole="header">{gameTitle(game)}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {gameWhen(game)}
           {game.venue ? ` · ${[game.venue, game.court].filter(Boolean).join(', ')}` : ''}
@@ -134,7 +134,7 @@ export default function GameGoalsScreen() {
         onChanged={load}
       />
 
-      {teamGoals.length > 0 ? <ThemedText type="smallBold">Personal goals</ThemedText> : null}
+      {teamGoals.length > 0 ? <ThemedText type="section">Personal goals</ThemedText> : null}
 
       {goals.length === 0 ? (
         <ThemedText type="small" themeColor="textSecondary">

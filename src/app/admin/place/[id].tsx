@@ -108,7 +108,7 @@ export default function PlaceMembersScreen() {
         return (
           <View key={name} style={styles.group}>
             <View style={styles.header}>
-              <ThemedText type="smallBold" style={styles.grow}>
+              <ThemedText type="section" style={styles.grow}>
                 From last season’s {name}
               </ThemedText>
               <Pressable accessibilityRole="button" onPress={() => toggleGroup(name)}>

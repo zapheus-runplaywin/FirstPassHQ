@@ -72,7 +72,7 @@ export default function TeamGoalsScreen() {
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       <Stack.Screen options={{ title: 'Team goals' }} />
       <View style={styles.heading}>
-        <ThemedText type="subtitle">{gameTitle(game)}</ThemedText>
+        <ThemedText type="subtitle" accessibilityRole="header">{gameTitle(game)}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {gameWhen(game)}
         </ThemedText>

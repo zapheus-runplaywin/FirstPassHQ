@@ -2,6 +2,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { RowGroup } from '@/components/row-group';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Button, ChipGroup, PressableCard } from '@/components/ui';
@@ -59,25 +60,27 @@ export default function AdminAwardsScreen() {
         </ThemedText>
       ) : (
         <View style={styles.section}>
-          {shown.map((award) => {
-            const groupNames = award.award_groups.map((g) => {
-              const team = teams.find((t) => t.id === g.team_id);
-              return team ? teamLabel(team, teams) : 'Archived group';
-            });
-            return (
-              <PressableCard
-                key={award.id}
-                onPress={() =>
-                  router.push({ pathname: '/admin/awards/[id]', params: { id: award.id } })
-                }>
-                <ThemedText type="smallBold">{award.name}</ThemedText>
-                <ThemedText type="small">{awardSummary(award, groupNames)}</ThemedText>
-                <ThemedText type="small" themeColor="textSecondary">
-                  {votingLabel(award)}
-                </ThemedText>
-              </PressableCard>
-            );
-          })}
+          <RowGroup>
+            {shown.map((award) => {
+              const groupNames = award.award_groups.map((g) => {
+                const team = teams.find((t) => t.id === g.team_id);
+                return team ? teamLabel(team, teams) : 'Archived group';
+              });
+              return (
+                <PressableCard
+                  key={award.id}
+                  onPress={() =>
+                    router.push({ pathname: '/admin/awards/[id]', params: { id: award.id } })
+                  }>
+                  <ThemedText type="cardTitle">{award.name}</ThemedText>
+                  <ThemedText type="small">{awardSummary(award, groupNames)}</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {votingLabel(award)}
+                  </ThemedText>
+                </PressableCard>
+              );
+            })}
+          </RowGroup>
         </View>
       )}
     </Screen>

@@ -85,7 +85,7 @@ export default function AdminSummariesScreen() {
           <View key={s.name} style={styles.card}>
             <PressableCard
               onPress={() => setOpen((names) => (isOpen ? names.filter((n) => n !== s.name) : [...names, s.name]))}>
-              <ThemedText type="smallBold">
+              <ThemedText type="cardTitle">
                 {s.name}
                 {s.on_panel ? '' : ' (not on the panel now)'}
               </ThemedText>
@@ -127,7 +127,7 @@ export default function AdminSummariesScreen() {
 
       {summaries.reopenings.length > 0 ? (
         <>
-          <ThemedText type="subtitle">Reopened</ThemedText>
+          <ThemedText type="section">Reopened</ThemedText>
           {summaries.reopenings.map((r, index) => (
             <ThemedText key={`${r.at}-${index}`} type="small" themeColor="textSecondary">
               {r.selector_name} about {r.athlete_name ?? 'an athlete'}: reopened by {r.by_name} on{' '}

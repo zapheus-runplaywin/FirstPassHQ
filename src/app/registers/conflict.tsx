@@ -39,7 +39,7 @@ export default function EditConflictScreen() {
 
   return (
     <Screen>
-      <ThemedText type="subtitle">{row?.name ?? params.name ?? 'Member'}</ThemedText>
+      <ThemedText type="subtitle" accessibilityRole="header">{row?.name ?? params.name ?? 'Member'}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         {seasonLabel(season)} season. Use this to correct an entry or record a declaration given on
         paper. The register shows you changed it.

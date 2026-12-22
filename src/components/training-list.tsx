@@ -56,7 +56,7 @@ export function TrainingList({
             });
         return (
           <PressableCard key={r.id} onPress={() => onPress(r)}>
-            <ThemedText type="smallBold">
+            <ThemedText type="cardTitle">
               {r.name}
               {r.archived ? ' (archived)' : ''}
             </ThemedText>

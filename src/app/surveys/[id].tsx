@@ -125,7 +125,7 @@ export default function SurveyScreen() {
   return (
     <Screen>
       <View style={styles.header}>
-        <ThemedText type="subtitle">{survey.title}</ThemedText>
+        <ThemedText type="subtitle" accessibilityRole="header">{survey.title}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {identityLabels[survey.identity]} · From {survey.created_by_name ?? 'the club'} · To{' '}
           {surveyAudienceLabel(survey.audience, survey.audience_role, survey.audience_label)}
@@ -230,7 +230,7 @@ export default function SurveyScreen() {
         <>
           {survey.responded ? (
             <Card>
-              <ThemedText type="smallBold">✓ Thanks, your answers are in</ThemedText>
+              <ThemedText type="cardTitle">✓ Thanks, your answers are in</ThemedText>
               {!survey.my_answers ? (
                 <ThemedText type="small" themeColor="textSecondary">
                   Your answers aren’t linked to you, so they can’t be shown here.
@@ -240,7 +240,7 @@ export default function SurveyScreen() {
           ) : null}
           {survey.children.map((child) => (
             <Card key={child.name}>
-              <ThemedText type="smallBold">{child.name}</ThemedText>
+              <ThemedText type="cardTitle">{child.name}</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 {child.answers.length > 0
                   ? 'Their answers:'
@@ -313,7 +313,7 @@ function IdentityNotice({ survey }: { survey: SurveyDetail }) {
 function TeamResults({ survey, results }: { survey: SurveyDetail; results: SurveyGroupResults }) {
   return (
     <View style={styles.list}>
-      <ThemedText type="smallBold">Results for the team</ThemedText>
+      <ThemedText type="section">Results for the team</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         {answeredText(results.answered, results.sent_to)}
       </ThemedText>
@@ -324,7 +324,7 @@ function TeamResults({ survey, results }: { survey: SurveyDetail; results: Surve
       ) : (
         results.questions.map((q, i) => (
           <Card key={q.id} style={styles.list}>
-            <ThemedText type="smallBold">
+            <ThemedText type="cardTitle">
               {i + 1}. {q.prompt}
             </ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
@@ -425,7 +425,7 @@ function Questions({
         const answer = answers?.find((a) => a.question_id === q.id);
         return (
           <Card key={q.id}>
-            <ThemedText type="smallBold">
+            <ThemedText type="cardTitle">
               {i + 1}. {q.prompt}
             </ThemedText>
             {answers ? (

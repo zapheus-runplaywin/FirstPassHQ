@@ -87,7 +87,7 @@ export function WwccCard({
     <View style={styles.group}>
       {submission ? (
         <Card style={styles.group}>
-          <ThemedText type="smallBold">Card they sent in</ThemedText>
+          <ThemedText type="cardTitle">Card they sent in</ThemedText>
           <ThemedText type="small">
             {submission.card_number}, expires {formatDate(submission.expires_on)}. Name on the
             card: {submission.card_name}. Sent {localDay(submission.submitted_at)}.

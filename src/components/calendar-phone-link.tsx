@@ -80,7 +80,7 @@ export function CalendarPhoneLink({
     }[asking];
     return (
       <View style={styles.box} testID="phone-link-confirm">
-        <ThemedText type="smallBold">{words.title}</ThemedText>
+        <ThemedText type="cardTitle">{words.title}</ThemedText>
         <ThemedText type="small">{words.text}</ThemedText>
         {error ? <ErrorText>{error}</ErrorText> : null}
         <Button

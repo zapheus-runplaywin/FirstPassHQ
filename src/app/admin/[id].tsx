@@ -1355,7 +1355,7 @@ export default function MemberScreen() {
 
         {isVolunteer ? (
           <View style={styles.group}>
-            <ThemedText type="smallBold">Temporary helper</ThemedText>
+            <ThemedText type="section">Temporary helper</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
               Someone helping for a day or a short time, paid or unpaid, and not necessarily a club
               member. The app only onboards them: they get no club features or messages. You can
@@ -1528,7 +1528,7 @@ export default function MemberScreen() {
         <MemberPane tab="checks" current={current}>
           {showVerify ? (
             <View style={styles.group}>
-              <ThemedText type="smallBold">Verify who they are</ThemedText>
+              <ThemedText type="section">Verify who they are</ThemedText>
               {becomesParentAccount ? (
                 <StatusLine tone="attention" text={parentAccountWarning} />
               ) : null}
@@ -1662,7 +1662,7 @@ export default function MemberScreen() {
 
           {needsWwcc ? (
             <View style={styles.group}>
-              <ThemedText type="smallBold">Working With Children Check</ThemedText>
+              <ThemedText type="section">Working With Children Check</ThemedText>
               {isGuest ? (
                 <ThemedText type="small" themeColor="textSecondary">
                   Guests don’t need a check. Record one only if they’ll be a Child Safety Officer or
@@ -1785,7 +1785,7 @@ export default function MemberScreen() {
 
           {hasGuardians ? (
             <View style={styles.group}>
-              <ThemedText type="smallBold">Parents and guardians</ThemedText>
+              <ThemedText type="section">Parents and guardians</ThemedText>
               {locked ? (
                 <StatusLine
                   tone="attention"
@@ -1897,7 +1897,7 @@ export default function MemberScreen() {
 
           {showGuardianOf ? (
             <Card>
-              <ThemedText type="smallBold">Guardian of</ThemedText>
+              <ThemedText type="cardTitle">Guardian of</ThemedText>
               {guardianOf.length > 0 ? (
                 guardianOf.map((c) => (
                   <ThemedText key={c} type="small" themeColor="textSecondary">
@@ -1915,7 +1915,7 @@ export default function MemberScreen() {
 
           {showChildCodes ? (
             <View style={styles.group}>
-              <ThemedText type="smallBold">Children whose code they entered</ThemedText>
+              <ThemedText type="section">Children whose code they entered</ThemedText>
               {requestsByParent.map((r) => (
                 <LinkRequest
                   key={r.athlete_id}
@@ -1940,7 +1940,7 @@ export default function MemberScreen() {
               onPress={() =>
                 router.push({ pathname: '/records/[id]', params: { id, name: member.full_name ?? '' } })
               }>
-              <ThemedText type="smallBold">Who has viewed their records</ThemedText>
+              <ThemedText type="cardTitle">Who has viewed their records</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 Everyone who opened their injuries, check-ins, game goals, season KPIs or member record, apart from
                 them and their parents and guardians.
@@ -1954,7 +1954,7 @@ export default function MemberScreen() {
 
           {endedExemptions.length > 0 ? (
             <View style={styles.group}>
-              <ThemedText type="smallBold">Earlier exemptions</ThemedText>
+              <ThemedText type="section">Earlier exemptions</ThemedText>
               {endedExemptions.map((e) => (
                 <ThemedText key={e.id} type="small" themeColor="textSecondary">
                   Earlier: {volunteerExemptionLabels[e.basis]}

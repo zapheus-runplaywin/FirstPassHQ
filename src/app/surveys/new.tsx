@@ -359,7 +359,7 @@ export default function NewSurveyScreen() {
 
       {questions.map((q, i) => (
         <View key={q.key} style={[styles.question, { borderColor: theme.backgroundElement }]}>
-          <ThemedText type="smallBold">Question {i + 1}</ThemedText>
+          <ThemedText type="section">Question {i + 1}</ThemedText>
           <ChipGroup
             options={kinds.map((value) => ({
               value,

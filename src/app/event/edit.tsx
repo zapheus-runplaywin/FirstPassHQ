@@ -633,7 +633,7 @@ function EventFormScreen({
       {error ? <ErrorText>{error}</ErrorText> : null}
       {choosing ? (
         <Card style={styles.block} testID="event-scope">
-          <ThemedText type="smallBold">Change a repeating event</ThemedText>
+          <ThemedText type="cardTitle">Change a repeating event</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             {endMoved
               ? 'A new last week changes this and following events, or all of them. Weeks that have already happened stay as they were.'

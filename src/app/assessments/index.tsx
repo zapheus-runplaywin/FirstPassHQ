@@ -53,7 +53,7 @@ export default function AssessmentsScreen() {
           <PressableCard
             key={round.id}
             onPress={() => router.push({ pathname: '/assessments/round', params: { id: round.id } })}>
-            <ThemedText type="smallBold">
+            <ThemedText type="cardTitle">
               {roundTitle(round)}
               {round.closed_at ? ' (closed)' : ''}
             </ThemedText>

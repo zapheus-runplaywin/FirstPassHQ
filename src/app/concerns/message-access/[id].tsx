@@ -141,7 +141,7 @@ export default function MessageAccessRequestScreen() {
   return (
     <Screen>
       <Card>
-        <ThemedText type="smallBold">
+        <ThemedText type="cardTitle">
           {request.reference} · concern {request.concern_reference}
           {request.concern_open ? '' : ' (closed)'}
         </ThemedText>
@@ -175,7 +175,7 @@ export default function MessageAccessRequestScreen() {
 
       {request.can_decide ? (
         <View style={styles.group}>
-          <ThemedText type="smallBold">Your answer</ThemedText>
+          <ThemedText type="section">Your answer</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             If you approve, {request.requested_by_name} can read these messages for 24 hours, and
             nobody else can. Record why you approve or refuse: it’s kept for good with the request.
@@ -204,7 +204,7 @@ export default function MessageAccessRequestScreen() {
 
       {open ? (
         <View style={styles.group}>
-          <ThemedText type="smallBold">Messages · {timeLeft(request.access_expires_at)}</ThemedText>
+          <ThemedText type="section">Messages · {timeLeft(request.access_expires_at)}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             Read only. Every list and every message you open is recorded with this request.
           </ThemedText>
@@ -218,7 +218,7 @@ export default function MessageAccessRequestScreen() {
             messages.map((m) => (
               <PressableCard key={m.message_id} onPress={() => openMessage(m.message_id)}>
                 <View style={styles.row}>
-                  <ThemedText type="smallBold" style={styles.grow} numberOfLines={1}>
+                  <ThemedText type="cardTitle" style={styles.grow} numberOfLines={1}>
                     {m.sent_by_member ? `Sent by ${m.sender_name}` : `From ${m.sender_name}`}
                   </ThemedText>
                   <ThemedText type="small" themeColor="textSecondary">
@@ -271,7 +271,7 @@ export default function MessageAccessRequestScreen() {
 
       {request.status !== 'pending' ? (
         <View style={styles.group}>
-          <ThemedText type="smallBold">Who read what</ThemedText>
+          <ThemedText type="section">Who read what</ThemedText>
           {log.length === 0 ? (
             <ThemedText type="small" themeColor="textSecondary">
               Nothing read under this request.

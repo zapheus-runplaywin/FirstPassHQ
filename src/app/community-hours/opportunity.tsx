@@ -87,7 +87,7 @@ export default function OpportunityScreen() {
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       <Card>
-        <ThemedText type="subtitle">{o.title}</ThemedText>
+        <ThemedText type="subtitle" accessibilityRole="header">{o.title}</ThemedText>
         {o.cancelled ? <StatusLine text="Cancelled" tone="attention" bold /> : null}
         <ThemedText type="small">{whenLine(o)}</ThemedText>
         <ThemedText type="small">{o.place}</ThemedText>

@@ -138,3 +138,11 @@ Where a form is longer than the screen, its main button sits in a bar under what
 - Tests: `src/components/__tests__/screen-footer.test.tsx`
 - Guide: [Taking attendance](../user-guide.md#taking-attendance)
 - Manual: `taking-attendance`
+
+### UI-17 One set of heading sizes, and one card for related rows
+Words on a screen come in clear steps: 32 for the screen's or person's own name, 20 for each part of the screen (`section`), 16 for the name of a card or a row (`cardTitle`), and 14 for a field's label and everything under a name. Every section is a heading to a screen reader, so someone can jump between the parts of a screen. Things of one kind that each open something sit in one card with a thin line between them and a chevron on each, not a card each: so far Members, Reports, the registers, code of conduct, awards, award results, season KPIs, tests, surveys, medical details for a team, integrity training's links, and the check-in lists. A card that asks for something, or carries more than a name and a few lines (an injury, a flagged athlete), stays a card of its own.
+- Decided: Matt, 22 December 2026, UX review item 4 ("Build all 16")
+- Code: `src/components/themed-text.tsx::ThemedText`, `src/components/row-group.tsx::RowGroup`, `src/components/ui.tsx::PressableCard`
+- Tests: `src/components/__tests__/row-group.test.tsx::a section is 20 and a heading for a screen reader`, `src/components/__tests__/row-group.test.tsx::draws a line between rows, never above the first`, `src/components/__tests__/row-group.test.tsx::each row still opens its own thing`
+- Guide: [Team, Family and Club](../user-guide.md#team-family-and-club)
+- Manual: `the-tabs`

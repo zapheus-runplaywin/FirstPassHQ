@@ -152,12 +152,12 @@ function ToReview({
   }
   return (
     <View style={styles.list}>
-      <ThemedText type="smallBold">New or changed absences</ThemedText>
+      <ThemedText type="section">New or changed absences</ThemedText>
       <Card>
         {absences.map((a) => (
           <View key={a.id} style={styles.away}>
             <View style={styles.row}>
-              <ThemedText type="smallBold" style={styles.grow} numberOfLines={1}>
+              <ThemedText type="cardTitle" style={styles.grow} numberOfLines={1}>
                 {a.athlete_name}
               </ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
@@ -185,11 +185,11 @@ function ToReview({
 function AwaySoon({ away }: { away: UpcomingAbsence[] }) {
   return (
     <View style={styles.list}>
-      <ThemedText type="smallBold">Away in the next 4 weeks</ThemedText>
+      <ThemedText type="section">Away in the next 4 weeks</ThemedText>
       <Card>
         {away.map((a) => (
           <View key={a.id} style={styles.away}>
-            <ThemedText type="smallBold">{a.athlete_name}</ThemedText>
+            <ThemedText type="cardTitle">{a.athlete_name}</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
               {absenceDays(a)}
               {absenceWhy(a) ? ` · ${absenceWhy(a)}` : ''}
@@ -228,7 +228,7 @@ function Sessions({
           selected={chosenId === null ? undefined : s.id === chosenId}
           onPress={() => onOpen({ id: s.id })}>
           <View style={styles.row}>
-            <ThemedText type="smallBold" style={styles.grow} numberOfLines={1}>
+            <ThemedText type="cardTitle" style={styles.grow} numberOfLines={1}>
               {s.name}
             </ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
@@ -273,7 +273,7 @@ function Athletes({
             })
           }>
           <View style={styles.row}>
-            <ThemedText type="smallBold" style={styles.grow} numberOfLines={1}>
+            <ThemedText type="cardTitle" style={styles.grow} numberOfLines={1}>
               {a.full_name ?? 'Unnamed athlete'}
             </ThemedText>
             <ThemedText type="smallBold">

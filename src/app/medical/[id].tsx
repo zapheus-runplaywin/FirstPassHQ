@@ -183,7 +183,7 @@ export default function MedicalScreen() {
             ? 'Your coaches, managers and physios see these, and you can see each time one of them opens them.'
             : `${name}’s coaches, managers and physios see these once you’ve given health consent, and you can see each time one of them opens them.`}
         </ThemedText>
-        <ThemedText type="smallBold">Emergency contacts</ThemedText>
+        <ThemedText type="section">Emergency contacts</ThemedText>
         {draft.contacts.map((c, i) => openContacts.has(i) ? (
           <Card key={i} style={styles.form}>
             <TextField
@@ -223,7 +223,7 @@ export default function MedicalScreen() {
         ) : (
           <Card key={i} style={styles.folded}>
             <View style={styles.grow}>
-              <ThemedText type="smallBold">{c.name}</ThemedText>
+              <ThemedText type="cardTitle">{c.name}</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 {[c.relationship, formatPhone(c.phone)].filter(Boolean).join(', ')}
               </ThemedText>
@@ -277,7 +277,7 @@ export default function MedicalScreen() {
           recorded, and they, or a parent for an under 18, can see that you did.
         </ThemedText>
       ) : null}
-      <ThemedText type="smallBold">Emergency contacts</ThemedText>
+      <ThemedText type="section">Emergency contacts</ThemedText>
       {profile.emergency_contacts.length === 0 ? (
         <ThemedText type="small" themeColor="textSecondary">
           No emergency contacts yet.
@@ -285,7 +285,7 @@ export default function MedicalScreen() {
       ) : (
         profile.emergency_contacts.map((c, i) => (
           <Card key={i} style={styles.card}>
-            <ThemedText type="smallBold">
+            <ThemedText type="cardTitle">
               {c.name}
               {c.relationship ? ` · ${c.relationship}` : ''}
             </ThemedText>
@@ -344,7 +344,7 @@ export default function MedicalScreen() {
       ) : null}
       {profile.can_edit ? (
         <View style={styles.section}>
-          <ThemedText type="smallBold">Who has opened them</ThemedText>
+          <ThemedText type="section">Who has opened them</ThemedText>
           {views.length === 0 ? (
             <ThemedText type="small" themeColor="textSecondary">
               Nobody yet.

@@ -49,7 +49,7 @@ export default function AuditsScreen() {
         <CardGrid gap={Spacing.four}>
           {ordered.map((audit) => (
             <PressableCard key={audit.id} onPress={() => router.push({ pathname: '/audits/round', params: { id: audit.id } })}>
-              <ThemedText type="smallBold">
+              <ThemedText type="cardTitle">
                 {roundTitle(audit)}
                 {audit.closed_at ? ' (closed)' : ''}
               </ThemedText>

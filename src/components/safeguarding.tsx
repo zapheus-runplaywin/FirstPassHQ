@@ -31,7 +31,7 @@ export function SafeguardingContactsCard() {
 
   return (
     <Card>
-      <ThemedText type="smallBold">If a child is in danger now, call 000.</ThemedText>
+      <ThemedText type="cardTitle">If a child is in danger now, call 000.</ThemedText>
       <View style={styles.rows}>
         {officers.length > 0 ? (
           <ThemedText type="small">
@@ -127,7 +127,7 @@ export function ReportedMessage({
   const theme = useTheme();
   return (
     <Card testID="reported-message">
-      <ThemedText type="smallBold">{title}</ThemedText>
+      <ThemedText type="cardTitle">{title}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         From {senderName ?? 'a former member'}
         {sentAt ? `, ${formatDateTime(new Date(sentAt))}` : ''}

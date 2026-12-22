@@ -63,7 +63,7 @@ export default function OpportunitySignupsScreen() {
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       {opportunity ? (
         <View>
-          <ThemedText type="smallBold">{opportunity.title}</ThemedText>
+          <ThemedText type="section">{opportunity.title}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             {whenLine(opportunity)} · {opportunity.place}
           </ThemedText>
@@ -122,7 +122,7 @@ function SignupRow({
 
   return (
     <Card>
-      <ThemedText type="smallBold">
+      <ThemedText type="cardTitle">
         {signup.full_name}
         {signup.is_child ? ' · under 18' : ''}
       </ThemedText>

@@ -71,7 +71,7 @@ export function MilestoneDetailsLink({ memberId }: { memberId: string }) {
   if (details?.milestones_off) parts.push('they left the wall');
   return (
     <PressableCard onPress={() => router.push(`/milestones/details/${memberId}`)}>
-      <ThemedText type="smallBold">Milestones</ThemedText>
+      <ThemedText type="cardTitle">Milestones</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         {parts.join(' · ')}
       </ThemedText>

@@ -80,7 +80,7 @@ export function CommunityHoursReminderCard({
         </>
       ) : (
         <>
-          <ThemedText type="smallBold">{reminderCount(reminder.athletes, noun)}</ThemedText>
+          <ThemedText type="cardTitle">{reminderCount(reminder.athletes, noun)}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             Nobody is reminded unless you send a reminder.
           </ThemedText>

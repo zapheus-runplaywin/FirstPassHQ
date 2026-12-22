@@ -45,7 +45,7 @@ export default function ChildrenScreen() {
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       <Card>
-        <ThemedText type="smallBold">Guardian of</ThemedText>
+        <ThemedText type="cardTitle">Guardian of</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {names === null ? 'Loading…' : guardianOfText(names)}
         </ThemedText>

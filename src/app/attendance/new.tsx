@@ -352,7 +352,7 @@ export default function TakeAttendanceScreen() {
           ) : null}
           {suggestions.length > 0 ? (
             <Card style={[styles.warning, { borderColor: theme.tint }]}>
-              <ThemedText type="smallBold">
+              <ThemedText type="cardTitle">
                 {suggestions.length === 1
                   ? `Is this “${suggestions[0].title}” on ${formatDateTime(suggestions[0].start)}?`
                   : `Is this one of these events on ${formatDay(suggestions[0].start)}?`}

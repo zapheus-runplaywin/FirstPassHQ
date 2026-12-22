@@ -90,7 +90,7 @@ export function ChatGroupSettings({ feature }: { feature: ReturnType<typeof useF
       <Card style={styles.card}>
         <View style={styles.row}>
           <View style={styles.text}>
-            <ThemedText type="smallBold">Chat groups</ThemedText>
+            <ThemedText type="cardTitle">Chat groups</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
               {CHAT_GROUPS.detail}
             </ThemedText>
@@ -122,7 +122,7 @@ export function ChatGroupSettings({ feature }: { feature: ReturnType<typeof useF
         <Card style={styles.card}>
           <View style={styles.row}>
             <View style={styles.text}>
-              <ThemedText type="smallBold">Reactions</ThemedText>
+              <ThemedText type="cardTitle">Reactions</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 {REACTIONS_DETAIL}
               </ThemedText>
@@ -138,7 +138,7 @@ export function ChatGroupSettings({ feature }: { feature: ReturnType<typeof useF
             <View
               style={[styles.sub, { borderTopColor: theme.backgroundSelected }]}
               accessibilityLabel="Club reaction">
-              <ThemedText type="smallBold">Club reaction</ThemedText>
+              <ThemedText type="cardTitle">Club reaction</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 {CLUB_REACTION_DETAIL}
               </ThemedText>
@@ -173,7 +173,7 @@ export function ChatGroupSettings({ feature }: { feature: ReturnType<typeof useF
           {reactions.on ? (
             <View style={[styles.row, styles.sub, { borderTopColor: theme.backgroundSelected }]}>
               <View style={styles.text}>
-                <ThemedText type="smallBold">Leave out groups with under 18s</ThemedText>
+                <ThemedText type="cardTitle">Leave out groups with under 18s</ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
                   {REACTIONS_UNDER_18_DETAIL}
                 </ThemedText>
@@ -232,7 +232,7 @@ export function ChatFileSettings({ ready }: { ready: boolean }) {
     <Card style={styles.card}>
       <View style={styles.row}>
         <View style={styles.text}>
-          <ThemedText type="smallBold">Files and photos</ThemedText>
+          <ThemedText type="cardTitle">Files and photos</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             {FILES_DETAIL}
           </ThemedText>
@@ -248,7 +248,7 @@ export function ChatFileSettings({ ready }: { ready: boolean }) {
         <View
           style={[styles.sub, { borderTopColor: theme.backgroundSelected }]}
           accessibilityLabel="Files and photos in groups with under 18s">
-          <ThemedText type="smallBold">Groups with under 18s</ThemedText>
+          <ThemedText type="cardTitle">Groups with under 18s</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             {FILES_UNDER_18_DETAIL}
           </ThemedText>

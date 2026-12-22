@@ -45,7 +45,7 @@ export function InjuryCard({
           ? onOpen({ id: injury.id })
           : router.push({ pathname: '/injuries/[id]', params: { id: injury.id } })
       }>
-      <ThemedText type="smallBold" numberOfLines={2}>
+      <ThemedText type="cardTitle" numberOfLines={2}>
         {showAthlete ? `${injury.athlete_name ?? 'Unnamed athlete'} · ` : ''}
         {injury.body_area}
       </ThemedText>

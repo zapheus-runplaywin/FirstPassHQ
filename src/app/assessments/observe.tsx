@@ -129,7 +129,7 @@ export default function ObserveScreen() {
 
   return (
     <Screen>
-      <ThemedText type="subtitle">{assessment.athlete_name ?? 'Athlete'}</ThemedText>
+      <ThemedText type="subtitle" accessibilityRole="header">{assessment.athlete_name ?? 'Athlete'}</ThemedText>
       {corrected ? (
         <ThemedText type="small" themeColor="textSecondary">
           A correction to your observation of {formatDateString(corrected.observed_on)}. The
@@ -161,7 +161,7 @@ export default function ObserveScreen() {
         max={assessment.ends_on && assessment.ends_on < assessment.today ? assessment.ends_on : assessment.today}
       />
 
-      <ThemedText type="smallBold">Which criteria it shows</ThemedText>
+      <ThemedText type="section">Which criteria it shows</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         Open a group and tap a step. One is enough.
       </ThemedText>
@@ -174,7 +174,7 @@ export default function ObserveScreen() {
               onPress={() =>
                 setOpen((keys) => (isOpen ? keys.filter((k) => k !== group.key) : [...keys, group.key]))
               }>
-              <ThemedText type="smallBold">
+              <ThemedText type="cardTitle">
                 {group.name}
                 {chosen > 0 ? ` (${chosen})` : ''}
               </ThemedText>

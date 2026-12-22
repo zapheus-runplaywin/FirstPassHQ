@@ -105,7 +105,7 @@ export default function CopyEventScreen() {
       <Screen>
         <Stack.Screen options={{ title: chosenAction === 'move' ? 'Moved' : 'Copied' }} />
         <Card>
-          <ThemedText type="smallBold">{done}</ThemedText>
+          <ThemedText type="cardTitle">{done}</ThemedText>
         </Card>
         {chosenAction === 'move' ? (
           <Button title="Back to the calendar" onPress={() => router.dismissTo('/calendar')} />

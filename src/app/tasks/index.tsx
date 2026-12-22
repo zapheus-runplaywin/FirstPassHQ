@@ -31,7 +31,7 @@ export default function TasksScreen() {
       </ThemedText>
       <Button title="Add a task" onPress={() => router.push('/tasks/new')} />
 
-      <ThemedText type="smallBold">To do</ThemedText>
+      <ThemedText type="section">To do</ThemedText>
       {personalTasks.length === 0 ? (
         <Card>
           <ThemedText type="small" themeColor="textSecondary">
@@ -48,7 +48,7 @@ export default function TasksScreen() {
 
       {doneTasks.length > 0 ? (
         <>
-          <ThemedText type="smallBold">Done</ThemedText>
+          <ThemedText type="section">Done</ThemedText>
           <Card style={styles.list}>
             {doneTasks.map((task, index) => (
               <TaskRow key={task.id} task={task} onToggle={setTaskDone} divider={index > 0} />

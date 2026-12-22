@@ -109,7 +109,7 @@ export default function ClubSetupScreen() {
             <View style={styles.row}>
               <View style={styles.grow}>
                 <View style={styles.heading}>
-                  <ThemedText type="smallBold" style={styles.grow}>{`${i + 1}. ${step.title}`}</ThemedText>
+                  <ThemedText type="cardTitle" style={styles.grow}>{`${i + 1}. ${step.title}`}</ThemedText>
                   {step.missing ? null : (
                     <View testID={`setup-${step.key}`}>
                       <StatusLine

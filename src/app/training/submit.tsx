@@ -128,7 +128,7 @@ export default function SubmitCertificateScreen() {
       ) : null}
 
       <View style={styles.section}>
-        <ThemedText type="smallBold">Certificate achieved</ThemedText>
+        <ThemedText type="section">Certificate achieved</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           Tick each course this certificate shows {who} completed.
         </ThemedText>
@@ -179,7 +179,7 @@ export default function SubmitCertificateScreen() {
       />
 
       <View style={styles.section}>
-        <ThemedText type="smallBold">Certificate of completion</ThemedText>
+        <ThemedText type="section">Certificate of completion</ThemedText>
         {attachment ? (
           <ThemedText type="small" numberOfLines={1}>
             📎 {attachment.name}
