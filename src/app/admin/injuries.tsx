@@ -26,7 +26,7 @@ import { foldedLine, reportPdf } from '@/lib/pdf';
 import {
   acceptanceLabel,
   fileSlug,
-  injuryHeadline,
+  injuriesClear,
   injuriesByGroup,
   injuryReport,
   sharePdf,
@@ -244,6 +244,8 @@ export default function InjuryReportScreen() {
     );
   }
 
+  const allClear = rows ? injuriesClear(inGroups, childrenLeftOut) : null;
+
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       <ReportFilters
@@ -260,9 +262,7 @@ export default function InjuryReportScreen() {
         />
         <ChipGroup {...groups.picker} />
       </ReportFilters>
-      {rows && inGroups.length > 0 ? (
-        <ReportHeadline>{injuryHeadline(inGroups, childrenLeftOut)}</ReportHeadline>
-      ) : null}
+      {allClear ? <ReportHeadline>{allClear}</ReportHeadline> : null}
       <ThemedText type="small" themeColor="textSecondary">
         Injuries reported or cleared since {formatDateString(sinceDate)}, and every injury that
         hasn’t been cleared yet. Each time you open this report, the parents of the under 18s in it

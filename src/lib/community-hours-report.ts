@@ -119,7 +119,7 @@ export function communityHoursReport(
       },
       {
         label: 'Who came to confirm',
-        needs: 'to confirm who came',
+        needsAction: true,
         value: toConfirm.length,
         list: opportunityList(toConfirm, 'Nothing waiting.'),
       },

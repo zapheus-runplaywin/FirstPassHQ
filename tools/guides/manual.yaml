@@ -3226,7 +3226,7 @@ parts:
     - Admins
     switch: null
     body: |
-      Reports, in the Club tab's Reports and registers area, opens each report on screen with what it comes to in one sentence, such as 2 expired, 1 missing, then its totals: Needs action first, then the rest, with the ones at zero on one line. Export PDF saves it with the club's name, the date and page numbers. On screen, a row that needs attention has a ! in a circle beside its name.
+      Reports, in the Club tab's Reports and registers area, shows each report on screen with its totals as tiles: Needs action first, then the rest. When nothing needs action it says so. Export PDF saves it with the club's name, the date and page numbers. On screen, a row that needs attention has a ! in a circle beside its name.
 
       The lists don't run on below the totals. Tap a total to see the people or records behind it, such as the people whose check has expired, and Back to the report returns to the totals; going back on the phone closes the list first, too. Tap a person in a list to open their member page.
 

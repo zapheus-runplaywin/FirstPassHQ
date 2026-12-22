@@ -661,6 +661,7 @@ describe('Injury report', () => {
     expect(input('Months to include').props.value).toBe('3');
     expect(screen.getByText(/^Injuries reported or cleared since .*, and every injury that hasn’t been cleared yet\./)).toBeTruthy();
     // The figures lead; no injury is listed until one is tapped.
+    expect(screen.getByText('Tap a figure to see who or what is behind it.')).toBeTruthy();
     expect(screen.queryByText('Sample athlete · Left ankle')).toBeNull();
     const stat = (label: string) =>
       Number(screen.getByLabelText(new RegExp(`^\\d+ ${label}\\. Shows the list$`)).props.accessibilityLabel.split(' ')[0]);

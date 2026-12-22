@@ -40,11 +40,8 @@ export type ReportStat = {
   value: string | number;
   /** The people or records behind the figure: its tile opens them on screen. */
   list?: ReportList;
-  /**
-   * Something to act on: the words after the figure in the sentence the screen
-   * opens with, such as "expired" for "2 expired". The PDF doesn't use it.
-   */
-  needs?: string;
+  /** Something to act on: its tile comes first on screen, unless it is at zero. The PDF doesn't use it. */
+  needsAction?: boolean;
 };
 
 export type ReportSection = {
@@ -71,9 +68,7 @@ export type Report = {
   /** Such as the period, season or groups the report covers. */
   subtitle?: string;
   stats?: ReportStat[];
-  /** The sentence the screen opens with, when it isn't the figures that need action. */
-  headline?: string;
-  /** Said when no figure needs action, such as "Every check is current". Left out when nobody is counted. */
+  /** The sentence the screen opens with when nothing needs action, such as "Every check is current". Left out when nobody is counted. */
   clear?: string;
   sections: ReportSection[];
   /** A closing note, such as how a figure was worked out. */
@@ -87,24 +82,15 @@ export function opensFromTiles(report: Report): boolean {
   return !!report.stats?.some((stat) => stat.list);
 }
 
-/** How many figures the opening sentence names; the rest are in the rows under it. */
-const HEADLINE_FIGURES = 2;
-
 /**
- * The sentence a report opens with: the figures that need action, "2 expired, 1
- * missing", or that there is nothing to do. It never says all is well while a
- * list under it has rows to look at.
+ * The sentence a report opens with when there is nothing to do, or null: the
+ * tiles say the rest. It never says all is well while a figure needs action or
+ * a list under the tiles has a row to look at.
  */
-export function reportHeadline(report: Report): string | null {
-  if (report.headline) return report.headline;
-  const needs = (report.stats ?? []).filter((stat) => stat.needs && stat.value !== 0);
-  if (needs.length > 0) {
-    const named = needs.slice(0, HEADLINE_FIGURES).map((stat) => `${stat.value} ${stat.needs}`);
-    return `${named.join(', ')}${needs.length > HEADLINE_FIGURES ? ' and more' : ''}`;
-  }
-  if (!report.clear) return null;
+export function reportClear(report: Report): string | null {
+  const acts = report.stats?.some((stat) => stat.needsAction && stat.value !== 0);
   const flagged = report.sections.some((section) => section.rows.some((row) => row.flag));
-  return flagged ? 'Something to look at' : report.clear;
+  return acts || flagged ? null : (report.clear ?? null);
 }
 
 /** A folded section's one line: how many rows it has, and how many of them are flagged. */

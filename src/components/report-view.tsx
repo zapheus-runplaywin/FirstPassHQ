@@ -17,7 +17,7 @@ import { clubToday } from '@/lib/club-time';
 import {
   foldedLine,
   opensFromTiles,
-  reportHeadline,
+  reportClear,
   reportPdf,
   type Report,
   type ReportColumn,
@@ -33,9 +33,9 @@ type Opened = { kind: 'stat' | 'section'; index: number };
  * A report on screen, with a button that saves the same report as a PDF. Each
  * table row shows as a card: its first column in bold, then the others.
  *
- * It opens with what the report comes to in one sentence (`reportHeadline`).
- * When the report's figures carry their lists (`ReportStat.list`), the figures
- * follow and no tables: tapping a figure opens the people or
+ * Its figures lead as tiles, the ones that need action first (`ReportFigures`),
+ * under one sentence when nothing does (`reportClear`). When the figures carry
+ * their lists (`ReportStat.list`), no tables follow: tapping a figure opens the people or
  * records behind it, and the sections no figure covers are one line each that
  * open the same way. Admins tap a row to open it, such as the member's page.
  * The PDF is unchanged.
@@ -129,7 +129,7 @@ export function ReportView({
     );
   }
 
-  const headline = buttonOnly ? null : reportHeadline(report);
+  const headline = buttonOnly ? null : reportClear(report);
   // The sections no figure opens. The PDF-only ones stay in the PDF.
   const lists = report.sections
     .map((section, index) => ({ section, index }))
@@ -149,7 +149,7 @@ export function ReportView({
           figures={report.stats.map((stat, i) => ({
             label: stat.label,
             value: stat.value,
-            needsAction: !!stat.needs,
+            needsAction: stat.needsAction,
             onPress: stat.list ? () => setOpened({ kind: 'stat', index: i }) : undefined,
           }))}
         />

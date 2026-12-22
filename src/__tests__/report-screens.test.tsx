@@ -107,14 +107,11 @@ function texts(): string[] {
   return out;
 }
 
-/** The figure on a stat's row. The ones at zero share one line instead of a row each. */
+/** The figure on a stat's tile. */
 function stat(label: string) {
   const escaped = label.replace(/[()]/g, '\\$&');
-  const row = screen.queryByLabelText(new RegExp(`^\\S+ ${escaped}(\\. Shows the list)?$`));
-  if (row) return (row.props.accessibilityLabel as string).split(' ')[0];
-  const zeros = texts().find((t) => t.startsWith('At zero: '));
-  if (zeros?.slice('At zero: '.length, -1).split(', ').includes(label)) return '0';
-  throw new Error(`No stat ${label}`);
+  const tile = screen.getByLabelText(new RegExp(`^\\S+ ${escaped}(\\. Shows the list)?$`));
+  return (tile.props.accessibilityLabel as string).split(' ')[0];
 }
 
 /** Taps a figure, which opens the list behind it in place of the report. */
@@ -377,8 +374,9 @@ describe('Working With Children Checks', () => {
     expect(stat('Need a check')).toBe('2');
     expect(stat('Expired')).toBe('1');
     expect(stat('Current')).toBe('1');
-    // It opens with what to act on, first in the rows too.
-    expect(screen.getByRole('header', { name: '1 expired' })).toBeTruthy();
+    expect(screen.getByText('Tap a figure to see who or what is behind it.')).toBeTruthy();
+    // The tiles that need action come first, and nothing says all is well.
+    expect(screen.queryByText('Every check is current')).toBeNull();
     const all = texts();
     expect(all.indexOf('Needs action')).toBeLessThan(all.indexOf('Expired'));
     expect(all.indexOf('Expired')).toBeLessThan(all.indexOf('Everything else'));
@@ -422,9 +420,13 @@ describe('Working With Children Checks', () => {
     expect(all).not.toContain('Casey Coach');
 
     await backToReport();
-    // A figure at zero has nobody behind it, so it has no row to tap.
-    expect(stat('Missing')).toBe('0');
-    expect(screen.queryByLabelText(/^0 Missing/)).toBeNull();
+    // A figure at zero keeps its tile, after the ones that need action.
+    const after = texts();
+    expect(after.indexOf('Missing')).toBeGreaterThan(after.indexOf('Everything else'));
+    await tapTile('Missing');
+    expect(screen.getByText('Nobody.')).toBeTruthy();
+
+    await backToReport();
     expect(screen.getByText('Export PDF')).toBeTruthy();
   });
 

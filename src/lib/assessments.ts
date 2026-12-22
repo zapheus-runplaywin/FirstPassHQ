@@ -928,7 +928,7 @@ export function selectionAuditReport(
       { label: 'Athletes', value: round.athletes },
       { label: 'On the panel', value: onPanel.length },
       { label: 'Observations', value: round.observations },
-      { label: 'Athletes with nothing written', needs: 'with nothing written', value: thin.length },
+      { label: 'Athletes with nothing written', needsAction: true, value: thin.length },
       ...(record ? [{ label: 'Auditors', value: (audit.auditors ?? []).filter((a) => !a.removed_at).length }] : []),
     ],
     sections: [
@@ -1276,7 +1276,7 @@ export function selectionRegisterReport(
     stats: [
       { label: 'Rounds', value: rounds.length },
       { label: 'Running now', value: rounds.filter((r) => registerStatus(r, today) === 'Running').length },
-      { label: 'Squads and teams with no round', needs: 'with no round', value: noRound.length },
+      { label: 'Squads and teams with no round', needsAction: true, value: noRound.length },
       { label: 'Criteria sets used', value: setsUsed.size },
     ],
     sections: [
