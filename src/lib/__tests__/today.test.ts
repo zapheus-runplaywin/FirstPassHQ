@@ -143,7 +143,7 @@ describe('upcoming', () => {
     expect(upcoming([event(at(-1, 9))], NOW)).toEqual(nothing);
   });
 
-  it('never lists an event that is over, and never lists the next one twice', () => {
+  it('never lists an event that is over, and never lists the next one twice', async () => {
     const anyEvents = fc
       .array(
         fc.record({
@@ -157,7 +157,7 @@ describe('upcoming', () => {
           .map(({ startsIn, minutes }) => event(new Date(NOW.getTime() + startsIn * 60 * 1000), minutes))
           .sort((a, b) => a.start.getTime() - b.start.getTime()),
       );
-    fc.assert(
+    await fc.assert(
       fc.property(anyEvents, (events) => {
         const { next, alongside, later, laterTitle } = upcoming(events, NOW);
         const stillOn = (e: CalendarEvent) => (e.end > e.start ? e.end > NOW : e.start >= NOW);
@@ -411,7 +411,7 @@ describe('holidays and tours (CAL-12)', () => {
     expect(awayLabel(holiday(4, 1), NOW)).toBe(`Starts ${dayName(4)}`);
   });
 
-  it('a holiday or tour never shows in Up next, and everything else shows as it would without them', () => {
+  it('a holiday or tour never shows in Up next, and everything else shows as it would without them', async () => {
     const anEvent = fc
       .record({
         day: fc.integer({ min: -3, max: 12 }),
@@ -425,7 +425,7 @@ describe('holidays and tours (CAL-12)', () => {
           ? days(day, length, kind === 'holiday' ? { holiday: true } : kind === 'tour' ? { tour: { id: 't', teamIds: [] } } : {})
           : event(at(day, hour), 60 * length, kind === 'holiday' ? { holiday: true } : {}),
       );
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(anEvent, { maxLength: 12 }), (list) => {
         const sorted = [...list].sort((a, b) => a.start.getTime() - b.start.getTime());
         const result = upcoming(sorted, NOW);
@@ -584,13 +584,13 @@ describe('needsYouGroups', () => {
     expect(needsYouGroups(calm, [], NOW)).toHaveLength(1);
   });
 
-  it('never drops or repeats anything, and never puts a warning below something without one', () => {
+  it('never drops or repeats anything, and never puts a warning below something without one', async () => {
     const anyTodo = fc.record({
       alert: fc.constantFrom(undefined, RED, AMBER, URGENT),
       dueOn: fc.constantFrom(undefined, '2026-10-01', '2026-10-19', '2026-12-01'),
     });
     const anyTask = fc.constantFrom(null, '2026-10-01', '2026-10-18', '2026-10-21', '2026-10-22', '2027-01-01');
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(anyTodo, { maxLength: 12 }), fc.array(anyTask, { maxLength: 8 }), (todos, due) => {
         const groups = needsYouGroups(
           todos.map((t, i) => todo(`todo-${i}`, t)),

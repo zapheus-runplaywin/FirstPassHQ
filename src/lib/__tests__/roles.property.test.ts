@@ -48,8 +48,8 @@ const problem = (roles: AppRole[], a: { dob: string | null | undefined; under18:
   roleCombinationProblem(roles, a.dob, a.under18);
 
 describe('roleCombinationProblem, randomised', () => {
-  it('does not depend on the order the roles are in', () => {
-    fc.assert(
+  it('does not depend on the order the roles are in', async () => {
+    await fc.assert(
       fc.property(
         roleSet.chain((roles) => fc.tuple(fc.constant(roles), fc.shuffledSubarray(roles, { minLength: roles.length }))),
         age,
@@ -60,8 +60,8 @@ describe('roleCombinationProblem, randomised', () => {
     );
   });
 
-  it('never allows a set once a smaller set inside it is refused', () => {
-    fc.assert(
+  it('never allows a set once a smaller set inside it is refused', async () => {
+    await fc.assert(
       fc.property(
         roleSet.chain((roles) => fc.tuple(fc.constant(roles), fc.subarray(roles, { minLength: 1 }))),
         age,
@@ -72,8 +72,8 @@ describe('roleCombinationProblem, randomised', () => {
     );
   });
 
-  it('never allows for a child what it refuses for an adult', () => {
-    fc.assert(
+  it('never allows for a child what it refuses for an adult', async () => {
+    await fc.assert(
       fc.property(roleSet, ADULT, CHILD, fc.boolean(), (roles, adult, child, under18) => {
         if (roleCombinationProblem(roles, adult, under18) !== null) {
           expect(roleCombinationProblem(roles, child, under18)).not.toBeNull();
@@ -82,8 +82,8 @@ describe('roleCombinationProblem, randomised', () => {
     );
   });
 
-  it('refuses a guest or temporary helper with any other role', () => {
-    fc.assert(
+  it('refuses a guest or temporary helper with any other role', async () => {
+    await fc.assert(
       fc.property(roleSet, age, (roles, a) => {
         if ((roles.includes('guest') || roles.includes('volunteer')) && roles.length > 1) {
           expect(problem(roles, a)).not.toBeNull();
@@ -92,8 +92,8 @@ describe('roleCombinationProblem, randomised', () => {
     );
   });
 
-  it('refuses athletes who are also admins, managers or physios, at any age', () => {
-    fc.assert(
+  it('refuses athletes who are also admins, managers or physios, at any age', async () => {
+    await fc.assert(
       fc.property(roleSet, age, (roles, a) => {
         if (roles.includes('athlete') && roles.some((r) => ['admin', 'manager', 'physio'].includes(r))) {
           expect(problem(roles, a)).not.toBeNull();
@@ -102,8 +102,8 @@ describe('roleCombinationProblem, randomised', () => {
     );
   });
 
-  it('lets an athlete under 18 be a coach and nothing else', () => {
-    fc.assert(
+  it('lets an athlete under 18 be a coach and nothing else', async () => {
+    await fc.assert(
       fc.property(roleSet, age, (roles, a) => {
         fc.pre(roles.includes('athlete') && a.minor);
         const onlyCoach = roles.every((r) => r === 'athlete' || r === 'coach');
@@ -112,16 +112,16 @@ describe('roleCombinationProblem, randomised', () => {
     );
   });
 
-  it('refuses a guardian under 18 by date of birth, with any other roles', () => {
-    fc.assert(
+  it('refuses a guardian under 18 by date of birth, with any other roles', async () => {
+    await fc.assert(
       fc.property(roleSet, CHILD, fc.boolean(), (roles, dob, under18) => {
         expect(roleCombinationProblem([...new Set<AppRole>(['guardian', ...roles])], dob, under18)).not.toBeNull();
       }),
     );
   });
 
-  it('allows any single role for an adult', () => {
-    fc.assert(
+  it('allows any single role for an adult', async () => {
+    await fc.assert(
       fc.property(fc.constantFrom(...allRoles), ADULT, fc.boolean(), (r, dob, under18) => {
         expect(roleCombinationProblem([r], dob, under18)).toBeNull();
       }),
@@ -129,9 +129,9 @@ describe('roleCombinationProblem, randomised', () => {
     );
   });
 
-  it('allows any adult set without a guest, temporary helper, or athlete clash', () => {
+  it('allows any adult set without a guest, temporary helper, or athlete clash', async () => {
     const staff: AppRole[] = ['admin', 'coach', 'manager', 'committee', 'physio', 'guardian', 'statistician'];
-    fc.assert(
+    await fc.assert(
       fc.property(fc.uniqueArray(fc.constantFrom(...staff), { minLength: 1 }), ADULT, (roles, dob) => {
         expect(roleCombinationProblem(roles, dob, false)).toBeNull();
         if (!roles.some((r) => ['admin', 'manager', 'physio'].includes(r))) {
@@ -141,8 +141,8 @@ describe('roleCombinationProblem, randomised', () => {
     );
   });
 
-  it('reads the date of birth over the admin’s under-18 choice', () => {
-    fc.assert(
+  it('reads the date of birth over the admin’s under-18 choice', async () => {
+    await fc.assert(
       fc.property(roleSet, fc.oneof(CHILD, ADULT), (roles, dob) => {
         expect(roleCombinationProblem(roles, dob, true)).toBe(roleCombinationProblem(roles, dob, false));
       }),
@@ -153,8 +153,8 @@ describe('roleCombinationProblem, randomised', () => {
 describe('rolesOf and hasRole, randomised', () => {
   const role = fc.constantFrom(...allRoles);
 
-  it('lists the main role first and once, then the extra roles', () => {
-    fc.assert(
+  it('lists the main role first and once, then the extra roles', async () => {
+    await fc.assert(
       fc.property(role, fc.option(fc.array(role, { maxLength: 6 }), { nil: null }), (main, extra) => {
         const roles = rolesOf({ role: main, extra_roles: extra });
         expect(roles[0]).toBe(main);

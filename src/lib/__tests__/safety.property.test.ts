@@ -137,8 +137,8 @@ const hasCurrentCheck = (shape: Shape) => ['current', 'expiring'].includes(expec
 // ---- wwccStatus ----
 
 describe('wwccStatus, randomised', () => {
-  it('is expired before today, expiring within 60 days, current after, missing without a number or date', () => {
-    fc.assert(
+  it('is expired before today, expiring within 60 days, current after, missing without a number or date', async () => {
+    await fc.assert(
       fc.property(anyToday, memberShape, (today, shape) => {
         setToday(today);
         const status = wwccStatus(member(shape, today));
@@ -149,8 +149,8 @@ describe('wwccStatus, randomised', () => {
     );
   });
 
-  it('names the expiry date when it has passed or is coming up', () => {
-    fc.assert(
+  it('names the expiry date when it has passed or is coming up', async () => {
+    await fc.assert(
       fc.property(anyToday, memberShape, (today, shape) => {
         setToday(today);
         const m = member(shape, today);
@@ -163,9 +163,9 @@ describe('wwccStatus, randomised', () => {
     );
   });
 
-  it('only gets worse as the days go by', () => {
+  it('only gets worse as the days go by', async () => {
     const rank = { current: 0, expiring: 1, expired: 2, missing: 3 };
-    fc.assert(
+    await fc.assert(
       fc.property(anyToday, memberShape, fc.integer({ min: 1, max: 400 }), (today, shape, later) => {
         setToday(today);
         const m = member(shape, today);
@@ -188,8 +188,8 @@ function dayParts(iso: string): Day {
 // ---- canWorkWithChildren ----
 
 describe('canWorkWithChildren, randomised', () => {
-  it('is approved, not stood down, and a current check or an exemption that applies', () => {
-    fc.assert(
+  it('is approved, not stood down, and a current check or an exemption that applies', async () => {
+    await fc.assert(
       fc.property(anyToday, memberShape, fc.boolean(), (today, shape, exempt) => {
         setToday(today);
         const expected =
@@ -199,8 +199,8 @@ describe('canWorkWithChildren, randomised', () => {
     );
   });
 
-  it('is never true for no member', () => {
-    fc.assert(fc.property(fc.boolean(), (exempt) => expect(canWorkWithChildren(null, exempt)).toBe(false)));
+  it('is never true for no member', async () => {
+    await fc.assert(fc.property(fc.boolean(), (exempt) => expect(canWorkWithChildren(null, exempt)).toBe(false)));
   });
 });
 
@@ -219,8 +219,8 @@ describe('pausedRoles, randomised', () => {
     return { m, roles: rolesOf(m), result: pausedRoles(m, exempt, day(from), applied, day(statFrom)) };
   }
 
-  it('only pauses roles the member holds, in their order, and only stand-down roles', () => {
-    fc.assert(
+  it('only pauses roles the member holds, in their order, and only stand-down roles', async () => {
+    await fc.assert(
       fc.property(args, (a) => {
         const { roles, result } = paused(a);
         expect(result).toEqual(roles.filter((r) => result.includes(r)));
@@ -229,8 +229,8 @@ describe('pausedRoles, randomised', () => {
     );
   });
 
-  it('never pauses athletes, guardians or guests', () => {
-    fc.assert(
+  it('never pauses athletes, guardians or guests', async () => {
+    await fc.assert(
       fc.property(args, (a) => {
         const { result } = paused(a);
         expect(result).not.toContain('athlete');
@@ -240,8 +240,8 @@ describe('pausedRoles, randomised', () => {
     );
   });
 
-  it('pauses nothing for a member who is not approved', () => {
-    fc.assert(
+  it('pauses nothing for a member who is not approved', async () => {
+    await fc.assert(
       fc.property(args, (a) => {
         fc.pre(a[1].status !== 'approved');
         expect(paused(a).result).toEqual([]);
@@ -249,8 +249,8 @@ describe('pausedRoles, randomised', () => {
     );
   });
 
-  it('pauses every stand-down role they hold while they are stood down, whatever their check', () => {
-    fc.assert(
+  it('pauses every stand-down role they hold while they are stood down, whatever their check', async () => {
+    await fc.assert(
       fc.property(args, (a) => {
         fc.pre(a[1].status === 'approved' && !!a[1].stood_down_at);
         const { roles, result } = paused(a);
@@ -259,8 +259,8 @@ describe('pausedRoles, randomised', () => {
     );
   });
 
-  it('otherwise never pauses admin or temporary helper', () => {
-    fc.assert(
+  it('otherwise never pauses admin or temporary helper', async () => {
+    await fc.assert(
       fc.property(args, (a) => {
         fc.pre(!a[1].stood_down_at);
         const { result } = paused(a);
@@ -270,8 +270,8 @@ describe('pausedRoles, randomised', () => {
     );
   });
 
-  it('pauses statisticians without a current check, exemption or application once one is recorded or their date has come, unless exempted with a reason', () => {
-    fc.assert(
+  it('pauses statisticians without a current check, exemption or application once one is recorded or their date has come, unless exempted with a reason', async () => {
+    await fc.assert(
       fc.property(args, (a) => {
         const [, shape, exempt, , applied, statFrom] = a;
         fc.pre(shape.status === 'approved' && !shape.stood_down_at);
@@ -290,8 +290,8 @@ describe('pausedRoles, randomised', () => {
     );
   });
 
-  it('pauses coach, manager and physio exactly when they can’t work with children', () => {
-    fc.assert(
+  it('pauses coach, manager and physio exactly when they can’t work with children', async () => {
+    await fc.assert(
       fc.property(args, (a) => {
         fc.pre(a[1].status === 'approved' && !a[1].stood_down_at);
         const { m, roles, result } = paused(a);
@@ -304,8 +304,8 @@ describe('pausedRoles, randomised', () => {
     );
   });
 
-  it('pauses committee without a current check once one is recorded or the club’s date has come, unless exempted', () => {
-    fc.assert(
+  it('pauses committee without a current check once one is recorded or the club’s date has come, unless exempted', async () => {
+    await fc.assert(
       fc.property(args, (a) => {
         const [, shape, , from, applied] = a;
         fc.pre(shape.status === 'approved' && !shape.stood_down_at);
@@ -327,8 +327,8 @@ describe('pausedRoles, randomised', () => {
 // ---- Committee checks date ----
 
 describe('committeeChecksDue and committeeCheckDue, randomised', () => {
-  it('is due from the club’s date on, and never before', () => {
-    fc.assert(
+  it('is due from the club’s date on, and never before', async () => {
+    await fc.assert(
       fc.property(anyToday, offset, (today, from) => {
         setToday(today);
         expect(committeeChecksDue(addDays(today, from))).toBe(from <= 0);
@@ -337,8 +337,8 @@ describe('committeeChecksDue and committeeCheckDue, randomised', () => {
     );
   });
 
-  it('stays due as the days go by', () => {
-    fc.assert(
+  it('stays due as the days go by', async () => {
+    await fc.assert(
       fc.property(anyToday, offset, fc.integer({ min: 1, max: 1000 }), (today, from, later) => {
         setToday(today);
         const date = addDays(today, from);
@@ -349,8 +349,8 @@ describe('committeeChecksDue and committeeCheckDue, randomised', () => {
     );
   });
 
-  it('warns a committee member only before the date, with no check or exemption, and never once they are paused for it', () => {
-    fc.assert(
+  it('warns a committee member only before the date, with no check or exemption, and never once they are paused for it', async () => {
+    await fc.assert(
       fc.property(anyToday, memberShape, offset, (today, shape, from) => {
         setToday(today);
         const m = member(shape, today);
@@ -373,8 +373,8 @@ describe('committeeChecksDue and committeeCheckDue, randomised', () => {
 // ---- needsWwcc and canBeExempt ----
 
 describe('needsWwcc and canBeExempt, randomised', () => {
-  it('always needs a check for coach, manager, physio or temporary helper, and for committee, admin or statistician unless exempted', () => {
-    fc.assert(
+  it('always needs a check for coach, manager, physio or temporary helper, and for committee, admin or statistician unless exempted', async () => {
+    await fc.assert(
       fc.property(anyToday, memberShape, (today, shape) => {
         const m = member(shape, today);
         const roles = rolesOf(m);
@@ -385,8 +385,8 @@ describe('needsWwcc and canBeExempt, randomised', () => {
     );
   });
 
-  it('can exempt only committee members, admins and statisticians, and an exemption then lifts the need unless they are a temporary helper', () => {
-    fc.assert(
+  it('can exempt only committee members, admins and statisticians, and an exemption then lifts the need unless they are a temporary helper', async () => {
+    await fc.assert(
       fc.property(anyToday, memberShape, (today, shape) => {
         const m = member(shape, today);
         const roles = rolesOf(m);
@@ -405,8 +405,8 @@ describe('needsWwcc and canBeExempt, randomised', () => {
 // ---- volunteerTimeOff ----
 
 describe('volunteerTimeOff, randomised', () => {
-  it('is off only for a temporary helper before their first day or after their last', () => {
-    fc.assert(
+  it('is off only for a temporary helper before their first day or after their last', async () => {
+    await fc.assert(
       fc.property(
         anyToday,
         memberShape,
@@ -447,8 +447,8 @@ describe('exemptionStatus, randomised', () => {
     event_name: fc.option(fc.constantFrom('National Championships', ''), { nil: null }),
   });
 
-  it('flags exactly the exemptions that need attention', () => {
-    fc.assert(
+  it('flags exactly the exemptions that need attention', async () => {
+    await fc.assert(
       fc.property(anyToday, exemption, (today, { startsIn, endsIn, ...e }) => {
         setToday(today);
         const status = exemptionStatus({
@@ -474,9 +474,9 @@ describe('exemptionStatus, randomised', () => {
     );
   });
 
-  it('never throws, whatever is stored', () => {
+  it('never throws, whatever is stored', async () => {
     const junk = fc.option(fc.oneof(fc.string({ maxLength: 12 }), fc.constant('2026-02-30')), { nil: null });
-    fc.assert(
+    await fc.assert(
       fc.property(
         anyToday,
         fc.record({
@@ -519,8 +519,8 @@ describe('safetyIssues, randomised', () => {
   });
   const turns18 = (issues: string[]) => issues.find((i) => i.startsWith('Turns 18 on '));
 
-  it('warns about an athlete turning 18 within 30 days, and isMinor flips on that day', () => {
-    fc.assert(
+  it('warns about an athlete turning 18 within 30 days, and isMinor flips on that day', async () => {
+    await fc.assert(
       fc.property(anyToday, fc.integer({ min: -400, max: 400 }), (today, shift) => {
         setToday(today);
         // Someone whose 18th birthday is `shift` days from today.
@@ -539,9 +539,9 @@ describe('safetyIssues, randomised', () => {
     );
   });
 
-  it('warns a 29 February baby that they turn 18 on 1 March in years without a 29 February', () => {
+  it('warns a 29 February baby that they turn 18 on 1 March in years without a 29 February', async () => {
     const leapYear = fc.integer({ min: 495, max: 510 }).map((n) => n * 4);
-    fc.assert(
+    await fc.assert(
       fc.property(leapYear, fc.integer({ min: 0, max: 29 }), (year, daysBefore) => {
         const at18 = year + 18;
         const birthday = isLeapYear(at18) ? { y: at18, m: 2, d: 29 } : { y: at18, m: 3, d: 1 };
@@ -554,8 +554,8 @@ describe('safetyIssues, randomised', () => {
     );
   });
 
-  it('lists a coach’s check problem exactly when there is one', () => {
-    fc.assert(
+  it('lists a coach’s check problem exactly when there is one', async () => {
+    await fc.assert(
       fc.property(anyToday, memberShape, (today, shape) => {
         setToday(today);
         const m = member({ ...shape, role: 'coach', status: 'approved' }, today);
@@ -566,8 +566,8 @@ describe('safetyIssues, randomised', () => {
     );
   });
 
-  it('lists nothing for a member who is not approved', () => {
-    fc.assert(
+  it('lists nothing for a member who is not approved', async () => {
+    await fc.assert(
       fc.property(anyToday, memberShape, (today, shape) => {
         fc.pre(shape.status !== 'approved');
         setToday(today);

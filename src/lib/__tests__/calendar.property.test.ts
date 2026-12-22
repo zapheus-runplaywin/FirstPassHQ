@@ -30,8 +30,8 @@ const range = fc
   .map(([from, days]) => [BASE + from * DAY, BASE + (from + days) * DAY] as const);
 
 describe('parseIcs, randomised', () => {
-  it('gives exactly the occurrences that overlap the range, in order', () => {
-    fc.assert(
+  it('gives exactly the occurrences that overlap the range, in order', async () => {
+    await fc.assert(
       fc.property(event, range, ({ start, lengthMinutes, freq, interval, count }, [from, to]) => {
         const text = [
           'BEGIN:VCALENDAR',

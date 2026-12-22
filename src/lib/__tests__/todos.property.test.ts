@@ -38,8 +38,8 @@ const anyToday = fc
 const offset = fc.oneof(fc.integer({ min: -5, max: 8 }), fc.integer({ min: -2000, max: 2000 }));
 
 describe('dueAlert, randomised', () => {
-  it('is red before today, amber from today to 3 days ahead, and nothing after', () => {
-    fc.assert(
+  it('is red before today, amber from today to 3 days ahead, and nothing after', async () => {
+    await fc.assert(
       fc.property(anyToday, offset, ({ y, m, d, time }, days) => {
         const alert = dueAlert(addDays(y, m, d, days), time);
         if (days < 0) expect(alert).toEqual({ level: 'red', label: 'Overdue' });
@@ -50,9 +50,9 @@ describe('dueAlert, randomised', () => {
     );
   });
 
-  it('only gets more urgent as the days go by', () => {
+  it('only gets more urgent as the days go by', async () => {
     const rank = (a: TodoAlert | null) => (a?.level === 'red' ? 2 : a?.level === 'amber' ? 1 : 0);
-    fc.assert(
+    await fc.assert(
       fc.property(anyToday, offset, fc.integer({ min: 1, max: 30 }), ({ y, m, d }, days, later) => {
         const due = addDays(y, m, d, days);
         const [ly, lm, ld] = addDays(y, m, d, later).split('-').map(Number);
@@ -63,8 +63,8 @@ describe('dueAlert, randomised', () => {
     );
   });
 
-  it('is nothing without a due date', () => {
-    fc.assert(
+  it('is nothing without a due date', async () => {
+    await fc.assert(
       fc.property(anyToday, fc.constantFrom(null, undefined, ''), ({ time }, due) => {
         expect(dueAlert(due, time)).toBeNull();
       }),
@@ -92,16 +92,16 @@ describe('sortByAlert, randomised', () => {
     );
   const rank = (i: Item) => (i.level === 'red' ? 0 : i.level === 'amber' ? 1 : 2);
 
-  it('keeps every to-do, once', () => {
-    fc.assert(
+  it('keeps every to-do, once', async () => {
+    await fc.assert(
       fc.property(items, (list) => {
         expect(sort(list).map((i) => i.id).sort((a, b) => a - b)).toEqual(list.map((i) => i.id));
       }),
     );
   });
 
-  it('puts red first, then amber, then the rest', () => {
-    fc.assert(
+  it('puts red first, then amber, then the rest', async () => {
+    await fc.assert(
       fc.property(items, (list) => {
         const ranks = sort(list).map(rank);
         expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
@@ -109,8 +109,8 @@ describe('sortByAlert, randomised', () => {
     );
   });
 
-  it('puts the earliest due first within red and amber, with no date last, and keeps ties and the rest in order', () => {
-    fc.assert(
+  it('puts the earliest due first within red and amber, with no date last, and keeps ties and the rest in order', async () => {
+    await fc.assert(
       fc.property(items, (list) => {
         const sorted = sort(list);
         for (let i = 1; i < sorted.length; i++) {

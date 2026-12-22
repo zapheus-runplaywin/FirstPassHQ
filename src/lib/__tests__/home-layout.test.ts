@@ -140,8 +140,8 @@ describe('tabsFor', () => {
     ).toEqual(['index']);
   });
 
-  it('always starts with Today, never has Me, a button for every hub, and at most six', () => {
-    fc.assert(
+  it('always starts with Today, never has Me, a button for every hub, and at most six', async () => {
+    await fc.assert(
       fc.property(fc.boolean(), fc.boolean(), fc.subarray(HUBS), (calendar, messages, hubs) => {
         const tabs = tabsFor({ single: false, calendar, messages, hubs });
         expect(tabs[0]).toBe('index');
@@ -165,8 +165,8 @@ describe('tabLabelSize', () => {
     expect(tabLabelSize(buttons, width)).toBe(size);
   });
 
-  it('the longest label always fits its button, and is never below 9pt or above 11pt', () => {
-    fc.assert(
+  it('the longest label always fits its button, and is never below 9pt or above 11pt', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 1, max: 6 }), fc.integer({ min: 320, max: 1400 }), (n, w) => {
         const size = tabLabelSize(n, w);
         expect(size).toBeGreaterThanOrEqual(9);
@@ -288,8 +288,8 @@ describe('placesFor', () => {
     communityHours: fc.record({ own: fc.boolean(), child: fc.boolean(), athletes: fc.boolean() }),
   });
 
-  it('every card has a place the member can reach, whatever mix of jobs they hold', () => {
-    fc.assert(
+  it('every card has a place the member can reach, whatever mix of jobs they hold', async () => {
+    await fc.assert(
       fc.property(anyFacts, fc.constantFrom(...HOME_CARDS), (who, card) => {
         const places = placesFor(card, who);
         expect(places.length).toBeGreaterThan(0);
@@ -300,13 +300,13 @@ describe('placesFor', () => {
     );
   });
 
-  it('nothing is only ever on Today unless it is a job for today', () => {
+  it('nothing is only ever on Today unless it is a job for today', async () => {
     // Today's cards come and go with the work; everything lasting has a home in a hub or Me.
     // Selection audits, like selection assessments, comes and goes with a round (part 3).
     // The WWC Registration Officer's card work is a job too, for an officer who
     // reads no other reports (any adult member can hold the post, 7 December 2026).
     const TODAY_ONLY: HomeCard[] = ['verification', 'concerns', 'wwccChecks', 'selectionAssessments', 'selectionAudits'];
-    fc.assert(
+    await fc.assert(
       fc.property(anyFacts, fc.constantFrom(...HOME_CARDS), (who, card) => {
         const places = placesFor(card, who);
         if (places.every((place) => place === 'today')) expect(TODAY_ONLY).toContain(card);
@@ -323,9 +323,9 @@ describe('cardsIn', () => {
     expect(cardsIn('today', shown, COACH)).toEqual([]);
   });
 
-  it('puts a shown card in exactly the places placesFor names', () => {
+  it('puts a shown card in exactly the places placesFor names', async () => {
     const everyPlace: Place[] = ['today', 'me', ...HUBS];
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.record({
           athlete: fc.boolean(),

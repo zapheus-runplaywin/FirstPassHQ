@@ -22,8 +22,8 @@ const club = fc
   .filter(({ background, text }) => contrastRatio(text, background) >= 4.5);
 
 describe('what needs a member', () => {
-  it('is the text colour, whatever the club’s hero colour', () => {
-    fc.assert(
+  it('is the text colour, whatever the club’s hero colour', async () => {
+    await fc.assert(
       fc.property(club, (colours) => {
         const palette = makeColors(colours);
         expect(palette.attention).toBe(colours.text);
@@ -49,8 +49,8 @@ describe('done', () => {
     expect(green.positive).toBe(StatusGreens[0]);
   });
 
-  it('reads on a panel in any club’s colours', () => {
-    fc.assert(
+  it('reads on a panel in any club’s colours', async () => {
+    await fc.assert(
       fc.property(club, (colours) => {
         const palette = makeColors(colours);
         const onPanel = contrastRatio(palette.positive, palette.backgroundElement);
@@ -70,8 +70,8 @@ describe('done', () => {
 });
 
 describe('the edge round fields and buttons', () => {
-  it('shows on the page and inside a card in any club’s colours', () => {
-    fc.assert(
+  it('shows on the page and inside a card in any club’s colours', async () => {
+    await fc.assert(
       fc.property(club, (colours) => {
         const { outline, background, backgroundElement } = makeColors(colours);
         expect(contrastRatio(outline, background)).toBeGreaterThanOrEqual(OUTLINE_CONTRAST);
@@ -87,8 +87,8 @@ describe('the edge round fields and buttons', () => {
 });
 
 describe('what is drawn on a filled mark', () => {
-  it('is black or white, whichever reads', () => {
-    fc.assert(
+  it('is black or white, whichever reads', async () => {
+    await fc.assert(
       fc.property(hex, (fill) => {
         expect(contrastRatio(readableOn(fill), fill)).toBeGreaterThanOrEqual(4.5);
       }),
