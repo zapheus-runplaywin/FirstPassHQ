@@ -56,8 +56,11 @@ export function handle({ path, body, single, method }) {
 }
 
 export const shots = {
-  consent: [{ name: 'consent', path: `/consent/${uuid(9)}`, height: 2400, fullPage: true }],
+  consent: [
+    { name: 'consent', path: `/consent/${uuid(9)}`, height: 700 },
+    { name: 'consent-exactly', path: `/consent/${uuid(9)}`, height: 700, click: ['See exactly what’s shared'] },
+  ],
   home: [{ name: 'consent-home', path: '/', height: 2400, fullPage: true }],
-  off: [{ name: 'consent-feature-off', path: `/consent/${uuid(9)}`, height: 2400, fullPage: true }],
+  off: [{ name: 'consent-feature-off', path: `/consent/${uuid(9)}`, height: 700 }],
   admin: [{ name: 'admin-safeguarding-policies', path: '/admin/safeguarding', height: 3600, fullPage: true }],
 }[mode];

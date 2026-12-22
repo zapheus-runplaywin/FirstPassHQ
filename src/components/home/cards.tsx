@@ -5,7 +5,7 @@
  * always said.
  */
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { CardGrid } from '@/components/columns';
@@ -21,6 +21,7 @@ import { attendanceCountLabel } from '@/lib/attendance';
 import { useAuth } from '@/lib/auth';
 import { hasRole } from '@/lib/roles';
 import { checkInOverviewLabel, checkInSummaryLabel } from '@/lib/check-ins';
+import { CHECKED_IN_DAYS, childWeekLines } from '@/lib/children';
 import { useClub } from '@/lib/club';
 import { communityHoursLabel } from '@/lib/community-hours';
 import { toursCardLine } from '@/lib/tours';
@@ -34,10 +35,12 @@ import {
   trainingLabel,
 } from '@/lib/home-labels';
 import type { HomeCard } from '@/lib/home-layout';
-import { injuriesSummary } from '@/lib/injuries';
+import { injuriesSummary, toDateString } from '@/lib/injuries';
 import { teamPositionLabel } from '@/lib/labels';
 import { cardLine, useMilestoneWall } from '@/lib/milestones';
 import { useAttendanceCount } from '@/lib/use-attendance-count';
+import { useChildrenWeek } from '@/lib/use-children-week';
+import { useNow } from '@/lib/use-now';
 import { pendingRequestsLabel } from '@/lib/use-pending-requests';
 
 /** One of the old Home cards, by name. */
@@ -435,18 +438,39 @@ function GuardianOf() {
 }
 
 /**
- * A parent or guardian's children, one card each. A card says where things
- * stand for that child and opens their page, where everything for them is.
+ * A parent or guardian's children, one card each. A card says how that child
+ * is going and what needs the parent, and opens their page, where everything
+ * for them is.
  */
 function Children() {
   const { features } = useClub();
-  const { children, activityNew, openInjuries, medicalReviews } = useHome();
+  const home = useHome();
+  const { children, activityNew, openInjuries, medicalReviews, refreshing } = home;
+  const now = useNow();
+  const { weeks, reloadWeeks } = useChildrenWeek(
+    children.map((child) => child.id),
+    features,
+  );
+  // Pulling down on Family reloads how they're going with everything else.
+  useEffect(() => {
+    if (refreshing) reloadWeeks();
+  }, [refreshing, reloadWeeks]);
+  const since = new Date(now);
+  since.setDate(since.getDate() - (CHECKED_IN_DAYS - 1));
   return (
     <CardGrid gap={Spacing.two}>
       {children.map((child) => (
         <ChildCard
           key={child.id}
           child={child}
+          week={childWeekLines(child, weeks[child.id], {
+            features,
+            events: home.events,
+            injuries:
+              features.injuries && home.canSeeInjuries && home.injuriesLoaded ? openInjuries : null,
+            now,
+            since: toDateString(since),
+          })}
           facts={{
             newActivity: activityNew[child.id] ?? 0,
             injuries: features.injuries ? openInjuries : [],

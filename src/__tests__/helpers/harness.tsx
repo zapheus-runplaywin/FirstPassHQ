@@ -128,7 +128,7 @@ export const DONE_SQUAD = {
   selections_completed_at: '2026-09-01T00:00:00Z',
 };
 
-function membership(team_role: TeamRole, team: TeamMembership['team'] = TEAM): TeamMembership {
+export function membership(team_role: TeamRole, team: TeamMembership['team'] = TEAM): TeamMembership {
   return {
     team_role,
     coach_title: team_role === 'coach' ? 'head_coach' : null,

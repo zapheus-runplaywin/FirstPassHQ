@@ -148,7 +148,7 @@ What each role can see and do:
 | Turn on, copy, reset or turn off a calendar's phone link |         |                 |              |            |               |               |         |       ✓       |
 | To-do notifications on your phone      |    ✓    |        ✓        |      ✓       |     ✓      |       ✓       |       ✓       |    ✓    |       ✓       |
 | Message and chat group notifications on your phone |    ✓    | ✓, and for copies of their child's |      ✓       |     ✓      |       ✓       |       ✓*      |         |       ✓       |
-| My squads and teams                    |    ✓    |        ✓        |      ✓       |     ✓      |  If in one    |       ✓       | Heading only |   If in one   |
+| My squads and teams                    |    ✓    | If their child is in one |      ✓       |     ✓      |  If in one    |       ✓       | Heading only |   If in one   |
 | Injury status beside an athlete's name in a squad or team |         |                 |  Own groups  | Own groups: Injured or Cleared only |               |  Own groups   |         |               |
 | Read and archive messages and chat groups, mark read or unread |    ✓    |        ✓        |      ✓       |     ✓      |       ✓       |       ✓*      |         |       ✓       |
 | Send messages, and archive what you sent | Captains† |                 |  Own groups  | Own groups |   Whole club  |               |         |     Anyone    |
@@ -781,15 +781,17 @@ green tick, or green words such as **Present**, means done or fine. Anything els
   captains to send a poll, then **My squads and teams**. A coach or manager who also plays, or who
   has community hours, Season KPIs or an award vote of their own, finds theirs here too, in the
   one card.
-- **Family** starts with one card for each of your children. The card says where things stand
-  for that child (consent, a current injury, medical details to add or check, changes since you
-  last looked) and opens the child's own page, which has **Attendance**, **Game goals**,
+- **Family** starts with one card for each of your children. The card says how that
+  child is going (what's next, sessions, days checked in, injuries) and what needs you (a consent
+  to give, a current injury, medical details to add or check, changes since you last looked), and
+  opens the child's own page, which has **Attendance**, **Game goals**,
   **Check-ins**, **Injuries**, **Community hours** (when the club uses them), **Consent**,
   **Medical and emergency**, **What's changed** and **Who has viewed their records** for that
   child, always in that order. Under the children come
   **Injuries**, plus **Session plans**, **Season KPIs** and **Selection** when there's something
   in them, and **Community hours** when the club uses them, then **My squads and teams**, and **Add another child** at the end (see
-  [Parents and guardians](#5-parents-and-guardians)).
+  [Parents and guardians](#5-parents-and-guardians)). **My squads and teams** shows once your child
+  is in one.
 - **Club** groups what you look after into up to five areas, each a row that names what's inside
   and opens where it is when you tap it (tap again to close it):
   **People** (**Check-ins** (the club's averages), **Attendance**, **Injuries** and **Surveys**),
@@ -2621,14 +2623,22 @@ tutorials](#video-tutorials)).
 
 #### Your children in the Family tab
 
-The **Family** tab has one card for each child you're linked to. A card shows the child's name
-and where things stand for them:
+The **Family** tab has one card for each child you're linked to. A card shows the child's name,
+then how they're going:
 
-- **Consent**, such as "Check-ins: yes · Injuries: yes". It shows in bold, with a **!** in a
-  circle beside it, while you still have a consent to give.
-- A line for each thing that needs a look, in bold with the same mark: a current injury, medical
-  and emergency details to add or check, and how many changes there have been since you last
-  looked (the number also shows on the card and on the Family tab).
+- **Next**: the next session or match on the calendar for their squads and teams, or for the whole
+  club, such as "Training, today 6:00 pm".
+- **Attendance, 4 weeks**: how many sessions they were at, such as "11 of 12 sessions".
+- **Checked in**: how many of the last 7 days they did their daily check-in. It's only a count: the
+  card never says how a day went. It shows once your child has checked in during the last four weeks.
+- **Injuries**: "None current" while they have none.
+
+A line is left out while there's nothing to say, or the club has that feature switched off. Under
+them is a line for each thing that needs you, in bold with a **!** in a circle beside it: a consent
+you still have to give, a current injury, medical and emergency details to add or check, and how
+many changes there have been since you last looked (the number also shows on the Family tab). Until
+an admin has verified you, it says you're waiting for that. The consents you've already chosen are
+on your child's page.
 
 Tap a card to open that child's page. It has everything for that one child, in the same order
 every time, so you always know where to look:
@@ -2648,7 +2658,7 @@ every time, so you always know where to look:
 A row is left out while the club has that feature switched off. The page only ever shows your own
 children: a link to another child's page shows "This child isn't linked to you".
 
-<img src="user-guide/family-guardian.png" width="210" alt="A parent's Family tab: a card for each child, then Injuries, squads and teams, and Add another child">
+<img src="user-guide/family-guardian.png" width="210" alt="A parent's Family tab: a card for each child with what's next, attendance, check-ins and injuries, and what needs the parent">
 <img src="user-guide/child-page.png" width="210" alt="The top of a child's page: Attendance, Game goals, Check-ins, Injuries, Consent and Medical and emergency">
 
 As a guardian you:
@@ -2744,7 +2754,9 @@ Once you're linked and verified, each child under 18 has **Consent** on their pa
 card in the **Family** tab), and your to-do list says **Give consent for** them until you have answered the questions the club
 needs: injuries always, and check-ins while the club uses Daily check-ins. Open it to
 choose who else sees two kinds of information about your child, and whether live streams may
-name them with their own stats:
+name them with their own stats. Each question has a switch, and a sentence or two on who sees what.
+Tap **See exactly what's shared** under it for the full wording, with what happens if you leave it
+off:
 
 - **Daily check-ins**: their answers and notes, and the training sessions they log (minutes and
   how hard each felt), are seen by their coaches. When they score low,
@@ -2777,7 +2789,8 @@ Until you give a consent, only your child and you see their check-ins, and only 
 and the club's admins see their injuries. Their coaches, physios and the committee don't see your
 child's check-ins or injuries at all, and an injury can't be cleared to play, because clearance
 starts with a coach or physio endorsing it. Whoever takes attendance still sees that your child is injured and when
-they're expected back, so they know to expect them at training, but nothing more. Links to the club's policies are on the same screen. Tap **Save**.
+they're expected back, so they know to expect them at training, but nothing more. Links to the club's policies are under the questions. Nothing changes until you
+tap **Save**, which stays at the bottom of the screen.
 
 **When the club turns a feature off or on.** Each question shows only while the club uses what it
 covers: **Daily check-ins** while Daily check-ins is on for your child (including when it's on for
@@ -2792,13 +2805,14 @@ feature is turned back on, so you aren't asked again. While the feature is off y
 the consent screen, marked as turned off, so you can withdraw it at any time.
 
 You can change your mind at any time: switch a consent off and save. Every consent given and
-withdrawn is kept with who did it, when and the policy version, and listed under **History**. Any
+withdrawn is kept with who did it, when and the policy version. Tap **What's been agreed before** to see them. Any
 of your child's parents or guardians can give or withdraw consent. A consent you gave stays in
 force if you later delete your account, kept under your name, until another parent or guardian
 withdraws it. Photos of injuries are separate:
 you're asked each time (see [Injury documents and photos](#injury-documents-and-photos)).
 
-<img src="user-guide/consent.png" width="210" alt="A parent giving consent for their child's check-ins and injuries">
+<img src="user-guide/consent.png" width="210" alt="A parent's consent screen: a switch and a sentence for check-ins and for injuries, with Save at the bottom">
+<img src="user-guide/consent-exactly.png" width="210" alt="See exactly what's shared opened under Daily check-ins, with the full wording">
 <img src="user-guide/consent-today.png" width="210" alt="Today with Give consent for each child under Needs you">
 <img src="user-guide/consent-feature-off.png" width="210" alt="Consent screen while the club has daily check-ins turned off, with the earlier consent kept">
 <img src="user-guide/consent-milestones.png" width="210" alt="The Milestones question on a child's consent screen">
@@ -8315,6 +8329,9 @@ to-do list, only on the other admins'.
   before you answer, the question goes; if it's turned back on, you're asked again only if you
   never gave consent. A consent you gave is kept and still counts when the feature returns, and you
   can withdraw it at any time, even while the feature is off.
+- **Consent in plain words.** Each consent says in a sentence or two who would see what, with the
+  full wording one tap under it, so you can read it in a minute and still know exactly what you're
+  agreeing to. Nothing changes until you tap **Save**, and every answer is kept.
 - **Nothing is shared without your consent.** Your child's check-ins and injuries are seen by
   their coaches, physios and the committee members cleared to work with children only after you consent in the app (see [Giving
   consent](#giving-consent)). Low check-in scores (the day and lowest score, never the answers or

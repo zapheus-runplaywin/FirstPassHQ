@@ -20,6 +20,7 @@ import { forgetPictureEmojis } from '@/lib/picture-emoji';
 
 import { argsOf, rpcNames } from './helpers/forms';
 import {
+  membership,
   CHILD_CONSENTS,
   personas,
   placeholderScreens,
@@ -217,7 +218,8 @@ const BY_ROLE: {
     hubs: {
       // What each child has (consent, attendance, game goals and the rest)
       // is on the child's own page, opened from their card.
-      family: ['child', 'injuries', 'groups', 'addChild'],
+      // Their child's squads and teams show once they follow the child into one.
+      family: ['child', 'injuries', 'addChild'],
     },
   },
   {
@@ -557,7 +559,7 @@ describe('the order of each tab', () => {
   });
 
   it('a guardian’s Family: their children first, then the rest, squads, and adding a child last', async () => {
-    await openTab('guardian', '/family');
+    await openTab({ ...personas.guardian, memberships: [membership('guardian')] }, '/family');
     expectInOrder(['Sample Child', 'Injuries', 'My squads and teams', 'Add another child']);
   });
 
@@ -696,8 +698,8 @@ describe('counts on the tabs', () => {
     });
     expect(badge('Family')).toBe('3');
     await goTo('/family');
-    // And the same count sits on that child's "What's changed".
-    expect(screen.getByText('2')).toBeTruthy();
+    // And that child's card says how many of them are theirs.
+    expect(screen.getByText('2 changes since you last looked')).toBeTruthy();
   });
 
   it('Family has no count with nothing new', async () => {
@@ -1035,14 +1037,14 @@ describe('parents and guardians', () => {
     }
   });
 
-  it('see where consent stands on each child’s card in Family, and the consent to-do on Today', async () => {
+  it('see a consent still to give on the child’s card in Family, and as a to-do on Today', async () => {
     await openHome('guardian');
     expect(screen.getByText('Give consent for Sample Child')).toBeTruthy();
     await goTo('/family');
     // And can add another child with their code.
     expect(screen.getByText('Add another child')).toBeTruthy();
     expect(screen.getByText(ITEMS.child)).toBeTruthy();
-    expect(screen.getByText('Check-ins: not given · Injuries: not given')).toBeTruthy();
+    expect(screen.getByText('Choose who sees their check-ins and injury details')).toBeTruthy();
   });
 
   it('aren’t asked for check-in consent while Daily check-ins is off for their child', async () => {
@@ -1061,8 +1063,8 @@ describe('parents and guardians', () => {
     });
     expect(screen.queryByText('Give consent for Sample Child')).toBeNull();
     await goTo('/family');
-    expect(screen.getByText('Injuries: yes')).toBeTruthy();
-    expect(screen.queryByText(/^Check-ins:/)).toBeNull();
+    expect(screen.getByText(ITEMS.child)).toBeTruthy();
+    expect(screen.queryByText(/^Choose who sees/)).toBeNull();
   });
 
   it('are asked only for health consent while check-ins are off, and told so', async () => {
@@ -1093,7 +1095,7 @@ describe('parents and guardians', () => {
     expect(screen.getByText('Give consent for Sample Child')).toBeTruthy();
     expect(screen.getByText('Choose who sees their check-ins')).toBeTruthy();
     await goTo('/family');
-    expect(screen.getByText('Check-ins: not given · Injuries: yes')).toBeTruthy();
+    expect(screen.getByText('Choose who sees their check-ins')).toBeTruthy();
   });
 
   it('with no child linked yet, are asked for their child’s link code, and see nothing of a child', async () => {

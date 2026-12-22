@@ -188,7 +188,7 @@ function useHomeData() {
   const { loggedInjuries, reloadLoggedInjuries } = useLoggedInjuries();
   const canTakeAttendance = useCanTakeAttendance();
   const canViewAttendance = useCanViewAttendance();
-  const { openInjuries, reloadInjuries } = useOpenInjuries();
+  const { openInjuries, injuriesLoaded, reloadInjuries } = useOpenInjuries();
   const injuriesWaiting = openInjuries.filter((i) => i.waiting_for_me).length;
   const { myCheckIn, reloadMyCheckIn } = useMyCheckIn();
   const canSeeCheckIns = useCanSeeCheckIns();
@@ -319,9 +319,13 @@ function useHomeData() {
     approved &&
     (hasRole(profile, 'athlete') || memberships.some((m) => m.team_role === 'athlete'));
   // Committee members and admins aren't in squads, so they only see their
-  // squads and teams when they are in one, for example as a coach too.
+  // squads and teams when they are in one, for example as a coach too. Nor is
+  // a parent who is only a parent: they follow their children into them.
+  const parentOnly =
+    hasRole(profile, 'guardian') && !hasRole(profile, 'athlete', 'coach', 'manager', 'physio');
   const showGroups =
-    approved && (memberships.length > 0 || !(isAdmin || hasRole(profile, 'committee')));
+    approved &&
+    (memberships.length > 0 || !(isAdmin || parentOnly || hasRole(profile, 'committee')));
   const getsMessages = useGetsMessages();
   // Temporary helpers only see the steps to be cleared, and Raise a concern.
   // Checked on the roles held, so a stood-down helper still only sees these.
@@ -467,6 +471,7 @@ function useHomeData() {
     absencesToReview: absencesToReview.length,
     canSeeInjuries,
     openInjuries,
+    injuriesLoaded,
     injuriesWaiting,
     plans,
     newConcerns,

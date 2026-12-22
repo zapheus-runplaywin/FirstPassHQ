@@ -4,12 +4,15 @@
  * links to. Who may open each linked screen is that screen's rule, tested
  * with the screen; this only checks what is offered and in what order.
  */
+import type { CalendarEvent } from '@/lib/calendar';
 import {
   changesLabel,
   childLinks,
   childStatus,
+  childWeekLines,
   toMyChild,
   type ChildFacts,
+  type ChildWeek,
   type MyChild,
 } from '@/lib/children';
 
@@ -60,15 +63,26 @@ describe('a child from the database', () => {
 });
 
 describe('a child’s card', () => {
-  it('says where consent stands, and nothing else while all is quiet', () => {
-    expect(childStatus(CHILD, QUIET)).toEqual([
-      { key: 'consent', text: 'Check-ins: yes · Injuries: yes', attention: false },
-    ]);
+  it('asks nothing of the parent while all is quiet, and leaves consent already chosen to their page', () => {
+    expect(childStatus(CHILD, QUIET)).toEqual([]);
   });
 
   it('draws the eye to consent that still has to be given', () => {
-    expect(childStatus({ ...CHILD, data: false, needsConsent: true }, QUIET)).toEqual([
-      { key: 'consent', text: 'Check-ins: not given · Injuries: yes', attention: true },
+    const child = {
+      ...CHILD,
+      data: false,
+      needsConsent: true,
+      consentDetail: 'Choose who sees their check-ins',
+    };
+    expect(childStatus(child, QUIET)).toEqual([
+      { key: 'consent', text: 'Choose who sees their check-ins', attention: true },
+    ]);
+  });
+
+  it('says a parent not verified yet is waiting on an admin', () => {
+    const child = { ...CHILD, data: false, health: false, canConsent: false };
+    expect(childStatus(child, QUIET)).toEqual([
+      { key: 'consent', text: 'Waiting for an admin to verify you', attention: false },
     ]);
   });
 
@@ -81,12 +95,10 @@ describe('a child’s card', () => {
         { athlete_id: 'child-2', waiting_for_me: true },
       ],
     };
-    expect(childStatus(CHILD, facts)[1]).toEqual({
-      key: 'injuries',
-      text: '2 current injuries · 1 waiting for you',
-      attention: true,
-    });
-    expect(childStatus({ ...CHILD, id: 'child-3' }, facts).map((l) => l.key)).toEqual(['consent']);
+    expect(childStatus(CHILD, facts)).toEqual([
+      { key: 'injuries', text: '2 current injuries · 1 waiting for you', attention: true },
+    ]);
+    expect(childStatus({ ...CHILD, id: 'child-3' }, facts)).toEqual([]);
   });
 
   it('says when medical details need adding or their yearly check, for that child only', () => {
@@ -97,22 +109,18 @@ describe('a child’s card', () => {
         { athlete_id: 'child-2', status: 'due_soon', due_on: '2026-11-02' },
       ] as ChildFacts['medicalReviews'],
     };
-    expect(childStatus(CHILD, facts)[1]).toEqual({
-      key: 'medical',
-      text: 'Medical details to add',
-      attention: true,
-    });
-    expect(childStatus({ ...CHILD, id: 'child-2' }, facts)[1].text).toMatch(
+    expect(childStatus(CHILD, facts)).toEqual([
+      { key: 'medical', text: 'Medical details to add', attention: true },
+    ]);
+    expect(childStatus({ ...CHILD, id: 'child-2' }, facts)[0].text).toMatch(
       /^Medical details to check by .*2026$/,
     );
   });
 
   it('counts the changes since the parent last looked', () => {
-    expect(childStatus(CHILD, { ...QUIET, newActivity: 1 })[1]).toEqual({
-      key: 'changes',
-      text: '1 change since you last looked',
-      attention: true,
-    });
+    expect(childStatus(CHILD, { ...QUIET, newActivity: 1 })).toEqual([
+      { key: 'changes', text: '1 change since you last looked', attention: true },
+    ]);
     expect(changesLabel(3)).toBe('3 changes since you last looked');
   });
 
@@ -122,12 +130,97 @@ describe('a child’s card', () => {
       injuries: [{ athlete_id: 'child-1', waiting_for_me: false }],
       medicalReviews: [{ athlete_id: 'child-1', status: 'missing', due_on: null }] as ChildFacts['medicalReviews'],
     };
-    expect(childStatus(CHILD, facts).map((l) => l.key)).toEqual([
+    expect(childStatus({ ...CHILD, needsConsent: true }, facts).map((l) => l.key)).toEqual([
       'consent',
       'injuries',
       'medical',
       'changes',
     ]);
+  });
+});
+
+describe('how a child is going, on their card', () => {
+  const NOW = new Date(2026, 11, 22, 9);
+  const SINCE = '2026-12-16';
+  const training = {
+    id: 'e1',
+    title: 'Training',
+    start: new Date(2026, 11, 22, 18),
+    end: new Date(2026, 11, 22, 19),
+    allDay: false,
+    clubWide: false,
+    teamIds: ['squad-1'],
+  } as CalendarEvent;
+  const WEEK: ChildWeek = {
+    teamIds: ['squad-1'],
+    attendance: [...Array(11).fill({ present: true }), { present: false }],
+    checkInDays: ['2026-12-15', '2026-12-16', '2026-12-18', '2026-12-19', '2026-12-21', '2026-12-22'],
+  };
+  const lines = (
+    week: ChildWeek | undefined = WEEK,
+    over: Partial<Parameters<typeof childWeekLines>[2]> = {},
+    child = CHILD,
+  ) =>
+    childWeekLines(child, week, {
+      features: ALL_ON,
+      events: [training],
+      injuries: [],
+      now: NOW,
+      since: SINCE,
+      ...over,
+    }).map((l) => [l.label, l.value]);
+
+  it('says what’s next, attendance, days checked in and no injuries, in that order', () => {
+    expect(lines()).toEqual([
+      ['Next', expect.stringMatching(/^Training, today 6:00.PM$/i)],
+      ['Attendance, 4 weeks', '11 of 12 sessions'],
+      // The day before the seven isn't counted.
+      ['Checked in', '5 of the last 7 days'],
+      ['Injuries', 'None current'],
+    ]);
+  });
+
+  it('keeps each line’s place while it loads, and claims nothing yet', () => {
+    expect(childWeekLines(CHILD, undefined, { features: ALL_ON, events: null, injuries: null, now: NOW, since: SINCE })).toEqual([
+      { key: 'next', label: 'Next', value: null },
+      { key: 'attendance', label: 'Attendance, 4 weeks', value: null },
+      { key: 'checkIns', label: 'Checked in', value: null },
+    ]);
+  });
+
+  it('leaves out what couldn’t be read, rather than saying there is none', () => {
+    expect(lines({ teamIds: null, attendance: null, checkInDays: null }, { injuries: null })).toEqual([]);
+  });
+
+  it('leaves out attendance with no sessions, and check-ins from a child who never does them', () => {
+    expect(lines({ ...WEEK, attendance: [], checkInDays: [] }).map(([label]) => label)).toEqual([
+      'Next',
+      'Injuries',
+    ]);
+  });
+
+  it('says when a child who does check in hasn’t this week', () => {
+    expect(lines({ ...WEEK, checkInDays: ['2026-12-01'] })[2]).toEqual([
+      'Checked in',
+      'Not in the last 7 days',
+    ]);
+  });
+
+  it('leaves out what the club, or the child’s own switch, has off', () => {
+    const off = { features: { attendance: false, checkIns: false } };
+    expect(lines(WEEK, off).map(([label]) => label)).toEqual(['Next', 'Injuries']);
+    expect(lines(WEEK, {}, { ...CHILD, checkInsOn: false }).map(([label]) => label)).not.toContain(
+      'Checked in',
+    );
+  });
+
+  it('never says none current of a child with an injury, and a sibling’s isn’t theirs', () => {
+    expect(lines(WEEK, { injuries: [{ athlete_id: 'child-1' }] }).map(([l]) => l)).not.toContain('Injuries');
+    expect(lines(WEEK, { injuries: [{ athlete_id: 'child-2' }] }).map(([l]) => l)).toContain('Injuries');
+  });
+
+  it('says so with nothing on the calendar for them', () => {
+    expect(lines({ ...WEEK, teamIds: ['squad-2'] })[0]).toEqual(['Next', 'Nothing on the calendar']);
   });
 });
 

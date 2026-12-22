@@ -80,11 +80,13 @@ export function useCanLogInjuries() {
 export function useOpenInjuries() {
   const canSee = useCanSeeInjuries();
   const [injuries, setInjuries] = useState<Injury[]>([]);
+  const [loaded, setLoaded] = useState(false);
 
   const load = useCallback(async () => {
     if (!canSee) return;
     const { data } = await supabase.rpc('visible_injuries');
     setInjuries((data as Injury[] | null) ?? []);
+    setLoaded(!!data);
   }, [canSee]);
 
   useFocusEffect(
@@ -93,7 +95,12 @@ export function useOpenInjuries() {
     }, [load]),
   );
 
-  return { openInjuries: injuries, reloadInjuries: load };
+  return {
+    openInjuries: injuries,
+    /** Whether the list came back, so nobody is told there are none before it has. */
+    injuriesLoaded: loaded,
+    reloadInjuries: load,
+  };
 }
 
 /** An injury a coach, manager or physio logged that the family hasn't opened yet. */

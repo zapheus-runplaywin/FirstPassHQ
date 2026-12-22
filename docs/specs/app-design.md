@@ -132,8 +132,8 @@ Every field, plain button and unselected chip has a thin line round it that stan
 - Manual: `the-tabs`
 
 ### UI-16 A long form's main button stays in reach
-Where a form is longer than the screen, its main button sits in a bar under what scrolls, with any error above it. While the keyboard is up the bar goes to the end of what scrolls, so it never covers the field being typed in. A question the button raises (which weeks of a repeating event to change) opens in the same bar. Parts of a form most people leave as they are fold, with what they're set to under their name: a survey's results and dates, a session plan's files and sharing. A form whose button needs a warning read first keeps the button after the warning (a chat group with under 18s). So far: taking and changing attendance, the full daily check-in, medical and emergency details, raising a concern, a new survey, a session plan, an observation, an event, a KPI or OKR, a tour, a volunteer opportunity, an award, a training course and a new message.
-- Decided: Matt, 22 December 2026, UX review items 3 and 5 ("Build all 16")
+Where a form is longer than the screen, its main button sits in a bar under what scrolls, with any error above it. While the keyboard is up the bar goes to the end of what scrolls, so it never covers the field being typed in. A question the button raises (which weeks of a repeating event to change) opens in the same bar. Parts of a form most people leave as they are fold, with what they're set to under their name: a survey's results and dates, a session plan's files and sharing. A form whose button needs a warning read first keeps the button after the warning (a chat group with under 18s). So far: taking and changing attendance, the full daily check-in, medical and emergency details, raising a concern, a new survey, a session plan, an observation, an event, a KPI or OKR, a tour, a volunteer opportunity, an award, a training course, a new message and a parent's consent.
+- Decided: Matt, 22 December 2026, UX review items 3, 5 and 7 ("Build all 16")
 - Code: `src/components/screen.tsx::Screen`, `src/components/form-section.tsx::FormSection`
 - Tests: `src/components/__tests__/screen-footer.test.tsx`, `src/__tests__/survey-new-screen.test.tsx::says what they’re set to without opening them`, `src/__tests__/session-plans-screens.test.tsx::says what a new plan is set to without opening them`
 - Guide: [Taking attendance](../user-guide.md#taking-attendance)
@@ -145,4 +145,13 @@ Words on a screen come in clear steps: 32 for the screen's or person's own name,
 - Code: `src/components/themed-text.tsx::ThemedText`, `src/components/row-group.tsx::RowGroup`, `src/components/ui.tsx::PressableCard`
 - Tests: `src/components/__tests__/row-group.test.tsx::a section is 20 and a heading for a screen reader`, `src/components/__tests__/row-group.test.tsx::draws a line between rows, never above the first`, `src/components/__tests__/row-group.test.tsx::each row still opens its own thing`
 - Guide: [Team, Family and Club](../user-guide.md#team-family-and-club)
+- Manual: `the-tabs`
+
+### UI-18 A child's card in Family says how they're going
+Each child's card leads with the child: what's next on the calendar for their own squads and teams or the whole club, their sessions in the last four weeks, how many of the last 7 days they checked in, and that they have no current injury. Under those come only the things that need the parent: a consent still to give, a current injury, medical details, changes since they last looked. Consent already chosen is on the child's page, not the card. The check-in line is a count of days and never says a day was low: parents read the answers on the child's page, and aren't sent wellbeing flags. A line is left out when it has nothing to say or couldn't be read, so the card never says "none" of something it doesn't know. With several children, or a parent who also coaches, each group's people say which child is in it, so one child's session never shows on another's card. A parent whose child is in no squad or team has no **My squads and teams**, rather than being told they are not in one.
+- Decided: Matt, 22 December 2026, UX review item 6 ("Build all 16")
+- Superseded: the card led with where consent stands ("Check-ins: yes · Injuries: yes")
+- Code: `src/lib/children.ts::childWeekLines`, `src/lib/children.ts::childStatus`, `src/lib/use-children-week.ts`, `src/lib/today.ts::nextForAthlete`, `src/components/home/child-links.tsx::ChildCard`
+- Tests: `src/__tests__/family-tab.test.tsx`, `src/lib/__tests__/children.test.ts::how a child is going, on their card`, `src/lib/__tests__/today.test.ts::what’s next for a parent’s child`
+- Guide: [Your children in the Family tab](../user-guide.md#your-children-in-the-family-tab)
 - Manual: `the-tabs`

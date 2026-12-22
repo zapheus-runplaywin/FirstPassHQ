@@ -25,6 +25,7 @@ const CLUB_COLOURED_TEXT =
 const LINKS_AND_BUTTONS: Record<string, number> = {
   // Links and buttons made of words.
   'components/check-in-sheet.tsx': 2,
+  'components/fold.tsx': 1, // opens what's folded, a button
   'components/group-actions.tsx': 1,
   'components/member-tabs.tsx': 1,
   'components/policy-links.tsx': 1,

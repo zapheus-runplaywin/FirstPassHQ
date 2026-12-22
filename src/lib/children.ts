@@ -10,13 +10,15 @@ import { useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import type { IconName } from '@/components/icon';
-import { attendanceCountLabel } from '@/lib/attendance';
+import { attendanceCountLabel, CARD_ATTENDANCE_WEEKS } from '@/lib/attendance';
 import { progressHeadline, type CommunityHoursPerson } from '@/lib/community-hours';
 import { asksCheckIns, type ChildConsent, consentTodoDetail, needsConsent } from '@/lib/consents';
+import type { CalendarEvent } from '@/lib/calendar';
 import { consentSummary } from '@/lib/home-labels';
 import { formatDateString, injuriesSummary } from '@/lib/injuries';
 import type { MedicalReview } from '@/lib/medical';
 import { supabase } from '@/lib/supabase';
+import { nextForAthlete, nextLabel } from '@/lib/today';
 import type { Injury } from '@/lib/types';
 
 /** A child a parent or guardian looks after, with the consents in force for them. */
@@ -113,14 +115,18 @@ export function changesLabel(count: number) {
 }
 
 /**
- * The lines on a child's card in Family: consent first, then only what has
- * something to say (a current injury, medical details to add or check,
- * changes since the parent last looked).
+ * What a child's card in Family asks the parent to do or look at, under how
+ * the child is going: a consent still to give, a current injury, medical
+ * details to add or check, and changes since they last looked. Consent already
+ * chosen says nothing here; it stays on the child's own page.
  */
 export function childStatus(child: MyChild, facts: ChildFacts): ChildStatusLine[] {
-  const lines: ChildStatusLine[] = [
-    { key: 'consent', text: consentSummary(child), attention: child.needsConsent },
-  ];
+  const lines: ChildStatusLine[] = [];
+  if (child.needsConsent) {
+    lines.push({ key: 'consent', text: child.consentDetail, attention: true });
+  } else if (!child.canConsent && !child.data && !child.health) {
+    lines.push({ key: 'consent', text: consentSummary(child), attention: false });
+  }
   const injuries = facts.injuries.filter((i) => i.athlete_id === child.id);
   if (injuries.length > 0) {
     lines.push({ key: 'injuries', text: injuriesSummary(injuries), attention: true });
@@ -131,6 +137,97 @@ export function childStatus(child: MyChild, facts: ChildFacts): ChildStatusLine[
     lines.push({ key: 'changes', text: changesLabel(facts.newActivity), attention: true });
   }
   return lines;
+}
+
+/** How many days a card's "Checked in" counts, today included. */
+export const CHECKED_IN_DAYS = 7;
+
+/** What the app has loaded about how one child is going (src/lib/use-children-week.ts). */
+export type ChildWeek = {
+  /** The squads and teams the child is in. Null when they couldn't be read. */
+  teamIds: string[] | null;
+  /** Their sessions in the last four weeks. Null when they couldn't be read. */
+  attendance: { present: boolean }[] | null;
+  /**
+   * The days they checked in, over the last four weeks. Only the days: a
+   * parent is never told here how a day went (docs/specs/child-safety.md).
+   */
+  checkInDays: string[] | null;
+};
+
+/** One line of how a child is going: "Attendance, 4 weeks" and "11 of 12 sessions". */
+export type ChildWeekLine = {
+  key: 'next' | 'attendance' | 'checkIns' | 'injuries';
+  label: string;
+  /** Null while it loads: the line keeps its place, so nothing under it moves. */
+  value: string | null;
+};
+
+/**
+ * How a child is going, for the top of their card in Family: what's next,
+ * attendance, how many days they checked in, and that they have no current
+ * injury (one they have is a line to look at, in childStatus). A line is left
+ * out with nothing to say: a feature that's off, no sessions yet, or a child
+ * who hasn't checked in for four weeks, such as one who doesn't use the app.
+ */
+export function childWeekLines(
+  child: MyChild,
+  week: ChildWeek | undefined,
+  {
+    features,
+    events,
+    injuries,
+    now,
+    since,
+  }: {
+    features: { attendance: boolean; checkIns: boolean };
+    /** The calendar's events, soonest first, or null until they load. */
+    events: CalendarEvent[] | null;
+    /** The child's current injuries, or null while unknown or switched off. */
+    injuries: Pick<Injury, 'athlete_id'>[] | null;
+    now: Date;
+    /** The first of the days "Checked in" counts, such as "2026-12-16". */
+    since: string;
+  },
+): ChildWeekLine[] {
+  const lines: ChildWeekLine[] = [];
+  if (!week || !events) {
+    lines.push({ key: 'next', label: 'Next', value: null });
+  } else if (week.teamIds) {
+    const next = nextForAthlete(events, week.teamIds, now);
+    const value = next ? nextLabel(next, now) : 'Nothing on the calendar';
+    lines.push({ key: 'next', label: 'Next', value });
+  }
+  if (features.attendance && (!week || week.attendance?.length)) {
+    const sessions = week?.attendance;
+    lines.push({
+      key: 'attendance',
+      label: `Attendance, ${CARD_ATTENDANCE_WEEKS} weeks`,
+      value: sessions
+        ? `${sessions.filter((s) => s.present).length} of ${sessions.length} ${sessions.length === 1 ? 'session' : 'sessions'}`
+        : null,
+    });
+  }
+  if (features.checkIns && child.checkInsOn && (!week || week.checkInDays?.length)) {
+    const days = week?.checkInDays;
+    lines.push({
+      key: 'checkIns',
+      label: 'Checked in',
+      value: days ? checkedInLabel(days, since) : null,
+    });
+  }
+  if (injuries && !injuries.some((i) => i.athlete_id === child.id)) {
+    lines.push({ key: 'injuries', label: 'Injuries', value: 'None current' });
+  }
+  return lines;
+}
+
+/** Such as "5 of the last 7 days": how many days they checked in, never how a day went. */
+function checkedInLabel(days: string[], since: string) {
+  const count = new Set(days.filter((day) => day >= since)).size;
+  return count === 0
+    ? `Not in the last ${CHECKED_IN_DAYS} days`
+    : `${count} of the last ${CHECKED_IN_DAYS} days`;
 }
 
 /** One thing a parent opens for a child. */
