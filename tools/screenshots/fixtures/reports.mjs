@@ -73,7 +73,7 @@ const sessions = [
 const roster = { [uuid(111)]: [16, 17, 14], [uuid(103)]: [11, 12, 13, 15] };
 const absent = new Set([`${uuid(502)}:${uuid(17)}`, `${uuid(504)}:${uuid(17)}`, `${uuid(505)}:${uuid(12)}`, `${uuid(506)}:${uuid(14)}`, `${uuid(507)}:${uuid(15)}`, `${uuid(507)}:${uuid(12)}`, `${uuid(508)}:${uuid(16)}`]);
 // Absences athletes or parents reported (absence_report_details): the reason,
-// who reported it and when, never the details. Reported days before the
+// who reported it and when. Reported days before the
 // session, except Charlie's holiday, reported after the register was taken.
 const absenceDay = (offset) => day(offset).slice(0, 10);
 const absences = [
@@ -203,6 +203,7 @@ export function handle({ path, params, body, single }) {
   if (table === 'attendance_sessions') return sessions;
   if (table === 'attendance_marks') return marks;
   if (table === 'rpc/absence_report_details') return absences;
+  if (table === 'rpc/absence_report_typed_details') return [[1, 'Home with a cold'], [2, 'Maths exam that evening'], [4, 'Away with family until Sunday']].map(([id, details]) => ({ absence_id: uuid(700 + id), details }));
   if (table === 'rpc/attendance_absence_marks') return absenceMarks;
   if (table === 'awards') {
     const id = eq(params, 'id');
@@ -231,6 +232,8 @@ const screens = [
   { name: 'report-attendance', path: '/admin/reports/attendance', height: 1500 },
   { name: 'report-attendance-squad', path: '/admin/reports/attendance', height: 1400, click: ['17 & Under Squad'], settle: 600 },
   { name: 'report-attendance-absences', path: '/admin/reports/attendance', height: 1400, click: ['Unexplained absences'], settle: 600 },
+  // Crop 1240-2640 px.
+  { name: 'report-attendance-details', path: '/admin/reports/attendance', height: 1400, click: ['Explained absences'], settle: 600 },
   { name: 'report-awards', path: '/admin/reports/awards', height: 700 },
   { name: 'report-award', path: `/admin/reports/award?id=${uuid(601)}`, height: 1500 },
   { name: 'award-full-results', path: `/admin/awards/${uuid(601)}`, height: 1100 },

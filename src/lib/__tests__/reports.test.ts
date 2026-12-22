@@ -360,8 +360,8 @@ describe('attendance', () => {
     ...over,
   });
   const reported = [
-    report_({ id: 'e1', athlete_id: 'amy', withdrawn_at: '2026-10-09T02:00:00Z' }),
-    report_({ id: 'e2', athlete_id: 'nobody', from_day: '2026-10-04', to_day: '2026-10-04', category: 'Work commitment', category_order: 3, reported_as: 'athlete', reported_at: '2026-10-05T02:00:00Z' }),
+    report_({ id: 'e1', athlete_id: 'amy', details: 'Has a\n temperature ', withdrawn_at: '2026-10-09T02:00:00Z' }),
+    report_({ id: 'e2', athlete_id: 'nobody', from_day: '2026-10-04', to_day: '2026-10-04', category: 'Work commitment', category_order: 3, reported_as: 'athlete', reported_at: '2026-10-05T02:00:00Z', details: 'Extra shift' }),
     report_({ id: 'e3', athlete_id: 'jordan', withdrawn_at: '2026-10-07T03:00:00Z' }),
     report_({ id: 'e4', athlete_id: 'ben', from_day: '2026-10-20', to_day: '2026-10-22', category: 'Planned holidays', category_order: 0 }),
     report_({ id: 'e5', athlete_id: 'ben', from_day: '2026-10-25', to_day: '2026-10-25', category: null, category_order: null }),
@@ -458,18 +458,18 @@ describe('attendance', () => {
 
   it('lists each absence at a session against its athlete, with the reason or a report made too late', () => {
     expect(cellsOf(section('Absences at sessions'))).toEqual([
-      ['Unnamed member', day('2026-10-04'), 'Whole club', 'Club day', 'Unexplained', 'Reported after the register: Work commitment', 'Athlete, 5 Oct'],
-      ['Amy Sample', day('2026-10-08'), 'Open A', 'Training', 'Explained', 'Personal illness (withdrawn 9 Oct)', 'Parent or guardian, 7 Oct'],
+      ['Unnamed member', day('2026-10-04'), 'Whole club', 'Club day', 'Unexplained', 'Reported after the register: Work commitment\n“Extra shift”', 'Athlete, 5 Oct'],
+      ['Amy Sample', day('2026-10-08'), 'Open A', 'Training', 'Explained', 'Personal illness (withdrawn 9 Oct)\n“Has a temperature”', 'Parent or guardian, 7 Oct'],
     ]);
     expect(section('Absences at sessions').rows.map((r) => r.flag)).toEqual([true, false]);
   });
 
-  it('lists each reported absence with its reason and the sessions it covered, never its details', () => {
+  it('lists each reported absence with its reason and the sessions it covered, and the details typed under the reason', () => {
     const list = section('Reported absences');
     expect(list.columns.map((c) => c.label)).toEqual(['Athlete', 'Days away', 'Reason', 'Reported', 'Sessions missed']);
     expect(cellsOf(list)).toEqual([
-      ['Unnamed member', day('2026-10-04'), 'Work commitment', 'Athlete, 5 Oct', '4 Oct Club day (reported after the register)'],
-      ['Amy Sample', day('2026-10-08'), 'Personal illness (withdrawn 9 Oct)', 'Parent or guardian, 7 Oct', '8 Oct Training (explained)'],
+      ['Unnamed member', day('2026-10-04'), 'Work commitment\n“Extra shift”', 'Athlete, 5 Oct', '4 Oct Club day (reported after the register)'],
+      ['Amy Sample', day('2026-10-08'), 'Personal illness (withdrawn 9 Oct)\n“Has a temperature”', 'Parent or guardian, 7 Oct', '8 Oct Training (explained)'],
       ['Ben Sample', `${day('2026-10-20')} to ${day('2026-10-22')}`, 'Planned holidays', 'Parent or guardian, 7 Oct', 'None in this report'],
       ['Ben Sample', day('2026-10-25'), 'Not given (reported before reasons)', 'Parent or guardian, 7 Oct', 'None in this report'],
     ]);

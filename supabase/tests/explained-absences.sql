@@ -1,7 +1,7 @@
 -- Tests for 20261219500000_explained_absences.sql: the attendance report tells
 -- explained absences from unexplained ones, locked in when the coach takes the
 -- register (docs/specs/attendance.md, ATT-9), and lists each reported absence
--- with its reason but never its details. Admins and committee members with a
+-- with its reason, and the details typed with it through a function of their own. Admins and committee members with a
 -- current check read them; nobody else does. Run on a fresh database with the
 -- migrations and seed-members.sql loaded. Prints one line per check.
 \set ON_ERROR_STOP 0
@@ -100,11 +100,14 @@ select pg_temp.ok('the reason, who reported it and when',
 select pg_temp.ok('a withdrawn absence says when',
   (select withdrawn_at is not null from public.absence_report_details(public.club_today() - 30, public.club_today())
    where id = pg_temp.id('e2')), true);
-select pg_temp.ok('the details a family typed are never returned',
-  (select count(*) = 0 from information_schema.routines r
-   join information_schema.parameters p on p.specific_name = r.specific_name
-   where r.routine_schema = 'public' and r.routine_name in ('absence_report_details', 'attendance_absence_marks')
-     and p.parameter_mode = 'OUT' and p.parameter_name in ('reason', 'reported_by', 'reported_by_name')), true);
+select pg_temp.ok('admin reads the details a family typed',
+  (select count(*) = 1 from public.absence_report_typed_details(public.club_today() - 30, public.club_today())
+   where absence_id = pg_temp.id('e1') and details = 'Has a temperature'), true);
+select pg_temp.ok('an absence with no details is left out',
+  (select count(*) = 0 from public.absence_report_typed_details(public.club_today() - 30, public.club_today())
+   where absence_id = pg_temp.id('e2')), true);
+select pg_temp.ok('and only for the period asked for',
+  (select count(*) = 0 from public.absence_report_typed_details(public.club_today() - 3, public.club_today())), true);
 
 -- The coach changes the mark: worked out again from then. Kai present at d1, then absent again.
 select pg_temp.as_member('11');
@@ -128,31 +131,50 @@ select pg_temp.as_member('21');
 select pg_temp.ok('committee with a lapsed check sees no marks', (select count(*) = 0 from pg_temp.marks()), true);
 select pg_temp.ok('committee with a lapsed check sees no reported absences',
   (select count(*) = 0 from public.absence_report_details(public.club_today() - 30, public.club_today())), true);
+select pg_temp.ok('committee with a lapsed check reads no details',
+  (select count(*) = 0 from public.absence_report_typed_details(public.club_today() - 30, public.club_today())), true);
 update public.profiles set wwcc_expires_on = public.club_today() + 400 where id = pg_temp.id('21');
 select pg_temp.ok('committee with a current check sees the marks', (select count(*) = 5 from pg_temp.marks()), true);
 select pg_temp.ok('committee with a current check sees the reported absences',
   (select count(*) = 4 from public.absence_report_details(public.club_today() - 30, public.club_today())), true);
+select pg_temp.ok('committee with a current check reads the details',
+  (select count(*) > 0 from public.absence_report_typed_details(public.club_today() - 30, public.club_today())), true);
 
 select pg_temp.as_member('11');
 select pg_temp.ok('coach sees no marks here', (select count(*) = 0 from pg_temp.marks()), true);
 select pg_temp.ok('coach sees no reported absences here',
   (select count(*) = 0 from public.absence_report_details(public.club_today() - 30, public.club_today())), true);
+select pg_temp.ok('coach reads no details here',
+  (select count(*) = 0 from public.absence_report_typed_details(public.club_today() - 30, public.club_today())), true);
 select pg_temp.as_member('13');
 select pg_temp.ok('manager sees no marks', (select count(*) = 0 from pg_temp.marks()), true);
+select pg_temp.ok('manager reads no details here',
+  (select count(*) = 0 from public.absence_report_typed_details(public.club_today() - 30, public.club_today())), true);
 select pg_temp.as_member('14');
 select pg_temp.ok('physio sees no marks', (select count(*) = 0 from pg_temp.marks()), true);
+select pg_temp.ok('physio reads no details',
+  (select count(*) = 0 from public.absence_report_typed_details(public.club_today() - 30, public.club_today())), true);
 select pg_temp.as_member('31');
 select pg_temp.ok('athlete sees no marks, not even their own', (select count(*) = 0 from pg_temp.marks()), true);
 select pg_temp.ok('athlete sees no reported absences here',
   (select count(*) = 0 from public.absence_report_details(public.club_today() - 30, public.club_today())), true);
+select pg_temp.ok('athlete reads no details here',
+  (select count(*) = 0 from public.absence_report_typed_details(public.club_today() - 30, public.club_today())), true);
 select pg_temp.as_member('41');
 select pg_temp.ok('parent sees no marks', (select count(*) = 0 from pg_temp.marks()), true);
 select pg_temp.ok('parent sees no reported absences here',
   (select count(*) = 0 from public.absence_report_details(public.club_today() - 30, public.club_today())), true);
+select pg_temp.ok('parent reads no details here',
+  (select count(*) = 0 from public.absence_report_typed_details(public.club_today() - 30, public.club_today())), true);
 select pg_temp.as_member('22');
 select pg_temp.ok('committee with no check sees no marks', (select count(*) = 0 from pg_temp.marks()), true);
+select pg_temp.ok('committee with no check reads no details',
+  (select count(*) = 0 from public.absence_report_typed_details(public.club_today() - 30, public.club_today())), true);
 select set_config('request.jwt.claim.sub', '', false);
 select pg_temp.ok('nobody signed in sees no marks', (select count(*) = 0 from pg_temp.marks()), true);
+select pg_temp.ok('nobody signed in reads no details',
+  (select count(*) = 0 from public.absence_report_typed_details(public.club_today() - 30, public.club_today())), true);
 select pg_temp.ok('anon may not call the report',
   (select not has_function_privilege('anon', 'public.attendance_absence_marks(date, date)', 'execute')
-     and not has_function_privilege('anon', 'public.absence_report_details(date, date)', 'execute')), true);
+     and not has_function_privilege('anon', 'public.absence_report_details(date, date)', 'execute')
+     and not has_function_privilege('anon', 'public.absence_report_typed_details(date, date)', 'execute')), true);
