@@ -122,3 +122,19 @@ An athlete's **My attendance**, **Injuries** and **Community hours** cards are i
 - Tests: `src/lib/__tests__/home-layout.test.ts::placesFor`, `src/lib/__tests__/children.test.ts::community hours, as an athlete has theirs in Team`, `src/__tests__/home-by-role.test.tsx::community hours on a child’s page`, `src/__tests__/home-by-role.test.tsx::has no Awards card in Team or Me while no vote or nomination is open to them`, `src/__tests__/home-by-role.test.tsx::awards off hides the Awards card and vote even with a vote open`, `src/__tests__/home-by-role.test.tsx::Season KPIs stay hidden until an admin turns them on`, `src/__tests__/home-by-role.test.tsx::an athlete’s Team: their attendance and injuries as cards, no readiness tiles, then their squads`, `src/__tests__/home-by-role.test.tsx::an athlete’s Me: details, check-in, tasks, safety, then account`, `src/__tests__/home-by-role.test.tsx::community hours, with the squad or team`
 - Guide: [Team, Family and Club](../user-guide.md#team-family-and-club), [Me](../user-guide.md#me)
 - Manual: `the-tabs`
+
+### UI-15 What can be typed in or tapped shows its edge
+Every field, plain button and unselected chip has a thin line round it that stands out at least 3 to 1 from both the page and a card, in any club's colours, so a box can be told from what it sits on. The line is worked out from the club's background and text colours, never its hero colour. A contact already filled in folds to one line with **Change**; a blank or wrong one opens.
+- Decided: Matt, 22 December 2026, UX review item 2 ("Build all 16")
+- Code: `src/constants/theme.ts::makeColors`, `src/components/ui.tsx`, `src/app/medical/[id].tsx`
+- Tests: `src/constants/__tests__/status-colours.test.ts::shows on the page and inside a card in any club’s colours`, `src/__tests__/medical-screens.test.tsx::folds a contact already filled in to one line, and Change shows its fields`, `src/__tests__/medical-screens.test.tsx::a contact saved without a phone number that works starts open, so it can be put right`
+- Guide: [Team, Family and Club](../user-guide.md#team-family-and-club)
+- Manual: `the-tabs`
+
+### UI-16 A long form's main button stays in reach
+Where a form is longer than the screen, its main button sits in a bar under what scrolls, with any error above it. While the keyboard is up the bar goes to the end of what scrolls, so it never covers the field being typed in. So far: taking and changing attendance, the full daily check-in, and medical and emergency details.
+- Decided: Matt, 22 December 2026, UX review items 3 and 5 ("Build all 16")
+- Code: `src/components/screen.tsx::Screen`
+- Tests: `src/components/__tests__/screen-footer.test.tsx`
+- Guide: [Taking attendance](../user-guide.md#taking-attendance)
+- Manual: `taking-attendance`

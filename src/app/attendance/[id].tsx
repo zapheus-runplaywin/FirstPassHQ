@@ -6,7 +6,7 @@ import { AttendanceRegister } from '@/components/attendance-register';
 import { useListChanged, useScreenParams } from '@/components/list-detail';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card, ErrorText, TextField } from '@/components/ui';
+import { Button, ButtonRow, Card, ErrorText, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAwayNotes } from '@/lib/absences';
@@ -159,7 +159,20 @@ export default function AttendanceSessionScreen() {
   }
 
   return (
-    <Screen refreshing={refreshing} onRefresh={onRefresh}>
+    <Screen
+      refreshing={refreshing}
+      onRefresh={onRefresh}
+      footer={
+        editing ? (
+          <>
+            <ErrorText>{error}</ErrorText>
+            <ButtonRow>
+              <Button title="Cancel" variant="secondary" onPress={cancel} disabled={saving} />
+              <Button title="Save changes" onPress={save} busy={saving} />
+            </ButtonRow>
+          </>
+        ) : null
+      }>
       <View style={styles.header}>
         {editing ? (
           <TextField label="Session" value={name} onChangeText={setName} maxLength={100} />
@@ -220,16 +233,9 @@ export default function AttendanceSessionScreen() {
         ownId={myId}
       />
 
-      <ErrorText>{error}</ErrorText>
-      {session.can_edit ? (
-        editing ? (
-          <View style={styles.actions}>
-            <Button title="Save changes" onPress={save} busy={saving} />
-            <Button title="Cancel" variant="secondary" onPress={cancel} disabled={saving} />
-          </View>
-        ) : (
-          <Button title="Change attendance" variant="secondary" onPress={() => setEditing(true)} />
-        )
+      {editing ? null : <ErrorText>{error}</ErrorText>}
+      {session.can_edit && !editing ? (
+        <Button title="Change attendance" variant="secondary" onPress={() => setEditing(true)} />
       ) : null}
     </Screen>
   );
@@ -238,9 +244,6 @@ export default function AttendanceSessionScreen() {
 const styles = StyleSheet.create({
   header: {
     gap: Spacing.one,
-  },
-  actions: {
-    gap: Spacing.two,
   },
   ask: {
     borderWidth: 1,

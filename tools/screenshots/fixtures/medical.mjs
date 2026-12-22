@@ -93,7 +93,7 @@ export function handle({ path, params, single, method }) {
 
 export const shots = {
   athlete: [{ name: 'medical-details', path: `/medical/${athlete.id}`, height: 2000 }],
-  edit: [{ name: 'medical-edit', path: `/medical/${child.id}`, height: 2400, click: ['Change details'] }],
+  edit: [{ name: 'medical-edit', path: `/medical/${child.id}`, height: 2400, click: ['Change details'], then: { press: ['Change Alex Morgan'] } }],
   team: [{ name: 'medical-team', path: `/medical/team/${squad.id}?name=Open%20Squad`, height: 1000 }],
   coach: [{ name: 'medical-coach', path: `/medical/${athlete.id}`, height: 1500 }],
   check: [{ name: 'medical-check', path: `/medical/${athlete.id}`, height: 2200 }, { name: 'medical-todo', path: '/', height: 1400 }],

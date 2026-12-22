@@ -6,7 +6,7 @@ import { AttendanceRegister } from '@/components/attendance-register';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card, ChipGroup, ErrorText, TextField } from '@/components/ui';
+import { Button, ButtonRow, Card, ChipGroup, ErrorText, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { CalendarEvent } from '@/lib/calendar';
@@ -21,7 +21,7 @@ import {
 import { useAuth } from '@/lib/auth';
 import { clubToday } from '@/lib/club-time';
 import { useSquads } from '@/lib/club';
-import { formatDateTime, formatDay, formatSentAt } from '@/lib/format';
+import { formatDateTime, formatDay, formatSentAt, isToday } from '@/lib/format';
 import { useLedGroups } from '@/lib/messages';
 import { supabase } from '@/lib/supabase';
 import type { AttendanceMark } from '@/lib/types';
@@ -70,6 +70,8 @@ export default function TakeAttendanceScreen() {
   // The marks made by hand: everyone starts unmarked (see `register` below).
   const [marks, setMarks] = useState<AttendanceMark[] | null>(null);
   const [nearby, setNearby] = useState<NearbySession[]>([]);
+  // The session is one line once it's known (see `folded` below), unless the member opens or closes it.
+  const [sessionOpen, setSessionOpen] = useState<boolean | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -155,8 +157,17 @@ export default function TakeAttendanceScreen() {
     };
   }, [selected, heldAt]);
 
+  // Who and what it's for, on one line with Change, so the athletes come
+  // first. It folds by itself only when the calendar says which session it
+  // is, never under someone typing a name, and never while the event still
+  // needs an answer.
+  const settled = !!selected && !!name.trim() && !takenFor && suggestions.length === 0;
+  const folded = settled && (sessionOpen === null ? !!event && editedName === null : !sessionOpen);
+  const groupName = selected === CLUB ? 'Whole club' : team ? teamLabel(team, teams) : '';
+
   function choose(value: string) {
     setChoice(value);
+    setSessionOpen(null);
     setChosenEvent(null);
     setNoEvent(false);
     setLinkOff(true);
@@ -167,17 +178,25 @@ export default function TakeAttendanceScreen() {
 
   /** Not a calendar event: the name stays, and the register is for when it's taken. */
   function unlink() {
+    setSessionOpen(true);
     setEditedName(name);
     setNoEvent(true);
     setChosenEvent(null);
   }
 
+  /** Marking has begun: a calendar that loads late no longer folds the session and moves the athletes. */
+  function settleSession() {
+    if (sessionOpen === null) setSessionOpen(!folded);
+  }
+
   function mark(profileId: string, present: boolean) {
+    settleSession();
     setMarks((r) => r?.map((m) => (m.profile_id === profileId ? { ...m, present } : m)) ?? r);
   }
 
   /** Everyone not marked yet is here. Athletes filled in as Absent keep that mark. */
   function markRestPresent() {
+    settleSession();
     const keep = new Set(filled);
     setMarks(
       (r) =>
@@ -226,8 +245,60 @@ export default function TakeAttendanceScreen() {
 
   const unmarked = register ? unmarkedCount(register, myId) : 0;
 
+  const registerPart = register ? (
+    <>
+      {filled.length > 0 ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          {filled.length === 1
+            ? '1 athlete reported away is marked Absent for you.'
+            : `${filled.length} athletes reported away are marked Absent for you.`}{' '}
+          Tap the tick for anyone who came after all.
+        </ThemedText>
+      ) : null}
+      <AttendanceRegister register={register} onChange={mark} away={away} ownId={myId} />
+    </>
+  ) : null;
+
+  const footer = selected ? (
+    <>
+      <ErrorText>{error}</ErrorText>
+      <ButtonRow>
+        {unmarked > 0 ? (
+          <Button title="Mark rest present" variant="secondary" onPress={markRestPresent} />
+        ) : null}
+        <Button title="Save" onPress={save} busy={saving} disabled={!register} />
+      </ButtonRow>
+    </>
+  ) : null;
+
+  if (folded) {
+    return (
+      <Screen footer={footer}>
+        <Card style={styles.session}>
+          <View style={styles.sessionText}>
+            <ThemedText type="smallBold">{name}</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              {[groupName, event ? whenHeld(event.start) : null].filter(Boolean).join(', ')}
+            </ThemedText>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Change the session"
+            onPress={() => setSessionOpen(true)}
+            style={styles.change}>
+            <ThemedText type="smallBold" style={{ color: theme.tint }}>
+              Change
+            </ThemedText>
+          </Pressable>
+        </Card>
+        {nearby.length > 0 ? <NearbyWarning sessions={nearby} /> : null}
+        {registerPart}
+      </Screen>
+    );
+  }
+
   return (
-    <Screen>
+    <Screen footer={footer}>
       <ChipGroup
         label={ledGroups.length > 0 ? 'Your squads and teams' : 'Who is it for?'}
         options={[
@@ -319,39 +390,26 @@ export default function TakeAttendanceScreen() {
                 setChosenEvent(recent.find((e) => e.id === id) ?? null);
                 setNoEvent(false);
                 setEditedName(null);
+                setSessionOpen(null);
               }}
             />
           ) : null}
 
-          {nearby.length > 0 ? <NearbyWarning sessions={nearby} /> : null}
-
-          {register ? (
-            <>
-              {filled.length > 0 ? (
-                <ThemedText type="small" themeColor="textSecondary">
-                  {filled.length === 1
-                    ? '1 athlete reported away is marked Absent for you.'
-                    : `${filled.length} athletes reported away are marked Absent for you.`}{' '}
-                  Tap Present for anyone who came after all.
-                </ThemedText>
-              ) : null}
-              <AttendanceRegister register={register} onChange={mark} away={away} ownId={myId} />
-              {unmarked > 0 ? (
-                <Button
-                  title="Mark the rest present"
-                  variant="secondary"
-                  onPress={markRestPresent}
-                />
-              ) : null}
-            </>
+          {sessionOpen && settled ? (
+            <Button title="Done" variant="secondary" onPress={() => setSessionOpen(false)} />
           ) : null}
 
-          <ErrorText>{error}</ErrorText>
-          <Button title="Save attendance" onPress={save} busy={saving} disabled={!register} />
+          {nearby.length > 0 ? <NearbyWarning sessions={nearby} /> : null}
+          {registerPart}
         </>
       ) : null}
     </Screen>
   );
+}
+
+/** "today 6:00 pm", or the full day and time of a session on another day. */
+function whenHeld(start: Date) {
+  return isToday(start) ? `today ${formatSentAt(start)}` : formatDateTime(start);
 }
 
 /** Two sessions this close together are unlikely, so check it isn't a duplicate. */
@@ -437,6 +495,20 @@ const styles = StyleSheet.create({
   warning: {
     borderWidth: 1,
     gap: Spacing.two,
+  },
+  session: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  sessionText: {
+    flex: 1,
+    minWidth: 0,
+  },
+  change: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingLeft: Spacing.two,
   },
   nearby: {
     gap: Spacing.one,

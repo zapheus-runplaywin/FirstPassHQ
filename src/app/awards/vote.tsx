@@ -296,6 +296,7 @@ export function ScoreCard({
                       styles.score,
                       {
                         backgroundColor: score === v ? theme.accent : theme.background,
+                        borderColor: score === v ? theme.accent : theme.outline,
                       },
                     ]}>
                     <ThemedText
@@ -309,7 +310,11 @@ export function ScoreCard({
                   accessibilityRole="button"
                   accessibilityLabel={`Skip ${n.name}`}
                   onPress={() => pick(n.id, null)}
-                  style={[styles.score, styles.skip, { backgroundColor: theme.background }]}>
+                  style={[
+                    styles.score,
+                    styles.skip,
+                    { backgroundColor: theme.background, borderColor: theme.outline },
+                  ]}>
                   <ThemedText type="small">Skip</ThemedText>
                 </Pressable>
               </View>
@@ -392,6 +397,7 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.three,
   },
   score: {
+    borderWidth: 1,
     minWidth: 44,
     minHeight: 44,
     borderRadius: 22,

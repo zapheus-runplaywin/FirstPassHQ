@@ -742,7 +742,8 @@ something new or waiting for you. Under a card's name, one short line says where
 such as "9 of 12 checked in today" or "At 11 of 12 sessions in 4 weeks". A line in bold with a
 **!** in a circle beside it needs you, and a green tick means done. Neither uses the club's
 colour, which is kept for buttons, links and the tab you're on, so what needs you looks the same
-in every club and is never mistaken for a link.
+in every club and is never mistaken for a link. Everything you can type in or tap has a thin line
+round it, or is filled in, in every club's colours.
 
 The same goes for the lists and pages a card opens. A line in bold with the **!** in a circle is
 something to sort out or look at, such as "Waiting for your sign-off" on an injury, "Stood down"
@@ -989,8 +990,8 @@ just use the extra room so there's less scrolling:
   group beside **Messages**, a member's page beside **Members**, an injury beside **Injuries**, a concern beside
   the concerns register and a session's register beside **Attendance**. See [A list with what you
   open beside it](#a-list-with-what-you-open-beside-it), below.
-- **Taking attendance**, the register shows two or three athletes a row, each with Present and
-  Absent, so a whole squad fits on the screen.
+- **Taking attendance**, the register shows two or three athletes a row, each with a tick and
+  a cross, so a whole squad fits on the screen.
 - **Forms and messages** stay a comfortable reading width in the middle of the screen.
 
 The layout follows the window, not the device: turn the tablet and it changes straight away. On an
@@ -2079,16 +2080,16 @@ tutorials](#video-tutorials)).
 
 ### Daily check-in
 
-Once a day, answer four questions on a scale of 1 (bad) to 5 (good):
+Once a day, answer four questions by tapping the words that fit, from the worst day to the best:
 
-- How did you sleep?
-- How does your body feel?
-- How stressed are you?
-- How's your mood?
+- How did you sleep? **Very poorly**, **Poorly**, **OK**, **Well** or **Really well**
+- How does your body feel? **Very sore**, **Sore**, **A little sore**, **Fine** or **Fresh**
+- How stressed are you? **Very stressed**, **Stressed**, **Normal**, **Relaxed** or **Very relaxed**
+- How's your mood? **Very low**, **Low**, **OK**, **Good** or **Great**
 
 **Four taps on Today.** Tap **Do your daily check-in** under **Needs you** and the check-in opens
-over Today. Tap a number for each question: the words for your answer show beside the question,
-and the count at the top goes from **0 of 4** to **4 of 4**. **The last answer saves it.** There is
+over Today. Tap one answer for each question, and the count at the top goes from **0 of 4** to
+**4 of 4**. **The last answer saves it.** There is
 no Save button: the check-in closes and Today says **Check-in saved for today** for a few seconds,
 with **Change** beside it. Close the check-in before the last answer (the cross, or a tap outside
 it) and nothing is saved.
@@ -2105,12 +2106,14 @@ Tap **Save check-in**. You can change today's answers and note until the end of 
 **Update check-in**.
 
 Your coaches see your answers so they can adjust training (if you're under 18, once a parent or
-guardian has given consent). A score of 2 or less on any question
-flags you so a coach knows to check in with you. The club's Child Safety Officer also sees that
+guardian has given consent), in the words you tapped. Each answer also counts as a score, from 1
+for the first answer to 5 for the last. A score of 2 or less on any question (either of the first
+two answers) flags you so a coach knows to check in with you. The club's Child Safety Officer also sees that
 you were flagged, the day and your lowest score, but never your answers or note, so someone still
 notices if you're not in a squad or team (if you're under 18, once a parent or guardian has given
 consent). The check-in says who sees your answers before you answer. On the full check-in, below
-the form, you can see your last two weeks, with low scores marked.
+the form, you can see your last two weeks in the same words, with low answers marked.
+**Save check-in** stays at the bottom of the screen.
 
 Until you've checked in, "Do your daily check-in" stays in your to-do list.
 
@@ -2122,7 +2125,7 @@ Complaints Manager and admins), not to your coaches or parents. You don't have t
 line such as "I'd like to talk to someone" is enough, and you can hide your name (see [Raising a
 concern](#raising-a-concern)). Kids Helpline (1800 55 1800) is free, any time.
 
-<img src="user-guide/check-in-sheet.png" width="210" alt="The daily check-in over Today: 2 of 4 answered, Saves when you answer the last one, and the words for each answer beside its question">
+<img src="user-guide/check-in-sheet.png" width="210" alt="The daily check-in over Today: 2 of 4 answered, Saves when you answer the last one, and every answer in words">
 <img src="user-guide/check-in-saved.png" width="210" alt="Today after the last answer: You're set for today, and Check-in saved for today with Change">
 <img src="user-guide/check-in.png" width="210" alt="The full check-in: the form, the note and the last two weeks">
 <img src="user-guide/check-in-note.png" width="210" alt="Check-in note, saying who can read it">
@@ -2493,7 +2496,8 @@ contact's phone number to call them. Numbers are shown spaced for reading, such 
 (08) 9123 4567 or +64 9 123 4567.
 
 If you're 18 or over you keep them yourself: tap **Change details**, fill in what's needed, and
-tap **Save**. Each contact needs a name and a phone number. If you're under 18 your parents or
+tap **Save**, which stays at the bottom of the screen. A contact you've already filled in shows on
+one line: tap **Change** beside it to edit or remove it. Each contact needs a name and a phone number. If you're under 18 your parents or
 guardians keep them, and you can read them.
 
 The coaches, managers and physios of your squads and teams can open them; if you're under 18,
@@ -2788,7 +2792,8 @@ you're asked each time (see [Injury documents and photos](#injury-documents-and-
 
 Once you're verified, each child under 18 has **Medical and emergency** on their page (tap their
 card in the **Family** tab). Open it and tap **Change details** to add up to three emergency contacts and your child's
-allergies, conditions, medications and action plan, then **Save**. Any of your child's verified
+allergies, conditions, medications and action plan, then **Save**. A contact already filled in
+shows on one line, with **Change** beside it. Any of your child's verified
 parents or guardians can change them, and your child can read them. Their coaches, managers and
 physios see them once you've given consent for injuries and health information; admins and the
 committee don't. **Who has opened them** lists each time a coach, manager or physio opened them.
@@ -3444,15 +3449,16 @@ On the day of a session, the same count for its squad or team is on the session'
 calendar, and tapping it opens that squad's or team's check-ins (see [A session's
 page](#a-sessions-page)).
 
-- **Day by day** lists today's (or yesterday's) check-ins for a squad or team: athletes to check
-  in with first, with what scored low and any note, then those feeling good, then who hasn't
-  checked in. Tap any athlete, including one who hasn't checked in, to see their last four weeks,
+- **Day by day** lists today's (or yesterday's) check-ins for a squad or team: **Talk to
+  N athletes** first, with their low answers in the words they tapped, such as "Very stressed, low
+  mood", any note, and a short bar with the word they picked for each question (the fuller the bar,
+  the better); then **Doing fine**, one line each; then who hasn't checked in. Tap any athlete, including one who hasn't checked in, to see their last four weeks,
   with the training sessions they logged: each session's minutes and effort (1 to 10), and the
   load (minutes times effort) for each week and how this week compares with the weeks before.
   Only you, their other coaches and their parents or guardians see an athlete's sessions; there's
   no team total.
-- **Trends** graphs the group's average sleep, soreness, stress and mood over 2 weeks, 4 weeks or
-  3 months, with the number who checked in each day. Each day's score averages that day and the
+- **Trends** graphs the group's average sleep, body, stress and mood out of 5 (5 is best) over 2 weeks,
+  4 weeks or 3 months, with the number who checked in each day. Each day's score averages that day and the
   two before it, so a small group whose athletes don't check in every day still gets a line. A day
   shows scores once at least 3 athletes checked in over those three days, so no one athlete's
   answers show. The red line is 2, the score that flags an athlete. Tap a day to see its
@@ -3765,18 +3771,21 @@ its athletes' details, as with check-ins; the Head Physio sees every athlete's.
    linked to the event. Tap **Not a calendar event** for a session that isn't on the calendar. If
    you type a name with a date in it, such as "Training 15/10" or "Training 15 October", and the
    group has an event that day, you're asked "Is this … on …?": tap **Yes, link it**, or **No,
-   it's not that event**.
-4. Mark each athlete **Present** or **Absent**, or tap **Mark the rest present**; everyone must be
-   marked before you can save a new session (when correcting one later, athletes can stay **Not
+   it's not that event**. When the calendar says which session it is, steps 2 and 3 are done for
+   you and show as one line at the top, with the session, its squad or team and its time, so the
+   athletes come first: tap **Change** to see or change any of it, and **Done** to fold it again.
+4. Mark each athlete with the **tick** (present) or the **cross** (absent), or tap **Mark rest
+   present** at the bottom of the screen. The line above the athletes counts them, such as "3 of 9
+   present" and "4 to mark"; everyone must be marked before you can save a new session (when correcting one later, athletes can stay **Not
    marked**). Athletes whose
    absence was reported for that day show **Away** under their name, with the reason and any
    details, and start already marked **Absent**: a line above the register says how many were
-   filled in for you. Tap **Present** for anyone who came after all; **Mark the rest present**
+   filled in for you. Tap the tick for anyone who came after all; **Mark rest present**
    leaves them Absent. Injured athletes show **Injured** and when they're expected back, and nothing else about the
    injury, even while the club has Injuries switched off. Injured athletes are still expected to come and support the team, so mark them like
    anyone else. A child who doesn't use the app shows **No app** beside their name: mark them like
    anyone else; their parent sees the marks (see [A child who won't use the app](#a-child-who-wont-use-the-app)).
-5. Tap **Save attendance**.
+5. Tap **Save**, which is always at the bottom of the screen.
 
 If you're on the register yourself (an admin who also plays, say, taking a whole-squad or
 whole-club register), your own line says **Someone else marks you** and has no buttons, and you can
@@ -3803,10 +3812,10 @@ it, whether it's one of the group's events on the day in its name, or the day it
 **Yes, link it** (or the event, when there are several), and the record moves to the event's time
 with every mark kept. A linked record says **From the calendar** and the event's name.
 
-<img src="user-guide/take-attendance-date-match.png" width="210" alt="A session named Shooting 14/12: Is this Shooting practice on Monday 14 December? with Yes, link it">
+<img src="user-guide/take-attendance-date-match.png" width="210" alt="A session named Shooting 15/12: Is this Shooting practice on Tuesday 15 December? with Yes, link it">
 <img src="user-guide/attendance-link-event.png" width="210" alt="An attendance record saved without an event asks whether it is one of that day's calendar events">
 
-<img src="user-guide/take-attendance.png" width="210" alt="Taking attendance">
+<img src="user-guide/take-attendance.png" width="210" alt="Taking attendance: the session on one line with Change, 3 of 9 present and 4 to mark, a tick and a cross for each athlete, and Mark rest present and Save at the bottom">
 <img src="user-guide/take-attendance-notes.png" width="210" alt="The register with an injured athlete and two reported absences, already marked Absent">
 
 ### Attendance records
@@ -4362,7 +4371,7 @@ athlete under 18 is recorded in their record views, even straight after you view
 
 ### Check-in averages
 
-**Check-ins** shows average scores for each squad, and for each team once its squad phase is
+**Check-ins** shows average scores out of 5 (5 is best) for each squad, and for each team once its squad phase is
 complete, plus how many checked in and how many are flagged. **Trends** graphs the
 averages for one group or the whole club, each day averaging that day and the two before it.
 Scores only show once at least 3 athletes in a group have checked in (over the three days, in

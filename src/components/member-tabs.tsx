@@ -102,7 +102,10 @@ function TabBar({
             style={[
               styles.tab,
               tight && styles.tightTab,
-              { backgroundColor: selected ? theme.accent : theme.backgroundElement },
+              {
+                backgroundColor: selected ? theme.accent : theme.background,
+                borderColor: selected ? theme.accent : theme.outline,
+              },
             ]}>
             <ThemedText
               type="small"
@@ -238,7 +241,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 36,
-    paddingHorizontal: 6,
+    borderWidth: 1,
+    paddingHorizontal: 5,
     borderRadius: 999,
   },
   tabText: {

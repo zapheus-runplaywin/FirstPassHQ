@@ -145,7 +145,7 @@ export function SearchField({
       style={[
         styles.search,
         // The whole box shows it is being typed in, not just the words inside it.
-        { backgroundColor: theme.backgroundElement, borderColor: focused ? theme.text : 'transparent' },
+        { backgroundColor: theme.background, borderColor: focused ? theme.text : theme.outline },
       ]}>
       <Icon name="search" size={18} color={theme.textSecondary} />
       <TextInput
@@ -197,7 +197,7 @@ export function FilterChip({
       onPress={onPress}
       style={[
         styles.filter,
-        { borderColor: selected ? theme.text : theme.backgroundSelected },
+        { borderColor: selected ? theme.text : theme.outline },
         selected && { backgroundColor: theme.backgroundSelected },
       ]}>
       <ThemedText type={selected ? 'smallBold' : 'small'} style={styles.filterText}>

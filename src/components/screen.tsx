@@ -23,6 +23,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppVersion } from '@/components/app-version';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, MaxWideContentWidth, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 /** A tab screen's safe edges: the tab bar looks after the bottom. */
 const TAB_EDGES = ['top', 'left', 'right'] as const;
@@ -68,6 +69,7 @@ export function Screen({
   tab = false,
   header,
   floating,
+  footer,
 }: {
   children: ReactNode;
   refreshing?: boolean;
@@ -101,7 +103,14 @@ export function Screen({
    * keyboard. Leave room for it at the end of what scrolls.
    */
   floating?: ReactNode;
+  /**
+   * Stays under what scrolls, always in reach: a long form's main button, with
+   * any error above it. While the keyboard is up there's no room for it, so it
+   * goes to the end of what scrolls and can still be reached.
+   */
+  footer?: ReactNode;
 }) {
+  const theme = useTheme();
   const scrollRef = useRef<ScrollViewInstance>(null);
   // Screens stay mounted underneath the one on top, and keyboard events reach
   // every one of them. Only the screen being looked at reacts, or a hidden
@@ -216,6 +225,7 @@ export function Screen({
                   ) : undefined
                 }>
                 {children}
+                {footer && keyboardHeight > 0 ? <View style={styles.footerRow}>{footer}</View> : null}
                 {tab && showVersion ? <AppVersion /> : null}
               </ScrollView>
               {/*
@@ -224,6 +234,17 @@ export function Screen({
                 stays at the foot of the few screens that show it, and steps
                 aside for the keyboard.
               */}
+              {footer && keyboardHeight === 0 ? (
+                <View
+                  testID="screen-footer"
+                  style={[
+                    styles.footer,
+                    styles.footerRow,
+                    { borderTopColor: theme.backgroundSelected },
+                  ]}>
+                  {footer}
+                </View>
+              ) : null}
               {showVersion && !tab && keyboardHeight === 0 ? (
                 <View style={styles.version}>
                   <AppVersion />
@@ -263,6 +284,14 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: Spacing.four,
+  },
+  footer: {
+    borderTopWidth: 1,
+    paddingHorizontal: Spacing.four,
+    paddingVertical: 12,
+  },
+  footerRow: {
+    gap: Spacing.two,
   },
   version: {
     paddingVertical: Spacing.two,

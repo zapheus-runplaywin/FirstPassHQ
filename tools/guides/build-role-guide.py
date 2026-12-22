@@ -167,8 +167,8 @@ NO_FOURTH_TAB = """Someone with no Team, Family or Club tab, such as a guest, fi
 """
 TABLET_COACH = ("""HQ runs on iPads and Android tablets as a full tablet app, so a coach can take attendance or
 look over a squad on a bigger screen at training. Everything""", """HQ runs on iPads and Android tablets as a full tablet app. Everything""")
-TABLET_REGISTER = ("""- **Taking attendance**, the register shows two or three athletes a row, each with Present and
-  Absent, so a whole squad fits on the screen.
+TABLET_REGISTER = ("""- **Taking attendance**, the register shows two or three athletes a row, each with a tick and
+  a cross, so a whole squad fits on the screen.
 """, "")
 TABLET_PIC_TODAY = """<img src="user-guide/today-tablet-sideways.png" width="420" alt="A manager's Today on an iPad on its side: the tabs down the left, Next up and Later this week in one column and Needs you in the other">
 """

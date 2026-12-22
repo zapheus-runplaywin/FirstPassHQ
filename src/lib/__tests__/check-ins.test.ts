@@ -7,9 +7,13 @@ import {
   checkInPrivacy,
   checkInSummaryLabel,
   checkInTotals,
-  flaggedAreas,
+  answersLine,
+  averagesLine,
+  checkInQuestions,
+  FLAG_AT,
+  flaggedWords,
+  isFlagged,
   noAnswers,
-  scoresLine,
   today,
 } from '@/lib/check-ins';
 import type { CheckInOverviewRow, CheckInSummary } from '@/lib/types';
@@ -50,24 +54,47 @@ function overview(athletes: number, checkedIn: number): CheckInOverviewRow {
   };
 }
 
-describe('flaggedAreas', () => {
-  it('lists scores of 2 or lower, in question order', () => {
-    expect(flaggedAreas({ sleep: 1, soreness: 3, stress: 2, mood: 5 })).toEqual(['Sleep', 'Stress']);
+describe('flaggedWords', () => {
+  it('says the low answers in the athlete’s own words, in question order', () => {
+    expect(flaggedWords({ sleep: 1, soreness: 3, stress: 2, mood: 5 })).toBe('Slept very poorly, stressed');
   });
 
-  it('does not flag a 3', () => {
-    expect(flaggedAreas({ sleep: 3, soreness: 3, stress: 3, mood: 3 })).toEqual([]);
+  it('never says "low stress" for someone who is very stressed', () => {
+    expect(flaggedWords({ sleep: 4, soreness: 4, stress: 1, mood: 2 })).toBe('Very stressed, low mood');
+    expect(flaggedWords({ sleep: 2, soreness: 2, stress: 3, mood: 3 })).toBe('Slept poorly, sore');
+  });
+
+  it('is empty when nothing is 2 or lower', () => {
+    expect(flaggedWords({ sleep: 3, soreness: 3, stress: 3, mood: 3 })).toBe('');
   });
 
   it('skips unanswered questions', () => {
-    expect(flaggedAreas({ sleep: null, soreness: 2, stress: null, mood: null })).toEqual(['Soreness']);
+    expect(flaggedWords({ sleep: null, soreness: 2, stress: null, mood: null })).toBe('Sore');
+  });
+
+  it('flags the same scores as ever: 2 or less on any question', () => {
+    for (const q of checkInQuestions) {
+      for (const score of [1, 2, 3, 4, 5]) {
+        const scores = { sleep: 5, soreness: 5, stress: 5, mood: 5, [q.key]: score };
+        expect(isFlagged(scores)).toBe(score <= FLAG_AT);
+        expect(flaggedWords(scores) !== '').toBe(score <= FLAG_AT);
+      }
+    }
+    expect(isFlagged({ sleep: null, soreness: null, stress: null, mood: null })).toBe(false);
   });
 });
 
-describe('scoresLine', () => {
-  it('lists every score', () => {
-    expect(scoresLine({ sleep: 4, soreness: 2, stress: 3, mood: 4 })).toBe(
-      'Sleep 4 · Soreness 2 · Stress 3 · Mood 4',
+describe('answersLine', () => {
+  it('says every answer in words that read on their own', () => {
+    expect(answersLine({ sleep: 4, soreness: 3, stress: 4, mood: 4 })).toBe('Slept well, a little sore, relaxed, good mood');
+    expect(answersLine({ sleep: 3, soreness: 4, stress: 3, mood: 3 })).toBe('Slept OK, body fine, normal stress, OK mood');
+  });
+});
+
+describe('averagesLine', () => {
+  it('names each measure with its average', () => {
+    expect(averagesLine((key) => ({ sleep: 3.84, soreness: 3, stress: 2.5, mood: 4 })[key])).toBe(
+      'Sleep 3.8 · Body 3.0 · Stress 2.5 · Mood 4.0',
     );
   });
 });

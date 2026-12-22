@@ -47,7 +47,7 @@ export function MonthDateField({
   return (
     <View style={styles.field}>
       <ThemedText type="smallBold">{label}</ThemedText>
-      <View style={[styles.box, { backgroundColor: theme.backgroundElement }]}>
+      <View style={[styles.box, { backgroundColor: theme.background, borderColor: theme.outline }]}>
         <ThemedText style={styles.value}>
           {value ? formatDateString(value) : 'Choose a day'}
         </ThemedText>
@@ -70,6 +70,7 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   box: {
+    borderWidth: 1,
     borderRadius: 12,
     padding: Spacing.two,
     gap: Spacing.two,

@@ -18,43 +18,77 @@ export const checkInQuestions: {
   label: string;
   question: string;
   answers: [string, string, string, string, string];
+  /** The same answers, worded to read on their own in a line: "Slept poorly", "Low mood". */
+  words: [string, string, string, string, string];
 }[] = [
   {
     key: 'sleep',
     label: 'Sleep',
     question: 'How did you sleep?',
     answers: ['Very poorly', 'Poorly', 'OK', 'Well', 'Really well'],
+    words: ['Slept very poorly', 'Slept poorly', 'Slept OK', 'Slept well', 'Slept really well'],
   },
   {
     key: 'soreness',
-    label: 'Soreness',
+    label: 'Body',
     question: 'How does your body feel?',
     answers: ['Very sore', 'Sore', 'A little sore', 'Fine', 'Fresh'],
+    words: ['Very sore', 'Sore', 'A little sore', 'Body fine', 'Body fresh'],
   },
   {
     key: 'stress',
     label: 'Stress',
     question: 'How stressed are you?',
     answers: ['Very stressed', 'Stressed', 'Normal', 'Relaxed', 'Very relaxed'],
+    words: ['Very stressed', 'Stressed', 'Normal stress', 'Relaxed', 'Very relaxed'],
   },
   {
     key: 'mood',
     label: 'Mood',
     question: 'How’s your mood?',
     answers: ['Very low', 'Low', 'OK', 'Good', 'Great'],
+    words: ['Very low mood', 'Low mood', 'OK mood', 'Good mood', 'Great mood'],
   },
 ];
 
-/** The questions scored low enough to flag, such as ["Sleep", "Soreness"]. */
-export function flaggedAreas(scores: { [K in keyof CheckInScores]: number | null }) {
-  return checkInQuestions
-    .filter((q) => scores[q.key] !== null && (scores[q.key] as number) <= FLAG_AT)
-    .map((q) => q.label);
+type SomeScores = { [K in keyof CheckInScores]: number | null };
+
+/** "Slept poorly", "Sore" becomes "Slept poorly, sore". */
+function inOneLine(words: string[]) {
+  return words.map((w, i) => (i === 0 || /^OK\b/.test(w) ? w : w[0].toLowerCase() + w.slice(1))).join(', ');
 }
 
-/** Such as "Sleep 4 · Soreness 2 · Stress 3 · Mood 4". */
-export function scoresLine(scores: CheckInScores) {
-  return checkInQuestions.map((q) => `${q.label} ${scores[q.key]}`).join(' · ');
+/** Any answer was low enough to flag the athlete. */
+export function isFlagged(scores: SomeScores) {
+  return checkInQuestions.some((q) => isLow(scores[q.key]));
+}
+
+/** A score low enough to flag. */
+export function isLow(score: number | null) {
+  return score !== null && score <= FLAG_AT;
+}
+
+/**
+ * The low answers in the athlete's own words, such as "Very stressed, low
+ * mood", or '' when none is low. Never the question with "low" before it: a
+ * score of 1 for stress is very stressed, and "Low stress" says the opposite.
+ */
+export function flaggedWords(scores: SomeScores) {
+  return inOneLine(
+    checkInQuestions
+      .filter((q) => isLow(scores[q.key]))
+      .map((q) => q.words[(scores[q.key] as number) - 1]),
+  );
+}
+
+/** Every answer in words, such as "Slept well, a little sore, relaxed, good mood". */
+export function answersLine(scores: CheckInScores) {
+  return inOneLine(checkInQuestions.map((q) => q.words[scores[q.key] - 1]));
+}
+
+/** Averages for a group, such as "Sleep 3.8 · Body 3.1 · Stress 3.4 · Mood 3.9". */
+export function averagesLine(average: (key: keyof CheckInScores) => number) {
+  return checkInQuestions.map((q) => `${q.label} ${average(q.key).toFixed(1)}`).join(' · ');
 }
 
 /** The four answers while a check-in is being filled in: null until answered. */

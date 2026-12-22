@@ -186,7 +186,7 @@ export function ClubHub({ areas }: { areas: ClubArea[] }) {
   return (
     <>
       {canSearch ? (
-        <View style={[styles.search, { backgroundColor: theme.backgroundElement }]}>
+        <View style={[styles.search, { backgroundColor: theme.background, borderColor: theme.outline }]}>
           <Icon name="search" size={18} color={theme.textSecondary} />
           <TextInput
             accessibilityLabel={CLUB_SEARCH_LABEL}
@@ -271,6 +271,7 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   search: {
+    borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,

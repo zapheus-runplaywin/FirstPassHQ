@@ -130,8 +130,8 @@ export const shots = {
   done: [{ name: '3-check-in-done', path: '/check-in', height: 1900 }],
   // The check-in as a sheet over Today (redesign item 9): two answered, then all four (it saves and closes).
   sheet: [
-    { name: 'check-in-sheet', path: '/', height: 700, click: ['Do your daily check-in'], then: { press: ['4: Well', '2: Sore'] }, settle: 600 },
-    { name: 'check-in-saved', path: '/', height: 560, click: ['Do your daily check-in'], then: { press: ['4: Well', '2: Sore', '4: Relaxed', '5: Great'] }, settle: 800 },
+    { name: 'check-in-sheet', path: '/', height: 700, click: ['Do your daily check-in'], then: { press: ['Well', 'Sore'] }, settle: 600 },
+    { name: 'check-in-saved', path: '/', height: 560, click: ['Do your daily check-in'], then: { press: ['Well', 'Sore', 'Relaxed', 'Great'] }, settle: 800 },
   ],
   sessions: [
     { name: 'session-log-weeks', path: '/check-in', height: 3200 },

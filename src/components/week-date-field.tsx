@@ -42,7 +42,7 @@ export function WeekDateField({
           {formatMonth(addDays(weekStart, 3))}
         </ThemedText>
       </View>
-      <View style={[styles.strip, { backgroundColor: theme.backgroundElement }]}>
+      <View style={[styles.strip, { backgroundColor: theme.background, borderColor: theme.outline }]}>
         <WeekStrip
           weekStart={weekStart}
           eventDays={NO_DAYS}
@@ -78,6 +78,7 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   strip: {
+    borderWidth: 1,
     borderRadius: 12,
     padding: Spacing.one,
   },

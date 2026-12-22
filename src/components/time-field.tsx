@@ -86,7 +86,7 @@ export function TimeField({
         onPress={press}
         style={[
           styles.input,
-          { backgroundColor: theme.backgroundElement },
+          { backgroundColor: theme.background, borderColor: theme.outline },
           open && { borderColor: theme.accent, borderWidth: 2 },
         ]}>
         <ThemedText style={styles.value}>{shown}</ThemedText>
@@ -137,6 +137,7 @@ const styles = StyleSheet.create({
   },
   input: {
     height: 48,
+    borderWidth: 1,
     borderRadius: 12,
     paddingHorizontal: Spacing.three,
     justifyContent: 'center',

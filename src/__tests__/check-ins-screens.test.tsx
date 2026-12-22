@@ -123,7 +123,7 @@ const OVERVIEW: CheckInOverviewRow[] = [
   },
 ];
 
-const AVERAGES = 'Sleep 3.5 · Soreness 4.0 · Stress 3.3 · Mood 4.1';
+const AVERAGES = 'Sleep 3.5 · Body 4.0 · Stress 3.3 · Mood 4.1';
 
 const rpcNames = () => ((supabase.rpc as jest.Mock).mock.calls as [string][]).map(([n]) => n);
 
@@ -176,11 +176,11 @@ describe('the check-ins screen', () => {
     await openCheckIns(who);
     expect(shownParts()).toEqual(['dayByDay', 'athleteNames', 'notes']);
     expect(screen.getByText(/^2 of 3 checked in · 1 flagged\./)).toBeTruthy();
-    expect(screen.getByText('Check in with')).toBeTruthy();
-    expect(toneOf(screen.getByText('Check in with'))).toBe('attention');
-    expect(toneOf(screen.getByText('Low sleep'))).toBe('attention');
-    expect(screen.getByText('Low sleep')).toBeTruthy();
-    expect(screen.getByText('Feeling good')).toBeTruthy();
+    expect(screen.getByText('Talk to 1 athlete')).toBeTruthy();
+    expect(toneOf(screen.getByText('Talk to 1 athlete'))).toBe('attention');
+    expect(toneOf(screen.getByText('Slept poorly'))).toBe('attention');
+    expect(screen.getByText('Slept poorly')).toBeTruthy();
+    expect(screen.getByText('Doing fine')).toBeTruthy();
     expect(screen.getByText('Fine Athlete')).toBeTruthy();
     expect(screen.getByText('Not checked in')).toBeTruthy();
     expect(screen.getByText('Not Yet')).toBeTruthy();
@@ -287,7 +287,7 @@ describe('the check-ins screen', () => {
   it('says only team averages when the club doesn’t use squads', async () => {
     setClubFeatures({ squads: false });
     await openCheckIns('committee');
-    expect(screen.getByText(/^Average scores out of 5 for each team\./)).toBeTruthy();
+    expect(screen.getByText(/^Average scores out of 5 \(5 is best\) for each team\./)).toBeTruthy();
   });
 });
 
@@ -347,12 +347,12 @@ describe('one athlete’s check-ins', () => {
       checkIn('2026-10-18', { sleep: 1, note: 'Bad night' }),
       checkIn('2026-10-12'),
     ]);
-    expect(screen.getByText('The last four weeks. Scores are 1 (bad) to 5 (good).')).toBeTruthy();
+    expect(screen.getByText('The last four weeks, in the words they picked.')).toBeTruthy();
     expect(screen.getByText('Today')).toBeTruthy();
-    expect(screen.getByText('Low sleep')).toBeTruthy();
+    expect(screen.getByText('Slept very poorly')).toBeTruthy();
     expect(screen.getByText('“Bad night”')).toBeTruthy();
-    expect(screen.getByText('Sleep 1 · Soreness 4 · Stress 4 · Mood 4')).toBeTruthy();
-    expect(screen.getAllByText(/^Sleep \d · /)).toHaveLength(2);
+    expect(screen.getByText('Slept very poorly, body fine, relaxed, good mood')).toBeTruthy();
+    expect(screen.getAllByText(/^Slept .*, good mood$/)).toHaveLength(2);
   });
 
   it('asks only for this athlete’s last 28 days, and records the view', async () => {
@@ -382,6 +382,6 @@ describe('one athlete’s check-ins', () => {
   ])('shows a %s nothing but the empty message when the database returns no rows', async (_l, who) => {
     await openAthlete(who, []);
     expect(screen.getByText('No check-ins yet.')).toBeTruthy();
-    expect(screen.queryByText(/^Sleep \d · /)).toBeNull();
+    expect(screen.queryByText(/^Slept .*, good mood$/)).toBeNull();
   });
 });
