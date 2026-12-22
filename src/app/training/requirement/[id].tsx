@@ -88,7 +88,7 @@ export default function TrainingRequirementScreen() {
     <Screen>
       <Stack.Screen options={{ title: requirement.name }} />
       <Card>
-        <ThemedText type="smallBold">{requirement.name}</ThemedText>
+        <ThemedText type="cardTitle">{requirement.name}</ThemedText>
         {requirement.details ? <ThemedText type="small">{requirement.details}</ThemedText> : null}
         <ThemedText type="small" themeColor="textSecondary">
           Due {formatDateString(requirement.due_on)} · {done} of {members.length} approved

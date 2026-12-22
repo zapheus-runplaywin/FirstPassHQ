@@ -110,7 +110,7 @@ export function SessionLogSection({ athleteId, minor }: { athleteId: string; min
 
   return (
     <View style={styles.section}>
-      <ThemedText type="smallBold">Training sessions</ThemedText>
+      <ThemedText type="section">Training sessions</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         Log each training, game or gym session: how long it was and how hard it felt. Minutes times
         effort is the session’s load, so you and your coaches can see your week build up.{' '}

@@ -5,6 +5,7 @@ import { View, StyleSheet } from 'react-native';
 import MemberScreen from '@/app/admin/[id]';
 import { FormSection } from '@/components/form-section';
 import { ListDetail, useListDetail } from '@/components/list-detail';
+import { RowGroup } from '@/components/row-group';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
@@ -125,7 +126,9 @@ export default function MembersScreen() {
       // titles, and the squad or team filter.
       supabase
         .from('team_members')
-        .select('profile_id, team_id, team_role, coach_title, team:teams!inner (name, kind, sort_order)')
+        .select(
+          'profile_id, team_id, team_role, coach_title, team:teams!inner (name, kind, sort_order)',
+        )
         .eq('team.archived', false),
       // Members with no squad, team or club role for 2 years.
       supabase.rpc('admin_inactive_members'),
@@ -176,19 +179,23 @@ export default function MembersScreen() {
     setMemberGroups(groupsOf);
     const staff = places.filter((row) => row.team_role === 'coach' || row.team_role === 'manager');
     const byMember = new Map<string, StaffRow[]>();
-    for (const row of staff) byMember.set(row.profile_id, [...(byMember.get(row.profile_id) ?? []), row]);
+    for (const row of staff)
+      byMember.set(row.profile_id, [...(byMember.get(row.profile_id) ?? []), row]);
     setGroupTitles(new Map([...byMember].map(([id, rows]) => [id, staffTitle(rows)])));
     const open = ((exemptionsResult.data as VolunteerExemption[] | null) ?? []).filter(
       (e) => !e.ended_at,
     );
     setExemptions(new Map(open.map((e) => [e.profile_id, e])));
-    const openApplications = (
-      (applicationsResult.data as WwccApplication[] | null) ?? []
-    ).filter((a) => !a.ended_at);
+    const openApplications = ((applicationsResult.data as WwccApplication[] | null) ?? []).filter(
+      (a) => !a.ended_at,
+    );
     setApplications(new Map(openApplications.map((a) => [a.profile_id, a])));
     setSubmitted(
       new Map(
-        ((submittedResult.data as WwccSubmission[] | null) ?? []).map((sub) => [sub.profile_id, sub]),
+        ((submittedResult.data as WwccSubmission[] | null) ?? []).map((sub) => [
+          sub.profile_id,
+          sub,
+        ]),
       ),
     );
     setMembers((profilesResult.data as Profile[] | null) ?? []);
@@ -227,7 +234,9 @@ export default function MembersScreen() {
   const matching = members.filter(
     (m) =>
       !query ||
-      [m.full_name, m.preferred_name, m.email, m.playhq_email].some((v) => v?.toLowerCase().includes(query)),
+      [m.full_name, m.preferred_name, m.email, m.playhq_email].some((v) =>
+        v?.toLowerCase().includes(query),
+      ),
   );
   const waiting = matching
     .filter((m) => m.status === 'pending' && m.join_requested_at)
@@ -241,7 +250,16 @@ export default function MembersScreen() {
   );
   // The people behind the child-safety to-dos on the home screen, with why.
   const issues = new Map(
-    approved.map((m) => [m.id, safetyIssues(m, withGuardian.has(m.id), exemptions.get(m.id), applications.get(m.id), postHolders.has(m.id))]),
+    approved.map((m) => [
+      m.id,
+      safetyIssues(
+        m,
+        withGuardian.has(m.id),
+        exemptions.get(m.id),
+        applications.get(m.id),
+        postHolders.has(m.id),
+      ),
+    ]),
   );
   const needsChecking = approved.filter((m) => issues.get(m.id)?.length);
   // The Members list, narrowed by the filters (the sections above it are work to do, so stay whole).
@@ -261,7 +279,8 @@ export default function MembersScreen() {
       .map((t) => ({ value: t.id, label: teamLabel(t, teams) })),
     { value: NO_GROUP, label: usesSquads ? 'No squad or team' : 'No team' },
   ];
-  const groupName = (id: string) => groupOptions.find((o) => o.value === id)?.label ?? 'A squad or team';
+  const groupName = (id: string) =>
+    groupOptions.find((o) => o.value === id)?.label ?? 'A squad or team';
   const gone = approved.filter((m) => inactive.has(m.id));
   const notRequested = matching.filter((m) => m.status === 'pending' && !m.join_requested_at);
   const rejected = matching.filter((m) => m.status === 'rejected');
@@ -332,11 +351,7 @@ export default function MembersScreen() {
         }}
       />
     );
-    return (
-      <ListDetail {...beside}>
-        {list}
-      </ListDetail>
-    );
+    return <ListDetail {...beside}>{list}</ListDetail>;
   }
 
   const list = (
@@ -417,7 +432,11 @@ export default function MembersScreen() {
           onToggle={(v) => setFilters((f) => toggleFilter(f, 'status', v))}
         />
         {filtering ? (
-          <Button title="Clear filters" variant="secondary" onPress={() => setFilters(NO_FILTERS)} />
+          <Button
+            title="Clear filters"
+            variant="secondary"
+            onPress={() => setFilters(NO_FILTERS)}
+          />
         ) : null}
       </FormSection>
       <Section
@@ -456,11 +475,7 @@ export default function MembersScreen() {
       />
     </Screen>
   );
-  return (
-    <ListDetail {...beside}>
-      {list}
-    </ListDetail>
-  );
+  return <ListDetail {...beside}>{list}</ListDetail>;
 }
 
 /**
@@ -515,7 +530,7 @@ function TodoMembers({
         </ThemedText>
       ) : members.length === 0 ? (
         <Card>
-          <ThemedText type="smallBold">All done</ThemedText>
+          <ThemedText type="cardTitle">All done</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             {copy.empty}
           </ThemedText>
@@ -526,17 +541,19 @@ function TodoMembers({
             {intro}
           </ThemedText>
           <View style={styles.section}>
-            {members.map((m) => (
-              <PressableCard
-                key={m.id}
-                selected={chosenId === null ? undefined : m.id === chosenId}
-                onPress={() => onOpen({ id: m.id, todo: kind })}>
-                <ThemedText type="smallBold">
-                  {withNoAppLabel(m.full_name || m.email || 'Unnamed member', m.no_sign_in)}
-                </ThemedText>
-                <StatusLine text={describe(m)} tone="attention" />
-              </PressableCard>
-            ))}
+            <RowGroup>
+              {members.map((m) => (
+                <PressableCard
+                  key={m.id}
+                  selected={chosenId === null ? undefined : m.id === chosenId}
+                  onPress={() => onOpen({ id: m.id, todo: kind })}>
+                  <ThemedText type="cardTitle">
+                    {withNoAppLabel(m.full_name || m.email || 'Unnamed member', m.no_sign_in)}
+                  </ThemedText>
+                  <StatusLine text={describe(m)} tone="attention" />
+                </PressableCard>
+              ))}
+            </RowGroup>
           </View>
         </>
       )}
@@ -575,7 +592,7 @@ function Section({
   return (
     <View style={styles.section}>
       <View style={styles.heading}>
-        <ThemedText type="smallBold">{title}</ThemedText>
+        <ThemedText type="section">{title}</ThemedText>
         {count ? (
           <ThemedText type="small" themeColor="textSecondary">
             {count}
@@ -587,20 +604,22 @@ function Section({
           {empty}
         </ThemedText>
       ) : (
-        members.map((m) => (
-          <PressableCard
-            key={m.id}
-            selected={chosenId === null ? undefined : m.id === chosenId}
-            onPress={() => {
-              const kind = todoFor?.(m);
-              onOpen(kind ? { id: m.id, todo: kind } : { id: m.id });
-            }}>
-            <ThemedText type="smallBold">
-              {withNoAppLabel(m.full_name || m.email || 'Unnamed member', m.no_sign_in)}
-            </ThemedText>
-            <StatusLine text={describe(m)} tone={warn ? 'attention' : 'quiet'} />
-          </PressableCard>
-        ))
+        <RowGroup>
+          {members.map((m) => (
+            <PressableCard
+              key={m.id}
+              selected={chosenId === null ? undefined : m.id === chosenId}
+              onPress={() => {
+                const kind = todoFor?.(m);
+                onOpen(kind ? { id: m.id, todo: kind } : { id: m.id });
+              }}>
+              <ThemedText type="cardTitle">
+                {withNoAppLabel(m.full_name || m.email || 'Unnamed member', m.no_sign_in)}
+              </ThemedText>
+              <StatusLine text={describe(m)} tone={warn ? 'attention' : 'quiet'} />
+            </PressableCard>
+          ))}
+        </RowGroup>
       )}
     </View>
   );

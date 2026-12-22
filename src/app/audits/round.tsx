@@ -53,7 +53,7 @@ export default function AuditRoundScreen() {
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
-      <ThemedText type="subtitle">{roundTitle(round)}</ThemedText>
+      <ThemedText type="subtitle" accessibilityRole="header">{roundTitle(round)}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         {[round.team_name, shortRange(round), round.criteria_set_name].filter(Boolean).join(' · ')}
         {round.closed ? ' · closed' : ''}
@@ -82,7 +82,7 @@ export default function AuditRoundScreen() {
                 <PressableCard
                   key={athlete.id}
                   onPress={() => router.push({ pathname: '/audits/athlete', params: { round: round.id, athlete: athlete.id } })}>
-                  <ThemedText type="smallBold">{athlete.name ?? 'Athlete'}</ThemedText>
+                  <ThemedText type="cardTitle">{athlete.name ?? 'Athlete'}</ThemedText>
                   <ThemedText type="small" themeColor="textSecondary">
                     {auditAthleteLine(athlete)}
                   </ThemedText>
@@ -108,7 +108,7 @@ export default function AuditRoundScreen() {
 
       {tab === 'panel' ? (
         <>
-          <ThemedText type="smallBold">Panel</ThemedText>
+          <ThemedText type="section">Panel</ThemedText>
           {round.panel.length === 0 ? (
             <ThemedText type="small" themeColor="textSecondary">
               Nobody is on the panel.
@@ -120,7 +120,7 @@ export default function AuditRoundScreen() {
               </ThemedText>
             ))
           )}
-          <ThemedText type="smallBold">Auditors</ThemedText>
+          <ThemedText type="section">Auditors</ThemedText>
           {round.auditors.map((person) => (
             <ThemedText key={`${person.name}-${person.added_at}`} type="small">
               {personHistoryLine(person)}

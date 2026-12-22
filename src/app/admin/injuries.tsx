@@ -189,14 +189,14 @@ export default function InjuryReportScreen() {
     return (
       <Screen refreshing={refreshing} onRefresh={onRefresh}>
         {back}
-        <ThemedText type="subtitle">{summary.title}</ThemedText>
+        <ThemedText type="subtitle" accessibilityRole="header">{summary.title}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {summary.note}
         </ThemedText>
         <View style={styles.list}>
           {summary.rows.map((row) => (
             <Card key={row.cells[0]}>
-              <ThemedText type="smallBold">{row.cells[0]}</ThemedText>
+              <ThemedText type="cardTitle">{row.cells[0]}</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 {summary.columns
                   .slice(1)
@@ -215,7 +215,7 @@ export default function InjuryReportScreen() {
     return (
       <Screen refreshing={refreshing} onRefresh={onRefresh}>
         {back}
-        <ThemedText type="subtitle">{shown.label}</ThemedText>
+        <ThemedText type="section">{shown.label}</ThemedText>
         {list.length === 0 ? (
           <ThemedText type="small" themeColor="textSecondary">
             No injuries.
@@ -283,7 +283,7 @@ export default function InjuryReportScreen() {
       ) : null}
       {rows && summary ? (
         <PressableCard onPress={() => setByGroup(true)}>
-          <ThemedText type="smallBold">{summary.title}</ThemedText>
+          <ThemedText type="cardTitle">{summary.title}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             {foldedLine(summary)}
           </ThemedText>

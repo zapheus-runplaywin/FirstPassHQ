@@ -47,7 +47,7 @@ export default function WwccApplicationScreen() {
 
   return (
     <Screen>
-      <ThemedText type="smallBold">Working With Children Check application</ThemedText>
+      <ThemedText type="section">Working With Children Check application</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         In WA you can start or keep doing child-related work while your application is assessed, as
         long as none of the things below applies. A club admin has recorded your application{' '}

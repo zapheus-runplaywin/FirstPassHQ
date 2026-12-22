@@ -75,7 +75,7 @@ export default function FitnessTestSetupScreen() {
         <TestRow key={t.id} test={t} onToggle={(v) => toggle(t, v)} />
       ))}
       <Card>
-        <ThemedText type="smallBold">Add the club’s own test</ThemedText>
+        <ThemedText type="cardTitle">Add the club’s own test</ThemedText>
         <TextField label="Name" value={name} onChangeText={setName} maxLength={40} placeholder="Such as 400 m" />
         <ChipGroup
           oneLine
@@ -103,7 +103,7 @@ function TestRow({ test, onToggle }: { test: AdminFitnessTest; onToggle: (v: boo
   return (
     <Card style={styles.row}>
       <View style={styles.rowText}>
-        <ThemedText type="smallBold">{test.name}</ThemedText>
+        <ThemedText type="cardTitle">{test.name}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {detail}
         </ThemedText>

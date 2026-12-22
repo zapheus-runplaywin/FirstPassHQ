@@ -393,7 +393,7 @@ function Receipts({ receipts }: { receipts: MessageReceipt[] }) {
   const notRead = receipts.filter((r) => !r.read_at);
   return (
     <Card style={styles.receipts}>
-      <ThemedText type="smallBold">
+      <ThemedText type="cardTitle">
         Read by {read.length} of {receipts.length}
       </ThemedText>
       <ReadBar read={read.length} of={receipts.length} />

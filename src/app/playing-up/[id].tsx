@@ -68,7 +68,7 @@ export default function GamePlayUpsScreen() {
   return (
     <Screen>
       <View>
-        <ThemedText type="subtitle">
+        <ThemedText type="subtitle" accessibilityRole="header">
           {f.team_name} {f.opponent ? `v ${f.opponent}` : ''}
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
@@ -84,7 +84,7 @@ export default function GamePlayUpsScreen() {
       </View>
       <ErrorText>{error}</ErrorText>
 
-      <ThemedText type="smallBold">Playing up this game</ThemedText>
+      <ThemedText type="section">Playing up this game</ThemedText>
       {game.play_ups.length === 0 ? (
         <ThemedText type="small" themeColor="textSecondary">
           Nobody yet.
@@ -92,7 +92,7 @@ export default function GamePlayUpsScreen() {
       ) : null}
       {game.play_ups.map((p) => (
         <Card key={p.id} style={styles.card}>
-          <ThemedText type="smallBold">{p.name}</ThemedText>
+          <ThemedText type="cardTitle">{p.name}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             {[p.from_name ? `From ${p.from_name}` : null, playedUpLabel(p.games_played, p.max_games)]
               .filter(Boolean)
@@ -130,7 +130,7 @@ export default function GamePlayUpsScreen() {
 
       {game.can_bring_in ? (
         <>
-          <ThemedText type="smallBold">Bring in for this game</ThemedText>
+          <ThemedText type="section">Bring in for this game</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             {game.ask_first && !game.is_admin
               ? 'Tap an athlete to ask their head coach. Once they release them, the athlete is in your team for this game’s day and keeps their own team.'
@@ -155,7 +155,7 @@ export default function GamePlayUpsScreen() {
                 const warning = limitWarning(c.name, c.played, c.max_games);
                 return (
                   <Card key={c.id} style={styles.card}>
-                    <ThemedText type="smallBold">{c.name}</ThemedText>
+                    <ThemedText type="cardTitle">{c.name}</ThemedText>
                     <ThemedText type="small" themeColor="textSecondary">
                       {playedUpLabel(c.played, c.max_games)}
                     </ThemedText>

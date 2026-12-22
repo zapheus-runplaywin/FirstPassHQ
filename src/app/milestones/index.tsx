@@ -51,7 +51,7 @@ export default function MilestonesScreen() {
 
       {approves ? (
         <PressableCard onPress={() => router.push('/milestones/approve')}>
-          <ThemedText type="smallBold">
+          <ThemedText type="cardTitle">
             {suggestions.length > 0
               ? `${suggestions.length} to approve`
               : 'Approve and add milestones'}
@@ -64,7 +64,7 @@ export default function MilestonesScreen() {
 
       {can.clubRecords ? (
         <PressableCard onPress={() => router.push('/tests/records')}>
-          <ThemedText type="smallBold">Club records</ThemedText>
+          <ThemedText type="cardTitle">Club records</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             The best result in each of the club’s tests, adults only
           </ThemedText>

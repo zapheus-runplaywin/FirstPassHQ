@@ -86,7 +86,7 @@ export default function DeleteAccountScreen() {
 
   return (
     <Screen>
-      <ThemedText type="smallBold">Delete your {club.name} account</ThemedText>
+      <ThemedText type="section">Delete your {club.name} account</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         This permanently deletes your {club.name} app account: your profile, your squad and
         team places, guardian links, your personal tasks and your messages inbox. Messages you

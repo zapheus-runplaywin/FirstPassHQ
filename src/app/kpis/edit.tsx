@@ -189,7 +189,7 @@ export default function EditKpiScreen() {
 
       {measures.map((m, index) => (
         <Card key={m.id ?? `new-${index}`} style={styles.card}>
-          <ThemedText type="smallBold">
+          <ThemedText type="cardTitle">
             {format === 'kpi' ? 'Measure' : `Key result ${index + 1}`}
           </ThemedText>
           {format === 'okr' ? (

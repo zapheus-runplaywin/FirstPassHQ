@@ -67,7 +67,7 @@ export default function AbsenceReasonsScreen() {
       </ThemedText>
 
       <View style={styles.section}>
-        <ThemedText type="smallBold">
+        <ThemedText type="section">
           Reasons ({on} of {reasons.length} on)
         </ThemedText>
         {reasons.map((reason) => (
@@ -81,7 +81,7 @@ export default function AbsenceReasonsScreen() {
       </View>
 
       <View style={styles.section}>
-        <ThemedText type="smallBold">Add a reason</ThemedText>
+        <ThemedText type="section">Add a reason</ThemedText>
         <TextField
           label="Reason"
           value={name}
@@ -107,7 +107,7 @@ function ReasonRow({
   return (
     <Card style={styles.row}>
       <View style={styles.rowText}>
-        <ThemedText type="smallBold">{reason.name}</ThemedText>
+        <ThemedText type="cardTitle">{reason.name}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {reason.active ? 'On' : 'Off'}
         </ThemedText>

@@ -192,10 +192,10 @@ export default function ClubOptionsScreen() {
   return (
     <Screen header={<SaveStateLine state={state} settings={settings} />}>
       <View style={styles.section}>
-        <ThemedText type="smallBold">Squads</ThemedText>
+        <ThemedText type="section">Squads</ThemedText>
         <Card style={styles.row}>
           <View style={styles.rowText}>
-            <ThemedText type="smallBold">Members join a squad first</ThemedText>
+            <ThemedText type="cardTitle">Members join a squad first</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
               {shownSquads
                 ? 'New members join a squad. At selections, admins name teams from it with final team athletes and training partners.'
@@ -219,10 +219,10 @@ export default function ClubOptionsScreen() {
       </View>
 
       <View style={styles.section}>
-        <ThemedText type="smallBold">Physios</ThemedText>
+        <ThemedText type="section">Physios</ThemedText>
         <Card style={styles.row}>
           <View style={styles.rowText}>
-            <ThemedText type="smallBold">Physios get club messages</ThemedText>
+            <ThemedText type="cardTitle">Physios get club messages</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
               Physios always get messages sent to Physios and to the squads and teams they’re
               in. Turn this on to also send them messages sent to everyone in the club.
@@ -239,7 +239,7 @@ export default function ClubOptionsScreen() {
 
       {club.features.checkIns ? (
         <View style={styles.section}>
-          <ThemedText type="smallBold">Wellbeing flags</ThemedText>
+          <ThemedText type="section">Wellbeing flags</ThemedText>
           <Card style={styles.zone}>
             <ThemedText type="small" themeColor="textSecondary">
               A check-in score of 2 or less flags the athlete. Their coaches always see it. Choose
@@ -286,7 +286,7 @@ export default function ClubOptionsScreen() {
           </Card>
           <Card style={styles.row}>
             <View style={styles.rowText}>
-              <ThemedText type="smallBold">Under 18s: also include physios</ThemedText>
+              <ThemedText type="cardTitle">Under 18s: also include physios</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 Under 18s’ flags always go to the Child Safety Officer.
               </ThemedText>
@@ -304,10 +304,10 @@ export default function ClubOptionsScreen() {
       ) : null}
 
       <View style={styles.section}>
-        <ThemedText type="smallBold">Admins</ThemedText>
+        <ThemedText type="section">Admins</ThemedText>
         <Card style={styles.row}>
           <View style={styles.rowText}>
-            <ThemedText type="smallBold">Admins can also be athletes</ThemedText>
+            <ThemedText type="cardTitle">Admins can also be athletes</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
               Off: nobody can be an admin and an athlete. On: another admin can give an admin the
               Athlete role, or an athlete the Admin role, for members 18 or over. An admin who plays
@@ -325,7 +325,7 @@ export default function ClubOptionsScreen() {
       </View>
 
       <View style={styles.section}>
-        <ThemedText type="smallBold">Season start</ThemedText>
+        <ThemedText type="section">Season start</ThemedText>
         <Card style={styles.zone}>
           <ThemedText type="small" themeColor="textSecondary">
             “This season” in the Attendance and Session plans reports starts on the first day of
@@ -341,7 +341,7 @@ export default function ClubOptionsScreen() {
       </View>
 
       <View style={styles.section}>
-        <ThemedText type="smallBold">Time zone</ThemedText>
+        <ThemedText type="section">Time zone</ThemedText>
         <Card style={styles.zone}>
           <ThemedText type="small" themeColor="textSecondary">
             The club’s day starts at midnight here. It decides “today” everywhere in the app: check-ins,

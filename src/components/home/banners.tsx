@@ -33,7 +33,7 @@ export function PausedRoles() {
     !waitsOnDeclaration(paused.exemption, paused.application);
   return (
     <Card style={styles.pausedCard}>
-      <ThemedText type="smallBold">{roles} paused</ThemedText>
+      <ThemedText type="cardTitle">{roles} paused</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         {pausedReason(paused, what)}
       </ThemedText>
@@ -77,7 +77,7 @@ export function CommitteeCheckDue() {
   if (!profile || !committeeCheckDue(profile, committeeChecksFrom)) return null;
   return (
     <Card style={styles.pausedCard}>
-      <ThemedText type="smallBold">
+      <ThemedText type="cardTitle">
         Your committee role needs a Working With Children Check from{' '}
         {formatDate(committeeChecksFrom)}
       </ThemedText>
@@ -98,7 +98,7 @@ export function CommitteeCheckDue() {
 export function StudioOnly({ paused }: { paused: boolean }) {
   return (
     <Card>
-      <ThemedText type="smallBold">
+      <ThemedText type="cardTitle">
         {paused ? 'Your Studio role is paused' : 'You can show this club’s live game stats'}
       </ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
@@ -119,7 +119,7 @@ export function StatisticianCheckDue() {
   if (!profile || !statisticianCheckDue(profile, statisticianChecksFrom)) return null;
   return (
     <Card style={styles.pausedCard}>
-      <ThemedText type="smallBold">
+      <ThemedText type="cardTitle">
         Your statistician role needs a Working With Children Check from{' '}
         {formatDate(statisticianChecksFrom)}
       </ThemedText>
@@ -153,7 +153,7 @@ export function AdminChildInjuriesClosed() {
   if (!closed) return null;
   return (
     <Card style={styles.pausedCard}>
-      <ThemedText type="smallBold">You can’t see under 18s’ injuries right now</ThemedText>
+      <ThemedText type="cardTitle">You can’t see under 18s’ injuries right now</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         Your Working With Children Check expired or isn’t recorded, and it’s been over 30 days. You
         keep everything else an admin can do. Add your current card below for another admin to
@@ -171,7 +171,7 @@ export function JoinStatus() {
   if (profile?.status === 'rejected') {
     return (
       <Card>
-        <ThemedText type="smallBold">Request not approved</ThemedText>
+        <ThemedText type="cardTitle">Request not approved</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {profile.rejection_reason
             ? rejectionReasonMessages[profile.rejection_reason]
@@ -188,7 +188,7 @@ export function JoinStatus() {
   if (!profile?.join_requested_at) {
     return (
       <Card>
-        <ThemedText type="smallBold">Request to join the club</ThemedText>
+        <ThemedText type="cardTitle">Request to join the club</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           Tell us who you are so an admin can approve you and, if you play, coach or manage, add
           you to your squad or team.
@@ -207,7 +207,7 @@ export function JoinStatus() {
   return (
     <>
       <Card>
-        <ThemedText type="smallBold">Waiting for approval</ThemedText>
+        <ThemedText type="cardTitle">Waiting for approval</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {guardian
             ? 'A club admin checks who you are and that you’re your child’s parent or guardian, then approves you, which links you to them. Pull down to check again.'

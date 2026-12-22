@@ -52,7 +52,7 @@ export default function AdminChatGroupsScreen() {
       <ChatGroupSettings feature={feature} />
       {on && teamGroups !== null ? (
         <PressableCard onPress={() => router.push('/admin/chat-groups/teams')}>
-          <ThemedText type="smallBold">Squad and team groups</ThemedText>
+          <ThemedText type="cardTitle">Squad and team groups</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             A group for everyone in a squad or team, athletes too, turned on one at a time.{' '}
             {teamGroupsOnLine(teamGroups)}.
@@ -74,7 +74,7 @@ function Groups({
 }) {
   return (
     <View style={styles.list}>
-      <ThemedText type="smallBold">Groups</ThemedText>
+      <ThemedText type="section">Groups</ThemedText>
       <Button title="New group" onPress={() => router.push('/admin/chat-groups/edit')} />
       <ThemedText type="small" themeColor="textSecondary">
         Every squad and team also has automatic groups for its coaches and managers, its coaches and
@@ -101,7 +101,7 @@ function Groups({
                     params: { id: g.id },
                   })
                 }>
-                <ThemedText type="smallBold">
+                <ThemedText type="cardTitle">
                   {g.name}
                   {g.closed_at ? ' (closed)' : ''}
                 </ThemedText>

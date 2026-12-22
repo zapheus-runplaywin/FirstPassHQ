@@ -32,7 +32,7 @@ export function ClearanceProgress({
   return (
     <Card>
       <View style={styles.row}>
-        <ThemedText type="smallBold" style={styles.grow}>
+        <ThemedText type="cardTitle" style={styles.grow}>
           Getting cleared to play
         </ThemedText>
         <View testID="clearance-summary">

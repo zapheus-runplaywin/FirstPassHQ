@@ -351,7 +351,7 @@ function PlanForm({
 
       {group && calendarChoices.length > 0 ? (
         <View style={styles.section}>
-          <ThemedText type="smallBold">Fill in from the calendar</ThemedText>
+          <ThemedText type="section">Fill in from the calendar</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             Pick a session to copy its name, day, times and place. The plan keeps these even if
             the calendar changes later.
@@ -449,7 +449,7 @@ function PlanForm({
       />
 
       <View style={styles.section}>
-        <ThemedText type="smallBold">Photos and files</ThemedText>
+        <ThemedText type="section">Photos and files</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           Photos of the plan, PDFs or Word documents, up to {MAX_PLAN_FILES} of 10 MB each. Take
           photos of the plan or whiteboard, not of athletes.
@@ -503,7 +503,7 @@ function PlanForm({
       </View>
 
       <View style={styles.section}>
-        <ThemedText type="smallBold">Share with</ThemedText>
+        <ThemedText type="section">Share with</ThemedText>
         <Tick
           label="The other coaches of this squad or team"
           on={shareCoaches}

@@ -84,7 +84,7 @@ export default function AdminAssessmentsScreen() {
       <PressableCard
         key={round.id}
         onPress={() => router.push({ pathname: '/admin/assessments/round', params: { id: round.id } })}>
-        <ThemedText type="smallBold">
+        <ThemedText type="cardTitle">
           {roundTitle(round)}
           {round.closed_at ? ' (closed)' : ''}
         </ThemedText>
@@ -113,7 +113,7 @@ export default function AdminAssessmentsScreen() {
     <PressableCard
       key={set.id}
       onPress={() => router.push({ pathname: '/admin/assessments/criteria', params: { id: set.id } })}>
-      <ThemedText type="smallBold">{set.name}</ThemedText>
+      <ThemedText type="cardTitle">{set.name}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         {set.for_all ? 'For every squad and team' : `For ${set.for_label}`}
       </ThemedText>
@@ -155,13 +155,13 @@ export default function AdminAssessmentsScreen() {
             <>
               {grouped.now.length > 0 ? (
                 <>
-                  <ThemedText type="smallBold">Running now</ThemedText>
+                  <ThemedText type="section">Running now</ThemedText>
                   <CardGrid gap={Spacing.four}>{grouped.now.map(roundCard)}</CardGrid>
                 </>
               ) : null}
               {grouped.coming.length > 0 ? (
                 <>
-                  <ThemedText type="smallBold">Coming up</ThemedText>
+                  <ThemedText type="section">Coming up</ThemedText>
                   <CardGrid gap={Spacing.four}>{grouped.coming.map(roundCard)}</CardGrid>
                 </>
               ) : null}
@@ -210,7 +210,7 @@ export default function AdminAssessmentsScreen() {
           ) : null}
           {choosing ? (
             <View style={styles.chooser}>
-              <ThemedText type="smallBold">New criteria set</ThemedText>
+              <ThemedText type="cardTitle">New criteria set</ThemedText>
               <Button title="Start blank" variant="secondary" onPress={() => newSet('blank')} />
               <Button title="Start from the netball example" variant="secondary" onPress={() => newSet('example')} />
               {live.map((s) => (

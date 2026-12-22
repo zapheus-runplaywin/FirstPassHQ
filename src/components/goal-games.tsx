@@ -103,7 +103,7 @@ export function GoalGames({
   return (
     <>
       <View style={styles.section}>
-        <ThemedText type="smallBold">Next game</ThemedText>
+        <ThemedText type="section">Next game</ThemedText>
         {next === undefined ? null : next === null ? (
           <Card>
             <ThemedText type="small" themeColor="textSecondary">
@@ -112,7 +112,7 @@ export function GoalGames({
           </Card>
         ) : (
           <PressableCard onPress={() => open(next)}>
-            <ThemedText type="smallBold">{gameTitle(next)}</ThemedText>
+            <ThemedText type="cardTitle">{gameTitle(next)}</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
               {gameWhen(next)}
             </ThemedText>
@@ -122,7 +122,7 @@ export function GoalGames({
       </View>
 
       <View style={styles.section}>
-        <ThemedText type="smallBold">Played games</ThemedText>
+        <ThemedText type="section">Played games</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           This season’s games, newest first.
         </ThemedText>
@@ -134,7 +134,7 @@ export function GoalGames({
         ) : null}
         {past?.map((game) => (
           <PressableCard key={game.fixture_id} onPress={() => open(game)}>
-            <ThemedText type="smallBold">{gameTitle(game)}</ThemedText>
+            <ThemedText type="cardTitle">{gameTitle(game)}</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
               {gameWhen(game)}
             </ThemedText>

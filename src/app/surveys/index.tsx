@@ -2,6 +2,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { RowGroup } from '@/components/row-group';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
@@ -84,30 +85,32 @@ function MyList({ surveys }: { surveys: MySurvey[] }) {
   }
   return (
     <View style={styles.list}>
-      {surveys.map((s) => (
-        <PressableCard
-          key={s.id}
-          onPress={() => router.push({ pathname: '/surveys/[id]', params: { id: s.id } })}>
-          <ThemedText type="smallBold">{s.title}</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            {identityLabels[s.identity]} · {statusLabel(s.is_open, s.closes_at)}
-          </ThemedText>
-          <StatusLine
-            tone={s.responded || !s.is_open ? 'quiet' : 'attention'}
-            text={
-              s.from_child
-                ? `Sent by ${s.for_child_names?.join(' and ')}`
-                : s.for_child_names
-                  ? `For ${s.for_child_names.join(' and ')} to answer`
-                  : s.responded
-                    ? '✓ You’ve answered'
-                    : s.is_open
-                      ? 'Not answered yet'
-                      : 'You didn’t answer'
-            }
-          />
-        </PressableCard>
-      ))}
+      <RowGroup>
+        {surveys.map((s) => (
+          <PressableCard
+            key={s.id}
+            onPress={() => router.push({ pathname: '/surveys/[id]', params: { id: s.id } })}>
+            <ThemedText type="cardTitle">{s.title}</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              {identityLabels[s.identity]} · {statusLabel(s.is_open, s.closes_at)}
+            </ThemedText>
+            <StatusLine
+              tone={s.responded || !s.is_open ? 'quiet' : 'attention'}
+              text={
+                s.from_child
+                  ? `Sent by ${s.for_child_names?.join(' and ')}`
+                  : s.for_child_names
+                    ? `For ${s.for_child_names.join(' and ')} to answer`
+                    : s.responded
+                      ? '✓ You’ve answered'
+                      : s.is_open
+                        ? 'Not answered yet'
+                        : 'You didn’t answer'
+              }
+            />
+          </PressableCard>
+        ))}
+      </RowGroup>
     </View>
   );
 }
@@ -123,31 +126,33 @@ function ManagedList({ surveys }: { surveys: ManagedSurvey[] | null }) {
   }
   return (
     <View style={styles.list}>
-      {surveys.map((s) => {
-        return (
-          <PressableCard
-            key={s.id}
-            onPress={() => router.push({ pathname: '/surveys/[id]', params: { id: s.id } })}>
-            <ThemedText type="smallBold">{s.title}</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              {identityLabels[s.identity]} · To{' '}
-              {surveyAudienceLabel(s.audience, s.audience_role, s.audience_label)}
-              {s.sent_as === 'committee' ? '' : ` · From ${s.created_by_name ?? 'a member'}`}
-              {s.share_with_committee
-                ? ' · Shared with the committee and admins'
-                : s.share_with_admins
-                  ? ' · Shared with admins'
-                  : ''}
-            </ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              {s.status === 'scheduled'
-                ? `Opens ${formatDateString(openingDay(s.opens_at))}`
-                : statusLabel(s.status === 'open', s.closes_at)}{' '}
-              · {s.answered} of {s.sent_to} answered
-            </ThemedText>
-          </PressableCard>
-        );
-      })}
+      <RowGroup>
+        {surveys.map((s) => {
+          return (
+            <PressableCard
+              key={s.id}
+              onPress={() => router.push({ pathname: '/surveys/[id]', params: { id: s.id } })}>
+              <ThemedText type="cardTitle">{s.title}</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                {identityLabels[s.identity]} · To{' '}
+                {surveyAudienceLabel(s.audience, s.audience_role, s.audience_label)}
+                {s.sent_as === 'committee' ? '' : ` · From ${s.created_by_name ?? 'a member'}`}
+                {s.share_with_committee
+                  ? ' · Shared with the committee and admins'
+                  : s.share_with_admins
+                    ? ' · Shared with admins'
+                    : ''}
+              </ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                {s.status === 'scheduled'
+                  ? `Opens ${formatDateString(openingDay(s.opens_at))}`
+                  : statusLabel(s.status === 'open', s.closes_at)}{' '}
+                · {s.answered} of {s.sent_to} answered
+              </ThemedText>
+            </PressableCard>
+          );
+        })}
+      </RowGroup>
     </View>
   );
 }

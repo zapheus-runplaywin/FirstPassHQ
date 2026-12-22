@@ -344,7 +344,7 @@ export default function TourRosterScreen() {
         <>
           {games.length > 0 ? (
             <View style={styles.games}>
-              <ThemedText type="smallBold">Games</ThemedText>
+              <ThemedText type="section">Games</ThemedText>
               {games.map((g) => (
                 <ThemedText key={g.id} type="small" themeColor="textSecondary">
                   {[
@@ -372,7 +372,7 @@ export default function TourRosterScreen() {
           {goingList(roster).map((person) => (
             <Card key={person.id} style={styles.card}>
               <View style={styles.row}>
-                <ThemedText type="smallBold" style={styles.grow}>
+                <ThemedText type="cardTitle" style={styles.grow}>
                   {person.id === roster.me ? `${person.name} (you)` : person.name}
                 </ThemedText>
                 <StatusLine
@@ -415,7 +415,7 @@ export default function TourRosterScreen() {
           ))}
           {(roster.not_touring ?? []).length > 0 ? (
             <>
-              <ThemedText type="smallBold">Not touring</ThemedText>
+              <ThemedText type="section">Not touring</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 In the team, but not on this tour: no tasks, and the tour isn’t on
                 their calendar.
@@ -423,7 +423,7 @@ export default function TourRosterScreen() {
               {(roster.not_touring ?? []).map((person) => (
                 <Card key={person.id} style={styles.card}>
                   <View style={styles.row}>
-                    <ThemedText type="smallBold" style={styles.grow}>
+                    <ThemedText type="cardTitle" style={styles.grow}>
                       {person.name}
                     </ThemedText>
                     <Button
@@ -439,7 +439,7 @@ export default function TourRosterScreen() {
           ) : null}
           {roster.can_elevate && (roster.training_partners ?? []).length > 0 ? (
             <>
-              <ThemedText type="smallBold">Training partners</ThemedText>
+              <ThemedText type="section">Training partners</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 Not on this tour unless you take them: until then they get no tasks,
                 and they and their parents don’t see the tour.
@@ -447,7 +447,7 @@ export default function TourRosterScreen() {
               {(roster.training_partners ?? []).map((person) => (
                 <Card key={person.id} style={styles.card}>
                   <View style={styles.row}>
-                    <ThemedText type="smallBold" style={styles.grow}>
+                    <ThemedText type="cardTitle" style={styles.grow}>
                       {person.name}
                     </ThemedText>
                     <Button
@@ -494,7 +494,7 @@ export default function TourRosterScreen() {
                 })
               }
             >
-              <ThemedText type="smallBold">
+              <ThemedText type="cardTitle">
                 {[task.at_time, task.title].filter(Boolean).join(" · ")}
               </ThemedText>
               <ThemedText type="small" themeColor="textSecondary">

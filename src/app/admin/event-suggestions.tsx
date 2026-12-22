@@ -40,7 +40,7 @@ export default function EventSuggestionsScreen() {
           <Card style={styles.card}>
             <View style={[styles.stripe, { backgroundColor: event.color }]} />
             <View style={styles.text}>
-              <ThemedText type="smallBold" numberOfLines={2}>
+              <ThemedText type="cardTitle" numberOfLines={2}>
                 {event.title}
               </ThemedText>
               <ThemedText type="small" themeColor="textSecondary">

@@ -80,7 +80,7 @@ export function GroupActions({ group, onChange }: { group: Team; onChange: () =>
   if (mode === 'remove') {
     return (
       <Card style={styles.panel}>
-        <ThemedText type="smallBold">Remove {group.name} from this season?</ThemedText>
+        <ThemedText type="cardTitle">Remove {group.name} from this season?</ThemedText>
         <ThemedText type="small">
           {squad ? 'It and its teams leave' : 'It leaves'} this season’s lists, everyone’s tabs and
           coaches’ to-dos. Members, attendance and other records are kept, and you can bring it back
@@ -128,7 +128,7 @@ export function RemovedGroups({ groups, onChange }: { groups: Team[]; onChange: 
 
   return (
     <View style={styles.panel}>
-      <ThemedText type="smallBold">Removed this season</ThemedText>
+      <ThemedText type="cardTitle">Removed this season</ThemedText>
       {groups.map((g) => (
         <View key={g.id} style={styles.removed}>
           <ThemedText type="small" themeColor="textSecondary" style={styles.grow}>

@@ -34,7 +34,7 @@ export default function AthleteTestsScreen() {
   }
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
-      {page.self ? null : <ThemedText type="subtitle">{page.athlete_name}</ThemedText>}
+      {page.self ? null : <ThemedText type="subtitle" accessibilityRole="header">{page.athlete_name}</ThemedText>}
       <AthleteTests page={page} tests={tests} onChanged={reloadPage} />
     </Screen>
   );

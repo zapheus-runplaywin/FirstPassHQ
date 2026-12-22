@@ -41,12 +41,12 @@ export default function ClubRecordsScreen() {
 
       {groups.map((g) => (
         <View key={g.title} style={styles.group}>
-          <ThemedText type="smallBold">{g.title}</ThemedText>
+          <ThemedText type="section">{g.title}</ThemedText>
           <Card>
             <View style={styles.list}>
               {g.rows.map((row) => (
                 <View key={row.test_id} style={styles.row}>
-                  <ThemedText type="smallBold">{row.test_name}</ThemedText>
+                  <ThemedText type="cardTitle">{row.test_name}</ThemedText>
                   {row.lines.map((line) => (
                     <View key={line.label ?? 'best'}>
                       <ThemedText type="small">

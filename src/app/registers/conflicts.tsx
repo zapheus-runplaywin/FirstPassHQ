@@ -136,7 +136,7 @@ function Section({
 }) {
   return (
     <View style={styles.section}>
-      <ThemedText type="subtitle">
+      <ThemedText type="section">
         {title}
         {rows.length > 0 ? ` (${rows.length})` : ''}
       </ThemedText>

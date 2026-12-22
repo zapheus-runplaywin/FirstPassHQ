@@ -161,7 +161,7 @@ function Section({
   if (injuries.length === 0) return null;
   return (
     <View style={styles.section}>
-      <ThemedText type="smallBold">{title}</ThemedText>
+      <ThemedText type="section">{title}</ThemedText>
       <CardGrid>
         {injuries.map((injury) => (
           <InjuryCard

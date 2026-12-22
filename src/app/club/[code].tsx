@@ -27,7 +27,7 @@ export default function ClubLinkScreen() {
   if (linked && club) {
     return (
       <Screen withTopInset>
-        <ThemedText type="subtitle">Switch to {linked.name}?</ThemedText>
+        <ThemedText type="subtitle" accessibilityRole="header">Switch to {linked.name}?</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           This app is set up for {club.name}. Only switch if you trust where
           this link came from. Your {club.name} sign-in stays saved.
@@ -48,7 +48,7 @@ export default function ClubLinkScreen() {
 
   return (
     <Screen withTopInset>
-      <ThemedText type="subtitle">Club not found</ThemedText>
+      <ThemedText type="subtitle" accessibilityRole="header">Club not found</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         This link is for a club this app doesn’t know. Check the link with your
         club, or update the app.

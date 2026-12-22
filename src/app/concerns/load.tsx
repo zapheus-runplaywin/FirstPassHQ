@@ -82,7 +82,7 @@ export default function LoadPatternsScreen() {
       ) : (
         children.map((c) => (
           <Card key={c.id} style={styles.card}>
-            <ThemedText type="smallBold">{c.name}</ThemedText>
+            <ThemedText type="cardTitle">{c.name}</ThemedText>
             {c.patterns.map((p) => (
               <ThemedText key={p.pattern} type="small">
                 {PATTERN_WORDS[p.pattern]} · since {formatDateString(p.since)}

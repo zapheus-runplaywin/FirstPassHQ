@@ -56,7 +56,7 @@ export default function ChatBlocksScreen() {
       {blocks === null ? null : (
         <>
           <View style={styles.group}>
-            <ThemedText type="smallBold">To follow up</ThemedText>
+            <ThemedText type="section">To follow up</ThemedText>
             {waiting.length === 0 ? (
               <ThemedText type="small" themeColor="textSecondary">
                 Nothing to follow up.
@@ -103,7 +103,7 @@ function BlockCard({ block, onDone }: { block: ChatBlockRecord; onDone: () => vo
   return (
     <View style={styles.group}>
       <Card style={styles.card}>
-        <ThemedText type="smallBold">{blockLine(block)}</ThemedText>
+        <ThemedText type="cardTitle">{blockLine(block)}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {localDay(block.created_at)}
           {block.group_name ? ` · ${block.group_name}` : ''}

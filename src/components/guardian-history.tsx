@@ -42,7 +42,7 @@ export function GuardianHistory({
   }
   return (
     <View style={styles.group}>
-      <ThemedText type="smallBold">Guardian link history</ThemedText>
+      <ThemedText type="section">Guardian link history</ThemedText>
       {changes.map((c) => {
         const who =
           c.athlete_id === memberId

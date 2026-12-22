@@ -128,7 +128,7 @@ export default function CheckInScreen() {
       </ThemedText>
 
       <View style={styles.section}>
-        <ThemedText type="smallBold">Last two weeks</ThemedText>
+        <ThemedText type="section">Last two weeks</ThemedText>
         {history ? <CheckInHistory checkIns={history} /> : null}
       </View>
       {userId ? (

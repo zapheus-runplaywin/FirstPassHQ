@@ -256,7 +256,7 @@ function ChainEditor({
 
       {steps.map((s, i) => (
         <Card key={`${s.post ?? s.person}`} testID={`chain-step-${i + 1}`}>
-          <ThemedText type="smallBold">
+          <ThemedText type="cardTitle">
             {`Step ${i + 1} · after ${s.wait_days} ${s.wait_days === 1 ? 'day' : 'days'}`}
           </ThemedText>
           <ThemedText type="small">

@@ -112,7 +112,7 @@ export default function NewMessageAccessScreen() {
   return (
     <Screen>
       <Card>
-        <ThemedText type="smallBold">
+        <ThemedText type="cardTitle">
           {reference ? `For concern ${reference}` : 'For this concern'}
         </ThemedText>
         <ThemedText type="small">

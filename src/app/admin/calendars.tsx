@@ -192,7 +192,7 @@ export default function CalendarsScreen() {
   return (
     <Screen>
       <View style={styles.section}>
-        <ThemedText type="smallBold">Calendars</ThemedText>
+        <ThemedText type="section">Calendars</ThemedText>
         {calendars.length === 0 ? (
           <ThemedText type="small" themeColor="textSecondary">
             No calendars yet. Add the club calendar below.
@@ -214,7 +214,7 @@ export default function CalendarsScreen() {
         <Button title="Add another calendar" variant="secondary" onPress={() => setAdding(true)} />
       ) : (
         <View style={styles.section}>
-          <ThemedText type="smallBold">Add a calendar</ThemedText>
+          <ThemedText type="section">Add a calendar</ThemedText>
           <ChipGroup
             label="Where it’s kept"
             options={[
@@ -408,7 +408,7 @@ function CalendarCard({
     const count = moving.events.length;
     return (
       <Card>
-        <ThemedText type="smallBold">Move {calendar.name} into the app?</ThemedText>
+        <ThemedText type="cardTitle">Move {calendar.name} into the app?</ThemedText>
         <ThemedText type="small">
           {count === 0
             ? 'The link has no events in the two years the app shows, so the calendar starts empty.'
@@ -446,7 +446,7 @@ function CalendarCard({
     <Card>
       <View style={styles.cardTitle}>
         <View style={[styles.swatchSmall, { backgroundColor: CalendarColors[colorKey].hex }]} />
-        <ThemedText type="smallBold" style={styles.flex}>
+        <ThemedText type="cardTitle" style={styles.flex}>
           {calendar.name}
         </ThemedText>
       </View>

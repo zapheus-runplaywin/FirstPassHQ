@@ -57,7 +57,7 @@ export default function AthleteAttendanceScreen() {
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       <View style={styles.header}>
-        <ThemedText type="subtitle">{name || 'Athlete'}</ThemedText>
+        <ThemedText type="subtitle" accessibilityRole="header">{name || 'Athlete'}</ThemedText>
         <ThemedText themeColor="textSecondary">
           {sessions.length === 0
             ? 'No sessions in this period'
@@ -72,7 +72,7 @@ export default function AthleteAttendanceScreen() {
               router.push({ pathname: '/attendance/[id]', params: { id: s.session_id } })
             }>
             <View style={styles.row}>
-              <ThemedText type="smallBold" style={styles.grow} numberOfLines={1}>
+              <ThemedText type="cardTitle" style={styles.grow} numberOfLines={1}>
                 {s.name}
               </ThemedText>
               <ThemedText type="small" style={{ color: s.present ? theme.positive : ABSENT }}>

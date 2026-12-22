@@ -90,7 +90,7 @@ export default function SignInScreen() {
               contentFit="contain"
               accessibilityLabel={club.name}
             />
-            <ThemedText type="subtitle" style={styles.title}>
+            <ThemedText type="subtitle" accessibilityRole="header" style={styles.title}>
               Sign in / Register
             </ThemedText>
           </View>

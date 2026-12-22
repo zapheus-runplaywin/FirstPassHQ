@@ -223,7 +223,7 @@ export default function NameTeamScreen() {
       <Stack.Screen options={{ title: team.name }} />
 
       <Card>
-        <ThemedText type="smallBold">
+        <ThemedText type="cardTitle">
           {count('touring')} final team · {count('training_partner')} training partners
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary">

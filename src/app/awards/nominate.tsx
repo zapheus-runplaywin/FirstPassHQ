@@ -104,7 +104,7 @@ export default function NominateScreen() {
     <Screen>
       <Stack.Screen options={{ title: `Nominate: ${slot.award_name}` }} />
       <Card>
-        <ThemedText type="smallBold">{slot.award_name}</ThemedText>
+        <ThemedText type="cardTitle">{slot.award_name}</ThemedText>
         {slot.team_name ? <ThemedText type="small">{slot.team_name}</ThemedText> : null}
         {slot.description ? (
           <ThemedText type="small" themeColor="textSecondary">

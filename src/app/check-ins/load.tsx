@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { LoadCaveat, WhyThisFlag } from '@/components/load-monitoring';
+import { RowGroup } from '@/components/row-group';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { PressableCard } from '@/components/ui';
@@ -66,7 +67,7 @@ export default function TrainingLoadScreen() {
       ) : null}
       {open.length > 0 ? (
         <View style={styles.section}>
-          <ThemedText type="smallBold">Worth a chat</ThemedText>
+          <ThemedText type="section">Worth a chat</ThemedText>
           {open.map((r) => (
             <AthleteRow key={r.athlete_id} row={r} />
           ))}
@@ -74,10 +75,12 @@ export default function TrainingLoadScreen() {
       ) : null}
       {talked.length > 0 ? (
         <View style={styles.section}>
-          <ThemedText type="smallBold">Talked with this week</ThemedText>
-          {talked.map((r) => (
-            <AthleteRow key={r.athlete_id} row={r} />
-          ))}
+          <ThemedText type="section">Talked with this week</ThemedText>
+          <RowGroup>
+            {talked.map((r) => (
+              <AthleteRow key={r.athlete_id} row={r} />
+            ))}
+          </RowGroup>
         </View>
       ) : null}
       <WhyThisFlag
@@ -98,7 +101,7 @@ function AthleteRow({ row }: { row: CoachLoadRow }) {
           params: { id: row.athlete_id, name: row.athlete_name },
         })
       }>
-      <ThemedText type="smallBold">{row.athlete_name}</ThemedText>
+      <ThemedText type="cardTitle">{row.athlete_name}</ThemedText>
       {row.flags.map((f) => (
         <ThemedText key={f} type="small">
           {FLAG_WORDS[f].coach}

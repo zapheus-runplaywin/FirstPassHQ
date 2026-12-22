@@ -46,7 +46,7 @@ export default function ToursScreen() {
     return (
       <View style={styles.tour}>
         <View style={styles.row}>
-          <ThemedText type="smallBold" style={styles.grow}>
+          <ThemedText type="section" style={styles.grow}>
             {tour.name}
           </ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
@@ -63,7 +63,7 @@ export default function ToursScreen() {
               })
             }
           >
-            <ThemedText type="smallBold">{team.name}</ThemedText>
+            <ThemedText type="cardTitle">{team.name}</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
               {team.can_run ? "Your roster to run" : "Roster"}
             </ThemedText>

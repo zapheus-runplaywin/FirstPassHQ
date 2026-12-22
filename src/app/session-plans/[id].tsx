@@ -128,7 +128,7 @@ export default function SessionPlanScreen() {
   return (
     <Screen>
       <View style={styles.header}>
-        <ThemedText type="subtitle">{plan.title}</ThemedText>
+        <ThemedText type="subtitle" accessibilityRole="header">{plan.title}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {formatDateString(plan.session_on)}
           {times ? ` · ${times}` : ''}
@@ -163,7 +163,7 @@ export default function SessionPlanScreen() {
 
       {files.length > 0 ? (
         <View style={styles.section}>
-          <ThemedText type="smallBold">Photos and files</ThemedText>
+          <ThemedText type="section">Photos and files</ThemedText>
           {files.map((file) => (
             <PressableCard key={file.id} onPress={() => openFile(file)}>
               <ThemedText type="small" numberOfLines={1}>

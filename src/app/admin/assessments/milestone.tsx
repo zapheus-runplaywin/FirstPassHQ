@@ -99,7 +99,7 @@ export default function MilestoneScreen() {
   if (saved && locked) {
     return (
       <Screen>
-        <ThemedText type="subtitle">{saved.title}</ThemedText>
+        <ThemedText type="subtitle" accessibilityRole="header">{saved.title}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {milestoneLine(saved, clubToday())}
         </ThemedText>

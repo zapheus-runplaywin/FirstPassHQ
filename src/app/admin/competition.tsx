@@ -119,7 +119,7 @@ export default function CompetitionScreen() {
   return (
     <Screen>
       <View>
-        <ThemedText type="subtitle">{comp.name}</ThemedText>
+        <ThemedText type="subtitle" accessibilityRole="header">{comp.name}</ThemedText>
       </View>
       {tabs.length > 1 ? (
         <ChipGroup oneLine options={tabs} selected={[tab]} onToggle={setTab} />
@@ -187,7 +187,7 @@ export default function CompetitionScreen() {
           </ThemedText>
           {comp.moves.map((m) => (
             <Card key={m.id} style={styles.card}>
-              <ThemedText type="smallBold">
+              <ThemedText type="cardTitle">
                 {m.from_name} → {m.to_name}
               </ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
@@ -216,7 +216,7 @@ export default function CompetitionScreen() {
               ))}
             </View>
           ) : null}
-          <ThemedText type="smallBold">Add a move</ThemedText>
+          <ThemedText type="section">Add a move</ThemedText>
           <ChipGroup
             label="From"
             options={comp.teams.map((t) => ({ value: t.id, label: t.name }))}
@@ -247,10 +247,10 @@ export default function CompetitionScreen() {
           <ThemedText type="small" themeColor="textSecondary">
             A game counts once PlayHQ’s lineup names the athlete or you mark it. HQ never guesses.
           </ThemedText>
-          {comp.to_confirm.length > 0 ? <ThemedText type="smallBold">To confirm</ThemedText> : null}
+          {comp.to_confirm.length > 0 ? <ThemedText type="section">To confirm</ThemedText> : null}
           {comp.to_confirm.map((g) => (
             <Card key={g.id} style={styles.card}>
-              <ThemedText type="smallBold">{g.name}</ThemedText>
+              <ThemedText type="cardTitle">{g.name}</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 {[g.team_name, g.opponent ? `v ${g.opponent}` : null, g.round_name, formatShortDay(new Date(g.starts_at))]
                   .filter(Boolean)
@@ -278,7 +278,7 @@ export default function CompetitionScreen() {
               </View>
             </Card>
           ))}
-          <ThemedText type="smallBold">Games played up</ThemedText>
+          <ThemedText type="section">Games played up</ThemedText>
           {comp.athletes.length === 0 ? (
             <ThemedText type="small" themeColor="textSecondary">
               Nobody has played up in this competition yet.
@@ -288,7 +288,7 @@ export default function CompetitionScreen() {
             const warning = limitWarning(a.name, a.played, a.max_games);
             return (
               <Card key={`${a.profile_id}-${a.to_team_id}`} style={styles.card}>
-                <ThemedText type="smallBold">{a.name}</ThemedText>
+                <ThemedText type="cardTitle">{a.name}</ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
                   {[`Into ${a.to_name}`, playedUpLabel(a.played, a.max_games), a.to_confirm ? `${a.to_confirm} to confirm` : null]
                     .filter(Boolean)

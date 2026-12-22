@@ -95,7 +95,7 @@ export default function SeasonsScreen() {
       {steps ? (
         <Card style={styles.confirm}>
           <View style={styles.row}>
-            <ThemedText type="smallBold" style={styles.grow}>
+            <ThemedText type="cardTitle" style={styles.grow}>
               Changing over to {seasonLabel(steps.to)}
             </ThemedText>
             <View testID="changeover-summary">
@@ -135,7 +135,7 @@ export default function SeasonsScreen() {
       {next !== null && current.length === 1 ? (
         confirming === 'start' ? (
           <Card style={styles.confirm}>
-            <ThemedText type="smallBold">Start the {seasonLabel(next)} season?</ThemedText>
+            <ThemedText type="cardTitle">Start the {seasonLabel(next)} season?</ThemedText>
             <ThemedText type="small">
               This creates empty {seasonLabel(next)} {word}s with the same names and {word}{' '}
               calendars as {seasonLabel(newest!)}. Nobody is moved: place returning members in each{' '}
@@ -162,7 +162,7 @@ export default function SeasonsScreen() {
         const archiveKey = `archive-${s.season}`;
         return (
           <View key={s.season} style={styles.season}>
-            <ThemedText type="smallBold">
+            <ThemedText type="section">
               {seasonLabel(s.season)}
               {s.archived ? ' · archived' : s.season === newest ? ' · current' : ' · still running'}
             </ThemedText>
@@ -180,7 +180,7 @@ export default function SeasonsScreen() {
                     onPress={() =>
                       router.push({ pathname: '/admin/place/[id]', params: { id: group.id } })
                     }>
-                    <ThemedText type="smallBold">{group.name}</ThemedText>
+                    <ThemedText type="cardTitle">{group.name}</ThemedText>
                     <ThemedText type="small" themeColor="textSecondary">
                       Place returning members
                     </ThemedText>
@@ -203,7 +203,7 @@ export default function SeasonsScreen() {
             ) : s.season !== newest ? (
               confirming === archiveKey ? (
                 <Card style={styles.confirm}>
-                  <ThemedText type="smallBold">Archive {seasonLabel(s.season)}?</ThemedText>
+                  <ThemedText type="cardTitle">Archive {seasonLabel(s.season)}?</ThemedText>
                   <ThemedText type="small">
                     Its squads and teams leave everyone’s tabs, calendars, messages and
                     coaches’ to-dos. Attendance, injuries and check-ins are kept, and you can bring

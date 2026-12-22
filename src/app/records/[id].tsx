@@ -64,7 +64,7 @@ export default function RecordAccessScreen() {
         <Card>
           {entries.map((e) => (
             <View key={e.id} style={styles.row}>
-              <ThemedText type="smallBold">
+              <ThemedText type="cardTitle">
                 {e.viewer_name}
                 {e.viewer_role ? ` (${e.viewer_role})` : ''}
               </ThemedText>

@@ -280,7 +280,7 @@ export default function JoinScreen() {
           </ThemedText>
           {setupOpen ? (
             <Card>
-              <ThemedText type="smallBold">Setting up this club?</ThemedText>
+              <ThemedText type="cardTitle">Setting up this club?</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 This club has no admin yet. If FirstPass gave you a setup code, enter your name
                 above and the code here to become the club’s first admin. The code works once.

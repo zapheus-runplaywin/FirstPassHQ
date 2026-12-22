@@ -131,7 +131,7 @@ export default function InjuryScreen() {
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       <View style={styles.header}>
-        <ThemedText type="subtitle">{injury.body_area}</ThemedText>
+        <ThemedText type="subtitle" accessibilityRole="header">{injury.body_area}</ThemedText>
         <View style={styles.row}>
           <ThemedText themeColor="textSecondary" style={styles.grow} numberOfLines={1}>
             {injury.athlete_name ?? 'Unnamed athlete'}
@@ -142,7 +142,7 @@ export default function InjuryScreen() {
 
       {injury.concussion ? (
         <Card>
-          <ThemedText type="smallBold">Possible concussion</ThemedText>
+          <ThemedText type="cardTitle">Possible concussion</ThemedText>
           <ThemedText type="small">
             If in doubt, sit them out. They need to see a doctor, and they can’t train or play
             until they’re cleared. Clearance needs a doctor’s clearance and only a physio can
@@ -201,7 +201,7 @@ export default function InjuryScreen() {
       )}
 
       <View style={styles.section}>
-        <ThemedText type="smallBold">History</ThemedText>
+        <ThemedText type="section">History</ThemedText>
         {updates.map((update) => (
           <UpdateCard
             key={update.id}
@@ -403,7 +403,7 @@ function GovernanceChecks({ injury }: { injury: Injury }) {
     : null;
   return (
     <Card>
-      <ThemedText type="smallBold">Governance checks</ThemedText>
+      <ThemedText type="cardTitle">Governance checks</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         {injury.governance_passed
           ? 'Every check passed, so HQ accepted this clearance for the record.'
@@ -670,7 +670,7 @@ function ActionForm({
 
   return (
     <View style={styles.form}>
-      <ThemedText type="subtitle">{text.title}</ThemedText>
+      <ThemedText type="section">{text.title}</ThemedText>
       {action === 'physio_seen' ? (
         <PhysioSeenFields value={physioSeen} onChange={setPhysioSeen} />
       ) : (
@@ -977,7 +977,7 @@ function UpdateCard({
         {update.kind === 'cleared' ? (
           <StatusLine text={injuryUpdateTitle(update, forRecord)} tone="done" bold style={styles.grow} />
         ) : (
-          <ThemedText type="smallBold" style={styles.grow}>
+          <ThemedText type="cardTitle" style={styles.grow}>
             {injuryUpdateTitle(update, forRecord)}
           </ThemedText>
         )}

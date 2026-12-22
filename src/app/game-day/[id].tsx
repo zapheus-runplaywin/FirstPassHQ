@@ -61,7 +61,7 @@ export default function GameDayScreen() {
   return (
     <Screen>
       <View style={styles.header}>
-        <ThemedText type="subtitle">
+        <ThemedText type="subtitle" accessibilityRole="header">
           {card.team_name} v {card.opponent}
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
@@ -176,7 +176,7 @@ function ScoreForm({
   if (!started) {
     return (
       <Card style={styles.section}>
-        <ThemedText type="smallBold">Score</ThemedText>
+        <ThemedText type="cardTitle">Score</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           Add the score here once the game has started, if PlayHQ doesn’t have it.
         </ThemedText>
@@ -186,7 +186,7 @@ function ScoreForm({
   if (playhq) {
     return (
       <Card style={styles.section} testID="game-day-playhq-score">
-        <ThemedText type="smallBold">Score</ThemedText>
+        <ThemedText type="cardTitle">Score</ThemedText>
         <ThemedText type="small">
           {scoreLine(playhq.us, playhq.them)}, from PlayHQ. The card shows PlayHQ’s score, so there’s nothing to add.
         </ThemedText>
@@ -216,7 +216,7 @@ function ScoreForm({
 
   return (
     <View style={styles.section} testID="game-day-score-form">
-      <ThemedText type="smallBold">Score</ThemedText>
+      <ThemedText type="section">Score</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         PlayHQ doesn’t have the score yet. Add it and the team sees it on Today.
       </ThemedText>

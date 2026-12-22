@@ -415,7 +415,7 @@ export default function SafeguardingScreen() {
       ) : null}
 
       <View style={styles.group}>
-        <ThemedText type="smallBold">Governing body</ThemedText>
+        <ThemedText type="section">Governing body</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           Shown to everyone raising a concern. Child abuse and serious crimes go to Police and the
           governing body straight away.
@@ -455,7 +455,7 @@ export default function SafeguardingScreen() {
         />
       </View>
       <View style={styles.group}>
-        <ThemedText type="smallBold">Club policies</ThemedText>
+        <ThemedText type="section">Club policies</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           Links to policies hosted on your club’s website. They show on Join, Your details and
           where parents give consent. The user guide (section 12) links to templates to adapt.
@@ -503,12 +503,12 @@ export default function SafeguardingScreen() {
       <Button title={SAVE_CONTACTS} onPress={save} busy={busy} />
 
       <View style={styles.group}>
-        <ThemedText type="smallBold">Settings</ThemedText>
+        <ThemedText type="section">Settings</ThemedText>
         <SaveStateLine state={switches.state} savedText={SWITCH_SAVED} />
       </View>
 
       <View style={styles.group}>
-        <ThemedText type="smallBold">Code of conduct each season</ThemedText>
+        <ThemedText type="cardTitle" accessibilityRole="header">Code of conduct each season</ThemedText>
         <Card style={styles.switchRow}>
           <ThemedText type="small" style={styles.grow}>
             Ask every member to accept the code of conduct once a season
@@ -529,7 +529,7 @@ export default function SafeguardingScreen() {
       </View>
 
       <View style={styles.group}>
-        <ThemedText type="smallBold">Photos of under 18s’ injuries</ThemedText>
+        <ThemedText type="cardTitle" accessibilityRole="header">Photos of under 18s’ injuries</ThemedText>
         <Card style={styles.switchRow}>
           <ThemedText type="small" style={styles.grow}>
             Allow a verified parent or guardian to add a photo of their child’s injury, after they
@@ -549,7 +549,7 @@ export default function SafeguardingScreen() {
       </View>
 
       <View style={styles.group}>
-        <ThemedText type="smallBold">Injury clearances</ThemedText>
+        <ThemedText type="cardTitle" accessibilityRole="header">Injury clearances</ThemedText>
         <Card style={styles.switchRow}>
           <ThemedText type="small" style={styles.grow}>
             Only physios endorse clearances

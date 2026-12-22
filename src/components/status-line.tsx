@@ -21,6 +21,7 @@ export function StatusLine({
   text,
   tone = 'quiet',
   bold = false,
+  section = false,
   inline = false,
   style,
 }: {
@@ -28,12 +29,14 @@ export function StatusLine({
   tone?: StatusTone;
   /** Bold whatever the tone, for a status that is also a heading. */
   bold?: boolean;
+  /** Heads a part of the screen, the size of any other section's heading. */
+  section?: boolean;
   /** Set at the end of a row, where the line is only as wide as its words. */
   inline?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const theme = useTheme();
-  const type = bold ? 'smallBold' : 'small';
+  const type = section ? 'section' : bold ? 'smallBold' : 'small';
   if (tone === 'quiet') {
     return (
       <ThemedText type={type} themeColor="textSecondary" style={style}>
@@ -46,9 +49,9 @@ export function StatusLine({
     <View style={[styles.status, style]} testID={done ? 'status-done' : 'status-attention'}>
       <Icon
         name={done ? 'check' : 'alert-circle'}
-        size={14}
+        size={section ? 20 : 14}
         color={done ? theme.positive : theme.attention}
-        style={styles.mark}
+        style={section ? styles.sectionMark : styles.mark}
       />
       <ThemedText
         type={type}
@@ -69,6 +72,10 @@ const styles = StyleSheet.create({
   // Level with the first line of the text beside it.
   mark: {
     marginTop: 3,
+  },
+  sectionMark: {
+    marginTop: 3,
+    marginRight: 2,
   },
   text: {
     flex: 1,

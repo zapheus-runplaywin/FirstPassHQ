@@ -115,7 +115,7 @@ export default function RoundScreen() {
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
-      <ThemedText type="subtitle">{roundTitle(sheet)}</ThemedText>
+      <ThemedText type="subtitle" accessibilityRole="header">{roundTitle(sheet)}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         {[sheet.team_name, shortRange(sheet), sheet.criteria_set_name].filter(Boolean).join(' · ')}
         {sheet.closed ? ' · closed, so nothing more can be added' : ''}
@@ -127,7 +127,7 @@ export default function RoundScreen() {
         <PressableCard onPress={() => setShowDates((on) => !on)}>
           {showDates ? (
             <>
-              <ThemedText type="smallBold">Dates</ThemedText>
+              <ThemedText type="cardTitle">Dates</ThemedText>
               {dates.map((date) => {
                 const late = isOverdue(date, sheet.today);
                 return (
@@ -189,7 +189,7 @@ export default function RoundScreen() {
             <View key={athlete.id} style={styles.row}>
               <View style={styles.main}>
                 <PressableCard onPress={() => router.push({ pathname: '/assessments/athlete', params: params(athlete.id) })}>
-                  <ThemedText type="smallBold">{name}</ThemedText>
+                  <ThemedText type="cardTitle">{name}</ThemedText>
                   <ThemedText type={line.nudge ? 'smallBold' : 'small'} themeColor={line.nudge ? 'text' : 'textSecondary'}>
                     {line.text}
                   </ThemedText>

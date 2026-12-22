@@ -4,7 +4,22 @@ import { BrandFonts, Fonts, ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 export type ThemedTextProps = TextProps & {
-  type?: 'default' | 'title' | 'small' | 'smallBold' | 'subtitle' | 'link' | 'linkPrimary' | 'code';
+  /**
+   * `section` heads a part of a screen, and a screen reader can jump to it.
+   * `cardTitle` names a card or a row. `smallBold` labels a field or stresses
+   * a few words, and is never a heading's size.
+   */
+  type?:
+    | 'default'
+    | 'title'
+    | 'small'
+    | 'smallBold'
+    | 'cardTitle'
+    | 'section'
+    | 'subtitle'
+    | 'link'
+    | 'linkPrimary'
+    | 'code';
   themeColor?: ThemeColor;
 };
 
@@ -13,12 +28,15 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
 
   return (
     <Text
+      accessibilityRole={type === 'section' ? 'header' : undefined}
       style={[
         { color: theme[themeColor ?? 'text'] },
         type === 'default' && styles.default,
         type === 'title' && styles.title,
         type === 'small' && styles.small,
         type === 'smallBold' && styles.smallBold,
+        type === 'cardTitle' && styles.cardTitle,
+        type === 'section' && styles.section,
         type === 'subtitle' && styles.subtitle,
         type === 'link' && styles.link,
         type === 'linkPrimary' && styles.linkPrimary,
@@ -45,6 +63,16 @@ const styles = StyleSheet.create({
     fontFamily: BrandFonts.bold,
     fontSize: 14,
     lineHeight: 20,
+  },
+  cardTitle: {
+    fontFamily: BrandFonts.bold,
+    fontSize: 16,
+    lineHeight: 22,
+  },
+  section: {
+    fontFamily: BrandFonts.bold,
+    fontSize: 20,
+    lineHeight: 26,
   },
   default: {
     fontFamily: BrandFonts.regular,

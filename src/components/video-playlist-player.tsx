@@ -136,7 +136,7 @@ export function VideoPlaylistPlayer({
 
       {videos.length > 1 ? (
         <Card style={styles.list}>
-          <ThemedText type="smallBold">In this playlist</ThemedText>
+          <ThemedText type="cardTitle">In this playlist</ThemedText>
           {videos.map((item, i) => {
             const playing = i === index;
             const watched = progress.watched.includes(item.file);

@@ -23,7 +23,7 @@ export function ReleasedAssessmentView({ assessment }: { assessment: ReleasedAss
   ];
   return (
     <View style={styles.view}>
-      <ThemedText type="subtitle">{releasedHeading(assessment)}</ThemedText>
+      <ThemedText type="subtitle" accessibilityRole="header">{releasedHeading(assessment)}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         {[roundTitle(assessment), assessment.criteria_set_name]
           .filter(Boolean)
@@ -36,7 +36,7 @@ export function ReleasedAssessmentView({ assessment }: { assessment: ReleasedAss
         .filter(([, text]) => text)
         .map(([title, text]) => (
           <Card key={title} style={styles.card}>
-            <ThemedText type="smallBold">{title}</ThemedText>
+            <ThemedText type="cardTitle">{title}</ThemedText>
             <ThemedText type="small">{text}</ThemedText>
           </Card>
         ))}

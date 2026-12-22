@@ -43,7 +43,7 @@ export function FormSection({
           },
         ]}>
         <View style={styles.flex}>
-          <ThemedText type="smallBold">{title}</ThemedText>
+          <ThemedText type="cardTitle">{title}</ThemedText>
           <StatusLine text={summary} tone={attention ? 'attention' : 'quiet'} />
         </View>
         {canOpen ? (

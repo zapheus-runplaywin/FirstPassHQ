@@ -94,7 +94,7 @@ export function StandDownSection({
 
   return (
     <View style={styles.group}>
-      <ThemedText type="smallBold">Stand down</ThemedText>
+      <ThemedText type="section">Stand down</ThemedText>
       {open ? (
         <>
           <StatusLine

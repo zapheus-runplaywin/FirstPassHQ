@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { RowGroup } from '@/components/row-group';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { PressableCard } from '@/components/ui';
@@ -34,7 +35,9 @@ export default function KpisScreen() {
   const own = current.filter((p) => p.relation === 'self');
   const children = current.filter((p) => p.relation === 'guardian');
   // People the member sets KPIs for, and athletes' for an admin to read.
-  const groups = groupsOf(current.filter((p) => p.relation === 'setter' || p.relation === 'viewer'));
+  const groups = groupsOf(
+    current.filter((p) => p.relation === 'setter' || p.relation === 'viewer'),
+  );
   const seasons = new Set(current.map((p) => p.season));
 
   return (
@@ -46,39 +49,51 @@ export default function KpisScreen() {
 
       {own.length > 0 ? (
         <View style={styles.section}>
-          <ThemedText type="subtitle">Yours</ThemedText>
-          {own.map((p) => (
-            <PersonCard
-              key={p.team_id}
-              person={p}
-              title={groupName(p, seasons)}
-              showPosition
-              showReviews
-            />
-          ))}
+          <ThemedText type="section">Yours</ThemedText>
+          <RowGroup>
+            {own.map((p) => (
+              <PersonCard
+                key={p.team_id}
+                person={p}
+                title={groupName(p, seasons)}
+                showPosition
+                showReviews
+              />
+            ))}
+          </RowGroup>
         </View>
       ) : null}
 
       {children.length > 0 ? (
         <View style={styles.section}>
-          <ThemedText type="subtitle">Your children</ThemedText>
-          {children.map((p) => (
-            <PersonCard
-              key={`${p.profile_id}:${p.team_id}`}
-              person={p}
-              title={p.full_name}
-              subtitle={groupName(p, seasons)}
-            />
-          ))}
+          <ThemedText type="section">Your children</ThemedText>
+          <RowGroup>
+            {children.map((p) => (
+              <PersonCard
+                key={`${p.profile_id}:${p.team_id}`}
+                person={p}
+                title={p.full_name}
+                subtitle={groupName(p, seasons)}
+              />
+            ))}
+          </RowGroup>
         </View>
       ) : null}
 
       {groups.map((group) => (
         <View key={group.teamId} style={styles.section}>
-          <ThemedText type="subtitle">{groupName(group.people[0], seasons)}</ThemedText>
-          {group.people.map((p) => (
-            <PersonCard key={p.profile_id} person={p} title={p.full_name} showPosition showReviews />
-          ))}
+          <ThemedText type="section">{groupName(group.people[0], seasons)}</ThemedText>
+          <RowGroup>
+            {group.people.map((p) => (
+              <PersonCard
+                key={p.profile_id}
+                person={p}
+                title={p.full_name}
+                showPosition
+                showReviews
+              />
+            ))}
+          </RowGroup>
         </View>
       ))}
 
@@ -92,16 +107,18 @@ export default function KpisScreen() {
 
       {past.length > 0 ? (
         <View style={styles.section}>
-          <ThemedText type="subtitle">Past seasons</ThemedText>
-          {past.map((p) => (
-            <PersonCard
-              key={`${p.profile_id}:${p.team_id}`}
-              person={p}
-              title={p.relation === 'self' ? 'Yours' : p.full_name}
-              subtitle={`${p.team_name} (${seasonLabel(p.season)})`}
-              showPosition={p.relation !== 'guardian'}
-            />
-          ))}
+          <ThemedText type="section">Past seasons</ThemedText>
+          <RowGroup>
+            {past.map((p) => (
+              <PersonCard
+                key={`${p.profile_id}:${p.team_id}`}
+                person={p}
+                title={p.relation === 'self' ? 'Yours' : p.full_name}
+                subtitle={`${p.team_name} (${seasonLabel(p.season)})`}
+                showPosition={p.relation !== 'guardian'}
+              />
+            ))}
+          </RowGroup>
         </View>
       ) : null}
     </Screen>
@@ -130,7 +147,7 @@ function PersonCard({
           params: { profile: person.profile_id, team: person.team_id },
         })
       }>
-      <ThemedText type="smallBold">{title}</ThemedText>
+      <ThemedText type="cardTitle">{title}</ThemedText>
       {subtitle ? (
         <ThemedText type="small" themeColor="textSecondary">
           {subtitle}
@@ -151,7 +168,9 @@ function PersonCard({
 
 /** The group's name, with its season while two seasons run side by side. */
 function groupName(person: KpiPerson, seasons: Set<number>) {
-  return seasons.size > 1 ? `${person.team_name} (${seasonLabel(person.season)})` : person.team_name;
+  return seasons.size > 1
+    ? `${person.team_name} (${seasonLabel(person.season)})`
+    : person.team_name;
 }
 
 const positionOrder: Record<string, number> = { coach: 0, manager: 1, athlete: 2 };

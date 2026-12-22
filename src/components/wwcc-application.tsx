@@ -176,7 +176,7 @@ export function WwccApplicationSection({
 
   return (
     <View style={styles.group}>
-      <ThemedText type="smallBold">Check applied for</ThemedText>
+      <ThemedText type="section">Check applied for</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         In WA, someone who has applied for a check, new or a renewal, can start or keep doing
         child-related work while it’s assessed, with the receipt, unless they’ve had a negative or

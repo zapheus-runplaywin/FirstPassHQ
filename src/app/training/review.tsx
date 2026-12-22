@@ -93,7 +93,7 @@ function CertificateCard({ cert, onDone }: { cert: CertificateToReview; onDone: 
   return (
     <Card style={styles.card}>
       <View>
-        <ThemedText type="smallBold">{cert.profile_name ?? 'Member'}</ThemedText>
+        <ThemedText type="cardTitle">{cert.profile_name ?? 'Member'}</ThemedText>
         <ThemedText type="small">{cert.requirement_name}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           Completed {formatDateString(cert.completed_on)} · {dueLabel(cert.due_on)}

@@ -61,7 +61,7 @@ export default function KpiReviewsScreen() {
           setEditing(null);
         }}
       />
-      <ThemedText type="subtitle">{seasonLabel(season)}</ThemedText>
+      <ThemedText type="section">{seasonLabel(season)}</ThemedText>
 
       {points?.length === 0 ? (
         <ThemedText type="small" themeColor="textSecondary">
@@ -80,7 +80,7 @@ export default function KpiReviewsScreen() {
           />
         ) : (
           <PressableCard key={point.id} onPress={() => setEditing(point.id)}>
-            <ThemedText type="smallBold">{point.name}</ThemedText>
+            <ThemedText type="cardTitle">{point.name}</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
               {formatDateString(point.due_on)}
             </ThemedText>

@@ -84,7 +84,7 @@ export default function AdminGamesScreen() {
       ) : (
         games.map((game) => (
           <Card key={game.id} style={styles.card}>
-            <ThemedText type="smallBold">{adminGameTitle(game)}</ThemedText>
+            <ThemedText type="cardTitle">{adminGameTitle(game)}</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
               {[game.round_name, game.team_name, formatDateTime(new Date(game.created_at))]
                 .filter(Boolean)

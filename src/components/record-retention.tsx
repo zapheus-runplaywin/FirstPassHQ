@@ -384,7 +384,7 @@ export function RecordRetention() {
       </ThemedText>
       <Card style={styles.row}>
         <View style={styles.text}>
-          <ThemedText type="smallBold">Remove old records</ThemedText>
+          <ThemedText type="cardTitle">Remove old records</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             Each night, records older than these periods are removed for good. They can’t be brought
             back.

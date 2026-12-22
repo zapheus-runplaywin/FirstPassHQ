@@ -67,7 +67,7 @@ export function PeoplePicker({
   return (
     <View style={styles.group}>
       <View style={styles.heading}>
-        <ThemedText type="smallBold">{label}</ThemedText>
+        <ThemedText type="cardTitle">{label}</ThemedText>
         {max !== undefined && selected.length > 0 ? (
           <ThemedText type="small" themeColor="textSecondary">
             {`${selected.length} of ${max}`}

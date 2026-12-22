@@ -92,7 +92,7 @@ export function TeamEventManage({ event }: { event: CalendarEvent }) {
   if (asking === 'decline') {
     return (
       <Card style={styles.confirm} testID="event-confirm">
-        <ThemedText type="smallBold">Decline this suggestion?</ThemedText>
+        <ThemedText type="cardTitle">Decline this suggestion?</ThemedText>
         <ThemedText type="small">
           {details.createdByName ?? 'The person who suggested it'} sees your reason. Nobody else
           sees the suggestion.{weekly ? ' Every week of it is declined.' : ''}
@@ -151,7 +151,7 @@ export function TeamEventManage({ event }: { event: CalendarEvent }) {
     const variant = what === 'restore' ? 'primary' : 'danger';
     return (
       <Card style={styles.confirm} testID="event-confirm">
-        <ThemedText type="smallBold">{heading}</ThemedText>
+        <ThemedText type="cardTitle">{heading}</ThemedText>
         <ThemedText type="small">{explain}</ThemedText>
         {weekly ? (
           <>

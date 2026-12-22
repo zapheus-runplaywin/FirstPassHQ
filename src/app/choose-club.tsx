@@ -61,7 +61,7 @@ export default function ChooseClubScreen() {
           contentFit="contain"
           accessibilityLabel="FirstPass"
         />
-        <ThemedText type="subtitle" style={styles.centred}>
+        <ThemedText type="subtitle" accessibilityRole="header" style={styles.centred}>
           Find your club
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary" style={styles.centred}>
@@ -71,7 +71,7 @@ export default function ChooseClubScreen() {
 
       {recent.length > 0 ? (
         <View style={styles.recent}>
-          <ThemedText type="smallBold">Your clubs</ThemedText>
+          <ThemedText type="section">Your clubs</ThemedText>
           {recent.map((c) => (
             <SwipeAction key={c.code} label="Remove" onAction={() => handleRemove(c)}>
               {(swiped) => (
@@ -84,7 +84,7 @@ export default function ChooseClubScreen() {
                   <View style={styles.clubRow}>
                     <ClubBadge name={c.name} logo={logos[c.code]} />
                     <View style={styles.clubText}>
-                      <ThemedText type="smallBold">{c.name}</ThemedText>
+                      <ThemedText type="cardTitle">{c.name}</ThemedText>
                       <ThemedText type="small" themeColor="textSecondary">
                         {c.code}
                       </ThemedText>
@@ -138,7 +138,7 @@ export default function ChooseClubScreen() {
 
       {club ? (
         <Card>
-          <ThemedText type="smallBold">{club.name}</ThemedText>
+          <ThemedText type="cardTitle">{club.name}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             Next, sign in with the account you use for this club.
           </ThemedText>

@@ -146,7 +146,7 @@ export default function SummaryScreen() {
 
   const heading = (
     <>
-      <ThemedText type="subtitle">{summary.athlete_name ?? 'Athlete'}</ThemedText>
+      <ThemedText type="subtitle" accessibilityRole="header">{summary.athlete_name ?? 'Athlete'}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         {summary.round_name}
         {summary.closed ? ' · closed' : ''} · {myObservationsLine(summary.my_observations)}
@@ -174,7 +174,7 @@ export default function SummaryScreen() {
         <CardGrid gap={Spacing.four}>
         {compared.selectors.map((s) => (
           <Card key={s.name} style={styles.card}>
-            <ThemedText type="smallBold">
+            <ThemedText type="cardTitle">
               {s.name}
               {s.recommendation ? `: ${s.recommendation}` : ''}
             </ThemedText>
@@ -187,7 +187,7 @@ export default function SummaryScreen() {
           </Card>
         ))}
         </CardGrid>
-        <ThemedText type="smallBold">Against the criteria</ThemedText>
+        <ThemedText type="section">Against the criteria</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           Tap a group to see each selector’s step. Only criteria someone gave a step or a note are
           listed. Internal notes are for the panel and this round’s auditors. They are never released.
@@ -198,7 +198,7 @@ export default function SummaryScreen() {
             <PressableCard
               key={group.key}
               onPress={() => setOpen((keys) => (isOpen ? keys.filter((k) => k !== group.key) : [...keys, group.key]))}>
-              <ThemedText type="smallBold">
+              <ThemedText type="cardTitle">
                 {group.name} ({group.rated.length} of {group.rated.length + group.unrated.length})
               </ThemedText>
               {isOpen ? (
@@ -228,7 +228,7 @@ export default function SummaryScreen() {
         })}
         {summary.can_reopen ? (
           <>
-            <ThemedText type="smallBold">Reopen a summary</ThemedText>
+            <ThemedText type="section">Reopen a summary</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
               As head coach you can reopen a signed summary so its selector can change it and sign
               again. Each reopening is kept in the audit report.
@@ -292,7 +292,7 @@ export default function SummaryScreen() {
         </ThemedText>
       ) : null}
 
-      <ThemedText type="smallBold">Against the criteria</ThemedText>
+      <ThemedText type="section">Against the criteria</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         {summary.mine
           ? 'Open a group to change a step. Tap a step again to take it off.'
@@ -306,7 +306,7 @@ export default function SummaryScreen() {
           <View key={group.key} style={styles.group}>
             <PressableCard
               onPress={() => setOpen((keys) => (isOpen ? keys.filter((k) => k !== group.key) : [...keys, group.key]))}>
-              <ThemedText type="smallBold">
+              <ThemedText type="cardTitle">
                 {group.name} ({chosen} of {group.items.length})
                 {groupNotesCount(group, draft.notes) ? ` · ${groupNotesCount(group, draft.notes)}` : ''}
               </ThemedText>

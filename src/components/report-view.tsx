@@ -108,7 +108,7 @@ export function ReportView({
             </ThemedText>
           </View>
         </PressableCard>
-        <ThemedText type="subtitle">{shown.title}</ThemedText>
+        <ThemedText type="subtitle" accessibilityRole="header">{shown.title}</ThemedText>
         {shown.note ? (
           <ThemedText type="small" themeColor="textSecondary">
             {shown.note}
@@ -184,7 +184,7 @@ export function ReportView({
               <PressableCard
                 key={`${section.title}-${s}`}
                 onPress={() => setOpened({ kind: 'section', index: s })}>
-                <ThemedText type="smallBold">{section.title}</ThemedText>
+                <ThemedText type="cardTitle">{section.title}</ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
                   {foldedLine(section)}
                 </ThemedText>
@@ -196,7 +196,7 @@ export function ReportView({
             if (folded && open !== s) {
               return (
                 <PressableCard key={`${section.title}-${s}`} onPress={() => setOpen(s)}>
-                  <ThemedText type="smallBold">{section.title}</ThemedText>
+                  <ThemedText type="cardTitle">{section.title}</ThemedText>
                   <ThemedText type="small" themeColor="textSecondary">
                     {foldedLine(section)}
                   </ThemedText>
@@ -207,13 +207,13 @@ export function ReportView({
               <View key={`${section.title}-${s}`} style={styles.section}>
                 {folded ? (
                   <PressableCard onPress={() => setOpen(null)}>
-                    <ThemedText type="smallBold">{section.title}</ThemedText>
+                    <ThemedText type="cardTitle">{section.title}</ThemedText>
                     <ThemedText type="small" themeColor="textSecondary">
                       Tap to close
                     </ThemedText>
                   </PressableCard>
                 ) : (
-                  <ThemedText type="smallBold">{section.title}</ThemedText>
+                  <ThemedText type="section">{section.title}</ThemedText>
                 )}
                 {section.note ? (
                   <ThemedText type="small" themeColor="textSecondary">

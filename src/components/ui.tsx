@@ -12,6 +12,8 @@ import {
 } from 'react-native';
 
 import { useInCardGrid } from '@/components/columns';
+import { Icon } from '@/components/icon';
+import { useInRowGroup } from '@/components/row-group';
 import { useRevealFocusedInput } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { BrandFonts, Spacing } from '@/constants/theme';
@@ -24,12 +26,13 @@ export function Card({ style, ...rest }: ViewProps) {
   const theme = useTheme();
   // In a CardGrid row, every card is as tall as the tallest.
   const inGrid = useInCardGrid();
+  const inRows = useInRowGroup();
   return (
     <View
       style={[
         styles.card,
         inGrid && styles.fill,
-        { backgroundColor: theme.backgroundElement },
+        inRows ? styles.row : { backgroundColor: theme.backgroundElement },
         style,
       ]}
       {...rest}
@@ -55,6 +58,7 @@ export function PressableCard({
 }) {
   const theme = useTheme();
   const inGrid = useInCardGrid();
+  const inRows = useInRowGroup();
   return (
     <Pressable
       accessibilityRole="button"
@@ -73,9 +77,10 @@ export function PressableCard({
       style={({ pressed }) => [
         styles.card,
         inGrid && styles.fill,
+        inRows && styles.row,
+        inRows && styles.opens,
         {
-          backgroundColor:
-            pressed || selected ? theme.backgroundSelected : theme.backgroundElement,
+          backgroundColor: pressed || selected ? theme.backgroundSelected : theme.backgroundElement,
         },
         selected && styles.chosen,
       ]}>
@@ -83,7 +88,14 @@ export function PressableCard({
       {selected ? (
         <View testID="chosen-edge" style={[styles.chosenEdge, { backgroundColor: theme.accent }]} />
       ) : null}
-      {children}
+      {inRows ? (
+        <>
+          <View style={styles.rowWords}>{children}</View>
+          <Icon name="chevron-right" size={18} color={theme.textSecondary} />
+        </>
+      ) : (
+        children
+      )}
     </Pressable>
   );
 }
@@ -294,6 +306,20 @@ const styles = StyleSheet.create({
   card: {
     padding: Spacing.three,
     borderRadius: 12,
+    gap: Spacing.one,
+  },
+  row: {
+    borderRadius: 0,
+    paddingVertical: 12,
+  },
+  opens: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  rowWords: {
+    flex: 1,
+    minWidth: 0,
     gap: Spacing.one,
   },
   fill: {

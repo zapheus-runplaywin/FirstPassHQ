@@ -59,7 +59,7 @@ export function WaitingForGuardian() {
 
   return (
     <Card>
-      <ThemedText type="smallBold">
+      <ThemedText type="cardTitle">
         {reason === 'under_13'
           ? 'Your app opens when you’re 13'
           : 'Waiting for your parent or guardian'}
@@ -196,7 +196,7 @@ export function ChildCodeCard({ title = 'Enter your child’s code' }: { title?:
 
   return (
     <Card>
-      <ThemedText type="smallBold">{title}</ThemedText>
+      <ThemedText type="cardTitle">{title}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         Your child under 18 sees a link code in their app when they join. Enter it here, and a club
         admin checks who you are and links you to them. Each code works once.

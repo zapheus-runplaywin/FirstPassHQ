@@ -76,7 +76,7 @@ export default function ChildScreen() {
         />
       ) : waiting ? null : (
         <Card>
-          <ThemedText type="smallBold">This child isn’t linked to you</ThemedText>
+          <ThemedText type="cardTitle">This child isn’t linked to you</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             Your children are in the Family tab. To add a child, use their link code or ask the
             club to add a child who won’t use the app.

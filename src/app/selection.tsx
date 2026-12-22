@@ -101,7 +101,7 @@ function ReleaseRow({ release }: { release: ReleasedAssessment }) {
       onPress={() =>
         router.push({ pathname: '/selection-assessment', params: { round: release.round_id, athlete: release.athlete_id } })
       }>
-      <ThemedText type="smallBold">
+      <ThemedText type="cardTitle">
         {releasedHeading(release)}
         {release.is_new ? ' · New' : ''}
       </ThemedText>
@@ -115,7 +115,7 @@ function ReleaseRow({ release }: { release: ReleasedAssessment }) {
 function FeedbackCard({ feedback }: { feedback: SharedFeedback }) {
   return (
     <Card style={styles.card}>
-      <ThemedText type="smallBold">{feedbackHeading(feedback)}</ThemedText>
+      <ThemedText type="cardTitle">{feedbackHeading(feedback)}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         {feedback.round_name} · from {feedback.from_name}, {formatDateString(feedback.shared_on)}
       </ThemedText>
@@ -143,11 +143,11 @@ function AthleteRounds({ rounds, today, heading }: { rounds: SelectionInfo[]; to
   const { now, coming, finished } = groupRounds(rounds, today);
   return (
     <View style={styles.round}>
-      {heading ? <ThemedText type="subtitle">{heading}</ThemedText> : null}
-      {now.length > 0 ? <ThemedText type="smallBold">Now</ThemedText> : null}
+      {heading ? <ThemedText type="subtitle" accessibilityRole="header">{heading}</ThemedText> : null}
+      {now.length > 0 ? <ThemedText type="section">Now</ThemedText> : null}
       {now.map((info) => (
         <Card key={info.round_id} style={styles.card}>
-          <ThemedText type="smallBold">{roundTitle(info)} · Now</ThemedText>
+          <ThemedText type="cardTitle">{roundTitle(info)} · Now</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             {info.team_name} · {shortRange(info)}
           </ThemedText>
@@ -157,7 +157,7 @@ function AthleteRounds({ rounds, today, heading }: { rounds: SelectionInfo[]; to
           <RoundFolds info={info} today={today} />
         </Card>
       ))}
-      {coming.length > 0 ? <ThemedText type="smallBold">Coming up</ThemedText> : null}
+      {coming.length > 0 ? <ThemedText type="section">Coming up</ThemedText> : null}
       {coming.map((info) => (
         <Fold
           key={info.round_id}
@@ -165,7 +165,7 @@ function AthleteRounds({ rounds, today, heading }: { rounds: SelectionInfo[]; to
           <RoundFolds info={info} today={today} />
         </Fold>
       ))}
-      {finished.length > 0 ? <ThemedText type="smallBold">Finished</ThemedText> : null}
+      {finished.length > 0 ? <ThemedText type="section">Finished</ThemedText> : null}
       {finished.map((info) => (
         <ThemedText key={info.round_id} type="small" themeColor="textSecondary">
           {roundTitle(info)} · Ended {shortDate(info.ends_on)}
@@ -198,7 +198,7 @@ function RoundFolds({ info, today }: { info: SelectionInfo; today: string }) {
         title={`What the selectors look for · ${info.criteria.groups.length} ${info.criteria.groups.length === 1 ? 'group' : 'groups'}`}>
         {info.criteria.groups.map((group) => (
           <View key={group.key} style={styles.card}>
-            <ThemedText type="smallBold">{group.name}</ThemedText>
+            <ThemedText type="cardTitle">{group.name}</ThemedText>
             <ThemedText type="small">{group.items.map((item) => item.name).join(', ')}</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
               Seen as: {group.scale.join(', ')}

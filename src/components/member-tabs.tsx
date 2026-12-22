@@ -200,7 +200,7 @@ export function NeedsAttention({
   }
   return (
     <Card testID="needs-attention">
-      <ThemedText type="smallBold" accessibilityRole="header">
+      <ThemedText type="cardTitle" accessibilityRole="header">
         Needs attention
       </ThemedText>
       {items.map((item) =>
