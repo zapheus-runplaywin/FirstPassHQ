@@ -82,6 +82,12 @@ const press = async (text: string | RegExp, index = 0) => {
   await settle(6);
 };
 
+/** A tap on something named for a screen reader: a job's row, or its tick. */
+const pressLabelled = async (label: string | RegExp) => {
+  await fireEvent.press(screen.getByLabelText(label));
+  await settle(6);
+};
+
 const WRITES = [
   "admin_save_tour",
   "admin_delete_tour",
@@ -202,9 +208,12 @@ describe("the roster for the person with a task", () => {
       p_team_id: "team",
     });
     expect(screen.getByText("Mine (1)")).toBeTruthy();
-    expect(screen.getByText("Sun 18 Oct · Pick up ice")).toBeTruthy();
-    expect(screen.getByText("Not accepted yet")).toBeTruthy();
-    await press("Accept");
+    expect(screen.getByText("1 to accept")).toBeTruthy();
+    expect(screen.getByText(/Sun 18 Oct$/)).toBeTruthy();
+    expect(screen.getByText("Pick up ice")).toBeTruthy();
+    expect(screen.getByText("Any time · Not accepted yet")).toBeTruthy();
+    // The tick on the row, with nothing to open first.
+    await pressLabelled("Accept Pick up ice, Sun 18 Oct");
     expect(onlyRpcCall("tour_task_day_action")).toEqual({
       p_day_id: "ice-1",
       p_action: "accept",
@@ -213,6 +222,8 @@ describe("the roster for the person with a task", () => {
 
   it("hands one back with no text", async () => {
     await openRoster("athlete", roster());
+    expect(screen.queryByText("Can’t do it")).toBeNull();
+    await pressLabelled(/^Pick up ice, Sun 18 Oct/);
     await press("Can’t do it");
     expect(onlyRpcCall("tour_task_day_action")).toEqual({
       p_day_id: "ice-1",
@@ -233,6 +244,9 @@ describe("the roster for the person with a task", () => {
         ],
       }),
     );
+    expect(screen.getByText("1 accepted")).toBeTruthy();
+    expect(screen.queryByLabelText(/^Accept /)).toBeNull();
+    await pressLabelled(/^Pick up ice, Sun 18 Oct/);
     expect(screen.queryByText("Accept")).toBeNull();
     await press("Done");
     expect(onlyRpcCall("tour_task_day_action")).toEqual({
@@ -247,10 +261,18 @@ describe("the roster for the person with a task", () => {
     await press("By day");
     expect(screen.getByText("Sun 18 Oct")).toBeTruthy();
     expect(screen.queryByText("Skip this day")).toBeNull();
-    expect(screen.getByText("You")).toBeTruthy();
-    // A card to read, not one that opens the manager's day screen.
-    await press("You");
-    expect(screen.queryByText("Give it to")).toBeNull();
+    expect(screen.getByText("Any time · You · Not accepted yet")).toBeTruthy();
+    // Theirs opens its buttons, never the manager's day screen.
+    await pressLabelled(/^Pick up ice, Sun 18 Oct/);
+    expect(screen.getByText("Can’t do it")).toBeTruthy();
+    expect(screen.queryByText("Change this day")).toBeNull();
+    // Anyone else's is a row to read.
+    await press("Sat 17 Oct");
+    expect(screen.getByText("Collect the team bag")).toBeTruthy();
+    expect(
+      screen.getByText("9:30 am · Max Manager · Not accepted yet"),
+    ).toBeTruthy();
+    expect(screen.queryByLabelText(/Collect the team bag/)).toBeNull();
   });
 
   it("accepts all their waiting tasks in one tap, and gets Done only once accepted", async () => {
@@ -272,6 +294,8 @@ describe("the roster for the person with a task", () => {
         ],
       }),
     );
+    expect(screen.getByText("2 to accept")).toBeTruthy();
+    await pressLabelled(/^Pick up ice, Sun 18 Oct/);
     expect(screen.queryByText("Done")).toBeNull();
     await press("Accept all 2");
     expect(rpcCalls("tour_task_day_action")).toEqual([
@@ -302,16 +326,21 @@ describe("the roster for the person with a task", () => {
         ],
       }),
     );
-    expect(screen.queryByText("Sat 17 Oct · Pick up ice")).toBeNull();
+    expect(screen.queryByLabelText(/^Pick up ice, Sat 17 Oct/)).toBeNull();
     await press("Done (1)");
-    expect(screen.getByText("Sat 17 Oct · Pick up ice")).toBeTruthy();
+    await pressLabelled(/^Pick up ice, Sat 17 Oct/);
+    await press("Not done after all");
+    expect(onlyRpcCall("tour_task_day_action")).toEqual({
+      p_day_id: "b",
+      p_action: "undone",
+    });
   });
 
   it("shows the database’s refusal", async () => {
     await openRoster("athlete", roster(), {
       tour_task_day_action: "That day is skipped: nobody needs to do it.",
     });
-    await press("Accept");
+    await pressLabelled("Accept Pick up ice, Sun 18 Oct");
     expect(
       screen.getByText("That day is skipped: nobody needs to do it."),
     ).toBeTruthy();
@@ -324,7 +353,14 @@ describe("the roster for a parent", () => {
       "guardian",
       roster({ me: "guardian", my_children: ["athlete"] }),
     );
-    expect(screen.getByText("Sam Athlete (your child)")).toBeTruthy();
+    expect(screen.getByText("1 job to do")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Any time · Sam Athlete (your child) · Not accepted yet",
+      ),
+    ).toBeTruthy();
+    // Nothing to tick, and nothing to open.
+    expect(screen.queryByLabelText(/Pick up ice/)).toBeNull();
     expect(screen.queryByText("Accept")).toBeNull();
     expect(screen.queryByText("Can’t do it")).toBeNull();
     expect(writes()).toEqual([]);
@@ -353,8 +389,45 @@ describe("the roster for the team’s manager", () => {
     );
     await press("By day");
     await press("Sat 17 Oct");
-    await press("Nobody yet");
+    await pressLabelled(/^Pick up ice, Sat 17 Oct, Any time · Nobody yet/);
     expect(screen.getByText("Give it to")).toBeTruthy();
+  });
+
+  it("acts on their own job, and still gets to its day to give it to someone else", async () => {
+    await openRoster(
+      "manager",
+      roster({ me: "manager", can_run: true, can_skip: true }),
+    );
+    await pressLabelled(/^Collect the team bag, Sat 17 Oct, 9:30 am/);
+    expect(screen.getByText("Can’t do it")).toBeTruthy();
+    await press("Change this day");
+    expect(screen.getByText("Give it to someone else")).toBeTruthy();
+  });
+
+  it("marks a job handed back as needing someone", async () => {
+    await openRoster(
+      "manager",
+      roster({
+        me: "manager",
+        can_run: true,
+        days: [day({ handed_back: true })],
+      }),
+    );
+    await press("By day");
+    await press("Sun 18 Oct");
+    expect(screen.getByTestId("status-attention")).toBeTruthy();
+    expect(screen.getByText("Handed back")).toBeTruthy();
+  });
+
+  it("shows a task's time as am or pm to change", async () => {
+    await openScreen(
+      "manager",
+      SCREENS,
+      "/tours/task?tour=tour&team=team&id=bag",
+      {},
+      { rpcs: { tour_roster: roster({ me: "manager", can_run: true }) } },
+    );
+    expect(fieldLabelled("Time (optional)").props.value).toBe("9:30 am");
   });
 
   it("gives a day to someone, and skips another", async () => {
@@ -439,7 +512,7 @@ describe("the roster for the team’s manager", () => {
     await press("Add task");
     expect(
       screen.getByText(
-        "Give the time as hours and minutes, such as 7:30, or leave it empty.",
+        "Give the time as hours and minutes, such as 7:30 am, or leave it empty.",
       ),
     ).toBeTruthy();
     expect(writes()).toEqual([]);

@@ -66,6 +66,15 @@ The person a day is given to taps **Accept**, then **Done** (or **Not done after
 - Guide: [Tours](../user-guide.md#tours)
 - Manual: `tours`
 
+### TOUR-14 The roster lists jobs by day, one line each
+**Mine** starts with where the member is up to ("1 accepted, 9 to accept") and **Accept all**, then lists their jobs under a heading for each day, one row a job: its name, its time or **Any time**, and its state in words. A job waiting for them has a tick to tap, 44 points across, which accepts it; a filled tick means it's accepted. A tap on their own row opens **Done**, **Can’t do it** or **Not done after all**, and for a manager **Change this day**. Done jobs stay folded. **By day** uses the same rows with who has each job; a manager's tap on anyone else's row opens the day to give it out, and it's only to read for everyone else. A child's job on a parent's list has no tick and opens nothing (TOUR-6). Times read as am and pm here, as everywhere in the app, and a manager may type "7:30 am", "7:30" or "0730".
+- Decided: Matt, 22 December 2026, UX review item 13 ("Build all 16")
+- Superseded: until 22 December 2026, one card a job with all its buttons on it, and times on a 24-hour clock
+- Code: `src/app/tours/roster.tsx`, `src/components/tour-job-row.tsx`, `src/lib/tours.ts::byDate`, `src/lib/tours.ts::mineLine`, `src/lib/tours.ts::parseTourTime`
+- Tests: `src/__tests__/tours-screens.test.tsx::leads with their own tasks, and they accept one`, `src/__tests__/tours-screens.test.tsx::gets no Tasks tab and no way to give out or skip`, `src/__tests__/tours-screens.test.tsx::acts on their own job, and still gets to its day to give it to someone else`, `src/__tests__/tours-screens.test.tsx::shows their child’s task as theirs, with no buttons to act for them`, `src/lib/__tests__/tours.test.ts::groups them under each date, in order`
+- Guide: [Tours](../user-guide.md#tours), [Running a tour roster](../user-guide.md#running-a-tour-roster)
+- Manual: `tours`
+
 ### TOUR-7 Tour to-dos, copied to a child's parents
 A member gets a to-do when they have tasks to accept and on a day they have a task; a verified parent of a child under 18 gets the same, named for their child. The team's managers get one for days handed back. The to-dos and their notifications never say what the task is.
 - Decided: Matt, 12 December 2026, thread "Add tour rosters and tasks for managers" (choice 5, parents of under 18s see their child's tasks and get a copy of each notification)

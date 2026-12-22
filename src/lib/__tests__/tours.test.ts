@@ -5,6 +5,8 @@
  */
 import { temporaryLabel } from "@/lib/labels";
 import {
+  byDate,
+  mineLine,
   countsByPerson,
   goingLabel,
   goingList,
@@ -212,13 +214,15 @@ describe("times", () => {
     ["7:30", "07:30"],
     ["0730", "07:30"],
     ["19:05", "19:05"],
+    ["7:05 pm", "19:05"],
+    ["7.30am", "07:30"],
     ["", null],
     ["  ", null],
   ])("reads %p as %p", (text, time) => {
     expect(parseTourTime(text)).toBe(time);
   });
 
-  it.each(["24:00", "7:60", "7.30am", "soon"])("refuses %p", (text) => {
+  it.each(["24:00", "7:60", "13pm", "soon"])("refuses %p", (text) => {
     expect(parseTourTime(text)).toBeUndefined();
   });
 });
@@ -411,7 +415,11 @@ describe("tours on the calendar (TOUR-8)", () => {
     expect(one.color).toBe("#123456");
     expect(two.color).toBe("#000000");
     expect(two.description).toBe("Touring: Open Men, 20 & Under.");
-    const [none] = tourEvents([{ ...nationals, teams: [{ id: "x", name: "X", can_run: false }] }], colour, "#000000");
+    const [none] = tourEvents(
+      [{ ...nationals, teams: [{ id: "x", name: "X", can_run: false }] }],
+      colour,
+      "#000000",
+    );
     expect(none.color).toBe("#000000");
   });
 
@@ -422,7 +430,15 @@ describe("tours on the calendar (TOUR-8)", () => {
       params: { tour: "tour1", team: "open" },
     });
     const [two] = tourEvents(
-      [{ ...nationals, teams: [...nationals.teams!, { id: "u20", name: "20 & Under", can_run: false }] }],
+      [
+        {
+          ...nationals,
+          teams: [
+            ...nationals.teams!,
+            { id: "u20", name: "20 & Under", can_run: false },
+          ],
+        },
+      ],
       colour,
       "#000000",
     );
@@ -444,10 +460,47 @@ describe("temporary places (TOUR-9)", () => {
       { id: "m", name: "Max", role: "manager" },
     ];
     expect(goingList({ people }).map((p) => p.id)).toEqual(["m", "s", "r"]);
-    expect(people.map(goingLabel)).toEqual(["Brought in", "Athlete", "Manager"]);
+    expect(people.map(goingLabel)).toEqual([
+      "Brought in",
+      "Athlete",
+      "Manager",
+    ]);
   });
   it("labels a training partner elevated for the tour (TOUR-13)", () => {
-    expect(goingLabel({ id: "t", name: "Toni", role: "athlete", elevated: true })).toBe("Training partner");
-    expect(goingLabel({ id: "s", name: "Sam", role: "athlete" })).toBe("Athlete");
+    expect(
+      goingLabel({ id: "t", name: "Toni", role: "athlete", elevated: true }),
+    ).toBe("Training partner");
+    expect(goingLabel({ id: "s", name: "Sam", role: "athlete" })).toBe(
+      "Athlete",
+    );
+  });
+});
+
+describe("the member's own jobs", () => {
+  const job = (extra: Parameters<typeof day>[0]) => ({ day: day(extra) });
+
+  it("groups them under each date, in order", () => {
+    const rows = [
+      job({ id: "a", day: "2026-12-12" }),
+      job({ id: "b", day: "2026-12-12" }),
+      job({ id: "c", day: "2026-12-13" }),
+    ];
+    expect(
+      byDate(rows).map((g) => [g.date, g.rows.map((r) => r.day.id)]),
+    ).toEqual([
+      ["2026-12-12", ["a", "b"]],
+      ["2026-12-13", ["c"]],
+    ]);
+  });
+
+  const mine = { assignee_id: "kai" };
+  it.each([
+    [[job(mine), job({ ...mine, accepted: true })], "1 accepted, 1 to accept"],
+    [[job(mine)], "1 to accept"],
+    [[job({ ...mine, accepted: true, done: true })], "All done"],
+    // A parent's list: their child's jobs, which they never accept.
+    [[job({ assignee_id: "jordan" })], "1 job to do"],
+  ])("says where they are up to (%#)", (rows, line) => {
+    expect(mineLine({ me: "kai" }, rows)).toBe(line);
   });
 });
