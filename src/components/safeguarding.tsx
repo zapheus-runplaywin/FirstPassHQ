@@ -1,22 +1,94 @@
 import { router } from 'expo-router';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
+import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
-import { Card } from '@/components/ui';
+import { Button, Card } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
-import { contactNames, helplines, useSafeguardingContacts } from '@/lib/concerns';
+import { contactNames, EMERGENCY_NUMBER, helplines, useSafeguardingContacts } from '@/lib/concerns';
 import { namesLine } from '@/lib/people-picker';
 import { formatDateTime } from '@/lib/format';
 import { formatPhone, telLink } from '@/lib/phone';
+import type { SafeguardingContacts } from '@/lib/types';
 import { useTheme } from '@/hooks/use-theme';
 
 /**
- * Who to talk to about a child's safety: the club's Child Safety Officers and
- * Complaints Managers, the governing body, and services anyone can call.
- * Phone numbers and links open when tapped.
+ * Who to talk to about a child's safety, with everything open: 000 first,
+ * then the club's contacts, the governing body and the helplines.
  */
 export function SafeguardingContactsCard() {
   const contacts = useSafeguardingContacts();
+  return (
+    <Card>
+      <ThemedText type="cardTitle">If a child is in danger now, call 000.</ThemedText>
+      <ContactList contacts={contacts} services={helplines} />
+    </Card>
+  );
+}
+
+/**
+ * The same contacts at the top of Raise a concern: a button that calls 000,
+ * always open, and everyone else to call one tap under it, so the form a
+ * worried person came for is on the first screen (SG-4).
+ */
+export function DangerNow({
+  contacts,
+  open,
+  onToggle,
+}: {
+  contacts: SafeguardingContacts | null;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  const theme = useTheme();
+  return (
+    <View style={styles.rows}>
+      <Card style={[styles.danger, { borderColor: theme.outline }]}>
+        <View style={styles.dangerWords}>
+          <ThemedText type="cardTitle">Is a child in danger now?</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            Call 000 first
+          </ThemedText>
+        </View>
+        <Button title="Call 000" onPress={() => Linking.openURL(telLink(EMERGENCY_NUMBER))} />
+      </Card>
+      <Card style={styles.foldCard}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          onPress={onToggle}
+          style={styles.fold}>
+          <ThemedText type="smallBold" style={styles.dangerWords}>
+            Helplines and club contacts
+          </ThemedText>
+          <Icon
+            name={open ? 'chevron-up' : 'chevron-down'}
+            size={20}
+            color={theme.textSecondary}
+          />
+        </Pressable>
+        {open ? (
+          <ContactList
+            contacts={contacts}
+            services={helplines.filter((h) => h.phone !== EMERGENCY_NUMBER)}
+          />
+        ) : null}
+      </Card>
+    </View>
+  );
+}
+
+/**
+ * The club's Child Safety Officers and Complaints Managers, the governing
+ * body, and services anyone can call. Phone numbers and links open when tapped.
+ */
+function ContactList({
+  contacts,
+  services,
+}: {
+  contacts: SafeguardingContacts | null;
+  services: typeof helplines;
+}) {
   const theme = useTheme();
   const link = (label: string, url: string) => (
     <Pressable accessibilityRole="link" onPress={() => Linking.openURL(url)}>
@@ -30,8 +102,6 @@ export function SafeguardingContactsCard() {
   const managers = contactNames(contacts, 'managers');
 
   return (
-    <Card>
-      <ThemedText type="cardTitle">If a child is in danger now, call 000.</ThemedText>
       <View style={styles.rows}>
         {officers.length > 0 ? (
           <ThemedText type="small">
@@ -56,7 +126,7 @@ export function SafeguardingContactsCard() {
               : null}
           </View>
         ) : null}
-        {helplines.map((h) => (
+        {services.map((h) => (
           <View key={h.name}>
             <ThemedText type="small">
               {h.name}{' '}
@@ -69,7 +139,6 @@ export function SafeguardingContactsCard() {
         ))}
         {contacts?.policy_url ? link('The club’s safeguarding policy', contacts.policy_url) : null}
       </View>
-    </Card>
   );
 }
 
@@ -145,4 +214,8 @@ const styles = StyleSheet.create({
   quote: { borderLeftWidth: 3, paddingLeft: Spacing.two },
   link: { paddingVertical: Spacing.two },
   rows: { gap: Spacing.two },
+  danger: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, borderWidth: 1 },
+  dangerWords: { flex: 1 },
+  foldCard: { paddingVertical: Spacing.two },
+  fold: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: 44 },
 });

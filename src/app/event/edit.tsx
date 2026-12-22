@@ -367,7 +367,55 @@ function EventFormScreen({
   const heading = editing ? 'Change event' : suggesting ? 'Suggest an event' : 'Add an event';
 
   return (
-    <Screen gap={Spacing.three}>
+    <Screen
+      gap={Spacing.three}
+      footer={
+        <>
+          {error ? <ErrorText>{error}</ErrorText> : null}
+          {choosing ? (
+            <Card style={styles.block} testID="event-scope">
+              <ThemedText type="cardTitle">Change a repeating event</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                {endMoved
+                  ? 'A new last week changes this and following events, or all of them. Weeks that have already happened stay as they were.'
+                  : 'Other weeks take only what you changed. Weeks that have already happened stay as they were.'}
+              </ThemedText>
+              {eventScopes
+                // A new last week isn't a change to one week.
+                .filter((scope) => !(endMoved && scope === 'one'))
+                .map((scope, i) => (
+                  <Button
+                    key={scope}
+                    title={eventScopeLabels[scope]}
+                    variant={i === 0 ? 'primary' : 'secondary'}
+                    busy={saving === scope}
+                    disabled={saving !== null}
+                    onPress={() => save(scope)}
+                  />
+                ))}
+              <Button title="Go back" variant="secondary" disabled={saving !== null} onPress={() => setChoosing(false)} />
+            </Card>
+          ) : (
+            <Button
+              title={
+                accepting
+                  ? 'Save and add to the calendar'
+                  : editing
+                    ? 'Save changes'
+                    : suggesting
+                      ? repeats
+                        ? `Send ${form.repeatWeeks} events to an admin`
+                        : 'Send to an admin'
+                      : repeats
+                        ? `Add ${form.repeatWeeks} events`
+                        : 'Add to the calendar'
+              }
+              onPress={() => save()}
+              busy={saving === 'save'}
+            />
+          )}
+        </>
+      }>
       <Stack.Screen options={{ title: heading }} />
 
       {editing || targets.length === 1 ? (
@@ -630,49 +678,6 @@ function EventFormScreen({
         />
       </FormSection>
 
-      {error ? <ErrorText>{error}</ErrorText> : null}
-      {choosing ? (
-        <Card style={styles.block} testID="event-scope">
-          <ThemedText type="cardTitle">Change a repeating event</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            {endMoved
-              ? 'A new last week changes this and following events, or all of them. Weeks that have already happened stay as they were.'
-              : 'Other weeks take only what you changed. Weeks that have already happened stay as they were.'}
-          </ThemedText>
-          {eventScopes
-            // A new last week isn't a change to one week.
-            .filter((scope) => !(endMoved && scope === 'one'))
-            .map((scope, i) => (
-              <Button
-                key={scope}
-                title={eventScopeLabels[scope]}
-                variant={i === 0 ? 'primary' : 'secondary'}
-                busy={saving === scope}
-                disabled={saving !== null}
-                onPress={() => save(scope)}
-              />
-            ))}
-          <Button title="Go back" variant="secondary" disabled={saving !== null} onPress={() => setChoosing(false)} />
-        </Card>
-      ) : (
-        <Button
-          title={
-            accepting
-              ? 'Save and add to the calendar'
-              : editing
-                ? 'Save changes'
-                : suggesting
-                  ? repeats
-                    ? `Send ${form.repeatWeeks} events to an admin`
-                    : 'Send to an admin'
-                  : repeats
-                    ? `Add ${form.repeatWeeks} events`
-                    : 'Add to the calendar'
-          }
-          onPress={() => save()}
-          busy={saving === 'save'}
-        />
-      )}
     </Screen>
   );
 }

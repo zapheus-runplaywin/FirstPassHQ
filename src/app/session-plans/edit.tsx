@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { DateField } from '@/components/date-field';
+import { FormSection } from '@/components/form-section';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ChipGroup, ErrorText, TextField } from '@/components/ui';
@@ -188,6 +189,17 @@ function PlanForm({
   const fileCount =
     existingFiles.length + filesToCopy.length + attachments.length;
   const room = MAX_PLAN_FILES - fileCount;
+  const filesSummary =
+    fileCount === 0 ? 'None yet (optional)' : `${fileCount} added`;
+  const sharedWith = [
+    ...(shareCoaches ? ['its other coaches'] : []),
+    ...(shareAthletes ? ['its athletes, and parents of under 18s'] : []),
+    ...(coachIds.length > 0
+      ? [`${coachIds.length} other ${coachIds.length === 1 ? 'coach' : 'coaches'}`]
+      : []),
+  ];
+  const shareSummary =
+    sharedWith.length === 0 ? 'Only you and admins' : `Shared with ${sharedWith.join(', ')}`;
 
   function pickEvent(event: CalendarEvent) {
     setFromEvent(event);
@@ -335,7 +347,13 @@ function PlanForm({
   }
 
   return (
-    <Screen>
+    <Screen
+      footer={
+        <>
+          <ErrorText>{error}</ErrorText>
+          <Button title={params.id ? 'Save changes' : 'Save session plan'} onPress={save} busy={saving} />
+        </>
+      }>
       <Stack.Screen
         options={{ title: params.id ? 'Change session plan' : 'Add a session plan' }}
       />
@@ -448,8 +466,7 @@ function PlanForm({
         maxLength={20000}
       />
 
-      <View style={styles.section}>
-        <ThemedText type="section">Photos and files</ThemedText>
+      <FormSection title="Photos and files" summary={filesSummary}>
         <ThemedText type="small" themeColor="textSecondary">
           Photos of the plan, PDFs or Word documents, up to {MAX_PLAN_FILES} of 10 MB each. Take
           photos of the plan or whiteboard, not of athletes.
@@ -500,10 +517,9 @@ function PlanForm({
             <Button title="Attach a PDF or Word document" variant="secondary" onPress={pickFiles} />
           </>
         ) : null}
-      </View>
+      </FormSection>
 
-      <View style={styles.section}>
-        <ThemedText type="section">Share with</ThemedText>
+      <FormSection title="Share with" summary={shareSummary}>
         <Tick
           label="The other coaches of this squad or team"
           on={shareCoaches}
@@ -533,7 +549,7 @@ function PlanForm({
         <ThemedText type="small" themeColor="textSecondary">
           Anyone it’s shared with can read it. Nobody can reply to it. Admins can see every plan.
         </ThemedText>
-      </View>
+      </FormSection>
 
       {sessionOn && planId === null && sessionOn > clubToday() ? (
         <Card>
@@ -544,8 +560,6 @@ function PlanForm({
         </Card>
       ) : null}
 
-      <ErrorText>{error}</ErrorText>
-      <Button title={params.id ? 'Save changes' : 'Save session plan'} onPress={save} busy={saving} />
     </Screen>
   );
 }

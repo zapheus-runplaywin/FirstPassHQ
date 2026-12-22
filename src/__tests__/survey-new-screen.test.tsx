@@ -10,7 +10,7 @@
  * captain (user guide sections 3, 4, 6 and 8). The database checks all of this
  * as well; these tests hold the screen to the same rules.
  */
-import { fireEvent, screen } from 'expo-router/testing-library';
+import { fireEvent, screen, within } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
 import NewSurveyScreen from '@/app/surveys/new';
@@ -60,7 +60,7 @@ beforeEach(() => {
   clearCalls();
 });
 
-async function openNew(who: Who, options: { error?: string } = {}) {
+async function openNew(who: Who, options: { error?: string; folded?: boolean } = {}) {
   await openScreen(
     who,
     { 'surveys/new': NewSurveyScreen, 'surveys/[id]': SentSurvey },
@@ -71,6 +71,8 @@ async function openNew(who: Who, options: { error?: string } = {}) {
       rpcErrors: options.error ? { create_survey: options.error } : {},
     },
   );
+  // The dates and who sees results start folded, with what they're set to under the title.
+  if (!options.folded) await fireEvent.press(screen.getByText('Results and dates'));
 }
 
 const press = async (text: string | RegExp, index = 0) => {
@@ -286,6 +288,28 @@ describe('a committee member or admin making a survey', () => {
       p_opens_at: startOfDayIso('2026-10-19'),
       p_closes_at: endOfDayIso('2026-11-15'),
     });
+  });
+});
+
+describe('results and dates, folded (UX review item 5)', () => {
+  it('says what they’re set to without opening them', async () => {
+    await openNew('committee', { folded: true });
+    expect(screen.queryByText('Closes at the end of')).toBeNull();
+    expect(screen.getByText(/^Answering is optional · opens today, closes .*Nov/)).toBeTruthy();
+    await press('Named');
+    expect(screen.getByText(/^Results from 3 answers · /)).toBeTruthy();
+  });
+
+  it('tells a coach admins see it as soon as a question needs a written answer', async () => {
+    await openNew('coach', { folded: true });
+    expect(screen.getByText(/ · only you see results · /)).toBeTruthy();
+    await press('Written answer');
+    expect(screen.getByText(/ · admins see it too · /)).toBeTruthy();
+  });
+
+  it('keeps Send survey at the foot of the screen', async () => {
+    await openNew('committee', { folded: true });
+    expect(within(screen.getByTestId('screen-footer')).getByText('Send survey')).toBeTruthy();
   });
 });
 

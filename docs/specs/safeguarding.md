@@ -35,9 +35,12 @@ While a post is empty, every admin with a current check acts in it, shown as "(a
 
 ### SG-4 Anyone can raise a concern
 Any member can raise a concern, named or anonymously, about up to ten people, or a message they received. An anonymous concern hides the raiser and their contact details from everyone. The raiser sees their own concerns and their status. A reported message is copied into the concern and kept even if the message changes or is removed; you can only report a message you got.
-- Decided: Matt, 12 October 2026 (#94); reported message #244, #246; ten people #270
-- Code: `db:raise_concern`, `db:my_concerns`, `src/lib/concerns.ts`
-- Tests: `supabase/tests/concerns.sql::anonymous concern hides the raiser and contact details`, `supabase/tests/concerns.sql::raiser sees their own concern and status`, `supabase/tests/concern-reported-message.sql::cannot report a message they never got`, `supabase/tests/concern-reported-message.sql::removing the message keeps the copy`, `src/lib/__tests__/concerns.test.ts`, `src/__tests__/concerns-screens.test.tsx`
+
+The form is three short steps, and only what happened has to be filled in: what happened and whether a child's safety is involved; who it's about and when; whether to show your name, and how to be reached. A **Call 000** button is at the top of every step and stays after sending. The helplines, the club's safeguarding contacts and the governing body are folded one tap under it, and once opened stay open from step to step. Going back, with the button or the phone's own back, goes to the step before and keeps everything written. Me and the screens before approval still show the contacts open.
+- Decided: Matt, 12 October 2026 (#94); reported message #244, #246; ten people #270; three steps with 000 first and the other contacts one tap away, Matt, 22 December 2026, UX review item 5 ("Build all 16", "This includes the child-safety screens in items 5 and 7")
+- Superseded: every helpline and club contact open at the top of the form, above one long form (12 October 2026 to 22 December 2026)
+- Code: `db:raise_concern`, `db:my_concerns`, `src/lib/concerns.ts`, `src/app/concern/new.tsx::RaiseConcernScreen`, `src/components/safeguarding.tsx::DangerNow`
+- Tests: `supabase/tests/concerns.sql::anonymous concern hides the raiser and contact details`, `supabase/tests/concerns.sql::raiser sees their own concern and status`, `supabase/tests/concern-reported-message.sql::cannot report a message they never got`, `supabase/tests/concern-reported-message.sql::removing the message keeps the copy`, `src/lib/__tests__/concerns.test.ts`, `src/__tests__/concerns-screens.test.tsx::calls 000 from the button, on every step and after it’s sent`, `src/__tests__/concerns-screens.test.tsx::keeps everything entered when going back a step, with the button or the phone’s own back`
 - Guide: [Raising a concern](../user-guide.md#raising-a-concern)
 - Manual: `raise-a-concern`
 
