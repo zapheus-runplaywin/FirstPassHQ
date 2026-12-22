@@ -1039,6 +1039,7 @@ describe('Attendance', () => {
           absenceArgs.push(args);
           return absences;
         },
+        absence_report_typed_details: () => [{ absence_id: 'e1', details: 'Has a temperature' }],
         attendance_absence_marks: (args) => {
           markArgs.push(args);
           return absentMarks;
@@ -1167,7 +1168,7 @@ describe('Attendance', () => {
     expect(texts()).toEqual(expect.arrayContaining([
       'Ben Sample',
       'Absence: Explained',
-      'Reason: Personal illness',
+      'Reason: Personal illness, “Has a temperature”',
       'Reported: Parent or guardian, 30 Sep',
     ]));
   });

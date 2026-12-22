@@ -3234,7 +3234,7 @@ parts:
 
       The safeguarding reports are described in the Child safety part, and Medical details checks under Checking medical details each year. The others: Integrity training; Code of conduct, with who has accepted it this season, adults included, and each earlier season's acceptances; Injuries, with every injury not yet cleared and recent clearances (also as CSV, without medical documents); Attendance, with each athlete's rate for a period, explained and unexplained absences against each athlete and session, and each reported absence with its reason, printed across the page with a column for each session and then the totals, and any squad or team with no attendance taken in red; Session plans; Season KPIs; and Award results. Each shows only while its feature is on.
     points:
-    - The attendance report shows the reason from the club's list, never the details people typed.
+    - The attendance report shows each absence's reason and any details typed with it. Take care who you send the PDF to.
     - An absence is explained only when it was reported before the coach took the register. A report made later leaves that session unexplained.
     - Absences from before an athlete joined a squad or team don't count in the attendance report.
     - Report PDFs hold personal details. Keep them where only the committee can reach.

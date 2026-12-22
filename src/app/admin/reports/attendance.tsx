@@ -91,17 +91,22 @@ export default function AttendanceReportScreen() {
           ),
         )
       ).flat();
-      // Each reported absence with its reason (never its details), and each
+      // Each reported absence with its reason and any details typed, and each
       // absent mark with the absence that explains it, if one was reported
       // before the register was taken (ATT-9).
-      const [absences, absentMarks] = await Promise.all([
+      const [reported, typed, absentMarks] = await Promise.all([
         fetchAll<AbsenceReportRow>((start, stop) =>
           supabase.rpc('absence_report_details', { p_from: from, p_to: to }).range(start, stop),
+        ),
+        fetchAll<{ absence_id: string; details: string }>((start, stop) =>
+          supabase.rpc('absence_report_typed_details', { p_from: from, p_to: to }).range(start, stop),
         ),
         fetchAll<AbsenceMarkRow>((start, stop) =>
           supabase.rpc('attendance_absence_marks', { p_from: from, p_to: to }).range(start, stop),
         ),
       ]);
+      const details = new Map(typed.map((t) => [t.absence_id, t.details]));
+      const absences = reported.map((a) => ({ ...a, details: details.get(a.id) ?? null }));
       // Names from public.report_members, which admins and checked committee
       // members both read; a member who has left keeps the name on their mark.
       const people = await fetchAll<{ id: string; full_name: string | null }>((start, stop) =>

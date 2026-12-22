@@ -1249,8 +1249,8 @@ export type AttendanceMarkRow = {
 
 /**
  * A reported absence overlapping the report's period (absence_report_details):
- * its reason from the club's list and who reported it, never the details a
- * family typed.
+ * its reason from the club's list and who reported it, with the details they
+ * typed, if any (absence_report_typed_details).
  */
 export type AbsenceReportRow = {
   id: string;
@@ -1260,6 +1260,7 @@ export type AbsenceReportRow = {
   category: string | null;
   /** The reason's place in the club's list. */
   category_order: number | null;
+  details?: string | null;
   reported_as: 'athlete' | 'guardian';
   reported_at: string;
   withdrawn_at: string | null;
@@ -1345,9 +1346,15 @@ function reportedLabel(a: AbsenceReportRow) {
   return `${who}, ${shortDay(a.reported_at)}`;
 }
 
+/** The details typed with an absence, in quote marks: under its reason in the PDF, after it on screen. */
+function withDetails(label: string, a: AbsenceReportRow) {
+  const details = a.details?.replace(/\s+/g, ' ').trim();
+  return details ? `${label}\n“${details}”` : label;
+}
+
 function reasonLabel(a: AbsenceReportRow) {
   const reason = a.category ?? NO_REASON;
-  return a.withdrawn_at ? `${reason} (withdrawn ${shortDay(a.withdrawn_at)})` : reason;
+  return withDetails(a.withdrawn_at ? `${reason} (withdrawn ${shortDay(a.withdrawn_at)})` : reason, a);
 }
 
 export function rateLabel(present: number, total: number) {
@@ -1534,7 +1541,7 @@ export function attendanceReport(
       k.kind === 'explained'
         ? reasonLabel(k.report!)
         : k.late
-          ? `Reported after the register: ${k.late.category ?? NO_REASON}`
+          ? withDetails(`Reported after the register: ${k.late.category ?? NO_REASON}`, k.late)
           : 'None reported',
       k.kind === 'explained' ? reportedLabel(k.report!) : k.late ? reportedLabel(k.late) : '',
     ],
@@ -1750,7 +1757,7 @@ export function attendanceReport(
           ]
         : []),
     ],
-    footnote: `Attendance is the share of marks that were Present (${all.present} of ${marks.length}); every mark is Present, an explained absence or an unexplained one. An absence is explained when the athlete or a parent or guardian reported it before the coach took the register. It is locked in when the coach marks the athlete absent: a report made later doesn’t change it, and withdrawing one later doesn’t either. Only the reason from the club’s list shows, never the details a family typed.`,
+    footnote: `Attendance is the share of marks that were Present (${all.present} of ${marks.length}); every mark is Present, an explained absence or an unexplained one. An absence is explained when the athlete or a parent or guardian reported it before the coach took the register. It is locked in when the coach marks the athlete absent: a report made later doesn’t change it, and withdrawing one later doesn’t either. Words in quote marks are the details the athlete or their parent or guardian typed.`,
   };
 }
 

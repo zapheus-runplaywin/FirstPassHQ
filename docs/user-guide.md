@@ -6647,8 +6647,8 @@ everyone ever stood down, newest first, with the
   athletes marked on their registers in the period. Absences from before an athlete was added to
   a squad or team don't count: an absent mark at that squad's or team's session from before they
   joined is left out, and so are the days of a reported absence before they joined (present marks
-  always count). It shows the reason chosen from the club's list only, never the details people
-  typed.
+  always count). Any details typed with an absence show in quote marks with its
+  reason, on screen and in the PDF, so take care who you send the PDF to.
 - **Session plans** (when Session plans are on): pick the **Period** (last 3 months to start, last
   4 weeks, this season or **Choose dates**) and the **Squads and teams**. **By squad or team** shows
   how many plans each has, on how many days, and its latest session, with groups that have none in
@@ -6690,6 +6690,7 @@ addresses, so keep them somewhere only the committee can reach.
 <img src="user-guide/report-medical-squad.png" width="210" alt="The Medical details checks report for the 17 &amp; Under Squad">
 <img src="user-guide/report-attendance.png" width="210" alt="Attendance report over the last 4 weeks, with how many squads and teams had none taken">
 <img src="user-guide/report-attendance-absences.png" width="210" alt="Unexplained absences in the Attendance report, each with its athlete and session">
+<img src="user-guide/report-attendance-details.png" width="210" alt="Explained absences, each with its reason and, in quote marks, the details the family typed">
 <img src="user-guide/report-attendance-pdf.png" width="420" alt="The Attendance report saved as a PDF across the page: a column for each session, then the totals">
 <img src="user-guide/report-award-results.png" width="210" alt="Full results of a closed match award">
 <img src="user-guide/report-session-plans.png" width="210" alt="The Session plans report">
@@ -7917,7 +7918,7 @@ Pull down to read the club again after doing a step.
 | Attendance records      | The committee and admins see every session. Coaches and managers see their own groups' sessions, whole-club sessions and any they took themselves, while their check is current and they aren't stood down. An athlete sees their own marks, and their parents or guardians see them until the athlete turns 18; neither sees other athletes on the register. |
 | What's changed for a child | Their parents or guardians (until the child turns 18) and admins: adults joining or leaving the child's squads and teams, the child's own group changes, guardian links, consents and shared injury documents. A stand-down shows only as the adult leaving. |
 | Session plans           | The coach or admin who added the plan (while their check is current and they aren't stood down), and admins. The people the author shares it with: the other coaches of its squad or team, its athletes and the parents and guardians of those under 18, and coaches of other groups chosen by name. Read only: nobody can reply or react. Only the author and admins change it; only admins delete it. Managers, physios and the committee don't see plans unless they also coach. |
-| Reported absences       | The athlete, their parents or guardians, the coaches and managers of the athlete's squads and teams, the committee and admins, with the reason and details. Physios don't see them. The Attendance report shows the reason only, never the details. |
+| Reported absences       | The athlete, their parents or guardians, the coaches and managers of the athlete's squads and teams, the committee and admins, with the reason and details. Physios don't see them. The Attendance report, for admins and committee members with a current check, shows both. |
 | Absence reasons         | Every approved member sees the list. Only admins switch reasons off or add them.                                             |
 | Calendars               | Admins see every calendar and its link. Members see a calendar, and its link, only if an admin shared it with everyone in the club, one of their usable roles, a safeguarding post they can act in, or one of their squads or teams. Temporary helpers see none. |
 | Committee calendar      | Committee members (and anyone else the admin shared it with) and admins.                                                    |
