@@ -1260,7 +1260,7 @@ parts:
 
       Each touring team's managers open the tour from the Team tab. Add meals adds breakfast, lunch and dinner, each split into prep and cleanup, every day of the tour; Add a task adds anything else, on one day or every day, with a time if it helps. They give each day to someone in the team, or Share out a task to chosen people in turn, with a count beside each name to keep it even. They reassign or delete tasks as plans change, and skip one day of a task, such as dinner prep when the team eats out.
 
-      Everyone on the team sees the roster day by day, with their own jobs first. They tap Accept, then Done, or Can't do it to hand a job back for the manager to give out again. Parents of athletes under 18 see the roster with their child's jobs marked, and get the same to-dos as their child.
+      Everyone on the team sees the roster day by day, with their own jobs first. They tap the tick beside a job to accept it, then open the job for Done, or Can't do it to hand it back for the manager to give out again. Parents of athletes under 18 see the roster with their child's jobs marked, and get the same to-dos as their child.
     points:
     - From a week before it starts until its last day, a tour shows in the small Holidays and tours card above Next up on Today, with which day of the tour it is, rather than in Next up.
     - Only the team's managers set up the roster, give jobs out and skip a day. Admins set up the tour and read every roster.
@@ -1272,7 +1272,7 @@ parts:
     cards:
     - img: tours-roster-athlete.png
       title: My tour jobs
-      text: An athlete's own jobs first, with Accept, Done and Can't do it.
+      text: An athlete's own jobs first, listed by day, with a tick beside each to accept it.
     - img: tours-tasks-manager.png
       title: The manager's tasks
       text: Add meals, add a task, and how many days of each are given out.

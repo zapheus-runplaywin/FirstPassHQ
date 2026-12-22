@@ -1,3 +1,4 @@
+import { formatTime } from "@/lib/clock";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 
@@ -66,7 +67,7 @@ export default function TourDayScreen() {
   return (
     <Screen>
       <ThemedText type="smallBold">
-        {[shortDay(row.day), task.at_time, task.title]
+        {[shortDay(row.day), formatTime(task.at_time), task.title]
           .filter(Boolean)
           .join(" · ")}
       </ThemedText>

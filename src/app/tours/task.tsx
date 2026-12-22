@@ -10,6 +10,7 @@ import {
   ErrorText,
   TextField,
 } from "@/components/ui";
+import { formatTime } from "@/lib/clock";
 import {
   countsByPerson,
   deleteTourTask,
@@ -52,7 +53,7 @@ export default function TourTaskScreen() {
           setTitle(task.title);
           setRepeats(task.repeats);
           setOnDay(task.on_day);
-          setTime(task.at_time ?? "");
+          setTime(formatTime(task.at_time));
         } else if (r) {
           setOnDay(r.tour.starts_on);
         }
@@ -71,7 +72,7 @@ export default function TourTaskScreen() {
       return setError("Give the task a name, such as Pick up ice.");
     if (atTime === undefined)
       return setError(
-        "Give the time as hours and minutes, such as 7:30, or leave it empty.",
+        "Give the time as hours and minutes, such as 7:30 am, or leave it empty.",
       );
     setBusy("save");
     setError(null);
@@ -144,9 +145,9 @@ export default function TourTaskScreen() {
         label="Time (optional)"
         value={time}
         onChangeText={setTime}
-        placeholder="Such as 7:30"
-        keyboardType="numbers-and-punctuation"
-        maxLength={5}
+        placeholder="Such as 7:30 am"
+        autoCapitalize="none"
+        maxLength={8}
       />
       <ErrorText>{error}</ErrorText>
       <Button

@@ -5,6 +5,7 @@
  * it done, or hands it back. The database decides who may do what; these
  * helpers only shape what it returns.
  */
+import { parseTime } from "@/lib/clock";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 
@@ -244,6 +245,42 @@ export function myDays(
   );
 }
 
+/** The member's days grouped under each date, in order. */
+export function byDate<T extends { day: TourTaskDay }>(
+  rows: T[],
+): { date: string; rows: T[] }[] {
+  const groups: { date: string; rows: T[] }[] = [];
+  for (const row of rows) {
+    const last = groups.at(-1);
+    if (last?.date === row.day.day) last.rows.push(row);
+    else groups.push({ date: row.day.day, rows: [row] });
+  }
+  return groups;
+}
+
+/**
+ * Where the member's own jobs are up to, such as "1 accepted, 9 to accept". A
+ * parent, who accepts nothing for their child, reads how many jobs there are.
+ */
+export function mineLine(
+  roster: Pick<TourRoster, "me">,
+  mine: { day: TourTaskDay }[],
+): string {
+  const left = mine.filter((m) => !m.day.done);
+  const own = left.filter((m) => m.day.assignee_id === roster.me);
+  if (left.length === 0) return "All done";
+  if (own.length === 0)
+    return left.length === 1 ? "1 job to do" : `${left.length} jobs to do`;
+  const accepted = own.filter((m) => m.day.accepted).length;
+  const waiting = own.length - accepted;
+  return [
+    accepted ? `${accepted} accepted` : null,
+    waiting ? `${waiting} to accept` : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
 /** How a day's task is shared: "2 of 3 days given out" for the task list. */
 export function givenOutLine(roster: TourRoster, taskId: string): string {
   const days = roster.days.filter((d) => d.task_id === taskId && !d.skipped);
@@ -478,12 +515,13 @@ export function dayAction(dayId: string, action: DayAction) {
   );
 }
 
-/** A time typed as "7:30", "0730" or "07:30" as "07:30", or null when it isn't one. */
+/** A time typed as "7:30 pm", "7:30", "0730" or "07:30" as "19:30" or "07:30", or null when it isn't one. */
 export function parseTourTime(text: string): string | null | undefined {
   const t = text.trim();
   if (!t) return null;
   const m = /^(\d{1,2}):?(\d{2})$/.exec(t);
-  if (!m) return undefined;
+  // As the rest of the app reads times: "7:30 pm", "6pm".
+  if (!m) return parseTime(t) ?? undefined;
   const h = Number(m[1]);
   const min = Number(m[2]);
   if (h > 23 || min > 59) return undefined;
@@ -521,14 +559,13 @@ export function tourEvents(
       end: addDays(parseDateString(tour.ends_on), 1),
       allDay: true,
       location: null,
-      description:
-        names.length > 0
-          ? `Touring: ${names.join(", ")}.`
-          : null,
+      description: names.length > 0 ? `Touring: ${names.join(", ")}.` : null,
       calendarId: TOUR_CALENDAR,
       calendarName: "Tours",
       clubWide: false,
-      color: (teams.length === 1 ? teamColour(teams[0].id) : undefined) ?? clubColour,
+      color:
+        (teams.length === 1 ? teamColour(teams[0].id) : undefined) ??
+        clubColour,
       tour: { id: tour.id, teamIds: teams.map((t) => t.id) },
     };
   });
@@ -542,7 +579,10 @@ export function tourEventLink(event: Pick<CalendarEvent, "tour">) {
   if (!event.tour) return null;
   const teams = event.tour.teamIds;
   return teams.length === 1
-    ? { pathname: "/tours/roster" as const, params: { tour: event.tour.id, team: teams[0] } }
+    ? {
+        pathname: "/tours/roster" as const,
+        params: { tour: event.tour.id, team: teams[0] },
+      }
     : { pathname: "/tours" as const, params: {} };
 }
 
@@ -559,8 +599,14 @@ export type TourGame = {
 };
 
 /** The touring team's games from competitions linked to the tour; none if it can't be read. */
-export async function fetchTourGames(tourId: string, teamId: string): Promise<TourGame[]> {
-  const { data, error } = await supabase.rpc("tour_games", { p_tour_id: tourId, p_team_id: teamId });
+export async function fetchTourGames(
+  tourId: string,
+  teamId: string,
+): Promise<TourGame[]> {
+  const { data, error } = await supabase.rpc("tour_games", {
+    p_tour_id: tourId,
+    p_team_id: teamId,
+  });
   if (error) return [];
   return (data as TourGame[] | null) ?? [];
 }
@@ -573,7 +619,10 @@ export type BringInChoice = {
   is_minor: boolean;
 };
 
-export async function fetchBringInChoices(tourId: string, teamId: string): Promise<BringInChoice[]> {
+export async function fetchBringInChoices(
+  tourId: string,
+  teamId: string,
+): Promise<BringInChoice[]> {
   const { data, error } = await supabase.rpc("tour_bring_in_choices", {
     p_tour_id: tourId,
     p_team_id: teamId,
@@ -643,7 +692,12 @@ export function setTourElevated(
  * by role (managers, coaches, physios, then athletes), then those brought in.
  */
 export function goingList(roster: Pick<TourRoster, "people">) {
-  const order: Record<string, number> = { manager: 0, coach: 1, physio: 2, athlete: 3 };
+  const order: Record<string, number> = {
+    manager: 0,
+    coach: 1,
+    physio: 2,
+    athlete: 3,
+  };
   return [...roster.people].sort(
     (a, b) =>
       Number(!!a.brought_in) - Number(!!b.brought_in) ||

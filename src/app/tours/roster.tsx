@@ -1,10 +1,12 @@
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
+import { RowGroup } from "@/components/row-group";
 import { Screen } from "@/components/screen";
 import { StatusLine } from "@/components/status-line";
 import { ThemedText } from "@/components/themed-text";
+import { TourJobRow } from "@/components/tour-job-row";
 import {
   Button,
   Card,
@@ -13,18 +15,20 @@ import {
   PressableCard,
 } from "@/components/ui";
 import { Spacing } from "@/constants/theme";
+import { formatTime } from "@/lib/clock";
 import { clubToday } from "@/lib/club-time";
 import { formatDateTime, formatShortDay } from "@/lib/format";
 import {
   addMeals,
+  byDate,
   dayAction,
   dayState,
-  dayStateLabel,
   fetchRoster,
   fetchTourGames,
   givenOutLine,
   goingLabel,
   goingList,
+  mineLine,
   setNotTouring,
   setTourElevated,
   takeOffTour,
@@ -129,7 +133,12 @@ export default function TourRosterScreen() {
   async function touring(profileId: string, notTouring: boolean) {
     setBusy(`touring-${profileId}`);
     setError(null);
-    const failure = await setNotTouring(roster!.tour.id, roster!.team.id, profileId, notTouring);
+    const failure = await setNotTouring(
+      roster!.tour.id,
+      roster!.team.id,
+      profileId,
+      notTouring,
+    );
     setBusy(null);
     if (failure) setError(failure);
     load();
@@ -139,7 +148,12 @@ export default function TourRosterScreen() {
   async function elevate(profileId: string, elevated: boolean) {
     setBusy(`elevate-${profileId}`);
     setError(null);
-    const failure = await setTourElevated(roster!.tour.id, roster!.team.id, profileId, elevated);
+    const failure = await setTourElevated(
+      roster!.tour.id,
+      roster!.team.id,
+      profileId,
+      elevated,
+    );
     setBusy(null);
     if (failure) setError(failure);
     load();
@@ -148,7 +162,11 @@ export default function TourRosterScreen() {
   async function takeOff(profileId: string) {
     setBusy(`off-${profileId}`);
     setError(null);
-    const failure = await takeOffTour(roster!.tour.id, roster!.team.id, profileId);
+    const failure = await takeOffTour(
+      roster!.tour.id,
+      roster!.team.id,
+      profileId,
+    );
     setBusy(null);
     if (failure) setError(failure);
     load();
@@ -163,109 +181,38 @@ export default function TourRosterScreen() {
     load();
   }
 
-  /** The member's own buttons for a day that is theirs. */
-  function OwnActions({ row }: { row: TourTaskDay }) {
-    if (row.assignee_id !== roster!.me || row.skipped) return null;
-    const state = dayState(row);
+  /** One job as a row: the member's own, their child's, or anyone's by day. */
+  const jobRow = ({ task, day: row }: { task: TourTask; day: TourTaskDay }) => {
+    const own = row.assignee_id === roster.me && !row.skipped;
     return (
-      <View style={styles.actions}>
-        {state === "waiting" ? (
-          <Button
-            title="Accept"
-            onPress={() => act(row.id, "accept")}
-            busy={busy === `${row.id}-accept`}
-          />
-        ) : null}
-        {state === "accepted" ? (
-          <Button
-            title="Done"
-            onPress={() => act(row.id, "done")}
-            busy={busy === `${row.id}-done`}
-          />
-        ) : null}
-        {state === "done" ? (
-          <Button
-            title="Not done after all"
-            variant="secondary"
-            onPress={() => act(row.id, "undone")}
-            busy={busy === `${row.id}-undone`}
-          />
-        ) : null}
-        {state === "waiting" || state === "accepted" ? (
-          <Button
-            title="Can’t do it"
-            variant="secondary"
-            onPress={() => act(row.id, "hand_back")}
-            busy={busy === `${row.id}-hand_back`}
-          />
-        ) : null}
-      </View>
+      <TourJobRow
+        key={row.id}
+        task={task}
+        row={row}
+        own={own}
+        who={
+          own
+            ? current === "mine"
+              ? null
+              : "You"
+            : row.assignee_id && roster.my_children.includes(row.assignee_id)
+              ? `${row.assignee_name} (your child)`
+              : row.assignee_name
+        }
+        busy={busy}
+        onAct={(action) => act(row.id, action)}
+        onManage={
+          roster.can_run
+            ? () =>
+                router.push({
+                  pathname: "/tours/day",
+                  params: { tour, team, id: row.id },
+                })
+            : undefined
+        }
+      />
     );
-  }
-
-  function DayRow({
-    task,
-    row,
-    showDay,
-  }: {
-    task: TourTask;
-    row: TourTaskDay;
-    showDay: boolean;
-  }) {
-    const state = dayState(row);
-    const who =
-      row.assignee_name ??
-      (state === "handed_back" ? "Handed back" : "Nobody yet");
-    const isChild =
-      !!row.assignee_id && roster!.my_children.includes(row.assignee_id);
-    const body = (
-      <>
-        <View style={styles.row}>
-          <ThemedText type="smallBold" style={styles.grow}>
-            {[showDay ? shortDay(row.day) : null, task.at_time, task.title]
-              .filter(Boolean)
-              .join(" · ")}
-          </ThemedText>
-          <StatusLine
-            inline
-            tone={
-              state === "done" || state === "accepted"
-                ? "done"
-                : state === "handed_back"
-                  ? "attention"
-                  : "quiet"
-            }
-            text={dayStateLabel(row)}
-          />
-        </View>
-        {state !== "skipped" ? (
-          <ThemedText type="small" themeColor="textSecondary">
-            {row.assignee_id === roster!.me
-              ? "You"
-              : isChild
-                ? `${who} (your child)`
-                : who}
-          </ThemedText>
-        ) : null}
-        <OwnActions row={row} />
-      </>
-    );
-    if (roster!.can_run) {
-      return (
-        <PressableCard
-          onPress={() =>
-            router.push({
-              pathname: "/tours/day",
-              params: { tour, team, id: row.id },
-            })
-          }
-        >
-          {body}
-        </PressableCard>
-      );
-    }
-    return <Card style={styles.card}>{body}</Card>;
-  }
+  };
 
   return (
     <Screen>
@@ -287,18 +234,24 @@ export default function TourRosterScreen() {
 
       {current === "mine" ? (
         <>
-          {waitingIds.length > 1 ? (
-            <Button
-              title={`Accept all ${waitingIds.length}`}
-              onPress={() => acceptAll(waitingIds)}
-              busy={busy === "accept-all"}
-            />
-          ) : null}
-          {mine
-            .filter((m) => !m.day.done)
-            .map(({ task, day: row }) => (
-              <DayRow key={row.id} task={task} row={row} showDay />
-            ))}
+          <View style={styles.row}>
+            <ThemedText
+              type="small"
+              themeColor="textSecondary"
+              style={styles.grow}
+            >
+              {mineLine(roster, mine)}
+            </ThemedText>
+            {waitingIds.length > 1 ? (
+              <Button
+                title={`Accept all ${waitingIds.length}`}
+                variant="secondary"
+                onPress={() => acceptAll(waitingIds)}
+                busy={busy === "accept-all"}
+              />
+            ) : null}
+          </View>
+          <JobDays rows={mine.filter((m) => !m.day.done)} jobRow={jobRow} />
           {doneCount > 0 ? (
             <Button
               variant="secondary"
@@ -306,13 +259,9 @@ export default function TourRosterScreen() {
               onPress={() => setShowDone(!showDone)}
             />
           ) : null}
-          {showDone
-            ? mine
-                .filter((m) => m.day.done)
-                .map(({ task, day: row }) => (
-                  <DayRow key={row.id} task={task} row={row} showDay />
-                ))
-            : null}
+          {showDone ? (
+            <JobDays rows={mine.filter((m) => m.day.done)} jobRow={jobRow} />
+          ) : null}
         </>
       ) : null}
 
@@ -333,9 +282,7 @@ export default function TourRosterScreen() {
                 : "No tasks this day."}
             </ThemedText>
           ) : (
-            tasksOn(roster, shownDay).map(({ task, day: row }) => (
-              <DayRow key={row.id} task={task} row={row} showDay={false} />
-            ))
+            <RowGroup>{tasksOn(roster, shownDay).map(jobRow)}</RowGroup>
           )}
         </>
       ) : null}
@@ -365,7 +312,10 @@ export default function TourRosterScreen() {
             <Button
               title="Bring in athletes"
               onPress={() =>
-                router.push({ pathname: "/tours/bring-in", params: { tour, team } })
+                router.push({
+                  pathname: "/tours/bring-in",
+                  params: { tour, team },
+                })
               }
             />
           ) : null}
@@ -373,7 +323,9 @@ export default function TourRosterScreen() {
             <Card key={person.id} style={styles.card}>
               <View style={styles.row}>
                 <ThemedText type="cardTitle" style={styles.grow}>
-                  {person.id === roster.me ? `${person.name} (you)` : person.name}
+                  {person.id === roster.me
+                    ? `${person.name} (you)`
+                    : person.name}
                 </ThemedText>
                 <StatusLine
                   inline
@@ -401,7 +353,10 @@ export default function TourRosterScreen() {
                   />
                 </View>
               ) : null}
-              {!person.brought_in && !person.elevated && person.role === "athlete" && roster.can_mark_touring ? (
+              {!person.brought_in &&
+              !person.elevated &&
+              person.role === "athlete" &&
+              roster.can_mark_touring ? (
                 <View style={styles.actions}>
                   <Button
                     title="Not touring"
@@ -417,8 +372,8 @@ export default function TourRosterScreen() {
             <>
               <ThemedText type="section">Not touring</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
-                In the team, but not on this tour: no tasks, and the tour isn’t on
-                their calendar.
+                In the team, but not on this tour: no tasks, and the tour isn’t
+                on their calendar.
               </ThemedText>
               {(roster.not_touring ?? []).map((person) => (
                 <Card key={person.id} style={styles.card}>
@@ -441,8 +396,8 @@ export default function TourRosterScreen() {
             <>
               <ThemedText type="section">Training partners</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
-                Not on this tour unless you take them: until then they get no tasks,
-                and they and their parents don’t see the tour.
+                Not on this tour unless you take them: until then they get no
+                tasks, and they and their parents don’t see the tour.
               </ThemedText>
               {(roster.training_partners ?? []).map((person) => (
                 <Card key={person.id} style={styles.card}>
@@ -495,7 +450,9 @@ export default function TourRosterScreen() {
               }
             >
               <ThemedText type="cardTitle">
-                {[task.at_time, task.title].filter(Boolean).join(" · ")}
+                {[formatTime(task.at_time), task.title]
+                  .filter(Boolean)
+                  .join(" · ")}
               </ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 {task.repeats === "daily" ? "Daily" : shortDay(task.on_day!)} ·{" "}
@@ -507,6 +464,29 @@ export default function TourRosterScreen() {
       ) : null}
     </Screen>
   );
+}
+
+type Job = { task: TourTask; day: TourTaskDay };
+
+/** Jobs under a heading for each day, so ten days read as a list, not ten cards. */
+function JobDays({
+  rows,
+  jobRow,
+}: {
+  rows: Job[];
+  jobRow: (job: Job) => ReactNode;
+}) {
+  const today = clubToday();
+  return byDate(rows).map((group) => (
+    <View key={group.date} style={styles.day}>
+      <ThemedText type="section" accessibilityRole="header">
+        {group.date === today
+          ? `Today, ${shortDay(group.date)}`
+          : shortDay(group.date)}
+      </ThemedText>
+      <RowGroup>{group.rows.map(jobRow)}</RowGroup>
+    </View>
+  ));
 }
 
 const styles = StyleSheet.create({
@@ -522,4 +502,5 @@ const styles = StyleSheet.create({
     marginTop: Spacing.one,
   },
   card: { gap: Spacing.one },
+  day: { gap: Spacing.two },
 });

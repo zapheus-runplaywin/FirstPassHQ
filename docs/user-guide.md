@@ -1992,9 +1992,10 @@ Diamonds or ten days at nationals, and picks the touring teams. Each touring tea
 picking up ice on the way to games, or anything else. Open **Tours** (in the **Team** tab for the
 team's athletes, coaches, managers and physios, **Family** for parents) and tap your team.
 
-- **Mine** comes first, with each job you've been given: the day, any time, and where it's up to.
-  Tap **Accept** to say you'll do it, and **Done** once it's done. If you can't do it, tap **Can’t
-  do it**: it goes back to your manager to give to someone else, with nothing to write.
+- **Mine** comes first, with the jobs you've been given listed under each day, and how many you
+  still have to accept. Tap the tick beside a job to accept it, or **Accept all** for the lot. Tap
+  the job itself for **Done**, once it's done, or **Can’t do it**: it goes back to your manager to
+  give to someone else, with nothing to write.
 - **By day** shows every job on each day of the tour and who has it, so the team can see who is
   doing what. Opens on today during the tour.
 - **To-dos.** When you're given jobs you get a to-do, **Accept 2 tour tasks**, and on a day you
@@ -2022,7 +2023,7 @@ The touring team's coaches, managers and physios, everyone on the tour, the pare
 on the tour, and admins
 see the roster. Nobody else does. There are no comments or replies on a job.
 
-<img src="user-guide/tours-roster-athlete.png" width="210" alt="A tour roster for an athlete: Mine first, with a job to accept, Done and Can't do it">
+<img src="user-guide/tours-roster-athlete.png" width="210" alt="A tour roster for an athlete: Mine first, with jobs listed under each day and a tick beside each to accept it">
 <img src="user-guide/tours-roster-day.png" width="210" alt="A tour roster by day: each job that day with who has it and whether they've accepted, done it or the day is skipped">
 <img src="user-guide/tours-event.png" width="210" alt="A tour on the calendar: its days, Open the tour, and Edit, which tells the team's manager to ask an admin to update the tour">
 
@@ -4247,7 +4248,7 @@ everyone else read it.
 1. **Tasks**, then **Add meals**, adds breakfast, lunch and dinner, each split into **prep** and
    **cleanup**, every day of the tour. Delete any you don't need.
 2. **Add a task** for anything else: a name (up to 60 characters), **One day** (pick the day) or
-   **Every day of the tour**, and a time if it helps, such as 7:30.
+   **Every day of the tour**, and a time if it helps, such as 7:30 am.
 3. **Give it out.** Open a task and choose people under **Share out to**, then tap **Share out**:
    its days go to them in turn, in the order you picked. The number beside each name is how many
    days of tour jobs they already have, so you can keep it even. Or open one day on **By day** and
