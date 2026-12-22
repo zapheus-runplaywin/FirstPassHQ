@@ -2,11 +2,6 @@
 // off versions that are deprecated or have advisories. These tests fail if a
 // package update or a fresh lockfile brings an old copy back.
 
-import { execFileSync } from 'child_process';
-import path from 'path';
-
-const ROOT = path.resolve(__dirname, '..', '..');
-
 type Lock = { packages: Record<string, { version?: string }> };
 
 const lock = require('../../package-lock.json') as Lock;
@@ -73,7 +68,11 @@ describe('package versions in package-lock.json', () => {
       "const value = { UIRequiresFullScreen: false, CFBundleName: 'FirstPass HQ' };",
       'process.stdout.write(JSON.stringify(sp.parse(sp.stringify(value))));',
     ].join('\n');
-    const out = execFileSync(process.execPath, ['-e', script], { cwd: ROOT, encoding: 'utf8' });
+    const { execFileSync } = jest.requireActual('child_process') as {
+      execFileSync: (file: string, args: string[], options: { encoding: 'utf8' }) => string;
+    };
+    // Jest runs from the repository root, where simple-plist is installed.
+    const out = execFileSync(process.execPath, ['-e', script], { encoding: 'utf8' });
     expect(JSON.parse(out)).toEqual({ UIRequiresFullScreen: false, CFBundleName: 'FirstPass HQ' });
   });
 
