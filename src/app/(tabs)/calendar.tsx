@@ -4,7 +4,9 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { AgendaRow, agendaRows } from '@/components/agenda';
 import { TabHeader } from '@/components/home/tab-header';
+import { Icon } from '@/components/icon';
 import { KeepHeight } from '@/components/keep-height';
+import { COMPOSE_BUTTON_ROOM, ComposeButton } from '@/components/messages/parts';
 import { MonthGrid } from '@/components/month-grid';
 import { Screen, useScrollToY } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
@@ -62,6 +64,7 @@ export default function CalendarScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [view, setView] = useState<CalendarView>('list');
   const [filter, setFilter] = useState(ALL);
+  const [choosing, setChoosing] = useState(false);
   const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date()));
   // Where the list starts when it isn't today: the week the strip moved to, or
   // the month that was open in month view.
@@ -101,12 +104,16 @@ export default function CalendarScreen() {
   const teamEventsOn = useFeature('teamEvents');
   const addFor =
     teamEventsOn && profile?.status === 'approved' ? eventGroups(teams, memberships, isAdmin) : [];
+  // The squad and team calendars this member can see, for the filter.
+  const calendars = useMemo(() => namedCalendars(events ?? []), [events]);
+
   /** Starts a new event on the day being looked at, for the squad or team filtered to. */
   function addEvent() {
     const picked = view === 'month' ? monthDay : selectedDay;
     const day = picked ? toDateString(dayFromKey(picked)) : undefined;
-    const team = filter.startsWith('team:') ? filter.slice('team:'.length) : undefined;
-    const calendar = addTo.find((c) => c.id === filter)?.id;
+    const ids = calendars.find((c) => c.value === filter)?.ids ?? [];
+    const team = ids.find((id) => id.startsWith('team:'))?.slice('team:'.length);
+    const calendar = addTo.find((c) => ids.includes(c.id))?.id;
     router.push({
       pathname: '/event/edit',
       params: {
@@ -123,13 +130,14 @@ export default function CalendarScreen() {
   const onlySuggests = addFor.length === 0 && addTo.length > 0 && addTo.every((c) => c.suggest);
   const add =
     addFor.length > 0 || addTo.length > 0 ? (
-      <Button
-        key="add"
+      <ComposeButton
+        icon="plus"
         title={onlySuggests ? 'Suggest an event' : 'Add an event'}
-        variant="secondary"
         onPress={addEvent}
       />
-    ) : null;
+    ) : undefined;
+  // Room under the last event, so the button never covers it.
+  const addRoom = add ? <View key="add-room" style={styles.addRoom} /> : null;
   // Suggestions waiting for an admin's answer, above everything else on their calendar.
   const waiting = useMemo(
     () => (isAdmin ? waitingSuggestions(events ?? []).length : 0),
@@ -182,19 +190,14 @@ export default function CalendarScreen() {
     setRefreshing(false);
   }
 
-  // The squad and team calendars this member can see, for the filter chips.
-  const calendars = useMemo(() => {
-    const seen = new Map<string, string>();
-    for (const event of events ?? []) {
-      if (!event.clubWide) seen.set(event.calendarId, event.calendarName);
-    }
-    return [...seen].map(([value, label]) => ({ value, label }));
-  }, [events]);
-
   const filtered = useMemo(
     () =>
       (events ?? []).filter((event) =>
-        filter === ALL ? true : filter === CLUB ? event.clubWide : event.calendarId === filter,
+        filter === ALL
+          ? true
+          : filter === CLUB
+            ? event.clubWide
+            : !event.clubWide && named(event.calendarName) === filter,
       ),
     [events, filter],
   );
@@ -211,6 +214,9 @@ export default function CalendarScreen() {
     return days;
   }, [filtered]);
 
+  const filters = [{ value: ALL, label: 'All' }, { value: CLUB, label: 'Club' }, ...calendars];
+  const filterLabel = filters.find((f) => f.value === filter)?.label ?? 'All';
+
   const top = [
     failed.length > 0 ? (
       <ErrorText key="error">
@@ -220,40 +226,56 @@ export default function CalendarScreen() {
       </ErrorText>
     ) : null,
     <View key="view" style={styles.viewRow}>
-      <View style={styles.flex}>
+      <ChipGroup
+        options={[
+          { value: 'list', label: 'List' },
+          { value: 'month', label: 'Month' },
+        ]}
+        selected={[view]}
+        onToggle={switchView}
+      />
+      <TodayButton onPress={goToToday} />
+      {calendars.length > 0 ? (
+        <FilterButton
+          label={filterLabel}
+          filtered={filter !== ALL}
+          open={choosing}
+          onPress={() => setChoosing(!choosing)}
+        />
+      ) : null}
+    </View>,
+    calendars.length > 0 && choosing ? (
+      <View key="filter" accessibilityLabel="Which calendars to show">
         <ChipGroup
-          options={[
-            { value: 'list', label: 'List' },
-            { value: 'month', label: 'Month' },
-          ]}
-          selected={[view]}
-          onToggle={switchView}
+          options={filters}
+          selected={[filter]}
+          onToggle={(next) => {
+            setFilter(next);
+            setChoosing(false);
+          }}
         />
       </View>
-      <TodayButton onPress={goToToday} />
-    </View>,
-    toAnswer,
-    add,
-    calendars.length > 0 ? (
-      <ChipGroup
-        key="filter"
-        options={[{ value: ALL, label: 'All' }, { value: CLUB, label: 'Club' }, ...calendars]}
-        selected={[filter]}
-        onToggle={setFilter}
-      />
     ) : null,
+    toAnswer,
   ].filter((item) => item !== null);
 
   const header = <TabHeader title="Calendar" />;
 
   if (events !== null && events.length === 0) {
     return (
-      <Screen tab header={header} refreshing={refreshing} onRefresh={onRefresh} gap={Spacing.three}>
+      <Screen
+        tab
+        header={header}
+        refreshing={refreshing}
+        onRefresh={onRefresh}
+        gap={Spacing.three}
+        floating={add}>
         {top}
         <ThemedText type="small" themeColor="textSecondary">
           Nothing on the calendar yet.
         </ThemedText>
         {loadMore}
+        {addRoom}
       </Screen>
     );
   }
@@ -264,7 +286,13 @@ export default function CalendarScreen() {
     const shown = filtered.filter((e) => coversDay(e, monthDay));
     const chosen = dayFromKey(monthDay);
     return (
-      <Screen tab header={header} refreshing={refreshing} onRefresh={onRefresh} gap={Spacing.three}>
+      <Screen
+        tab
+        header={header}
+        refreshing={refreshing}
+        onRefresh={onRefresh}
+        gap={Spacing.three}
+        floating={add}>
         {top}
         <MonthGrid
           month={month}
@@ -295,6 +323,7 @@ export default function CalendarScreen() {
             </ThemedText>
           )}
         </KeepHeight>
+        {addRoom}
       </Screen>
     );
   }
@@ -338,8 +367,9 @@ export default function CalendarScreen() {
       refreshing={refreshing}
       onRefresh={onRefresh}
       gap={Spacing.three}
+      floating={add}
       stickyHeaderIndices={headingIndexes.map((i) => i + listTop.length)}>
-      {[...listTop, ...rows, loadMore]}
+      {[...listTop, ...rows, loadMore, addRoom]}
     </Screen>
   );
 }
@@ -418,6 +448,60 @@ function TodayButton({ onPress }: { onPress: () => void }) {
   );
 }
 
+/** A filter choice for the calendars with this name. */
+const named = (name: string) => `named:${name}`;
+
+/**
+ * The squad, team and other shared calendars with something on, once per name:
+ * a team's training, the events its coaches add and its PlayHQ matches can come
+ * from three places, and are one choice to the person reading.
+ */
+function namedCalendars(events: CalendarEvent[]) {
+  const byName = new Map<string, Set<string>>();
+  for (const event of events) {
+    if (event.clubWide) continue;
+    const ids = byName.get(event.calendarName) ?? new Set();
+    byName.set(event.calendarName, ids.add(event.calendarId));
+  }
+  return [...byName].map(([label, ids]) => ({ value: named(label), label, ids: [...ids] }));
+}
+
+/**
+ * Which calendars are showing, on one button beside List, Month and Today. A
+ * tap opens the choices under it; a long name takes a line of its own.
+ */
+function FilterButton({
+  label,
+  filtered,
+  open,
+  onPress,
+}: {
+  label: string;
+  filtered: boolean;
+  open: boolean;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Calendars shown: ${label}`}
+      accessibilityState={{ expanded: open }}
+      hitSlop={8}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.today,
+        styles.filter,
+        { borderColor: filtered ? theme.tint : theme.textSecondary, opacity: pressed ? 0.6 : 1 },
+      ]}>
+      <Icon name="filter" size={14} color={filtered ? theme.tint : theme.text} />
+      <ThemedText type="smallBold" numberOfLines={1} style={styles.filterText}>
+        {label}
+      </ThemedText>
+    </Pressable>
+  );
+}
+
 /** The end of the list: load the next few months, or say how far it goes. */
 function LoadMore({
   loadedUntil,
@@ -454,10 +538,21 @@ const styles = StyleSheet.create({
   viewRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
     gap: Spacing.two,
   },
-  flex: {
-    flex: 1,
+  filter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one,
+    marginLeft: 'auto',
+    maxWidth: '100%',
+  },
+  filterText: {
+    flexShrink: 1,
+  },
+  addRoom: {
+    height: COMPOSE_BUTTON_ROOM,
   },
   today: {
     borderWidth: 1,

@@ -53,6 +53,6 @@ export function handle({ path }) {
 export const shots = [
   { name: '1-calendar-list', path: '/calendar', wait: 3500 },
   { name: '2-calendar-scrolled', path: '/calendar', wait: 3500, scroll: 900 },
-  { name: '3-calendar-squad-filter', path: '/calendar', wait: 3500, click: ['Mixed Open Squad'] },
+  { name: '3-calendar-squad-filter', path: '/calendar', wait: 3500, click: ['All', 'Mixed Open Squad'] },
   { name: '4-calendar-month', path: '/calendar', wait: 3500, click: ['Month'] },
 ];

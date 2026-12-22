@@ -9,7 +9,7 @@
  * offered, what the form sends, and that the calendar shows it afterwards.
  */
 import { router } from 'expo-router';
-import { act, fireEvent, screen } from 'expo-router/testing-library';
+import { act, fireEvent, screen, within } from 'expo-router/testing-library';
 import { Platform } from 'react-native';
 
 import CalendarScreen from '@/app/(tabs)/calendar';
@@ -144,12 +144,18 @@ async function openForm(who: PersonaName, setup: Setup = {}, query = '') {
 
 const saved = () => argsOf('save_team_event')[0];
 
+/** Opens the filter and picks which calendars to show. */
+async function showOnly(name: string) {
+  await fireEvent.press(screen.getByLabelText(/^Calendars shown: /));
+  await fireEvent.press(within(screen.getByLabelText('Which calendars to show')).getByText(name));
+}
+
 // ---------------------------------------------------------------------------
 describe('squad and team events on the calendar', () => {
   it('lists an event under its squad’s or team’s name', async () => {
     await openCalendar('athlete');
     expect(screen.getByText('Tuesday training')).toBeTruthy();
-    expect(screen.getByLabelText(/^Tuesday training, .* · Court 1, Open A$/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Tuesday training, .*, Court 1, Open A$/)).toBeTruthy();
   });
 
   it('asks the database for the events between today and three months ahead', async () => {
@@ -169,12 +175,19 @@ describe('squad and team events on the calendar', () => {
     );
   });
 
+  it('has one Add an event button, in the list and in the month', async () => {
+    await openCalendar('coach');
+    expect(screen.getAllByText('Add an event')).toHaveLength(1);
+    await fireEvent.press(screen.getByText('Month'));
+    expect(screen.getAllByText('Add an event')).toHaveLength(1);
+  });
+
   it('has a filter for the squad or team', async () => {
     await openCalendar('athlete', {
       rows: [row(), row({ id: 'e2', team_id: TEAM_B.id, team_name: '17 & Under A', title: 'Juniors training' })],
       teams: [TEAM, TEAM_B],
     });
-    await fireEvent.press(screen.getAllByText('17 & Under A')[0]);
+    await showOnly('17 & Under A');
     expect(screen.getByText('Juniors training')).toBeTruthy();
     expect(screen.queryByText('Tuesday training')).toBeNull();
   });
@@ -216,7 +229,7 @@ describe('squad and team events on the calendar', () => {
 
   it('and for the squad or team the calendar is filtered to', async () => {
     await openCalendar('coach');
-    await fireEvent.press(screen.getAllByText('Open A')[0]);
+    await showOnly('Open A');
     await fireEvent.press(screen.getByText('Add an event'));
     expect(push).toHaveBeenCalledWith({
       pathname: '/event/edit',

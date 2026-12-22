@@ -1582,9 +1582,13 @@ has lapsed or that is paused doesn't count, and nor does a post you can't act in
   week in **List**, or this month with today chosen in **Month**.
 - You can look back 12 months (to the start of that month) and ahead 12 months. The arrow fades
   out when you reach either end.
-- The chips (**All**, **Club**, and each of your squads and teams and every other calendar
-  shared with you, by name, with something on in that period) filter which calendars are shown.
-  **Club** is the calendars shared with everyone.
+- The filter button at the end of that row says which calendars are showing: **All** to start with.
+  Tap it to choose **All**, **Club** (the calendars shared with everyone), or one of your squads and
+  teams or any other calendar shared with you, by name, with something on in that period.
+- Each event shows its name, then its time, then its place on a line of its own, and the calendar
+  it's from when it isn't a club one.
+- Members who can add or suggest events have **Add an event** (or **Suggest an event**) as a button
+  in the bottom corner, in reach wherever they've scrolled to.
 
 Your teams' matches from PlayHQ appear in the calendar too, for example "Mixed Open A v Rockets"
 with the venue and court. A match with no time yet, which includes most byes, shows as an all-day
@@ -1634,11 +1638,11 @@ checks for changes on its own timetable, often a few hours and up to a day for G
 the app is always the most up to date. Keep the link to yourself: anyone who has it sees those
 events without signing in. If it stops working, the admin has reset it or turned it off.
 
-<img src="user-guide/team-events-calendar.png" width="210" alt="A coach's calendar with Add an event, their team's events in the team's colour, a cancelled event crossed out and a club event in the club's colour">
+<img src="user-guide/team-events-calendar.png" width="210" alt="A coach's calendar with Add an event in the bottom corner, their team's events in the team's colour, a cancelled event crossed out and a club event in the club's colour">
 <img src="user-guide/team-event-athlete.png" width="210" alt="A training session a coach added, as an athlete sees it: when and where, Can't make it, the coach's note and who added it">
 <img src="user-guide/team-event-cancelled.png" width="210" alt="A cancelled event: the name crossed out and Cancelled by Cam Roberts">
 
-<img src="user-guide/calendar.png" width="210" alt="Calendar list view">
+<img src="user-guide/calendar.png" width="210" alt="Calendar list view: List, Month, Today and the filter button on one row, and each event's place on its own line">
 <img src="user-guide/calendar-month.png" width="210" alt="Calendar month view, with the chosen day's events under the grid: day 2 of a three-day trip">
 <img src="user-guide/event.png" width="210" alt="Event details">
 
@@ -3992,7 +3996,7 @@ delete a plan: ask an admin if one was added by mistake.
 When the club switches on **Squad and team events**, you add your own squads' and teams' events
 to the calendar. Managers do the same, and admins can for any squad or team.
 
-1. In the **Calendar** tab tap **Add an event**. The day you were looking at is already chosen,
+1. In the **Calendar** tab tap **Add an event**, in the bottom corner. The day you were looking at is already chosen,
    and so is the squad or team if you were filtering by one. With more than one squad or team,
    choose which it's **For**.
 2. Choose **What** it is: Training, Game, Meeting, Social or Other. The name starts as that word;

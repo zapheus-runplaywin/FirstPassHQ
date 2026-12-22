@@ -12,7 +12,7 @@
 import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
-import { fireEvent, screen } from 'expo-router/testing-library';
+import { fireEvent, screen, within } from 'expo-router/testing-library';
 import { StyleSheet } from 'react-native';
 
 import CalendarScreen from '@/app/(tabs)/calendar';
@@ -160,6 +160,12 @@ async function openCalendar(who: PersonaName = 'athlete', feeds: Feeds = FEEDS, 
   await settle();
 }
 
+/** Opens the filter and picks which calendars to show. */
+async function showOnly(name: string) {
+  await fireEvent.press(screen.getByLabelText(/^Calendars shown: /));
+  await fireEvent.press(within(screen.getByLabelText('Which calendars to show')).getByText(name));
+}
+
 const rowLabels = () =>
   screen
     .getAllByRole('button')
@@ -198,18 +204,50 @@ describe('the calendar list', () => {
   it('a fixture shows its venue and court, and an away game says so', async () => {
     await openCalendar();
     const label = rowLabels().find((l) => l.startsWith('Open A v Sample Storm'))!;
-    expect(label).toMatch(/ · State Netball Centre, Court 4, Open A$/);
+    expect(label).toMatch(/, State Netball Centre, Court 4, Open A$/);
   });
 
   it('filters to the club calendar or one team’s', async () => {
     await openCalendar();
     expect(screen.getByText('All')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Club'));
+    await showOnly('Club');
     expect(screen.getByText('Club AGM')).toBeTruthy();
     expect(screen.queryByText('Open A training')).toBeNull();
-    await fireEvent.press(screen.getAllByText('Open A')[0]);
+    await showOnly('Open A');
     expect(screen.queryByText('Club AGM')).toBeNull();
     expect(screen.getByText('Open A training')).toBeTruthy();
+  });
+
+  it('keeps the filter behind one button that says what’s showing, and closes it on a choice', async () => {
+    await openCalendar();
+    const button = () => screen.getByLabelText(/^Calendars shown: /);
+    expect(button().props.accessibilityLabel).toBe('Calendars shown: All');
+    expect(button()).toBeCollapsed();
+    expect(screen.queryByLabelText('Which calendars to show')).toBeNull();
+    await fireEvent.press(button());
+    expect(button()).toBeExpanded();
+    const choices = within(screen.getByLabelText('Which calendars to show'));
+    for (const name of ['All', 'Club', 'Open A']) expect(choices.getByText(name)).toBeTruthy();
+    await fireEvent.press(choices.getByText('Open A'));
+    expect(button().props.accessibilityLabel).toBe('Calendars shown: Open A');
+    expect(screen.queryByLabelText('Which calendars to show')).toBeNull();
+    // The same choice carries over to the month view.
+    await fireEvent.press(screen.getByText('Month'));
+    expect(button().props.accessibilityLabel).toBe('Calendars shown: Open A');
+  });
+
+  it('offers a team once when its training and its PlayHQ matches come from different places, and shows both', async () => {
+    await openCalendar();
+    await showOnly('Open A');
+    expect(screen.getByText('Open A training')).toBeTruthy();
+    expect(screen.getByText('Open A v Sample Storm')).toBeTruthy();
+    expect(screen.queryByText('Club AGM')).toBeNull();
+  });
+
+  it('gives the place its own line, apart from the time', async () => {
+    await openCalendar();
+    expect(screen.getByText('State Netball Centre, Court 4')).toBeTruthy();
+    expect(screen.queryByText(/ · State Netball Centre/)).toBeNull();
   });
 
   it('shows a calendar shared with roles or posts under its own name, as its own filter (21 November 2026)', async () => {
@@ -233,9 +271,9 @@ describe('the calendar list', () => {
       ],
     );
     expect(screen.getByText('Physio screening day')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Club'));
+    await showOnly('Club');
     expect(screen.queryByText('Physio screening day')).toBeNull();
-    await fireEvent.press(screen.getAllByText('Physio and safeguarding')[0]);
+    await showOnly('Physio and safeguarding');
     expect(screen.getByText('Physio screening day')).toBeTruthy();
     expect(screen.queryByText('Club AGM')).toBeNull();
   });

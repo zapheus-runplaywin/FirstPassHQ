@@ -42,6 +42,7 @@ const GLYPHS = {
   'eye-off': 61796,
   file: 61801,
   'file-text': 61804,
+  filter: 61806,
   flag: 61807,
   folder: 61808,
   grid: 61821,
