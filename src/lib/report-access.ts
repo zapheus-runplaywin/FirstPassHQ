@@ -41,6 +41,7 @@ export function useKeepsWwccRecords() {
 export function toCardSteps(
   to: unknown,
 ): { pathname: '/admin/wwcc-check'; params: { id: string } } | null {
+  // Stryker disable next-line ConditionalExpression: a string, number or true has no pathname, so the next line refuses it anyway
   if (!to || typeof to !== 'object') return null;
   const link = to as { pathname?: unknown; params?: { id?: unknown } };
   if (link.pathname !== '/admin/[id]' || typeof link.params?.id !== 'string') return null;

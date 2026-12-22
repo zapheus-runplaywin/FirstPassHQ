@@ -8,7 +8,7 @@
 import { renderHook } from '@testing-library/react-native';
 
 import type { useAuth } from '@/lib/auth';
-import { useCanReadReports } from '@/lib/report-access';
+import { toCardSteps, useCanReadReports } from '@/lib/report-access';
 import type { AppRole, Profile } from '@/lib/types';
 
 type Auth = ReturnType<typeof useAuth>;
@@ -106,4 +106,35 @@ it.each(CASES)('%s', async (_name, who, reads) => {
   mockAuth = who;
   const { result } = await renderHook(() => useCanReadReports());
   expect(result.current).toBe(reads);
+});
+
+// A WWC Registration Officer's checks report opens a person's card steps,
+// never their member page (src/app/admin/reports/wwcc.tsx, #436).
+describe('toCardSteps', () => {
+  it("turns a person's member page into their card steps", () => {
+    expect(toCardSteps({ pathname: '/admin/[id]', params: { id: 'p1' } })).toEqual({
+      pathname: '/admin/wwcc-check',
+      params: { id: 'p1' },
+    });
+  });
+
+  it('keeps only the id, so nothing else from the row reaches the card steps', () => {
+    expect(toCardSteps({ pathname: '/admin/[id]', params: { id: 'p1', tab: 'injuries' } })).toEqual({
+      pathname: '/admin/wwcc-check',
+      params: { id: 'p1' },
+    });
+  });
+
+  it.each([
+    ['no link', undefined],
+    ['null', null],
+    ['a plain string', '/admin/[id]'],
+    ['another page', { pathname: '/admin/reports/wwcc', params: { id: 'p1' } }],
+    ['no pathname', { params: { id: 'p1' } }],
+    ['no params', { pathname: '/admin/[id]' }],
+    ['no id', { pathname: '/admin/[id]', params: {} }],
+    ['an id that is not text', { pathname: '/admin/[id]', params: { id: 7 } }],
+  ])('opens nothing for %s', (_what, to) => {
+    expect(toCardSteps(to)).toBeNull();
+  });
 });
