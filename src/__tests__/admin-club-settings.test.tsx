@@ -139,7 +139,7 @@ async function openClub(
     { [ROUTE[page]]: PAGES[page] },
     `/${ROUTE[page].replace(/\/index$/, '')}`,
     tables,
-    { rpcs: { physios_get_club_messages: false, admins_can_be_athletes: false, ...RETENTION_RPCS, ...rpcs }, rpcErrors },
+    { rpcs: { club_season_start_month: 5, physios_get_club_messages: false, admins_can_be_athletes: false, ...RETENTION_RPCS, ...rpcs }, rpcErrors },
   );
 }
 
@@ -922,6 +922,25 @@ describe('Club options', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Perth' }));
     await settle();
     expect(rpcNames()).not.toContain('admin_set_club_timezone');
+  });
+
+  it('saves the month the season starts the moment it’s picked', async () => {
+    await openClub('options');
+    expect(screen.getByRole('button', { name: 'May', selected: true })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'May' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'September' }));
+    await settle();
+    expect(callsTo('admin_set_season_start_month')).toEqual([{ p_month: 9 }]);
+    expect(savedProfile()).toEqual([]);
+    expect(screen.getByRole('button', { name: 'September', selected: true })).toBeTruthy();
+  });
+
+  it('puts the saved month back when a new one is refused', async () => {
+    await openClub('options', {}, { admin_set_season_start_month: 'Choose the month the season starts' });
+    await fireEvent.press(screen.getByRole('button', { name: 'June' }));
+    await settle();
+    expect(screen.getByText('Choose the month the season starts')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'May', selected: true })).toBeTruthy();
   });
 
   it('saves a new time zone the moment it’s picked, on its own', async () => {

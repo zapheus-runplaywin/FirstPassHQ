@@ -4,22 +4,20 @@ import { useCallback, useState } from 'react';
 import { ReportView } from '@/components/report-view';
 import { Screen } from '@/components/screen';
 import { ChipGroup, ErrorText } from '@/components/ui';
+import { useGroupPicker } from '@/hooks/use-group-picker';
 import type { MedicalComplianceRow } from '@/lib/medical';
+import { inScope } from '@/lib/report-groups';
 import { fetchAll, medicalCheckReport, type Placement } from '@/lib/reports';
 import { supabase } from '@/lib/supabase';
-import { teamLabel, teamsIn, topGroups, useTeams } from '@/lib/use-teams';
-
-const ALL = 'all';
 
 /**
  * Admins: who has checked their medical and emergency details this year,
  * for the whole club or chosen squads and teams.
  */
 export default function MedicalCheckReportScreen() {
-  const teams = useTeams();
+  const groups = useGroupPicker();
   const [rows, setRows] = useState<MedicalComplianceRow[] | null>(null);
   const [placements, setPlacements] = useState<Placement[]>([]);
-  const [selected, setSelected] = useState<string[]>([ALL]);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -57,41 +55,17 @@ export default function MedicalCheckReportScreen() {
     setRefreshing(false);
   }
 
-  function toggle(value: string) {
-    if (value === ALL) {
-      setSelected([ALL]);
-      return;
-    }
-    const next = selected.includes(value)
-      ? selected.filter((v) => v !== value)
-      : [...selected.filter((v) => v !== ALL), value];
-    setSelected(next.length ? next : [ALL]);
-  }
-
-  // Squads (or teams, without squads) with their teams under them.
-  const groups = topGroups(teams).flatMap((g) => [g, ...teamsIn(teams, g.id)]);
-  const groupOptions = [
-    { value: ALL, label: 'All' },
-    ...groups.map((g) => ({ value: g.id, label: teamLabel(g, teams) })),
-  ];
-
   // A squad includes the athletes of the teams named from it.
-  const all = selected.includes(ALL);
-  const teamIds = new Set(selected.flatMap((id) => [id, ...teamsIn(teams, id).map((t) => t.id)]));
-  const inGroups = new Set(placements.filter((p) => teamIds.has(p.team_id)).map((p) => p.profile_id));
-  const shown = rows?.filter((r) => all || inGroups.has(r.athlete_id)) ?? [];
-  const groupsLabel = all
-    ? undefined
-    : groupOptions
-        .filter((o) => selected.includes(o.value))
-        .map((o) => o.label)
-        .join(', ');
+  const covers = inScope(groups.scope(placements));
+  const shown = rows?.filter((r) => covers(r.athlete_id)) ?? [];
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
-      <ChipGroup label="Squads and teams" options={groupOptions} selected={selected} onToggle={toggle} />
-      <ErrorText>{error}</ErrorText>
-      {rows ? <ReportView report={medicalCheckReport(shown, new Date(), groupsLabel)} /> : null}
+      <ChipGroup {...groups.picker} />
+      <ErrorText>{error ?? groups.error}</ErrorText>
+      {rows && groups.ready ? (
+        <ReportView report={medicalCheckReport(shown, new Date(), groups.label ?? undefined)} />
+      ) : null}
     </Screen>
   );
 }

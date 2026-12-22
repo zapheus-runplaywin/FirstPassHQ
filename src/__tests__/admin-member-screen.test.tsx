@@ -78,6 +78,7 @@ async function openMember(
     guardianships = [] as { guardian_id: string; athlete_id: string }[],
     standDowns = [] as StandDown[],
     people = [] as Profile[],
+    postHolders = [] as { profile_id: string; post: string }[],
   } = {},
 ) {
   await openScreen(
@@ -93,7 +94,11 @@ async function openMember(
           return undefined;
         },
       },
-      rpcs: { admin_volunteer_exemptions: [], admin_date_of_birth_record: null },
+      rpcs: {
+        admin_volunteer_exemptions: [],
+        admin_date_of_birth_record: null,
+        safeguarding_post_members: postHolders,
+      },
     },
   );
 }
@@ -123,6 +128,14 @@ function shown() {
 const p = (name: PersonaName) => personas[name].profile!;
 
 describe('a member’s page for an admin', () => {
+  it('has the check for a parent only while they hold a safeguarding post (SG-1)', async () => {
+    const parent = p('guardian');
+    await openMember(parent);
+    expect(screen.queryAllByText('Working With Children Check')).toEqual([]);
+    await openMember(parent, { postHolders: [{ profile_id: parent.id, post: 'complaints_manager' }] });
+    expect(screen.queryAllByText('Working With Children Check').length).toBeGreaterThan(0);
+  });
+
   it.each<[string, Profile]>([
     ['coach', p('coach')],
     ['manager', p('manager')],

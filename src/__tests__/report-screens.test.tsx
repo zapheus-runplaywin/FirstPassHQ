@@ -17,6 +17,7 @@ import AttendanceReportScreen from '@/app/admin/reports/attendance';
 import AwardReportScreen from '@/app/admin/reports/award';
 import AwardResultsScreen from '@/app/admin/reports/awards';
 import ReportsScreen from '@/app/admin/reports/index';
+import ConductReportScreen from '@/app/admin/reports/conduct';
 import IntegrityReportScreen from '@/app/admin/reports/integrity';
 import KpiReportScreen from '@/app/admin/reports/kpis';
 import MedicalCheckReportScreen from '@/app/admin/reports/medical';
@@ -499,6 +500,29 @@ describe('Working With Children Checks', () => {
     expect(screen.getByText('Export PDF')).toBeTruthy();
   });
 
+  it('narrows to a squad or team, and sums each one up', async () => {
+    await openWwcc();
+    expect(screen.getByText('By squad or team')).toBeTruthy();
+    await chip('Open A');
+    // Casey coaches Open A; Morgan is in no squad or team.
+    expect(stat('Need a check')).toBe('1');
+    expect(screen.getByText(/safeguarding posts in Open A\./)).toBeTruthy();
+    await chip('All');
+    expect(stat('Need a check')).toBe('2');
+  });
+
+  it('shows no report when the squads and teams don’t load', async () => {
+    await openWwcc({
+      tableHandlers: {
+        teams: () => {
+          throw new Error('No connection');
+        },
+      },
+    });
+    expect(screen.getByText('No connection')).toBeTruthy();
+    expect(screen.queryByText('Export PDF')).toBeNull();
+  });
+
   it('shows the database’s message when the report can’t load', async () => {
     await openWwcc({ rpcErrors: { admin_volunteer_exemptions: 'Only admins can see this' } });
     expect(screen.getByText('Only admins can see this')).toBeTruthy();
@@ -537,7 +561,7 @@ describe('Under 18s and their guardians', () => {
         tableHandlers: {
           profiles: (q) => (q.eq('id') === undefined ? [child, lonely, adult, parent] : undefined),
           team_members: (q) =>
-            q.eq('team_role') === 'athlete' ? [{ team_id: 't1', profile_id: 'kid', team_role: 'athlete' }] : undefined,
+            q.eq('profile_id') === undefined ? [{ team_id: 't1', profile_id: 'kid', team_role: 'athlete' }] : undefined,
         },
         rpcs: {
           admin_child_consents: [{ athlete_id: 'kid', data: true, health: true }],
@@ -593,6 +617,47 @@ describe('Under 18s and their guardians', () => {
       expect(screen.queryByText('Athletes under 18')).toBeNull();
     },
   );
+});
+
+// ---------------------------------------------------------------------------
+
+describe('Code of conduct', () => {
+  const row = (id: string, extra: object) => ({
+    profile_id: id, full_name: id, role: 'coach', under_18: false, accepted_at: null, accepted_by_name: null,
+    accepted_for_child: false, policy_version: null, waiting_for_guardian: false, ...extra,
+  });
+  const cas = row('Cas Coach', {});
+  const dan = row('Dan Coach', { accepted_at: noon('2026-06-01'), accepted_by_name: 'Dan Coach', policy_version: '2' });
+  const openConduct = (options: BackendOptions = {}) =>
+    open('admin/reports/conduct', ConductReportScreen, { teams: [team('t1', 'Open A')] }, {
+      tableHandlers: {
+        team_members: (q) =>
+          q.eq('profile_id') === undefined ? [{ team_id: 't1', profile_id: 'Dan Coach', team_role: 'coach' }] : undefined,
+      },
+      rpcs: { admin_conduct_seasons: [2026, 2025] },
+      rpcHandlers: { admin_conduct_report: (args) => (args.p_season === 2026 ? [cas, dan] : [dan]) },
+      ...options,
+    });
+
+  it('shows this season, narrows to a team, and shows an earlier season', async () => {
+    await openConduct();
+    expect(screen.getByText('Acceptances for 2026–27')).toBeTruthy();
+    expect([stat('Members asked'), stat('Accepted'), stat('Still to accept')]).toEqual(['2', '1', '1']);
+    await chip('Open A');
+    expect(stat('Still to accept')).toBe('0');
+    await chip('All');
+    await chip('2025–26');
+    await settle();
+    expect(screen.getByText('Acceptances for 2025–26')).toBeTruthy();
+    expect(stat('Accepted')).toBe('1');
+    expect(screen.queryByText('Still to accept')).toBeNull();
+  });
+
+  it.each(['admin_conduct_seasons', 'admin_conduct_report'])('shows no totals when %s doesn’t load', async (name) => {
+    await openConduct({ rpcErrors: { [name]: 'No connection' } });
+    expect(screen.getByText('No connection')).toBeTruthy();
+    expect(screen.queryByText('Export PDF')).toBeNull();
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -946,8 +1011,10 @@ describe('Attendance', () => {
   let markArgs: Record<string, unknown>[] = [];
   // When each athlete joined each squad and team (ATT-11): nobody joined late unless a test says so.
   let joins: { athlete_id: string; team_id: string; joined_on: string }[] | null = [];
+  let startMonth = 5;
   beforeEach(() => {
     joins = [];
+    startMonth = 5;
   });
 
   async function openAttendance(url?: string, extra: Record<string, React.ComponentType> = {}) {
@@ -976,6 +1043,7 @@ describe('Attendance', () => {
           markArgs.push(args);
           return absentMarks;
         },
+        club_season_start_month: () => startMonth,
         athlete_team_joins: () => {
           if (!joins) throw new Error('No connection');
           return joins;
@@ -1023,6 +1091,22 @@ describe('Attendance', () => {
     await settle();
     expect(absenceArgs[absenceArgs.length - 1]).toEqual({ p_from: from, p_to: '2026-10-18' });
     expect(sessionWindow()[0]).toEqual(['held_at', new Date(`${from}T00:00:00`).toISOString()]);
+  });
+
+  it('starts this season on the month the club set', async () => {
+    startMonth = 9;
+    await openAttendance();
+    await chip('This season');
+    await settle();
+    expect(absenceArgs[absenceArgs.length - 1]).toEqual({ p_from: '2026-09-01', p_to: '2026-10-18' });
+  });
+
+  it('shows the squads and teams with no attendance taken', async () => {
+    await openAttendance();
+    // The squad's own team has a register, so only Under 12's would be a gap, and it has one too.
+    expect(stat('Squads and teams with none taken')).toBe('0');
+    await chip('17 & Under A');
+    expect(stat('Squads and teams with none taken')).toBe('0');
   });
 
   it('offers a from and to date when choosing dates', async () => {

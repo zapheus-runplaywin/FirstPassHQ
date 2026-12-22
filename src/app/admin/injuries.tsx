@@ -7,9 +7,10 @@ import { Icon } from '@/components/icon';
 import { InjuryCard } from '@/components/injury-card';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { Button, ErrorText, PressableCard, TextField } from '@/components/ui';
+import { Button, Card, ChipGroup, ErrorText, PressableCard, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useBackCloses } from '@/hooks/use-back-closes';
+import { useGroupPicker } from '@/hooks/use-group-picker';
 import { useTheme } from '@/hooks/use-theme';
 import {
   formatDateString,
@@ -20,10 +21,11 @@ import {
 } from '@/lib/injuries';
 import { useClub } from '@/lib/club';
 import { clubToday } from '@/lib/club-time';
-import { reportPdf } from '@/lib/pdf';
+import { foldedLine, reportPdf } from '@/lib/pdf';
 import {
   acceptanceLabel,
   fileSlug,
+  injuriesByGroup,
   injuryReport,
   sharePdf,
   teamNames,
@@ -31,7 +33,6 @@ import {
 } from '@/lib/reports';
 import { supabase } from '@/lib/supabase';
 import type { InjuryReportRow } from '@/lib/types';
-import { useTeams } from '@/lib/use-teams';
 
 const DEFAULT_MONTHS = 3;
 
@@ -47,7 +48,8 @@ const FIGURES: { label: string; shows: (row: InjuryReportRow) => boolean }[] = [
 
 export default function InjuryReportScreen() {
   const club = useClub();
-  const teams = useTeams();
+  const groups = useGroupPicker();
+  const { teams } = groups;
   const [monthsText, setMonthsText] = useState(String(DEFAULT_MONTHS));
   const [rows, setRows] = useState<InjuryReportRow[] | null>(null);
   // An admin whose check has lapsed gets no under 18s in the report (INJ-9), and is told so.
@@ -57,13 +59,23 @@ export default function InjuryReportScreen() {
   const [error, setError] = useState<string | null>(null);
   // The figures lead; tapping one shows the injuries behind it, each opening the injury.
   const [shown, setShown] = useState<(typeof FIGURES)[number] | null>(null);
-  // Back closes the list a figure opened, before it leaves the report.
-  useBackCloses(shown !== null, () => setShown(null));
+  // Or each squad's and team's own figures.
+  const [byGroup, setByGroup] = useState(false);
+  const closeList = () => {
+    setShown(null);
+    setByGroup(false);
+  };
+  // Back closes the list a tap opened, before it leaves the report.
+  useBackCloses(shown !== null || byGroup, closeList);
 
   const months = Math.min(Math.max(parseInt(monthsText, 10) || DEFAULT_MONTHS, 1), 120);
   const since = new Date();
   since.setMonth(since.getMonth() - months);
   const sinceDate = toDateString(since);
+
+  // The injured athletes in the chosen squads and teams: the report gives each injury's own.
+  const scope = groups.scope([]);
+  const inGroups = (rows ?? []).filter((r) => groups.all || r.team_ids.some((id) => groups.teamIds.has(id)));
 
   const load = useCallback(async () => {
     const [report, seesChildren] = await Promise.all([
@@ -94,7 +106,7 @@ export default function InjuryReportScreen() {
     setExporting(true);
     setError(null);
     try {
-      const bytes = reportPdf(injuryReport(rows, sinceDate, teams, childrenLeftOut), {
+      const bytes = reportPdf(injuryReport(inGroups, sinceDate, teams, childrenLeftOut, scope), {
         clubName: club.name,
         accent: club.colors.accent,
       });
@@ -132,7 +144,7 @@ export default function InjuryReportScreen() {
           'Squad or team',
           'Accepted for the record',
         ],
-        ...rows.map((r) => [
+        ...inGroups.map((r) => [
           r.athlete_name,
           r.athlete_email,
           r.athlete_left_at?.slice(0, 10) ?? null,
@@ -161,18 +173,48 @@ export default function InjuryReportScreen() {
     }
   }
 
-  if (shown && rows) {
-    const list = rows.filter(shown.shows);
+  const back = (
+    <PressableCard onPress={closeList}>
+      <View style={styles.back}>
+        <Icon name="chevron-left" size={18} />
+        <ThemedText type="small" themeColor="textSecondary">
+          Back to the injury report
+        </ThemedText>
+      </View>
+    </PressableCard>
+  );
+  const summary = injuriesByGroup(inGroups, scope);
+
+  if (byGroup && rows && summary) {
     return (
       <Screen refreshing={refreshing} onRefresh={onRefresh}>
-        <PressableCard onPress={() => setShown(null)}>
-          <View style={styles.back}>
-            <Icon name="chevron-left" size={18} />
-            <ThemedText type="small" themeColor="textSecondary">
-              Back to the injury report
-            </ThemedText>
-          </View>
-        </PressableCard>
+        {back}
+        <ThemedText type="subtitle">{summary.title}</ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">
+          {summary.note}
+        </ThemedText>
+        <View style={styles.list}>
+          {summary.rows.map((row) => (
+            <Card key={row.cells[0]}>
+              <ThemedText type="smallBold">{row.cells[0]}</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                {summary.columns
+                  .slice(1)
+                  .map((column, i) => `${column.label}: ${row.cells[i + 1]}`)
+                  .join(' · ')}
+              </ThemedText>
+            </Card>
+          ))}
+        </View>
+      </Screen>
+    );
+  }
+
+  if (shown && rows) {
+    const list = inGroups.filter(shown.shows);
+    return (
+      <Screen refreshing={refreshing} onRefresh={onRefresh}>
+        {back}
         <ThemedText type="subtitle">{shown.label}</ThemedText>
         {list.length === 0 ? (
           <ThemedText type="small" themeColor="textSecondary">
@@ -209,6 +251,7 @@ export default function InjuryReportScreen() {
         keyboardType="number-pad"
         maxLength={3}
       />
+      <ChipGroup {...groups.picker} />
       <ThemedText type="small" themeColor="textSecondary">
         Injuries reported or cleared since {formatDateString(sinceDate)}, and every injury that
         hasn’t been cleared yet. Each time you open this report, the parents of the under 18s in it
@@ -226,7 +269,7 @@ export default function InjuryReportScreen() {
           {FIGURES.map((figure) => (
             <Stat
               key={figure.label}
-              value={rows.filter(figure.shows).length}
+              value={inGroups.filter(figure.shows).length}
               label={figure.label}
               onPress={() => setShown(figure)}
             />
@@ -238,28 +281,36 @@ export default function InjuryReportScreen() {
           Tap a figure to see the injuries behind it.
         </ThemedText>
       ) : null}
+      {rows && summary ? (
+        <PressableCard onPress={() => setByGroup(true)}>
+          <ThemedText type="smallBold">{summary.title}</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {foldedLine(summary)}
+          </ThemedText>
+        </PressableCard>
+      ) : null}
 
       <Button
         title="Export PDF"
         onPress={exportPdf}
         busy={exporting}
-        disabled={!rows || rows.length === 0}
+        disabled={!rows || inGroups.length === 0}
       />
       <Button
         title="Export CSV"
         variant="secondary"
         onPress={exportCsv}
-        disabled={exporting || !rows || rows.length === 0}
+        disabled={exporting || !rows || inGroups.length === 0}
       />
       <ThemedText type="small" themeColor="textSecondary">
         Opens the share sheet, so you can save it to OneDrive or attach it to an email. The CSV
         opens in a spreadsheet.
       </ThemedText>
-      <ErrorText>{error}</ErrorText>
+      <ErrorText>{error ?? groups.error}</ErrorText>
 
-      {rows?.length === 0 ? (
+      {rows && inGroups.length === 0 ? (
         <ThemedText type="small" themeColor="textSecondary">
-          No injuries in this period.
+          {groups.all ? 'No injuries in this period.' : 'No injuries in these squads and teams in this period.'}
         </ThemedText>
       ) : null}
     </Screen>

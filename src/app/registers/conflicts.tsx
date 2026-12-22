@@ -2,6 +2,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { ReportView } from '@/components/report-view';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Card, ChipGroup, ErrorText, PressableCard } from '@/components/ui';
@@ -10,6 +11,7 @@ import { useAuth } from '@/lib/auth';
 import { formatDateString } from '@/lib/injuries';
 import { roleLabels } from '@/lib/labels';
 import type { ConflictRow } from '@/lib/registers';
+import { conflictRegisterReport } from '@/lib/reports';
 import { supabase } from '@/lib/supabase';
 import { seasonLabel } from '@/lib/use-teams';
 
@@ -111,6 +113,9 @@ export default function ConflictsScreen() {
           isAdmin={isAdmin}
           onOpen={open}
         />
+      ) : null}
+      {season !== null ? (
+        <ReportView report={conflictRegisterReport(seasonLabel(season), rows, isCurrent)} buttonOnly />
       ) : null}
     </Screen>
   );

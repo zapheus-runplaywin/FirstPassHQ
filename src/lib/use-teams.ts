@@ -14,6 +14,7 @@ export function useTeams() {
 export function useTeamList() {
   const [teams, setTeams] = useState<Team[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const reload = useCallback(
     () =>
@@ -24,7 +25,8 @@ export function useTeamList() {
         .order('season', { ascending: false })
         .order('sort_order')
         .order('name')
-        .then(({ data }) => {
+        .then(({ data, error: failed }) => {
+          setError(failed?.message ?? null);
           setTeams((data as Team[] | null) ?? []);
           setLoaded(true);
         }),
@@ -35,7 +37,7 @@ export function useTeamList() {
     reload();
   }, [reload]);
 
-  return { teams, loaded, reload };
+  return { teams, loaded, error, reload };
 }
 
 export function squadsOf(teams: Team[]) {

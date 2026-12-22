@@ -3230,7 +3230,9 @@ parts:
 
       The lists don't run on below the totals. Tap a total to see the people or records behind it, such as the people whose check has expired, and Back to the report returns to the totals; going back on the phone closes the list first, too. Tap a person in a list to open their member page.
 
-      The safeguarding reports are described in the Child safety part, and Medical details checks under Checking medical details each year. The others: Integrity training; Injuries, with every injury not yet cleared and recent clearances (also as CSV, without medical documents); Attendance, with each athlete's rate for a period, explained and unexplained absences against each athlete and session, and each reported absence with its reason, printed across the page with a column for each session and then the totals; Session plans; Season KPIs; and Award results. Each shows only while its feature is on.
+      Choose squads and teams at the top of most reports to see only those, and By squad or team gives each one its own line of totals.
+
+      The safeguarding reports are described in the Child safety part, and Medical details checks under Checking medical details each year. The others: Integrity training; Code of conduct, with who has accepted it this season, adults included, and each earlier season's acceptances; Injuries, with every injury not yet cleared and recent clearances (also as CSV, without medical documents); Attendance, with each athlete's rate for a period, explained and unexplained absences against each athlete and session, and each reported absence with its reason, printed across the page with a column for each session and then the totals, and any squad or team with no attendance taken in red; Session plans; Season KPIs; and Award results. Each shows only while its feature is on.
     points:
     - The attendance report shows the reason from the club's list, never the details people typed.
     - An absence is explained only when it was reported before the coach took the register. A report made later leaves that session unexplained.
@@ -3372,11 +3374,11 @@ parts:
       text: The squads and teams trying the pilot features. A squad brings its teams.
   - id: club-options
     title: Club options
-    summary: 'The settings that shape how the club runs: squads, whether physios get club messages, who gets wellbeing flags, whether an admin can also play, and the club''s time zone.'
+    summary: 'The settings that shape how the club runs: squads, whether physios get club messages, who gets wellbeing flags, whether an admin can also play, the club''s time zone and the month its season starts.'
     who:
     - Admins
     switch: null
-    body: 'Club options holds five settings. Members join a squad first is on unless the club switches it off: then members join a team straight away, and the app talks about teams wherever it would say squad (see Clubs without squads).
+    body: 'Club options holds six settings. Members join a squad first is on unless the club switches it off: then members join a team straight away, and the app talks about teams wherever it would say squad (see Clubs without squads).
   
   
       Physios get club messages, off by default, sends messages for everyone in the club to physios too. Physios always get messages sent to the Physio role.
@@ -3389,6 +3391,9 @@ parts:
   
   
       Time zone says where the club is. The club''s day starts at midnight there, and it decides "today" everywhere in the app, for every member wherever their phone is: the day a check-in or training session is for, due dates and reminders, when Working With Children Checks, volunteer exemptions and policy reviews run out, birthdays (turning 13 and 18), the 8 pm to 7 am quiet hours for notifications, and the dates printed on notices. A new club starts in Perth; choose another city from the list.
+
+
+      Season start is the month the season starts, May unless changed. This season in the Attendance and Session plans reports starts on the first day of that month.
 
 
       Each setting saves the moment you change it: there''s no Save button, and the line at the top of the page says Saving… and then Saved. If a change can''t be saved, the app puts the setting back and says why.
@@ -3453,7 +3458,7 @@ parts:
     body: |
       With the registers on, the committee and admins have Registers in the Club tab. Policies lists each club policy with its owner, version and next review date, soonest first, marked Overdue for review or Review due within 30 days, with Open for its link.
 
-      Admins tap Add a policy and give its name (such as Child Safeguarding Policy), its owner (any adult club official: a committee member, coach, manager, physio, statistician or admin), its version, a link to the document on the club's website or shared drive, its next review date and any notes. Change updates any of these, and Remove takes a policy out.
+      Admins tap Add a policy and give its name (such as Child Safeguarding Policy), its owner (any adult club official: a committee member, coach, manager, physio, statistician or admin), its version, a link to the document on the club's website or shared drive, its next review date and any notes. Change updates any of these, and Remove takes a policy out. Export PDF saves the register, with overdue policies and those with no owner in red.
     points:
     - The app keeps the link, not the file.
     - The committee reads the register; only admins change it.
@@ -3498,7 +3503,7 @@ parts:
     body: |
       Each season, every committee member and coach gets a to-do, Declare any conflicts of interest: anything that could affect, or look like it affects, a decision they make for the club, such as their child trialling for a team they coach or select. They choose No conflicts of interest or A conflict to declare (saying what it is and how it's managed) and tap Declare. It can be changed during the season.
 
-      Conflicts of interest in Registers shows the season's declarations: who declared a conflict and what it is, who declared none, and who still has to. Earlier seasons are kept. Admins can correct an entry or record one given on paper, and the register shows they did.
+      Conflicts of interest in Registers shows the season's declarations: who declared a conflict and what it is, who declared none, and who still has to. Earlier seasons are kept. Admins can correct an entry or record one given on paper, and the register shows they did. Export PDF saves the season's register.
     points:
     - The committee and admins read declarations. Other coaches, athletes and parents don't.
     - Declaring a conflict doesn't stop anyone coaching.
@@ -4195,7 +4200,7 @@ parts:
     - Committee
     switch: null
     body: |
-      The Working With Children Checks report follows the Screening Unit's record layout, with the WWC Registration Officer at the top. It lists every coach, manager, physio, statistician, temporary helper, committee member and admin with their card, expiry and validation, then exemptions, checks applied for, helpers, notices and stand-downs.
+      The Working With Children Checks report follows the Screening Unit's record layout, with the WWC Registration Officer at the top. It lists every coach, manager, physio, statistician, temporary helper, committee member and admin, and everyone in a safeguarding post whatever their role, with their card, expiry and validation, then exemptions, checks applied for, helpers, notices and stand-downs.
 
       The Under 18s and their guardians report lists every approved athlete under 18 with their age, guardians, consents, this season's code of conduct acceptance, and how often others viewed their records in the last 12 months. Athletes with no approved, verified parent or guardian come first, in red, and members under 18 in other roles have a list of their own.
     points:
@@ -4218,7 +4223,7 @@ parts:
     body: |
       When it's on, every member's to-do list says Accept the code of conduct until they tap I agree. The club keeps their name, the date, the words and the policy version. For a child under 18, a verified parent goes through it with them and accepts it for both.
 
-      Club > Safety and conduct > Code of conduct lists who still has to accept it this season and who has, with the date and, for an under 18, the parent who accepted.
+      Club > Safety and conduct > Code of conduct lists who still has to accept it this season and who has, with the date and, for an under 18, the parent who accepted. The Code of conduct report, under Reports, saves the same as a PDF for this season or an earlier one.
     points:
     - The to-do returns each new season.
     - Turning it off stops the asking and keeps every acceptance.

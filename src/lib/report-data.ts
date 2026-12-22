@@ -1,4 +1,11 @@
-import { fetchAll, type Acknowledgement, type CourseProgress, type Placement } from '@/lib/reports';
+import {
+  fetchAll,
+  type Acknowledgement,
+  type ConductReportRow,
+  type CourseProgress,
+  type Placement,
+  type PostHolder,
+} from '@/lib/reports';
 import { supabase } from '@/lib/supabase';
 import { namesLine } from '@/lib/people-picker';
 import {
@@ -25,7 +32,16 @@ export type WwccData = {
   acknowledgements: Acknowledgement[];
   /** Lodged check applications, open or ended in the last year. */
   applications: WwccApplication[];
+  /** Who holds a safeguarding post, able to act in it or not. */
+  postHolders: PostHolder[];
 };
+
+/** Everyone's place in every squad and team, in any role. */
+export function loadPlacements() {
+  return fetchAll<Placement>((from, to) =>
+    supabase.from('team_members').select('team_id, profile_id, team_role').range(from, to),
+  );
+}
 
 export async function loadWwccData(): Promise<WwccData> {
   const [
@@ -37,6 +53,7 @@ export async function loadWwccData(): Promise<WwccData> {
     officer,
     acknowledgements,
     applications,
+    postHolders,
   ] = await Promise.all([
     // Approved members without contact details, for admins and checked
     // committee members alike, and the members who need a check for a WWC
@@ -77,6 +94,9 @@ export async function loadWwccData(): Promise<WwccData> {
     fetchAll<WwccApplication>((from, to) =>
       supabase.rpc('admin_wwcc_applications').range(from, to),
     ),
+    fetchAll<PostHolder>((from, to) =>
+      supabase.rpc('safeguarding_post_members').range(from, to),
+    ),
   ]);
   // Without this answer the report would say that nobody holds the post.
   if (officer.error) throw new Error(officer.error.message);
@@ -94,6 +114,7 @@ export async function loadWwccData(): Promise<WwccData> {
     officerName,
     acknowledgements,
     applications,
+    postHolders,
   };
 }
 
@@ -126,4 +147,28 @@ export async function loadCourses(season: number) {
     seasons: [...new Set(requirements.map((r) => r.season))],
     courses,
   };
+}
+
+export type ConductData = {
+  /** This season first, then every season someone accepted in. */
+  seasons: number[];
+  season: number;
+  rows: ConductReportRow[];
+  placements: Placement[];
+};
+
+/** The code of conduct report for a season, or for this one when none is chosen. */
+export async function loadConduct(choice: number | null): Promise<ConductData> {
+  const { data, error } = await supabase.rpc('admin_conduct_seasons');
+  if (error) throw new Error(error.message);
+  const seasons = (data as number[] | null) ?? [];
+  const season = choice ?? seasons[0];
+  if (season === undefined) throw new Error('Only admins read this report.');
+  const [rows, placements] = await Promise.all([
+    fetchAll<ConductReportRow>((from, to) =>
+      supabase.rpc('admin_conduct_report', { p_season: season }).range(from, to),
+    ),
+    loadPlacements(),
+  ]);
+  return { seasons, season, rows, placements };
 }

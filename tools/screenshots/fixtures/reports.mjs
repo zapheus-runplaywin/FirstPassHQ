@@ -147,6 +147,14 @@ export const user = { id: me.id, email: me.email };
 
 const eq = (params, key) => params.get(key)?.replace(/^eq\./, '');
 
+// The code of conduct this season: adults and under 18s, with who accepted.
+const conductRow = ([n, at, by, waiting = false]) => {
+  const m = members.find((x) => x.id === uuid(n));
+  const under18 = m.role === 'athlete' && n < 16;
+  return { profile_id: m.id, full_name: m.full_name, role: m.role, under_18: under18, accepted_at: at, accepted_by_name: by, accepted_for_child: under18 && !!at, policy_version: at ? '2026.1' : null, waiting_for_guardian: waiting };
+};
+const conductRows = [[2, '2026-10-01T09:00:00Z', 'Cam Roberts'], [3, null, null], [4, '2026-10-03T09:00:00Z', 'Priya Shah'], [6, '2026-10-04T09:00:00Z', 'Lena Ortiz'], [30, '2026-10-01T09:00:00Z', 'Kim Walsh'], [31, null, null], [10, '2026-10-02T09:00:00Z', 'Hana Nguyen'], [12, null, null], [13, '2026-10-03T09:00:00Z', 'Sam Lee'], [15, null, null, true], [16, '2026-10-06T09:00:00Z', 'Riley Adams'], [17, null, null]].map(conductRow);
+
 export function handle({ path, params, body, single }) {
   const table = path.replace('/rest/v1/', '');
   if (table === 'profiles') {
@@ -156,8 +164,8 @@ export function handle({ path, params, body, single }) {
   }
   if (table === 'team_members') {
     if (params.get('profile_id')) return [];
-    const role = params.get('team_role') ?? '';
-    return placements.filter((x) => role.includes(x.team_role));
+    const role = params.get('team_role');
+    return placements.filter((x) => !role || role.includes(x.team_role));
   }
   // Approved members without contact details, as public.report_members gives them.
   if (table === 'rpc/report_members' || table === 'rpc/checks_report_members') {
@@ -176,10 +184,16 @@ export function handle({ path, params, body, single }) {
   if (table === 'rpc/admin_child_consents') return [{ athlete_id: uuid(10), data: true, health: true, check_ins_on: true }, { athlete_id: uuid(11), data: true, health: false, check_ins_on: true }, { athlete_id: uuid(12), data: false, health: false, check_ins_on: true }, { athlete_id: uuid(13), data: true, health: true, check_ins_on: true }, { athlete_id: uuid(14), data: false, health: true, check_ins_on: true }, { athlete_id: uuid(15), data: false, health: false, check_ins_on: true }];
   // This season's code of conduct acceptances (child safety finding 15).
   if (table === 'rpc/admin_conduct_status') return [[10, '2026-10-02T09:00:00Z', 'Hana Nguyen'], [11, '2026-10-05T09:00:00Z', 'Billie Stone'], [12, null, null], [13, '2026-10-03T09:00:00Z', 'Sam Lee'], [14, null, null], [15, null, null]].map(([n, at, by]) => ({ profile_id: uuid(n), full_name: null, role: 'athlete', under_18: true, accepted_at: at, accepted_by_name: by }));
+  // Gina, a parent, is the Child Safety Officer.
+  if (table === 'rpc/safeguarding_post_members') return [{ profile_id: uuid(20), post: 'child_safety_officer' }, { profile_id: uuid(30), post: 'wwc_officer' }];
+  if (table === 'rpc/club_season_start_month') return 5;
+  if (table === 'rpc/admin_conduct_seasons') return [2026, 2025];
+  if (table === 'rpc/admin_conduct_report') return conductRows;
   if (table === 'rpc/admin_record_access_summary') return [{ subject_id: uuid(10), views: 14, viewers: 4, last_viewed_at: '2026-10-11T09:00:00Z' }, { subject_id: uuid(11), views: 6, viewers: 2, last_viewed_at: '2026-10-08T09:00:00Z' }, { subject_id: uuid(13), views: 3, viewers: 1, last_viewed_at: '2026-09-20T09:00:00Z' }];
   if (table === 'rpc/admin_wwcc_applications') return [{ id: uuid(501), profile_id: uuid(5), member_name: 'Tom Becker', application_number: 'WWC-A7654321', lodged_on: '2026-10-15', kind: 'new', receipt_path: `${uuid(5)}/r/receipt.pdf`, receipt_name: 'receipt.pdf', recorded_at: '2026-10-16T01:00:00Z', recorded_by_name: 'Matt', declared_at: '2026-10-16T05:00:00Z', checked_at: null, checked_by_name: null, check_due_on: '2026-11-15', lapses_on: '2027-01-14', status: 'in_force', ended_at: null, ended_reason: null, ended_by_name: null, end_note: null }];
   if (table === 'rpc/medical_review_compliance') return medicalChecks;
   if (table === 'rpc/admin_wwc_officer') return { officer_id: uuid(30), officer_name: 'Kim Walsh' };
+  if (table === 'rpc/admin_wwc_officers') return [{ officer_id: uuid(30), officer_name: 'Kim Walsh' }];
   if (table === 'screening_notices') return [{ id: uuid(401), profile_id: uuid(3), member_name: 'Dana Lowe', kind: 'interim_negative_notice', received_on: '2026-10-09', action: 'Removed from coaching the same day; parents of the squad told a coach change was made.', governing_body_told_on: '2026-10-10', governing_body_told_by_name: 'Matt', recorded_at: '2026-10-09T03:00:00Z', recorded_by_name: 'Matt' }];
   if (table === 'rpc/admin_safety_todos') return [{ wwcc_missing: 2, wwcc_expiring: 1, minors_without_guardian: 2, turning_18: 1 }];
   if (table === 'rpc/my_training') return [];
@@ -211,6 +225,8 @@ const screens = [
   { name: 'report-under-18s', path: '/admin/reports/under-18s', height: 1500 },
   { name: 'report-medical', path: '/admin/reports/medical', height: 1500 },
   { name: 'report-medical-squad', path: '/admin/reports/medical', height: 1500, click: ['17 & Under Squad'], settle: 600 },
+  { name: 'report-conduct', path: '/admin/reports/conduct', height: 1400 },
+  { name: 'report-under-18s-groups', path: '/admin/reports/under-18s', height: 1400, click: ['By squad or team'], settle: 600 },
   { name: 'report-integrity', path: '/admin/reports/integrity', height: 1400 },
   { name: 'report-attendance', path: '/admin/reports/attendance', height: 1500 },
   { name: 'report-attendance-squad', path: '/admin/reports/attendance', height: 1400, click: ['17 & Under Squad'], settle: 600 },
@@ -227,6 +243,7 @@ const pdfs = [
   { name: 'medical', path: '/admin/reports/medical' },
   { name: 'integrity', path: '/admin/reports/integrity' },
   { name: 'attendance', path: '/admin/reports/attendance' },
+  { name: 'conduct', path: '/admin/reports/conduct' },
   { name: 'award-players-player', path: `/admin/reports/award?id=${uuid(601)}` },
   { name: 'award-club-person', path: `/admin/reports/award?id=${uuid(602)}` },
 ];

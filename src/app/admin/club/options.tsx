@@ -12,6 +12,7 @@ import { saveClubProfile, savedLook, useLatestClubSettings } from '@/lib/club-se
 import { CLUB_TIME_ZONES, clubToday, timeZoneLabel } from '@/lib/club-time';
 import { formatDateString } from '@/lib/injuries';
 import { errorText, useSaveOnChange } from '@/lib/save-on-change';
+import { MONTHS } from '@/lib/season-start';
 import { supabase } from '@/lib/supabase';
 import {
   ADULT_FLAG_ROLES,
@@ -29,7 +30,7 @@ type CommitteeChoice = { id: string; full_name: string; can_act: boolean };
  * Administration > Club options: how the club is set up, apart from its look
  * and features. Whether members join a squad first, whether physios get
  * messages sent to the whole club, and the club's time zone, which decides
- * the club's "today" everywhere, and who gets wellbeing flags (Matt,
+ * the club's "today" everywhere, the month its season starts, and who gets wellbeing flags (Matt,
  * 2 December 2026; any of seven roles for adults, 8 December 2026). Each setting saves the moment it changes,
  * like Club features (Matt, 1 December 2026).
  */
@@ -53,6 +54,8 @@ export default function ClubOptionsScreen() {
   const [physioMessages, setPhysioMessages] = useState<boolean | null>(null);
   /** Whether an admin can also be an athlete. Off unless an admin turns it on (Matt, 1 December 2026). Null while loading. */
   const [adminAthletes, setAdminAthletes] = useState<boolean | null>(null);
+  /** The month the club's season starts. Null while loading. */
+  const [startMonth, setStartMonth] = useState<number | null>(null);
   /** Where wellbeing flags go. Null while loading. */
   const [flagRoutes, setFlagRoutes] = useState<WellbeingFlagRoutes | null>(null);
   /** The committee members who can be named for adults' flags. */
@@ -67,6 +70,9 @@ export default function ClubOptionsScreen() {
       .rpc('physios_get_club_messages')
       .then(({ data }) => setPhysioMessages(data === true));
     supabase.rpc('admins_can_be_athletes').then(({ data }) => setAdminAthletes(data === true));
+    supabase
+      .rpc('club_season_start_month')
+      .then(({ data }) => setStartMonth(typeof data === 'number' ? data : null));
     supabase.rpc('wellbeing_flag_routes').then(({ data }) => setFlagRoutes(readFlagRoutes(data)));
     supabase
       .rpc('wellbeing_flag_committee_choices')
@@ -156,6 +162,17 @@ export default function ClubOptionsScreen() {
       ? flagRoutes
       : toggleFlagRole(flagRoutes, 'committee_member');
     if (withRole) changeFlagRoutes({ ...withRole, committeeMember: id });
+  }
+
+  function changeStartMonth(value: string) {
+    const month = Number(value);
+    if (startMonth === null || month === startMonth) return;
+    const before = startMonth;
+    setStartMonth(month);
+    save(
+      () => errorText(supabase.rpc('admin_set_season_start_month', { p_month: month })),
+      () => setStartMonth(before),
+    );
   }
 
   function changeZone(zone: string) {
@@ -303,6 +320,22 @@ export default function ClubOptionsScreen() {
             value={adminAthletes ?? false}
             disabled={adminAthletes === null}
             onValueChange={changeAdminAthletes}
+          />
+        </Card>
+      </View>
+
+      <View style={styles.section}>
+        <ThemedText type="smallBold">Season start</ThemedText>
+        <Card style={styles.zone}>
+          <ThemedText type="small" themeColor="textSecondary">
+            “This season” in the Attendance and Session plans reports starts on the first day of
+            this month.
+          </ThemedText>
+          <ChipGroup
+            label="The season starts in"
+            options={MONTHS.map((name, i) => ({ value: String(i + 1), label: name }))}
+            selected={startMonth === null ? [] : [String(startMonth)]}
+            onToggle={changeStartMonth}
           />
         </Card>
       </View>

@@ -70,7 +70,7 @@ describe('concernsReport', () => {
     last_action_at: null,
     ...extra,
   });
-  const whatHappened = (c: Concern) => concernsReport([c], {}, null).sections[0].rows[0].cells[2];
+  const whatHappened = (c: Concern) => concernsReport([c], {}, null).sections[0].rows[0].cells[3];
 
   it('prints the reported message under what happened, with who sent it', () => {
     const cell = whatHappened(
@@ -81,6 +81,12 @@ describe('concernsReport', () => {
       }),
     );
     expect(cell).toMatch(/^Strange message\n\nReported message from Sample Coach, .+: “Come early on your own”$/);
+  });
+
+  it('leads with the reference, so a printed concern can be matched to the app', () => {
+    const report = concernsReport([concern({ reference: 'C-0007' })], {}, null);
+    expect(report.sections[0].columns[0].label).toBe('Reference');
+    expect(report.sections[0].rows[0].cells[0]).toBe('C-0007');
   });
 
   it('prints just what happened when no message was reported', () => {

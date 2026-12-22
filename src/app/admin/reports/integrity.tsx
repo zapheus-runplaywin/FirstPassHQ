@@ -4,18 +4,21 @@ import { useCallback, useState } from 'react';
 import { ReportView } from '@/components/report-view';
 import { Screen } from '@/components/screen';
 import { SeasonChips } from '@/components/training-list';
-import { ErrorText } from '@/components/ui';
+import { ChipGroup, ErrorText } from '@/components/ui';
+import { useGroupPicker } from '@/hooks/use-group-picker';
 import { clubToday } from '@/lib/club-time';
-import { loadCourses } from '@/lib/report-data';
-import { integrityReport, type CourseProgress } from '@/lib/reports';
+import { loadCourses, loadPlacements } from '@/lib/report-data';
+import { integrityReport, type CourseProgress, type Placement } from '@/lib/reports';
 import { currentSeason } from '@/lib/training';
-import { seasonLabel, useTeams } from '@/lib/use-teams';
+import { seasonLabel } from '@/lib/use-teams';
 
 export default function IntegrityReportScreen() {
-  const teams = useTeams();
+  const groups = useGroupPicker();
+  const { teams } = groups;
   const [choice, setChoice] = useState<number | null>(null);
   const [seasons, setSeasons] = useState<number[]>([]);
   const [courses, setCourses] = useState<CourseProgress[] | null>(null);
+  const [placements, setPlacements] = useState<Placement[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const newest = currentSeason(teams.map((t) => t.season));
@@ -23,7 +26,8 @@ export default function IntegrityReportScreen() {
 
   const load = useCallback(async () => {
     try {
-      const loaded = await loadCourses(season);
+      const [loaded, places] = await Promise.all([loadCourses(season), loadPlacements()]);
+      setPlacements(places);
       setSeasons(loaded.seasons);
       setCourses(loaded.courses);
       setError(null);
@@ -51,10 +55,11 @@ export default function IntegrityReportScreen() {
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       <SeasonChips seasons={allSeasons} season={season} onChange={setChoice} />
-      <ErrorText>{error}</ErrorText>
-      {courses ? (
+      <ChipGroup {...groups.picker} />
+      <ErrorText>{error ?? groups.error}</ErrorText>
+      {courses && groups.ready ? (
         <ReportView
-          report={integrityReport(seasonLabel(season), courses, clubToday())}
+          report={integrityReport(seasonLabel(season), courses, clubToday(), groups.scope(placements))}
         />
       ) : null}
     </Screen>

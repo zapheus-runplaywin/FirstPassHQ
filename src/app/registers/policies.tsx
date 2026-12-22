@@ -2,6 +2,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 
+import { ReportView } from '@/components/report-view';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ErrorText } from '@/components/ui';
@@ -9,7 +10,8 @@ import { Spacing } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
 import { today } from '@/lib/check-ins';
 import { formatDateString } from '@/lib/injuries';
-import { reviewState, type RegisterPolicy } from '@/lib/registers';
+import { reviewState, useCanReadRegisters, type RegisterPolicy } from '@/lib/registers';
+import { policyRegisterReport } from '@/lib/reports';
 import { supabase } from '@/lib/supabase';
 
 const STATE_LABELS = {
@@ -25,6 +27,8 @@ const STATE_LABELS = {
  */
 export default function PoliciesScreen() {
   const { isAdmin, profile } = useAuth();
+  // A policy's owner who doesn't read the register sees only their own, so gets no PDF of it.
+  const readsRegister = useCanReadRegisters();
   const [policies, setPolicies] = useState<RegisterPolicy[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -116,6 +120,9 @@ export default function PoliciesScreen() {
           </Card>
         );
       })}
+      {readsRegister && policies.length > 0 ? (
+        <ReportView report={policyRegisterReport(policies, today())} buttonOnly />
+      ) : null}
     </Screen>
   );
 }

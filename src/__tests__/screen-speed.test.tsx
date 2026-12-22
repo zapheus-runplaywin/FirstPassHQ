@@ -194,7 +194,8 @@ const PAGES: { url: string; asks: number; who?: PersonaName[] }[] = [
   { url: '/me', asks: 2 },
   { url: '/', asks: 2 },
   { url: `/team/${TEAM.id}`, asks: 7, who: ['athlete', 'coach', 'manager'] },
-  { url: '/admin', asks: 12, who: ['admin'] },
+  // 13 since 22 December 2026: who holds a safeguarding post, asked beside the rest (SG-1).
+  { url: '/admin', asks: 13, who: ['admin'] },
 ];
 
 describe('opening the app on Today', () => {
@@ -237,7 +238,8 @@ describe('moving to a tab or page', () => {
     await go('/admin');
     const { trips, asks } = await go('/admin/athlete-1');
     expect(trips).toBeLessThanOrEqual(2);
-    expect(asks).toBeLessThanOrEqual(17);
+    // 18 since 22 December 2026: whether they hold a safeguarding post, asked beside the rest.
+    expect(asks).toBeLessThanOrEqual(18);
   });
 });
 

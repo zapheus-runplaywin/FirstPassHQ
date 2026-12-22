@@ -47,6 +47,8 @@ export type MemberFilterContext = {
   groupIds: string[];
   /** They're listed under Needs checking. */
   needsChecking: boolean;
+  /** They hold a safeguarding post, so need a check whatever their role (SG-1). */
+  holdsPost?: boolean;
 };
 
 /** How many filters are chosen. */
@@ -66,8 +68,8 @@ export function toggleFilter<K extends keyof MemberFilters>(
 }
 
 /** A member who helps with children and whose check is the one asked about. */
-function checkIs(member: Profile, kinds: string[]) {
-  if (!needsWwcc(member) || volunteerTimeOff(member)) return false;
+function checkIs(member: Profile, kinds: string[], holdsPost?: boolean) {
+  if (!needsWwcc(member, holdsPost) || volunteerTimeOff(member)) return false;
   return kinds.includes(wwccStatus(member).kind);
 }
 
@@ -76,9 +78,9 @@ function matchesStatus(member: Profile, status: StatusFilter, context: MemberFil
     case 'needs-checking':
       return context.needsChecking;
     case 'check-expiring':
-      return checkIs(member, ['expiring']);
+      return checkIs(member, ['expiring'], context.holdsPost);
     case 'check-missing':
-      return checkIs(member, ['expired', 'missing']);
+      return checkIs(member, ['expired', 'missing'], context.holdsPost);
     case 'no-app':
       return !!member.no_sign_in;
   }

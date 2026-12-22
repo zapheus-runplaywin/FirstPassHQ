@@ -15,10 +15,20 @@ import {
   type KpiMeasure,
   type KpiResult,
 } from '@/lib/kpis';
-import { rolesLabel, teamPositionLabel } from '@/lib/labels';
+import { roleLabels, rolesLabel, teamPositionLabel } from '@/lib/labels';
 import { checkStatusLabels, type MedicalCheckStatus, type MedicalComplianceRow } from '@/lib/medical';
 import type { Report, ReportLink, ReportList, ReportRow, ReportSection } from '@/lib/pdf';
 import type { PlayUpReportLine } from '@/lib/playing-up';
+import { reviewState, type ConflictRow, type RegisterPolicy } from '@/lib/registers';
+import {
+  groupSection,
+  inScope,
+  placesOf,
+  scopeLine,
+  WHOLE_CLUB,
+  type ReportGroup,
+  type ReportScope,
+} from '@/lib/report-groups';
 import { hasRole, rolesOf } from '@/lib/roles';
 import {
   applicationStatus,
@@ -38,6 +48,7 @@ import {
   wwccValidationLabels,
 } from '@/lib/safety';
 import type {
+  AppRole,
   CoachTitle,
   InjuryReportRow,
   Profile,
@@ -163,6 +174,15 @@ function localIsoDay() {
   return `${now.getFullYear()}-${month}-${String(now.getDate()).padStart(2, '0')}`;
 }
 
+/** Someone in a safeguarding post, from `safeguarding_post_members`. */
+export type PostHolder = { profile_id: string; post: string };
+
+const postLabels: Record<string, string> = {
+  child_safety_officer: 'Child Safety Officer',
+  complaints_manager: 'Complaints Manager',
+  wwc_officer: 'WWC Registration Officer',
+};
+
 export function wwccReport(
   members: Profile[],
   placements: Placement[],
@@ -180,8 +200,15 @@ export function wwccReport(
   applications: WwccApplication[] = [],
   /** The day from which statisticians need a check, if the club has one. */
   statisticianChecksFrom: string | null = null,
+  /** Who holds a safeguarding post: they need a check whatever their role (SG-1). */
+  postHolders: PostHolder[] = [],
+  scope: ReportScope = WHOLE_CLUB,
 ): Report {
-  const approved = members.filter((m) => m.status === 'approved');
+  const covers = inScope(scope);
+  const approved = members.filter((m) => m.status === 'approved' && covers(m.id));
+  const postsOf = (id: string) =>
+    postHolders.filter((h) => h.profile_id === id).map((h) => postLabels[h.post] ?? h.post);
+  const needsCheck = (m: Profile) => needsWwcc(m, postsOf(m.id).length > 0);
   // Temporary helpers outside their dates need nothing, and are listed on their own.
   const volunteers = approved
     .filter((m) => hasRole(m, 'volunteer'))
@@ -204,7 +231,7 @@ export function wwccReport(
   const people = approved
     .filter(
       (m) =>
-        needsWwcc(m) &&
+        needsCheck(m) &&
         !screenedByExemption(m) &&
         !screenedByApplication(m) &&
         !volunteerTimeOff(m),
@@ -213,7 +240,7 @@ export function wwccReport(
     .sort(byName);
   // Committee members, admins and statisticians another admin excused from the check, with the reason.
   const exempt = approved
-    .filter((m) => hasRole(m, ...exemptableRoles) && !needsWwcc(m))
+    .filter((m) => hasRole(m, ...exemptableRoles) && !needsCheck(m))
     .map((m) => ({ member: m, name: memberName(m) }))
     .sort(byName);
   const nameOf = (id: string | null) => {
@@ -230,7 +257,7 @@ export function wwccReport(
         name,
         member.wwcc_card_name?.trim() ?? '',
         formatDate(member.date_of_birth),
-        rolesLabel(rolesOf(member)),
+        [rolesLabel(rolesOf(member)), ...postsOf(member.id)].join('\n'),
         groupsOf(member.id, placements, teams, ['coach', 'manager', 'physio']),
         member.wwcc_number?.trim() ?? '',
         formatDate(member.wwcc_expires_on),
@@ -360,7 +387,7 @@ export function wwccReport(
         accepted ? localDay(accepted.acknowledged_at) : 'No',
         status,
       ],
-      flag: status === 'Helping now' && needsWwcc(m) && card.problem && !exemption?.valid,
+      flag: status === 'Helping now' && needsCheck(m) && card.problem && !exemption?.valid,
       open: memberLink(m.id),
     };
   };
@@ -387,16 +414,27 @@ export function wwccReport(
     rows: people.filter((p) => p.status.kind === kind).map(row),
     empty: 'Nobody.',
   });
-  const exemptNow = approved.filter((m) => needsWwcc(m) && screenedByExemption(m));
-  const appliedNow = approved.filter((m) => needsWwcc(m) && screenedByApplication(m));
+  const exemptNow = approved.filter((m) => needsCheck(m) && screenedByExemption(m));
+  const appliedNow = approved.filter((m) => needsCheck(m) && screenedByApplication(m));
   const toValidate = people.filter(
     (p) => current(p.status) && wwccRecordIssues(p.member).some((i) => i.includes('validated')),
   );
+  const stoodDown = standDowns.filter((s) => covers(s.profile_id));
   const helpingNow = volunteers.filter((m) => !volunteerTimeOff(m) && !m.stood_down_at);
+
+  const places = placesOf(scope.placements);
+  const bySquadOrTeam = [
+    groupSection(scope, people, (p) => places(p.member.id), 'Need a check', [
+      { label: 'Missing', counts: (p) => p.status.kind === 'missing', problem: true },
+      { label: 'Expired', counts: (p) => p.status.kind === 'expired', problem: true },
+      { label: `Expire within ${WWCC_WARNING_DAYS} days`, counts: (p) => p.status.kind === 'expiring' },
+      { label: 'To validate', counts: (p) => toValidate.includes(p) },
+    ]),
+  ].filter((section) => section !== null);
 
   return {
     title: 'Working With Children Checks',
-    subtitle: `Approved coaches, managers, physios, statisticians, temporary helpers, committee members and admins. WWC Registration ${officerName?.includes(' and ') ? 'Officers' : 'Officer'}: ${officerName ?? 'not named yet'}`,
+    subtitle: `Approved coaches, managers, physios, statisticians, temporary helpers, committee members, admins and people in safeguarding posts${scopeLine(scope)}. WWC Registration ${officerName?.includes(' and ') ? 'Officers' : 'Officer'}: ${officerName ?? 'not named yet'}`,
     landscape: true,
     stats: [
       {
@@ -451,10 +489,10 @@ export function wwccReport(
       },
       {
         label: 'Stood down now',
-        value: standDowns.filter((s) => !s.lifted_at).length,
+        value: stoodDown.filter((s) => !s.lifted_at).length,
         list: {
           columns: standDownColumns,
-          rows: standDowns.filter((s) => !s.lifted_at).map(standDownRow),
+          rows: stoodDown.filter((s) => !s.lifted_at).map(standDownRow),
           empty: 'Nobody is stood down.',
         },
       },
@@ -482,6 +520,7 @@ export function wwccReport(
           .map(row),
         empty: 'Every check is current.',
       },
+      ...bySquadOrTeam,
       {
         title: 'Current',
         columns,
@@ -505,7 +544,7 @@ export function wwccReport(
         note: 'Parent volunteers at their child’s club and volunteers under 18 don’t need a check in WA, and nor does someone not ordinarily resident in WA for two weeks after they arrive or up to 30 days at a national event or tour, once in any 12 months. Each accepts a declaration in the app; the exemption ends by itself when the child or volunteer turns 18, the child leaves, or its last day passes. Ended exemptions are listed after current ones.',
         columns: exemptionColumns,
         rows: exemptions
-          .filter((e) => e.ended_at || approved.some((m) => m.id === e.profile_id))
+          .filter((e) => (e.ended_at ? covers(e.profile_id) : approved.some((m) => m.id === e.profile_id)))
           .map(exemptionRow),
         empty: 'No volunteer exemptions recorded.',
       },
@@ -513,7 +552,7 @@ export function wwccReport(
         title: 'Checks applied for',
         note: `Someone who has applied for a check, new or a renewal, can start or keep doing child-related work in WA while it’s assessed, with the receipt, unless they’ve had a negative or interim negative notice, been charged with or convicted of a Class 1 offence as an adult, or withdrawn it. Each accepts a declaration saying so in the app. An admin confirms it’s still being assessed every ${APPLICATION_CHECK_DAYS} days, and it lapses after ${APPLICATION_LAPSE_DAYS} days without that. Recording their card ends it. Applications that ended in the last year are listed after open ones.`,
         columns: applicationColumns,
-        rows: applications.map(applicationRow),
+        rows: applications.filter((a) => covers(a.profile_id)).map(applicationRow),
         empty: 'No check applications recorded.',
       },
       {
@@ -533,7 +572,7 @@ export function wwccReport(
           { label: 'What the club did', width: 2.4 },
           { label: 'Governing body told', width: 1.4 },
         ],
-        rows: notices.map((n) => {
+        rows: notices.filter((n) => covers(n.profile_id)).map((n) => {
           const barring = barringNotices.includes(n.kind);
           return {
             cells: [
@@ -557,7 +596,7 @@ export function wwccReport(
         title: 'Stand-downs',
         note: 'Members an admin stood down from child-related roles, newest first, including ones since lifted.',
         columns: standDownColumns,
-        rows: standDowns.map(standDownRow),
+        rows: stoodDown.map(standDownRow),
         empty: 'Nobody has been stood down.',
       },
     ],
@@ -641,13 +680,15 @@ export function under18sReport(
   consents: ChildConsentStatus[] = [],
   access: RecordAccessSummary[] = [],
   conduct: ConductStatus[] = [],
+  scope: ReportScope = WHOLE_CLUB,
 ): Report {
+  const covers = inScope(scope);
   const conductOf = new Map(conduct.map((c) => [c.profile_id, c]));
   const accessOf = new Map(access.map((a) => [a.subject_id, a]));
   const byId = new Map(members.map((m) => [m.id, m]));
   const consentOf = new Map(consents.map((c) => [c.athlete_id, c]));
   const children = members
-    .filter((m) => m.status === 'approved' && isMinor(m.date_of_birth, m.under_17))
+    .filter((m) => m.status === 'approved' && covers(m.id) && isMinor(m.date_of_birth, m.under_17))
     .map((m) => ({
       member: m,
       name: memberName(m),
@@ -739,9 +780,16 @@ export function under18sReport(
     empty,
   });
 
+  const places = placesOf(scope.placements);
+  const bySquadOrTeam = groupSection(scope, athletes, (a) => places(a.member.id), 'Athletes under 18', [
+    { label: 'No verified parent or guardian', counts: (a) => !lookedAfter(a), problem: true },
+    { label: 'Consent missing', counts: (a) => consentMissing.includes(a) },
+    { label: 'Code of conduct to accept', counts: conductToAccept },
+  ]);
+
   return {
     title: 'Under 18s and their guardians',
-    subtitle: 'Approved members under 18 today',
+    subtitle: `Approved members under 18${scopeLine(scope)} today`,
     landscape: true,
     stats: [
       { label: 'Athletes under 18', value: athletes.length, list: list(athletes, 'No athletes under 18.') },
@@ -807,9 +855,216 @@ export function under18sReport(
         empty: 'Nobody under 18 is in another role.',
         inTiles: true,
       },
+      ...(bySquadOrTeam ? [bySquadOrTeam] : []),
     ],
     footnote:
       'Under 18 is worked out from the date of birth, or from the admin’s “Under 18” choice when no date of birth is recorded. “Not verified” means the guardian hasn’t been checked with their in-app code or against PlayHQ. Consent is given by a verified parent or guardian in the app; until it is, the athlete’s coaches, physios and the committee don’t see their check-ins or injuries. Check-in consent isn’t asked for, or counted as missing, while Daily check-ins is off. Code of conduct shows this season’s acceptance, by a verified parent or guardian when one is linked; “Not asked” means the club hasn’t linked its code of conduct. Record views counts each time someone other than the athlete or their guardians opened their injuries, injury documents, check-ins, game goals, season KPIs or member record in the last 12 months; each athlete’s page lists who.',
+  };
+}
+
+// ---------------------------------------------------------------------------
+// The code of conduct
+// ---------------------------------------------------------------------------
+
+/** A member on a season's code of conduct report, from `admin_conduct_report`. */
+export type ConductReportRow = ConductStatus & {
+  /** A parent or guardian accepted for them. */
+  accepted_for_child: boolean;
+  policy_version: string | null;
+};
+
+/**
+ * Who has accepted the club's code of conduct for a season, adults and under
+ * 18s alike (REG-2). An earlier season has only who accepted: who was asked
+ * then isn't kept.
+ */
+export function conductReport(
+  seasonName: string,
+  allRows: ConductReportRow[],
+  thisSeason: boolean,
+  scope: ReportScope = WHOLE_CLUB,
+): Report {
+  const covers = inScope(scope);
+  const rows = allRows
+    .filter((r) => covers(r.profile_id))
+    .map((r) => ({ ...r, name: r.full_name ?? 'Unnamed member' }))
+    .sort(byName);
+  const columns = [
+    { label: 'Member', width: 1.5 },
+    { label: 'Role', width: 1 },
+    { label: 'Under 18', width: 0.6 },
+    { label: 'Accepted', width: 0.9 },
+    { label: 'Accepted by', width: 1.3 },
+    { label: 'Version', width: 0.7 },
+  ];
+  const row = (r: (typeof rows)[number]): ReportRow => ({
+    cells: [
+      r.name,
+      roleLabels[r.role as AppRole] ?? r.role,
+      r.under_18 ? 'Yes' : '',
+      r.accepted_at
+        ? localDay(r.accepted_at)
+        : r.waiting_for_guardian
+          ? 'Waiting for a verified parent or guardian'
+          : 'Not yet',
+      r.accepted_at
+        ? `${r.accepted_by_name ?? 'A former member'}${r.accepted_for_child ? ' (parent or guardian)' : ''}`
+        : '',
+      r.policy_version ?? '',
+    ],
+    flag: !r.accepted_at,
+    open: memberLink(r.profile_id),
+  });
+  const accepted = rows.filter((r) => r.accepted_at);
+  const toAccept = rows.filter((r) => !r.accepted_at);
+  const list = (shown: typeof rows, empty: string): ReportList => ({ columns, rows: shown.map(row), empty });
+  const places = placesOf(scope.placements);
+  const bySquadOrTeam = groupSection(scope, rows, (r) => places(r.profile_id), thisSeason ? 'Asked' : 'Accepted', [
+    ...(thisSeason
+      ? [
+          { label: 'Accepted', counts: (r: (typeof rows)[number]) => !!r.accepted_at },
+          { label: 'Still to accept', counts: (r: (typeof rows)[number]) => !r.accepted_at, problem: true },
+        ]
+      : []),
+  ]);
+
+  return {
+    title: 'Code of conduct',
+    subtitle: `Acceptances for ${seasonName}${scopeLine(scope)}`,
+    stats: [
+      ...(thisSeason ? [{ label: 'Members asked', value: rows.length, list: list(rows, 'Nobody is asked to accept it.') }] : []),
+      { label: 'Accepted', value: accepted.length, list: list(accepted, 'Nobody has accepted it.') },
+      ...(thisSeason
+        ? [
+            { label: 'Still to accept', value: toAccept.length, list: list(toAccept, 'Everyone asked has accepted it.') },
+            {
+              label: 'Waiting for a verified parent',
+              value: toAccept.filter((r) => r.waiting_for_guardian).length,
+              list: list(
+                toAccept.filter((r) => r.waiting_for_guardian),
+                'Nobody is waiting for a parent or guardian to be verified.',
+              ),
+            },
+          ]
+        : []),
+    ],
+    sections: [
+      ...(thisSeason
+        ? [
+            {
+              title: 'Still to accept',
+              columns,
+              rows: toAccept.map(row),
+              empty: rows.length > 0 ? 'Everyone asked has accepted it.' : 'Nobody is asked to accept it.',
+              inTiles: true,
+            },
+          ]
+        : []),
+      ...(bySquadOrTeam ? [bySquadOrTeam] : []),
+      { title: 'Accepted', columns, rows: accepted.map(row), empty: 'Nobody has accepted it.', inTiles: true },
+    ],
+    footnote: thisSeason
+      ? 'Every member accepts the club’s code of conduct once a season in the app, while the club asks for it. A verified parent or guardian accepts for an under 18. Guests and temporary helpers aren’t asked.'
+      : 'Who accepted the code of conduct that season. Who was asked and didn’t accept isn’t kept once a season is over.',
+  };
+}
+
+// ---------------------------------------------------------------------------
+// The policy and conflict registers
+// ---------------------------------------------------------------------------
+
+const reviewLabels = { overdue: 'Overdue for review', due: 'Due within 30 days', later: 'Up to date' } as const;
+
+/** The policy register as a PDF: every policy, soonest review first (REG-4). */
+export function policyRegisterReport(policies: RegisterPolicy[], today: string): Report {
+  const state = (p: RegisterPolicy) => reviewState(p.review_on, today);
+  const rows = [...policies].sort((a, b) => a.review_on.localeCompare(b.review_on) || a.title.localeCompare(b.title));
+  return {
+    title: 'Policy register',
+    subtitle: `The club’s policies on ${formatDateString(today)}`,
+    landscape: true,
+    stats: [
+      { label: 'Policies', value: rows.length },
+      { label: 'Overdue for review', value: rows.filter((p) => state(p) === 'overdue').length },
+      { label: 'Due within 30 days', value: rows.filter((p) => state(p) === 'due').length },
+      { label: 'With no owner', value: rows.filter((p) => !p.owner_id).length },
+    ],
+    sections: [
+      {
+        title: 'Policies',
+        note: 'Red: overdue for review, or with nobody to review it.',
+        columns: [
+          { label: 'Policy', width: 1.6 },
+          { label: 'Version', width: 0.6 },
+          { label: 'Owner', width: 1.1 },
+          { label: 'Next review', width: 0.9 },
+          { label: 'Status', width: 1 },
+          { label: 'Last reviewed', width: 1.2 },
+          { label: 'Link', width: 1.8 },
+          { label: 'Notes', width: 1.6 },
+        ],
+        rows: rows.map((p) => ({
+          cells: [
+            p.title,
+            p.version ?? '',
+            p.owner_name ?? 'Nobody yet',
+            formatDateString(p.review_on),
+            reviewLabels[state(p)],
+            p.last_reviewed_at
+              ? `${localDay(p.last_reviewed_at)}${p.last_reviewed_by_name ? `\nby ${p.last_reviewed_by_name}` : ''}`
+              : 'Never',
+            p.link ?? '',
+            p.notes ?? '',
+          ],
+          flag: state(p) === 'overdue' || !p.owner_id,
+        })),
+        empty: 'No policies in the register yet.',
+      },
+    ],
+  };
+}
+
+/** A season's conflict-of-interest register as a PDF (REG-5). */
+export function conflictRegisterReport(seasonName: string, rows: ConflictRow[], thisSeason: boolean): Report {
+  const withConflict = rows.filter((r) => r.declared && r.has_conflict);
+  const none = rows.filter((r) => r.declared && !r.has_conflict);
+  const toDeclare = rows.filter((r) => !r.declared);
+  const columns = [
+    { label: 'Name', width: 1.2 },
+    { label: 'Roles', width: 1.2 },
+    { label: 'Conflict', width: 2.6 },
+    { label: 'Declared', width: 1.2 },
+  ];
+  const row = (r: ConflictRow): ReportRow => ({
+    cells: [
+      r.name ?? 'Former member',
+      r.roles.map((role) => roleLabels[role]).join(', '),
+      r.declared ? (r.has_conflict ? (r.details ?? 'Declared, with no details') : 'None') : 'Not declared yet',
+      r.declared_at
+        ? `${localDay(r.declared_at)}${r.changed_by_name ? `\nchanged by ${r.changed_by_name}` : ''}`
+        : '',
+    ],
+    flag: !r.declared,
+  });
+  return {
+    title: 'Conflicts of interest',
+    subtitle: `Declarations by committee members and coaches for ${seasonName}`,
+    landscape: true,
+    stats: [
+      { label: 'Declared a conflict', value: withConflict.length },
+      { label: 'Declared none', value: none.length },
+      ...(thisSeason ? [{ label: 'Still to declare', value: toDeclare.length }] : []),
+    ],
+    sections: [
+      { title: 'Declared a conflict', columns, rows: withConflict.map(row), empty: 'Nobody declared a conflict.' },
+      ...(thisSeason
+        ? [{ title: 'Still to declare', columns, rows: toDeclare.map(row), empty: 'Everyone has declared this season.' }]
+        : []),
+      { title: 'Declared none', columns, rows: none.map(row), empty: 'Nobody declared none.' },
+    ],
+    footnote: thisSeason
+      ? undefined
+      : 'Only who declared that season. Who was asked and didn’t declare isn’t kept once a season is over.',
   };
 }
 
@@ -839,9 +1094,12 @@ const courseStatusLabels = {
 
 export function integrityReport(
   seasonName: string,
-  courses: CourseProgress[],
+  allCourses: CourseProgress[],
   today: string,
+  scope: ReportScope = WHOLE_CLUB,
 ): Report {
+  const covers = inScope(scope);
+  const courses = allCourses.map((c) => ({ ...c, members: c.members.filter((m) => covers(m.profile_id)) }));
   const people = new Map<string, { id: string; name: string; outstanding: string[]; overdue: boolean }>();
   for (const course of courses) {
     for (const m of course.members) {
@@ -878,9 +1136,16 @@ export function integrityReport(
     empty,
   });
 
+  const places = placesOf(scope.placements);
+  const bySquadOrTeam = groupSection(scope, everyone, (p) => places(p.id), 'Must complete one', [
+    { label: 'All done', counts: (p) => p.outstanding.length === 0 },
+    { label: 'Still to finish', counts: (p) => p.outstanding.length > 0 },
+    { label: 'Past a due date', counts: (p) => p.overdue, problem: true },
+  ]);
+
   return {
     title: 'Integrity training',
-    subtitle: `Sports Integrity Australia courses for ${seasonName}`,
+    subtitle: `Sports Integrity Australia courses for ${seasonName}${scopeLine(scope)}`,
     stats: [
       { label: 'Courses', value: courses.length },
       {
@@ -926,6 +1191,7 @@ export function integrityReport(
         empty: 'Everyone has finished their training.',
         inTiles: true,
       },
+      ...(bySquadOrTeam ? [bySquadOrTeam] : []),
       ...courses.map((course) => {
         const approved = course.members.filter((m) => m.status === 'approved').length;
         return {
@@ -1100,6 +1366,8 @@ export function attendanceReport(
   marks: AttendanceMarkRow[],
   names: Map<string, string>,
   absences?: { rows: AbsenceReportRow[]; marks: AbsenceMarkRow[] },
+  /** The squads and teams in the report, so ones with no attendance taken show too. */
+  chosen: ReportGroup[] = [],
 ): Report {
   const groupOf = (s: AttendanceSessionRow) => (s.club_wide ? 'Whole club' : s.team_name);
   const ordered = [...sessions].sort((a, b) => a.held_at.localeCompare(b.held_at));
@@ -1344,6 +1612,31 @@ export function attendanceReport(
     empty: 'No unexplained absences in this period.',
   };
 
+  // Every squad and team in the report. One with no register of its own isn't
+  // a gap when its teams have them, as a squad's teams train on their own.
+  const takenColumns = [
+    { label: 'Squad or team', width: 2 },
+    { label: 'Sessions', width: 0.8 },
+    { label: 'Latest', width: 1.2 },
+    { label: 'Attendance', width: 0.9 },
+  ];
+  const taken = chosen.map((g) => {
+    const own = ordered.filter((s) => s.team_id === g.id);
+    const ids = new Set(own.map((s) => s.id));
+    const ownMarks = marks.filter((m) => ids.has(m.session_id));
+    const inTeams = ordered.some((s) => !!s.team_id && g.teamIds.includes(s.team_id));
+    return {
+      cells: [
+        g.name,
+        String(own.length),
+        own.length > 0 ? localDay(own[own.length - 1].held_at) : inTeams ? 'Taken by its teams' : 'None taken',
+        rateLabel(counts(ownMarks).present, ownMarks.length),
+      ],
+      flag: !inTeams,
+    };
+  });
+  const noneTaken = taken.filter((g) => g.flag);
+
   return {
     title: 'Attendance',
     subtitle: `${periodLabel} · ${groupsLabel}`,
@@ -1382,8 +1675,32 @@ export function attendanceReport(
             },
           ]
         : [{ label: 'Absent', value: all.explained + all.unexplained }]),
+      ...(chosen.length > 0
+        ? [
+            {
+              label: 'Squads and teams with none taken',
+              value: noneTaken.length,
+              list: {
+                columns: takenColumns,
+                rows: noneTaken,
+                note: 'No attendance was taken in this period.',
+                empty: 'Every squad and team has attendance taken in this period.',
+              },
+            },
+          ]
+        : []),
     ],
     sections: [
+      ...(chosen.length > 0
+        ? [
+            {
+              title: 'By squad or team',
+              note: 'Red: no attendance taken in this period.',
+              columns: takenColumns,
+              rows: taken,
+            },
+          ]
+        : []),
       ...groups.flatMap((group) => {
         const list = ordered.filter((s) => groupOf(s) === group);
         return [
@@ -1660,12 +1977,24 @@ export function waitsForCommittee(r: Pick<InjuryReportRow, 'status' | 'acceptanc
 }
 
 /** The admin injury report: injuries still open, then those cleared in the period. */
+/** Each squad's and team's injuries, for the report and its screen. */
+export function injuriesByGroup(rows: InjuryReportRow[], scope: ReportScope) {
+  return groupSection(scope, rows, (r) => r.team_ids, 'Injuries', [
+    { label: 'Not cleared', counts: (r) => r.status !== 'cleared' },
+    { label: 'Suspected concussions', counts: (r) => r.concussion },
+    { label: 'Under 18', counts: (r) => r.under_18 },
+    { label: 'Waiting for the committee', counts: waitsForCommittee },
+  ]);
+}
+
 export function injuryReport(
   rows: InjuryReportRow[],
   sinceDate: string,
   teams: Team[] = [],
   /** The reader's check has lapsed, so the database gave no under 18s (INJ-9). */
   under18sLeftOut = false,
+  /** The chosen squads and teams, and every group to sum up. `rows` are the injuries to show. */
+  scope: ReportScope = WHOLE_CLUB,
 ): Report {
   const columns = [
     { label: 'Athlete', width: 1.3 },
@@ -1711,9 +2040,11 @@ export function injuryReport(
     list: { columns, rows: shown.map(row), empty },
   });
 
+  const bySquadOrTeam = injuriesByGroup(rows, scope);
+
   return {
     title: 'Injury report',
-    subtitle: `Injuries reported or cleared since ${formatDateString(sinceDate)}, and every injury not yet cleared${under18sLeftOut ? '. Under 18s are left out, because the admin who made this report can’t see their injuries' : ''}`,
+    subtitle: `Injuries${scopeLine(scope)} reported or cleared since ${formatDateString(sinceDate)}, and every injury not yet cleared${under18sLeftOut ? '. Under 18s are left out, because the admin who made this report can’t see their injuries' : ''}`,
     landscape: true,
     stats: [
       figure('Injuries', all, 'No injuries in this period.'),
@@ -1726,6 +2057,7 @@ export function injuryReport(
     sections: [
       { title: 'Not cleared', columns, rows: open.map(row), empty: 'No injuries waiting to be cleared.', inTiles: true },
       { title: 'Cleared', columns, rows: cleared.map(row), empty: 'No injuries cleared in this period.', inTiles: true },
+      ...(bySquadOrTeam ? [bySquadOrTeam] : []),
     ],
     footnote:
       'Medical documents aren’t included. Open an injury in the app to see its updates and documents.',
@@ -2054,7 +2386,7 @@ export function medicalCheckReport(
         : 'Never',
       r.due_on ? formatDateString(r.due_on) : 'Now',
     ],
-    flag: r.status === 'overdue' || r.status === 'missing' || noKeeper(r),
+    flag: r.status === 'overdue' || r.status === 'missing' || noKeeper(r) || !r.has_contacts,
     open: memberLink(r.athlete_id),
   });
   const list = (shown: MedicalComplianceRow[], empty = 'Nobody.'): ReportList => ({

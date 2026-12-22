@@ -3,7 +3,8 @@ import { useCallback, useState } from 'react';
 
 import { ReportView } from '@/components/report-view';
 import { Screen } from '@/components/screen';
-import { ErrorText } from '@/components/ui';
+import { ChipGroup, ErrorText } from '@/components/ui';
+import { useGroupPicker } from '@/hooks/use-group-picker';
 import { PROFILE_COLUMNS } from '@/lib/auth';
 import {
   fetchAll,
@@ -16,7 +17,6 @@ import {
 import type { ConductStatus } from '@/lib/conduct';
 import { supabase } from '@/lib/supabase';
 import type { Profile } from '@/lib/types';
-import { useTeams } from '@/lib/use-teams';
 
 type Data = {
   members: Profile[];
@@ -28,7 +28,7 @@ type Data = {
 };
 
 export default function Under18sReportScreen() {
-  const teams = useTeams();
+  const groups = useGroupPicker();
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -48,7 +48,6 @@ export default function Under18sReportScreen() {
             supabase
               .from('team_members')
               .select('team_id, profile_id, team_role')
-              .eq('team_role', 'athlete')
               .range(from, to),
           ),
           supabase.rpc('admin_child_consents'),
@@ -83,17 +82,19 @@ export default function Under18sReportScreen() {
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
-      <ErrorText>{error}</ErrorText>
-      {data ? (
+      <ChipGroup {...groups.picker} />
+      <ErrorText>{error ?? groups.error}</ErrorText>
+      {data && groups.ready ? (
         <ReportView
           report={under18sReport(
             data.members,
             data.guardianships,
             data.placements,
-            teams,
+            groups.teams,
             data.consents,
             data.access,
             data.conduct,
+            groups.scope(data.placements),
           )}
         />
       ) : null}

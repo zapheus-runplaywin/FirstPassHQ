@@ -4590,7 +4590,7 @@ read and save as PDFs for a committee or board meeting:
 
 They're read only: nothing in them changes a member, a check or a setting, and admins still make
 every change. Tap a total to see the people behind it, as admins do; member pages stay with admins,
-so the people in a list don't open. **Under 18s and their guardians**, **Injuries**, **Session plans** and **Season KPIs**
+so the people in a list don't open. **Under 18s and their guardians**, **Injuries**, **Code of conduct**, **Session plans** and **Season KPIs**
 stay with admins. The reports name children and hold adults' dates of birth and
 card numbers, so a committee member exempted with a reason (such as a treasurer who never works
 with children), one still to get a check before the committee checks date, and one whose role is
@@ -4973,7 +4973,7 @@ locked out because no verified parent or guardian is linked, Working With Childr
 60 days, athletes turning 18 within 30 days, Screening Unit notices still to report to the
 governing body, no WWC Registration Officer, Child Safety Officer or Complaints Manager, and a
 clearance nobody can endorse. Every card problem shares one to-do, **Sort out Working With Children
-Checks**, which counts each person once and says underneath how many are missing or expired,
+Checks**, which counts each person once (anyone in a safeguarding post included, whatever their role) and says underneath how many are missing or expired,
 expiring within 60 days, waiting to be validated and waiting to be registered with the Screening Unit. It
 is marked like an overdue to-do: red (**Missing**) and at the top of the list when anyone's check
 is missing or expired, otherwise amber (**Expiring**, **Validate** or **Register**). Your own
@@ -6540,14 +6540,20 @@ edge) closes the list first, the same as **Back to**, and only then leaves the r
 **Tap a person** in a list to open their member page, with their details, checks and roles; an
 injury opens the injury, an attendance session opens that session, a session plan opens the plan
 and a coach's KPIs open their KPIs. A row that needs attention has a **!** in a circle beside its
-name. Only admins open member pages: committee members reading a report see the same lists, read
+name. **Choose squads and teams** at the top of the Working With Children Checks, Under 18s, Integrity
+training, Injuries, Attendance, Medical details checks, Session plans and Code of conduct reports to
+see only those (a squad includes the teams named from it); the PDF says which you chose. Most of
+them also have **By squad or team**, one line for each squad and team with its own totals, and a
+last line for anyone in none. Only admins open member pages: committee members reading a report see the same lists, read
 only. A WWC Registration Officer who isn't an admin reads the Working With Children Checks report
 too, and tapping a person there opens their card steps instead (see
 [Safeguarding contacts](#safeguarding-contacts)). The PDF still holds every table, in full. The PDF has the club's
 name, the date it was made and page numbers, and anything that needs attention is in red.
 
 - **Working With Children Checks**: printed across the page, with the WWC Registration Officer
-  at the top. Every approved coach, manager, physio, statistician, temporary helper (while helping), committee member and admin with their name on the
+  at the top. Every approved coach, manager, physio, statistician, temporary helper (while helping), committee member and admin, and
+  everyone in a safeguarding post whatever their role (a parent who is Child Safety Officer, say, even
+  if they were excused from a check before), with their name on the
   card, date of birth, roles, squads and teams, card number, expiry date, when and how the card was
   last validated and by whom, when they were registered with the Screening Unit, and status. Checks that
   are missing, have no expiry date, have expired, expire within 60 days, were never validated or
@@ -6582,6 +6588,10 @@ everyone ever stood down, newest first, with the
   included. **Still to finish**
   lists everyone with a course not yet approved, in red if a due date has passed, then each course
   lists who must complete it, where they're up to, when they completed it and who checked it.
+- **Code of conduct**: every member asked to accept the club's code of conduct this season, adults
+  included, with their squads and teams, when they accepted, which version, and the parent who
+  accepted for an under 18. Those **Still to accept** come first. Pick an earlier season to see who
+  accepted it then; the app doesn't keep who hadn't, and the report says so. Only admins read it.
 - **Medical details checks**: every approved athlete and where their yearly medical details
   check is up to, printed across the page. Pick **Squads and teams** to see only those athletes (a
   squad includes the teams named from it); the PDF says which you chose. Athletes 18 or over check their own, and a verified parent
@@ -6590,14 +6600,18 @@ everyone ever stood down, newest first, with the
   date**, each with their squads and teams, who keeps the details, whether emergency contacts are
   saved, when they were last checked and by whom, and when the next check is due. The totals give
   the share checked in the last year. Under 18s with no verified parent or guardian are in red,
-  because nobody can check theirs until one is verified. It never shows the medical details
+  because nobody can check theirs until one is verified, and so is anyone with no emergency contacts
+  saved. It never shows the medical details
   themselves.
 - **Injuries** (when Injuries is on): opens the [Injury report](#injury-report).
 - **Attendance** (when Attendance is on): pick the **Period** (last 4 weeks, last 3 months, this
   season, or **Choose dates** for a from and to date) and the **Squads and teams**: **All**,
   **Whole club events**, or any squads and teams. A squad includes the teams named from it. The
   totals are **Sessions**, **Athletes**, **Attendance** (the share of marks that were present),
-  **Present**, **Explained absences**, **Unexplained absences** and **Reported absences**. Every
+  **Present**, **Explained absences**, **Unexplained absences** and **Reported absences**, and
+  **Squads and teams with none taken** when nobody took attendance for one in the period. **By squad
+  or team** lists every squad and team, with those in red. **This season** starts in the month set in
+  [Club options](#club-options). Every
   mark is present, an explained absence or an unexplained one. An absence is **explained** when the
   athlete or a parent or guardian reported it before the coach took the register. It's locked in
   when the coach marks the athlete absent: if the absence is reported later, the session stays
@@ -6653,9 +6667,11 @@ addresses, so keep them somewhere only the committee can reach.
 <img src="user-guide/report-wwcc-expired.png" width="210" alt="The people behind the Expired total, each opening their member page">
 <img src="user-guide/report-pdf.png" width="420" alt="The Working With Children Checks report saved as a PDF">
 <img src="user-guide/report-under-18s.png" width="210" alt="Under 18s and their guardians report">
+<img src="user-guide/report-by-squad.png" width="210" alt="By squad or team in the Under 18s report: each squad's totals, with a mark on the one with a child who has no verified parent">
+<img src="user-guide/report-conduct.png" width="210" alt="The Code of conduct report: how many members were asked, accepted and are still to accept this season">
 <img src="user-guide/report-medical.png" width="210" alt="The Medical details checks report">
 <img src="user-guide/report-medical-squad.png" width="210" alt="The Medical details checks report for the 17 &amp; Under Squad">
-<img src="user-guide/report-attendance.png" width="210" alt="Attendance report for the 17 &amp; Under Squad over the last 4 weeks">
+<img src="user-guide/report-attendance.png" width="210" alt="Attendance report over the last 4 weeks, with how many squads and teams had none taken">
 <img src="user-guide/report-attendance-absences.png" width="210" alt="Unexplained absences in the Attendance report, each with its athlete and session">
 <img src="user-guide/report-attendance-pdf.png" width="420" alt="The Attendance report saved as a PDF across the page: a column for each session, then the totals">
 <img src="user-guide/report-award-results.png" width="210" alt="Full results of a closed match award">
@@ -6856,6 +6872,8 @@ the club refuses a change, the line says why and the switch goes back to how it 
   notices. A new club starts in **Perth**; choose another city from the list, such as Adelaide,
   Brisbane, Sydney, Melbourne or Hobart. Daylight saving is handled for you. The line under the
   list shows the city chosen and today's date there.
+- **Season start**: the month your season starts, May unless you change it. **This season** in the
+  Attendance and Session plans reports starts on the first day of that month.
 
 Each setting saves the moment you change it: there's no Save button. The line at the top of the
 page says **Saving…** and then **Saved**. If the app can't save a change (no signal, say, or
@@ -6866,6 +6884,7 @@ page says **Saving…** and then **Saved**. If the app can't save a change (no s
 <img src="user-guide/club-settings-admin-athletes.png" width="210" alt="Club options: Admins can also be athletes, off, with what it allows">
 <img src="user-guide/club-settings-wellbeing-flags.png" width="210" alt="Club options: Wellbeing flags, adults' flags to their physios and the team head coach, with Under 18s: also include physios on">
 <img src="user-guide/club-settings-time-zone.png" width="210" alt="Club options: choosing the club's time zone">
+<img src="user-guide/club-settings-season-start.png" width="210" alt="Club options: choosing the month the season starts, May">
 
 ### Policy and conflict registers
 
@@ -6880,7 +6899,8 @@ statistician or admin), its version, a link to the document on the club's websit
 **Add policy**. **Change** a policy to update any of these, or **Remove** it. The owner gets a
 to-do 30 days before the review date and records the review (see [Reviewing a policy you
 own](#reviewing-a-policy-you-own)); admins can record a review for any policy. A policy with no
-owner gets no to-do, so give every policy one.
+owner gets no to-do, so give every policy one. **Export PDF** saves the policy register, soonest
+review first, with overdue policies and those with no owner in red.
 
 <img src="user-guide/registers-policy.png" width="210" alt="Adding a policy to the register">
 
@@ -6890,7 +6910,7 @@ role: selectors are covered as coaches or committee members. The register lists 
 conflict and what it is, who declared none, and who still has to. Admins don't declare unless they
 also coach or sit on the committee. Tap someone to correct their entry or to record a declaration
 given on paper; the register then shows that you changed it. Earlier seasons stay in the register.
-A member's declarations go if they delete their account.
+**Export PDF** saves the season you're looking at. A member's declarations go if they delete their account.
 
 <img src="user-guide/registers-conflict.png" width="210" alt="An admin changing a conflict-of-interest entry">
 
@@ -7522,7 +7542,7 @@ new concern stays red until someone records something.
 <img src="user-guide/concern-guardians.png" width="210" alt="A concern about two children showing each child's parents and guardians with email, and who has looked">
 
 Every step is kept with who did it and when. **Export the register as a PDF** gives the whole
-register with every step and any reported message, except any concern about you, for the committee, the governing body or
+register with each concern's reference and every step and any reported message, except any concern about you, for the committee, the governing body or
 an auditor.
 
 <img src="user-guide/concerns-register.png" width="210" alt="The concerns register">
@@ -8760,7 +8780,9 @@ to-do list, only on the other admins'.
   report shows which children still need a parent's consent. Clubs that don't already have members
   sign the code of conduct, for example in PlayHQ, can turn on **Code of conduct each season**:
   every member then accepts it in the app each season, a verified parent or guardian for an under
-  18, and **Club > Safety and conduct > Code of conduct** shows who still has to.
+  18, and **Club > Safety and conduct > Code of conduct** shows who still has to. The **Code of
+  conduct** report saves this season's list, adults included, or an earlier season's acceptances, as
+  a PDF for the board or the governing body.
 - **Safeguarding education.** **Add the safeguarding induction** in Integrity training sets Sport
   Integrity Australia's Child Safeguarding in Sport Induction for coaches, managers, physios and
   the committee, and the committee checks each certificate.
@@ -8784,10 +8806,14 @@ to-do list, only on the other admins'.
   a plan for which days, who added each one and who ran it, with groups that have none in red.
 - **Reports for your records.** The Working With Children Checks report follows the Screening
   Unit's record layout: every check with the name on the card, date of birth, card number, expiry
-  and validation, plus every exemption, notice and stand-down. The club's WWC Registration Officer
+  and validation, plus every exemption, notice and stand-down. Everyone in a safeguarding post is on
+  it, and on your to-do list if their check lapses, whatever their role: a parent who is Child Safety
+  Officer needs a current check like anyone else. The club's WWC Registration Officer
   can be any adult member with a current check: one who isn't an admin reads this report and keeps
   cards up to date from it (never their own), but can't record notices or stand-downs, open member
-  pages or read any other report. The under 18s report lists every child, their guardians and how often their records were viewed in the last 12 months. Each saves as a PDF.
+  pages or read any other report. The under 18s report lists every child, their guardians and how often their records were viewed in the last 12 months. Each saves as a PDF, for the whole club or
+  the squads and teams you choose, with a line for each squad and team. The Attendance report marks in
+  red any squad or team where nobody took attendance.
   The concerns register, opened from the Safeguarding panel on Today by the Child Safety Officer,
   Complaints Manager and admins, exports as a PDF listing every concern and what was done, except any about the person exporting it.
 - **Nothing raised sits unseen.** Safeguarding leads Today for the Child Safety Officer, the

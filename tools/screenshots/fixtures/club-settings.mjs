@@ -115,6 +115,7 @@ export function handle({ method, path }) {
       wwc_officer_missing: 0, child_safety_officer_missing: 0, complaints_manager_missing: 0, wwcc_people: 0,
     };
   }
+  if (table === 'rpc/club_season_start_month') return 5;
   if (table.startsWith('rpc/')) return [];
   return undefined;
 }
