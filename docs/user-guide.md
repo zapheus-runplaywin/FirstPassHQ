@@ -820,16 +820,18 @@ Me holds your own things, whatever your role:
   **Team** tab, with your squad or team. Someone with no Team tab, such as a committee member who
   votes, finds **Awards** and their own **Season KPIs** here.
 - **Your tasks** (see [Your own tasks](#your-own-tasks)).
-- **Safety**: **Raise a concern**, then the club's safeguarding contacts and the helplines.
-- **Help**: **Video tutorials** first (see [Video
+- **Who to call about a child's safety**: 000 if a child is in danger now, then the club's
+  safeguarding contacts and the helplines, each number a tap to call, and **Raise a concern with
+  the club**.
+- **Help**, one row that opens **Video tutorials** first (see [Video
   tutorials](#video-tutorials)), then the user guide for each of your roles and, if you're 18 or
   over, **Ask an AI assistant** (see [The user guides](#the-user-guides)).
-- **Account**: **My account** (how you sign in, and deleting your account), then **Switch club**
-  and **Sign out**.
+- **My account** (how you sign in, and deleting your account), then **Switch club** and
+  **Sign out**.
 
 Someone with no Team, Family or Club tab, such as a guest, finds **My squads and teams** here too.
 
-<img src="user-guide/me-safety.png" width="210" alt="The end of Me: Ask an AI assistant at the end of Help, then My account, Switch club and Sign out under Account">
+<img src="user-guide/me-safety.png" width="210" alt="The end of Me: who to call about a child's safety with Raise a concern with the club under it, then Help, My account, Switch club and Sign out">
 
 ### The user guides
 
@@ -838,7 +840,7 @@ physios, statisticians, committee members, admins, temporary helpers and guests.
 started, what everyone can do, that role's own part and the child-safety parts written for that
 role.
 
-- **Where**: under **Help** in **Me** there's a card for each role you hold, such as
+- **Where**: **Help** in **Me** has a row for each role you hold, such as
   **Guide for coaches**. A coach who is also a parent has two. If your roles are paused, the cards
   are still for the roles you hold. A guest has the **Guide for guests**.
 - **Opening one**: tap the card. The guide opens in your phone's browser as a page made for
@@ -2028,7 +2030,7 @@ see the roster. Nobody else does. There are no comments or replies on a job.
 
 ### Raising a concern
 
-**Raise a concern** is at the top of every tab, under **Safety** in **Me**, and on the one
+**Raise a concern** is at the top of every tab, under who to call in **Me**, and on the one
 screen people see before they're approved. It's for anyone signed in: athletes, parents,
 coaches, guests and people still waiting for approval. Use it for anything that worries you about a
 child or about how someone at the club behaves. You don't need to be sure. The same link is on the
@@ -2073,7 +2075,7 @@ looked into or Closed. Quote the reference if you talk to the club about it.
 
 ### Deleting your account
 
-**My account**, under **Account** in **Me**, shows the Apple or Google account you sign in
+**My account**, near the end of **Me**, shows the Apple or Google account you sign in
 with and your club. **Delete my account** sits on its own at the bottom of it, in red, so it can't
 be tapped by mistake for **Switch club** or **Sign out**. It opens the **Delete account** screen,
 which permanently deletes your account at the club you're in: your profile, your squad and team places, guardian links, your personal tasks and your
@@ -9014,7 +9016,7 @@ to-do list, only on the other admins'.
   the app is built to the Act's standards either way. Both assessments, with their reasons, are kept
   with the app's code and reviewed each year.
 
-<img src="user-guide/safeguarding-me.png" width="210" alt="Raise a concern at the top of Me and under Safety, above the club's safeguarding contacts">
+<img src="user-guide/safeguarding-me.png" width="210" alt="Raise a concern at the top of Me, and again under 000, the club's safeguarding contacts and the helplines">
 
 <div style="page-break-before: always"></div>
 

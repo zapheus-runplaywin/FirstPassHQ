@@ -1041,7 +1041,8 @@ describe('Me', () => {
       .getAllByText(/^(My account|Switch club|Sign out)$/)
       .map((node) => node.props.children);
     expect(titles).toEqual(['My account', 'Switch club', 'Sign out']);
-    expect(screen.getByText('How you sign in, and deleting your account')).toBeTruthy();
+    await fireEvent.press(screen.getByText('My account'));
+    expect(push).toHaveBeenCalledWith('/my-account');
   });
 
   it('signs out', async () => {
@@ -1060,15 +1061,20 @@ describe('Me', () => {
   it('counts the member’s own tasks on Your tasks', async () => {
     await openMe('athlete', { personal_tasks: TASKS });
     expect(screen.getByText('4 to do')).toBeTruthy();
-    expect(screen.queryByText('Your own list of things to remember')).toBeNull();
   });
 
-  it('raises a concern from Safety, and lists who to talk to', async () => {
+  it('raises a concern from the safety card, under who to talk to', async () => {
     await openMe('athlete');
-    expect(screen.getByText('Safety')).toBeTruthy();
-    const [, card] = screen.getAllByText('Raise a concern');
-    await fireEvent.press(card);
+    expect(screen.getByLabelText('If a child is in danger now, call 000.')).toBeTruthy();
+    expect(screen.getByText('Kids Helpline')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Raise a concern with the club'));
     expect(push).toHaveBeenCalledWith('/concern/new');
+  });
+
+  it('opens Help from one row', async () => {
+    await openMe('athlete');
+    await fireEvent.press(screen.getByText('Help'));
+    expect(push).toHaveBeenCalledWith('/help');
   });
 });
 

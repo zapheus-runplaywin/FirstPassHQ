@@ -518,6 +518,8 @@ const EVERYONE_SIGNED_IN = [
   "my-picture",
   // Every member, with no club switch: each sees the videos for their own
   // roles and titles (Matt, 7 December 2026; DOC-10).
+  // Every member: the videos and the guides for their own roles (UI-21).
+  "help",
   "video-tutorials/index",
   "video-tutorials/play",
   "delete-account",

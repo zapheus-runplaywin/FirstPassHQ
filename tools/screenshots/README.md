@@ -267,3 +267,5 @@ UX review item 12, reports (2026-12-22): every report picture retaken with the *
 UX review item 13, tour jobs (2026-12-22): `tours.mjs` MODE=athlete and MODE=day retaken with jobs as rows under each day, and MODE=manager and MODE=managerday with am and pm times; cropped 0-1100 or 0-1400 px.
 
 No Can't make it on Today (23 December 2026, UI-2): `today-next-up`, `-coach`, `-parent`, `today-up-next-together`, `today-holidays-tours` and `game-day-card` (crop 240-1330 px) retaken.
+
+UX review item 14, a shorter Me (2026-12-22): `guide-tabs.py` `me-athlete`, `me-safety` (the end of Me), `me-help` and `me-video-tutorials` (now the Help screen, opened from its row in Me, because `/help` on its own lands on Today while the guard waits) and `safeguarding-me`, all 700 high.

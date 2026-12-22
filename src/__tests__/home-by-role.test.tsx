@@ -128,7 +128,7 @@ function tabBar(): string[] {
 const ITEMS = {
   nextUp: 'Next up',
   sendSurveys: 'Send a survey and see results',
-  dailyCheckIn: 'Not done yet today',
+  dailyCheckIn: 'Not done yet',
   checkIns: 'See how squads and teams are feeling',
   injuries: 'No current injuries',
   logInjuries: 'Log an injury at training or a game',
@@ -155,8 +155,8 @@ const ITEMS = {
   childCheckIns: 'Check-ins and notes, last four weeks',
   groups: 'My squads and teams',
   yourDetails: 'Your details',
-  yourTasks: 'Your own list of things to remember',
-  contacts: 'If a child is in danger now, call 000.',
+  yourTasks: 'None to do',
+  contacts: 'If a child is in danger now, call',
   signOut: 'Sign out',
   switchClub: 'Switch club',
   deleteAccount: 'Delete account',
@@ -350,8 +350,8 @@ describe.each(BY_ROLE)('$who', ({ who, tabs, today = [], hubs = {}, me = [] }) =
   it(`sees in Me only: ${['their details, tasks, safety contacts and account', ...me].join(', ')}`, async () => {
     await openTab(who, '/me');
     expectOnly([...ME, ...me]);
-    // At the top of the tab, and first under Safety.
-    expect(screen.getAllByText('Raise a concern')).toHaveLength(2);
+    // At the top of the tab, and at the foot of who to call.
+    expect(screen.getAllByText(/^Raise a concern/)).toHaveLength(2);
   });
 
   // Matt, 26 November 2026: no FirstPass logo inside the app; the app icon and
@@ -481,8 +481,8 @@ describe('the order of each tab', () => {
       'Your details',
       'Daily check-in',
       'Your tasks',
-      'Safety',
-      'Account',
+      'Raise a concern with the club',
+      'Help',
       'My account',
       'Switch club',
       'Sign out',
@@ -1661,7 +1661,6 @@ describe('emoji pictures', () => {
       // Today's circle stays under Me; Me has its own beside the name.
       expect(screen.getAllByTestId('picture-emoji', { includeHiddenElements: true })).toHaveLength(2);
       expect(screen.getByText('Your picture')).toBeTruthy();
-      expect(screen.getByText('🦘 beside your name. Change it or take it away.')).toBeTruthy();
     },
   );
 
@@ -1691,7 +1690,7 @@ describe('emoji pictures', () => {
     expect(StyleSheet.flatten(circle.props.style)).toMatchObject({ borderRadius: 24, borderWidth: 2 });
     await fireEvent.press(screen.getByTestId('me-button'));
     await settle();
-    expect(screen.getByText('Pick an emoji to show beside your name')).toBeTruthy();
+    expect(screen.getByText('Your picture')).toBeTruthy();
   });
 
   it('a member under 18 has no picture and no way to pick one while the club switch is off', async () => {

@@ -55,7 +55,7 @@ function DailyCheckIn() {
     <FeatureCard
       icon="smile"
       title="Daily check-in"
-      detail={myCheckIn ? 'Done for today' : 'Not done yet today'}
+      detail={myCheckIn ? 'Done for today' : 'Not done yet'}
       detailTone={myCheckIn ? 'done' : 'quiet'}
       onPress={() => router.push('/check-in')}
     />

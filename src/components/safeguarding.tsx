@@ -12,16 +12,44 @@ import { formatPhone, telLink } from '@/lib/phone';
 import type { SafeguardingContacts } from '@/lib/types';
 import { useTheme } from '@/hooks/use-theme';
 
+/** 000 has its own line or button above these. */
+const otherHelplines = helplines.filter((h) => h.phone !== EMERGENCY_NUMBER);
+
 /**
  * Who to talk to about a child's safety, with everything open: 000 first,
- * then the club's contacts, the governing body and the helplines.
+ * then the club's contacts, the governing body and the helplines. In Me it
+ * ends with Raise a concern (`onRaise`).
  */
-export function SafeguardingContactsCard() {
+export function SafeguardingContactsCard({ onRaise }: { onRaise?: () => void }) {
   const contacts = useSafeguardingContacts();
+  const theme = useTheme();
   return (
     <Card>
-      <ThemedText type="cardTitle">If a child is in danger now, call 000.</ThemedText>
-      <ContactList contacts={contacts} services={helplines} />
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel="If a child is in danger now, call 000."
+        onPress={() => Linking.openURL(telLink(EMERGENCY_NUMBER))}
+        style={styles.call}>
+        <ThemedText type="cardTitle" style={styles.dangerWords}>
+          If a child is in danger now, call
+        </ThemedText>
+        <ThemedText type="cardTitle" style={{ color: theme.tint }}>
+          {EMERGENCY_NUMBER}
+        </ThemedText>
+      </Pressable>
+      <ContactList contacts={contacts} services={otherHelplines} />
+      {onRaise ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityHint="Tell the club safely about a worry"
+          onPress={onRaise}
+          style={[styles.raise, { borderTopColor: theme.backgroundSelected }]}>
+          <ThemedText type="smallBold" style={[styles.dangerWords, { color: theme.tint }]}>
+            Raise a concern with the club
+          </ThemedText>
+          <Icon name="chevron-right" size={18} color={theme.textSecondary} />
+        </Pressable>
+      ) : null}
     </Card>
   );
 }
@@ -70,7 +98,7 @@ export function DangerNow({
         {open ? (
           <ContactList
             contacts={contacts}
-            services={helplines.filter((h) => h.phone !== EMERGENCY_NUMBER)}
+            services={otherHelplines}
           />
         ) : null}
       </Card>
@@ -91,7 +119,7 @@ function ContactList({
 }) {
   const theme = useTheme();
   const link = (label: string, url: string) => (
-    <Pressable accessibilityRole="link" onPress={() => Linking.openURL(url)}>
+    <Pressable accessibilityRole="link" hitSlop={10} onPress={() => Linking.openURL(url)}>
       <ThemedText type="small" style={{ color: theme.tint }}>
         {label}
       </ThemedText>
@@ -116,24 +144,26 @@ function ContactList({
           </ThemedText>
         ) : null}
         {contacts?.governing_body_name ? (
-          <View>
-            <ThemedText type="small">{contacts.governing_body_name}</ThemedText>
+          <View style={styles.service}>
+            <View style={styles.dangerWords}>
+              <ThemedText type="small">{contacts.governing_body_name}</ThemedText>
+              {contacts.governing_body_url
+                ? link('Complaints form', contacts.governing_body_url)
+                : null}
+            </View>
             {contacts.governing_body_phone
               ? phone(formatPhone(contacts.governing_body_phone))
-              : null}
-            {contacts.governing_body_url
-              ? link('Complaints form', contacts.governing_body_url)
               : null}
           </View>
         ) : null}
         {services.map((h) => (
-          <View key={h.name}>
-            <ThemedText type="small">
-              {h.name}{' '}
+          <View key={h.name} style={styles.service}>
+            <View style={styles.dangerWords}>
+              <ThemedText type="small">{h.name}</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
-                · {h.detail}
+                {h.detail}
               </ThemedText>
-            </ThemedText>
+            </View>
             {phone(h.phone)}
           </View>
         ))}
@@ -214,6 +244,26 @@ const styles = StyleSheet.create({
   quote: { borderLeftWidth: 3, paddingLeft: Spacing.two },
   link: { paddingVertical: Spacing.two },
   rows: { gap: Spacing.two },
+  call: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    minHeight: 44,
+  },
+  service: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    minHeight: 44,
+  },
+  raise: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    minHeight: 48,
+    borderTopWidth: 1,
+    paddingTop: Spacing.two,
+  },
   danger: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, borderWidth: 1 },
   dangerWords: { flex: 1 },
   foldCard: { paddingVertical: Spacing.two },

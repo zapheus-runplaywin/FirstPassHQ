@@ -13,11 +13,11 @@ T = [
  ('today-athlete', 'user-guide.mjs', 'athlete', dict(path='/', height=700)),
  ('me-athlete', 'user-guide.mjs', 'athlete', dict(path='/me', height=700)),
  ('me-safety', 'user-guide.mjs', 'athlete', dict(path='/me', height=700, scroll=2000)),
- ('me-help-full', 'roles.mjs', 'home', dict(path='/me', height=1700)),
+ ('me-help-full', 'roles.mjs', 'home', dict(path='/me', height=1100, click=['Help'])),
  ('me-safety-full', 'user-guide.mjs', 'athlete', dict(path='/me', height=1700)),
- ('me-help', 'roles.mjs', 'home', dict(path='/me', height=700, scroll=2000)),
+ ('me-help', 'roles.mjs', 'home', dict(path='/me', height=700, click=['Help'])),
  # Video tutorials switched on (FEATURES in fixtures/wrap.mjs), for a coach who is also a parent; the card is first in Help.
- ('me-video-tutorials', 'roles.mjs', 'home', dict(path='/me', height=700, scroll=870)),
+ ('me-video-tutorials', 'user-guide.mjs', 'athlete', dict(path='/me', height=700, click=['Help'])),
  ('video-tutorials', 'roles.mjs', 'home', dict(path='/me', height=700, click=['Video tutorials'])),
  # Playing in the app as a playlist (DOC-11): the coaches' group from its Play all card ("12 videos": the fixture's club has some features off).
  ('video-playlist', 'roles.mjs', 'home', dict(path='/me', height=700, settle=2500, click=['Video tutorials', '13 videos'])),

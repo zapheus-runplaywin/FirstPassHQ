@@ -174,3 +174,12 @@ A page with many settings shows one row for each: its name and what it's set to 
 - Tests: `src/__tests__/setting-row.test.tsx`, `src/__tests__/admin-club-settings.test.tsx::shows each feature with who sees it, and its switch only once its row is opened`, `src/__tests__/admin-club-settings.test.tsx::keeps a feature where it is when it’s switched, so it stays under the admin’s finger`, `src/__tests__/admin-safeguarding-screens.test.tsx::Safeguarding as rows`, `src/__tests__/admin-groups-screens.test.tsx::renaming and removing a squad or team`
 - Guide: [Club features](../user-guide.md#club-features)
 - Manual: `club-features`
+
+### UI-21 Me is a short list of rows, with one row for Help
+**Me** lists the member's own things as plain rows, each a name with a short status beside it when there is one (such as **Daily check-in**, "Not done yet"), then one card on who to call about a child's safety, then **Help**, **My account**, **Switch club** and **Sign out**. The safety card is always open: 000, the club's safeguarding contacts and the helplines, each number a tap to call, ending with **Raise a concern with the club**, and what to do when a child is in danger is said once. **Raise a concern** stays at the top of Me as on every tab (SG-4). **Help** opens a screen of its own with everything it had in Me: the video tutorials first (DOC-10), the guide for each role (DOC-6) and, for adults only, the AI-ready copies.
+- Decided: Matt, 22 December 2026, UX review item 14 ("Build all 16")
+- Superseded: until 22 December 2026, a card with a line of explanation for each thing in Me, under Safety, Help and Account headings, with every guide and the AI assistant tip in Me itself
+- Code: `src/app/(tabs)/me.tsx`, `src/app/help.tsx`, `src/components/home/feature-card.tsx::FeatureCard`, `src/components/safeguarding.tsx::SafeguardingContactsCard`
+- Tests: `src/__tests__/home-by-role.test.tsx::an athlete’s Me: details, check-in, tasks, safety, then account`, `src/__tests__/home-states.test.tsx::raises a concern from the safety card, under who to talk to`, `src/__tests__/home-states.test.tsx::opens Help from one row`, `src/components/__tests__/safeguarding-contacts-card.test.tsx::says what to do in danger once, and calls 000 from it`, `src/__tests__/guide-links.test.tsx::is not offered the AI assistant tip, being under 18`
+- Guide: [Me](../user-guide.md#me), [The user guides](../user-guide.md#the-user-guides)
+- Manual: `the-tabs`
