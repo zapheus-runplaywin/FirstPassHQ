@@ -59,6 +59,23 @@ describe('package versions in package-lock.json', () => {
     expect(versions.filter((v) => v.startsWith('7.') && !atLeast(v, '7.5.14'))).toEqual([]);
   });
 
+  it('still lets the iOS build tools read and write plists through the newer plist', () => {
+    // Expo's iOS config plugins reach plist through xcode and simple-plist,
+    // which require() it; plist 5 is an ES module. Jest can't load that, so
+    // the check runs in plain Node, as an EAS build's prebuild does.
+    const script = [
+      "const sp = require('simple-plist');",
+      "const value = { UIRequiresFullScreen: false, CFBundleName: 'FirstPass HQ' };",
+      'process.stdout.write(JSON.stringify(sp.parse(sp.stringify(value))));',
+    ].join('\n');
+    const { execFileSync } = jest.requireActual('child_process') as {
+      execFileSync: (file: string, args: string[], options: { encoding: 'utf8' }) => string;
+    };
+    // Jest runs from the repository root, where simple-plist is installed.
+    const out = execFileSync(process.execPath, ['-e', script], { encoding: 'utf8' });
+    expect(JSON.parse(out)).toEqual({ UIRequiresFullScreen: false, CFBundleName: 'FirstPass HQ' });
+  });
+
   it('keeps the atLeast check honest', () => {
     expect(atLeast('13.0.6', '13.0.0')).toBe(true);
     expect(atLeast('10.5.0', '13.0.0')).toBe(false);
