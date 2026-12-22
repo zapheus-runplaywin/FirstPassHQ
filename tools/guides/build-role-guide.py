@@ -143,7 +143,7 @@ an athlete in the round and their parents) also sits on Today, just above Needs 
 CAL_SUGGEST = (""" Coaches, managers and committee members can suggest an event for one (see
 [Suggesting an event for a club calendar](#suggesting-an-event-for-a-club-calendar)); a suggestion
 isn't on anyone's calendar until an admin adds it.""", "")
-CAL_PIC_COACH = ("""<img src="user-guide/team-events-calendar.png" width="210" alt="A coach's calendar with Add an event, their team's events in the team's colour, a cancelled event crossed out and a club event in the club's colour">
+CAL_PIC_COACH = ("""<img src="user-guide/team-events-calendar.png" width="210" alt="A coach's calendar with Add an event in the bottom corner, their team's events in the team's colour, a cancelled event crossed out and a club event in the club's colour">
 """, "")
 CAL_PIC_ATHLETE = ("""<img src="user-guide/team-event-athlete.png" width="210" alt="A training session a coach added, as an athlete sees it: when and where, Can't make it, the coach's note and who added it">
 """, "")

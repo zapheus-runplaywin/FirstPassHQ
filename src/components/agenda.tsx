@@ -2,9 +2,10 @@ import { router } from 'expo-router';
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 
+import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { BrandFonts, Spacing, type Palette } from '@/constants/theme';
-import { useThemedStyles } from '@/hooks/use-theme';
+import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 import type { CalendarEvent } from '@/lib/calendar';
 import {
   dayOfEvent,
@@ -80,6 +81,7 @@ export function AgendaRow({
   onLayout?: (event: LayoutChangeEvent) => void;
 }) {
   const styles = useThemedStyles(makeStyles);
+  const theme = useTheme();
   const today = isToday(day);
   const status = event.cancelled
     ? 'Cancelled'
@@ -88,14 +90,13 @@ export function AgendaRow({
       : event.pending === 'declined'
         ? 'Not added'
         : null;
-  const details = [status, dayOfEvent(event, day), formatEventTime(event), event.location]
-    .filter(Boolean)
-    .join(' · ');
+  const when = [status, dayOfEvent(event, day), formatEventTime(event)].filter(Boolean).join(' · ');
+  const spoken = [event.title, when, event.location, event.calendarName].filter(Boolean);
   return (
     <Pressable
       onLayout={onLayout}
       accessibilityRole="button"
-      accessibilityLabel={`${event.title}, ${details}, ${event.calendarName}`}
+      accessibilityLabel={spoken.join(', ')}
       onPress={() => router.push({ pathname: '/event/[id]', params: { id: event.id } })}
       style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
       <View style={[styles.date, showDate && today && styles.dateToday]}>
@@ -129,9 +130,22 @@ export function AgendaRow({
             style={event.cancelled || event.pending === 'declined' ? styles.cancelled : undefined}>
             {event.title}
           </ThemedText>
-          <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
-            {details}
+          <ThemedText type="small" themeColor="textSecondary" numberOfLines={2}>
+            {when}
           </ThemedText>
+          {/* The place is often the reason for looking, so it has its own line. */}
+          {event.location ? (
+            <View style={styles.place}>
+              <Icon name="map-pin" size={14} color={theme.textSecondary} style={styles.pin} />
+              <ThemedText
+                type="small"
+                themeColor="textSecondary"
+                numberOfLines={2}
+                style={styles.placeText}>
+                {event.location}
+              </ThemedText>
+            </View>
+          ) : null}
           {!event.clubWide ? (
             <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
               {event.calendarName}
@@ -197,6 +211,16 @@ const makeStyles = (colors: Palette) =>
   },
   stripeCancelled: {
     opacity: 0.4,
+  },
+  place: {
+    flexDirection: 'row',
+    gap: Spacing.one,
+  },
+  pin: {
+    marginTop: 3,
+  },
+  placeText: {
+    flex: 1,
   },
   cancelled: {
     textDecorationLine: 'line-through',

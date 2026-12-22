@@ -884,7 +884,7 @@ parts:
       When the club switches on Squad and team events, your coaches and managers add your squad''s or team''s training, games, meetings and social events in the app. They sit beside everything else in that squad''s or team''s colour, with its name under the time, and only the people in that squad or team, their parents and guardians, and admins see them.
   
   
-      List shows a week strip and the events after it. Month shows a grid with dots for events, coloured by calendar, and under it only the chosen day''s events: today to start with, or any day you tap. An event over several days, such as a trip, shows on every day it covers, with Day 2 of 3 and so on beside its time. Today, beside List and Month, takes you back to today from wherever you are. The chips filter which calendars show: All, Club (the calendars shared with everyone), and each of your squads and teams and every other calendar shared with you, by name. You can look back and ahead 12 months.
+      List shows a week strip and the events after it. Month shows a grid with dots for events, coloured by calendar, and under it only the chosen day''s events: today to start with, or any day you tap. An event over several days, such as a trip, shows on every day it covers, with Day 2 of 3 and so on beside its time. Today, beside List and Month, takes you back to today from wherever you are. The filter button at the end of that row says which calendars show: tap it to choose All, Club (the calendars shared with everyone), or one of your squads and teams or any other calendar shared with you, by name. Each event''s place has a line of its own. You can look back and ahead 12 months.
   
   
       Tap an event to see when and where it is, open the location in maps, or copy the address. An event a coach or manager added also shows any note they wrote and who added it.
@@ -899,7 +899,7 @@ parts:
     cards:
     - img: calendar.png
       title: List view
-      text: This week's strip and the events after it, filtered by the chips at the top.
+      text: This week's strip and the events after it, with the filter button at the end of the top row.
     - img: calendar-month.png
       title: Month view
       text: Dots under each day show its events, coloured by calendar, with the chosen day's events below.
@@ -1852,7 +1852,7 @@ parts:
     - Managers
     - Admins
     switch: Off by default. Admins switch on Squad and team events in Club features.
-    body: 'In the Calendar tab tap Add an event. The day you were looking at is already chosen, and so is the squad or team if you were filtering by one. Choose What it is (Training, Game, Meeting, Social or Other); the name starts as that word and you can change it. The form fills in the time, length and place from that squad''s or team''s last event of the same kind, and says so, so most weeks you only check it and tap Add to the calendar.
+    body: 'In the Calendar tab tap Add an event, in the bottom corner. The day you were looking at is already chosen, and so is the squad or team if you were filtering by one. Choose What it is (Training, Game, Meeting, Social or Other); the name starts as that word and you can change it. The form fills in the time, length and place from that squad''s or team''s last event of the same kind, and says so, so most weeks you only check it and tap Add to the calendar.
   
   
       Tap Day and pick it from the month calendar. A dot under a day means the squad or team already has something on, and Already on that day names it. Tap Starts and choose the time with your phone''s own time picker (the clock on Android, the wheels on an iPhone), then tap 1 hour, 1½ hours or 2 hours, or choose when it Finishes the same way. Both start empty; in a web browser you type them. For a carnival, a trip or anything longer, switch on All day: the day picked becomes the First day, and the Last day is picked the same way, up to a year later. Type Where, or tap a place the squad or team has used before. For something that happens every week, choose Every week and how many weeks (8 to start with, up to 52): the form says the date of the last one and the button says how many events it adds.

@@ -94,7 +94,7 @@ export function handle({ path, body }) {
 const at = { clock: CLOCK, timezone: 'Australia/Perth', cachedClub: true };
 const SHOTS = {
   coach: [
-    { name: 'calendar-coach', path: '/calendar', height: 844, ...at },
+    { name: 'calendar-coach', path: '/calendar', height: 700, ...at },
     { name: 'event-add', path: '/event/edit?day=2026-12-08', height: 1180, ...at },
     { name: 'event-add-weekly', path: '/event/edit?day=2026-12-08', height: 1260, click: ['Every week'], ...at },
     { name: 'event-coach', path: '/calendar', height: 800, click: ['Training'], ...at },
