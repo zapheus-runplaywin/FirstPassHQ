@@ -40,7 +40,7 @@ import {
 import type { MedicalComplianceRow } from '@/lib/medical';
 import type { InjuryReportRow } from '@/lib/types';
 
-import { noon, REPORT_DAY } from '../../__tests__/helpers/report-fixtures';
+import { noon, REPORT_DAY, team } from '../../__tests__/helpers/report-fixtures';
 
 jest.mock('@/lib/auth', () => ({ useAuth: jest.fn() }));
 jest.mock('@/lib/club', () => ({ useClub: jest.fn() }));
@@ -725,31 +725,46 @@ describe('injuryReport', () => {
     cleared_at: null,
     update_count: 4,
     document_count: 2,
+    under_18: false,
+    concussion: false,
+    team_ids: [],
+    acceptance: null,
+    accepted_by_name: null,
     ...extra,
   });
   const report = injuryReport(
     [
       injury('old', { injured_on: '2026-08-01' }),
-      injury('new', { injured_on: '2026-10-10', status: 'coach_endorsed', restrictions: 'No jumping', expected_return: '2026-11-01', coach_endorsed_by_name: 'Sample coach' }),
+      injury('new', { injured_on: '2026-10-10', concussion: true, under_18: true, team_ids: ['t-u17'], status: 'coach_endorsed', restrictions: 'No jumping', expected_return: '2026-11-01', coach_endorsed_by_name: 'Sample coach' }),
       injury('gone', { athlete_name: null, athlete_email: 'gone@example.test', athlete_left_at: noon('2026-09-01') }),
-      injury('ok', { status: 'cleared', cleared_by_name: 'Sample physio', cleared_at: noon('2026-10-12'), coach_endorsed_by_name: 'Sample coach' }),
+      injury('ok', { status: 'cleared', cleared_by_name: 'Sample physio', cleared_at: noon('2026-10-12'), coach_endorsed_by_name: 'Sample coach', acceptance: 'waiting' }),
     ],
     '2026-07-18',
+    [team('t-u17', '17 & Under A')],
   );
 
   it('covers the period and every injury not yet cleared, across the page', () => {
     expect(report.subtitle).toBe(`Injuries reported or cleared since ${day('2026-07-18')}, and every injury not yet cleared`);
     expect(report.landscape).toBe(true);
-    expect(stats(report)).toEqual({ Injuries: 4, 'Not cleared': 3, Cleared: 1 });
+    expect(stats(report)).toEqual({
+      Injuries: 4,
+      'Not cleared': 3,
+      Cleared: 1,
+      'Suspected concussions': 1,
+      'Under 18': 1,
+      // One endorsed by a coach, one a physio cleared.
+      'Waiting for the committee': 2,
+    });
   });
 
   it('lists injuries not cleared first, newest first, then those cleared, with who signed them off', () => {
     const [open, cleared] = report.sections;
     expect(open.title).toBe('Not cleared');
-    expect(cellsOf(open).map((r) => r[0])).toEqual(['Sample new', 'gone@example.test (left the club)', 'Sample old']);
+    expect(cellsOf(open).map((r) => r[0])).toEqual(['Sample new\nUnder 18', 'gone@example.test (left the club)', 'Sample old']);
     expect(cellsOf(open)[0]).toEqual([
-      'Sample new',
-      'Left ankle',
+      'Sample new\nUnder 18',
+      '17 & Under A',
+      'Left ankle\nSuspected concussion',
       '10/10/2026',
       '02/10/2026',
       'Waiting for the committee',
@@ -758,9 +773,27 @@ describe('injuryReport', () => {
       'Endorsed: Sample coach',
     ]);
     expect(cellsOf(cleared)).toHaveLength(1);
-    expect(cellsOf(cleared)[0][4]).toBe('Cleared to play');
-    expect(cellsOf(open)[1][4]).toBe('Injured');
-    expect(cellsOf(cleared)[0][7]).toBe('Endorsed: Sample coach\nCleared: Sample physio, 12/10/2026');
+    expect(cellsOf(cleared)[0][5]).toBe('Cleared to play');
+    expect(cellsOf(open)[1][5]).toBe('Injured');
+    expect(cellsOf(cleared)[0][8]).toBe(
+      'Endorsed: Sample coach\nCleared: Sample physio, 12/10/2026\nWaiting for the committee to accept it',
+    );
+  });
+
+  it('says how a physio’s clearance was accepted for the record', () => {
+    const signedOff = (extra: Partial<InjuryReportRow>) =>
+      cellsOf(injuryReport([injury('x', { status: 'cleared', ...extra })], '2026-07-18').sections[1])[0][8];
+    expect(signedOff({ acceptance: 'accepted', accepted_by_name: 'Sample committee' })).toBe('Accepted: Sample committee');
+    expect(signedOff({ acceptance: 'accepted' })).toBe('Accepted by the committee');
+    expect(signedOff({ acceptance: 'automatic' })).toBe('Accepted automatically by HQ');
+    expect(signedOff({})).toBe('');
+  });
+
+  it('says when under 18s are left out, so the totals aren’t read as everyone’s', () => {
+    expect(report.footnote).not.toContain('left out');
+    expect(injuryReport([], '2026-07-18', [], true).subtitle).toContain(
+      'Under 18s are left out, because the admin who made this report can’t see their injuries',
+    );
   });
 
   it('leaves out medical documents and updates', () => {

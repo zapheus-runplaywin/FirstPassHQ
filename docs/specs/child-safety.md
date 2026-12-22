@@ -124,10 +124,10 @@ Studio and the live stream name a child only with publish consent from a parent 
 - Manual: `consent`
 
 ### CS-14 Every look at a child's records is logged for their parents
-When a coach, manager, physio or admin opens a child's injury, check-ins, goals, documents or member record, the view is logged with who and in what role (repeat opens within 30 minutes count once). The child's verified parents and admins read the log; the log can't be written or read directly. Adults' records, and the child's or their parents' own opens, aren't logged.
-- Decided: Matt, 13 October 2026, child-safety finding 10 (#105)
-- Code: `db:write_record_access`, `db:log_record_view`, `db:record_access_history`, `src/lib/record-access.ts`
-- Tests: `supabase/tests/record-access.sql::coach logs the injury`, `supabase/tests/record-access.sql::repeat open within 30 minutes counts once`, `supabase/tests/record-access.sql::adult not logged`, `supabase/tests/record-access.sql::verified guardian sees the log`, `supabase/tests/record-access.sql::authenticated cannot select the log`, `src/lib/__tests__/record-access.test.ts`
+When a coach, manager, physio or admin opens a child's injury, check-ins, goals, documents or member record, the view is logged with who and in what role (repeat opens within 30 minutes count once). The child's verified parents and admins read the log; the log can't be written or read directly. Adults' records, and the child's or their parents' own opens, aren't logged. An admin reading the injury report (INJ-14) is logged once for each under 18 in it, and the log says it was the report, not one injury.
+- Decided: Matt, 13 October 2026, child-safety finding 10 (#105); the injury report, Matt, 22 December 2026 (admin reports review, "Go on all")
+- Code: `db:write_record_access`, `db:log_record_view`, `db:record_access_history`, `db:injury_report`, `src/lib/record-access.ts`
+- Tests: `supabase/tests/record-access.sql::coach logs the injury`, `supabase/tests/record-access.sql::repeat open within 30 minutes counts once`, `supabase/tests/record-access.sql::adult not logged`, `supabase/tests/record-access.sql::verified guardian sees the log`, `supabase/tests/record-access.sql::authenticated cannot select the log`, `supabase/tests/injury-report-access.sql::logged for the child once for each of the two admins`, `supabase/tests/injury-report-access.sql::nothing is logged for a child left out`, `src/lib/__tests__/record-access.test.ts`
 - Guide: [Who has viewed your child's records](../user-guide.md#who-has-viewed-your-childs-records)
 - Manual: `record-views`
 

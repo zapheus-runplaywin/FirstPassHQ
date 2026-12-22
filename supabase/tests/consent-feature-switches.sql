@@ -122,6 +122,16 @@ select pg_temp.ok('no consent to-do for committee', pg_temp.any_consent_todo('21
 select pg_temp.ok('no consent to-do for the child', pg_temp.any_consent_todo('31'), false);
 select pg_temp.ok('no consent to-do for an adult athlete', pg_temp.any_consent_todo('32'), false);
 
+-- The admin's Under 18s report knows whose parents are asked for check-in
+-- consent, so it isn't counted as missing while check-ins are off for a child
+-- (22 December 2026).
+select pg_temp.as_member('01');
+select pg_temp.ok('admin report: check-ins on for Jordan', (select check_ins_on from public.admin_child_consents() where athlete_id = pg_temp.id('31')), true);
+select pg_temp.switch('checkIns', false);
+select pg_temp.ok('admin report: check-ins off for Jordan', (select check_ins_on from public.admin_child_consents() where athlete_id = pg_temp.id('31')), false);
+select pg_temp.switch('checkIns', true);
+select pg_temp.ok('anon can''t read every child''s consents', has_function_privilege('anon', 'public.admin_child_consents()', 'execute'), false);
+
 -- ---------------------------------------------------------------------------
 -- 3. Daily check-ins on (never switched): both consents asked
 -- ---------------------------------------------------------------------------

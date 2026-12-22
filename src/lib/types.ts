@@ -528,6 +528,15 @@ export type InjuryReportRow = {
   cleared_at: string | null;
   update_count: number;
   document_count: number;
+  under_18: boolean;
+  /** A suspected concussion. */
+  concussion: boolean;
+  /** The athlete's current squads and teams. */
+  team_ids: string[];
+  /** How a cleared injury was accepted for the record; null when it needed no acceptance. */
+  acceptance: 'waiting' | 'accepted' | 'automatic' | null;
+  /** The committee member who accepted a physio's clearance. */
+  accepted_by_name: string | null;
 };
 
 /** A session's attendance record, from `attendance_sessions_list`. */

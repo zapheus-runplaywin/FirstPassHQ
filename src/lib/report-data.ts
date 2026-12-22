@@ -78,6 +78,8 @@ export async function loadWwccData(): Promise<WwccData> {
       supabase.rpc('admin_wwcc_applications').range(from, to),
     ),
   ]);
+  // Without this answer the report would say that nobody holds the post.
+  if (officer.error) throw new Error(officer.error.message);
   // Every WWC Registration Officer, by name (a club can name up to 5).
   const officerNames = ((officer.data as { officer_name: string }[] | null) ?? []).map(
     (o) => o.officer_name,

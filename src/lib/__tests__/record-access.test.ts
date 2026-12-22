@@ -2,7 +2,7 @@
  * Logging views of a child's records: the app asks the server to log each
  * view, and the server decides whether it counts (supabase/tests/record-access.sql).
  */
-import { logRecordView, recordKindLabels, type RecordKind } from '@/lib/record-access';
+import { logRecordView, recordAccessLabel, recordKindLabels, type RecordKind } from '@/lib/record-access';
 import { supabase } from '@/lib/supabase';
 
 const rpc = jest.mocked(supabase.rpc);
@@ -58,5 +58,16 @@ describe('recordKindLabels', () => {
 
   it('labels every kind of record', () => {
     expect(Object.keys(recordKindLabels)).toHaveLength(12);
+  });
+});
+
+describe('recordAccessLabel', () => {
+  it('tells an injury opened from the injury report that lists it', () => {
+    expect(recordAccessLabel({ kind: 'injury', record_id: 'injury-9' })).toBe('Opened an injury');
+    expect(recordAccessLabel({ kind: 'injury', record_id: null })).toBe('Read the club’s injury report, which lists their injuries');
+  });
+
+  it('reads as the kind of record for everything else', () => {
+    expect(recordAccessLabel({ kind: 'check_ins', record_id: null })).toBe('Read check-ins');
   });
 });

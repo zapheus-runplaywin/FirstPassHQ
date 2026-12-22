@@ -505,6 +505,12 @@ describe('Working With Children Checks', () => {
     expect(screen.queryByText('Export PDF')).toBeNull();
   });
 
+  it('shows no report when the WWC Registration Officers don’t load, rather than saying nobody holds the post', async () => {
+    await open('admin/reports/wwcc', WwccReportScreen, {}, { rpcErrors: { admin_wwc_officers: 'No connection' } });
+    expect(screen.getByText('No connection')).toBeTruthy();
+    expect(screen.queryByText('Export PDF')).toBeNull();
+  });
+
   it('shows why the PDF didn’t save', async () => {
     await openWwcc();
     (Sharing.shareAsync as jest.Mock).mockRejectedValueOnce(new Error('Sharing isn’t available'));
@@ -541,7 +547,7 @@ describe('Under 18s and their guardians', () => {
       },
     );
     expect(stat('Athletes under 18')).toBe('2');
-    expect(stat('No parent or guardian')).toBe('1');
+    expect(stat('No verified parent or guardian')).toBe('1');
     expect(stat('Full consent given')).toBe('1');
     expect(texts()).not.toContain('Kit Child');
     await tapTile('Athletes under 18');
@@ -553,7 +559,7 @@ describe('Under 18s and their guardians', () => {
     expect(all).toContain('Record views (12 months): 2 by 1 person');
     expect(all).not.toContain('Ada Adult');
     await backToReport();
-    await tapTile('No parent or guardian');
+    await tapTile('No verified parent or guardian');
     all = texts();
     expect(all).toContain('Lou Child');
     expect(all).not.toContain('Kit Child');
@@ -571,6 +577,22 @@ describe('Under 18s and their guardians', () => {
     expect(pdf.text).not.toContain('Ada Adult');
     expect(pdf.text).not.toContain('kid@example.test');
   });
+
+  // Without these answers every child would read as having no consent, no
+  // views and no code of conduct to accept.
+  it.each(['admin_child_consents', 'admin_record_access_summary', 'admin_conduct_status'])(
+    'shows no report when %s doesn’t load',
+    async (name) => {
+      await open(
+        'admin/reports/under-18s',
+        Under18sReportScreen,
+        {},
+        { tableHandlers: { profiles: (q) => (q.eq('id') === undefined ? [child] : undefined) }, rpcErrors: { [name]: 'No connection' } },
+      );
+      expect(screen.getByText('No connection')).toBeTruthy();
+      expect(screen.queryByText('Athletes under 18')).toBeNull();
+    },
+  );
 });
 
 // ---------------------------------------------------------------------------

@@ -115,10 +115,11 @@ Whoever keeps the profile checks it once a year (saving counts, as does "Still c
 - Manual: `medical-check`
 
 ### INJ-14 The injury report
-Admins get the club's injury report (every injury, athlete and history count) as a PDF; committee, coaches and parents don't.
-- Decided: Matt, 7 October 2026 (#28); PDF #123
-- Code: `db:injury_report`, `src/app/admin/injuries.tsx`
-- Tests: `supabase/tests/messages-and-injuries.sql::admin report lists all three injuries`, `supabase/tests/messages-and-injuries.sql::committee gets no admin report`
+Admins get the club's injury report as a PDF and a CSV; committee, coaches and parents don't. It lists only the injuries the admin can open, so an admin past INJ-9's 30 days gets no under 18's injury from it, departed children included, and the screen and the PDF say under 18s are left out. Each injury has the athlete's current squads and teams, whether they're under 18, whether it was a suspected concussion, who signed it off and whether a physio's clearance is waiting for the committee, was accepted by them or was accepted automatically (INJ-17, INJ-19). Reading it is logged for the parents of each under 18 in it (CS-14).
+- Decided: Matt, 7 October 2026 (#28); PDF #123; the same access as the injuries, and what it says about each, Matt, 22 December 2026 (admin reports review, "Go on all")
+- Superseded: every admin got every injury in the report, whatever their check (7 October 2026, #28), which didn't match INJ-9; replaced 22 December 2026
+- Code: `db:injury_report`, `src/app/admin/injuries.tsx`, `src/lib/reports.ts`
+- Tests: `supabase/tests/messages-and-injuries.sql::admin report lists all three injuries`, `supabase/tests/messages-and-injuries.sql::committee gets no admin report`, `supabase/tests/injury-report-access.sql::admin past the grace period reads no child in the report`, `supabase/tests/injury-report-access.sql::the report agrees with the injuries the admin can open`, `supabase/tests/injury-report-access.sql::admin past the grace period reads no departed child`, `supabase/tests/injury-report-access.sql::accepted automatically by HQ`, `src/__tests__/admin-programme-screens.test.tsx::tells an admin whose check has lapsed that under 18s are left out, on screen and in the PDF`, `src/lib/__tests__/reports.test.ts`
 - Guide: [Injury report](../user-guide.md#injury-report)
 - Manual: `reports`
 

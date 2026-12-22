@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { PressableCard } from '@/components/ui';
+import { ErrorText, PressableCard } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import type { ConductStatus } from '@/lib/conduct';
 import { roleLabels } from '@/lib/labels';
@@ -19,12 +19,16 @@ import type { AppRole } from '@/lib/types';
 export default function ConductStatusScreen() {
   const [rows, setRows] = useState<ConductStatus[] | null>(null);
   const [on, setOn] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const [statusResult, settingResult] = await Promise.all([
       supabase.rpc('admin_conduct_status'),
       supabase.rpc('conduct_each_season_setting'),
     ]);
+    const failed = statusResult.error ?? settingResult.error;
+    setError(failed?.message ?? null);
+    if (failed) return;
     setRows((statusResult.data as ConductStatus[] | null) ?? []);
     setOn(settingResult.data === true);
   }, []);
@@ -35,7 +39,13 @@ export default function ConductStatusScreen() {
     }, [load]),
   );
 
-  if (rows === null) return <Screen>{null}</Screen>;
+  if (rows === null) {
+    return (
+      <Screen>
+        <ErrorText>{error}</ErrorText>
+      </Screen>
+    );
+  }
 
   const waiting = rows.filter((r) => !r.accepted_at);
   const accepted = rows.filter((r) => r.accepted_at);
@@ -53,6 +63,7 @@ export default function ConductStatusScreen() {
 
   return (
     <Screen>
+      <ErrorText>{error}</ErrorText>
       <ThemedText type="small" themeColor="textSecondary">
         {!on
           ? 'Members aren’t asked to accept the code of conduct. To ask them once a season, turn on Code of conduct each season in Safeguarding.'

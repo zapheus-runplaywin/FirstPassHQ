@@ -4,9 +4,11 @@
  * approved athlete under 18 with their date of birth and age, squad or team,
  * parents or guardians and their emails, consent, this season's code of
  * conduct, and how often other people viewed their records in the last 12
- * months. Athletes with no guardian come first, and unverified guardians are
- * marked. Adults, athletes not approved, and the children's own contact
- * details are never in it.
+ * months. Athletes with no approved, verified guardian come first, because
+ * only one of those looks after a child in the app (CS-4), and unverified
+ * guardians are marked. Members under 18 in other roles have a list of their
+ * own. Adults, members not approved, and the children's own contact details
+ * are never in it.
  */
 import { formatDateString } from '@/lib/injuries';
 import type { ConductStatus } from '@/lib/conduct';
@@ -70,9 +72,9 @@ const report = () =>
     PLACES,
     [U15, U17],
     [
-      { athlete_id: amy.id, data: true, health: true },
-      { athlete_id: ben.id, data: false, health: true },
-      { athlete_id: adultToday.id, data: true, health: true },
+      { athlete_id: amy.id, data: true, health: true, check_ins_on: true },
+      { athlete_id: ben.id, data: false, health: true, check_ins_on: true },
+      { athlete_id: adultToday.id, data: true, health: true, check_ins_on: true },
     ],
     [
       // Numbers arrive as text from Postgres bigints.
@@ -80,7 +82,7 @@ const report = () =>
       { subject_id: ben.id, views: 1, viewers: 1, last_viewed_at: noon('2026-10-02') },
       { subject_id: adultToday.id, views: 40, viewers: 9, last_viewed_at: noon('2026-10-02') },
     ],
-    [conduct(amy.id, noon('2026-09-01'), 'Mia Parent'), conduct(ben.id, null)],
+    [conduct(amy.id, noon('2026-09-01'), 'Mia Parent'), { ...conduct(ben.id, null), waiting_for_guardian: true }],
   );
 
 const rowsOf = (title: string) => report().sections.find((s) => s.title === title)!.rows;
@@ -99,13 +101,13 @@ describe('under18sReport', () => {
   it('is printed across the page, for approved athletes under 18 today', () => {
     const r = report();
     expect(r.title).toBe('Under 18s and their guardians');
-    expect(r.subtitle).toBe('Approved athletes under 18 today');
+    expect(r.subtitle).toBe('Approved members under 18 today');
     expect(r.landscape).toBe(true);
-    expect(r.sections.map((s) => s.title)).toEqual(['No parent or guardian linked', 'With parents or guardians']);
+    expect(r.sections.map((s) => s.title)).toEqual(['No verified parent or guardian', 'With a verified parent or guardian', 'Under 18 in other roles']);
   });
 
   it('includes only approved athletes under 18, by date of birth, or the admin’s choice without one', () => {
-    const everyone = report().sections.flatMap((s) => s.rows.map((r) => r.cells[0]));
+    const everyone = report().sections.slice(0, 2).flatMap((s) => s.rows.map((r) => r.cells[0]));
     expect(everyone.sort()).toEqual(['Amy Child', 'Ben Child', 'Cal NoBirthday']);
     // Turning 18 today, a recorded adult the old choice called under 18, pending, or not an athlete: never listed.
     for (const name of ['Dee Adult', 'Eve Adult', 'Fay Pending', 'Gil Young Guardian']) {
@@ -113,16 +115,72 @@ describe('under18sReport', () => {
     }
   });
 
-  it('lists athletes with no guardian linked first, in red, including a guardian whose account has gone', () => {
-    const rows = rowsOf('No parent or guardian linked');
+  it('lists athletes with no approved, verified guardian first, in red, including a guardian whose account has gone', () => {
+    const rows = rowsOf('No verified parent or guardian');
     expect(rows.map((r) => r.cells)).toEqual([
+      [
+        'Ben Child',
+        '19/10/2008 (17)',
+        '17 & Under A',
+        'Gwen Parent (not approved)',
+        'gwen@example.test',
+        'Injuries only',
+        'Waiting for a verified parent or guardian',
+        '1 by 1 person',
+      ],
       ['Cal NoBirthday', 'Not recorded', '', 'None linked', '', 'None given', 'Not asked', 'None'],
     ]);
-    expect(rows[0].flag).toBe(true);
+    expect(rows.map((r) => r.flag)).toEqual([true, true]);
+  });
+
+  it.each([
+    ['approved but not verified', { verified_at: null }],
+    ['verified but not approved', { status: 'pending' as const }],
+    ['no longer a parent or guardian', { role: 'coach' as const }],
+  ])('doesn’t count a guardian who is %s as looking after the child', (_why, extra) => {
+    const r = under18sReport([amy, guardian('g', 'Sam Parent', extra)], [{ guardian_id: 'g', athlete_id: amy.id }], [], []);
+    expect(r.sections[0].rows.map((x) => x.cells[0])).toEqual(['Amy Child']);
+    expect(r.sections[0].rows[0].flag).toBe(true);
+    expect(r.sections[1].rows).toEqual([]);
+  });
+
+  it('counts a guardian who also holds another role', () => {
+    const both = guardian('g', 'Sam Parent', { role: 'coach', extra_roles: ['guardian'] });
+    expect(under18sReport([amy, both], [{ guardian_id: 'g', athlete_id: amy.id }], [], []).sections[1].rows).toHaveLength(1);
+  });
+
+  it('lists members under 18 in other roles, with their role and guardians', () => {
+    const kim = person('kim', { full_name: 'Kim Coach', role: 'coach', date_of_birth: '2010-01-01' });
+    const r = under18sReport(
+      [amy, kim, mum],
+      [{ guardian_id: mum.id, athlete_id: kim.id }],
+      [{ team_id: U15.id, profile_id: kim.id, team_role: 'coach' }],
+      [U15],
+      [],
+      [{ subject_id: kim.id, views: 2, viewers: 1, last_viewed_at: noon('2026-10-01') }],
+      [conduct(kim.id, noon('2026-09-01'))],
+    );
+    const other = r.sections[2];
+    expect(other.columns.map((c) => c.label)).toEqual([
+      'Member',
+      'Role',
+      'Date of birth (age)',
+      'Squad or team',
+      'Parents and guardians',
+      'Guardian email',
+      'Code of conduct',
+      'Record views (12 months)',
+    ]);
+    expect(other.rows.map((x) => x.cells)).toEqual([
+      ['Kim Coach', 'Coach', '01/01/2010 (16)', '15 & Under A', 'Mia Parent', 'mia@example.test', formatDateString('2026-09-01'), '2 by 1 person'],
+    ]);
+    expect(r.stats!.find((s) => s.label === 'Under 18 in other roles')!.value).toBe(1);
+    // They aren't counted among the athletes.
+    expect(r.stats!.find((s) => s.label === 'Athletes under 18')!.value).toBe(1);
   });
 
   it('shows each child’s age, groups, guardians and their emails, consent, conduct and record views', () => {
-    const rows = rowsOf('With parents or guardians');
+    const rows = rowsOf('With a verified parent or guardian');
     expect(rows.map((r) => r.cells)).toEqual([
       [
         'Amy Child',
@@ -135,18 +193,8 @@ describe('under18sReport', () => {
         `${formatDateString('2026-09-01')}\nby Mia Parent`,
         '3 by 2 people',
       ],
-      [
-        'Ben Child',
-        '19/10/2008 (17)',
-        '17 & Under A',
-        'Gwen Parent (not approved)',
-        'gwen@example.test',
-        'Injuries only',
-        'Not yet',
-        '1 by 1 person',
-      ],
     ]);
-    expect(rows.map((r) => r.flag)).toEqual([false, false]);
+    expect(rows.map((r) => r.flag)).toEqual([false]);
   });
 
   it('never shows a child’s own email address', () => {
@@ -157,11 +205,21 @@ describe('under18sReport', () => {
 
   it('names each kind of consent', () => {
     const one = (data: boolean, health: boolean) =>
-      under18sReport([amy], [], [], [], [{ athlete_id: amy.id, data, health }]).sections[0].rows[0].cells[5];
+      under18sReport([amy], [], [], [], [{ athlete_id: amy.id, data, health, check_ins_on: true }]).sections[0].rows[0].cells[5];
     expect(one(true, true)).toBe('Check-ins and injuries');
     expect(one(true, false)).toBe('Check-ins only');
     expect(one(false, true)).toBe('Injuries only');
     expect(one(false, false)).toBe('None given');
+  });
+
+  it('asks for no check-in consent while check-ins are off for the child (CS-12)', () => {
+    const one = (data: boolean, health: boolean) => {
+      const r = under18sReport([amy], [], [], [], [{ athlete_id: amy.id, data, health, check_ins_on: false }]);
+      return [r.sections[0].rows[0].cells[5], r.stats!.find((s) => s.label === 'Consent missing')!.value];
+    };
+    expect(one(false, true)).toEqual(['Injuries (check-ins are off)', 0]);
+    expect(one(true, true)).toEqual(['Check-ins and injuries', 0]);
+    expect(one(false, false)).toEqual(['None given', 1]);
   });
 
   it('shows a code of conduct accepted with no name recorded', () => {
@@ -177,14 +235,16 @@ describe('under18sReport', () => {
   it('counts the children, guardians, consent, conduct and views of children only', () => {
     expect(Object.fromEntries(report().stats!.map((s) => [s.label, s.value]))).toEqual({
       'Athletes under 18': 3,
-      'With a parent or guardian': 2,
-      'No parent or guardian': 1,
+      'With a verified parent or guardian': 1,
+      'No verified parent or guardian': 2,
       'No date of birth': 1,
       'Full consent given': 1,
       'Consent missing': 2,
       'Code of conduct to accept': 1,
       // An adult's 40 views aren't counted.
       'Record views (12 months)': 4,
+      // Gil, a guardian of 16.
+      'Under 18 in other roles': 1,
     });
   });
 
@@ -192,8 +252,9 @@ describe('under18sReport', () => {
     const empty = under18sReport([], [], [], []);
     expect(empty.stats!.every((s) => s.value === 0)).toBe(true);
     expect(empty.sections.map((s) => s.empty)).toEqual([
-      'Every athlete under 18 has a parent or guardian linked.',
-      'No athletes under 18 have a parent or guardian linked yet.',
+      'Every athlete under 18 has a verified parent or guardian.',
+      'No athletes under 18 have a verified parent or guardian yet.',
+      'Nobody under 18 is in another role.',
     ]);
   });
 

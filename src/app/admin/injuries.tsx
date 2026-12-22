@@ -21,30 +21,42 @@ import {
 import { useClub } from '@/lib/club';
 import { clubToday } from '@/lib/club-time';
 import { reportPdf } from '@/lib/pdf';
-import { fileSlug, injuryReport, sharePdf } from '@/lib/reports';
+import {
+  acceptanceLabel,
+  fileSlug,
+  injuryReport,
+  sharePdf,
+  teamNames,
+  waitsForCommittee,
+} from '@/lib/reports';
 import { supabase } from '@/lib/supabase';
 import type { InjuryReportRow } from '@/lib/types';
+import { useTeams } from '@/lib/use-teams';
 
 const DEFAULT_MONTHS = 3;
 
-/** Which injuries a tapped figure shows: all of them, those not cleared, or those cleared. */
-type Shown = 'all' | 'open' | 'cleared';
-
-const shownTitles: Record<Shown, string> = {
-  all: 'Injuries',
-  open: 'Not cleared',
-  cleared: 'Cleared',
-};
+/** The report's figures: each one's label, and the injuries behind it when it's tapped. */
+const FIGURES: { label: string; shows: (row: InjuryReportRow) => boolean }[] = [
+  { label: 'Injuries', shows: () => true },
+  { label: 'Not cleared', shows: (r) => r.status !== 'cleared' },
+  { label: 'Cleared', shows: (r) => r.status === 'cleared' },
+  { label: 'Suspected concussions', shows: (r) => r.concussion },
+  { label: 'Under 18', shows: (r) => r.under_18 },
+  { label: 'Waiting for the committee', shows: waitsForCommittee },
+];
 
 export default function InjuryReportScreen() {
   const club = useClub();
+  const teams = useTeams();
   const [monthsText, setMonthsText] = useState(String(DEFAULT_MONTHS));
   const [rows, setRows] = useState<InjuryReportRow[] | null>(null);
+  // An admin whose check has lapsed gets no under 18s in the report (INJ-9), and is told so.
+  const [childrenLeftOut, setChildrenLeftOut] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // The figures lead; tapping one shows the injuries behind it, each opening the injury.
-  const [shown, setShown] = useState<Shown | null>(null);
+  const [shown, setShown] = useState<(typeof FIGURES)[number] | null>(null);
   // Back closes the list a figure opened, before it leaves the report.
   useBackCloses(shown !== null, () => setShown(null));
 
@@ -54,11 +66,15 @@ export default function InjuryReportScreen() {
   const sinceDate = toDateString(since);
 
   const load = useCallback(async () => {
-    const { data, error: loadError } = await supabase.rpc('injury_report', {
-      p_since: sinceDate,
-    });
-    setError(loadError?.message ?? null);
-    setRows((data as InjuryReportRow[] | null) ?? []);
+    const [report, seesChildren] = await Promise.all([
+      supabase.rpc('injury_report', { p_since: sinceDate }),
+      supabase.rpc('my_admin_sees_children_injuries'),
+    ]);
+    const failed = report.error ?? seesChildren.error;
+    setError(failed?.message ?? null);
+    // A failed load never reads as no injuries, nor as the last period's.
+    setRows(failed ? null : ((report.data as InjuryReportRow[] | null) ?? []));
+    setChildrenLeftOut(seesChildren.data === false);
   }, [sinceDate]);
 
   useFocusEffect(
@@ -78,7 +94,7 @@ export default function InjuryReportScreen() {
     setExporting(true);
     setError(null);
     try {
-      const bytes = reportPdf(injuryReport(rows, sinceDate), {
+      const bytes = reportPdf(injuryReport(rows, sinceDate, teams, childrenLeftOut), {
         clubName: club.name,
         accent: club.colors.accent,
       });
@@ -111,6 +127,10 @@ export default function InjuryReportScreen() {
           'Cleared on',
           'Updates',
           'Documents',
+          'Under 18',
+          'Suspected concussion',
+          'Squad or team',
+          'Accepted for the record',
         ],
         ...rows.map((r) => [
           r.athlete_name,
@@ -127,6 +147,10 @@ export default function InjuryReportScreen() {
           r.cleared_at?.slice(0, 10) ?? null,
           r.update_count,
           r.document_count,
+          r.under_18 ? 'Yes' : 'No',
+          r.concussion ? 'Yes' : 'No',
+          teamNames(r.team_ids, teams).replace(/\n/g, ', '),
+          acceptanceLabel(r),
         ]),
       ]);
       await shareCsv(`${fileSlug(club.shortName)}-injuries-${clubToday()}.csv`, csv);
@@ -137,13 +161,8 @@ export default function InjuryReportScreen() {
     }
   }
 
-  const open = rows?.filter((r) => r.status !== 'cleared').length ?? 0;
-  const cleared = (rows?.length ?? 0) - open;
-
   if (shown && rows) {
-    const list = rows.filter((r) =>
-      shown === 'all' ? true : shown === 'open' ? r.status !== 'cleared' : r.status === 'cleared',
-    );
+    const list = rows.filter(shown.shows);
     return (
       <Screen refreshing={refreshing} onRefresh={onRefresh}>
         <PressableCard onPress={() => setShown(null)}>
@@ -154,7 +173,7 @@ export default function InjuryReportScreen() {
             </ThemedText>
           </View>
         </PressableCard>
-        <ThemedText type="subtitle">{shownTitles[shown]}</ThemedText>
+        <ThemedText type="subtitle">{shown.label}</ThemedText>
         {list.length === 0 ? (
           <ThemedText type="small" themeColor="textSecondary">
             No injuries.
@@ -162,7 +181,19 @@ export default function InjuryReportScreen() {
         ) : null}
         <View style={styles.list}>
           {list.map((row) => (
-            <InjuryCard key={row.id} injury={row} showAthlete />
+            <InjuryCard
+              key={row.id}
+              injury={row}
+              showAthlete
+              detail={[
+                teamNames(row.team_ids, teams).replace(/\n/g, ', '),
+                row.under_18 ? 'Under 18' : '',
+                row.concussion ? 'Suspected concussion' : '',
+                acceptanceLabel(row) ?? '',
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            />
           ))}
         </View>
       </Screen>
@@ -180,14 +211,26 @@ export default function InjuryReportScreen() {
       />
       <ThemedText type="small" themeColor="textSecondary">
         Injuries reported or cleared since {formatDateString(sinceDate)}, and every injury that
-        hasn’t been cleared yet.
+        hasn’t been cleared yet. Each time you open this report, the parents of the under 18s in it
+        can see that you read it.
       </ThemedText>
+      {childrenLeftOut ? (
+        <ThemedText type="small">
+          Injuries of members under 18 are left out, because your Working With Children Check has
+          been lapsed or missing for 30 days. They come back once your check is current.
+        </ThemedText>
+      ) : null}
 
       {rows ? (
         <View style={styles.summary}>
-          <Stat value={rows.length} label="Injuries" onPress={() => setShown('all')} />
-          <Stat value={open} label="Not cleared" onPress={() => setShown('open')} />
-          <Stat value={cleared} label="Cleared" onPress={() => setShown('cleared')} />
+          {FIGURES.map((figure) => (
+            <Stat
+              key={figure.label}
+              value={rows.filter(figure.shows).length}
+              label={figure.label}
+              onPress={() => setShown(figure)}
+            />
+          ))}
         </View>
       ) : null}
       {rows ? (
@@ -235,7 +278,7 @@ function Stat({ value, label, onPress }: { value: number; label: string; onPress
         { backgroundColor: pressed ? theme.backgroundSelected : theme.backgroundElement },
       ]}>
       <ThemedText type="subtitle">{value}</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="small" themeColor="textSecondary" style={styles.statLabel}>
         {label}
       </ThemedText>
     </Pressable>
@@ -245,14 +288,19 @@ function Stat({ value, label, onPress }: { value: number; label: string; onPress
 const styles = StyleSheet.create({
   summary: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: Spacing.two,
   },
   stat: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: '30%',
     alignItems: 'center',
     gap: Spacing.half,
     padding: Spacing.three,
     borderRadius: 12,
+  },
+  statLabel: {
+    textAlign: 'center',
   },
   back: {
     flexDirection: 'row',

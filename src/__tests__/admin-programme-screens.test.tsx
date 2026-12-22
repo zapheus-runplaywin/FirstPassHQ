@@ -621,14 +621,20 @@ function injury(extra: Partial<InjuryReportRow>): InjuryReportRow {
     cleared_at: null,
     update_count: 2,
     document_count: 1,
+    under_18: false,
+    concussion: false,
+    team_ids: [],
+    acceptance: null,
+    accepted_by_name: null,
     ...extra,
   };
 }
 
 const INJURIES = [
-  injury({}),
+  injury({ under_18: true, concussion: true }),
   injury({
     id: 'i2',
+    acceptance: 'waiting',
     athlete_name: 'Left athlete',
     athlete_left_at: '2026-09-20T00:00:00Z',
     body_area: '=Knee',
@@ -652,7 +658,7 @@ describe('Injury report', () => {
     await openInjuries();
     expect(callsTo('injury_report')).toEqual([{ p_since: '2026-07-18' }]);
     expect(input('Months to include').props.value).toBe('3');
-    expect(screen.getByText(/^Injuries reported or cleared since .*, and every injury that hasn’t been cleared yet\.$/)).toBeTruthy();
+    expect(screen.getByText(/^Injuries reported or cleared since .*, and every injury that hasn’t been cleared yet\./)).toBeTruthy();
     // The figures lead; no injury is listed until one is tapped.
     expect(screen.getByText('Tap a figure to see the injuries behind it.')).toBeTruthy();
     expect(screen.queryByText('Sample athlete · Left ankle')).toBeNull();
@@ -664,6 +670,9 @@ describe('Injury report', () => {
     expect(stat('Injuries')).toBe(2);
     expect(stat('Not cleared')).toBe(1);
     expect(stat('Cleared')).toBe(1);
+    expect(stat('Suspected concussions')).toBe(1);
+    expect(stat('Under 18')).toBe(1);
+    expect(stat('Waiting for the committee')).toBe(1);
   });
 
   it.each([
@@ -707,6 +716,26 @@ describe('Injury report', () => {
     expect(screen.getByText('Only admins can see the injury report')).toBeTruthy();
   });
 
+  it('never reads a failed load as no injuries', async () => {
+    await openInjuries(null, { injury_report: 'No connection' });
+    expect(screen.queryByText('No injuries in this period.')).toBeNull();
+    expect(screen.queryByText('Not cleared')).toBeNull();
+    expect(isDisabled('Export PDF')).toBe(true);
+  });
+
+  it('tells an admin whose check has lapsed that under 18s are left out, on screen and in the PDF', async () => {
+    await openScreen('admin', { 'admin/injuries': InjuryReportScreen }, '/admin/injuries', {}, {
+      rpcs: { injury_report: INJURIES, my_admin_sees_children_injuries: false },
+    });
+    expect(screen.getByText(/^Injuries of members under 18 are left out/)).toBeTruthy();
+    await fireEvent.press(screen.getByText('Export PDF'));
+    await settle();
+    expect(reportPdf).toHaveBeenLastCalledWith(
+      expect.objectContaining({ subtitle: expect.stringContaining('Under 18s are left out') }),
+      expect.anything(),
+    );
+  });
+
   it('exports a CSV of every injury, with counts of documents rather than the documents', async () => {
     await openInjuries();
     await fireEvent.press(screen.getByText('Export CSV'));
@@ -716,10 +745,10 @@ describe('Injury report', () => {
     expect(name).toBe('sample-injuries-2026-10-18.csv');
     const lines = csv.split(/\r?\n/);
     expect(lines[0]).toBe(
-      '"Athlete","Email","Left club","Injury","Injured on","Reported","Status","Restrictions","Expected back","Endorsed by","Cleared by","Cleared on","Updates","Documents"',
+      '"Athlete","Email","Left club","Injury","Injured on","Reported","Status","Restrictions","Expected back","Endorsed by","Cleared by","Cleared on","Updates","Documents","Under 18","Suspected concussion","Squad or team","Accepted for the record"',
     );
     expect(lines[1]).toBe(
-      '"Sample athlete","athlete@example.test","","Left ankle","2026-10-01","2026-10-02","Injured","No jumping","2026-11-01","","","","2","1"',
+      '"Sample athlete","athlete@example.test","","Left ankle","2026-10-01","2026-10-02","Injured","No jumping","2026-11-01","","","","2","1","Yes","Yes","",""',
     );
     // A formula-looking value is made safe for spreadsheets.
     expect(lines[2]).toContain('"\'=Knee"');
@@ -750,6 +779,9 @@ describe('Injury report', () => {
     ['Injuries', ['Sample athlete · Left ankle', 'Left athlete · =Knee'], []],
     ['Not cleared', ['Sample athlete · Left ankle'], ['Left athlete · =Knee']],
     ['Cleared', ['Left athlete · =Knee'], ['Sample athlete · Left ankle']],
+    ['Suspected concussions', ['Sample athlete · Left ankle', 'Under 18 · Suspected concussion'], ['Left athlete · =Knee']],
+    ['Under 18', ['Sample athlete · Left ankle'], ['Left athlete · =Knee']],
+    ['Waiting for the committee', ['Left athlete · =Knee', 'Waiting for the committee to accept it'], ['Sample athlete · Left ankle']],
   ])('tapping %s lists those injuries, and goes back to the figures', async (label, shown, hidden) => {
     await openInjuries();
     await fireEvent.press(screen.getByLabelText(new RegExp(`^\\d+ ${label}\\. Shows the list$`)));

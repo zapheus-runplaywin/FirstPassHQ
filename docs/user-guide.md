@@ -2833,7 +2833,8 @@ survey answers), what they opened and when, newest first. Sharing an injury
 document is listed too, and so is an admin building a selection audit report that counts the
 observations about your child (the report holds counts only; see [Selection
 assessments](#selection-assessments)). Your child's own views and those of their parents and guardians aren't
-listed, and opening the same thing again within 30 minutes counts once. The list stops being
+listed, and opening the same thing again within 30 minutes counts once. When an admin reads the club's
+injury report and your child has an injury in it, the list says so. The list stops being
 yours to see on your child's 18th birthday. If anything on it worries you, raise a concern (see
 [Raising a concern](#raising-a-concern)).
 
@@ -6481,14 +6482,22 @@ keeps who sent each reminder and when.
 ### Injury report
 
 **Injuries** under [Reports](#reports) (when Injuries is on) opens the **Injury report**. It covers injuries reported or cleared in the last few months (3 by default), plus
-every injury not yet cleared, and leads with the totals: **Injuries**, **Not cleared** and
-**Cleared**. Tap a total to list those injuries, and tap an injury to open it; **Back to the injury
+every injury not yet cleared, and leads with the totals: **Injuries**, **Not cleared**,
+**Cleared**, **Suspected concussions**, **Under 18** and **Waiting for the committee** (a coach's
+endorsement to clear, or a physio's clearance to accept for the record). Tap a total to list those injuries, and tap an injury to open it; **Back to the injury
 report** returns to the totals. **Export PDF** saves it as a PDF, like the other
-[Reports](#reports): injuries not yet cleared first, then those cleared, with each one's
-restrictions, expected return and who endorsed and cleared it. Medical documents aren't included.
+[Reports](#reports): injuries not yet cleared first, then those cleared, with each athlete's
+squads and teams, whether they're under 18, whether it was a suspected concussion, the
+restrictions, the expected return, who endorsed and cleared it, and whether a physio's clearance
+was accepted by the committee, accepted automatically or is still waiting. Medical documents aren't included.
 **Export CSV** saves the same list for a spreadsheet, with each athlete's email address, when they
 left, when the injury was cleared and how many updates and documents it has. Both open the share sheet so you can save to
 OneDrive or attach to an email.
+
+The report shows the injuries you can open in the app. If your Working With Children Check has been
+lapsed or missing for 30 days, injuries of members under 18 are left out, and the report says so.
+Reading it is listed in **Who has viewed their records** for each under 18 in it, where their
+parents can see it.
 
 <img src="user-guide/injury-report.png" width="210" alt="Injury report">
 
@@ -6555,8 +6564,11 @@ everyone ever stood down, newest first, with the
   age, squad or team, parents or guardians with their email addresses, the consent given
   (check-ins, injuries, both or none), when this season's code of conduct was accepted and by whom,
   and how many times other people viewed their records in the
-  last 12 months, and by how many people. Athletes with no parent or guardian linked come first, and
-  guardians who haven't been verified are marked. It prints across the page.
+  last 12 months, and by how many people. Athletes with no verified parent or guardian come first,
+  in red: they can't use the app until one is approved and verified, so someone linked but not yet
+  approved or verified doesn't count, and is marked. Check-in consent isn't counted as missing while
+  Daily check-ins is off. **Under 18 in other roles** lists members under 18 who aren't athletes,
+  such as a coach of 16. It prints across the page.
 - **Integrity training** (when Integrity training is on): pick the season; archived courses aren't
   included. **Still to finish**
   lists everyone with a course not yet approved, in red if a due date has passed, then each course

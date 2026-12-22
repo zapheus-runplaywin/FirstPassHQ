@@ -55,6 +55,9 @@ export default function Under18sReportScreen() {
           supabase.rpc('admin_record_access_summary'),
           supabase.rpc('admin_conduct_status'),
         ]);
+      // A failed answer would read as no consent, no views or no code of conduct for every child.
+      const failed = [consentsResult, accessResult, conductResult].find((r) => r.error);
+      if (failed?.error) throw new Error(failed.error.message);
       const consents = (consentsResult.data as ChildConsentStatus[] | null) ?? [];
       const access = (accessResult.data as RecordAccessSummary[] | null) ?? [];
       const conduct = (conductResult.data as ConductStatus[] | null) ?? [];

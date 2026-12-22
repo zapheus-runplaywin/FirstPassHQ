@@ -27,6 +27,12 @@ export default function ConcernsReportScreen() {
     const histories = await Promise.all(
       concerns.map((c) => supabase.rpc('concern_history', { p_concern_id: c.id })),
     );
+    // Without its history a concern would read as one nobody acted on.
+    const failed = histories.find((h) => h.error);
+    if (failed?.error) {
+      setError(failed.error.message);
+      return;
+    }
     setData({
       concerns,
       history: Object.fromEntries(

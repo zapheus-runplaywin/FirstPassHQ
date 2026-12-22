@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { Card, ChipGroup, PressableCard } from '@/components/ui';
+import { Card, ChipGroup, ErrorText, PressableCard } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
 import { formatDateString } from '@/lib/injuries';
@@ -23,13 +23,15 @@ export default function ConflictsScreen() {
   const [seasons, setSeasons] = useState<number[]>([]);
   const [season, setSeason] = useState<number | null>(null);
   const [rows, setRows] = useState<ConflictRow[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   // The season shown, kept across reloads when the screen comes back into view.
   const chosenSeason = useRef<number | null>(null);
 
   const load = useCallback(async () => {
-    const { data } = await supabase.rpc('conflict_register_seasons');
+    const { data, error: seasonsError } = await supabase.rpc('conflict_register_seasons');
+    if (seasonsError) return setError(seasonsError.message);
     const list = (data as number[] | null) ?? [];
     setSeasons(list);
     const chosen = chosenSeason.current ?? list[0] ?? null;
@@ -38,7 +40,11 @@ export default function ConflictsScreen() {
       setRows([]);
       return;
     }
-    const { data: register } = await supabase.rpc('conflict_register', { p_season: chosen });
+    const { data: register, error: registerError } = await supabase.rpc('conflict_register', {
+      p_season: chosen,
+    });
+    setError(registerError?.message ?? null);
+    if (registerError) return;
     setRows((register as ConflictRow[] | null) ?? []);
   }, []);
 
@@ -54,7 +60,13 @@ export default function ConflictsScreen() {
     setRefreshing(false);
   }
 
-  if (rows === null) return <Screen>{null}</Screen>;
+  if (rows === null) {
+    return (
+      <Screen refreshing={refreshing} onRefresh={onRefresh}>
+        <ErrorText>{error}</ErrorText>
+      </Screen>
+    );
+  }
 
   const isCurrent = season === seasons[0];
   const withConflict = rows.filter((r) => r.declared && r.has_conflict);
@@ -70,6 +82,7 @@ export default function ConflictsScreen() {
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
+      <ErrorText>{error}</ErrorText>
       <ThemedText type="small" themeColor="textSecondary">
         Committee members and coaches declare any conflict of interest each season, such as a
         family member in a team they select or coach. They get a to-do until they do.

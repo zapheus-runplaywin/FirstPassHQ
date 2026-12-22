@@ -3248,7 +3248,7 @@ parts:
       text: Sessions, attendance, and explained and unexplained absences.
     - img: injury-report.png
       title: Injury report
-      text: Current injuries and recent clearances, with totals.
+      text: Current injuries and recent clearances, with suspected concussions, under 18s and what waits for the committee.
   - id: committee-reports
     title: Reports for the committee
     summary: Screened committee members read the governance reports for their meetings, without changing anything.
@@ -4197,7 +4197,7 @@ parts:
     body: |
       The Working With Children Checks report follows the Screening Unit's record layout, with the WWC Registration Officer at the top. It lists every coach, manager, physio, statistician, temporary helper, committee member and admin with their card, expiry and validation, then exemptions, checks applied for, helpers, notices and stand-downs.
 
-      The Under 18s and their guardians report lists every approved athlete under 18 with their age, guardians, consents, this season's code of conduct acceptance, and how often others viewed their records in the last 12 months.
+      The Under 18s and their guardians report lists every approved athlete under 18 with their age, guardians, consents, this season's code of conduct acceptance, and how often others viewed their records in the last 12 months. Athletes with no approved, verified parent or guardian come first, in red, and members under 18 in other roles have a list of their own.
     points:
     - Anything needing attention comes first, in red.
     - Children with no guardian linked come first.
@@ -4240,7 +4240,7 @@ parts:
     body: |
       Every time someone other than the child or their guardians opens an under 18's injuries, injury documents, check-ins, game goals, season KPIs, named survey answers, selection assessment (and a selector's summary of them), medical and emergency details or member record, the app records who, their role, what and when. An admin building a selection audit report, or opening the list of signed summaries, for a round the child is in is listed too. Sharing an injury document is listed too, and so is downloading survey results that name the child.
 
-      Parents open Who has viewed their records at the end of their child's page in the Family tab. Admins see the same list on the History tab of the child's member page, and their own views are listed too. Opening the same thing again within 30 minutes counts once.
+      Parents open Who has viewed their records at the end of their child's page in the Family tab. Admins see the same list on the History tab of the child's member page, and their own views are listed too. Opening the same thing again within 30 minutes counts once. An admin reading the club's injury report is listed for each under 18 in it.
     points:
     - Nobody can switch it off or delete entries by hand.
     - Parents see the list until their child turns 18.
