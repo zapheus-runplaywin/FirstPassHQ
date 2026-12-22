@@ -84,21 +84,23 @@ test('a coach’s Team tab leads with the numbers, and an injured athlete’s ro
   // Nothing opens a second page that lists the same people.
   await expect(page.getByRole('button', { name: new RegExp(`^${openSquad.name}`) })).toHaveCount(0);
   const people = page.getByTestId('people-list');
-  await expect(page.getByTestId('people-count')).toHaveText('3 athletes · 1 staff');
+  await expect(page.getByTestId('people-count')).toHaveText('3 athletes, 1 staff');
+  // The injured one first, under Needs a look; the staff are folded at the end.
   await expect(people.getByText(/^(Alex Nguyen|Bo Tran|Kai Thompson|Cam Roberts)$/)).toHaveText([
-    'Alex Nguyen',
     'Bo Tran',
+    'Alex Nguyen',
     'Kai Thompson',
-    'Cam Roberts',
   ]);
-  await expect(people.getByRole('button')).toHaveCount(1);
-  await expect(people.getByRole('button')).toHaveAccessibleName('Bo Tran, Athlete. Injured');
+  await expect(people.getByRole('button')).toHaveCount(2);
+  await expect(people.getByRole('button').nth(0)).toHaveAccessibleName('Bo Tran, Athlete. Injured');
+  await people.getByRole('button', { name: 'Staff, 1' }).click();
+  await expect(people.getByText('Cam Roberts', { exact: true })).toBeVisible();
   // The tiles come before the people.
   const tilesTop = (await tiles.boundingBox())!.y;
   const peopleTop = (await people.boundingBox())!.y;
   expect(tilesTop).toBeLessThan(peopleTop);
 
-  await people.getByRole('button').click();
+  await people.getByRole('button').first().click();
   await expect(page).toHaveURL(new RegExp(`/injuries/${injuryId}$`));
   await expect(page.getByText('No jumping', { exact: true }).filter({ visible: true })).toBeVisible();
 });
@@ -122,10 +124,12 @@ test('an athlete’s Team tab is their squad and its people: names and positions
 
   const people = page.getByTestId('people-list');
   await expect(people.getByText('Bo Tran', { exact: true })).toBeVisible();
+  await people.getByRole('button', { name: 'Staff, 1' }).click();
   await expect(people.getByText('Head Coach', { exact: true })).toBeVisible();
-  // No tiles, no status beside anyone (their own name included), and nobody opens.
+  // No tiles, no status beside anyone (their own name included), and nobody opens: Staff is
+  // the only button.
   await expect(page.getByTestId('readiness-tiles')).toHaveCount(0);
-  await expect(people.getByRole('button')).toHaveCount(0);
+  await expect(people.getByRole('button')).toHaveCount(1);
   await expect(people.getByText('Injured')).toHaveCount(0);
   expect(backend.rpcCalls('athlete_attendance_summary')).toEqual([]);
   expect(backend.rpcCalls('check_in_summary')).toEqual([]);

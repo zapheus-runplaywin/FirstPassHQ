@@ -322,17 +322,15 @@ describe('noticeEffectText', () => {
 
 describe('noticeProblem', () => {
   it.each<[string, string, string, string | null]>([
-    ['no date', '', 'Removed', 'Enter the date it arrived as DD/MM/YYYY.'],
-    ['a date that isn’t one', 'yesterday', 'Removed', 'Enter the date it arrived as DD/MM/YYYY.'],
-    ['tomorrow', '19/10/2026', 'Removed', 'The date it arrived can’t be after today.'],
-    ['today with nothing about what the club did', '18/10/2026', '  ', 'Write what the club did about it.'],
-    ['today', '18/10/2026', 'Removed from coaching', null],
-    ['last week', '11/10/2026', 'Removed from coaching', null],
+    ['tomorrow', '2026-10-19', 'Removed', 'The date it arrived can’t be after today.'],
+    ['today with nothing about what the club did', '2026-10-18', '  ', 'Write what the club did about it.'],
+    ['today', '2026-10-18', 'Removed from coaching', null],
+    ['last week', '2026-10-11', 'Removed from coaching', null],
   ])('%s', (_label, received, action, expected) => {
     expect(noticeProblem(received, action)).toBe(expected);
   });
 
   it('takes the day it is told as today', () => {
-    expect(noticeProblem('19/10/2026', 'Removed', '2026-10-19')).toBeNull();
+    expect(noticeProblem('2026-10-19', 'Removed', '2026-10-19')).toBeNull();
   });
 });

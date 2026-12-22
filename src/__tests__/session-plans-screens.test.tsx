@@ -17,11 +17,13 @@ import { Text } from 'react-native';
 
 import EditSessionPlanScreen from '@/app/session-plans/edit';
 import SessionPlansScreen from '@/app/session-plans/index';
+import { dateFieldText } from '@/components/date-field';
 import type { CalendarEvent } from '@/lib/calendar';
 import { formatDateString } from '@/lib/injuries';
 import type { SessionPlan, SessionPlanFile, SessionPlanRow } from '@/lib/session-plans';
 import { supabase } from '@/lib/supabase';
 
+import { dateShown, quickPick } from './helpers/dates';
 import { clearCalls, onlyRpcCall, pushTo, rpcCalls, rpcNames } from './helpers/calls';
 import {
   morePersonas,
@@ -517,7 +519,7 @@ describe('adding a session plan', () => {
   it('notes when the plan is for a session ahead', async () => {
     await openForm('coach');
     expect(screen.queryByText(/^Planning ahead for/)).toBeNull();
-    await press('Tomorrow');
+    await quickPick('Day', 'Tomorrow');
     expect(
       screen.getByText(
         `Planning ahead for ${formatDateString('2026-10-19')}. You can change the plan after the session.`,
@@ -796,7 +798,7 @@ describe('changing a plan', () => {
     expect(screen.getByDisplayValue('Main courts')).toBeTruthy();
     expect(screen.getByDisplayValue('Warm up, then passing drills')).toBeTruthy();
     expect(screen.getByText('📎 Drills.pdf')).toBeTruthy();
-    expect(screen.getByText(formatDateString('2026-10-13'))).toBeTruthy();
+    expect(dateShown('Day')).toBe(dateFieldText('2026-10-13'));
     await press('Save changes');
     expect(saved()).toEqual({
       p_id: 'plan-1',

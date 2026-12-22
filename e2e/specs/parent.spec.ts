@@ -77,7 +77,8 @@ test('a guardian sees their child in Family and reports them away tomorrow', asy
   expect(backend.rpcCalls('report_absence')).toEqual([]);
 
   // First day away: tomorrow, which moves the last day along with it.
-  await page.getByRole('button', { name: 'Tomorrow', exact: true }).first().click();
+  await page.getByRole('button', { name: 'First day away', exact: true }).click();
+  await page.getByRole('button', { name: 'Tomorrow', exact: true }).click();
   await page.getByRole('button', { name: 'Planned event', exact: true }).click();
   await page.getByPlaceholder('For example, school camp').fill('School camp');
   await page.getByRole('button', { name: 'Report absence', exact: true }).click();

@@ -21,10 +21,12 @@ import RegistersScreen from '@/app/registers/index';
 import PoliciesScreen from '@/app/registers/policies';
 import EditPolicyScreen from '@/app/registers/policy';
 import ReviewPolicyScreen from '@/app/registers/review';
+import { dateFieldText } from '@/components/date-field';
 import { formatDateString } from '@/lib/injuries';
 import type { ConflictRow, MyConflictDeclaration, RegisterPolicy } from '@/lib/registers';
 import type { Profile } from '@/lib/types';
 
+import { dateShown, pickDay } from './helpers/dates';
 import { clearCalls, fieldLabelled, onlyRpcCall, pushTo, rpcCalls, rpcNames } from './helpers/calls';
 import {
   openScreen,
@@ -74,12 +76,6 @@ const press = async (text: string | RegExp, index = 0) => {
 
 const fill = async (label: string, value: string) => {
   await fireEvent.changeText(fieldLabelled(label), value);
-  await settle(2);
-};
-
-/** The day's square in a month calendar, such as 30 October 2026. */
-const pickDay = async (year: number, month: number, day: number) => {
-  await fireEvent.press(screen.getByLabelText(new Date(year, month - 1, day).toDateString()));
   await settle(2);
 };
 
@@ -326,7 +322,7 @@ describe('adding a policy', () => {
   it('refuses a link that isn’t a web address', async () => {
     await openEdit();
     await fill('Policy', 'Privacy Policy');
-    await pickDay(2026, 10, 30);
+    await pickDay('Next review', '2026-10-30');
     await fireEvent.changeText(screen.getByPlaceholderText('https:// on the club website or shared drive'), 'club drive');
     await press('Add policy');
     expect(screen.getByText('The link must start with https://')).toBeTruthy();
@@ -354,7 +350,7 @@ describe('adding a policy', () => {
     await press('Sample coach');
     await fill('Version (optional)', '1.0');
     await fireEvent.changeText(screen.getByPlaceholderText('https:// on the club website or shared drive'), 'https://club.example/privacy');
-    await pickDay(2026, 10, 30);
+    await pickDay('Next review', '2026-10-30');
     await fill('Notes (optional)', 'From the state association template');
     await press('Add policy');
     expect(onlyRpcCall('admin_save_policy')).toEqual({
@@ -372,7 +368,7 @@ describe('adding a policy', () => {
   it('shows the database’s refusal and stays put', async () => {
     await openEdit('/registers/policy', { rpcErrors: { admin_save_policy: 'Choose a review date within 5 years' } });
     await fill('Policy', 'Privacy Policy');
-    await pickDay(2026, 10, 30);
+    await pickDay('Next review', '2026-10-30');
     await press('Add policy');
     expect(screen.getByText('Choose a review date within 5 years')).toBeTruthy();
   });
@@ -429,7 +425,7 @@ describe('recording a review', () => {
   it('suggests the next review a year from today and keeps the version and link', async () => {
     await openReview('committee');
     expect(screen.getByText('Child Safeguarding Policy')).toBeTruthy();
-    expect(screen.getByText(formatDateString('2027-10-18'))).toBeTruthy();
+    expect(dateShown('Next review')).toBe(dateFieldText('2027-10-18'));
     await press('Record review');
     expect(onlyRpcCall('review_policy')).toEqual({
       p_id: 'p1',
@@ -443,7 +439,7 @@ describe('recording a review', () => {
   it('records a new version and a chosen review date', async () => {
     await openReview('committee');
     await fill('Version (optional)', '3.0');
-    await pickDay(2027, 10, 1);
+    await pickDay('Next review', '2027-10-01');
     await press('Record review');
     expect(onlyRpcCall('review_policy')).toMatchObject({ p_version: '3.0', p_next_review_on: '2027-10-01' });
   });

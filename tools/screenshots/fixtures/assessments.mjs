@@ -565,7 +565,7 @@ export const shots = {
     ...(process.env.CLASH === '1' ? [{
       name: 'admin-assessments-clash', path: '/admin/assessments/round', height: 2400, cachedClub: true, fullPage: true,
       click: ['17 & Under Squad'],
-      then: { press: [new Date(Date.now() + 86400000).toDateString(), [new Date(Date.now() + 3 * 86400000).toDateString(), 1]] },
+      then: { press: ['Starts', new Date(Date.now() + 86400000).toDateString(), 'Ends', new Date(Date.now() + 3 * 86400000).toDateString()] },
       settle: 1500,
     }] : []),
     // Second usability pass: a round is four tabs (Dates first), and the audit report folds its sections.

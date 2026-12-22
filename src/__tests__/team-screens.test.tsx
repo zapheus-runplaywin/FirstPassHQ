@@ -100,11 +100,15 @@ describe('a squad or team’s people', () => {
     // Asked again once the group's season is known; always for this group only.
     expect(argsOf('team_roster').length).toBeGreaterThan(0);
     expect(new Set(argsOf('team_roster').map((a) => a?.p_team_id))).toEqual(new Set([TEAM.id]));
+    expect(screen.getByLabelText('Alice Athlete, Final team athlete')).toBeTruthy();
+    expect(screen.getByLabelText('Bea Athlete, Training partner')).toBeTruthy();
+    expect(screen.getByLabelText('Unnamed member, Athlete')).toBeTruthy();
+    expect(screen.getByText('Final team')).toBeTruthy();
+    expect(screen.getByText('Training partners')).toBeTruthy();
+    expect(screen.queryByText('Needs a look')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Staff, 2'));
     expect(screen.getByText('Sample coach')).toBeTruthy();
     expect(screen.getByText('Head Coach')).toBeTruthy();
-    expect(screen.getByText('Final team athlete')).toBeTruthy();
-    expect(screen.getByText('Training partner')).toBeTruthy();
-    expect(screen.getByText('Unnamed member')).toBeTruthy();
     expect(screen.getByText('Manager')).toBeTruthy();
   });
 
@@ -118,8 +122,9 @@ describe('a squad or team’s people', () => {
       ],
       clubCaptains: [{ profile_id: 'a2' }],
     });
-    expect(screen.getByText('Final team athlete · Captain')).toBeTruthy();
-    expect(screen.getByText('Training partner · Vice captain · Club captain')).toBeTruthy();
+    expect(screen.getByText('Captain')).toBeTruthy();
+    expect(screen.getByText('Vice captain · Club captain')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Staff, 2'));
     expect(screen.getByText('Head Coach')).toBeTruthy();
   });
 
@@ -303,15 +308,16 @@ describe('game goals on a team’s page', () => {
     await openTeam('athlete', TEAM.id, {}, { rpcs: { goal_board: BOARD } });
     await fireEvent.press(screen.getByText('Alice Athlete'));
     expect(push).not.toHaveBeenCalled();
-    expect(screen.queryByText('1 reflection waiting for a comment')).toBeNull();
+    expect(screen.queryByText('1 reflection to answer')).toBeNull();
   });
 
   it('a coach sees team goals for this team’s games, and opens each athlete’s goals', async () => {
     await openTeam('coach', TEAM.id, {}, { rpcs: { goal_board: BOARD, coach_team_games: [GAME, { ...GAME, team_id: TEAM_B.id, fixture_id: 'fx9', opponent: 'Elsewhere' }] } });
     expect(screen.getByText(/^Round 3 v Sample Storm · .* · no team goals yet$/)).toBeTruthy();
     expect(screen.queryByText(/Elsewhere/)).toBeNull();
-    expect(screen.getByText('1 reflection waiting for a comment')).toBeTruthy();
-    expect(screen.getByText(/^Round 3 v Sample Storm · .* · 2 goals$/)).toBeTruthy();
+    expect(screen.getByText('1 reflection to answer')).toBeTruthy();
+    expect(screen.getByText(/^Goals for Round 3 v Sample Storm, /)).toBeTruthy();
+    expect(screen.getByText('2 goals')).toBeTruthy();
     await fireEvent.press(screen.getByText('Alice Athlete'));
     expect(push).toHaveBeenCalledWith({
       pathname: '/goals/athlete/[id]',
@@ -330,7 +336,7 @@ describe('game goals on a team’s page', () => {
 
   it('a coach’s athlete with nothing waiting says so plainly, and one elsewhere isn’t a link', async () => {
     await openTeam('coach', TEAM.id, {}, { rpcs: { goal_board: [{ ...BOARD[0], reflections_to_answer: 3 }, BOARD[1]] } });
-    expect(screen.getByText('3 reflections waiting for a comment')).toBeTruthy();
+    expect(screen.getByText('3 reflections to answer')).toBeTruthy();
     // Bea's goals are in another team's board: here she is a name and a position.
     await fireEvent.press(screen.getByText('Bea Athlete'));
     expect(push).not.toHaveBeenCalled();

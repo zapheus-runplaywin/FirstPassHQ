@@ -155,3 +155,12 @@ Each child's card leads with the child: what's next on the calendar for their ow
 - Tests: `src/__tests__/family-tab.test.tsx`, `src/lib/__tests__/children.test.ts::how a child is going, on their card`, `src/lib/__tests__/today.test.ts::what’s next for a parent’s child`
 - Guide: [Your children in the Family tab](../user-guide.md#your-children-in-the-family-tab)
 - Manual: `the-tabs`
+
+### UI-19 One way to choose a date
+Every form chooses a date with the same field. Closed, it says the day ("Today, Tue 22 Dec 2026"), or what it means to have none ("Not sure yet", "No due date"). A tap opens, under it, the quick choices that form has (Today, Yesterday, 2 weeks) and a month calendar; choosing either closes it. Days outside what the form allows are greyed out, so a date that can't be right (an injury after today, a last day before the first) can't be chosen, and a quick choice outside the limits isn't offered. Where the date can be left out, a link under the calendar does it. An event's calendar keeps its dots under days the squad or team already has something on. Only two kinds of date are typed (DD/MM/YYYY), because it is quicker: a date of birth and the expiry printed on a card.
+- Decided: Matt, 22 December 2026, UX review item 8 ("Build all 16"), including raising a concern
+- Superseded: four ways in different forms: arrows a day at a time, a week strip, a month calendar always open, and dates typed as DD/MM/YYYY (raising a concern, a temporary helper's days, a lodged check, Screening Unit notices, an exemption's first day)
+- Code: `src/components/date-field.tsx::DateField`, `src/components/month-grid.tsx::MonthGrid`
+- Tests: `src/__tests__/date-field.test.tsx`, `src/__tests__/date-field.test.tsx::is typed only for a date of birth or a card’s expiry`, `src/__tests__/concerns-screens.test.tsx::sends no day when they’re not sure, even after choosing one`, `src/__tests__/team-events-screens.test.tsx::picks the day from a month calendar, up to a year ahead`
+- Guide: [Choosing a date](../user-guide.md#choosing-a-date)
+- Manual: `the-tabs`

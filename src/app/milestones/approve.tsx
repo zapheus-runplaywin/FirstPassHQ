@@ -255,7 +255,7 @@ function AddMilestone({ onAdded }: { onAdded: () => Promise<void> }) {
         label="When"
         value={day}
         onChange={setDay}
-        max={today}
+        latest={today}
         quickPicks={[
           { label: 'Today', days: 0 },
           { label: 'Yesterday', days: -1 },

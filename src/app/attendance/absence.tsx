@@ -62,8 +62,7 @@ export default function ReportAbsenceScreen() {
       <DateField
         label="First day away"
         value={from}
-        onChange={(value) => {
-          const next = value ?? today;
+        onChange={(next) => {
           setFrom(next);
           if (to < next) setTo(next);
         }}
@@ -76,7 +75,8 @@ export default function ReportAbsenceScreen() {
       <DateField
         label="Last day away"
         value={to}
-        onChange={(value) => setTo(value ?? from)}
+        earliest={from}
+        onChange={setTo}
         quickPicks={[
           { label: 'Today', days: 0 },
           { label: 'Tomorrow', days: 1 },

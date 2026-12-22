@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Button, ErrorText, TextField } from '@/components/ui';
-import { WeekDateField } from '@/components/week-date-field';
+import { DateField } from '@/components/date-field';
 import { deleteTask, loadTask, saveTask } from '@/lib/personal-tasks';
 
 /**
@@ -85,7 +85,7 @@ export function TaskForm({ id = null }: { id?: string | null }) {
       />
       {/* Waits for the task, so the week opens on its due date. */}
       {loading ? null : (
-        <WeekDateField
+        <DateField
           label="Due"
           value={dueOn}
           onChange={setDueOn}

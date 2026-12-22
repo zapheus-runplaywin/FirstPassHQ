@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { FormSection } from '@/components/form-section';
 import { useLeaveScreen } from '@/components/list-detail';
-import { MonthDateField } from '@/components/month-date-field';
+import { DateField } from '@/components/date-field';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
 import { StepHeader, SummaryRow } from '@/components/step-flow';
@@ -548,7 +548,7 @@ export default function EditAwardScreen() {
         <>
           {nominationsOn ? (
             <>
-              <MonthDateField
+              <DateField
                 label="Nominations close"
                 value={nominationsCloseOn}
                 onChange={setNominationsCloseOn}
@@ -570,7 +570,7 @@ export default function EditAwardScreen() {
             onToggle={(value) => setOpensOnDay(value === 'day')}
           />
           {opensOnDay ? (
-            <MonthDateField label="Voting opens on" value={opensOn} onChange={setOpensOn} />
+            <DateField label="Voting opens on" value={opensOn} onChange={setOpensOn} />
           ) : null}
           <ThemedText type="small" themeColor="textSecondary">
             {opensOnDay
@@ -581,7 +581,7 @@ export default function EditAwardScreen() {
           </ThemedText>
         </>
       ) : null}
-      <MonthDateField label="Voting closes" value={closesOn} onChange={setClosesOn} />
+      <DateField label="Voting closes" value={closesOn} onChange={setClosesOn} />
     </>
   );
   const voterFields = (
@@ -744,7 +744,7 @@ export default function EditAwardScreen() {
                 onToggle={(value) => setAgeOnDay(value === 'day')}
               />
               {ageOnDay ? (
-                <MonthDateField label="Age measured on" value={ageOn} onChange={setAgeOn} />
+                <DateField label="Age measured on" value={ageOn} onChange={setAgeOn} />
               ) : null}
               <ThemedText type="small" themeColor="textSecondary">
                 Only people with a date of birth can be voted for. The award’s page shows how many
@@ -837,7 +837,7 @@ export default function EditAwardScreen() {
                     Voters get one preseason ballot. The result is {weight}% the share of preseason
                     points and {100 - Number(weight)}% the share of match points.
                   </ThemedText>
-                  <MonthDateField
+                  <DateField
                     label="Preseason vote closes"
                     value={preseasonOn}
                     onChange={setPreseasonOn}

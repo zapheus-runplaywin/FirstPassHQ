@@ -16,14 +16,16 @@ import { act, fireEvent, screen, within } from 'expo-router/testing-library';
 import AdministrationScreen from '@/app/administration';
 import ConductStatusScreen from '@/app/admin/conduct';
 import SafeguardingScreen, { SAVE_CONTACTS, SWITCH_SAVED } from '@/app/admin/safeguarding';
+import { dateFieldText } from '@/components/date-field';
 import { SAVES_AS_YOU_GO } from '@/lib/feature-settings';
 import { formatDateString } from '@/lib/injuries';
 import type { ConductStatus } from '@/lib/conduct';
 import { supabase } from '@/lib/supabase';
 import type { Profile, VolunteerExemption } from '@/lib/types';
 
+import { dateField, dateShown, openCalendarAt, pickDay, quickPick } from './helpers/dates';
 import { openScreen, personas, pressWithoutWaiting, refreshControl, resetClub, settle } from './helpers/harness';
-import { fieldGroup, flip, input, isDisabled, isOn, isSelected, pickPerson, type } from './helpers/settings-forms';
+import { fieldGroup, flip, input, isOn, isSelected, pickPerson, type } from './helpers/settings-forms';
 
 jest.mock('@/lib/club', () => jest.requireActual('./helpers/harness').clubModuleMock());
 jest.mock('@/lib/club-choice', () => jest.requireActual('./helpers/harness').clubChoiceModuleMock());
@@ -605,7 +607,7 @@ describe('Safeguarding settings', () => {
     await openSafeguarding({ committee_checks_from: '2026-12-01' });
     await fireEvent.press(within(fieldGroup('WWC Registration Officer')).getByText('Sample admin  ✕'));
     await pickPerson('WWC Registration Officer', 'committee', 'Sample committee');
-    await fireEvent.press(screen.getByText('Today'));
+    await quickPick('Committee checks required from', 'Today');
     // Hold the last two calls until the test lets them answer.
     const rpc = supabase.rpc as jest.Mock;
     const answer = rpc.getMockImplementation()!;
@@ -643,19 +645,20 @@ describe('Safeguarding settings', () => {
   it('brings the committee checks date forward to today', async () => {
     await openSafeguarding({ committee_checks_from: '2026-12-01' });
     expect(screen.getByText('Committee checks required from')).toBeTruthy();
-    expect(screen.getByText(formatDateString('2026-12-01'))).toBeTruthy();
-    await fireEvent.press(screen.getByText('Today'));
+    expect(dateShown('Committee checks required from')).toBe(dateFieldText('2026-12-01'));
+    await quickPick('Committee checks required from', 'Today');
     await saveSafeguarding();
     expect(callsTo('admin_set_committee_checks_from')).toEqual([{ p_date: '2026-10-18' }]);
   });
 
   it('never lets the committee checks date move past the saved one', async () => {
     await openSafeguarding({ committee_checks_from: '2026-12-01' });
-    expect(isDisabled('›')).toBe(true);
-    await fireEvent.press(screen.getByLabelText('Day before'));
-    expect(screen.getByText(formatDateString('2026-11-30'))).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('Day after'));
-    expect(isDisabled('›')).toBe(true);
+    const dayAfter = await openCalendarAt('Committee checks required from', '2026-12-02');
+    expect(dayAfter.props.accessibilityState.disabled).toBe(true);
+    expect(screen.getByLabelText('Next month').props.accessibilityState.disabled).toBe(true);
+    await fireEvent.press(dateField('Committee checks required from'));
+    await pickDay('Committee checks required from', '2026-11-30');
+    await pickDay('Committee checks required from', '2026-12-01');
     await saveSafeguarding();
     // Back on the saved day, so nothing to change.
     expect(callsTo('admin_set_committee_checks_from')).toEqual([]);
@@ -663,7 +666,7 @@ describe('Safeguarding settings', () => {
 
   it('saves an earlier committee checks date', async () => {
     await openSafeguarding({ committee_checks_from: '2026-12-01' });
-    await fireEvent.press(screen.getByLabelText('Day before'));
+    await pickDay('Committee checks required from', '2026-11-30');
     await saveSafeguarding();
     expect(callsTo('admin_set_committee_checks_from')).toEqual([{ p_date: '2026-11-30' }]);
   });
@@ -674,7 +677,7 @@ describe('Safeguarding settings', () => {
   ])('stops at a refused %s, shows why and stays on the screen', async (name, message, before) => {
     await openSafeguarding({ committee_checks_from: '2026-12-01' }, { [name]: message });
     await fireEvent.press(within(fieldGroup('WWC Registration Officer')).getByText('Sample admin  ✕'));
-    await fireEvent.press(screen.getByText('Today'));
+    await quickPick('Committee checks required from', 'Today');
     await saveSafeguarding();
     expect(screen.getByText(message)).toBeTruthy();
     expect(rpcNames().filter((n) => n.startsWith('admin_set_'))).toEqual([...before, name]);
@@ -687,7 +690,7 @@ describe('Safeguarding settings', () => {
       { admin_set_wwc_officers: 'Each WWC Registration Officer must be an approved adult with a current Working With Children Check' },
     );
     await fireEvent.press(within(fieldGroup('WWC Registration Officer')).getByText('Sample admin  ✕'));
-    await fireEvent.press(screen.getByText('Today'));
+    await quickPick('Committee checks required from', 'Today');
     await saveSafeguarding();
     expect(screen.getByText('Each WWC Registration Officer must be an approved adult with a current Working With Children Check')).toBeTruthy();
     expect(callsTo('admin_set_committee_checks_from')).toEqual([]);
@@ -696,7 +699,7 @@ describe('Safeguarding settings', () => {
 
   it('shows a refused committee checks date', async () => {
     await openSafeguarding({ committee_checks_from: '2026-12-01' }, { admin_set_committee_checks_from: 'Not later' });
-    await fireEvent.press(screen.getByText('Today'));
+    await quickPick('Committee checks required from', 'Today');
     await saveSafeguarding();
     expect(screen.getByText('Not later')).toBeTruthy();
     expect(screen).toHavePathname('/admin/safeguarding');
@@ -712,9 +715,9 @@ describe('Safeguarding settings', () => {
   it('brings the statistician checks date forward to today, and explains it', async () => {
     await openSafeguarding({ statistician_checks_from: '2027-01-21' });
     expect(screen.getByText('Statistician checks required from')).toBeTruthy();
-    expect(screen.getByText(formatDateString('2027-01-21'))).toBeTruthy();
+    expect(dateShown('Statistician checks required from')).toBe(dateFieldText('2027-01-21'));
     expect(screen.getByText(/their statistician role paused, in HQ and in Vantage/)).toBeTruthy();
-    await fireEvent.press(screen.getByText('Today'));
+    await quickPick('Statistician checks required from', 'Today');
     await saveSafeguarding();
     expect(callsTo('admin_set_statistician_checks_from')).toEqual([{ p_date: '2026-10-18' }]);
     expect(callsTo('admin_set_committee_checks_from')).toEqual([]);
@@ -722,17 +725,16 @@ describe('Safeguarding settings', () => {
 
   it('never lets the statistician checks date move past the saved one', async () => {
     await openSafeguarding({ statistician_checks_from: '2027-01-21' });
-    expect(isDisabled('›')).toBe(true);
+    const dayAfter = await openCalendarAt('Statistician checks required from', '2027-01-22');
+    expect(dayAfter.props.accessibilityState.disabled).toBe(true);
     await saveSafeguarding();
     expect(callsTo('admin_set_statistician_checks_from')).toEqual([]);
   });
 
   it('saves both dates, the committee one first', async () => {
     await openSafeguarding({ committee_checks_from: '2026-12-01', statistician_checks_from: '2027-01-21' });
-    const todays = screen.getAllByText('Today');
-    expect(todays).toHaveLength(2);
-    await fireEvent.press(todays[0]);
-    await fireEvent.press(todays[1]);
+    await quickPick('Committee checks required from', 'Today');
+    await quickPick('Statistician checks required from', 'Today');
     await saveSafeguarding();
     expect(rpcNames().filter((n) => n.endsWith('_checks_from') && n.startsWith('admin_set_'))).toEqual([
       'admin_set_committee_checks_from',
@@ -746,9 +748,8 @@ describe('Safeguarding settings', () => {
       { committee_checks_from: '2026-12-01', statistician_checks_from: '2027-01-21' },
       { admin_set_committee_checks_from: 'Not later' },
     );
-    const todays = screen.getAllByText('Today');
-    await fireEvent.press(todays[0]);
-    await fireEvent.press(todays[1]);
+    await quickPick('Committee checks required from', 'Today');
+    await quickPick('Statistician checks required from', 'Today');
     await saveSafeguarding();
     expect(screen.getByText('Not later')).toBeTruthy();
     expect(callsTo('admin_set_statistician_checks_from')).toEqual([]);
@@ -759,7 +760,7 @@ describe('Safeguarding settings', () => {
       { statistician_checks_from: '2027-01-21' },
       { admin_set_statistician_checks_from: 'The date can only be brought forward' },
     );
-    await fireEvent.press(screen.getByText('Today'));
+    await quickPick('Statistician checks required from', 'Today');
     await saveSafeguarding();
     expect(screen.getByText('The date can only be brought forward')).toBeTruthy();
     expect(screen).toHavePathname('/admin/safeguarding');

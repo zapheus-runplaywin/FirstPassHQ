@@ -14,6 +14,7 @@ import { router } from 'expo-router';
 import { act, fireEvent, screen } from 'expo-router/testing-library';
 
 import MemberScreen from '@/app/admin/[id]';
+import { dateFieldText } from '@/components/date-field';
 import { formatDate } from '@/lib/age';
 import { type DobCorrection, parentAccountWarning } from '@/lib/date-of-birth-corrections';
 import type { NoAppChildRequest } from '@/lib/no-app-child';
@@ -31,6 +32,7 @@ import type {
   WwccSubmission,
 } from '@/lib/types';
 
+import { dateShown, openCalendarAt, pickDay } from './helpers/dates';
 import {
   adminWrites,
   fieldFor,
@@ -930,7 +932,7 @@ describe('a temporary helper’s task and dates', () => {
     await openMember(p('volunteer'));
     expect(screen.getByText('Not accepted yet')).toBeTruthy();
     await typeInto('What they’ll help with', 'Sausage sizzle');
-    await typeInto('Last day', '01/11/2026');
+    await pickDay('Last day', '2026-11-01');
     await press('Save changes');
     expect(writeNames()).toEqual([
       'admin_set_member_details',
@@ -951,19 +953,21 @@ describe('a temporary helper’s task and dates', () => {
     expect(writeNames()).toEqual(['admin_set_member_details', 'admin_save_member']);
   });
 
-  it('refuses a day that isn’t a date', async () => {
+  it('offers no last day before the first, and can take a day off again', async () => {
     await openMember(p('volunteer'));
-    await typeInto('Last day', '32/10/2026');
+    const before = await openCalendarAt('Last day', '2026-09-30');
+    expect(before.props.accessibilityState.disabled).toBe(true);
+    await press('Remove this day');
+    expect(dateShown('Last day')).toBe('Choose a day');
     await press('Save changes');
-    expect(screen.getByText('Enter their first and last day as DD/MM/YYYY.')).toBeTruthy();
-    expect(adminWrites()).toEqual([]);
+    expect(rpcsNamed('admin_set_volunteer_details')[0][1]).toMatchObject({ p_from: '2026-10-01', p_until: null });
   });
 
   it('shows the database’s refusal of the dates and saves nothing more', async () => {
     await openMember(p('volunteer'), {
       rpcErrors: { admin_set_volunteer_details: 'Their check doesn’t cover every day they’ll help' },
     });
-    await typeInto('Last day', '30/11/2026');
+    await pickDay('Last day', '2026-11-30');
     await press('Save changes');
     expect(screen.getByText('Their check doesn’t cover every day they’ll help')).toBeTruthy();
     expect(writeNames()).toEqual(['admin_set_member_details', 'admin_set_volunteer_details']);
@@ -1779,7 +1783,7 @@ describe('Screening Unit notices', () => {
     expect(screen.queryByText('Record a notice')).toBeNull();
   });
 
-  it('asks for the day the governing body was told of a barring notice, then records it', async () => {
+  it('asks for the day the governing body was told of a barring notice, today unless changed, then records it', async () => {
     await openMember(p('coach'), { notices: [NOTICE] });
     expect(screen.getByText('Negative notice, received 15/10/2026')).toBeTruthy();
     expect(screen.getByText('Removed from coaching the same day')).toBeTruthy();
@@ -1789,12 +1793,8 @@ describe('Screening Unit notices', () => {
     expect(screen.getByText('Tell the governing body in writing, then record the date.')).toBeTruthy();
     expect(toneOf(screen.getByText('Tell the governing body in writing, then record the date.'))).toBe('attention');
 
-    await typeInto('Date you told them', '');
-    await press('Governing body told: negative notice');
-    expect(screen.getByText('Enter the date you told them as DD/MM/YYYY.')).toBeTruthy();
-    expect(rpcsNamed('admin_screening_notice_reported')).toEqual([]);
-
-    await typeInto('Date you told them', '17/10/2026');
+    expect(dateShown('Date you told them')).toBe(dateFieldText('2026-10-18'));
+    await pickDay('Date you told them', '2026-10-17');
     await press('Governing body told: negative notice');
     expect(rpcsNamed('admin_screening_notice_reported')).toEqual([
       ['admin_screening_notice_reported', { p_notice_id: 'notice-1', p_told_on: '2026-10-17' }],

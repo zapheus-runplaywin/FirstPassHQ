@@ -15,10 +15,10 @@
  * them.
  */
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useGoalGames } from '@/components/goal-games';
-import { StatusLine } from '@/components/home/feature-card';
 import { SectionTitle } from '@/components/home/tab-header';
 import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
@@ -35,8 +35,9 @@ import {
   useGoalBoard,
 } from '@/lib/goals';
 import {
-  injuredCountLabel,
   rosterCountLabel,
+  rosterGroups,
+  sharedNextGame,
   splitRoster,
   type RosterStatus,
 } from '@/lib/team-hub';
@@ -64,7 +65,7 @@ export function GroupPage({
   const id = team.id;
   const role = membership?.team_role;
   const approved = profile?.status === 'approved';
-  const { roster, positionLabel, captainNames } = useTeamRoster(id, team);
+  const { roster, positionLabel, extrasLabel, captainNames } = useTeamRoster(id, team);
   const athleteCount = roster ? splitRoster(roster).athletes.length : 0;
 
   // Admins and the team's coaches choose its captains. Squads have none
@@ -177,11 +178,13 @@ export function GroupPage({
         </ThemedText>
       ) : (
         <People
+          key={id}
           teamId={id}
           roster={roster}
           statuses={statuses}
           goals={athleteGoals}
           positionLabel={positionLabel}
+          extrasLabel={extrasLabel}
         />
       )}
     </View>
@@ -243,55 +246,136 @@ function Row({ testID, title, detail, onPress, divider }: RowProps & { divider: 
   );
 }
 
-/** A squad or team's athletes, then its coaches, managers and physios. */
+/**
+ * A squad or team's people (TEAM-10): the game its goals are for, said once;
+ * the athletes who need a look; everyone else a line each under their place
+ * in the team; and its coaches, managers and physios folded at the end.
+ */
 function People({
   teamId,
   roster,
   statuses,
   goals,
   positionLabel,
+  extrasLabel,
 }: {
   teamId: string;
   roster: RosterEntry[];
   statuses: Map<string, RosterStatus>;
   goals: Map<string, GoalBoardRow>;
   positionLabel: (member: RosterEntry) => string;
+  extrasLabel: (member: RosterEntry) => string | null;
 }) {
-  const { athletes, staff } = splitRoster(roster);
-  const injured = injuredCountLabel(roster, statuses);
+  const { staff } = splitRoster(roster);
+  const groups = rosterGroups(roster, statuses, goals);
+  const nextGame = sharedNextGame([...goals.values()]);
+  const row = (member: RosterEntry, detail: string | null, index: number) => {
+    const athlete = member.team_role === 'athlete';
+    return (
+      <PersonRow
+        key={member.profile_id}
+        teamId={teamId}
+        id={member.profile_id}
+        name={member.full_name ?? 'Unnamed member'}
+        position={positionLabel(member)}
+        detail={detail}
+        status={athlete ? statuses.get(member.profile_id) : undefined}
+        goals={athlete ? goals.get(member.profile_id) : undefined}
+        sharedFixture={nextGame?.next_fixture_id ?? null}
+        divider={index > 0}
+      />
+    );
+  };
   return (
-    <>
-      <View style={styles.peopleHead}>
-        <SectionTitle>People</SectionTitle>
-        <ThemedText type="small" themeColor="textSecondary" testID="people-count">
-          {rosterCountLabel(roster)}
-        </ThemedText>
+    <View testID="people-list" style={styles.section}>
+      <View>
+        <View style={styles.peopleHead}>
+          <SectionTitle>People</SectionTitle>
+          <ThemedText type="small" themeColor="textSecondary" testID="people-count">
+            {rosterCountLabel(roster)}
+          </ThemedText>
+        </View>
+        {goals.size > 0 ? (
+          <ThemedText type="small" themeColor="textSecondary" testID="people-goals-for">
+            {nextGame ? `Goals for ${gameAndDay(nextGame)}` : NO_GAME}
+          </ThemedText>
+        ) : null}
       </View>
-      {injured ? <StatusLine text={injured} tone="attention" /> : null}
-      <Group testID="people-list">
-        {[...athletes, ...staff].map((member, index) => (
-          <PersonRow
-            key={member.profile_id}
-            teamId={teamId}
-            id={member.profile_id}
-            name={member.full_name ?? 'Unnamed member'}
-            position={positionLabel(member)}
-            status={member.team_role === 'athlete' ? statuses.get(member.profile_id) : undefined}
-            goals={member.team_role === 'athlete' ? goals.get(member.profile_id) : undefined}
-            divider={index > 0}
-          />
-        ))}
-      </Group>
-    </>
+      {groups.map((group) => (
+        <View key={group.key} style={styles.section}>
+          <ThemedText type="smallBold" accessibilityRole="header" style={styles.groupTitle}>
+            {group.title}
+          </ThemedText>
+          <Group testID={`people-${group.key}`}>
+            {group.members.map((member, index) =>
+              row(
+                member,
+                // The other headings say the place in the team; this one doesn't.
+                group.key === 'look' && member.selection !== 'touring' && member.selection
+                  ? positionLabel(member)
+                  : extrasLabel(member),
+                index,
+              ),
+            )}
+          </Group>
+        </View>
+      ))}
+      {staff.length > 0 ? (
+        <Staff count={staff.length} startOpen={groups.length === 0}>
+          {staff.map((member, index) => row(member, positionLabel(member), index + 1))}
+        </Staff>
+      ) : null}
+    </View>
+  );
+}
+
+/** The coaches, managers and physios, a tap away: the list is about its athletes. */
+function Staff({
+  count,
+  startOpen,
+  children,
+}: {
+  count: number;
+  /** With no athletes yet, the staff are the list. */
+  startOpen: boolean;
+  children: React.ReactNode;
+}) {
+  const theme = useTheme();
+  const [open, setOpen] = useState(startOpen);
+  return (
+    <Group testID="people-staff">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Staff, ${count}`}
+        accessibilityState={{ expanded: open }}
+        onPress={() => setOpen(!open)}
+        style={({ pressed }) => [
+          styles.row,
+          pressed && { backgroundColor: theme.backgroundSelected },
+        ]}>
+        <ThemedText type="smallBold" style={styles.text}>
+          Staff
+        </ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">
+          {count}
+        </ThemedText>
+        <Icon
+          name={open ? 'chevron-up' : 'chevron-down'}
+          size={18}
+          color={theme.textSecondary}
+        />
+      </Pressable>
+      {open ? children : null}
+    </Group>
   );
 }
 
 /**
- * One person. For the team's coach an athlete's row says how their next
- * game's goals stand and opens their goals; an injury status opens the
- * injury, on its own when the row opens goals. For an admin every other row
- * opens the member's page (Matt, 4 December 2026), with an injury status
- * still opening the injury on its own. Everyone else's rows say a name and a
+ * One person, on one line unless something sets them apart. For the team's
+ * coach an athlete's row says how many goals they have for the next game and
+ * opens their goals; an injury status opens the injury, on its own when the
+ * row opens something else. For an admin every other row opens the member's
+ * page (Matt, 4 December 2026). Everyone else's rows say a name and a
  * position and open nothing.
  */
 function PersonRow({
@@ -299,16 +383,23 @@ function PersonRow({
   id,
   name,
   position,
+  detail,
   status,
   goals,
+  sharedFixture,
   divider,
 }: {
   teamId: string;
   id: string;
   name: string;
+  /** Such as "Final team athlete · Captain", always read out. */
   position: string;
+  /** The part of it the row shows under the name, when the heading doesn't say it. */
+  detail: string | null;
   status: RosterStatus | undefined;
   goals: GoalBoardRow | undefined;
+  /** The game the list's own line already names. */
+  sharedFixture: string | null;
   divider: boolean;
 }) {
   const theme = useTheme();
@@ -318,152 +409,136 @@ function PersonRow({
   const openInjury = injuryId
     ? () => router.push({ pathname: '/injuries/[id]', params: { id: injuryId } })
     : undefined;
+
+  const waiting = goals?.reflections_to_answer ?? 0;
+  const waitingLine =
+    waiting === 0 ? null : `${waiting} ${waiting === 1 ? 'reflection' : 'reflections'} to answer`;
+  // Their next game only when it isn't the one said above the list.
+  const otherGame =
+    goals && goals.next_fixture_id !== sharedFixture
+      ? goals.next_fixture_id
+        ? gameAndDay(goals)
+        : NO_GAME
+      : null;
+
+  const open = goals
+    ? {
+        label: [name, position, athleteGoalsLine(goals), waitingLine].filter(Boolean).join('. '),
+        hint: 'Opens their game goals',
+        onPress: () =>
+          router.push({ pathname: '/goals/athlete/[id]', params: { id, name, team: teamId } }),
+      }
+    : isAdmin
+      ? {
+          label: [name, position, status?.label].filter(Boolean).join('. '),
+          hint: 'Opens their member page',
+          onPress: () => router.push({ pathname: '/admin/[id]', params: { id } }),
+        }
+      : openInjury
+        ? {
+            label: `${name}, ${position}. ${status?.label}`,
+            hint: 'Opens the injury',
+            onPress: openInjury,
+          }
+        : null;
+  const injuryOnItsOwn = openInjury && (goals || isAdmin);
+
   const statusWords = status ? (
-    <>
-      <Icon
-        name={status.cleared ? 'check' : 'alert-circle'}
-        size={14}
-        color={status.cleared ? theme.positive : theme.attention}
-      />
-      <ThemedText
-        type="small"
-        themeColor={status.cleared ? 'positive' : 'attention'}
-        style={styles.statusText}>
-        {status.label}
-      </ThemedText>
-    </>
+    <Marker label={status.label} cleared={status.cleared} />
   ) : null;
-  const nameAndPosition = (
+  const words = (
     <>
-      <ThemedText type="smallBold">{name}</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
-        {position}
-      </ThemedText>
+      <View style={styles.text}>
+        <ThemedText type="smallBold">{name}</ThemedText>
+        {detail ? (
+          <ThemedText type="small" themeColor="textSecondary">
+            {detail}
+          </ThemedText>
+        ) : null}
+        {status && injuryOnItsOwn ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${name}. ${status.label}`}
+            accessibilityHint="Opens the injury"
+            hitSlop={6}
+            onPress={openInjury}
+            style={styles.marker}>
+            {statusWords}
+          </Pressable>
+        ) : (
+          statusWords
+        )}
+        {waitingLine ? <Marker label={waitingLine} /> : null}
+        {otherGame ? (
+          <ThemedText type="small" themeColor="textSecondary">
+            {otherGame}
+          </ThemedText>
+        ) : null}
+      </View>
+      {goals?.next_fixture_id ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          {goals.next_goal_count === 0 ? 'No goals' : goalsSet(goals.next_goal_count)}
+        </ThemedText>
+      ) : null}
     </>
   );
 
-  if (goals) {
-    const waiting = goals.reflections_to_answer;
-    const goalsLine = athleteGoalsLine(goals);
-    const waitingLine =
-      waiting === 0
-        ? null
-        : waiting === 1
-          ? '1 reflection waiting for a comment'
-          : `${waiting} reflections waiting for a comment`;
-    return (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={[name, position, goalsLine, waitingLine].filter(Boolean).join('. ')}
-        accessibilityHint="Opens their game goals"
-        onPress={() =>
-          router.push({ pathname: '/goals/athlete/[id]', params: { id, name, team: teamId } })
-        }
-        style={({ pressed }) => [
-          styles.row,
-          line,
-          pressed && { backgroundColor: theme.backgroundSelected },
-        ]}>
-        <View style={styles.text}>
-          {nameAndPosition}
-          <ThemedText type="small">{goalsLine}</ThemedText>
-          {waitingLine ? <ThemedText type="small">{waitingLine}</ThemedText> : null}
-          {status && openInjury ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${name}. ${status.label}`}
-              accessibilityHint="Opens the injury"
-              hitSlop={6}
-              onPress={openInjury}
-              style={styles.statusUnder}>
-              {statusWords}
-            </Pressable>
-          ) : status ? (
-            // A marker alone (a manager's): nothing to open.
-            <View style={styles.statusUnder}>{statusWords}</View>
-          ) : null}
-        </View>
-        {waiting > 0 ? (
-          <View style={[styles.badge, { backgroundColor: theme.accent }]}>
-            <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
-              {waiting}
-            </ThemedText>
-          </View>
-        ) : null}
-        <Icon name="chevron-right" size={18} color={theme.textSecondary} />
-      </Pressable>
-    );
-  }
-
-  if (isAdmin) {
-    return (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={[name, position, status?.label].filter(Boolean).join('. ')}
-        accessibilityHint="Opens their member page"
-        onPress={() => router.push({ pathname: '/admin/[id]', params: { id } })}
-        style={({ pressed }) => [
-          styles.row,
-          line,
-          pressed && { backgroundColor: theme.backgroundSelected },
-        ]}>
-        <View style={styles.text}>
-          {nameAndPosition}
-          {status && openInjury ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${name}. ${status.label}`}
-              accessibilityHint="Opens the injury"
-              hitSlop={6}
-              onPress={openInjury}
-              style={styles.statusUnder}>
-              {statusWords}
-            </Pressable>
-          ) : status ? (
-            // A marker alone (a manager's): nothing to open.
-            <View style={styles.statusUnder}>{statusWords}</View>
-          ) : null}
-        </View>
-        <Icon name="chevron-right" size={18} color={theme.textSecondary} />
-      </Pressable>
-    );
-  }
-
-  if (!status) {
-    return (
-      <View style={[styles.row, line]}>
-        <View style={styles.text}>{nameAndPosition}</View>
-      </View>
-    );
-  }
-  if (!openInjury) {
-    // A marker with no injury this member reads, such as a manager's.
+  if (!open) {
+    // A marker with nothing to open, such as a manager's, is read with the name.
     return (
       <View
         accessible
-        accessibilityLabel={`${name}, ${position}. ${status.label}`}
+        accessibilityLabel={status ? `${name}, ${position}. ${status.label}` : `${name}, ${position}`}
         style={[styles.row, line]}>
-        <View style={styles.text}>{nameAndPosition}</View>
-        <View style={styles.statusBeside}>{statusWords}</View>
+        {words}
       </View>
     );
   }
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${name}, ${position}. ${status.label}`}
-      accessibilityHint="Opens the injury"
-      onPress={openInjury}
+      accessibilityLabel={open.label}
+      accessibilityHint={open.hint}
+      onPress={open.onPress}
       style={({ pressed }) => [
         styles.row,
         line,
         pressed && { backgroundColor: theme.backgroundSelected },
       ]}>
-      <View style={styles.text}>{nameAndPosition}</View>
-      <View style={styles.statusBeside}>{statusWords}</View>
+      {words}
       <Icon name="chevron-right" size={18} color={theme.textSecondary} />
     </Pressable>
   );
+}
+
+/** Why someone needs a look, or in green that they were cleared. */
+function Marker({ label, cleared = false }: { label: string; cleared?: boolean }) {
+  const theme = useTheme();
+  return (
+    <View style={styles.marker}>
+      <Icon
+        name={cleared ? 'check' : 'alert-circle'}
+        size={14}
+        color={cleared ? theme.positive : theme.attention}
+      />
+      <ThemedText
+        type="small"
+        themeColor={cleared ? 'positive' : 'attention'}
+        style={styles.markerText}>
+        {label}
+      </ThemedText>
+    </View>
+  );
+}
+
+const NO_GAME = 'No game in the next 7 days';
+
+/** Such as "Round 6 v Comets, Fri 25 Dec". */
+function gameAndDay(goals: GoalBoardRow) {
+  const day = goals.next_starts_at
+    ? formatShortDay(new Date(goals.next_starts_at)).replace(',', '')
+    : null;
+  return [goals.next_label, day].filter(Boolean).join(', ');
 }
 
 function goalsSet(count: number) {
@@ -481,7 +556,7 @@ function nextGameLine(game: GoalGame) {
 function athleteGoalsLine(goals: GoalBoardRow) {
   return goals.next_label && goals.next_starts_at
     ? `${goals.next_label} · ${formatShortDay(new Date(goals.next_starts_at))} · ${goalsSet(goals.next_goal_count)}`
-    : 'No game in the next 7 days';
+    : NO_GAME;
 }
 
 function teamGoalsLine(game: CoachTeamGame) {
@@ -523,29 +598,16 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
   },
-  statusBeside: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.one,
-    flexShrink: 1,
-    maxWidth: '55%',
+  groupTitle: {
+    paddingTop: Spacing.one,
   },
-  statusUnder: {
+  marker: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.one,
     alignSelf: 'flex-start',
-    paddingTop: Spacing.half,
   },
-  statusText: {
+  markerText: {
     flexShrink: 1,
-  },
-  badge: {
-    minWidth: 24,
-    height: 24,
-    borderRadius: 12,
-    paddingHorizontal: Spacing.two,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

@@ -382,7 +382,7 @@ export default function SafeguardingScreen() {
             value={committeeFrom}
             onChange={setCommitteeFrom}
             quickPicks={[{ label: 'Today', days: 0 }]}
-            max={savedCommitteeFrom}
+            latest={savedCommitteeFrom}
           />
           <ThemedText type="small" themeColor="textSecondary">
             Committee members approved before checks were needed keep their role until this day
@@ -402,7 +402,7 @@ export default function SafeguardingScreen() {
             value={statisticianFrom}
             onChange={setStatisticianFrom}
             quickPicks={[{ label: 'Today', days: 0 }]}
-            max={savedStatisticianFrom}
+            latest={savedStatisticianFrom}
           />
           <ThemedText type="small" themeColor="textSecondary">
             Statisticians approved before they needed a check keep their role until this day

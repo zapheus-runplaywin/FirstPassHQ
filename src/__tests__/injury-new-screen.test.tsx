@@ -13,8 +13,10 @@ import { router } from 'expo-router';
 import { fireEvent, screen } from 'expo-router/testing-library';
 
 import NewInjuryScreen from '@/app/injuries/new';
-import { formatDateString } from '@/lib/injuries';
+import { dateFieldText } from '@/components/date-field';
 
+
+import { dateField, dateShown, openCalendarAt, pickDay, quickPick } from './helpers/dates';
 import { argsOf, clearCalls, isSelected, rpcNames, type } from './helpers/forms';
 import {
   morePersonas,
@@ -66,7 +68,7 @@ async function open(who: Who, options: BackendOptions = {}) {
 async function fill() {
   await type('Where is the injury?', 'Left ankle');
   await type('What happened?', 'Rolled it landing a rebound');
-  await fireEvent.press(screen.getByText('2 weeks'));
+  await quickPick('Expected back', '2 weeks');
 }
 
 async function send() {
@@ -78,7 +80,7 @@ describe('an athlete’s own injury', () => {
   it('reports it for themselves, injured today by default, then opens it', async () => {
     await open('athlete');
     expect(rpcNames()).not.toContain('my_athletes');
-    expect(screen.getByText(formatDateString('2026-10-18'))).toBeTruthy();
+    expect(dateShown('When did it happen?')).toBe(dateFieldText('2026-10-18'));
     await fill();
     await type('Restrictions (optional)', 'No jumping');
     await send();
@@ -112,17 +114,16 @@ describe('an athlete’s own injury', () => {
 
   it('can say it happened yesterday or earlier, but never after today', async () => {
     await open('athlete');
-    await fireEvent.press(screen.getByText('Yesterday'));
-    expect(screen.getByText(formatDateString('2026-10-17'))).toBeTruthy();
-    await fireEvent.press(screen.getAllByLabelText('Day before')[0]);
-    expect(screen.getByText(formatDateString('2026-10-16'))).toBeTruthy();
-    await fireEvent.press(screen.getAllByLabelText('Day after')[0]);
-    await fireEvent.press(screen.getAllByLabelText('Day after')[0]);
-    await fireEvent.press(screen.getAllByLabelText('Day after')[0]);
-    expect(screen.getByText(formatDateString('2026-10-18'))).toBeTruthy();
+    await quickPick('When did it happen?', 'Yesterday');
+    expect(dateShown('When did it happen?')).toBe(dateFieldText('2026-10-17'));
+    await pickDay('When did it happen?', '2026-09-30');
+    expect(dateShown('When did it happen?')).toBe(dateFieldText('2026-09-30'));
+    const tomorrow = await openCalendarAt('When did it happen?', '2026-10-19');
+    expect(tomorrow.props.accessibilityState.disabled).toBe(true);
+    await fireEvent.press(dateField('When did it happen?'));
     await fill();
     await send();
-    expect(argsOf('report_injury')[0]).toMatchObject({ p_injured_on: '2026-10-18' });
+    expect(argsOf('report_injury')[0]).toMatchObject({ p_injured_on: '2026-09-30' });
   });
 
   it.each([
@@ -132,7 +133,7 @@ describe('an athlete’s own injury', () => {
     await open('athlete');
     await type('Where is the injury?', where);
     await type('What happened?', what);
-    await fireEvent.press(screen.getByText('2 weeks'));
+    await quickPick('Expected back', '2 weeks');
     await send();
     expect(screen.getByText(message)).toBeTruthy();
     expect(rpcNames()).not.toContain('report_injury');
@@ -155,7 +156,9 @@ describe('an athlete’s own injury', () => {
     await open('athlete');
     await type('Where is the injury?', 'Knee');
     await type('What happened?', 'Twisted');
-    await fireEvent.press(screen.getByText(pick));
+    await quickPick('Expected back', pick);
+    expect(dateShown('Expected back')).toBe(dateFieldText(day));
+    await fireEvent.press(dateField('Expected back'));
     expect(isSelected(pick)).toBe(true);
     await send();
     expect(argsOf('report_injury')[0]).toMatchObject({ p_expected_return: day });

@@ -424,8 +424,8 @@ function OwnTimeForm({ tests, onChanged }: { tests: FitnessTest[]; onChanged: ()
       <DateField
         label="Day"
         value={day}
-        onChange={(v) => setDay(v ?? today)}
-        max={today}
+        onChange={setDay}
+        latest={today}
         quickPicks={[
           { label: 'Today', days: 0 },
           { label: 'Yesterday', days: -1 },

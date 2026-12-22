@@ -213,12 +213,10 @@ export function mustTellGoverningBody(kind: ScreeningNoticeKind): boolean {
 
 /** Why the "when it arrived" step can't go on, or null. */
 export function noticeProblem(
-  receivedText: string,
+  received: string,
   action: string,
   today: string = clubToday(),
 ): string | null {
-  const received = parseDate(receivedText);
-  if (!received) return 'Enter the date it arrived as DD/MM/YYYY.';
   if (received > today) return 'The date it arrived can’t be after today.';
   if (!action.trim()) return 'Write what the club did about it.';
   return null;

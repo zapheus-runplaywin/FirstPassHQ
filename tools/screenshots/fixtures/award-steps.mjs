@@ -15,9 +15,9 @@ const dates = [...ballot, 'Next', 'On a day I choose'];
 export const shots = [
   { name: 'new-award', path: '/admin/awards/edit', height: 900, fill: name },
   { name: 'award-voters', path: '/admin/awards/edit', height: 1100, fill: name, click: voters },
-  { name: 'award-age-limit', path: '/admin/awards/edit', height: 1500, fill: [['Volunteer of the year', 'Rising star']], click: ['Next', 'Next', 'Athletes', 'Set ages', 'A day I choose'], then: { fill: [['e.g. 16', '16'], ['e.g. 21', '21']], click: ['15'] } },
+  { name: 'award-age-limit', path: '/admin/awards/edit', height: 1500, fill: [['Volunteer of the year', 'Rising star']], click: ['Next', 'Next', 'Athletes', 'Set ages', 'A day I choose'], then: { fill: [['e.g. 16', '16'], ['e.g. 21', '21']], click: ['Choose a day', '15'] } },
   { name: 'award-ballot', path: '/admin/awards/edit', height: 1500, fill: name, click: ballot },
-  { name: 'award-close-date', path: '/admin/awards/edit', height: 1500, fill: name, click: dates, then: { press: [dayLabel(3)] } },
+  { name: 'award-close-date', path: '/admin/awards/edit', height: 1500, fill: name, click: dates, then: { press: ['Voting opens on', dayLabel(3)] } },
   // shoot.mjs clicks before it presses, so the read-back keeps voting opening when saved.
   { name: 'award-check', path: '/admin/awards/edit', height: 1000, fill: name, click: [...ballot, 'Next', 'Next'] },
   { name: 'award-duplicate', path: `/admin/awards/edit?from=${uuid(201)}`, height: 900 },

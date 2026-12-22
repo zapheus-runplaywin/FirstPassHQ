@@ -41,7 +41,7 @@ const facts = (roles: AppRole[], extra: Partial<ScreeningFacts> = {}): Screening
 const answers = (extra: Partial<ScreeningAnswers> = {}): ScreeningAnswers => ({
   choice: null,
   childId: null,
-  from: '',
+  from: null,
   eventName: '',
   organiser: '',
   reason: '',
@@ -243,27 +243,27 @@ describe('what a step still needs', () => {
     expect(screeningProblem('details', answers({ choice: 'parent_volunteer', childId: 'c' }))).toBeNull();
   });
 
-  it('needs the day a visitor arrived, as a real date', () => {
-    const problem = 'Enter the day they arrived in WA as DD/MM/YYYY.';
+  it('needs the day a visitor arrived', () => {
+    const problem = 'Choose the day they arrived in WA.';
     expect(screeningProblem('details', answers({ choice: 'short_term_visitor' }))).toBe(problem);
-    expect(screeningProblem('details', answers({ choice: 'short_term_visitor', from: '31/02/2026' }))).toBe(problem);
-    expect(screeningProblem('details', answers({ choice: 'short_term_visitor', from: '10/10/2026' }))).toBeNull();
+    expect(screeningProblem('details', answers({ choice: 'short_term_visitor', from: null }))).toBe(problem);
+    expect(screeningProblem('details', answers({ choice: 'short_term_visitor', from: '2026-10-10' }))).toBeNull();
   });
 
   it('needs a national event’s first day, name and organiser', () => {
     const event = answers({ choice: 'national_event' });
-    expect(screeningProblem('details', event)).toBe('Enter the first day of the event or tour as DD/MM/YYYY.');
-    expect(screeningProblem('details', { ...event, from: '01/11/2026' })).toBe(
+    expect(screeningProblem('details', event)).toBe('Choose the first day of the event or tour.');
+    expect(screeningProblem('details', { ...event, from: '2026-11-01' })).toBe(
       'Enter the event or tour, and the body organising it.',
     );
-    expect(screeningProblem('details', { ...event, from: '01/11/2026', eventName: 'Nationals', organiser: ' ' })).toBe(
+    expect(screeningProblem('details', { ...event, from: '2026-11-01', eventName: 'Nationals', organiser: ' ' })).toBe(
       'Enter the event or tour, and the body organising it.',
     );
-    expect(screeningProblem('details', { ...event, from: '01/11/2026', eventName: ' ', organiser: 'NA' })).toBe(
+    expect(screeningProblem('details', { ...event, from: '2026-11-01', eventName: ' ', organiser: 'NA' })).toBe(
       'Enter the event or tour, and the body organising it.',
     );
     expect(
-      screeningProblem('details', { ...event, from: '01/11/2026', eventName: 'Nationals', organiser: 'NA' }),
+      screeningProblem('details', { ...event, from: '2026-11-01', eventName: 'Nationals', organiser: 'NA' }),
     ).toBeNull();
   });
 
@@ -303,7 +303,7 @@ describe('what recording a choice sends', () => {
 
   it('records a parent volunteer for the chosen child, with no dates', () => {
     const changes = screeningChanges(
-      answers({ choice: 'parent_volunteer', childId: 'child', from: '10/10/2026', eventName: 'x', organiser: 'y' }),
+      answers({ choice: 'parent_volunteer', childId: 'child', from: '2026-10-10', eventName: 'x', organiser: 'y' }),
       NOTHING,
     );
     expect(changes).toEqual({
@@ -326,7 +326,7 @@ describe('what recording a choice sends', () => {
   it('records a visitor from the day they arrived, and no child or event', () => {
     expect(
       screeningChanges(
-        answers({ choice: 'short_term_visitor', from: '10/10/2026', childId: 'child', eventName: 'x' }),
+        answers({ choice: 'short_term_visitor', from: '2026-10-10', childId: 'child', eventName: 'x' }),
         NOTHING,
       ).setExemption,
     ).toEqual({
@@ -341,7 +341,7 @@ describe('what recording a choice sends', () => {
   it('records a national event with its first day, name and organiser, trimmed', () => {
     expect(
       screeningChanges(
-        answers({ choice: 'national_event', from: '01/11/2026', eventName: ' Nationals ', organiser: ' NA ' }),
+        answers({ choice: 'national_event', from: '2026-11-01', eventName: ' Nationals ', organiser: ' NA ' }),
         NOTHING,
       ).setExemption,
     ).toEqual({
@@ -355,7 +355,7 @@ describe('what recording a choice sends', () => {
 
   it('sends nothing when the exemption on their record is the same', () => {
     expect(screeningChanges(answers({ choice: 'parent_volunteer', childId: 'child' }), PARENT)).toEqual(NONE);
-    expect(screeningChanges(answers({ choice: 'short_term_visitor', from: '10/10/2026' }), VISITOR)).toEqual(NONE);
+    expect(screeningChanges(answers({ choice: 'short_term_visitor', from: '2026-10-10' }), VISITOR)).toEqual(NONE);
   });
 
   it('records it again when the child, the day or the kind changed', () => {
@@ -363,10 +363,10 @@ describe('what recording a choice sends', () => {
       childId: 'other',
     });
     expect(
-      screeningChanges(answers({ choice: 'short_term_visitor', from: '11/10/2026' }), VISITOR).setExemption,
+      screeningChanges(answers({ choice: 'short_term_visitor', from: '2026-10-11' }), VISITOR).setExemption,
     ).toMatchObject({ startsOn: '2026-10-11' });
     expect(
-      screeningChanges(answers({ choice: 'short_term_visitor', from: '10/10/2026' }), PARENT).setExemption,
+      screeningChanges(answers({ choice: 'short_term_visitor', from: '2026-10-10' }), PARENT).setExemption,
     ).toMatchObject({ basis: 'short_term_visitor' });
   });
 
@@ -382,7 +382,7 @@ describe('what recording a choice sends', () => {
   it('clears a reason when a card, an application or a volunteer exemption applies instead', () => {
     expect(screeningChanges(answers({ choice: 'card' }), REASON)).toEqual({ ...NONE, reason: '' });
     expect(screeningChanges(answers({ choice: 'application' }), REASON)).toEqual({ ...NONE, reason: '' });
-    expect(screeningChanges(answers({ choice: 'short_term_visitor', from: '10/10/2026' }), REASON)).toMatchObject({
+    expect(screeningChanges(answers({ choice: 'short_term_visitor', from: '2026-10-10' }), REASON)).toMatchObject({
       reason: '',
       endExemption: null,
       setExemption: { basis: 'short_term_visitor' },

@@ -75,7 +75,7 @@ const prShots = {
   ],
   admin: [
     { name: 'award-nominations-step', path: '/admin/awards/edit', height: 1300, fill: name, click: ['Next', 'Next', 'Nominations first', 'Up to 2'] },
-    { name: 'award-nominations-dates', path: '/admin/awards/edit', height: 1300, fill: name, click: ['Next', 'Next', 'Nominations first', 'Up to 2', 'Next', 'Next'], then: { press: [dayLabel(7)] } },
+    { name: 'award-nominations-dates', path: '/admin/awards/edit', height: 1300, fill: name, click: ['Next', 'Next', 'Nominations first', 'Up to 2', 'Next', 'Next'], then: { press: ['Nominations close', dayLabel(7)] } },
     { name: 'award-score-card-step', path: '/admin/awards/edit', height: 1300, fill: [['Volunteer of the year', 'Best and fairest']], click: ['Next', 'Chosen squads and teams', 'Mixed Open A', 'A winner for each', 'Coaches', 'Next', 'Next', 'Score card', 'After every match'] },
     { name: 'admin-award-nominations', path: `/admin/awards/${uuid(210)}`, height: 1300 },
   ],

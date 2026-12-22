@@ -705,6 +705,8 @@ function ActionForm({
           value={expectedReturn}
           onChange={setExpectedReturn}
           quickPicks={returnQuickPicks}
+          emptyLabel="Not sure yet"
+          clearLabel="Not sure yet"
         />
       ) : null}
       {action === 'update' ? (

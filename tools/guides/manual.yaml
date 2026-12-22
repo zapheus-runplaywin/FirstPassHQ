@@ -464,7 +464,7 @@ parts:
     - Everyone
     switch: null
     body: |
-      Tap + Add a task under your to-do list on Today and say what it is, such as "Book a physio follow-up". To give it a due date, tap a day in the week strip, then tap Add task. Your tasks sit under the club's items, marked Personal, soonest due first.
+      Tap + Add a task under your to-do list on Today and say what it is, such as "Book a physio follow-up". To give it a due date, tap Due and pick a day from the calendar, then tap Add task. Your tasks sit under the club's items, marked Personal, soonest due first.
 
       Tap the circle to tick one off, and Undo if you tapped by mistake. Tap a task to change it, or tap Mark as done when you've finished it: marking it done there deletes the task, so it won't come back. Your tasks, on Today or in Me, shows everything still to do and the last 30 you ticked off, and Delete done tasks clears those.
     points:
@@ -948,13 +948,13 @@ parts:
     who:
     - Everyone
     switch: null
-    body: 'My squads and teams in the Team tab shows everyone in your squad or team, with their position: Head Coach, Assistant Coach, Manager, Physio, Athlete, Final team athlete or Training partner. Athletes come first, then the coaches, managers and physios, and a line above the list counts them, such as "12 athletes · 3 staff". Captains, vice captains and club captains are marked next to their position. If you''re in more than one squad or team, tap a name at the top to switch; when you''re in a squad and a team the names say which is which, such as "20 & Under · Team" and "20 & Under · Squad", and your team comes first.
+    body: 'My squads and teams in the Team tab shows everyone in your squad or team, with their position: Head Coach, Assistant Coach, Manager, Physio, Athlete, Final team athlete or Training partner. Athletes come first, a line each, under Final team, Training partners or Athletes; the coaches, managers and physios are behind Staff at the end. A line above the list counts everyone, such as "12 athletes, 3 staff". Captains, vice captains and club captains are marked under their name. If you''re in more than one squad or team, tap a name at the top to switch; when you''re in a squad and a team the names say which is which, such as "20 & Under · Team" and "20 & Under · Squad", and your team comes first.
   
   
       Above the people is a short list of what you can do in that squad or team, each one tap away: a team''s game goals for its athletes and coaches when Game goals is on, Medical and emergency details for its coaches, managers and physios, and Choose captains for a team''s coaches. You only see the rows that are yours. Everything is on this one screen: there is no separate page for a squad or team to open.
   
   
-      The squad or team''s coaches and physios, who already see its athletes'' injuries, also see a status on a line of its own under an athlete with a current injury: Injured, Clearance asked for, or Clearance to review when it is waiting for them. Tapping that line opens the injury. Athletes, parents and managers never see a status beside a name, not even their own.
+      The squad or team''s coaches, managers and physios have the athletes who need something at the top, under Needs a look. Its coaches and physios, who already see its athletes'' injuries, see a status on a line of its own under an athlete with a current injury: Injured, Clearance asked for, or Clearance to review when it is waiting for them. Tapping that line opens the injury. Managers see only Injured, or Cleared for 14 days, with nothing to open. Athletes and parents never see a status beside a name, not even their own.
   
   
       An athlete is in one squad and one team at a time in a season. Coaches, managers and physios can be in more than one. In a club without squads, the list is called My teams.
@@ -1855,7 +1855,7 @@ parts:
     body: 'In the Calendar tab tap Add an event. The day you were looking at is already chosen, and so is the squad or team if you were filtering by one. Choose What it is (Training, Game, Meeting, Social or Other); the name starts as that word and you can change it. The form fills in the time, length and place from that squad''s or team''s last event of the same kind, and says so, so most weeks you only check it and tap Add to the calendar.
   
   
-      Pick the Day from the week strip. A dot under a day means the squad or team already has something on, and Already on that day names it. Tap Starts and choose the time with your phone''s own time picker (the clock on Android, the wheels on an iPhone), then tap 1 hour, 1½ hours or 2 hours, or choose when it Finishes the same way. Both start empty; in a web browser you type them. For a carnival, a trip or anything longer, switch on All day: the day picked becomes the First day, and the Last day is picked from the month calendar under it, up to a year later. Type Where, or tap a place the squad or team has used before. For something that happens every week, choose Every week and how many weeks (8 to start with, up to 52): the form says the date of the last one and the button says how many events it adds.
+      Tap Day and pick it from the month calendar. A dot under a day means the squad or team already has something on, and Already on that day names it. Tap Starts and choose the time with your phone''s own time picker (the clock on Android, the wheels on an iPhone), then tap 1 hour, 1½ hours or 2 hours, or choose when it Finishes the same way. Both start empty; in a web browser you type them. For a carnival, a trip or anything longer, switch on All day: the day picked becomes the First day, and the Last day is picked the same way, up to a year later. Type Where, or tap a place the squad or team has used before. For something that happens every week, choose Every week and how many weeks (8 to start with, up to 52): the form says the date of the last one and the button says how many events it adds.
   
   
       Who sees it, and a note is folded away because most events don''t need it. Open it to keep an event to Coaches and managers only, such as a selection meeting, or to add a note such as what to bring.
@@ -1885,7 +1885,7 @@ parts:
       text: What it is, the day, the times and the place, filled in from the team's last training.
     - img: event-all-day.png
       title: All day, for days on end
-      text: The first day on the week strip, the last day picked from a month calendar, and how many days that is, up to a year.
+      text: The first day, the last day being picked from the month calendar, and how many days that is, up to a year.
     - img: team-event-weekly.png
       title: Every week
       text: Set to every week for 8 weeks, with the date of the last one and how many events it adds.

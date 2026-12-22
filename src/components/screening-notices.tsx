@@ -2,21 +2,17 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { DateField } from '@/components/date-field';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card, ErrorText, TextField } from '@/components/ui';
+import { Button, Card, ErrorText } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
-import { formatDate, parseDate } from '@/lib/age';
+import { formatDate } from '@/lib/age';
 import { clubToday } from '@/lib/club-time';
 import { localDay } from '@/lib/reports';
 import { barringNotices, screeningNoticeLabels } from '@/lib/safety';
 import { supabase } from '@/lib/supabase';
 import type { ScreeningNotice } from '@/lib/types';
-
-/** The club's today as DD/MM/YYYY, for date fields. */
-function todayText() {
-  return formatDate(clubToday());
-}
 
 /**
  * Notices from the Working with Children Screening Unit about a member, and
@@ -27,7 +23,7 @@ function todayText() {
  */
 export function ScreeningNotices({ memberId }: { memberId: string }) {
   const [notices, setNotices] = useState<ScreeningNotice[]>([]);
-  const [toldOn, setToldOn] = useState(todayText());
+  const [toldOn, setToldOn] = useState(() => clubToday());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -48,16 +44,11 @@ export function ScreeningNotices({ memberId }: { memberId: string }) {
   );
 
   async function reported(notice: ScreeningNotice) {
-    const on = parseDate(toldOn);
-    if (!on) {
-      setError('Enter the date you told them as DD/MM/YYYY.');
-      return;
-    }
     setBusy(true);
     setError(null);
     const { error: rpcError } = await supabase.rpc('admin_screening_notice_reported', {
       p_notice_id: notice.id,
-      p_told_on: on,
+      p_told_on: toldOn,
     });
     setBusy(false);
     if (rpcError) {
@@ -95,13 +86,11 @@ export function ScreeningNotices({ memberId }: { memberId: string }) {
       {waiting.length > 0 ? (
         <>
           <StatusLine text="Tell the governing body in writing, then record the date." tone="attention" />
-          <TextField
+          <DateField
             label="Date you told them"
             value={toldOn}
-            onChangeText={setToldOn}
-            placeholder="DD/MM/YYYY"
-            keyboardType="numbers-and-punctuation"
-            maxLength={10}
+            onChange={setToldOn}
+            latest={clubToday()}
           />
           {waiting.map((n) => (
             <Button

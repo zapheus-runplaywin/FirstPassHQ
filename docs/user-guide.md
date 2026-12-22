@@ -1047,6 +1047,23 @@ or in a narrow window, the list is the whole screen and each item opens on its o
 <img src="user-guide/tablet-members.png" width="420" alt="Members on an iPad on its side: the list on the left with one member marked, and their page on the right on Overview, with Needs attention and Save changes">
 <img src="user-guide/tablet-group.png" width="420" alt="Messages on an iPad on its side: the inbox on the left with a pinned chat group marked, and the group on the right with the pill holding its name, its posts, the New line and the box to write in">
 
+### Choosing a date
+
+Every form asks for a date the same way. The field says the day, such as "Today, Tue 22 Dec
+2026". Tap it and a month calendar opens under it:
+
+- Tap a day to choose it. The calendar closes and the field says the day you chose.
+- The arrows move a month at a time. Days you can't choose, such as a day after today for
+  something that has already happened, are greyed out.
+- Where a few days come up most, they're above the calendar, such as **Today**, **Yesterday** or
+  **2 weeks**.
+- Where the date can be left out, there's a link under the calendar to do that, such as **Not
+  sure**.
+
+You type a date only for a date of birth or the expiry date on a card, because that's quicker.
+
+<img src="user-guide/date-field.png" width="210" alt="Reporting an injury: When did it happen says today, and Expected back is open with its quick choices and a month calendar">
+
 ### Your own tasks
 
 You can add your own tasks to your to-do list, such as "Wash my training kit" or "Book a physio
@@ -1055,8 +1072,9 @@ A task that's overdue or due within 3 days gets the red or amber warning and mov
 with the club's items (see [Today](#today)).
 
 - **Add one**: tap **+ Add a task** under your to-do list on Today and say what it is. To give
-  it a due date, tap a day in the week (the arrows move a week at a time); leave it for no due
-  date, or tap **Remove due date** to take one off. Then tap **Add task**.
+  it a due date, tap **Due** and pick a day from the calendar (see [Choosing a
+  date](#choosing-a-date)); leave it for no due date, or open it again and tap **Remove due
+  date** to take one off. Then tap **Add task**.
 - **Tick it off**: tap the circle next to it. It leaves your list, and **Undo** puts it back if
   you tapped by mistake.
 - **Change it or mark it done**: tap the task, change it and tap **Save**, or tap **Mark as done**
@@ -1655,9 +1673,10 @@ post, such as a committee meeting, isn't a session athletes attend, so it has no
 
 **My squads and teams** in the **Team** tab shows everyone in your squad or team, with their
 position: Head Coach, Assistant Coach, Manager, Physio, Athlete, Final team athlete or Training
-partner. Athletes come first, then the coaches, managers and physios, and a line above the list
-counts them, such as "12 athletes · 3 staff". Captains, vice captains and club captains are
-marked next to their position. If you're in more than one squad or team, tap a name at the top to
+partner. Athletes come first, a line each, under **Final team**, **Training partners** or
+**Athletes**. The coaches, managers and physios are behind **Staff** at the end: tap it to see
+them. A line above the list counts everyone, such as "12 athletes, 3 staff". Captains, vice
+captains and club captains are marked under their name. If you're in more than one squad or team, tap a name at the top to
 switch. When you're in a squad and a team, each name says which it is ("20 & Under · Team",
 "20 & Under · Squad") unless the name already does ("20 & Under Squad"), and your team comes
 first. A line under the names says your own place in
@@ -1665,11 +1684,12 @@ the one you've chosen, such as "Team · Final team athlete". It is names and pos
 there are no photos and no profile pages, and tapping a name does nothing (a team's coach opens
 an athlete's [game goals](#game-goals-1) that way).
 
-The squad or team's coaches and physios, who already see its athletes' injuries, also see a
-status beside an athlete with a current injury: **Injured**, **Clearance asked for**, or
-**Clearance to review** when it is waiting for them. Tapping that athlete opens the injury, and a
-line above the list says how many have one. For 14 days after an athlete is cleared, a green
-**Cleared** shows instead. Its managers see the same **Injured** or **Cleared** marker, with
+The squad or team's coaches, managers and physios have the athletes who need something at the
+top, under **Needs a look**. Coaches and physios, who already see the athletes' injuries, see a
+status under the name of an athlete with a current injury: **Injured**, **Clearance asked for**,
+or **Clearance to review** when it is waiting for them. Tapping that status opens the injury. For
+14 days after an athlete is cleared, a green **Cleared** shows instead, and they're back in their
+usual place. Its managers see the same **Injured** or **Cleared** marker, with
 nothing to open and nothing about the injury. For an athlete under 18, no one but an admin sees a
 marker until a parent has given consent for injuries. Athletes and parents never see a status
 beside a name, not even their own.
@@ -3074,9 +3094,9 @@ Your **Team** tab answers "how are my athletes going?" before anything else. Thr
 with today's numbers across your squads and teams: how many have checked in (and how many are
 flagged), attendance over the last four weeks (and any new or changed absences), and current
 injuries (and how many clearances wait for you). Each opens its screen. Under them are your other
-tools, then each squad or team with its people: an athlete with a current injury has **Injured**,
-**Clearance asked for** or **Clearance to review** beside their name, and tapping them opens the
-injury (see [Squads and teams](#squads-and-teams)).
+tools, then each squad or team with its people. **Needs a look** comes first: athletes with a
+clearance for you to review, a reflection to answer or a current injury. Everyone else has one
+line each under it (see [Squads and teams](#squads-and-teams)).
 
 Coaches and managers need a current Working With Children Check, recorded by an admin (or an
 exemption or a lodged application recorded for them; the role stays paused until they accept its
@@ -3549,17 +3569,18 @@ child's training load](#your-childs-training-load)).
 
 Game goals are in the **Team** tab, under each team you coach: choose it under **My squads and
 teams**. Squads don't have PlayHQ games, so they don't show goals.
-**Team goals** is the first row under the team's name, and under **People** each athlete shows
-their next game (within 7 days) and how many goals they've set. An athlete with a current injury
-shows its status on a line of its own: tap that line for the injury, or anywhere else on the row
-for their goals.
+**Team goals** is the first row under the team's name. Under **People**, one line says the next
+game (within 7 days) the goals are for, and each athlete shows how many they've set. An athlete
+with a current injury shows its status on a line of its own: tap that line for the injury, or
+anywhere else on the row for their goals.
 
 - Tap an athlete, then their next game, and type under **Add a goal for the athlete**. Their goals
   and yours show together; you can change or remove goals set by a coach until the game starts,
   but not the athlete's own.
 - After the game, open it from **Played games** to read how the athlete thinks each goal went, and
   tap **Comment on this goal** to reply. Any of the athlete's coaches can comment.
-- A number next to an athlete counts reflections no coach has commented on yet, and your to-do list
+- An athlete with reflections no coach has commented on yet is under **Needs a look**, such as "2
+  reflections to answer", and your to-do list
   says "Comment on N goal reflections", which opens the team. Under **Played games**, each game
   shows how many goals were set, how many the athlete has reflected on and how many coach comments
   there are, with **Load more** for older games.
@@ -3979,15 +4000,15 @@ to the calendar. Managers do the same, and admins can for any squad or team.
 3. The form fills in the time, length and place from that squad's or team's last event of the
    same kind, and says so. Most weeks you only check it and tap **Add to the calendar**. Change
    anything that's different.
-4. Pick the **Day** from the week strip, using the arrows for other weeks. A dot under a day means
-   the squad or team already has something on, and **Already on that day** names it, so you don't
+4. Tap **Day** and pick it from the month calendar, using the arrows for other months. A dot
+   under a day means the squad or team already has something on, and **Already on that day** names it, so you don't
    book two things at once.
 5. Tap **Starts** and choose the time with your phone's own time picker: the clock on Android, or
    the wheels under the times on an iPhone (tap **Done** when it's right). Then tap **1 hour**,
    **1½ hours** or **2 hours**, or tap **Finishes** and choose it the same way. Both start empty. In
    a web browser you type the times instead, like 6pm or 18:00. For a carnival, a trip or anything
-   longer, switch on **All day**: the day you picked becomes the **First day**, and you pick the
-   **Last day** from the month calendar under it. The form says how many days that is. An event can
+   longer, switch on **All day**: the day you picked becomes the **First day**, and you tap
+   **Last day** and pick that the same way. The form says how many days that is. An event can
    run for up to a year.
 6. Type **Where**, or tap one of the places your squad or team has used before.
 7. For something that happens every week, choose **Every week** and how many weeks (8 to start
@@ -4056,8 +4077,8 @@ the app. Choose **Copy** or **Move**, then where it goes, and for a weekly event
 
 You can't choose the colour: the app gives each squad and team one that no club calendar uses.
 
-<img src="user-guide/team-event-add.png" width="210" alt="Adding an event: what it is, the day on a week strip, the times with length buttons and the place, filled in from the team's last training">
-<img src="user-guide/event-all-day.png" width="210" alt="An all-day event: the first day on the week strip, the last day picked from a month calendar, and how many days it runs for, up to a year">
+<img src="user-guide/team-event-add.png" width="210" alt="Adding an event: what it is, the day, the times with length buttons and the place, filled in from the team's last training">
+<img src="user-guide/event-all-day.png" width="210" alt="An all-day event: its first day, its last day being picked from the month calendar, and how many days it runs for, up to a year">
 <img src="user-guide/team-event-weekly.png" width="210" alt="The same form set to every week for 8 weeks, with the date of the last one and an Add 8 events button">
 <img src="user-guide/team-event-coach.png" width="210" alt="An event as its coach sees it: Take attendance, Add a session plan, the note, then Change and Cancel event">
 <img src="user-guide/team-event-cancel.png" width="210" alt="Cancelling a weekly event: This event, This and following events or All events">
@@ -4198,9 +4219,9 @@ the renewed card you send in, or records it (see [Sending in your own check](#se
 your squad and team places for the season; lifting it puts them back.
 
 A manager's **Team** tab starts with **Attendance**, then **Injuries** (to log one) and
-**Surveys**, then their squads and teams with everyone in them by name and position. Beside an
+**Surveys**, then their squads and teams with everyone in them by name and position. Under the name of an
 athlete who is injured it says **Injured**, and **Cleared** in green for 14 days after they're
-cleared, so you know who can train; it never says more, and tapping the name opens nothing, as
+cleared, so you know who can train. Injured athletes come first, under **Needs a look**. It never says more, and tapping the name opens nothing, as
 managers don't see injury records. Managers don't see attendance figures.
 
 <img src="user-guide/today-manager.png" width="210" alt="A manager's Today">
@@ -5908,8 +5929,8 @@ still needed.
   see the award or its to-do, and the app refuses any vote, whichever version of the app sends
   it. The opening day must be on or before the closing day (and, for a match award with a
   preseason vote, on or before the day the preseason vote closes). For a match award, only
-  matches from the opening day on get a vote. Pick days on the calendars, using the arrows to
-  move to later months.
+  matches from the opening day on get a vote. Tap each day to pick it from a calendar, using the
+  arrows to move to later months.
 - **Voters**: **The whole club**, or **Chosen squads and teams**. For chosen groups, pick **One
   winner** or **A winner for each** squad or team. With a winner for each, members vote only in
   their own group, and **Any member** nominees mean the members of that squad or team. Then the **Roles that vote**. Athletes, coaches and managers vote in

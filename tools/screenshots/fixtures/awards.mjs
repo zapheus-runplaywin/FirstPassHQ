@@ -123,7 +123,7 @@ const prShots = {
   admin: [
     { name: '6-admin-awards', path: '/admin/awards', height: 1300 },
     { name: '7-new-award', path: '/admin/awards/edit', height: 1300, fill: [['Volunteer of the year', 'Coach’s MVP']] },
-    { name: '11-close-date', path: '/admin/awards/edit', height: 1300, fill: [['Volunteer of the year', 'Club person of the year']], click: ['Season and voting dates', 'On a day I choose'], then: { press: [dayLabel(3)] }, to: 'Season and voting dates' },
+    { name: '11-close-date', path: '/admin/awards/edit', height: 1300, fill: [['Volunteer of the year', 'Club person of the year']], click: ['Season and voting dates', 'On a day I choose'], then: { press: ['Voting opens on', dayLabel(3)] }, to: 'Season and voting dates' },
     { name: '12-duplicate', path: `/admin/awards/edit?from=${uuid(201)}`, height: 2200 },
     { name: '13-unlinked', path: '/admin/awards/edit', height: 1500, fill: [['Volunteer of the year', 'Coach’s MVP']], click: ['Voters', 'Chosen squads and teams', 'Mixed Open Squad', 'Mixed Open A', 'A winner for each', 'Voters', 'Ballot', 'After every match'], scroll: 700 },
     { name: '14-age-limit', path: '/admin/awards/edit', height: 1700, fill: [['Volunteer of the year', 'Rising star']], click: ['Age restricted', 'Set ages', 'A day I choose'], then: { fill: [['e.g. 16', '16'], ['e.g. 21', '21']], click: ['15'] }, scroll: 500 },

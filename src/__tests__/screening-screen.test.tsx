@@ -11,9 +11,11 @@ import { router } from 'expo-router';
 import { screen } from 'expo-router/testing-library';
 
 import ScreeningScreen from '@/app/admin/screening';
+import { dateFieldText } from '@/components/date-field';
 import { supabase } from '@/lib/supabase';
 import type { Profile, VolunteerExemption } from '@/lib/types';
 
+import { dateShown, pickDay } from './helpers/dates';
 import { adminWrites, press, rpcsNamed, spyOnBack, typeInto } from './helpers/admin-screens';
 import {
   morePersonas,
@@ -250,8 +252,8 @@ describe('going through the steps', () => {
     await press('Next');
     step(2, 3, 'When they arrived');
     await press('Next');
-    expect(screen.getByText('Enter the day they arrived in WA as DD/MM/YYYY.')).toBeTruthy();
-    await typeInto('Day they arrived in WA', '10/10/2026');
+    expect(screen.getByText('Choose the day they arrived in WA.')).toBeTruthy();
+    await pickDay('Day they arrived in WA', '2026-10-10');
     await press('Next');
     step(3, 3, 'Confirm');
     expect(screen.getByText('Short-term visitor')).toBeTruthy();
@@ -281,11 +283,11 @@ describe('going through the steps', () => {
     await openSteps(COACH);
     await press('Short-term visitor');
     await press('Next');
-    await typeInto('Day they arrived in WA', '10/10/2026');
+    await pickDay('Day they arrived in WA', '2026-10-10');
     await press('Next');
     await press('Back');
     step(2, 3, 'When they arrived');
-    expect(screen.getByDisplayValue('10/10/2026')).toBeTruthy();
+    expect(dateShown('Day they arrived in WA')).toBe(dateFieldText('2026-10-10'));
   });
 
   it('needs a national event’s first day, name and organiser, and sends them trimmed', async () => {
@@ -294,8 +296,8 @@ describe('going through the steps', () => {
     await press('Next');
     step(2, 3, 'The event or tour');
     await press('Next');
-    expect(screen.getByText('Enter the first day of the event or tour as DD/MM/YYYY.')).toBeTruthy();
-    await typeInto('First day of the event or tour', '01/11/2026');
+    expect(screen.getByText('Choose the first day of the event or tour.')).toBeTruthy();
+    await pickDay('First day of the event or tour', '2026-11-01');
     await press('Next');
     expect(screen.getByText('Enter the event or tour, and the body organising it.')).toBeTruthy();
     await typeInto('Event or tour', ' National championships ');
@@ -390,7 +392,7 @@ describe('going through the steps', () => {
     });
     await press('Short-term visitor');
     await press('Next');
-    await typeInto('Day they arrived in WA', '10/10/2026');
+    await pickDay('Day they arrived in WA', '2026-10-10');
     await press('Next');
     await press('Record exemption');
     expect(screen.getByText('They used a visitor exemption in the last 12 months')).toBeTruthy();
@@ -456,7 +458,7 @@ describe('someone who already has an exemption', () => {
     await openSteps(exempted);
     await press('Short-term visitor');
     await press('Next');
-    await typeInto('Day they arrived in WA', '10/10/2026');
+    await pickDay('Day they arrived in WA', '2026-10-10');
     await press('Next');
     await press('Record exemption');
     expect(writeNames()).toEqual(['admin_set_wwcc_exemption', 'admin_set_volunteer_exemption']);
@@ -467,7 +469,7 @@ describe('someone who already has an exemption', () => {
     await openSteps(exempted, { rpcErrors: { admin_set_wwcc_exemption: 'Only admins can exempt members from the check' } });
     await press('Short-term visitor');
     await press('Next');
-    await typeInto('Day they arrived in WA', '10/10/2026');
+    await pickDay('Day they arrived in WA', '2026-10-10');
     await press('Next');
     await press('Record exemption');
     expect(screen.getByText('Only admins can exempt members from the check')).toBeTruthy();

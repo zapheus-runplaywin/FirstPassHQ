@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
+import { DateField } from '@/components/date-field';
 import { FocusAnchor } from '@/components/focus-anchor';
 import {
   ScreenTitle,
@@ -174,8 +175,8 @@ export default function MemberScreen() {
   const [typedDateOfBirth, setDateOfBirth] = useState<string | null>(null);
   // A temporary helper's task and dates.
   const [task, setTask] = useState('');
-  const [volunteerFrom, setVolunteerFrom] = useState('');
-  const [volunteerUntil, setVolunteerUntil] = useState('');
+  const [volunteerFrom, setVolunteerFrom] = useState<string | null>(null);
+  const [volunteerUntil, setVolunteerUntil] = useState<string | null>(null);
   const [acknowledgedAt, setAcknowledgedAt] = useState<string | null>(null);
   const [exemptions, setExemptions] = useState<VolunteerExemption[]>([]);
   /** They are a Child Safety Officer, Complaints Manager or WWC Registration Officer. */
@@ -306,8 +307,8 @@ export default function MemberScreen() {
       );
       setExemptions(theirs);
       setTask(profile.volunteer_task ?? '');
-      setVolunteerFrom(formatDate(profile.volunteer_from));
-      setVolunteerUntil(formatDate(profile.volunteer_until));
+      setVolunteerFrom(profile.volunteer_from ?? null);
+      setVolunteerUntil(profile.volunteer_until ?? null);
       // When they last accepted the club's policies.
       supabase
         .from('policy_acknowledgements')
@@ -668,12 +669,6 @@ export default function MemberScreen() {
       refuse(parentAccountWarning, 'checks');
       return;
     }
-    const firstDay = parseDate(volunteerFrom);
-    const lastDay = parseDate(volunteerUntil);
-    if (isVolunteer && (firstDay === undefined || lastDay === undefined)) {
-      refuse('Enter their first and last day as DD/MM/YYYY.', 'roles');
-      return;
-    }
     setSaving(status);
     setError(null);
     // Saved first, because the member rules below depend on them. Admins
@@ -730,14 +725,14 @@ export default function MemberScreen() {
     if (
       isVolunteer &&
       (task.trim() !== (member?.volunteer_task ?? '') ||
-        firstDay !== (member?.volunteer_from ?? null) ||
-        lastDay !== (member?.volunteer_until ?? null))
+        volunteerFrom !== (member?.volunteer_from ?? null) ||
+        volunteerUntil !== (member?.volunteer_until ?? null))
     ) {
       const { error: volunteerError } = await supabase.rpc('admin_set_volunteer_details', {
         p_profile_id: id,
         p_task: task,
-        p_from: firstDay,
-        p_until: lastDay,
+        p_from: volunteerFrom,
+        p_until: volunteerUntil,
       });
       if (volunteerError) {
         setSaving(null);
@@ -1370,21 +1365,18 @@ export default function MemberScreen() {
               maxLength={200}
               multiline
             />
-            <TextField
+            <DateField
               label="First day"
               value={volunteerFrom}
-              onChangeText={setVolunteerFrom}
-              placeholder="DD/MM/YYYY"
-              keyboardType="numbers-and-punctuation"
-              maxLength={10}
+              onChange={setVolunteerFrom}
+              clearLabel="Remove this day"
             />
-            <TextField
+            <DateField
               label="Last day"
               value={volunteerUntil}
-              onChangeText={setVolunteerUntil}
-              placeholder="DD/MM/YYYY"
-              keyboardType="numbers-and-punctuation"
-              maxLength={10}
+              onChange={setVolunteerUntil}
+              earliest={volunteerFrom ?? undefined}
+              clearLabel="Remove this day"
             />
             {member.volunteer_screening ? (
               <Detail label="They said" value={volunteerScreeningLabels[member.volunteer_screening]} />

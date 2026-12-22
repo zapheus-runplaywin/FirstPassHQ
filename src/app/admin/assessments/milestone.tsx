@@ -1,7 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 
-import { MonthDateField } from '@/components/month-date-field';
+import { DateField } from '@/components/date-field';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Button, ChipGroup, ErrorText, TextField } from '@/components/ui';
@@ -142,7 +142,7 @@ export default function MilestoneScreen() {
           onToggle={setTitle}
         />
       )}
-      <MonthDateField label="Date" value={dueOn} onChange={setDueOn} />
+      <DateField label="Date" value={dueOn} onChange={setDueOn} />
       <ChipGroup<Audience>
         label="Who sees it"
         options={[

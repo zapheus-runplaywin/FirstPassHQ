@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { DateField } from '@/components/date-field';
 import { PolicyLinks } from '@/components/policy-links';
 import { Screen } from '@/components/screen';
 import { ChoiceRow, StepHeader, SummaryRow } from '@/components/step-flow';
@@ -45,8 +46,8 @@ export default function JoinScreen() {
   const [dateOfBirth, setDateOfBirth] = useState(formatDate(profile?.declared_date_of_birth));
   const [guardianEmail, setGuardianEmail] = useState(profile?.guardian_email ?? '');
   const [task, setTask] = useState(profile?.volunteer_task ?? '');
-  const [from, setFrom] = useState(formatDate(profile?.volunteer_from));
-  const [until, setUntil] = useState(formatDate(profile?.volunteer_until));
+  const [from, setFrom] = useState(profile?.volunteer_from ?? null);
+  const [until, setUntil] = useState(profile?.volunteer_until ?? null);
   const [screening, setScreening] = useState<VolunteerScreening | null>(
     profile?.volunteer_screening ?? null,
   );
@@ -89,8 +90,6 @@ export default function JoinScreen() {
   // match to PlayHQ. Apple's guidelines say not to then insist on a personal
   // email, so the PlayHQ email stays optional and the form says how it helps.
   const hiddenEmail = isHiddenAppleEmail(session?.user.email);
-  const fromDay = parseDate(from);
-  const untilDay = parseDate(until);
   const answers: JoinAnswers = {
     fullName,
     dateOfBirth,
@@ -197,8 +196,8 @@ export default function JoinScreen() {
     if (volunteer) {
       const { error: detailsError } = await supabase.rpc('set_my_volunteer_details', {
         p_task: task,
-        p_from: fromDay,
-        p_until: untilDay,
+        p_from: from,
+        p_until: until,
         p_screening: screening,
         p_card_number: screening === 'card' ? cardNumber : null,
       });
@@ -375,21 +374,12 @@ export default function JoinScreen() {
             maxLength={200}
             multiline
           />
-          <TextField
-            label="First day"
-            value={from}
-            onChangeText={setFrom}
-            placeholder="DD/MM/YYYY"
-            keyboardType="numbers-and-punctuation"
-            maxLength={10}
-          />
-          <TextField
+          <DateField label="First day" value={from} onChange={setFrom} />
+          <DateField
             label="Last day"
             value={until}
-            onChangeText={setUntil}
-            placeholder="DD/MM/YYYY"
-            keyboardType="numbers-and-punctuation"
-            maxLength={10}
+            onChange={setUntil}
+            earliest={from ?? undefined}
           />
           <ChipGroup
             label="Working With Children Check"
@@ -544,7 +534,7 @@ export default function JoinScreen() {
             {volunteer ? (
               <>
                 <SummaryRow label="Helping with" value={task.trim()} />
-                <SummaryRow label="Days" value={`${from.trim()} to ${until.trim()}`} />
+                <SummaryRow label="Days" value={`${formatDate(from)} to ${formatDate(until)}`} />
                 <SummaryRow
                   label="Check"
                   value={screening ? volunteerScreeningLabels[screening] : ''}

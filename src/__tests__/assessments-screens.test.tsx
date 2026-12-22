@@ -37,8 +37,10 @@ import {
   type SelectionAudit,
   type SheetAthlete,
 } from '@/lib/assessments';
+import { dateFieldText } from '@/components/date-field';
 import { formatDateString } from '@/lib/injuries';
 
+import { dateShown, pickDay, quickPick } from './helpers/dates';
 import { clearCalls, fieldLabelled, onlyRpcCall, pushTo, rpcCalls, rpcNames } from './helpers/calls';
 import { readPdf } from './helpers/documents';
 import {
@@ -613,7 +615,7 @@ describe('adding an observation', () => {
   it('starts on training, today, with every group closed', async () => {
     await openObserve();
     expect(onlyRpcCall('athlete_assessment')).toEqual({ p_round_id: 'r1', p_athlete_id: 'a1' });
-    expect(screen.getByText(d(TODAY))).toBeTruthy();
+    expect(dateShown('When')).toBe(dateFieldText(TODAY));
     expect(screen.getByText('Passing, Catching')).toBeTruthy();
     expect(screen.queryByText('Seen, not rated')).toBeNull();
     expect(screen.getByText(/A worry about a child’s safety is raised as a\s+concern from Today, not here\./)).toBeTruthy();
@@ -622,7 +624,7 @@ describe('adding an observation', () => {
   it('sends where, when, the steps chosen and the evidence, then goes back', async () => {
     await openObserve();
     await press('Game');
-    await press('Yesterday');
+    await quickPick('When', 'Yesterday');
     await press('Technical ability');
     await press('Exceeds standard', 0);
     await press('Seen, not rated', 1);
@@ -691,7 +693,7 @@ describe('adding an observation', () => {
   it('opens one of the member’s own filled in, with its groups open, and saves it under its id', async () => {
     await openObserve('&id=o3');
     expect(screen.getByDisplayValue('Listened and changed her footwork')).toBeTruthy();
-    expect(screen.getByText(d('2026-10-17'))).toBeTruthy();
+    expect(dateShown('When')).toBe(dateFieldText('2026-10-17'));
     expect(screen.getByText('Technical ability (1)')).toBeTruthy();
     expect(screen.getByText('Coachability (1)')).toBeTruthy();
     expect(screen.getAllByText('Tap to close')).toHaveLength(2);
@@ -802,12 +804,6 @@ const TEAMS = [
   { id: 't1', name: '17 & Under squad', sort_order: 1, kind: 'squad', season: 2027, squad_id: null, selections_completed_at: null },
   { id: 't2', name: 'Open A', sort_order: 2, kind: 'team', season: 2027, squad_id: null, selections_completed_at: null },
 ];
-
-/** The day's square in the nth month calendar on screen (Starts, then Ends). */
-const pickDay = async (calendar: number, year: number, month: number, day: number) => {
-  await fireEvent.press(screen.getAllByLabelText(new Date(year, month - 1, day).toDateString())[calendar]);
-  await settle(2);
-};
 
 describe('a round and its panel, for an admin', () => {
   const CHOICES = [
@@ -975,7 +971,7 @@ describe('a round and its panel, for an admin', () => {
     await openRound();
     await press('Edit');
     await fill('Name', '2027 trials');
-    await pickDay(0, 2026, 10, 6);
+    await pickDay('Starts', '2026-10-06');
     await press('Save');
     expect(onlyRpcCall('admin_save_selection_round')).toEqual({
       p_round_id: 'r1',

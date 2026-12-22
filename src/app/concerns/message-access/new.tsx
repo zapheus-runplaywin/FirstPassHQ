@@ -162,14 +162,14 @@ export default function NewMessageAccessScreen() {
           { label: '30 days ago', days: -30 },
           { label: '90 days ago', days: -MAX_DAYS },
         ]}
-        max={today}
+        latest={today}
       />
       <DateField
         label="To"
         value={to}
         onChange={(value) => setRange({ from, to: value })}
         quickPicks={[{ label: 'Today', days: 0 }]}
-        max={today}
+        latest={today}
       />
       <ThemedText type="small" themeColor="textSecondary">
         Up to {MAX_DAYS} days at a time. Ask again for more.

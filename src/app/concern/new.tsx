@@ -2,6 +2,7 @@ import { useFocusEffect, useLocalSearchParams, usePreventRemove } from 'expo-rou
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { DateField } from '@/components/date-field';
 import { PeoplePicker } from '@/components/people-picker';
 import { Screen } from '@/components/screen';
 import { DangerNow, ReportedMessage } from '@/components/safeguarding';
@@ -9,7 +10,7 @@ import { StepHeader } from '@/components/step-flow';
 import { ThemedText } from '@/components/themed-text';
 import { Button, ButtonRow, Card, ChipGroup, ErrorText, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
-import { parseDate } from '@/lib/age';
+import { clubToday } from '@/lib/club-time';
 import {
   concernStatusLabels,
   type ConcernPerson,
@@ -53,7 +54,7 @@ export default function RaiseConcernScreen() {
   const [aboutText, setAboutText] = useState('');
   const [about, setAbout] = useState<PickablePerson[]>([]);
   const [people, setPeople] = useState<ConcernPerson[]>([]);
-  const [happened, setHappened] = useState('');
+  const [happened, setHappened] = useState<string | null>(null);
   const [involves, setInvolves] = useState<InvolvesChild>('unsure');
   const [anonymous, setAnonymous] = useState(false);
   const [contactOk, setContactOk] = useState(true);
@@ -94,13 +95,8 @@ export default function RaiseConcernScreen() {
   });
 
   async function send() {
-    const happenedOn = parseDate(happened);
     if (!body.trim()) {
       setError('Say what happened.');
-      return;
-    }
-    if (happenedOn === undefined) {
-      setError('Enter the date as DD/MM/YYYY, or leave it blank.');
       return;
     }
     setBusy(true);
@@ -109,7 +105,7 @@ export default function RaiseConcernScreen() {
       p_body: body,
       p_about_text: aboutText,
       p_about_member_ids: about.map((p) => p.id),
-      p_happened_on: happenedOn,
+      p_happened_on: happened,
       p_involves_child: involves,
       p_contact_ok: !anonymous && contactOk,
       p_contact_details: contactDetails,
@@ -126,7 +122,7 @@ export default function RaiseConcernScreen() {
     setBody('');
     setAboutText('');
     setAbout([]);
-    setHappened('');
+    setHappened(null);
     setContactDetails('');
     load();
   }
@@ -135,10 +131,6 @@ export default function RaiseConcernScreen() {
   function next() {
     if (step === 0 && !body.trim()) {
       setError('Say what happened.');
-      return;
-    }
-    if (step === 1 && parseDate(happened) === undefined) {
-      setError('Enter the date as DD/MM/YYYY, or leave it blank.');
       return;
     }
     setError(null);
@@ -252,13 +244,17 @@ export default function RaiseConcernScreen() {
             placeholder="A name or a description, if they’re not in the search"
             maxLength={300}
           />
-          <TextField
+          <DateField
             label="When did it happen? (optional)"
             value={happened}
-            onChangeText={setHappened}
-            placeholder="DD/MM/YYYY"
-            keyboardType="numbers-and-punctuation"
-            maxLength={10}
+            onChange={setHappened}
+            latest={clubToday()}
+            quickPicks={[
+              { label: 'Today', days: 0 },
+              { label: 'Yesterday', days: -1 },
+            ]}
+            emptyLabel="Not sure"
+            clearLabel="Not sure"
           />
         </View>
       ) : null}

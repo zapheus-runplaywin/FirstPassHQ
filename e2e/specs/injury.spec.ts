@@ -90,6 +90,7 @@ test('an athlete reports their own injury, and it opens with their next steps', 
   await page
     .getByPlaceholder('How it happened and what the doctor or physio said')
     .fill('Rolled it landing a jump shot at Saturday training.');
+  await page.getByRole('button', { name: 'When did it happen?', exact: true }).click();
   await page.getByRole('button', { name: 'Yesterday', exact: true }).click();
   await page.getByPlaceholder('For example, no jumping or tumbling').fill('No jumping');
 
@@ -98,6 +99,7 @@ test('an athlete reports their own injury, and it opens with their next steps', 
   await expect(page.getByText('Choose when you expect to be back. A physio can change it later.')).toBeVisible();
   expect(backend.rpcCalls('report_injury')).toEqual([]);
 
+  await page.getByRole('button', { name: 'Expected back', exact: true }).click();
   await page.getByRole('button', { name: '2 weeks', exact: true }).click();
   await page.getByRole('button', { name: 'Report injury', exact: true }).click();
 

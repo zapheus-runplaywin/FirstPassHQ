@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
+import { DateField } from "@/components/date-field";
 import { Screen } from "@/components/screen";
 import { SettingSwitch } from "@/components/setting-switch";
 import { ThemedText } from "@/components/themed-text";
@@ -12,7 +13,6 @@ import {
   ErrorText,
   TextField,
 } from "@/components/ui";
-import { WeekDateField } from "@/components/week-date-field";
 import { Spacing } from "@/constants/theme";
 import { deleteTour, fetchTours, saveTour } from "@/lib/tours";
 import { useTeamList } from "@/lib/use-teams";
@@ -132,21 +132,20 @@ export default function TourEditScreen() {
         placeholder="Such as Nationals"
         maxLength={60}
       />
-      <WeekDateField
+      <DateField
         label="First day"
         value={startsOn}
         onChange={(day) => {
           setStartsOn(day);
           if (day && (!endsOn || endsOn < day)) setEndsOn(day);
         }}
-        emptyLabel="Choose a day"
         clearLabel="Clear"
       />
-      <WeekDateField
+      <DateField
         label="Last day"
         value={endsOn}
+        earliest={startsOn ?? undefined}
         onChange={setEndsOn}
-        emptyLabel="Choose a day"
         clearLabel="Clear"
       />
       {teamChoices.length + squadChoices.length === 0 ? (
@@ -260,3 +259,4 @@ const styles = StyleSheet.create({
   days: { flexDirection: "row", gap: Spacing.three },
   day: { flex: 1 },
 });
+

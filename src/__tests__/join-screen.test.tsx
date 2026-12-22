@@ -18,6 +18,7 @@ import { fireEvent, screen } from 'expo-router/testing-library';
 
 import JoinScreen from '@/app/join';
 
+import { pickDay } from './helpers/dates';
 import { argsOf, clearCalls, field, isSelected, rpcNames, type } from './helpers/forms';
 import {
   openScreen,
@@ -893,12 +894,11 @@ describe('temporary helpers', () => {
 
   it.each([
     [{}, 'Please say what you’ll help with.'],
-    [{ task: 'Canteen' }, 'Please enter your first and last day as DD/MM/YYYY.'],
-    [{ task: 'Canteen', from: '24/10/2026' }, 'Please enter your first and last day as DD/MM/YYYY.'],
-    [{ task: 'Canteen', from: '24/10/2026', until: '32/10/2026' }, 'Please enter your first and last day as DD/MM/YYYY.'],
-    [{ task: 'Canteen', from: '24/10/2026', until: '25/10/2026' }, 'Please choose how you’re screened to work with children.'],
+    [{ task: 'Canteen' }, 'Please choose your first and last day.'],
+    [{ task: 'Canteen', from: '2026-10-24' }, 'Please choose your first and last day.'],
+    [{ task: 'Canteen', from: '2026-10-24', until: '2026-10-25' }, 'Please choose how you’re screened to work with children.'],
     [
-      { task: 'Canteen', from: '24/10/2026', until: '25/10/2026', screening: CARD },
+      { task: 'Canteen', from: '2026-10-24', until: '2026-10-25', screening: CARD },
       'Please enter your Working With Children Check card number.',
     ],
   ] as [{ task?: string; from?: string; until?: string; screening?: string }, string][])(
@@ -906,8 +906,8 @@ describe('temporary helpers', () => {
     async (given, message) => {
       await asHelper();
       if (given.task) await enter('What you’ll help with', given.task);
-      if (given.from) await enter('First day', given.from);
-      if (given.until) await enter('Last day', given.until);
+      if (given.from) await pickDay('First day', given.from);
+      if (given.until) await pickDay('Last day', given.until);
       if (given.screening) await tap(given.screening);
       await send();
       expect(screen.getByText(message)).toBeTruthy();
@@ -919,8 +919,8 @@ describe('temporary helpers', () => {
   it('send the request, then their task, days, screening and card number', async () => {
     await asHelper();
     await enter('What you’ll help with', 'Bench helper at the State carnival');
-    await enter('First day', '24/10/2026');
-    await enter('Last day', '25/10/2026');
+    await pickDay('First day', '2026-10-24');
+    await pickDay('Last day', '2026-10-25');
     await tap(CARD);
     expect(screen.getByText('A club admin checks your card online before you help.')).toBeTruthy();
     await enter('Card number', 'WWC1234567');
@@ -948,8 +948,8 @@ describe('temporary helpers', () => {
   it('send no card number when they’re screened another way, even one typed first', async () => {
     await asHelper();
     await enter('What you’ll help with', 'Canteen');
-    await enter('First day', '24/10/2026');
-    await enter('Last day', '24/10/2026');
+    await pickDay('First day', '2026-10-24');
+    await pickDay('Last day', '2026-10-24');
     await tap(CARD);
     await enter('Card number', 'WWC1234567');
     await tap('I’m a parent of an athlete at the club');
@@ -966,8 +966,8 @@ describe('temporary helpers', () => {
     await fillBasics();
     await tap('Temporary helper');
     await enter('What you’ll help with', 'Canteen');
-    await enter('First day', '24/10/2026');
-    await enter('Last day', '24/10/2026');
+    await pickDay('First day', '2026-10-24');
+    await pickDay('Last day', '2026-10-24');
     await tap(CARD);
     await enter('Card number', 'WWC1');
     await send();
@@ -980,8 +980,9 @@ describe('temporary helpers', () => {
     await fillBasics();
     await tap('Temporary helper');
     await enter('What you’ll help with', 'Canteen');
-    await enter('First day', '25/10/2026');
-    await enter('Last day', '24/10/2026');
+    // The calendar offers no last day before the first, so change the first afterwards.
+    await pickDay('Last day', '2026-10-24');
+    await pickDay('First day', '2026-10-25');
     await tap(CARD);
     await enter('Card number', 'WWC1');
     await send();
@@ -1072,8 +1073,8 @@ describe('the steps', () => {
     await fillBasics();
     await tap('Temporary helper');
     await enter('What you’ll help with', 'Canteen');
-    await enter('First day', '24/10/2026');
-    await enter('Last day', '25/10/2026');
+    await pickDay('First day', '2026-10-24');
+    await pickDay('Last day', '2026-10-25');
     await tap('I’m under 18');
     await goTo('Send request');
     expect(screen.getByText('Canteen')).toBeTruthy();

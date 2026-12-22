@@ -82,10 +82,11 @@ An admin can turn a feature on for everyone, off, or for pilot teams and squads 
 - Manual: `club-features`
 
 ### TEAM-10 The Team tab
-A coach's or manager's Team tab leads with readiness tiles (numbers), then the chosen squad or team on one screen with its people listed once; an athlete's Team tab is their squad and its people, names and positions only. Admins open one page per team. Team goals stay with the team (GOAL-3).
-- Decided: Matt, 26 November 2026, HQ redesign item 11 (#307); flattened 26 November (#318)
-- Code: `src/lib/team-hub.ts`
-- Tests: `e2e/specs/team-hub.spec.ts::an athlete`, `src/lib/__tests__/team-hub.test.ts`, `src/__tests__/team-hub.test.tsx`, `src/__tests__/team-screens.test.tsx`
+A coach's or manager's Team tab leads with readiness tiles (numbers), then the chosen squad or team on one screen with its people listed once; an athlete's Team tab is their squad and its people, names and positions only. The list of people says the exceptions first: for the group's coaches, managers and physios, **Needs a look** holds the athletes with a clearance waiting on that member, then those with goal reflections to answer, then those with a current injury. Everyone else has one line, under **Final team**, **Training partners** or **Athletes**, with a captaincy or a temporary place under the name, and the coaches, managers and physios fold behind **Staff**. The game the goals are for is said once above the list, and a row says its own only when it differs. Who sees a status or a goal count is unchanged (ROLE and GOAL rules): an athlete or parent has no **Needs a look**. Admins open one page per team. Team goals stay with the team (GOAL-3).
+- Decided: Matt, 26 November 2026, HQ redesign item 11 (#307); flattened 26 November (#318); exceptions first, Matt, 22 December 2026, UX review item 9 ("Build all 16")
+- Superseded: athletes then staff in one list, each row with a position and the whole name of the game, and a line above it counting current injuries (#318; 5 December 2026)
+- Code: `src/lib/team-hub.ts::rosterGroups`, `src/lib/team-hub.ts::sharedNextGame`, `src/components/team/group-page.tsx`
+- Tests: `src/lib/__tests__/team-hub.test.ts::puts those who need a look first: waiting on this member, a reflection to answer, then injured`, `src/__tests__/team-hub.test.tsx::lists its athletes under their place in the team, folds its staff, and counts them`, `src/__tests__/team-hub.test.tsx::someone whose next game is another, or who has none, says so on their own row`, `e2e/specs/team-hub.spec.ts::an athlete`, `src/lib/__tests__/team-hub.test.ts`, `src/__tests__/team-hub.test.tsx`, `src/__tests__/team-screens.test.tsx`
 - Guide: [Team, Family and Club](../user-guide.md#team-family-and-club)
 - Manual: `hubs`
 

@@ -16,6 +16,7 @@ import { Text } from 'react-native';
 import NewSurveyScreen from '@/app/surveys/new';
 import { endOfDayIso, startOfDayIso } from '@/lib/surveys';
 
+import { pickDay, quickPick } from './helpers/dates';
 import { clearCalls, onlyRpcCall, rpcCalls, rpcNames } from './helpers/calls';
 import {
   morePersonas,
@@ -280,8 +281,8 @@ describe('a committee member or admin making a survey', () => {
 
   it('opens it later when a later day is picked', async () => {
     await openNew('committee');
-    await press('Tomorrow');
-    await press('4 weeks');
+    await quickPick('Opens', 'Tomorrow');
+    await quickPick('Closes at the end of', '4 weeks');
     await fillMinimum();
     await send();
     expect(sent()).toMatchObject({
@@ -350,10 +351,8 @@ describe('the checks before a survey is sent', () => {
   it('refuses a closing day before the opening day', async () => {
     await openNew('committee');
     await fillMinimum();
-    await press('In 1 week');
-    // Closes: step back from 1 Nov to 24 Oct, a day before it opens.
-    const closesBack = () => screen.getAllByLabelText('Day before')[1];
-    for (let i = 0; i < 8; i++) await fireEvent.press(closesBack());
+    await quickPick('Opens', 'In 1 week');
+    await pickDay('Closes at the end of', '2026-10-24');
     await settle();
     await expectRefused('Choose a closing day on or after the opening day.');
   });

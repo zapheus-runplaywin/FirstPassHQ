@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { DateField } from '@/components/date-field';
 import { useLeaveScreen } from '@/components/list-detail';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
@@ -70,7 +71,7 @@ export default function ScreeningScreen() {
   const [choice, setChoice] = useState<ScreeningChoice | null>(null);
   const [childId, setChildId] = useState<string | null>(null);
   const [childSearch, setChildSearch] = useState('');
-  const [from, setFrom] = useState('');
+  const [from, setFrom] = useState<string | null>(null);
   const [eventName, setEventName] = useState('');
   const [organiser, setOrganiser] = useState('');
   const [reason, setReason] = useState('');
@@ -104,7 +105,7 @@ export default function ScreeningScreen() {
       setAthletes(people.filter((p) => hasRole(p, 'athlete') && isMinor(p.date_of_birth, p.under_17)));
       if (profile) {
         setChildId(theirs?.child_id ?? null);
-        setFrom(formatDate(theirs?.starts_on));
+        setFrom(theirs?.starts_on ?? null);
         setEventName(theirs?.event_name ?? '');
         setOrganiser(theirs?.organiser ?? '');
         setReason(profile.wwcc_exempt_reason ?? '');
@@ -330,13 +331,10 @@ export default function ScreeningScreen() {
               ? 'Only for someone who doesn’t normally live in WA. It covers the two weeks from the day they arrived in WA, and ends by itself.'
               : 'Only for someone who doesn’t normally live in WA, and only for child-related work at an event or tour run by a recognised body with children from more than one state, territory or country. It covers 30 days in a row from the first day, and ends by itself.'}
           </ThemedText>
-          <TextField
+          <DateField
             label={choice === 'short_term_visitor' ? 'Day they arrived in WA' : 'First day of the event or tour'}
             value={from}
-            onChangeText={setFrom}
-            placeholder="DD/MM/YYYY"
-            keyboardType="numbers-and-punctuation"
-            maxLength={10}
+            onChange={setFrom}
           />
           {choice === 'national_event' ? (
             <>
@@ -390,11 +388,11 @@ export default function ScreeningScreen() {
               <SummaryRow label="Their child" value={childName(childId)} />
             ) : null}
             {choice === 'short_term_visitor' ? (
-              <SummaryRow label="Arrived in WA" value={from.trim()} />
+              <SummaryRow label="Arrived in WA" value={formatDate(from)} />
             ) : null}
             {choice === 'national_event' ? (
               <>
-                <SummaryRow label="First day" value={from.trim()} />
+                <SummaryRow label="First day" value={formatDate(from)} />
                 <SummaryRow label="Event or tour" value={eventName.trim()} />
                 <SummaryRow label="Organised by" value={organiser.trim()} />
               </>

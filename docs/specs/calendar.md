@@ -110,7 +110,7 @@ An admin can mark any calendar as a **Holiday calendar** (Administration > Calen
 An all-day event made in the app (a squad's or team's, or one on a calendar kept in the app) has a first day and a last day, picked from a month calendar, and can run for up to a year: its last day at most 365 days after its first, so 366 days in all. The form says how many days it runs for. A timed event stays on one day. Moving the first day keeps the event's length.
 - Decided: Matt, 17 December 2026, thread "Allow events up to one year" ("Events are limited to 14 days, it should just have a start and finish date and allow anything up to 1 year.")
 - Superseded: up to 14 days, chosen one day at a time (#328, 27 November 2026; never a spec rule)
-- Code: `db:save_team_event`, `db:save_hq_event`, `src/lib/team-events.ts::latestLastDay`, `src/app/event/edit.tsx::MonthDateField`
+- Code: `db:save_team_event`, `db:save_hq_event`, `src/lib/team-events.ts::latestLastDay`, `src/app/event/edit.tsx::DateField`
 - Tests: `supabase/tests/team-events.sql::an event can run for a whole year`, `supabase/tests/team-events.sql::but not more than a year in all`, `supabase/tests/hq-calendars.sql::an all-day event can run for a whole year`, `supabase/tests/hq-calendars.sql::but not more than a year`, `src/lib/__tests__/team-events.test.ts::asks for a last day on or after the first, and up to a year in all`, `src/__tests__/team-events-screens.test.tsx::an all-day event can run for months, up to a year and no further`, `src/__tests__/team-events-screens.test.tsx::a longer event keeps its length when its first day moves`
 - Guide: [Adding events for your squad or team](../user-guide.md#adding-events-for-your-squad-or-team)
 - Manual: `team-events`

@@ -285,6 +285,7 @@ describe('A team’s people on a tablet', () => {
       tableHandlers: { team_captains: () => [] },
       rpcs: { team_roster: ROSTER, goal_board: [], coach_team_games: [], goal_next_game: [], goal_past_games: [] },
     });
+    await fireEvent.press(screen.getByLabelText('Staff, 1'));
     const names = within(screen.getByTestId('people-list'))
       .getAllByText(/^(Sample coach|\w+ Athlete)$/)
       .map((t) => t.props.children);

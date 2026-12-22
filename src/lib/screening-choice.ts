@@ -5,7 +5,6 @@
  * choice goes through, what is still missing on a step, and what recording
  * it changes. The database checks everything again when it is recorded.
  */
-import { parseDate } from '@/lib/age';
 import { rolesLabel } from '@/lib/labels';
 import { canBeExempt, isDatedExemption, volunteerExemptionLabels, wwccRoles } from '@/lib/safety';
 import type { AppRole, VolunteerExemptionBasis } from '@/lib/types';
@@ -120,8 +119,8 @@ export function screeningStepTitle(step: ScreeningStep, choice: ScreeningChoice 
 export type ScreeningAnswers = {
   choice: ScreeningChoice | null;
   childId: string | null;
-  /** A visitor's arrival in WA, or the first day of the event or tour, as typed. */
-  from: string;
+  /** A visitor's arrival in WA, or the first day of the event or tour. */
+  from: string | null;
   eventName: string;
   organiser: string;
   reason: string;
@@ -135,10 +134,10 @@ export function screeningProblem(step: ScreeningStep, a: ScreeningAnswers): stri
     return a.childId ? null : 'Choose the child they volunteer for.';
   }
   if (a.choice === 'short_term_visitor') {
-    return parseDate(a.from) ? null : 'Enter the day they arrived in WA as DD/MM/YYYY.';
+    return a.from ? null : 'Choose the day they arrived in WA.';
   }
   if (a.choice === 'national_event') {
-    if (!parseDate(a.from)) return 'Enter the first day of the event or tour as DD/MM/YYYY.';
+    if (!a.from) return 'Choose the first day of the event or tour.';
     if (!a.eventName.trim() || !a.organiser.trim()) {
       return 'Enter the event or tour, and the body organising it.';
     }
@@ -208,7 +207,7 @@ export function screeningChanges(a: ScreeningAnswers, now: ScreeningNow): Screen
     const wanted = {
       basis: choice,
       childId: choice === 'parent_volunteer' ? a.childId : null,
-      startsOn: dated ? (parseDate(a.from) ?? null) : null,
+      startsOn: dated ? (a.from ?? null) : null,
       eventName: choice === 'national_event' ? a.eventName.trim() || null : null,
       organiser: choice === 'national_event' ? a.organiser.trim() || null : null,
     };

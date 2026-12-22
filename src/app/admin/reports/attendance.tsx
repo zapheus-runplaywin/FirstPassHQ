@@ -1,7 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
-import { MonthDateField } from '@/components/month-date-field';
+import { DateField } from '@/components/date-field';
 import { ReportView } from '@/components/report-view';
 import { Screen } from '@/components/screen';
 import { ChipGroup, ErrorText } from '@/components/ui';
@@ -173,8 +173,8 @@ export default function AttendanceReportScreen() {
       />
       {period === 'custom' ? (
         <>
-          <MonthDateField label="From" value={customFrom} onChange={setCustomFrom} />
-          <MonthDateField label="To" value={customTo} onChange={setCustomTo} />
+          <DateField label="From" value={customFrom} onChange={setCustomFrom} />
+          <DateField label="To" value={customTo} onChange={setCustomTo} />
         </>
       ) : null}
       <ChipGroup {...groups.picker} />
