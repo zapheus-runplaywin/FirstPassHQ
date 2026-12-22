@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { AppState, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { CheckInSheet } from '@/components/check-in-sheet';
 import { Columns } from '@/components/columns';
@@ -49,6 +49,7 @@ import type { HomeCard } from '@/lib/home-layout';
 import { awayEvents, splitSafeguarding, upcoming } from '@/lib/today';
 import type { CalendarEvent } from '@/lib/calendar';
 import { arriveBy, gameDayOf } from '@/lib/game-day';
+import { useNow } from '@/lib/use-now';
 
 /**
  * Today, the first tab: where the member needs to be next and what needs
@@ -254,26 +255,6 @@ function Today() {
       ) : null}
     </Screen>
   );
-}
-
-/**
- * The time, refreshed whenever Today is looked at again (coming back to the
- * tab, or back to the app), so "Next up" moves on once a session is over.
- */
-function useNow() {
-  const [now, setNow] = useState(() => new Date());
-  useFocusEffect(
-    useCallback(() => {
-      setNow(new Date());
-    }, []),
-  );
-  useEffect(() => {
-    const listener = AppState.addEventListener('change', (state) => {
-      if (state === 'active') setNow(new Date());
-    });
-    return () => listener.remove();
-  }, []);
-  return now;
 }
 
 /** The one screen for someone with one job to do, as it has always been. */

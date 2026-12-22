@@ -46,25 +46,38 @@ export type ConsentRecord = {
   withdrawn_by_name: string | null;
 };
 
-/** What each consent covers, in the words shown to parents. */
-export const consentText: Record<ConsentKind, { title: string; detail: string }> = {
+/**
+ * What each consent covers, in the words shown to parents: `short` in a
+ * sentence or two beside the switch, and `detail`, exactly what is shared and
+ * what happens without it, one tap under it. `short` never promises more
+ * privacy than `detail`: a change to one is checked against the other.
+ */
+export const consentText: Record<ConsentKind, { title: string; short: string; detail: string }> = {
   data: {
     title: 'Daily check-ins',
+    short:
+      'Coaches see their answers, notes and logged sessions. The Child Safety Officer, and their physios if the club chooses, are told when a score is low.',
     detail:
       'Your child’s answers about sleep, soreness, stress and mood, any note they write, and the training sessions they log (minutes and how hard each felt), are seen by their coaches. When they score low, the club’s Child Safety Officer sees the day and the lowest score, and so do the physios who look after them if the club chooses, never their answers or note. Without this, none of them see their check-ins or sessions at all.',
   },
   health: {
     title: 'Injuries and health information',
+    short:
+      'Coaches, physios and committee members cleared to work with children see their injuries. Coaches, managers and physios see their medical and emergency details. Needed before an injury can be cleared to play.',
     detail:
       'Their injuries, restrictions, physio updates and the letters or reports you attach are seen by their coaches, the physios who look after them and the committee members cleared to work with children, who sign off clearances. The medical and emergency details you keep for them (emergency contacts, allergies, conditions, medications and an action plan) are seen by their coaches, managers and physios, and you see each time one of them opens them. Without this, none of them see your child’s injuries or medical details, and an injury can’t be cleared to play, because a coach or physio has to endorse the clearance first. Either way, whoever takes attendance sees that your child is injured and when they’re expected back, and nothing more.',
   },
   publish: {
     title: 'Stats on live streams',
+    short:
+      'They can be named with their own game stats, on screen and by the commentators.',
     detail:
       'When the club’s games are streamed with FirstPass Studio, your child can be named with their own game stats, such as goals, intercepts or Net Points, on screen and by the commentators. Without this, streams show only team totals, never your child’s own stats. Their name can still be in the team list, as it is on PlayHQ.',
   },
   celebrate: {
     title: 'Milestones',
+    short:
+      'Their milestones can show to the club’s members on the milestones wall, with their first name and last initial.',
     detail:
       'When your child reaches a milestone the club celebrates, such as 50 games or a state selection, an admin can show it on the club’s milestones wall, with their first name and last initial. Members of the club can see the wall, but nobody can like, comment on or share it, and there are no photos. Without this, their milestones aren’t shown to anyone.',
   },

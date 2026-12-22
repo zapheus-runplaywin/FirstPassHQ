@@ -70,6 +70,42 @@ export function upcoming(events: CalendarEvent[], now: Date): Upcoming {
   };
 }
 
+/**
+ * The next thing on the calendar for an athlete in these squads and teams,
+ * for their parent's card in Family: one of their own groups' events, or one
+ * for the whole club or every athlete. Holidays, tours, cancelled events,
+ * suggestions and events only coaches and managers see don't count.
+ */
+export function nextForAthlete(
+  events: CalendarEvent[],
+  teamIds: string[],
+  now: Date,
+): CalendarEvent | null {
+  const theirs = events.filter(
+    (event) =>
+      !isAway(event) &&
+      !isOver(event, now) &&
+      !event.cancelled &&
+      !event.pending &&
+      !event.teamEvent?.staffOnly &&
+      (event.clubWide ||
+        event.forAthletes === true ||
+        (event.teamIds ?? []).some((id) => teamIds.includes(id))),
+  );
+  return theirs[0] ?? null;
+}
+
+/**
+ * An event and when it is, on one line: "Training, today 6:00 pm",
+ * "Training, on now" or "Carnival, Sat 26 Dec".
+ */
+export function nextLabel(event: CalendarEvent, now: Date): string {
+  if (!event.allDay && event.start <= now) return `${event.title}, on now`;
+  const days = Math.round((startOfDay(event.start).getTime() - startOfDay(now).getTime()) / DAY_MS);
+  const day = days <= 0 ? 'today' : days === 1 ? 'tomorrow' : shortDate(event.start);
+  return event.allDay ? `${event.title}, ${day}` : `${event.title}, ${day} ${startTime(event)}`;
+}
+
 /** The events Up next shows, the one to lead with first. */
 function upNext(ahead: CalendarEvent[], now: Date): CalendarEvent[] {
   const first = ahead[0];

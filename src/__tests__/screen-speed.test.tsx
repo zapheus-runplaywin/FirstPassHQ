@@ -187,7 +187,9 @@ const WHO = Object.keys(OPEN_APP) as PersonaName[];
 /** Each tab, and the pages most opened from them, with the most any member asks there. */
 const PAGES: { url: string; asks: number; who?: PersonaName[] }[] = [
   { url: '/team', asks: 9 },
-  { url: '/family', asks: 3 },
+  // 4 since 22 December 2026: each child's sessions and the days they checked in,
+  // asked together, for how they're going on their card (UI-18).
+  { url: '/family', asks: 4 },
   { url: '/club', asks: 3 },
   { url: '/calendar', asks: 11 },
   { url: '/messages', asks: 9 },

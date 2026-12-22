@@ -4,6 +4,7 @@ import {
   asksCheckIns,
   consentKindsShown,
   consentsNeeded,
+  consentText,
   consentTodoDetail,
   needsConsent,
   useClubPolicies,
@@ -174,5 +175,26 @@ describe('useClubPolicies', () => {
     await rerender({});
     await rerender({});
     expect(rpc).toHaveBeenCalledTimes(1);
+  });
+});
+
+/**
+ * The sentence beside each switch (docs/specs/child-safety.md, CS-11). It may
+ * say less than the full wording under it, never something kinder: everyone
+ * the consent lets see the information is in both.
+ */
+describe('the short words beside each consent', () => {
+  it.each([
+    ['data', [/coaches/i, /Child Safety Officer/, /physios/i, /note/, /sessions/]],
+    ['health', [/coaches/i, /physios/i, /managers/i, /committee members cleared to work with children/, /medical and emergency details/, /cleared to play/]],
+    ['publish', [/game stats/, /on screen/, /commentators/]],
+    ['celebrate', [/milestones wall/, /first name and last initial/, /members/i]],
+  ] as const)('%s names everyone the full wording says will see it', (kind, says) => {
+    const { short, detail } = consentText[kind];
+    for (const words of says) {
+      expect(detail).toMatch(words);
+      expect(short).toMatch(words);
+    }
+    expect(short.length).toBeLessThan(detail.length);
   });
 });

@@ -100,10 +100,10 @@ A club can hold an athlete with no sign-in of their own, such as a child under 1
 - Manual: `children-without-app`, `no-app-child`, `adding-no-app-child`
 
 ### CS-11 Only verified parents and guardians consent
-Health, data, publish and milestones (celebrate) consents for a child are given by a verified parent or guardian, never by the child, a coach or an unverified parent, and are recorded with the policy version. Without health consent a coach can't see the child's injury or endorse its clearance; without data consent the child is left out of check-in boards. Admins see the details whatever the consent.
-- Decided: Matt, 12 October 2026, child-safety audit (#96); what consent changes #138
-- Code: `db:set_child_consent`, `db:has_child_consent`, `src/lib/consents.ts`
-- Tests: `supabase/tests/consents.sql::the child cannot consent for themselves`, `supabase/tests/consents.sql::a coach cannot consent`, `supabase/tests/consents.sql::an unverified guardian cannot consent`, `supabase/tests/consents.sql::coach cannot endorse without consent`, `supabase/tests/consents.sql::coach now sees the injury`, `src/lib/__tests__/consents.test.ts`
+Health, data, publish and milestones (celebrate) consents for a child are given by a verified parent or guardian, never by the child, a coach or an unverified parent, and are recorded with the policy version. Without health consent a coach can't see the child's injury or endorse its clearance; without data consent the child is left out of check-in boards. Admins see the details whatever the consent. The parent reads a sentence or two for each consent on who sees what, beside its switch, with the full wording (exactly what is shared, and what happens without it) one tap under it. The short words name everyone the consent lets see the information, and never promise more privacy; a change to one is checked against the other. Nothing is recorded until the parent taps **Save**.
+- Decided: Matt, 12 October 2026, child-safety audit (#96); what consent changes #138; the short sentence with the full wording under it, Matt, 22 December 2026, UX review item 7 ("Build all 16")
+- Code: `db:set_child_consent`, `db:has_child_consent`, `src/lib/consents.ts`, `src/app/consent/[id].tsx`
+- Tests: `src/__tests__/guardian-record-screens.test.tsx::in a sentence, with the full wording one tap under it, unchanged`, `src/lib/__tests__/consents.test.ts::names everyone the full wording says will see it`, `supabase/tests/consents.sql::the child cannot consent for themselves`, `supabase/tests/consents.sql::a coach cannot consent`, `supabase/tests/consents.sql::an unverified guardian cannot consent`, `supabase/tests/consents.sql::coach cannot endorse without consent`, `supabase/tests/consents.sql::coach now sees the injury`, `src/lib/__tests__/consents.test.ts`
 - Guide: [Giving consent](../user-guide.md#giving-consent)
 - Manual: `consent`
 

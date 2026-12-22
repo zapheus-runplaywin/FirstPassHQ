@@ -125,7 +125,7 @@ export const shots = {
     { name: 'milestones-child', path: '/milestones', height: 760, ...at },
   ],
   parent: [
-    { name: 'milestones-consent', path: `/consent/${uuid(41)}`, height: 1800, fullPage: true, ...at },
+    { name: 'milestones-consent', path: `/consent/${uuid(41)}`, height: 700, scroll: 2000, ...at },
   ],
   admin: [
     { name: 'milestones-approve', path: '/milestones/approve', height: 1500, ...at },

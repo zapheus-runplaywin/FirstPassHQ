@@ -23,7 +23,7 @@ import ConductScreen from '@/app/conduct/[id]';
 import ConsentScreen from '@/app/consent/[id]';
 import RecordAccessScreen from '@/app/records/[id]';
 import type { ConductAcceptance, ConductTodo } from '@/lib/conduct';
-import type { ChildConsent, ConsentRecord } from '@/lib/consents';
+import { consentText, type ChildConsent, type ConsentRecord } from '@/lib/consents';
 import { formatDateTime } from '@/lib/format';
 import type { RecordAccess } from '@/lib/record-access';
 import { localDay } from '@/lib/reports';
@@ -215,6 +215,8 @@ async function openConsent(who: Who, children: ChildConsent[], options: BackendO
 }
 
 const toggle = (title: string) => screen.getByLabelText(`I consent: ${title}`);
+/** The line that opens a consent's full wording. */
+const exactly = (title: string) => screen.getByLabelText(`See exactly what’s shared: ${title}`);
 
 describe('consent for a child', () => {
   it('shows the consents in force, and asks only for this child’s history', async () => {
@@ -222,11 +224,34 @@ describe('consent for a child', () => {
     expect(toggle('Daily check-ins').props.value).toBe(false);
     expect(toggle('Injuries and health information').props.value).toBe(true);
     expect(screen.getByText(/never their check-in answers/)).toBeTruthy();
+    await fireEvent.press(exactly('Daily check-ins'));
     expect(
       screen.getByText(/the club’s Child Safety Officer sees the day and the lowest score, and so do the physios who look after them if the club chooses, never their answers or note\. Without this, none of them see/),
     ).toBeTruthy();
     expect(screen.getByText(/ Policy version 2026\.1\./)).toBeTruthy();
     expect(argsOf('child_consent_history')).toEqual([{ p_athlete_id: 'child-1' }]);
+  });
+
+  it.each(['data', 'health', 'publish', 'celebrate'] as const)(
+    'says who sees %s in a sentence, with the full wording one tap under it, unchanged',
+    async (kind) => {
+      await openConsent('guardian', [{ ...CHILD, milestones_on: true }]);
+      const { title, short, detail } = consentText[kind];
+      expect(screen.getByText(short)).toBeTruthy();
+      expect(screen.queryByText(detail)).toBeNull();
+      await fireEvent.press(exactly(title));
+      expect(screen.getByText(detail)).toBeTruthy();
+      // Reading it changes nobody's consent.
+      expect(rpcNames().filter((name) => name.startsWith('set_child'))).toEqual([]);
+    },
+  );
+
+  it('keeps Save in reach under the questions, and links the club’s policies', async () => {
+    await openConsent('guardian', [CHILD], {
+      rpcs: { club_policies: [{ policy_version: '2026.1', privacy_policy_url: 'https://example.test/privacy' }] },
+    });
+    expect(within(screen.getByTestId('screen-footer')).getByText('Save')).toBeTruthy();
+    expect(screen.getByText('Privacy policy')).toBeTruthy();
   });
 
   it('hides the check-in and stream questions while those features are off', async () => {
@@ -281,6 +306,7 @@ describe('consent for a child', () => {
   it('leaves the live stream consent alone when it isn’t changed', async () => {
     await openConsent('guardian', [CHILD]);
     expect(toggle('Stats on live streams').props.value).toBe(false);
+    await fireEvent.press(exactly('Stats on live streams'));
     expect(screen.getByText(/Without this, streams show only team totals/)).toBeTruthy();
     await fireEvent.press(screen.getByText('Save'));
     await settle();
@@ -396,6 +422,7 @@ describe('consent for a child', () => {
 
   it('lists every change, naming a former guardian who has gone', async () => {
     await openConsent('guardian', [CHILD]);
+    await fireEvent.press(screen.getByText('What’s been agreed before'));
     expect(
       screen.getByText(
         `Injuries and health information: given by Sample guardian ${formatDateTime(new Date('2026-09-01T02:00:00Z'))} (version 2026.1)`,

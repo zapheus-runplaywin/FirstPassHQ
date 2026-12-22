@@ -962,7 +962,7 @@ parts:
       '
     points:
     - 'It is names and positions only: there are no photos and no profile pages, and tapping a name does nothing (a team''s coach opens an athlete''s game goals that way).'
-    - Parents and guardians find My squads and teams in the Family tab, and someone with no Team, Family or Club tab, such as a guest, in Me.
+    - Parents and guardians find My squads and teams in the Family tab once their child is in one, and someone with no Team, Family or Club tab, such as a guest, in Me.
     - 'Admins open a squad or team from Club > People > Squads and teams: its people, and for a team Change who''s in it and Choose captains.'
     cards:
     - img: team-athlete.png
@@ -1348,7 +1348,7 @@ parts:
     - Guardians
     switch: null
     body: |
-      Once an admin verifies you and links you to your child, the Family tab has one card for each child. The card says where things stand for them and opens the child's own page, with everything for that one child in the same order every time (see Team, Family and Club). Add another child, at the end of the tab, opens Your children, which holds both ways to add another child: their link code, and asking the club to add a child who won't use the app. You get a copy of every message and survey sent to your child, and of every message or poll your child sends as a captain. Each copy names the child it's for.
+      Once an admin verifies you and links you to your child, the Family tab has one card for each child. The card says how they're going (what's next, sessions in four weeks, days checked in, injuries) and what needs you, and opens the child's own page, with everything for that one child in the same order every time (see Team, Family and Club). Add another child, at the end of the tab, opens Your children, which holds both ways to add another child: their link code, and asking the club to add a child who won't use the app. You get a copy of every message and survey sent to your child, and of every message or poll your child sends as a captain. Each copy names the child it's for.
 
       You can read your child's daily check-ins and notes, and the training sessions they log, from Check-ins on their page, their injuries, their attendance, their game goals, reflections and coaches' comments, and their answers to named surveys. You can also read the session plans coaches share with their squad or team and, if the club uses them, their season KPIs and reviews. You keep their medical and emergency details (see Medical and emergency details). When a coach, manager or physio logs an injury for your child, your to-do list says so until you open it. You report injuries and absences for them, and complete their integrity training, and your own if the club sets a course for parents.
 
@@ -3940,6 +3940,8 @@ parts:
     body: |
       Each child under 18 has Consent on their page in a verified guardian's Family tab, and the to-do list says Give consent for them until the questions the club needs are answered: injuries always, and check-ins while the club uses Daily check-ins. There are two consents: Daily check-ins, seen by the child's coaches; and Injuries and health information, seen by their coaches, the physios who look after them and the committee members cleared to work with children. The second also lets the child's coaches, managers and physios open their medical and emergency details.
 
+      Each consent has a switch and a sentence or two on who sees what. See exactly what's shared, under it, opens the full wording. Nothing changes until the parent taps Save.
+
       Until a consent is given, coaches, physios and the committee don't see that information, and an injury can't be endorsed for clearance, so the child can't be cleared to play. The club's admins always see a child's injuries, with or without consent, and never their check-in answers. Switch a consent off at any time and save.
 
       A third, optional consent is Stats on live streams: when the club streams its games with FirstPass Studio, the child can be named with their own game stats on screen. Without it, streams show team totals only. It counts only while the child has at least one verified parent or guardian.
@@ -3952,7 +3954,7 @@ parts:
     cards:
     - img: consent.png
       title: Giving consent
-      text: The consents, with the club's policies linked.
+      text: A switch and a plain sentence for each consent, with Save in reach.
     - img: consent-feature-off.png
       title: While a feature is off
       text: A consent given earlier stays listed, marked as turned off, and can still be withdrawn.

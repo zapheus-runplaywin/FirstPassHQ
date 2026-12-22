@@ -23,6 +23,8 @@ import {
   alongsideNote,
   laterLabel,
   needsYouGroups,
+  nextForAthlete,
+  nextLabel,
   splitSafeguarding,
   startTime,
   todayLabel,
@@ -715,5 +717,43 @@ describe('safeguarding to-dos', () => {
     const list = [todo('a'), todo('b')];
     expect(splitSafeguarding(list)).toEqual({ safeguarding: [], rest: list });
     expect(splitSafeguarding([])).toEqual({ safeguarding: [], rest: [] });
+  });
+});
+
+describe('what’s next for a parent’s child', () => {
+  const theirs = event(at(0, 18), 60, { id: 'theirs', clubWide: false, teamIds: ['squad-1'] });
+  const next = (events: CalendarEvent[], teams = ['squad-1']) => nextForAthlete(events, teams, NOW)?.id;
+
+  it('is the first event of a squad or team the child is in', () => {
+    const over = event(at(0, 7), 60, { id: 'over', clubWide: false, teamIds: ['squad-1'] });
+    const other = event(at(0, 17), 60, { id: 'other', clubWide: false, teamIds: ['squad-2'] });
+    expect(next([over, other, theirs])).toBe('theirs');
+    expect(next([theirs], ['squad-2'])).toBeUndefined();
+  });
+
+  it('counts an event for the whole club or for every athlete, but not another role’s', () => {
+    expect(next([event(at(0, 17), 60, { id: 'club' }), theirs])).toBe('club');
+    const athletes = event(at(0, 17), 60, { id: 'athletes', clubWide: false, forAthletes: true });
+    expect(next([athletes, theirs])).toBe('athletes');
+    expect(next([event(at(0, 17), 60, { id: 'committee', clubWide: false }), theirs])).toBe('theirs');
+  });
+
+  it.each<[string, Partial<CalendarEvent>]>([
+    ['cancelled', { cancelled: true }],
+    ['only suggested', { pending: 'suggested' }],
+    ['a holiday', { holiday: true }],
+    ['for coaches and managers only', { teamEvent: { staffOnly: true } as CalendarEvent['teamEvent'] }],
+  ])('passes over one that is %s', (_label, extra) => {
+    const before = event(at(0, 17), 60, { id: 'before', clubWide: false, teamIds: ['squad-1'], ...extra });
+    expect(next([before, theirs])).toBe('theirs');
+  });
+
+  it('says the event and when it is on one line', () => {
+    const training = (start: Date) => event(start, 60, { title: 'Training' });
+    expect(nextLabel(training(at(0, 18)), NOW)).toBe(`Training, today ${startTime(training(at(0, 18)))}`);
+    expect(nextLabel(training(at(1, 18)), NOW)).toMatch(/^Training, tomorrow 6:00/);
+    expect(nextLabel(training(at(3, 18)), NOW)).toMatch(/^Training, \w{3},? .*6:00/);
+    expect(nextLabel(training(at(0, 9, 30)), NOW)).toBe('Training, on now');
+    expect(nextLabel(allDay(at(1)), NOW)).toMatch(/, tomorrow$/);
   });
 });

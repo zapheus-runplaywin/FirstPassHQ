@@ -2,6 +2,7 @@ import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router
 import { useCallback, useState } from 'react';
 import { Platform, StyleSheet, Switch, View } from 'react-native';
 
+import { Fold } from '@/components/fold';
 import { PolicyLinks } from '@/components/policy-links';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -119,14 +120,23 @@ export default function ConsentScreen() {
   };
   const kinds = consentKindsShown(child);
   return (
-    <Screen>
+    <Screen
+      footer={
+        child.can_consent ? (
+          <>
+            <ErrorText>{error}</ErrorText>
+            <Button title="Save" onPress={save} busy={busy} />
+          </>
+        ) : undefined
+      }>
       <Stack.Screen options={{ title: `Consent for ${name}` }} />
-      <ThemedText type="small">
-        The club keeps information about {name} so they can train and play safely. Choose who else
-        can see it. {name} and you always can, and the club’s admins can always see their injuries but
-        never their check-in answers. You can change this at any time.
-      </ThemedText>
-      <PolicyLinks intro="Read the club’s policies first:" />
+      <View style={styles.group}>
+        <ThemedText type="section">Who can see {name}’s information?</ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">
+          {name} and you always can. The club’s admins can always see their injuries but never their
+          check-in answers. You can change this at any time.
+        </ThemedText>
+      </View>
       {!child.can_consent ? (
         <Card>
           <ThemedText type="small">
@@ -137,28 +147,33 @@ export default function ConsentScreen() {
       ) : (
         <>
           {kinds.map((kind) => (
-            <Card key={kind} style={styles.row}>
-              <View style={styles.grow}>
-                <ThemedText type="cardTitle">{consentText[kind].title}</ThemedText>
+            <Card key={kind} style={styles.kind}>
+              <View style={styles.row}>
+                <ThemedText type="cardTitle" style={styles.grow}>
+                  {consentText[kind].title}
+                </ThemedText>
+                <Switch
+                  accessibilityLabel={`I consent: ${consentText[kind].title}`}
+                  value={choice[kind]}
+                  onValueChange={(on) => setChoice({ ...choice, [kind]: on })}
+                  trackColor={{ true: theme.accent, false: theme.backgroundSelected }}
+                  thumbColor={theme.text}
+                  {...(Platform.OS === 'web' ? { activeThumbColor: theme.onAccent } : {})}
+                />
+              </View>
+              <ThemedText type="small">{consentText[kind].short}</ThemedText>
+              {offNote[kind] ? (
+                <ThemedText type="small" themeColor="textSecondary">
+                  {OFF_NOTES[kind]}{' '}
+                  Your consent is kept for if they’re turned back on, and you can withdraw it here
+                  at any time.
+                </ThemedText>
+              ) : null}
+              <Fold title="See exactly what’s shared" about={consentText[kind].title}>
                 <ThemedText type="small" themeColor="textSecondary">
                   {consentText[kind].detail}
                 </ThemedText>
-                {offNote[kind] ? (
-                  <ThemedText type="small" themeColor="textSecondary">
-                    {OFF_NOTES[kind]}{' '}
-                    Your consent is kept for if they’re turned back on, and you can withdraw it
-                    here at any time.
-                  </ThemedText>
-                ) : null}
-              </View>
-              <Switch
-                accessibilityLabel={`I consent: ${consentText[kind].title}`}
-                value={choice[kind]}
-                onValueChange={(on) => setChoice({ ...choice, [kind]: on })}
-                trackColor={{ true: theme.accent, false: theme.backgroundSelected }}
-                thumbColor={theme.text}
-                {...(Platform.OS === 'web' ? { activeThumbColor: theme.onAccent } : {})}
-              />
+              </Fold>
             </Card>
           ))}
           <ThemedText type="small" themeColor="textSecondary">
@@ -166,14 +181,12 @@ export default function ConsentScreen() {
             them.
             {policies?.policy_version ? ` Policy version ${policies.policy_version}.` : ''}
           </ThemedText>
-          <ErrorText>{error}</ErrorText>
-          <Button title="Save" onPress={save} busy={busy} />
         </>
       )}
+      <PolicyLinks intro="Read the club’s policies:" />
 
       {history.length > 0 ? (
-        <View style={styles.group}>
-          <ThemedText type="section">History</ThemedText>
+        <Fold title="What’s been agreed before">
           {history.map((h, i) => (
             <ThemedText key={i} type="small" themeColor="textSecondary">
               {consentKindLabels[h.kind]}: given by {h.given_by_name ?? 'a former guardian'}{' '}
@@ -183,7 +196,7 @@ export default function ConsentScreen() {
                 : ''}
             </ThemedText>
           ))}
-        </View>
+        </Fold>
       ) : null}
     </Screen>
   );
@@ -198,6 +211,7 @@ const OFF_NOTES: Partial<Record<ConsentKind, string>> = {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  grow: { flex: 1, gap: Spacing.one },
+  grow: { flex: 1, minWidth: 0 },
+  kind: { gap: Spacing.two },
   group: { gap: Spacing.two },
 });
