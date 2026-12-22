@@ -7,7 +7,7 @@ can't quietly slow or stop them (Matt, 28 November 2026: updates are critical).
   repos went public on 22 November 2026; a month was too long to wait.
 - Version updates aren't turned off (open-pull-requests-limit 0 stops them).
 - npm keeps a group for security updates, so one PR carries every fix.
-- React, React Native and TypeScript stay ignored where Expo pins them.
+- React, React Native, TypeScript and the exact-pinned native packages stay ignored where Expo pins them.
 
 It also checks a few broken configs are caught. Run by the "Tests" workflow."""
 
@@ -20,7 +20,10 @@ CONFIG = Path(__file__).resolve().parent.parent / '.github' / 'dependabot.yml'
 ECOSYSTEMS = ['npm', 'github-actions']
 OFTEN_ENOUGH = {'daily', 'weekly'}
 # Expo moves these on an SDK upgrade with `npx expo install --fix`.
-EXPO_PINNED = ['react', 'react-dom', 'react-native', 'expo', 'typescript']
+EXPO_PINNED = ['react', 'react-dom', 'react-native', 'expo', 'typescript',
+               'react-native-reanimated', 'react-native-worklets',
+               '@react-native-community/datetimepicker',
+               '@react-native-async-storage/async-storage']
 
 
 def problems(text: str) -> list[str]:
