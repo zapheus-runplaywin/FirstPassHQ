@@ -5,6 +5,7 @@ import { MonthDateField } from '@/components/month-date-field';
 import { ReportView } from '@/components/report-view';
 import { Screen } from '@/components/screen';
 import { ChipGroup, ErrorText } from '@/components/ui';
+import { useGroupPicker } from '@/hooks/use-group-picker';
 import { clubToday } from '@/lib/club-time';
 import { formatDateString, parseDateString, toDateString } from '@/lib/injuries';
 import {
@@ -18,9 +19,9 @@ import {
   type AttendanceSessionRow,
   type TeamJoinRow,
 } from '@/lib/reports';
+import { seasonStartDay, useSeasonStartMonth } from '@/lib/season-start';
 import { supabase } from '@/lib/supabase';
 import { currentSeason } from '@/lib/training';
-import { teamLabel, teamsIn, topGroups, useTeams } from '@/lib/use-teams';
 
 type Period = '4w' | '3m' | 'season' | 'custom';
 
@@ -30,9 +31,6 @@ const periodOptions: { value: Period; label: string }[] = [
   { value: 'season', label: 'This season' },
   { value: 'custom', label: 'Choose dates' },
 ];
-
-const ALL = 'all';
-const CLUB = 'club';
 
 type Data = {
   absences: AbsenceReportRow[];
@@ -45,17 +43,17 @@ type Data = {
 
 /** Attendance for a period and chosen squads and teams, for admins. */
 export default function AttendanceReportScreen() {
-  const teams = useTeams();
+  const groups = useGroupPicker({ clubEvents: true });
+  const startMonth = useSeasonStartMonth();
   const today = clubToday();
   const [period, setPeriod] = useState<Period>('4w');
   const [customFrom, setCustomFrom] = useState(() => daysAgo(28));
   const [customTo, setCustomTo] = useState(today);
-  const [selected, setSelected] = useState<string[]>([ALL]);
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
-  const seasonStart = `${currentSeason(teams.map((t) => t.season))}-05-01`;
+  const seasonStart = seasonStartDay(currentSeason(groups.teams.map((t) => t.season)), startMonth, today);
   const [from, to] =
     period === '4w'
       ? [daysAgo(28), today]
@@ -138,33 +136,11 @@ export default function AttendanceReportScreen() {
     setRefreshing(false);
   }
 
-  // Squads (or teams, without squads) with their teams under them.
-  const groups = topGroups(teams).flatMap((g) => [g, ...teamsIn(teams, g.id)]);
-  const groupOptions = [
-    { value: ALL, label: 'All' },
-    { value: CLUB, label: 'Whole club events' },
-    ...groups.map((g) => ({ value: g.id, label: teamLabel(g, teams) })),
-  ];
-
-  function toggle(value: string) {
-    if (value === ALL) {
-      setSelected([ALL]);
-      return;
-    }
-    const next = selected.includes(value)
-      ? selected.filter((v) => v !== value)
-      : [...selected.filter((v) => v !== ALL), value];
-    setSelected(next.length ? next : [ALL]);
-  }
-
   // A squad includes the sessions of the teams named from it.
-  const all = selected.includes(ALL);
-  const teamIds = new Set(
-    selected.flatMap((id) => [id, ...teamsIn(teams, id).map((t) => t.id)]),
-  );
+  const { all, teamIds } = groups;
   const sessions =
     data?.sessions.filter((s) =>
-      all ? true : s.club_wide ? selected.includes(CLUB) : !!s.team_id && teamIds.has(s.team_id),
+      all ? true : s.club_wide ? groups.clubEventsChosen : !!s.team_id && teamIds.has(s.team_id),
     ) ?? [];
   const sessionIds = new Set(sessions.map((s) => s.id));
   // Absences from before an athlete joined the squad or team don't count (ATT-11).
@@ -180,12 +156,7 @@ export default function AttendanceReportScreen() {
   const marked = new Set(marks.map((m) => m.profile_id));
   const absences = counted.absences.filter((a) => all || marked.has(a.athlete_id));
   const absentMarks = data?.absentMarks.filter((m) => sessionIds.has(m.session_id)) ?? [];
-  const groupsLabel = all
-    ? 'All squads, teams and club events'
-    : groupOptions
-        .filter((o) => selected.includes(o.value))
-        .map((o) => o.label)
-        .join(', ');
+  const groupsLabel = groups.label ?? 'All squads, teams and club events';
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
@@ -201,14 +172,9 @@ export default function AttendanceReportScreen() {
           <MonthDateField label="To" value={customTo} onChange={setCustomTo} />
         </>
       ) : null}
-      <ChipGroup
-        label="Squads and teams"
-        options={groupOptions}
-        selected={selected}
-        onToggle={toggle}
-      />
-      <ErrorText>{error}</ErrorText>
-      {data ? (
+      <ChipGroup {...groups.picker} />
+      <ErrorText>{error ?? groups.error}</ErrorText>
+      {data && groups.ready ? (
         <ReportView
           report={attendanceReport(
             `${formatDateString(from)} to ${formatDateString(to)}`,
@@ -217,6 +183,7 @@ export default function AttendanceReportScreen() {
             marks,
             data.names,
             { rows: absences, marks: absentMarks },
+            groups.chosen,
           )}
         />
       ) : null}

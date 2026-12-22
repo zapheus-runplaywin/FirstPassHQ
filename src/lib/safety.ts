@@ -36,10 +36,14 @@ export function canBeExempt(roles: AppRole[]) {
  * Whether a member needs a current check: coaches, managers, physios and
  * temporary helpers always, committee members, admins and statisticians
  * unless another admin exempted them. Same rule as `public.needs_wwcc` in the database.
+ * Whoever holds a safeguarding post needs one whatever their role, exempted or
+ * not (SG-1), as `public.admin_safety_todos` counts them.
  */
 export function needsWwcc(
   member: Pick<Profile, 'role' | 'extra_roles' | 'wwcc_exempt_reason'>,
+  holdsPost = false,
 ): boolean {
+  if (holdsPost) return true;
   if (hasRole(member, ...wwccRoles, 'volunteer')) return true;
   return hasRole(member, ...exemptableRoles) && !member.wwcc_exempt_reason?.trim();
 }
@@ -449,6 +453,8 @@ export function safetyIssues(
   exemption?: ExemptionState | null,
   /** Their open check application, if they have one. */
   application?: ApplicationState | null,
+  /** They hold a safeguarding post, so need a check whatever their role. */
+  holdsPost = false,
 ): string[] {
   if (member.status !== 'approved') return [];
   const issues: string[] = [];
@@ -456,7 +462,7 @@ export function safetyIssues(
   if (member.stood_down_at) issues.push('Stood down');
 
   // A temporary helper needs nothing before their first day or after their last.
-  if (needsWwcc(member) && !volunteerTimeOff(member)) {
+  if (needsWwcc(member, holdsPost) && !volunteerTimeOff(member)) {
     const check = wwccStatus(member);
     const current = check.kind === 'current' || check.kind === 'expiring';
     if (exemption && !current) {

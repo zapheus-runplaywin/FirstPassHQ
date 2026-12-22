@@ -146,7 +146,7 @@ export function adminMenuItems({ features, squads, membersDetail }: MenuOptions)
       href: '/admin/club/options',
       icon: 'sliders',
       short: 'options',
-      keywords: ['time zone', 'timezone', 'where the club is'],
+      keywords: ['time zone', 'timezone', 'where the club is', 'season start', 'month'],
     },
     {
       title: 'Record keeping',

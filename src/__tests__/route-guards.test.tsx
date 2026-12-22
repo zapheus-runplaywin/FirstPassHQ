@@ -89,6 +89,7 @@ describe('admin screens', () => {
     'admin/reports/index',
     'admin/reports/wwcc',
     'admin/reports/under-18s',
+    'admin/reports/conduct',
     'admin/injuries',
     'admin/awards/index',
     'admin/training/index',
@@ -188,7 +189,7 @@ describe('committee reports', () => {
       await expectReaches(who, route);
     });
 
-    it.each(['admin/reports/under-18s', 'admin/injuries', 'admin/reports/session-plans', 'admin/reports/kpis', 'admin/index', 'admin/club/brand', 'admin/club/features', 'admin/club/options', 'admin/club/records'])(
+    it.each(['admin/reports/under-18s', 'admin/reports/conduct', 'admin/injuries', 'admin/reports/session-plans', 'admin/reports/kpis', 'admin/index', 'admin/club/brand', 'admin/club/features', 'admin/club/options', 'admin/club/records'])(
       'never lands on %s, and is sent home',
       async (route) => {
         await expectTurnedAway(who, route, '(tabs)/index');

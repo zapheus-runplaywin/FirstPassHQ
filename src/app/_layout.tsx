@@ -472,6 +472,7 @@ function RootStack() {
               </Stack.Protected>
             </Stack.Protected>
             <Stack.Screen name="admin/reports/under-18s" options={{ title: 'Under 18s' }} />
+            <Stack.Screen name="admin/reports/conduct" options={{ title: 'Code of conduct report' }} />
             <Stack.Protected guard={features.calendar}>
               <Stack.Screen name="admin/calendars" options={{ title: 'Calendars' }} />
               <Stack.Screen name="admin/event-suggestions" options={{ title: 'Suggested events' }} />

@@ -259,6 +259,7 @@ export function concernsReport(
   const open = concerns.filter((c) => c.status !== 'closed');
   const row = (c: Concern): ReportRow => ({
     cells: [
+      c.reference ?? '',
       localDay(c.created_at),
       concernAboutLine(c) ?? '',
       c.reported_message_body
@@ -277,6 +278,7 @@ export function concernsReport(
     flag: c.status === 'received',
   });
   const columns = [
+    { label: 'Reference', width: 0.7 },
     { label: 'Raised', width: 0.8 },
     { label: 'About', width: 1.1 },
     { label: 'What happened', width: 2.4 },

@@ -81,7 +81,7 @@ import {
   memberTodoDone,
 } from '@/lib/member-todos';
 import { logRecordView } from '@/lib/record-access';
-import { ageOn, localDay } from '@/lib/reports';
+import { ageOn, localDay, type PostHolder } from '@/lib/reports';
 import { hasRole, roleCombinationProblem, toggleHeldRole, withMainRole } from '@/lib/roles';
 import {
   canBeExempt,
@@ -178,6 +178,8 @@ export default function MemberScreen() {
   const [volunteerUntil, setVolunteerUntil] = useState('');
   const [acknowledgedAt, setAcknowledgedAt] = useState<string | null>(null);
   const [exemptions, setExemptions] = useState<VolunteerExemption[]>([]);
+  /** They are a Child Safety Officer, Complaints Manager or WWC Registration Officer. */
+  const [holdsPost, setHoldsPost] = useState(false);
   const [title, setTitle] = useState('');
   const [headPhysio, setHeadPhysio] = useState(false);
   const [guardianIds, setGuardianIds] = useState<string[]>([]);
@@ -255,6 +257,7 @@ export default function MemberScreen() {
         dobResult,
         requestsResult,
         correctionsResult,
+        postsResult,
       ] = await Promise.all([
         supabase.from('profiles').select(PROFILE_COLUMNS).eq('id', id).single(),
         supabase
@@ -281,7 +284,11 @@ export default function MemberScreen() {
           .select('guardian_id, athlete_id')
           .or(`guardian_id.eq.${id},athlete_id.eq.${id}`),
         supabase.rpc('admin_date_of_birth_corrections', { p_profile_id: id }),
+        supabase.rpc('safeguarding_post_members'),
       ]);
+      setHoldsPost(
+        ((postsResult.data as PostHolder[] | null) ?? []).some((h) => h.profile_id === id),
+      );
       const profile = profileResult.data as Profile | null;
       if (!profile) {
         setError(MEMBER_NOT_FOUND);
@@ -417,6 +424,8 @@ export default function MemberScreen() {
   const hasGuardians = isAthlete && minor;
   const isVolunteer = roles.includes('volunteer');
   const needsWwcc =
+    // Whoever holds a safeguarding post needs one whatever their role (SG-1).
+    holdsPost ||
     isGuest ||
     roles.some((r) => wwccRoles.includes(r)) ||
     isVolunteer ||
@@ -426,7 +435,7 @@ export default function MemberScreen() {
   // Only a committee member, admin or statistician with no coach, manager or physio role can be excused.
   const exemptable = canBeExempt(roles);
   // Which rule applies is chosen in steps of its own (admin/screening.tsx), not typed here.
-  const isExempt = exemptable && !!member?.wwcc_exempt_reason;
+  const isExempt = exemptable && !holdsPost && !!member?.wwcc_exempt_reason;
   // Coaches, managers, physios, statisticians and temporary helpers can be screened by an exemption instead.
   const canVolunteer =
     isVolunteer || roles.some((r) => wwccRoles.includes(r) || r === 'statistician');
@@ -1199,6 +1208,7 @@ export default function MemberScreen() {
       savedGuardianIds.some((g) => unlocksChild(personOf(g))),
       openExemption,
       application,
+      holdsPost,
     ),
     comboProblem,
     hasOpenExemption: !!openExemption,

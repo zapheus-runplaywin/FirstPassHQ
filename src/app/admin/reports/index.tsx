@@ -39,6 +39,15 @@ export default function ReportsScreen() {
         </PressableCard>
       ) : null}
 
+      {isAdmin ? (
+        <PressableCard onPress={() => router.push('/admin/reports/conduct')}>
+          <ThemedText type="smallBold">Code of conduct</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            Which members have accepted the club’s code of conduct each season, adults included
+          </ThemedText>
+        </PressableCard>
+      ) : null}
+
       <PressableCard onPress={() => router.push('/admin/reports/medical')}>
         <ThemedText type="smallBold">Medical details checks</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">

@@ -153,6 +153,8 @@ export type MemberTodoContext = {
   > | null;
   /** Their open check application, if they have one. */
   application?: Pick<WwccApplication, 'status' | 'check_due_on' | 'ended_at'> | null;
+  /** They hold a safeguarding post, so need a check whatever their role (SG-1). */
+  holdsPost?: boolean;
   /** They sent in a card of their own that is waiting for an admin. */
   submitted?: boolean;
   /** A barring notice about them the governing body hasn't been told of. */
@@ -219,7 +221,7 @@ export function memberMatchesTodo(
   }
 
   // The rest are about checks, for people who need one while they help.
-  if (!needsWwcc(member) || volunteerTimeOff(member)) return false;
+  if (!needsWwcc(member, context.holdsPost) || volunteerTimeOff(member)) return false;
   const check = wwccStatus(member).kind;
   const current = check === 'current' || check === 'expiring';
   // An exemption covers them once they've accepted its declaration and it still applies.

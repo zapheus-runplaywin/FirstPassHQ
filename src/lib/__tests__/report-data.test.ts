@@ -35,6 +35,7 @@ describe('loadWwccData', () => {
   const exemptions = [{ id: 'e1' }];
   const notices = [{ id: 'n1' }];
   const applications = [{ id: 'a1' }];
+  const postHolders = [{ profile_id: 'm2', post: 'child_safety_officer' }];
   const acks = [{ profile_id: 'm1', policy_version: '2', acknowledged_at: 'x' }];
 
   function backend(officer: unknown = { officer_name: 'Sample officer' }, rpcErrors: Record<string, string> = {}) {
@@ -49,6 +50,7 @@ describe('loadWwccData', () => {
         checks_report_members: recordRpc(members),
         admin_volunteer_exemptions: recordRpc(exemptions),
         admin_wwcc_applications: recordRpc(applications),
+        safeguarding_post_members: recordRpc(postHolders),
         admin_wwc_officers: recordRpc(Array.isArray(officer) ? officer : officer ? [officer] : []),
       },
       rpcErrors,
@@ -66,6 +68,7 @@ describe('loadWwccData', () => {
       officerName: 'Sample officer',
       acknowledgements: acks,
       applications,
+      postHolders,
     });
     // Members come from checks_report_members, which leaves out contact details and lets a WWC Registration Officer who isn't an admin read them too, so
     // checked committee members read the report too; profiles isn't read.
@@ -96,6 +99,11 @@ describe('loadWwccData', () => {
   it('fails with the database’s message when a list is refused', async () => {
     backend(undefined, { admin_volunteer_exemptions: 'Only admins can see exemptions' });
     await expect(loadWwccData()).rejects.toThrow('Only admins can see exemptions');
+  });
+
+  it('fails when who holds each safeguarding post doesn’t load, as they would be missing from the report', async () => {
+    backend(undefined, { safeguarding_post_members: 'No connection' });
+    await expect(loadWwccData()).rejects.toThrow('No connection');
   });
 
   it('fetches every page of a long member list', async () => {

@@ -42,6 +42,7 @@ import {
 } from '@/lib/member-todos';
 import { barringNotices, safetyIssues } from '@/lib/safety';
 import { type NoAppChildRequest, withNoAppLabel } from '@/lib/no-app-child';
+import type { PostHolder } from '@/lib/reports';
 import { supabase } from '@/lib/supabase';
 import type {
   CoachTitle,
@@ -82,6 +83,7 @@ export default function MembersScreen() {
   const chosenId = detail.chosen?.id ?? null;
   const [loaded, setLoaded] = useState(false);
   const [notices, setNotices] = useState<Set<string>>(new Set());
+  const [postHolders, setPostHolders] = useState<Set<string>>(new Set());
   const [stuckAthletes, setStuckAthletes] = useState<string[]>([]);
   const [members, setMembers] = useState<Profile[]>([]);
   const [links, setLinks] = useState<Pair[]>([]);
@@ -114,6 +116,7 @@ export default function MembersScreen() {
       unendorsableResult,
       noAppResult,
       submittedResult,
+      postsResult,
     ] = await Promise.all([
       supabase.from('profiles').select(PROFILE_COLUMNS).order('full_name', { nullsFirst: false }),
       supabase.from('guardianships').select('guardian_id, athlete_id'),
@@ -142,7 +145,12 @@ export default function MembersScreen() {
       // Children parents asked the club to add, who won't use the app.
       supabase.rpc('admin_no_app_child_requests'),
       supabase.rpc('admin_wwcc_submissions'),
+      // Who holds a safeguarding post: they need a check whatever their role.
+      supabase.rpc('safeguarding_post_members'),
     ]);
+    setPostHolders(
+      new Set(((postsResult.data as PostHolder[] | null) ?? []).map((h) => h.profile_id)),
+    );
     setNotices(
       new Set(
         ((noticesResult.data as { profile_id: string }[] | null) ?? []).map((n) => n.profile_id),
@@ -233,7 +241,7 @@ export default function MembersScreen() {
   );
   // The people behind the child-safety to-dos on the home screen, with why.
   const issues = new Map(
-    approved.map((m) => [m.id, safetyIssues(m, withGuardian.has(m.id), exemptions.get(m.id), applications.get(m.id))]),
+    approved.map((m) => [m.id, safetyIssues(m, withGuardian.has(m.id), exemptions.get(m.id), applications.get(m.id), postHolders.has(m.id))]),
   );
   const needsChecking = approved.filter((m) => issues.get(m.id)?.length);
   // The Members list, narrowed by the filters (the sections above it are work to do, so stay whole).
@@ -243,6 +251,7 @@ export default function MembersScreen() {
         memberMatchesFilters(m, filters, {
           groupIds: memberGroups.get(m.id) ?? [],
           needsChecking: !!issues.get(m.id)?.length,
+          holdsPost: postHolders.has(m.id),
         }),
       )
     : approved;
@@ -263,6 +272,7 @@ export default function MembersScreen() {
     exemption: exemptions.get(m.id),
     application: applications.get(m.id),
     noticeToReport: notices.has(m.id),
+    holdsPost: postHolders.has(m.id),
     submitted: submitted.has(m.id),
     inactive: inactive.has(m.id),
     today,

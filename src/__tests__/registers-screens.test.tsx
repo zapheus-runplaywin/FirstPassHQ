@@ -224,6 +224,13 @@ describe('the policy list', () => {
     expect(screen.getAllByText('Child Safeguarding Policy · version 2.1')).toHaveLength(1);
   });
 
+  it('saves as a PDF for those who read the register, not an owner who sees only their own', async () => {
+    await openPolicies('committee');
+    expect(screen.getByText('Export PDF')).toBeTruthy();
+    await openPolicies('coach', POLICIES.slice(0, 1));
+    expect(screen.queryByText('Export PDF')).toBeNull();
+  });
+
   it('says who last reviewed it, its notes, and when nobody owns it', async () => {
     await openPolicies('committee', [
       policy({
@@ -490,6 +497,7 @@ describe('the conflict register', () => {
   it('groups this season’s entries: conflicts, none, and still to declare', async () => {
     await openConflicts('committee');
     expect(screen.getByText('Declared a conflict (1)')).toBeTruthy();
+    expect(screen.getByText('Export PDF')).toBeTruthy();
     expect(screen.getByText('My daughter plays in 17 and under A')).toBeTruthy();
     expect(screen.getByText('Declared none (1)')).toBeTruthy();
     expect(screen.getByText('Dana Committee')).toBeTruthy();

@@ -3,18 +3,20 @@ import { useCallback, useState } from 'react';
 
 import { ReportView } from '@/components/report-view';
 import { Screen } from '@/components/screen';
-import { ErrorText } from '@/components/ui';
+import { ChipGroup, ErrorText } from '@/components/ui';
+import { useGroupPicker } from '@/hooks/use-group-picker';
 import { useAuth } from '@/lib/auth';
 import type { Report } from '@/lib/pdf';
-import { toCardSteps, useKeepsWwccRecords } from '@/lib/report-access';
+import { toCardSteps, useCanReadReports, useKeepsWwccRecords } from '@/lib/report-access';
 import { loadWwccData, type WwccData } from '@/lib/report-data';
 import { wwccReport } from '@/lib/reports';
-import { useTeams } from '@/lib/use-teams';
 
 export default function WwccReportScreen() {
   const { committeeChecksFrom, statisticianChecksFrom } = useAuth();
   const keepsRecords = useKeepsWwccRecords();
-  const teams = useTeams();
+  // A WWC Registration Officer who reads no other report can't see who is in which group.
+  const seesGroups = useCanReadReports();
+  const groups = useGroupPicker();
   const [data, setData] = useState<WwccData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -41,11 +43,11 @@ export default function WwccReportScreen() {
     setRefreshing(false);
   }
 
-  const report: Report | null = data
+  const report: Report | null = data && groups.ready
     ? wwccReport(
         data.members,
         data.placements,
-        teams,
+        groups.teams,
         data.standDowns,
         data.exemptions,
         data.notices,
@@ -54,12 +56,15 @@ export default function WwccReportScreen() {
         committeeChecksFrom,
         data.applications,
         statisticianChecksFrom,
+        data.postHolders,
+        seesGroups ? groups.scope(data.placements) : undefined,
       )
     : null;
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
-      <ErrorText>{error}</ErrorText>
+      {seesGroups ? <ChipGroup {...groups.picker} /> : null}
+      <ErrorText>{error ?? groups.error}</ErrorText>
       {report ? (
         <ReportView report={report} openRow={keepsRecords ? toCardSteps : undefined} />
       ) : null}

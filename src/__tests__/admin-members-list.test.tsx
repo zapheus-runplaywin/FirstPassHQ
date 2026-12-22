@@ -138,6 +138,7 @@ const WAITING_EXEMPTION: VolunteerExemption = {
 async function openMembers(
   members: Profile[] = Object.values(MEMBERS),
   noAppRequests: { guardian_id: string; full_name: string }[] = [],
+  postHolders: { profile_id: string; post: string }[] = [],
 ) {
   await openScreen(
     'admin',
@@ -188,6 +189,7 @@ async function openMembers(
         ],
         admin_inactive_members: [{ profile_id: 'm-gone', last_active: '2024-06-01T00:00:00Z' }],
         admin_no_app_child_requests: noAppRequests,
+        safeguarding_post_members: postHolders,
       },
     },
   );
@@ -216,6 +218,14 @@ function namesUnder(heading: string) {
 }
 
 describe('the Members list', () => {
+  it('lists a parent in a safeguarding post with no card under Needs checking (SG-1)', async () => {
+    const parent = { ...MEMBERS.guardian, wwcc_number: null, wwcc_expires_on: null };
+    await openMembers([parent]);
+    expect(namesUnder('Needs checking')).toBeNull();
+    await openMembers([parent], [], [{ profile_id: parent.id, post: 'child_safety_officer' }]);
+    expect(namesUnder('Needs checking')).toEqual(['Gwen Guardian']);
+  });
+
   it('lists the members behind the child-safety to-dos under Needs checking, with why', async () => {
     await openMembers();
     expect(namesUnder('Needs checking')).toEqual([
