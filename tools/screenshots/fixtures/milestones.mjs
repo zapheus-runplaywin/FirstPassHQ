@@ -133,6 +133,6 @@ export const shots = {
     { name: 'milestones-on-wall', path: '/milestones/approve', height: 1100, click: ['On the wall'], ...at },
     { name: 'milestones-details', path: `/milestones/details/${uuid(31)}`, height: 760, ...at },
     { name: 'milestones-admin-wall', path: '/milestones', height: 760, ...at },
-    { name: 'club-settings-milestones', path: '/admin/club/features', height: 4000, fullPage: true, ...at },
+    { name: 'club-settings-milestones', path: '/admin/club/features', height: 700, fill: { 'For example, goals': 'milestones' }, click: ['Milestones'], ...at },
   ],
 }[mode];

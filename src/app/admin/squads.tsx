@@ -1,8 +1,9 @@
-import { router, Stack } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { router, Stack, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { GroupActions, RemovedGroups } from '@/components/group-actions';
+import { RemovedGroups } from '@/components/group-actions';
+import { RowGroup } from '@/components/row-group';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ChipGroup, ErrorText, PressableCard, TextField } from '@/components/ui';
@@ -73,6 +74,16 @@ export default function SquadsScreen() {
     loadRemoved();
   }, [reload, loadRemoved]);
 
+  // Renaming and removing happen on a squad's or team's own page, so the list
+  // is read again on the way back.
+  const opened = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      if (opened.current) changed();
+      opened.current = true;
+    }, [changed]),
+  );
+
   async function add() {
     if (!name.trim()) {
       setError('Please enter a name.');
@@ -126,6 +137,7 @@ export default function SquadsScreen() {
             {usesSquads
               ? 'Your club uses squads. New members join a squad. At selections, name teams from each squad and pick final team athletes and training partners; everyone stays in their squad. Once a squad’s teams are named, mark its squad phase complete so coaches only look after their own team’s athletes.'
               : 'Your club doesn’t use squads, so new members join a team straight away. Open a team to choose its coaches, managers, final team athletes and training partners.'}
+            {' Open one to rename or remove it.'}
             {!usesSquads && squads.length > 0
               ? ' Squads from before squads were switched off keep working until their season ends; the next season starts with teams only.'
               : ''}
@@ -141,58 +153,56 @@ export default function SquadsScreen() {
         </>
       )}
 
-      {squads.map((squad) => (
-        <View key={squad.id} style={styles.squad}>
-          <PressableCard
-            onPress={() => router.push({ pathname: '/team/[id]', params: { id: squad.id } })}>
-            <ThemedText type="cardTitle">{squad.name}</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              {seasonLabel(squad.season)} squad · see everyone in it
-            </ThemedText>
-          </PressableCard>
-          <GroupActions key={squad.name} group={squad} onChange={changed} />
-          {teamsIn(teams, squad.id).map((team) => (
-            <View key={team.id} style={styles.team}>
+      {squads.map((squad) => {
+        const squadTeams = teamsIn(teams, squad.id);
+        return (
+          <View key={squad.id} style={styles.squad}>
+            <RowGroup>
+              {[squad, ...squadTeams].map((group) => (
+                <PressableCard
+                  key={group.id}
+                  onPress={() => router.push({ pathname: '/team/[id]', params: { id: group.id } })}>
+                  <ThemedText type="cardTitle">{group.name}</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {group === squad ? `${seasonLabel(squad.season)} squad` : 'Team'}
+                  </ThemedText>
+                </PressableCard>
+              ))}
+            </RowGroup>
+            {usesSquads ? (
+              <SelectionsPhase squad={squad} hasTeams={squadTeams.length > 0} onChange={reload} />
+            ) : null}
+          </View>
+        );
+      })}
+
+      {ownTeams.length > 0 ? (
+        <View style={styles.squad}>
+          <RowGroup>
+            {ownTeams.map((team) => (
               <PressableCard
+                key={team.id}
                 onPress={() => router.push({ pathname: '/team/[id]', params: { id: team.id } })}>
                 <ThemedText type="cardTitle">{team.name}</ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
-                  Team · see it, choose who is selected and its captains
+                  {seasonLabel(team.season)} team
                 </ThemedText>
               </PressableCard>
-              <GroupActions key={team.name} group={team} onChange={changed} />
-            </View>
-          ))}
-          {usesSquads ? (
-            <SelectionsPhase
-              squad={squad}
-              hasTeams={teamsIn(teams, squad.id).length > 0}
-              onChange={reload}
-            />
-          ) : null}
+            ))}
+          </RowGroup>
+          {usesSquads
+            ? ownTeams.map((team) => (
+                <PutInSquad
+                  key={team.id}
+                  team={team}
+                  squads={squads.filter((s) => s.season === team.season)}
+                  teams={teams}
+                  onChange={reload}
+                />
+              ))
+            : null}
         </View>
-      ))}
-
-      {ownTeams.map((team) => (
-        <View key={team.id} style={styles.squad}>
-          <PressableCard
-            onPress={() => router.push({ pathname: '/team/[id]', params: { id: team.id } })}>
-            <ThemedText type="cardTitle">{team.name}</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              {seasonLabel(team.season)} team · see it, choose who is in it and its captains
-            </ThemedText>
-          </PressableCard>
-          <GroupActions key={team.name} group={team} onChange={changed} />
-          {usesSquads ? (
-            <PutInSquad
-              team={team}
-              squads={squads.filter((s) => s.season === team.season)}
-              teams={teams}
-              onChange={reload}
-            />
-          ) : null}
-        </View>
-      ))}
+      ) : null}
 
       {!usesSquads && squads.length > 0 ? <EndSquadsNow onChange={changed} /> : null}
 
@@ -413,7 +423,7 @@ function PutInSquad({
     return (
       <Pressable accessibilityRole="button" onPress={() => setOpen(true)}>
         <ThemedText type="smallBold" style={[styles.link, { color: theme.tint }]}>
-          Put in a squad
+          {`Put ${team.name} in a squad`}
         </ThemedText>
       </Pressable>
     );

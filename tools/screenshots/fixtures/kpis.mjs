@@ -163,6 +163,6 @@ export const shots = {
   committee: [{ name: 'kpis-committee', path: '/kpis', height: 1300, cachedClub: true }],
   admin: [{ name: 'admin-kpi-reviews', path: '/admin/kpi-reviews', height: 900, cachedClub: true }],
   report: [{ name: 'report-kpis', path: '/admin/reports/kpis', height: 1500, cachedClub: true }],
-  settings: [{ name: 'club-settings-kpis', path: '/admin/club/features', height: 4000, cachedClub: true, fullPage: true }],
+  settings: [{ name: 'club-settings-kpis', path: '/admin/club/features', height: 700, cachedClub: true, fill: { 'For example, goals': 'kpis' }, click: ['Season KPIs'] }],
   home: [{ name: 'kpis-home', path: '/', height: 1300, cachedClub: true }],
 }[mode];

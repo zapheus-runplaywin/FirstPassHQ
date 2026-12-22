@@ -89,5 +89,5 @@ export const shots = end
     ]
   : [
       { name: 'club-settings-squads-on', path: '/admin/club/options', height: 1400 },
-      { name: 'put-team-in-squad', path: '/admin/squads', height: 1300, click: ['Put in a squad'], scroll: 600 },
+      { name: 'put-team-in-squad', path: '/admin/squads', height: 1300, click: [/^Put .* in a squad$/], scroll: 600 },
     ];

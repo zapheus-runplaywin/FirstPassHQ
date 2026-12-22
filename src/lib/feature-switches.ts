@@ -1,15 +1,27 @@
 import type { InjuryStatus } from '@/lib/types';
 
 /**
- * The switches on Administration > Club features, A to Z by the name the admin
+ * The features on Administration > Club features, A to Z by the name the admin
  * sees (Matt, 12 December 2026). Chat groups and reactions are set in Club
  * setup > Chat groups, beside the groups themselves (Matt, 1 December 2026),
- * so they are left out here.
+ * so Chat groups' row only says how it's set and opens that page.
  */
-export function listedFeatures<T extends { key: string; label: string }>(features: readonly T[]) {
-  return features
-    .filter((f) => f.key !== 'chatGroups')
-    .sort((a, b) => a.label.localeCompare(b.label, 'en', { sensitivity: 'base' }));
+export function featuresAToZ<T extends { label: string }>(features: readonly T[]) {
+  return [...features].sort((a, b) =>
+    a.label.localeCompare(b.label, 'en', { sensitivity: 'base' }),
+  );
+}
+
+/** The features whose name or description has every word the admin typed. */
+export function findFeatures<T extends { label: string; detail: string }>(
+  features: readonly T[],
+  query: string,
+) {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  return features.filter((f) => {
+    const text = `${f.label} ${f.detail}`.toLowerCase();
+    return words.every((w) => text.includes(w));
+  });
 }
 
 /**

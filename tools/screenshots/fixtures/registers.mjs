@@ -94,7 +94,7 @@ export const shots = {
     click: ['Kim Walsh'],
     then: { fill: [['Such as 2.1 or March 2026', '1.0'], ['https:// on the club website or shared drive', 'https://westcoastthunder.example/policies/social-media.pdf']] },
   }],
-  settings: [{ name: 'club-settings-registers-full', path: '/admin/club/features', height: 4000, cachedClub: true, fullPage: true }],
+  settings: [{ name: 'club-settings-registers', path: '/admin/club/features', height: 700, cachedClub: true, fill: { 'For example, goals': 'registers' }, click: ['Policy and conflict registers'] }],
   conflict: [{ name: 'registers-conflict', path: `/registers/conflict?profile=${uuid(11)}&season=2026&name=Sam%20Rivera`, height: 1200, cachedClub: true }],
   coach: [{
     name: 'declare-conflicts', path: '/declare-conflicts', height: 1400, cachedClub: true,

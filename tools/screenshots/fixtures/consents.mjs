@@ -62,5 +62,5 @@ export const shots = {
   ],
   home: [{ name: 'consent-home', path: '/', height: 2400, fullPage: true }],
   off: [{ name: 'consent-feature-off', path: `/consent/${uuid(9)}`, height: 700 }],
-  admin: [{ name: 'admin-safeguarding-policies', path: '/admin/safeguarding', height: 3600, fullPage: true }],
+  admin: [{ name: 'admin-safeguarding-policies', path: '/admin/safeguarding', height: 1000, click: ['Club policies'], to: 'Contacts and policies' }],
 }[mode];

@@ -16,6 +16,7 @@ export function handle({ path, params }) {
 }
 
 export const shots = [
-  { name: '5-rename', path: '/admin/squads', height: 1500, click: ['Rename'] },
-  { name: '6-remove', path: '/admin/squads', height: 1500, click: ['Remove'] },
+  // Both are at the end of the squad's own page since 22 December 2026 (UI-20).
+  { name: '5-rename', path: `/team/${uuid(101)}`, height: 844, click: ['Rename'] },
+  { name: 'remove-squad', path: `/team/${uuid(101)}`, height: 844, click: ['Remove'] },
 ];

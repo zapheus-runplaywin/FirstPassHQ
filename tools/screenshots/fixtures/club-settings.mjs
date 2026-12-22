@@ -18,7 +18,7 @@
 // 2026-11-20: Club settings split into four pages: /admin/club/brand,
 // /admin/club/features, /admin/club/options and /admin/club/records.
 // MODE=thunder also shoots Club options (club-settings-physios). MODE=records
-// is one full-page shot of Record keeping (club-settings-records-full).
+// shoots Record keeping (club-settings-records, and -safety with a row opened).
 const uuid = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 export const user = { id: uuid(1), email: 'admin@example.com' };
 const admin = {
@@ -126,16 +126,20 @@ export const shots = wellbeing
   : zone
   ? [{ name: 'club-settings-time-zone', path: '/admin/club/options', height: 2300, click: ['Sydney'], settle: 800 }]
   : off
-  ? [{ name: 'club-settings-feature-off', path: '/admin/club/features', height: 1700, toggle: ['Injuries'], settle: 1200, scroll: 0 }]
+  ? [{ name: 'club-settings-feature-off', path: '/admin/club/features', height: 1700, click: ['Injuries'], toggle: ['Injuries'], settle: 1200, scroll: 0 }]
   : stalled
   ? [{ name: 'records-removal-stalled', path: '/', height: 1400 }]
   : pilot
   ? [
       { name: 'club-settings-features', path: '/admin/club/features', height: 1400 },
-      { name: 'club-settings-pilot', path: '/admin/club/features', height: 1400, scroll: 3000 },
+      { name: 'club-settings-pilot', path: '/admin/club/features', height: 1400, click: ['Pilot squads and teams'], scroll: 3000 },
     ]
   : records
-  ? [{ name: 'club-settings-records-full', path: '/admin/club/records', height: 4700 }]
+  ? [
+      { name: 'club-settings-records', path: '/admin/club/records', height: 1400 },
+      // Attendance kept 5 years, so its row says what's recommended.
+      { name: 'club-settings-records-safety', path: '/admin/club/records', height: 1400, click: ['Attendance', '5 years'] },
+    ]
   : thunder
   ? [
       { name: 'club-settings', path: '/admin/club/brand', height: 1400 },
