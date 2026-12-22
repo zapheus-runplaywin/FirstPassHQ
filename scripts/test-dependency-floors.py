@@ -6,7 +6,11 @@ advisory that `overrides` in package.json moved us off (November 2026):
   GHSA-6cv4-p8m7-4r25, GHSA-j8rw-jp99-435v), used by the Expo CLI;
 - glob 9.0.0 to 14.0.1 (GHSA-3g3m-2fjr-6pw4), used by Jest;
 - minimatch 7.0.0 to 11.0.0 (GHSA-g3hv-75wg-m249), used by the Expo
-  fingerprint, Stryker, typescript-eslint and Jest's coverage.
+  fingerprint, Stryker, typescript-eslint and Jest's coverage;
+- plist below 5.0.1 (GHSA-rwwr-mcmf-whxp), used by Expo's iOS config plugins
+  through xcode and simple-plist at build time (December 2026);
+- parse5 7.0.0 to 8.1.0 (GHSA-wp8c-jm64-5g84), used by jsdom in Jest
+  (December 2026).
 
 The Security audit workflow only runs on pull requests that change packages, so
 this runs on every push in the "Tests" workflow and fails as soon as a lockfile
@@ -25,6 +29,8 @@ BAD_RANGES = {
     'node-forge': ((0, 0, 0), (1, 4, 3)),
     'glob': ((9, 0, 0), (14, 0, 2)),
     'minimatch': ((7, 0, 0), (11, 0, 1)),
+    'plist': ((0, 0, 0), (5, 0, 1)),
+    'parse5': ((7, 0, 0), (8, 1, 1)),
 }
 
 
@@ -53,11 +59,15 @@ def self_test() -> list[str]:
         'old node-forge': ({'node_modules/@expo/cli/node_modules/node-forge': {'version': '1.4.2'}}, 1),
         'old glob': ({'node_modules/glob': {'version': '13.0.6'}}, 1),
         'old minimatch': ({'node_modules/@expo/fingerprint/node_modules/minimatch': {'version': '10.2.6'}}, 1),
+        'old plist': ({'node_modules/plist': {'version': '3.1.1'}}, 1),
+        'old parse5 under jsdom': ({'node_modules/jsdom/node_modules/parse5': {'version': '8.0.1'}}, 1),
         'eslint minimatch 3 is outside the range': ({'node_modules/minimatch': {'version': '3.1.5'}}, 0),
         'fixed versions pass': ({
             'node_modules/node-forge': {'version': '1.4.3'},
             'node_modules/glob': {'version': '14.0.6'},
             'node_modules/minimatch': {'version': '11.0.9'},
+            'node_modules/plist': {'version': '5.2.2'},
+            'node_modules/parse5': {'version': '8.1.1'},
         }, 0),
         'the root project is ignored': ({'': {'name': 'glob', 'version': '10.0.0'}}, 0),
     }
