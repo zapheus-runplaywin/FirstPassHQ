@@ -102,6 +102,7 @@ export function handle({ path, params }) {
   }
   if (table === 'session_plan_files') return params.get('plan_id') === `eq.${uuid(701)}` ? files : [];
   if (table === 'session_plan_shares') return params.get('plan_id') === `eq.${uuid(701)}` ? [{ profile_id: uuid(5) }] : [];
+  if (table === 'rpc/club_season_start_month') return 5;
   return undefined;
 }
 

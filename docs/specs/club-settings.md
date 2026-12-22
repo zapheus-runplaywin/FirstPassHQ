@@ -57,9 +57,9 @@ Moments are stored in UTC; "today" is the club's calendar day, in the time zone 
 - Manual: `club-options`
 
 ### CLUB-7 Club options and their defaults
-Club options holds the settings that shape how the club works rather than adding a feature: members join a squad first (on; TEAM-1), physios get club messages (off; #48), admins can also be athletes (off; ACC-2) and the time zone (Perth; CLUB-6). Each saves on its own as it changes.
-- Decided: Matt, 8 October 2026 (#48 physios); squads optional 9 October 2026 (#67); admins as athletes 1 December 2026 (#345); page 20 November 2026 (#255)
-- Code: `db:admin_set_physios_get_club_messages`, `db:admin_set_admins_can_be_athletes`, `src/app/admin/club`
-- Tests: `src/__tests__/admin-club-settings.test.tsx::starts with squads on and physios off`, `src/__tests__/admin-club-settings.test.tsx::is off unless the club turned it on`, `src/__tests__/admin-club-settings.test.tsx::saves the physio switch on its own, the moment it changes`, `src/__tests__/admin-club-settings.test.tsx::shows the club’s time zone, Perth unless changed`
+Club options holds the settings that shape how the club works rather than adding a feature: members join a squad first (on; TEAM-1), physios get club messages (off; #48), admins can also be athletes (off; ACC-2) the time zone (Perth; CLUB-6) and the month the season starts (May), which "This season" in the Attendance and Session plans reports starts from. Each saves on its own as it changes.
+- Decided: Matt, 8 October 2026 (#48 physios); squads optional 9 October 2026 (#67); admins as athletes 1 December 2026 (#345); page 20 November 2026 (#255); season start, Matt, 22 December 2026 (admin reports review, "Go on all")
+- Code: `db:admin_set_physios_get_club_messages`, `db:admin_set_admins_can_be_athletes`, `src/app/admin/club`, `db:admin_set_season_start_month`, `db:club_season_start_month`
+- Tests: `src/__tests__/admin-club-settings.test.tsx::starts with squads on and physios off`, `src/__tests__/admin-club-settings.test.tsx::is off unless the club turned it on`, `src/__tests__/admin-club-settings.test.tsx::saves the physio switch on its own, the moment it changes`, `src/__tests__/admin-club-settings.test.tsx::shows the club’s time zone, Perth unless changed`, `supabase/tests/report-gaps.sql::the season starts in May unless an admin changes it`, `supabase/tests/report-gaps.sql::the committee can''t change it`, `supabase/tests/report-gaps.sql::month 13 is refused`, `src/__tests__/admin-club-settings.test.tsx::saves the month the season starts the moment it’s picked`, `src/__tests__/admin-club-settings.test.tsx::puts the saved month back when a new one is refused`
 - Guide: [Club options](../user-guide.md#club-options)
 - Manual: `club-options`

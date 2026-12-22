@@ -107,10 +107,10 @@ Each athlete has one medical and emergency profile (up to three emergency contac
 - Manual: `medical-details`, `medical-for-staff`
 
 ### INJ-13 Medical details are checked yearly, and removed if nobody checks
-Whoever keeps the profile checks it once a year (saving counts, as does "Still correct"); a to-do appears 30 days before it's due. Admins get a compliance report of who is current, due, overdue or has nothing, without the details. Details nobody checks for the club's chosen number of years are removed (configurable like other medical records).
-- Decided: Matt, 23 October 2026 (#173; #175: "Medical files require an annual review, if the review is not complete for X years then the data is removed")
+Whoever keeps the profile checks it once a year (saving counts, as does "Still correct"); a to-do appears 30 days before it's due. Admins get a compliance report of who is current, due, overdue or has nothing, without the details. An athlete with no emergency contacts saved is in red on it, even when their check is current. Details nobody checks for the club's chosen number of years are removed (configurable like other medical records).
+- Decided: Matt, 23 October 2026 (#173; #175: "Medical files require an annual review, if the review is not complete for X years then the data is removed"); no emergency contacts in red, Matt, 22 December 2026 (admin reports review, "Go on all")
 - Code: `db:medical_review_status`, `db:confirm_medical_profile`, `db:medical_review_compliance`, `db:medical_keep_months`, `db:admin_set_medical_keep_months`
-- Tests: `supabase/tests/medical-profiles.sql::checked a year and a day ago is overdue`, `supabase/tests/medical-profiles.sql::nor an admin`, `supabase/tests/retention-gaps.sql`
+- Tests: `supabase/tests/medical-profiles.sql::checked a year and a day ago is overdue`, `supabase/tests/medical-profiles.sql::nor an admin`, `supabase/tests/retention-gaps.sql`, `src/lib/__tests__/report-gaps.test.ts::the medical checks report puts an athlete with no emergency contacts in red`
 - Guide: [Medical and emergency details](../user-guide.md#medical-and-emergency-details)
 - Manual: `medical-check`
 
