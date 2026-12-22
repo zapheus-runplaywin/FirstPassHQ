@@ -3,13 +3,14 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { DateField } from '@/components/date-field';
+import { FormSection } from '@/components/form-section';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Button, ChipGroup, ErrorText, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { clubToday } from '@/lib/club-time';
-import { toDateString } from '@/lib/injuries';
+import { formatDateString, toDateString } from '@/lib/injuries';
 import { pluralRoleLabels } from '@/lib/labels';
 import { useLedGroups } from '@/lib/messages';
 import { supabase } from '@/lib/supabase';
@@ -112,6 +113,25 @@ export default function NewSurveyScreen() {
   const clubTarget = canManage && identity === 'named';
   const everyoneAnswers = clubTarget ? resultsAt === 'all' : everyone;
   const toGroup = (asLeader || asCaptain) && shareResults;
+  // Everything the folded part is set to, so nobody has to open it to know.
+  const settingsSummary = [
+    clubTarget
+      ? resultsAt === 'min'
+        ? `Results from ${MIN_RESPONSES} answers`
+        : resultsAt === 'all'
+          ? 'Everyone must answer'
+          : `Results at ${resultsAt}% answered`
+      : everyone
+        ? 'Everyone must answer'
+        : 'Answering is optional',
+    ...(sharedWith
+      ? [{ team: 'only you see results', admins: 'admins see it too', committee: 'admins and committee see it too' }[sharedWith]]
+      : []),
+    ...(toGroup ? ['totals shared'] : []),
+    opensOn && closesOn
+      ? `${opensOn <= clubToday() ? 'opens today' : `opens ${formatDateString(opensOn)}`}, closes ${formatDateString(closesOn)}`
+      : 'choose the dates',
+  ].join(' · ');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -181,7 +201,13 @@ export default function NewSurveyScreen() {
   }
 
   return (
-    <Screen>
+    <Screen
+      footer={
+        <>
+          <ErrorText>{error}</ErrorText>
+          <Button title="Send survey" onPress={send} busy={sending} />
+        </>
+      }>
       <TextField
         label="Title"
         placeholder="For example, End of season survey"
@@ -255,107 +281,113 @@ export default function NewSurveyScreen() {
           />
         )
       ) : null}
-      {asLeader && sharedWith ? (
-        <View style={styles.options}>
-          <ChipGroup
-            label="Who else sees it"
-            options={[
-              ...(teamPoll ? [{ value: 'team' as const, label: 'Just me' }] : []),
-              { value: 'admins' as const, label: 'Admins' },
-              { value: 'committee' as const, label: 'Admins and committee' },
-            ]}
-            selected={[sharedWith]}
-            onToggle={setShare}
-          />
-          <ThemedText type="small" themeColor="textSecondary">
-            {teamPoll
-              ? `A quick poll (up to ${TEAM_POLL_MAX_QUESTIONS} questions with choices or ratings) can stay in the team. Anything longer, or with a written answer, goes to admins too.`
-              : `Admins see surveys with more than ${TEAM_POLL_MAX_QUESTIONS} questions or a written answer, so the club knows what members are asked.`}
-          </ThemedText>
-        </View>
-      ) : null}
-      {clubTarget ? (
-        <View style={styles.options}>
-          <ChipGroup
-            label="Results show"
-            options={[
-              { value: 'min' as const, label: `From ${MIN_RESPONSES} answers` },
-              ...RESULTS_AT_PERCENTS.map((n) => ({
-                value: String(n) as '20' | '50' | '80',
-                label: `${n}% answered`,
-              })),
-              { value: 'all' as const, label: 'Everyone must answer' },
-            ]}
-            selected={[resultsAt]}
-            onToggle={setResultsAt}
-          />
-          <ThemedText type="small" themeColor="textSecondary">
-            Results also show when it closes. If not everyone answers, you can close it early and
-            accept the answers you have.
-          </ThemedText>
-        </View>
-      ) : (
-        <View style={styles.options}>
-          <ChipGroup
-            label="Answering"
-            options={[
-              { value: 'optional', label: 'Optional' },
-              { value: 'everyone', label: 'Everyone must answer' },
-            ]}
-            selected={[everyone ? 'everyone' : 'optional']}
-            onToggle={(value) => setEveryone(value === 'everyone')}
-          />
-          <ThemedText type="small" themeColor="textSecondary">
-            {identity === 'named'
-              ? everyone
-                ? 'Results show once everyone has answered, or when it closes. You can close it early and accept the answers you have.'
-                : `Results show once at least ${MIN_RESPONSES} people have answered.`
-              : `Results show once it closes, or once everyone has answered, with at least ${MIN_RESPONSES} answers.`}
-          </ThemedText>
-        </View>
-      )}
-      {asLeader || asCaptain ? (
-        <View style={styles.options}>
-          <ChipGroup
-            label="Share results with the squad or team"
-            options={[
-              { value: 'no', label: 'No' },
-              { value: 'yes', label: 'Yes, the totals' },
-            ]}
-            selected={[shareResults ? 'yes' : 'no']}
-            onToggle={(value) => setShareResults(value === 'yes')}
-          />
-          <ThemedText type="small" themeColor="textSecondary">
-            Everyone it goes to sees how many picked each choice once results show. Never names or
-            written answers.
-          </ThemedText>
-        </View>
-      ) : null}
       <ThemedText type="small" themeColor="textSecondary">
         Parents and guardians of athletes under 18 get a copy so they can see what their child is
         asked. Only the child answers.
       </ThemedText>
 
-      <DateField
-        label="Opens"
-        value={opensOn}
-        onChange={setOpensOn}
-        quickPicks={[
-          { label: 'Today', days: 0 },
-          { label: 'Tomorrow', days: 1 },
-          { label: 'In 1 week', days: 7 },
-        ]}
-      />
-      <DateField
-        label="Closes at the end of"
-        value={closesOn}
-        onChange={setClosesOn}
-        quickPicks={[
-          { label: '1 week', days: 7 },
-          { label: '2 weeks', days: 14 },
-          { label: '4 weeks', days: 28 },
-        ]}
-      />
+      <FormSection
+        title="Results and dates"
+        summary={settingsSummary}
+        attention={!opensOn || !closesOn || closesOn < opensOn}>
+        {asLeader && sharedWith ? (
+          <View style={styles.options}>
+            <ChipGroup
+              label="Who else sees it"
+              options={[
+                ...(teamPoll ? [{ value: 'team' as const, label: 'Just me' }] : []),
+                { value: 'admins' as const, label: 'Admins' },
+                { value: 'committee' as const, label: 'Admins and committee' },
+              ]}
+              selected={[sharedWith]}
+              onToggle={setShare}
+            />
+            <ThemedText type="small" themeColor="textSecondary">
+              {teamPoll
+                ? `A quick poll (up to ${TEAM_POLL_MAX_QUESTIONS} questions with choices or ratings) can stay in the team. Anything longer, or with a written answer, goes to admins too.`
+                : `Admins see surveys with more than ${TEAM_POLL_MAX_QUESTIONS} questions or a written answer, so the club knows what members are asked.`}
+            </ThemedText>
+          </View>
+        ) : null}
+        {clubTarget ? (
+          <View style={styles.options}>
+            <ChipGroup
+              label="Results show"
+              options={[
+                { value: 'min' as const, label: `From ${MIN_RESPONSES} answers` },
+                ...RESULTS_AT_PERCENTS.map((n) => ({
+                  value: String(n) as '20' | '50' | '80',
+                  label: `${n}% answered`,
+                })),
+                { value: 'all' as const, label: 'Everyone must answer' },
+              ]}
+              selected={[resultsAt]}
+              onToggle={setResultsAt}
+            />
+            <ThemedText type="small" themeColor="textSecondary">
+              Results also show when it closes. If not everyone answers, you can close it early and
+              accept the answers you have.
+            </ThemedText>
+          </View>
+        ) : (
+          <View style={styles.options}>
+            <ChipGroup
+              label="Answering"
+              options={[
+                { value: 'optional', label: 'Optional' },
+                { value: 'everyone', label: 'Everyone must answer' },
+              ]}
+              selected={[everyone ? 'everyone' : 'optional']}
+              onToggle={(value) => setEveryone(value === 'everyone')}
+            />
+            <ThemedText type="small" themeColor="textSecondary">
+              {identity === 'named'
+                ? everyone
+                  ? 'Results show once everyone has answered, or when it closes. You can close it early and accept the answers you have.'
+                  : `Results show once at least ${MIN_RESPONSES} people have answered.`
+                : `Results show once it closes, or once everyone has answered, with at least ${MIN_RESPONSES} answers.`}
+            </ThemedText>
+          </View>
+        )}
+        {asLeader || asCaptain ? (
+          <View style={styles.options}>
+            <ChipGroup
+              label="Share results with the squad or team"
+              options={[
+                { value: 'no', label: 'No' },
+                { value: 'yes', label: 'Yes, the totals' },
+              ]}
+              selected={[shareResults ? 'yes' : 'no']}
+              onToggle={(value) => setShareResults(value === 'yes')}
+            />
+            <ThemedText type="small" themeColor="textSecondary">
+              Everyone it goes to sees how many picked each choice once results show. Never names or
+              written answers.
+            </ThemedText>
+          </View>
+        ) : null}
+
+        <DateField
+          label="Opens"
+          value={opensOn}
+          onChange={setOpensOn}
+          quickPicks={[
+            { label: 'Today', days: 0 },
+            { label: 'Tomorrow', days: 1 },
+            { label: 'In 1 week', days: 7 },
+          ]}
+        />
+        <DateField
+          label="Closes at the end of"
+          value={closesOn}
+          onChange={setClosesOn}
+          quickPicks={[
+            { label: '1 week', days: 7 },
+            { label: '2 weeks', days: 14 },
+            { label: '4 weeks', days: 28 },
+          ]}
+        />
+      </FormSection>
 
       {questions.map((q, i) => (
         <View key={q.key} style={[styles.question, { borderColor: theme.backgroundElement }]}>
@@ -449,8 +481,6 @@ export default function NewSurveyScreen() {
                 : 'Only you see results.'}
         {toGroup ? ' The squad or team sees the totals too.' : ''}
       </ThemedText>
-      <ErrorText>{error}</ErrorText>
-      <Button title="Send survey" onPress={send} busy={sending} />
     </Screen>
   );
 }

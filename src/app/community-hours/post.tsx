@@ -161,7 +161,13 @@ export default function PostOpportunityScreen() {
   }
 
   return (
-    <Screen>
+    <Screen
+      footer={
+        <>
+          <ErrorText>{error}</ErrorText>
+          <Button title={id ? 'Save changes' : 'Post'} onPress={save} busy={saving} />
+        </>
+      }>
       <Stack.Screen options={{ title: id ? 'Change opportunity' : 'Post an opportunity' }} />
       <TextField
         label="What it is"
@@ -288,8 +294,6 @@ export default function PostOpportunityScreen() {
         max={1}
         noneChosen={outside ? 'Nobody named: athletes 18 and over only.' : 'Nobody named.'}
       />
-      <ErrorText>{error}</ErrorText>
-      <Button title={id ? 'Save changes' : 'Post'} onPress={save} busy={saving} />
     </Screen>
   );
 }

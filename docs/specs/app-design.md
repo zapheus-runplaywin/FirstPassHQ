@@ -132,10 +132,10 @@ Every field, plain button and unselected chip has a thin line round it that stan
 - Manual: `the-tabs`
 
 ### UI-16 A long form's main button stays in reach
-Where a form is longer than the screen, its main button sits in a bar under what scrolls, with any error above it. While the keyboard is up the bar goes to the end of what scrolls, so it never covers the field being typed in. So far: taking and changing attendance, the full daily check-in, and medical and emergency details.
+Where a form is longer than the screen, its main button sits in a bar under what scrolls, with any error above it. While the keyboard is up the bar goes to the end of what scrolls, so it never covers the field being typed in. A question the button raises (which weeks of a repeating event to change) opens in the same bar. Parts of a form most people leave as they are fold, with what they're set to under their name: a survey's results and dates, a session plan's files and sharing. A form whose button needs a warning read first keeps the button after the warning (a chat group with under 18s). So far: taking and changing attendance, the full daily check-in, medical and emergency details, raising a concern, a new survey, a session plan, an observation, an event, a KPI or OKR, a tour, a volunteer opportunity, an award, a training course and a new message.
 - Decided: Matt, 22 December 2026, UX review items 3 and 5 ("Build all 16")
-- Code: `src/components/screen.tsx::Screen`
-- Tests: `src/components/__tests__/screen-footer.test.tsx`
+- Code: `src/components/screen.tsx::Screen`, `src/components/form-section.tsx::FormSection`
+- Tests: `src/components/__tests__/screen-footer.test.tsx`, `src/__tests__/survey-new-screen.test.tsx::says what they’re set to without opening them`, `src/__tests__/session-plans-screens.test.tsx::says what a new plan is set to without opening them`
 - Guide: [Taking attendance](../user-guide.md#taking-attendance)
 - Manual: `taking-attendance`
 

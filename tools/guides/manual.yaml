@@ -1526,7 +1526,7 @@ parts:
     - Athletes
     switch: Part of Surveys. On by default. Captains' polls can be switched off on their own in Club features.
     body: |
-      Coaches and managers open Surveys, tap New survey and send it to a squad or team they coach or manage, such as "Can you come to an extra session on Friday?". Under Who else sees it they choose Just me, Admins, or Admins and committee. Just me is only for a quick poll: up to 5 questions with choices or ratings, and no written answers. Anything longer, or with a written answer, goes to admins too.
+      Coaches and managers open Surveys, tap New survey and send it to a squad or team they coach or manage, such as "Can you come to an extra session on Friday?". Results and dates starts closed, with what it's set to under its name; they open it to change any of it. Under Who else sees it they choose Just me, Admins, or Admins and committee. Just me is only for a quick poll: up to 5 questions with choices or ratings, and no written answers. Anything longer, or with a written answer, goes to admins too.
 
       Under Answering they choose Optional or Everyone must answer, and they can share the totals with the squad or team. Named results show once 3 people have answered, or everyone when everyone must answer. Anonymous results wait until it closes or everyone has answered. They can close it early, and download results as a PDF summary or an Excel spreadsheet.
 
@@ -3185,7 +3185,7 @@ parts:
     - Admins
     switch: Part of Surveys. On by default. Admins can switch it off in Club features.
     body: |
-      Open Surveys and tap New survey. Give it a title, choose Anonymous, Named or Name optional, and send it to Everyone, A role or A squad or team. Choose the days it opens and closes, and add up to 30 questions: One choice, Several choices, Rating or Written answer. Once it's sent, the questions and how answers are kept can't change.
+      Open Surveys and tap New survey. Give it a title, choose Anonymous, Named or Name optional, and send it to Everyone, A role or A squad or team. Results and dates says when it opens and closes and when results show; open it to change them. Add up to 30 questions: One choice, Several choices, Rating or Written answer. Once it's sent, the questions and how answers are kept can't change.
 
       Named results show once the survey reaches its target: 3 answers, 20%, 50% or 80%, or everyone. Until then you see who hasn't answered, so you can remind them. Anonymous and name-optional results show only once it closes or everyone has answered, and only with at least 3 answers, so nobody can work out who said what. Every survey's results show once it closes.
 
@@ -3531,7 +3531,7 @@ parts:
     body: |
       Raise a concern is at the top right of every tab, under Safety in Me, and on the one screen people have before they're approved or while they help for a day: it's for everyone signed in, including guests, temporary helpers and people waiting for approval. The same link is on the check-in screen, every injury and every message. You don't need to be sure.
 
-      The screen starts with who to talk to: the club's Child Safety Officer and Complaints Manager (every one, if the club has named more than one), the governing body if the club has added it, and Police (000), Kids Helpline and the Safe Sport Hotline. Then say what happened, and optionally who it's about and when, and whether a child's safety is involved. Under Who is it about? start typing a name and tap a coach, manager, physio, committee member, admin or temporary helper to add them. They appear in the box under the search, with a ✕ to take them off, and you can name up to 10 people. Describe anyone else under Anyone else, in your words. Choose whether to show your name, and tap Send to the club.
+      Call 000 is at the top of every step, for a child in danger now. Helplines and club contacts, one tap under it, has the club's Child Safety Officer and Complaints Manager (every one, if the club has named more than one), the governing body if the club has added it, Kids Helpline and the Safe Sport Hotline. The form is three short steps: what happened and whether a child's safety is involved; who it's about and when, both optional; and whether to show your name. Going back a step keeps what you've written. Under Who is it about? start typing a name and tap a coach, manager, physio, committee member, admin or temporary helper to add them. They appear in the box under the search, with a ✕ to take them off, and you can name up to 10 people. Describe anyone else under Anyone else, in your words. Choose whether to show your name, and tap Send to the club.
 
       Report this message, on any message you received or sent, raises a concern the same way. The screen shows the message you're reporting, and the concern keeps its own copy of it: what it said, who sent it and when.
     points:
@@ -3540,12 +3540,15 @@ parts:
     - The list of names never shows athletes or parents, so nobody can browse the club's children there.
     - Concerns you've raised shows each one, its reference (such as C-0007) and where it's up to. Quote the reference if you talk to the club about it.
     cards:
+    - img: raise-concern.png
+      title: 000 first
+      text: "Step 1 of 3: Call 000 at the top, helplines and club contacts one tap under it, then what happened."
     - img: safeguarding-me.png
       title: One tap away
       text: Raise a concern at the top of Me and under Safety, above the club's safeguarding contacts.
     - img: raise-concern-form.png
-      title: The concern
-      text: What happened, two people named under the search, anyone else in your words, and when.
+      title: Who and when
+      text: "Step 2 of 3: who it's about, named under the search, anyone else in your words, and when."
     - img: report-message.png
       title: Reporting a message
       text: The message being reported, shown before the concern is sent.

@@ -128,7 +128,13 @@ export default function ObserveScreen() {
   }
 
   return (
-    <Screen>
+    <Screen
+      footer={
+        <>
+          <ErrorText>{error}</ErrorText>
+          <Button title={id ? 'Save' : corrects ? 'Add correction' : 'Add observation'} onPress={save} busy={saving} />
+        </>
+      }>
       <ThemedText type="subtitle" accessibilityRole="header">{assessment.athlete_name ?? 'Athlete'}</ThemedText>
       {corrected ? (
         <ThemedText type="small" themeColor="textSecondary">
@@ -144,6 +150,10 @@ export default function ObserveScreen() {
         multiline
         maxLength={MAX_EVIDENCE}
       />
+      <ThemedText type="small" themeColor="textSecondary">
+        Write as if the athlete may read it one day. A worry about a child’s safety is raised as a
+        concern from Today, not here.
+      </ThemedText>
       <ChipGroup
         label="Where you saw it"
         options={CONTEXTS}
@@ -212,13 +222,6 @@ export default function ObserveScreen() {
         );
       })}
 
-      <ThemedText type="small" themeColor="textSecondary">
-        Write as if the athlete may read it one day. A worry about a child’s safety is raised as a
-        concern from Today, not here.
-      </ThemedText>
-
-      <ErrorText>{error}</ErrorText>
-      <Button title={id ? 'Save' : corrects ? 'Add correction' : 'Add observation'} onPress={save} busy={saving} />
       {id ? (
         <ConfirmDelete
           title="Remove"

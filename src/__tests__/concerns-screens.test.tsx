@@ -11,7 +11,8 @@
  * anonymous raiser anonymous, and prompt a referral for a child's safety.
  */
 import { router } from 'expo-router';
-import { fireEvent, screen, within } from 'expo-router/testing-library';
+import { act, fireEvent, screen, within } from 'expo-router/testing-library';
+import { Linking, Text } from 'react-native';
 
 import RaiseConcernScreen from '@/app/concern/new';
 import ConcernScreen from '@/app/concerns/[id]';
@@ -36,6 +37,7 @@ import {
   type Persona,
   type PersonaName,
 } from './helpers/harness';
+import { pushTo } from './helpers/calls';
 
 jest.mock('@/lib/club', () => jest.requireActual('./helpers/harness').clubModuleMock());
 jest.mock('@/lib/club-choice', () => jest.requireActual('./helpers/harness').clubChoiceModuleMock());
@@ -53,6 +55,11 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 jest.mock('@/global.css', () => ({}));
 
 type Who = PersonaName | Persona;
+
+const placeholder = (route: string) =>
+  function Placeholder() {
+    return <Text>{`screen:${route}`}</Text>;
+  };
 
 const rpcCalls = () => (supabase.rpc as jest.Mock).mock.calls as [string, unknown][];
 
@@ -128,6 +135,23 @@ async function openRaise(
   });
 }
 
+/** Writes what happened, the only thing that has to be filled in. */
+async function write(what: string) {
+  await fireEvent.changeText(screen.getByPlaceholderText('What you saw, heard or were told'), what);
+}
+
+/** Goes on to a later step. */
+async function toStep(step: number) {
+  while (!screen.queryByText(`Step ${step} of 3`)) {
+    await fireEvent.press(screen.getByText(/^Next: /));
+  }
+}
+
+async function sendIt() {
+  await toStep(3);
+  await fireEvent.press(screen.getByText('Send to the club'));
+}
+
 describe('raising a concern', () => {
   const EVERYONE: [string, Who][] = [
     ['athlete', 'athlete'],
@@ -158,18 +182,91 @@ describe('raising a concern', () => {
         my_concerns: [],
       },
     });
+    await fireEvent.press(screen.getByText('Helplines and club contacts'));
     expect(screen.getByText('Child Safety Officers: Sample Officer and Second Officer')).toBeTruthy();
     expect(screen.getByText('Complaints Manager: Sample Manager')).toBeTruthy();
   });
 
-  it.each(EVERYONE)('lets a %s raise one, and shows who to call first', async (_l, who) => {
+  it.each(EVERYONE)('lets a %s raise one, with 000 first and everyone else to call one tap away', async (_l, who) => {
     await openRaise(who);
-    expect(screen.getByText('If a child is in danger now, call 000.')).toBeTruthy();
+    expect(screen.getByText('Is a child in danger now?')).toBeTruthy();
+    expect(screen.getByText('Call 000')).toBeTruthy();
+    // Folded, so what happened is on the first screen.
+    expect(screen.queryByText(/^Kids Helpline/)).toBeNull();
+    expect(screen.getByRole('button', { name: /^Helplines and club contacts/, expanded: false })).toBeTruthy();
+    await fireEvent.press(screen.getByText('Helplines and club contacts'));
     expect(screen.getByText('Child Safety Officer: Sample Officer')).toBeTruthy();
     expect(screen.getByText('Complaints Manager: Sample Manager')).toBeTruthy();
     expect(screen.getByText(/^Kids Helpline/)).toBeTruthy();
+    expect(screen.getByText(/^Safe Sport Hotline/)).toBeTruthy();
     expect(screen.getByText('What happened?')).toBeTruthy();
-    expect(screen.getByText('Send to the club')).toBeTruthy();
+    expect(screen.getByText('Is a child’s safety involved?')).toBeTruthy();
+    expect(screen.getByText('Next: who it’s about')).toBeTruthy();
+  });
+
+  it('calls 000 from the button, on every step and after it’s sent', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await openRaise('athlete');
+    await write('Something happened');
+    for (const step of [1, 2, 3]) {
+      expect(screen.getByText(`Step ${step} of 3`)).toBeTruthy();
+      await fireEvent.press(screen.getByText('Call 000'));
+      expect(open).toHaveBeenCalledTimes(step);
+      if (step < 3) await fireEvent.press(screen.getByText(/^Next: /));
+    }
+    await sendIt();
+    await settle();
+    await fireEvent.press(screen.getByText('Call 000'));
+    expect(open).toHaveBeenCalledTimes(4);
+    expect(open).toHaveBeenLastCalledWith('tel:000');
+    open.mockRestore();
+  });
+
+  it('keeps the helplines open from one step to the next once they’re opened', async () => {
+    await openRaise('athlete');
+    await fireEvent.press(screen.getByText('Helplines and club contacts'));
+    await write('Something happened');
+    await toStep(2);
+    expect(screen.getByText(/^Kids Helpline/)).toBeTruthy();
+  });
+
+  it('keeps everything entered when going back a step, with the button or the phone’s own back', async () => {
+    await openScreen(
+      'athlete',
+      { me: placeholder('me'), 'concern/new': RaiseConcernScreen },
+      '/me',
+      {},
+      { rpcs: { concern_people: [], my_concerns: [] } },
+    );
+    await pushTo('/concern/new');
+    await write('Something happened');
+    await toStep(2);
+    await fireEvent.changeText(screen.getByPlaceholderText('DD/MM/YYYY'), '01/10/2026');
+    await toStep(3);
+    await act(async () => router.back());
+    expect(screen.getByText('Step 2 of 3')).toBeTruthy();
+    expect(screen.getByPlaceholderText('DD/MM/YYYY').props.value).toBe('01/10/2026');
+    await fireEvent.press(screen.getByText('Back'));
+    expect(screen.getByText('Step 1 of 3')).toBeTruthy();
+    expect(screen.getByPlaceholderText('What you saw, heard or were told').props.value).toBe('Something happened');
+    expect(screen.queryByText('Back')).toBeNull();
+    // From the first step, back leaves the form as before.
+    await act(async () => router.back());
+    expect(screen).toHavePathname('/me');
+  });
+
+  it('stops at a date it can’t read, and sends one it can', async () => {
+    await openRaise('athlete');
+    await write('Something happened');
+    await toStep(2);
+    await fireEvent.changeText(screen.getByPlaceholderText('DD/MM/YYYY'), 'last week');
+    await fireEvent.press(screen.getByText('Next: your name'));
+    expect(screen.getByText('Enter the date as DD/MM/YYYY, or leave it blank.')).toBeTruthy();
+    expect(screen.getByText('Step 2 of 3')).toBeTruthy();
+    await fireEvent.changeText(screen.getByPlaceholderText('DD/MM/YYYY'), '01/10/2026');
+    await sendIt();
+    await settle();
+    expect(rpcCalls().find(([n]) => n === 'raise_concern')?.[1]).toMatchObject({ p_happened_on: '2026-10-01' });
   });
 
   it('says the person it’s about won’t see it', async () => {
@@ -199,15 +296,17 @@ describe('raising a concern', () => {
 
   it('drops the contact questions when the member hides their name', async () => {
     await openRaise('athlete');
+    await write('Something happened');
+    await toStep(3);
     expect(screen.getByText('Can they contact you about it?')).toBeTruthy();
     await fireEvent.press(screen.getByText('Don’t show my name'));
     expect(screen.queryByText('Can they contact you about it?')).toBeNull();
     expect(screen.getByText(/The people who look into it won’t see who you are/)).toBeTruthy();
   });
 
-  it('needs something written before it sends', async () => {
+  it('needs something written before it goes on', async () => {
     await openRaise('athlete');
-    await fireEvent.press(screen.getByText('Send to the club'));
+    await fireEvent.press(screen.getByText('Next: who it’s about'));
     await settle();
     expect(screen.getByText('Say what happened.')).toBeTruthy();
     expect(rpcCalls().map(([n]) => n)).not.toContain('raise_concern');
@@ -215,9 +314,10 @@ describe('raising a concern', () => {
 
   it('sends an anonymous concern without contact details, then thanks them', async () => {
     await openRaise('athlete');
-    await fireEvent.changeText(screen.getByPlaceholderText('In your own words'), 'Something happened');
+    await fireEvent.changeText(screen.getByPlaceholderText('What you saw, heard or were told'), 'Something happened');
+    await toStep(3);
     await fireEvent.press(screen.getByText('Don’t show my name'));
-    await fireEvent.press(screen.getByText('Send to the club'));
+    await sendIt();
     await settle();
     const sent = rpcCalls().find(([n]) => n === 'raise_concern');
     expect(sent?.[1]).toMatchObject({
@@ -251,9 +351,10 @@ describe('raising a concern', () => {
 
     it('sends the message with the concern, keeping their name hidden if they ask', async () => {
       await openRaise('athlete', [], url, { messages: [REPORTED] });
-      await fireEvent.changeText(screen.getByPlaceholderText('In your own words'), 'Strange message');
+      await fireEvent.changeText(screen.getByPlaceholderText('What you saw, heard or were told'), 'Strange message');
+      await toStep(3);
       await fireEvent.press(screen.getByText('Don’t show my name'));
-      await fireEvent.press(screen.getByText('Send to the club'));
+      await sendIt();
       await settle();
       expect(rpcCalls().find(([n]) => n === 'raise_concern')?.[1]).toMatchObject({
         p_body: 'Strange message',
@@ -268,8 +369,8 @@ describe('raising a concern', () => {
       await openRaise('athlete', [], url, { messages: [] });
       expect(screen.queryByText('The message you’re reporting')).toBeNull();
       expect(screen.getByText('About: Message from Sample Coach')).toBeTruthy();
-      await fireEvent.changeText(screen.getByPlaceholderText('In your own words'), 'Strange message');
-      await fireEvent.press(screen.getByText('Send to the club'));
+      await fireEvent.changeText(screen.getByPlaceholderText('What you saw, heard or were told'), 'Strange message');
+      await sendIt();
       await settle();
       // The database refuses a message they can't see, so nothing is copied.
       expect(rpcCalls().find(([n]) => n === 'raise_concern')?.[1]).toMatchObject({ p_message_id: 'msg-1' });
@@ -278,6 +379,8 @@ describe('raising a concern', () => {
 
   it('offers matching members to name who it’s about', async () => {
     await openRaise('athlete');
+    await write('Something happened');
+    await toStep(2);
     await fireEvent.changeText(screen.getByPlaceholderText('Name'), 'sample p');
     expect(screen.getByText('+ Sample Parent')).toBeTruthy();
     expect(screen.getByText('+ Sample Person')).toBeTruthy();
@@ -285,6 +388,8 @@ describe('raising a concern', () => {
 
   it('offers members from the first letter typed', async () => {
     await openRaise('athlete');
+    await write('Something happened');
+    await toStep(2);
     await fireEvent.changeText(screen.getByPlaceholderText('Name'), 'P');
     expect(screen.getByText('+ Sample Parent')).toBeTruthy();
     expect(screen.getByText('+ Sample Person')).toBeTruthy();
@@ -292,6 +397,8 @@ describe('raising a concern', () => {
 
   it('shows each person picked right under the search box, and clears the search', async () => {
     await openRaise('athlete');
+    await write('Something happened');
+    await toStep(2);
     const chosen = () => within(screen.getByTestId('Who is it about? (optional) chosen'));
     expect(chosen().getByText('Nobody named yet.')).toBeTruthy();
     await fireEvent.changeText(screen.getByPlaceholderText('Name'), 'parent');
@@ -303,7 +410,8 @@ describe('raising a concern', () => {
 
   it('names several people, takes one off again, and sends the rest with their own words', async () => {
     await openRaise('athlete');
-    await fireEvent.changeText(screen.getByPlaceholderText('In your own words'), 'Left behind after training');
+    await fireEvent.changeText(screen.getByPlaceholderText('What you saw, heard or were told'), 'Left behind after training');
+    await toStep(2);
     await fireEvent.changeText(screen.getByPlaceholderText('Name'), 'parent');
     await fireEvent.press(screen.getByText('+ Sample Parent'));
     await fireEvent.changeText(screen.getByPlaceholderText('Name'), 'person');
@@ -317,7 +425,7 @@ describe('raising a concern', () => {
       screen.getByPlaceholderText('A name or a description, if they’re not in the search'),
       'A parent helper',
     );
-    await fireEvent.press(screen.getByText('Send to the club'));
+    await sendIt();
     await settle();
     expect(rpcCalls().find(([n]) => n === 'raise_concern')?.[1]).toMatchObject({
       p_about_member_ids: ['p2'],
@@ -327,8 +435,8 @@ describe('raising a concern', () => {
 
   it('sends nobody named as an empty list', async () => {
     await openRaise('athlete');
-    await fireEvent.changeText(screen.getByPlaceholderText('In your own words'), 'Something happened');
-    await fireEvent.press(screen.getByText('Send to the club'));
+    await fireEvent.changeText(screen.getByPlaceholderText('What you saw, heard or were told'), 'Something happened');
+    await sendIt();
     await settle();
     expect(rpcCalls().find(([n]) => n === 'raise_concern')?.[1]).toMatchObject({ p_about_member_ids: [] });
   });

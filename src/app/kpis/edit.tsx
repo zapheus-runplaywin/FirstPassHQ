@@ -151,7 +151,18 @@ export default function EditKpiScreen() {
   if (!loaded) return <Screen>{null}</Screen>;
 
   return (
-    <Screen>
+    <Screen
+      footer={
+        <>
+          <ErrorText>{badNumber ? 'Targets and starting points must be numbers.' : error}</ErrorText>
+          <Button
+            title={kpi ? 'Save' : `Add ${formatLabels[format]}`}
+            onPress={save}
+            busy={saving}
+            disabled={!complete || badNumber}
+          />
+        </>
+      }>
       <Stack.Screen options={{ title: kpi ? `Edit ${formatLabels[format]}` : 'Add a KPI or OKR' }} />
       {name ? (
         <ThemedText type="small" themeColor="textSecondary">
@@ -267,13 +278,6 @@ export default function EditKpiScreen() {
         </ThemedText>
       ) : null}
 
-      <ErrorText>{badNumber ? 'Targets and starting points must be numbers.' : error}</ErrorText>
-      <Button
-        title={kpi ? 'Save' : `Add ${formatLabels[format]}`}
-        onPress={save}
-        busy={saving}
-        disabled={!complete || badNumber}
-      />
       {kpi ? (
         <ConfirmDelete
           title={`Remove ${formatLabels[format]}`}
