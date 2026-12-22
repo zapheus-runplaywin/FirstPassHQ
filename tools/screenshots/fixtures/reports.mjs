@@ -32,6 +32,7 @@ const members = [
   p(13, 'Eden Park', 'athlete', { date_of_birth: '2012-07-30' }),
   p(14, 'Finn Young', 'athlete', { date_of_birth: '2008-10-30' }),
   p(15, 'Mia Chen', 'athlete', { under_17: true }),
+  p(18, 'Ollie Reid', 'coach', { date_of_birth: '2010-03-15', wwcc_number: 'WWC8901234', wwcc_expires_on: '2029-01-20' }),
   p(16, 'Riley Adams', 'athlete', { date_of_birth: '2002-05-09' }),
   p(17, 'Jess Morgan', 'athlete', { date_of_birth: '1999-08-21' }),
   p(20, 'Gina Young', 'guardian'),
@@ -159,7 +160,7 @@ export function handle({ path, params, body, single }) {
     return placements.filter((x) => role.includes(x.team_role));
   }
   // Approved members without contact details, as public.report_members gives them.
-  if (table === 'rpc/report_members') {
+  if (table === 'rpc/report_members' || table === 'rpc/checks_report_members') {
     return members
       .filter((m) => m.status === 'approved')
       .map((m) => ({ ...m, email: null, playhq_email: null, guardian_email: null }));
@@ -172,7 +173,7 @@ export function handle({ path, params, body, single }) {
   if (table === 'message_recipients') return [];
   if (table === 'rpc/visible_injuries') return [];
   if (table === 'rpc/my_athletes') return [];
-  if (table === 'rpc/admin_child_consents') return [{ athlete_id: uuid(10), data: true, health: true }, { athlete_id: uuid(11), data: true, health: false }, { athlete_id: uuid(12), data: false, health: false }, { athlete_id: uuid(13), data: true, health: true }, { athlete_id: uuid(14), data: false, health: true }, { athlete_id: uuid(15), data: false, health: false }];
+  if (table === 'rpc/admin_child_consents') return [{ athlete_id: uuid(10), data: true, health: true, check_ins_on: true }, { athlete_id: uuid(11), data: true, health: false, check_ins_on: true }, { athlete_id: uuid(12), data: false, health: false, check_ins_on: true }, { athlete_id: uuid(13), data: true, health: true, check_ins_on: true }, { athlete_id: uuid(14), data: false, health: true, check_ins_on: true }, { athlete_id: uuid(15), data: false, health: false, check_ins_on: true }];
   // This season's code of conduct acceptances (child safety finding 15).
   if (table === 'rpc/admin_conduct_status') return [[10, '2026-10-02T09:00:00Z', 'Hana Nguyen'], [11, '2026-10-05T09:00:00Z', 'Billie Stone'], [12, null, null], [13, '2026-10-03T09:00:00Z', 'Sam Lee'], [14, null, null], [15, null, null]].map(([n, at, by]) => ({ profile_id: uuid(n), full_name: null, role: 'athlete', under_18: true, accepted_at: at, accepted_by_name: by }));
   if (table === 'rpc/admin_record_access_summary') return [{ subject_id: uuid(10), views: 14, viewers: 4, last_viewed_at: '2026-10-11T09:00:00Z' }, { subject_id: uuid(11), views: 6, viewers: 2, last_viewed_at: '2026-10-08T09:00:00Z' }, { subject_id: uuid(13), views: 3, viewers: 1, last_viewed_at: '2026-09-20T09:00:00Z' }];

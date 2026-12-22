@@ -113,14 +113,15 @@ export default function AttendanceReportScreen() {
       for (const m of marks) {
         if (!names.has(m.profile_id)) names.set(m.profile_id, m.member_name || 'Unnamed member');
       }
-      // The day each athlete joined each squad and team (ATT-11). A database
-      // without it yet leaves every absence in.
+      // The day each athlete joined each squad and team (ATT-11).
       const joins = await fetchAll<TeamJoinRow>((start, stop) =>
         supabase.rpc('athlete_team_joins').range(start, stop),
-      ).catch(() => [] as TeamJoinRow[]);
+      );
       setData({ absences, absentMarks, sessions, marks, names, joins });
       setError(null);
     } catch (e) {
+      // A failed load never leaves the figures from before under the new choice.
+      setData(null);
       setError(e instanceof Error ? e.message : 'The report didn’t load. Try again.');
     }
   }, [from, to]);

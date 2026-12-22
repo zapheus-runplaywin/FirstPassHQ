@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { PressableCard } from '@/components/ui';
+import { ErrorText, PressableCard } from '@/components/ui';
 import { closesLabel } from '@/lib/awards';
 import { supabase } from '@/lib/supabase';
 import { seasonLabel } from '@/lib/use-teams';
@@ -13,15 +13,17 @@ type ClosedAward = { id: string; name: string; season: number; closes_at: string
 /** Awards whose voting has closed, newest first, to open their full results. */
 export default function AwardResultsScreen() {
   const [awards, setAwards] = useState<ClosedAward[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
-    const { data } = await supabase
+    const { data, error: failed } = await supabase
       .from('awards')
       .select('id, name, season, closes_at')
       .lte('closes_at', new Date().toISOString())
       .order('closes_at', { ascending: false });
-    setAwards((data as ClosedAward[] | null) ?? []);
+    setError(failed?.message ?? null);
+    setAwards(failed ? null : ((data as ClosedAward[] | null) ?? []));
   }, []);
 
   useFocusEffect(
@@ -41,6 +43,7 @@ export default function AwardResultsScreen() {
       <ThemedText type="small" themeColor="textSecondary">
         Full results show once voting has closed.
       </ThemedText>
+      <ErrorText>{error}</ErrorText>
       {awards?.length === 0 ? (
         <ThemedText type="small" themeColor="textSecondary">
           No awards have closed yet.

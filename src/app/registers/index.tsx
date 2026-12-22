@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { PressableCard } from '@/components/ui';
+import { ErrorText, PressableCard } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { today } from '@/lib/check-ins';
 import { reviewState, type ConflictRow, type RegisterPolicy } from '@/lib/registers';
@@ -18,16 +18,20 @@ export default function RegistersScreen() {
   const { isAdmin } = useAuth();
   const [policies, setPolicies] = useState<RegisterPolicy[] | null>(null);
   const [conflicts, setConflicts] = useState<ConflictRow[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
-    const { data: season } = await supabase.rpc('conduct_season');
+    const { data: season, error: seasonError } = await supabase.rpc('conduct_season');
+    if (seasonError) return setError(seasonError.message);
     const [policiesResult, conflictsResult] = await Promise.all([
       supabase.rpc('policy_register_list'),
       supabase.rpc('conflict_register', { p_season: season }),
     ]);
-    setPolicies((policiesResult.data as RegisterPolicy[] | null) ?? []);
-    setConflicts((conflictsResult.data as ConflictRow[] | null) ?? []);
+    // A failed load never reads as no policies, or as everyone having declared.
+    setPolicies(policiesResult.error ? null : ((policiesResult.data as RegisterPolicy[] | null) ?? []));
+    setConflicts(conflictsResult.error ? null : ((conflictsResult.data as ConflictRow[] | null) ?? []));
+    setError(policiesResult.error?.message ?? conflictsResult.error?.message ?? null);
   }, []);
 
   useFocusEffect(
@@ -54,6 +58,7 @@ export default function RegistersScreen() {
           ? 'The club’s policies and conflicts of interest, for the committee and an audit. You add and change them; the committee reads them.'
           : 'The club’s policies and conflicts of interest. You can read them; admins make the changes.'}
       </ThemedText>
+      <ErrorText>{error}</ErrorText>
 
       <PressableCard onPress={() => router.push('/registers/policies')}>
         <ThemedText type="smallBold">Policies</ThemedText>

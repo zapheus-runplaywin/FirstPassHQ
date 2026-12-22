@@ -951,6 +951,15 @@ describe('Code of conduct', () => {
     expect(screen.getByText(/^Nobody is asked yet\./)).toBeTruthy();
   });
 
+  it.each(['admin_conduct_status', 'conduct_each_season_setting'])('never says nobody is asked when %s doesn’t load', async (name) => {
+    await openScreen('admin', { 'admin/conduct': ConductStatusScreen }, '/admin/conduct', {}, {
+      rpcs: { admin_conduct_status: ROWS, conduct_each_season_setting: true },
+      rpcErrors: { [name]: 'No connection' },
+    });
+    expect(screen.getByText('No connection')).toBeTruthy();
+    expect(screen.queryByText(/^Nobody is asked yet|^Members aren’t asked|^Every member accepts/)).toBeNull();
+  });
+
   it('leaves out a heading with nobody under it', async () => {
     await openConduct([ROWS[0]], true);
     expect(screen.queryByText(/^Still to accept/)).toBeNull();

@@ -164,6 +164,18 @@ describe('the registers menu', () => {
     expect(screen.getByText('0 declared this season · everyone has declared')).toBeTruthy();
   });
 
+  it.each(['conduct_season', 'policy_register_list', 'conflict_register'])(
+    'never says everything is in order when %s doesn’t load',
+    async (name) => {
+      await openScreen('committee', { 'registers/index': RegistersScreen }, '/registers', {}, {
+        rpcs: { conduct_season: 2026, policy_register_list: POLICIES, conflict_register: CONFLICTS },
+        rpcErrors: { [name]: 'No connection' },
+      });
+      expect(screen.getByText('No connection')).toBeTruthy();
+      expect(screen.queryByText(/everyone has declared|No policies yet/)).toBeNull();
+    },
+  );
+
   it('opens the policy register', async () => {
     await openMenu('committee');
     await press('Policies');
@@ -195,6 +207,14 @@ async function openPolicies(who: Who, policies: RegisterPolicy[] = POLICIES) {
 }
 
 describe('the policy list', () => {
+  it('shows why it didn’t load, not that there are no policies', async () => {
+    await openScreen('admin', { 'registers/policies': PoliciesScreen }, '/registers/policies', {}, {
+      rpcErrors: { policy_register_list: 'No connection' },
+    });
+    expect(screen.getByText('No connection')).toBeTruthy();
+    expect(screen.queryByText(/No policies yet/)).toBeNull();
+  });
+
   it('shows each policy’s review state, owner and version, soonest first', async () => {
     await openPolicies('committee');
     expect(screen.getByText(`Overdue for review: ${formatDateString('2026-10-01')}`)).toBeTruthy();
@@ -457,6 +477,16 @@ async function openConflicts(who: Who, options: BackendOptions = {}) {
 }
 
 describe('the conflict register', () => {
+  it.each(['conflict_register_seasons', 'conflict_register'])('shows why %s didn’t load, not that everyone has declared', async (name) => {
+    await openScreen('admin', { 'registers/conflicts': ConflictsScreen }, '/registers/conflicts', {}, {
+      rpcs: { conflict_register_seasons: [2026], conflict_register: CONFLICTS },
+      rpcErrors: { [name]: 'No connection' },
+    });
+    expect(screen.getByText('No connection')).toBeTruthy();
+    expect(screen.queryByText('Everyone has declared this season.')).toBeNull();
+    expect(screen.queryByText('Nobody declared a conflict.')).toBeNull();
+  });
+
   it('groups this season’s entries: conflicts, none, and still to declare', async () => {
     await openConflicts('committee');
     expect(screen.getByText('Declared a conflict (1)')).toBeTruthy();

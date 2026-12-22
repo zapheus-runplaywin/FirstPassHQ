@@ -40,6 +40,13 @@ export const recordKindLabels: Record<RecordKind, string> = {
   tests: 'Opened their tests and goals',
 };
 
+/** What a parent reads for one view. A view of an injury that names none is the admins' injury report. */
+export function recordAccessLabel(view: Pick<RecordAccess, 'kind' | 'record_id'>) {
+  return view.kind === 'injury' && !view.record_id
+    ? 'Read the club’s injury report, which lists their injuries'
+    : recordKindLabels[view.kind];
+}
+
 /**
  * Records that the signed-in member is looking at a child's record. The
  * server decides whether it counts: only views of under 18s by someone other

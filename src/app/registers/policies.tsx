@@ -4,7 +4,7 @@ import { Linking, StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card } from '@/components/ui';
+import { Button, Card, ErrorText } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
 import { today } from '@/lib/check-ins';
@@ -26,10 +26,13 @@ const STATE_LABELS = {
 export default function PoliciesScreen() {
   const { isAdmin, profile } = useAuth();
   const [policies, setPolicies] = useState<RegisterPolicy[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
-    const { data } = await supabase.rpc('policy_register_list');
+    const { data, error: loadError } = await supabase.rpc('policy_register_list');
+    setError(loadError?.message ?? null);
+    if (loadError) return;
     setPolicies((data as RegisterPolicy[] | null) ?? []);
   }, []);
 
@@ -45,10 +48,17 @@ export default function PoliciesScreen() {
     setRefreshing(false);
   }
 
-  if (policies === null) return <Screen>{null}</Screen>;
+  if (policies === null) {
+    return (
+      <Screen refreshing={refreshing} onRefresh={onRefresh}>
+        <ErrorText>{error}</ErrorText>
+      </Screen>
+    );
+  }
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
+      <ErrorText>{error}</ErrorText>
       <ThemedText type="small" themeColor="textSecondary">
         Each policy has an owner who reviews it. They get a to-do 30 days before its review date.
       </ThemedText>

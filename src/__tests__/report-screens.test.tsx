@@ -505,6 +505,12 @@ describe('Working With Children Checks', () => {
     expect(screen.queryByText('Export PDF')).toBeNull();
   });
 
+  it('shows no report when the WWC Registration Officers don’t load, rather than saying nobody holds the post', async () => {
+    await open('admin/reports/wwcc', WwccReportScreen, {}, { rpcErrors: { admin_wwc_officers: 'No connection' } });
+    expect(screen.getByText('No connection')).toBeTruthy();
+    expect(screen.queryByText('Export PDF')).toBeNull();
+  });
+
   it('shows why the PDF didn’t save', async () => {
     await openWwcc();
     (Sharing.shareAsync as jest.Mock).mockRejectedValueOnce(new Error('Sharing isn’t available'));
@@ -541,7 +547,7 @@ describe('Under 18s and their guardians', () => {
       },
     );
     expect(stat('Athletes under 18')).toBe('2');
-    expect(stat('No parent or guardian')).toBe('1');
+    expect(stat('No verified parent or guardian')).toBe('1');
     expect(stat('Full consent given')).toBe('1');
     expect(texts()).not.toContain('Kit Child');
     await tapTile('Athletes under 18');
@@ -553,7 +559,7 @@ describe('Under 18s and their guardians', () => {
     expect(all).toContain('Record views (12 months): 2 by 1 person');
     expect(all).not.toContain('Ada Adult');
     await backToReport();
-    await tapTile('No parent or guardian');
+    await tapTile('No verified parent or guardian');
     all = texts();
     expect(all).toContain('Lou Child');
     expect(all).not.toContain('Kit Child');
@@ -571,6 +577,22 @@ describe('Under 18s and their guardians', () => {
     expect(pdf.text).not.toContain('Ada Adult');
     expect(pdf.text).not.toContain('kid@example.test');
   });
+
+  // Without these answers every child would read as having no consent, no
+  // views and no code of conduct to accept.
+  it.each(['admin_child_consents', 'admin_record_access_summary', 'admin_conduct_status'])(
+    'shows no report when %s doesn’t load',
+    async (name) => {
+      await open(
+        'admin/reports/under-18s',
+        Under18sReportScreen,
+        {},
+        { tableHandlers: { profiles: (q) => (q.eq('id') === undefined ? [child] : undefined) }, rpcErrors: { [name]: 'No connection' } },
+      );
+      expect(screen.getByText('No connection')).toBeTruthy();
+      expect(screen.queryByText('Athletes under 18')).toBeNull();
+    },
+  );
 });
 
 // ---------------------------------------------------------------------------
@@ -607,6 +629,28 @@ describe('Integrity training', () => {
     expect(screen.getByText('Course 2025')).toBeTruthy();
     expect(screen.queryByText('Course 2026')).toBeNull();
     expect(stat('All done')).toBe('1');
+  });
+
+  it('shows no totals when who must do a course doesn’t load, not the season before’s', async () => {
+    const req = (id: string, season: number) => ({ id, name: `Course ${season}`, due_on: `${season}-12-01`, season, archived: false });
+    await open(
+      'admin/reports/integrity',
+      IntegrityReportScreen,
+      { teams: [team('t1', 'Open A', { season: 2026 })], training_requirements: [req('r26', 2026), req('r25', 2025)] },
+      {
+        rpcHandlers: {
+          training_requirement_members: (args) => {
+            if (args.p_requirement_id === 'r25') throw new Error('No connection');
+            return [];
+          },
+        },
+      },
+    );
+    expect(stat('Courses')).toBe('1');
+    await chip('2025–26');
+    await settle();
+    expect(screen.getByText('No connection')).toBeTruthy();
+    expect(screen.queryByText('Still to finish')).toBeNull();
   });
 
   it('opens who is still to finish, and a member’s page from it', async () => {
@@ -758,6 +802,8 @@ describe('Season KPIs', () => {
   it('shows the database’s message', async () => {
     await open('admin/reports/kpis', KpiReportScreen, { teams: [] }, { rpcErrors: { season_kpi_report: 'Admins only' } });
     expect(screen.getByText('Admins only')).toBeTruthy();
+    expect(screen.queryByText('Tap a figure to see who or what is behind it.')).toBeNull();
+    expect(screen.queryByText('Export PDF')).toBeNull();
   });
 });
 
@@ -825,6 +871,28 @@ describe('Award results', () => {
     expect(pdf.text).toContain('Nia Nominee');
   });
 
+  it('says when the awards don’t load, not that none have closed', async () => {
+    await open('admin/reports/awards', AwardResultsScreen, {}, {
+      tableHandlers: {
+        awards: () => {
+          throw new Error('No connection');
+        },
+      },
+    });
+    expect(screen.getByText('No connection')).toBeTruthy();
+    expect(screen.queryByText('No awards have closed yet.')).toBeNull();
+  });
+
+  it('shows no standings when the votes don’t load', async () => {
+    await open('admin/reports/award', AwardReportScreen, { teams: [] }, {
+      tableHandlers: { awards: () => [award()] },
+      rpcs: { award_turnout: [] },
+      rpcErrors: { award_vote_breakdown: 'No connection' },
+    }, '/admin/reports/award?id=aw1');
+    expect(screen.getByText('No connection')).toBeTruthy();
+    expect(screen.queryByText('Ballots cast')).toBeNull();
+  });
+
   it('says when no award has closed', async () => {
     await open('admin/reports/awards', AwardResultsScreen, { awards: [] });
     expect(screen.getByText('No awards have closed yet.')).toBeTruthy();
@@ -877,7 +945,7 @@ describe('Attendance', () => {
   let absenceArgs: Record<string, unknown>[] = [];
   let markArgs: Record<string, unknown>[] = [];
   // When each athlete joined each squad and team (ATT-11): nobody joined late unless a test says so.
-  let joins: { athlete_id: string; team_id: string; joined_on: string }[] = [];
+  let joins: { athlete_id: string; team_id: string; joined_on: string }[] | null = [];
   beforeEach(() => {
     joins = [];
   });
@@ -908,7 +976,10 @@ describe('Attendance', () => {
           markArgs.push(args);
           return absentMarks;
         },
-        athlete_team_joins: () => joins,
+        athlete_team_joins: () => {
+          if (!joins) throw new Error('No connection');
+          return joins;
+        },
       },
     }, url, 'admin', extra);
   }
@@ -989,6 +1060,14 @@ describe('Attendance', () => {
     expect(stat('Attendance')).toBe('100%');
     // His reported absence on 6 October was before he joined too.
     expect(stat('Reported absences')).toBe('1');
+  });
+
+  // Without the joining days the report would count absences ATT-11 leaves out.
+  it('shows no totals when the joining days don’t load', async () => {
+    joins = null;
+    await openAttendance();
+    expect(screen.getByText('No connection')).toBeTruthy();
+    expect(screen.queryByText('Explained absences')).toBeNull();
   });
 
   it('counts an absence from the day the athlete joined', async () => {

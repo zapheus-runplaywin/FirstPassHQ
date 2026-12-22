@@ -7,7 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Card } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { formatDateTime } from '@/lib/format';
-import { type RecordAccess, recordKindLabels } from '@/lib/record-access';
+import { type RecordAccess, recordAccessLabel } from '@/lib/record-access';
 import { supabase } from '@/lib/supabase';
 
 /**
@@ -69,7 +69,7 @@ export default function RecordAccessScreen() {
                 {e.viewer_role ? ` (${e.viewer_role})` : ''}
               </ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
-                {recordKindLabels[e.kind]}, {formatDateTime(new Date(e.created_at))}
+                {recordAccessLabel(e)}, {formatDateTime(new Date(e.created_at))}
               </ThemedText>
             </View>
           ))}

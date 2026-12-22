@@ -24,11 +24,14 @@ type InjurySummary = Pick<
 export function InjuryCard({
   injury,
   showAthlete,
+  detail,
   onOpen,
   selected,
 }: {
   injury: InjurySummary;
   showAthlete: boolean;
+  /** One more line about it, such as "Under 18 · Suspected concussion" in the injury report. */
+  detail?: string;
   /** Opens the injury some other way than on its own screen, such as beside its list on a tablet. */
   onOpen?: (params: { id: string }) => void;
   /** This injury is the one open beside the list. */
@@ -46,6 +49,11 @@ export function InjuryCard({
         {showAthlete ? `${injury.athlete_name ?? 'Unnamed athlete'} · ` : ''}
         {injury.body_area}
       </ThemedText>
+      {detail ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          {detail}
+        </ThemedText>
+      ) : null}
       <StatusPill status={injury.status} />
       {injury.restrictions ? (
         <ThemedText type="small" numberOfLines={2}>

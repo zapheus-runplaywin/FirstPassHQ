@@ -63,14 +63,14 @@ describe('under 18s figures', () => {
     [{ guardian_id: mum.id, athlete_id: kid.id }],
     [],
     [team('t', 'U15')],
-    [{ athlete_id: kid.id, data: true, health: true }],
+    [{ athlete_id: kid.id, data: true, health: true, check_ins_on: true }],
     [{ subject_id: kid.id, views: 3, viewers: 2, last_viewed_at: noon('2026-10-01') }],
     [{ profile_id: lou.id, full_name: null, role: 'athlete', under_18: true, accepted_at: null, accepted_by_name: null, waiting_for_guardian: false } as never],
   );
 
   it('lists each figure’s athletes, as many as it counts', () => {
     expectCountsMatch(report, ['Record views (12 months)']);
-    expect(listed(report, 'No parent or guardian')).toEqual(['Lou Child']);
+    expect(listed(report, 'No verified parent or guardian')).toEqual(['Lou Child']);
     expect(listed(report, 'No date of birth')).toEqual(['Lou Child']);
     expect(listed(report, 'Full consent given')).toEqual(['Kit Child']);
     expect(listed(report, 'Consent missing')).toEqual(['Lou Child']);
@@ -197,6 +197,11 @@ describe('injury figures', () => {
     cleared_at: null,
     update_count: 0,
     document_count: 0,
+    under_18: false,
+    concussion: false,
+    team_ids: [],
+    acceptance: null,
+    accepted_by_name: null,
   });
   const report = injuryReport([injury('a', 'injured'), injury('b', 'cleared')], '2026-07-18');
 

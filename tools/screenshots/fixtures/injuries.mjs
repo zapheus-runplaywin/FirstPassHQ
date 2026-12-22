@@ -183,6 +183,8 @@ export function handle({ path, params, body }) {
       reported_at: i.created_at, status: i.status, restrictions: i.restrictions, expected_return: i.expected_return,
       coach_endorsed_by_name: i.coach_endorsed_by ? 'Cam Roberts' : null, cleared_by_name: i.cleared_at ? 'Kim Walsh' : null,
       cleared_at: i.cleared_at, update_count: 3 + n, document_count: 1,
+      under_18: n < 2, concussion: i.body_area === 'Concussion', team_ids: [uuid(101)],
+      acceptance: i.status === 'cleared' ? 'accepted' : null, accepted_by_name: i.status === 'cleared' ? 'Kim Walsh' : null,
     }));
   }
   return undefined;

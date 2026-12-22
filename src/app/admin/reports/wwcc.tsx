@@ -24,6 +24,7 @@ export default function WwccReportScreen() {
       setData(await loadWwccData());
       setError(null);
     } catch (e) {
+      setData(null);
       setError(e instanceof Error ? e.message : 'The report didn’t load. Try again.');
     }
   }, []);

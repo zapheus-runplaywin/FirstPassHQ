@@ -150,7 +150,6 @@ describe('loadCourses', () => {
         { name: 'Course a', due_on: '2026-12-01', members: [{ profile_id: 'of-a' }] },
         { name: 'Course c', due_on: '2026-12-01', members: [{ profile_id: 'of-c' }] },
       ],
-      error: null,
     });
     expect(methods(callsTo('training_requirements')[0])).toEqual([
       ['select', expect.any(String)],
@@ -167,11 +166,10 @@ describe('loadCourses', () => {
     expect((await loadCourses(2030)).courses).toEqual([]);
   });
 
-  it('passes on a refusal for who must do a course, showing nobody for it', async () => {
+  // A course with nobody listed would read as nobody having to do it.
+  it('fails when who must do a course can’t load', async () => {
     backend({ memberErrors: ['Not allowed'] });
-    const loaded = await loadCourses(2026);
-    expect(loaded.error).toBe('Not allowed');
-    expect(loaded.courses.map((c) => c.members)).toEqual([[], []]);
+    await expect(loadCourses(2026)).rejects.toThrow('Not allowed');
   });
 
   it('fails with the database’s message when the courses can’t load', async () => {

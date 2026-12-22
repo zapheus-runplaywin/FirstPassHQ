@@ -78,6 +78,8 @@ export async function loadWwccData(): Promise<WwccData> {
       supabase.rpc('admin_wwcc_applications').range(from, to),
     ),
   ]);
+  // Without this answer the report would say that nobody holds the post.
+  if (officer.error) throw new Error(officer.error.message);
   // Every WWC Registration Officer, by name (a club can name up to 5).
   const officerNames = ((officer.data as { officer_name: string }[] | null) ?? []).map(
     (o) => o.officer_name,
@@ -112,7 +114,9 @@ export async function loadCourses(season: number) {
   const members = await Promise.all(
     shown.map((r) => supabase.rpc('training_requirement_members', { p_requirement_id: r.id })),
   );
-  const failed = members.find((m) => m.error);
+  // A course with nobody listed would read as nobody having to do it.
+  const failed = members.find((m) => m.error)?.error;
+  if (failed) throw new Error(failed.message);
   const courses: CourseProgress[] = shown.map((r, i) => ({
     name: r.name,
     due_on: r.due_on,
@@ -121,6 +125,5 @@ export async function loadCourses(season: number) {
   return {
     seasons: [...new Set(requirements.map((r) => r.season))],
     courses,
-    error: failed?.error?.message ?? null,
   };
 }

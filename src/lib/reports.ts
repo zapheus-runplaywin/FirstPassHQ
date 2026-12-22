@@ -114,9 +114,18 @@ export function memberName(member: Pick<Profile, 'full_name' | 'email'>) {
 
 /** The current squads and teams a member is in with one of these team roles. */
 function groupsOf(profileId: string, placements: Placement[], teams: Team[], roles: TeamRole[]) {
-  return placements
-    .filter((p) => p.profile_id === profileId && roles.includes(p.team_role))
-    .map((p) => teams.find((t) => t.id === p.team_id))
+  return teamNames(
+    placements
+      .filter((p) => p.profile_id === profileId && roles.includes(p.team_role))
+      .map((p) => p.team_id),
+    teams,
+  );
+}
+
+/** Squads and teams by name, in the club's order, one to a line. */
+export function teamNames(ids: string[], teams: Team[]) {
+  return ids
+    .map((id) => teams.find((t) => t.id === id))
     .filter((t): t is Team => !!t)
     .sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name))
     .map((t) => teamLabel(t, teams))
@@ -564,7 +573,13 @@ export function wwccReport(
 export type Guardianship = { guardian_id: string; athlete_id: string };
 
 /** The consents in force for an athlete under 18. */
-export type ChildConsentStatus = { athlete_id: string; data: boolean; health: boolean };
+export type ChildConsentStatus = {
+  athlete_id: string;
+  data: boolean;
+  health: boolean;
+  /** Whether Daily check-ins is on for the child; their parents are asked for that consent only while it is. */
+  check_ins_on: boolean;
+};
 
 function viewsLabel(summary: RecordAccessSummary | undefined) {
   if (!summary || Number(summary.views) === 0) return 'None';
@@ -576,12 +591,25 @@ function viewsLabel(summary: RecordAccessSummary | undefined) {
 function consentLabel(consent: ChildConsentStatus | undefined) {
   if (!consent || (!consent.data && !consent.health)) return 'None given';
   if (consent.data && consent.health) return 'Check-ins and injuries';
-  return consent.data ? 'Check-ins only' : 'Injuries only';
+  if (consent.data) return 'Check-ins only';
+  return consent.check_ins_on ? 'Injuries only' : 'Injuries (check-ins are off)';
+}
+
+/** Every consent the child's parents are asked for has been given (CS-12). */
+function hasFullConsent(consent: ChildConsentStatus | undefined) {
+  return !!consent?.health && (consent.data || !consent.check_ins_on);
+}
+
+/** Someone who looks after a child in the app: an approved, verified parent or guardian (CS-4). */
+function looksAfterChild(guardian: Profile) {
+  return guardian.status === 'approved' && !!guardian.verified_at && hasRole(guardian, 'guardian');
 }
 
 function conductLabel(status: ConductStatus | undefined) {
   if (!status) return 'Not asked';
-  if (!status.accepted_at) return 'Not yet';
+  if (!status.accepted_at) {
+    return status.waiting_for_guardian ? 'Waiting for a verified parent or guardian' : 'Not yet';
+  }
   return `${localDay(status.accepted_at)}${status.accepted_by_name ? `\nby ${status.accepted_by_name}` : ''}`;
 }
 
@@ -601,6 +629,10 @@ export function ageOn(dateOfBirth: string, today = new Date()) {
   return today.getFullYear() - year - (birthdayPassed ? 0 : 1);
 }
 
+/** What it means for an athlete to have nobody who looks after them in the app. */
+const noGuardianNote =
+  'They can’t use the app until an approved, verified parent or guardian is linked. Someone linked but not yet approved or verified doesn’t count.';
+
 export function under18sReport(
   members: Profile[],
   guardianships: Guardianship[],
@@ -614,10 +646,8 @@ export function under18sReport(
   const accessOf = new Map(access.map((a) => [a.subject_id, a]));
   const byId = new Map(members.map((m) => [m.id, m]));
   const consentOf = new Map(consents.map((c) => [c.athlete_id, c]));
-  const athletes = members
-    .filter(
-      (m) => m.status === 'approved' && hasRole(m, 'athlete') && isMinor(m.date_of_birth, m.under_17),
-    )
+  const children = members
+    .filter((m) => m.status === 'approved' && isMinor(m.date_of_birth, m.under_17))
     .map((m) => ({
       member: m,
       name: memberName(m),
@@ -628,29 +658,54 @@ export function under18sReport(
         .sort((a, b) => memberName(a).localeCompare(memberName(b))),
     }))
     .sort(byName);
+  type Child = (typeof children)[number];
+  const athletes = children.filter((c) => hasRole(c.member, 'athlete'));
+  const inOtherRoles = children.filter((c) => !hasRole(c.member, 'athlete'));
+  const lookedAfter = (c: Child) => c.guardians.some(looksAfterChild);
 
-  const row = ({ member, name, guardians }: (typeof athletes)[number]): ReportRow => ({
+  const birthday = ({ member }: Child) =>
+    member.date_of_birth
+      ? `${formatDate(member.date_of_birth)} (${ageOn(member.date_of_birth)})`
+      : 'Not recorded';
+  const guardianCells = ({ guardians }: Child) => [
+    guardians.length
+      ? guardians
+          .map(
+            (g) =>
+              `${memberName(g)}${g.status !== 'approved' ? ' (not approved)' : !g.verified_at ? ' (not verified)' : ''}`,
+          )
+          .join('\n')
+      : 'None linked',
+    guardians.map((g) => g.email ?? g.playhq_email ?? '').join('\n'),
+  ];
+
+  const row = (child: Child): ReportRow => {
+    const { member, name } = child;
+    return {
+      cells: [
+        name,
+        birthday(child),
+        groupsOf(member.id, placements, teams, ['athlete']),
+        ...guardianCells(child),
+        consentLabel(consentOf.get(member.id)),
+        conductLabel(conductOf.get(member.id)),
+        viewsLabel(accessOf.get(member.id)),
+      ],
+      flag: !lookedAfter(child),
+      open: memberLink(member.id),
+    };
+  };
+  const otherRow = (child: Child): ReportRow => ({
     cells: [
-      name,
-      member.date_of_birth
-        ? `${formatDate(member.date_of_birth)} (${ageOn(member.date_of_birth)})`
-        : 'Not recorded',
-      groupsOf(member.id, placements, teams, ['athlete']),
-      guardians.length
-        ? guardians
-            .map(
-              (g) =>
-                `${memberName(g)}${g.status !== 'approved' ? ' (not approved)' : !g.verified_at ? ' (not verified)' : ''}`,
-            )
-            .join('\n')
-        : 'None linked',
-      guardians.map((g) => g.email ?? g.playhq_email ?? '').join('\n'),
-      consentLabel(consentOf.get(member.id)),
-      conductLabel(conductOf.get(member.id)),
-      viewsLabel(accessOf.get(member.id)),
+      child.name,
+      rolesLabel(rolesOf(child.member)),
+      birthday(child),
+      groupsOf(child.member.id, placements, teams, ['coach', 'manager', 'physio']),
+      ...guardianCells(child),
+      conductLabel(conductOf.get(child.member.id)),
+      viewsLabel(accessOf.get(child.member.id)),
     ],
-    flag: guardians.length === 0,
-    open: memberLink(member.id),
+    open: memberLink(child.member.id),
   });
 
   const columns = [
@@ -663,21 +718,22 @@ export function under18sReport(
     { label: 'Code of conduct', width: 1.1 },
     { label: 'Record views (12 months)', width: 1 },
   ];
-  const fullConsent = athletes.filter((a) => {
-    const c = consentOf.get(a.member.id);
-    return !!c?.data && !!c?.health;
-  }).length;
-  const withGuardian = athletes.filter((a) => a.guardians.length > 0);
+  const otherColumns = [
+    { label: 'Member', width: 1.3 },
+    { label: 'Role', width: 1 },
+    ...columns.slice(1, 5),
+    ...columns.slice(6),
+  ];
+  const fullConsent = athletes.filter((a) => hasFullConsent(consentOf.get(a.member.id)));
+  const consentMissing = athletes.filter((a) => !hasFullConsent(consentOf.get(a.member.id)));
+  const withGuardian = athletes.filter(lookedAfter);
+  const withoutGuardian = athletes.filter((a) => !lookedAfter(a));
   const noBirthday = athletes.filter((a) => !a.member.date_of_birth).length;
-  const hasFullConsent = (a: (typeof athletes)[number]) => {
-    const c = consentOf.get(a.member.id);
-    return !!c?.data && !!c?.health;
-  };
-  const conductToAccept = (a: (typeof athletes)[number]) => {
+  const conductToAccept = (a: Child) => {
     const c = conductOf.get(a.member.id);
     return !!c && !c.accepted_at;
   };
-  const list = (rows: (typeof athletes)[number][], empty = 'Nobody.') => ({
+  const list = (rows: Child[], empty = 'Nobody.') => ({
     columns,
     rows: rows.map(row),
     empty,
@@ -685,29 +741,29 @@ export function under18sReport(
 
   return {
     title: 'Under 18s and their guardians',
-    subtitle: 'Approved athletes under 18 today',
+    subtitle: 'Approved members under 18 today',
     landscape: true,
     stats: [
       { label: 'Athletes under 18', value: athletes.length, list: list(athletes, 'No athletes under 18.') },
-      { label: 'With a parent or guardian', value: withGuardian.length, list: list(withGuardian) },
+      { label: 'With a verified parent or guardian', value: withGuardian.length, list: list(withGuardian) },
       {
-        label: 'No parent or guardian',
-        value: athletes.length - withGuardian.length,
-        list: list(
-          athletes.filter((a) => a.guardians.length === 0),
-          'Every athlete under 18 has a parent or guardian linked.',
-        ),
+        label: 'No verified parent or guardian',
+        value: withoutGuardian.length,
+        list: {
+          ...list(withoutGuardian, 'Every athlete under 18 has a verified parent or guardian.'),
+          note: noGuardianNote,
+        },
       },
       {
         label: 'No date of birth',
         value: noBirthday,
         list: list(athletes.filter((a) => !a.member.date_of_birth)),
       },
-      { label: 'Full consent given', value: fullConsent, list: list(athletes.filter(hasFullConsent)) },
+      { label: 'Full consent given', value: fullConsent.length, list: list(fullConsent) },
       {
         label: 'Consent missing',
-        value: athletes.length - fullConsent,
-        list: list(athletes.filter((a) => !hasFullConsent(a))),
+        value: consentMissing.length,
+        list: list(consentMissing),
       },
       {
         label: 'Code of conduct to accept',
@@ -722,25 +778,38 @@ export function under18sReport(
           note: 'Athletes whose records someone other than them or their guardians opened. Each athlete’s page lists who.',
         },
       },
+      {
+        label: 'Under 18 in other roles',
+        value: inOtherRoles.length,
+        list: { columns: otherColumns, rows: inOtherRoles.map(otherRow), empty: 'Nobody under 18 is in another role.' },
+      },
     ],
     sections: [
       {
-        title: 'No parent or guardian linked',
+        title: 'No verified parent or guardian',
+        note: noGuardianNote,
         columns,
-        rows: athletes.filter((a) => a.guardians.length === 0).map(row),
-        empty: 'Every athlete under 18 has a parent or guardian linked.',
+        rows: withoutGuardian.map(row),
+        empty: 'Every athlete under 18 has a verified parent or guardian.',
         inTiles: true,
       },
       {
-        title: 'With parents or guardians',
+        title: 'With a verified parent or guardian',
         columns,
         rows: withGuardian.map(row),
-        empty: 'No athletes under 18 have a parent or guardian linked yet.',
+        empty: 'No athletes under 18 have a verified parent or guardian yet.',
+        inTiles: true,
+      },
+      {
+        title: 'Under 18 in other roles',
+        columns: otherColumns,
+        rows: inOtherRoles.map(otherRow),
+        empty: 'Nobody under 18 is in another role.',
         inTiles: true,
       },
     ],
     footnote:
-      'Under 18 is worked out from the date of birth, or from the admin’s “Under 18” choice when no date of birth is recorded. “Not verified” means the guardian hasn’t been checked with their in-app code or against PlayHQ. Consent is given by a verified parent or guardian in the app; until it is, the athlete’s coaches, physios and the committee don’t see their check-ins or injuries. Code of conduct shows this season’s acceptance, by a verified parent or guardian when one is linked; “Not asked” means the club hasn’t linked its code of conduct. Record views counts each time someone other than the athlete or their guardians opened their injuries, injury documents, check-ins, game goals, season KPIs or member record in the last 12 months; each athlete’s page lists who.',
+      'Under 18 is worked out from the date of birth, or from the admin’s “Under 18” choice when no date of birth is recorded. “Not verified” means the guardian hasn’t been checked with their in-app code or against PlayHQ. Consent is given by a verified parent or guardian in the app; until it is, the athlete’s coaches, physios and the committee don’t see their check-ins or injuries. Check-in consent isn’t asked for, or counted as missing, while Daily check-ins is off. Code of conduct shows this season’s acceptance, by a verified parent or guardian when one is linked; “Not asked” means the club hasn’t linked its code of conduct. Record views counts each time someone other than the athlete or their guardians opened their injuries, injury documents, check-ins, game goals, season KPIs or member record in the last 12 months; each athlete’s page lists who.',
   };
 }
 
@@ -1575,10 +1644,32 @@ export function awardReport({
 // Injuries
 // ---------------------------------------------------------------------------
 
+/** How a physio's clearance was accepted for the record, or null when that wasn't needed. */
+export function acceptanceLabel(r: Pick<InjuryReportRow, 'acceptance' | 'accepted_by_name'>) {
+  if (r.acceptance === 'waiting') return 'Waiting for the committee to accept it';
+  if (r.acceptance === 'automatic') return 'Accepted automatically by HQ';
+  if (r.acceptance === 'accepted') {
+    return r.accepted_by_name ? `Accepted: ${r.accepted_by_name}` : 'Accepted by the committee';
+  }
+  return null;
+}
+
+/** A coach's endorsement to clear, or a physio's clearance to accept for the record. */
+export function waitsForCommittee(r: Pick<InjuryReportRow, 'status' | 'acceptance'>) {
+  return r.status === 'coach_endorsed' || r.acceptance === 'waiting';
+}
+
 /** The admin injury report: injuries still open, then those cleared in the period. */
-export function injuryReport(rows: InjuryReportRow[], sinceDate: string): Report {
+export function injuryReport(
+  rows: InjuryReportRow[],
+  sinceDate: string,
+  teams: Team[] = [],
+  /** The reader's check has lapsed, so the database gave no under 18s (INJ-9). */
+  under18sLeftOut = false,
+): Report {
   const columns = [
     { label: 'Athlete', width: 1.3 },
+    { label: 'Squad or team', width: 1.1 },
     { label: 'Injury', width: 1.3 },
     { label: 'Injured on', width: 0.9 },
     { label: 'Reported', width: 0.9 },
@@ -1589,8 +1680,9 @@ export function injuryReport(rows: InjuryReportRow[], sinceDate: string): Report
   ];
   const row = (r: InjuryReportRow): ReportRow => ({
     cells: [
-      `${r.athlete_name ?? r.athlete_email ?? 'Unnamed member'}${r.athlete_left_at ? ' (left the club)' : ''}`,
-      r.body_area,
+      `${r.athlete_name ?? r.athlete_email ?? 'Unnamed member'}${r.athlete_left_at ? ' (left the club)' : ''}${r.under_18 ? '\nUnder 18' : ''}`,
+      teamNames(r.team_ids, teams),
+      `${r.body_area}${r.concussion ? '\nSuspected concussion' : ''}`,
       formatDate(r.injured_on),
       formatDate(clubDay(r.reported_at)),
       injuryStatusLabels[r.status],
@@ -1601,6 +1693,7 @@ export function injuryReport(rows: InjuryReportRow[], sinceDate: string): Report
         r.cleared_by_name
           ? `Cleared: ${r.cleared_by_name}${r.cleared_at ? `, ${formatDate(clubDay(r.cleared_at))}` : ''}`
           : '',
+        acceptanceLabel(r) ?? '',
       ]
         .filter(Boolean)
         .join('\n'),
@@ -1611,27 +1704,24 @@ export function injuryReport(rows: InjuryReportRow[], sinceDate: string): Report
     b.injured_on.localeCompare(a.injured_on);
   const open = rows.filter((r) => r.status !== 'cleared').sort(byInjuredOn);
   const cleared = rows.filter((r) => r.status === 'cleared').sort(byInjuredOn);
+  const all = [...open, ...cleared];
+  const figure = (label: string, shown: InjuryReportRow[], empty: string) => ({
+    label,
+    value: shown.length,
+    list: { columns, rows: shown.map(row), empty },
+  });
 
   return {
     title: 'Injury report',
-    subtitle: `Injuries reported or cleared since ${formatDateString(sinceDate)}, and every injury not yet cleared`,
+    subtitle: `Injuries reported or cleared since ${formatDateString(sinceDate)}, and every injury not yet cleared${under18sLeftOut ? '. Under 18s are left out, because the admin who made this report can’t see their injuries' : ''}`,
     landscape: true,
     stats: [
-      {
-        label: 'Injuries',
-        value: rows.length,
-        list: { columns, rows: [...open, ...cleared].map(row), empty: 'No injuries in this period.' },
-      },
-      {
-        label: 'Not cleared',
-        value: open.length,
-        list: { columns, rows: open.map(row), empty: 'No injuries waiting to be cleared.' },
-      },
-      {
-        label: 'Cleared',
-        value: cleared.length,
-        list: { columns, rows: cleared.map(row), empty: 'No injuries cleared in this period.' },
-      },
+      figure('Injuries', all, 'No injuries in this period.'),
+      figure('Not cleared', open, 'No injuries waiting to be cleared.'),
+      figure('Cleared', cleared, 'No injuries cleared in this period.'),
+      figure('Suspected concussions', all.filter((r) => r.concussion), 'No suspected concussions.'),
+      figure('Under 18', all.filter((r) => r.under_18), 'No injuries of members under 18.'),
+      figure('Waiting for the committee', all.filter(waitsForCommittee), 'Nothing waiting for the committee.'),
     ],
     sections: [
       { title: 'Not cleared', columns, rows: open.map(row), empty: 'No injuries waiting to be cleared.', inTiles: true },

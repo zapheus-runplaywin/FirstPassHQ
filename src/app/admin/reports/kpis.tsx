@@ -31,7 +31,7 @@ export default function KpiReportScreen() {
         (a, b) => b - a,
       ),
     );
-    setRows((report.data as KpiReportRow[] | null) ?? []);
+    setRows(report.error ? null : ((report.data as KpiReportRow[] | null) ?? []));
     setError(report.error ? report.error.message : null);
   }, [season]);
 

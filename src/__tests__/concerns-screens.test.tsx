@@ -748,6 +748,15 @@ describe('the concerns register report', () => {
     expect(screen.getAllByText('1').length).toBeGreaterThanOrEqual(3);
   });
 
+  it('shows no register when what was done about a concern doesn’t load', async () => {
+    await openScreen(officer, { 'concerns/report': ConcernsReportScreen }, '/concerns/report', {}, {
+      rpcs: { safeguarding_contacts: [CONTACTS], concern_register: [concern()] },
+      rpcErrors: { concern_history: 'No connection' },
+    });
+    expect(screen.getByText('No connection')).toBeTruthy();
+    expect(screen.queryByText('Not acted on yet')).toBeNull();
+  });
+
   it('shows the database’s refusal instead of a report', async () => {
     await openScreen('athlete', { 'concerns/report': ConcernsReportScreen }, '/concerns/report', {}, {
       rpcErrors: { concern_register: 'Not allowed' },
