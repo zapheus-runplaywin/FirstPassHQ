@@ -12,7 +12,7 @@
  */
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
-import { fireEvent, screen } from 'expo-router/testing-library';
+import { fireEvent, screen, within } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
 import EditSessionPlanScreen from '@/app/session-plans/edit';
@@ -311,7 +311,8 @@ async function openForm(
     shares = [] as { profile_id: string }[],
     saveError,
     recordError,
-  }: { source?: SessionPlan | null; files?: SessionPlanFile[]; shares?: { profile_id: string }[]; saveError?: string; recordError?: string } = {},
+    folded = false,
+  }: { source?: SessionPlan | null; files?: SessionPlanFile[]; shares?: { profile_id: string }[]; saveError?: string; recordError?: string; folded?: boolean } = {},
 ) {
   // Changing a plan starts from the plan, so saving can go back to it.
   const changing = url.includes('?id=');
@@ -336,6 +337,12 @@ async function openForm(
   );
   if (changing) await pushTo(url);
   fakeStorage();
+  // Files and sharing start folded, with what they're set to under the title.
+  if (!folded) {
+    for (const part of ['Photos and files', 'Share with']) {
+      if (screen.queryByText(part)) await press(part);
+    }
+  }
 }
 
 async function fillMinimum() {
@@ -850,6 +857,32 @@ describe('changing a plan', () => {
   it('says when the plan can’t be found', async () => {
     await openForm('coach', '/session-plans/edit?id=gone', { source: null });
     expect(screen.getByText('That plan couldn’t be found.')).toBeTruthy();
+  });
+});
+
+describe('files and sharing, folded (UX review item 5)', () => {
+  it('says what a new plan is set to without opening them', async () => {
+    await openForm('coach', '/session-plans/edit', { folded: true });
+    expect(screen.getByText('None yet (optional)')).toBeTruthy();
+    expect(screen.getByText('Shared with its other coaches')).toBeTruthy();
+    expect(screen.queryByText('Its athletes')).toBeNull();
+    expect(within(screen.getByTestId('screen-footer')).getByText('Save session plan')).toBeTruthy();
+  });
+
+  it('says parents see a plan shared with athletes, and how many files it has', async () => {
+    await openForm('coach', '/session-plans/edit?id=plan-1', {
+      source: plan({ share_athletes: true }),
+      files: [FILE],
+      folded: true,
+    });
+    expect(screen.getByText('1 added')).toBeTruthy();
+    expect(screen.getByText(/its athletes, and parents of under 18s/)).toBeTruthy();
+  });
+
+  it('says when only the coach and admins see it', async () => {
+    await openForm('coach');
+    await press('The other coaches of this squad or team');
+    expect(screen.getByText('Only you and admins')).toBeTruthy();
   });
 });
 

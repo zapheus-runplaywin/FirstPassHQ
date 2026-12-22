@@ -181,7 +181,12 @@ export function handle({ method, path, body, single }) {
 }
 
 export const shots = {
-  raise: [{ name: 'raise-concern', path: '/concern/new', height: 3200, fill: { Name: 'Priya' }, click: ['+ Priya Shah'], then: { fill: { Name: 'Jo' }, click: ['+ Jo Bennett'] }, fullPage: true }],
+  raise: [
+    { name: 'raise-concern', path: '/concern/new', height: 700 },
+    { name: 'raise-concern-contacts', path: '/concern/new', height: 1400, click: ['Helplines and club contacts'] },
+    { name: 'raise-concern-form', path: '/concern/new', height: 1000, fill: { 'What you saw, heard or were told': 'A parent on the sideline was shouting at the 15s after the game. One of them left upset.' }, click: ['Next: who it’s about'], then: { fill: [['Name', 'Priya']], click: ['+ Priya Shah'] } },
+    { name: 'raise-concern-name', path: '/concern/new', height: 700, fill: { 'What you saw, heard or were told': 'A parent on the sideline was shouting at the 15s after the game. One of them left upset.' }, click: ['Next: who it’s about', 'Next: your name'] },
+  ],
   settings: [{ name: 'admin-safeguarding', path: '/admin/safeguarding', height: 2400, fullPage: true }],
   phoneflag: [{ name: 'phone-flagged', path: '/admin/safeguarding', height: 4000, fullPage: true }],
   phonelocal: [{ name: 'phone-landline', path: '/admin/safeguarding', height: 4000, fill: [['For example, 1800 123 456', '0891234567']], click: ['Governing body'], fullPage: true }],
@@ -196,7 +201,7 @@ export const shots = {
   reported: [{ name: 'concern-reported-message', path: `/concerns/${uuid(504)}`, height: 4000, fill: { Name: 'A' }, fullPage: true }],
   guardians: [{ name: 'concern-guardians', path: `/concerns/${uuid(505)}`, height: 3200, fullPage: true }],
   titles: [{ name: 'home-titles', path: '/', height: 1400 }],
-  acting: [{ name: 'home-titles-acting', path: '/', height: 1400 }, { name: 'contacts-acting', path: '/concern/new', height: 1400 }],
+  acting: [{ name: 'home-titles-acting', path: '/', height: 1400 }, { name: 'contacts-acting', path: '/concern/new', height: 1400, click: ['Helplines and club contacts'] }],
   clocks: [{ name: 'concern-clock-todos', path: '/', height: 1400 }],
   escalation: [{ name: 'concern-escalation', path: `/concerns/${uuid(501)}`, height: 3200, fullPage: true }],
   times: [{ name: 'concern-times', path: '/admin/concern-times', height: 2000, fullPage: true }],
@@ -205,5 +210,5 @@ export const shots = {
   'access-ask': [{ name: 'message-access-ask', path: `/concerns/message-access/new?concern=${uuid(506)}&reference=C-0012`, height: 2600, click: ['Who the concern is about: Sam Alder'], fill: [['What you’re checking. Leave out the concern’s details: the admin sees only its reference.', 'Check what Sam sent the under 16s after 9 pm, and to whom.']], fullPage: true }],
   'access-answer': [{ name: 'message-access-answer', path: `/concerns/message-access/${uuid(701)}`, height: 1600, fill: [['At least 10 characters', 'Concern is under review and involves children. Messages are needed to assess it.']], fullPage: true }],
   'access-read': [{ name: 'message-access-read', path: `/concerns/message-access/${uuid(701)}`, height: 2000, click: ['Show the messages'], then: { click: ['Sent by Sam Alder'] }, fullPage: true }],
-  report: [{ name: 'report-message', path: `/concern/new?context=${encodeURIComponent('Message from Sam Alder, Thursday 19 November, 9:49 pm')}&message=${uuid(801)}`, height: 2600, fullPage: true }],
+  report: [{ name: 'report-message', path: `/concern/new?context=${encodeURIComponent('Message from Sam Alder, Thursday 19 November, 9:49 pm')}&message=${uuid(801)}`, height: 1240 }],
 }[mode];

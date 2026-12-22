@@ -118,7 +118,13 @@ export default function TourEditScreen() {
     return <Screen>{error ? <ErrorText>{error}</ErrorText> : null}</Screen>;
 
   return (
-    <Screen>
+    <Screen
+      footer={
+        <>
+          <ErrorText>{error}</ErrorText>
+          <Button title={id ? "Save" : "Set up tour"} onPress={save} busy={busy} />
+        </>
+      }>
       <TextField
         label="Tour name"
         value={name}
@@ -235,8 +241,6 @@ export default function TourEditScreen() {
         Each team’s managers add its tasks and give them out. Moving the days
         adds or drops days of daily tasks.
       </ThemedText>
-      <ErrorText>{error}</ErrorText>
-      <Button title={id ? "Save" : "Set up tour"} onPress={save} busy={busy} />
       {id ? (
         <ConfirmDelete
           title="Delete tour"

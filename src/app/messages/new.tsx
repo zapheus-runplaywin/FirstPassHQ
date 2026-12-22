@@ -127,7 +127,13 @@ export default function NewMessageScreen() {
   }
 
   return (
-    <Screen>
+    <Screen
+      footer={
+        <>
+          <ErrorText>{error}</ErrorText>
+          <Button title="Send" onPress={send} busy={sending} />
+        </>
+      }>
       {restored ? (
         <View style={[styles.draft, { backgroundColor: theme.backgroundElement }]}>
           <ThemedText type="small" style={styles.grow}>
@@ -268,8 +274,6 @@ export default function NewMessageScreen() {
         {copiesGuardians ? ' Your parents or guardians get a copy too.' : ''}
       </ThemedText>
 
-      <ErrorText>{error}</ErrorText>
-      <Button title="Send" onPress={send} busy={sending} />
     </Screen>
   );
 }

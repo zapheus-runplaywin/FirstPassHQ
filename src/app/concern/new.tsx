@@ -1,15 +1,22 @@
-import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { PeoplePicker } from '@/components/people-picker';
 import { Screen } from '@/components/screen';
-import { ReportedMessage, SafeguardingContactsCard } from '@/components/safeguarding';
+import { DangerNow, ReportedMessage } from '@/components/safeguarding';
+import { StepHeader } from '@/components/step-flow';
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card, ChipGroup, ErrorText, TextField } from '@/components/ui';
+import { Button, ButtonRow, Card, ChipGroup, ErrorText, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { parseDate } from '@/lib/age';
-import { concernStatusLabels, type ConcernPerson, involvesChildLabels, MAX_ABOUT } from '@/lib/concerns';
+import {
+  concernStatusLabels,
+  type ConcernPerson,
+  involvesChildLabels,
+  MAX_ABOUT,
+  useSafeguardingContacts,
+} from '@/lib/concerns';
 import { type PickablePerson, withoutPerson, withPerson } from '@/lib/people-picker';
 import { localDay } from '@/lib/reports';
 import { supabase } from '@/lib/supabase';
@@ -17,16 +24,31 @@ import type { InvolvesChild, Message, MyConcern } from '@/lib/types';
 
 const involvesOptions = Object.keys(involvesChildLabels) as InvolvesChild[];
 
+/** One question at a time: only what happened has to be filled in (SG-4). */
+const STEPS = [
+  { title: 'What happened?', next: 'Next: who it’s about' },
+  { title: 'Who and when?', next: 'Next: your name' },
+  { title: 'Show your name?', next: '' },
+];
+
+/** What the phone's own back button or swipe asks for. */
+const BACK_ACTIONS = ['GO_BACK', 'POP'];
+
 /**
  * Anyone signed in, guests and people waiting for approval included, tells
- * the club about something that worries them. Shows who to call first, and
- * the concerns they've raised before with where each is up to.
+ * the club about something that worries them, in three short steps. 000 is at
+ * the top of every step with everyone else to call one tap under it, and the
+ * concerns they've raised before are listed with where each is up to.
  */
 export default function RaiseConcernScreen() {
   // Where they came from, for example a message or an injury, and the
   // message they're reporting, which the concern keeps a copy of.
   const { context, message: messageId } = useLocalSearchParams<{ context?: string; message?: string }>();
   const [message, setMessage] = useState<Pick<Message, 'sender_name' | 'created_at' | 'body'> | null>(null);
+  const contacts = useSafeguardingContacts();
+  const [contactsOpen, setContactsOpen] = useState(false);
+  const [step, setStep] = useState(0);
+  const [leaving, setLeaving] = useState(false);
   const [body, setBody] = useState('');
   const [aboutText, setAboutText] = useState('');
   const [about, setAbout] = useState<PickablePerson[]>([]);
@@ -59,6 +81,17 @@ export default function RaiseConcernScreen() {
       load();
     }, [load]),
   );
+
+  // Going back from a later step goes to the step before, so nobody loses what
+  // they've written. Anything else that closes the screen still does.
+  usePreventRemove(step > 0 && !sent && !leaving, ({ data, repeat }) => {
+    if (BACK_ACTIONS.includes(data.action.type)) {
+      back();
+      return;
+    }
+    setLeaving(true);
+    repeat();
+  });
 
   async function send() {
     const happenedOn = parseDate(happened);
@@ -98,9 +131,49 @@ export default function RaiseConcernScreen() {
     load();
   }
 
+  /** Checks what this step asks for, then goes on. */
+  function next() {
+    if (step === 0 && !body.trim()) {
+      setError('Say what happened.');
+      return;
+    }
+    if (step === 1 && parseDate(happened) === undefined) {
+      setError('Enter the date as DD/MM/YYYY, or leave it blank.');
+      return;
+    }
+    setError(null);
+    setStep(step + 1);
+  }
+
+  function back() {
+    setError(null);
+    setStep(step - 1);
+  }
+
+  const footer = sent ? undefined : (
+    <>
+      <ErrorText>{error}</ErrorText>
+      <ButtonRow>
+        {step > 0 ? (
+          <Button title="Back" variant="secondary" onPress={back} disabled={busy} />
+        ) : null}
+        {step < STEPS.length - 1 ? (
+          <Button title={STEPS[step].next} onPress={next} />
+        ) : (
+          <Button title="Send to the club" onPress={send} busy={busy} />
+        )}
+      </ButtonRow>
+    </>
+  );
+
   return (
-    <Screen>
-      <SafeguardingContactsCard />
+    // A new step starts at its top, whatever the last one was scrolled to.
+    <Screen key={sent ? 'sent' : step} footer={footer}>
+      <DangerNow
+        contacts={contacts}
+        open={contactsOpen}
+        onToggle={() => setContactsOpen((open) => !open)}
+      />
 
       {sent ? (
         <Card>
@@ -111,13 +184,11 @@ export default function RaiseConcernScreen() {
           </ThemedText>
         </Card>
       ) : (
+        <StepHeader step={step + 1} of={STEPS.length} title={STEPS[step].title} />
+      )}
+
+      {!sent && step === 0 ? (
         <View style={styles.group}>
-          <ThemedText type="small" themeColor="textSecondary">
-            Tell the club about anything that worries you: how a child is being treated, something
-            someone said or did, or a message that didn’t feel right. You don’t need to be sure.
-            The club’s Child Safety Officers, Complaints Managers and admins see it, but not anyone
-            it’s about.
-          </ThemedText>
           {message ? (
             <>
               <ReportedMessage
@@ -137,13 +208,32 @@ export default function RaiseConcernScreen() {
             </ThemedText>
           ) : null}
           <TextField
-            label="What happened?"
+            label="In your own words"
             value={body}
             onChangeText={setBody}
-            placeholder="In your own words"
+            placeholder="What you saw, heard or were told"
             multiline
             maxLength={5000}
           />
+          <ThemedText type="small" themeColor="textSecondary">
+            Anything that worries you: how a child is being treated, something someone said or did,
+            or a message that didn’t feel right. You don’t need to be sure. The club’s Child Safety
+            Officers, Complaints Managers and admins see it, but not anyone it’s about.
+          </ThemedText>
+          <ChipGroup
+            label="Is a child’s safety involved?"
+            options={involvesOptions.map((v) => ({ value: v, label: involvesChildLabels[v] }))}
+            selected={[involves]}
+            onToggle={setInvolves}
+          />
+        </View>
+      ) : null}
+
+      {!sent && step === 1 ? (
+        <View style={styles.group}>
+          <ThemedText type="small" themeColor="textSecondary">
+            Leave blank anything you don’t know.
+          </ThemedText>
           <PeoplePicker
             label="Who is it about? (optional)"
             hint="Search the club’s coaches, managers, physios, committee and admins. You can name more than one."
@@ -170,14 +260,12 @@ export default function RaiseConcernScreen() {
             keyboardType="numbers-and-punctuation"
             maxLength={10}
           />
+        </View>
+      ) : null}
+
+      {!sent && step === 2 ? (
+        <View style={styles.group}>
           <ChipGroup
-            label="Is a child’s safety involved?"
-            options={involvesOptions.map((v) => ({ value: v, label: involvesChildLabels[v] }))}
-            selected={[involves]}
-            onToggle={setInvolves}
-          />
-          <ChipGroup
-            label="Your name"
             options={[
               { value: 'show', label: 'Show my name' },
               { value: 'hide', label: 'Don’t show my name' },
@@ -212,12 +300,10 @@ export default function RaiseConcernScreen() {
               ) : null}
             </>
           )}
-          <ErrorText>{error}</ErrorText>
-          <Button title="Send to the club" onPress={send} busy={busy} />
         </View>
-      )}
+      ) : null}
 
-      {mine.length > 0 ? (
+      {(sent || step === 0) && mine.length > 0 ? (
         <View style={styles.group}>
           <ThemedText type="section">Concerns you’ve raised</ThemedText>
           {mine.map((c) => (

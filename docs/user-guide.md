@@ -2012,19 +2012,26 @@ reporting, and the concern keeps its own copy of it: what it said, who sent it a
 who look into it can read the message even if it's later removed under the club's keep periods.
 Only a message you received or sent can be reported this way.
 
-The screen starts with who to talk to: the club's **Child Safety Officer** and **Complaints
-Manager** (every one, if the club has named more than one), the sport's governing body if the club has added it, and services anyone can call
-(Police on 000, Kids Helpline and the Safe Sport Hotline). Tap a number to call it.
+If a child is in danger now, tap **Call 000**. It's at the top of every step. Under it, **Helplines
+and club contacts** opens everyone else to talk to: the club's **Child Safety Officer** and **Complaints
+Manager** (every one, if the club has named more than one), the sport's governing body if the club has added it,
+Kids Helpline and the Safe Sport Hotline. Tap a number to call it.
 
-Then say what happened, and optionally who it's about. Under **Who is it about?** start typing a
+Raising a concern takes three short steps, and only the first has to be filled in. **Back**, or your
+phone's own back button or swipe, goes to the step before and keeps what you've written.
+
+1. **What happened?** Say it in your own words, and whether a child's safety is involved.
+2. **Who and when?** Leave blank anything you don't know.
+3. **Show your name?** Choose, then tap **Send to the club**.
+
+In step 2, under **Who is it about?**, start typing a
 name and tap a coach, manager, physio, committee member, admin or temporary helper to add them: they
 appear straight away in the box under the search, with a ✕ to take them off. You can name up to 10
 people. The list never shows athletes or parents, so nobody can browse the club's children here;
-describe anyone else under **Anyone else, in your words**. Then say when it happened and whether a
-child's safety is involved. Choose **Show my name** or
-**Don't show my name**. If you hide your name, the people who look into it won't see who you are,
+describe anyone else under **Anyone else, in your words**. Then say when it happened. In step 3, choose
+**Show my name** or **Don't show my name**. If you hide your name, the people who look into it won't see who you are,
 so they can't ask you more; the app still keeps it with your account so you can follow it. If you
-show your name, say whether they can contact you and how. Tap **Send to the club**.
+show your name, say whether they can contact you and how.
 
 The Child Safety Officers, the Complaints Managers and admins see it straight away, but nobody
 you named ever does, even if they're one of them. Your list shows the names you gave, never names
@@ -2032,8 +2039,10 @@ added later by the people looking into it. **Concerns you've raised** on the sam
 shows each one, its reference (such as C-0007) and where it's up to: Received, Referred, Being
 looked into or Closed. Quote the reference if you talk to the club about it.
 
-<img src="user-guide/raise-concern.png" width="210" alt="Raise a concern: who to call first">
-<img src="user-guide/raise-concern-form.png" width="210" alt="The concern form: what happened, two people named under the search, anyone else in your words, and when">
+<img src="user-guide/raise-concern.png" width="210" alt="Raise a concern, step 1 of 3: Call 000 at the top, helplines and club contacts folded under it, and what happened">
+<img src="user-guide/raise-concern-contacts.png" width="210" alt="Helplines and club contacts opened, with everyone to call">
+<img src="user-guide/raise-concern-form.png" width="210" alt="Step 2: who it's about, named under the search, anyone else in your words, and when">
+<img src="user-guide/raise-concern-name.png" width="210" alt="Step 3: show your name or not, and how to reach you, then Send to the club">
 <img src="user-guide/report-message.png" width="210" alt="Reporting a message: the message is shown on the form and a copy is kept">
 
 ### Deleting your account
@@ -2440,7 +2449,7 @@ Captains and vice captains can also send a poll to their own team, for example t
 night everyone is free for a team dinner or to check who's coming to a social event. Open
 **Surveys** from the **Team** tab, tap **New survey**, choose your team, and add up to 5
 questions, each **One choice** or **Several choices**. Choose **Named** to see who picked what and
-who hasn't answered yet. Choose **Everyone must answer** if you need an answer from everyone, and
+who hasn't answered yet. Under **Results and dates**, choose **Everyone must answer** if you need an answer from everyone, and
 **Share results with the squad or team** to let your teammates see the totals (see [Surveys and
 polls for your squad or team](#surveys-and-polls-for-your-squad-or-team)). Your team's coaches and managers see your poll and its results
 too, and can close it. If you're under 18, your parents or guardians get a copy of your poll.
@@ -3860,7 +3869,8 @@ club](#surveys-for-the-club)), except that **Send to** only offers your own grou
 just one, it's picked for you. A **Named** survey with one **One choice** question makes a quick
 poll, and shows who hasn't answered yet.
 
-Under **Who else sees it**, choose:
+**Results and dates** starts closed, with what it's set to under its name. Open it to change any of
+it. Under **Who else sees it**, choose:
 
 - **Just me**: only for a quick poll, up to 5 questions with choices or ratings and no written
   answers. It stays in the team.
@@ -3907,14 +3917,14 @@ a plan, being shared one and being told about one all need a current check or ex
    later, the plan doesn't, so change it yourself if you need to. You can also type everything in:
    **Today**, **Yesterday** and **Tomorrow** pick the day, and the start and finish times and the
    place are optional.
-4. Write the plan under **Plan**, and add up to 5 photos or files, 10 MB each: **Choose photos**
+4. Write the plan under **Plan**. Open **Photos and files** to add up to 5, 10 MB each: **Choose photos**
    from your phone's photos, **Take a photo** (for example of a whiteboard), or **Attach a PDF or
    Word document**. Take photos of the plan, not of athletes; **Leave out** drops a photo or file
    before you save. A plan needs writing or at least one photo or file.
-5. Choose who to share it with: **The other coaches of this squad or team** (ticked to start),
+5. **Share with** says who it's shared with. Open it to change that: **The other coaches of this squad or team** (ticked to start),
    **Its athletes** (parents and guardians of athletes under 18 see it too), and any **Coaches of
    other squads and teams** by name.
-6. Tap **Save session plan**.
+6. Tap **Save session plan**, always at the foot of the screen.
 
 **Session plans** has two tabs: **My plans**, the plans you added, and **Shared with me**, plans
 other coaches and admins shared with you, marked **New** until you open them. When a plan is first
@@ -4319,14 +4329,15 @@ sees the ones a coach shares with them. Open **Surveys** from the
 3. Choose who gets it: **Everyone**, **A role** (such as all coaches or all guardians) or **A
    squad or team**. Parents and guardians of athletes under 18 get a copy of their child's survey,
    but only the child answers.
-4. Choose the day it opens and the day it closes. It closes at the end of that day.
-5. For a **Named** survey, choose when results show: **From 3 answers**, once **20%**, **50%** or
+4. **Results and dates** starts closed, with what it's set to under its name: open today, for two
+   weeks. Open it to choose the day it opens and the day it closes. It closes at the end of that day.
+5. In the same place, for a **Named** survey, choose when results show: **From 3 answers**, once **20%**, **50%** or
    **80%** have answered, or **Everyone must answer**. For an anonymous or name-optional survey,
    choose **Optional** or **Everyone must answer** under **Answering**. Results always show when
    it closes.
 6. Add questions. Each is **One choice**, **Several choices**, **Rating** (1 to 5 or 1 to 10) or
    **Written answer**, and can be **Must answer** or **Can skip**. Up to 30 questions.
-7. Tap **Send survey**. Questions can't be changed once it's sent, so everyone answers the same
+7. Tap **Send survey**, always at the foot of the screen. Questions can't be changed once it's sent, so everyone answers the same
    survey.
 
 <img src="user-guide/survey-new.png" width="210" alt="Making a new survey"> <img src="user-guide/survey-new-results.png" width="210" alt="Choosing when a named survey's results show"> <img src="user-guide/survey-new-questions.png" width="210" alt="Adding questions to a survey">
@@ -7368,7 +7379,7 @@ acting is a stopgap: the posts exist so concerns don't rest with the admins alon
 about you is still never shown to you, acting or not.
 
 <img src="user-guide/today-titles-acting.png" width="210" alt="An admin's Today with Child Safety Officer (acting), Complaints Manager (acting) and WWC Registration Officer (acting) under Admin">
-<img src="user-guide/contacts-acting.png" width="210" alt="Raise a concern listing the admin as Child Safety Officer (acting) and Complaints Manager (acting)">
+<img src="user-guide/contacts-acting.png" width="210" alt="Helplines and club contacts on Raise a concern, listing the admin as Child Safety Officer (acting) and Complaints Manager (acting)">
 
 The **WWC Registration Officer** can be any approved adult member with a current check (or an
 exemption that applies), like the other two posts, and keeps
@@ -7962,9 +7973,10 @@ or guardians, or to the parents of the young person who raised it, even when a p
 Child Safety Officer or an admin. The club's other contacts handle it. A reported message is copied into the concern by the club's
 database, from the message itself, so it can't be altered on the way and survives the message
 being removed later. Those handling a concern can name anyone in the club as who it's about,
-children included, while the form members use to raise one lists only adults with club roles. Police
-(000), Kids Helpline, the Safe Sport Hotline and the governing body's contacts are shown on the same
-screen; the governing body's number must be a real phone number (an email address can't be saved
+children included, while the form members use to raise one lists only adults with club roles. A
+**Call 000** button is at the top of every step of the form, and Kids Helpline, the Safe Sport Hotline, the
+club's safeguarding contacts and the governing body's are one tap under it, so the question a
+worried child or parent came to answer is on the first screen; the governing body's number must be a real phone number (an email address can't be saved
 there) and is shown spaced so it's easy to read and call. Every concern and every step taken is kept in the [concerns
 register](#the-concerns-register), which prints as a PDF. Each concern has a short reference, such
 as C-0007, so it can be named without its details. A concern about a child shows those

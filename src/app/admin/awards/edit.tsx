@@ -9,7 +9,7 @@ import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
 import { StepHeader, SummaryRow } from '@/components/step-flow';
 import { ThemedText } from '@/components/themed-text';
-import { Button, ChipGroup, ConfirmDelete, ErrorText, TextField } from '@/components/ui';
+import { Button, ButtonRow, ChipGroup, ConfirmDelete, ErrorText, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import {
   AWARD_COLUMNS,
@@ -855,7 +855,36 @@ export default function EditAwardScreen() {
     const current = awardSteps[step];
     const stepMissing = awardStepMissing(problems)[current];
     return (
-      <Screen>
+      // A new step starts at its top, whatever the last one was scrolled to.
+      <Screen
+        key={current}
+        footer={
+          <>
+            <ErrorText>{error}</ErrorText>
+            {stepMissing.length > 0 ? (
+              <ThemedText type="small" themeColor="textSecondary">
+                {stillNeeded(stepMissing)}
+              </ThemedText>
+            ) : null}
+            <ButtonRow>
+              <Button
+                title="Back"
+                variant="secondary"
+                onPress={step === 0 ? leave : () => setStep(step - 1)}
+                disabled={saving}
+              />
+              {current === 'confirm' ? (
+                <Button title="Save award" onPress={save} busy={saving} disabled={!canSave} />
+              ) : (
+                <Button
+                  title="Next"
+                  onPress={() => setStep(step + 1)}
+                  disabled={stepMissing.length > 0}
+                />
+              )}
+            </ButtonRow>
+          </>
+        }>
         <Stack.Screen options={{ title: 'New award' }} />
         <StepHeader step={step + 1} of={awardSteps.length} title={awardStepTitles[current]} />
         {current === 'award' ? (
@@ -912,36 +941,23 @@ export default function EditAwardScreen() {
             </ThemedText>
           </>
         ) : null}
-
-        <ErrorText>{error}</ErrorText>
-        <View style={styles.actions}>
-          {stepMissing.length > 0 ? (
-            <ThemedText type="small" themeColor="textSecondary">
-              {stillNeeded(stepMissing)}
-            </ThemedText>
-          ) : null}
-          {current === 'confirm' ? (
-            <Button title="Save award" onPress={save} busy={saving} disabled={!canSave} />
-          ) : (
-            <Button
-              title="Next"
-              onPress={() => setStep(step + 1)}
-              disabled={stepMissing.length > 0}
-            />
-          )}
-          <Button
-            title="Back"
-            variant="secondary"
-            onPress={step === 0 ? leave : () => setStep(step - 1)}
-            disabled={saving}
-          />
-        </View>
       </Screen>
     );
   }
 
   return (
-    <Screen>
+    <Screen
+      footer={
+        <>
+          <ErrorText>{error}</ErrorText>
+          {!canSave ? (
+            <ThemedText type="small" themeColor="textSecondary">
+              {stillNeeded(missing)}
+            </ThemedText>
+          ) : null}
+          <Button title="Save award" onPress={save} busy={saving} disabled={!canSave} />
+        </>
+      }>
       <Stack.Screen options={{ title: 'Edit award' }} />
       {locked ? (
         <ThemedText type="small" themeColor="textSecondary">
@@ -989,32 +1005,20 @@ export default function EditAwardScreen() {
         {!locked || matchVoting ? ballotFields : null}
       </FormSection>
 
-      <ErrorText>{error}</ErrorText>
-      <View style={styles.actions}>
-        {!canSave ? (
-          <ThemedText type="small" themeColor="textSecondary">
-            {stillNeeded(missing)}
-          </ThemedText>
-        ) : null}
-        <Button title="Save award" onPress={save} busy={saving} disabled={!canSave} />
-        {!voted ? (
-          <ConfirmDelete
-            title="Remove award"
-            warning="Nobody has voted yet, so nothing else is lost."
-            confirmTitle="Remove award"
-            onConfirm={remove}
-            busy={deleting}
-          />
-        ) : null}
-      </View>
+      {!voted ? (
+        <ConfirmDelete
+          title="Remove award"
+          warning="Nobody has voted yet, so nothing else is lost."
+          confirmTitle="Remove award"
+          onConfirm={remove}
+          busy={deleting}
+        />
+      ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  actions: {
-    gap: Spacing.three,
-  },
   summary: {
     gap: Spacing.two,
   },

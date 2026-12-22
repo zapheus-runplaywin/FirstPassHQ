@@ -14,8 +14,11 @@ import type {
 } from '@/lib/types';
 
 /** Services anyone in Australia can call, shown wherever a concern can be raised. */
+/** Police, fire and ambulance in Australia. */
+export const EMERGENCY_NUMBER = '000';
+
 export const helplines: { name: string; phone: string; detail: string }[] = [
-  { name: 'Police', phone: '000', detail: 'If a child is in danger now' },
+  { name: 'Police', phone: EMERGENCY_NUMBER, detail: 'If a child is in danger now' },
   { name: 'Kids Helpline', phone: '1800 55 1800', detail: 'For young people, any time, free' },
   { name: 'Safe Sport Hotline', phone: '1800 161 361', detail: 'Abuse or harm in sport' },
 ];

@@ -140,7 +140,13 @@ export default function EditTrainingScreen() {
   if (!loaded) return <Screen>{null}</Screen>;
 
   return (
-    <Screen>
+    <Screen
+      footer={
+        <>
+          <ErrorText>{error}</ErrorText>
+          <Button title={id ? 'Save' : 'Add training'} onPress={save} busy={saving} />
+        </>
+      }>
       <ThemedText type="small" themeColor="textSecondary">
         {seasonLabel(chosenSeason)} season{archived ? ' · archived' : ''}
       </ThemedText>
@@ -222,8 +228,6 @@ export default function EditTrainingScreen() {
         </ThemedText>
       )}
 
-      <ErrorText>{error}</ErrorText>
-      <Button title={id ? 'Save' : 'Add training'} onPress={save} busy={saving} />
 
       {id ? (
         <>
