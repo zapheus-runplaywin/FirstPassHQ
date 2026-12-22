@@ -37,6 +37,8 @@ export default function PlayingUpReportScreen() {
       setSeasons(all);
       setError(null);
     } catch (e) {
+      // A failed load never leaves the figures from before under the new choice.
+      setLines(null);
       const message = (e as { message?: unknown } | null)?.message;
       setError(typeof message === 'string' && message ? message : 'The report didn’t load. Try again.');
     }

@@ -64,6 +64,7 @@ export default function Under18sReportScreen() {
       setData({ members, guardianships, placements, consents, access, conduct });
       setError(null);
     } catch (e) {
+      setData(null);
       setError(e instanceof Error ? e.message : 'The report didn’t load. Try again.');
     }
   }, []);

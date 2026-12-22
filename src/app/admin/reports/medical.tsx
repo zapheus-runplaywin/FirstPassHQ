@@ -40,6 +40,7 @@ export default function MedicalCheckReportScreen() {
       setPlacements(athletes);
       setError(null);
     } catch (e) {
+      setRows(null);
       setError(e instanceof Error ? e.message : 'The report didn’t load. Try again.');
     }
   }, []);

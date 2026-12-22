@@ -26,8 +26,10 @@ export default function IntegrityReportScreen() {
       const loaded = await loadCourses(season);
       setSeasons(loaded.seasons);
       setCourses(loaded.courses);
-      setError(loaded.error);
+      setError(null);
     } catch (e) {
+      // A failed load never leaves the figures from before under the new choice.
+      setCourses(null);
       setError(e instanceof Error ? e.message : 'The report didn’t load. Try again.');
     }
   }, [season]);

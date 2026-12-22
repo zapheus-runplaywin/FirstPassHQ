@@ -34,14 +34,23 @@ export default function AwardReportScreen() {
     const award = a.data as Award | null;
     const failed = a.error ?? b.error ?? t.error;
     setError(failed?.message ?? null);
-    if (!award) return;
-    const { data: teams } = await supabase
+    // Votes that didn't load would read as standings with no votes.
+    if (!award || failed) {
+      setData(null);
+      return;
+    }
+    const { data: teams, error: teamsError } = await supabase
       .from('teams')
       .select(TEAM_COLUMNS)
       .in(
         'id',
         award.award_groups.map((g) => g.team_id),
       );
+    setError(teamsError?.message ?? null);
+    if (teamsError) {
+      setData(null);
+      return;
+    }
     setData({
       award,
       teams: (teams as Team[] | null) ?? [],
@@ -64,7 +73,7 @@ export default function AwardReportScreen() {
 
   if (!data) {
     return (
-      <Screen>
+      <Screen refreshing={refreshing} onRefresh={onRefresh}>
         <ErrorText>{error}</ErrorText>
       </Screen>
     );

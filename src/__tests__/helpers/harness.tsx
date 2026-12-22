@@ -525,9 +525,16 @@ function query(
     calls,
     eq: (column) => calls.find((c) => c.method === 'eq' && c.args[0] === column)?.args[1],
   };
+  const refused = (message: string): Result => ({ data: null, error: { message }, count: null, status: 400 });
   const result = (): Result => {
-    if (error) return { data: null, error: { message: error }, count: null, status: 400 };
-    const data = resolve(info);
+    if (error) return refused(error);
+    let data: unknown;
+    try {
+      data = resolve(info);
+    } catch (e) {
+      // A handler that throws answers as the database refusing that one query.
+      return refused(e instanceof Error ? e.message : String(e));
+    }
     return { data, error: null, count: Array.isArray(data) ? data.length : 0, status: 200 };
   };
   const one = () => {

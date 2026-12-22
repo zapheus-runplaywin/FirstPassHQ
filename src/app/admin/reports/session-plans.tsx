@@ -59,6 +59,8 @@ export default function SessionPlanReportScreen() {
       );
       setError(null);
     } catch (e) {
+      // A failed load never leaves the figures from before under the new choice.
+      setRows(null);
       setError(e instanceof Error ? e.message : 'The report didn’t load. Try again.');
     }
   }, [from, to]);
