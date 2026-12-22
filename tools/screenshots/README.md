@@ -254,4 +254,4 @@ Award nominations and score cards PR (13 December 2026): `fixtures/award-nominat
 
 `shoot-ed.mjs` takes `SCALE=3` (default 2) for sharper shots; the store screenshots use it (`tools/store/`, `docs/store/screenshots/README.md`).
 
-Admin report gaps PR (22 December 2026): `reports.mjs` also shoots `report-conduct` and `report-under-18s-groups` (to `report-by-squad.png`), and every report shot crops 0-1400 px, `report-attendance` now for the whole club. `club-settings.mjs` MODE=zone crops 2770-3450 px to `club-settings-season-start.png` and 3465-4330 px to `club-settings-time-zone.png`. `registers.mjs` MODE=committee crops 0-1400 px to `registers-policies.png` and `registers-conflicts.png`.
+Admin report gaps PR (22 December 2026): `reports.mjs` also shoots `report-conduct` and `report-under-18s-groups` (to `report-by-squad.png`), and every report shot crops 0-1400 px, `report-attendance` now for the whole club. `club-settings.mjs` MODE=zone crops 2890-3560 px to `club-settings-season-start.png` and 3595-4450 px to `club-settings-time-zone.png`. `registers.mjs` MODE=committee crops 0-1400 px to `registers-policies.png` and `registers-conflicts.png`.

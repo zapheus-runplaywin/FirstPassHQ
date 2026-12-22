@@ -67,6 +67,8 @@ export const AREA_ENTRIES: Record<ClubAreaName, string[]> = {
   ],
   reports: ['reports', '/admin/reports', 'registers'],
   setup: [
+    // First: the list of what a club needs (Matt, 22 December 2026).
+    '/admin/setup',
     '/admin/club/features',
     '/admin/club/options',
     '/admin/club/brand',
@@ -76,8 +78,6 @@ export const AREA_ENTRIES: Record<ClubAreaName, string[]> = {
     '/admin/club/records',
     '/admin/club/ai-connector',
     '/admin/club-password',
-    // Last: a club needs it once, and its first admin is taken there on their own.
-    '/admin/setup',
   ],
 };
 

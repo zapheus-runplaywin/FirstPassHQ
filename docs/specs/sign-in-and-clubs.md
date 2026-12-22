@@ -57,10 +57,10 @@ A new club's first admin is made with a one-time setup code from `scripts/first-
 - Manual: `new-club-setup`
 
 ### SIGN-7 A new club's setup list
-A new club's first admin gets a list of what to set up, in the order it's best done, each step opening its own screen and ticked when done: name and logo, two admins, safeguarding posts and the governing body, squads and teams, and so on. `docs/new-club-setup.md` is FirstPass's side.
-- Decided: Matt, 1 December 2026 (#351)
-- Code: `src/lib/club-setup.ts`, `docs/new-club-setup.md`
-- Tests: `src/lib/__tests__/club-setup.test.ts::lists them in the order they’re best done, each opening its own screen`, `src/lib/__tests__/club-setup.test.ts::needs two admins`, `src/__tests__/club-setup-screen.test.tsx`
+A new club's first admin gets a list of what to set up, in the order it's best done, each step opening its own screen and ticked when done: name and logo, time zone and season start, two admins, safeguarding posts and the governing body, squads and teams, and so on. The time zone and season start step ticks once an admin has chosen the month the season starts: every club starts on Perth and May, so neither shows by itself that anyone looked. The list is the first thing in the Club tab's Club setup area. `docs/new-club-setup.md` is FirstPass's side.
+- Decided: Matt, 1 December 2026 (#351); season start, and first in Club setup, Matt, 22 December 2026 ("Is the season start date part of the initialisation? “Set up your club” should also be top of the club setup submenu items")
+- Code: `src/lib/club-setup.ts`, `docs/new-club-setup.md`, `db:club_season_start_chosen`, `src/lib/club-areas.ts`
+- Tests: `src/lib/__tests__/club-setup.test.ts::lists them in the order they’re best done, each opening its own screen`, `src/lib/__tests__/club-setup.test.ts::needs two admins`, `src/__tests__/club-setup-screen.test.tsx`, `src/lib/__tests__/club-setup.test.ts::needs an admin to have chosen the season’s start: every club has a time zone from the start`, `src/lib/__tests__/club-areas.test.ts::put an admin’s things in order, most used first`, `supabase/tests/report-gaps.sql::choosing May counts too`
 - Guide: [Set up your club](../user-guide.md#set-up-your-club)
 - Manual: `set-up-your-club`
 

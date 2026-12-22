@@ -56,6 +56,8 @@ export default function ClubOptionsScreen() {
   const [adminAthletes, setAdminAthletes] = useState<boolean | null>(null);
   /** The month the club's season starts. Null while loading. */
   const [startMonth, setStartMonth] = useState<number | null>(null);
+  /** Whether an admin has chosen that month: until then it's May, and May can be picked too. */
+  const [startChosen, setStartChosen] = useState(true);
   /** Where wellbeing flags go. Null while loading. */
   const [flagRoutes, setFlagRoutes] = useState<WellbeingFlagRoutes | null>(null);
   /** The committee members who can be named for adults' flags. */
@@ -73,6 +75,7 @@ export default function ClubOptionsScreen() {
     supabase
       .rpc('club_season_start_month')
       .then(({ data }) => setStartMonth(typeof data === 'number' ? data : null));
+    supabase.rpc('club_season_start_chosen').then(({ data }) => setStartChosen(data !== false));
     supabase.rpc('wellbeing_flag_routes').then(({ data }) => setFlagRoutes(readFlagRoutes(data)));
     supabase
       .rpc('wellbeing_flag_committee_choices')
@@ -166,12 +169,17 @@ export default function ClubOptionsScreen() {
 
   function changeStartMonth(value: string) {
     const month = Number(value);
-    if (startMonth === null || month === startMonth) return;
+    if (startMonth === null || (startChosen && month === startMonth)) return;
     const before = startMonth;
+    const chosenBefore = startChosen;
     setStartMonth(month);
+    setStartChosen(true);
     save(
       () => errorText(supabase.rpc('admin_set_season_start_month', { p_month: month })),
-      () => setStartMonth(before),
+      () => {
+        setStartMonth(before);
+        setStartChosen(chosenBefore);
+      },
     );
   }
 
@@ -334,9 +342,14 @@ export default function ClubOptionsScreen() {
           <ChipGroup
             label="The season starts in"
             options={MONTHS.map((name, i) => ({ value: String(i + 1), label: name }))}
-            selected={startMonth === null ? [] : [String(startMonth)]}
+            selected={startMonth === null || !startChosen ? [] : [String(startMonth)]}
             onToggle={changeStartMonth}
           />
+          {startChosen ? null : (
+            <ThemedText type="small">
+              Not chosen yet. Reports use May until you choose.
+            </ThemedText>
+          )}
         </Card>
       </View>
 

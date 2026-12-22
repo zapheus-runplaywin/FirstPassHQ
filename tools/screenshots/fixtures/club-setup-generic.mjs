@@ -18,6 +18,7 @@ export function handle({ path, params, single }) {
   const table = path.replace('/rest/v1/', '');
   if (table === 'profiles') return params.get('id') ? (single ? me : [me]) : [me];
   if (table === 'teams') return part ? [squad] : [];
+  if (table === 'rpc/club_season_start_chosen') return true;
   if (table === 'rpc/join_password_required') return part;
   if (table === 'rpc/safeguarding_contacts') {
     const contacts = {

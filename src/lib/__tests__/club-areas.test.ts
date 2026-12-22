@@ -160,6 +160,7 @@ describe('the five areas', () => {
     ]);
     expect(titlesIn(areas, 'reports')).toEqual(['Reports', 'Registers']);
     expect(titlesIn(areas, 'setup')).toEqual([
+      'Set up your club',
       'Club features',
       'Club options',
       'Club brand',
@@ -169,7 +170,6 @@ describe('the five areas', () => {
       'Record keeping',
       'AI connector',
       'Club password',
-      'Set up your club',
     ]);
   });
 
@@ -241,7 +241,7 @@ describe('what an area says', () => {
       'Concerns, safeguarding contacts, code of conduct and 3 more',
     );
     expect(areas.find((a) => a.name === 'setup')?.summary).toBe(
-      'Features, options, brand and 7 more',
+      'The set-up list, features, options and 7 more',
     );
     const committee = clubAreas({ cards: ['attendance', 'checkIns', 'injuries', 'surveys'], links: [] });
     expect(committee[0].summary).toBe('Check-ins, attendance, injuries and 1 more');

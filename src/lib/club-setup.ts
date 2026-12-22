@@ -15,6 +15,8 @@ export type SetupFacts = {
   hasLogo: boolean;
   /** A time zone has been saved for the club. */
   hasTimeZone: boolean;
+  /** An admin has chosen the month the season starts: until then it's May. */
+  hasSeasonStart: boolean;
   /** The club's settings have been saved at least once, features included. */
   settingsSaved: boolean;
   /** New members need the club password to ask to join. */
@@ -80,10 +82,11 @@ export function clubSetupSteps(facts: SetupFacts, squads: boolean): SetupStep[] 
     },
     {
       key: 'options',
-      title: 'Time zone and club options',
-      detail: 'The club’s “today” is worked out in its time zone: check-ins, attendance and due dates all use it.',
+      title: 'Time zone and season start',
+      detail:
+        'The club’s “today” goes by its time zone, which starts as Perth. Reports on “this season” count from the month it starts.',
       href: '/admin/club/options',
-      done: facts.hasTimeZone,
+      done: facts.hasTimeZone && facts.hasSeasonStart,
       missing: null,
     },
     {

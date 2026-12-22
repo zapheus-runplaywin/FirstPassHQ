@@ -21,6 +21,7 @@ type Member = Pick<Profile, 'id' | 'role' | 'extra_roles' | 'status'>;
 type Loaded = Pick<
   SetupFacts,
   | 'hasPassword'
+  | 'hasSeasonStart'
   | 'groups'
   | 'hasChildSafetyOfficer'
   | 'hasComplaintsManager'
@@ -45,8 +46,9 @@ export default function ClubSetupScreen() {
 
   const { reload } = club;
   const load = useCallback(async () => {
-    const [passwordResult, groupsResult, contactsResult, membersResult] = await Promise.all([
+    const [passwordResult, seasonStartResult, groupsResult, contactsResult, membersResult] = await Promise.all([
       supabase.rpc('join_password_required'),
+      supabase.rpc('club_season_start_chosen'),
       supabase.from('teams').select('id').eq('archived', false),
       supabase.rpc('safeguarding_contacts').maybeSingle(),
       supabase.from('profiles').select('id, role, extra_roles, status').in('status', ['approved', 'pending']),
@@ -57,6 +59,7 @@ export default function ClubSetupScreen() {
     const admins = members.filter((m) => m.status === 'approved' && hasRole(m, 'admin')).length;
     setLoaded({
       hasPassword: passwordResult.data === true,
+      hasSeasonStart: seasonStartResult.data === true,
       groups: ((groupsResult.data as { id: string }[] | null) ?? []).length,
       hasChildSafetyOfficer: !!contacts?.child_safety_officer_id,
       hasComplaintsManager: !!contacts?.complaints_manager_id,

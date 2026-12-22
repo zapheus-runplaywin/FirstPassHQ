@@ -73,14 +73,15 @@ const SAVED = {
 
 type Club = {
   password?: boolean;
+  seasonStart?: boolean;
   teams?: { id: string }[];
   contacts?: Record<string, unknown> | null;
   members?: ReturnType<typeof member>[];
 };
 
 /** Opens the list as an admin of a club holding this much. */
-async function openList({ password = false, teams = [], contacts = null, members = [member(admin.id, 'admin')] }: Club = {}) {
-  const held = { password, teams, contacts, members };
+async function openList({ password = false, seasonStart = false, teams = [], contacts = null, members = [member(admin.id, 'admin')] }: Club = {}) {
+  const held = { password, seasonStart, teams, contacts, members };
   await openScreen('admin', { 'admin/setup': ClubSetupScreen }, '/admin/setup', {}, {
     tableHandlers: {
       teams: () => held.teams,
@@ -88,6 +89,7 @@ async function openList({ password = false, teams = [], contacts = null, members
     },
     rpcHandlers: {
       join_password_required: () => held.password,
+      club_season_start_chosen: () => held.seasonStart,
       safeguarding_contacts: () => held.contacts,
     },
   } satisfies BackendOptions);
@@ -96,7 +98,7 @@ async function openList({ password = false, teams = [], contacts = null, members
 
 const TITLES = [
   '1. Name, logo and colours',
-  '2. Time zone and club options',
+  '2. Time zone and season start',
   '3. Features to start with',
   '4. Club password',
   '5. Squads and teams',
@@ -129,7 +131,7 @@ describe('a brand-new club', () => {
 
   it.each([
     ['1. Name, logo and colours', '/admin/club/brand'],
-    ['2. Time zone and club options', '/admin/club/options'],
+    ['2. Time zone and season start', '/admin/club/options'],
     ['3. Features to start with', '/admin/club/features'],
     ['4. Club password', '/admin/club-password'],
     ['5. Squads and teams', '/admin/squads'],
@@ -150,9 +152,16 @@ describe('a brand-new club', () => {
 });
 
 describe('what ticks each step', () => {
-  it('ticks the look, time zone and features from the club’s saved settings', async () => {
+  it('waits for the season’s start to be chosen, however much is saved', async () => {
     mockClubExtra = SAVED;
     await openList();
+    expect(TITLES.map(statusOf).slice(0, 3)).toEqual(['Done', 'Next', 'Done']);
+    expect(screen.getByText(/the month it starts/)).toBeTruthy();
+  });
+
+  it('ticks the look, season start and features from the club’s saved settings', async () => {
+    mockClubExtra = SAVED;
+    await openList({ seasonStart: true });
     expect(TITLES.map(statusOf)).toEqual(['Done', 'Done', 'Done', 'Next', 'To do', 'To do', 'To do', 'To do']);
     expect(screen.getByText('3 of 8 done')).toBeTruthy();
     expect(screen.queryByText(/so they know they’re in the right club/)).toBeNull();
@@ -205,6 +214,7 @@ describe('what ticks each step', () => {
   it('says so when everything is done', async () => {
     mockClubExtra = SAVED;
     await openList({
+      seasonStart: true,
       password: true,
       teams: [{ id: 't1' }],
       contacts: { child_safety_officer_id: 'a', complaints_manager_id: 'b', governing_body_name: 'Netball WA' },

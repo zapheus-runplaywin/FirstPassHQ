@@ -173,7 +173,7 @@ describe('an admin’s Club tab', () => {
       expect(screen.getByText(inside)).toBeTruthy();
     }
     // Open, it no longer needs to say what is inside.
-    expect(screen.queryByText(/^Features, options, brand and/)).toBeNull();
+    expect(screen.queryByText(/^The set-up list, features, options and/)).toBeNull();
     // The others stay as they were.
     expect(isOpen('People')).toBe(false);
     expect(screen.queryByText('Members')).toBeNull();
@@ -181,7 +181,7 @@ describe('an admin’s Club tab', () => {
     await press(areaRow('Club setup'));
     expect(isOpen('Club setup')).toBe(false);
     expect(screen.queryByText('Club password')).toBeNull();
-    expect(screen.getByText(/^Features, options, brand and/)).toBeTruthy();
+    expect(screen.getByText(/^The set-up list, features, options and/)).toBeTruthy();
   });
 
   it('with nothing waiting, no area has a count and neither does the tab', async () => {

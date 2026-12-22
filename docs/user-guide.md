@@ -5037,7 +5037,7 @@ tap it again to close it.
 | **Safety and conduct** | **Concerns**, **Safeguarding**, **Code of conduct**, **Screening Unit notice** (record a notice the Screening Unit sent about a member, step by step), **Integrity training** (certificates to check and everyone's progress) and **Integrity training courses** (the courses each role must complete) |
 | **Season** | **Selection assessments** (while you're on a round's panel), **Session plans**, **Season KPIs**, **Community hours**, **Seasons**, **Fixtures**, **Games**, **Selection rounds and criteria**, **Awards** and **Season KPI reviews** |
 | **Reports and registers** | **Reports** and **Registers** |
-| **Club setup** | **Club features**, **Club options**, **Club brand**, **Calendars**, **Chat groups**, **Absence reasons**, **Record keeping**, **AI connector**, **Club password** and **Set up your club** |
+| **Club setup** | **Set up your club**, **Club features**, **Club options**, **Club brand**, **Calendars**, **Chat groups**, **Absence reasons**, **Record keeping**, **AI connector** and **Club password** |
 
 Anything that belongs to a feature the club has switched off isn't listed, and an area left with
 one thing in it shows that thing in its place (with the registers off, **Reports** sits in the
@@ -5059,7 +5059,7 @@ tab on its own). This guide names a screen by where it is, such as **Club > Peop
 
 <img src="user-guide/club-admin.png" width="210" alt="An admin's Club tab: the search, then People, Safety and conduct, Season and Reports and registers, each naming what is inside, with Club setup below">
 <img src="user-guide/club-admin-waiting.png" width="210" alt="An admin's Club tab with a join request waiting: People has a count, and Members shows under it without opening the area">
-<img src="user-guide/club-admin-open.png" width="210" alt="Club setup opened where it is: Club features, Club options, Club brand, Calendars and the rest">
+<img src="user-guide/club-admin-open.png" width="210" alt="Club setup opened where it is: Set up your club, Club features, Club options, Club brand and the rest">
 <img src="user-guide/club-admin-search.png" width="210" alt="Searching the Club tab for cal: Calendars, then the members whose names match, each with their roles">
 <img src="user-guide/administration.png" width="210" alt="Everything, A to Z: every admin screen in one alphabetical list">
 
@@ -6878,7 +6878,8 @@ the club refuses a change, the line says why and the switch goes back to how it 
   notices. A new club starts in **Perth**; choose another city from the list, such as Adelaide,
   Brisbane, Sydney, Melbourne or Hobart. Daylight saving is handled for you. The line under the
   list shows the city chosen and today's date there.
-- **Season start**: the month your season starts, May unless you change it. **This season** in the
+- **Season start**: the month your season starts. Until you choose one, none is picked and reports
+  use May; if May is right, tap it. **This season** in the
   Attendance and Session plans reports starts on the first day of that month.
 
 Each setting saves the moment you change it: there's no Save button. The line at the top of the
@@ -6890,7 +6891,7 @@ page says **Saving…** and then **Saved**. If the app can't save a change (no s
 <img src="user-guide/club-settings-admin-athletes.png" width="210" alt="Club options: Admins can also be athletes, off, with what it allows">
 <img src="user-guide/club-settings-wellbeing-flags.png" width="210" alt="Club options: Wellbeing flags, adults' flags to their physios and the team head coach, with Under 18s: also include physios on">
 <img src="user-guide/club-settings-time-zone.png" width="210" alt="Club options: choosing the club's time zone">
-<img src="user-guide/club-settings-season-start.png" width="210" alt="Club options: choosing the month the season starts, May">
+<img src="user-guide/club-settings-season-start.png" width="210" alt="Club options: the month the season starts, May chosen">
 
 ### Policy and conflict registers
 
@@ -7802,7 +7803,7 @@ once saved, only replaced or removed, and anyone who gets it wrong five times in
 
 ### Set up your club
 
-**Set up your club**, in the Club tab under **Club setup**, lists what a new club needs in the
+**Set up your club**, first under **Club setup** in the Club tab, lists what a new club needs in the
 order it's best done. A new club's first admin is taken there as soon as they enter the setup
 code. Each step says what it is and why it matters, shows whether the club has it yet, and opens
 the screen that does it. The first step still to do is marked **Next**, a half-done step says
@@ -7813,7 +7814,7 @@ any order, and every one can be changed later.
 | Step | Ticked when |
 | ---- | ----------- |
 | 1. **Name, logo and colours** | The club's name and its own logo are saved in **Club brand**. |
-| 2. **Time zone and club options** | A time zone is saved in **Club options**. |
+| 2. **Time zone and season start** | An admin has chosen the month the season starts in **Club options**. Check the time zone there too: every club starts on Perth. |
 | 3. **Features to start with** | The club's settings have been saved once. Turn off what you won't use yet in **Club features**. |
 | 4. **Club password** | A club password is set. |
 | 5. **Squads and teams** (or **Teams**) | This season has at least one squad or team. |
