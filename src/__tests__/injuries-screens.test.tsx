@@ -594,7 +594,7 @@ describe('one injury', () => {
       ['committee member who isn’t accepting it', 'committee'],
     ])('lets a %s view a document in the app, but not share it or see who opened it', async (_label, who) => {
       await openInjury(who, injury({ status: 'clearance_requested' }), [LETTER]);
-      expect(screen.getByText('📎 Physio letter.pdf')).toBeTruthy();
+      expect(screen.getByText('Physio letter.pdf')).toBeTruthy();
       expect(screen.getByText('View')).toBeTruthy();
       expect(screen.queryByText('Share')).toBeNull();
       expect(screen.queryByText('Nobody has opened it yet.')).toBeNull();
@@ -651,7 +651,7 @@ describe('one injury', () => {
       await openInjury('committee', injury(), [
         { ...LETTER, document_removed_at: '2026-10-17T00:00:00Z' },
       ]);
-      expect(screen.getByText('📎 Physio letter.pdf')).toBeTruthy();
+      expect(screen.getByText('Physio letter.pdf')).toBeTruthy();
       expect(screen.getByText(/after the club’s keep period\. The record of it stays\./)).toBeTruthy();
       expect(screen.queryByText('View')).toBeNull();
     });

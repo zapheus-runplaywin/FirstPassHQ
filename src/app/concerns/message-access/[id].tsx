@@ -216,7 +216,7 @@ export default function MessageAccessRequestScreen() {
             </ThemedText>
           ) : (
             messages.map((m) => (
-              <PressableCard key={m.message_id} onPress={() => openMessage(m.message_id)}>
+              <PressableCard opens={opened[m.message_id] ? 'less' : 'more'} key={m.message_id} onPress={() => openMessage(m.message_id)}>
                 <View style={styles.row}>
                   <ThemedText type="cardTitle" style={styles.grow} numberOfLines={1}>
                     {m.sent_by_member ? `Sent by ${m.sender_name}` : `From ${m.sender_name}`}

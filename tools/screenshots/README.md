@@ -76,7 +76,7 @@ Wellbeing flags PR (C9, 2026-10-23): `fixtures/concerns.mjs` has MODE=wellbeing 
 
 Legal hold PR (2026-10-23, C7): `club-settings.mjs` MODE=records now shoots at height 3800 (7600 px tall): `club-settings-records.png` crop 310-1710 px, `-safety` 1960-3220, `-surveys` 3225-4290, `-injury` 4290-5340, `-more` 5340-6620, `-awards` 6620-7350.
 
-`fixtures/delete.mjs` MODE=admin (2026-10-23, legal hold): `delete-member.png` is `1-admin-delete-member` cropped 160-1560 px.
+`fixtures/delete.mjs` MODE=admin (2026-10-23, legal hold): `delete-member.png` is the last 1400 px of that page, shot through `fixtures/wrap.mjs` since 22 December 2026 because the fixture was written before members had other roles.
 
 Medical and emergency details PR (C10, 2026-10-23): `fixtures/medical.mjs` MODE=athlete|edit|team|coach. Crops: `medical-details.png` 640-1860 px (allergies to who has opened them), `medical-edit.png` 0-1400, `medical-team.png` 170-1575, `medical-coach.png` 0-1400. `consents.mjs` MODE=consent now crops 680-2080 px to `consent.png` (both consent cards). `record-access.mjs` MODE=home crops 1950-3350 px to `records-home.png` and 1440-2840 px to `medical-home.png`.
 

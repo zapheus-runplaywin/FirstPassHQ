@@ -2,11 +2,11 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { FileName } from '@/components/file-name';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ErrorText, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
 import { formatDateString } from '@/lib/injuries';
 import { supabase } from '@/lib/supabase';
 import {
@@ -59,7 +59,6 @@ export default function ReviewCertificatesScreen() {
 }
 
 function CertificateCard({ cert, onDone }: { cert: CertificateToReview; onDone: () => void }) {
-  const theme = useTheme();
   const [sendingBack, setSendingBack] = useState(false);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -110,9 +109,7 @@ function CertificateCard({ cert, onDone }: { cert: CertificateToReview; onDone: 
             params: { path: cert.document_path, name: cert.document_name ?? 'Certificate' },
           })
         }>
-        <ThemedText type="small" style={{ color: theme.tint }}>
-          📎 {cert.document_name ?? 'View certificate'}
-        </ThemedText>
+        <FileName link name={cert.document_name ?? 'View certificate'} />
       </Pressable>
 
       {!cert.can_review ? (

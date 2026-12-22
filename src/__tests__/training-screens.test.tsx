@@ -296,7 +296,7 @@ describe('sending a certificate', () => {
     await quickPick('Completed on', 'Yesterday');
     attach();
     await press('Attach the certificate');
-    expect(screen.getByText('📎 cert.pdf')).toBeTruthy();
+    expect(screen.getByText('cert.pdf')).toBeTruthy();
     await fireEvent.changeText(screen.getByPlaceholderText('Anything the committee should know'), 'Both on one PDF');
     await press('Send for checking');
     expect(storage.upload).toHaveBeenCalledWith('athlete/uuid-1/cert.pdf', expect.any(ArrayBuffer), {
@@ -438,7 +438,7 @@ describe('checking certificates', () => {
     expect(screen.getByText('Sample Child')).toBeTruthy();
     expect(screen.getByText(`Completed ${formatDateString('2026-10-15')} · Due ${formatDateString('2027-03-31')} · uploaded by Sample guardian`)).toBeTruthy();
     expect(screen.getByText('“Second try”')).toBeTruthy();
-    await press('📎 cert.pdf');
+    await press('cert.pdf');
     expect(screen).toHaveSearchParams({ path: 'athlete/x/cert.pdf', name: 'cert.pdf' });
   });
 

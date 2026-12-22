@@ -3,6 +3,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 
+import { FileName } from '@/components/file-name';
 import { ClearanceProgress } from '@/components/clearance-progress';
 import { useListChanged, useScreenParams } from '@/components/list-detail';
 import { DateField } from '@/components/date-field';
@@ -758,9 +759,7 @@ function ActionForm({
                   : 'Physio report (optional)'}
           </ThemedText>
           {attachment ? (
-            <ThemedText type="small" numberOfLines={1}>
-              📎 {attachment.name}
-            </ThemedText>
+            <FileName name={attachment.name} />
           ) : (
             <ThemedText type="small" themeColor="textSecondary">
               {byPhysio && !concussionClearance ? physioDocumentHint : documentHint[rule]} Up to 10 MB. It can’t be removed once it’s sent.
@@ -1013,9 +1012,7 @@ function UpdateCard({
       ) : null}
       {update.document_path ? (
         <View style={styles.document}>
-          <ThemedText type="small" numberOfLines={1}>
-            📎 {update.document_name ?? 'Document'}
-          </ThemedText>
+          <FileName name={update.document_name ?? 'Document'} />
           {update.document_removed_at ? (
             <ThemedText type="small" themeColor="textSecondary">
               Removed {formatDateTime(new Date(update.document_removed_at))}, after the club’s keep

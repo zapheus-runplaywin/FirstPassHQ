@@ -2,10 +2,12 @@ import { router } from 'expo-router';
 import { useEffect, useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Icon } from '@/components/icon';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Card } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { formatEventTime, formatShortDay } from '@/lib/format';
 import { waitingSuggestions } from '@/lib/team-events';
 import { useEvents } from '@/lib/use-events';
@@ -17,6 +19,7 @@ import { useEvents } from '@/lib/use-events';
  * declines it.
  */
 export default function EventSuggestionsScreen() {
+  const theme = useTheme();
   const { events, showMonthsAhead } = useEvents();
   // A suggestion can be for any day in the year ahead.
   useEffect(() => showMonthsAhead(12), [showMonthsAhead]);
@@ -51,9 +54,7 @@ export default function EventSuggestionsScreen() {
                 {[event.teamEvent?.createdByName, event.calendarName].filter(Boolean).join(' · ')}
               </ThemedText>
             </View>
-            <ThemedText type="small" themeColor="textSecondary">
-              ›
-            </ThemedText>
+            <Icon name="chevron-right" size={18} color={theme.textSecondary} />
           </Card>
         </Pressable>
       ))}

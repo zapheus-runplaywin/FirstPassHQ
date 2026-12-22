@@ -51,7 +51,7 @@ export function MonthGrid({
       <View style={styles.header}>
         <Arrow
           label="Previous month"
-          symbol="‹"
+          to="left"
           disabled={earliest !== undefined && first <= earliest}
           onPress={() => onChangeMonth(previous)}
         />
@@ -60,7 +60,7 @@ export function MonthGrid({
         </ThemedText>
         <Arrow
           label="Next month"
-          symbol="›"
+          to="right"
           disabled={latest !== undefined && next >= latest}
           onPress={() => onChangeMonth(next)}
         />

@@ -196,6 +196,7 @@ export default function SummaryScreen() {
           const isOpen = open.includes(group.key);
           return (
             <PressableCard
+              opens={isOpen ? 'less' : 'more'}
               key={group.key}
               onPress={() => setOpen((keys) => (isOpen ? keys.filter((k) => k !== group.key) : [...keys, group.key]))}>
               <ThemedText type="cardTitle">
@@ -305,6 +306,7 @@ export default function SummaryScreen() {
         return (
           <View key={group.key} style={styles.group}>
             <PressableCard
+              opens={isOpen ? 'less' : 'more'}
               onPress={() => setOpen((keys) => (isOpen ? keys.filter((k) => k !== group.key) : [...keys, group.key]))}>
               <ThemedText type="cardTitle">
                 {group.name} ({chosen} of {group.items.length})

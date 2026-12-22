@@ -115,7 +115,7 @@ export default function MeScreen() {
           onPress={() => router.push('/my-account')}
         />
         <FeatureCard icon="repeat" title="Switch club" onPress={switchClub} />
-        <FeatureCard icon="log-out" title="Sign out" onPress={signOut} />
+        <FeatureCard icon="log-out" title="Sign out" opens={false} onPress={signOut} />
       </RowGroup>
     </Screen>
   );

@@ -242,6 +242,7 @@ export default function TourEditScreen() {
       </ThemedText>
       {id ? (
         <ConfirmDelete
+          red
           title="Delete tour"
           warning="This deletes the tour with every team’s tasks and roster."
           confirmTitle="Delete tour"

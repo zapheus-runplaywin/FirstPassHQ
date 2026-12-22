@@ -186,6 +186,7 @@ export default function TourTaskScreen() {
             busy={busy === "share"}
           />
           <ConfirmDelete
+            red
             title="Delete task"
             warning="This deletes the task and every day of it, with who had it."
             confirmTitle="Delete task"

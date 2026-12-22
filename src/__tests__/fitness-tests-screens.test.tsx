@@ -420,7 +420,7 @@ describe('recording a test for a squad or team', () => {
   it('opens an athlete’s page from their name', async () => {
     await openSheet();
     await press('Bronco');
-    await press('Kai Sample ›');
+    await press('Kai Sample');
     expect(screen.getByText('screen:tests/athlete/[id]')).toBeTruthy();
   });
 });

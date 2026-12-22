@@ -61,6 +61,7 @@ export default function TasksScreen() {
           ) : null}
           <ErrorText>{error}</ErrorText>
           <ConfirmDelete
+            red
             title="Delete done tasks"
             warning="This deletes every task you’ve ticked off, for good."
             confirmTitle="Delete them"

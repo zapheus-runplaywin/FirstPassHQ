@@ -665,7 +665,7 @@ describe('photos and files on a plan', () => {
       multiple: true,
       copyToCacheDirectory: true,
     });
-    expect(screen.getByText('📎 drills.pdf')).toBeTruthy();
+    expect(screen.getByText('drills.pdf')).toBeTruthy();
   });
 
   it('saves a plan with only a file, uploading it into the plan’s folder', async () => {
@@ -696,15 +696,15 @@ describe('photos and files on a plan', () => {
     pickDocuments(asset);
     await press('Attach a PDF or Word document');
     expect(screen.getByText(message)).toBeTruthy();
-    expect(screen.queryByText(`📎 ${asset.name}`)).toBeNull();
+    expect(screen.queryByText(`${asset.name}`)).toBeNull();
   });
 
   it('keeps 5 files at most', async () => {
     await openForm('coach');
     pickDocuments(...[1, 2, 3, 4, 5, 6].map((n) => ({ ...pdf, uri: `file:///${n}.pdf`, name: `${n}.pdf` })));
     await press('Attach a PDF or Word document');
-    expect(screen.getAllByText(/^📎 \d\.pdf$/)).toHaveLength(5);
-    expect(screen.queryByText('📎 6.pdf')).toBeNull();
+    expect(screen.getAllByText(/^\d\.pdf$/)).toHaveLength(5);
+    expect(screen.queryByText('6.pdf')).toBeNull();
     expect(screen.getByText('A plan can have up to 5 photos and files.')).toBeTruthy();
     expect(screen.queryByText('Attach a PDF or Word document')).toBeNull();
     expect(screen.queryByText('Choose photos')).toBeNull();
@@ -716,7 +716,7 @@ describe('photos and files on a plan', () => {
     pickDocuments(pdf);
     await press('Attach a PDF or Word document');
     await press('Leave out');
-    expect(screen.queryByText('📎 drills.pdf')).toBeNull();
+    expect(screen.queryByText('drills.pdf')).toBeNull();
     await press('Save session plan');
     expect(storage.upload).not.toHaveBeenCalled();
   });
@@ -734,7 +734,7 @@ describe('photos and files on a plan', () => {
       selectionLimit: 5,
       quality: 0.7,
     });
-    expect(screen.getByText('📎 board.jpg')).toBeTruthy();
+    expect(screen.getByText('board.jpg')).toBeTruthy();
   });
 
   it('asks for the camera to be allowed before taking a photo', async () => {
@@ -753,7 +753,7 @@ describe('photos and files on a plan', () => {
       assets: [{ uri: 'file:///cam.png', fileName: null, mimeType: 'image/png', fileSize: 3000 }],
     });
     await press('Take a photo');
-    expect(screen.getByText(/^📎 photo-\d+\.png$/)).toBeTruthy();
+    expect(screen.getByText(/^photo-\d+\.png$/)).toBeTruthy();
   });
 
   it('keeps the plan when a file fails to upload, and sends only the rest on retry', async () => {
@@ -797,7 +797,7 @@ describe('changing a plan', () => {
     expect(screen.getByDisplayValue('19:30')).toBeTruthy();
     expect(screen.getByDisplayValue('Main courts')).toBeTruthy();
     expect(screen.getByDisplayValue('Warm up, then passing drills')).toBeTruthy();
-    expect(screen.getByText('📎 Drills.pdf')).toBeTruthy();
+    expect(screen.getByText('Drills.pdf')).toBeTruthy();
     expect(dateShown('Day')).toBe(dateFieldText('2026-10-13'));
     await press('Save changes');
     expect(saved()).toEqual({
@@ -831,7 +831,7 @@ describe('changing a plan', () => {
     await press('Remove');
     expect(storage.remove).toHaveBeenCalledWith(['plan-1/abc/drills.pdf']);
     expect(onlyRpcCall('remove_session_plan_file')).toEqual({ p_file_id: 'f1' });
-    expect(screen.queryByText('📎 Drills.pdf')).toBeNull();
+    expect(screen.queryByText('Drills.pdf')).toBeNull();
   });
 
   it('keeps the file and says so when it can’t be removed', async () => {
@@ -840,7 +840,7 @@ describe('changing a plan', () => {
     await press('Remove');
     expect(screen.getByText('Drills.pdf wasn’t removed. Try again.')).toBeTruthy();
     expect(rpcCalls('remove_session_plan_file')).toEqual([]);
-    expect(screen.getByText('📎 Drills.pdf')).toBeTruthy();
+    expect(screen.getByText('Drills.pdf')).toBeTruthy();
   });
 
   it('keeps an admin’s change in the plan’s own group', async () => {
@@ -891,7 +891,7 @@ describe('files and sharing, folded (UX review item 5)', () => {
 describe('using a plan again', () => {
   it('copies it for today, with its files, as a new plan', async () => {
     await openForm('coach', '/session-plans/edit?copy=plan-1', { source: plan(), files: [FILE] });
-    expect(screen.getByText('📎 Drills.pdf')).toBeTruthy();
+    expect(screen.getByText('Drills.pdf')).toBeTruthy();
     expect(screen.getByText('Leave out')).toBeTruthy();
     expect(screen.queryByText('Remove')).toBeNull();
     await press('Save session plan');

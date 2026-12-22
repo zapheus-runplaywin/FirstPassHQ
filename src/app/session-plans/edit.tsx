@@ -4,6 +4,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
+import { FileName } from '@/components/file-name';
 import { DateField } from '@/components/date-field';
 import { FormSection } from '@/components/form-section';
 import { Screen } from '@/components/screen';
@@ -473,9 +474,7 @@ function PlanForm({
         </ThemedText>
         {existingFiles.map((file) => (
           <View key={file.id} style={styles.fileRow}>
-            <ThemedText type="small" numberOfLines={1} style={styles.grow}>
-              📎 {file.name}
-            </ThemedText>
+            <View style={styles.grow}><FileName name={file.name} /></View>
             <Button
               title="Remove"
               variant="secondary"
@@ -486,9 +485,7 @@ function PlanForm({
         ))}
         {filesToCopy.map((file) => (
           <View key={file.id} style={styles.fileRow}>
-            <ThemedText type="small" numberOfLines={1} style={styles.grow}>
-              📎 {file.name}
-            </ThemedText>
+            <View style={styles.grow}><FileName name={file.name} /></View>
             <Button
               title="Leave out"
               variant="secondary"
@@ -498,9 +495,7 @@ function PlanForm({
         ))}
         {attachments.map((attachment, i) => (
           <View key={`${attachment.uri}-${i}`} style={styles.fileRow}>
-            <ThemedText type="small" numberOfLines={1} style={styles.grow}>
-              📎 {attachment.name}
-            </ThemedText>
+            <View style={styles.grow}><FileName name={attachment.name} /></View>
             <Button
               title="Leave out"
               variant="secondary"

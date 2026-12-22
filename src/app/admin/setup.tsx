@@ -2,13 +2,11 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Icon } from '@/components/icon';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
 import { PressableCard } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
 import { useClub, useSquads } from '@/lib/club';
 import { clubSetupSteps, setupProgress, type SetupFacts } from '@/lib/club-setup';
 import { hasRole } from '@/lib/roles';
@@ -38,7 +36,6 @@ type Loaded = Pick<
  * screen shows, so coming back from a step shows it done.
  */
 export default function ClubSetupScreen() {
-  const theme = useTheme();
   const club = useClub();
   const squads = useSquads();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
@@ -109,8 +106,6 @@ export default function ClubSetupScreen() {
       <View style={styles.steps}>
         {steps.map((step, i) => (
           <PressableCard key={step.key} onPress={() => router.push(step.href)}>
-            <View style={styles.row}>
-              <View style={styles.grow}>
                 <View style={styles.heading}>
                   <ThemedText type="cardTitle" style={styles.grow}>{`${i + 1}. ${step.title}`}</ThemedText>
                   {step.missing ? null : (
@@ -134,9 +129,6 @@ export default function ClubSetupScreen() {
                     {step.detail}
                   </ThemedText>
                 ) : null}
-              </View>
-              <Icon name="chevron-right" size={18} color={theme.textSecondary} />
-            </View>
           </PressableCard>
         ))}
       </View>
@@ -146,7 +138,6 @@ export default function ClubSetupScreen() {
 
 const styles = StyleSheet.create({
   steps: { gap: Spacing.two },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   heading: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   grow: { flex: 1, gap: Spacing.one },
 });

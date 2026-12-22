@@ -40,6 +40,8 @@ export function Card({ style, ...rest }: ViewProps) {
   );
 }
 
+const ARROWS = { page: 'chevron-right', more: 'chevron-down', less: 'chevron-up' } as const;
+
 /**
  * A tappable card. `actions` are extra things a screen reader offers from the
  * card's actions menu, such as "Archive" on a message that can be swiped.
@@ -49,12 +51,18 @@ export function PressableCard({
   children,
   actions,
   selected,
+  opens = 'page',
 }: {
   onPress: () => void;
   children: ReactNode;
   actions?: { label: string; onPress: () => void }[];
   /** The item this card opens is showing beside the list (src/components/list-detail.tsx). */
   selected?: boolean;
+  /**
+   * What a tap does, which picks its arrow (UI-22): opens a screen (right),
+   * opens or closes more under it (down and up), or something else (none).
+   */
+  opens?: 'page' | 'more' | 'less' | 'none';
 }) {
   const theme = useTheme();
   const inGrid = useInCardGrid();
@@ -70,6 +78,9 @@ export function PressableCard({
         actions?.find((a) => a.label === e.nativeEvent.actionName)?.onPress()
       }
       onPress={onPress}
+      {...(opens === 'more' || opens === 'less'
+        ? { 'aria-expanded': opens === 'less' }
+        : {})}
       // Said only where a card can be the chosen one, so other cards read as plain buttons.
       {...(selected === undefined
         ? {}
@@ -78,7 +89,8 @@ export function PressableCard({
         styles.card,
         inGrid && styles.fill,
         inRows && styles.row,
-        inRows && styles.opens,
+        opens !== 'none' && styles.opens,
+        opens === 'less' && styles.opened,
         {
           backgroundColor: pressed || selected ? theme.backgroundSelected : theme.backgroundElement,
         },
@@ -88,13 +100,13 @@ export function PressableCard({
       {selected ? (
         <View testID="chosen-edge" style={[styles.chosenEdge, { backgroundColor: theme.accent }]} />
       ) : null}
-      {inRows ? (
+      {opens === 'none' ? (
+        children
+      ) : (
         <>
           <View style={styles.rowWords}>{children}</View>
-          <Icon name="chevron-right" size={18} color={theme.textSecondary} />
+          <Icon name={ARROWS[opens]} size={18} color={theme.textSecondary} />
         </>
-      ) : (
-        children
       )}
     </Pressable>
   );
@@ -273,16 +285,25 @@ export function ConfirmDelete({
   confirmTitle,
   onConfirm,
   busy = false,
+  red = false,
 }: {
   title: string;
   warning: string;
   confirmTitle: string;
   onConfirm: () => void;
   busy?: boolean;
+  /** For deleting something for good: red from the first button. */
+  red?: boolean;
 }) {
   const [confirming, setConfirming] = useState(false);
   if (!confirming) {
-    return <Button title={title} variant="secondary" onPress={() => setConfirming(true)} />;
+    return (
+      <Button
+        title={title}
+        variant={red ? 'dangerOutline' : 'secondary'}
+        onPress={() => setConfirming(true)}
+      />
+    );
   }
   return (
     <Card style={styles.confirm}>
@@ -316,6 +337,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
+  },
+  // Open, it can be long: the arrow stays level with its name.
+  opened: {
+    alignItems: 'flex-start',
   },
   rowWords: {
     flex: 1,

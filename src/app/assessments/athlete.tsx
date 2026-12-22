@@ -196,7 +196,7 @@ export default function AthleteAssessmentScreen() {
                   const figures = stats[game.fixture_id];
                   const listed = moments[game.fixture_id] ?? [];
                   return (
-                    <PressableCard key={game.fixture_id} onPress={() => toggleGame(game)}>
+                    <PressableCard opens={isOpen ? 'less' : 'more'} key={game.fixture_id} onPress={() => toggleGame(game)}>
                       <ThemedText type="cardTitle">{roundGameTitle(game)}</ThemedText>
                       {!isOpen ? (
                         <ThemedText type="small" themeColor="textSecondary">

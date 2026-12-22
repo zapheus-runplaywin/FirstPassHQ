@@ -108,7 +108,7 @@ export function ReportView({
   if (shown) {
     return (
       <View style={styles.report}>
-        <PressableCard onPress={() => setOpened(null)}>
+        <PressableCard opens="none" onPress={() => setOpened(null)}>
           <View style={styles.line}>
             <Icon name="chevron-left" size={18} color={theme.textSecondary} />
             <ThemedText type="small" themeColor="textSecondary">
@@ -200,7 +200,7 @@ export function ReportView({
         if (section.only === 'pdf') return null;
         if (folded && open !== s) {
           return (
-            <PressableCard key={`${section.title}-${s}`} onPress={() => setOpen(s)}>
+            <PressableCard opens="more" key={`${section.title}-${s}`} onPress={() => setOpen(s)}>
               <ThemedText type="cardTitle">{section.title}</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 {foldedLine(section)}
@@ -211,7 +211,7 @@ export function ReportView({
         return (
           <View key={`${section.title}-${s}`} style={styles.section}>
             {folded ? (
-              <PressableCard onPress={() => setOpen(null)}>
+              <PressableCard opens="less" onPress={() => setOpen(null)}>
                 <ThemedText type="cardTitle">{section.title}</ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
                   Tap to close
@@ -285,7 +285,6 @@ function RowCard({
   columns: ReportColumn[];
   to: ReportRow['open'] | null;
 }) {
-  const theme = useTheme();
   const words = (
     <>
       {row.flag ? (
@@ -309,10 +308,7 @@ function RowCard({
   if (!to) return <Card>{words}</Card>;
   return (
     <PressableCard onPress={() => router.push(to as Href)}>
-      <View style={styles.line}>
-        <View style={styles.words}>{words}</View>
-        <Icon name="chevron-right" size={18} color={theme.textSecondary} />
-      </View>
+      {words}
     </PressableCard>
   );
 }

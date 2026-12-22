@@ -2,6 +2,7 @@ import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Icon } from '@/components/icon';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Card, ChipGroup, ErrorText } from '@/components/ui';
@@ -153,7 +154,7 @@ export default function TrainingRequirementScreen() {
                       params: { path: m.document_path!, name: m.document_name ?? 'Certificate' },
                     })
                   }>
-                  <ThemedText type="small">📎</ThemedText>
+                  <Icon name="paperclip" size={18} color={theme.tint} />
                 </Pressable>
               ) : null}
               <ThemedText

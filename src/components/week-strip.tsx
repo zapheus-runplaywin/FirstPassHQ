@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing, type Palette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
@@ -38,7 +39,7 @@ export function WeekStrip({
     <View style={styles.strip}>
       <Arrow
         label="Previous week"
-        symbol="‹"
+        to="left"
         disabled={earliest !== undefined && weekStart <= earliest}
         onPress={() => onChangeWeek(previous)}
       />
@@ -73,7 +74,7 @@ export function WeekStrip({
       })}
       <Arrow
         label="Next week"
-        symbol="›"
+        to="right"
         disabled={latest !== undefined && next >= latest}
         onPress={() => onChangeWeek(next)}
       />
@@ -105,15 +106,16 @@ export function DayDots({ colors = [], selected }: { colors?: string[]; selected
 
 export function Arrow({
   label,
-  symbol,
+  to,
   onPress,
   disabled = false,
 }: {
   label: string;
-  symbol: string;
+  to: 'left' | 'right';
   onPress: () => void;
   disabled?: boolean;
 }) {
+  const theme = useTheme();
   const styles = useThemedStyles(makeStyles);
   return (
     <Pressable
@@ -124,7 +126,7 @@ export function Arrow({
       hitSlop={8}
       onPress={onPress}
       style={[styles.arrow, disabled && styles.arrowDisabled]}>
-      <ThemedText style={styles.arrowText}>{symbol}</ThemedText>
+      <Icon name={to === 'left' ? 'chevron-left' : 'chevron-right'} size={24} color={theme.tint} />
     </Pressable>
   );
 }
@@ -171,10 +173,5 @@ const makeStyles = (colors: Palette) =>
   },
   arrowDisabled: {
     opacity: 0.25,
-  },
-  arrowText: {
-    color: colors.tint,
-    fontSize: 28,
-    lineHeight: 32,
   },
 });
