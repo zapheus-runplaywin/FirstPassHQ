@@ -116,10 +116,12 @@ export const shots = review ? [
 ] : {
   coach: [
     { name: '1-coach-home', path: '/', height: 760 },
-    { name: '2-take-attendance', path: '/attendance/new', height: 1350, click: ['Absent'] },
+    { name: '2-take-attendance', path: '/attendance/new', height: 844, then: { press: ['Alex Nguyen: Present', 'Lena Ortiz: Present', 'Jordan Kim: Present'] } },
+    // Change opens who and what it is for.
+    { name: '2a-session-open', path: '/attendance/new', height: 1000, click: ['Change'] },
     { name: '2b-register-notes', path: '/attendance/new', height: 2700 },
     // A date in the name: is it that day's event? (ATT-10)
-    { name: '2c-date-in-name', path: '/attendance/new', height: 1100, fill: { 'For example, Tuesday training': `Shooting ${new Date(now - 7 * 86400000).getDate()}/${new Date(now - 7 * 86400000).getMonth() + 1}` } },
+    { name: '2c-date-in-name', path: '/attendance/new', height: 1100, click: ['Change'], then: { fill: { 'For example, Tuesday training': `Shooting ${new Date(now - 7 * 86400000).getDate()}/${new Date(now - 7 * 86400000).getMonth() + 1}` } } },
     { name: '3-sessions', path: '/attendance', height: 844 },
     { name: '4-session', path: `/attendance/${uuid(701)}`, height: 1000 },
     { name: '4b-session-link', path: `/attendance/${uuid(701)}`, height: 1000 },

@@ -49,7 +49,7 @@ export function DateField({
   return (
     <View style={styles.field}>
       <ThemedText type="smallBold">{label}</ThemedText>
-      <View style={[styles.row, { backgroundColor: theme.backgroundElement }]}>
+      <View style={[styles.row, { backgroundColor: theme.background, borderColor: theme.outline }]}>
         <Arrow label="Day before" symbol="‹" onPress={() => shift(-1)} />
         <ThemedText style={styles.value}>
           {value ? formatDateString(value) : optional ? 'Not sure yet' : 'Choose a day'}
@@ -102,6 +102,7 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   row: {
+    borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: 12,

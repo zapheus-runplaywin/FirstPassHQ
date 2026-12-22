@@ -82,7 +82,7 @@ async function answerAll(scores: [number, number, number, number]) {
   ];
   for (const [i, score] of [sleep, soreness, stress, mood].entries()) {
     // Two questions share "OK", so press by position within each scale.
-    const label = `${score}: ${questions[i][score - 1]}`;
+    const label = questions[i][score - 1];
     const buttons = screen.getAllByLabelText(label);
     const nth = questions.slice(0, i).filter((q) => q[score - 1] === questions[i][score - 1]).length;
     await fireEvent.press(buttons[nth]);
@@ -105,9 +105,9 @@ describe('a new check-in', () => {
 
   it('needs all four questions answered, and sends nothing until they are', async () => {
     await open();
-    await fireEvent.press(screen.getAllByLabelText('3: OK')[0]);
-    await fireEvent.press(screen.getByLabelText('5: Fresh'));
-    await fireEvent.press(screen.getByLabelText('2: Stressed'));
+    await fireEvent.press(screen.getAllByLabelText('OK')[0]);
+    await fireEvent.press(screen.getByLabelText('Fresh'));
+    await fireEvent.press(screen.getByLabelText('Stressed'));
     await save();
     expect(screen.getByText('Answer all four questions.')).toBeTruthy();
     expect(rpcNames()).not.toContain('save_check_in');
@@ -117,8 +117,8 @@ describe('a new check-in', () => {
   it('saves today’s scores and note, then goes back', async () => {
     await open();
     await answerAll([4, 2, 3, 5]);
-    expect(screen.getByLabelText('4: Well').props.accessibilityState).toEqual({ selected: true });
-    expect(screen.getByLabelText('5: Really well').props.accessibilityState).toEqual({ selected: false });
+    expect(screen.getByLabelText('Well').props.accessibilityState).toEqual({ selected: true });
+    expect(screen.getByLabelText('Really well').props.accessibilityState).toEqual({ selected: false });
     expect(screen.getByText('Well')).toBeTruthy();
     await type('Anything your coach should know? (optional)', 'Tight calves after Sunday');
     await save();
@@ -158,7 +158,7 @@ describe('today’s check-in already saved', () => {
     await open('athlete', [todays, checkIn('2026-10-16')]);
     expect(screen.getByText('Update check-in')).toBeTruthy();
     expect(field('Anything your coach should know? (optional)').props.value).toBe('Slept badly');
-    await fireEvent.press(screen.getByLabelText('5: Really well'));
+    await fireEvent.press(screen.getByLabelText('Really well'));
     await save('Update check-in');
     expect(argsOf('save_check_in')).toEqual([
       { p_day: '2026-10-18', p_sleep: 5, p_soreness: 4, p_stress: 4, p_mood: 4, p_note: 'Slept badly' },
@@ -175,10 +175,10 @@ describe('today’s check-in already saved', () => {
   it('lists the last two weeks, calling out low scores', async () => {
     await open('athlete', [todays, checkIn('2026-10-16', { note: 'Fine' })]);
     expect(screen.getByText('Today')).toBeTruthy();
-    expect(screen.getByText('Low sleep')).toBeTruthy();
-    expect(screen.getByText('Low soreness')).toBeTruthy();
-    expect(toneOf(screen.getByText('Low soreness'))).toBe('attention');
-    expect(screen.getByText('Sleep 2 · Soreness 4 · Stress 4 · Mood 4')).toBeTruthy();
+    expect(screen.getByText('Slept poorly')).toBeTruthy();
+    expect(screen.getAllByText('Sore').pop()!).toBeTruthy();
+    expect(toneOf(screen.getAllByText('Sore').pop()!)).toBe('attention');
+    expect(screen.getByText('Slept poorly, body fine, relaxed, good mood')).toBeTruthy();
     expect(screen.getByText('“Fine”')).toBeTruthy();
   });
 

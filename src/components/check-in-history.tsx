@@ -5,7 +5,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Card } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { flaggedAreas, scoresLine, today } from '@/lib/check-ins';
+import { answersLine, flaggedWords, today } from '@/lib/check-ins';
 import { formatShortDay } from '@/lib/format';
 import { parseDateString } from '@/lib/injuries';
 import type { CheckIn } from '@/lib/types';
@@ -25,7 +25,7 @@ export function CheckInHistory({ checkIns }: { checkIns: CheckIn[] }) {
   return (
     <Card style={styles.list}>
       {checkIns.map((c, index) => {
-        const flagged = flaggedAreas(c);
+        const flagged = flaggedWords(c);
         return (
           <View
             key={c.id}
@@ -33,16 +33,12 @@ export function CheckInHistory({ checkIns }: { checkIns: CheckIn[] }) {
               styles.row,
               index > 0 && { borderTopWidth: 1, borderTopColor: theme.backgroundSelected },
             ]}>
-            <View style={styles.rowHeader}>
-              <ThemedText type="smallBold">
-                {c.day === today() ? 'Today' : formatShortDay(parseDateString(c.day))}
-              </ThemedText>
-              {flagged.length > 0 ? (
-                <StatusLine text={`Low ${flagged.join(', ').toLowerCase()}`} tone="attention" inline />
-              ) : null}
-            </View>
+            <ThemedText type="smallBold">
+              {c.day === today() ? 'Today' : formatShortDay(parseDateString(c.day))}
+            </ThemedText>
+            {flagged ? <StatusLine text={flagged} tone="attention" /> : null}
             <ThemedText type="small" themeColor="textSecondary">
-              {scoresLine(c)}
+              {answersLine(c)}
             </ThemedText>
             {c.note ? <ThemedText type="small">“{c.note}”</ThemedText> : null}
           </View>
@@ -61,10 +57,5 @@ const styles = StyleSheet.create({
   row: {
     padding: Spacing.three,
     gap: Spacing.one,
-  },
-  rowHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: Spacing.two,
   },
 });

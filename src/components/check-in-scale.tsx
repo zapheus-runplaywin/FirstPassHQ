@@ -1,10 +1,31 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { useLayoutWidth } from '@/hooks/use-layout';
 import { useTheme } from '@/hooks/use-theme';
 
-/** A question answered on a scale of 1 (bad) to 5 (good). */
+/** Between two answers. */
+const GAP = 6;
+
+/** The longest single word, "Stressed" in bold at 12pt, with the button's edges. */
+const LONGEST_WORD = 54.5;
+const EDGES = 2;
+
+/**
+ * Five answers fit across the screen without breaking a word: true on most
+ * phones, false on the narrowest and when the member has set large text.
+ */
+export function fiveAcross(width: number, fontScale: number) {
+  const each = (width - 2 * Spacing.four - 4 * GAP) / 5;
+  return each - EDGES >= LONGEST_WORD * fontScale;
+}
+
+/**
+ * A question with its five answers as word buttons, from the worst day to the
+ * best. The athlete picks the words that fit, never a number: "stress 1"
+ * could mean either end.
+ */
 export function CheckInScale({
   question,
   answers,
@@ -14,21 +35,19 @@ export function CheckInScale({
 }: {
   question: string;
   answers: string[];
+  /** The answer picked, from 1 (the first) to 5. */
   value: number | null;
   onChange: (value: number) => void;
   /** While a save is on its way. */
   disabled?: boolean;
 }) {
   const theme = useTheme();
+  const { fontScale } = useWindowDimensions();
+  const oneRow = fiveAcross(useLayoutWidth(), fontScale);
   return (
     <View style={styles.section}>
-      <View style={styles.questionRow}>
-        <ThemedText type="smallBold">{question}</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          {value ? answers[value - 1] : ''}
-        </ThemedText>
-      </View>
-      <View style={styles.scale}>
+      <ThemedText type="smallBold">{question}</ThemedText>
+      <View style={[styles.scale, !oneRow && styles.wrap]}>
         {answers.map((label, index) => {
           const score = index + 1;
           const selected = value === score;
@@ -36,35 +55,31 @@ export function CheckInScale({
             <Pressable
               key={label}
               accessibilityRole="button"
-              accessibilityLabel={`${score}: ${label}`}
+              accessibilityLabel={label}
               accessibilityState={{ selected }}
               // Only while saving: Pressable adds it to what a screen reader hears.
               disabled={disabled ? true : undefined}
               onPress={() => onChange(score)}
               style={({ pressed }) => [
-                styles.score,
+                styles.answer,
+                oneRow ? styles.across : styles.loose,
                 {
                   backgroundColor: selected
                     ? theme.accent
                     : pressed
                       ? theme.backgroundSelected
-                      : theme.backgroundElement,
+                      : theme.background,
+                  borderColor: selected ? theme.accent : theme.outline,
                 },
               ]}>
-              <ThemedText type="smallBold" style={selected ? { color: theme.onAccent } : undefined}>
-                {score}
+              <ThemedText
+                type={selected ? 'smallBold' : 'small'}
+                style={[styles.word, oneRow && styles.smallWord, selected && { color: theme.onAccent }]}>
+                {label}
               </ThemedText>
             </Pressable>
           );
         })}
-      </View>
-      <View style={styles.ends}>
-        <ThemedText type="small" themeColor="textSecondary">
-          {answers[0]}
-        </ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          {answers[answers.length - 1]}
-        </ThemedText>
       </View>
     </View>
   );
@@ -74,25 +89,35 @@ const styles = StyleSheet.create({
   section: {
     gap: Spacing.two,
   },
-  questionRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
-    gap: Spacing.two,
-  },
   scale: {
     flexDirection: 'row',
-    gap: Spacing.two,
+    gap: GAP,
   },
-  score: {
-    flex: 1,
-    height: 48,
+  wrap: {
+    flexWrap: 'wrap',
+  },
+  answer: {
+    minHeight: 52,
     borderRadius: 12,
+    borderWidth: 1,
+    paddingVertical: Spacing.one,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  ends: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  across: {
+    flex: 1,
+    minWidth: 0,
+  },
+  // As wide as its words, over two lines.
+  loose: {
+    flexGrow: 1,
+    paddingHorizontal: 12,
+  },
+  word: {
+    textAlign: 'center',
+  },
+  smallWord: {
+    fontSize: 12,
+    lineHeight: 16,
   },
 });

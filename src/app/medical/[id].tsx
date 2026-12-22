@@ -5,7 +5,7 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card, ErrorText, TextField } from '@/components/ui';
+import { Button, ButtonRow, Card, ErrorText, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { formatDateTime } from '@/lib/format';
 import { formatPhone } from '@/lib/phone';
@@ -37,6 +37,13 @@ function draftOf(profile: MedicalProfile): Draft {
   };
 }
 
+/** The contacts, by position, that contactsError has something to say about. */
+function unfinished(contacts: EmergencyContact[]) {
+  return new Set(
+    contacts.flatMap((c, i) => (cleanContacts([c]).length === 0 || contactsError([c]) ? [i] : [])),
+  );
+}
+
 /**
  * An athlete's medical and emergency details: emergency contacts, allergies,
  * conditions, medications and an action plan. Kept by the athlete (18 or
@@ -49,6 +56,8 @@ export default function MedicalScreen() {
   const [views, setViews] = useState<MedicalView[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
+  // Which contacts show their fields; the others are one line with Change.
+  const [openContacts, setOpenContacts] = useState<Set<number>>(new Set());
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -85,10 +94,24 @@ export default function MedicalScreen() {
     setRefreshing(false);
   }
 
+  /** Contacts already filled in start folded to one line; a blank or unfinished one starts open. */
+  function openForm(from: MedicalProfile) {
+    const next = draftOf(from);
+    setDraft(next);
+    setOpenContacts(unfinished(next.contacts));
+  }
+
+  function closeForm() {
+    setDraft(null);
+    setError(null);
+  }
+
   async function save() {
     if (!draft) return;
     const problem = contactsError(draft.contacts);
     if (problem) {
+      // What needs fixing is in view, not folded away.
+      setOpenContacts(new Set([...openContacts, ...unfinished(draft.contacts)]));
       setError(problem);
       return;
     }
@@ -144,7 +167,16 @@ export default function MedicalScreen() {
         contacts: draft.contacts.map((c, j) => (j === i ? { ...c, ...change } : c)),
       });
     return (
-      <Screen>
+      <Screen
+        footer={
+          <>
+            <ErrorText>{error}</ErrorText>
+            <ButtonRow>
+              <Button title="Cancel" variant="secondary" onPress={closeForm} disabled={saving} />
+              <Button title="Save" onPress={save} busy={saving} />
+            </ButtonRow>
+          </>
+        }>
         <Stack.Screen options={{ title }} />
         <ThemedText type="small" themeColor="textSecondary">
           {own
@@ -152,8 +184,8 @@ export default function MedicalScreen() {
             : `${name}’s coaches, managers and physios see these once you’ve given health consent, and you can see each time one of them opens them.`}
         </ThemedText>
         <ThemedText type="smallBold">Emergency contacts</ThemedText>
-        {draft.contacts.map((c, i) => (
-          <Card key={i} style={styles.card}>
+        {draft.contacts.map((c, i) => openContacts.has(i) ? (
+          <Card key={i} style={styles.form}>
             <TextField
               label="Name"
               value={c.name}
@@ -179,17 +211,42 @@ export default function MedicalScreen() {
             <Button
               title="Remove contact"
               variant="secondary"
-              onPress={() =>
-                setDraft({ ...draft, contacts: draft.contacts.filter((_, j) => j !== i) })
-              }
+              onPress={() => {
+                setDraft({ ...draft, contacts: draft.contacts.filter((_, j) => j !== i) });
+                // The contacts after it move up one, open or folded as they were.
+                setOpenContacts(
+                  new Set([...openContacts].filter((j) => j !== i).map((j) => (j > i ? j - 1 : j))),
+                );
+              }}
             />
+          </Card>
+        ) : (
+          <Card key={i} style={styles.folded}>
+            <View style={styles.grow}>
+              <ThemedText type="smallBold">{c.name}</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                {[c.relationship, formatPhone(c.phone)].filter(Boolean).join(', ')}
+              </ThemedText>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Change ${c.name}`}
+              onPress={() => setOpenContacts(new Set([...openContacts, i]))}
+              style={styles.change}>
+              <ThemedText type="smallBold" themeColor="tint">
+                Change
+              </ThemedText>
+            </Pressable>
           </Card>
         ))}
         {draft.contacts.length < MAX_EMERGENCY_CONTACTS ? (
           <Button
             title="Add a contact"
             variant="secondary"
-            onPress={() => setDraft({ ...draft, contacts: [...draft.contacts, emptyContact()] })}
+            onPress={() => {
+              setDraft({ ...draft, contacts: [...draft.contacts, emptyContact()] });
+              setOpenContacts(new Set([...openContacts, draft.contacts.length]));
+            }}
           />
         ) : null}
         {medicalSections.map((s) => (
@@ -207,16 +264,6 @@ export default function MedicalScreen() {
           Leave out anything that isn’t needed in an emergency. Doctors’ letters belong with an
           injury.
         </ThemedText>
-        <ErrorText>{error}</ErrorText>
-        <Button title="Save" onPress={save} busy={saving} />
-        <Button
-          title="Cancel"
-          variant="secondary"
-          onPress={() => {
-            setDraft(null);
-            setError(null);
-          }}
-        />
       </Screen>
     );
   }
@@ -288,7 +335,7 @@ export default function MedicalScreen() {
         <Button
           title="Change details"
           variant={profile.saved && profile.check_status !== 'current' ? 'secondary' : undefined}
-          onPress={() => setDraft(draftOf(profile))}
+          onPress={() => openForm(profile)}
         />
       ) : profile.role === 'self' ? (
         <ThemedText type="small" themeColor="textSecondary">
@@ -318,5 +365,9 @@ export default function MedicalScreen() {
 
 const styles = StyleSheet.create({
   card: { gap: Spacing.one },
+  form: { gap: Spacing.three },
+  folded: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  grow: { flex: 1, minWidth: 0 },
+  change: { minHeight: 44, justifyContent: 'center', paddingLeft: Spacing.two },
   section: { gap: Spacing.half },
 });

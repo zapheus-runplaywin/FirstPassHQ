@@ -1276,7 +1276,7 @@ export default function ChatGroupScreen() {
                 styles.box,
                 {
                   backgroundColor: theme.backgroundElement,
-                  borderColor: theme.backgroundSelected,
+                  borderColor: theme.outline,
                 },
               ]}
             >

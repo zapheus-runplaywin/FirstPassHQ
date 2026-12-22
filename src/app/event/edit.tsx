@@ -710,7 +710,7 @@ function DayField({
           {formatMonth(addDays(weekStart, 3))}
         </ThemedText>
       </View>
-      <View style={[styles.strip, { backgroundColor: theme.backgroundElement }]}>
+      <View style={[styles.strip, { backgroundColor: theme.background, borderColor: theme.outline }]}>
         <WeekStrip
           weekStart={weekStart}
           eventDays={busyDays}
@@ -766,7 +766,7 @@ function Stepper({
   return (
     <View style={styles.block}>
       <ThemedText type="smallBold">{label}</ThemedText>
-      <View style={[styles.stepper, { backgroundColor: theme.backgroundElement }]}>
+      <View style={[styles.stepper, { backgroundColor: theme.background, borderColor: theme.outline }]}>
         {arrow('−', lessLabel, canLess, onLess)}
         <ThemedText style={styles.stepValue}>{value}</ThemedText>
         {arrow('+', moreLabel, canMore, onMore)}
@@ -798,10 +798,12 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   strip: {
+    borderWidth: 1,
     borderRadius: 12,
     padding: Spacing.one,
   },
   stepper: {
+    borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: 12,

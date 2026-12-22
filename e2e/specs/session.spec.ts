@@ -96,14 +96,19 @@ test('a coach takes attendance from the session’s page, with the squad and its
   await actions.getByRole('button', { name: /^Take attendance/ }).click();
 
   // The register opens for the session's squad, named after the session.
-  await expect(page.getByText('0 of 3 present · 3 not marked')).toBeVisible();
+  await expect(page.getByText('0 of 3 present', { exact: true })).toBeVisible();
+  await expect(page.getByText('3 to mark')).toBeVisible();
   // The squad's athletes on the session's day (ATT-11).
   await expect
     .poll(() => backend.rpcCalls('attendance_roster').pop())
     .toEqual({ p_team_id: openSquad.id, p_held_at: '2026-10-18T10:30:00.000Z' });
+  // Who and what it's for is one line, with everything about it behind Change.
+  await expect(page.getByPlaceholder('For example, Tuesday training')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Change the session' }).click();
   await expect(page.getByPlaceholder('For example, Tuesday training')).toHaveValue('Mixed Open Squad v Rockets');
-  await page.getByRole('button', { name: 'Mark the rest present' }).click();
-  await page.getByRole('button', { name: 'Save attendance' }).click();
+  await page.getByRole('button', { name: 'Done' }).click();
+  await page.getByRole('button', { name: 'Mark rest present' }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
 
   await expect.poll(() => backend.rpcCalls('save_attendance').length).toBe(1);
   expect(backend.rpcCalls('save_attendance')[0]).toMatchObject({

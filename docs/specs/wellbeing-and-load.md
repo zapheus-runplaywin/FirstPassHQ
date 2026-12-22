@@ -9,10 +9,11 @@ Daily check-ins and session logs let athletes tell their coaches how they are, a
 ## Rules
 
 ### WB-1 Daily check-in
-Once a day an athlete rates sleep, soreness, stress and mood from 1 (bad) to 5 (good), with an optional note, in four taps on a sheet over Today. A score of 2 or less flags them to their coaches. Only athletes check in. Check-ins are a club feature switch.
-- Decided: Matt, 7 October 2026 (#31); sheet over Today #306
-- Code: `db:save_check_in`, `src/lib/check-ins.ts`, `src/components/check-in-sheet.tsx`
-- Tests: `supabase/tests/attendance-and-check-ins.sql::admin cannot check in`, `e2e/specs/athlete-check-in.spec.ts::an athlete does the daily check-in in four taps, on a sheet over Today`, `src/lib/__tests__/check-ins.test.ts`, `src/__tests__/check-in-sheet.test.tsx`, `src/__tests__/check-in-screen.test.tsx`
+Once a day an athlete rates sleep, soreness, stress and mood from 1 (bad) to 5 (good), with an optional note, in four taps on a sheet over Today. Every answer is a word button, never a number ("Very stressed" to "Very relaxed"), and the athlete, their parents and their coaches read answers back in those words: a low one is said as the athlete said it ("Very stressed, low mood"), never as "Low stress", which reads as calm. Coaches also see a short bar for each answer of a flagged athlete. Averages stay numbers out of 5, saying 5 is best. A score of 2 or less flags them to their coaches. Only athletes check in. Check-ins are a club feature switch.
+- Decided: Matt, 7 October 2026 (#31); sheet over Today #306; answers in words both ways: Matt, 22 December 2026, UX review item 1 ("Build all 16")
+- Superseded: number buttons 1 to 5 with words at the ends, and scores read back as "Sleep 4 · Soreness 2" and "Low stress" (until 22 December 2026), because a coach could read a very stressed athlete as calm
+- Code: `db:save_check_in`, `src/lib/check-ins.ts`, `src/components/check-in-sheet.tsx`, `src/components/check-in-scale.tsx`, `src/components/check-in-bars.tsx`
+- Tests: `supabase/tests/attendance-and-check-ins.sql::admin cannot check in`, `e2e/specs/athlete-check-in.spec.ts::an athlete does the daily check-in in four taps, on a sheet over Today`, `src/lib/__tests__/check-ins.test.ts`, `src/__tests__/check-in-sheet.test.tsx`, `src/__tests__/check-in-screen.test.tsx`, `src/lib/__tests__/check-ins.test.ts::never says "low stress" for someone who is very stressed`, `src/components/__tests__/check-in-scale.test.tsx`
 - Guide: [Daily check-in](../user-guide.md#daily-check-in)
 - Manual: `daily-check-in`
 

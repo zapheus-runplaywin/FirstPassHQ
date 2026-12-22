@@ -71,7 +71,7 @@ export function ChoiceRow({
         styles.choice,
         {
           backgroundColor: theme.backgroundElement,
-          borderColor: selected ? theme.accent : theme.backgroundElement,
+          borderColor: selected ? theme.accent : theme.outline,
           opacity: pressed ? 0.7 : 1,
         },
       ]}>

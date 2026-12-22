@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { Children, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Keyboard,
@@ -123,8 +123,9 @@ export function Button({
               ? DANGER
               : outline
                 ? 'transparent'
-                : theme.backgroundElement,
+                : theme.background,
           ...(outline ? { borderWidth: 1.5, borderColor: DANGER } : null),
+          ...(variant === 'secondary' ? { borderWidth: 1, borderColor: theme.outline } : null),
           opacity: disabled ? 0.5 : pressed ? 0.7 : 1,
         },
       ]}>
@@ -133,11 +134,27 @@ export function Button({
       ) : (
         <ThemedText
           type="smallBold"
-          style={filled ? { color: theme.onAccent } : outline ? { color: DANGER } : undefined}>
+          style={[
+            styles.buttonText,
+            filled ? { color: theme.onAccent } : outline ? { color: DANGER } : undefined,
+          ]}>
           {title}
         </ThemedText>
       )}
     </Pressable>
+  );
+}
+
+/** Buttons side by side, each as wide as the others, such as Cancel and Save. */
+export function ButtonRow({ children }: { children: ReactNode }) {
+  return (
+    <View style={styles.buttonRow}>
+      {Children.toArray(children).map((child, i) => (
+        <View key={i} style={styles.buttonCell}>
+          {child}
+        </View>
+      ))}
+    </View>
   );
 }
 
@@ -152,7 +169,11 @@ export function TextField({ label, onFocus, ...rest }: TextInputProps & { label:
         style={[
           styles.input,
           rest.multiline && styles.multiline,
-          { backgroundColor: theme.backgroundElement, color: theme.text },
+          {
+            backgroundColor: theme.background,
+            borderColor: theme.outline,
+            color: theme.text,
+          },
         ]}
         onFocus={(event) => {
           onFocus?.(event);
@@ -196,7 +217,8 @@ export function ChipGroup<T extends string>({
           styles.chip,
           oneLine && styles.tightChip,
           {
-            backgroundColor: isSelected ? theme.accent : theme.backgroundElement,
+            backgroundColor: isSelected ? theme.accent : theme.background,
+            borderColor: isSelected ? theme.accent : theme.outline,
           },
         ]}>
         <ThemedText
@@ -288,8 +310,10 @@ const styles = StyleSheet.create({
     bottom: 0,
     width: 3,
   },
+  // Taller when its words take two lines.
   button: {
-    height: 48,
+    minHeight: 48,
+    paddingVertical: 6,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
@@ -298,8 +322,20 @@ const styles = StyleSheet.create({
   field: {
     gap: Spacing.two,
   },
+  buttonRow: {
+    flexDirection: 'row',
+    gap: Spacing.two,
+  },
+  buttonCell: {
+    flex: 1,
+    minWidth: 0,
+  },
+  buttonText: {
+    textAlign: 'center',
+  },
   input: {
     height: 48,
+    borderWidth: 1,
     borderRadius: 12,
     paddingHorizontal: Spacing.three,
     fontFamily: BrandFonts.regular,
@@ -318,12 +354,14 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   chip: {
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
+    // The edge is 1 wide, so a chip is as big as it was without one.
+    borderWidth: 1,
+    paddingHorizontal: Spacing.three - 1,
+    paddingVertical: Spacing.two - 1,
     borderRadius: 999,
   },
   tightChip: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 11,
   },
   chipLine: {
     flexDirection: 'row',

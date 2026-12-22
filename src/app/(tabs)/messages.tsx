@@ -1077,7 +1077,8 @@ function BoxButton({
         {
           backgroundColor: pressed
             ? theme.backgroundSelected
-            : theme.backgroundElement,
+            : theme.background,
+          borderColor: theme.outline,
         },
       ]}
     >
@@ -1585,6 +1586,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   boxButton: {
+    borderWidth: 1,
     flexShrink: 0,
     flexDirection: "row",
     alignItems: "center",

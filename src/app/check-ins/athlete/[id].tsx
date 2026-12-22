@@ -72,7 +72,7 @@ export default function AthleteCheckInsScreen() {
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       {name ? <Stack.Screen options={{ title: name }} /> : null}
       <ThemedText type="small" themeColor="textSecondary">
-        The last four weeks. Scores are 1 (bad) to 5 (good).
+        The last four weeks, in the words they picked.
       </ThemedText>
       {checkIns ? <CheckInHistory checkIns={checkIns} /> : null}
       <ThemedText type="smallBold">Training sessions</ThemedText>

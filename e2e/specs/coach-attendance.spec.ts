@@ -48,20 +48,22 @@ test('a coach takes attendance for their squad', async ({ page }) => {
   await page.getByRole('button', { name: 'Take attendance', exact: true }).click();
 
   // Their one squad is chosen for them, and its athletes are listed unmarked.
-  await expect(page.getByText('0 of 3 present · 3 not marked')).toBeVisible();
+  await expect(page.getByText('0 of 3 present', { exact: true })).toBeVisible();
+  await expect(page.getByText('3 to mark')).toBeVisible();
   // The squad's athletes on the session's day (ATT-11).
   expect(backend.rpcCalls('attendance_roster')).toEqual([{ p_team_id: openSquad.id, p_held_at: TODAY.toISOString() }]);
   await page.getByPlaceholder('For example, Tuesday training').fill('Sunday skills session');
 
   // One Present and one Absent choice per athlete, in register order.
-  const present = page.getByRole('radio', { name: 'Present' });
-  const absent = page.getByRole('radio', { name: 'Absent' });
+  const present = page.getByRole('radio', { name: /: Present$/ });
+  const absent = page.getByRole('radio', { name: /: Absent$/ });
   await present.nth(0).click(); // Bo Tran
   await absent.nth(1).click(); // Kai Thompson
-  await expect(page.getByText('1 of 3 present · 1 not marked')).toBeVisible();
-  await page.getByRole('button', { name: 'Mark the rest present' }).click(); // Lena Ortiz
+  await expect(page.getByText('1 of 3 present', { exact: true })).toBeVisible();
+  await expect(page.getByText('1 to mark')).toBeVisible();
+  await page.getByRole('button', { name: 'Mark rest present' }).click(); // Lena Ortiz
   await expect(page.getByText('2 of 3 present', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Save attendance' }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
 
   await expect.poll(() => backend.rpcCalls('save_attendance').length).toBe(1);
   expect(backend.rpcCalls('save_attendance')[0]).toEqual({
@@ -110,11 +112,12 @@ test('an athlete reported away starts as Absent, and the coach marks the rest', 
   // Kai's absence was reported, so the register opens with Kai already Absent.
   await expect(page.getByText(/^1 athlete reported away is marked Absent for you\./)).toBeVisible();
   await expect(page.getByText('Away: Illness')).toBeVisible();
-  await expect(page.getByText('0 of 3 present · 2 not marked')).toBeVisible();
+  await expect(page.getByText('0 of 3 present', { exact: true })).toBeVisible();
+  await expect(page.getByText('2 to mark')).toBeVisible();
   await page.getByPlaceholder('For example, Tuesday training').fill('Sunday skills session');
-  await page.getByRole('button', { name: 'Mark the rest present' }).click();
+  await page.getByRole('button', { name: 'Mark rest present' }).click();
   await expect(page.getByText('2 of 3 present', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Save attendance' }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
 
   await expect.poll(() => backend.rpcCalls('save_attendance').length).toBe(1);
   expect(backend.rpcCalls('save_attendance')[0].p_marks).toEqual([

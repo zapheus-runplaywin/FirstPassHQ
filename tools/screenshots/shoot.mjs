@@ -133,7 +133,7 @@ for (const shot of fx.shots) {
     await page.getByText(text, { exact: true }).filter({ visible: true }).first().click();
     await page.waitForTimeout(400);
   }
-  // then.press: buttons found by their accessibility label, such as a check-in score ("4: Well").
+  // then.press: buttons found by their accessibility label, such as an athlete's tick ("Lena Ortiz: Present").
   // A press can be [label, which one counting from 0], such as the same day in the Ends calendar.
   for (const entry of shot.then?.press ?? []) {
     const [label, nth = 0] = Array.isArray(entry) ? entry : [entry];

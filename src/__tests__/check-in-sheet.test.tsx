@@ -115,7 +115,7 @@ const QUESTIONS = [
 
 /** Taps `score` on question `i` (0 is sleep): two questions share "OK", so by position. */
 async function tap(i: number, score: number) {
-  const label = `${score}: ${QUESTIONS[i][score - 1]}`;
+  const label = QUESTIONS[i][score - 1];
   const nth = QUESTIONS.slice(0, i).filter((q) => q[score - 1] === QUESTIONS[i][score - 1]).length;
   await fireEvent.press(sheet().getAllByLabelText(label)[nth]);
   await settle();
@@ -196,7 +196,7 @@ describe('four taps', () => {
     const view = await openSheet();
     await tap(0, 4);
     expect(view.getByText('Well')).toBeTruthy();
-    expect(view.getByLabelText('4: Well').props.accessibilityState).toMatchObject({ selected: true });
+    expect(view.getByLabelText('Well').props.accessibilityState).toMatchObject({ selected: true });
     expect(progress()).toBe('1 of 4');
     await tap(1, 2);
     expect(view.getByText('Sore')).toBeTruthy();
@@ -277,8 +277,8 @@ describe('changing it afterwards', () => {
     const view = sheet();
     expect(progress()).toBe('4 of 4');
     expect(status()).toBe('Tap an answer to change it. Each change saves.');
-    expect(view.getByLabelText('2: Sore').props.accessibilityState).toMatchObject({ selected: true });
-    expect(view.getByLabelText('5: Great').props.accessibilityState).toMatchObject({ selected: true });
+    expect(view.getByLabelText('Sore').props.accessibilityState).toMatchObject({ selected: true });
+    expect(view.getByLabelText('Great').props.accessibilityState).toMatchObject({ selected: true });
 
     await tap(1, 4);
     expect(argsOf('save_check_in')).toHaveLength(2);
@@ -345,15 +345,15 @@ describe('the note, the last two weeks and the training log', () => {
   it('the full check-in starts from those answers, and saves them with the note', async () => {
     const back = jest.spyOn(router, 'back').mockImplementation(() => {});
     await openScreen('athlete', { 'check-in': CheckInScreen }, '/check-in?sleep=4&stress=1', { check_ins: [] });
-    expect(screen.getByLabelText('4: Well').props.accessibilityState).toMatchObject({ selected: true });
-    expect(screen.getByLabelText('1: Very stressed').props.accessibilityState).toMatchObject({ selected: true });
+    expect(screen.getByLabelText('Well').props.accessibilityState).toMatchObject({ selected: true });
+    expect(screen.getByLabelText('Very stressed').props.accessibilityState).toMatchObject({ selected: true });
     // The two not answered yet are still to do.
     await fireEvent.press(screen.getByText('Save check-in'));
     await settle();
     expect(screen.getByText('Answer all four questions.')).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('5: Fresh'));
+    await fireEvent.press(screen.getByLabelText('Fresh'));
     // Sleep and mood both have "OK": the second is mood.
-    await fireEvent.press(screen.getAllByLabelText('3: OK')[1]);
+    await fireEvent.press(screen.getAllByLabelText('OK')[1]);
     await fireEvent.changeText(field('Anything your coach should know? (optional)'), 'Tight calves');
     await fireEvent.press(screen.getByText('Save check-in'));
     await settle();
@@ -369,7 +369,7 @@ describe('the note, the last two weeks and the training log', () => {
     ['sleep=&soreness=%204', 'blank or padded'],
   ])('the full check-in ignores answers in its link that are %s (%s)', async (query) => {
     await openScreen('athlete', { 'check-in': CheckInScreen }, `/check-in?${query}`, { check_ins: [] });
-    for (const label of ['4: Well', '5: Really well', '1: Very poorly', '4: Fine', '1: Very stressed']) {
+    for (const label of ['Well', 'Really well', 'Very poorly', 'Fine', 'Very stressed']) {
       expect(screen.getByLabelText(label).props.accessibilityState).toMatchObject({ selected: false });
     }
   });

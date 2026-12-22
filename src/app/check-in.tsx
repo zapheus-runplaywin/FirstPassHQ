@@ -92,7 +92,13 @@ export default function CheckInScreen() {
   }
 
   return (
-    <Screen>
+    <Screen
+      footer={
+        <>
+          <ErrorText>{error}</ErrorText>
+          <Button title={saved ? 'Update check-in' : 'Save check-in'} onPress={save} busy={saving} />
+        </>
+      }>
       <ThemedText type="small" themeColor="textSecondary">
         {`Thirty seconds a day. ${checkInPrivacy(!!profile && isMinor(profile.date_of_birth, profile.under_17))}`}
       </ThemedText>
@@ -120,9 +126,6 @@ export default function CheckInScreen() {
           ? 'Your parents or guardians can read this note, and your coaches once a parent or guardian agrees.'
           : 'Your coaches can read this note.'}
       </ThemedText>
-
-      <ErrorText>{error}</ErrorText>
-      <Button title={saved ? 'Update check-in' : 'Save check-in'} onPress={save} busy={saving} />
 
       <View style={styles.section}>
         <ThemedText type="smallBold">Last two weeks</ThemedText>

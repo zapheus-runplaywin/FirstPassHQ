@@ -261,7 +261,8 @@ describe('one register', () => {
     // Present is green and absent is red: neither is the club's colour.
     expect(colourOf(screen.getByText('Present'))).toBe(Colors.positive);
     expect(colourOf(screen.getByText('Absent'))).not.toBe(Colors.tint);
-    expect(screen.getByText('1 of 3 present · 1 not marked')).toBeTruthy();
+    expect(screen.getByText('1 of 3 present')).toBeTruthy();
+    expect(screen.getByText('1 not marked')).toBeTruthy();
   });
 
   it('notes who was reported away or injured that day, never the injury itself', async () => {
@@ -581,7 +582,8 @@ describe('the attendance list on a tablet', () => {
     await open('committee', [session({ can_edit: false })]);
     await fireEvent.press(list().getByText('Tuesday training'));
     await settle();
-    expect(beside().getByText('1 of 3 present · 1 not marked')).toBeTruthy();
+    expect(beside().getByText('1 of 3 present')).toBeTruthy();
+    expect(beside().getByText('1 not marked')).toBeTruthy();
     expect(beside().queryByText('Change attendance')).toBeNull();
     expect(beside().queryAllByRole('radio')).toHaveLength(0);
   });

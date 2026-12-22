@@ -5,9 +5,10 @@
  * section 4 of docs/user-guide.md.
  */
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 import { AttendanceRegister } from '@/components/attendance-register';
+import { Colors } from '@/constants/theme';
 import { supabase } from '@/lib/supabase';
 import type { AttendanceMark } from '@/lib/types';
 
@@ -52,11 +53,40 @@ const names = (node: ReturnType<typeof screen.getByTestId>) =>
     .queryAllByText(/athlete/i)
     .map((t) => t.props.children);
 
-it('lists one athlete a row on a phone', async () => {
+/** The window's width: a phone lists athletes in one card, a tablet in a grid. */
+function windowWidth(width: number) {
+  const size = { width, height: 900, scale: 2, fontScale: 1 };
+  Dimensions.set({ window: size, screen: size });
+}
+beforeEach(() => windowWidth(820));
+afterEach(() => windowWidth(430));
+
+it('lists the athletes in one card on a phone, saying how many are left to mark', async () => {
+  windowWidth(390);
   await render(<AttendanceRegister register={REGISTER} onChange={jest.fn()} />);
-  await layOut(382);
-  expect(screen.getByTestId('card-grid-1')).toBeTruthy();
-  expect(screen.getByText('1 of 5 present · 3 not marked')).toBeTruthy();
+  expect(screen.queryByTestId(/^card-grid-/)).toBeNull();
+  expect(screen.getByRole('header', { name: '1 of 5 present' })).toBeTruthy();
+  expect(screen.getByText('3 to mark')).toBeTruthy();
+});
+
+it('leaves out of what is left the line of the person taking it (ACC-19)', async () => {
+  await render(<AttendanceRegister register={REGISTER} onChange={jest.fn()} ownId="a3" />);
+  expect(screen.getByText('2 to mark')).toBeTruthy();
+});
+
+it('a tick and a cross for each athlete, each at least 44 points, named for a screen reader', async () => {
+  windowWidth(320);
+  await render(<AttendanceRegister register={REGISTER} onChange={jest.fn()} />);
+  for (const name of ['Alice Athlete: Present', 'Alice Athlete: Absent', 'Unnamed athlete: Present']) {
+    const { width, height } = StyleSheet.flatten(screen.getByRole('radio', { name }).props.style);
+    expect(width).toBeGreaterThanOrEqual(44);
+    expect(height).toBeGreaterThanOrEqual(44);
+  }
+  // Chosen marks are filled in green and red, never the club's colour (UI-4).
+  const fill = (name: string) => StyleSheet.flatten(screen.getByRole('radio', { name }).props.style).backgroundColor;
+  expect(fill('Alice Athlete: Present')).toBe(Colors.positive);
+  expect(fill('Bea Athlete: Absent')).not.toBe(Colors.accent);
+  expect(fill('Bea Athlete: Present')).toBe(Colors.background);
 });
 
 it('puts two athletes a row on an upright tablet, in the register’s order', async () => {
@@ -74,14 +104,14 @@ it('marks an athlete present or absent from the grid', async () => {
   await render(<AttendanceRegister register={REGISTER} onChange={onChange} />);
   await layOut(1192);
   expect(screen.getByTestId('card-grid-3')).toBeTruthy();
-  const present = screen.getAllByRole('radio', { name: 'Present' });
-  const absent = screen.getAllByRole('radio', { name: 'Absent' });
+  const present = screen.getAllByRole('radio', { name: /: Present$/ });
+  const absent = screen.getAllByRole('radio', { name: /: Absent$/ });
   expect(present).toHaveLength(5);
   await fireEvent.press(present[3]);
   expect(onChange).toHaveBeenLastCalledWith('a4', true);
   await fireEvent.press(absent[0]);
   expect(onChange).toHaveBeenLastCalledWith('a1', false);
-  expect(present[0].props.accessibilityState).toEqual({ selected: true });
+  expect(present[0].props.accessibilityState).toEqual({ selected: true, checked: true });
 });
 
 it('makes every athlete in a row the same height on a tablet only', async () => {
@@ -95,11 +125,11 @@ it('makes every athlete in a row the same height on a tablet only', async () => 
   // The athlete's line: the nearest box round their name with the line's height.
   const rowOf = () => {
     let node = screen.getByText('Alice Athlete');
-    while (StyleSheet.flatten(node.props.style)?.minHeight !== 56) node = node.parent!;
+    while (StyleSheet.flatten(node.props.style)?.minHeight !== 64) node = node.parent!;
     return node;
   };
   const grows = () => StyleSheet.flatten(rowOf().props.style).flexGrow;
-  await layOut(382);
+  await layOut(290);
   expect(grows()).toBeUndefined();
   await layOut(752);
   expect(grows()).toBe(1);

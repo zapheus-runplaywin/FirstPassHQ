@@ -25,12 +25,18 @@ export function makeColors({ background, text, hero }: ClubColours) {
     backgroundElement: panel,
     backgroundSelected: mix(background, text, 0.18),
     textSecondary: brand ? FirstPass.inkMuted : mix(text, background, 0.286),
+    /**
+     * The thin edge round everything you can type in, tick or tap that has no
+     * fill of its own: fields, plain buttons and chips. It shows on the page
+     * and inside a card, whatever the club's colours.
+     */
+    outline: outlineOn(background, panel, text),
     /** Links, back buttons and other coloured text. */
     tint: hero,
     /** Filled buttons and selected chips. */
     accent: hero,
     /** Text on a filled button: black or white, whichever reads better. */
-    onAccent: contrastRatio(hero, '#000000') >= contrastRatio(hero, '#FFFFFF') ? '#000000' : '#FFFFFF',
+    onAccent: readableOn(hero),
     /**
      * Something that needs the member, such as consent still to give. It is
      * the text colour, shown in bold with a mark beside it, and never the
@@ -44,6 +50,25 @@ export function makeColors({ background, text, hero }: ClubColours) {
      */
     positive: positiveOn(panel, text),
   };
+}
+
+/** The least an edge must stand out from what's behind it (WCAG 1.4.11). */
+export const OUTLINE_CONTRAST = 3;
+
+/** The quietest blend towards the text colour that still shows on the page and on a panel. */
+function outlineOn(background: string, panel: string, text: string) {
+  for (let amount = 0.3; amount < 1; amount += 0.02) {
+    const edge = mix(background, text, amount);
+    if ([background, panel].every((behind) => contrastRatio(edge, behind) >= OUTLINE_CONTRAST)) {
+      return edge;
+    }
+  }
+  return text;
+}
+
+/** Black or white, whichever reads better on `fill`. */
+export function readableOn(fill: string) {
+  return contrastRatio(fill, '#000000') >= contrastRatio(fill, '#FFFFFF') ? '#000000' : '#FFFFFF';
 }
 
 function positiveOn(panel: string, text: string) {

@@ -428,7 +428,7 @@ parts:
     who:
     - Everyone
     switch: null
-    body: 'Everything works the same as on a phone. The tabs run down the left side instead of along the bottom. Upright, Today is one column and the cards in Team, Family, Club and Me sit two a row. On its side, Today puts Next up and the rest of the week on the left and Needs you on the right, and the cards sit three a row. Taking attendance, the register shows two or three athletes a row, each with Present and Absent, so a whole squad fits on the screen.
+    body: 'Everything works the same as on a phone. The tabs run down the left side instead of along the bottom. Upright, Today is one column and the cards in Team, Family, Club and Me sit two a row. On its side, Today puts Next up and the rest of the week on the left and Needs you on the right, and the cards sit three a row. Taking attendance, the register shows two or three athletes a row, each with a tick and a cross, so a whole squad fits on the screen.
   
   
       On a tablet on its side (and on the biggest iPad upright), five lists stay on the left while what you tap opens on the right: a message or a chat group beside Messages, a member''s page beside Members, an injury beside Injuries, a concern beside the concerns register and a session''s register beside Attendance. Nothing is open until you tap, so nothing is marked as read, no record view is noted and nothing shows on a tablet at the court that nobody asked to see. What opens is the same screen as on a phone, with the same buttons, shown to the same people.
@@ -982,11 +982,11 @@ parts:
     - Athletes
     switch: On by default. Admins can switch it off in Club features.
     body: |
-      Once a day, athletes answer four questions on a scale of 1 (bad) to 5 (good): how they slept, how their body feels, how stressed they are and their mood. Tap Do your daily check-in under Needs you and the check-in opens over Today. Tap a number for each question, and the last answer saves it: there is no Save button. Today then says Check-in saved for today for a few seconds, with Change beside it in case of a mistaken tap. A check-in is four taps.
+      Once a day, athletes answer four questions: how they slept, how their body feels, how stressed they are and their mood. Every answer is in words, such as Very stressed, Stressed, Normal, Relaxed or Very relaxed. Tap Do your daily check-in under Needs you and the check-in opens over Today. Tap one answer for each question, and the last answer saves it: there is no Save button. Today then says Check-in saved for today for a few seconds, with Change beside it in case of a mistaken tap. A check-in is four taps.
 
       A note, the last two weeks and the training log are on the full check-in: tap Add a note or Last two weeks on the check-in, or open Daily check-in in Me. There athletes can add a note for their coach, such as "tight calves after Sunday's game", and tap Save check-in. Today's answers and note can be updated until the end of the day.
 
-      A score of 2 or less on any question flags the athlete so a coach knows to check in with them. The club's Child Safety Officer also sees that they were flagged, the day and the lowest score, never the answers or note, so someone still notices an athlete who isn't in a squad or team. On the full check-in, below the form, athletes see their last two weeks with low scores marked.
+      Coaches read the answers in the words the athlete tapped. Each answer also counts as a score from 1 to 5, and a score of 2 or less (either of the first two answers) flags the athlete so a coach knows to check in with them. The club's Child Safety Officer also sees that they were flagged, the day and the lowest score, never the answers or note, so someone still notices an athlete who isn't in a squad or team. On the full check-in, below the form, athletes see their last two weeks with low answers marked.
 
       At the foot of the check-in, on Today and on the full check-in, Something worrying you? Tell the club safely raises a concern that reaches the Child Safety Officer, the club's welfare contact for athletes, and not their coaches or parents. A line such as "I'd like to talk to someone" is enough, and the athlete can hide their name.
     points:
@@ -1002,7 +1002,7 @@ parts:
       text: Today after the last answer, with Check-in saved for today and Change.
     - img: check-in.png
       title: The full check-in
-      text: The form, the note and the last two weeks with low scores marked.
+      text: The form, the note and the last two weeks with low answers marked.
     - img: check-in-note.png
       title: A note for the coach
       text: The line under the note tells the athlete who will be able to read it.
@@ -1551,9 +1551,9 @@ parts:
     body: |
       The Check-ins tile in your Team tab shows how many of your athletes have checked in today and how many are flagged. On the day of a session, the same count for its squad or team is on the session's page in the calendar. If any are flagged, your to-do list says "Check in with N athletes".
 
-      Day by day lists today's (or yesterday's) check-ins for a squad or team: athletes to check in with first, with what scored low and any note, then those feeling good, then who hasn't checked in. Tap any athlete to see their last four weeks, with the training sessions they logged: each session's minutes and effort, and the load for each week against the weeks before.
+      Day by day lists today's (or yesterday's) check-ins for a squad or team: athletes to talk to first, with their low answers in their own words, any note and a short bar for each question, then those doing fine, then who hasn't checked in. Tap any athlete to see their last four weeks, with the training sessions they logged: each session's minutes and effort, and the load for each week against the weeks before.
 
-      Trends graphs the group's average sleep, soreness, stress and mood over 2 weeks, 4 weeks or 3 months, each day averaging that day and the two before it. A day shows scores only once at least 3 athletes checked in over those days. The red line is 2, the score that flags an athlete.
+      Trends graphs the group's average sleep, body, stress and mood out of 5 (5 is best) over 2 weeks, 4 weeks or 3 months, each day averaging that day and the two before it. A day shows scores only once at least 3 athletes checked in over those days. The red line is 2, the score that flags an athlete.
     points:
     - Coaches see only the athletes in the groups they coach. A squad drops out once its squad phase is complete.
     - Athletes under 18 show only once a parent has consented.
@@ -1562,7 +1562,7 @@ parts:
     cards:
     - img: check-ins-coach.png
       title: Day by day
-      text: Athletes to check in with come first, with what scored low and any note.
+      text: Athletes to talk to come first, with their low answers in words and any note.
     - img: check-ins-trends.png
       title: Trends
       text: The group's averages over time, with the line that flags an athlete.
@@ -1735,7 +1735,7 @@ parts:
     body: |
       Tap Attendance, then Take attendance. Choose the squad or team, or Whole squad, or Whole club for club events. Name the session: if a calendar event is on now, its name is filled in. Or tap Take attendance under Next up on Today, or on the session's page in the calendar, on the day or up to 7 days after: the squad or team and the session's name are then chosen for you.
 
-      Mark each athlete Present or Absent, or tap Mark the rest present, then Save attendance. Everyone must be marked before a new session saves. Athletes with a reported absence show Away with the reason and start already marked Absent, and a line above the register says how many were filled in for you: tap Present for anyone who came after all. Injured athletes show Injured and when they're expected back, and nothing else about the injury, even while the club has Injuries switched off. A child who doesn't use the app shows No app beside their name: mark them like anyone else, and their parent sees the marks.
+      When the calendar says which session it is, it shows as one line at the top: tap Change to see or change it. Mark each athlete with the tick (present) or the cross (absent), or tap Mark rest present, then Save; both buttons stay at the bottom of the screen. Everyone must be marked before a new session saves. Athletes with a reported absence show Away with the reason and start already marked Absent, and a line above the register says how many were filled in for you: tap the tick for anyone who came after all. Injured athletes show Injured and when they're expected back, and nothing else about the injury, even while the club has Injuries switched off. A child who doesn't use the app shows No app beside their name: mark them like anyone else, and their parent sees the marks.
 
       Each register is linked to its calendar event, and each event has one register for each squad, team or the whole club: the event on now, the one the register was opened from, or one picked from Recent events without attendance (the last 14 days). If the event already has its register, the screen says so and opens it. Type a name with a date in it, such as Training 15/10, and the screen asks whether it's that day's event. A record saved before it was linked asks the same, and linking it keeps every mark.
 
@@ -1746,7 +1746,7 @@ parts:
     cards:
     - img: take-attendance.png
       title: The register
-      text: Present or Absent for each athlete, or mark the rest present.
+      text: A tick or a cross for each athlete, with Mark rest present and Save always in reach.
     - img: take-attendance-notes.png
       title: Away and injured
       text: Reported absences show their reason. Injured athletes show only their expected return.

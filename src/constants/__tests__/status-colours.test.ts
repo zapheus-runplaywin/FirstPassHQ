@@ -5,7 +5,7 @@
  */
 import * as fc from 'fast-check';
 
-import { contrastRatio, makeColors, StatusGreens } from '@/constants/theme';
+import { contrastRatio, makeColors, OUTLINE_CONTRAST, readableOn, StatusGreens } from '@/constants/theme';
 
 jest.mock('@/global.css', () => ({}));
 jest.mock('@/constants/club', () =>
@@ -66,5 +66,32 @@ describe('done', () => {
   it('falls back to the text colour on a mid-tone club where no green reads', () => {
     const grey = makeColors({ background: '#777777', text: '#000000', hero: '#FFCD00' });
     expect(grey.positive).toBe('#000000');
+  });
+});
+
+describe('the edge round fields and buttons', () => {
+  it('shows on the page and inside a card in any club’s colours', () => {
+    fc.assert(
+      fc.property(club, (colours) => {
+        const { outline, background, backgroundElement } = makeColors(colours);
+        expect(contrastRatio(outline, background)).toBeGreaterThanOrEqual(OUTLINE_CONTRAST);
+        expect(contrastRatio(outline, backgroundElement)).toBeGreaterThanOrEqual(OUTLINE_CONTRAST);
+      }),
+    );
+  });
+
+  it('is quieter than the words beside it', () => {
+    const thunder = makeColors({ background: '#000000', text: '#FFFFFF', hero: '#FFCD00' });
+    expect(contrastRatio(thunder.outline, '#000000')).toBeLessThan(contrastRatio(thunder.textSecondary, '#000000'));
+  });
+});
+
+describe('what is drawn on a filled mark', () => {
+  it('is black or white, whichever reads', () => {
+    fc.assert(
+      fc.property(hex, (fill) => {
+        expect(contrastRatio(readableOn(fill), fill)).toBeGreaterThanOrEqual(4.5);
+      }),
+    );
   });
 });

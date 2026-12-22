@@ -2,6 +2,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { CheckInBars } from '@/components/check-in-bars';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
@@ -10,9 +11,10 @@ import { Card, ChipGroup, PressableCard } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useFeature, useSquads } from '@/lib/club';
 import {
-  checkInQuestions,
-  flaggedAreas,
-  scoresLine,
+  answersLine,
+  averagesLine,
+  flaggedWords,
+  isFlagged,
   today,
   useCanSeeCheckInOverview,
   useCheckInOverview,
@@ -100,8 +102,8 @@ export default function CheckInsScreen() {
   }
 
   const done = (board ?? []).filter((r) => r.checked_in_at !== null);
-  const flagged = done.filter((r) => flaggedAreas(r).length > 0);
-  const fine = done.filter((r) => flaggedAreas(r).length === 0);
+  const flagged = done.filter(isFlagged);
+  const fine = done.filter((r) => !isFlagged(r));
   const missing = (board ?? []).filter((r) => r.checked_in_at === null);
 
   return (
@@ -129,8 +131,8 @@ export default function CheckInsScreen() {
               <ThemedText type="smallBold">Club overview</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 {usesSquads
-                  ? 'Average scores out of 5 for each squad, then for each team once the squad phase is complete.'
-                  : 'Average scores out of 5 for each team.'}{' '}
+                  ? 'Average scores out of 5 (5 is best) for each squad, then for each team once the squad phase is complete.'
+                  : 'Average scores out of 5 (5 is best) for each team.'}{' '}
                 Scores show once 3 athletes have checked in, so they can’t point to one person.
               </ThemedText>
               {checkInOverview?.map((g) => {
@@ -179,14 +181,18 @@ export default function CheckInsScreen() {
                   <>
                     <ThemedText type="small" themeColor="textSecondary">
                       {done.length} of {board.length} checked in
-                      {flagged.length > 0 ? ` · ${flagged.length} flagged` : ''}. A score of 2 or
-                      less flags an athlete. Athletes under 18 show here once a parent or guardian
+                      {flagged.length > 0 ? ` · ${flagged.length} flagged` : ''}. Either of the
+                      two lowest answers to a question flags an athlete. Athletes under 18 show here once a parent or guardian
                       gives consent.
                     </ThemedText>
 
                     {flagged.length > 0 ? (
                       <View style={styles.section}>
-                        <StatusLine text="Check in with" tone="attention" />
+                        <StatusLine
+                          text={`Talk to ${flagged.length} ${flagged.length === 1 ? 'athlete' : 'athletes'}`}
+                          tone="attention"
+                          bold
+                        />
                         {flagged.map((r) => (
                           <AthleteRow key={r.athlete_id} row={r} />
                         ))}
@@ -195,7 +201,7 @@ export default function CheckInsScreen() {
 
                     {fine.length > 0 ? (
                       <View style={styles.section}>
-                        <ThemedText type="smallBold">Feeling good</ThemedText>
+                        <ThemedText type="smallBold">Doing fine</ThemedText>
                         {fine.map((r) => (
                           <AthleteRow key={r.athlete_id} row={r} />
                         ))}
@@ -310,9 +316,7 @@ function OverviewRow({ row, label }: { row: CheckInOverviewRow; label: string })
       </ThemedText>
       <ThemedText type="small" themeColor={hasScores ? 'text' : 'textSecondary'}>
         {hasScores
-          ? checkInQuestions
-              .map((q) => `${q.label} ${Number(row[`avg_${q.key}`]).toFixed(1)}`)
-              .join(' · ')
+          ? averagesLine((key) => Number(row[`avg_${key}`]))
           : 'Scores show once 3 athletes have checked in'}
       </ThemedText>
     </Card>
@@ -320,7 +324,7 @@ function OverviewRow({ row, label }: { row: CheckInOverviewRow; label: string })
 }
 
 function AthleteRow({ row }: { row: CheckInBoardRow }) {
-  const flagged = flaggedAreas(row);
+  const flagged = flaggedWords(row);
   return (
     <PressableCard
       onPress={() =>
@@ -329,16 +333,16 @@ function AthleteRow({ row }: { row: CheckInBoardRow }) {
           params: { id: row.athlete_id, name: row.full_name ?? '' },
         })
       }>
-      <View style={styles.rowHeader}>
-        <ThemedText type="smallBold">{row.full_name ?? 'Unnamed athlete'}</ThemedText>
-        {flagged.length > 0 ? (
-          <StatusLine text={`Low ${flagged.join(', ').toLowerCase()}`} tone="attention" inline />
-        ) : null}
-      </View>
-      <ThemedText type="small" themeColor="textSecondary">
-        {scoresLine(row as CheckInScores)}
-      </ThemedText>
+      <ThemedText type="smallBold">{row.full_name ?? 'Unnamed athlete'}</ThemedText>
+      {flagged ? (
+        <StatusLine text={flagged} tone="attention" />
+      ) : (
+        <ThemedText type="small" themeColor="textSecondary">
+          {answersLine(row as CheckInScores)}
+        </ThemedText>
+      )}
       {row.note ? <ThemedText type="small">“{row.note}”</ThemedText> : null}
+      {flagged ? <CheckInBars scores={row as CheckInScores} /> : null}
     </PressableCard>
   );
 }

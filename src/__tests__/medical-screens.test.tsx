@@ -168,6 +168,7 @@ describe('an athlete 18 or over, their own details', () => {
   it('changes and saves every section, leaving out blank contacts', async () => {
     await openMedical('athlete', medical());
     await fireEvent.press(screen.getByText('Change details'));
+    await fireEvent.press(screen.getByLabelText('Change Sam Sample'));
     await fireEvent.changeText(screen.getByDisplayValue('Sam Sample'), 'Sam Sample-Smith');
     await fireEvent.press(screen.getByText('Add a contact'));
     await fireEvent.changeText(screen.getByDisplayValue('Asthma'), 'Asthma (mild)');
@@ -197,9 +198,14 @@ describe('an athlete 18 or over, their own details', () => {
     await fireEvent.press(screen.getByText('Add a contact'));
     await fireEvent.press(screen.getByText('Add a contact'));
     expect(screen.queryByText('Add a contact')).toBeNull();
+    // The one already filled in stays on one line; the new ones are open.
+    expect(screen.getAllByText('Remove contact')).toHaveLength(2);
+    await fireEvent.press(screen.getByLabelText('Change Sam Sample'));
     expect(screen.getAllByText('Remove contact')).toHaveLength(3);
     await fireEvent.press(screen.getAllByText('Remove contact')[0]);
     expect(screen.queryByDisplayValue('Sam Sample')).toBeNull();
+    // The two after it move up and are still open.
+    expect(screen.getAllByText('Remove contact')).toHaveLength(2);
     expect(screen.getByText('Add a contact')).toBeTruthy();
   });
 
@@ -209,9 +215,27 @@ describe('an athlete 18 or over, their own details', () => {
     expect(screen.getAllByText('Remove contact')).toHaveLength(1);
   });
 
+  it('folds a contact already filled in to one line, and Change shows its fields', async () => {
+    await openMedical('athlete', medical());
+    await fireEvent.press(screen.getByText('Change details'));
+    expect(screen.getByText('Sam Sample')).toBeTruthy();
+    expect(screen.getByText('Aunt, 0400 000 001')).toBeTruthy();
+    expect(screen.queryByDisplayValue('Sam Sample')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Change Sam Sample'));
+    expect(screen.getByDisplayValue('Sam Sample')).toBeTruthy();
+    expect(screen.getByDisplayValue('0400 000 001')).toBeTruthy();
+  });
+
+  it('a contact saved without a phone number that works starts open, so it can be put right', async () => {
+    await openMedical('athlete', medical({ emergency_contacts: [{ name: 'Sam Sample', relationship: 'Aunt', phone: '12' }] }));
+    await fireEvent.press(screen.getByText('Change details'));
+    expect(screen.getByDisplayValue('Sam Sample')).toBeTruthy();
+  });
+
   it('refuses a contact with no phone number before saving', async () => {
     await openMedical('athlete', medical());
     await fireEvent.press(screen.getByText('Change details'));
+    await fireEvent.press(screen.getByLabelText('Change Sam Sample'));
     await fireEvent.changeText(screen.getByDisplayValue('0400 000 001'), '');
     await fireEvent.press(screen.getByText('Save'));
     await settle();

@@ -41,8 +41,8 @@ const LINKS_AND_BUTTONS: Record<string, number> = {
   'components/home/tab-header.tsx': 1, // ‹ Today at the top of Me, a link
   'app/join.tsx': 1,
   'app/sign-in.tsx': 1,
-  // Open that record (twice), Not a calendar event, It's a different session, No, it's not that event (ATT-10).
-  'app/attendance/new.tsx': 5,
+  // Open that record (twice), Not a calendar event, It's a different session, No, it's not that event (ATT-10), Change the session.
+  'app/attendance/new.tsx': 6,
   // No, it's not that event (ATT-10).
   'app/attendance/[id].tsx': 1,
   'app/attendance/family/[id].tsx': 1,
@@ -62,7 +62,8 @@ const LINKS_AND_BUTTONS: Record<string, number> = {
   // View and Share on a document, and the Change who they’ve seen link.
   'app/injuries/[id].tsx': 3,
   'app/conduct/[id].tsx': 1,
-  'app/medical/[id].tsx': 1,
+  // A phone number to call, and Change on a folded contact.
+  'app/medical/[id].tsx': 2,
   'app/concerns/message-access/[id].tsx': 1,
   // The links under the one-screen views, with the user guide among them.
   'app/(tabs)/index.tsx': 4,

@@ -137,7 +137,8 @@ export function EffortScale({
                       ? theme.accent
                       : pressed
                         ? theme.backgroundSelected
-                        : theme.backgroundElement,
+                        : theme.background,
+                    borderColor: selected ? theme.accent : theme.outline,
                   },
                 ]}>
                 <ThemedText
@@ -175,6 +176,7 @@ const styles = StyleSheet.create({
   },
   scale: { flexDirection: 'row', gap: Spacing.two },
   score: {
+    borderWidth: 1,
     flex: 1,
     height: 44,
     borderRadius: 12,

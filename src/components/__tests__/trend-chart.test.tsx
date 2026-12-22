@@ -54,7 +54,7 @@ const DAYS = [
 
 /** The value shown beside each chart's title, top to bottom. */
 function values() {
-  return ['Sleep', 'Soreness', 'Stress', 'Mood', 'Checked in'].map((title) => {
+  return ['Sleep', 'Body', 'Stress', 'Mood', 'Checked in'].map((title) => {
     // The header row holds the title and the value.
     let row = screen.getByText(title);
     const texts = () => row.queryAll((n) => n.type === 'Text', { includeSelf: true });

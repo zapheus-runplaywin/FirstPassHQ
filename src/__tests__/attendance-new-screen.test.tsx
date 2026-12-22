@@ -10,7 +10,7 @@
  * The database (`save_attendance`) decides whether the member may save it.
  */
 import { router } from 'expo-router';
-import { fireEvent, screen, within } from 'expo-router/testing-library';
+import { fireEvent, screen } from 'expo-router/testing-library';
 
 import TakeAttendanceScreen from '@/app/attendance/new';
 import { formatSentAt } from '@/lib/format';
@@ -117,14 +117,21 @@ async function open(
   await settle();
 }
 
+/** Every athlete's tick (Present) or cross (Absent), in the register's order. */
+const marksFor = (mark: 'Present' | 'Absent') => screen.getAllByRole('radio', { name: new RegExp(`: ${mark}$`) });
+
 async function markAll(present: boolean[]) {
-  const label = (p: boolean) => (p ? 'Present' : 'Absent');
-  const buttons = (p: boolean) => screen.getAllByRole('radio').filter((r) => within(r).queryByText(label(p)));
-  for (const [i, p] of present.entries()) await fireEvent.press(buttons(p)[i]);
+  for (const [i, p] of present.entries()) await fireEvent.press(marksFor(p ? 'Present' : 'Absent')[i]);
+}
+
+/** Opens the session, folded to one line when the calendar says which one it is. */
+async function changeSession() {
+  await fireEvent.press(screen.getByLabelText('Change the session'));
+  await settle();
 }
 
 async function save() {
-  await fireEvent.press(screen.getByText('Save attendance'));
+  await fireEvent.press(screen.getByText('Save'));
   await settle();
 }
 
@@ -159,7 +166,7 @@ describe('who the attendance is for', () => {
   it('a member who leads no group chooses from every squad or the whole club', async () => {
     await open('committee');
     expect(screen.getByText('Who is it for?')).toBeTruthy();
-    expect(screen.queryByText('Save attendance')).toBeNull();
+    expect(screen.queryByText('Save')).toBeNull();
     expect(rpcNames()).not.toContain('attendance_roster');
     await fireEvent.press(screen.getByText('Whole club'));
     await settle();
@@ -183,7 +190,8 @@ describe('who the attendance is for', () => {
     await fireEvent.press(screen.getByText(SQUAD.name));
     await settle();
     expect(argsOf('attendance_roster').pop()).toEqual({ p_team_id: SQUAD.id, p_held_at: '2026-10-18T02:00:00.000Z' });
-    expect(screen.getByText('0 of 3 present · 3 not marked')).toBeTruthy();
+    expect(screen.getByText('0 of 3 present')).toBeTruthy();
+    expect(screen.getByText('3 to mark')).toBeTruthy();
   });
 });
 
@@ -249,8 +257,8 @@ describe('marking and saving', () => {
     await open('coach');
     await type('Session', 'Training');
     await markAll([false]);
-    await fireEvent.press(screen.getByText('Mark the rest present'));
-    expect(screen.queryByText('Mark the rest present')).toBeNull();
+    await fireEvent.press(screen.getByText('Mark rest present'));
+    expect(screen.queryByText('Mark rest present')).toBeNull();
     await save();
     expect(argsOf('save_attendance')[0]?.p_marks).toEqual([
       { profile_id: 'a1', present: false },
@@ -270,8 +278,8 @@ describe('marking and saving', () => {
     expect(screen.getByText('Someone else marks you')).toBeTruthy();
     // Present and Absent for the other three only.
     expect(screen.getAllByRole('radio')).toHaveLength(ROSTER.length * 2);
-    await fireEvent.press(screen.getByText('Mark the rest present'));
-    expect(screen.queryByText('Mark the rest present')).toBeNull();
+    await fireEvent.press(screen.getByText('Mark rest present'));
+    expect(screen.queryByText('Mark rest present')).toBeNull();
     await save();
     expect(screen.queryByText('Mark everyone present or absent first.')).toBeNull();
     expect(argsOf('save_attendance')[0]?.p_marks).toEqual(
@@ -284,7 +292,7 @@ describe('marking and saving', () => {
     await fireEvent.press(screen.getByText('Whole club'));
     await settle();
     await type('Session', 'Club clinic');
-    await fireEvent.press(screen.getByText('Mark the rest present'));
+    await fireEvent.press(screen.getByText('Mark rest present'));
     await save();
     expect(argsOf('save_attendance')[0]).toMatchObject({ p_team_id: null, p_name: 'Club clinic' });
   });
@@ -292,7 +300,7 @@ describe('marking and saving', () => {
   it('shows the database’s refusal and stays', async () => {
     await open('coach', { rpcErrors: { save_attendance: 'Only the group’s coaches and managers can take its attendance.' } });
     await type('Session', 'Training');
-    await fireEvent.press(screen.getByText('Mark the rest present'));
+    await fireEvent.press(screen.getByText('Mark rest present'));
     await save();
     expect(screen.getByText('Only the group’s coaches and managers can take its attendance.')).toBeTruthy();
     expect(replace).not.toHaveBeenCalled();
@@ -331,7 +339,8 @@ describe('reported absences are filled in', () => {
     await open('coach', { rpcs: BEA_AWAY });
     expect(marks()).toEqual([null, false, null]);
     expect(screen.getByText(/^1 athlete reported away is marked Absent for you\./)).toBeTruthy();
-    expect(screen.getByText('0 of 3 present · 2 not marked')).toBeTruthy();
+    expect(screen.getByText('0 of 3 present')).toBeTruthy();
+    expect(screen.getByText('2 to mark')).toBeTruthy();
   });
 
   it('counts more than one', async () => {
@@ -356,7 +365,7 @@ describe('reported absences are filled in', () => {
   it('Mark the rest present leaves them Absent, and that is what is saved', async () => {
     await open('coach', { rpcs: BEA_AWAY });
     await type('Session', 'Training');
-    await fireEvent.press(screen.getByText('Mark the rest present'));
+    await fireEvent.press(screen.getByText('Mark rest present'));
     expect(marks()).toEqual([true, false, true]);
     await save();
     expect(argsOf('save_attendance')[0]?.p_marks).toEqual([
@@ -369,13 +378,13 @@ describe('reported absences are filled in', () => {
   it('they came after all: Present wins, and the note about filling in goes', async () => {
     await open('coach', { rpcs: BEA_AWAY });
     await type('Session', 'Training');
-    const present = screen.getAllByRole('radio').filter((r) => within(r).queryByText('Present'));
+    const present = marksFor('Present');
     await fireEvent.press(present[1]);
     expect(marks()).toEqual([null, true, null]);
     expect(screen.queryByText(/reported away is marked Absent/)).toBeNull();
     // The reason they were reported away stays on their line.
     expect(screen.getByText('Away: Illness')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Mark the rest present'));
+    await fireEvent.press(screen.getByText('Mark rest present'));
     await save();
     expect(argsOf('save_attendance')[0]?.p_marks).toEqual([
       { profile_id: 'a1', present: true },
@@ -386,7 +395,7 @@ describe('reported absences are filled in', () => {
 
   it('marking them Absent by hand keeps them Absent', async () => {
     await open('coach', { rpcs: BEA_AWAY });
-    const absent = screen.getAllByRole('radio').filter((r) => within(r).queryByText('Absent'));
+    const absent = marksFor('Absent');
     await fireEvent.press(absent[1]);
     expect(marks()).toEqual([null, false, null]);
     expect(screen.queryByText(/reported away is marked Absent/)).toBeNull();
@@ -397,7 +406,7 @@ describe('reported absences are filled in', () => {
       rpcs: { absences_on: ROSTER.map((r) => ({ ...BEA_AWAY.absences_on[0], profile_id: r.profile_id })) },
     });
     await type('Session', 'Training');
-    expect(screen.queryByText('Mark the rest present')).toBeNull();
+    expect(screen.queryByText('Mark rest present')).toBeNull();
     await save();
     expect(argsOf('save_attendance')[0]?.p_marks).toEqual(ROSTER.map((r) => ({ profile_id: r.profile_id, present: false })));
   });
@@ -429,8 +438,8 @@ describe('attendance already taken nearby', () => {
   it('still lets them save a different session', async () => {
     await open('coach', { rpcs: { nearby_attendance_sessions: NEARBY } });
     await type('Session', 'Afternoon session');
-    await fireEvent.press(screen.getByText('Mark the rest present'));
-    expect(isDisabled('Save attendance')).toBe(false);
+    await fireEvent.press(screen.getByText('Mark rest present'));
+    expect(isDisabled('Save')).toBe(false);
     await save();
     expect(argsOf('save_attendance')).toHaveLength(1);
   });
@@ -446,11 +455,81 @@ describe('attendance already taken nearby', () => {
   });
 });
 
+describe('the session on one line', () => {
+  const feeds = { 'https://example.test/club.ics': CLUB_ICS, 'https://example.test/team.ics': TEAM_ICS };
+  const folded = () => screen.queryByLabelText('Change the session') !== null;
+
+  it('folds when the calendar says which session it is, naming it, its group and its time', async () => {
+    await open('coach', { calendars: CALENDARS, feeds });
+    expect(folded()).toBe(true);
+    expect(screen.getByText('Sunday training')).toBeTruthy();
+    expect(screen.getByText(`${TEAM.name}, today ${formatSentAt(new Date('2026-10-18T01:30:00Z'))}`)).toBeTruthy();
+    // Nothing between it and the athletes.
+    expect(screen.queryByText('Your squads and teams')).toBeNull();
+    expect(screen.queryByText('Recent events without attendance')).toBeNull();
+    expect(screen.getByText('Alice Athlete')).toBeTruthy();
+  });
+
+  it('Change opens everything about it, and Done folds it again with the marks kept', async () => {
+    await open('coach', { calendars: CALENDARS, feeds });
+    await markAll([true]);
+    await changeSession();
+    expect(screen.getByText('Your squads and teams')).toBeTruthy();
+    expect(screen.getByText('Not a calendar event')).toBeTruthy();
+    await type('Session', 'Shooting');
+    await fireEvent.press(screen.getByText('Done'));
+    expect(folded()).toBe(true);
+    expect(screen.getByText('Shooting')).toBeTruthy();
+    expect(screen.getByText('1 of 3 present')).toBeTruthy();
+  });
+
+  it('stays open with no event on the calendar, for the name to be typed, and never folds under the typing', async () => {
+    await open('coach');
+    expect(folded()).toBe(false);
+    await type('Session', 'Tuesday training');
+    expect(folded()).toBe(false);
+    expect(field('Session').props.value).toBe('Tuesday training');
+  });
+
+  it('marking has begun when the calendar arrives: nothing folds and the athletes stay put (UI-12)', async () => {
+    let answer: (() => void) | null = null;
+    serve(feeds);
+    const loaded = globalThis.fetch;
+    const waiting = new Promise<void>((resolve) => (answer = resolve));
+    globalThis.fetch = (async (...args: Parameters<typeof fetch>) => (await waiting, loaded(...args))) as typeof fetch;
+    await openScreen('coach', { 'attendance/new': TakeAttendanceScreen }, '/attendance/new', { teams: TEAMS, calendars: CALENDARS, fixtures: [] }, {
+      rpcs: { attendance_roster: ROSTER, nearby_attendance_sessions: [], absences_on: [], injured_on: [] },
+    });
+    await settle();
+    expect(folded()).toBe(false);
+    await markAll([true]);
+    answer!();
+    await settle();
+    expect(field('Session').props.value).toBe('Sunday training');
+    expect(folded()).toBe(false);
+  });
+
+  it('an event that already has its attendance is never folded away', async () => {
+    await open('coach', {
+      calendars: CALENDARS,
+      feeds,
+      rpcs: {
+        attendance_events_taken: [
+          { event_key: 'training:2026-10-18T01:30:00.000Z', team_id: TEAM.id, club_wide: false, session_id: 'sess-now' },
+        ],
+      },
+    });
+    expect(folded()).toBe(false);
+    expect(screen.getByText('Attendance has already been taken for this event')).toBeTruthy();
+  });
+});
+
 describe('today’s calendar', () => {
   const feeds = { 'https://example.test/club.ics': CLUB_ICS, 'https://example.test/team.ics': TEAM_ICS };
 
   it('suggests the group’s own event on now over a club one, with its start time', async () => {
     await open('coach', { calendars: CALENDARS, feeds });
+    await changeSession();
     expect(field('Session').props.value).toBe('Sunday training');
     expect(screen.getByText(/^Suggested from the calendar: “Sunday training” is on now, from /)).toBeTruthy();
     // Events up to the end of today without attendance: not tomorrow's.
@@ -467,11 +546,14 @@ describe('today’s calendar', () => {
 
   it('picking another of today’s events uses its name and time', async () => {
     await open('coach', { calendars: CALENDARS, feeds });
+    await changeSession();
     await fireEvent.press(screen.getByText(new RegExp('^Presentation night · ')));
     await settle();
-    expect(field('Session').props.value).toBe('Presentation night');
+    // Picking it folds the session again, naming what was picked.
+    expect(screen.queryByText('Session')).toBeNull();
+    expect(screen.getByText('Presentation night')).toBeTruthy();
     expect(screen.queryByText(/^Suggested from the calendar/)).toBeNull();
-    await fireEvent.press(screen.getByText('Mark the rest present'));
+    await fireEvent.press(screen.getByText('Mark rest present'));
     await save();
     expect(argsOf('save_attendance')[0]).toMatchObject({
       p_name: 'Presentation night',
@@ -481,9 +563,10 @@ describe('today’s calendar', () => {
 
   it('a typed name replaces the suggestion, keeping the event’s time', async () => {
     await open('coach', { calendars: CALENDARS, feeds });
+    await changeSession();
     await type('Session', 'Extra shooting');
     expect(screen.queryByText(/^Suggested from the calendar/)).toBeNull();
-    await fireEvent.press(screen.getByText('Mark the rest present'));
+    await fireEvent.press(screen.getByText('Mark rest present'));
     await save();
     expect(argsOf('save_attendance')[0]).toMatchObject({
       p_name: 'Extra shooting',
@@ -493,8 +576,11 @@ describe('today’s calendar', () => {
 
   it('for the whole club, only club events are suggested', async () => {
     await open('coach', { calendars: CALENDARS, feeds });
+    await changeSession();
     await fireEvent.press(screen.getByText('Whole club'));
     await settle();
+    expect(screen.getByText('Umpiring clinic')).toBeTruthy();
+    await changeSession();
     expect(field('Session').props.value).toBe('Umpiring clinic');
     expect(screen.queryByText(/^Sunday training · /)).toBeNull();
   });
@@ -514,11 +600,13 @@ describe('opened from a session', () => {
     await open('admin', { calendars: CALENDARS, feeds: FEEDS, url: from(TEAM_B.id, TOMORROW) });
     // The register is the one for the session's day (ATT-11).
     expect(argsOf('attendance_roster').pop()).toEqual({ p_team_id: TEAM_B.id, p_held_at: '2026-10-19T01:30:00.000Z' });
-    expect(screen.getByText('0 of 3 present · 3 not marked')).toBeTruthy();
+    expect(screen.getByText('0 of 3 present')).toBeTruthy();
+    expect(screen.getByText('3 to mark')).toBeTruthy();
   });
 
   it('the session is the one saved, with its name and start time, not the one on now', async () => {
     await open('coach', { calendars: CALENDARS, feeds: FEEDS, url: from(TEAM.id, TOMORROW) });
+    await changeSession();
     expect(screen.getByDisplayValue('Monday training')).toBeTruthy();
     // Its time is spelled out, and the register is linked to it.
     expect(screen.getByText(/^Linked to the calendar: “Monday training”/)).toBeTruthy();
@@ -534,12 +622,14 @@ describe('opened from a session', () => {
 
   it('a club-wide session opens whole-club attendance', async () => {
     await open('committee', { calendars: CALENDARS, feeds: FEEDS, url: from('club', 'later:2026-10-18T10:00:00.000Z') });
+    await changeSession();
     expect(argsOf('attendance_roster').pop()).toEqual({ p_team_id: null, p_held_at: '2026-10-18T10:00:00.000Z' });
     expect(screen.getByDisplayValue('Presentation night')).toBeTruthy();
   });
 
   it('choosing another group lets go of the session', async () => {
     await open('coach', { calendars: CALENDARS, feeds: FEEDS, url: from(TEAM.id, TOMORROW) });
+    await changeSession();
     await fireEvent.press(screen.getByText(SQUAD.name));
     await settle();
     expect(screen.queryByDisplayValue('Monday training')).toBeNull();
@@ -586,7 +676,7 @@ describe('linked to a calendar event', () => {
 
   it('saves the register against the event on now', async () => {
     await open('coach', { calendars: CALENDARS, feeds });
-    await fireEvent.press(screen.getByText('Mark the rest present'));
+    await fireEvent.press(screen.getByText('Mark rest present'));
     await save();
     expect(argsOf('save_attendance')[0]).toMatchObject({ p_event_key: NOW_KEY, p_held_at: '2026-10-18T01:30:00.000Z' });
     // Only the last fortnight's events are looked up, not older ones or the future.
@@ -597,22 +687,24 @@ describe('linked to a calendar event', () => {
 
   it('offers recent events still without attendance, newest first, leaving out ones that have it', async () => {
     await open('coach', { calendars: CALENDARS, feeds, rpcs: taken([TUE_KEY, TEAM.id, 'sess-tue']) });
+    await changeSession();
     expect(screen.getByText('Recent events without attendance')).toBeTruthy();
     const chips = screen.getAllByText(/ training · /).map((c) => String(c.props.children));
     expect(chips).toEqual([`Sunday training · ${formatSentAt(new Date('2026-10-18T01:30:00Z'))}`, `Thursday training · ${formatSentAt(new Date('2026-10-15T09:30:00Z'))}`]);
     expect(screen.queryByText(/^Pre-season trial · /)).toBeNull();
     await fireEvent.press(screen.getByText(/^Thursday training · /));
     await settle();
-    expect(field('Session').props.value).toBe('Thursday training');
+    expect(screen.getByText('Thursday training')).toBeTruthy();
     // The register is the one for that day.
     expect(argsOf('attendance_roster').pop()).toEqual({ p_team_id: TEAM.id, p_held_at: '2026-10-15T09:30:00.000Z' });
-    await fireEvent.press(screen.getByText('Mark the rest present'));
+    await fireEvent.press(screen.getByText('Mark rest present'));
     await save();
     expect(argsOf('save_attendance')[0]).toMatchObject({ p_event_key: THU_KEY, p_held_at: '2026-10-15T09:30:00.000Z' });
   });
 
   it('a register another squad took for the event does not count', async () => {
     await open('coach', { calendars: CALENDARS, feeds, rpcs: taken([THU_KEY, SQUAD.id, 'sess-squad']) });
+    await changeSession();
     expect(screen.getByText(/^Thursday training · /)).toBeTruthy();
   });
 
@@ -620,7 +712,7 @@ describe('linked to a calendar event', () => {
     await open('coach', { calendars: CALENDARS, feeds, rpcs: taken([NOW_KEY, TEAM.id, 'sess-now']) });
     expect(screen.getByText('Attendance has already been taken for this event')).toBeTruthy();
     expect(toneOf(screen.getByText('Attendance has already been taken for this event'))).toBe('attention');
-    await fireEvent.press(screen.getByText('Mark the rest present'));
+    await fireEvent.press(screen.getByText('Mark rest present'));
     await save();
     expect(rpcNames()).not.toContain('save_attendance');
     expect(screen.getByText(/^Attendance has already been taken for this event\. Open that record/)).toBeTruthy();
@@ -633,23 +725,25 @@ describe('linked to a calendar event', () => {
     await fireEvent.press(screen.getByText('It’s a different session, not from the calendar'));
     await settle();
     expect(field('Session').props.value).toBe('Sunday training');
-    await fireEvent.press(screen.getByText('Mark the rest present'));
+    await fireEvent.press(screen.getByText('Mark rest present'));
     await save();
     expect(argsOf('save_attendance')[0]).toMatchObject({ p_event_key: null, p_held_at: '2026-10-18T02:00:00.000Z' });
   });
 
   it('Not a calendar event lets go of the event on now', async () => {
     await open('coach', { calendars: CALENDARS, feeds });
+    await changeSession();
     await fireEvent.press(screen.getByText('Not a calendar event'));
     await settle();
     expect(screen.queryByText(/^(Linked to|Suggested from) the calendar/)).toBeNull();
-    await fireEvent.press(screen.getByText('Mark the rest present'));
+    await fireEvent.press(screen.getByText('Mark rest present'));
     await save();
     expect(argsOf('save_attendance')[0]).toMatchObject({ p_name: 'Sunday training', p_event_key: null });
   });
 
   it('a date in the name asks whether it is that day’s event, and links it on Yes', async () => {
     await open('coach', { calendars: CALENDARS, feeds });
+    await changeSession();
     await type('Session', 'Training 15/10');
     await settle();
     expect(screen.getByText(/^Is this “Thursday training” on /)).toBeTruthy();
@@ -657,7 +751,7 @@ describe('linked to a calendar event', () => {
     await settle();
     expect(screen.queryByText(/^Is this /)).toBeNull();
     expect(field('Session').props.value).toBe('Training 15/10');
-    await fireEvent.press(screen.getByText('Mark the rest present'));
+    await fireEvent.press(screen.getByText('Mark rest present'));
     await save();
     expect(argsOf('save_attendance')[0]).toMatchObject({
       p_name: 'Training 15/10',
@@ -668,6 +762,7 @@ describe('linked to a calendar event', () => {
 
   it('looks further back than the fortnight for the day named, and No puts the question away', async () => {
     await open('coach', { calendars: CALENDARS, feeds });
+    await changeSession();
     await type('Session', 'Trial 1 September');
     await settle();
     expect(argsOf('attendance_events_taken').pop()?.p_event_keys).toContain(OLD_KEY);
@@ -679,6 +774,7 @@ describe('linked to a calendar event', () => {
 
   it('does not ask about an event on that day that already has its attendance', async () => {
     await open('coach', { calendars: CALENDARS, feeds, rpcs: taken([THU_KEY, TEAM.id, 'sess-thu']) });
+    await changeSession();
     await type('Session', 'Training 15/10');
     await settle();
     expect(screen.queryByText(/^Is this /)).toBeNull();

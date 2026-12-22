@@ -119,7 +119,11 @@ export default function SignInScreen() {
                   textContentType="username"
                   style={[
                     styles.input,
-                    { backgroundColor: theme.backgroundElement, color: theme.text },
+                    {
+                      backgroundColor: theme.background,
+                      borderColor: theme.outline,
+                      color: theme.text,
+                    },
                   ]}
                 />
                 <TextInput
@@ -138,7 +142,11 @@ export default function SignInScreen() {
                   }
                   style={[
                     styles.input,
-                    { backgroundColor: theme.backgroundElement, color: theme.text },
+                    {
+                      backgroundColor: theme.background,
+                      borderColor: theme.outline,
+                      color: theme.text,
+                    },
                   ]}
                 />
                 <Pressable
@@ -150,7 +158,9 @@ export default function SignInScreen() {
                   style={({ pressed }) => [
                     styles.button,
                     {
-                      backgroundColor: theme.backgroundElement,
+                      backgroundColor: theme.background,
+                      borderWidth: 1,
+                      borderColor: theme.outline,
                       opacity: pressed ? 0.7 : 1,
                     },
                   ]}
@@ -313,6 +323,7 @@ const styles = StyleSheet.create({
   },
   input: {
     height: 52,
+    borderWidth: 1,
     borderRadius: 12,
     paddingHorizontal: Spacing.three,
     fontSize: 16,
