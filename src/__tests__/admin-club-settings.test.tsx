@@ -139,7 +139,7 @@ async function openClub(
     { [ROUTE[page]]: PAGES[page] },
     `/${ROUTE[page].replace(/\/index$/, '')}`,
     tables,
-    { rpcs: { club_season_start_month: 5, physios_get_club_messages: false, admins_can_be_athletes: false, ...RETENTION_RPCS, ...rpcs }, rpcErrors },
+    { rpcs: { club_season_start_month: 5, club_season_start_chosen: true, physios_get_club_messages: false, admins_can_be_athletes: false, ...RETENTION_RPCS, ...rpcs }, rpcErrors },
   );
 }
 
@@ -933,6 +933,17 @@ describe('Club options', () => {
     expect(callsTo('admin_set_season_start_month')).toEqual([{ p_month: 9 }]);
     expect(savedProfile()).toEqual([]);
     expect(screen.getByRole('button', { name: 'September', selected: true })).toBeTruthy();
+  });
+
+  it('has no month picked until an admin chooses one, and then May can be chosen', async () => {
+    await openClub('options', { club_season_start_chosen: false });
+    expect(screen.queryByRole('button', { name: 'May', selected: true })).toBeNull();
+    expect(screen.getByText('Not chosen yet. Reports use May until you choose.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'May' }));
+    await settle();
+    expect(callsTo('admin_set_season_start_month')).toEqual([{ p_month: 5 }]);
+    expect(screen.getByRole('button', { name: 'May', selected: true })).toBeTruthy();
+    expect(screen.queryByText(/Not chosen yet/)).toBeNull();
   });
 
   it('puts the saved month back when a new one is refused', async () => {

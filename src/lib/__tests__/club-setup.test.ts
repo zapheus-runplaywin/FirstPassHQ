@@ -10,6 +10,7 @@ const NEW_CLUB: SetupFacts = {
   hasName: false,
   hasLogo: false,
   hasTimeZone: false,
+  hasSeasonStart: false,
   settingsSaved: false,
   hasPassword: false,
   groups: 0,
@@ -24,6 +25,7 @@ const SET_UP: SetupFacts = {
   hasName: true,
   hasLogo: true,
   hasTimeZone: true,
+  hasSeasonStart: true,
   settingsSaved: true,
   hasPassword: true,
   groups: 3,
@@ -41,7 +43,7 @@ describe('the steps', () => {
   it('lists them in the order they’re best done, each opening its own screen', () => {
     expect(clubSetupSteps(NEW_CLUB, true).map((s) => [s.title, s.href])).toEqual([
       ['Name, logo and colours', '/admin/club/brand'],
-      ['Time zone and club options', '/admin/club/options'],
+      ['Time zone and season start', '/admin/club/options'],
       ['Features to start with', '/admin/club/features'],
       ['Club password', '/admin/club-password'],
       ['Squads and teams', '/admin/squads'],
@@ -82,7 +84,7 @@ describe('when each step is ticked', () => {
   });
 
   it.each<[string, Partial<SetupFacts>]>([
-    ['options', { hasTimeZone: true }],
+    ['options', { hasTimeZone: true, hasSeasonStart: true }],
     ['features', { settingsSaved: true }],
     ['password', { hasPassword: true }],
     ['groups', { groups: 1 }],
@@ -91,6 +93,12 @@ describe('when each step is ticked', () => {
     expect(step({}, key).done).toBe(false);
     const steps = clubSetupSteps({ ...NEW_CLUB, ...fact }, true);
     expect(steps.filter((s) => s.done).map((s) => s.key)).toEqual([key]);
+  });
+
+  it('needs an admin to have chosen the season’s start: every club has a time zone from the start', () => {
+    expect(step({ hasTimeZone: true }, 'options')).toMatchObject({ done: false, missing: null });
+    expect(step({ hasTimeZone: true, hasSeasonStart: true }, 'options').done).toBe(true);
+    expect(step({}, 'options').detail).toMatch(/the month it starts/);
   });
 
   it('needs two admins', () => {
@@ -131,7 +139,7 @@ describe('how far along the list is', () => {
     const steps = clubSetupSteps({ ...NEW_CLUB, hasName: true, hasLogo: true, hasPassword: true }, true);
     expect(setupProgress(steps)).toMatchObject({ done: 2, total: 8 });
     expect(setupProgress(steps).next?.key).toBe('options');
-    expect(setupSummary(steps)).toBe('2 of 8 done. Next: Time zone and club options');
+    expect(setupSummary(steps)).toBe('2 of 8 done. Next: Time zone and season start');
   });
 
   it('has nothing next once everything is done', () => {

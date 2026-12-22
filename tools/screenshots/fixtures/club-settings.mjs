@@ -116,6 +116,7 @@ export function handle({ method, path }) {
     };
   }
   if (table === 'rpc/club_season_start_month') return 5;
+  if (table === 'rpc/club_season_start_chosen') return true;
   if (table.startsWith('rpc/')) return [];
   return undefined;
 }

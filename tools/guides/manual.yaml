@@ -153,10 +153,10 @@ parts:
     who:
     - Admins
     switch: null
-    body: 'Set up your club, in the Club tab under Club setup, lists what a new club needs in the order it''s best done. A new club''s first admin is taken there as soon as they enter the setup code. Each step says what it is and why it matters, shows whether the club has it yet, and opens the screen that does it. The first step still to do is marked Next, a half-done step says what is missing, such as "Still to name: a Complaints Manager and the governing body", and the top says how many are done.
+    body: 'Set up your club, first under Club setup in the Club tab, lists what a new club needs in the order it''s best done. A new club''s first admin is taken there as soon as they enter the setup code. Each step says what it is and why it matters, shows whether the club has it yet, and opens the screen that does it. The first step still to do is marked Next, a half-done step says what is missing, such as "Still to name: a Complaints Manager and the governing body", and the top says how many are done.
   
   
-      The eight steps are the club''s name, logo and colours; its time zone and club options; the features to start with; a club password; squads and teams; the safeguarding contacts (a Child Safety Officer, a Complaints Manager and the governing body); a second admin; and inviting members.
+      The eight steps are the club''s name, logo and colours; its time zone and the month its season starts; the features to start with; a club password; squads and teams; the safeguarding contacts (a Child Safety Officer, a Complaints Manager and the governing body); a second admin; and inviting members.
   
       '
     points:
@@ -2319,7 +2319,7 @@ parts:
     who:
     - Admins
     switch: null
-    body: 'An admin''s Club tab holds everything for running the club, in five areas. People has Members, Check-ins, Attendance, Injuries, Surveys, Squads and teams, Invite members and Club captains. Safety and conduct has Concerns, Safeguarding, Code of conduct, Screening Unit notice, Integrity training and Integrity training courses. Season has Session plans, Season KPIs, Seasons, Fixtures, Games, Selection rounds and criteria, Awards and Season KPI reviews. Reports and registers has Reports and Registers. Club setup has Club features, Club options, Club brand, Calendars, Chat groups, Absence reasons, Record keeping, Club password and Set up your club. Each area is a row that names the first few things inside and counts the rest: tap it to open it where it is. This manual names a screen by where it is, such as Club > People > Members.
+    body: 'An admin''s Club tab holds everything for running the club, in five areas. People has Members, Check-ins, Attendance, Injuries, Surveys, Squads and teams, Invite members and Club captains. Safety and conduct has Concerns, Safeguarding, Code of conduct, Screening Unit notice, Integrity training and Integrity training courses. Season has Session plans, Season KPIs, Seasons, Fixtures, Games, Selection rounds and criteria, Awards and Season KPI reviews. Reports and registers has Reports and Registers. Club setup has Set up your club, Club features, Club options, Club brand, Calendars, Chat groups, Absence reasons, Record keeping and Club password. Each area is a row that names the first few things inside and counts the rest: tap it to open it where it is. This manual names a screen by where it is, such as Club > People > Members.
   
   
       A number on an area''s row counts what''s waiting inside it: join requests, new concerns, certificates to check, injuries waiting for you, new session plans and surveys to answer. Whatever is waiting shows under the row without opening the area, so one tap opens it. Find a member or a setting, at the top, searches both as you type: "time zone" finds Club options, "logo" finds Club brand, and a member is found by name, preferred name, sign-in email or PlayHQ email. Everything, A to Z, at the foot, lists every admin screen alphabetically on one page.
@@ -3393,7 +3393,7 @@ parts:
       Time zone says where the club is. The club''s day starts at midnight there, and it decides "today" everywhere in the app, for every member wherever their phone is: the day a check-in or training session is for, due dates and reminders, when Working With Children Checks, volunteer exemptions and policy reviews run out, birthdays (turning 13 and 18), the 8 pm to 7 am quiet hours for notifications, and the dates printed on notices. A new club starts in Perth; choose another city from the list.
 
 
-      Season start is the month the season starts, May unless changed. This season in the Attendance and Session plans reports starts on the first day of that month.
+      Season start is the month the season starts. Until an admin chooses one, none is picked and reports use May. This season in the Attendance and Session plans reports starts on the first day of that month.
 
 
       Each setting saves the moment you change it: there''s no Save button, and the line at the top of the page says Saving… and then Saved. If a change can''t be saved, the app puts the setting back and says why.
