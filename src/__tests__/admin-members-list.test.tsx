@@ -266,7 +266,7 @@ describe('the Members list', () => {
       'Gwen Guardian',
       'Uma Unverified',
     ]);
-    expect(screen.getByText('Coach · Head Coach, Open A')).toBeTruthy();
+    expect(screen.getByText('Head Coach, Open A')).toBeTruthy();
     expect(screen.getByText('Committee · Treasurer')).toBeTruthy();
     // A child with a verified guardian linked needs nothing.
     expect(screen.getAllByText('Athlete').length).toBeGreaterThanOrEqual(2);

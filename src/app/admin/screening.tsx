@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { FieldRow } from '@/components/columns';
 import { DateField } from '@/components/date-field';
 import { useLeaveScreen } from '@/components/list-detail';
 import { Screen } from '@/components/screen';
@@ -338,20 +339,22 @@ export default function ScreeningScreen() {
           />
           {choice === 'national_event' ? (
             <>
-              <TextField
-                label="Event or tour"
-                value={eventName}
-                onChangeText={setEventName}
-                placeholder="For example, the national championships"
-                maxLength={200}
-              />
-              <TextField
-                label="Organised by"
-                value={organiser}
-                onChangeText={setOrganiser}
-                placeholder="The national or state body running it"
-                maxLength={200}
-              />
+              <FieldRow>
+                <TextField
+                  label="Event or tour"
+                  value={eventName}
+                  onChangeText={setEventName}
+                  placeholder="For example, the national championships"
+                  maxLength={200}
+                />
+                <TextField
+                  label="Organised by"
+                  value={organiser}
+                  onChangeText={setOrganiser}
+                  placeholder="The national or state body running it"
+                  maxLength={200}
+                />
+              </FieldRow>
             </>
           ) : null}
           <ThemedText type="small" themeColor="textSecondary">

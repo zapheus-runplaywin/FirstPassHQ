@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { Columns } from '@/components/columns';
 import { HomeCardView, SECTION_CARDS } from '@/components/home/cards';
 import { FeatureCard } from '@/components/home/feature-card';
 import { BackToToday, TabHeader } from '@/components/home/tab-header';
@@ -30,7 +31,8 @@ export default function MeScreen() {
   const { profile, session, signOut, paused } = useAuth();
   const { switchClub, club } = useClubChoice();
   // Paused roles count: a coach waiting on a check still reads the coaches' guide.
-  const hasGuides = !!profile && guideLinks(club?.code, [...rolesOf(profile), ...(paused?.roles ?? [])]).length > 0;
+  const hasGuides =
+    !!profile && guideLinks(club?.code, [...rolesOf(profile), ...(paused?.roles ?? [])]).length > 0;
   const cards = home.cards('me');
   const tiles = cards.filter((card) => !SECTION_CARDS.includes(card));
   const sections = cards.filter((card) => SECTION_CARDS.includes(card));
@@ -53,70 +55,83 @@ export default function MeScreen() {
       <ThemedText style={styles.title} accessibilityRole="header">
         Me
       </ThemedText>
-      <View style={styles.whoRow}>
-        <PictureCircle emoji={picture} size={56} />
-        <View style={styles.who}>
-          <ThemedText style={styles.name} numberOfLines={2}>
-            {profile?.full_name || profile?.preferred_name || session?.user.email || home.name}
-          </ThemedText>
-          {home.roles ? (
-            <ThemedText type="small" themeColor="textSecondary">
-              {home.roles}
-            </ThemedText>
-          ) : null}
-        </View>
-      </View>
+      {/* On a tablet on its side, what's yours is beside who to call and your account. */}
+      <Columns
+        first={
+          <>
+            <View style={styles.whoRow}>
+              <PictureCircle emoji={picture} size={56} />
+              <View style={styles.who}>
+                <ThemedText style={styles.name} numberOfLines={2}>
+                  {profile?.full_name ||
+                    profile?.preferred_name ||
+                    session?.user.email ||
+                    home.name}
+                </ThemedText>
+                {home.roles ? (
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {home.roles}
+                  </ThemedText>
+                ) : null}
+              </View>
+            </View>
 
-      <RowGroup>
-        <FeatureCard
-          icon="user"
-          title="Your details"
-          onPress={() => router.push('/my-details')}
-        />
-        {/* Under 18s only once the club turns on their switch (UI-13). */}
-        {canPick ? (
-          <FeatureCard
-            icon="smile"
-            title="Your picture"
-            onPress={() => router.push('/my-picture')}
-          />
-        ) : null}
-        {tiles.map((card) => (
-          <HomeCardView key={card} card={card} />
-        ))}
-        <FeatureCard
-          icon="check-circle"
-          title="Your tasks"
-          detail={tasks > 0 ? `${tasks} to do` : 'None to do'}
-          onPress={() => router.push('/tasks')}
-        />
-      </RowGroup>
+            <RowGroup>
+              <FeatureCard
+                icon="user"
+                title="Your details"
+                onPress={() => router.push('/my-details')}
+              />
+              {/* Under 18s only once the club turns on their switch (UI-13). */}
+              {canPick ? (
+                <FeatureCard
+                  icon="smile"
+                  title="Your picture"
+                  onPress={() => router.push('/my-picture')}
+                />
+              ) : null}
+              {tiles.map((card) => (
+                <HomeCardView key={card} card={card} />
+              ))}
+              <FeatureCard
+                icon="check-circle"
+                title="Your tasks"
+                detail={tasks > 0 ? `${tasks} to do` : 'None to do'}
+                onPress={() => router.push('/tasks')}
+              />
+            </RowGroup>
 
-      {sections.map((card) => (
-        <HomeCardView key={card} card={card} />
-      ))}
+            {sections.map((card) => (
+              <HomeCardView key={card} card={card} />
+            ))}
+          </>
+        }
+        second={
+          <>
+            <SafeguardingContactsCard onRaise={() => router.push('/concern/new')} />
 
-      <SafeguardingContactsCard onRaise={() => router.push('/concern/new')} />
-
-      <RowGroup>
-        {hasGuides ? (
-          <FeatureCard
-            icon="help-circle"
-            title="Help"
-            detail="Videos and guides"
-            onPress={() => router.push('/help')}
-          />
-        ) : null}
-        {/* Delete account lives inside My account, away from Switch club and
+            <RowGroup>
+              {hasGuides ? (
+                <FeatureCard
+                  icon="help-circle"
+                  title="Help"
+                  detail="Videos and guides"
+                  onPress={() => router.push('/help')}
+                />
+              ) : null}
+              {/* Delete account lives inside My account, away from Switch club and
             Sign out, so it can't be tapped for one of them. */}
-        <FeatureCard
-          icon="settings"
-          title="My account"
-          onPress={() => router.push('/my-account')}
-        />
-        <FeatureCard icon="repeat" title="Switch club" onPress={switchClub} />
-        <FeatureCard icon="log-out" title="Sign out" opens={false} onPress={signOut} />
-      </RowGroup>
+              <FeatureCard
+                icon="settings"
+                title="My account"
+                onPress={() => router.push('/my-account')}
+              />
+              <FeatureCard icon="repeat" title="Switch club" onPress={switchClub} />
+              <FeatureCard icon="log-out" title="Sign out" opens={false} onPress={signOut} />
+            </RowGroup>
+          </>
+        }
+      />
     </Screen>
   );
 }

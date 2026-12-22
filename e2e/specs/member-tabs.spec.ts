@@ -32,7 +32,7 @@ test('an admin changes a role on one tab, looks at another, and saves both from 
     },
   });
 
-  await expect(page.getByText(`Hi ${admin.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${admin.full_name.split(' ')[0]}`)).toBeVisible();
   await openTab(page, 'Club');
   await page.getByPlaceholder('Find a member or a setting').fill('cam');
   await page.getByRole('button', { name: new RegExp(`^${coach.full_name}`) }).click();
@@ -132,7 +132,7 @@ test('Overview says what needs attention, and a line opens the tab where it is s
     },
   });
 
-  await expect(page.getByText(`Hi ${admin.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${admin.full_name.split(' ')[0]}`)).toBeVisible();
   await openTab(page, 'Club');
   await page.getByPlaceholder('Find a member or a setting').fill('cam');
   await page.getByRole('button', { name: new RegExp(`^${coach.full_name}`) }).click();
@@ -177,7 +177,7 @@ test('on the narrowest phone a child’s five tabs all show at once', async ({ p
     },
   });
 
-  await expect(page.getByText(`Hi ${admin.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${admin.full_name.split(' ')[0]}`)).toBeVisible();
   await openTab(page, 'Club');
   await page.getByPlaceholder('Find a member or a setting').fill('riley');
   await page.getByRole('button', { name: new RegExp(`^${minor.full_name}`) }).click();

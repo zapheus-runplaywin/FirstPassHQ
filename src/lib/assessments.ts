@@ -799,9 +799,23 @@ export function buildPicture(criteria: Criteria, observations: Observation[]): P
 /** An item's ratings in words, such as "Meets standard ×2, Exceeds standard ×1". */
 export function tallyLabel(scale: string[], tally: [number, number, number]) {
   const parts = tally
-    .map((n, i) => (n > 0 ? `${scale[i] ?? `Step ${i + 1}`} ×${n}` : null))
+    .map((n, i) => (n > 0 ? `${scale[i] ?? `Step ${i + 1}`} ${timesLabel(n)}` : null))
     .filter((p): p is string => p !== null);
   return parts.length > 0 ? parts.join(', ') : 'Not rated';
+}
+
+function timesLabel(n: number) {
+  return n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`;
+}
+
+/** What selectors have written about one criterion: "Below standard once, in 2 notes from 2 selectors". */
+export function seenLine(
+  scale: string[],
+  item: { tally: [number, number, number]; count: number; selectors: number },
+) {
+  const notes = `${item.count} ${item.count === 1 ? 'note' : 'notes'}`;
+  const from = `${item.selectors} ${item.selectors === 1 ? 'selector' : 'selectors'}`;
+  return `${tallyLabel(scale, item.tally)}, in ${notes} from ${from}`;
 }
 
 /** The names of the criteria an observation is about, with each rating. */

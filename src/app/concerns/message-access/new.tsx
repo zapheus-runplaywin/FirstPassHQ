@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { FieldRow } from '@/components/columns';
 import { DateField } from '@/components/date-field';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -154,23 +155,25 @@ export default function NewMessageAccessScreen() {
         ) : null}
       </View>
 
-      <DateField
-        label="From"
-        value={from}
-        onChange={(value) => setRange({ from: value, to })}
-        quickPicks={[
-          { label: '30 days ago', days: -30 },
-          { label: '90 days ago', days: -MAX_DAYS },
-        ]}
-        latest={today}
-      />
-      <DateField
-        label="To"
-        value={to}
-        onChange={(value) => setRange({ from, to: value })}
-        quickPicks={[{ label: 'Today', days: 0 }]}
-        latest={today}
-      />
+      <FieldRow>
+        <DateField
+          label="From"
+          value={from}
+          onChange={(value) => setRange({ from: value, to })}
+          quickPicks={[
+            { label: '30 days ago', days: -30 },
+            { label: '90 days ago', days: -MAX_DAYS },
+          ]}
+          latest={today}
+        />
+        <DateField
+          label="To"
+          value={to}
+          onChange={(value) => setRange({ from, to: value })}
+          quickPicks={[{ label: 'Today', days: 0 }]}
+          latest={today}
+        />
+      </FieldRow>
       <ThemedText type="small" themeColor="textSecondary">
         Up to {MAX_DAYS} days at a time. Ask again for more.
       </ThemedText>

@@ -2,6 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { FieldRow } from '@/components/columns';
 import { DateField } from '@/components/date-field';
 import { PeoplePicker } from '@/components/people-picker';
 import { Screen } from '@/components/screen';
@@ -169,20 +170,22 @@ export default function PostOpportunityScreen() {
         </>
       }>
       <Stack.Screen options={{ title: id ? 'Change opportunity' : 'Post an opportunity' }} />
-      <TextField
-        label="What it is"
-        value={title}
-        onChangeText={setTitle}
-        placeholder="Such as Junior clinic helpers"
-        maxLength={TITLE_MAX}
-      />
-      <TextField
-        label="Where"
-        value={place}
-        onChangeText={setPlace}
-        placeholder="Such as the club courts"
-        maxLength={PLACE_MAX}
-      />
+      <FieldRow>
+        <TextField
+          label="What it is"
+          value={title}
+          onChangeText={setTitle}
+          placeholder="Such as Junior clinic helpers"
+          maxLength={TITLE_MAX}
+        />
+        <TextField
+          label="Where"
+          value={place}
+          onChangeText={setPlace}
+          placeholder="Such as the club courts"
+          maxLength={PLACE_MAX}
+        />
+      </FieldRow>
       <DateField
         label="Day"
         value={day}

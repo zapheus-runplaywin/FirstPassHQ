@@ -76,7 +76,7 @@ test('an athlete reports their own injury, and it opens with their next steps', 
     },
   });
 
-  await expect(page.getByText(`Hi ${athlete.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${athlete.full_name.split(' ')[0]}`)).toBeVisible();
   // An athlete's own injuries are with their squad or team, in Team (Matt, 18 December 2026).
   await openTab(page, 'Team');
   await page.getByRole('button', { name: 'Injuries No current injuries' }).click();
@@ -151,7 +151,7 @@ test('a coach has Log an injury but no Report an injury, and their athlete’s i
     },
   });
 
-  await expect(page.getByText(`Hi ${coach.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${coach.full_name.split(' ')[0]}`)).toBeVisible();
   // A coach's athletes' injuries are with their squads, in Team.
   await openTab(page, 'Team');
   await page.getByRole('button', { name: 'Injuries. 1 current injury' }).click();
@@ -196,7 +196,7 @@ test('a coach logs an injury at training for one of their athletes', async ({ pa
     },
   });
 
-  await expect(page.getByText(`Hi ${coach.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${coach.full_name.split(' ')[0]}`)).toBeVisible();
   await openTab(page, 'Team');
   await page.getByRole('button', { name: 'Injuries. No current injuries' }).click();
   await page.getByRole('button', { name: 'Log an injury' }).click();
@@ -233,7 +233,7 @@ test('a coach who opens /injuries/new is sent Home', async ({ page }) => {
     teams: [openSquad],
     memberships: [{ team_role: 'coach', coach_title: 'head_coach', selection: null, team: openSquad }],
   });
-  await expect(page.getByText(`Hi ${coach.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${coach.full_name.split(' ')[0]}`)).toBeVisible();
   await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/);
   await expect(page.getByPlaceholder('For example, left ankle')).toHaveCount(0);
   expect(backend.called('rpc/report_injury')).toBe(false);

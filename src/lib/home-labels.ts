@@ -61,6 +61,11 @@ export function sortMemberships(memberships: TeamMembership[]) {
   );
 }
 
+/** The name to say hello with: the first of their names, unless they've said what they like to be called. */
+export function firstName(fullName: string | null | undefined) {
+  return fullName?.trim().split(/\s+/)[0] ?? '';
+}
+
 /** The member's roles for the header, with any paused ones marked. */
 export function rolesHeldLabel(
   profile: Profile,

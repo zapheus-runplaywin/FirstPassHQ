@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AttendanceRegister } from '@/components/attendance-register';
+import { Columns } from '@/components/columns';
 import { useListChanged, useScreenParams } from '@/components/list-detail';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -54,7 +55,11 @@ export default function AttendanceSessionScreen() {
       : null;
   const named = session ? dayInName(session.name, clubToday()) : null;
   const day = session ? (named ?? clubDay(session.held_at)) : null;
-  const { events, taken, loaded: eventsLoaded } = useAttendanceEvents(
+  const {
+    events,
+    taken,
+    loaded: eventsLoaded,
+  } = useAttendanceEvents(
     group,
     eventKey ? [eventKey] : [],
     session?.can_edit && !eventKey ? day : null,
@@ -160,6 +165,7 @@ export default function AttendanceSessionScreen() {
 
   return (
     <Screen
+      wide
       refreshing={refreshing}
       onRefresh={onRefresh}
       footer={
@@ -173,70 +179,89 @@ export default function AttendanceSessionScreen() {
           </>
         ) : null
       }>
-      <View style={styles.header}>
-        {editing ? (
-          <TextField label="Session" value={name} onChangeText={setName} maxLength={100} />
-        ) : (
-          <ThemedText type="subtitle" accessibilityRole="header">{session.name}</ThemedText>
-        )}
-        <ThemedText themeColor="textSecondary">{session.team_name}</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          {formatDateTime(new Date(session.held_at))}
-          {session.taken_by_name ? ` · Taken by ${session.taken_by_name}` : ''}
-        </ThemedText>
-        {eventKey && eventsLoaded ? (
-          <ThemedText type="small" themeColor="textSecondary">
-            {linkedEvent
-              ? `From the calendar: “${linkedEvent.title}”`
-              : 'From the calendar: an event no longer on it'}
-          </ThemedText>
-        ) : null}
-      </View>
+      <Columns
+        firstFlex={1}
+        secondFlex={2}
+        first={
+          <>
+            <View style={styles.header}>
+              {editing ? (
+                <TextField label="Session" value={name} onChangeText={setName} maxLength={100} />
+              ) : (
+                <ThemedText type="subtitle" accessibilityRole="header">
+                  {session.name}
+                </ThemedText>
+              )}
+              <ThemedText themeColor="textSecondary">{session.team_name}</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                {formatDateTime(new Date(session.held_at))}
+                {session.taken_by_name ? ` · Taken by ${session.taken_by_name}` : ''}
+              </ThemedText>
+              {eventKey && eventsLoaded ? (
+                <ThemedText type="small" themeColor="textSecondary">
+                  {linkedEvent
+                    ? `From the calendar: “${linkedEvent.title}”`
+                    : 'From the calendar: an event no longer on it'}
+                </ThemedText>
+              ) : null}
+            </View>
 
-      {suggestions.length > 0 ? (
-        <Card style={[styles.ask, { borderColor: theme.tint }]}>
-          <ThemedText type="cardTitle">
-            {suggestions.length === 1
-              ? `Is this the calendar event “${suggestions[0].title}” on ${formatDateTime(suggestions[0].start)}?`
-              : 'Is this one of these calendar events?'}
-          </ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            Linking it moves this record to the event’s time and keeps every mark. Each event has
-            one attendance record.
-          </ThemedText>
-          {suggestions.map((e) => (
-            <Button
-              key={e.id}
-              title={
-                suggestions.length === 1 ? 'Yes, link it' : `${e.title} · ${formatDateTime(e.start)}`
-              }
-              variant="secondary"
-              busy={linking}
-              onPress={() => link(e)}
+            {suggestions.length > 0 ? (
+              <Card style={[styles.ask, { borderColor: theme.tint }]}>
+                <ThemedText type="cardTitle">
+                  {suggestions.length === 1
+                    ? `Is this the calendar event “${suggestions[0].title}” on ${formatDateTime(suggestions[0].start)}?`
+                    : 'Is this one of these calendar events?'}
+                </ThemedText>
+                <ThemedText type="small" themeColor="textSecondary">
+                  Linking it moves this record to the event’s time and keeps every mark. Each event
+                  has one attendance record.
+                </ThemedText>
+                {suggestions.map((e) => (
+                  <Button
+                    key={e.id}
+                    title={
+                      suggestions.length === 1
+                        ? 'Yes, link it'
+                        : `${e.title} · ${formatDateTime(e.start)}`
+                    }
+                    variant="secondary"
+                    busy={linking}
+                    onPress={() => link(e)}
+                  />
+                ))}
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setNotThatDay(day)}
+                  style={styles.link}>
+                  <ThemedText type="smallBold" style={{ color: theme.tint }}>
+                    {suggestions.length === 1 ? 'No, it’s not that event' : 'None of these'}
+                  </ThemedText>
+                </Pressable>
+              </Card>
+            ) : null}
+          </>
+        }
+        second={
+          <>
+            <AttendanceRegister
+              register={register}
+              onChange={editing ? mark : undefined}
+              away={away}
+              ownId={myId}
             />
-          ))}
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setNotThatDay(day)}
-            style={styles.link}>
-            <ThemedText type="smallBold" style={{ color: theme.tint }}>
-              {suggestions.length === 1 ? 'No, it’s not that event' : 'None of these'}
-            </ThemedText>
-          </Pressable>
-        </Card>
-      ) : null}
 
-      <AttendanceRegister
-        register={register}
-        onChange={editing ? mark : undefined}
-        away={away}
-        ownId={myId}
+            {editing ? null : <ErrorText>{error}</ErrorText>}
+            {session.can_edit && !editing ? (
+              <Button
+                title="Change attendance"
+                variant="secondary"
+                onPress={() => setEditing(true)}
+              />
+            ) : null}
+          </>
+        }
       />
-
-      {editing ? null : <ErrorText>{error}</ErrorText>}
-      {session.can_edit && !editing ? (
-        <Button title="Change attendance" variant="secondary" onPress={() => setEditing(true)} />
-      ) : null}
     </Screen>
   );
 }

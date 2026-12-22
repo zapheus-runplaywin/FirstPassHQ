@@ -89,7 +89,7 @@ title, kicker_title, hero, plan = ROLES[role]
 # Lines in the shared sections that are about other roles, cut from a role's guide so it holds only
 # what that role can do. Each must be found, so a guide change can't silently leave one in.
 TITLE_COACH = ("""Coaches and managers get a title from the app instead, shown on **Your details** and under your
-name, like "Coach · Head Coach, Open A" or "Manager · Manager, 17 & Under". It names the teams you
+name, like "Head Coach, Open A" or "Manager, 17 & Under". It names the teams you
 coach or manage. Until you're in a team, it names your squad. If you coach more than one team, it
 lists them all, like "Assistant Coach, Open A and Open". Only an admin can change whether you're a
 head or assistant coach.
@@ -167,7 +167,8 @@ NO_FOURTH_TAB = """Someone with no Team, Family or Club tab, such as a guest, fi
 TABLET_COACH = ("""HQ runs on iPads and Android tablets as a full tablet app, so a coach can take attendance or
 look over a squad on a bigger screen at training. Everything""", """HQ runs on iPads and Android tablets as a full tablet app. Everything""")
 TABLET_REGISTER = ("""- **Taking attendance**, the register shows two or three athletes a row, each with a tick and
-  a cross, so a whole squad fits on the screen.
+  a cross, so a whole squad fits on the screen. On its side, the session is on the left and the
+  athletes are on the right.
 """, "")
 TABLET_PIC_TODAY = """<img src="user-guide/today-tablet-sideways.png" width="420" alt="A manager's Today on an iPad on its side: the tabs down the left, Next up and Later this week in one column and Needs you in the other">
 """
@@ -229,10 +230,10 @@ under a member's name, a concern nobody has picked up yet or an athlete flagged 
         (NO_FOURTH_TAB, ""),
         # Using HQ on a tablet
         TABLET_COACH,
-        ("""and the cards in Team, Family, Club and Me sit
-  two a row.""", """and the cards in Family and Me sit two a row."""),
-        ("""right, and the cards in Team, Family, Club and Me sit three a row.""",
-         """right, and the cards in Family and Me sit three a row."""),
+        ("""and the cards in Team, Family and Club sit
+  two a row.""", """and the cards in Family sit two a row."""),
+        ("""right, and the cards in Team, Family and Club sit three a row.""",
+         """right, and the cards in Family sit three a row."""),
         ("""a squad or team's people and its games, and, on an
   upright tablet, injuries, past attendance sessions and athletes' attendance.""",
          """a squad or team's people and its games, and, on an
@@ -335,10 +336,13 @@ just above Needs you, while the round is running."""),
 """),
         # Using HQ on a tablet
         TABLET_COACH,
-        ("""and the cards in Team, Family, Club and Me sit
-  two a row.""", """and the cards in Me sit two a row."""),
-        ("""right, and the cards in Team, Family, Club and Me sit three a row.""",
-         """right, and the cards in Me sit three a row."""),
+        (""", and the cards in Team, Family and Club sit
+  two a row.""", "."),
+        ("""the
+  right, and the cards in Team, Family and Club sit three a row.""", """the
+  right."""),
+        ("""- **On its side, a child's page** puts""", """records, then what you decide.
+""", ""),
         ("""- **Lists of cards** sit two or three a row:""", """below.
 """, ""),
         TABLET_REGISTER,

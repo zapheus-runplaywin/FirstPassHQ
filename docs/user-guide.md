@@ -103,7 +103,7 @@ statistician or admin. Some roles can't go together:
 - Nobody endorses or accepts an injury clearance for themselves or their own child, and whoever
   endorsed a clearance can't also accept it.
 
-Today lists every role someone holds under their name, such as "Coach, Guardian", and the tabs
+Today lists every role someone holds under their name, such as "Guardian · Head Coach, Open A", and the tabs
 show what each of those roles would show on its own. Someone who looks after more than one thing,
 such as a coach who is also a parent, has a button in the tab bar for each, such as **Team** and
 **Family** (see [The tabs](#the-tabs)).
@@ -1015,10 +1015,14 @@ look over a squad on a bigger screen at training. Everything works the same as o
 just use the extra room so there's less scrolling:
 
 - **The tabs** run down the left side instead of along the bottom.
-- **Upright**, Today is one column, as on a phone, and the cards in Team, Family, Club and Me sit
+- **Upright**, Today is one column, as on a phone, and the cards in Team, Family and Club sit
   two a row.
 - **On its side**, Today puts Next up and the rest of the week on the left and Needs you on the
-  right, and the cards in Team, Family, Club and Me sit three a row.
+  right, and the cards in Team, Family and Club sit three a row. **Me** has your own things on the
+  left, and who to call, Help and your account on the right.
+- **On its side, a child's page** puts their week on the left, with **Can't make it** beside each
+  session and how it's going under it, and everything you open for them on the right: their
+  records, then what you decide.
 - **Lists of cards** sit two or three a row: a squad or team's people and its games, and, on an
   upright tablet, injuries, past attendance sessions and athletes' attendance.
 - **On its side, a list keeps its place and what you tap opens beside it**: a message or a chat
@@ -1026,8 +1030,10 @@ just use the extra room so there's less scrolling:
   the concerns register and a session's register beside **Attendance**. See [A list with what you
   open beside it](#a-list-with-what-you-open-beside-it), below.
 - **Taking attendance**, the register shows two or three athletes a row, each with a tick and
-  a cross, so a whole squad fits on the screen.
-- **Forms and messages** stay a comfortable reading width in the middle of the screen.
+  a cross, so a whole squad fits on the screen. On its side, the session is on the left and the
+  athletes are on the right.
+- **Forms and messages** stay a comfortable reading width in the middle of the screen, and short
+  answers that go together, such as the first and last day, sit side by side.
 
 The layout follows the window, not the device: turn the tablet and it changes straight away. On an
 iPad sharing the screen with another app, a narrow window gets the phone layout. Phones always stay
@@ -1123,9 +1129,9 @@ mark them done from the task, clear your done tasks, or delete your account.
 
 ### Your preferred name
 
-Today greets you by name. To be called something else, such as a nickname, tap **Your
+Today greets you by your first name. To be called something else, such as a nickname, tap **Your
 details** in **Me**, enter your **Preferred name** and tap **Save**. Leave it
-blank to go back to your full name. Admins still see your full name, with your preferred name on
+blank to go back to your first name. Admins still see your full name, with your preferred name on
 your member page, and can search for you by either.
 
 Committee members and admins also see a **Title** field, for a position such as President,
@@ -1133,7 +1139,7 @@ Secretary or Treasurer. It shows under your name with your role, like "Committee
 Nobody else can set a title.
 
 Coaches and managers get a title from the app instead, shown on **Your details** and under your
-name, like "Coach · Head Coach, Open A" or "Manager · Manager, 17 & Under". It names the teams you
+name, like "Head Coach, Open A" or "Manager, 17 & Under". It names the teams you
 coach or manage. Until you're in a team, it names your squad. If you coach more than one team, it
 lists them all, like "Assistant Coach, Open A and Open". Only an admin can change whether you're a
 head or assistant coach.
@@ -3218,8 +3224,8 @@ athlete's assessment over the round.
    and how many groups of the criteria they cover. **Nothing written yet**, or nothing for 14
    days, is in bold so nobody is judged on one session.
 2. Tap an athlete. **The picture so far** shows, for each of the criteria, how often it has been
-   seen, by how many selectors, and the steps given in words, such as "Meets standard ×2, Exceeds
-   standard ×1", and what nobody has written about yet. Tap **Observations** beside it for every
+   seen, by how many selectors, and the steps given in words, such as "Meets standard twice,
+   Exceeds standard once, in 3 notes from 2 selectors", and what nobody has written about yet. Tap **Observations** beside it for every
    observation, newest first.
 3. To add an observation, tap the **+** beside the athlete on the round's list (the quickest way
    at training), or **Add an observation** on their assessment. Write **What you saw**, as if the
@@ -4200,8 +4206,8 @@ kept for the **Playing up** report admins and the committee read (see [Reports](
 ## 7. Managers
 
 Managers look after the logistics of their squads and teams. The app titles you from your team, or
-your squad until you're in a team, like "Manager, 17 & Under", and **Today** shows your role
-and title together, like "Manager · Manager, 17 & Under". As a manager you can:
+your squad until you're in a team, like "Manager, 17 & Under", and **Today** shows it under
+your name. As a manager you can:
 
 - **Send messages** to the squads and teams you manage, and see read receipts, the same way as
   coaches (see [Sending messages](#sending-messages)). Physios placed in your group get them too,
@@ -4333,7 +4339,7 @@ an admin records a check or exempts them.
 When you ask to join, choose **Committee**; no squad, team or card number is asked for. Add your
 title later under **Your details** (such as President, Secretary or Treasurer), or an admin adds
 it on your member page. **Today** lists every role you hold under your name, then your title, then
-any coach or manager title, such as "Coach, Committee · President · Head Coach, Open A". While the
+any coach or manager title, such as "Committee · President · Head Coach, Open A". While the
 committee role is paused it reads "Committee (paused)" without the title (the title is
 kept), and the Messages, Check-ins, Injuries, Attendance, Season KPIs, certificate-checking and
 Reports cards, the committee calendar and club-wide messaging go until an admin records a check or an
@@ -5161,7 +5167,7 @@ on a tablet](#using-hq-on-a-tablet)). The page is in tabs, so each job is a tap 
 long scroll:
 
 - **Above the tabs**, one line says who they are: "Approved · Coach, Guardian · Mixed Open Squad",
-  "Pending · Asked to join as an athlete · Mixed Open Squad" or "Rejected · Not registered with
+  "Asked to join as an athlete · Mixed Open Squad" or "Rejected · Not registered with
   the club". When their roles are paused, a bold line under it says so on every tab: "Stood down
   since Mon, 12 Oct 2026. Paused: Coach.", or "Paused: Coach. They can't use this role until their
   Working With Children Check is sorted out." Tap it to open **Checks**.
@@ -7193,7 +7199,8 @@ record views, like the audit report.
 
 **Selection audit report.** Open the round, tap **Reports**, then **Selection audit report**, then
 **Export PDF** for a copy for the committee, an appeal or the governing body. On screen each part
-is one line, with how many lines it holds and how many are in red (**to look at**); tap a part to
+is one line, with how many athletes, members or lines it holds and how many are in red, such as
+"4 athletes, 1 to look at"; tap a part to
 open it, and tap it again to close it. The PDF always holds every part in full. It shows how the
 selection work was done, not what was said:
 

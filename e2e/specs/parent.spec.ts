@@ -52,7 +52,7 @@ test('a guardian sees their child in Family and reports them away tomorrow', asy
     },
   });
 
-  await expect(page.getByText(`Hi ${guardian.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${guardian.full_name.split(' ')[0]}`)).toBeVisible();
   // Their children are in the Family tab.
   await openTab(page, 'Family');
   // One card for each child, which opens the child's own page.
@@ -135,7 +135,7 @@ test('a guardian reads the copy of a message to their child, with no way to repl
     },
   });
 
-  await expect(page.getByText(`Hi ${guardian.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${guardian.full_name.split(' ')[0]}`)).toBeVisible();
   // No Team or Club tab, and nothing for coaches, admins or the concerns
   // register on Today or in Family.
   await expect(tab(page, 'Team')).toHaveCount(0);
@@ -177,7 +177,7 @@ test('a guardian reads the copy of a message to their child, with no way to repl
 test('a guardian who opens /messages/new is sent Home', async ({ page }) => {
   const { guardian, minor } = samplePeople();
   const backend = await openApp(page, { me: guardian, path: '/messages/new', handle: guardianOf(minor) });
-  await expect(page.getByText(`Hi ${guardian.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${guardian.full_name.split(' ')[0]}`)).toBeVisible();
   await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/);
   await expect(page.getByPlaceholder('Write your message')).toHaveCount(0);
   expect(backend.called('rpc/send_group_message')).toBe(false);

@@ -640,7 +640,7 @@ describe('more than one hub', () => {
 
   it('an admin who also coaches has the admin’s menu in Club and their squads in Team', async () => {
     await openHome(adminCoach);
-    expect(screen.getByText('Admin, Coach · Head Coach, Open A')).toBeTruthy();
+    expect(screen.getByText('Admin · Head Coach, Open A')).toBeTruthy();
     await goTo('/club');
     expect(screen.getByText(ITEMS.adminMenu)).toBeTruthy();
     expect(screen.getByText(ITEMS.takeAttendance)).toBeTruthy();
@@ -832,7 +832,7 @@ describe('administration and concerns', () => {
         },
       },
     });
-    expect(screen.getByText('Coach · Head Coach, Open A')).toBeTruthy();
+    expect(screen.getByText('Head Coach, Open A')).toBeTruthy();
     expect(screen.getByTestId('home-titles')).toHaveTextContent(
       'Child Safety Officer · WWC Registration Officer',
     );

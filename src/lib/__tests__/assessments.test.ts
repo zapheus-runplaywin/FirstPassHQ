@@ -325,10 +325,11 @@ describe('buildPicture', () => {
 
 describe('tallyLabel and ratingLines', () => {
   it('writes an item’s ratings in words', () => {
-    expect(tallyLabel(DEFAULT_SCALE, [0, 2, 1])).toBe('Meets standard ×2, Exceeds standard ×1');
-    expect(tallyLabel(DEFAULT_SCALE, [1, 0, 0])).toBe('Below standard ×1');
+    expect(tallyLabel(DEFAULT_SCALE, [0, 3, 0])).toBe('Meets standard 3 times');
+    expect(tallyLabel(DEFAULT_SCALE, [0, 2, 1])).toBe('Meets standard twice, Exceeds standard once');
+    expect(tallyLabel(DEFAULT_SCALE, [1, 0, 0])).toBe('Below standard once');
     expect(tallyLabel(DEFAULT_SCALE, [0, 0, 0])).toBe('Not rated');
-    expect(tallyLabel(['Low'], [0, 0, 2])).toBe('Step 3 ×2');
+    expect(tallyLabel(['Low'], [0, 0, 2])).toBe('Step 3 twice');
   });
 
   it('names what an observation is about, in the criteria’s order, with each group’s own scale', () => {

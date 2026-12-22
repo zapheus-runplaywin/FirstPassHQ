@@ -25,7 +25,7 @@ const concern = {
 
 /** The deep link was refused: the member is on Home, at the root path. */
 async function expectSentHome(page: Page, name: string) {
-  await expect(page.getByText(`Hi ${name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${name.split(' ')[0]}`)).toBeVisible();
   await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/);
 }
 

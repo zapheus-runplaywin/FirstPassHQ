@@ -212,7 +212,8 @@ function joinNames(names: string[]) {
  * A member's roles, with their title when they hold one:
  * "Committee · President", or "Coach, Guardian" for someone with two roles.
  * Coaches and managers add the title from their team or squad, worked out by
- * `staffTitle`: "Coach · Head Coach, Open A". A Head Physio shows as "Head Physio".
+ * `staffTitle`, which already says the role: "Head Coach, Open A", or
+ * "Guardian · Head Coach, Open A". A Head Physio shows as "Head Physio".
  */
 export function rolesLabel(
   roles: AppRole[],
@@ -220,12 +221,18 @@ export function rolesLabel(
   headPhysio = false,
   groupTitle = '',
 ) {
+  const staff = roles.includes('coach') || roles.includes('manager') ? groupTitle : '';
+  // "Head Coach, Open A": the position, before the first comma, names the role.
+  const positions = staff.split(' · ').map((t) => t.split(',')[0]);
+  const said = (r: AppRole) =>
+    (r === 'coach' || r === 'manager') && positions.some((p) => p.endsWith(roleLabels[r]));
   const label = roles
+    .filter((r) => !said(r))
     .map((r) => (r === 'physio' && headPhysio ? 'Head Physio' : roleLabels[r]))
     .join(', ');
   const titles = [
     canHoldTitle(roles) ? title : null,
-    roles.includes('coach') || roles.includes('manager') ? groupTitle : null,
-  ].filter(Boolean);
-  return titles.length > 0 ? `${label} · ${titles.join(' · ')}` : label;
+    staff,
+  ];
+  return [label, ...titles].filter(Boolean).join(' · ');
 }

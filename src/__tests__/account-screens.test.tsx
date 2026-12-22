@@ -137,7 +137,7 @@ describe('your details', () => {
     expect(field('Preferred name').props.value).toBe('Chair');
     expect(field('Preferred name').props.placeholder).toBe('Sample committee');
     expect(field('Title').props.value).toBe('President');
-    expect(screen.getByText(/Leave it blank to use your name, Sample committee\./)).toBeTruthy();
+    expect(screen.getByText(/Leave it blank to use your first name, Sample\./)).toBeTruthy();
   });
 
   it.each<[string, Who, string]>([

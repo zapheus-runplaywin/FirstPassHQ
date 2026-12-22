@@ -10,8 +10,7 @@ import {
   ownCheckReason,
   sortMemberships,
   trainingLabel,
-  waitsOnDeclaration,
-} from '@/lib/home-labels';
+  waitsOnDeclaration, firstName } from '@/lib/home-labels';
 import type { KpiPerson } from '@/lib/kpis';
 import type { MyTraining } from '@/lib/training';
 import type { MyVolunteerExemption, MyWwccApplication, Profile, TeamMembership } from '@/lib/types';
@@ -223,5 +222,17 @@ describe('ownCheckReason', () => {
   it('asks nothing new of someone who isn’t an admin and whose roles carry on', () => {
     expect(ownCheckReason(member({ role: 'committee' }), null, null, null)).toBeNull();
     expect(ownCheckReason(member({ role: 'athlete' }), null, null, null)).toBeNull();
+  });
+});
+
+describe('firstName', () => {
+  it.each([
+    ['Alex Nguyen', 'Alex'],
+    ['  Mary-Jane  O’Neil ', 'Mary-Jane'],
+    ['Cher', 'Cher'],
+    ['', ''],
+    [null, ''],
+  ])('of %p is %p', (full, first) => {
+    expect(firstName(full)).toBe(first);
   });
 });

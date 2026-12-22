@@ -118,8 +118,11 @@ export function Button({
   busy = false,
   disabled = false,
   variant = 'primary',
+  accessibilityLabel,
 }: {
   title: string;
+  /** Said instead of the title where the same button is repeated, such as one for each session. */
+  accessibilityLabel?: string;
   onPress: () => void;
   busy?: boolean;
   disabled?: boolean;
@@ -136,6 +139,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       disabled={disabled || busy}
       onPress={onPress}
       style={({ pressed }) => [

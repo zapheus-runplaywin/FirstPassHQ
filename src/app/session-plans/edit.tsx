@@ -4,6 +4,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
+import { FieldRow } from '@/components/columns';
 import { FileName } from '@/components/file-name';
 import { DateField } from '@/components/date-field';
 import { FormSection } from '@/components/form-section';
@@ -413,14 +414,16 @@ function PlanForm({
         </View>
       ) : null}
 
-      <TextField
-        label="Session"
-        value={title}
-        onChangeText={setTitle}
-        placeholder="For example, Tuesday training"
-        maxLength={120}
-      />
-      <DateField label="Day" value={sessionOn} onChange={setSessionOn} quickPicks={dayQuickPicks} />
+      <FieldRow>
+        <TextField
+          label="Session"
+          value={title}
+          onChangeText={setTitle}
+          placeholder="For example, Tuesday training"
+          maxLength={120}
+        />
+        <DateField label="Day" value={sessionOn} onChange={setSessionOn} quickPicks={dayQuickPicks} />
+      </FieldRow>
       <View style={styles.row}>
         <View style={styles.grow}>
           <TextField

@@ -1,11 +1,13 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
+import { FieldRow } from '@/components/columns';
 import { DateField } from '@/components/date-field';
 import { ReportFilters } from '@/components/report-filters';
 import { ReportView } from '@/components/report-view';
 import { Screen } from '@/components/screen';
 import { ChipGroup, ErrorText } from '@/components/ui';
+import { Spacing } from '@/constants/theme';
 import { useGroupPicker } from '@/hooks/use-group-picker';
 import { clubToday } from '@/lib/club-time';
 import { formatDateString, parseDateString, toDateString } from '@/lib/injuries';
@@ -180,10 +182,10 @@ export default function AttendanceReportScreen() {
           onToggle={(value) => setPeriod(value)}
         />
         {period === 'custom' ? (
-          <>
+          <FieldRow gap={Spacing.three}>
             <DateField label="From" value={customFrom} onChange={setCustomFrom} />
             <DateField label="To" value={customTo} onChange={setCustomTo} />
-          </>
+          </FieldRow>
         ) : null}
         <ChipGroup {...groups.picker} />
       </ReportFilters>

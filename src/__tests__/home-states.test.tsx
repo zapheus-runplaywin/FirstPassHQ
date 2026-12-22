@@ -579,7 +579,7 @@ describe('paused roles', () => {
   it('a coach whose exemption applies is not paused', async () => {
     await openHome(exemptCoach(exemption({ valid: true })));
     expect(screen.queryByText('Coach paused')).toBeNull();
-    expect(screen.getByText('Coach · Head Coach, Open A')).toBeTruthy();
+    expect(screen.getByText('Head Coach, Open A')).toBeTruthy();
   });
 });
 
@@ -722,7 +722,7 @@ describe('a lodged check application', () => {
   it('keeps a coach coaching while their application is in force', async () => {
     await openHome(appliedCoach(application()));
     expect(screen.queryByText('Coach paused')).toBeNull();
-    expect(screen.getByText('Coach · Head Coach, Open A')).toBeTruthy();
+    expect(screen.getByText('Head Coach, Open A')).toBeTruthy();
     expect(screen.queryByText('Confirm your Working With Children Check application')).toBeNull();
   });
 
@@ -1055,7 +1055,7 @@ describe('Me', () => {
   it('shows the member’s name and roles', async () => {
     await openMe('coach');
     expect(screen.getByText(personas.coach.profile!.full_name!)).toBeTruthy();
-    expect(screen.getByText('Coach · Head Coach, Open A')).toBeTruthy();
+    expect(screen.getByText('Head Coach, Open A')).toBeTruthy();
   });
 
   it('counts the member’s own tasks on Your tasks', async () => {

@@ -87,7 +87,7 @@ async function openSurvey(page: Page, detail: ReturnType<typeof survey>) {
       return undefined;
     },
   });
-  await expect(page.getByText(`Hi ${athlete.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${athlete.full_name.split(' ')[0]}`)).toBeVisible();
   // A survey to answer is on Today's list; the Surveys card itself is in Me.
   await openTab(page, 'Me');
   await page.getByRole('button', { name: /^Surveys 1 to answer/ }).click();

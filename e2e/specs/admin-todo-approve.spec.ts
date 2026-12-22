@@ -29,7 +29,7 @@ test('an admin taps the join request to-do and lands on that member’s approval
     },
   });
 
-  await expect(page.getByText(`Hi ${admin.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${admin.full_name.split(' ')[0]}`)).toBeVisible();
   await page.getByText('Approve 1 join request', { exact: true }).click();
 
   // Straight to their page, saying what to do, with the approval on it.
@@ -48,6 +48,6 @@ test('an admin taps the join request to-do and lands on that member’s approval
   });
 
   // Back home, the to-do has gone.
-  await expect(page.getByText(`Hi ${admin.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${admin.full_name.split(' ')[0]}`)).toBeVisible();
   await expect(page.getByText('Approve 1 join request', { exact: true })).toHaveCount(0);
 });

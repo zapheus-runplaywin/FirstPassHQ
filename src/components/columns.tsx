@@ -62,6 +62,32 @@ export function Columns({
 }
 
 /**
+ * Two or three short fields of a form, such as the first and last day: side by
+ * side on a tablet, one under the other on a phone. The fields stay the same
+ * ones when a tablet turns, so nobody loses what they're typing. Long answers
+ * keep a line of their own.
+ */
+export function FieldRow({
+  children,
+  gap = Spacing.four,
+}: {
+  children: ReactNode;
+  /** The space between fields where this sits, so a phone looks the same as without it. */
+  gap?: number;
+}) {
+  const wide = useWideLayout();
+  return (
+    <View style={wide ? styles.fields : { gap }} testID={wide ? 'field-row' : undefined}>
+      {Children.toArray(children).map((child, i) => (
+        <View key={i} style={wide && styles.cell}>
+          {child}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/**
  * Cards in a grid: one column on a phone, two or three on a tablet, as many as
  * fit at least CARD_MIN_WIDTH wide. Cards in a row share its height. Nothing
  * (null, false) is left out, and fragments count as the cards in them.
@@ -127,6 +153,11 @@ const styles = StyleSheet.create({
   columns: {
     flexDirection: 'row',
     alignItems: 'flex-start',
+  },
+  fields: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.three,
   },
   column: {
     minWidth: 0,

@@ -16,7 +16,7 @@ import {
   ratingLines,
   roundGameLine,
   roundGameTitle,
-  tallyLabel,
+  seenLine,
   type AthleteAssessment,
   type AthleteFeedback,
   type AthleteRelease,
@@ -311,9 +311,7 @@ export default function AthleteAssessmentScreen() {
                       <View key={item.key}>
                         <ThemedText type="small">{item.name}</ThemedText>
                         <ThemedText type="small" themeColor="textSecondary">
-                          {tallyLabel(group.scale, item.tally)} · seen {item.count}{' '}
-                          {item.count === 1 ? 'time' : 'times'} by {item.selectors}{' '}
-                          {item.selectors === 1 ? 'selector' : 'selectors'}
+                          {seenLine(group.scale, item)}
                         </ThemedText>
                       </View>
                     ))}

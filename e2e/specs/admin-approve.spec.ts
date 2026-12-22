@@ -28,7 +28,7 @@ test('an admin approves a member waiting for approval from Club > People > Membe
     },
   });
 
-  await expect(page.getByText(`Hi ${admin.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${admin.full_name.split(' ')[0]}`)).toBeVisible();
   await openTab(page, 'Club');
   // The request shows under People without opening the area.
   await expect(page.getByRole('button', { name: /^People/ })).toHaveAttribute('aria-expanded', 'false');
@@ -95,7 +95,7 @@ test('an admin turns a request down from its summary, with a reason the member s
     },
   });
 
-  await expect(page.getByText(`Hi ${admin.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${admin.full_name.split(' ')[0]}`)).toBeVisible();
   await page.getByText('Approve 1 join request', { exact: true }).click();
   const request = page.getByTestId('join-request');
   const decline = request.getByRole('button', { name: "Don't approve", exact: true });
@@ -117,7 +117,7 @@ test('an admin turns a request down from its summary, with a reason the member s
   });
 
   // Back on Today, nobody is waiting.
-  await expect(page.getByText(`Hi ${admin.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${admin.full_name.split(' ')[0]}`)).toBeVisible();
   await expect(page.getByText('Approve 1 join request', { exact: true })).toHaveCount(0);
 });
 
@@ -141,7 +141,7 @@ test('the full record opens at its top from the foot of a request’s summary, a
     },
   });
 
-  await expect(page.getByText(`Hi ${admin.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${admin.full_name.split(' ')[0]}`)).toBeVisible();
   await page.getByText('Approve 1 join request', { exact: true }).click();
   const request = page.getByTestId('join-request');
   const fullRecord = request.getByRole('button', { name: 'Full record', exact: true });

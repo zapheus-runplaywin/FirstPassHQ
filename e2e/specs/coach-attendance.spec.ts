@@ -42,7 +42,7 @@ test('a coach takes attendance for their squad', async ({ page }) => {
     },
   });
 
-  await expect(page.getByText(`Hi ${coach.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${coach.full_name.split(' ')[0]}`)).toBeVisible();
   await openTab(page, 'Team');
   await page.getByRole('button', { name: /^Attendance\. Take attendance/ }).click();
   await page.getByRole('button', { name: 'Take attendance', exact: true }).click();

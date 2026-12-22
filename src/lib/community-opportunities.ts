@@ -1,6 +1,7 @@
 import type { CalendarEvent } from '@/lib/calendar';
 import { formatTime } from '@/lib/clock';
 import { hoursLabel } from '@/lib/community-hours';
+import { firstName } from '@/lib/home-labels';
 import { formatDateString } from '@/lib/injuries';
 import { supabase } from '@/lib/supabase';
 
@@ -199,10 +200,6 @@ export function waitTitle(p: OpportunityPerson, several: boolean) {
 export function signUpTitle(p: OpportunityPerson, several: boolean) {
   if (p.relation === 'self') return p.is_child ? 'Ask to sign up' : several ? 'Sign myself up' : 'Sign up';
   return `Sign ${firstName(p.full_name)} up`;
-}
-
-function firstName(name: string) {
-  return name.trim().split(/\s+/)[0] || name;
 }
 
 /** The one line a card on the list shows about the member's own people, if any. */

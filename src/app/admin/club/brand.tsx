@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
+import { FieldRow } from '@/components/columns';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ChipGroup, ErrorText, TextField } from '@/components/ui';
@@ -164,20 +165,22 @@ export default function ClubBrandScreen() {
 
       <View style={styles.section}>
         <ThemedText type="section">Club</ThemedText>
-        <TextField
-          label="Club name"
-          value={name}
-          onChangeText={setName}
-          placeholder={ClubDefaults.name}
-          maxLength={60}
-        />
-        <TextField
-          label="Short name"
-          value={shortName}
-          onChangeText={setShortName}
-          placeholder={ClubDefaults.shortName}
-          maxLength={20}
-        />
+        <FieldRow gap={Spacing.two}>
+          <TextField
+            label="Club name"
+            value={name}
+            onChangeText={setName}
+            placeholder={ClubDefaults.name}
+            maxLength={60}
+          />
+          <TextField
+            label="Short name"
+            value={shortName}
+            onChangeText={setShortName}
+            placeholder={ClubDefaults.shortName}
+            maxLength={20}
+          />
+        </FieldRow>
         <ThemedText type="small" themeColor="textSecondary">
           The short name finds your teams in PlayHQ fixtures and names exported files.
         </ThemedText>

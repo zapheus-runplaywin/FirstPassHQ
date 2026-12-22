@@ -10,6 +10,9 @@ import { fireEvent, screen, within } from 'expo-router/testing-library';
 import { Dimensions } from 'react-native';
 
 import AttendanceScreen from '@/app/attendance/index';
+import TakeAttendanceScreen from '@/app/attendance/new';
+import ChildScreen from '@/app/child/[id]';
+import MeScreen from '@/app/(tabs)/me';
 import TodayScreen from '@/app/(tabs)/index';
 import FamilyHubScreen from '@/app/(tabs)/family';
 import TeamHubScreen from '@/app/(tabs)/team';
@@ -17,7 +20,7 @@ import TeamScreen from '@/app/team/[id]';
 import type { AttendanceSession, RosterEntry } from '@/lib/types';
 
 import { clearCalls } from './helpers/forms';
-import { inTabs, openScreen, resetClub, TEAM, TEAM_B, DONE_SQUAD } from './helpers/harness';
+import { inTabs, membership, openScreen, personas, resetClub, TEAM, TEAM_B, DONE_SQUAD } from './helpers/harness';
 
 /** Today, with what the tabs share loaded around it. */
 const HomeScreen = inTabs(TodayScreen);
@@ -222,6 +225,117 @@ describe('Family on a tablet', () => {
     expect(order).toEqual(['First Child', 'Second Child', 'Injuries', 'Add another child']);
     await fireEvent.press(screen.getByText('Second Child'));
     expect(push).toHaveBeenCalledWith({ pathname: '/child/[id]', params: { id: 'c2', name: 'Second Child' } });
+  });
+});
+
+// ---------------------------------------------------------------------------
+// A child's page, Me and taking attendance: two columns on an iPad on its side
+
+describe('A child’s page on a tablet', () => {
+  const child = { athlete_id: 'c1', full_name: 'First Child', data: true, health: true, publish: false, can_consent: true };
+  const sibling = { ...child, athlete_id: 'c2', full_name: 'Second Child' };
+  // A parent follows each child into their squads and teams.
+  const parent = { ...personas.guardian, memberships: [membership('guardian'), membership('guardian', TEAM_B)] };
+  const theirs = [
+    { ...FIXTURES[0], id: 'mine', opponent: 'Sharks' },
+    { ...FIXTURES[1], id: 'siblings', opponent: 'Rays', team_id: TEAM_B.id, team_name: TEAM_B.name },
+  ];
+  const open = (rows = theirs) =>
+    openScreen(parent, { 'child/[id]': ChildScreen }, '/child/c1?name=First%20Child', { fixtures: rows }, {
+      rpcs: {
+        my_child_consents: [child, sibling],
+        athlete_attendance: [{ present: true }, { present: true }, { present: false }],
+      },
+      rpcHandlers: {
+        team_roster: (args) => [
+          { profile_id: args?.p_team_id === TEAM.id ? 'c1' : 'c2', team_role: 'athlete' },
+        ],
+      },
+    });
+
+  it('on its side, puts their week on the left and everything the parent opens on the right', async () => {
+    setWindowWidth(IPAD_SIDEWAYS);
+    await open();
+    const [left, right] = screen.getByTestId('columns').children as Node[];
+    for (const text of ['This week', 'How it’s going', 'Attendance, 4 weeks', '2 of 3 sessions']) {
+      expect(hasText(left, text)).toBe(true);
+    }
+    expect(hasText(left, 'Open A v Sharks')).toBe(true);
+    // Another child's match isn't on this child's week.
+    expect(within(left).queryByText(/Rays/)).toBeNull();
+    expect(hasText(left, 'Consent')).toBe(false);
+    expect(
+      within(right)
+        .getAllByText(/^(First’s records|Attendance|Injuries|What’s changed|What you decide|Consent|Medical and emergency)$/)
+        .map((t) => t.props.children),
+    ).toEqual(expect.arrayContaining(['Attendance', 'Injuries', 'What’s changed', 'What you decide', 'Consent']));
+  });
+
+  it('Can’t make it opens the absence form for that child on the session’s day', async () => {
+    setWindowWidth(IPAD_SIDEWAYS);
+    await open();
+    await fireEvent.press(screen.getAllByText('Can’t make it')[0]);
+    expect(push).toHaveBeenCalledWith({
+      pathname: '/attendance/absence',
+      params: { id: 'c1', name: 'First Child', day: '2026-10-18' },
+    });
+  });
+
+  it('says when there is nothing on in the week', async () => {
+    setWindowWidth(IPAD_SIDEWAYS);
+    await open([]);
+    expect(screen.getByText('Nothing on the calendar in the next seven days.')).toBeTruthy();
+    expect(screen.queryByText('Can’t make it')).toBeNull();
+  });
+
+  it.each([
+    ['on a phone', PHONE],
+    ['upright', IPAD_UPRIGHT],
+  ])('%s, has only the rows, because the child’s card in Family has their week', async (_l, width) => {
+    setWindowWidth(width);
+    await open();
+    expect(screen.queryByTestId('columns')).toBeNull();
+    expect(screen.queryByText('This week')).toBeNull();
+    expect(screen.getByText('Consent')).toBeTruthy();
+  });
+});
+
+describe('Me on a tablet', () => {
+  it('on its side, puts what is yours on the left and who to call and your account on the right', async () => {
+    setWindowWidth(IPAD_SIDEWAYS);
+    await openScreen('athlete', { me: inTabs(MeScreen) }, '/me');
+    const [left, right] = screen.getByTestId('columns').children as Node[];
+    expect(hasText(left, 'Your details')).toBe(true);
+    expect(hasText(right, 'Your details')).toBe(false);
+    for (const text of ['Raise a concern with the club', 'My account', 'Sign out']) {
+      expect(hasText(right, text)).toBe(true);
+    }
+  });
+});
+
+describe('Taking attendance on a tablet', () => {
+  const open = () =>
+    openScreen('coach', { 'attendance/new': TakeAttendanceScreen }, `/attendance/new?team=${TEAM.id}`, { teams: [TEAM], fixtures: [] }, {
+      rpcs: { attendance_roster: [{ profile_id: 'a1', full_name: 'Alex Athlete' }], nearby_attendance_sessions: [] },
+    });
+
+  it('on its side, puts the session on the left and the athletes on the right, with Save below both', async () => {
+    setWindowWidth(IPAD_SIDEWAYS);
+    await open();
+    const columns = screen.getByTestId('columns');
+    const [left, right] = columns.children as Node[];
+    expect(hasText(left, 'Session')).toBe(true);
+    expect(hasText(right, 'Alex Athlete')).toBe(true);
+    expect(hasText(left, 'Alex Athlete')).toBe(false);
+    expect(hasText(columns, 'Save')).toBe(false);
+    expect(within(screen.getByTestId('screen-footer')).getByText('Save')).toBeTruthy();
+  });
+
+  it('on a phone, one column', async () => {
+    setWindowWidth(PHONE);
+    await open();
+    expect(screen.queryByTestId('columns')).toBeNull();
+    expect(screen.getByText('Alex Athlete')).toBeTruthy();
   });
 });
 

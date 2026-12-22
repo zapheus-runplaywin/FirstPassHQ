@@ -57,7 +57,7 @@ export function tabToShow(wanted: MemberTab, tabs: MemberTab[]): MemberTab {
 
 /**
  * Who they are in one line, above the tabs: "Approved · Coach, Guardian ·
- * Open A", "Pending · Asked to join as an athlete · Open", or "Rejected ·
+ * Open A", "Asked to join as an athlete · Open", or "Rejected ·
  * Not a club member".
  */
 export function memberLead({
@@ -83,9 +83,8 @@ export function memberLead({
   if (member.status === 'rejected') {
     return [statusLabels.rejected, reason].filter(Boolean).join(' · ');
   }
-  return [statusLabels.pending, member.join_requested_at ? asked : 'Hasn’t asked to join yet'].join(
-    ' · ',
-  );
+  // Asking already means it's pending.
+  return member.join_requested_at ? asked : `${statusLabels.pending} · Hasn’t asked to join yet`;
 }
 
 /**

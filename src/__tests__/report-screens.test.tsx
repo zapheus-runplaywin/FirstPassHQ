@@ -385,7 +385,7 @@ describe('Working With Children Checks', () => {
     expect(all).not.toContain('Morgan Manager');
     // The lists no figure covers are one line each, with how many need a look.
     expect(all).toContain('Needs attention');
-    expect(all).toContain('1 line · 1 to look at');
+    expect(all).toContain('1 person, 1 to look at');
     expect(all).toContain('Screening Unit notices');
     expect(all).toContain('Stand-downs');
     // The Current and Exempted with a reason tables are what their figures open.
@@ -1335,7 +1335,7 @@ describe('Session plans', () => {
     expect(stat('Squads and teams with a plan')).toBe('2');
     // The squad itself has no plan of its own: its line counts it as one to look at.
     expect(texts()).toContain('By squad or team');
-    expect(texts()).toContain('3 lines · 1 to look at');
+    expect(texts()).toContain('3 squads and teams, 1 to look at');
     await fireEvent.press(screen.getByText('By squad or team'));
     await settle();
     expect(texts()).toContain('Plans: 0');

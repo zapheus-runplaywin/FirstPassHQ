@@ -37,7 +37,7 @@ async function openAthlete(page: Page) {
       return undefined;
     },
   });
-  await expect(page.getByText(`Hi ${athlete.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${athlete.full_name.split(' ')[0]}`)).toBeVisible();
   return backend;
 }
 

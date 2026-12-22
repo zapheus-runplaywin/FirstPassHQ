@@ -93,13 +93,31 @@ export function reportClear(report: Report): string | null {
   return acts || flagged ? null : (report.clear ?? null);
 }
 
-/** A folded section's one line: how many rows it has, and how many of them are flagged. */
-export function foldedLine(section: Pick<ReportSection, 'rows' | 'empty'>): string {
+/** What a section's rows are, by its first column, where each row is a different one. */
+const ROWS_ARE: Record<string, [string, string]> = {
+  Athlete: ['athlete', 'athletes'],
+  Auditor: ['auditor', 'auditors'],
+  Member: ['member', 'members'],
+  Name: ['person', 'people'],
+  Nominee: ['nominee', 'nominees'],
+  Round: ['round', 'rounds'],
+  Selector: ['selector', 'selectors'],
+  'Squad or team': ['squad or team', 'squads and teams'],
+};
+
+/**
+ * A folded section's one line: how many it has, and how many of them are
+ * flagged, such as "4 athletes, 1 to look at". It counts lines where someone
+ * is listed more than once.
+ */
+export function foldedLine(section: Pick<ReportSection, 'columns' | 'rows' | 'empty'>): string {
   const rows = section.rows.length;
   if (rows === 0) return section.empty ?? 'Nothing to show.';
   const flagged = section.rows.filter((row) => row.flag).length;
-  const count = `${rows} ${rows === 1 ? 'line' : 'lines'}`;
-  return flagged > 0 ? `${count} · ${flagged} to look at` : count;
+  const each = new Set(section.rows.map((row) => row.cells[0])).size === rows;
+  const [one, many] = (each && ROWS_ARE[section.columns[0]?.label]) || ['line', 'lines'];
+  const count = `${rows} ${rows === 1 ? one : many}`;
+  return flagged > 0 ? `${count}, ${flagged} to look at` : count;
 }
 
 // Helvetica and Helvetica-Bold character widths (1/1000 em) for WinAnsi codes 32–255.

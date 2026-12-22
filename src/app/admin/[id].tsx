@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
+import { FieldRow } from '@/components/columns';
 import { DateField } from '@/components/date-field';
 import { FocusAnchor } from '@/components/focus-anchor';
 import {
@@ -974,7 +975,7 @@ export default function MemberScreen() {
           ]
         : []),
       ...(member.preferred_name ? [{ label: 'Preferred name', value: member.preferred_name }] : []),
-      { label: 'Sign-in email', value: member.email || '—' },
+      { label: 'Sign-in email', value: member.email || 'Not given' },
       { label: 'PlayHQ email', value: member.playhq_email || 'Not given' },
     ];
     // Once a squad phase is complete, new members can go straight into a team.
@@ -1365,19 +1366,21 @@ export default function MemberScreen() {
               maxLength={200}
               multiline
             />
-            <DateField
-              label="First day"
-              value={volunteerFrom}
-              onChange={setVolunteerFrom}
-              clearLabel="Remove this day"
-            />
-            <DateField
-              label="Last day"
-              value={volunteerUntil}
-              onChange={setVolunteerUntil}
-              earliest={volunteerFrom ?? undefined}
-              clearLabel="Remove this day"
-            />
+            <FieldRow gap={Spacing.two}>
+              <DateField
+                label="First day"
+                value={volunteerFrom}
+                onChange={setVolunteerFrom}
+                clearLabel="Remove this day"
+              />
+              <DateField
+                label="Last day"
+                value={volunteerUntil}
+                onChange={setVolunteerUntil}
+                earliest={volunteerFrom ?? undefined}
+                clearLabel="Remove this day"
+              />
+            </FieldRow>
             {member.volunteer_screening ? (
               <Detail label="They said" value={volunteerScreeningLabels[member.volunteer_screening]} />
             ) : null}
@@ -2143,7 +2146,7 @@ function Detail({ label, value }: { label: string; value: string | null | undefi
       <ThemedText type="small" themeColor="textSecondary">
         {label}
       </ThemedText>
-      <ThemedText type="small">{value || '—'}</ThemedText>
+      <ThemedText type="small">{value || 'Not given'}</ThemedText>
     </View>
   );
 }

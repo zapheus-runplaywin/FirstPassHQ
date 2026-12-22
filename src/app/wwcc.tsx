@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 
+import { FieldRow } from '@/components/columns';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ErrorText, TextField } from '@/components/ui';
@@ -87,23 +88,25 @@ export default function SendWwccScreen() {
           </ThemedText>
         </Card>
       ) : null}
-      <TextField
-        label="Card number"
-        value={number}
-        onChangeText={setNumber}
-        placeholder="As on the card"
-        autoCapitalize="characters"
-        autoCorrect={false}
-        maxLength={30}
-      />
-      <TextField
-        label="Expires"
-        value={expires}
-        onChangeText={setExpires}
-        placeholder="DD/MM/YYYY"
-        keyboardType="numbers-and-punctuation"
-        maxLength={10}
-      />
+      <FieldRow>
+        <TextField
+          label="Card number"
+          value={number}
+          onChangeText={setNumber}
+          placeholder="As on the card"
+          autoCapitalize="characters"
+          autoCorrect={false}
+          maxLength={30}
+        />
+        <TextField
+          label="Expires"
+          value={expires}
+          onChangeText={setExpires}
+          placeholder="DD/MM/YYYY"
+          keyboardType="numbers-and-punctuation"
+          maxLength={10}
+        />
+      </FieldRow>
       <TextField
         label="Name on the card"
         value={cardName}

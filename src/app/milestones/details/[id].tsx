@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 
+import { FieldRow } from '@/components/columns';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Button, ErrorText, TextField } from '@/components/ui';
@@ -63,22 +64,24 @@ export default function MilestoneDetailsScreen() {
         HQ suggests a milestone every 5 years with the club and every 50 games. It can’t know what
         happened before the club used HQ, so enter it here from the club’s own records.
       </ThemedText>
-      <TextField
-        label="With the club since"
-        value={since}
-        onChangeText={setSince}
-        placeholder="2016"
-        keyboardType="number-pad"
-        maxLength={4}
-      />
-      <TextField
-        label="Games for the club before HQ"
-        value={games}
-        onChangeText={setGames}
-        placeholder="0"
-        keyboardType="number-pad"
-        maxLength={4}
-      />
+      <FieldRow>
+        <TextField
+          label="With the club since"
+          value={since}
+          onChangeText={setSince}
+          placeholder="2016"
+          keyboardType="number-pad"
+          maxLength={4}
+        />
+        <TextField
+          label="Games for the club before HQ"
+          value={games}
+          onChangeText={setGames}
+          placeholder="0"
+          keyboardType="number-pad"
+          maxLength={4}
+        />
+      </FieldRow>
       <ThemedText type="small" themeColor="textSecondary">
         HQ adds the PlayHQ games of their squads and teams since you placed them in them, less days
         they were away. You check every count before it shows.

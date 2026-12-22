@@ -45,7 +45,7 @@ test('an admin stands a coach down on Checks with a reason, and the member page 
     },
   });
 
-  await expect(page.getByText(`Hi ${admin.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${admin.full_name.split(' ')[0]}`)).toBeVisible();
   await openTab(page, 'Club');
   // Nothing is waiting, so the admin opens People themselves.
   await page.getByRole('button', { name: /^People/ }).click();
