@@ -7,6 +7,8 @@
  */
 import { act, fireEvent, screen, within } from 'expo-router/testing-library';
 
+import { Dimensions } from 'react-native';
+
 import TodayScreen from '@/app/(tabs)/index';
 
 import { clearCalls, rpcNames } from './helpers/forms';
@@ -103,16 +105,24 @@ describe('the cards', () => {
   it('shows one card on its own on Christmas Day, with no dots, and Next up under it', async () => {
     await openToday('athlete', CHRISTMAS);
     const card = screen.getByTestId('celebration-christmas');
-    expect(within(card).getByText(/^Merry Christmas, /)).toBeTruthy();
+    expect(within(card).getByText(/^Have a great day, /)).toBeTruthy();
     expect(within(card).getByText('From everyone at Sample Club')).toBeTruthy();
+    expect(within(card).getByTestId('picture-wide')).toBeTruthy();
     expect(screen.queryByTestId('swipe-cards')).toBeNull();
     expect(dots()).toEqual([]);
     expect(screen.getByTestId('next-up')).toBeTruthy();
   });
 
-  it('is read out as one thing, without the picture', async () => {
+  it('is read out as one thing, with what the picture says', async () => {
+    await openToday('athlete', CHRISTMAS);
+    expect(
+      screen.getByLabelText(/^Merry Christmas\. Have a great day, .+\. From everyone at Sample Club$/),
+    ).toBeTruthy();
+  });
+
+  it('is nothing on New Year’s Eve', async () => {
     await openToday('athlete', new Date(2026, 11, 31, 20, 45));
-    expect(screen.getByLabelText('New Year’s Eve. 2027 is nearly here. 3h 15m to midnight')).toBeTruthy();
+    expect(cards()).toEqual([]);
   });
 
   it('is nothing on an ordinary day', async () => {
@@ -158,7 +168,7 @@ describe('whose birthday', () => {
     await openToday('guardian', ORDINARY, [], {
       rpcs: { my_childrens_birthdays: [{ athlete_id: 'a', first_name: 'Sam' }] },
     });
-    expect(within(screen.getByTestId('celebration-birthday-a')).getByText('Happy birthday to Sam')).toBeTruthy();
+    expect(within(screen.getByTestId('celebration-birthday-a')).getByText('It’s Sam’s birthday')).toBeTruthy();
   });
 
   it('a parent on a club database from before these cards still gets the rest', async () => {
@@ -182,6 +192,21 @@ describe('more than one', () => {
     expect(chosen()).toBe(0);
     // The game is the next thing on, so the game day card still stands in for Next up.
     expect(screen.queryByTestId('next-up')).toBeNull();
+  });
+
+  it.each([
+    ['a phone', 390, 'picture-square'],
+    ['a tablet', 820, 'picture-wide'],
+  ])('beside the game day card on %s, the pictures are the right shape', async (_, width, picture) => {
+    const before = Dimensions.get('window');
+    const resize = (window: typeof before) => Dimensions.set({ window, screen: window });
+    resize({ ...before, width, height: 1100 });
+    try {
+      await both();
+      expect(screen.getAllByTestId(/^picture-/).map((p) => p.props.testID)).toEqual([picture, picture]);
+    } finally {
+      await act(async () => resize(before));
+    }
   });
 
   it('follows the person’s swipe, all the way to the last card', async () => {
