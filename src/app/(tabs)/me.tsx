@@ -22,7 +22,7 @@ import { rolesOf } from '@/lib/roles';
  * Me, opened from the member's name on Today (it has no button in the tab
  * bar since 17 December 2026): the member's own records and tasks, who to talk
  * to about a child's safety, then Help and their account, each a plain row so
- * all of it fits on one or two screens (UI-21). Anything of theirs that has no hub to live in lands here too, so
+ * all of it fits on one or two screens (UI-24). Anything of theirs that has no hub to live in lands here too, so
  * nothing they could reach before is lost.
  */
 export default function MeScreen() {

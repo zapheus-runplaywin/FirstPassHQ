@@ -107,6 +107,7 @@ function allFeatures(): Features {
     liveStreams: true,
     goals: true,
     gameDayCard: true,
+    celebrations: true,
     integrity: true,
     kpis: true,
     communityHours: true,

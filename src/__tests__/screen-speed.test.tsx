@@ -178,7 +178,8 @@ afterEach(() => {
 const OPEN_APP: Record<PersonaName, { trips: number; asks: number }> = {
   athlete: { trips: 2, asks: 48 },
   minorAthlete: { trips: 2, asks: 48 },
-  guardian: { trips: 2, asks: 47 },
+  // 48 since 23 December 2026: whether it's a child's birthday, asked beside the rest (UI-21).
+  guardian: { trips: 2, asks: 48 },
   coach: { trips: 2, asks: 50 },
   manager: { trips: 2, asks: 42 },
   committee: { trips: 2, asks: 47 },

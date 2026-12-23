@@ -44,6 +44,10 @@ const ANSWERS_THE_PERSON: Record<string, { count: number; because: string }> = {
     count: 2,
     because: 'the person pressed Today, or tapped a day in the week strip',
   },
+  'components/swipe-cards.tsx': {
+    count: 1,
+    because: 'the person tapped a dot, so its card comes into view',
+  },
   'components/task-form.tsx': {
     count: 1,
     because: 'the person tapped to add a task, so the new task’s name is ready to type',
