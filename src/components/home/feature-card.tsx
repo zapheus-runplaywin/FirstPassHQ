@@ -46,6 +46,7 @@ export function FeatureCard({
   detail,
   detailTone = 'quiet',
   badge = 0,
+  opens = true,
   onPress,
   children,
 }: {
@@ -54,6 +55,8 @@ export function FeatureCard({
   detail?: string;
   detailTone?: StatusTone;
   badge?: number;
+  /** False for a row that does something straight away, such as Sign out: it has no arrow (UI-22). */
+  opens?: boolean;
   onPress: () => void;
   /** More under the detail line, such as the concern traffic lights. */
   children?: ReactNode;
@@ -82,7 +85,7 @@ export function FeatureCard({
       </View>
       {beside ? <View style={styles.beside}>{status}</View> : null}
       <CountBadge count={badge} />
-      <Icon name="chevron-right" size={18} color={theme.textSecondary} />
+      {opens ? <Icon name="chevron-right" size={18} color={theme.textSecondary} /> : null}
     </Pressable>
   );
 }

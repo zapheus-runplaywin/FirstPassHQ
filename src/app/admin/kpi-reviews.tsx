@@ -79,7 +79,7 @@ export default function KpiReviewsScreen() {
             onCancel={() => setEditing(null)}
           />
         ) : (
-          <PressableCard key={point.id} onPress={() => setEditing(point.id)}>
+          <PressableCard opens="more" key={point.id} onPress={() => setEditing(point.id)}>
             <ThemedText type="cardTitle">{point.name}</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
               {formatDateString(point.due_on)}

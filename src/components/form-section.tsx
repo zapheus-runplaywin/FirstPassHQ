@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Icon } from '@/components/icon';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -47,9 +48,11 @@ export function FormSection({
           <StatusLine text={summary} tone={attention ? 'attention' : 'quiet'} />
         </View>
         {canOpen ? (
-          <ThemedText style={styles.chevron} themeColor="textSecondary">
-            {shown ? '▾' : '▸'}
-          </ThemedText>
+          <Icon
+            name={shown ? 'chevron-up' : 'chevron-down'}
+            size={18}
+            color={theme.textSecondary}
+          />
         ) : null}
       </Pressable>
       {shown ? <View style={styles.body}>{children}</View> : null}
@@ -73,10 +76,6 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
     gap: Spacing.half,
-  },
-  chevron: {
-    fontSize: 18,
-    lineHeight: 24,
   },
   body: {
     gap: Spacing.three,

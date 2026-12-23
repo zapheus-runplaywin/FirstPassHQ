@@ -131,6 +131,7 @@ export default function DeleteAccountScreen() {
       ) : null}
       <ErrorText>{error}</ErrorText>
       <ConfirmDelete
+        red
         title="Delete my account"
         warning="Are you sure? This can’t be undone."
         confirmTitle="Delete my account permanently"

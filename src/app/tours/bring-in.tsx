@@ -43,7 +43,7 @@ export default function BringInScreen() {
 
   function Choice({ choice }: { choice: BringInChoice }) {
     return (
-      <PressableCard onPress={() => (busy ? undefined : pick(choice))}>
+      <PressableCard opens="none" onPress={() => (busy ? undefined : pick(choice))}>
         <ThemedText type="cardTitle">{choice.name}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {busy === choice.id ? "Bringing in…" : choice.group}

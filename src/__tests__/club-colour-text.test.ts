@@ -56,7 +56,6 @@ const LINKS_AND_BUTTONS: Record<string, number> = {
   'app/admin/place/[id].tsx': 1,
   'app/admin/club/brand.tsx': 2,
   'app/training/index.tsx': 2,
-  'app/training/review.tsx': 1,
   'app/training/requirement/[id].tsx': 2,
   'app/event/[id].tsx': 4,
   'app/event/edit.tsx': 1,
@@ -80,7 +79,6 @@ const LINKS_AND_BUTTONS: Record<string, number> = {
   'components/home/today.tsx': 6,
   // Arrows that step a date, and the arrow at the end of a to-do.
   'components/date-field.tsx': 1,
-  'components/task-row.tsx': 1,
   // Two links, and the chart's key in the colour of its line.
   'components/load-monitoring.tsx': 3,
   // A code to read out or type in.

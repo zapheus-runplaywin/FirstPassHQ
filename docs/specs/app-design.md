@@ -192,3 +192,12 @@ With more than one card (the game day card included) they sit side by side to sw
 - Tests: `src/__tests__/home-by-role.test.tsx::an athlete’s Me: details, check-in, tasks, safety, then account`, `src/__tests__/home-states.test.tsx::raises a concern from the safety card, under who to talk to`, `src/__tests__/home-states.test.tsx::opens Help from one row`, `src/components/__tests__/safeguarding-contacts-card.test.tsx::says what to do in danger once, and calls 000 from it`, `src/__tests__/guide-links.test.tsx::is not offered the AI assistant tip, being under 18`
 - Guide: [Me](../user-guide.md#me), [The user guides](../user-guide.md#the-user-guides)
 - Manual: `the-tabs`
+
+### UI-22 The same arrow means the same thing, and marks come from one icon set
+Every card or row that opens something has an arrow at its right: pointing right when it opens a screen, down when it opens more under it and up when that is open. One that does something else, such as Back or bringing an athlete in, has none. A report's number tile has none either: one line under the tiles says to tap them (REG-9). Arrows, files and folds use the app's own icons, never an emoji or a typed character, so they look the same on every phone. A button repeated down a list, such as **+** beside each athlete in a selection round, is outlined, so the names lead. Deleting something for good is red from its first button, sits last and apart, and still asks once more.
+- Decided: Matt, 22 December 2026, UX review item 15 ("Build all 16")
+- Superseded: until 22 December 2026, arrows only on cards grouped as rows, typed arrows on folds and date pickers, emoji beside files, a filled **+** in the club's colour and **Delete member** drawn like any other button
+- Code: `src/components/ui.tsx::PressableCard`, `src/components/ui.tsx::ConfirmDelete`, `src/components/file-name.tsx::FileName`, `src/components/icon.tsx`, `src/app/assessments/round.tsx`
+- Tests: `src/__tests__/icons-and-arrows.test.tsx::no screen types an arrow or uses an emoji for a file`, `src/__tests__/icons-and-arrows.test.tsx::a card that opens nothing has no arrow`, `src/__tests__/icons-and-arrows.test.tsx::a red delete still asks once more before doing anything`
+- Guide: [A member's page](../user-guide.md#a-members-page)
+- Manual: `member-page`

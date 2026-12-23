@@ -176,7 +176,7 @@ export default function InjuryReportScreen() {
   }
 
   const back = (
-    <PressableCard onPress={closeList}>
+    <PressableCard opens="none" onPress={closeList}>
       <View style={styles.back}>
         <Icon name="chevron-left" size={18} />
         <ThemedText type="small" themeColor="textSecondary">

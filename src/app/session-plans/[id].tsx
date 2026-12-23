@@ -3,6 +3,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { FileName } from '@/components/file-name';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ConfirmDelete, ErrorText, PressableCard } from '@/components/ui';
@@ -166,10 +167,16 @@ export default function SessionPlanScreen() {
           <ThemedText type="section">Photos and files</ThemedText>
           {files.map((file) => (
             <PressableCard key={file.id} onPress={() => openFile(file)}>
-              <ThemedText type="small" numberOfLines={1}>
-                {isImageFile(file.content_type) ? '🖼️' : isWordFile(file.content_type) ? '📝' : '📄'}{' '}
-                {file.name}
-              </ThemedText>
+              <FileName
+                name={file.name}
+                icon={
+                  isImageFile(file.content_type)
+                    ? 'image'
+                    : isWordFile(file.content_type)
+                      ? 'file-text'
+                      : 'file'
+                }
+              />
             </PressableCard>
           ))}
         </View>
@@ -200,6 +207,7 @@ export default function SessionPlanScreen() {
       ) : null}
       {isAdmin ? (
         <ConfirmDelete
+          red
           title="Delete this plan"
           warning="The plan and its photos and files will be removed for everyone, and it will no longer count in the session plans report. This can’t be undone."
           confirmTitle="Delete for good"

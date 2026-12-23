@@ -2,10 +2,12 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Icon } from '@/components/icon';
 import { CardGrid } from '@/components/columns';
 import { Screen } from '@/components/screen';
+import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
-import { Button, ChipGroup, ErrorText, PressableCard, TextField } from '@/components/ui';
+import { Button, Card, ChipGroup, ErrorText, PressableCard, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import {
@@ -124,7 +126,7 @@ export default function RoundScreen() {
       {notStarted ? <ThemedText type="smallBold">Starts {shortDate(sheet.starts_on, true)}</ThemedText> : null}
       <ErrorText>{error}</ErrorText>
       {dates.length > 0 ? (
-        <PressableCard onPress={() => setShowDates((on) => !on)}>
+        <PressableCard opens={showDates ? 'less' : 'more'} onPress={() => setShowDates((on) => !on)}>
           {showDates ? (
             <>
               <ThemedText type="cardTitle">Dates</ThemedText>
@@ -186,32 +188,36 @@ export default function RoundScreen() {
               .join(' · ') || null;
           const name = athlete.name ?? 'Athlete';
           return (
-            <View key={athlete.id} style={styles.row}>
-              <View style={styles.main}>
-                <PressableCard onPress={() => router.push({ pathname: '/assessments/athlete', params: params(athlete.id) })}>
+            <Card key={athlete.id} style={styles.row}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push({ pathname: '/assessments/athlete', params: params(athlete.id) })}
+                  style={({ pressed }) => [styles.main, pressed && styles.pressed]}>
+                  <View style={styles.words}>
                   <ThemedText type="cardTitle">{name}</ThemedText>
-                  <ThemedText type={line.nudge ? 'smallBold' : 'small'} themeColor={line.nudge ? 'text' : 'textSecondary'}>
-                    {line.text}
-                  </ThemedText>
+                  <StatusLine text={line.text} tone={line.nudge ? 'attention' : 'quiet'} />
                   {summary ? (
                     <ThemedText type="small" themeColor="textSecondary">
                       {summary}
                     </ThemedText>
                   ) : null}
-                </PressableCard>
-              </View>
+                  </View>
+                  <Icon name="chevron-right" size={18} color={theme.textSecondary} />
+                </Pressable>
               {sheet.closed || notStarted ? null : (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={`Add an observation about ${name}`}
                   onPress={() => router.push({ pathname: '/assessments/observe', params: params(athlete.id) })}
-                  style={[styles.add, { backgroundColor: theme.accent }]}>
-                  <ThemedText type="subtitle" style={{ color: theme.onAccent }}>
-                    +
-                  </ThemedText>
+                  style={({ pressed }) => [
+                    styles.add,
+                    { borderColor: theme.outline },
+                    pressed && styles.pressed,
+                  ]}>
+                  <Icon name="plus" size={22} color={theme.text} />
                 </Pressable>
               )}
-            </View>
+            </Card>
           );
           })}
         </CardGrid>
@@ -231,7 +237,17 @@ export default function RoundScreen() {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'stretch', gap: Spacing.two },
-  main: { flex: 1 },
-  add: { width: 52, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
+  main: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  words: { flex: 1, minWidth: 0, gap: Spacing.half },
+  pressed: { opacity: 0.6 },
+  // Outlined, so the names lead the page and not a column of yellow (UI-22).
+  add: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

@@ -62,6 +62,6 @@ export function handle({ path }) {
 }
 
 export const shots = [
-  { name: 'calendar-last-week', path: '/calendar', wait: 3500, settle: 3000, click: ['‹'] },
-  { name: 'calendar-month-earliest', path: '/calendar', wait: 3500, settle: 3000, click: ['Month', '‹', '‹', '‹', '‹', '‹', '‹', '‹', '‹', '‹', '‹', '‹', '‹'], then: { click: ['8'] } },
+  { name: 'calendar-last-week', path: '/calendar', wait: 3500, settle: 3000, then: { press: ['Previous week'] } },
+  { name: 'calendar-month-earliest', path: '/calendar', wait: 3500, settle: 3000, click: ['Month'], then: { press: Array(12).fill('Previous month') }, last: { click: ['8'] } },
 ];

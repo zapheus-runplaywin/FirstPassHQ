@@ -257,7 +257,7 @@ export default function CriteriaSetScreen() {
                 />
               </Card>
             ) : (
-              <PressableCard key={group.key} onPress={() => setOpenGroup(group.key)}>
+              <PressableCard opens="more" key={group.key} onPress={() => setOpenGroup(group.key)}>
                 <ThemedText type="small">
                   {group.name.trim() || `Group ${index + 1}`} · {group.items.length}{' '}
                   {group.items.length === 1 ? 'item' : 'items'}
@@ -319,7 +319,7 @@ export default function CriteriaSetScreen() {
               ) : null}
             </Card>
           ) : (
-            <PressableCard onPress={() => setOpenGroup(RECOMMENDATIONS)}>
+            <PressableCard opens="more" onPress={() => setOpenGroup(RECOMMENDATIONS)}>
               <ThemedText type="small">Recommendations · {recommendations.length}</ThemedText>
             </PressableCard>
           )}
@@ -382,6 +382,7 @@ export default function CriteriaSetScreen() {
           ) : null}
           {saved && !used && !archived ? (
             <ConfirmDelete
+              red
               title="Delete this set"
               warning={`Delete ${saved.name}? This can’t be undone.`}
               confirmTitle="Delete set"

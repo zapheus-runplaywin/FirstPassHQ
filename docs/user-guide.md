@@ -4546,7 +4546,7 @@ parents or guardians and admins.
 When someone uploads an integrity training certificate, every committee member and admin who can
 check it gets a **Check training certificates** to-do (if the club uses Integrity training). Open **Integrity training** › **Check certificates** to see
 each one with the member, the course, the day they completed it and who uploaded it. Tap the
-📎 file to read the certificate in the app, then:
+file to read the certificate in the app, then:
 
 - **Approve** marks that training complete for the member, or
 - **Send back** with a note saying what to fix, such as a cut-off name. The member sees the note
@@ -5723,7 +5723,7 @@ teams you changed, so their parents' **What's changed** lists only real moves.
   the notice on the member's **Checks** tab has the same date and button. Notices are kept on
   their page and in the Working With Children Checks report. You can't record a notice about
   yourself.
-- **Delete member**, at the end of **Overview**, permanently deletes their account, details, squad and team places and guardian
+- **Delete member**, in red at the end of **Overview**, permanently deletes their account, details, squad and team places and guardian
   links. The club's safeguarding records about them stay, under the name they had: their
   attendance, training certificates, message receipts, consents, code of conduct acceptances,
   policy acknowledgements, exemptions (ended on the day), stand-downs, Screening Unit notices, and

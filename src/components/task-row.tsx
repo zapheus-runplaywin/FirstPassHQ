@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Icon } from '@/components/icon';
 import { AlertBadge, AlertEdge, AlertIcon } from '@/components/todo-alert';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -74,9 +75,7 @@ export function TaskRow({
           </ThemedText>
         </View>
         <AlertBadge alert={alert} />
-        <ThemedText type="smallBold" style={{ color: theme.tint }}>
-          ›
-        </ThemedText>
+        <Icon name="chevron-right" size={18} color={theme.textSecondary} />
       </Pressable>
     </View>
   );

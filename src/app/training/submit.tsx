@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { FileName } from '@/components/file-name';
 import { DateField } from '@/components/date-field';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -181,9 +182,7 @@ export default function SubmitCertificateScreen() {
       <View style={styles.section}>
         <ThemedText type="section">Certificate of completion</ThemedText>
         {attachment ? (
-          <ThemedText type="small" numberOfLines={1}>
-            📎 {attachment.name}
-          </ThemedText>
+          <FileName name={attachment.name} />
         ) : (
           <ThemedText type="small" themeColor="textSecondary">
             A PDF or photo, up to 10 MB. It can’t be removed once it’s sent.

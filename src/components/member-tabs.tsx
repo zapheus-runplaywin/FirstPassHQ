@@ -169,7 +169,7 @@ export function Fold({ title, children }: { title: string; children: ReactNode }
         <ThemedText type="small" style={[styles.grow, { color: theme.tint }]}>
           {title}
         </ThemedText>
-        <Icon name={open ? 'chevron-down' : 'chevron-right'} size={16} color={theme.tint} />
+        <Icon name={open ? 'chevron-up' : 'chevron-down'} size={18} color={theme.textSecondary} />
       </Pressable>
       <View style={[styles.foldBody, !open && styles.hidden]}>{children}</View>
     </View>

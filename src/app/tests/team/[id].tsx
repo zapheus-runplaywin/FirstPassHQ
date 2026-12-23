@@ -2,12 +2,14 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Icon } from '@/components/icon';
 import { DateField } from '@/components/date-field';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ChipGroup, ErrorText, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { clubToday } from '@/lib/club-time';
 import {
   formatResult,
@@ -198,6 +200,7 @@ function AthleteEntry({
   entry: Entry;
   onChange: (change: Partial<Entry>) => void;
 }) {
+  const theme = useTheme();
   const last =
     row.last_value != null
       ? `Last ${formatResult(test.kind, row.last_value, row.last_reps)}`
@@ -210,11 +213,15 @@ function AthleteEntry({
     <Card>
       <Pressable
         accessibilityRole="link"
-        onPress={() => router.push({ pathname: '/tests/athlete/[id]', params: { id: row.athlete_id } })}>
-        <ThemedText type="smallBold">{row.athlete_name} ›</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          {[last, goal].filter(Boolean).join(' · ')}
-        </ThemedText>
+        onPress={() => router.push({ pathname: '/tests/athlete/[id]', params: { id: row.athlete_id } })}
+        style={styles.athlete}>
+        <View style={styles.athleteWords}>
+          <ThemedText type="smallBold">{row.athlete_name}</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {[last, goal].filter(Boolean).join(' · ')}
+          </ThemedText>
+        </View>
+        <Icon name="chevron-right" size={18} color={theme.textSecondary} />
       </Pressable>
       {row.injured ? (
         <StatusLine text="Injured, left out" tone="attention" />
@@ -258,6 +265,8 @@ function AthleteEntry({
 }
 
 const styles = StyleSheet.create({
+  athlete: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  athleteWords: { flex: 1, minWidth: 0 },
   fields: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   field: { flexGrow: 1, flexBasis: 120 },
 });
