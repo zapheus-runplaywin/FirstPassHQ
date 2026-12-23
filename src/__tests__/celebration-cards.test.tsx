@@ -111,8 +111,8 @@ describe('the cards', () => {
   });
 
   it('is read out as one thing, without the picture', async () => {
-    await openToday('athlete', new Date('2026-12-23T02:00:00Z'));
-    expect(screen.getByLabelText('Christmas. Christmas is coming. 2 days to Christmas Day')).toBeTruthy();
+    await openToday('athlete', new Date(2026, 11, 31, 20, 45));
+    expect(screen.getByLabelText('New Year’s Eve. 2027 is nearly here. 3h 15m to midnight')).toBeTruthy();
   });
 
   it('is nothing on an ordinary day', async () => {

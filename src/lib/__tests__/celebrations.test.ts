@@ -23,13 +23,11 @@ afterEach(() => setClubTimeZone(null));
 
 describe('Christmas and New Year', () => {
   it.each([
-    ['2026-12-17', null, null],
-    ['2026-12-18', 'Christmas is coming', '7 days'],
-    ['2026-12-23', 'Christmas is coming', '2 days'],
-    ['2026-12-24', 'Christmas is coming', '1 day'],
+    ['2026-12-18', null, null],
+    ['2026-12-24', null, null],
     ['2026-12-25', 'Merry Christmas, Alex', null],
-    ['2026-12-26', '2027 is nearly here', '6 days'],
-    ['2026-12-30', '2027 is nearly here', '2 days'],
+    ['2026-12-26', null, null],
+    ['2026-12-30', null, null],
     ['2026-12-31', '2027 is nearly here', '14h'],
     ['2027-01-01', 'Happy New Year, Alex', null],
     ['2027-01-02', null, null],

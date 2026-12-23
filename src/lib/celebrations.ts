@@ -19,7 +19,7 @@ export type Celebration = {
   /** Small, above the title, such as "Christmas". */
   eyebrow: string;
   title: string;
-  /** Large, such as "3 days", while counting down. Null on the day itself. */
+  /** Large, such as "3h 15m", on New Year's Eve. Null on the other cards. */
   countdown: string | null;
   /** Under the title, or beside the countdown. */
   note: string;
@@ -27,11 +27,6 @@ export type Celebration = {
 
 /** A child whose birthday is today, as `public.my_childrens_birthdays` gives them. */
 export type ChildBirthday = { athlete_id: string; first_name: string };
-
-/** The Christmas card counts down from this day in December. */
-export const CHRISTMAS_FROM = 18;
-/** The New Year card takes over from Christmas on this day in December. */
-export const NEW_YEAR_FROM = 26;
 
 /**
  * Whether today is someone's birthday. Someone born on 29 February has it on
@@ -49,8 +44,6 @@ function isLeapYear(year: number) {
   return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
 }
 
-const days = (count: number) => (count === 1 ? '1 day' : `${count} days`);
-
 /** How long until midnight at the club, such as "3h 15m". */
 function untilMidnight(now: Date) {
   const [hour, minute] = clubClock(now).split(':').map(Number);
@@ -59,8 +52,8 @@ function untilMidnight(now: Date) {
 
 /**
  * Today's celebrations in the order they show: the member's own birthday,
- * their children's, then Christmas (18 to 25 December) or New Year
- * (26 December to 1 January).
+ * their children's, then Christmas Day, New Year's Eve (counting down to
+ * midnight) or New Year's Day. Nothing shows in the days before (Matt).
  */
 export function celebrationsOn({
   now,
@@ -101,16 +94,7 @@ export function celebrationsOn({
     });
   }
 
-  if (month === 12 && day >= CHRISTMAS_FROM && day < 25) {
-    cards.push({
-      key: 'christmas',
-      kind: 'christmas',
-      eyebrow: 'Christmas',
-      title: 'Christmas is coming',
-      countdown: days(25 - day),
-      note: 'to Christmas Day',
-    });
-  } else if (month === 12 && day === 25) {
+  if (month === 12 && day === 25) {
     cards.push({
       key: 'christmas',
       kind: 'christmas',
@@ -119,14 +103,14 @@ export function celebrationsOn({
       countdown: null,
       note: `From everyone at ${clubName}`,
     });
-  } else if (month === 12 && day >= NEW_YEAR_FROM) {
+  } else if (month === 12 && day === 31) {
     cards.push({
       key: 'new-year',
       kind: 'newYear',
-      eyebrow: day === 31 ? 'New Year’s Eve' : 'New Year',
+      eyebrow: 'New Year’s Eve',
       title: `${year + 1} is nearly here`,
-      countdown: day === 31 ? untilMidnight(now) : days(32 - day),
-      note: day === 31 ? 'to midnight' : 'to New Year’s Day',
+      countdown: untilMidnight(now),
+      note: 'to midnight',
     });
   } else if (month === 1 && day === 1) {
     cards.push({

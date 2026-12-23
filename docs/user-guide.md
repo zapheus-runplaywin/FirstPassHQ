@@ -656,7 +656,7 @@ the top:
 - **The game day card**, on the day of one of your team's PlayHQ games, when the club has
   **Game day card** on: it takes Next up's place until the game is over (see [The game day
   card](#the-game-day-card)).
-- **Celebration cards**, above Next up at Christmas, New Year and on your birthday, when the club
+- **Celebration cards**, above Next up on Christmas Day, New Year's Eve, New Year's Day and your birthday, when the club
   has **Celebration cards** on. With more than one, or a game day card too, swipe through them (see
   [Celebration cards](#celebration-cards)).
 - **Needs you**: your to-do list, with how many things are on it. These are things you need to
@@ -743,9 +743,8 @@ team goals: they add or correct a score from the game's page in the calendar.
 When an admin has turned on **Celebration cards** in [Club features](#club-features) (it starts
 off, and can be on for pilot teams only), Today has a card like the game day card for:
 
-- **Christmas**: counts down the days from 18 December, then says Merry Christmas on the day.
-- **New Year**: counts down from 26 December, in hours to midnight on New Year's Eve, then says Happy
-  New Year on 1 January.
+- **Christmas Day**: says Merry Christmas.
+- **New Year's Eve and New Year's Day**: counts down the hours to midnight, then says Happy New Year.
 - **Your birthday**, on the day. Only you see it. A verified parent or guardian also gets a card on
   their own Today on their child's birthday, until the child turns 18.
 
@@ -756,7 +755,7 @@ February, your card shows on 1 March in other years. The days are the club's day
 Christmas or New Year. Swipe across, or tap a dot under them. They never move on their own. There's
 nothing to like, answer or share on them.
 
-<img src="user-guide/celebration-christmas-coming.png" width="210" alt="Today on 23 December: Christmas is coming, 2 days to Christmas Day, above Next up">
+<img src="user-guide/celebration-christmas.png" width="210" alt="Today on Christmas Day: Merry Christmas, Alex, from everyone at West Coast Thunder, above Next up">
 <img src="user-guide/celebration-new-years-eve.png" width="210" alt="Today on New Year's Eve: 2027 is nearly here, 3h 15m to midnight">
 <img src="user-guide/celebration-cards-game.png" width="210" alt="Today on a game day that is also the athlete's birthday: the game day card with the edge of the next card showing and two dots under them">
 <img src="user-guide/celebration-cards-swipe.png" width="210" alt="The same Today swiped to the second card: Happy birthday, Alex">
@@ -6879,7 +6878,7 @@ does, such as "goals".
   guardians, coaches, managers and physios, with the coaches' line, what to wear and, after the
   game, the score. It needs **Calendar** on.
 - **Celebration cards**: off unless you turn it on. It puts [celebration
-  cards](#celebration-cards) at the top of everyone's Today at Christmas and New Year, and on a
+  cards](#celebration-cards) at the top of everyone's Today on Christmas Day, New Year's Eve and New Year's Day, and on a
   member's own birthday (and their child's, for a verified parent or guardian). Nobody is told anyone
   else's birthday, admins included. A member with no date of birth in the app has no birthday card.
 - **Season KPIs**: off unless you turn it on. It adds **Season KPIs** to the Club, Team and Family tabs of the
