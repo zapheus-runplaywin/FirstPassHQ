@@ -48,7 +48,7 @@ How to read it: each box is a table, showing only its key and link columns (ever
 | --- | --- | --- |
 | `approval_notices` | Members approved with a phone registered, and when they were told they're approved. | Functions only |
 | `event_change_notices` | Changes to calendar events waiting to be grouped into one push. | Functions only |
-| `push_settings` | A member's notification choices. No row means the defaults. | Functions only |
+| `push_settings` | A member's notification choices, and the day they were last sent a birthday notification. No row means the defaults. | Functions only |
 | `push_todo_log` | The to-dos each member has already been told about, so each is pushed once. | Functions only |
 | `push_tokens` | Each device a member gets notifications on. | Read rule, and functions |
 
@@ -101,7 +101,7 @@ Each column here points at a person. When that person's account is deleted, the 
 
 </details>
 
-<details><summary><code>push_settings</code>: 7 columns</summary>
+<details><summary><code>push_settings</code>: 8 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -112,6 +112,7 @@ Each column here points at a person. When that person's account is deleted, the 
 | `messages` | bool | yes |  |
 | `chat` | bool | yes |  |
 | `events` | bool | yes |  |
+| `birthday_sent_on` | date |  |  |
 
 </details>
 

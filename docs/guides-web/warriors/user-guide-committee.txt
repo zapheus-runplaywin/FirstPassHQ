@@ -1,6 +1,6 @@
 # West Coast Warriors: user guide for committee members
 
-Build 1437 · App 1.0.0 · 23 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 1443 · App 1.0.0 · 24 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
@@ -32,13 +32,13 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1437**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 1443**, and so do Find your club, the sign-in screen and the foot of
 **Me** (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1437** is the build of the club's app code. It matches the "build 1437" on the guides and
+- **Build 1443** is the build of the club's app code. It matches the "build 1443" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -352,7 +352,7 @@ the top:
 - **The game day card**, on the day of one of your team's PlayHQ games, when the club has
   **Game day card** on: it takes Next up's place until the game is over (see The game day
   card).
-- **Celebration cards**, above Next up on Christmas Day, New Year's Eve, New Year's Day and your birthday, when the club
+- **Celebration cards**, above Next up on Christmas Day, New Year's Day and your birthday, when the club
   has **Celebration cards** on. With more than one, or a game day card too, swipe through them (see
   Celebration cards).
 - **Needs you**: your to-do list, with how many things are on it. These are things you need to
@@ -437,24 +437,31 @@ team goals: they add or correct a score from the game's page in the calendar.
 #### Celebration cards
 
 When an admin has turned on **Celebration cards** in Club features (it starts
-off, and can be on for pilot teams only), Today has a card like the game day card for:
+off, and can be on for pilot teams only), Today has a picture card for:
 
 - **Christmas Day**: says Merry Christmas.
-- **New Year's Eve and New Year's Day**: counts down the hours to midnight, then says Happy New Year.
+- **New Year's Day**: says Happy New Year.
 - **Your birthday**, on the day. Only you see it. A verified parent or guardian also gets a card on
   their own Today on their child's birthday, until the child turns 18.
 
 Nobody else is told it's your birthday, and no card says how old anyone is. If you were born on 29
 February, your card shows on 1 March in other years. The days are the club's days, in its time zone.
 
+**Birthday notification.** On an installed app, your phone also says happy birthday at 9 am on the day. A
+verified parent or guardian's phone says there's a birthday in the family, without the child's name,
+because notifications can show on a locked phone. Nobody else is told. It has no switch of its own, but
+if you've turned off every notification in **Your details** you won't get it. Christmas and New Year send
+no notification.
+
 **More than one card?** They sit side by side: the game day card first, then birthdays, then
 Christmas or New Year. Swipe across, or tap a dot under them. They never move on their own. There's
 nothing to like, answer or share on them.
 
-[Screen: Today on Christmas Day: Merry Christmas, Alex, from everyone at West Coast Warriors, above Next up]
-[Screen: Today on New Year's Eve: 2027 is nearly here, 3h 15m to midnight]
+[Screen: Today on Christmas Day: a Merry Christmas picture, and Have a great day, Alex, from everyone at West Coast Warriors, above Next up]
+[Screen: Today on New Year's Day: a Happy New Year picture, and Here's to a great 2027, Alex]
+[Screen: Today on a birthday: a Happy Birthday picture, and Have a great day, Alex]
 [Screen: Today on a game day that is also the athlete's birthday: the game day card with the edge of the next card showing and two dots under them]
-[Screen: The same Today swiped to the second card: Happy birthday, Alex]
+[Screen: The same Today swiped to the second card: the Happy Birthday picture, taller to match]
 
 #### Team, Family and Club
 
@@ -2411,7 +2418,7 @@ straight away.
 | Code of conduct acceptances | The member, their parents or guardians and admins: each season's acceptance, who accepted it, when, the words and the policy version. Kept under the member's name if they delete their account. |
 | Game goals and reflections | The athlete, their guardians and their coaches. Only the athlete and their coaches set goals, and only the athlete reflects; guardians just read them. The committee, managers, physios and admins don't see them. |
 | The game day card: the coaches' line, kit and final score | The team's athletes, their parents and guardians, and its coaches, managers and physios, on the day of the game, while **Game day card** is on. Admins see the score and kit, never the coaches' line. The score is PlayHQ's, or the one the team's coach, manager or an admin added, with their name. Nobody outside the team sees it. |
-| Birthday cards | The member whose birthday it is, on their own Today; for a member under 18, their verified parents or guardians too, by first name. Only on the day, while **Celebration cards** is on. Nobody else is told, and no card gives a date of birth or an age. |
+| Birthday cards and the 9 am birthday notification | The member whose birthday it is, on their own Today and phone; for a member under 18, their verified parents or guardians too, by first name. Only on the day, while **Celebration cards** is on. Nobody else is told, neither gives a date of birth or an age, and a parent's notification leaves out the child's name. |
 | An athlete's own stats from a recorded game | The athlete's current coaches only, on the played game's goals page, once the recording is finished. Only that athlete's own figures: time on court and positions, shooting, feeds, gains, turnovers, rebounds and Net Points. Not the athlete, their parents or guardians, team mates, other parents, managers, physios, statisticians, the committee or admins. Nothing is shown when a team mate has the same name. The figures are worked out when the page opens and aren't stored with the goals. |
 | The list of recorded games | Admins only, under **Club > Season > Games**: each game's teams, round, status, who recorded it and how many events it holds. No stats and no athletes. |
 | Season KPIs, progress and reviews | An athlete's: the athlete, their coaches in that squad or team, their parents or guardians (read only, until 18) and admins (read only). Not teammates, the committee or physios. A coach's or manager's: them, the committee and admins, and an assistant coach's head coach. Only those who set KPIs change them, record results and write reviews; the person records progress, confirms reviews and adds their own view. A coach's or manager's KPIs and reviews are kept under their name if they delete their account, and stay on the admin report. |

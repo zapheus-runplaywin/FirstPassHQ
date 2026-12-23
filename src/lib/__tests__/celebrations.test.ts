@@ -25,30 +25,31 @@ describe('Christmas and New Year', () => {
   it.each([
     ['2026-12-18', null, null],
     ['2026-12-24', null, null],
-    ['2026-12-25', 'Merry Christmas, Alex', null],
+    ['2026-12-25', 'Merry Christmas', 'Have a great day, Alex'],
     ['2026-12-26', null, null],
-    ['2026-12-30', null, null],
-    ['2026-12-31', '2027 is nearly here', '14h'],
-    ['2027-01-01', 'Happy New Year, Alex', null],
+    ['2026-12-31', null, null],
+    ['2027-01-01', 'Happy New Year', 'Here’s to a great 2027, Alex'],
     ['2027-01-02', null, null],
-  ])('on %s says %p, counting down %p', (day, title, countdown) => {
+  ])('on %s says %p, %p', (day, greeting, title) => {
     const cards = on(perth(day));
-    expect(cards.map((c) => [c.title, c.countdown])).toEqual(title ? [[title, countdown]] : []);
+    expect(cards.map((c) => [c.greeting, c.title, c.note])).toEqual(
+      greeting ? [[greeting, title, 'From everyone at Sample Club']] : [],
+    );
   });
 
-  it('counts New Year’s Eve down to midnight at the club', () => {
-    expect(on(perth('2026-12-31', '20:45'))[0]).toMatchObject({ countdown: '3h 15m', note: 'to midnight' });
-    expect(on(perth('2026-12-31', '23:59'))[0].countdown).toBe('Under a minute');
-    expect(on(perth('2027-01-01', '00:00'))[0].note).toBe('Here’s to a great 2027, from everyone at Sample Club');
+  it('says nothing on New Year’s Eve, right up to midnight at the club', () => {
+    expect(on(perth('2026-12-31', '23:59'))).toEqual([]);
+    expect(on(perth('2027-01-01', '00:00'))[0].key).toBe('new-year');
   });
 
   it('goes by the club’s day, not the phone’s', () => {
     // Still Christmas Eve in London, already Christmas Day at the club.
-    expect(on(new Date('2026-12-24T16:30:00Z'))[0].title).toBe('Merry Christmas, Alex');
+    expect(on(new Date('2026-12-24T16:30:00Z'))[0].greeting).toBe('Merry Christmas');
   });
 
   it('leaves the name out when there is none', () => {
-    expect(on(perth('2026-12-25'), { firstName: '' })[0].title).toBe('Merry Christmas');
+    expect(on(perth('2026-12-25'), { firstName: '' })[0].title).toBe('Have a great day');
+    expect(on(perth('2027-01-01'), { firstName: '' })[0].title).toBe('Here’s to a great 2027');
   });
 });
 
@@ -56,7 +57,7 @@ describe('birthdays', () => {
   it('greets the member on their own birthday only, and never says how old they are', () => {
     const [card, ...rest] = on(perth('2026-06-05'), { dateOfBirth: '1990-06-05' });
     expect(rest).toEqual([]);
-    expect(card.title).toBe('Happy birthday, Alex');
+    expect([card.greeting, card.title]).toEqual(['Happy birthday', 'Have a great day, Alex']);
     expect(JSON.stringify(card)).not.toMatch(/36|1990/);
     expect(on(perth('2026-06-04'), { dateOfBirth: '1990-06-05' })).toEqual([]);
     expect(on(perth('2026-06-06'), { dateOfBirth: '1990-06-05' })).toEqual([]);
@@ -68,8 +69,8 @@ describe('birthdays', () => {
       { athlete_id: 'b', first_name: 'Pat' },
     ];
     expect(on(perth('2026-06-05'), { children }).map((c) => [c.key, c.title])).toEqual([
-      ['birthday-a', 'Happy birthday to Sam'],
-      ['birthday-b', 'Happy birthday to Pat'],
+      ['birthday-a', 'It’s Sam’s birthday'],
+      ['birthday-b', 'It’s Pat’s birthday'],
     ]);
   });
 

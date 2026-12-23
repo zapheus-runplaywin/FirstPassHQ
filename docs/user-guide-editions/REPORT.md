@@ -313,9 +313,9 @@ once this pull request merges as one commit with a merge commit.
   athletes had no date of birth step (#474), Club awards didn't say the card is in Team (#477) and
   Report an injury didn't say where athletes find Injuries. All fixed.
 
-## Build 1437 (24 December 2026)
+## Build 1443 (24 December 2026)
 
-After #478 to #515: chiefly the UX review's 16 changes (outlined fields and buttons, bigger
+After #478 to #516: chiefly the UX review's 16 changes (outlined fields and buttons, bigger
 headings, one date picker, settings as rows, arrows on rows, a shorter Me with Help on its own
 screen, Raise a concern in three steps), which changed nearly every screen. So this time every
 picture was taken again, in all three editions, not only the ones a pull request named.
@@ -332,5 +332,7 @@ picture was taken again, in all three editions, not only the ones a pull request
 - Dates and times are now Australian (24 Dec, 6:00 pm): the shooters used an American phone.
 - Trap, now fixed in the shooters: with other work running, a shot caught the opening screen still
   fading. They wait for it to go. `your-clubs*` needs an export with the demo club in it.
-- `opening`: the old picture with the new build strip (rows 1593 to 1653 of `intro-thunder-1100`
-  pasted at 1305); generic is that shot from row 288.
+- `opening`: rows 286 to 1686 of firstpass.mjs `intro-thunder-2000` (Thunder, Warriors) and
+  `intro-thunder-1100` (generic).
+- #516's celebration cards were retaken in all three editions once it had merged, from one export
+  copied per edition with the club and the build number swapped in `__common-*.js`.

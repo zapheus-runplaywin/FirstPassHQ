@@ -334,13 +334,13 @@ tablet](#using-hq-on-a-tablet).
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1437**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 1443**, and so do Find your club, the sign-in screen and the foot of
 **Me** (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1437** is the build of the club's app code. It matches the "build 1437" on the guides and
+- **Build 1443** is the build of the club's app code. It matches the "build 1443" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -656,7 +656,7 @@ the top:
 - **The game day card**, on the day of one of your team's PlayHQ games, when the club has
   **Game day card** on: it takes Next up's place until the game is over (see [The game day
   card](#the-game-day-card)).
-- **Celebration cards**, above Next up on Christmas Day, New Year's Eve, New Year's Day and your birthday, when the club
+- **Celebration cards**, above Next up on Christmas Day, New Year's Day and your birthday, when the club
   has **Celebration cards** on. With more than one, or a game day card too, swipe through them (see
   [Celebration cards](#celebration-cards)).
 - **Needs you**: your to-do list, with how many things are on it. These are things you need to
@@ -741,24 +741,31 @@ team goals: they add or correct a score from the game's page in the calendar.
 #### Celebration cards
 
 When an admin has turned on **Celebration cards** in [Club features](#club-features) (it starts
-off, and can be on for pilot teams only), Today has a card like the game day card for:
+off, and can be on for pilot teams only), Today has a picture card for:
 
 - **Christmas Day**: says Merry Christmas.
-- **New Year's Eve and New Year's Day**: counts down the hours to midnight, then says Happy New Year.
+- **New Year's Day**: says Happy New Year.
 - **Your birthday**, on the day. Only you see it. A verified parent or guardian also gets a card on
   their own Today on their child's birthday, until the child turns 18.
 
 Nobody else is told it's your birthday, and no card says how old anyone is. If you were born on 29
 February, your card shows on 1 March in other years. The days are the club's days, in its time zone.
 
+**Birthday notification.** On an installed app, your phone also says happy birthday at 9 am on the day. A
+verified parent or guardian's phone says there's a birthday in the family, without the child's name,
+because notifications can show on a locked phone. Nobody else is told. It has no switch of its own, but
+if you've turned off every notification in **Your details** you won't get it. Christmas and New Year send
+no notification.
+
 **More than one card?** They sit side by side: the game day card first, then birthdays, then
 Christmas or New Year. Swipe across, or tap a dot under them. They never move on their own. There's
 nothing to like, answer or share on them.
 
-<img src="user-guide/celebration-christmas.png" width="210" alt="Today on Christmas Day: Merry Christmas, Alex, from everyone at West Coast Thunder, above Next up">
-<img src="user-guide/celebration-new-years-eve.png" width="210" alt="Today on New Year's Eve: 2027 is nearly here, 3h 15m to midnight">
+<img src="user-guide/celebration-christmas.png" width="210" alt="Today on Christmas Day: a Merry Christmas picture, and Have a great day, Alex, from everyone at West Coast Thunder, above Next up">
+<img src="user-guide/celebration-new-year.png" width="210" alt="Today on New Year's Day: a Happy New Year picture, and Here's to a great 2027, Alex">
+<img src="user-guide/celebration-birthday.png" width="210" alt="Today on a birthday: a Happy Birthday picture, and Have a great day, Alex">
 <img src="user-guide/celebration-cards-game.png" width="210" alt="Today on a game day that is also the athlete's birthday: the game day card with the edge of the next card showing and two dots under them">
-<img src="user-guide/celebration-cards-swipe.png" width="210" alt="The same Today swiped to the second card: Happy birthday, Alex">
+<img src="user-guide/celebration-cards-swipe.png" width="210" alt="The same Today swiped to the second card: the Happy Birthday picture, taller to match">
 
 #### Team, Family and Club
 
@@ -6885,9 +6892,9 @@ does, such as "goals".
   guardians, coaches, managers and physios, with the coaches' line, what to wear and, after the
   game, the score. It needs **Calendar** on.
 - **Celebration cards**: off unless you turn it on. It puts [celebration
-  cards](#celebration-cards) at the top of everyone's Today on Christmas Day, New Year's Eve and New Year's Day, and on a
-  member's own birthday (and their child's, for a verified parent or guardian). Nobody is told anyone
-  else's birthday, admins included. A member with no date of birth in the app has no birthday card.
+  cards](#celebration-cards) at the top of everyone's Today on Christmas Day and New Year's Day, and on a
+  member's own birthday (and their child's, for a verified parent or guardian), and sends the same people a
+  happy birthday notification at 9 am. Nobody is told anyone else's birthday, admins included. A member with no date of birth in the app has no birthday card.
 - **Season KPIs**: off unless you turn it on. It adds **Season KPIs** to the Club, Team and Family tabs of the
   committee, coaches, managers, athletes and parents, **Season KPI reviews** to the admin's Season area and
   the **Season KPIs** report (see [Season KPIs](#season-kpis)).
@@ -7991,7 +7998,7 @@ Pull down to read the club again after doing a step.
 | Code of conduct acceptances | The member, their parents or guardians and admins: each season's acceptance, who accepted it, when, the words and the policy version. Kept under the member's name if they delete their account. |
 | Game goals and reflections | The athlete, their guardians and their coaches. Only the athlete and their coaches set goals, and only the athlete reflects; guardians just read them. The committee, managers, physios and admins don't see them. |
 | The game day card: the coaches' line, kit and final score | The team's athletes, their parents and guardians, and its coaches, managers and physios, on the day of the game, while **Game day card** is on. Admins see the score and kit, never the coaches' line. The score is PlayHQ's, or the one the team's coach, manager or an admin added, with their name. Nobody outside the team sees it. |
-| Birthday cards | The member whose birthday it is, on their own Today; for a member under 18, their verified parents or guardians too, by first name. Only on the day, while **Celebration cards** is on. Nobody else is told, and no card gives a date of birth or an age. |
+| Birthday cards and the 9 am birthday notification | The member whose birthday it is, on their own Today and phone; for a member under 18, their verified parents or guardians too, by first name. Only on the day, while **Celebration cards** is on. Nobody else is told, neither gives a date of birth or an age, and a parent's notification leaves out the child's name. |
 | An athlete's own stats from a recorded game | The athlete's current coaches only, on the played game's goals page, once the recording is finished. Only that athlete's own figures: time on court and positions, shooting, feeds, gains, turnovers, rebounds and Net Points. Not the athlete, their parents or guardians, team mates, other parents, managers, physios, statisticians, the committee or admins. Nothing is shown when a team mate has the same name. The figures are worked out when the page opens and aren't stored with the goals. |
 | The list of recorded games | Admins only, under **Club > Season > Games**: each game's teams, round, status, who recorded it and how many events it holds. No stats and no athletes. |
 | Season KPIs, progress and reviews | An athlete's: the athlete, their coaches in that squad or team, their parents or guardians (read only, until 18) and admins (read only). Not teammates, the committee or physios. A coach's or manager's: them, the committee and admins, and an assistant coach's head coach. Only those who set KPIs change them, record results and write reviews; the person records progress, confirms reviews and adds their own view. A coach's or manager's KPIs and reviews are kept under their name if they delete their account, and stay on the admin report. |
@@ -8492,7 +8499,7 @@ to-do list, only on the other admins'.
   your own team's game, and only to the team and its families (see [The game day
   card](#the-game-day-card)).
 - **Your birthday is yours.** If the club uses celebration cards, only you and your verified parents
-  or guardians see a card on your birthday. Your coaches, team mates and other members aren't told,
+  or guardians see a card or get a notification on your birthday. Your coaches, team mates and other members aren't told,
   and it never says how old you are (see [Celebration cards](#celebration-cards)).
 - **No notifications at night.** The app doesn't send notifications to your phone between 8 pm
   and 7 am, for your to-dos, a session plan a coach shares late, a message or a group post.

@@ -162,8 +162,9 @@ function Today() {
     ...(gameCard ? [{ key: 'game-day', name: 'Game day', card: gameCard }] : []),
     ...celebrations.map((c) => ({
       key: c.key,
-      name: c.title,
-      card: <CelebrationCard celebration={c} />,
+      // A child's birthday says whose, so two aren't both "Happy birthday".
+      name: c.key.startsWith('birthday-') ? c.title : c.greeting,
+      card: <CelebrationCard celebration={c} tall={!!gameCard} />,
     })),
   ];
   const bigDayCards = <SwipeCards testID="big-days" cards={bigDays} />;
