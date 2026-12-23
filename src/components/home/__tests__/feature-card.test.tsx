@@ -6,6 +6,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
+import { RowGroup } from '@/components/row-group';
 import { FeatureCard, StatusLine } from '@/components/home/feature-card';
 import { BrandFonts } from '@/constants/theme';
 
@@ -86,5 +87,23 @@ describe('a feature card', () => {
     await render(<FeatureCard icon="heart" title="Registers" onPress={() => {}} />);
     expect(screen.getByText('Registers')).toBeTruthy();
     expect(screen.queryByText('0')).toBeNull();
+  });
+});
+
+describe('a feature in a RowGroup', () => {
+  const row = (title: string) => StyleSheet.flatten(screen.getByText(title).parent!.parent!.props.style);
+
+  it('is a plain row, with a short detail beside its name and a long one under it', async () => {
+    await render(
+      <RowGroup>
+        <FeatureCard icon="smile" title="Daily check-in" detail="Done for today" onPress={jest.fn()} />
+        <FeatureCard icon="user" title="Selection" detail="Trials on Tue 22 Dec, 6:00 pm" onPress={jest.fn()} />
+      </RowGroup>,
+    );
+    expect(row('Daily check-in').borderRadius).toBe(0);
+    const under = (title: string, detail: string) =>
+      screen.getByText(title).parent === screen.getByText(detail).parent;
+    expect(under('Selection', 'Trials on Tue 22 Dec, 6:00 pm')).toBe(true);
+    expect(under('Daily check-in', 'Done for today')).toBe(false);
   });
 });

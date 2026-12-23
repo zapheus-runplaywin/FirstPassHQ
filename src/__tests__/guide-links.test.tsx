@@ -1,6 +1,6 @@
 /**
- * The user guide links (src/lib/guides.ts): the Help section of the Me tab
- * offers the guide for each role a member holds, and the two kinds of member
+ * The user guide links (src/lib/guides.ts): Help, opened from its
+ * row in Me, offers the guide for each role a member holds, and the two kinds of member
  * with one screen and a role (a temporary helper, a child waiting for their
  * parent) get a User guide link at its foot. Everyone else on one screen
  * (waiting to join, refused, Studio only) has no role's guide to read.
@@ -46,8 +46,8 @@ jest.mock('expo-font', () => ({
   useFonts: () => [true, null],
 }));
 
-// Today and Me are real; every other screen is a placeholder.
-const overrides = placeholderScreens('(tabs)/index', '(tabs)/me');
+// Today, Me and Help are real; every other screen is a placeholder.
+const overrides = placeholderScreens('(tabs)/index', '(tabs)/me', 'help');
 
 const BASE = 'https://zapheus-runplaywin.github.io/FirstPassHQ/guides/generic';
 
@@ -121,15 +121,19 @@ const IN_ME: { who: PersonaName; guides: [title: string, file: string][] }[] = [
   { who: 'coachExpiredCheck', guides: [['Guide for coaches', 'coaches']] },
 ];
 
-describe.each(IN_ME)('$who, in Me', ({ who, guides }) => {
+describe.each(IN_ME)('$who, in Help', ({ who, guides }) => {
   it(`is offered under Help: ${guides.map(([title]) => title).join(', ')}`, async () => {
+    // One row in Me, which opens them all.
     await open(who, '/me');
-    expect(screen.getByText('Help')).toBeTruthy();
+    expect(guideCards()).toEqual([]);
+    await fireEvent.press(screen.getByText('Help'));
+    await settle();
+    expect(screen).toHavePathname('/help');
     expect(guideCards()).toEqual(guides.map(([title]) => title));
   });
 
   it('opens each guide’s phone page in the browser', async () => {
-    await open(who, '/me');
+    await open(who, '/help');
     for (const [title, file] of guides) {
       openURL.mockClear();
       await fireEvent.press(screen.getByText(title));
@@ -142,14 +146,14 @@ describe.each(IN_ME)('$who, in Me', ({ who, guides }) => {
   // child to another service.
   if (who === 'minorAthlete') {
     it('is not offered the AI assistant tip, being under 18', async () => {
-      await open(who, '/me');
+      await open(who, '/help');
       expect(screen.queryByText('Ask an AI assistant')).toBeNull();
       expect(screen.queryByLabelText(/AI-ready version/)).toBeNull();
       expect(screen.queryByText(/AI-ready guide/)).toBeNull();
     });
   } else {
     it('copies the AI-ready version of each guide in one tap', async () => {
-      await open(who, '/me');
+      await open(who, '/help');
       expect(screen.getByText('Ask an AI assistant')).toBeTruthy();
       expect(screen.getAllByLabelText(/^Copy the AI-ready version/)).toHaveLength(guides.length);
       for (const [title, file] of guides) {
@@ -171,9 +175,9 @@ describe.each(IN_ME)('$who, in Me', ({ who, guides }) => {
   }
 });
 
-it('leaves the Me tab standing when the phone can’t open the link', async () => {
+it('leaves Help standing when the phone can’t open the link', async () => {
   openURL.mockRejectedValue(new Error('no browser'));
-  await open('athlete', '/me');
+  await open('athlete', '/help');
   await fireEvent.press(screen.getByText('Guide for athletes'));
   await settle();
   expect(screen.getByText('Guide for athletes')).toBeTruthy();
@@ -184,7 +188,7 @@ it.each([
   ['the guide isn’t there', () => fetchGuide.mockResolvedValue({ ok: false, status: 404 })],
   ['the phone refuses the copy', () => setString.mockRejectedValueOnce(new Error('refused'))],
 ])('says so, and copies nothing wrong, when %s', async (_why, breakIt) => {
-  await open('athlete', '/me');
+  await open('athlete', '/help');
   breakIt();
   await fireEvent.press(screen.getByLabelText('Copy the AI-ready version of the guide for athletes'));
   await settle();

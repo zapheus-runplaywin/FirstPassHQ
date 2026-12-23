@@ -209,7 +209,7 @@ parts:
       The other tabs are named for what you look after. Team is for athletes, coaches, managers and physios: your squads and teams, and the work of looking after them. Family is for parents and guardians: your children, with the number of changes since you last looked. Club is for committee members and admins: running the club, in areas, with the number of things waiting for you. If you have more than one, such as an admin who coaches or a coach who is also a parent, each has its own tab, side by side, so you go between them in one tap and see each one''s count.
   
   
-      Me has no tab of its own: tap your name at the top of Today, with your picture or initials before it, to open it, and Today at the top of Me to go back. Me holds your own things, whatever your role: Your details, your own cards (such as Daily check-in, My attendance and Injuries for athletes), Your tasks, then Safety, with Raise a concern, the club''s safeguarding contacts and the helplines, Help, with the user guide for each of your roles, and Account, with My account (how you sign in, and deleting your account), Switch club and Sign out.
+      Me has no tab of its own: tap your name at the top of Today, with your picture or initials before it, to open it, and Today at the top of Me to go back. Me holds your own things, whatever your role: Your details, your own cards (such as Daily check-in, My attendance and Injuries for athletes), Your tasks, then who to call about a child''s safety (000, the club''s safeguarding contacts and the helplines) with Raise a concern with the club, then Help, with the videos and the user guide for each of your roles, My account (how you sign in, and deleting your account), Switch club and Sign out.
   
       '
     points:
@@ -229,8 +229,8 @@ parts:
       title: Me
       text: 'An athlete''s Me: Your details, Daily check-in, My attendance, Injuries and Your tasks.'
     - img: me-safety.png
-      title: Safety, Help and Account
-      text: 'The end of Me: Ask an AI assistant at the end of Help, then My account, Switch club and Sign out.'
+      title: Safety, Help and your account
+      text: 'The end of Me: who to call about a child''s safety, then Help, My account, Switch club and Sign out.'
   - id: your-picture
     title: Your picture
     summary: 'Your initials in a circle by default, or pick an emoji from a set list to show bigger in their place on Today, Me and Messages. Under 18s once the club turns it on.'
@@ -3552,7 +3552,7 @@ parts:
     - Everyone
     switch: null
     body: |
-      Raise a concern is at the top right of every tab, under Safety in Me, and on the one screen people have before they're approved or while they help for a day: it's for everyone signed in, including guests, temporary helpers and people waiting for approval. The same link is on the check-in screen, every injury and every message. You don't need to be sure.
+      Raise a concern is at the top right of every tab, under who to call in Me, and on the one screen people have before they're approved or while they help for a day: it's for everyone signed in, including guests, temporary helpers and people waiting for approval. The same link is on the check-in screen, every injury and every message. You don't need to be sure.
 
       Call 000 is at the top of every step, for a child in danger now. Helplines and club contacts, one tap under it, has the club's Child Safety Officer and Complaints Manager (every one, if the club has named more than one), the governing body if the club has added it, Kids Helpline and the Safe Sport Hotline. The form is three short steps: what happened and whether a child's safety is involved; who it's about and when, both optional; and whether to show your name. Going back a step keeps what you've written. Under Who is it about? start typing a name and tap a coach, manager, physio, committee member, admin or temporary helper to add them. They appear in the box under the search, with a ✕ to take them off, and you can name up to 10 people. Describe anyone else under Anyone else, in your words. Choose whether to show your name, and tap Send to the club.
 
@@ -4541,7 +4541,7 @@ parts:
     - Everyone
     switch: null
     body: |
-      My account, under Account in Me, shows the Apple or Google account you sign in with and your club. Delete my account sits on its own at the bottom of it, in red, so it can't be tapped by mistake for Switch club or Sign out. It opens the Delete account screen, which permanently deletes your account at the club you're in: your profile, your squad and team places, guardian links, your personal tasks and your messages inbox. Messages you sent to a group stay with the people who received them. If you signed in with Apple on an iPhone or iPad, Apple asks you to confirm, and the app stops using your Apple sign-in. Now and then the club has to keep an account for a legal matter; then the app says it can't be deleted at the moment and asks you to contact a club admin.
+      My account, near the end of Me, shows the Apple or Google account you sign in with and your club. Delete my account sits on its own at the bottom of it, in red, so it can't be tapped by mistake for Switch club or Sign out. It opens the Delete account screen, which permanently deletes your account at the club you're in: your profile, your squad and team places, guardian links, your personal tasks and your messages inbox. Messages you sent to a group stay with the people who received them. If you signed in with Apple on an iPhone or iPad, Apple asks you to confirm, and the app stops using your Apple sign-in. Now and then the club has to keep an account for a legal matter; then the app says it can't be deleted at the moment and asks you to contact a club admin.
 
       The club keeps your injury records after you leave, where only the committee and admins can see them, for its keep period for injuries (7 years unless the club chose 3, 5 or 10), counted from when you leave, and then deletes them. Nothing is deleted while the club has Remove old records switched off. Clearance documents may go sooner, after the club's keep period. The club also keeps, under your name, your code of conduct acceptances, concerns you raised (unless you hid your name) and, if you coach or manage, your season KPIs.
 

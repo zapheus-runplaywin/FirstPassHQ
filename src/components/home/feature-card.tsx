@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useInCardGrid } from '@/components/columns';
 import { Icon, type IconName } from '@/components/icon';
 import { StatusLine, type StatusTone } from '@/components/status-line';
+import { useInRowGroup } from '@/components/row-group';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -31,9 +32,13 @@ export function IconSquare({ name }: { name: IconName }) {
   );
 }
 
+/** A detail this short sits beside the name in a RowGroup, such as "Not done yet". */
+const SHORT_DETAIL = 18;
+
 /**
  * One feature in a hub or in Me: an icon, its name, a line saying where it's
- * up to, a count when something is waiting, and the whole row opens it.
+ * up to, a count when something is waiting, and the whole row opens it. In a
+ * RowGroup it's a plain row, with a short detail beside the name.
  */
 export function FeatureCard({
   icon,
@@ -56,6 +61,9 @@ export function FeatureCard({
   const theme = useTheme();
   // In a CardGrid row, every card is as tall as the tallest.
   const inGrid = useInCardGrid();
+  const inRows = useInRowGroup();
+  const beside = inRows && !!detail && !children && detail.length <= SHORT_DETAIL;
+  const status = detail ? <StatusLine text={detail} tone={detailTone} /> : null;
   return (
     <Pressable
       accessibilityRole="button"
@@ -63,14 +71,16 @@ export function FeatureCard({
       style={({ pressed }) => [
         styles.card,
         inGrid && styles.fill,
+        inRows && styles.inRows,
         { backgroundColor: pressed ? theme.backgroundSelected : theme.backgroundElement },
       ]}>
       <IconSquare name={icon} />
       <View style={styles.text}>
         <ThemedText type="smallBold">{title}</ThemedText>
-        {detail ? <StatusLine text={detail} tone={detailTone} /> : null}
+        {beside ? null : status}
         {children}
       </View>
+      {beside ? <View style={styles.beside}>{status}</View> : null}
       <CountBadge count={badge} />
       <Icon name="chevron-right" size={18} color={theme.textSecondary} />
     </Pressable>
@@ -85,6 +95,12 @@ const styles = StyleSheet.create({
     padding: Spacing.three,
     borderRadius: 12,
   },
+  inRows: {
+    borderRadius: 0,
+    paddingVertical: Spacing.two,
+    minHeight: 56,
+  },
+  beside: { flexShrink: 0 },
   fill: {
     flexGrow: 1,
   },

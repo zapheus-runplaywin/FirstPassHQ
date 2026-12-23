@@ -404,6 +404,7 @@ function RootStack() {
             <Stack.Screen name="my-details" options={{ title: 'Your details' }} />
             <Stack.Screen name="my-account" options={{ title: 'My account' }} />
             <Stack.Screen name="my-picture" options={{ title: 'Your picture' }} />
+            <Stack.Screen name="help" options={{ title: 'Help' }} />
             {/* Every member, each seeing the videos for their own roles and titles (DOC-10). */}
             <Stack.Screen name="video-tutorials/index" options={{ title: 'Video tutorials' }} />
             <Stack.Screen name="video-tutorials/play" options={{ title: 'Video tutorials' }} />

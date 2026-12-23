@@ -29,7 +29,8 @@ const LINKS_AND_BUTTONS: Record<string, number> = {
   'components/group-actions.tsx': 1,
   'components/member-tabs.tsx': 1,
   'components/policy-links.tsx': 1,
-  'components/safeguarding.tsx': 2,
+  // Phone numbers and links, 000 and Raise a concern with the club: each opens something.
+  'components/safeguarding.tsx': 4,
   'components/team-event-manage.tsx': 1,
   'components/calendar-phone-link.tsx': 3,
   // Open it in your browser instead, a link, when a video won't play (DOC-11).
@@ -68,7 +69,7 @@ const LINKS_AND_BUTTONS: Record<string, number> = {
   // The links under the one-screen views, with the user guide among them.
   'app/(tabs)/index.tsx': 4,
   // The link to a guide's AI-ready version, under Help.
-  'app/(tabs)/me.tsx': 1,
+  'app/help.tsx': 1,
   // Mark all read, Undo, OK on why a pin or mute didn't save, and Try again when a load fails.
   'app/(tabs)/messages.tsx': 4,
   // Who has read it, and when: a link that opens the list of readers.
