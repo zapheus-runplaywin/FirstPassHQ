@@ -96,6 +96,13 @@ export const FEATURES = [
     offByDefault: true,
   },
   {
+    key: 'celebrations',
+    label: 'Celebration cards',
+    detail:
+      'Christmas, New Year and birthday cards at the top of Today, swiped through with the game day card. Members see their own birthday, and verified parents their own child’s. Nobody is told anyone else’s birthday or age.',
+    offByDefault: true,
+  },
+  {
     key: 'integrity',
     label: 'Integrity training',
     detail: 'Sports Integrity Australia courses and certificates',

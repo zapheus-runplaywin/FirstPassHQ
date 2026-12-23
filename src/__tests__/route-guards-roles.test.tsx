@@ -92,6 +92,7 @@ beforeEach(() => {
     fitnessTests: true,
     clubRecords: true,
     gameDayCard: true,
+    celebrations: true,
   });
 });
 

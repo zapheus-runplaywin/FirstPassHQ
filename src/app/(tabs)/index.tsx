@@ -15,6 +15,7 @@ import {
   VerificationCode,
 } from '@/components/home/banners';
 import { HomeCardView } from '@/components/home/cards';
+import { CelebrationCard } from '@/components/home/celebration-card';
 import { GameDayCard, useGameDayCard } from '@/components/home/game-day-card';
 import { TabHeader } from '@/components/home/tab-header';
 import {
@@ -31,6 +32,7 @@ import {
 import { HomeHeader } from '@/components/home-header';
 import { SafeguardingContactsCard } from '@/components/safeguarding';
 import { Screen } from '@/components/screen';
+import { SwipeCards, type SwipeCard } from '@/components/swipe-cards';
 import { ThemedText } from '@/components/themed-text';
 import { PressableCard } from '@/components/ui';
 import { VolunteerOnboarding } from '@/components/volunteer-onboarding';
@@ -39,13 +41,17 @@ import { COLUMNS_MIN_WIDTH, useWideLayout } from '@/hooks/use-layout';
 import { useTheme } from '@/hooks/use-theme';
 import { isMinor } from '@/lib/age';
 import { useAuth } from '@/lib/auth';
+import { celebrationsOn, useChildrensBirthdays } from '@/lib/celebrations';
 import { useClub } from '@/lib/club';
 import { useClubChoice } from '@/lib/club-choice';
+import { clubToday } from '@/lib/club-time';
 import { guideLinks } from '@/lib/guides';
 import { useHome, type SingleScreen } from '@/lib/home';
 import { sessionActions } from '@/lib/session';
 import { useSessionBasics } from '@/lib/use-session-actions';
 import type { HomeCard } from '@/lib/home-layout';
+import { firstNameOf } from '@/lib/join-request';
+import { hasRole } from '@/lib/roles';
 import { awayEvents, splitSafeguarding, upcoming } from '@/lib/today';
 import type { CalendarEvent } from '@/lib/calendar';
 import { arriveBy, gameDayOf } from '@/lib/game-day';
@@ -117,10 +123,8 @@ function Today() {
 
   // On the day of one of the member's games, the game day card leads Today
   // (GAME-9); Next up stays under it only for something else coming first.
-  const game =
-    club.features.calendar && club.features.gameDayCard && home.events !== null
-      ? gameDayOf(home.events, now)
-      : null;
+  const gameDays = club.features.calendar && club.features.gameDayCard;
+  const game = gameDays && home.events !== null ? gameDayOf(home.events, now) : null;
   const gameDay = useGameDayCard(game?.fixtureId ?? null, game?.phase === 'over');
   const gameCard =
     game && gameDay.card ? (
@@ -134,22 +138,50 @@ function Today() {
       />
     ) : null;
 
+  // Christmas, New Year and birthdays (UI-21), after the game day card and
+  // swiped through with it. They wait until the game day card and the
+  // children's birthdays are known, so a card never slides in before the one
+  // being read.
+  const celebrating = club.features.celebrations && approved;
+  const childrensBirthdays = useChildrensBirthdays(
+    celebrating && hasRole(profile, 'guardian'),
+    clubToday(now),
+  );
+  const gameKnown = !gameDays || (home.events !== null && (!game || gameDay.card !== undefined));
+  const celebrations =
+    celebrating && gameKnown && childrensBirthdays !== null
+      ? celebrationsOn({
+          now,
+          firstName: profile ? firstNameOf(profile) : '',
+          dateOfBirth: profile?.date_of_birth ?? profile?.declared_date_of_birth,
+          children: childrensBirthdays,
+          clubName: club.name,
+        })
+      : [];
+  const bigDays: SwipeCard[] = [
+    ...(gameCard ? [{ key: 'game-day', name: 'Game day', card: gameCard }] : []),
+    ...celebrations.map((c) => ({
+      key: c.key,
+      name: c.title,
+      card: <CelebrationCard celebration={c} />,
+    })),
+  ];
+  const bigDayCards = <SwipeCards testID="big-days" cards={bigDays} />;
+
   // Holidays and tours, in a small card of their own above Next up (CAL-12).
   const away = home.events !== null ? awayEvents(home.events, now) : [];
   const nextUp =
     club.features.calendar && home.events !== null ? (
       <>
         <AwayCard events={away} now={now} />
-        {gameCard && (!next || next.id === game?.event.id) ? (
-          gameCard
-        ) : (
-          <>
-            {gameCard}
-            <NextUp event={next} alongside={alongside} now={now} actions={shortcuts(next)} />
-          </>
+        {bigDayCards}
+        {gameCard && (!next || next.id === game?.event.id) ? null : (
+          <NextUp event={next} alongside={alongside} now={now} actions={shortcuts(next)} />
         )}
       </>
-    ) : null;
+    ) : (
+      bigDayCards
+    );
   const laterEvents =
     club.features.calendar && home.events !== null && next ? (
       <LaterEvents

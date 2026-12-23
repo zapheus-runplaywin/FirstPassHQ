@@ -610,6 +610,7 @@ describe('Club features', () => {
       'Session plans',
       'Surveys',
       '---',
+      'Celebration cards',
       'Club records',
       'Community hours',
       'Emoji pictures for under 18s',

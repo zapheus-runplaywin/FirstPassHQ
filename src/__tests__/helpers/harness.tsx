@@ -506,6 +506,8 @@ export type BackendOptions = {
    * screen-speed.test.tsx does to hold the answers and count the round trips.
    */
   wrapQuery?: (name: string, built: unknown) => unknown;
+  /** The moment the screen opens, when it isn't TODAY (openScreen). */
+  now?: Date;
 };
 
 /**
@@ -861,7 +863,7 @@ export function onATablet(width = TABLET_WIDTH) {
 /**
  * Renders real screens (keyed by route, such as "injuries/[id]") for a member
  * on the fake backend, opened at `url`, and waits for their data to load.
- * Today is TODAY.
+ * Today is TODAY, unless `options.now` says otherwise.
  */
 export async function openScreen(
   who: PersonaName | Persona,
@@ -870,7 +872,7 @@ export async function openScreen(
   tables: Record<string, unknown[]> = {},
   options: BackendOptions = {},
 ) {
-  jest.useFakeTimers({ now: TODAY });
+  jest.useFakeTimers({ now: options.now ?? TODAY });
   signInAs(typeof who === 'string' ? personas[who] : who, tables, options);
   await keepingRouterSpies(() => renderRouter({ _layout: ScreenTestLayout, ...screens }, { initialUrl: url }));
   await settle();
