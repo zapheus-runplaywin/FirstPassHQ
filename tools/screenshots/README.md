@@ -267,3 +267,5 @@ UX review item 12, reports (2026-12-22): every report picture retaken with the *
 UX review item 13, tour jobs (2026-12-22): `tours.mjs` MODE=athlete and MODE=day retaken with jobs as rows under each day, and MODE=manager and MODE=managerday with am and pm times; cropped 0-1100 or 0-1400 px.
 
 No Can't make it on Today (23 December 2026, UI-2): `today-next-up`, `-coach`, `-parent`, `today-up-next-together`, `today-holidays-tours` and `game-day-card` (crop 240-1330 px) retaken.
+
+`fixtures/celebration-cards.mjs` (PHASE=game|days) shoots the celebration cards: an athlete's birthday on a game day, before and after going to the second card (`celebration-cards-game.png`, `celebration-cards-swipe.png`), and Today on Christmas Day (`celebration-christmas.png`), on New Year's Eve (`celebration-new-years-eve.png`) and on New Year's Day.

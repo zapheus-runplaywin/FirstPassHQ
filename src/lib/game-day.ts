@@ -86,7 +86,11 @@ export function arriveBy(game: CalendarEvent, events: CalendarEvent[]): Date | n
 
 /** Such as "2h 15m", "45m" or "Under a minute", until the game starts. */
 export function countdown(start: Date, now: Date): string {
-  const minutes = Math.ceil((start.getTime() - now.getTime()) / 60000);
+  return countdownMinutes(Math.ceil((start.getTime() - now.getTime()) / 60000));
+}
+
+/** The same for a number of minutes, such as "2h 15m". */
+export function countdownMinutes(minutes: number): string {
   if (minutes <= 1) return 'Under a minute';
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
