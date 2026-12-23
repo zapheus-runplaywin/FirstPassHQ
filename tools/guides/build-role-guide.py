@@ -126,15 +126,14 @@ ROW_CLUB = """| **Club** | Running the club, in areas, with the number of things
 NOTICES = ("""- **Anything that can't wait.** A notice when""", """(see [The concerns register](#the-concerns-register)).
 """)
 SHORTCUTS = """
-  Under it are the one or two things you're most likely to do about that session: **Can't make
-  it** for an athlete, **(your child's name) can't make it** for a parent or guardian, and, on the
-  day, **Take attendance** for its coaches and managers. They're the same shortcuts as on the
-  session's page (see [A session's page](#a-sessions-page)), which also has its plan and check-ins."""
-PIC_NEXT_ATHLETE = """<img src="user-guide/today-next-up.png" width="210" alt="An athlete's Today with Can't make it under Next up">
+  Under it, on the day, its coaches and managers have **Take attendance**. To say you or your child
+  can't make it, tap the card: **Can't make it** is on the session's page (see [A session's
+  page](#a-sessions-page)), with its plan and check-ins."""
+PIC_NEXT_ATHLETE = """<img src="user-guide/today-next-up.png" width="210" alt="An athlete's Today with training under Next up">
 """
 PIC_NEXT_COACH = """<img src="user-guide/today-next-up-coach.png" width="210" alt="A coach's Today on the day of training, with Take attendance under Next up">
 """
-PIC_NEXT_PARENT = """<img src="user-guide/today-next-up-parent.png" width="210" alt="A parent's Today with a Can't make it shortcut for each child under Next up">
+PIC_NEXT_PARENT = """<img src="user-guide/today-next-up-parent.png" width="210" alt="A parent's Today with their children's training under Next up">
 """
 SELECTION = """While a selection round is running, **Selection assessments** (for the round's panel),
 **Selection audits** (for a committee member an admin has made its auditor) or **Selection** (for
@@ -194,8 +193,8 @@ TRIM = {
   has verified you.
 """),
         (SHORTCUTS, """
-  Under it is **(your child's name) can't make it**, one for each child. It's the same
-  shortcut as on the session's page (see [A session's page](#a-sessions-page))."""),
+  To say your child can't make it, tap the card: **(your child's name) can't make it** is on the
+  session's page, one for each child (see [A session's page](#a-sessions-page))."""),
         (NEEDS_YOU, """such as consent to give for your child, the code of conduct to accept for them,
   integrity training due for you or your child, an injury past its expected return date, an injury
   a coach, manager or physio logged for your child, or their medical details to check."""),

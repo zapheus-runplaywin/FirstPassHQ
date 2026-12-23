@@ -123,11 +123,11 @@ describe('before the game', () => {
     expect(argsOf('game_day_card')).toContainEqual({ p_fixture_id: 'f1' });
   });
 
-  it('keeps Can’t make it under it, and nothing to edit for an athlete', async () => {
+  it('has no buttons under it for an athlete: Can’t make it is on the game’s own page', async () => {
     await openToday('athlete', [match(135)], { rpcs: { game_day_card: card() } });
-    const actions = screen.getByTestId('game-day-actions');
-    expect(within(actions).getByText('Can’t make it')).toBeTruthy();
-    expect(within(actions).queryByText('Edit game day')).toBeNull();
+    expect(theCard()).toBeTruthy();
+    expect(screen.queryByTestId('game-day-actions')).toBeNull();
+    expect(screen.queryByText('Can’t make it')).toBeNull();
   });
 
   it('gives the team’s coach Edit game day, opening the game’s card', async () => {

@@ -129,7 +129,7 @@ export function NextUp({
   /** Events on at the same time or straight after it (src/lib/today.ts, upcoming). */
   alongside?: CalendarEvent[];
   now: Date;
-  /** What the member can do about it from here, such as Can't make it (src/lib/session.ts). */
+  /** What the member can do about it from here, such as Take attendance (src/lib/session.ts). */
   actions?: SessionAction[];
 }) {
   const theme = useTheme();

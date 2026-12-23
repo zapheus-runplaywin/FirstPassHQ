@@ -88,7 +88,7 @@ export function GameDayCard({
   now: Date;
   /** The start of the team's warm-up before the game (src/lib/game-day.ts, arriveBy). */
   arriveBy: Date | null;
-  /** Can't make it and Take attendance, as under Next up. */
+  /** Take attendance, as under Next up. */
   actions?: SessionAction[];
 }) {
   const theme = useTheme();
