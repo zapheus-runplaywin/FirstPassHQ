@@ -387,11 +387,12 @@ parts:
     - Everyone
     switch: Celebration cards. Off by default. Admins turn it on in Club features, for everyone or pilot teams only.
     body: |
-      Today has a card for the big days. It says Merry Christmas on Christmas Day, counts down the hours to midnight on New Year's Eve and says Happy New Year on 1 January. On a member's birthday their own Today says happy birthday, and a verified parent or guardian gets a card for their child.
+      Today has a card for the big days. It says Merry Christmas on Christmas Day, counts down the hours to midnight on New Year's Eve and says Happy New Year on 1 January. On a member's birthday their own Today says happy birthday, and a verified parent or guardian gets a card for their child. Their phones say happy birthday too, at 9 am.
 
       With more than one card, or a game day card too, they sit side by side with a dot for each. Swipe across or tap a dot.
     points:
     - Nobody is told anyone else's birthday, coaches and admins included, and no card gives an age.
+    - A parent's birthday notification leaves out the child's name, because it can show on a locked phone.
     - The cards never move on their own, and there is nothing on them to like, answer or share.
     cards:
     - img: celebration-christmas.png
