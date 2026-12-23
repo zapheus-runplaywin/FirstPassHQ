@@ -46,7 +46,7 @@ test('an athlete says they can’t make the next session, from the session’s p
     },
   });
 
-  await expect(page.getByText(`Hi ${athlete.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${athlete.full_name.split(' ')[0]}`)).toBeVisible();
   // Next up is their squad's match. Can't make it is on its page, not on Today.
   await expect(page.getByTestId('next-up')).toContainText('Mixed Open Squad v Rockets');
   await expect(page.getByText('Can’t make it')).toHaveCount(0);
@@ -86,7 +86,7 @@ test('a coach takes attendance from the session’s page, with the squad and its
     },
   });
 
-  await expect(page.getByText(`Hi ${coach.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${coach.full_name.split(' ')[0]}`)).toBeVisible();
   // Today offers the register; the session's page has it with the plan too.
   await expect(page.getByTestId('next-up-actions').getByRole('button', { name: 'Take attendance' })).toBeVisible();
   await page.getByTestId('next-up').click();

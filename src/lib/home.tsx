@@ -37,7 +37,7 @@ import { useConcernClocks, useConcernCounts, useNewConcerns } from '@/lib/concer
 import { useConductTodos } from '@/lib/conduct';
 import { type MyChild, useMyChildren } from '@/lib/children';
 import { reflectionsToAnswer, useCoachTeamGames, useGoalBoard, useMyGoals } from '@/lib/goals';
-import { ownCheckReason, rolesHeldLabel } from '@/lib/home-labels';
+import { firstName, ownCheckReason, rolesHeldLabel } from '@/lib/home-labels';
 import {
   cardsIn,
   HOME_CARDS,
@@ -313,7 +313,7 @@ function useHomeData() {
     setRefreshing(false);
   }
 
-  const name = profile?.preferred_name || profile?.full_name || session?.user.email || 'there';
+  const name = profile?.preferred_name || firstName(profile?.full_name) || session?.user.email || 'there';
   // Athletes see their own attendance and report absences.
   const isAthlete =
     approved &&

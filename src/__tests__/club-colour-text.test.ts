@@ -29,8 +29,8 @@ const LINKS_AND_BUTTONS: Record<string, number> = {
   'components/group-actions.tsx': 1,
   'components/member-tabs.tsx': 1,
   'components/policy-links.tsx': 1,
-  // Phone numbers and links, 000 and Raise a concern with the club: each opens something.
-  'components/safeguarding.tsx': 4,
+  // Phone numbers and links: each opens something.
+  'components/safeguarding.tsx': 2,
   'components/team-event-manage.tsx': 1,
   'components/calendar-phone-link.tsx': 3,
   // Open it in your browser instead, a link, when a video won't play (DOC-11).

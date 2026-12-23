@@ -91,7 +91,7 @@ export default function SignInScreen() {
               accessibilityLabel={club.name}
             />
             <ThemedText type="subtitle" accessibilityRole="header" style={styles.title}>
-              Sign in / Register
+              Sign in or join
             </ThemedText>
           </View>
 

@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 
+import { FieldRow } from '@/components/columns';
 import { DateField } from '@/components/date-field';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -79,23 +80,25 @@ export default function ReviewPolicyScreen() {
         Review due {formatDateString(policy.review_on)}. Read the policy, update it if it needs it,
         then record the version and link here and when it’s next reviewed.
       </ThemedText>
-      <TextField
-        label="Version (optional)"
-        value={version}
-        onChangeText={setVersion}
-        placeholder="Such as 2.1 or March 2026"
-        maxLength={30}
-      />
-      <TextField
-        label="Link (optional)"
-        value={link}
-        onChangeText={setLink}
-        placeholder="https://"
-        autoCapitalize="none"
-        keyboardType="url"
-        maxLength={500}
-      />
-      <DateField label="Next review" value={nextReview} onChange={setNextReview} />
+      <FieldRow>
+        <TextField
+          label="Version (optional)"
+          value={version}
+          onChangeText={setVersion}
+          placeholder="Such as 2.1 or March 2026"
+          maxLength={30}
+        />
+        <TextField
+          label="Link (optional)"
+          value={link}
+          onChangeText={setLink}
+          placeholder="https://"
+          autoCapitalize="none"
+          keyboardType="url"
+          maxLength={500}
+        />
+        <DateField label="Next review" value={nextReview} onChange={setNextReview} />
+      </FieldRow>
       <ErrorText>{error}</ErrorText>
       <Button title="Record review" onPress={save} busy={saving} />
     </Screen>

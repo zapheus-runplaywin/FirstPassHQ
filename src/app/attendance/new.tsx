@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AttendanceRegister } from '@/components/attendance-register';
+import { Columns } from '@/components/columns';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
@@ -88,7 +89,9 @@ export default function TakeAttendanceScreen() {
   const opened = chosenEvent ?? linked;
   // The group's events, and which already have a register (one for each event, ATT-10).
   const { events: groupEvents, taken } = useAttendanceEvents(
-    selected ? { club: selected === CLUB, teamId: team?.id ?? null, teamName: team?.name ?? null } : null,
+    selected
+      ? { club: selected === CLUB, teamId: team?.id ?? null, teamName: team?.name ?? null }
+      : null,
     opened ? [opened.id] : [],
     editedName !== null ? dayInName(typedName, today) : null,
   );
@@ -126,7 +129,10 @@ export default function TakeAttendanceScreen() {
     if (!selected) return;
     let current = true;
     supabase
-      .rpc('attendance_roster', { p_team_id: selected === CLUB ? null : selected, p_held_at: heldAt })
+      .rpc('attendance_roster', {
+        p_team_id: selected === CLUB ? null : selected,
+        p_held_at: heldAt,
+      })
       .then(({ data }) => {
         if (!current) return;
         const rows = (data as { profile_id: string; full_name: string | null }[] | null) ?? [];
@@ -271,138 +277,152 @@ export default function TakeAttendanceScreen() {
     </>
   ) : null;
 
+  // On a tablet on its side the session is on the left and the athletes on the right.
   if (folded) {
     return (
-      <Screen footer={footer}>
-        <Card style={styles.session}>
-          <View style={styles.sessionText}>
-            <ThemedText type="smallBold">{name}</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              {[groupName, event ? whenHeld(event.start) : null].filter(Boolean).join(', ')}
-            </ThemedText>
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Change the session"
-            onPress={() => setSessionOpen(true)}
-            style={styles.change}>
-            <ThemedText type="smallBold" style={{ color: theme.tint }}>
-              Change
-            </ThemedText>
-          </Pressable>
-        </Card>
-        {nearby.length > 0 ? <NearbyWarning sessions={nearby} /> : null}
-        {registerPart}
+      <Screen wide footer={footer}>
+        <Columns
+          firstFlex={1}
+          secondFlex={2}
+          first={
+            <>
+              <Card style={styles.session}>
+                <View style={styles.sessionText}>
+                  <ThemedText type="smallBold">{name}</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {[groupName, event ? whenHeld(event.start) : null].filter(Boolean).join(', ')}
+                  </ThemedText>
+                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Change the session"
+                  onPress={() => setSessionOpen(true)}
+                  style={styles.change}>
+                  <ThemedText type="smallBold" style={{ color: theme.tint }}>
+                    Change
+                  </ThemedText>
+                </Pressable>
+              </Card>
+              {nearby.length > 0 ? <NearbyWarning sessions={nearby} /> : null}
+            </>
+          }
+          second={registerPart}
+        />
       </Screen>
     );
   }
 
   return (
-    <Screen footer={footer}>
-      <ChipGroup
-        label={ledGroups.length > 0 ? 'Your squads and teams' : 'Who is it for?'}
-        options={[
-          ...ledGroups.map((t) => ({ value: t.id, label: teamLabel(t, teams) })),
-          { value: CLUB, label: 'Whole club' },
-        ]}
-        selected={selected ? [selected] : []}
-        onToggle={choose}
-      />
-      {otherSquads.length > 0 ? (
-        <ChipGroup
-          label={usesSquads ? 'Whole squad' : 'Another team'}
-          options={otherSquads.map((t) => ({ value: t.id, label: teamLabel(t, teams) }))}
-          selected={selected ? [selected] : []}
-          onToggle={choose}
-        />
-      ) : null}
-
-      {selected ? (
-        <>
-          <TextField
-            label="Session"
-            value={name}
-            onChangeText={setEditedName}
-            placeholder="For example, Tuesday training"
-            maxLength={100}
-          />
-          {event && !takenFor ? (
-            <View style={styles.linkRow}>
-              <ThemedText type="small" themeColor="textSecondary" style={styles.grow}>
-                {!picked && editedName === null
-                  ? `Suggested from the calendar: “${event.title}” is on now, from ${formatSentAt(event.start)}.`
-                  : `Linked to the calendar: “${event.title}”, ${formatDateTime(event.start)}.`}
-              </ThemedText>
-              <Pressable
-                accessibilityRole="button"
-                onPress={unlink}
-                style={styles.link}>
-                <ThemedText type="smallBold" style={{ color: theme.tint }}>
-                  Not a calendar event
-                </ThemedText>
-              </Pressable>
-            </View>
-          ) : null}
-          {event && takenFor ? (
-            <TakenNotice
-              title={event.title}
-              sessionId={takenFor}
-              onDifferent={unlink}
-            />
-          ) : null}
-          {suggestions.length > 0 ? (
-            <Card style={[styles.warning, { borderColor: theme.tint }]}>
-              <ThemedText type="cardTitle">
-                {suggestions.length === 1
-                  ? `Is this “${suggestions[0].title}” on ${formatDateTime(suggestions[0].start)}?`
-                  : `Is this one of these events on ${formatDay(suggestions[0].start)}?`}
-              </ThemedText>
-              {suggestions.map((e) => (
-                <Button
-                  key={e.id}
-                  title={suggestions.length === 1 ? 'Yes, link it' : `${e.title} · ${formatSentAt(e.start)}`}
-                  variant="secondary"
-                  onPress={() => {
-                    setChosenEvent(e);
-                    setNoEvent(false);
-                  }}
-                />
-              ))}
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => setNotThatDay(match!.day)}
-                style={styles.link}>
-                <ThemedText type="smallBold" style={{ color: theme.tint }}>
-                  {suggestions.length === 1 ? 'No, it’s not that event' : 'None of these'}
-                </ThemedText>
-              </Pressable>
-            </Card>
-          ) : null}
-          {recent.length > 0 ? (
+    <Screen wide footer={footer}>
+      <Columns
+        firstFlex={1}
+        secondFlex={registerPart ? 2 : 0}
+        first={
+          <>
             <ChipGroup
-              label="Recent events without attendance"
-              options={recent.map((e) => ({
-                value: e.id,
-                label: `${e.title} · ${formatSentAt(e.start)}`,
-              }))}
-              selected={event ? [event.id] : []}
-              onToggle={(id) => {
-                setChosenEvent(recent.find((e) => e.id === id) ?? null);
-                setNoEvent(false);
-                setEditedName(null);
-                setSessionOpen(null);
-              }}
+              label={ledGroups.length > 0 ? 'Your squads and teams' : 'Who is it for?'}
+              options={[
+                ...ledGroups.map((t) => ({ value: t.id, label: teamLabel(t, teams) })),
+                { value: CLUB, label: 'Whole club' },
+              ]}
+              selected={selected ? [selected] : []}
+              onToggle={choose}
             />
-          ) : null}
+            {otherSquads.length > 0 ? (
+              <ChipGroup
+                label={usesSquads ? 'Whole squad' : 'Another team'}
+                options={otherSquads.map((t) => ({ value: t.id, label: teamLabel(t, teams) }))}
+                selected={selected ? [selected] : []}
+                onToggle={choose}
+              />
+            ) : null}
 
-          {sessionOpen && settled ? (
-            <Button title="Done" variant="secondary" onPress={() => setSessionOpen(false)} />
-          ) : null}
+            {selected ? (
+              <>
+                <TextField
+                  label="Session"
+                  value={name}
+                  onChangeText={setEditedName}
+                  placeholder="For example, Tuesday training"
+                  maxLength={100}
+                />
+                {event && !takenFor ? (
+                  <View style={styles.linkRow}>
+                    <ThemedText type="small" themeColor="textSecondary" style={styles.grow}>
+                      {!picked && editedName === null
+                        ? `Suggested from the calendar: “${event.title}” is on now, from ${formatSentAt(event.start)}.`
+                        : `Linked to the calendar: “${event.title}”, ${formatDateTime(event.start)}.`}
+                    </ThemedText>
+                    <Pressable accessibilityRole="button" onPress={unlink} style={styles.link}>
+                      <ThemedText type="smallBold" style={{ color: theme.tint }}>
+                        Not a calendar event
+                      </ThemedText>
+                    </Pressable>
+                  </View>
+                ) : null}
+                {event && takenFor ? (
+                  <TakenNotice title={event.title} sessionId={takenFor} onDifferent={unlink} />
+                ) : null}
+                {suggestions.length > 0 ? (
+                  <Card style={[styles.warning, { borderColor: theme.tint }]}>
+                    <ThemedText type="cardTitle">
+                      {suggestions.length === 1
+                        ? `Is this “${suggestions[0].title}” on ${formatDateTime(suggestions[0].start)}?`
+                        : `Is this one of these events on ${formatDay(suggestions[0].start)}?`}
+                    </ThemedText>
+                    {suggestions.map((e) => (
+                      <Button
+                        key={e.id}
+                        title={
+                          suggestions.length === 1
+                            ? 'Yes, link it'
+                            : `${e.title} · ${formatSentAt(e.start)}`
+                        }
+                        variant="secondary"
+                        onPress={() => {
+                          setChosenEvent(e);
+                          setNoEvent(false);
+                        }}
+                      />
+                    ))}
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => setNotThatDay(match!.day)}
+                      style={styles.link}>
+                      <ThemedText type="smallBold" style={{ color: theme.tint }}>
+                        {suggestions.length === 1 ? 'No, it’s not that event' : 'None of these'}
+                      </ThemedText>
+                    </Pressable>
+                  </Card>
+                ) : null}
+                {recent.length > 0 ? (
+                  <ChipGroup
+                    label="Recent events without attendance"
+                    options={recent.map((e) => ({
+                      value: e.id,
+                      label: `${e.title} · ${formatSentAt(e.start)}`,
+                    }))}
+                    selected={event ? [event.id] : []}
+                    onToggle={(id) => {
+                      setChosenEvent(recent.find((e) => e.id === id) ?? null);
+                      setNoEvent(false);
+                      setEditedName(null);
+                      setSessionOpen(null);
+                    }}
+                  />
+                ) : null}
 
-          {nearby.length > 0 ? <NearbyWarning sessions={nearby} /> : null}
-          {registerPart}
-        </>
-      ) : null}
+                {sessionOpen && settled ? (
+                  <Button title="Done" variant="secondary" onPress={() => setSessionOpen(false)} />
+                ) : null}
+
+                {nearby.length > 0 ? <NearbyWarning sessions={nearby} /> : null}
+              </>
+            ) : null}
+          </>
+        }
+        second={registerPart}
+      />
     </Screen>
   );
 }

@@ -45,7 +45,7 @@ test('a coach messages their squad, and sees who has read it', async ({ page }) 
     handle: sendsMessages(coach),
   });
 
-  await expect(page.getByText(`Hi ${coach.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${coach.full_name.split(' ')[0]}`)).toBeVisible();
   await openTab(page, 'Messages');
   await page.getByRole('button', { name: 'New message', exact: true }).click();
 
@@ -120,7 +120,7 @@ test('an athlete has no New message button, and /messages/new sends them Home', 
   const memberships = [{ team_role: 'athlete', coach_title: null, selection: null, team: openSquad }];
 
   const backend = await openApp(page, { me: athlete, teams: [openSquad], memberships });
-  await expect(page.getByText(`Hi ${athlete.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${athlete.full_name.split(' ')[0]}`)).toBeVisible();
   await openTab(page, 'Messages');
   await expect(page.getByText('Your inbox is empty', { exact: true })).toBeVisible();
   await expect(page.getByText('Archived', { exact: true })).toBeVisible();
@@ -129,7 +129,7 @@ test('an athlete has no New message button, and /messages/new sends them Home', 
   expect(backend.called('rpc/my_sent_messages')).toBe(false);
 
   await page.goto('/messages/new');
-  await expect(page.getByText(`Hi ${athlete.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${athlete.full_name.split(' ')[0]}`)).toBeVisible();
   await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/);
   await expect(page.getByPlaceholder('Write your message')).toHaveCount(0);
   expect(backend.called('rpc/send_group_message')).toBe(false);

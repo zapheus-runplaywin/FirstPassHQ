@@ -2,7 +2,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { CardGrid } from '@/components/columns';
+import { CardGrid, FieldRow } from '@/components/columns';
 import { DateField } from '@/components/date-field';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -367,8 +367,10 @@ export default function AdminRoundScreen() {
           multiline
         />
       ) : null}
-      <DateField label="Starts" value={startsOn} onChange={setStartsOn} />
-      <DateField label="Ends" value={endsOn} onChange={setEndsOn} />
+      <FieldRow>
+        <DateField label="Starts" value={startsOn} onChange={setStartsOn} />
+        <DateField label="Ends" value={endsOn} onChange={setEndsOn} />
+      </FieldRow>
       {clashes.length > 0 ? (
         <Card style={[styles.clash, { borderColor: theme.attention }]} accessibilityRole="alert">
           <ThemedText type="cardTitle">These dates overlap another round</ThemedText>

@@ -154,11 +154,18 @@ describe('rolesLabel', () => {
   });
 
   it('adds a coach or manager group title', () => {
-    expect(rolesLabel(['coach'], null, false, 'Head Coach, Open A')).toBe(
-      'Coach · Head Coach, Open A',
+    // The title already says the role, so it isn't said twice.
+    expect(rolesLabel(['coach'], null, false, 'Head Coach, Open A')).toBe('Head Coach, Open A');
+    expect(rolesLabel(['manager'], null, false, 'Manager, Open A')).toBe('Manager, Open A');
+  });
+
+  it('still says every role the group title doesn’t', () => {
+    expect(rolesLabel(['coach', 'guardian'], null, false, 'Assistant Coach, 17 & Under Squad')).toBe(
+      'Guardian · Assistant Coach, 17 & Under Squad',
     );
-    expect(rolesLabel(['manager'], null, false, 'Manager, Open A')).toBe(
-      'Manager · Manager, Open A',
+    // A coach whose only group they manage is still said to be a coach.
+    expect(rolesLabel(['coach', 'manager'], null, false, 'Manager, Coach Park')).toBe(
+      'Coach · Manager, Coach Park',
     );
   });
 
@@ -168,7 +175,7 @@ describe('rolesLabel', () => {
 
   it('shows both titles together', () => {
     expect(rolesLabel(['committee', 'coach'], 'President', false, 'Head Coach, Open A')).toBe(
-      'Committee, Coach · President · Head Coach, Open A',
+      'Committee · President · Head Coach, Open A',
     );
   });
 });

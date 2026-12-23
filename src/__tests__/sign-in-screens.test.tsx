@@ -345,7 +345,7 @@ describe('signing in', () => {
 
   it('names the club and offers Google, and no Apple button where Apple isn’t offered', async () => {
     await open('/sign-in', { 'club-code': 'THUNDER' });
-    expect(screen.getByText('Sign in / Register')).toBeTruthy();
+    expect(screen.getByText('Sign in or join')).toBeTruthy();
     expect(screen.getByText('Continue with Google')).toBeTruthy();
     expect(screen.queryByText('Continue with Apple')).toBeNull();
     expect(screen.getByText(/^Not West Coast Thunder\?/)).toBeTruthy();

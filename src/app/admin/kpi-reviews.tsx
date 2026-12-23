@@ -2,6 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { FieldRow } from '@/components/columns';
 import { DateField } from '@/components/date-field';
 import { Screen } from '@/components/screen';
 import { SeasonChips } from '@/components/training-list';
@@ -124,14 +125,16 @@ function PointForm({
 
   return (
     <Card style={styles.form}>
-      <TextField
-        label="Review"
-        value={name}
-        onChangeText={setName}
-        placeholder="For example, Mid-season review"
-        maxLength={80}
-      />
-      <DateField label="Date" value={dueOn} onChange={setDueOn} />
+      <FieldRow gap={Spacing.three}>
+        <TextField
+          label="Review"
+          value={name}
+          onChangeText={setName}
+          placeholder="For example, Mid-season review"
+          maxLength={80}
+        />
+        <DateField label="Date" value={dueOn} onChange={setDueOn} />
+      </FieldRow>
       <ErrorText>{error}</ErrorText>
       <Button
         title={point ? 'Save' : 'Add review date'}

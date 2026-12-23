@@ -10,6 +10,7 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { isMinor } from '@/lib/age';
 import { useAuth } from '@/lib/auth';
+import { firstName } from '@/lib/home-labels';
 import { canHoldTitle, staffTitle } from '@/lib/labels';
 import { useClub } from '@/lib/club';
 import { useGetsMessages } from '@/lib/messages';
@@ -70,8 +71,8 @@ export default function MyDetailsScreen() {
         maxLength={40}
       />
       <ThemedText type="small" themeColor="textSecondary">
-        What you like to be called. The app greets you by it. Leave it blank to use your name
-        {profile?.full_name ? `, ${profile.full_name}` : ''}.
+        What you like to be called. The app greets you by it. Leave it blank to use your first
+        name{profile?.full_name ? `, ${firstName(profile.full_name)}` : ''}.
       </ThemedText>
 
       {hasTitle ? (

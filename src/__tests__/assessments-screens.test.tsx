@@ -483,9 +483,9 @@ describe('an athlete’s assessment', () => {
   it('shows the picture against each criterion as counts in words, never a score', async () => {
     await openAthlete();
     expect(screen.getByText(/2027 selection phase · 3 observations from 2 selectors/)).toBeTruthy();
-    expect(screen.getByText('Meets standard ×1, Exceeds standard ×1 · seen 2 times by 2 selectors')).toBeTruthy();
-    expect(screen.getByText('Not rated · seen 1 time by 1 selector')).toBeTruthy();
-    expect(screen.getByText('Meets standard ×1 · seen 1 time by 1 selector')).toBeTruthy();
+    expect(screen.getByText('Meets standard once, Exceeds standard once, in 2 notes from 2 selectors')).toBeTruthy();
+    expect(screen.getByText('Not rated, in 1 note from 1 selector')).toBeTruthy();
+    expect(screen.getByText('Meets standard once, in 1 note from 1 selector')).toBeTruthy();
     expect(screen.queryByText(/score|average|total|rank/i)).toBeNull();
   });
 

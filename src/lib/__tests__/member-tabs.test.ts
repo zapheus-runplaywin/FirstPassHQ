@@ -171,7 +171,7 @@ describe('the line above the tabs', () => {
         { status: 'pending', role: 'guest', join_requested_at: '2026-10-01T00:00:00Z' },
         { asked: 'Asked to join as a coach · Open', places: ['Open'] },
       ),
-    ).toBe('Pending · Asked to join as a coach · Open');
+    ).toBe('Asked to join as a coach · Open');
   });
 
   it('says so when someone waiting hasn’t asked to join', () => {

@@ -530,7 +530,7 @@ describe('the line above the tabs', () => {
 
   it('says what someone waiting asked for', async () => {
     await openMember(p('pending'));
-    expect(screen.getByTestId('member-lead')).toHaveTextContent('Pending · Asked to join as an athlete');
+    expect(screen.getByTestId('member-lead')).toHaveTextContent('Asked to join as an athlete');
   });
 
   it('says why someone wasn’t approved', async () => {

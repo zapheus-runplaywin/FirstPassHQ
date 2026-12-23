@@ -13,7 +13,7 @@ test('an admin’s Today leads with Safeguarding: the counts, the new concern, t
     },
   });
 
-  await expect(page.getByText(`Hi ${admin.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${admin.full_name.split(' ')[0]}`)).toBeVisible();
   const panel = page.getByTestId('safeguarding-panel');
   await expect(panel.getByText('Safeguarding', { exact: true })).toBeVisible();
   await expect(panel.getByTestId('concern-lights')).toHaveAttribute(
@@ -40,7 +40,7 @@ test('an admin’s Today leads with Safeguarding: the counts, the new concern, t
 test('an athlete has no Safeguarding panel', async ({ page }) => {
   const { athlete } = samplePeople();
   const backend = await openApp(page, { me: athlete });
-  await expect(page.getByText(`Hi ${athlete.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${athlete.full_name.split(' ')[0]}`)).toBeVisible();
   await expect(page.getByTestId('next-up')).toBeVisible();
   await expect(page.getByTestId('safeguarding-panel')).toHaveCount(0);
   expect(backend.rpcCalls('concern_counts')).toEqual([]);

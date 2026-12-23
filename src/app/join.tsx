@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { FieldRow } from '@/components/columns';
 import { DateField } from '@/components/date-field';
 import { PolicyLinks } from '@/components/policy-links';
 import { Screen } from '@/components/screen';
@@ -255,26 +256,28 @@ export default function JoinScreen() {
 
       {current === 'you' ? (
         <>
-          <TextField
-            label="Your name"
-            value={fullName}
-            onChangeText={setFullName}
-            autoComplete="name"
-            textContentType="name"
-          />
-          <TextField
-            label="Date of birth"
-            value={dateOfBirth}
-            onChangeText={(text) => {
-              setDateOfBirth(text);
-              setTooYoung(false);
-            }}
-            placeholder="DD/MM/YYYY"
-            keyboardType="numbers-and-punctuation"
-            maxLength={10}
-          />
+          <FieldRow>
+            <TextField
+              label="Your name"
+              value={fullName}
+              onChangeText={setFullName}
+              autoComplete="name"
+              textContentType="name"
+            />
+            <TextField
+              label="Date of birth"
+              value={dateOfBirth}
+              onChangeText={(text) => {
+                setDateOfBirth(text);
+                setTooYoung(false);
+              }}
+              placeholder="DD/MM/YYYY"
+              keyboardType="numbers-and-punctuation"
+              maxLength={10}
+            />
+          </FieldRow>
           <ThemedText type="small" themeColor="textSecondary">
-            A club admin checks it against PlayHQ or ID. It decides whether the club’s rules for
+            A club admin checks your date of birth against PlayHQ or ID. It decides whether the club’s rules for
             under 18s apply to you.
           </ThemedText>
           {setupOpen ? (
@@ -374,13 +377,15 @@ export default function JoinScreen() {
             maxLength={200}
             multiline
           />
-          <DateField label="First day" value={from} onChange={setFrom} />
-          <DateField
-            label="Last day"
-            value={until}
-            onChange={setUntil}
-            earliest={from ?? undefined}
-          />
+          <FieldRow>
+            <DateField label="First day" value={from} onChange={setFrom} />
+            <DateField
+              label="Last day"
+              value={until}
+              onChange={setUntil}
+              earliest={from ?? undefined}
+            />
+          </FieldRow>
           <ChipGroup
             label="Working With Children Check"
             options={volunteerScreenings.map((v) => ({
@@ -423,20 +428,22 @@ export default function JoinScreen() {
                 no phone or won’t use the app. You then do everything for them. A club admin
                 checks these details against PlayHQ and adds them.
               </ThemedText>
-              <TextField
-                label="Child’s name"
-                value={childName}
-                onChangeText={setChildName}
-                maxLength={80}
-              />
-              <TextField
-                label="Child’s date of birth"
-                value={childDob}
-                onChangeText={setChildDob}
-                placeholder="DD/MM/YYYY"
-                keyboardType="numbers-and-punctuation"
-                maxLength={10}
-              />
+              <FieldRow>
+                <TextField
+                  label="Child’s name"
+                  value={childName}
+                  onChangeText={setChildName}
+                  maxLength={80}
+                />
+                <TextField
+                  label="Child’s date of birth"
+                  value={childDob}
+                  onChangeText={setChildDob}
+                  placeholder="DD/MM/YYYY"
+                  keyboardType="numbers-and-punctuation"
+                  maxLength={10}
+                />
+              </FieldRow>
               <ChipGroup
                 label={word === 'squad' ? 'Their squad' : 'Their team'}
                 options={groups.map((t) => ({ value: t.id, label: t.name }))}

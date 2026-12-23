@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { SaveStateLine } from '@/components/chat-group-settings';
+import { FieldRow } from '@/components/columns';
 import { DateField, dateFieldText } from '@/components/date-field';
 import { Fold } from '@/components/fold';
 import { PeoplePicker } from '@/components/people-picker';
@@ -456,29 +457,31 @@ export default function SafeguardingScreen() {
               Shown to everyone raising a concern. Child abuse and serious crimes go to Police and
               the governing body straight away.
             </ThemedText>
-            <TextField
-              label="Name"
-              value={bodyName}
-              onChangeText={setBodyName}
-              placeholder="For example, your state association"
-              maxLength={100}
-            />
-            <TextField
-              label="Phone or hotline"
-              value={bodyPhone}
-              onChangeText={(text) => {
-                setBodyPhone(typePhone(bodyPhone, text));
-                setShowPhoneProblem(false);
-              }}
-              onBlur={() => {
-                setBodyPhone(formatPhone(bodyPhone));
-                setShowPhoneProblem(true);
-              }}
-              placeholder="For example, 1800 123 456"
-              keyboardType="phone-pad"
-              autoComplete="tel"
-              maxLength={30}
-            />
+            <FieldRow gap={Spacing.two}>
+              <TextField
+                label="Name"
+                value={bodyName}
+                onChangeText={setBodyName}
+                placeholder="For example, your state association"
+                maxLength={100}
+              />
+              <TextField
+                label="Phone or hotline"
+                value={bodyPhone}
+                onChangeText={(text) => {
+                  setBodyPhone(typePhone(bodyPhone, text));
+                  setShowPhoneProblem(false);
+                }}
+                onBlur={() => {
+                  setBodyPhone(formatPhone(bodyPhone));
+                  setShowPhoneProblem(true);
+                }}
+                placeholder="For example, 1800 123 456"
+                keyboardType="phone-pad"
+                autoComplete="tel"
+                maxLength={30}
+              />
+            </FieldRow>
             {showPhoneProblem && bodyPhoneProblem ? (
               <ErrorText>{bodyPhoneProblem}</ErrorText>
             ) : null}

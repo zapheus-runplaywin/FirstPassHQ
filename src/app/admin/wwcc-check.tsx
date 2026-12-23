@@ -2,6 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
+import { FieldRow } from '@/components/columns';
 import { useLeaveScreen } from '@/components/list-detail';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
@@ -349,23 +350,25 @@ export default function WwccCheckScreen() {
           <ThemedText type="small" themeColor="textSecondary">
             {cardIntro(start, member)}
           </ThemedText>
-          <TextField
-            label="Card number"
-            value={number}
-            onChangeText={setNumber}
-            placeholder="As on the card"
-            autoCapitalize="characters"
-            autoCorrect={false}
-            maxLength={30}
-          />
-          <TextField
-            label="Expires"
-            value={expires}
-            onChangeText={setExpires}
-            placeholder="DD/MM/YYYY"
-            keyboardType="numbers-and-punctuation"
-            maxLength={10}
-          />
+          <FieldRow>
+            <TextField
+              label="Card number"
+              value={number}
+              onChangeText={setNumber}
+              placeholder="As on the card"
+              autoCapitalize="characters"
+              autoCorrect={false}
+              maxLength={30}
+            />
+            <TextField
+              label="Expires"
+              value={expires}
+              onChangeText={setExpires}
+              placeholder="DD/MM/YYYY"
+              keyboardType="numbers-and-punctuation"
+              maxLength={10}
+            />
+          </FieldRow>
           <ThemedText type="small" themeColor="textSecondary">
             A card lasts three years from the day it was issued.
           </ThemedText>

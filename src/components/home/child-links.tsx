@@ -7,8 +7,10 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { CardGrid, useInCardGrid } from '@/components/columns';
+import { WeekLine } from '@/components/home/child-week';
 import { FeatureCard, StatusLine } from '@/components/home/feature-card';
 import { Icon } from '@/components/icon';
+import { RowGroup } from '@/components/row-group';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -17,10 +19,12 @@ import {
   childLinks,
   childStatus,
   type ChildFacts,
+  type ChildLink,
   type ChildWeekLine,
   type MyChild,
 } from '@/lib/children';
 import { useClub } from '@/lib/club';
+import { firstName } from '@/lib/home-labels';
 import { useCanSeeInjuries } from '@/lib/injuries';
 
 /**
@@ -58,15 +62,7 @@ export function ChildCard({
         <Icon name="chevron-right" size={18} color={theme.textSecondary} />
       </View>
       {week.map((line) => (
-        <View key={line.key} style={styles.line}>
-          <ThemedText type="small" themeColor="textSecondary">
-            {line.label}
-          </ThemedText>
-          {/* A space while it loads, so the card doesn't grow under the parent's thumb. */}
-          <ThemedText type="smallBold" style={styles.value}>
-            {line.value ?? ' '}
-          </ThemedText>
-        </View>
+        <WeekLine key={line.key} line={line} />
       ))}
       {status.length > 0 ? (
         <View
@@ -87,8 +83,23 @@ export function ChildCard({
   );
 }
 
-/** Everything a parent opens for one child, in the same order every time. */
-export function ChildLinks({ child, facts }: { child: MyChild; facts: ChildFacts }) {
+/** What the parent decides for the child, apart from the child's own records. */
+const DECIDES: ChildLink['key'][] = ['consent', 'medical', 'records'];
+
+/**
+ * Everything a parent opens for one child, in the same order every time. In
+ * the narrower of two columns (`grouped`) they are rows in two cards: the
+ * child's records, then what the parent decides.
+ */
+export function ChildLinks({
+  child,
+  facts,
+  grouped = false,
+}: {
+  child: MyChild;
+  facts: ChildFacts;
+  grouped?: boolean;
+}) {
   const { profile } = useAuth();
   const { features } = useClub();
   const canSeeInjuries = useCanSeeInjuries();
@@ -98,20 +109,29 @@ export function ChildLinks({ child, facts }: { child: MyChild; facts: ChildFacts
     verified: !!profile?.verified_at,
     facts,
   });
+  const row = (link: ChildLink) => (
+    <FeatureCard
+      key={link.key}
+      icon={link.icon}
+      title={link.title}
+      detail={link.detail}
+      detailTone={link.attention ? 'attention' : 'quiet'}
+      badge={link.badge}
+      onPress={() => router.push(link.href)}
+    />
+  );
+  if (!grouped) return <CardGrid gap={Spacing.two}>{links.map(row)}</CardGrid>;
   return (
-    <CardGrid gap={Spacing.two}>
-      {links.map((link) => (
-        <FeatureCard
-          key={link.key}
-          icon={link.icon}
-          title={link.title}
-          detail={link.detail}
-          detailTone={link.attention ? 'attention' : 'quiet'}
-          badge={link.badge}
-          onPress={() => router.push(link.href)}
-        />
-      ))}
-    </CardGrid>
+    <>
+      <View style={styles.group}>
+        <ThemedText type="section">{firstName(child.name)}’s records</ThemedText>
+        <RowGroup>{links.filter((link) => !DECIDES.includes(link.key)).map(row)}</RowGroup>
+      </View>
+      <View style={styles.group}>
+        <ThemedText type="section">What you decide</ThemedText>
+        <RowGroup>{links.filter((link) => DECIDES.includes(link.key)).map(row)}</RowGroup>
+      </View>
+    </>
   );
 }
 
@@ -124,15 +144,7 @@ const styles = StyleSheet.create({
   fill: { flexGrow: 1 },
   name: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   grow: { flex: 1, minWidth: 0 },
-  // The label keeps its width; a long event name wraps on the right. At the
-  // largest text sizes the value goes under its label.
-  line: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    columnGap: Spacing.three,
-  },
-  value: { flexGrow: 1, flexShrink: 1, textAlign: 'right' },
   status: { gap: Spacing.one },
+  group: { gap: Spacing.two },
   divided: { borderTopWidth: 1, paddingTop: Spacing.two },
 });

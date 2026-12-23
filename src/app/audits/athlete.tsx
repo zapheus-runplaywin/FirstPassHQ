@@ -13,7 +13,7 @@ import {
   noteLines,
   ratingLines,
   releasePartsLine,
-  tallyLabel,
+  seenLine,
   type AuditorAssessment,
 } from '@/lib/assessments';
 import { formatDateString } from '@/lib/injuries';
@@ -96,8 +96,7 @@ export default function AuditAthleteScreen() {
                       <View key={item.key}>
                         <ThemedText type="small">{item.name}</ThemedText>
                         <ThemedText type="small" themeColor="textSecondary">
-                          {tallyLabel(group.scale, item.tally)} · seen {item.count} {item.count === 1 ? 'time' : 'times'} by{' '}
-                          {item.selectors} {item.selectors === 1 ? 'selector' : 'selectors'}
+                          {seenLine(group.scale, item)}
                         </ThemedText>
                       </View>
                     ))}

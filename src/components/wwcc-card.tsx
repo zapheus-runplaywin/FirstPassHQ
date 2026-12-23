@@ -128,7 +128,7 @@ function Detail({ label, value }: { label: string; value: string }) {
       <ThemedText type="small" themeColor="textSecondary">
         {label}
       </ThemedText>
-      <ThemedText type="small">{value || '—'}</ThemedText>
+      <ThemedText type="small">{value || 'Not given'}</ThemedText>
     </View>
   );
 }

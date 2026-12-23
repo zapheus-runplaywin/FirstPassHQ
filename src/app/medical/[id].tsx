@@ -2,6 +2,7 @@ import { Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
+import { FieldRow } from '@/components/columns';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
@@ -186,28 +187,30 @@ export default function MedicalScreen() {
         <ThemedText type="section">Emergency contacts</ThemedText>
         {draft.contacts.map((c, i) => openContacts.has(i) ? (
           <Card key={i} style={styles.form}>
-            <TextField
-              label="Name"
-              value={c.name}
-              onChangeText={(name) => setContact(i, { name })}
-              autoComplete="name"
-              maxLength={80}
-            />
-            <TextField
-              label="Relationship"
-              value={c.relationship}
-              onChangeText={(relationship) => setContact(i, { relationship })}
-              placeholder="Mum, partner, grandparent…"
-              maxLength={40}
-            />
-            <TextField
-              label="Phone"
-              value={c.phone}
-              onChangeText={(phone) => setContact(i, { phone })}
-              keyboardType="phone-pad"
-              autoComplete="tel"
-              maxLength={30}
-            />
+            <FieldRow gap={Spacing.three}>
+              <TextField
+                label="Name"
+                value={c.name}
+                onChangeText={(name) => setContact(i, { name })}
+                autoComplete="name"
+                maxLength={80}
+              />
+              <TextField
+                label="Relationship"
+                value={c.relationship}
+                onChangeText={(relationship) => setContact(i, { relationship })}
+                placeholder="Mum, partner, grandparent…"
+                maxLength={40}
+              />
+              <TextField
+                label="Phone"
+                value={c.phone}
+                onChangeText={(phone) => setContact(i, { phone })}
+                keyboardType="phone-pad"
+                autoComplete="tel"
+                maxLength={30}
+              />
+            </FieldRow>
             <Button
               title="Remove contact"
               variant="secondary"

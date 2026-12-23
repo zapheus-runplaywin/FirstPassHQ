@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 
+import { FieldRow } from '@/components/columns';
 import { DateField } from '@/components/date-field';
 import { PersonPicker } from '@/components/person-picker';
 import { Screen } from '@/components/screen';
@@ -120,23 +121,25 @@ export default function EditPolicyScreen() {
         The owner reviews the policy. They get a to-do 30 days before the review date. Any adult
         club official can be the owner.
       </ThemedText>
-      <TextField
-        label="Version (optional)"
-        value={version}
-        onChangeText={setVersion}
-        placeholder="Such as 2.1 or March 2026"
-        maxLength={30}
-      />
-      <TextField
-        label="Link (optional)"
-        value={link}
-        onChangeText={setLink}
-        placeholder="https:// on the club website or shared drive"
-        autoCapitalize="none"
-        keyboardType="url"
-        maxLength={500}
-      />
-      <DateField label="Next review" value={reviewOn} onChange={setReviewOn} />
+      <FieldRow>
+        <TextField
+          label="Version (optional)"
+          value={version}
+          onChangeText={setVersion}
+          placeholder="Such as 2.1 or March 2026"
+          maxLength={30}
+        />
+        <TextField
+          label="Link (optional)"
+          value={link}
+          onChangeText={setLink}
+          placeholder="https:// on the club website or shared drive"
+          autoCapitalize="none"
+          keyboardType="url"
+          maxLength={500}
+        />
+        <DateField label="Next review" value={reviewOn} onChange={setReviewOn} />
+      </FieldRow>
       <TextField
         label="Notes (optional)"
         value={notes}

@@ -25,6 +25,7 @@ import {
   needsYouGroups,
   nextForAthlete,
   nextLabel,
+  weekForAthlete,
   splitSafeguarding,
   startTime,
   todayLabel,
@@ -746,6 +747,19 @@ describe('what’s next for a parent’s child', () => {
   ])('passes over one that is %s', (_label, extra) => {
     const before = event(at(0, 17), 60, { id: 'before', clubWide: false, teamIds: ['squad-1'], ...extra });
     expect(next([before, theirs])).toBe('theirs');
+  });
+
+  it('has everything they have on in the next seven days, today included, and nothing later', () => {
+    const on = (day: number, id: string, extra: Partial<CalendarEvent> = {}) =>
+      event(at(day, 18), 60, { id, clubWide: false, teamIds: ['squad-1'], ...extra });
+    const events = [
+      theirs,
+      on(2, 'another squad', { teamIds: ['squad-2'] }),
+      on(3, 'cancelled', { cancelled: true }),
+      on(6, 'last day'),
+      on(7, 'a week today'),
+    ];
+    expect(weekForAthlete(events, ['squad-1'], NOW).map((e) => e.id)).toEqual(['theirs', 'last day']);
   });
 
   it('says the event and when it is on one line', () => {

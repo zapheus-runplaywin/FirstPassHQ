@@ -39,7 +39,7 @@ test('an athlete under 18 reads a message, with no way to reply', async ({ page 
     },
   });
 
-  await expect(page.getByText(`Hi ${minor.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${minor.full_name.split(' ')[0]}`)).toBeVisible();
   // The Messages tab counts the one they haven't opened.
   await expect(tab(page, 'Messages')).toContainText('1');
   await openTab(page, 'Messages');

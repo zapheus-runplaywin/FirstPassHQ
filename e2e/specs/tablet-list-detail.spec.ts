@@ -51,7 +51,7 @@ test('on a tablet, an admin stands a coach down beside the Members list, which t
     },
   });
 
-  await expect(page.getByText(`Hi ${admin.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${admin.full_name.split(' ')[0]}`)).toBeVisible();
   await openTab(page, 'Club');
   await page.getByRole('button', { name: /^People/ }).click();
   await page.getByRole('button', { name: /^Members/ }).click();
@@ -125,7 +125,7 @@ test('on a tablet, an athlete under 18 reads a message beside the inbox, with no
     },
   });
 
-  await expect(page.getByText(`Hi ${minor.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${minor.full_name.split(' ')[0]}`)).toBeVisible();
   await openTab(page, 'Messages');
   const list = page.getByTestId('list-pane').filter({ visible: true });
   const beside = page.getByTestId('detail-pane').filter({ visible: true });
@@ -193,7 +193,7 @@ test('on an iPad upright, a message opens on its own screen as on a phone', asyn
     },
   });
 
-  await expect(page.getByText(`Hi ${minor.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${minor.full_name.split(' ')[0]}`)).toBeVisible();
   await openTab(page, 'Messages');
   await expect(page.getByTestId('list-detail')).toHaveCount(0);
   await page.getByRole('button', { name: new RegExp(`^Unread ${message.sender_name}`) }).click();

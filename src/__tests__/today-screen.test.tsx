@@ -89,7 +89,7 @@ describe('the top of Today', () => {
     await openToday('athlete');
     expect(screen.getByTestId('home-club-logo')).toBeTruthy();
     expect(screen.getByText(todayLabel(TODAY))).toBeTruthy();
-    expect(screen.getByText(`Hi ${personas.athlete.profile!.full_name}`)).toBeTruthy();
+    expect(screen.getByText(`Hi Sample`)).toBeTruthy();
     expect(screen.getByText('Athlete')).toBeTruthy();
     await fireEvent.press(screen.getByText('Raise a concern'));
     expect(push).toHaveBeenCalledWith('/concern/new');

@@ -62,7 +62,7 @@ test('a coach’s Team tab leads with the numbers, and an injured athlete’s ro
     },
   });
 
-  await expect(page.getByText(`Hi ${coach.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${coach.full_name.split(' ')[0]}`)).toBeVisible();
   await openTab(page, 'Team');
 
   // Check-ins, then attendance, then injuries, each leading with its number.
@@ -119,7 +119,7 @@ test('an athlete’s Team tab is their squad and its people: names and positions
     },
   });
 
-  await expect(page.getByText(`Hi ${athlete.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${athlete.full_name.split(' ')[0]}`)).toBeVisible();
   await openTab(page, 'Team');
 
   const people = page.getByTestId('people-list');

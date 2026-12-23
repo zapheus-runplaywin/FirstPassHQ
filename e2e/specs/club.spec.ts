@@ -24,7 +24,7 @@ test('an admin opens an area, then finds a setting and a member from the search'
     },
   });
 
-  await expect(page.getByText(`Hi ${admin.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${admin.full_name.split(' ')[0]}`)).toBeVisible();
   await openTab(page, 'Club');
 
   // Five areas, closed, each saying what is inside.

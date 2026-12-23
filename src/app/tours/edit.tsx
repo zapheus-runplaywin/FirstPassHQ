@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
+import { FieldRow } from "@/components/columns";
 import { DateField } from "@/components/date-field";
 import { Screen } from "@/components/screen";
 import { SettingSwitch } from "@/components/setting-switch";
@@ -132,22 +133,24 @@ export default function TourEditScreen() {
         placeholder="Such as Nationals"
         maxLength={60}
       />
-      <DateField
-        label="First day"
-        value={startsOn}
-        onChange={(day) => {
-          setStartsOn(day);
-          if (day && (!endsOn || endsOn < day)) setEndsOn(day);
-        }}
-        clearLabel="Clear"
-      />
-      <DateField
-        label="Last day"
-        value={endsOn}
-        earliest={startsOn ?? undefined}
-        onChange={setEndsOn}
-        clearLabel="Clear"
-      />
+      <FieldRow>
+        <DateField
+          label="First day"
+          value={startsOn}
+          onChange={(day) => {
+            setStartsOn(day);
+            if (day && (!endsOn || endsOn < day)) setEndsOn(day);
+          }}
+          clearLabel="Clear"
+        />
+        <DateField
+          label="Last day"
+          value={endsOn}
+          earliest={startsOn ?? undefined}
+          onChange={setEndsOn}
+          clearLabel="Clear"
+        />
+      </FieldRow>
       {teamChoices.length + squadChoices.length === 0 ? (
         <ThemedText type="small" themeColor="textSecondary">
           This season has no squads or teams yet. Set them up in Squads and

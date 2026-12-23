@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { FieldRow } from '@/components/columns';
 import { DateField } from '@/components/date-field';
 import { FormSection } from '@/components/form-section';
 import { Screen } from '@/components/screen';
@@ -367,26 +368,28 @@ export default function NewSurveyScreen() {
           </View>
         ) : null}
 
-        <DateField
-          label="Opens"
-          value={opensOn}
-          onChange={setOpensOn}
-          quickPicks={[
-            { label: 'Today', days: 0 },
-            { label: 'Tomorrow', days: 1 },
-            { label: 'In 1 week', days: 7 },
-          ]}
-        />
-        <DateField
-          label="Closes at the end of"
-          value={closesOn}
-          onChange={setClosesOn}
-          quickPicks={[
-            { label: '1 week', days: 7 },
-            { label: '2 weeks', days: 14 },
-            { label: '4 weeks', days: 28 },
-          ]}
-        />
+        <FieldRow gap={Spacing.three}>
+          <DateField
+            label="Opens"
+            value={opensOn}
+            onChange={setOpensOn}
+            quickPicks={[
+              { label: 'Today', days: 0 },
+              { label: 'Tomorrow', days: 1 },
+              { label: 'In 1 week', days: 7 },
+            ]}
+          />
+          <DateField
+            label="Closes at the end of"
+            value={closesOn}
+            onChange={setClosesOn}
+            quickPicks={[
+              { label: '1 week', days: 7 },
+              { label: '2 weeks', days: 14 },
+              { label: '4 weeks', days: 28 },
+            ]}
+          />
+        </FieldRow>
       </FormSection>
 
       {questions.map((q, i) => (

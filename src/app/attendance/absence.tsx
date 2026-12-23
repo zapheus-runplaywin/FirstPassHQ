@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
+import { FieldRow } from '@/components/columns';
 import { DateField } from '@/components/date-field';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -59,30 +60,32 @@ export default function ReportAbsenceScreen() {
               name || 'They'
             } and their other parents or guardians see it too.`}
       </ThemedText>
-      <DateField
-        label="First day away"
-        value={from}
-        onChange={(next) => {
-          setFrom(next);
-          if (to < next) setTo(next);
-        }}
-        quickPicks={[
-          { label: 'Today', days: 0 },
-          { label: 'Tomorrow', days: 1 },
-          { label: 'Yesterday', days: -1 },
-        ]}
-      />
-      <DateField
-        label="Last day away"
-        value={to}
-        earliest={from}
-        onChange={setTo}
-        quickPicks={[
-          { label: 'Today', days: 0 },
-          { label: 'Tomorrow', days: 1 },
-          { label: 'In a week', days: 7 },
-        ]}
-      />
+      <FieldRow>
+        <DateField
+          label="First day away"
+          value={from}
+          onChange={(next) => {
+            setFrom(next);
+            if (to < next) setTo(next);
+          }}
+          quickPicks={[
+            { label: 'Today', days: 0 },
+            { label: 'Tomorrow', days: 1 },
+            { label: 'Yesterday', days: -1 },
+          ]}
+        />
+        <DateField
+          label="Last day away"
+          value={to}
+          earliest={from}
+          onChange={setTo}
+          quickPicks={[
+            { label: 'Today', days: 0 },
+            { label: 'Tomorrow', days: 1 },
+            { label: 'In a week', days: 7 },
+          ]}
+        />
+      </FieldRow>
       {from < today ? (
         // ATT-9: an absence is explained only when it was reported before the register was taken.
         <ThemedText type="small" themeColor="textSecondary">

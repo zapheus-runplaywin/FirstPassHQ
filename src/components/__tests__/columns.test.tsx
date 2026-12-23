@@ -7,7 +7,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react-native
 import { Fragment } from 'react';
 import { Dimensions, StyleSheet, Text } from 'react-native';
 
-import { CardGrid, Columns, flattenChildren } from '@/components/columns';
+import { CardGrid, Columns, FieldRow, flattenChildren } from '@/components/columns';
 import { Card, PressableCard } from '@/components/ui';
 
 jest.mock('@/global.css', () => ({}));
@@ -38,6 +38,36 @@ const texts = (node: ReturnType<typeof screen.getByTestId>) =>
   within(node)
     .queryAllByText(/.+/)
     .map((t) => t.props.children);
+
+describe('FieldRow', () => {
+  const dates = (
+    <FieldRow gap={24}>
+      <Text testID="first">First day</Text>
+      <Text>Last day</Text>
+    </FieldRow>
+  );
+
+  it.each([
+    ['an upright iPad', 820],
+    ['an iPad on its side', 1180],
+  ])('puts short fields side by side, the same width, on %s', async (_l, width) => {
+    setWindowWidth(width);
+    await render(dates);
+    const row = screen.getByTestId('field-row');
+    expect(StyleSheet.flatten(row.props.style).flexDirection).toBe('row');
+    const cells = row.children as ReturnType<typeof screen.getByTestId>[];
+    expect(cells.map(texts)).toEqual([['First day'], ['Last day']]);
+    expect(cells.map((c) => StyleSheet.flatten(c.props.style).flex)).toEqual([1, 1]);
+  });
+
+  it('puts one under the other on a phone, with the form’s own space between', async () => {
+    setWindowWidth(430);
+    await render(dates);
+    expect(screen.queryByTestId('field-row')).toBeNull();
+    const stack = screen.getByTestId('first').parent!.parent!;
+    expect(StyleSheet.flatten(stack.props.style)).toEqual({ gap: 24 });
+  });
+});
 
 describe('Columns', () => {
   const both = <Columns first={<Text>To do</Text>} second={<Text>Attendance</Text>} />;

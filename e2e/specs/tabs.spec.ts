@@ -39,7 +39,7 @@ test('a coach moves between Today and their Team hub from the tab bar, and opens
     memberships: [{ team_role: 'coach', coach_title: 'head_coach', selection: null, team: openSquad }],
   });
 
-  await expect(page.getByText(`Hi ${coach.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${coach.full_name.split(' ')[0]}`)).toBeVisible();
   expect(await tabsShown(page)).toEqual(['Today', 'Calendar', 'Messages', 'Team']);
   // Today says what needs them, or that nothing does. Raise a concern is at the top of every tab.
   await expect(page.getByText('You’re set for today')).toBeVisible();
@@ -69,18 +69,18 @@ test('a coach moves between Today and their Team hub from the tab bar, and opens
   // Me leads back to Today.
   await page.getByRole('link', { name: 'Back to Today' }).click();
   await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/);
-  await expect(page.getByText(`Hi ${coach.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${coach.full_name.split(' ')[0]}`)).toBeVisible();
 });
 
 test('a guest has Today and Calendar, and no Messages or hub', async ({ page }) => {
   const { guest } = samplePeople();
   await openApp(page, { me: guest });
-  await expect(page.getByText(`Hi ${guest.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${guest.full_name.split(' ')[0]}`)).toBeVisible();
   expect(await tabsShown(page)).toEqual(['Today', 'Calendar']);
 
   // A hub that isn't theirs, typed as an address, sends them back to Today.
   await page.goto('/club');
-  await expect(page.getByText(`Hi ${guest.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${guest.full_name.split(' ')[0]}`)).toBeVisible();
   await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/);
   await expect(page.getByRole('button', { name: /^(People|Club setup)/ })).toHaveCount(0);
 });
@@ -123,7 +123,7 @@ test('an admin who coaches has Team and Club side by side, even on the narrowest
     ],
   });
 
-  await expect(page.getByText(`Hi ${admin.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${admin.full_name.split(' ')[0]}`)).toBeVisible();
   expect(await tabsShown(page)).toEqual(['Today', 'Calendar', 'Messages', 'Team', 'Club']);
   // Every label shows whole, none cut short.
   await expectWholeLabels(page, ['Today', 'Calendar', 'Messages', 'Team', 'Club']);
@@ -151,7 +151,7 @@ test('someone with all three hubs has six buttons, every label whole on the narr
     ],
   });
 
-  await expect(page.getByText(`Hi ${admin.full_name}`)).toBeVisible();
+  await expect(page.getByText(`Hi ${admin.full_name.split(' ')[0]}`)).toBeVisible();
   const six: Tab[] = ['Today', 'Calendar', 'Messages', 'Team', 'Family', 'Club'];
   expect(await tabsShown(page)).toEqual(six);
   await expectWholeLabels(page, six);

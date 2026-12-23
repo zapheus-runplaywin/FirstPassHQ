@@ -209,7 +209,7 @@ parts:
       The other tabs are named for what you look after. Team is for athletes, coaches, managers and physios: your squads and teams, and the work of looking after them. Family is for parents and guardians: your children, with the number of changes since you last looked. Club is for committee members and admins: running the club, in areas, with the number of things waiting for you. If you have more than one, such as an admin who coaches or a coach who is also a parent, each has its own tab, side by side, so you go between them in one tap and see each one''s count.
   
   
-      Me has no tab of its own: tap your name at the top of Today, with your picture or initials before it, to open it, and Today at the top of Me to go back. Me holds your own things, whatever your role: Your details, your own cards (such as Daily check-in, My attendance and Injuries for athletes), Your tasks, then who to call about a child''s safety (000, the club''s safeguarding contacts and the helplines) with Raise a concern with the club, then Help, with the videos and the user guide for each of your roles, My account (how you sign in, and deleting your account), Switch club and Sign out.
+      Me has no tab of its own: tap your name at the top of Today, with your picture or initials before it, to open it, and Today at the top of Me to go back. Me holds your own things, whatever your role: Your details, your own cards (such as Daily check-in, My attendance and Injuries for athletes), Your tasks, then Safety (Raise a concern with the club, a Call 000 button, the club''s safeguarding contacts and the helplines), then Help, with the videos and the user guide for each of your roles, My account (how you sign in, and deleting your account), Switch club and Sign out.
   
       '
     points:
@@ -230,7 +230,7 @@ parts:
       text: 'An athlete''s Me: Your details, Daily check-in, My attendance, Injuries and Your tasks.'
     - img: me-safety.png
       title: Safety, Help and your account
-      text: 'The end of Me: who to call about a child''s safety, then Help, My account, Switch club and Sign out.'
+      text: 'The end of Me: Safety, with Raise a concern and Call 000, then Help, My account, Switch club and Sign out.'
   - id: your-picture
     title: Your picture
     summary: 'Your initials in a circle by default, or pick an emoji from a set list to show bigger in their place on Today, Me and Messages. Under 18s once the club turns it on.'
@@ -451,7 +451,7 @@ parts:
     who:
     - Everyone
     switch: null
-    body: 'Everything works the same as on a phone. The tabs run down the left side instead of along the bottom. Upright, Today is one column and the cards in Team, Family, Club and Me sit two a row. On its side, Today puts Next up and the rest of the week on the left and Needs you on the right, and the cards sit three a row. Taking attendance, the register shows two or three athletes a row, each with a tick and a cross, so a whole squad fits on the screen.
+    body: 'Everything works the same as on a phone. The tabs run down the left side instead of along the bottom. Upright, Today is one column and the cards in Team, Family and Club sit two a row. On its side, Today puts Next up and the rest of the week on the left and Needs you on the right, and the cards sit three a row. Me has your own things on the left and who to call, Help and your account on the right. A child''s page has their week on the left, with Can''t make it beside each session, and everything a parent opens for them on the right. Taking attendance, the session is on the left and the register beside it shows athletes two or three a row, each with a tick and a cross, so a whole squad fits on the screen. In a form, short answers that go together sit side by side.
   
   
       On a tablet on its side (and on the biggest iPad upright), five lists stay on the left while what you tap opens on the right: a message or a chat group beside Messages, a member''s page beside Members, an injury beside Injuries, a concern beside the concerns register and a session''s register beside Attendance. Nothing is open until you tap, so nothing is marked as read, no record view is noted and nothing shows on a tablet at the court that nobody asked to see. What opens is the same screen as on a phone, with the same buttons, shown to the same people.
@@ -3552,7 +3552,7 @@ parts:
     - Everyone
     switch: null
     body: |
-      Raise a concern is at the top right of every tab, under who to call in Me, and on the one screen people have before they're approved or while they help for a day: it's for everyone signed in, including guests, temporary helpers and people waiting for approval. The same link is on the check-in screen, every injury and every message. You don't need to be sure.
+      Raise a concern is at the top right of every tab, under Safety in Me, and on the one screen people have before they're approved or while they help for a day: it's for everyone signed in, including guests, temporary helpers and people waiting for approval. The same link is on the check-in screen, every injury and every message. You don't need to be sure.
 
       Call 000 is at the top of every step, for a child in danger now. Helplines and club contacts, one tap under it, has the club's Child Safety Officer and Complaints Manager (every one, if the club has named more than one), the governing body if the club has added it, Kids Helpline and the Safe Sport Hotline. The form is three short steps: what happened and whether a child's safety is involved; who it's about and when, both optional; and whether to show your name. Going back a step keeps what you've written. Under Who is it about? start typing a name and tap a coach, manager, physio, committee member, admin or temporary helper to add them. They appear in the box under the search, with a ✕ to take them off, and you can name up to 10 people. Describe anyone else under Anyone else, in your words. Choose whether to show your name, and tap Send to the club.
 

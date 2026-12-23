@@ -70,6 +70,21 @@ export function upcoming(events: CalendarEvent[], now: Date): Upcoming {
   };
 }
 
+/** The events ahead that an athlete in these squads and teams would be at, soonest first. */
+function aheadForAthlete(events: CalendarEvent[], teamIds: string[], now: Date): CalendarEvent[] {
+  return events.filter(
+    (event) =>
+      !isAway(event) &&
+      !isOver(event, now) &&
+      !event.cancelled &&
+      !event.pending &&
+      !event.teamEvent?.staffOnly &&
+      (event.clubWide ||
+        event.forAthletes === true ||
+        (event.teamIds ?? []).some((id) => teamIds.includes(id))),
+  );
+}
+
 /**
  * The next thing on the calendar for an athlete in these squads and teams,
  * for their parent's card in Family: one of their own groups' events, or one
@@ -81,18 +96,14 @@ export function nextForAthlete(
   teamIds: string[],
   now: Date,
 ): CalendarEvent | null {
-  const theirs = events.filter(
-    (event) =>
-      !isAway(event) &&
-      !isOver(event, now) &&
-      !event.cancelled &&
-      !event.pending &&
-      !event.teamEvent?.staffOnly &&
-      (event.clubWide ||
-        event.forAthletes === true ||
-        (event.teamIds ?? []).some((id) => teamIds.includes(id))),
-  );
-  return theirs[0] ?? null;
+  return aheadForAthlete(events, teamIds, now)[0] ?? null;
+}
+
+/** What an athlete has on in the next seven days, soonest first. */
+export function weekForAthlete(events: CalendarEvent[], teamIds: string[], now: Date): CalendarEvent[] {
+  const end = startOfDay(now);
+  end.setDate(end.getDate() + 7);
+  return aheadForAthlete(events, teamIds, now).filter((event) => event.start < end);
 }
 
 /**

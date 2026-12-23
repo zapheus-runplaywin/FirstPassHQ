@@ -579,7 +579,7 @@ describe('paused roles', () => {
   it('a coach whose exemption applies is not paused', async () => {
     await openHome(exemptCoach(exemption({ valid: true })));
     expect(screen.queryByText('Coach paused')).toBeNull();
-    expect(screen.getByText('Coach · Head Coach, Open A')).toBeTruthy();
+    expect(screen.getByText('Head Coach, Open A')).toBeTruthy();
   });
 });
 
@@ -722,7 +722,7 @@ describe('a lodged check application', () => {
   it('keeps a coach coaching while their application is in force', async () => {
     await openHome(appliedCoach(application()));
     expect(screen.queryByText('Coach paused')).toBeNull();
-    expect(screen.getByText('Coach · Head Coach, Open A')).toBeTruthy();
+    expect(screen.getByText('Head Coach, Open A')).toBeTruthy();
     expect(screen.queryByText('Confirm your Working With Children Check application')).toBeNull();
   });
 
@@ -1055,7 +1055,7 @@ describe('Me', () => {
   it('shows the member’s name and roles', async () => {
     await openMe('coach');
     expect(screen.getByText(personas.coach.profile!.full_name!)).toBeTruthy();
-    expect(screen.getByText('Coach · Head Coach, Open A')).toBeTruthy();
+    expect(screen.getByText('Head Coach, Open A')).toBeTruthy();
   });
 
   it('counts the member’s own tasks on Your tasks', async () => {
@@ -1063,9 +1063,11 @@ describe('Me', () => {
     expect(screen.getByText('4 to do')).toBeTruthy();
   });
 
-  it('raises a concern from the safety card, under who to talk to', async () => {
+  it('gives Safety its own heading, a Raise a concern card and a Call 000 button', async () => {
     await openMe('athlete');
-    expect(screen.getByLabelText('If a child is in danger now, call 000.')).toBeTruthy();
+    expect(screen.getByText('Safety')).toBeTruthy();
+    expect(screen.getByText(/^Worried about a child, or something someone said or did/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Call 000' })).toBeTruthy();
     expect(screen.getByText('Kids Helpline')).toBeTruthy();
     await fireEvent.press(screen.getByText('Raise a concern with the club'));
     expect(push).toHaveBeenCalledWith('/concern/new');
