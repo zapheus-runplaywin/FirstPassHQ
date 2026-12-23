@@ -312,3 +312,25 @@ once this pull request merges as one commit with a merge commit.
 - The manual had fallen behind: the child's page had no Community hours (#477), Admins can also be
   athletes had no date of birth step (#474), Club awards didn't say the card is in Team (#477) and
   Report an injury didn't say where athletes find Injuries. All fixed.
+
+## Build 1437 (24 December 2026)
+
+After #478 to #515: chiefly the UX review's 16 changes (outlined fields and buttons, bigger
+headings, one date picker, settings as rows, arrows on rows, a shorter Me with Help on its own
+screen, Raise a concern in three steps), which changed nearly every screen. So this time every
+picture was taken again, in all three editions, not only the ones a pull request named.
+
+- 555 of the 576 Thunder pictures retaken; the rest are Vision, Vantage and the two sample
+  documents, which the changes don't touch. The editions took the same shots, cut at the same
+  rows, and filled the gaps they had. `report-pdf` and `report-attendance-pdf` are pages 1 and 2 of
+  the PDFs `reports.mjs` MODE=pdf saves (`wwcc.pdf` 1560 px wide, `attendance.pdf` 1287).
+- Pictures are saved with 256 colours where nothing visible is lost, a bit over a third of the size.
+- `tools/screenshots/guide-cuts.py` with `guide-cuts.tsv` does the cut ones; `guide-tabs.py`,
+  `member-tabs.py`, `msg-shots.py` and `guide-status.py` the rest. All with `shoot-ed.mjs`,
+  `TZ=Australia/Perth CLOCK_SHIFT_HOURS=9`. New rows were found by matching each line of text in
+  the old and new shot, then every picture was looked at beside the old one.
+- Dates and times are now Australian (24 Dec, 6:00 pm): the shooters used an American phone.
+- Trap, now fixed in the shooters: with other work running, a shot caught the opening screen still
+  fading. They wait for it to go. `your-clubs*` needs an export with the demo club in it.
+- `opening`: the old picture with the new build strip (rows 1593 to 1653 of `intro-thunder-1100`
+  pasted at 1305); generic is that shot from row 288.

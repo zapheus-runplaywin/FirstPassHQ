@@ -118,6 +118,7 @@ export const shots = {
   answered: [{ name: 'survey-answered', path: `/surveys/${uuid(401)}`, height: 1400 }],
   new: [
     { name: 'survey-new', path: '/surveys/new', height: 700, fill: [['For example, End of season survey', 'Kit sizes']], click: ['Named', 'A squad or team'] },
+    { name: 'survey-new-questions', path: '/surveys/new', height: 700, fill: [['For example, End of season survey', 'Kit sizes'], ['Write the question', 'Training top size']], click: ['Named', 'A squad or team'], then: { fill: [['Write a choice', 'Small']] }, to: 'Question 1' },
     { name: 'survey-new-results', path: '/surveys/new', height: 700, fill: [['For example, End of season survey', 'Kit sizes'], ['Write the question', 'Training top size']], click: ['Named', 'A squad or team'], then: { click: ['17 & Under Squad', 'Results and dates', '50% answered'], fill: [['Write a choice', 'Small']] }, to: 'Results and dates' },
   ],
   list: [{ name: 'surveys-list', path: '/surveys', height: 844 }],

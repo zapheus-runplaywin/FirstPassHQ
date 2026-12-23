@@ -223,6 +223,7 @@ const screens = [
   { name: 'reports-administration', path: '/administration', height: 1500 },
   { name: 'reports', path: '/admin/reports', height: 900 },
   { name: 'report-wwcc', path: '/admin/reports/wwcc', height: 1500 },
+  { name: 'report-wwcc-expired', path: '/admin/reports/wwcc', height: 1500, click: ['Expired'], settle: 600 },
   { name: 'report-under-18s', path: '/admin/reports/under-18s', height: 1500 },
   { name: 'report-medical', path: '/admin/reports/medical', height: 1500 },
   { name: 'report-medical-squad', path: '/admin/reports/medical', height: 1500, click: ['All squads and teams', '17 & Under Squad'], settle: 600 },

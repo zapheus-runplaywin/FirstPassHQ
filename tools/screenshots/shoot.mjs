@@ -27,7 +27,7 @@ const session = {
 for (const shot of fx.shots) {
   // timezone: the phone's time zone (an IANA name). clock: an ISO time the phone's clock is
   // pinned to, so a session can be "tonight" whenever the screenshot is taken.
-  const context = await browser.newContext({ viewport: { width: shot.width ?? 390, height: shot.height ?? 844 }, deviceScaleFactor: 2, ...(shot.dark ? { colorScheme: "dark" } : {}), ...(shot.timezone ? { timezoneId: shot.timezone } : {}) });
+  const context = await browser.newContext({ locale: 'en-AU', viewport: { width: shot.width ?? 390, height: shot.height ?? 844 }, deviceScaleFactor: 2, ...(shot.dark ? { colorScheme: "dark" } : {}), ...(shot.timezone ? { timezoneId: shot.timezone } : {}) });
   if (shot.clock) await context.clock.setFixedTime(new Date(shot.clock));
   // cachedClub: start with the club's settings already saved on the device, as after a first sign-in.
   if (shot.cachedClub && clubProfile) {
@@ -102,6 +102,9 @@ for (const shot of fx.shots) {
   if (process.env.DEBUG) { page.on('pageerror', (e) => console.log('PAGEERROR', e.message, (e.stack ?? '').split('\n').slice(0, 6).join(' | '))); page.on('console', (m) => m.type() === 'error' && console.log('CONSOLE', m.text().slice(0, 600))); }
   await page.goto(base + shot.path);
   await page.waitForTimeout(shot.wait ?? 2800);
+  // The opening screen lies over the app until it has faded, which takes longer on a busy computer.
+  // Only the shots of the opening screen itself (intro-…) don't wait for it.
+  if (!shot.name.startsWith('intro')) await page.waitForFunction(() => ![...document.querySelectorAll('img[alt="FirstPass HQ"]')].some((i) => i.closest('[style*="opacity"]')), null, { timeout: 12000 }).catch(() => {});
   const fill = async (f) => {
     for (const [placeholder, value] of Array.isArray(f) ? f : Object.entries(f ?? {})) {
       // A field without a placeholder is found by its accessibility label instead.
@@ -144,6 +147,11 @@ for (const shot of fx.shots) {
   await fill(shot.last?.fill);
   for (const text of shot.last?.click ?? []) {
     await page.getByText(text, { exact: true }).filter({ visible: true }).first().click();
+    await page.waitForTimeout(400);
+  }
+  // last.toggle: a switch that only shows after those, by its accessibility label.
+  for (const label of shot.last?.toggle ?? []) {
+    await page.getByRole('switch', { name: label }).first().click();
     await page.waitForTimeout(400);
   }
   // settle: extra wait after the clicks, for data they load.

@@ -1,6 +1,6 @@
 # West Coast Warriors: user guide for temporary helpers
 
-Build 1339 · App 1.0.0 · 19 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 1437 · App 1.0.0 · 23 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
@@ -32,13 +32,13 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1339**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 1437**, and so do Find your club, the sign-in screen and the foot of
 **Me** (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1339** is the build of the club's app code. It matches the "build 1339" on the guides and
+- **Build 1437** is the build of the club's app code. It matches the "build 1437" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -336,9 +336,10 @@ or guardians, or to the parents of the young person who raised it, even when a p
 Child Safety Officer or an admin. The club's other contacts handle it. A reported message is copied into the concern by the club's
 database, from the message itself, so it can't be altered on the way and survives the message
 being removed later. Those handling a concern can name anyone in the club as who it's about,
-children included, while the form members use to raise one lists only adults with club roles. Police
-(000), Kids Helpline, the Safe Sport Hotline and the governing body's contacts are shown on the same
-screen; the governing body's number must be a real phone number (an email address can't be saved
+children included, while the form members use to raise one lists only adults with club roles. A
+**Call 000** button is at the top of every step of the form, and Kids Helpline, the Safe Sport Hotline, the
+club's safeguarding contacts and the governing body's are one tap under it, so the question a
+worried child or parent came to answer is on the first screen; the governing body's number must be a real phone number (an email address can't be saved
 there) and is shown spaced so it's easy to read and call. Every concern and every step taken is kept in the concerns
 register, which prints as a PDF. Each concern has a short reference, such
 as C-0007, so it can be named without its details. A concern about a child shows those

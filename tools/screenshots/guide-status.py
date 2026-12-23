@@ -38,7 +38,7 @@ T = [
  ('attendance-family', 'family-attendance.mjs', '', 'attendance-family', dict(height=700)),
  ('training-guardian', 'integrity.mjs', 'guardian', 'training-guardian', dict(height=700)),
  ('read-receipts', 'messages.mjs', 'coach', '5-read-receipts', dict(height=700, scroll=110)),
- ('admin-chat-group-warning', 'chat-groups.mjs', 'admin', 'admin-chat-group', dict(height=520, click=['Admins', 'Child Safety Officer', '17 & Under Squad'], to='Everyone in 17 & Under Squad, all admins and the Child Safety Officer, plus 1 person')),
+ ('admin-chat-group-warning', 'chat-groups.mjs', 'admin', 'admin-chat-group', dict(height=560, click=['Admins', 'Child Safety Officer', '17 & Under Squad', 'Save'], to='Everyone in 17 & Under Squad, all admins and the Child Safety Officer, plus 1 person')),
 ]
 def run(t):
     name, fix, mode, like, opts = t
