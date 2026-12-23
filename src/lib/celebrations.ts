@@ -9,19 +9,16 @@
  */
 import { useEffect, useState } from 'react';
 
-import { clubClock, clubToday } from '@/lib/club-time';
-import { countdownMinutes } from '@/lib/game-day';
+import { clubToday } from '@/lib/club-time';
 import { supabase } from '@/lib/supabase';
 
 export type Celebration = {
   key: string;
   kind: 'birthday' | 'christmas' | 'newYear';
-  /** Small, above the title, such as "Christmas". */
-  eyebrow: string;
+  /** What the picture says, for a screen reader and the dot under it. */
+  greeting: string;
+  /** Under the picture: who it's for. */
   title: string;
-  /** Large, such as "3h 15m", on New Year's Eve. Null on the other cards. */
-  countdown: string | null;
-  /** Under the title, or beside the countdown. */
   note: string;
 };
 
@@ -44,16 +41,10 @@ function isLeapYear(year: number) {
   return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
 }
 
-/** How long until midnight at the club, such as "3h 15m". */
-function untilMidnight(now: Date) {
-  const [hour, minute] = clubClock(now).split(':').map(Number);
-  return countdownMinutes(24 * 60 - (hour * 60 + minute));
-}
-
 /**
  * Today's celebrations in the order they show: the member's own birthday,
- * their children's, then Christmas Day, New Year's Eve (counting down to
- * midnight) or New Year's Day. Nothing shows in the days before (Matt).
+ * their children's, then Christmas Day or New Year's Day. Nothing shows in the
+ * days before, New Year's Eve included (Matt).
  */
 export function celebrationsOn({
   now,
@@ -70,27 +61,26 @@ export function celebrationsOn({
 }): Celebration[] {
   const today = clubToday(now);
   const [year, month, day] = today.split('-').map(Number);
-  const named = (greeting: string) => (firstName ? `${greeting}, ${firstName}` : greeting);
+  const greatDay = firstName ? `Have a great day, ${firstName}` : 'Have a great day';
+  const fromClub = `From everyone at ${clubName}`;
   const cards: Celebration[] = [];
 
   if (isBirthday(dateOfBirth, today)) {
     cards.push({
       key: 'birthday',
       kind: 'birthday',
-      eyebrow: 'Your birthday',
-      title: named('Happy birthday'),
-      countdown: null,
-      note: `Have a great day, from everyone at ${clubName}`,
+      greeting: 'Happy birthday',
+      title: greatDay,
+      note: fromClub,
     });
   }
   for (const child of children) {
     cards.push({
       key: `birthday-${child.athlete_id}`,
       kind: 'birthday',
-      eyebrow: 'Birthday',
-      title: `Happy birthday to ${child.first_name}`,
-      countdown: null,
-      note: `Have a great day, from everyone at ${clubName}`,
+      greeting: 'Happy birthday',
+      title: `It’s ${child.first_name}’s birthday`,
+      note: fromClub,
     });
   }
 
@@ -98,28 +88,17 @@ export function celebrationsOn({
     cards.push({
       key: 'christmas',
       kind: 'christmas',
-      eyebrow: 'Christmas Day',
-      title: named('Merry Christmas'),
-      countdown: null,
-      note: `From everyone at ${clubName}`,
-    });
-  } else if (month === 12 && day === 31) {
-    cards.push({
-      key: 'new-year',
-      kind: 'newYear',
-      eyebrow: 'New Year’s Eve',
-      title: `${year + 1} is nearly here`,
-      countdown: untilMidnight(now),
-      note: 'to midnight',
+      greeting: 'Merry Christmas',
+      title: greatDay,
+      note: fromClub,
     });
   } else if (month === 1 && day === 1) {
     cards.push({
       key: 'new-year',
       kind: 'newYear',
-      eyebrow: 'New Year’s Day',
-      title: named('Happy New Year'),
-      countdown: null,
-      note: `Here’s to a great ${year}, from everyone at ${clubName}`,
+      greeting: 'Happy New Year',
+      title: firstName ? `Here’s to a great ${year}, ${firstName}` : `Here’s to a great ${year}`,
+      note: fromClub,
     });
   }
   return cards;

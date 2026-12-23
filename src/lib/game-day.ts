@@ -90,7 +90,7 @@ export function countdown(start: Date, now: Date): string {
 }
 
 /** The same for a number of minutes, such as "2h 15m". */
-export function countdownMinutes(minutes: number): string {
+function countdownMinutes(minutes: number): string {
   if (minutes <= 1) return 'Under a minute';
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;

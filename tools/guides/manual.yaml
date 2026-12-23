@@ -387,7 +387,7 @@ parts:
     - Everyone
     switch: Celebration cards. Off by default. Admins turn it on in Club features, for everyone or pilot teams only.
     body: |
-      Today has a card for the big days. It says Merry Christmas on Christmas Day, counts down the hours to midnight on New Year's Eve and says Happy New Year on 1 January. On a member's birthday their own Today says happy birthday, and a verified parent or guardian gets a card for their child. Their phones say happy birthday too, at 9 am.
+      Today has a picture card for the big days. It says Merry Christmas on Christmas Day and Happy New Year on 1 January. On a member's birthday their own Today says happy birthday, and a verified parent or guardian gets a card for their child. Their phones say happy birthday too, at 9 am.
 
       With more than one card, or a game day card too, they sit side by side with a dot for each. Swipe across or tap a dot.
     points:
@@ -398,9 +398,9 @@ parts:
     - img: celebration-christmas.png
       title: Christmas Day
       text: Merry Christmas from the club, above Next up.
-    - img: celebration-new-years-eve.png
-      title: New Year's Eve
-      text: The hours to midnight at the club.
+    - img: celebration-new-year.png
+      title: New Year's Day
+      text: Happy New Year from the club.
     - img: celebration-cards-game.png
       title: More than one
       text: A birthday on a game day, with the next card's edge showing.
