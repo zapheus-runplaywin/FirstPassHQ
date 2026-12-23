@@ -12,44 +12,25 @@ import { formatPhone, telLink } from '@/lib/phone';
 import type { SafeguardingContacts } from '@/lib/types';
 import { useTheme } from '@/hooks/use-theme';
 
-/** 000 has its own line or button above these. */
+/** 000 has its own button above these. */
 const otherHelplines = helplines.filter((h) => h.phone !== EMERGENCY_NUMBER);
 
 /**
- * Who to talk to about a child's safety, with everything open: 000 first,
- * then the club's contacts, the governing body and the helplines. In Me it
- * ends with Raise a concern (`onRaise`).
+ * Who to talk to about a child's safety, with everything open: a button that
+ * calls 000 first, then the club's contacts, the governing body and the
+ * helplines.
  */
-export function SafeguardingContactsCard({ onRaise }: { onRaise?: () => void }) {
+export function SafeguardingContactsCard() {
   const contacts = useSafeguardingContacts();
-  const theme = useTheme();
   return (
     <Card>
-      <Pressable
-        accessibilityRole="link"
-        accessibilityLabel="If a child is in danger now, call 000."
-        onPress={() => Linking.openURL(telLink(EMERGENCY_NUMBER))}
-        style={styles.call}>
+      <View style={styles.call}>
         <ThemedText type="cardTitle" style={styles.dangerWords}>
-          If a child is in danger now, call
+          If a child is in danger now
         </ThemedText>
-        <ThemedText type="cardTitle" style={{ color: theme.tint }}>
-          {EMERGENCY_NUMBER}
-        </ThemedText>
-      </Pressable>
+        <Button title="Call 000" onPress={() => Linking.openURL(telLink(EMERGENCY_NUMBER))} />
+      </View>
       <ContactList contacts={contacts} services={otherHelplines} />
-      {onRaise ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityHint="Tell the club safely about a worry"
-          onPress={onRaise}
-          style={[styles.raise, { borderTopColor: theme.backgroundSelected }]}>
-          <ThemedText type="smallBold" style={[styles.dangerWords, { color: theme.tint }]}>
-            Raise a concern with the club
-          </ThemedText>
-          <Icon name="chevron-right" size={18} color={theme.textSecondary} />
-        </Pressable>
-      ) : null}
     </Card>
   );
 }
@@ -255,14 +236,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.two,
     minHeight: 44,
-  },
-  raise: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    minHeight: 48,
-    borderTopWidth: 1,
-    paddingTop: Spacing.two,
   },
   danger: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, borderWidth: 1 },
   dangerWords: { flex: 1 },

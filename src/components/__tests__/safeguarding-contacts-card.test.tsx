@@ -59,25 +59,16 @@ describe('SafeguardingContactsCard', () => {
   it('leaves the national helplines as they publish them', async () => {
     await showWith('1800955900');
     expect(screen.getByText('1800 55 1800')).toBeTruthy();
-    expect(screen.getByText('000')).toBeTruthy();
+    expect(screen.getByText('Call 000')).toBeTruthy();
   });
 
   // The line used to be said twice: in the heading and again beside Police.
-  it('says what to do in danger once, and calls 000 from it', async () => {
+  it('says what to do in danger once, and calls 000 from its button', async () => {
     const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     await showWith('1800955900');
     expect(screen.getAllByText(/If a child is in danger now/)).toHaveLength(1);
-    await fireEvent.press(screen.getByLabelText('If a child is in danger now, call 000.'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Call 000' }));
     expect(open).toHaveBeenCalledWith('tel:000');
     open.mockRestore();
-  });
-
-  it('ends with Raise a concern only where it’s given somewhere to go', async () => {
-    await showWith('1800955900');
-    expect(screen.queryByText('Raise a concern with the club')).toBeNull();
-    const raise = jest.fn();
-    await render(<SafeguardingContactsCard onRaise={raise} />);
-    await fireEvent.press(screen.getByText('Raise a concern with the club'));
-    expect(raise).toHaveBeenCalled();
   });
 });

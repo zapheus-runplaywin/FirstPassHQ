@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Columns } from '@/components/columns';
 import { HomeCardView, SECTION_CARDS } from '@/components/home/cards';
 import { FeatureCard } from '@/components/home/feature-card';
-import { BackToToday, TabHeader } from '@/components/home/tab-header';
+import { BackToToday, SectionTitle, TabHeader } from '@/components/home/tab-header';
 import { PictureCircle, useMyPictureEmoji } from '@/components/picture-circle';
 import { RowGroup } from '@/components/row-group';
 import { SafeguardingContactsCard } from '@/components/safeguarding';
@@ -23,7 +23,8 @@ import { rolesOf } from '@/lib/roles';
  * Me, opened from the member's name on Today (it has no button in the tab
  * bar since 17 December 2026): the member's own records and tasks, who to talk
  * to about a child's safety, then Help and their account, each a plain row so
- * all of it fits on one or two screens (UI-24). Anything of theirs that has no hub to live in lands here too, so
+ * all of it fits on one or two screens, with Safety standing out from them
+ * (UI-24). Anything of theirs that has no hub to live in lands here too, so
  * nothing they could reach before is lost.
  */
 export default function MeScreen() {
@@ -108,7 +109,17 @@ export default function MeScreen() {
         }
         second={
           <>
-            <SafeguardingContactsCard onRaise={() => router.push('/concern/new')} />
+            {/* A heading and a card of its own, so nobody has to look for it (Matt, 23 December 2026). */}
+            <View style={styles.section}>
+              <SectionTitle>Safety</SectionTitle>
+              <FeatureCard
+                icon="shield"
+                title="Raise a concern with the club"
+                detail="Worried about a child, or something someone said or did? Tell the club safely."
+                onPress={() => router.push('/concern/new')}
+              />
+              <SafeguardingContactsCard />
+            </View>
 
             <RowGroup>
               {hasGuides ? (
@@ -137,6 +148,9 @@ export default function MeScreen() {
 }
 
 const styles = StyleSheet.create({
+  section: {
+    gap: Spacing.two,
+  },
   whoRow: {
     flexDirection: 'row',
     alignItems: 'center',

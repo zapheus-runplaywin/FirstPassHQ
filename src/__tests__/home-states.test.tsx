@@ -1063,9 +1063,11 @@ describe('Me', () => {
     expect(screen.getByText('4 to do')).toBeTruthy();
   });
 
-  it('raises a concern from the safety card, under who to talk to', async () => {
+  it('gives Safety its own heading, a Raise a concern card and a Call 000 button', async () => {
     await openMe('athlete');
-    expect(screen.getByLabelText('If a child is in danger now, call 000.')).toBeTruthy();
+    expect(screen.getByText('Safety')).toBeTruthy();
+    expect(screen.getByText(/^Worried about a child, or something someone said or did/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Call 000' })).toBeTruthy();
     expect(screen.getByText('Kids Helpline')).toBeTruthy();
     await fireEvent.press(screen.getByText('Raise a concern with the club'));
     expect(push).toHaveBeenCalledWith('/concern/new');

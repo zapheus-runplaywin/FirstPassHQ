@@ -156,7 +156,7 @@ const ITEMS = {
   groups: 'My squads and teams',
   yourDetails: 'Your details',
   yourTasks: 'None to do',
-  contacts: 'If a child is in danger now, call',
+  contacts: 'If a child is in danger now',
   signOut: 'Sign out',
   switchClub: 'Switch club',
   deleteAccount: 'Delete account',
