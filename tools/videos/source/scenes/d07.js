@@ -2,7 +2,7 @@ SERIES.label = 'For admins'; SERIES.total = 19;
 PEOPLE.dana = { n: 'Dana', r: 'Club admin', c: '#94A3B8' };
 const adm = (s, on = 'Club') => phone(s, on, undefined, 'Club');
 const clubRow = (t, sub, at = '') => `<div class="card row" ${at}><span><b>${t}</b><div class="k" style="font-size:21px">${sub}</div></span><span>›</span></div>`;
-const clubTop = () => `<div class="row"><div class="app-h1">Club</div><span class="pill" style="margin:0;border:2px solid #333;background:#000;font-size:21px;padding:8px 16px">🛡 Raise a concern</span></div>`;
+const clubTop = () => `<div class="row"><div class="app-h1">Club</div><span class="pill" style="margin:0;border:2px solid var(--app-line);background:var(--app-bg);font-size:21px;padding:8px 16px">🛡 Raise a concern</span></div>`;
 const chk = (t, sub, mark = '✓', col = '#4ADE80', at = '') => `<div class="reg" ${at}><span><b style="color:${col}">${mark}</b> ${t}${sub ? `<div class="k" style="font-size:20px">${sub}</div>` : ''}</span></div>`;
 const SCENES = [
   title(7, 'Stand-downs and<br>Screening Unit notices', 'Keeping someone away<br>from children at once',
@@ -26,7 +26,7 @@ const SCENES = [
     html: hdr('Checks', 'Screening Unit notices') + body(stack(
       point('1', 'Who it’s about', 'check the name and date of birth', '#2274A5', 0) +
       point('2', 'What it says', 'interim negative, negative, cancelled…', '#E5484D', 1) +
-      point('3', 'When it arrived', 'and what the club did', '#F1C40F', 2) +
+      point('3', 'When it arrived', 'and what the club did', 'var(--app-accent)', 2) +
       point('4', 'Confirm', 'most kinds stand them down at once', '#4ADE80', 3)), 380),
     captions: [
       'When a letter arrives from the Screening Unit, open **Screening Unit notice** under **Safety and conduct**. First, find the member and check the name and date of birth.',

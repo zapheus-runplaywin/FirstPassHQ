@@ -2,7 +2,7 @@ SERIES.label = 'For physios'; SERIES.total = 10;
 const ptiles = (at = {}) => `<div class="row" style="gap:12px;align-items:stretch">
   <div class="card tile" ${at.i || ''}><b>Injuries</b><div class="big">2</div><div class="k">current injuries</div><div class="warn">ⓘ 1 waiting for you</div></div>
   <div class="card tile" ${at.c || ''}><b>Check-ins</b><div class="big">10/12</div><div class="k">athletes checked in today</div></div></div>`;
-const ptop = (at = {}) => `<div class="row"><div class="app-h1">Team</div><span class="pill" style="margin:0;border:2px solid #333;background:#000">🛡 Raise a concern</span></div>${ptiles(at)}`;
+const ptop = (at = {}) => `<div class="row"><div class="app-h1">Team</div><span class="pill" style="margin:0;border:2px solid var(--app-line);background:var(--app-bg)">🛡 Raise a concern</span></div>${ptiles(at)}`;
 const field = (l, v, at = '') => `<div class="lbl">${l}</div><div class="inp" ${at}>${v}</div>`;
 const SCENES = [
   title(7, 'Wellbeing<br>flags', 'Low check-in scores<br>from your athletes',
@@ -27,7 +27,7 @@ const SCENES = [
   {
     name: 'Under 18s',
     html: hdr('Wellbeing flags', 'Under 18s') + body(stack(
-      point('🛡', 'The Child Safety Officer', 'always gets under 18s’ flags', '#F1C40F', 0) +
+      point('🛡', 'The Child Safety Officer', 'always gets under 18s’ flags', 'var(--app-accent)', 0) +
       point('☑', 'Under 18s: also include physios', 'if the club turns it on, you get them too', '#2274A5', 1) +
       point('👁', 'Recorded', 'each opening is in the child’s record views', '#4ADE80', 2)), 400),
     captions: [

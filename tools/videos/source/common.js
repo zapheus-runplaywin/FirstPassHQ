@@ -43,7 +43,7 @@ const stack = (inner, gap = 24) => `<div style="padding:0 60px; height:1080px; j
 const point = (n, t, w, c, cap) =>
   `<div class="big-card row" style="justify-content:flex-start;gap:28px;padding:24px 32px" data-cap="${cap}"><div class="num" style="background:${c};color:#0F172A">${n}</div><div><div style="font-weight:800">${t}</div>${w ? `<div class="who">${w}</div>` : ''}</div></div>`;
 const todo = (t, sub = '', attrs = '') =>
-  `<div class="card todo" ${attrs}><span class="bang">!</span><span>${t}${sub ? `<div style="font-weight:400;color:#A3A3A3;font-size:22px">${sub}</div>` : ''}</span></div>`;
+  `<div class="card todo" ${attrs}><span class="bang">!</span><span>${t}${sub ? `<div style="font-weight:400;color:var(--app-muted);font-size:22px">${sub}</div>` : ''}</span></div>`;
 const crow = (t, attrs = '', right = '›') => `<div class="card row" ${attrs}><span>${t}</span><span>${right}</span></div>`;
 const back = (t) => `<div class="app-back">‹ ${t}</div>`;
 const done = (t, sub) => `<div style="text-align:center;padding-top:200px"><div style="width:120px;height:120px;border-radius:50%;background:#4ADE80;color:#000;font-size:70px;font-weight:800;display:grid;place-items:center;margin:0 auto">✓</div>
@@ -56,10 +56,10 @@ const tiles = (at = {}) => `<div class="row" style="gap:12px;align-items:stretch
   <div class="card tile" ${at.c || ''}><b>Check-ins</b><div class="big">10/12</div><div class="k">checked in today</div><div class="warn">ⓘ 1 flagged</div></div>
   <div class="card tile" ${at.a || ''}><b>Attendance</b><div class="big">90%</div><div class="k">at sessions in 4 weeks</div></div>
   <div class="card tile" ${at.i || ''}><b>Injuries</b><div class="big">2</div><div class="k">current injuries</div><div class="warn">ⓘ 1 waiting for you</div></div></div>`;
-const teamTop = (at = {}) => `<div class="row"><div class="app-h1">Team</div><span class="pill" style="margin:0;border:2px solid #333;background:#000">🛡 Raise a concern</span></div>${tiles(at)}`;
+const teamTop = (at = {}) => `<div class="row"><div class="app-h1">Team</div><span class="pill" style="margin:0;border:2px solid var(--app-line);background:var(--app-bg)">🛡 Raise a concern</span></div>${tiles(at)}`;
 
 // A field that opens a month calendar (DateField), and the calendar it opens: December 2026.
-const dfield = (v, at = '') => `<div class="inp row" ${at}><span>${v}</span><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A3A3A3" stroke-width="2">${ICON.Calendar}</svg></div>`;
+const dfield = (v, at = '') => `<div class="inp row" ${at}><span>${v}</span><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--app-muted)" stroke-width="2">${ICON.Calendar}</svg></div>`;
 const month = (sel, dots = [], at = '') => `<div class="month" ${at}><div class="row" style="padding:0 6px 8px"><b class="y">‹</b><b>December 2026</b><b class="y">›</b></div><div class="days">${'MTWTFSS'.split('').map((d) => `<i>${d}</i>`).join('')}<span></span>${Array.from({ length: 31 }, (_, i) => `<span class="${i + 1 === sel ? 'on' : ''}">${i + 1}<em>${dots.includes(i + 1) ? '•' : ''}</em></span>`).join('')}</div></div>`;
 // The Calendar tab's one row of controls: List, Month and Today, and the filter button with what it shows.
 const ctop = (at = {}) => `<div class="app-h1">Calendar</div><div class="row" style="margin:10px 0 14px"><div ${at.view || ''} style="border-radius:999px;white-space:nowrap"><span class="chipb on">List</span><span class="chipb">Month</span><span class="chipb"><b>Today</b></span></div><span class="chipb" style="margin:0" ${at.filter || ''}>⧩ ${at.shows || 'All'}</span></div>`;
@@ -68,8 +68,8 @@ const foot = (inner) => `<div class="foot">${inner}</div>`;
 // The register: a tick and a cross for each athlete.
 const ath = (n, sub, st, at = '') => `<div class="reg" ${at}><span>${n}${sub ? `<div class="mini">${sub}</div>` : ''}</span><span class="tc"><span class="${st === 'p' ? 'on' : ''}">✓</span><span class="${st === 'a' ? 'off' : ''}">✕</span></span></div>`;
 // Raise a concern (src/app/concern/new.tsx): Call 000, the contacts under one tap, then three steps.
-const call000 = (at = '', open = '', openAt = '') => `<div class="card row" style="border:2px solid #3F3F46;padding:14px 18px;margin-bottom:12px" ${at}><span><b>Is a child in danger now?</b><div class="k" style="font-size:20px">Call 000 first</div></span><span class="btn" style="margin:0;padding:14px 20px;font-size:22px;white-space:nowrap">Call 000</span></div><div class="card" style="padding:14px 18px;margin-bottom:14px" ${openAt}><div class="row"><b style="font-size:23px">Helplines and club contacts</b><span>${open ? '⌃' : '⌄'}</span></div>${open}</div>`;
-const cstep = (n, t) => `<div style="display:flex;gap:8px">${[1, 2, 3].map((i) => `<i style="flex:1;height:7px;border-radius:4px;background:${i <= n ? '#F1C40F' : '#3F3F46'}"></i>`).join('')}</div><div class="mini" style="margin-top:8px">Step ${n} of 3</div><div class="app-h1" style="font-size:36px;margin:2px 0 8px">${t}</div>`;
+const call000 = (at = '', open = '', openAt = '') => `<div class="card row" style="border:2px solid var(--app-edge);padding:14px 18px;margin-bottom:12px" ${at}><span><b>Is a child in danger now?</b><div class="k" style="font-size:20px">Call 000 first</div></span><span class="btn" style="margin:0;padding:14px 20px;font-size:22px;white-space:nowrap">Call 000</span></div><div class="card" style="padding:14px 18px;margin-bottom:14px" ${openAt}><div class="row"><b style="font-size:23px">Helplines and club contacts</b><span>${open ? '⌃' : '⌄'}</span></div>${open}</div>`;
+const cstep = (n, t) => `<div style="display:flex;gap:8px">${[1, 2, 3].map((i) => `<i style="flex:1;height:7px;border-radius:4px;background:${i <= n ? 'var(--app-accent)' : 'var(--app-edge)'}"></i>`).join('')}</div><div class="mini" style="margin-top:8px">Step ${n} of 3</div><div class="app-h1" style="font-size:36px;margin:2px 0 8px">${t}</div>`;
 const helpline = (t, sub, n) => `<div class="row" style="margin-top:10px;font-size:22px"><span>${t}${sub ? `<div class="k" style="font-size:19px">${sub}</div>` : ''}</span><span class="y" style="white-space:nowrap">${n}</span></div>`;
 
 // Safeguarding parts for the Child Safety Officer videos.
@@ -79,7 +79,7 @@ PEOPLE.robin = { n: 'Robin', r: 'Complaints Manager', c: '#FCA5A5' };
 const lights = (n = 1, p = 2, c = 1, at = '') => `<div class="lights" ${at}><span><i style="background:#E5484D">${n}</i>New</span><span><i style="background:#F28C28">${p}</i>In progress</span><span><i style="background:#30A46C">${c}</i>Closed, 4 weeks</span></div>`;
 const sgRow = (t, sub, tag = '', col = '#E5484D', at = '') => `<div class="sgrow" style="border-left-color:${col}" ${at}><b>${t}</b><div class="k">${sub}</div>${tag ? `<span class="tag2" style="background:${col}">${tag}</span>` : ''}</div>`;
 const sgPanel = (rows, at = {}) => `<div class="card" style="padding:16px 20px"><div class="row" ${at.h || ''}><b>🛡 Safeguarding</b><span class="mini">Concerns register ›</span></div><div ${at.l || ''}>${lights()}</div>${rows}</div>`;
-const joTop = () => `<div class="row"><span class="mini">Mon Dec 7</span><span class="pill" style="margin:0;border:2px solid #333;background:#000;font-size:21px;padding:8px 16px">🛡 Raise a concern</span></div><div class="me-row" style="margin-top:8px"><span class="me-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><div style="flex:1"><div class="app-h1" style="margin-top:0">Hi Jo</div><div class="app-sub" style="margin-bottom:4px">Committee</div><div class="mini" style="color:#F1C40F;margin-bottom:14px">Child Safety Officer</div></div><span class="me-chev">›</span></div>`;
+const joTop = () => `<div class="row"><span class="mini">Mon Dec 7</span><span class="pill" style="margin:0;border:2px solid var(--app-line);background:var(--app-bg);font-size:21px;padding:8px 16px">🛡 Raise a concern</span></div><div class="me-row" style="margin-top:8px"><span class="me-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><div style="flex:1"><div class="app-h1" style="margin-top:0">Hi Jo</div><div class="app-sub" style="margin-bottom:4px">Committee</div><div class="mini" style="color:var(--app-accent);margin-bottom:14px">Child Safety Officer</div></div><span class="me-chev">›</span></div>`;
 const robinTop = () => joTop().replace('Hi Jo', 'Hi Robin').replace('>Child Safety Officer<', '>Complaints Manager<');
 const cso = (s, on = 'Club') => phone(s, on, undefined, 'Club');
 const ccard = (ref, head, txt, meta, at = '') => `<div class="card" ${at}><b>${ref} · ${head}</b><div style="font-size:23px;margin:6px 0">${txt}</div><div class="k" style="font-size:21px">${meta}</div></div>`;
@@ -104,7 +104,7 @@ const end = (recap, next) => ({
   html: `
     <div class="hdr"><div class="tag">Recap</div><div class="title">In short</div></div>
     ${body(stack(recap.map((r, i) => `<div class="big-card row" style="justify-content:flex-start;gap:26px;padding:22px 30px" data-cap="0+${i * 0.6}"><div class="num" style="background:#4ADE80;color:#0F172A;width:60px;height:60px;font-size:32px">✓</div><div style="font-size:34px">${r}</div></div>`).join('') +
-      `<div style="text-align:center;margin-top:30px;font-size:32px;color:#CBD5E1" data-cap="1">${next ? `Next: <b style="color:#F1C40F">${next}</b><br>` : ''}The full guide: tap your <b style="color:#fff">name</b> on Today, then <b style="color:#fff">Help</b></div>
+      `<div style="text-align:center;margin-top:30px;font-size:32px;color:#CBD5E1" data-cap="1">${next ? `Next: <b style="color:var(--app-accent)">${next}</b><br>` : ''}The full guide: tap your <b style="color:#fff">name</b> on Today, then <b style="color:#fff">Help</b></div>
       <img src="assets/firstpass-hq-dark.svg" style="width:440px;margin:40px auto 0" data-cap="1+1" data-move="none">`, 22), 300)}`,
   captions: [
     'In short: ' + recap.map((r) => r.replace(/<[^>]+>/g, '')).join('. ') + '.',
@@ -121,15 +121,15 @@ const mchips = (list, on = '', lead = '', at = '') => `<div style="white-space:n
 // A heading over the rows; the first one carries Mark all read.
 const mhead = (t, mark = '') => `<div class="mhead"><span>${t}</span>${mark ? `<span style="color:#fff" ${mark === true ? '' : mark}>Mark all read</span>` : ''}</div>`;
 // One plain row: o.tag (Broadcast, Sent), o.dot (unread), o.icon (a group or sent), o.under (more lines).
-const mrow = (who, txt, o = {}) => `<div class="mrow" ${o.at || ''}><div class="ini">${o.icon || ini(who)}</div><div class="tx"><div class="top"><span style="font-weight:${o.dot ? 800 : 500};min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${who}</span>${o.tag ? `<span class="mtag">${o.tag}</span>` : ''}<span class="when">${o.when || '4:10 pm'}</span></div><div class="k" style="color:#A3A3A3">${txt}</div>${o.under || ''}</div>${o.dot ? '<span class="mdot"></span>' : ''}</div>`;
+const mrow = (who, txt, o = {}) => `<div class="mrow" ${o.at || ''}><div class="ini">${o.icon || ini(who)}</div><div class="tx"><div class="top"><span style="font-weight:${o.dot ? 800 : 500};min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${who}</span>${o.tag ? `<span class="mtag">${o.tag}</span>` : ''}<span class="when">${o.when || '4:10 pm'}</span></div><div class="k" style="color:var(--app-muted)">${txt}</div>${o.under || ''}</div>${o.dot ? '<span class="mdot"></span>' : ''}</div>`;
 // A chat group's top: Back, and the pill with its name and how many are in it.
-const gtop = (name, sub = '6 people', at = '') => `<div class="row" style="margin-bottom:10px"><span class="rnd">‹</span><div class="gpill" ${at}><b>${name}</b><span style="color:#A3A3A3">${sub} ⌄</span></div></div>`;
+const gtop = (name, sub = '6 people', at = '') => `<div class="row" style="margin-bottom:10px"><span class="rnd">‹</span><div class="gpill" ${at}><b>${name}</b><span style="color:var(--app-muted)">${sub} ⌄</span></div></div>`;
 const gpost = (who, txt, when = '5:40 pm', at = '') => `<div class="gpost" ${at}><div class="ini">${ini(who)}</div><div><div class="nm">${who}<span>${when}</span></div>${txt}</div></div>`;
 const gmine = (txt, meta = '', at = '') => `<div ${at}><div class="gmine">${txt}</div><div class="gmeta">${meta}</div></div>`;
 // The floating box to write in, on one row: the plus, the words, the arrow that posts.
-const gbox = (typed = '', at = '') => `<div class="gbox" ${at}><div class="row" style="gap:10px;align-items:flex-end"><span class="rnd" style="width:48px;height:48px;font-size:26px;background:#333">＋</span><div style="flex:1;min-width:0;padding:8px 4px">${typed || '<span style="color:#A3A3A3">Write a message</span>'}</div><span class="rnd send" style="width:48px;height:48px;font-size:26px">↑</span></div></div>`;
+const gbox = (typed = '', at = '') => `<div class="gbox" ${at}><div class="row" style="gap:10px;align-items:flex-end"><span class="rnd" style="width:48px;height:48px;font-size:26px;background:var(--app-line)">＋</span><div style="flex:1;min-width:0;padding:8px 4px">${typed || '<span style="color:var(--app-muted)">Write a message</span>'}</div><span class="rnd send" style="width:48px;height:48px;font-size:26px">↑</span></div></div>`;
 // An open message's top: who sent it, who to, and the round buttons.
-const mopen = (who, to, when, icons = ['✉', '▣'], at = '') => `<div class="row" style="align-items:flex-start;margin:6px 0 14px"><div class="row" style="justify-content:flex-start;gap:14px"><div class="ini" style="width:60px;height:60px;border-radius:50%;background:#1F1F1F;display:grid;place-items:center;font-weight:700;font-size:21px">${ini(who)}</div><div style="font-size:22px;line-height:1.3"><b>${who}</b><div style="color:#A3A3A3">To ${to}</div><div style="color:#A3A3A3;font-size:19px">${when}</div></div></div><div class="row" style="gap:10px" ${at}>${icons.map((i) => `<span class="rnd" style="width:52px;height:52px;font-size:24px">${i}</span>`).join('')}</div></div>`;
+const mopen = (who, to, when, icons = ['✉', '▣'], at = '') => `<div class="row" style="align-items:flex-start;margin:6px 0 14px"><div class="row" style="justify-content:flex-start;gap:14px"><div class="ini" style="width:60px;height:60px;border-radius:50%;background:var(--app-card);display:grid;place-items:center;font-weight:700;font-size:21px">${ini(who)}</div><div style="font-size:22px;line-height:1.3"><b>${who}</b><div style="color:var(--app-muted)">To ${to}</div><div style="color:var(--app-muted);font-size:19px">${when}</div></div></div><div class="row" style="gap:10px" ${at}>${icons.map((i) => `<span class="rnd" style="width:52px;height:52px;font-size:24px">${i}</span>`).join('')}</div></div>`;
 
 // Extra styles for the coach videos.
 document.head.insertAdjacentHTML('beforeend', `<style>
@@ -137,73 +137,73 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .tile { flex:1; padding:18px 18px; font-size:22px; margin-bottom:0; }
 .tile .big { font-weight:800; font-size:48px; margin:6px 0; }
 .tile .warn { font-weight:700; margin-top:6px; }
-.seg { display:flex; background:#1F1F1F; border-radius:16px; padding:5px; margin:8px 0 14px; }
-.seg div { flex:1; text-align:center; font-size:22px; padding:12px 4px; border-radius:12px; color:#D4D4D4; }
-.seg div.on { background:#F1C40F; color:#000; font-weight:700; }
-.reg { display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid #262626; font-size:25px; }
+.seg { display:flex; background:var(--app-card); border-radius:16px; padding:5px; margin:8px 0 14px; }
+.seg div { flex:1; text-align:center; font-size:22px; padding:12px 4px; border-radius:12px; color:var(--app-soft); }
+.seg div.on { background:var(--app-accent); color:#000; font-weight:700; }
+.reg { display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid var(--app-line); font-size:25px; }
 .reg .k { font-size:21px; }
 .pm { display:flex; gap:8px; }
-.pm span { border:2px solid #3F3F46; border-radius:14px; padding:8px 14px; font-size:21px; font-weight:600; }
+.pm span { border:2px solid var(--app-edge); border-radius:14px; padding:8px 14px; font-size:21px; font-weight:600; }
 .pm span.on { background:#4ADE80; border-color:#4ADE80; color:#000; }
 .pm span.off.on { background:#F28B82; border-color:#F28B82; color:#000; }
-.inp { border:2px solid #52525B; background:#000; }
-.pill { border:2px solid #52525B; background:#000; padding:10px 22px; }
-.pill.on { border-color:#F1C40F; background:#F1C40F; }
-.month { border:2px solid #52525B; border-radius:18px; padding:14px 12px 8px; margin-top:10px; font-size:23px; }
+.inp { border:2px solid var(--app-edge); background:var(--app-bg); }
+.pill { border:2px solid var(--app-edge); background:var(--app-bg); padding:10px 22px; }
+.pill.on { border-color:var(--app-accent); background:var(--app-accent); }
+.month { border:2px solid var(--app-edge); border-radius:18px; padding:14px 12px 8px; margin-top:10px; font-size:23px; }
 .days { display:grid; grid-template-columns:repeat(7,1fr); text-align:center; row-gap:2px; }
-.days i { font-style:normal; font-size:18px; color:#A3A3A3; }
+.days i { font-style:normal; font-size:18px; color:var(--app-muted); }
 .days span { padding:7px 0 3px; border-radius:14px; font-size:22px; line-height:1.1; }
-.days span.on { background:#F1C40F; color:#000; font-weight:700; }
-.days em { display:block; height:12px; line-height:12px; font-style:normal; font-size:18px; color:#F1C40F; }
+.days span.on { background:var(--app-accent); color:#000; font-weight:700; }
+.days em { display:block; height:12px; line-height:12px; font-style:normal; font-size:18px; color:var(--app-accent); }
 .days span.on em { color:#000; }
-.chipb { display:inline-block; border-radius:999px; border:2px solid #52525B; padding:9px 18px; font-size:21px; margin-right:8px; white-space:nowrap; }
-.chipb.on { background:#F1C40F; border-color:#F1C40F; color:#000; font-weight:600; }
-.foot { position:absolute; left:0; right:0; bottom:0; background:#000; border-top:2px solid #262626; padding:14px 30px 16px; display:flex; gap:14px; }
+.chipb { display:inline-block; border-radius:999px; border:2px solid var(--app-edge); padding:9px 18px; font-size:21px; margin-right:8px; white-space:nowrap; }
+.chipb.on { background:var(--app-accent); border-color:var(--app-accent); color:#000; font-weight:600; }
+.foot { position:absolute; left:0; right:0; bottom:0; background:var(--app-bg); border-top:2px solid var(--app-line); padding:14px 30px 16px; display:flex; gap:14px; }
 .foot > * { flex:1; margin:0 !important; padding:18px 10px !important; font-size:24px !important; }
-.fab { position:absolute; right:26px; bottom:20px; background:#F1C40F; color:#000; font-weight:700; font-size:24px; border-radius:999px; padding:18px 28px; }
-.tc { display:flex; flex:none; border:2px solid #52525B; border-radius:14px; overflow:hidden; }
+.fab { position:absolute; right:26px; bottom:20px; background:var(--app-accent); color:#000; font-weight:700; font-size:24px; border-radius:999px; padding:18px 28px; }
+.tc { display:flex; flex:none; border:2px solid var(--app-edge); border-radius:14px; overflow:hidden; }
 .tc span { width:62px; height:54px; display:grid; place-items:center; font-weight:700; font-size:26px; }
-.tc span + span { border-left:2px solid #52525B; }
+.tc span + span { border-left:2px solid var(--app-edge); }
 .tc .on { background:#4ADE80; color:#000; }
 .tc .off { background:#F28B82; color:#000; }
-.away { color:#F1C40F; font-size:20px; font-weight:600; }
-.mrow { display:flex; gap:16px; padding:14px 0; border-bottom:2px solid #262626; align-items:flex-start; }
-.mrow .ini, .gpost .ini { flex:none; width:56px; height:56px; border-radius:50%; background:#1F1F1F; display:grid; place-items:center; font-weight:700; font-size:20px; color:#D4D4D4; }
+.away { color:var(--app-accent); font-size:20px; font-weight:600; }
+.mrow { display:flex; gap:16px; padding:14px 0; border-bottom:2px solid var(--app-line); align-items:flex-start; }
+.mrow .ini, .gpost .ini { flex:none; width:56px; height:56px; border-radius:50%; background:var(--app-card); display:grid; place-items:center; font-weight:700; font-size:20px; color:var(--app-soft); }
 .mrow .tx { flex:1; min-width:0; font-size:22px; line-height:1.3; }
 .mrow .top { display:flex; align-items:center; gap:10px; font-size:23px; }
-.mrow .when { margin-left:auto; flex:none; font-size:18px; color:#A3A3A3; }
-.mtag { flex:none; border:2px solid #3F3F46; border-radius:999px; padding:0 10px; font-size:16px; color:#A3A3A3; font-weight:600; }
-.mdot { flex:none; width:16px; height:16px; border-radius:50%; background:#F1C40F; margin-top:34px; }
-.boxbtn { flex:none; border-radius:999px; background:#1F1F1F; padding:12px 20px; font-size:21px; font-weight:700; }
-.msearch { flex:1; border-radius:999px; background:#1F1F1F; padding:12px 20px; font-size:21px; color:#A3A3A3; }
-.mchip { display:inline-block; border-radius:999px; padding:7px 16px; background:#1F1F1F; font-size:20px; margin-right:8px; }
-.mchip.on { background:#F1C40F; color:#000; font-weight:600; }
-.mhead { display:flex; justify-content:space-between; align-items:center; margin:12px 0 0; font-size:20px; font-weight:700; color:#A3A3A3; }
-.rnd { flex:none; width:58px; height:58px; border-radius:50%; background:#1F1F1F; display:grid; place-items:center; font-size:28px; font-weight:700; }
+.mrow .when { margin-left:auto; flex:none; font-size:18px; color:var(--app-muted); }
+.mtag { flex:none; border:2px solid var(--app-edge); border-radius:999px; padding:0 10px; font-size:16px; color:var(--app-muted); font-weight:600; }
+.mdot { flex:none; width:16px; height:16px; border-radius:50%; background:var(--app-accent); margin-top:34px; }
+.boxbtn { flex:none; border-radius:999px; background:var(--app-card); padding:12px 20px; font-size:21px; font-weight:700; }
+.msearch { flex:1; border-radius:999px; background:var(--app-card); padding:12px 20px; font-size:21px; color:var(--app-muted); }
+.mchip { display:inline-block; border-radius:999px; padding:7px 16px; background:var(--app-card); font-size:20px; margin-right:8px; }
+.mchip.on { background:var(--app-accent); color:#000; font-weight:600; }
+.mhead { display:flex; justify-content:space-between; align-items:center; margin:12px 0 0; font-size:20px; font-weight:700; color:var(--app-muted); }
+.rnd { flex:none; width:58px; height:58px; border-radius:50%; background:var(--app-card); display:grid; place-items:center; font-size:28px; font-weight:700; }
 .rnd.send { background:#fff; color:#000; }
-.gpill { flex:1; min-width:0; background:#1F1F1F; border-radius:999px; padding:9px 22px; text-align:center; font-size:21px; line-height:1.25; }
+.gpill { flex:1; min-width:0; background:var(--app-card); border-radius:999px; padding:9px 22px; text-align:center; font-size:21px; line-height:1.25; }
 .gpill b { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .gpost { display:flex; gap:14px; margin:16px 0; font-size:23px; line-height:1.3; }
 .gpost .nm { font-weight:700; font-size:20px; }
-.gpost .nm span { font-weight:400; color:#A3A3A3; margin-left:8px; }
-.gmine { margin:16px 0 4px auto; width:fit-content; max-width:80%; background:#262626; border-radius:26px; padding:14px 22px; font-size:23px; line-height:1.3; }
-.gmeta { text-align:right; font-size:17px; color:#A3A3A3; }
-.gbox { position:absolute; left:24px; right:24px; bottom:16px; background:#1F1F1F; border-radius:36px; padding:8px 10px; font-size:23px; }
-.bubble { background:#1F1F1F; border-radius:22px; padding:14px 20px; font-size:23px; margin:8px 0; max-width:82%; line-height:1.3; }
-.bubble.me { background:#3F3F00; margin-left:auto; }
-.bubble .nm { color:#F1C40F; font-weight:700; font-size:20px; }
-.bar { height:12px; border-radius:6px; background:#333; overflow:hidden; margin-top:8px; }
+.gpost .nm span { font-weight:400; color:var(--app-muted); margin-left:8px; }
+.gmine { margin:16px 0 4px auto; width:fit-content; max-width:80%; background:var(--app-line); border-radius:26px; padding:14px 22px; font-size:23px; line-height:1.3; }
+.gmeta { text-align:right; font-size:17px; color:var(--app-muted); }
+.gbox { position:absolute; left:24px; right:24px; bottom:16px; background:var(--app-card); border-radius:36px; padding:8px 10px; font-size:23px; }
+.bubble { background:var(--app-card); border-radius:22px; padding:14px 20px; font-size:23px; margin:8px 0; max-width:82%; line-height:1.3; }
+.bubble.me { background:var(--app-line); margin-left:auto; }
+.bubble .nm { color:var(--app-accent); font-weight:700; font-size:20px; }
+.bar { height:12px; border-radius:6px; background:var(--app-line); overflow:hidden; margin-top:8px; }
 .bar i { display:block; height:100%; background:#4ADE80; }
-.mini { font-size:21px; color:#A3A3A3; }
-.tk .box { width:34px;height:34px;border-radius:8px;border:3px solid #555;color:transparent;display:grid;place-items:center;font-weight:800;flex:none; }
-.tk.on .box { border-color:#F1C40F;background:#F1C40F;color:#000; }
+.mini { font-size:21px; color:var(--app-muted); }
+.tk .box { width:34px;height:34px;border-radius:8px;border:3px solid var(--app-edge);color:transparent;display:grid;place-items:center;font-weight:800;flex:none; }
+.tk.on .box { border-color:var(--app-accent);background:var(--app-accent);color:#000; }
 .lights { display:flex; flex-wrap:wrap; gap:10px 18px; margin:12px 0 6px; font-size:22px; }
 .lights i { display:inline-grid; place-items:center; width:38px; height:38px; border-radius:50%; color:#fff; font-style:normal; font-weight:800; margin-right:8px; }
-.sgrow { border-left:6px solid #E5484D; padding:12px 16px; margin:10px 0 0; background:#111; border-radius:12px; font-size:23px; }
+.sgrow { border-left:6px solid #E5484D; padding:12px 16px; margin:10px 0 0; background:var(--app-inset); border-radius:12px; font-size:23px; }
 .sgrow .k { font-size:20px; }
 .tag2 { display:inline-block; margin-top:6px; color:#000; font-weight:700; font-size:19px; border-radius:8px; padding:2px 12px; }
 .redbox { border:2px solid #E5484D; border-radius:18px; padding:14px 18px; font-size:22px; margin-bottom:14px; }
-.y { color:#F1C40F; }
+.y { color:var(--app-accent); }
 .g { color:#4ADE80; }
 .r { color:#F28B82; }
 </style>`);

@@ -7,7 +7,7 @@ const SCENES = [
     html: hdr('Messages', 'Private by default') + body(stack(
       point('🔒', 'Nobody reads them', 'messages they didn’t send or get, admins included', '#94A3B8', 0) +
       point('🛡', 'Unless a concern needs it', 'you ask, and an admin answers', '#F472B6', 1) +
-      point('24h', 'For 24 hours', 'read only, and only by you', '#F1C40F', 2)), 400),
+      point('24h', 'For 24 hours', 'read only, and only by you', 'var(--app-accent)', 2)), 400),
     captions: [
       'Nobody reads messages they didn’t send or get. Admins included.',
       'When a concern needs it, you can ask to read one member’s messages, and an admin answers.',
@@ -52,7 +52,7 @@ const SCENES = [
     html: hdr('Messages', 'When no admin is free', role('robin')) + body(stack(
       point('A', 'An admin answers', 'not the one who asked, or anyone involved', '#94A3B8', 0) +
       point('⚖', 'Or you, if none is free', 'when you’re not involved yourself', '#FCA5A5', 1) +
-      point('✎', 'Write your reasons', 'at least 10 characters, kept for good', '#F1C40F', 2)), 400),
+      point('✎', 'Write your reasons', 'at least 10 characters, kept for good', 'var(--app-accent)', 2)), 400),
     captions: [
       'An admin answers each request, but never one they made, one for their own messages, or one on a concern about them.',
       'If no admin is free to answer, another Child Safety Officer or Complaints Manager who isn’t involved answers instead. That can be you.',

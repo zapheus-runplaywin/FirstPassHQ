@@ -8,9 +8,9 @@ const SCENES = [
   {
     name: 'Sign in',
     html: hdr('Step 1', 'Install and sign in', role('logan')) + body(phone(
-      scr(`<div style="padding-top:60px"><div class="app-h1" style="font-size:40px">Find your club</div><div class="lbl">Club code</div><div class="inp" style="letter-spacing:.2em"><span data-type="0+1">THUNDER</span></div>
-        <div class="card" data-cap="1" style="margin-top:16px;font-size:23px">West Coast Thunder</div>
-        <div class="btn" style="margin-top:16px">Continue to West Coast Thunder</div></div>`) +
+      scr(`<div style="padding-top:60px"><div class="app-h1" style="font-size:40px">Find your club</div><div class="lbl">Club code</div><div class="inp" style="letter-spacing:.2em"><span data-type="0+1">BAYSIDE</span></div>
+        <div class="card" data-cap="1" style="margin-top:16px;font-size:23px">Bayside Netball Club</div>
+        <div class="btn" style="margin-top:16px">Continue to Bayside Netball Club</div></div>`) +
       scr(`<div style="padding-top:220px;text-align:center"><div class="app-h1" style="font-size:40px">Sign in or join</div>
         <div class="btn2" style="background:#fff;color:#000;margin-top:40px" data-hl="2:3"><b style="color:#4285F4">G</b>  Continue with Google</div><div class="btn2" style="background:#fff;color:#000"> Continue with Apple</div></div>`, 'data-cap="2"'), '', 'left:220px; top:5px;').replace(/<div class="tabs">[\s\S]*?<\/div><\/div>$/, '</div>'), 400),
     captions: [
@@ -38,7 +38,7 @@ const SCENES = [
     name: 'Getting verified',
     html: hdr('Step 3', 'Getting verified', role('logan') + role('admin')) + body(phone(
       scr(`<div class="me-row" style="margin-top:10px"><span class="me-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><div style="flex:1"><div class="app-h1" style="margin-top:0">Hi Logan</div></div><span class="me-chev">›</span></div>
-        <div class="card" style="border-left:6px solid #F1C40F" data-hl="1:2"><b>Confirm who you are</b><div class="k" style="font-size:21px">A club admin verifies you before linking you to your child, against PlayHQ, by sighting your ID, or with this code in person or over a channel they already trust. Never share it with anyone else.</div><div class="k" style="text-align:center;margin-top:10px">Your code</div><div style="font-size:54px;font-weight:800;letter-spacing:.15em;margin:4px 0 10px;text-align:center;color:#F1C40F">482 913</div></div>`), 'Today', undefined, 'Family'), 400),
+        <div class="card" style="border-left:6px solid var(--app-accent)" data-hl="1:2"><b>Confirm who you are</b><div class="k" style="font-size:21px">A club admin verifies you before linking you to your child, against PlayHQ, by sighting your ID, or with this code in person or over a channel they already trust. Never share it with anyone else.</div><div class="k" style="text-align:center;margin-top:10px">Your code</div><div style="font-size:54px;font-weight:800;letter-spacing:.15em;margin:4px 0 10px;text-align:center;color:var(--app-accent)">482 913</div></div>`), 'Today', undefined, 'Family'), 400),
     captions: [
       'A club admin checks who you are: against PlayHQ, by sighting your ID, or with a code.',
       'Until you’re verified, **Confirm who you are** at the top of **Today** shows a 6-digit code to give the admin.',

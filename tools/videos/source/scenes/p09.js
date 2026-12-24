@@ -23,8 +23,8 @@ const SCENES = [
     html: hdr('Your child', 'What’s changed', role('logan')) + body(fam(
       scr(`${back('Jordan Lee')}<div class="app-h1" style="font-size:36px">What’s changed</div>
         <div style="font-weight:700;margin:10px 0" data-hl="1:2">• 2 new since you last looked</div>
-        <div class="card" style="background:#2A2A2A"><b>• Alex Kim was added as a coach of 17 & Under Team.</b><div class="k">Thu 3 Dec</div></div>
-        <div class="card" style="background:#2A2A2A"><b>• Sam logged an injury for Jordan.</b><div class="k">Tue 1 Dec</div></div>
+        <div class="card" style="background:var(--app-line)"><b>• Alex Kim was added as a coach of 17 & Under Team.</b><div class="k">Thu 3 Dec</div></div>
+        <div class="card" style="background:var(--app-line)"><b>• Sam logged an injury for Jordan.</b><div class="k">Tue 1 Dec</div></div>
         <div class="sec">Earlier</div><div class="card">Logan Lee gave consent for daily check-ins.<div class="k">Tue 17 Nov</div></div>`)), 400),
     captions: [
       '**What’s changed** shows new adults in your child’s squads and teams, guardians linked, consents, shared documents, and injuries staff logged.',

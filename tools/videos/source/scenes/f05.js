@@ -2,7 +2,7 @@ SERIES.label = 'For physios'; SERIES.total = 10;
 const ptiles = (at = {}) => `<div class="row" style="gap:12px;align-items:stretch">
   <div class="card tile" ${at.i || ''}><b>Injuries</b><div class="big">2</div><div class="k">current injuries</div><div class="warn">ⓘ 1 waiting for you</div></div>
   <div class="card tile" ${at.c || ''}><b>Check-ins</b><div class="big">10/12</div><div class="k">athletes checked in today</div></div></div>`;
-const ptop = (at = {}) => `<div class="row"><div class="app-h1">Team</div><span class="pill" style="margin:0;border:2px solid #333;background:#000">🛡 Raise a concern</span></div>${ptiles(at)}`;
+const ptop = (at = {}) => `<div class="row"><div class="app-h1">Team</div><span class="pill" style="margin:0;border:2px solid var(--app-line);background:var(--app-bg)">🛡 Raise a concern</span></div>${ptiles(at)}`;
 const field = (l, v, at = '') => `<div class="lbl">${l}</div><div class="inp" ${at}>${v}</div>`;
 const SCENES = [
   title(5, 'Clear<br>to play', 'Clear an athlete,<br>or endorse their request',
@@ -30,7 +30,7 @@ const SCENES = [
       point('✓', 'Your own athlete', 'you look after them as their physio', '#4ADE80', 0) +
       point('📎', 'Proof attached', 'your report, or their letter', '#4ADE80', 1) +
       point('U18', 'Under 18s', 'your current check, the letter, a parent’s consent', '#F472B6', 2) +
-      point('⚠', 'Not a concussion', 'the committee always accepts those', '#F1C40F', 3)), 400),
+      point('⚠', 'Not a concussion', 'the committee always accepts those', 'var(--app-accent)', 3)), 400),
     captions: [
       'HQ checks your clearance straight away: that you look after the athlete as their physio,',
       'and that proof is attached, so attach **My report**.',

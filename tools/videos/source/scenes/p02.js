@@ -10,11 +10,11 @@ const SCENES = [
   {
     name: 'Family tab',
     html: hdr('Family', 'One card per child', role('logan')) + body(fam(
-      scr(`<div class="row"><div class="app-h1">Family</div><span class="pill" style="margin:0;border:2px solid #333;background:#000">🛡 Raise a concern</span></div>
+      scr(`<div class="row"><div class="app-h1">Family</div><span class="pill" style="margin:0;border:2px solid var(--app-line);background:var(--app-bg)">🛡 Raise a concern</span></div>
         <div class="card" style="padding:16px 20px" data-hl="0+0.6:2" data-tap="2+0.4"><div class="row"><b>Jordan Lee</b><span>›</span></div><div data-hl="1:1+4" style="border-radius:12px">${frow('Next', 'Training, today 6:00 pm')}${frow('Attendance, 4 weeks', '11 of 12 sessions')}${frow('Checked in', '5 of the last 7 days')}${frow('Injuries', 'None current')}</div>
-          <div style="border-top:2px solid #333;margin-top:10px;padding-top:8px;font-size:21px;font-weight:700">ⓘ 2 changes since you last looked</div></div>
+          <div style="border-top:2px solid var(--app-line);margin-top:10px;padding-top:8px;font-size:21px;font-weight:700">ⓘ 2 changes since you last looked</div></div>
         <div class="card" style="padding:16px 20px"><div class="row"><b>Riley Lee</b><span>›</span></div>${frow('Next', 'Training, Wed 9 Dec 5:00 pm')}${frow('Injuries', 'None current')}
-          <div style="border-top:2px solid #333;margin-top:10px;padding-top:8px;font-size:21px;font-weight:700" data-hl="1+4:2">ⓘ Choose who sees their check-ins<br>ⓘ Medical details to add</div></div>
+          <div style="border-top:2px solid var(--app-line);margin-top:10px;padding-top:8px;font-size:21px;font-weight:700" data-hl="1+4:2">ⓘ Choose who sees their check-ins<br>ⓘ Medical details to add</div></div>
         ${childRow('Add another child', 'With their link code, or a child who won’t use the app')}`)), 400),
     captions: [
       'The **Family** tab has one card for each child you’re linked to.',
@@ -41,7 +41,7 @@ const SCENES = [
     name: 'Copies',
     html: hdr('Family', 'You see what they’re sent') + body(stack(
       point('✉', 'Every message', 'sent to your child, as your copy', '#2274A5', 0) +
-      point('📅', 'Their calendar', 'you follow them into and out of squads and teams', '#F1C40F', 1) +
+      point('📅', 'Their calendar', 'you follow them into and out of squads and teams', 'var(--app-accent)', 1) +
       point('🩹', 'Injuries', 'report them and ask for clearance, as your child can', '#F28B82', 2) +
       point('🎂', 'At 18', 'your access to their records ends', '#4ADE80', 3)), 380),
     captions: [

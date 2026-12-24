@@ -2,7 +2,7 @@ SERIES.label = 'For the committee'; SERIES.total = 10;
 PEOPLE.morgan = { n: 'Morgan', r: 'Committee · Secretary', c: '#FFFFFF' };
 const com = (s, on = 'Club') => phone(s, on, undefined, 'Club');
 const clubRow = (t, sub, at = '') => `<div class="card row" ${at}><span><b>${t}</b><div class="k" style="font-size:21px">${sub}</div></span><span>›</span></div>`;
-const clubTop = () => `<div class="row"><div class="app-h1">Club</div><span class="pill" style="margin:0;border:2px solid #333;background:#000;font-size:21px;padding:8px 16px">🛡 Raise a concern</span></div>`;
+const clubTop = () => `<div class="row"><div class="app-h1">Club</div><span class="pill" style="margin:0;border:2px solid var(--app-line);background:var(--app-bg);font-size:21px;padding:8px 16px">🛡 Raise a concern</span></div>`;
 const SCENES = [
   title(3, 'Surveys for<br>the club', 'Asking members,<br>and reading results',
     'How to send a club survey and read its results.'),
@@ -27,7 +27,7 @@ const SCENES = [
     name: 'Results',
     html: hdr('Surveys', 'Results', role('morgan')) + body(stack(
       point('3', 'Anonymous: once closed', 'and only with at least 3 answers', '#2274A5', 0) +
-      point('👤', 'Named: from your target', 'until then, who still has to answer', '#F1C40F', 1) +
+      point('👤', 'Named: from your target', 'until then, who still has to answer', 'var(--app-accent)', 1) +
       point('⇩', 'PDF or spreadsheet', 'files with names: keep them safe', '#4ADE80', 2)), 400),
     captions: [
       'Open it from **Club surveys** and tap **See results**. An anonymous survey shows results only once it’s closed, or everyone has answered, and at least 3 have.',

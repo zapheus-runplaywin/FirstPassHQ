@@ -22,7 +22,7 @@ const SCENES = [
     html: hdr('Awards', 'Votes are secret') + body(stack(
       point('✎', 'Change my vote', 'until voting closes', '#2274A5', 0) +
       point('🔒', 'Nobody sees your vote', 'not even admins', '#4ADE80', 1) +
-      point('🏆', 'Only admins see results', '', '#F1C40F', 2)), 380),
+      point('🏆', 'Only admins see results', '', 'var(--app-accent)', 2)), 380),
     captions: [
       'Changed your mind? Open it again, change your picks, and tap **Change my vote**, until it closes.',
       'Votes are secret. Nobody, admins included, can see who you voted for.',

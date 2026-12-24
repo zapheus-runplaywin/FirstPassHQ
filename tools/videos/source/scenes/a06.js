@@ -8,7 +8,7 @@ const SCENES = [
       scr(`${ctop({ view: 'data-hl="1:2"', filter: 'data-hl="2:3"' })}
         <div class="card" style="border-left:8px solid #2274A5"><b>Training</b> · Thu 6:00 pm<div class="k">17 & Under · Main courts</div></div>
         <div class="card" style="border-left:8px solid #F75C03" data-hl="3:4"><b>17 & Under v Comets</b> · Sun 10:00 am<div class="k">Court 3 · from PlayHQ</div></div>
-        <div class="card" style="border-left:8px solid #F1C40F"><b>Club presentation night</b> · Sat 19 Dec<div class="k">Club</div></div>`), 'Calendar'), 400),
+        <div class="card" style="border-left:8px solid var(--app-accent)"><b>Club presentation night</b> · Sat 19 Dec<div class="k">Club</div></div>`), 'Calendar'), 400),
     captions: [
       'The **Calendar** tab shows your team’s events, your club’s calendars, and your team’s games.',
       '**List** shows a week at a time. **Month** shows a month grid. **Today** brings you back to today.',

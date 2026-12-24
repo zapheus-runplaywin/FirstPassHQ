@@ -21,7 +21,7 @@ const SCENES = [
     html: hdr('Your tabs', 'Four tabs, and Me') + body(stack(
       point('📅', 'Calendar', 'your team’s events, club events and games', '#2274A5', 0) +
       point('✉', 'Messages', 'from coaches and the club, and chat groups', '#F75C03', 1) +
-      point('👥', 'Team', 'your attendance, injuries, squad and team, game goals', '#F1C40F', 2) +
+      point('👥', 'Team', 'your attendance, injuries, squad and team, game goals', 'var(--app-accent)', 2) +
       point('👤', 'Me', 'tap your name on Today: check-in, your details, your picture, Help', '#4ADE80', 3)), 380),
     captions: [
       '**Calendar** shows your team’s training and games, and club events.',
@@ -33,7 +33,7 @@ const SCENES = [
   {
     name: 'Raise a concern',
     html: hdr('Always there', 'Raise a concern', role('jordan')) + body(phone(
-      scr(`<div class="row"><div class="app-h1">Team</div><span class="pill" style="margin:0;border:2px solid #F1C40F;background:#000" data-hl="0+0.5:2">🛡 Raise a concern</span></div>
+      scr(`<div class="row"><div class="app-h1">Team</div><span class="pill" style="margin:0;border:2px solid var(--app-accent);background:var(--app-bg)" data-hl="0+0.5:2">🛡 Raise a concern</span></div>
         <div class="sec">My squads and teams</div><span class="pill on">17 & Under · Team</span><div class="mini">Team · Athlete</div>`), 'Team'), 400),
     captions: [
       '**Raise a concern** is at the top of every tab.',

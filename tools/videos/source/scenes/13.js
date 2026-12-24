@@ -20,9 +20,9 @@ const SCENES = [
   {
     name: 'Live stats in Vision',
     html: hdr('Game day', 'Follow the game live', role('casey')) + body(phone(
-      scr(`<div style="text-align:center;font-size:22px;color:#A3A3A3;margin-bottom:10px">firstpass-vision.expo.app</div>
+      scr(`<div style="text-align:center;font-size:22px;color:var(--app-muted);margin-bottom:10px">firstpass-vision.expo.app</div>
         <div class="app-h1" style="font-size:40px">FirstPass Vision</div>
-        <div class="lbl">Club code</div><div class="inp" style="color:#A3A3A3" data-hl="1+0.4:2">The same code as HQ</div>
+        <div class="lbl">Club code</div><div class="inp" style="color:var(--app-muted)" data-hl="1+0.4:2">The same code as HQ</div>
         <div class="btn" data-hl="2:3">Sign in with Google</div>`) +
       scr(`<div class="app-h1" style="font-size:40px">Games</div>
         <div class="card" data-hl="3:4"><div class="row"><b>17 & Under v Comets</b><span class="chip ok">Live</span></div><div class="k">Q3 · 31 to 28</div></div>

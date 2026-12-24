@@ -2,7 +2,7 @@ SERIES.label = 'For the committee'; SERIES.total = 10;
 PEOPLE.morgan = { n: 'Morgan', r: 'Committee · Secretary', c: '#FFFFFF' };
 const com = (s, on = 'Club') => phone(s, on, undefined, 'Club');
 const clubRow = (t, sub, at = '') => `<div class="card row" ${at}><span><b>${t}</b><div class="k" style="font-size:21px">${sub}</div></span><span>›</span></div>`;
-const clubTop = () => `<div class="row"><div class="app-h1">Club</div><span class="pill" style="margin:0;border:2px solid #333;background:#000;font-size:21px;padding:8px 16px">🛡 Raise a concern</span></div>`;
+const clubTop = () => `<div class="row"><div class="app-h1">Club</div><span class="pill" style="margin:0;border:2px solid var(--app-line);background:var(--app-bg);font-size:21px;padding:8px 16px">🛡 Raise a concern</span></div>`;
 const SCENES = [
   title(4, 'Check-in<br>averages', 'How the club’s<br>athletes are going',
     'What the committee sees of athletes’ daily check-ins, and what stays private.'),

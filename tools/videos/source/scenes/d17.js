@@ -2,7 +2,7 @@ SERIES.label = 'For admins'; SERIES.total = 19;
 PEOPLE.dana = { n: 'Dana', r: 'Club admin', c: '#94A3B8' };
 const adm = (s, on = 'Club') => phone(s, on, undefined, 'Club');
 const clubRow = (t, sub, at = '') => `<div class="card row" ${at}><span><b>${t}</b><div class="k" style="font-size:21px">${sub}</div></span><span>›</span></div>`;
-const clubTop = () => `<div class="row"><div class="app-h1">Club</div><span class="pill" style="margin:0;border:2px solid #333;background:#000;font-size:21px;padding:8px 16px">🛡 Raise a concern</span></div>`;
+const clubTop = () => `<div class="row"><div class="app-h1">Club</div><span class="pill" style="margin:0;border:2px solid var(--app-line);background:var(--app-bg);font-size:21px;padding:8px 16px">🛡 Raise a concern</span></div>`;
 const chk = (t, sub, mark = '✓', col = '#4ADE80', at = '') => `<div class="reg" ${at}><span><b style="color:${col}">${mark}</b> ${t}${sub ? `<div class="k" style="font-size:20px">${sub}</div>` : ''}</span></div>`;
 const SCENES = [
   title(17, 'Record<br>keeping', 'How long the club<br>keeps records',
@@ -22,7 +22,7 @@ const SCENES = [
   {
     name: 'Remove old records',
     html: hdr('Club setup', 'Remove old records') + body(stack(
-      point('⏻', 'Off to start', 'nothing is removed while it’s off', '#F1C40F', 0) +
+      point('⏻', 'Off to start', 'nothing is removed while it’s off', 'var(--app-accent)', 0) +
       point('🌙', 'Each night', 'records past their period go, for good', '#E5484D', 1) +
       point('!', 'Watch the last run', 'a red to-do if it stops', '#2274A5', 2)), 400),
     captions: [

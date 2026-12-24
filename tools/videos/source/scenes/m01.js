@@ -24,7 +24,7 @@ const SCENES = [
   {
     name: 'The Team tab',
     html: hdr('Your team', 'The Team tab', role('sam')) + body(phone(
-      scr(`<div class="row"><div class="app-h1">Team</div><span class="pill" style="margin:0;border:2px solid #333;background:#000">🛡 Raise a concern</span></div>${mtiles({ a: 'data-hl="0+0.5:0+2.5"', i: 'data-hl="0+2.5:1"' })}
+      scr(`<div class="row"><div class="app-h1">Team</div><span class="pill" style="margin:0;border:2px solid var(--app-line);background:var(--app-bg)">🛡 Raise a concern</span></div>${mtiles({ a: 'data-hl="0+0.5:0+2.5"', i: 'data-hl="0+2.5:1"' })}
         <div class="card row" style="margin-top:16px" data-hl="1:2"><span><b>Surveys</b><div class="k" style="font-size:22px">Send a survey and see results</div></span><span>›</span></div>
         <div class="sec">My squads and teams</div><b>17 & Under</b><div class="mini">Team · Manager</div>`) +
       scr(`<div class="sec" style="margin-top:4px">My squads and teams</div><b>17 & Under</b><div class="mini" style="margin-bottom:12px">Team · Manager</div>
@@ -46,7 +46,7 @@ const SCENES = [
     name: 'What managers see',
     html: hdr('Your role', 'Logistics, not coaching') + body(stack(
       point('✓', 'Yours', 'messages, surveys, events, attendance, absences, logging injuries', '#4ADE80', 0) +
-      point('👁', 'Medical and emergency details', 'for your team, and every opening is recorded', '#F1C40F', 1) +
+      point('👁', 'Medical and emergency details', 'for your team, and every opening is recorded', 'var(--app-accent)', 1) +
       point('✕', 'Coaches only', 'check-ins, injury records, game goals, session plans, attendance figures', '#F28B82', 2) +
       point('↺', 'Squad phase complete?', 'you look after your named team', '#2274A5', 3)), 380),
     captions: [

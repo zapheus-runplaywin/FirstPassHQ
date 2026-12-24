@@ -6,7 +6,7 @@ const SCENES = [
   {
     name: 'Where it is',
     html: hdr('Always there', 'Raise a concern', role('sam')) + body(phone(
-      scr(`<div class="row"><div class="app-h1">Team</div><span class="pill" style="margin:0;border:2px solid #333;background:#000" data-hl="0+0.5:2" data-tap="2+1.2">🛡 Raise a concern</span></div>
+      scr(`<div class="row"><div class="app-h1">Team</div><span class="pill" style="margin:0;border:2px solid var(--app-line);background:var(--app-bg)" data-hl="0+0.5:2" data-tap="2+1.2">🛡 Raise a concern</span></div>
         <div class="sec">My squads and teams</div><span class="pill on">17 & Under · Team</span><div class="mini">Team · Manager</div>
         <div class="card" style="margin-top:20px" data-cap="2"><b>Also on</b><div class="k">the daily check-in, every injury, and every message, as <b style="color:#fff">Report this message</b></div></div>`), 'Team'), 400),
     captions: [
@@ -33,10 +33,10 @@ const SCENES = [
       scr(`${cstep(1, 'What happened?')}<div class="lbl">In your own words</div><div class="inp" data-hl="0+0.5:1" style="min-height:160px"><span data-type="0+0.8">A parent shouted at an umpire after the game.</span></div>
         <div data-hl="1:2" style="border-radius:16px"><div class="lbl">Is a child’s safety involved?</div><span class="pill">Yes</span><span class="pill" data-on="1+1">No</span><span class="pill">Not sure</span></div>
         ${foot('<div class="btn" data-tap="1+3.4">Next: who it’s about</div>')}`) +
-      scr(`${cstep(2, 'Who and when?')}<div data-hl="2:3" style="border-radius:16px"><div class="lbl">Who is it about? (optional) <span style="font-weight:400;color:#A3A3A3">1 of 10</span></div>
+      scr(`${cstep(2, 'Who and when?')}<div data-hl="2:3" style="border-radius:16px"><div class="lbl">Who is it about? (optional) <span style="font-weight:400;color:var(--app-muted)">1 of 10</span></div>
         <div class="mini">Search the club’s coaches, managers, physios, committee and admins.</div>
-        <div class="lbl" style="font-size:22px">Search by name</div><div class="inp" style="min-height:0;padding:12px 20px;color:#A3A3A3">Name</div>
-        <div style="border:2px solid #333;border-radius:16px;padding:10px;margin-top:10px"><span class="pill on" style="margin:0">Alex Kim ✕</span></div></div>
+        <div class="lbl" style="font-size:22px">Search by name</div><div class="inp" style="min-height:0;padding:12px 20px;color:var(--app-muted)">Name</div>
+        <div style="border:2px solid var(--app-line);border-radius:16px;padding:10px;margin-top:10px"><span class="pill on" style="margin:0">Alex Kim ✕</span></div></div>
         <div data-hl="3:4" style="border-radius:16px"><div class="lbl">Anyone else, in your words (optional)</div><div class="inp" style="min-height:0;padding:12px 20px"><span data-type="3+0.5">A parent of a player from the other team</span></div></div>
         <div data-hl="4:5" style="border-radius:16px"><div class="lbl">When did it happen? (optional)</div>${dfield('Sat 5 Dec 2026', 'style="min-height:0;padding:12px 20px"')}</div>
         ${foot('<div class="btn2">Back</div><div class="btn" data-tap="4+2">Next: your name</div>')}`, 'data-cap="2"'), 'Team'), 400),

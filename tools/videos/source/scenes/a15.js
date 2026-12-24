@@ -5,7 +5,7 @@ const SCENES = [
   {
     name: 'Raise a concern',
     html: hdr('Getting help', 'Raise a concern', role('jordan')) + body(phone(
-      scr(`<div class="row"><div class="app-h1">Today</div><span class="pill" style="margin:0;border:2px solid #F1C40F;background:#000" data-hl="0+0.8:1" data-tap="1">🛡 Raise a concern</span></div>`) +
+      scr(`<div class="row"><div class="app-h1">Today</div><span class="pill" style="margin:0;border:2px solid var(--app-accent);background:var(--app-bg)" data-hl="0+0.8:1" data-tap="1">🛡 Raise a concern</span></div>`) +
       scr(`${back('Today')}<div class="app-h1" style="font-size:36px">Raise a concern</div>
         ${call000('data-hl="2:2+2.5"', `<div style="font-size:22px;margin-top:10px">Child Safety Officer: Jo<br>Complaints Manager: Robin</div>${helpline('Kids Helpline', 'For young people, any time, free', '1800 55 1800')}${helpline('Safe Sport Hotline', 'Abuse or harm in sport', '1800 161 361')}`, 'data-hl="2+2.5:3"')}
         ${cstep(1, 'What happened?')}<div class="inp" style="min-height:90px"><span data-type="3+0.5">I’d like to talk to someone</span></div>`, 'data-cap="1+0.6"'), 'Today'), 400),
@@ -36,7 +36,7 @@ const SCENES = [
     html: hdr('Getting help', 'Other ways in') + body(stack(
       point('✓', 'From your daily check-in', '“Something worrying you? Tell the club safely”', '#4ADE80', 0) +
       point('✉', 'From any message', 'Report this message', '#2274A5', 1) +
-      point('☎', 'Kids Helpline', '1800 55 1800, free, any time', '#F1C40F', 2)), 380),
+      point('☎', 'Kids Helpline', '1800 55 1800, free, any time', 'var(--app-accent)', 2)), 380),
     captions: [
       'You can also tell the club from your daily check-in: **Something worrying you? Tell the club safely**.',
       'Or from any message or post, with **Report this message**.',

@@ -23,7 +23,7 @@ const SCENES = [
     html: hdr('Medical details', 'Who can open them') + body(stack(
       point('✓', 'Coaches, managers and physios', 'once you’ve given consent for injuries and health', '#4ADE80', 0) +
       point('✕', 'Not admins or the committee', '', '#F28B82', 1) +
-      point('👁', 'Who has opened them', 'every opening, with their name', '#F1C40F', 2) +
+      point('👁', 'Who has opened them', 'every opening, with their name', 'var(--app-accent)', 2) +
       point('📅', 'Check once a year', 'tap Still correct, or change and save', '#2274A5', 3)), 380),
     captions: [
       'Their coaches, managers and physios can open them, once you’ve given consent for injuries and health information.',

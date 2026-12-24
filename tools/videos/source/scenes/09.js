@@ -5,7 +5,7 @@ const SCENES = [
     name: 'Your groups',
     html: hdr('Chat groups', 'You’re put in automatically', role('casey')) + flag('If your club has turned on Chat groups', 0) + body(stack(
       point('1', 'Coaches and managers', 'of each team you coach', '#F75C03', 1) +
-      point('2', 'Coaches and captains', 'of each team you coach', '#F1C40F', '1+1.5') +
+      point('2', 'Coaches and captains', 'of each team you coach', 'var(--app-accent)', '1+1.5') +
       point('3', 'Coaches and physios', 'once the team has a physio', '#4ADE80', 2) +
       point('4', 'Whole team', 'athletes, staff and parents, if an admin turns it on', '#2274A5', 3)), 400),
     captions: [
@@ -52,7 +52,7 @@ const SCENES = [
     name: 'Under 18s',
     html: hdr('Child safety', 'Rules for under 18s') + body(stack(
       point('✓', 'Post only with a coach in the group', 'and only in their own team’s groups', '#4ADE80', 0) +
-      point('👪', 'Parents see every post', 'in their child’s groups, as a copy', '#F1C40F', 1) +
+      point('👪', 'Parents see every post', 'in their child’s groups, as a copy', 'var(--app-accent)', 1) +
       point('⛔', 'No direct messages', 'and no replies to club messages', '#F28B82', 2) +
       point('🛡', 'Report this message', 'raises a concern about any post', '#2274A5', 3)), 380),
     captions: [

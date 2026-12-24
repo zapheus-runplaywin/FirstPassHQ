@@ -30,7 +30,7 @@ const SCENES = [
     name: 'Acting',
     html: hdr('The post', 'When an admin acts in it', role('admin')) + body(stack(
       point('0', 'Nobody can act', 'none named, or none with a current check', '#E5484D', 0) +
-      point('A', 'Admins act in it', 'with the post’s full powers, shown as (acting)', '#F1C40F', 1) +
+      point('A', 'Admins act in it', 'with the post’s full powers, shown as (acting)', 'var(--app-accent)', 1) +
       point('✓', 'Until someone named can act', 'then acting ends at once', '#4ADE80', 2) +
       point('🚫', 'Never about themselves', 'a concern about you is never shown to you', '#94A3B8', 3)), 400),
     captions: [

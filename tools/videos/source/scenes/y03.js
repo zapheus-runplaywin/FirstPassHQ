@@ -7,7 +7,7 @@ const SCENES = [
     html: hdr('Under 18', 'Messages and chat', role('jordan')) + body(stack(
       point('🚫', 'Nobody messages you privately', 'no direct messages and no replies', '#E5484D', 0) +
       point('💬', 'A coach in the group', 'before you can post', '#2274A5', 1) +
-      point('?', 'Answers to tap', 'team mates never see what you picked', '#F1C40F', 2) +
+      point('?', 'Answers to tap', 'team mates never see what you picked', 'var(--app-accent)', 2) +
       point('🌙', 'Quiet at night', 'nothing between 8 pm and 7 am', '#94A3B8', 3)), 400),
     captions: [
       'Nobody can message you privately in HQ. Messages go to whole squads, teams or roles, and your parents get a copy.',
@@ -21,7 +21,7 @@ const SCENES = [
     html: hdr('Under 18', 'What stays private', role('jordan')) + body(stack(
       point('🏃', 'Your training', 'you, your coaches and your parents', '#4ADE80', 0) +
       point('📋', 'Anonymous surveys', 'nothing links an answer to you', '#A78BFA', 2) +
-      point('★', 'No rankings', 'team mates never see your stats', '#F1C40F', 3) +
+      point('★', 'No rankings', 'team mates never see your stats', 'var(--app-accent)', 3) +
       point('📄', 'No injury photos', 'attach your physio’s letter', '#F28B82', 4)), 400),
     captions: [
       'The training you log is seen only by you, your coaches and your parents. There’s no leaderboard and no team total.',
