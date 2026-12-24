@@ -195,6 +195,8 @@ export const shots = {
     { name: '1-athlete-home', path: '/', height: 700 },
     { name: '2-athlete-report', path: '/injuries/new', height: 1300, click: ['Choose a day', '2 weeks'] },
     { name: '2b-athlete-report-physio', path: '/injuries/new', height: 1700, click: ['Choose a day', '2 weeks'], toggle: ['Seen a physio about it'], then: { click: ['Someone else'] }, last: { fill: [['For example, Dr Sam Lee', 'Jo Mitchell'], ['For example, City Sports Physio', 'Northside Sports Physio']] } },
+    // The guide's date-field.png: one field open, cut 760-2160 px.
+    { name: 'date-field', path: '/injuries/new', height: 1300, click: ['Choose a day'] },
     { name: '3-athlete-injury', path: `/injuries/${uuid(801)}`, height: 1500 },
     { name: '4-ask-for-clearance', path: `/injuries/${uuid(801)}`, height: 900, click: ['Ask for clearance'] },
   ],

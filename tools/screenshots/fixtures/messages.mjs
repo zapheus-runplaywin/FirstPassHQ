@@ -126,11 +126,11 @@ export const shots = {
     { name: '9-open-message', path: `/messages/${uuid(902)}`, height: 844 },
   ],
   coach: [
-    { name: '3-coach-new-message', path: '/messages/new', height: 844 },
+    { name: '3-coach-new-message', path: '/messages/new', height: 700 },
     { name: '4-coach-sent', path: '/messages', height: 844, click: ['Sent'] },
     { name: '5-read-receipts', path: `/messages/${uuid(901)}`, height: 1000 },
   ],
   guardian: [{ name: 'messages-guardian', path: '/messages', height: 1400 }],
-  committee: [{ name: '7-committee-new-message', path: '/messages/new', height: 844 }],
+  committee: [{ name: '7-committee-new-message', path: '/messages/new', height: 700 }],
   admin: [{ name: '6-admin-send-to-role', path: '/messages/new', height: 900, click: ['A role', 'Guardians'] }],
 }[mode];

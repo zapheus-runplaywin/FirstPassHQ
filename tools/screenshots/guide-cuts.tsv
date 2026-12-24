@@ -1,0 +1,434 @@
+image	fixture	settings	shot	top	height
+accept-clearance	injuries	MODE=committee	8-committee-accept	800	1400
+activity-guardian	record-access	MODE=activity	activity-guardian	0	1400
+admin-absence-reasons	absence-reasons		admin-absence-reasons	0	1400
+admin-assessments	assessments	MODE=admin	admin-assessments	0	1400
+admin-assessments-audit	assessments	MODE=admin	admin-assessments-audit	0	1400
+admin-assessments-audit-criteria	assessments	MODE=admin	admin-assessments-audit-criteria	1552	1400
+admin-assessments-audit-feedback	assessments	MODE=admin	admin-assessments-audit-feedback	3244	1400
+admin-assessments-audit-selectors	assessments	MODE=admin	admin-assessments-audit-selectors	2492	1400
+admin-assessments-auditors	assessments	MODE=admin	admin-assessments-auditors	0	1400
+admin-assessments-clash	assessments	CLASH=1 MODE=admin	admin-assessments-clash	1950	1050
+admin-assessments-criteria	assessments	MODE=admin	admin-assessments-criteria	0	1400
+admin-assessments-criteria-for	assessments	MODE=admin	admin-assessments-criteria-for	0	1400
+admin-assessments-date	assessments	MODE=admin	admin-assessments-date	0	1400
+admin-assessments-dates	assessments	MODE=admin	admin-assessments-dates	0	1400
+admin-assessments-delete	assessments	CLASH=1 MODE=admin	admin-assessments-delete-full	2813	1400
+admin-assessments-edit	assessments	MODE=admin	admin-assessments-edit	0	1400
+admin-assessments-open	assessments	MODE=admin	admin-assessments-open	0	1400
+admin-assessments-register	assessments	MODE=admin	admin-assessments-register	0	1400
+admin-assessments-round	assessments	MODE=admin	admin-assessments-round	0	1400
+admin-assessments-rounds	assessments	MODE=admin	admin-assessments-rounds	0	1400
+admin-assessments-summaries	assessments	MODE=admin	admin-assessments-summaries	0	1400
+admin-award-nominations	award-nominations	MODE=admin	admin-award-nominations	0	1400
+admin-awards	awards	GUIDE=1 MODE=admin	admin-awards	0	1400
+admin-calendar-audience	calendar-audiences	MODE=admin	admin-calendars	3368	1400
+admin-calendar-edit	calendar-audiences	MODE=edit	admin-calendar-edit	656	1400
+admin-calendars	calendar-audiences	MODE=admin	admin-calendars	0	1400
+admin-chat-files	chat-files	MODE=admin	admin-chat-files	1328	940
+admin-chat-group	chat-groups	MODE=admin	admin-chat-group	372	1390
+admin-chat-groups-settings	chat-reactions	MODE=admin	admin-chat-groups-settings	0	1400
+admin-chat-reactions	chat-reactions	MODE=admin	admin-chat-groups-settings	1340	1400
+admin-committee-checks	committee-checks	MODE=admin	admin-committee-checks	0	1400
+admin-conduct	code-of-conduct	MODE=admin	admin-conduct	0	1275
+admin-games	games		admin-games	0	1296
+admin-groups-tab	inbox-unified	MODE=admin	admin-groups-tab	0	1400
+admin-injury-clearances	concerns	MODE=injurycommittee	admin-injury-clearances	0	1400
+admin-injury-committee	concerns	MODE=injurycommittee	admin-injury-committee	0	1400
+admin-kpi-reviews	kpis	MODE=admin	admin-kpi-reviews	0	1400
+admin-own-checks	admin-own-record	MODE=checks	admin-own-checks	0	1400
+admin-own-roles	admin-own-record	MODE=roles	admin-own-roles	0	1400
+admin-own-wwcc-todo	admin-own-record	MODE=today	admin-own-wwcc-todo	0	1400
+admin-safeguarding	concerns	MODE=settings	admin-safeguarding	0	1400
+admin-safeguarding-conduct	concerns	MODE=injurycommittee	admin-safeguarding-conduct	0	1400
+admin-safeguarding-phone	concerns	MODE=phonelocal	admin-safeguarding-phone	0	1400
+admin-safeguarding-phone-email	concerns	MODE=phoneemail	admin-safeguarding-phone-email	0	1400
+admin-safeguarding-phone-overseas	concerns	MODE=phoneintl	admin-safeguarding-phone-overseas	0	1400
+admin-safeguarding-photos	concerns	MODE=injurycommittee	admin-safeguarding-photos	0	1400
+admin-team-chat-groups	team-chat-groups	MODE=admin	admin-team-chat-groups	0	1400
+admin-wwc-officer	wwcc-records	MODE=officer	admin-wwc-officer	220	1400
+administration	games		administration	0	1400
+ai-connector	ai-connector		ai-connector	0	1400
+ai-connector-uses	ai-connector		ai-connector	1620	1380
+ask-for-clearance	injuries	MODE=athlete	4-ask-for-clearance	0	1400
+assessments-athlete	assessments	MODE=coach	assessments-athlete	0	1400
+assessments-feedback	assessments	MODE=coach	assessments-feedback	0	1400
+assessments-games	assessments	MODE=coach	assessments-games	0	1400
+assessments-observe	assessments	MODE=coach	assessments-observe	0	1400
+assessments-release	assessments	MODE=coach	assessments-release	300	1400
+assessments-round	assessments	MODE=coach	assessments-round	0	1400
+assessments-rounds	assessments	MODE=coach	assessments-rounds	0	1400
+assessments-summary	assessments	MODE=coach	assessments-summary	0	1400
+assessments-summary-note	assessments	MODE=coach	assessments-summary-note	600	1400
+assessments-summary-signed	assessments	MODE=coach	assessments-summary-signed	1708	1400
+attendance-athlete	attendance	MODE=coach	6-athlete	0	1080
+attendance-athletes	attendance	MODE=coach	5-athletes	0	1400
+attendance-family	family-attendance	MODE=home	attendance-family	0	1400
+attendance-link-event	attendance	MODE=coach	4b-session-link	0	1160
+attendance-sessions	attendance	REVIEW=1 MODE=coach	r3-reviewed	0	1400
+attendance-to-review	attendance	REVIEW=1 MODE=coach	r2-to-review	0	1190
+attendance-warning	attendance	MODE=manager	7-warning	0	1400
+attendance-whole-club	attendance	MODE=committee	9-committee-whole-club	0	1400
+audits-round	assessments	MODE=auditor	audits-round	0	1400
+audits-summaries	assessments	MODE=auditor	audits-summaries	0	1400
+award-age-limit	award-steps		award-age-limit	100	1400
+award-check	award-steps		award-check	0	960
+award-close-date	award-steps		award-close-date	0	1160
+award-duplicate	awards	GUIDE=1 MODE=admin	award-duplicate	0	1400
+award-nominate	award-nominations	MODE=athlete	award-nominate	0	1400
+award-nominations-step	award-nominations	MODE=admin	award-nominations-step	0	1400
+award-results	reports		award-full-results	0	1400
+award-rising-star	awards	GUIDE=1 MODE=admin	award-rising-star	0	1296
+award-score-card	award-nominations	MODE=coach	award-score-card	0	1400
+award-score-card-step	award-nominations	MODE=admin	award-score-card-step	0	1400
+award-vote	awards	GUIDE=1 MODE=athlete	award-vote	104	1296
+award-voters	award-steps		award-voters	0	1400
+awards	awards	GUIDE=1 MODE=athlete	awards	0	1300
+awards-coach	awards	GUIDE=1 MODE=coach	awards-coach	0	1300
+captain-new-message	captains	MODE=captain	captains-new-message-squad	0	1400
+captains-choose	captains	MODE=coach	captains-choose	0	1296
+celebration-cards-game	celebration-cards	PHASE=game	celebration-cards-game	0	1400
+celebration-cards-swipe	celebration-cards	PHASE=game	celebration-cards-swipe	0	1400
+celebration-christmas	celebration-cards	PHASE=days	celebration-christmas	0	1300
+celebration-new-year	celebration-cards	PHASE=days	celebration-new-year	0	1300
+celebration-birthday	celebration-cards	PHASE=days	celebration-birthday	0	1300
+chat-block	chat-blocks	MODE=member	chat-block	0	1400
+chat-blocked-people	chat-blocks	MODE=member	chat-blocked-people	0	1296
+chat-blocks-register	chat-blocks	MODE=officer	chat-blocks-register	0	1400
+chat-files	chat-files	MODE=coach	chat-files	0	1400
+chat-files-attach	chat-files	MODE=coach	chat-files-attach	0	1400
+chat-group-icon	chat-groups	MODE=icons	chat-group-icon	100	1400
+chat-group-swipe	chat-groups	MODE=coach	chat-group-swipe	0	1400
+chat-groups	inbox-unified		chat-groups	0	1400
+chat-photo-viewer	chat-files	MODE=coach	chat-photo-viewer	0	1400
+chat-reactions	chat-reactions	MODE=coach	chat-reactions	0	1400
+check-in-note	child-safety	MODE=checkin	5-check-in-note	416	750
+check-in-saved	check-ins	MODE=sheet	check-in-saved	0	1120
+check-in-sheet	check-ins	MODE=sheet	check-in-sheet	0	1400
+check-ins-athlete-history	check-ins	MODE=coach	6-athlete-history	0	1400
+check-ins-athlete-sessions	check-ins	MODE=coach	11-athlete-sessions	1772	1400
+check-ins-club-trends	check-ins	MODE=committee	9-committee-club-trends	0	1400
+check-ins-guardian	training-load	MODE=parent	training-load-parent-full	0	1400
+check-ins-trends	check-ins	MODE=coach	10-coach-trends	0	1400
+child-page	family	MODE=home	child-page	0	1296
+clearance-governance-checks	injuries	MODE=auto	clearance-governance-checks	140	1260
+club-admin	club-hub	MODE=quiet	club-admin	0	1400
+club-admin-open	club-hub	MODE=quiet	club-admin-open	0	1400
+club-admin-search	club-hub	MODE=quiet	club-admin-search	0	1400
+club-admin-waiting	club-hub	MODE=waiting	club-admin-waiting	0	1400
+club-captains	captains	MODE=admin	captains-club	0	1400
+club-code	club-code	SHOTS=guide	club-code	112	1220
+club-password	club-password		3-admin-club-password	0	824
+club-records	fitness-tests	MODE=records	club-records	0	1300
+club-records-link	fitness-tests	MODE=records	club-records-link	0	1231
+club-settings	club-settings	MODE=thunder	club-settings	0	1400
+club-settings-admin-athletes	optional-squads	MODE=off	club-settings-squads	2272	500
+club-settings-assessments	assessments	MODE=settings	club-settings-assessments	0	1320
+club-settings-feature-off	club-settings	MODE=off	club-settings-feature-off	1100	1350
+club-settings-features	club-settings	MODE=pilot	club-settings-features	0	1400
+club-settings-milestones	milestones	MODE=admin	club-settings-milestones	0	1320
+club-settings-physios	club-settings	MODE=thunder	club-settings-physios	0	1100
+club-settings-pilot	club-settings	MODE=pilot	club-settings-pilot	1820	960
+club-settings-records	club-settings	MODE=records	club-settings-records	0	1400
+club-settings-records-safety	club-settings	MODE=records	club-settings-records-safety	1120	1400
+club-settings-registers	registers	MODE=settings	club-settings-registers	0	1320
+club-settings-season-start	club-settings	MODE=zone	club-settings-time-zone	2892	670
+club-settings-squads	optional-squads	MODE=off	club-settings-squads	0	1100
+club-settings-time-zone	club-settings	MODE=zone	club-settings-time-zone	3596	855
+club-settings-training-load	training-load	MODE=admin	club-settings-training-load	580	1400
+club-settings-wellbeing-flags	club-settings	MODE=wellbeing	club-settings-wellbeing-flags	1064	1200
+club-setup-list	club-setup		club-setup-list	140	1400
+committee-ai-reports	ai-connector	MODE=committee	committee-ai-reports	778	1400
+committee-reports	reports	MODE=committee	committee-reports	0	1400
+community-hours-adjust	community-opportunities	MODE=adjust	community-hours-adjust	0	1400
+community-hours-approve	community-hours	MODE=approve	community-hours-approve	0	1400
+community-hours-athlete	community-hours	MODE=athlete	community-hours-athlete	0	1400
+community-hours-coach	community-hours	MODE=coach	community-hours-coach	0	1400
+community-hours-log	community-hours	MODE=log	community-hours-log	0	1400
+community-hours-members	community-hours	MODE=roles	community-hours-members	0	1400
+community-hours-reminder	community-opportunities	MODE=reminder	community-hours-reminder	0	1400
+community-hours-report	community-opportunities	MODE=report	community-hours-report	0	1400
+community-hours-settings	community-hours	MODE=settings	community-hours-settings	0	1400
+community-opportunities-list	community-opportunities	MODE=list	community-opportunities-list	0	1400
+community-opportunity-child	community-opportunities	MODE=child	community-opportunity-child	0	1400
+community-opportunity-parent	community-opportunities	MODE=parent	community-opportunity-parent	0	1400
+community-opportunity-post	community-opportunities	MODE=post	community-opportunity-post	964	1400
+community-opportunity-signups	community-opportunities	MODE=signups	community-opportunity-signups	0	1400
+community-opportunity-waiting	community-opportunities	MODE=waiting	community-opportunity-waiting	0	760
+concern-about-search	concerns	MODE=about	concern-about-search	2864	1050
+concern-escalation	concerns	MODE=escalation	concern-escalation	448	1360
+concern-guardians	concerns	MODE=guardians	concern-guardians	448	1280
+concern-reported-message	concerns	MODE=reported	concern-reported-message	0	1290
+concern-times	concerns	MODE=times	concern-times	0	1400
+conduct	code-of-conduct	MODE=self	conduct	0	1220
+conduct-child	code-of-conduct	MODE=child	conduct-child	0	960
+consent	consents	MODE=consent	consent	0	1400
+consent-exactly	consents	MODE=consent	consent-exactly	0	1400
+consent-feature-off	consents	MODE=off	consent-feature-off	0	1400
+consent-milestones	milestones	MODE=parent	milestones-consent	0	1400
+contacts-acting	concerns	MODE=acting	contacts-acting	0	1055
+date-field	injuries	MODE=athlete	date-field	760	1400
+declare-conflicts	registers	MODE=coach	declare-conflicts	0	1400
+delete-account	invite		delete-account	128	1400
+endorse-clearance	injuries	MODE=coach	6-coach-endorse	0	1400
+escalation-chain	concerns	MODE=chain	escalation-chain	0	1400
+event	user-guide	MODE=athlete	event	0	640
+event-all-day	team-events	MODE=coach	event-all-day	660	1180
+family-guardian	family	MODE=home	family-guardian	0	1400
+fixtures	awards	GUIDE=1 MODE=admin	fixtures	0	1296
+game-day-card	game-day-card		game-day-card	240	1090
+game-day-card-after	game-day-card	PHASE=after	game-day-card-after	300	1190
+game-day-edit	game-day-card	PHASE=edit	game-day-edit	440	1400
+goals-coach-comment	goals	MODE=coach	9-coach-comment	1524	1400
+goals-guardian	goals	MODE=guardian	11-guardian-athlete	0	1400
+goals-guardian-played	goals	MODE=guardian	15-guardian-played-game	0	1400
+goals-reflect	goals	MODE=reflect	6-reflected	0	1400
+goals-set	goals	MODE=athlete	3-set-goals	0	1400
+goals-stats-coach	goals	MODE=coach	9-coach-comment	2724	1400
+goals-team	goals	MODE=coach	12-team-goals-open	0	1400
+goals-team-comment	goals	MODE=athlete	16-team-goal-comment	160	1400
+goals-team-review	goals	MODE=coach	13-team-goals-review	0	1400
+guardian-children	guardian-card	MODE=home	guardian-children	0	1400
+guardian-enter-code	no-app-child	MODE=home	2-no-app-child-home	0	1400
+guest-details-check	calendar-audiences	MODE=guest	guest-details-check	0	1400
+hq-admin-calendars	hq-calendars	PHONE=off	hq-admin-calendars	0	1400
+hq-admin-move-in	hq-calendars	MODE=admin	hq-admin-move-in	0	1400
+hq-admin-phone-link-confirm	hq-calendars	PHONE=off	hq-admin-phone-link-confirm	0	1400
+hq-admin-phone-link-on	hq-calendars	PHONE=on	hq-admin-phone-link-on	0	1400
+hq-suggest	hq-calendars	MODE=coach	hq-suggest-coach	0	1400
+hq-suggestion-admin	hq-calendars	MODE=admin	hq-suggestion-admin	0	1400
+hq-suggestion-decline	hq-calendars	MODE=admin	hq-suggestion-decline	0	1400
+hq-suggestion-declined	hq-calendars	MODE=coach	hq-suggestion-declined	0	1400
+hq-suggestion-own	hq-calendars	MODE=coach	hq-suggestion-own	0	1400
+hq-suggestions	hq-calendars	MODE=admin	hq-suggestions	0	1200
+inbox-archived-sent	sent-archive	MODE=archived	inbox-archived-sent	0	1400
+inbox-more	inbox-unified		inbox-more	0	1400
+inbox-sent-swipe	sent-archive	MODE=inbox	inbox-sent-swipe	0	1400
+inbox-swipe	inbox-unified		inbox-swipe	0	1400
+injuries-coach	injuries	MODE=physio	physio-injuries	0	1400
+injury-athlete	injuries	MODE=athlete	3-athlete-injury	152	1400
+injury-concussion	injuries	MODE=concussion	injury-concussion	0	1400
+injury-confirm	injuries	MODE=physio	injury-confirm	780	1140
+injury-document-log	injuries	MODE=athlete	3-athlete-injury	1732	1065
+injury-document-removed	injuries	MODE=removed	injury-document-removed	628	1255
+injury-letter-photo	injuries	MODE=minor	injury-letter-photo	1360	1340
+injury-log	injuries	MODE=logger	injury-log	1032	1400
+injury-logged	injuries	MODE=logger	injury-logged	0	1000
+injury-photo-consent	injuries	MODE=guardian	injury-photo-consent	1476	1400
+injury-report	injuries	MODE=admin	9-admin-report	0	1400
+injury-report-new	injuries	MODE=athlete	2b-athlete-report-physio	1140	1400
+invite	invite		invite	0	1395
+join	join-steps	MODE=you	join	0	1073
+join-first-admin	join-steps	MODE=setup	join-first-admin	0	1400
+join-guardian	join-steps	MODE=guardian	join-guardian	0	1400
+join-hidden-email	join-steps	MODE=hidden	join-hidden-email	0	1097
+join-request	date-of-birth	MODE=request	join-request	0	1352
+join-request-coach	join-request-coach	MODE=coach	join-request-coach	624	1400
+join-request-decline	date-of-birth	MODE=request	join-request-decline	0	1400
+join-request-no-wwcc	approve-without-wwcc	MODE=coach	join-request-no-wwcc	292	1400
+join-request-parent	link-codes	MODE=parent	6-member-link-parent	0	1330
+join-request-team	join-request-team		join-request-team	664	1400
+join-role	join-steps	MODE=role	join-role	0	1400
+join-send	join-steps	MODE=send	join-send	0	1400
+join-under-13	join-steps	MODE=under13	join-under-13	0	1329
+join-under-18	join-steps	MODE=child	join-under-18	0	1400
+join-volunteer	join-steps	MODE=helper	join-volunteer	0	1400
+kpis-add	kpis	MODE=add	kpis-add	0	1400
+kpis-athlete	kpis	MODE=athlete	kpis-athlete	0	1400
+kpis-coach	kpis	MODE=coach	kpis-coach	0	1400
+kpis-committee	kpis	MODE=committee	kpis-committee	0	1400
+kpis-review	kpis	MODE=review	kpis-review	2580	1400
+locked-child	link-codes	MODE=locked	2-locked-child	0	1400
+medical-coach	medical	MODE=coach	medical-coach	0	1400
+medical-details	medical	MODE=athlete	medical-details	660	1220
+medical-edit	medical	MODE=edit	medical-edit	12	1400
+medical-team	medical	MODE=team	medical-team	0	1400
+members-filters	user-guide	MODE=members	members-filters	162	1400
+members-inactive	committee-wwcc	MODE=todos	members-inactive	1230	1060
+members-titles	member-titles	MODE=members	members-titles	0	1400
+message-access-ask	concerns	MODE=access-ask	message-access-ask	616	1400
+message-access-read	concerns	MODE=access-read	message-access-read	924	1250
+message-question-answers	message-questions	MODE=answers	message-question-answers	592	1400
+message-question-guardian	message-questions	MODE=guardian	message-question-guardian	0	1400
+message-question-new	message-questions	MODE=coach	message-question-new	400	1400
+message-sent-archived	sent-archive	MODE=open	message-sent-archived	0	1400
+message-to-role	messages	MODE=admin	6-admin-send-to-role	0	1400
+milestones-add	milestones	MODE=admin	milestones-add	0	1400
+milestones-approve	milestones	MODE=admin	milestones-approve	0	1400
+milestones-card	milestones	MODE=athlete	milestones-team-card	0	1400
+milestones-child	milestones	MODE=child	milestones-child	0	1240
+milestones-details	milestones	MODE=admin	milestones-details	0	1140
+milestones-leave	milestones	MODE=athlete	milestones-leave	1968	700
+milestones-on-wall	milestones	MODE=admin	milestones-on-wall	0	1400
+milestones-wall	milestones	MODE=athlete	milestones-wall	0	1400
+name-team	team-allocation	MODE=name	name-team	704	1400
+new-award	awards	GUIDE=1 MODE=admin	new-award	0	1400
+new-member-home	user-guide	MODE=new	new-member-home	0	1400
+new-message-coach	messages	MODE=coach	3-coach-new-message	0	1400
+new-message-committee	messages	MODE=committee	7-committee-new-message	0	1400
+no-app-child-account	no-app-child	MODE=account	4-no-app-child-account	0	1400
+no-app-child-home	no-app-child	MODE=home	2-no-app-child-home	1164	1400
+no-app-child-join	join-steps	MODE=noapp	no-app-child-join	0	1400
+not-approved	verification	MODE=rejected	3-not-approved-with-reason	0	1400
+place-members	seasons		3-place	0	1400
+playhq-check	playhq-check	GUIDE=1 MODE=admin	playhq-check	0	1296
+playhq-lookup	playhq-check	GUIDE=1 MODE=admin	playhq-lookup	0	1296
+playing-up-game	playing-up	MODE=game	playing-up-game	0	1400
+playing-up-games	playing-up	MODE=games	playing-up-games	0	1400
+playing-up-moves	playing-up	MODE=moves	playing-up-moves	0	1400
+playing-up-report	playing-up	MODE=report	playing-up-report	0	1400
+raise-concern	concerns	PHONE=+61891234567 MODE=raise	raise-concern	0	1400
+raise-concern-contacts	concerns	PHONE=+61891234567 MODE=raise	raise-concern-contacts	0	1095
+raise-concern-form	concerns	PHONE=+61891234567 MODE=raise	raise-concern-form	532	1120
+raise-concern-name	concerns	PHONE=+61891234567 MODE=raise	raise-concern-name	0	1400
+read-receipts	messages	MODE=coach	5-read-receipts	0	1400
+records-guardian	record-access	MODE=guardian	records-guardian	0	1400
+registers	registers		registers	0	1400
+registers-conflict	registers	MODE=conflict	registers-conflict	0	1400
+registers-conflicts	registers	MODE=committee	registers-conflicts	0	1400
+registers-policies	registers	MODE=committee	registers-policies	0	1400
+registers-policy	registers	MODE=admin	registers-policy	0	1400
+registers-review	registers	MODE=owner	registers-review	0	1400
+remove-squad	edit-groups		remove-squad	0	960
+report-absence	family-attendance	MODE=home	report-absence	160	1400
+report-attendance	reports		report-attendance	0	1400
+report-attendance-absences	reports		report-attendance-absences	0	1400
+report-attendance-details	reports		report-attendance-details	0	1400
+report-award-results	reports		report-award	0	1400
+report-by-squad	reports		report-under-18s-groups	0	1400
+report-conduct	reports		report-conduct	0	1400
+report-kpis	kpis	MODE=report	report-kpis	0	1400
+report-medical	reports		report-medical	0	1400
+report-medical-squad	reports		report-medical-squad	0	1400
+report-message	concerns	MODE=report	report-message	0	1400
+report-session-plans	session-plans	MODE=report	report-session-plans	0	1400
+report-under-18s	reports		report-under-18s	0	1400
+report-wwcc	reports		report-wwcc	0	1400
+report-wwcc-expired	reports		report-wwcc-expired	0	1400
+reports	reports		reports	0	1400
+safeguarding-contacts-phone	concerns	PHONE=+61891234567 MODE=raise	raise-concern-contacts	0	1095
+screening-confirm	screening-choice	MODE=steps	screening-confirm	0	1100
+screening-details	screening-choice	MODE=steps	screening-details	0	1300
+screening-notice-confirm	wwcc-steps	MODE=notice	notice-step-confirm	0	1345
+screening-notice-kind	wwcc-steps	MODE=notice	notice-step-kind	200	1400
+screening-notice-told	wwcc-steps	MODE=notice	notice-step-told	0	1260
+screening-notice-who	wwcc-steps	MODE=notice	notice-step-who	0	1050
+screening-which	screening-choice	MODE=steps	screening-which	168	1400
+season-archive	seasons		2-archive	1124	1400
+season-start	seasons	MODE=start	0-start	0	1400
+seasons	seasons		2-archive	0	1400
+selection-assessment	assessments	RELEASE=1 MODE=athlete	selection-assessment	0	1400
+selection-athlete	assessments	MODE=athlete	selection-athlete	0	1400
+selection-feedback	assessments	FEEDBACK=1 MODE=athlete	selection-feedback	0	1400
+selection-guardian	assessments	MODE=guardian	selection-guardian	0	1400
+selection-release	assessments	RELEASE=1 MODE=athlete	selection-release	0	1250
+selections-complete	selections		2-confirm	1020	1160
+session-athlete	session	MODE=athlete	session-athlete	0	1036
+session-coach	session	MODE=coach	session-coach	0	1276
+session-log	check-ins	MODE=sessions	session-log	4344	1400
+session-log-big-week	training-load	MODE=athlete	session-log-big-week-full	3632	1360
+session-log-weeks	check-ins	MODE=sessions	session-log-weeks	3256	1400
+session-parent	session	MODE=parent	session-parent	0	1296
+session-plan	session-plans	MODE=plan	session-plan	0	1400
+session-plan-admin	session-plans	MODE=admin	session-plan-admin	0	1400
+session-plan-files	session-plans	MODE=plan	session-plan	1200	1400
+session-plan-new	session-plans	MODE=new	session-plan-new	0	1400
+session-plan-share	session-plans	MODE=share	session-plan-share	0	1400
+session-plans-athlete	session-plans	MODE=athlete	session-plans-athlete	0	1400
+session-plans-mine	session-plans	MODE=mine	session-plans-mine	0	1400
+session-plans-shared	session-plans	MODE=shared	session-plans-shared	0	1400
+sign-in	user-guide	MODE=signin	sign-in-guide	0	1220
+squads-and-teams	selections		2-confirm	0	1400
+survey-answer	surveys	MODE=answer	survey-answer	0	1400
+survey-answered	surveys	MODE=answered	survey-answered	0	1400
+survey-captain-new	surveys	MODE=captainnew	survey-captain-new	0	1400
+survey-coach-new	surveys	MODE=coachnew	survey-coach-new	0	1400
+survey-guardian	surveys	MODE=guardian	survey-guardian	0	1229
+survey-new	surveys	MODE=new	survey-new	0	1400
+survey-new-questions	surveys	MODE=new	survey-new-questions	0	1400
+survey-new-results	surveys	MODE=new	survey-new-results	0	1400
+survey-results	surveys	MODE=results	survey-results	0	1400
+survey-results-download	surveys	MODE=download	survey-results-download	896	1296
+survey-results-hidden	surveys	MODE=hidden	survey-results-hidden	0	650
+survey-results-named	surveys	MODE=named	survey-results-named	0	1400
+survey-results-waiting	surveys	MODE=waiting	survey-results-waiting	0	1000
+survey-team-results	surveys	MODE=teamresults	survey-team-results	0	1400
+surveys-coach-list	surveys	MODE=coachlist	surveys-coach-list	0	1300
+surveys-list	surveys	MODE=list	surveys-list	0	1400
+tablet-group	inbox-unified	MODE=coach	tablet-group	0	
+take-attendance	attendance	MODE=coach	2-take-attendance	0	1400
+take-attendance-date-match	attendance	MODE=coach	2c-date-in-name	0	1400
+take-attendance-notes	attendance	MODE=coach	2b-register-notes	524	1300
+take-attendance-own-line	attendance	MODE=admin	10-admin-own-line	0	1400
+task-edit	personal-tasks	MODE=edit	task-edit	0	1300
+task-new	personal-tasks	MODE=new	task-new	0	1000
+tasks-list	personal-tasks	MODE=list	tasks-list	0	1400
+team-event-add	team-events	MODE=coach	event-add	0	1400
+team-event-athlete	team-events	MODE=athlete	event-athlete	0	1220
+team-event-cancel	team-events	MODE=coach	event-cancel	600	1400
+team-event-cancelled	team-events	MODE=coach	event-cancelled	0	1060
+team-event-change-weekly	team-events	MODE=coach	event-change-weekly	1400	1400
+team-event-coach	team-events	MODE=coach	event-coach	200	1400
+team-event-copy-move	team-events	MODE=admin	event-copy-move	0	1240
+team-event-weekly	team-events	MODE=coach	event-add-weekly	1120	1400
+team-events-calendar	team-events	MODE=coach	calendar-coach	0	1400
+team-no-squad	optional-squads	MODE=off	team-no-squad	168	1400
+team-templates	team-templates	MODE=pick	team-templates-pick	0	1400
+teams-no-squads	optional-squads	MODE=off	teams-no-squads	0	1400
+tests-bests	fitness-tests	MODE=athlete	tests-bests	0	1400
+tests-goals	fitness-tests	MODE=athlete	tests-goals	0	1010
+tests-own-time	fitness-tests	MODE=athlete	tests-own-time	876	1220
+tests-record	fitness-tests	MODE=coach	tests-record	0	1400
+tests-record-lift	fitness-tests	MODE=coach	tests-record-lift	0	1400
+tests-set-goal	fitness-tests	MODE=coach	tests-set-goal	300	1400
+tests-setup	fitness-tests	MODE=admin	tests-setup	1260	1400
+today-holidays-tours	holidays-tours	MODE=athlete	today-holidays-tours	0	1300
+today-next-up	session	MODE=athlete	today-next-up-athlete	0	1200
+today-next-up-coach	session	MODE=coach	today-next-up-coach	0	1120
+today-next-up-parent	session	MODE=parent	today-next-up-parent	0	1200
+today-up-next-together	up-next-together	MODE=athlete	today-up-next-together	288	1400
+todo-member-dob	member-todos	MODE=dob	todo-member-dob	0	1120
+todo-member-done	member-todos	MODE=done	todo-member-done	0	1400
+todo-member-join	member-todos	MODE=join	todo-member-join	0	1400
+todo-members-all-done	member-todos	MODE=alldone	todo-members-all-done	0	1400
+todo-members-list	member-todos	MODE=list	todo-members-list	0	840
+tours-day-manager	tours	MODE=managerday	tours-day-manager	0	1400
+tours-edit-admin	tours	MODE=admin	tours-edit-admin	0	1400
+tours-event	tours	MODE=event	tours-event	0	1240
+tours-going-coach	tours	MODE=partners	tours-going-partners	0	1400
+tours-going-partners	tours	MODE=partners	tours-going-partners	2492	1340
+tours-roster-athlete	tours	MODE=athlete	tours-roster-athlete	0	1400
+tours-roster-day	tours	MODE=day	tours-roster-day	0	1400
+tours-tasks-manager	tours	MODE=manager	tours-tasks-manager	0	1400
+training-admin	integrity	MODE=admin	training-admin	0	1400
+training-athlete	integrity	MODE=athlete	training-athlete	0	1400
+training-edit	integrity	MODE=admin	training-edit	0	1400
+training-edit-who	integrity	MODE=admin	training-edit	1235	1156
+training-guardian	integrity	MODE=guardian	training-guardian	0	1400
+training-load-athlete	training-load	MODE=coach	training-load-athlete-full	4896	1040
+training-load-coach	training-load	MODE=coach	training-load-coach	0	1400
+training-load-fitness	training-load	MODE=coach	training-load-athlete-full	5924	1170
+training-load-parent	training-load	MODE=parent	training-load-parent-full	4836	1130
+training-load-patterns	training-load	MODE=officer	training-load-patterns	0	1400
+training-progress	integrity	MODE=committee	training-progress	0	1400
+training-requirement	integrity	MODE=committee	training-requirement	0	1400
+training-review	integrity	MODE=committee	training-review	0	1400
+training-send-back	integrity	MODE=committee	training-send-back	0	1100
+training-submit	integrity	MULTI=1 MODE=athlete	training-submit	0	1400
+volunteer-approved	volunteers	MODE=approved	volunteer-approved	0	1400
+volunteer-declaration	volunteer-exemption	MODE=declaration	volunteer-declaration	0	1400
+volunteer-home	volunteers	MODE=home	volunteer-home	348	1140
+volunteer-policies	volunteers	MODE=home	volunteer-home	1212	1040
+waiting-for-approval	verification	MODE=pending	2-waiting-with-code	0	1260
+waiting-under-18	link-codes	MODE=waiting	1-waiting-under-18	1092	1400
+wwcc-application-declaration	wwcc-application	MODE=declaration	wwcc-application-declaration	0	1360
+wwcc-check-card	wwcc-steps	MODE=check	wwcc-step-1-card	0	1230
+wwcc-check-confirm	wwcc-steps	MODE=check	wwcc-step-4-confirm	0	1330
+wwcc-check-how	wwcc-steps	MODE=check	wwcc-step-2-check	200	1400
+wwcc-check-register	wwcc-steps	MODE=check	wwcc-step-3-register	216	1400
+wwcc-check-sent	wwcc-steps	MODE=sent	wwcc-step-1-sent	0	1310
+wwcc-send	wwcc-send	MODE=send	wwcc-send	32	1400
+your-clubs-remove	club-remove		your-clubs-remove	0	1400
+your-details	preferred-name	MODE=committee	your-details	500	1400
+your-details-coach	member-titles	MODE=details	your-details-coach	0	1400
+your-picture	picture-emoji	MODE=member	your-picture	0	1400

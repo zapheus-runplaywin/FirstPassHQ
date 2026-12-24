@@ -4,25 +4,30 @@
 # concerns-lights.png is cropped from club-concerns.png (990-1312 px, the Concerns card under Safety and conduct). Copy the rest to
 # docs/user-guide/ by name (club-concerns.png itself isn't used in the guide).
 import json, os, subprocess, sys
+from datetime import datetime, timedelta
 from concurrent.futures import ThreadPoolExecutor
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'f1'
 ONLY = set(sys.argv[2:])
 os.makedirs(OUT, exist_ok=True)
 # name, fixture, MODE, shot options
+# The day a week from today, when the Country trip in calendar-history.mjs is on its second day.
+DAY = str((datetime.now() + timedelta(days=7, hours=float(os.environ.get('CLOCK_SHIFT_HOURS', 0)))).day)
 T = [
  ('today-athlete', 'user-guide.mjs', 'athlete', dict(path='/', height=700)),
  ('me-athlete', 'user-guide.mjs', 'athlete', dict(path='/me', height=700)),
  ('me-safety', 'user-guide.mjs', 'athlete', dict(path='/me', height=700, scroll=2000)),
+ ('my-account', 'user-guide.mjs', 'athlete', dict(path='/me', height=700, scroll=2000, click=['My account'])),
  ('me-help-full', 'roles.mjs', 'home', dict(path='/me', height=1100, click=['Help'])),
  ('me-safety-full', 'user-guide.mjs', 'athlete', dict(path='/me', height=1700)),
  ('me-help', 'roles.mjs', 'home', dict(path='/me', height=700, click=['Help'])),
  # Video tutorials switched on (FEATURES in fixtures/wrap.mjs), for a coach who is also a parent; the card is first in Help.
  ('me-video-tutorials', 'user-guide.mjs', 'athlete', dict(path='/me', height=700, click=['Help'])),
- ('video-tutorials', 'roles.mjs', 'home', dict(path='/me', height=700, click=['Video tutorials'])),
+ ('video-tutorials', 'roles.mjs', 'home', dict(path='/me', height=700, click=['Help', 'Video tutorials'])),
  # Playing in the app as a playlist (DOC-11): the coaches' group from its Play all card ("12 videos": the fixture's club has some features off).
- ('video-playlist', 'roles.mjs', 'home', dict(path='/me', height=700, settle=2500, click=['Video tutorials', '13 videos'])),
+ ('video-playlist', 'roles.mjs', 'home', dict(path='/me', height=700, settle=2500, click=['Help', 'Video tutorials', '13 videos'])),
  # An admin's list, scrolled to its end: every other role's group one row under For other roles.
- ('video-tutorials-admin', 'committee-wwcc.mjs', 'todos', dict(path='/me', height=700, scroll=20000, click=['Video tutorials'])),
+ ('video-tutorials-admin', 'committee-wwcc.mjs', 'todos', dict(path='/me', height=700, scroll=20000, click=['Help', 'Video tutorials'])),
+ ('check-in', 'check-ins.mjs', 'athlete', dict(path='/check-in', height=700)),
  ('hub-two-roles', 'roles.mjs', 'home', dict(path='/team', height=700)),
  ('today-titles', 'concerns.mjs', 'titles', dict(path='/', height=700)),
  ('survey-today', 'surveys.mjs', 'home', dict(path='/', height=560)),
@@ -31,7 +36,7 @@ T = [
  ('family-guardian', 'guardian-card.mjs', 'home', dict(path='/family', height=700)),
  ('today-guardian', 'guardian-card.mjs', 'home', dict(path='/', height=500)),
  ('consent-today', 'consents.mjs', 'home', dict(path='/', height=620)),
- ('medical-family', 'consents.mjs', 'home', dict(path='/family', height=700, scroll=170)),
+ ('medical-family', 'consents.mjs', 'home', dict(path='/family', height=700)),
  ('conduct-today', 'code-of-conduct.mjs', 'home', dict(path='/', height=640)),
  ('family-attendance', 'record-access.mjs', 'home', dict(path='/family', height=700, scroll=330)),
  ('records-family', 'record-access.mjs', 'home', dict(path='/family', height=700, scroll=2000)),
@@ -82,8 +87,8 @@ T = [
    click=['Training moves to Lords Oval tonight, 6:30 start. Bring a light and dark top, and plenty of water. Discs are in the shed if you need one.'])),
  ('tablet-members', 'user-guide.mjs', 'members', dict(path='/admin', width=1180, height=700, settle=800, click=['Jess Patel'])),
  ('calendar', 'committee.mjs', '', dict(path='/calendar', height=700, wait=3500)),
- # Month lists only the chosen day's events (4 December 2026). The guide image adds then={'click': [<the day a week from today>]} (day 2 of the three-day Country trip in calendar-history.mjs, dates relative to today: '24' on 17 December) and crops 160-1560 px.
- ('calendar-month', 'calendar-months.mjs', '', dict(path='/calendar', height=780, wait=3500, click=['Month'])),
+ # Month lists only the chosen day's events (4 December 2026): day 2 of the three-day Country trip.
+ ('calendar-month', 'calendar-history.mjs', '', dict(path='/calendar', height=700, wait=3500, click=['Month', DAY])),
  ('calendar-shared', 'calendar-audiences.mjs', 'physio', dict(path='/calendar', height=700, wait=3500)),
  ('calendar-fixtures', 'awards.mjs', 'athlete', dict(path='/calendar', height=700, wait=3500)),
  ('inbox', 'messages.mjs', 'member', dict(path='/messages', height=700)),

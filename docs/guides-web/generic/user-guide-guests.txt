@@ -1,6 +1,6 @@
 # FirstPass HQ: user guide for guests
 
-Build 1339 · App 1.0.0 · 19 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 1443 · App 1.0.0 · 24 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
@@ -32,13 +32,13 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1339**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 1443**, and so do Find your club, the sign-in screen and the foot of
 **Me** (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1339** is the build of the club's app code. It matches the "build 1339" on the guides and
+- **Build 1443** is the build of the club's app code. It matches the "build 1443" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -288,7 +288,7 @@ Everyone has **Today**. A guest also has **Calendar** when the club uses it:
 | **Calendar** | Your calendars (see Calendar) | Everyone, when the club uses the calendar |
 
 **Me** has your own things, safety, help and your account. It has no button in the row: tap your
-name at the top of **Today**, with the person icon before it, to open it, and **‹ Today** at the
+name at the top of **Today**, with your picture or initials before it, to open it, and **‹ Today** at the
 top of Me to go back.
 
 - **Raise a concern** is at the top right of every tab, for anyone signed in (see Raising a
@@ -308,7 +308,7 @@ the top:
 
 - **The club's logo, the date and Raise a concern.**
 - **Hi, and your name**, with your roles and any titles under it (see Your preferred
-  name). The person icon before it and the arrow after it say it opens
+  name). Your picture or initials before it and the arrow after it say it opens
   **Me**: tap anywhere on it for your own things, Help and your account.
 - **Holidays and tours**: a small card above Next up, with each holiday or tour that is on now
   or starts within the week, and which day of it this is ("Day 3 of 10 · until Sun 24 Jan") or
@@ -328,6 +328,9 @@ the top:
 - **The game day card**, on the day of one of your team's PlayHQ games, when the club has
   **Game day card** on: it takes Next up's place until the game is over (see The game day
   card).
+- **Celebration cards**, above Next up on Christmas Day, New Year's Day and your birthday, when the club
+  has **Celebration cards** on. With more than one, or a game day card too, swipe through them (see
+  Celebration cards).
 - **Needs you**: your to-do list, with how many things are on it. These are things you need to
   do, which for a guest is only your own personal tasks.
   Tap an item to go straight to it. Each item disappears once it's done. When there's nothing,
@@ -364,8 +367,8 @@ confirmed" while PlayHQ has no time), the opponent, the round and whether it's h
 venue and court with **Directions**, and **Arrive by**, the start of the team's warm-up or meeting
 in its calendar in the two hours before the game. Under that are **Wear:**, the team's kit, and a
 line from the coaches, such as "Tight defence, quick hands.", with who wrote it. Tap the opponent
-to open the game. The card keeps the session's shortcuts, such as **Can't make it**. Once the game
-starts it says **On now**.
+to open the game. The team's coaches and managers keep **Take attendance** under the card; **Can't
+make it** is on the game's own page. Once the game starts it says **On now**.
 
 **After the game** it says **Full time** and shows the score, such as "Won 48–41", with where it
 came from: PlayHQ's result when PlayHQ has one, otherwise the score the team's coach, manager or an
@@ -393,6 +396,35 @@ team goals: they add or correct a score from the game's page in the calendar.
 [Screen: The card at full time: Won 48–41, score from PlayHQ, and the team goals marked Achieved, Partly and Not yet with the coaches' review]
 [Screen: A head coach changing the card: their line to the team, what to wear with the usual kit switch, and the two scores to add]
 
+#### Celebration cards
+
+When an admin has turned on **Celebration cards** in Club features (it starts
+off, and can be on for pilot teams only), Today has a picture card for:
+
+- **Christmas Day**: says Merry Christmas.
+- **New Year's Day**: says Happy New Year.
+- **Your birthday**, on the day. Only you see it. A verified parent or guardian also gets a card on
+  their own Today on their child's birthday, until the child turns 18.
+
+Nobody else is told it's your birthday, and no card says how old anyone is. If you were born on 29
+February, your card shows on 1 March in other years. The days are the club's days, in its time zone.
+
+**Birthday notification.** On an installed app, your phone also says happy birthday at 9 am on the day. A
+verified parent or guardian's phone says there's a birthday in the family, without the child's name,
+because notifications can show on a locked phone. Nobody else is told. It has no switch of its own, but
+if you've turned off every notification in **Your details** you won't get it. Christmas and New Year send
+no notification.
+
+**More than one card?** They sit side by side: the game day card first, then birthdays, then
+Christmas or New Year. Swipe across, or tap a dot under them. They never move on their own. There's
+nothing to like, answer or share on them.
+
+[Screen: Today on Christmas Day: a Merry Christmas picture, and Have a great day, Alex, from everyone at Bayside Netball Club, above Next up]
+[Screen: Today on New Year's Day: a Happy New Year picture, and Here's to a great 2027, Alex]
+[Screen: Today on a birthday: a Happy Birthday picture, and Have a great day, Alex]
+[Screen: Today on a game day that is also the athlete's birthday: the game day card with the edge of the next card showing and two dots under them]
+[Screen: The same Today swiped to the second card: the Happy Birthday picture, taller to match]
+
 #### Me
 
 Me holds your own things, whatever your role:
@@ -400,16 +432,17 @@ Me holds your own things, whatever your role:
 - **Your picture, name and roles**, then **Your details** (see Your preferred name)
   and **Your picture** (see Your picture).
 - **Your tasks** (see Your own tasks).
-- **Safety**: **Raise a concern**, then the club's safeguarding contacts and the helplines.
-- **Help**: **Video tutorials** first (see Video
+- **Safety**: **Raise a concern with the club**, then a **Call 000** button for when a child is in
+  danger now, the club's safeguarding contacts and the helplines, each number a tap to call.
+- **Help**, one row that opens **Video tutorials** first (see Video
   tutorials), then the user guide for each of your roles and, if you're 18 or
   over, **Ask an AI assistant** (see The user guides).
-- **Account**: **My account** (how you sign in, and deleting your account), then **Switch club**
-  and **Sign out**.
+- **My account** (how you sign in, and deleting your account), then **Switch club** and
+  **Sign out**.
 
 **My squads and teams** is here too. For a guest it only ever says "You are not in a squad yet."
 
-[Screen: The end of Me: Ask an AI assistant at the end of Help, then My account, Switch club and Sign out under Account]
+[Screen: The end of Me: Safety, with Raise a concern with the club, a Call 000 button and the helplines, then Help, My account, Switch club and Sign out]
 
 ### The user guides
 
@@ -418,7 +451,7 @@ physios, statisticians, committee members, admins, temporary helpers and guests.
 started, what everyone can do, that role's own part and the child-safety parts written for that
 role.
 
-- **Where**: under **Help** in **Me** there's a card for each role you hold, such as
+- **Where**: **Help** in **Me** has a row for each role you hold, such as
   **Guide for coaches**. A coach who is also a parent has two. If your roles are paused, the cards
   are still for the roles you hold. A guest has the **Guide for guests**.
 - **Opening one**: tap the card. The guide opens in your phone's browser as a page made for
@@ -456,16 +489,35 @@ HQ runs on iPads and Android tablets as a full tablet app. Everything works the 
 just use the extra room so there's less scrolling:
 
 - **The tabs** run down the left side instead of along the bottom.
-- **Upright**, Today is one column, as on a phone, and the cards in Me sit two a row.
+- **Upright**, Today is one column, as on a phone.
 - **On its side**, Today puts Next up and the rest of the week on the left and Needs you on the
-  right, and the cards in Me sit three a row.
-- **Forms** stay a comfortable reading width in the middle of the screen.
+  right. **Me** has your own things on the
+  left, and Safety, Help and your account on the right.
+- **Forms** stay a comfortable reading width in the middle of the screen, and short
+  answers that go together, such as the first and last day, sit side by side.
 
 The layout follows the window, not the device: turn the tablet and it changes straight away. On an
 iPad sharing the screen with another app, a narrow window gets the phone layout. Phones always stay
 upright.
 
 [Screen: Messages on an iPad on its side: the inbox on the left with a pinned chat group marked, and the group on the right with the pill holding its name, its posts, the New line and the box to write in]
+
+### Choosing a date
+
+Every form asks for a date the same way. The field says the day, such as "Today, Tue 22 Dec
+2026". Tap it and a month calendar opens under it:
+
+- Tap a day to choose it. The calendar closes and the field says the day you chose.
+- The arrows move a month at a time. Days you can't choose, such as a day after today for
+  something that has already happened, are greyed out.
+- Where a few days come up most, they're above the calendar, such as **Today**, **Yesterday** or
+  **2 weeks**.
+- Where the date can be left out, there's a link under the calendar to do that, such as **Not
+  sure**.
+
+You type a date only for a date of birth or the expiry date on a card, because that's quicker.
+
+[Screen: Reporting an injury: When did it happen says today, and Expected back is open with its quick choices and a month calendar]
 
 ### Your own tasks
 
@@ -475,8 +527,9 @@ A task that's overdue or due within 3 days gets the red or amber warning and mov
 with the club's items (see Today).
 
 - **Add one**: tap **+ Add a task** under your to-do list on Today and say what it is. To give
-  it a due date, tap a day in the week (the arrows move a week at a time); leave it for no due
-  date, or tap **Remove due date** to take one off. Then tap **Add task**.
+  it a due date, tap **Due** and pick a day from the calendar (see Choosing a
+  date); leave it for no due date, or open it again and tap **Remove due
+  date** to take one off. Then tap **Add task**.
 - **Tick it off**: tap the circle next to it. It leaves your list, and **Undo** puts it back if
   you tapped by mistake.
 - **Change it or mark it done**: tap the task, change it and tap **Save**, or tap **Mark as done**
@@ -498,9 +551,9 @@ mark them done from the task, clear your done tasks, or delete your account.
 
 ### Your preferred name
 
-Today greets you by name. To be called something else, such as a nickname, tap **Your
+Today greets you by your first name. To be called something else, such as a nickname, tap **Your
 details** in **Me**, enter your **Preferred name** and tap **Save**. Leave it
-blank to go back to your full name. Admins still see your full name, with your preferred name on
+blank to go back to your first name. Admins still see your full name, with your preferred name on
 your member page, and can search for you by either.
 
 Other titles show on their own line under your roles on Today, so a statistician who is
@@ -546,9 +599,13 @@ has lapsed or that is paused doesn't count, and nor does a post you can't act in
   week in **List**, or this month with today chosen in **Month**.
 - You can look back 12 months (to the start of that month) and ahead 12 months. The arrow fades
   out when you reach either end.
-- The chips (**All**, **Club**, and each of your squads and teams and every other calendar
-  shared with you, by name, with something on in that period) filter which calendars are shown.
-  **Club** is the calendars shared with everyone.
+- The filter button at the end of that row says which calendars are showing: **All** to start with.
+  Tap it to choose **All**, **Club** (the calendars shared with everyone), or one of your squads and
+  teams or any other calendar shared with you, by name, with something on in that period.
+- Each event shows its name, then its time, then its place on a line of its own, and the calendar
+  it's from when it isn't a club one.
+- Members who can add or suggest events have **Add an event** (or **Suggest an event**) as a button
+  in the bottom corner, in reach wherever they've scrolled to.
 
 Your teams' matches from PlayHQ appear in the calendar too, for example "Mixed Open A v Rockets"
 with the venue and court. A match with no time yet, which includes most byes, shows as an all-day
@@ -576,7 +633,7 @@ events without signing in. If it stops working, the admin has reset it or turned
 
 [Screen: A cancelled event: the name crossed out and Cancelled by Cam Roberts]
 
-[Screen: Calendar list view]
+[Screen: Calendar list view: List, Month, Today and the filter button on one row, and each event's place on its own line]
 [Screen: Calendar month view, with the chosen day's events under the grid: day 2 of a three-day trip]
 [Screen: Event details]
 
@@ -597,8 +654,8 @@ it. You see only what applies to you, so most members see one or two cards and s
 The cards are shortcuts and nothing more: each opens a screen you could already reach from your
 tabs, and that screen's own rules decide what you see and can save. So a card never shows you
 anything new, and a card is missing while the club has its feature switched off (Attendance,
-Session plans or Daily check-ins). **Can't make it** and **Take attendance** are also under
-**Next up** on Today. An event on a calendar shared only with other roles or a safeguarding
+Session plans or Daily check-ins). **Take attendance** is also under **Next up** on
+Today. An event on a calendar shared only with other roles or a safeguarding
 post, such as a committee meeting, isn't a session athletes attend, so it has no cards.
 
 [Screen: A training session as an athlete sees it: when and where, then Can't make it and the session plan shared with them]
@@ -614,19 +671,26 @@ screen people see before they're approved. It's for anyone signed in: athletes, 
 coaches, guests and people still waiting for approval. Use it for anything that worries you about a
 child or about how someone at the club behaves. You don't need to be sure. 
 
-The screen starts with who to talk to: the club's **Child Safety Officer** and **Complaints
-Manager** (every one, if the club has named more than one), the sport's governing body if the club has added it, and services anyone can call
-(Police on 000, Kids Helpline and the Safe Sport Hotline). Tap a number to call it.
+If a child is in danger now, tap **Call 000**. It's at the top of every step. Under it, **Helplines
+and club contacts** opens everyone else to talk to: the club's **Child Safety Officer** and **Complaints
+Manager** (every one, if the club has named more than one), the sport's governing body if the club has added it,
+Kids Helpline and the Safe Sport Hotline. Tap a number to call it.
 
-Then say what happened, and optionally who it's about. Under **Who is it about?** start typing a
+Raising a concern takes three short steps, and only the first has to be filled in. **Back**, or your
+phone's own back button or swipe, goes to the step before and keeps what you've written.
+
+1. **What happened?** Say it in your own words, and whether a child's safety is involved.
+2. **Who and when?** Leave blank anything you don't know.
+3. **Show your name?** Choose, then tap **Send to the club**.
+
+In step 2, under **Who is it about?**, start typing a
 name and tap a coach, manager, physio, committee member, admin or temporary helper to add them: they
 appear straight away in the box under the search, with a ✕ to take them off. You can name up to 10
 people. The list never shows athletes or parents, so nobody can browse the club's children here;
-describe anyone else under **Anyone else, in your words**. Then say when it happened and whether a
-child's safety is involved. Choose **Show my name** or
-**Don't show my name**. If you hide your name, the people who look into it won't see who you are,
+describe anyone else under **Anyone else, in your words**. Then say when it happened. In step 3, choose
+**Show my name** or **Don't show my name**. If you hide your name, the people who look into it won't see who you are,
 so they can't ask you more; the app still keeps it with your account so you can follow it. If you
-show your name, say whether they can contact you and how. Tap **Send to the club**.
+show your name, say whether they can contact you and how.
 
 The Child Safety Officers, the Complaints Managers and admins see it straight away, but nobody
 you named ever does, even if they're one of them. Your list shows the names you gave, never names
@@ -634,12 +698,14 @@ added later by the people looking into it. **Concerns you've raised** on the sam
 shows each one, its reference (such as C-0007) and where it's up to: Received, Referred, Being
 looked into or Closed. Quote the reference if you talk to the club about it.
 
-[Screen: Raise a concern: who to call first]
-[Screen: The concern form: what happened, two people named under the search, anyone else in your words, and when]
+[Screen: Raise a concern, step 1 of 3: Call 000 at the top, helplines and club contacts folded under it, and what happened]
+[Screen: Helplines and club contacts opened, with everyone to call]
+[Screen: Step 2: who it's about, named under the search, anyone else in your words, and when]
+[Screen: Step 3: show your name or not, and how to reach you, then Send to the club]
 
 ### Deleting your account
 
-**My account**, under **Account** in **Me**, shows the Apple or Google account you sign in
+**My account**, near the end of **Me**, shows the Apple or Google account you sign in
 with and your club. **Delete my account** sits on its own at the bottom of it, in red, so it can't
 be tapped by mistake for **Switch club** or **Sign out**. It opens the **Delete account** screen,
 which permanently deletes your account at the club you're in: your profile, your squad and team places, guardian links, your personal tasks and your
@@ -735,9 +801,10 @@ or guardians, or to the parents of the young person who raised it, even when a p
 Child Safety Officer or an admin. The club's other contacts handle it. A reported message is copied into the concern by the club's
 database, from the message itself, so it can't be altered on the way and survives the message
 being removed later. Those handling a concern can name anyone in the club as who it's about,
-children included, while the form members use to raise one lists only adults with club roles. Police
-(000), Kids Helpline, the Safe Sport Hotline and the governing body's contacts are shown on the same
-screen; the governing body's number must be a real phone number (an email address can't be saved
+children included, while the form members use to raise one lists only adults with club roles. A
+**Call 000** button is at the top of every step of the form, and Kids Helpline, the Safe Sport Hotline, the
+club's safeguarding contacts and the governing body's are one tap under it, so the question a
+worried child or parent came to answer is on the first screen; the governing body's number must be a real phone number (an email address can't be saved
 there) and is shown spaced so it's easy to read and call. Every concern and every step taken is kept in the concerns
 register, which prints as a PDF. Each concern has a short reference, such
 as C-0007, so it can be named without its details. A concern about a child shows those

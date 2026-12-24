@@ -144,10 +144,10 @@ export const shots = {
   bringin: [{ name: 'tours-bring-in', path: `/tours/bring-in?tour=${tour.id}&team=${team.id}`, height: 900, cachedClub: true }],
   adminbring: [{
     name: 'tours-edit-bring-in', path: '/tours/edit', height: 1300, cachedClub: true,
-    fill: [['Such as Nationals', 'Nationals']], click: [String(new Date().getDate()), 'Open A'], toggle: ['Bring in athletes'], settle: 1000,
+    fill: [['Such as Nationals', 'Nationals']], then: { press: ['First day', new Date().toDateString()] }, last: { click: ['Open A'], toggle: ['Bring in athletes'] }, settle: 1000,
   }],
   admin: [{
     name: 'tours-edit-admin', path: '/tours/edit', height: 1100, cachedClub: true,
-    fill: [['Such as Nationals', 'Nationals']], click: [String(new Date().getDate())], then: { click: ['Open A'] },
+    fill: [['Such as Nationals', 'Nationals']], then: { press: ['First day', new Date().toDateString()] }, last: { click: ['Open A'] },
   }],
 }[mode];

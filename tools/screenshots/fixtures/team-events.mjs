@@ -97,6 +97,7 @@ const SHOTS = {
     { name: 'calendar-coach', path: '/calendar', height: 700, ...at },
     { name: 'event-add', path: '/event/edit?day=2026-12-08', height: 1180, ...at },
     { name: 'event-add-weekly', path: '/event/edit?day=2026-12-08', height: 1260, click: ['Every week'], ...at },
+    { name: 'event-all-day', path: '/event/edit?day=2026-12-08', height: 1180, toggle: ['All day'], then: { press: ['Last day'] }, ...at },
     { name: 'event-coach', path: '/calendar', height: 800, click: ['Training'], ...at },
     { name: 'event-cancel', path: '/calendar', height: 1000, click: ['Training', 'Cancel event'], ...at },
     { name: 'event-cancelled', path: '/calendar', height: 640, click: ['Gym session'], ...at },

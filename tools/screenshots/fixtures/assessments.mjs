@@ -531,7 +531,7 @@ export const shots = {
     {
       name: 'assessments-games', path: `/assessments/athlete?${q}`, height: 1400, cachedClub: true,
       click: ['Games (2)'],
-      then: { click: [`v Coastal Sharks · ${new Date(`${day(-2)}T00:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}`, 'Gains (4)'] },
+      then: { click: [`v Coastal Sharks · ${new Date(`${day(-2)}T00:00:00Z`).toLocaleDateString('en-AU', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}`, 'Gains (4)'] },
     },
     {
       name: 'assessments-feedback', path: `/assessments/feedback?${q}`, height: 1400, cachedClub: true,

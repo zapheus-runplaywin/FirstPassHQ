@@ -132,7 +132,7 @@ export const shots = {
   athlete: [
     { name: '1-athlete-home', path: '/', height: 844 },
     { name: '2-athlete-team', path: `/team/${squad.id}`, height: 1400 },
-    { name: '3-set-goals', path: nextPath, height: 900, fill: [['For example, win 3 centre pass receives', 'Win at least 3 centre pass receives each quarter']] },
+    { name: '3-set-goals', path: nextPath, height: 700, to: 'Personal goals', fill: [['For example, win 3 centre pass receives', 'Win at least 3 centre pass receives each quarter']] },
     { name: '4-reflect', path: playedPath, height: 2000 },
     { name: '16-team-goal-comment', path: nextPath, height: 1400, click: ['Comment'], then: { fill: [['What you think, and what you’ll do to help', 'I’ll talk to the centre court early every quarter']] } },
   ],

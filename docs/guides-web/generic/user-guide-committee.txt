@@ -1,6 +1,6 @@
 # FirstPass HQ: user guide for committee members
 
-Build 1339 · App 1.0.0 · 19 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 1443 · App 1.0.0 · 24 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
@@ -32,13 +32,13 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1339**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 1443**, and so do Find your club, the sign-in screen and the foot of
 **Me** (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1339** is the build of the club's app code. It matches the "build 1339" on the guides and
+- **Build 1443** is the build of the club's app code. It matches the "build 1443" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -296,7 +296,7 @@ is also a parent, each has its own button in the row, so you go between them in 
 each one's count.
 
 **Me** has your own things, safety, help and your account. It has no button in the row: tap your
-name at the top of **Today**, with the person icon before it, to open it, and **‹ Today** at the
+name at the top of **Today**, with your picture or initials before it, to open it, and **‹ Today** at the
 top of Me to go back.
 
 - **Raise a concern** is at the top right of every tab, for anyone signed in (see Raising a
@@ -320,7 +320,7 @@ the top:
 
 - **The club's logo, the date and Raise a concern.**
 - **Hi, and your name**, with your roles and any titles under it (see Your preferred
-  name). The person icon before it and the arrow after it say it opens
+  name). Your picture or initials before it and the arrow after it say it opens
   **Me**: tap anywhere on it for your own things, Help and your account.
 - **Anything that can't wait.** A notice when one of your roles is paused or about to pause, with
   **Add your card**; **Confirm who you are**, with your 6-digit code, for a parent or guardian not
@@ -341,10 +341,9 @@ the top:
 - **Next up**: the next event on your calendars that hasn't finished, with when it is (Now, Today,
   Tonight, Tomorrow, or its day), its start time, name and place. Tap it to open the event. With
   nothing ahead it says "Nothing on the calendar yet." It shows when the club uses the calendar.
-  Under it are the one or two things you're most likely to do about that session: **Can't make
-  it** for an athlete, **(your child's name) can't make it** for a parent or guardian, and, on the
-  day, **Take attendance** for its coaches and managers. They're the same shortcuts as on the
-  session's page (see A session's page), which also has its plan and check-ins.
+  Under it, on the day, its coaches and managers have **Take attendance**. To say you or your child
+  can't make it, tap the card: **Can't make it** is on the session's page (see A session's
+  page), with its plan and check-ins.
   Events on at the same time, or starting the moment it finishes, are listed with it under the
   card, marked **Same time** or **Straight after**, so two sessions at once or a game straight
   after warm-up show together. An all-day event on that day is listed there too, marked **All
@@ -353,6 +352,9 @@ the top:
 - **The game day card**, on the day of one of your team's PlayHQ games, when the club has
   **Game day card** on: it takes Next up's place until the game is over (see The game day
   card).
+- **Celebration cards**, above Next up on Christmas Day, New Year's Day and your birthday, when the club
+  has **Celebration cards** on. With more than one, or a game day card too, swipe through them (see
+  Celebration cards).
 - **Needs you**: your to-do list, with how many things are on it. These are things you need to
   do, such as your daily check-in, the code of conduct to accept, an
   award vote, integrity training due, goals to set or reflect on for a game, an injury past its
@@ -379,9 +381,9 @@ the top:
   when they're all on today (the club's day, in its time zone). When the week has nothing
   else, **Coming up** shows the next two instead. Tap **Full calendar** to see them all.
 
-[Screen: An athlete's Today with Can't make it under Next up]
+[Screen: An athlete's Today with training under Next up]
 [Screen: A coach's Today on the day of training, with Take attendance under Next up]
-[Screen: A parent's Today with a Can't make it shortcut for each child under Next up]
+[Screen: A parent's Today with their children's training under Next up]
 [Screen: An athlete's Today with Tuesday training under Next up, and a strength session at the same time and a squad meeting straight after listed with it]
 [Screen: An athlete's Today with the Holidays and tours card above Next up: the school holidays on day 3 of 10, and a tour starting on Friday]
 
@@ -403,8 +405,8 @@ confirmed" while PlayHQ has no time), the opponent, the round and whether it's h
 venue and court with **Directions**, and **Arrive by**, the start of the team's warm-up or meeting
 in its calendar in the two hours before the game. Under that are **Wear:**, the team's kit, and a
 line from the coaches, such as "Tight defence, quick hands.", with who wrote it. Tap the opponent
-to open the game. The card keeps the session's shortcuts, such as **Can't make it**. Once the game
-starts it says **On now**.
+to open the game. The team's coaches and managers keep **Take attendance** under the card; **Can't
+make it** is on the game's own page. Once the game starts it says **On now**.
 
 **After the game** it says **Full time** and shows the score, such as "Won 48–41", with where it
 came from: PlayHQ's result when PlayHQ has one, otherwise the score the team's coach, manager or an
@@ -432,6 +434,35 @@ team goals: they add or correct a score from the game's page in the calendar.
 [Screen: The card at full time: Won 48–41, score from PlayHQ, and the team goals marked Achieved, Partly and Not yet with the coaches' review]
 [Screen: A head coach changing the card: their line to the team, what to wear with the usual kit switch, and the two scores to add]
 
+#### Celebration cards
+
+When an admin has turned on **Celebration cards** in Club features (it starts
+off, and can be on for pilot teams only), Today has a picture card for:
+
+- **Christmas Day**: says Merry Christmas.
+- **New Year's Day**: says Happy New Year.
+- **Your birthday**, on the day. Only you see it. A verified parent or guardian also gets a card on
+  their own Today on their child's birthday, until the child turns 18.
+
+Nobody else is told it's your birthday, and no card says how old anyone is. If you were born on 29
+February, your card shows on 1 March in other years. The days are the club's days, in its time zone.
+
+**Birthday notification.** On an installed app, your phone also says happy birthday at 9 am on the day. A
+verified parent or guardian's phone says there's a birthday in the family, without the child's name,
+because notifications can show on a locked phone. Nobody else is told. It has no switch of its own, but
+if you've turned off every notification in **Your details** you won't get it. Christmas and New Year send
+no notification.
+
+**More than one card?** They sit side by side: the game day card first, then birthdays, then
+Christmas or New Year. Swipe across, or tap a dot under them. They never move on their own. There's
+nothing to like, answer or share on them.
+
+[Screen: Today on Christmas Day: a Merry Christmas picture, and Have a great day, Alex, from everyone at Bayside Netball Club, above Next up]
+[Screen: Today on New Year's Day: a Happy New Year picture, and Here's to a great 2027, Alex]
+[Screen: Today on a birthday: a Happy Birthday picture, and Have a great day, Alex]
+[Screen: Today on a game day that is also the athlete's birthday: the game day card with the edge of the next card showing and two dots under them]
+[Screen: The same Today swiped to the second card: the Happy Birthday picture, taller to match]
+
 #### Team, Family and Club
 
 Each holds the cards for that part of what you do. A number in the club's colour on a card means
@@ -439,7 +470,14 @@ something new or waiting for you. Under a card's name, one short line says where
 such as "9 of 12 checked in today" or "At 11 of 12 sessions in 4 weeks". A line in bold with a
 **!** in a circle beside it needs you, and a green tick means done. Neither uses the club's
 colour, which is kept for buttons, links and the tab you're on, so what needs you looks the same
-in every club and is never mistaken for a link.
+in every club and is never mistaken for a link. Everything you can type in or tap has a thin line
+round it, or is filled in, in every club's colours.
+
+Every screen uses the same sizes: the largest words name the screen or the person it's about, the
+next size heads each part of it, and the one below names a card or a row. Things of one kind, such
+as members or reports, sit in one card with a thin line between them, and an arrow at the right
+means a row opens. A screen reader (VoiceOver or TalkBack) can jump from one part's heading to the
+next.
 
 The same goes for the lists and pages a card opens. A line in bold with the **!** in a circle is
 something to sort out or look at, such as "Waiting for your sign-off" on an injury, "Stood down"
@@ -471,15 +509,17 @@ green tick, or green words such as **Present**, means done or fine. Anything els
   captains to send a poll, then **My squads and teams**. A coach or manager who also plays, or who
   has community hours, Season KPIs or an award vote of their own, finds theirs here too, in the
   one card.
-- **Family** starts with one card for each of your children. The card says where things stand
-  for that child (consent, a current injury, medical details to add or check, changes since you
-  last looked) and opens the child's own page, which has **Attendance**, **Game goals**,
+- **Family** starts with one card for each of your children. The card says how that
+  child is going (what's next, sessions, days checked in, injuries) and what needs you (a consent
+  to give, a current injury, medical details to add or check, changes since you last looked), and
+  opens the child's own page, which has **Attendance**, **Game goals**,
   **Check-ins**, **Injuries**, **Community hours** (when the club uses them), **Consent**,
   **Medical and emergency**, **What's changed** and **Who has viewed their records** for that
   child, always in that order. Under the children come
   **Injuries**, plus **Session plans**, **Season KPIs** and **Selection** when there's something
   in them, and **Community hours** when the club uses them, then **My squads and teams**, and **Add another child** at the end (see
-  Parents and guardians).
+  Parents and guardians). **My squads and teams** shows once your child
+  is in one.
 - **Club** groups what you look after into up to five areas, each a row that names what's inside
   and opens where it is when you tap it (tap again to close it):
   **People** (**Check-ins** (the club's averages), **Attendance**, **Injuries** and **Surveys**),
@@ -509,16 +549,17 @@ Me holds your own things, whatever your role:
   **Team** tab, with your squad or team. Someone with no Team tab, such as a committee member who
   votes, finds **Awards** and their own **Season KPIs** here.
 - **Your tasks** (see Your own tasks).
-- **Safety**: **Raise a concern**, then the club's safeguarding contacts and the helplines.
-- **Help**: **Video tutorials** first (see Video
+- **Safety**: **Raise a concern with the club**, then a **Call 000** button for when a child is in
+  danger now, the club's safeguarding contacts and the helplines, each number a tap to call.
+- **Help**, one row that opens **Video tutorials** first (see Video
   tutorials), then the user guide for each of your roles and, if you're 18 or
   over, **Ask an AI assistant** (see The user guides).
-- **Account**: **My account** (how you sign in, and deleting your account), then **Switch club**
-  and **Sign out**.
+- **My account** (how you sign in, and deleting your account), then **Switch club** and
+  **Sign out**.
 
 Someone with no Team, Family or Club tab, such as a guest, finds **My squads and teams** here too.
 
-[Screen: The end of Me: Ask an AI assistant at the end of Help, then My account, Switch club and Sign out under Account]
+[Screen: The end of Me: Safety, with Raise a concern with the club, a Call 000 button and the helplines, then Help, My account, Switch club and Sign out]
 
 ### The user guides
 
@@ -527,7 +568,7 @@ physios, statisticians, committee members, admins, temporary helpers and guests.
 started, what everyone can do, that role's own part and the child-safety parts written for that
 role.
 
-- **Where**: under **Help** in **Me** there's a card for each role you hold, such as
+- **Where**: **Help** in **Me** has a row for each role you hold, such as
   **Guide for coaches**. A coach who is also a parent has two. If your roles are paused, the cards
   are still for the roles you hold. A guest has the **Guide for guests**.
 - **Opening one**: tap the card. The guide opens in your phone's browser as a page made for
@@ -676,19 +717,25 @@ look over a squad on a bigger screen at training. Everything works the same as o
 just use the extra room so there's less scrolling:
 
 - **The tabs** run down the left side instead of along the bottom.
-- **Upright**, Today is one column, as on a phone, and the cards in Team, Family, Club and Me sit
+- **Upright**, Today is one column, as on a phone, and the cards in Team, Family and Club sit
   two a row.
 - **On its side**, Today puts Next up and the rest of the week on the left and Needs you on the
-  right, and the cards in Team, Family, Club and Me sit three a row.
+  right, and the cards in Team, Family and Club sit three a row. **Me** has your own things on the
+  left, and Safety, Help and your account on the right.
+- **On its side, a child's page** puts their week on the left, with **Can't make it** beside each
+  session and how it's going under it, and everything you open for them on the right: their
+  records, then what you decide.
 - **Lists of cards** sit two or three a row: a squad or team's people and its games, and, on an
   upright tablet, injuries, past attendance sessions and athletes' attendance.
 - **On its side, a list keeps its place and what you tap opens beside it**: a message or a chat
   group beside **Messages**, a member's page beside **Members**, an injury beside **Injuries**, a concern beside
   the concerns register and a session's register beside **Attendance**. See A list with what you
   open beside it, below.
-- **Taking attendance**, the register shows two or three athletes a row, each with Present and
-  Absent, so a whole squad fits on the screen.
-- **Forms and messages** stay a comfortable reading width in the middle of the screen.
+- **Taking attendance**, the register shows two or three athletes a row, each with a tick and
+  a cross, so a whole squad fits on the screen. On its side, the session is on the left and the
+  athletes are on the right.
+- **Forms and messages** stay a comfortable reading width in the middle of the screen, and short
+  answers that go together, such as the first and last day, sit side by side.
 
 The layout follows the window, not the device: turn the tablet and it changes straight away. On an
 iPad sharing the screen with another app, a narrow window gets the phone layout. Phones always stay
@@ -735,6 +782,23 @@ or in a narrow window, the list is the whole screen and each item opens on its o
 [Screen: Members on an iPad on its side: the list on the left with one member marked, and their page on the right on Overview, with Needs attention and Save changes]
 [Screen: Messages on an iPad on its side: the inbox on the left with a pinned chat group marked, and the group on the right with the pill holding its name, its posts, the New line and the box to write in]
 
+### Choosing a date
+
+Every form asks for a date the same way. The field says the day, such as "Today, Tue 22 Dec
+2026". Tap it and a month calendar opens under it:
+
+- Tap a day to choose it. The calendar closes and the field says the day you chose.
+- The arrows move a month at a time. Days you can't choose, such as a day after today for
+  something that has already happened, are greyed out.
+- Where a few days come up most, they're above the calendar, such as **Today**, **Yesterday** or
+  **2 weeks**.
+- Where the date can be left out, there's a link under the calendar to do that, such as **Not
+  sure**.
+
+You type a date only for a date of birth or the expiry date on a card, because that's quicker.
+
+[Screen: Reporting an injury: When did it happen says today, and Expected back is open with its quick choices and a month calendar]
+
 ### Your own tasks
 
 You can add your own tasks to your to-do list, such as "Wash my training kit" or "Book a physio
@@ -743,8 +807,9 @@ A task that's overdue or due within 3 days gets the red or amber warning and mov
 with the club's items (see Today).
 
 - **Add one**: tap **+ Add a task** under your to-do list on Today and say what it is. To give
-  it a due date, tap a day in the week (the arrows move a week at a time); leave it for no due
-  date, or tap **Remove due date** to take one off. Then tap **Add task**.
+  it a due date, tap **Due** and pick a day from the calendar (see Choosing a
+  date); leave it for no due date, or open it again and tap **Remove due
+  date** to take one off. Then tap **Add task**.
 - **Tick it off**: tap the circle next to it. It leaves your list, and **Undo** puts it back if
   you tapped by mistake.
 - **Change it or mark it done**: tap the task, change it and tap **Save**, or tap **Mark as done**
@@ -766,9 +831,9 @@ mark them done from the task, clear your done tasks, or delete your account.
 
 ### Your preferred name
 
-Today greets you by name. To be called something else, such as a nickname, tap **Your
+Today greets you by your first name. To be called something else, such as a nickname, tap **Your
 details** in **Me**, enter your **Preferred name** and tap **Save**. Leave it
-blank to go back to your full name. Admins still see your full name, with your preferred name on
+blank to go back to your first name. Admins still see your full name, with your preferred name on
 your member page, and can search for you by either.
 
 Committee members and admins also see a **Title** field, for a position such as President,
@@ -776,7 +841,7 @@ Secretary or Treasurer. It shows under your name with your role, like "Committee
 Nobody else can set a title.
 
 Coaches and managers get a title from the app instead, shown on **Your details** and under your
-name, like "Coach · Head Coach, Open A" or "Manager · Manager, 17 & Under". It names the teams you
+name, like "Head Coach, Open A" or "Manager, 17 & Under". It names the teams you
 coach or manage. Until you're in a team, it names your squad. If you coach more than one team, it
 lists them all, like "Assistant Coach, Open A and Open". Only an admin can change whether you're a
 head or assistant coach.
@@ -801,11 +866,11 @@ Titles come from what admins and coaches set, so there's nothing to fill in.
 
 ### Your picture
 
-You can pick an emoji as your picture. It shows in the round circle before your name on
-**Today** and **Me**, and in place of your initials beside your name in **Messages** and chat
-groups. Tap your name on **Today**, then **Your picture**, and tap one of the 40 emoji (animals,
-sport, nature and a few things). It saves straight away. **Take my picture away** goes back to the
-plain person icon.
+Until you pick a picture, a circle with your initials (from your first and last name) shows before
+your name on **Today** and **Me**, and beside your name in **Messages** and chat groups. You can
+pick an emoji to show there instead: it shows bigger, with no circle round it. Tap your name on
+**Today**, then **Your picture**, and tap one of the 104 emoji (animals, sport, nature, transport and a
+few things). It saves straight away. **Take my picture away** goes back to your initials.
 
 - Only emoji from the list: no photos, no faces or people, and nothing typed.
 - It shows only where your name already shows, to people who already get your messages. Tapping
@@ -814,7 +879,7 @@ plain person icon.
   18s**. If it's off, **Your picture** isn't there and nobody sees a picture for you. If the club
   turns it off later, your picture is hidden, not deleted, and you can still take it away.
 
-[Screen: Your picture: the emoji on the list, with the dog chosen and shown in the circle at the top]
+[Screen: Your picture: the emoji on the list, with the dog chosen and shown large at the top]
 
 ### To-do notifications
 
@@ -902,9 +967,9 @@ the Calendar.
 ### Messages
 
 Messages from your coaches, managers, captains, the committee and the club arrive in
-**Messages**. Each message is a row: who sent it, with their emoji picture in a circle if they
-picked one (see Your picture) or otherwise their initials (never a photo, and the
-circle doesn't open anything), when, then who it went to and its first words. Unread messages have a dot in the club's colour and their sender in bold, and the
+**Messages**. Each message is a row: who sent it, with the emoji they picked as their
+picture (see Your picture) or otherwise their initials in a circle
+(never a photo, and neither opens anything), when, then who it went to and its first words. Unread messages have a dot in the club's colour and their sender in bold, and the
 **Messages** tab shows how many are new. Opening a message marks it as read, and the
 sender can see that you've read it.
 
@@ -1034,7 +1099,7 @@ at the top of the Inbox shows only them, and **Search messages** finds one by it
 post. Swipe a group left for **More** (mark read or unread, pin it to the top, mute its
 notifications) and **Archive** (see Messages). A group reads like a
 conversation: it opens at the newest post and marks its posts read. Everyone else's posts are plain
-words beside their emoji picture or initials, with their name and the time above them (once for a run of posts from
+words beside their picture or initials, with their name and the time above them (once for a run of posts from
 the same person within ten minutes). Your own posts sit in a soft bubble on the right, with nothing
 under them: tap one to see when it went and who has read it. Each day's posts sit under the day (**Today**,
 **Yesterday** or the date), and a line marked **New** shows where the posts you hadn't read start.
@@ -1252,9 +1317,13 @@ has lapsed or that is paused doesn't count, and nor does a post you can't act in
   week in **List**, or this month with today chosen in **Month**.
 - You can look back 12 months (to the start of that month) and ahead 12 months. The arrow fades
   out when you reach either end.
-- The chips (**All**, **Club**, and each of your squads and teams and every other calendar
-  shared with you, by name, with something on in that period) filter which calendars are shown.
-  **Club** is the calendars shared with everyone.
+- The filter button at the end of that row says which calendars are showing: **All** to start with.
+  Tap it to choose **All**, **Club** (the calendars shared with everyone), or one of your squads and
+  teams or any other calendar shared with you, by name, with something on in that period.
+- Each event shows its name, then its time, then its place on a line of its own, and the calendar
+  it's from when it isn't a club one.
+- Members who can add or suggest events have **Add an event** (or **Suggest an event**) as a button
+  in the bottom corner, in reach wherever they've scrolled to.
 
 Your teams' matches from PlayHQ appear in the calendar too, for example "Mixed Open A v Rockets"
 with the venue and court. A match with no time yet, which includes most byes, shows as an all-day
@@ -1304,11 +1373,11 @@ checks for changes on its own timetable, often a few hours and up to a day for G
 the app is always the most up to date. Keep the link to yourself: anyone who has it sees those
 events without signing in. If it stops working, the admin has reset it or turned it off.
 
-[Screen: A coach's calendar with Add an event, their team's events in the team's colour, a cancelled event crossed out and a club event in the club's colour]
+[Screen: A coach's calendar with Add an event in the bottom corner, their team's events in the team's colour, a cancelled event crossed out and a club event in the club's colour]
 [Screen: A training session a coach added, as an athlete sees it: when and where, Can't make it, the coach's note and who added it]
 [Screen: A cancelled event: the name crossed out and Cancelled by Cam Roberts]
 
-[Screen: Calendar list view]
+[Screen: Calendar list view: List, Month, Today and the filter button on one row, and each event's place on its own line]
 [Screen: Calendar month view, with the chosen day's events under the grid: day 2 of a three-day trip]
 [Screen: Event details]
 
@@ -1329,8 +1398,8 @@ it. You see only what applies to you, so most members see one or two cards and s
 The cards are shortcuts and nothing more: each opens a screen you could already reach from your
 tabs, and that screen's own rules decide what you see and can save. So a card never shows you
 anything new, and a card is missing while the club has its feature switched off (Attendance,
-Session plans or Daily check-ins). **Can't make it** and **Take attendance** are also under
-**Next up** on Today. An event on a calendar shared only with other roles or a safeguarding
+Session plans or Daily check-ins). **Take attendance** is also under **Next up** on
+Today. An event on a calendar shared only with other roles or a safeguarding
 post, such as a committee meeting, isn't a session athletes attend, so it has no cards.
 
 [Screen: A training session as an athlete sees it: when and where, then Can't make it and the session plan shared with them]
@@ -1343,9 +1412,10 @@ post, such as a committee meeting, isn't a session athletes attend, so it has no
 
 **My squads and teams** in the **Team** tab shows everyone in your squad or team, with their
 position: Head Coach, Assistant Coach, Manager, Physio, Athlete, Final team athlete or Training
-partner. Athletes come first, then the coaches, managers and physios, and a line above the list
-counts them, such as "12 athletes · 3 staff". Captains, vice captains and club captains are
-marked next to their position. If you're in more than one squad or team, tap a name at the top to
+partner. Athletes come first, a line each, under **Final team**, **Training partners** or
+**Athletes**. The coaches, managers and physios are behind **Staff** at the end: tap it to see
+them. A line above the list counts everyone, such as "12 athletes, 3 staff". Captains, vice
+captains and club captains are marked under their name. If you're in more than one squad or team, tap a name at the top to
 switch. When you're in a squad and a team, each name says which it is ("20 & Under · Team",
 "20 & Under · Squad") unless the name already does ("20 & Under Squad"), and your team comes
 first. A line under the names says your own place in
@@ -1353,11 +1423,12 @@ the one you've chosen, such as "Team · Final team athlete". It is names and pos
 there are no photos and no profile pages, and tapping a name does nothing (a team's coach opens
 an athlete's game goals that way).
 
-The squad or team's coaches and physios, who already see its athletes' injuries, also see a
-status beside an athlete with a current injury: **Injured**, **Clearance asked for**, or
-**Clearance to review** when it is waiting for them. Tapping that athlete opens the injury, and a
-line above the list says how many have one. For 14 days after an athlete is cleared, a green
-**Cleared** shows instead. Its managers see the same **Injured** or **Cleared** marker, with
+The squad or team's coaches, managers and physios have the athletes who need something at the
+top, under **Needs a look**. Coaches and physios, who already see the athletes' injuries, see a
+status under the name of an athlete with a current injury: **Injured**, **Clearance asked for**,
+or **Clearance to review** when it is waiting for them. Tapping that status opens the injury. For
+14 days after an athlete is cleared, a green **Cleared** shows instead, and they're back in their
+usual place. Its managers see the same **Injured** or **Cleared** marker, with
 nothing to open and nothing about the injury. For an athlete under 18, no one but an admin sees a
 marker until a parent has given consent for injuries. Athletes and parents never see a status
 beside a name, not even their own.
@@ -1656,9 +1727,10 @@ Diamonds or ten days at nationals, and picks the touring teams. Each touring tea
 picking up ice on the way to games, or anything else. Open **Tours** (in the **Team** tab for the
 team's athletes, coaches, managers and physios, **Family** for parents) and tap your team.
 
-- **Mine** comes first, with each job you've been given: the day, any time, and where it's up to.
-  Tap **Accept** to say you'll do it, and **Done** once it's done. If you can't do it, tap **Can’t
-  do it**: it goes back to your manager to give to someone else, with nothing to write.
+- **Mine** comes first, with the jobs you've been given listed under each day, and how many you
+  still have to accept. Tap the tick beside a job to accept it, or **Accept all** for the lot. Tap
+  the job itself for **Done**, once it's done, or **Can’t do it**: it goes back to your manager to
+  give to someone else, with nothing to write.
 - **By day** shows every job on each day of the tour and who has it, so the team can see who is
   doing what. Opens on today during the tour.
 - **To-dos.** When you're given jobs you get a to-do, **Accept 2 tour tasks**, and on a day you
@@ -1686,7 +1758,7 @@ The touring team's coaches, managers and physios, everyone on the tour, the pare
 on the tour, and admins
 see the roster. Nobody else does. There are no comments or replies on a job.
 
-[Screen: A tour roster for an athlete: Mine first, with a job to accept, Done and Can't do it]
+[Screen: A tour roster for an athlete: Mine first, with jobs listed under each day and a tick beside each to accept it]
 [Screen: A tour roster by day: each job that day with who has it and whether they've accepted, done it or the day is skipped]
 [Screen: A tour on the calendar: its days, Open the tour, and Edit, which tells the team's manager to ask an admin to update the tour]
 
@@ -1702,19 +1774,26 @@ reporting, and the concern keeps its own copy of it: what it said, who sent it a
 who look into it can read the message even if it's later removed under the club's keep periods.
 Only a message you received or sent can be reported this way.
 
-The screen starts with who to talk to: the club's **Child Safety Officer** and **Complaints
-Manager** (every one, if the club has named more than one), the sport's governing body if the club has added it, and services anyone can call
-(Police on 000, Kids Helpline and the Safe Sport Hotline). Tap a number to call it.
+If a child is in danger now, tap **Call 000**. It's at the top of every step. Under it, **Helplines
+and club contacts** opens everyone else to talk to: the club's **Child Safety Officer** and **Complaints
+Manager** (every one, if the club has named more than one), the sport's governing body if the club has added it,
+Kids Helpline and the Safe Sport Hotline. Tap a number to call it.
 
-Then say what happened, and optionally who it's about. Under **Who is it about?** start typing a
+Raising a concern takes three short steps, and only the first has to be filled in. **Back**, or your
+phone's own back button or swipe, goes to the step before and keeps what you've written.
+
+1. **What happened?** Say it in your own words, and whether a child's safety is involved.
+2. **Who and when?** Leave blank anything you don't know.
+3. **Show your name?** Choose, then tap **Send to the club**.
+
+In step 2, under **Who is it about?**, start typing a
 name and tap a coach, manager, physio, committee member, admin or temporary helper to add them: they
 appear straight away in the box under the search, with a ✕ to take them off. You can name up to 10
 people. The list never shows athletes or parents, so nobody can browse the club's children here;
-describe anyone else under **Anyone else, in your words**. Then say when it happened and whether a
-child's safety is involved. Choose **Show my name** or
-**Don't show my name**. If you hide your name, the people who look into it won't see who you are,
+describe anyone else under **Anyone else, in your words**. Then say when it happened. In step 3, choose
+**Show my name** or **Don't show my name**. If you hide your name, the people who look into it won't see who you are,
 so they can't ask you more; the app still keeps it with your account so you can follow it. If you
-show your name, say whether they can contact you and how. Tap **Send to the club**.
+show your name, say whether they can contact you and how.
 
 The Child Safety Officers, the Complaints Managers and admins see it straight away, but nobody
 you named ever does, even if they're one of them. Your list shows the names you gave, never names
@@ -1722,13 +1801,15 @@ added later by the people looking into it. **Concerns you've raised** on the sam
 shows each one, its reference (such as C-0007) and where it's up to: Received, Referred, Being
 looked into or Closed. Quote the reference if you talk to the club about it.
 
-[Screen: Raise a concern: who to call first]
-[Screen: The concern form: what happened, two people named under the search, anyone else in your words, and when]
+[Screen: Raise a concern, step 1 of 3: Call 000 at the top, helplines and club contacts folded under it, and what happened]
+[Screen: Helplines and club contacts opened, with everyone to call]
+[Screen: Step 2: who it's about, named under the search, anyone else in your words, and when]
+[Screen: Step 3: show your name or not, and how to reach you, then Send to the club]
 [Screen: Reporting a message: the message is shown on the form and a copy is kept]
 
 ### Deleting your account
 
-**My account**, under **Account** in **Me**, shows the Apple or Google account you sign in
+**My account**, near the end of **Me**, shows the Apple or Google account you sign in
 with and your club. **Delete my account** sits on its own at the bottom of it, in red, so it can't
 be tapped by mistake for **Switch club** or **Sign out**. It opens the **Delete account** screen,
 which permanently deletes your account at the club you're in: your profile, your squad and team places, guardian links, your personal tasks and your
@@ -1779,7 +1860,7 @@ an admin records a check or exempts them.
 When you ask to join, choose **Committee**; no squad, team or card number is asked for. Add your
 title later under **Your details** (such as President, Secretary or Treasurer), or an admin adds
 it on your member page. **Today** lists every role you hold under your name, then your title, then
-any coach or manager title, such as "Coach, Committee · President · Head Coach, Open A". While the
+any coach or manager title, such as "Committee · President · Head Coach, Open A". While the
 committee role is paused it reads "Committee (paused)" without the title (the title is
 kept), and the Messages, Check-ins, Injuries, Attendance, Season KPIs, certificate-checking and
 Reports cards, the committee calendar and club-wide messaging go until an admin records a check or an
@@ -1842,14 +1923,15 @@ sees the ones a coach shares with them. Open **Surveys** from the
 3. Choose who gets it: **Everyone**, **A role** (such as all coaches or all guardians) or **A
    squad or team**. Parents and guardians of athletes under 18 get a copy of their child's survey,
    but only the child answers.
-4. Choose the day it opens and the day it closes. It closes at the end of that day.
-5. For a **Named** survey, choose when results show: **From 3 answers**, once **20%**, **50%** or
+4. **Results and dates** starts closed, with what it's set to under its name: open today, for two
+   weeks. Open it to choose the day it opens and the day it closes. It closes at the end of that day.
+5. In the same place, for a **Named** survey, choose when results show: **From 3 answers**, once **20%**, **50%** or
    **80%** have answered, or **Everyone must answer**. For an anonymous or name-optional survey,
    choose **Optional** or **Everyone must answer** under **Answering**. Results always show when
    it closes.
 6. Add questions. Each is **One choice**, **Several choices**, **Rating** (1 to 5 or 1 to 10) or
    **Written answer**, and can be **Must answer** or **Can skip**. Up to 30 questions.
-7. Tap **Send survey**. Questions can't be changed once it's sent, so everyone answers the same
+7. Tap **Send survey**, always at the foot of the screen. Questions can't be changed once it's sent, so everyone answers the same
    survey.
 
 [Screen: Making a new survey] [Screen: Choosing when a named survey's results show] [Screen: Adding questions to a survey]
@@ -1900,7 +1982,7 @@ athlete under 18 is recorded in their record views, even straight after you view
 
 ### Check-in averages
 
-**Check-ins** shows average scores for each squad, and for each team once its squad phase is
+**Check-ins** shows average scores out of 5 (5 is best) for each squad, and for each team once its squad phase is
 complete, plus how many checked in and how many are flagged. **Trends** graphs the
 averages for one group or the whole club, each day averaging that day and the two before it.
 Scores only show once at least 3 athletes in a group have checked in (over the three days, in
@@ -1991,7 +2073,7 @@ parents or guardians and admins.
 When someone uploads an integrity training certificate, every committee member and admin who can
 check it gets a **Check training certificates** to-do (if the club uses Integrity training). Open **Integrity training** › **Check certificates** to see
 each one with the member, the course, the day they completed it and who uploaded it. Tap the
-📎 file to read the certificate in the app, then:
+file to read the certificate in the app, then:
 
 - **Approve** marks that training complete for the member, or
 - **Send back** with a note saying what to fix, such as a cut-off name. The member sees the note
@@ -2119,7 +2201,7 @@ read and save as PDFs for a committee or board meeting:
 
 They're read only: nothing in them changes a member, a check or a setting, and admins still make
 every change. Tap a total to see the people behind it, as admins do; member pages stay with admins,
-so the people in a list don't open. **Under 18s and their guardians**, **Injuries**, **Session plans** and **Season KPIs**
+so the people in a list don't open. **Under 18s and their guardians**, **Injuries**, **Code of conduct**, **Session plans** and **Season KPIs**
 stay with admins. The reports name children and hold adults' dates of birth and
 card numbers, so a committee member exempted with a reason (such as a treasurer who never works
 with children), one still to get a check before the committee checks date, and one whose role is
@@ -2278,7 +2360,7 @@ straight away.
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Your profile and squads | You, the people in your squads and teams (names and positions only), and admins. Your name also shows to anyone choosing who a concern is about if you're a coach, manager, physio, committee member, admin or temporary helper, and on absences you report. The committee and admins see every athlete's name on the whole-club register, attendance histories and absences, every coach's and manager's name under Season KPIs, and the name of everyone who must complete a training course. |
 | Preferred name and title | You and admins; your preferred name then shows wherever your name does.                                                 |
-| Your picture (an emoji) | Wherever your name shows beside it: your own Today and Me, and Messages and chat groups for people who get your messages. A member under 18's shows only while the club has turned on **Emoji pictures for under 18s**. |
+| Your picture (an emoji; initials otherwise) | Wherever your name shows beside it: your own Today and Me, and Messages and chat groups for people who get your messages. A member under 18's shows only while the club has turned on **Emoji pictures for under 18s**. |
 | Searching the club's members by name or email | Admins only: from the search at the top of their Club tab, and in the Members list. Nobody else can search the club's members, and the Club tab's search only looks through what is in the admin's own tab. |
 | To-do notifications     | Only you, on the phones you're signed in on. They name the to-do but never injury details or reviewers' notes. Your on/off choice is yours alone. |
 | Message and chat group notifications | Only you, on the phones you're signed in on, and for a child's messages their parents and guardians, about their own copies. They name the sender or the group, never what a message says. Your on/off choices are yours alone. |
@@ -2336,6 +2418,7 @@ straight away.
 | Code of conduct acceptances | The member, their parents or guardians and admins: each season's acceptance, who accepted it, when, the words and the policy version. Kept under the member's name if they delete their account. |
 | Game goals and reflections | The athlete, their guardians and their coaches. Only the athlete and their coaches set goals, and only the athlete reflects; guardians just read them. The committee, managers, physios and admins don't see them. |
 | The game day card: the coaches' line, kit and final score | The team's athletes, their parents and guardians, and its coaches, managers and physios, on the day of the game, while **Game day card** is on. Admins see the score and kit, never the coaches' line. The score is PlayHQ's, or the one the team's coach, manager or an admin added, with their name. Nobody outside the team sees it. |
+| Birthday cards and the 9 am birthday notification | The member whose birthday it is, on their own Today and phone; for a member under 18, their verified parents or guardians too, by first name. Only on the day, while **Celebration cards** is on. Nobody else is told, neither gives a date of birth or an age, and a parent's notification leaves out the child's name. |
 | An athlete's own stats from a recorded game | The athlete's current coaches only, on the played game's goals page, once the recording is finished. Only that athlete's own figures: time on court and positions, shooting, feeds, gains, turnovers, rebounds and Net Points. Not the athlete, their parents or guardians, team mates, other parents, managers, physios, statisticians, the committee or admins. Nothing is shown when a team mate has the same name. The figures are worked out when the page opens and aren't stored with the goals. |
 | The list of recorded games | Admins only, under **Club > Season > Games**: each game's teams, round, status, who recorded it and how many events it holds. No stats and no athletes. |
 | Season KPIs, progress and reviews | An athlete's: the athlete, their coaches in that squad or team, their parents or guardians (read only, until 18) and admins (read only). Not teammates, the committee or physios. A coach's or manager's: them, the committee and admins, and an assistant coach's head coach. Only those who set KPIs change them, record results and write reviews; the person records progress, confirms reviews and adds their own view. A coach's or manager's KPIs and reviews are kept under their name if they delete their account, and stay on the admin report. |
@@ -2350,7 +2433,7 @@ straight away.
 | Attendance records      | The committee and admins see every session. Coaches and managers see their own groups' sessions, whole-club sessions and any they took themselves, while their check is current and they aren't stood down. An athlete sees their own marks, and their parents or guardians see them until the athlete turns 18; neither sees other athletes on the register. |
 | What's changed for a child | Their parents or guardians (until the child turns 18) and admins: adults joining or leaving the child's squads and teams, the child's own group changes, guardian links, consents and shared injury documents. A stand-down shows only as the adult leaving. |
 | Session plans           | The coach or admin who added the plan (while their check is current and they aren't stood down), and admins. The people the author shares it with: the other coaches of its squad or team, its athletes and the parents and guardians of those under 18, and coaches of other groups chosen by name. Read only: nobody can reply or react. Only the author and admins change it; only admins delete it. Managers, physios and the committee don't see plans unless they also coach. |
-| Reported absences       | The athlete, their parents or guardians, the coaches and managers of the athlete's squads and teams, the committee and admins, with the reason and details. Physios don't see them. The Attendance report counts reasons only, never the details. |
+| Reported absences       | The athlete, their parents or guardians, the coaches and managers of the athlete's squads and teams, the committee and admins, with the reason and details. Physios don't see them. The Attendance report, for admins and committee members with a current check, shows both. |
 | Absence reasons         | Every approved member sees the list. Only admins switch reasons off or add them.                                             |
 | Calendars               | Admins see every calendar and its link. Members see a calendar, and its link, only if an admin shared it with everyone in the club, one of their usable roles, a safeguarding post they can act in, or one of their squads or teams. Temporary helpers see none. |
 | Committee calendar      | Committee members (and anyone else the admin shared it with) and admins.                                                    |
@@ -2400,9 +2483,10 @@ or guardians, or to the parents of the young person who raised it, even when a p
 Child Safety Officer or an admin. The club's other contacts handle it. A reported message is copied into the concern by the club's
 database, from the message itself, so it can't be altered on the way and survives the message
 being removed later. Those handling a concern can name anyone in the club as who it's about,
-children included, while the form members use to raise one lists only adults with club roles. Police
-(000), Kids Helpline, the Safe Sport Hotline and the governing body's contacts are shown on the same
-screen; the governing body's number must be a real phone number (an email address can't be saved
+children included, while the form members use to raise one lists only adults with club roles. A
+**Call 000** button is at the top of every step of the form, and Kids Helpline, the Safe Sport Hotline, the
+club's safeguarding contacts and the governing body's are one tap under it, so the question a
+worried child or parent came to answer is on the first screen; the governing body's number must be a real phone number (an email address can't be saved
 there) and is shown spaced so it's easy to read and call. Every concern and every step taken is kept in the concerns
 register, which prints as a PDF. Each concern has a short reference, such
 as C-0007, so it can be named without its details. A concern about a child shows those
@@ -2909,7 +2993,9 @@ to-do list, only on the other admins'.
   report shows which children still need a parent's consent. Clubs that don't already have members
   sign the code of conduct, for example in PlayHQ, can turn on **Code of conduct each season**:
   every member then accepts it in the app each season, a verified parent or guardian for an under
-  18, and **Club > Safety and conduct > Code of conduct** shows who still has to.
+  18, and **Club > Safety and conduct > Code of conduct** shows who still has to. The **Code of
+  conduct** report saves this season's list, adults included, or an earlier season's acceptances, as
+  a PDF for the board or the governing body.
 - **Safeguarding education.** **Add the safeguarding induction** in Integrity training sets Sport
   Integrity Australia's Child Safeguarding in Sport Induction for coaches, managers, physios and
   the committee, and the committee checks each certificate.
@@ -2933,10 +3019,14 @@ to-do list, only on the other admins'.
   a plan for which days, who added each one and who ran it, with groups that have none in red.
 - **Reports for your records.** The Working With Children Checks report follows the Screening
   Unit's record layout: every check with the name on the card, date of birth, card number, expiry
-  and validation, plus every exemption, notice and stand-down. The club's WWC Registration Officer
+  and validation, plus every exemption, notice and stand-down. Everyone in a safeguarding post is on
+  it, and on your to-do list if their check lapses, whatever their role: a parent who is Child Safety
+  Officer needs a current check like anyone else. The club's WWC Registration Officer
   can be any adult member with a current check: one who isn't an admin reads this report and keeps
   cards up to date from it (never their own), but can't record notices or stand-downs, open member
-  pages or read any other report. The under 18s report lists every child, their guardians and how often their records were viewed in the last 12 months. Each saves as a PDF.
+  pages or read any other report. The under 18s report lists every child, their guardians and how often their records were viewed in the last 12 months. Each saves as a PDF, for the whole club or
+  the squads and teams you choose, with a line for each squad and team. The Attendance report marks in
+  red any squad or team where nobody took attendance.
   The concerns register, opened from the Safeguarding panel on Today by the Child Safety Officer,
   Complaints Manager and admins, exports as a PDF listing every concern and what was done, except any about the person exporting it.
 - **Nothing raised sits unseen.** Safeguarding leads Today for the Child Safety Officer, the

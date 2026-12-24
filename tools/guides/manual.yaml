@@ -30,7 +30,7 @@ parts:
 
       Inside the app the look is the club's own. The FirstPass HQ name and mark show on the app's icon and the opening screen, and on Find your club before a club is picked, and nowhere else.
 
-      The opening screen, Find your club, the sign-in screen and the foot of Me show the app's version and build in small print, such as Version 1.0.0 (23) · Build 1339. When the club has sent a fix over the air, a second line names the update and when it was made. If something goes wrong, read these lines out or send a screenshot of them.
+      The opening screen, Find your club, the sign-in screen and the foot of Me show the app's version and build in small print, such as Version 1.0.0 (23) · Build 1443. When the club has sent a fix over the air, a second line names the update and when it was made. If something goes wrong, read these lines out or send a screenshot of them.
     points:
     - The build number matches the build on the guides and PDFs made from the same code.
     - The app's icon and name under the icon are always FirstPass HQ.
@@ -481,6 +481,22 @@ parts:
     - img: tablet-members.png
       title: A member beside the list
       text: An admin's Members list with one member marked, and their page on the right.
+  - id: choosing-a-date
+    title: Choosing a date
+    summary: The same date field on every form, saying the day in words, with a month calendar under it.
+    who:
+    - Everyone
+    switch: null
+    body: |
+      Every form asks for a date the same way. The field says the day in words, such as "Today, Tue 22 Dec 2026". Tap it and a month calendar opens under it. Tap a day to choose it, or use the arrows for other months. Days that can't be chosen, such as a day after today for something that has already happened, are greyed out.
+
+      Where a few days come up most, they're offered above the calendar, such as Today, Yesterday or 2 weeks. Where the date can be left out, a link under the calendar does that.
+    points:
+    - A date is typed only for a date of birth or the expiry date on a card, where that's quicker.
+    cards:
+    - img: date-field.png
+      title: A date field, open
+      text: When an athlete reporting an injury expects to be back, with quick choices and a month calendar.
   - id: own-tasks
     title: Your own tasks
     summary: Private reminders of your own, kept with the club's to-dos.
@@ -3412,6 +3428,9 @@ parts:
   
   
       Admins can also be athletes is off unless the club turns it on, and then nobody can be both an admin and an athlete. On, another admin can give an admin the Athlete role, or an adult athlete the Admin role; an athlete under 18 still can''t be an admin. An athlete needs a checked date of birth: once Athlete is ticked for an admin who has none, their page says so, and Add their date of birth opens Checks to enter it before you save. An admin who plays can read every member''s records, their teammates'' included, so it''s one for the club to decide.
+  
+  
+      An admin who plays never decides anything about their own playing: another admin, or their coach, places them in a squad or team, makes them a captain, marks their attendance and records their games. Their own line says who does it instead, and the club''s database refuses it too.
   
   
       Time zone says where the club is. The club''s day starts at midnight there, and it decides "today" everywhere in the app, for every member wherever their phone is: the day a check-in or training session is for, due dates and reminders, when Working With Children Checks, volunteer exemptions and policy reviews run out, birthdays (turning 13 and 18), the 8 pm to 7 am quiet hours for notifications, and the dates printed on notices. A new club starts in Perth; choose another city from the list.

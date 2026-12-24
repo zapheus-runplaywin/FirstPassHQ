@@ -116,7 +116,7 @@ export const shots = review ? [
 ] : {
   coach: [
     { name: '1-coach-home', path: '/', height: 760 },
-    { name: '2-take-attendance', path: '/attendance/new', height: 844, then: { press: ['Alex Nguyen: Present', 'Lena Ortiz: Present', 'Jordan Kim: Present'] } },
+    { name: '2-take-attendance', path: '/attendance/new', height: 700, then: { press: ['Alex Nguyen: Present', 'Lena Ortiz: Present', 'Jordan Kim: Present'] } },
     // Change opens who and what it is for.
     { name: '2a-session-open', path: '/attendance/new', height: 1000, click: ['Change'] },
     { name: '2b-register-notes', path: '/attendance/new', height: 2700 },
@@ -128,10 +128,10 @@ export const shots = review ? [
     { name: '5-athletes', path: '/attendance', height: 1000, click: ['Athletes'] },
     { name: '6-athlete', path: `/attendance/athlete/${uuid(502)}?name=Kai%20Thompson`, height: 700 },
   ],
-  manager: [{ name: '7-warning', path: '/attendance/new', height: 1100 }],
+  manager: [{ name: '7-warning', path: '/attendance/new', height: 700 }],
   committee: [
     { name: '8-committee-sessions', path: '/attendance', height: 900 },
-    { name: '9-committee-whole-club', path: '/attendance/new', height: 1250, click: ['Whole club'] },
+    { name: '9-committee-whole-club', path: '/attendance/new', height: 700, click: ['Whole club'] },
   ],
-  admin: [{ name: '10-admin-own-line', path: '/attendance/new', height: 1400, click: ['Mixed Open Squad'] }],
+  admin: [{ name: '10-admin-own-line', path: '/attendance/new', height: 700, click: ['Mixed Open Squad'] }],
 }[mode];

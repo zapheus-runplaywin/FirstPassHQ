@@ -134,5 +134,8 @@ export const shots = {
     { name: 'milestones-details', path: `/milestones/details/${uuid(31)}`, height: 760, ...at },
     { name: 'milestones-admin-wall', path: '/milestones', height: 760, ...at },
     { name: 'club-settings-milestones', path: '/admin/club/features', height: 700, fill: { 'For example, goals': 'milestones' }, click: ['Milestones'], ...at },
+    // The five newer features opened in the A to Z list, and Club records alone, for the videos.
+    { name: 'club-settings-newer', path: '/admin/club/features', height: 2600, click: ['Community hours', 'Game day card', 'Milestones', 'Tests and records'], ...at },
+    { name: 'club-settings-club-records', path: '/admin/club/features', height: 700, fill: { 'For example, goals': 'records' }, click: ['Club records'], ...at },
   ],
 }[mode];

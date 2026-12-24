@@ -5,6 +5,7 @@
 // staticRoutes (optional) maps a URL prefix to a local folder, for CDN files the browser can't fetch here.
 // Supabase must be built with EXPO_PUBLIC_SUPABASE_URL=https://example.supabase.co.
 import { chromium } from 'playwright';
+import fs from 'node:fs';
 import path from 'node:path';
 
 const [fixturesPath, outDir, base = 'http://127.0.0.1:8099'] = process.argv.slice(2);
@@ -48,12 +49,21 @@ const session = {
   user: { id: fx.user.id, email: fx.user.email, aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} },
 };
 
-for (const shot of fx.shots) {
+// ONLY=<name,name> takes just those shots. KEEP_GOING=1 says which shots failed and carries on.
+const only = process.env.ONLY?.split(',');
+const take = async (shot) => {
   // timezone: the phone's time zone (an IANA name). clock: an ISO time the phone's clock is
   // pinned to, so a session can be "tonight" whenever the screenshot is taken.
-  const context = await browser.newContext({ viewport: { width: shot.width ?? 390, height: shot.height ?? 844 }, deviceScaleFactor: Number(process.env.SCALE ?? 2), ...(shot.timezone ? { timezoneId: shot.timezone } : {}) });
+  const context = await browser.newContext({ locale: 'en-AU', viewport: { width: shot.width ?? 390, height: shot.height ?? 844 }, deviceScaleFactor: Number(process.env.SCALE ?? 2), ...(shot.dark ? { colorScheme: 'dark' } : {}), ...(shot.timezone ? { timezoneId: shot.timezone } : {}) });
   if (shot.clock) await context.clock.setFixedTime(new Date(shot.clock));
-  else if (SHIFT) await context.clock.setFixedTime(new Date());
+  // Only Date moves: a frozen clock would stop animations, such as a tab's badge appearing.
+  else if (SHIFT) await context.addInitScript((ms) => {
+    const RealDate = Date;
+    globalThis.Date = class extends RealDate {
+      constructor(...a) { if (a.length) super(...a); else super(RealDate.now() + ms); }
+      static now() { return RealDate.now() + ms; }
+    };
+  }, SHIFT);
   // cachedClub: start with the club's settings already saved on the device, as after a first sign-in.
   if (shot.cachedClub && clubProfile) {
     // 'club-profile' for builds before the club code screen (PR #71), 'club-profile:THUNDER' after.
@@ -127,6 +137,9 @@ for (const shot of fx.shots) {
   if (process.env.DEBUG) { page.on('pageerror', (e) => console.log('PAGEERROR', e.message, (e.stack ?? '').split('\n').slice(0, 6).join(' | '))); page.on('console', (m) => m.type() === 'error' && console.log('CONSOLE', m.text().slice(0, 600))); }
   await page.goto(base + shot.path);
   await page.waitForTimeout(shot.wait ?? 2800);
+  // The opening screen lies over the app until it has faded, which takes longer on a busy computer.
+  // Only the shots of the opening screen itself (intro-…) don't wait for it.
+  if (!shot.name.startsWith('intro')) await page.waitForFunction(() => ![...document.querySelectorAll('img[alt="FirstPass HQ"]')].some((i) => i.closest('[style*="opacity"]')), null, { timeout: 12000 }).catch(() => {});
   const fill = async (f) => {
     for (const [placeholder, value] of Array.isArray(f) ? f : Object.entries(f ?? {})) {
       // A field without a placeholder is found by its accessibility label instead.
@@ -164,8 +177,17 @@ for (const shot of fx.shots) {
     await page.getByLabel(edText(label), { exact: true }).filter({ visible: true }).nth(nth).click();
     await page.waitForTimeout(400);
   }
-  // last: one more round of fills, for fields the then clicks show.
+  // last: one more round of fills and clicks, for what the then clicks and presses show.
   await fill(shot.last?.fill);
+  for (const text of shot.last?.click ?? []) {
+    await page.getByText(edText(text), { exact: true }).filter({ visible: true }).first().click();
+    await page.waitForTimeout(400);
+  }
+  // last.toggle: a switch that only shows after those, by its accessibility label.
+  for (const label of shot.last?.toggle ?? []) {
+    await page.getByRole('switch', { name: label }).first().click();
+    await page.waitForTimeout(400);
+  }
   // settle: extra wait after the clicks, for data they load.
   if (shot.settle) await page.waitForTimeout(shot.settle);
   // drag: [fromX, fromY, toX, toY] in CSS pixels, pressing the mouse and moving in steps, such as a swipe on a row.
@@ -213,9 +235,29 @@ for (const shot of fx.shots) {
     const [file] = await Promise.all([page.waitForEvent('download'), page.getByText(shot.download, { exact: true }).first().click()]);
     await file.saveAs(path.join(outDir, shot.name + path.extname(file.suggestedFilename())));
     await context.close();
-    continue;
+    return;
   }
   await page.screenshot({ path: path.join(outDir, shot.name + '.png'), fullPage: shot.fullPage ?? false });
+  // TEXTS=1 also keeps what each line says and how far down it is, to cut the same part of a screen
+  // again after its layout has changed (guide-cuts.py).
+  if (process.env.TEXTS) {
+    const lines = await page.evaluate(() =>
+      [...document.querySelectorAll('body *')].flatMap((e) => {
+        const own = e.placeholder || [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join('').trim();
+        const r = e.getBoundingClientRect();
+        return own && r.width > 1 && r.height > 1 && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !e.closest('[aria-hidden=true]') ? [[own, Math.round(r.top * 2), Math.round(r.left * 2), Math.round(r.height * 2)]] : [];
+      }));
+    fs.writeFileSync(path.join(outDir, shot.name + '.json'), JSON.stringify(lines));
+  }
   await context.close();
+};
+for (const shot of fx.shots) {
+  if (only && !only.includes(shot.name)) continue;
+  try {
+    await take(shot);
+  } catch (e) {
+    if (!process.env.KEEP_GOING) throw e;
+    console.log('FAILED', shot.name, String(e.message).split('\n')[0]);
+  }
 }
 await browser.close();

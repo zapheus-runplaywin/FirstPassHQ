@@ -1,6 +1,6 @@
 # West Coast Warriors: user guide for parents and guardians
 
-Build 1339 · App 1.0.0 · 19 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 1443 · App 1.0.0 · 24 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
@@ -32,13 +32,13 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1339**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 1443**, and so do Find your club, the sign-in screen and the foot of
 **Me** (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1339** is the build of the club's app code. It matches the "build 1339" on the guides and
+- **Build 1443** is the build of the club's app code. It matches the "build 1443" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -294,7 +294,7 @@ is also a parent, each has its own button in the row, so you go between them in 
 each one's count.
 
 **Me** has your own things, safety, help and your account. It has no button in the row: tap your
-name at the top of **Today**, with the person icon before it, to open it, and **‹ Today** at the
+name at the top of **Today**, with your picture or initials before it, to open it, and **‹ Today** at the
 top of Me to go back.
 
 - **Raise a concern** is at the top right of every tab, for anyone signed in (see Raising a
@@ -316,7 +316,7 @@ the top:
 
 - **The club's logo, the date and Raise a concern.**
 - **Hi, and your name**, with your roles and any titles under it (see Your preferred
-  name). The person icon before it and the arrow after it say it opens
+  name). Your picture or initials before it and the arrow after it say it opens
   **Me**: tap anywhere on it for your own things, Help and your account.
 - **Anything that can't wait.** **Confirm who you are**, with your 6-digit code, until an admin
   has verified you.
@@ -330,8 +330,8 @@ the top:
 - **Next up**: the next event on your calendars that hasn't finished, with when it is (Now, Today,
   Tonight, Tomorrow, or its day), its start time, name and place. Tap it to open the event. With
   nothing ahead it says "Nothing on the calendar yet." It shows when the club uses the calendar.
-  Under it is **(your child's name) can't make it**, one for each child. It's the same
-  shortcut as on the session's page (see A session's page).
+  To say your child can't make it, tap the card: **(your child's name) can't make it** is on the
+  session's page, one for each child (see A session's page).
   Events on at the same time, or starting the moment it finishes, are listed with it under the
   card, marked **Same time** or **Straight after**, so two sessions at once or a game straight
   after warm-up show together. An all-day event on that day is listed there too, marked **All
@@ -340,6 +340,9 @@ the top:
 - **The game day card**, on the day of one of your team's PlayHQ games, when the club has
   **Game day card** on: it takes Next up's place until the game is over (see The game day
   card).
+- **Celebration cards**, above Next up on Christmas Day, New Year's Day and your birthday, when the club
+  has **Celebration cards** on. With more than one, or a game day card too, swipe through them (see
+  Celebration cards).
 - **Needs you**: your to-do list, with how many things are on it. These are things you need to
   do, such as consent to give for your child, the code of conduct to accept for them,
   integrity training due for you or your child, an injury past its expected return date, an injury
@@ -359,7 +362,7 @@ the top:
   when they're all on today (the club's day, in its time zone). When the week has nothing
   else, **Coming up** shows the next two instead. Tap **Full calendar** to see them all.
 
-[Screen: A parent's Today with a Can't make it shortcut for each child under Next up]
+[Screen: A parent's Today with their children's training under Next up]
 [Screen: An athlete's Today with Tuesday training under Next up, and a strength session at the same time and a squad meeting straight after listed with it]
 [Screen: An athlete's Today with the Holidays and tours card above Next up: the school holidays on day 3 of 10, and a tour starting on Friday]
 
@@ -380,8 +383,8 @@ confirmed" while PlayHQ has no time), the opponent, the round and whether it's h
 venue and court with **Directions**, and **Arrive by**, the start of the team's warm-up or meeting
 in its calendar in the two hours before the game. Under that are **Wear:**, the team's kit, and a
 line from the coaches, such as "Tight defence, quick hands.", with who wrote it. Tap the opponent
-to open the game. The card keeps the session's shortcuts, such as **Can't make it**. Once the game
-starts it says **On now**.
+to open the game. The team's coaches and managers keep **Take attendance** under the card; **Can't
+make it** is on the game's own page. Once the game starts it says **On now**.
 
 **After the game** it says **Full time** and shows the score, such as "Won 48–41", with where it
 came from: PlayHQ's result when PlayHQ has one, otherwise the score the team's coach, manager or an
@@ -409,6 +412,35 @@ team goals: they add or correct a score from the game's page in the calendar.
 [Screen: The card at full time: Won 48–41, score from PlayHQ, and the team goals marked Achieved, Partly and Not yet with the coaches' review]
 [Screen: A head coach changing the card: their line to the team, what to wear with the usual kit switch, and the two scores to add]
 
+#### Celebration cards
+
+When an admin has turned on **Celebration cards** in Club features (it starts
+off, and can be on for pilot teams only), Today has a picture card for:
+
+- **Christmas Day**: says Merry Christmas.
+- **New Year's Day**: says Happy New Year.
+- **Your birthday**, on the day. Only you see it. A verified parent or guardian also gets a card on
+  their own Today on their child's birthday, until the child turns 18.
+
+Nobody else is told it's your birthday, and no card says how old anyone is. If you were born on 29
+February, your card shows on 1 March in other years. The days are the club's days, in its time zone.
+
+**Birthday notification.** On an installed app, your phone also says happy birthday at 9 am on the day. A
+verified parent or guardian's phone says there's a birthday in the family, without the child's name,
+because notifications can show on a locked phone. Nobody else is told. It has no switch of its own, but
+if you've turned off every notification in **Your details** you won't get it. Christmas and New Year send
+no notification.
+
+**More than one card?** They sit side by side: the game day card first, then birthdays, then
+Christmas or New Year. Swipe across, or tap a dot under them. They never move on their own. There's
+nothing to like, answer or share on them.
+
+[Screen: Today on Christmas Day: a Merry Christmas picture, and Have a great day, Alex, from everyone at West Coast Warriors, above Next up]
+[Screen: Today on New Year's Day: a Happy New Year picture, and Here's to a great 2027, Alex]
+[Screen: Today on a birthday: a Happy Birthday picture, and Have a great day, Alex]
+[Screen: Today on a game day that is also the athlete's birthday: the game day card with the edge of the next card showing and two dots under them]
+[Screen: The same Today swiped to the second card: the Happy Birthday picture, taller to match]
+
 #### Family
 
 Family holds the cards for your children. A number in the club's colour on a card means
@@ -416,21 +448,30 @@ something new or waiting for you. Under a card's name, one short line says where
 such as "At 11 of 12 sessions in 4 weeks". A line in bold with a
 **!** in a circle beside it needs you, and a green tick means done. Neither uses the club's
 colour, which is kept for buttons, links and the tab you're on, so what needs you looks the same
-in every club and is never mistaken for a link.
+in every club and is never mistaken for a link. Everything you can type in or tap has a thin line
+round it, or is filled in, in every club's colours.
+
+Every screen uses the same sizes: the largest words name the screen or the person it's about, the
+next size heads each part of it, and the one below names a card or a row. Things of one kind, such
+as members or reports, sit in one card with a thin line between them, and an arrow at the right
+means a row opens. A screen reader (VoiceOver or TalkBack) can jump from one part's heading to the
+next.
 
 The same goes for the lists and pages a card opens. A line in bold with the **!** in a circle is
 something to sort out or look at. A
 green tick, or green words such as **Present**, means done or fine. Anything else is plain.
 
-- **Family** starts with one card for each of your children. The card says where things stand
-  for that child (consent, a current injury, medical details to add or check, changes since you
-  last looked) and opens the child's own page, which has **Attendance**, **Game goals**,
+- **Family** starts with one card for each of your children. The card says how that
+  child is going (what's next, sessions, days checked in, injuries) and what needs you (a consent
+  to give, a current injury, medical details to add or check, changes since you last looked), and
+  opens the child's own page, which has **Attendance**, **Game goals**,
   **Check-ins**, **Injuries**, **Community hours** (when the club uses them), **Consent**,
   **Medical and emergency**, **What's changed** and **Who has viewed their records** for that
   child, always in that order. Under the children come
   **Injuries**, plus **Session plans**, **Season KPIs** and **Selection** when there's something
   in them, and **Community hours** when the club uses them, then **My squads and teams**, and **Add another child** at the end (see
-  Parents and guardians).
+  Parents and guardians). **My squads and teams** shows once your child
+  is in one.
 
 #### Me
 
@@ -441,14 +482,15 @@ Me holds your own things, whatever your role:
 - **Your own cards**: **Surveys** when you have one to answer or have answered one, and your own
   **Integrity training**.
 - **Your tasks** (see Your own tasks).
-- **Safety**: **Raise a concern**, then the club's safeguarding contacts and the helplines.
-- **Help**: **Video tutorials** first (see Video
+- **Safety**: **Raise a concern with the club**, then a **Call 000** button for when a child is in
+  danger now, the club's safeguarding contacts and the helplines, each number a tap to call.
+- **Help**, one row that opens **Video tutorials** first (see Video
   tutorials), then the user guide for each of your roles and, if you're 18 or
   over, **Ask an AI assistant** (see The user guides).
-- **Account**: **My account** (how you sign in, and deleting your account), then **Switch club**
-  and **Sign out**.
+- **My account** (how you sign in, and deleting your account), then **Switch club** and
+  **Sign out**.
 
-[Screen: The end of Me: Ask an AI assistant at the end of Help, then My account, Switch club and Sign out under Account]
+[Screen: The end of Me: Safety, with Raise a concern with the club, a Call 000 button and the helplines, then Help, My account, Switch club and Sign out]
 
 ### The user guides
 
@@ -457,7 +499,7 @@ physios, statisticians, committee members, admins, temporary helpers and guests.
 started, what everyone can do, that role's own part and the child-safety parts written for that
 role.
 
-- **Where**: under **Help** in **Me** there's a card for each role you hold, such as
+- **Where**: **Help** in **Me** has a row for each role you hold, such as
   **Guide for coaches**. A coach who is also a parent has two. If your roles are paused, the cards
   are still for the roles you hold. A guest has the **Guide for guests**.
 - **Opening one**: tap the card. The guide opens in your phone's browser as a page made for
@@ -495,15 +537,20 @@ HQ runs on iPads and Android tablets as a full tablet app. Everything works the 
 just use the extra room so there's less scrolling:
 
 - **The tabs** run down the left side instead of along the bottom.
-- **Upright**, Today is one column, as on a phone, and the cards in Family and Me sit two a row.
+- **Upright**, Today is one column, as on a phone, and the cards in Family sit two a row.
 - **On its side**, Today puts Next up and the rest of the week on the left and Needs you on the
-  right, and the cards in Family and Me sit three a row.
+  right, and the cards in Family sit three a row. **Me** has your own things on the
+  left, and Safety, Help and your account on the right.
+- **On its side, a child's page** puts their week on the left, with **Can't make it** beside each
+  session and how it's going under it, and everything you open for them on the right: their
+  records, then what you decide.
 - **Lists of cards** sit two or three a row: a squad or team's people and its games, and, on an
   upright tablet, injuries.
 - **On its side, a list keeps its place and what you tap opens beside it**: a message or a chat
   group beside **Messages** and an injury beside **Injuries**. See A list with what you
   open beside it, below.
-- **Forms and messages** stay a comfortable reading width in the middle of the screen.
+- **Forms and messages** stay a comfortable reading width in the middle of the screen, and short
+  answers that go together, such as the first and last day, sit side by side.
 
 The layout follows the window, not the device: turn the tablet and it changes straight away. On an
 iPad sharing the screen with another app, a narrow window gets the phone layout. Phones always stay
@@ -539,6 +586,23 @@ or in a narrow window, the list is the whole screen and each item opens on its o
 [Screen: Messages on an iPad on its side: the tabs down the left, the inbox in the middle with the open message marked, and the message on the right with Mark as unread and Archive at its top and Report this message]
 [Screen: Messages on an iPad on its side: the inbox on the left with a pinned chat group marked, and the group on the right with the pill holding its name, its posts, the New line and the box to write in]
 
+### Choosing a date
+
+Every form asks for a date the same way. The field says the day, such as "Today, Tue 22 Dec
+2026". Tap it and a month calendar opens under it:
+
+- Tap a day to choose it. The calendar closes and the field says the day you chose.
+- The arrows move a month at a time. Days you can't choose, such as a day after today for
+  something that has already happened, are greyed out.
+- Where a few days come up most, they're above the calendar, such as **Today**, **Yesterday** or
+  **2 weeks**.
+- Where the date can be left out, there's a link under the calendar to do that, such as **Not
+  sure**.
+
+You type a date only for a date of birth or the expiry date on a card, because that's quicker.
+
+[Screen: Reporting an injury: When did it happen says today, and Expected back is open with its quick choices and a month calendar]
+
 ### Your own tasks
 
 You can add your own tasks to your to-do list, such as "Wash my training kit" or "Book a physio
@@ -547,8 +611,9 @@ A task that's overdue or due within 3 days gets the red or amber warning and mov
 with the club's items (see Today).
 
 - **Add one**: tap **+ Add a task** under your to-do list on Today and say what it is. To give
-  it a due date, tap a day in the week (the arrows move a week at a time); leave it for no due
-  date, or tap **Remove due date** to take one off. Then tap **Add task**.
+  it a due date, tap **Due** and pick a day from the calendar (see Choosing a
+  date); leave it for no due date, or open it again and tap **Remove due
+  date** to take one off. Then tap **Add task**.
 - **Tick it off**: tap the circle next to it. It leaves your list, and **Undo** puts it back if
   you tapped by mistake.
 - **Change it or mark it done**: tap the task, change it and tap **Save**, or tap **Mark as done**
@@ -570,9 +635,9 @@ mark them done from the task, clear your done tasks, or delete your account.
 
 ### Your preferred name
 
-Today greets you by name. To be called something else, such as a nickname, tap **Your
+Today greets you by your first name. To be called something else, such as a nickname, tap **Your
 details** in **Me**, enter your **Preferred name** and tap **Save**. Leave it
-blank to go back to your full name. Admins still see your full name, with your preferred name on
+blank to go back to your first name. Admins still see your full name, with your preferred name on
 your member page, and can search for you by either.
 
 Other titles show on their own line under your roles on Today, so a statistician who is
@@ -650,9 +715,9 @@ notifications**.
 ### Messages
 
 Messages from your coaches, managers, captains, the committee and the club arrive in
-**Messages**. Each message is a row: who sent it, with their emoji picture in a circle if they
-picked one (see Your picture) or otherwise their initials (never a photo, and the
-circle doesn't open anything), when, then who it went to and its first words. Unread messages have a dot in the club's colour and their sender in bold, and the
+**Messages**. Each message is a row: who sent it, with the emoji they picked as their
+picture (see Your picture) or otherwise their initials in a circle
+(never a photo, and neither opens anything), when, then who it went to and its first words. Unread messages have a dot in the club's colour and their sender in bold, and the
 **Messages** tab shows how many are new. Opening a message marks it as read, and the
 sender can see that you've read it.
 
@@ -779,7 +844,7 @@ at the top of the Inbox shows only them, and **Search messages** finds one by it
 post. Swipe a group left for **More** (mark read or unread, pin it to the top, mute its
 notifications) and **Archive** (see Messages). A group reads like a
 conversation: it opens at the newest post and marks its posts read. Everyone else's posts are plain
-words beside their emoji picture or initials, with their name and the time above them (once for a run of posts from
+words beside their picture or initials, with their name and the time above them (once for a run of posts from
 the same person within ten minutes). Your own posts sit in a soft bubble on the right, with nothing
 under them: tap one to see when it went and who has read it. Each day's posts sit under the day (**Today**,
 **Yesterday** or the date), and a line marked **New** shows where the posts you hadn't read start.
@@ -976,9 +1041,13 @@ has lapsed or that is paused doesn't count, and nor does a post you can't act in
   week in **List**, or this month with today chosen in **Month**.
 - You can look back 12 months (to the start of that month) and ahead 12 months. The arrow fades
   out when you reach either end.
-- The chips (**All**, **Club**, and each of your squads and teams and every other calendar
-  shared with you, by name, with something on in that period) filter which calendars are shown.
-  **Club** is the calendars shared with everyone.
+- The filter button at the end of that row says which calendars are showing: **All** to start with.
+  Tap it to choose **All**, **Club** (the calendars shared with everyone), or one of your squads and
+  teams or any other calendar shared with you, by name, with something on in that period.
+- Each event shows its name, then its time, then its place on a line of its own, and the calendar
+  it's from when it isn't a club one.
+- Members who can add or suggest events have **Add an event** (or **Suggest an event**) as a button
+  in the bottom corner, in reach wherever they've scrolled to.
 
 Your teams' matches from PlayHQ appear in the calendar too, for example "Mixed Open A v Rockets"
 with the venue and court. A match with no time yet, which includes most byes, shows as an all-day
@@ -1029,7 +1098,7 @@ events without signing in. If it stops working, the admin has reset it or turned
 [Screen: A training session a coach added, as an athlete sees it: when and where, Can't make it, the coach's note and who added it]
 [Screen: A cancelled event: the name crossed out and Cancelled by Cam Roberts]
 
-[Screen: Calendar list view]
+[Screen: Calendar list view: List, Month, Today and the filter button on one row, and each event's place on its own line]
 [Screen: Calendar month view, with the chosen day's events under the grid: day 2 of a three-day trip]
 [Screen: Event details]
 
@@ -1050,8 +1119,8 @@ it. You see only what applies to you, so most members see one or two cards and s
 The cards are shortcuts and nothing more: each opens a screen you could already reach from your
 tabs, and that screen's own rules decide what you see and can save. So a card never shows you
 anything new, and a card is missing while the club has its feature switched off (Attendance,
-Session plans or Daily check-ins). **Can't make it** and **Take attendance** are also under
-**Next up** on Today. An event on a calendar shared only with other roles or a safeguarding
+Session plans or Daily check-ins). **Take attendance** is also under **Next up** on
+Today. An event on a calendar shared only with other roles or a safeguarding
 post, such as a committee meeting, isn't a session athletes attend, so it has no cards.
 
 [Screen: A training session as an athlete sees it: when and where, then Can't make it and the session plan shared with them]
@@ -1125,19 +1194,26 @@ reporting, and the concern keeps its own copy of it: what it said, who sent it a
 who look into it can read the message even if it's later removed under the club's keep periods.
 Only a message you received or sent can be reported this way.
 
-The screen starts with who to talk to: the club's **Child Safety Officer** and **Complaints
-Manager** (every one, if the club has named more than one), the sport's governing body if the club has added it, and services anyone can call
-(Police on 000, Kids Helpline and the Safe Sport Hotline). Tap a number to call it.
+If a child is in danger now, tap **Call 000**. It's at the top of every step. Under it, **Helplines
+and club contacts** opens everyone else to talk to: the club's **Child Safety Officer** and **Complaints
+Manager** (every one, if the club has named more than one), the sport's governing body if the club has added it,
+Kids Helpline and the Safe Sport Hotline. Tap a number to call it.
 
-Then say what happened, and optionally who it's about. Under **Who is it about?** start typing a
+Raising a concern takes three short steps, and only the first has to be filled in. **Back**, or your
+phone's own back button or swipe, goes to the step before and keeps what you've written.
+
+1. **What happened?** Say it in your own words, and whether a child's safety is involved.
+2. **Who and when?** Leave blank anything you don't know.
+3. **Show your name?** Choose, then tap **Send to the club**.
+
+In step 2, under **Who is it about?**, start typing a
 name and tap a coach, manager, physio, committee member, admin or temporary helper to add them: they
 appear straight away in the box under the search, with a ✕ to take them off. You can name up to 10
 people. The list never shows athletes or parents, so nobody can browse the club's children here;
-describe anyone else under **Anyone else, in your words**. Then say when it happened and whether a
-child's safety is involved. Choose **Show my name** or
-**Don't show my name**. If you hide your name, the people who look into it won't see who you are,
+describe anyone else under **Anyone else, in your words**. Then say when it happened. In step 3, choose
+**Show my name** or **Don't show my name**. If you hide your name, the people who look into it won't see who you are,
 so they can't ask you more; the app still keeps it with your account so you can follow it. If you
-show your name, say whether they can contact you and how. Tap **Send to the club**.
+show your name, say whether they can contact you and how.
 
 The Child Safety Officers, the Complaints Managers and admins see it straight away, but nobody
 you named ever does, even if they're one of them. Your list shows the names you gave, never names
@@ -1145,13 +1221,15 @@ added later by the people looking into it. **Concerns you've raised** on the sam
 shows each one, its reference (such as C-0007) and where it's up to: Received, Referred, Being
 looked into or Closed. Quote the reference if you talk to the club about it.
 
-[Screen: Raise a concern: who to call first]
-[Screen: The concern form: what happened, two people named under the search, anyone else in your words, and when]
+[Screen: Raise a concern, step 1 of 3: Call 000 at the top, helplines and club contacts folded under it, and what happened]
+[Screen: Helplines and club contacts opened, with everyone to call]
+[Screen: Step 2: who it's about, named under the search, anyone else in your words, and when]
+[Screen: Step 3: show your name or not, and how to reach you, then Send to the club]
 [Screen: Reporting a message: the message is shown on the form and a copy is kept]
 
 ### Deleting your account
 
-**My account**, under **Account** in **Me**, shows the Apple or Google account you sign in
+**My account**, near the end of **Me**, shows the Apple or Google account you sign in
 with and your club. **Delete my account** sits on its own at the bottom of it, in red, so it can't
 be tapped by mistake for **Switch club** or **Sign out**. It opens the **Delete account** screen,
 which permanently deletes your account at the club you're in: your profile, your squad and team places, guardian links, your personal tasks and your
@@ -1221,14 +1299,22 @@ tutorials).
 
 #### Your children in the Family tab
 
-The **Family** tab has one card for each child you're linked to. A card shows the child's name
-and where things stand for them:
+The **Family** tab has one card for each child you're linked to. A card shows the child's name,
+then how they're going:
 
-- **Consent**, such as "Check-ins: yes · Injuries: yes". It shows in bold, with a **!** in a
-  circle beside it, while you still have a consent to give.
-- A line for each thing that needs a look, in bold with the same mark: a current injury, medical
-  and emergency details to add or check, and how many changes there have been since you last
-  looked (the number also shows on the card and on the Family tab).
+- **Next**: the next session or match on the calendar for their squads and teams, or for the whole
+  club, such as "Training, today 6:00 pm".
+- **Attendance, 4 weeks**: how many sessions they were at, such as "11 of 12 sessions".
+- **Checked in**: how many of the last 7 days they did their daily check-in. It's only a count: the
+  card never says how a day went. It shows once your child has checked in during the last four weeks.
+- **Injuries**: "None current" while they have none.
+
+A line is left out while there's nothing to say, or the club has that feature switched off. Under
+them is a line for each thing that needs you, in bold with a **!** in a circle beside it: a consent
+you still have to give, a current injury, medical and emergency details to add or check, and how
+many changes there have been since you last looked (the number also shows on the Family tab). Until
+an admin has verified you, it says you're waiting for that. The consents you've already chosen are
+on your child's page.
 
 Tap a card to open that child's page. It has everything for that one child, in the same order
 every time, so you always know where to look:
@@ -1248,7 +1334,7 @@ every time, so you always know where to look:
 A row is left out while the club has that feature switched off. The page only ever shows your own
 children: a link to another child's page shows "This child isn't linked to you".
 
-[Screen: A parent's Family tab: a card for each child, then Injuries, squads and teams, and Add another child]
+[Screen: A parent's Family tab: a card for each child with what's next, attendance, check-ins and injuries, and what needs the parent]
 [Screen: The top of a child's page: Attendance, Game goals, Check-ins, Injuries, Consent and Medical and emergency]
 
 As a guardian you:
@@ -1343,7 +1429,9 @@ Once you're linked and verified, each child under 18 has **Consent** on their pa
 card in the **Family** tab), and your to-do list says **Give consent for** them until you have answered the questions the club
 needs: injuries always, and check-ins while the club uses Daily check-ins. Open it to
 choose who else sees two kinds of information about your child, and whether live streams may
-name them with their own stats:
+name them with their own stats. Each question has a switch, and a sentence or two on who sees what.
+Tap **See exactly what's shared** under it for the full wording, with what happens if you leave it
+off:
 
 - **Daily check-ins**: their answers and notes, and the training sessions they log (minutes and
   how hard each felt), are seen by their coaches. When they score low,
@@ -1376,7 +1464,8 @@ Until you give a consent, only your child and you see their check-ins, and only 
 and the club's admins see their injuries. Their coaches, physios and the committee don't see your
 child's check-ins or injuries at all, and an injury can't be cleared to play, because clearance
 starts with a coach or physio endorsing it. Whoever takes attendance still sees that your child is injured and when
-they're expected back, so they know to expect them at training, but nothing more. Links to the club's policies are on the same screen. Tap **Save**.
+they're expected back, so they know to expect them at training, but nothing more. Links to the club's policies are under the questions. Nothing changes until you
+tap **Save**, which stays at the bottom of the screen.
 
 **When the club turns a feature off or on.** Each question shows only while the club uses what it
 covers: **Daily check-ins** while Daily check-ins is on for your child (including when it's on for
@@ -1391,13 +1480,14 @@ feature is turned back on, so you aren't asked again. While the feature is off y
 the consent screen, marked as turned off, so you can withdraw it at any time.
 
 You can change your mind at any time: switch a consent off and save. Every consent given and
-withdrawn is kept with who did it, when and the policy version, and listed under **History**. Any
+withdrawn is kept with who did it, when and the policy version. Tap **What's been agreed before** to see them. Any
 of your child's parents or guardians can give or withdraw consent. A consent you gave stays in
 force if you later delete your account, kept under your name, until another parent or guardian
 withdraws it. Photos of injuries are separate:
 you're asked each time (see Injury documents and photos).
 
-[Screen: A parent giving consent for their child's check-ins and injuries]
+[Screen: A parent's consent screen: a switch and a sentence for check-ins and for injuries, with Save at the bottom]
+[Screen: See exactly what's shared opened under Daily check-ins, with the full wording]
 [Screen: Today with Give consent for each child under Needs you]
 [Screen: Consent screen while the club has daily check-ins turned off, with the earlier consent kept]
 [Screen: The Milestones question on a child's consent screen]
@@ -1406,7 +1496,8 @@ you're asked each time (see Injury documents and photos).
 
 Once you're verified, each child under 18 has **Medical and emergency** on their page (tap their
 card in the **Family** tab). Open it and tap **Change details** to add up to three emergency contacts and your child's
-allergies, conditions, medications and action plan, then **Save**. Any of your child's verified
+allergies, conditions, medications and action plan, then **Save**. A contact already filled in
+shows on one line, with **Change** beside it. Any of your child's verified
 parents or guardians can change them, and your child can read them. Their coaches, managers and
 physios see them once you've given consent for injuries and health information; admins and the
 committee don't. **Who has opened them** lists each time a coach, manager or physio opened them.
@@ -1451,7 +1542,8 @@ survey answers), what they opened and when, newest first. Sharing an injury
 document is listed too, and so is an admin building a selection audit report that counts the
 observations about your child (the report holds counts only; see Selection
 assessments). Your child's own views and those of their parents and guardians aren't
-listed, and opening the same thing again within 30 minutes counts once. The list stops being
+listed, and opening the same thing again within 30 minutes counts once. When an admin reads the club's
+injury report and your child has an injury in it, the list says so. The list stops being
 yours to see on your child's 18th birthday. If anything on it worries you, raise a concern (see
 Raising a concern).
 
@@ -1649,9 +1741,10 @@ or guardians, or to the parents of the young person who raised it, even when a p
 Child Safety Officer or an admin. The club's other contacts handle it. A reported message is copied into the concern by the club's
 database, from the message itself, so it can't be altered on the way and survives the message
 being removed later. Those handling a concern can name anyone in the club as who it's about,
-children included, while the form members use to raise one lists only adults with club roles. Police
-(000), Kids Helpline, the Safe Sport Hotline and the governing body's contacts are shown on the same
-screen; the governing body's number must be a real phone number (an email address can't be saved
+children included, while the form members use to raise one lists only adults with club roles. A
+**Call 000** button is at the top of every step of the form, and Kids Helpline, the Safe Sport Hotline, the
+club's safeguarding contacts and the governing body's are one tap under it, so the question a
+worried child or parent came to answer is on the first screen; the governing body's number must be a real phone number (an email address can't be saved
 there) and is shown spaced so it's easy to read and call. Every concern and every step taken is kept in the concerns
 register, which prints as a PDF. Each concern has a short reference, such
 as C-0007, so it can be named without its details. A concern about a child shows those
@@ -1959,6 +2052,9 @@ to-do list, only on the other admins'.
   before you answer, the question goes; if it's turned back on, you're asked again only if you
   never gave consent. A consent you gave is kept and still counts when the feature returns, and you
   can withdraw it at any time, even while the feature is off.
+- **Consent in plain words.** Each consent says in a sentence or two who would see what, with the
+  full wording one tap under it, so you can read it in a minute and still know exactly what you're
+  agreeing to. Nothing changes until you tap **Save**, and every answer is kept.
 - **Nothing is shared without your consent.** Your child's check-ins and injuries are seen by
   their coaches, physios and the committee members cleared to work with children only after you consent in the app (see Giving
   consent). Low check-in scores (the day and lowest score, never the answers or
