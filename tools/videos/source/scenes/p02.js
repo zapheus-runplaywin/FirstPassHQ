@@ -2,6 +2,7 @@ SERIES.label = 'For parents and guardians'; SERIES.total = 13;
 PEOPLE.pat = { n: 'Pat', r: 'Tom’s parent', c: '#FDE68A' };
 const fam = (s, on = 'Family') => phone(s, on, undefined, 'Family');
 const childRow = (t, sub, at = '') => `<div class="card row" ${at}><span><b>${t}</b><div class="k" style="font-size:21px">${sub}</div></span><span>›</span></div>`;
+const frow = (a, b) => `<div class="row" style="font-size:21px;margin-top:5px"><span class="k">${a}</span><b>${b}</b></div>`;
 const cr = (t, sub) => `<div class="card row" style="padding:12px 20px;margin-bottom:8px"><span><b style="font-size:23px">${t}</b>${sub ? `<div class="k" style="font-size:19px">${sub}</div>` : ''}</span><span>›</span></div>`;
 const SCENES = [
   title(2, 'The Family tab', 'Everything about<br>your child, in one place',
@@ -10,12 +11,14 @@ const SCENES = [
     name: 'Family tab',
     html: hdr('Family', 'One card per child', role('logan')) + body(fam(
       scr(`<div class="row"><div class="app-h1">Family</div><span class="pill" style="margin:0;border:2px solid #333;background:#000">🛡 Raise a concern</span></div>
-        <div class="card row" data-hl="0+0.6:1" data-tap="2+0.4"><span><b>Jordan Lee</b><div class="k" style="font-size:21px">Check-ins: yes · Injuries: yes</div><div style="font-size:21px;font-weight:700;margin-top:4px">ⓘ 2 changes since you last looked</div></span><span class="pill on" style="margin:0">2</span></div>
-        <div class="card row" data-hl="1:2"><span><b>Riley Lee</b><div class="k" style="font-size:21px;font-weight:700;color:#fff">ⓘ Check-ins: not given · Medical details to add</div></span><span>›</span></div>
+        <div class="card" style="padding:16px 20px" data-hl="0+0.6:2" data-tap="2+0.4"><div class="row"><b>Jordan Lee</b><span>›</span></div><div data-hl="1:1+4" style="border-radius:12px">${frow('Next', 'Training, today 6:00 pm')}${frow('Attendance, 4 weeks', '11 of 12 sessions')}${frow('Checked in', '5 of the last 7 days')}${frow('Injuries', 'None current')}</div>
+          <div style="border-top:2px solid #333;margin-top:10px;padding-top:8px;font-size:21px;font-weight:700">ⓘ 2 changes since you last looked</div></div>
+        <div class="card" style="padding:16px 20px"><div class="row"><b>Riley Lee</b><span>›</span></div>${frow('Next', 'Training, Wed 9 Dec 5:00 pm')}${frow('Injuries', 'None current')}
+          <div style="border-top:2px solid #333;margin-top:10px;padding-top:8px;font-size:21px;font-weight:700" data-hl="1+4:2">ⓘ Choose who sees their check-ins<br>ⓘ Medical details to add</div></div>
         ${childRow('Add another child', 'With their link code, or a child who won’t use the app')}`)), 400),
     captions: [
       'The **Family** tab has one card for each child you’re linked to.',
-      'A card shows their consents, and a line in bold with **!** for anything that needs a look: a consent to give, medical details, an injury, or changes.',
+      'It says how they’re going: what’s next, their attendance, check-ins and injuries. Anything for you to do is under that, in bold.',
       'Tap a card to open your child’s page.',
     ],
   },
@@ -48,5 +51,5 @@ const SCENES = [
       'When your child turns 18, these end and their records are theirs alone.',
     ],
   },
-  end(['One card per child in <b>Family</b>', 'A bold <b>!</b> line needs a look', 'Their page always has the same order'], 'Giving consent'),
+  end(['One card per child in <b>Family</b>', 'A bold line with <b>!</b> is something for you', 'Their page always has the same order'], 'Giving consent'),
 ];

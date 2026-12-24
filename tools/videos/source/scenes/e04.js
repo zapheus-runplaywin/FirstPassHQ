@@ -1,8 +1,4 @@
 SERIES.label = 'For everyone'; SERIES.total = 5;
-// The Raise a concern screen as the app draws it (src/app/concern/new.tsx and
-// SafeguardingContactsCard in src/components/safeguarding.tsx): one card of who to talk to, then the form.
-const link = (t, at = '') => `<div style="color:#F1C40F" ${at}>${t}</div>`;
-const line = (t, sub = '', at = '') => `<div style="margin-top:12px" ${at}>${t}${sub ? ` <span class="k">· ${sub}</span>` : ''}</div>`;
 const concernTop = () => `${back('Team')}<div class="app-h1" style="font-size:36px;margin-bottom:14px">Raise a concern</div>`;
 const SCENES = [
   title(4, 'Raising<br>a concern', 'For anything<br>that worries you',
@@ -21,34 +17,32 @@ const SCENES = [
   },
   {
     name: 'Who to talk to',
-    html: hdr('Raise a concern', 'Who to talk to first', role('sam')) + body(phone(
+    html: hdr('Raise a concern', 'If you need to talk now', role('sam')) + body(phone(
       scr(`${concernTop()}
-        <div class="card" style="font-size:23px">
-          <b data-hl="1:2">If a child is in danger now, call 000.</b>
-          <div data-hl="0+0.5:1">${line('Child Safety Officer: Jo')}${line('Complaints Manager: Robin')}</div>
-          ${line('State netball association')}${link('1800 000 000')}${link('Complaints form')}
-          <div data-hl="1:2">${line('Police', 'If a child is in danger now')}${link('000')}
-          ${line('Kids Helpline', 'For young people, any time, free')}${link('1800 55 1800')}
-          ${line('Safe Sport Hotline', 'Abuse or harm in sport')}${link('1800 161 361')}</div>
-          <div style="margin-top:12px">${link('The club’s safeguarding policy')}</div>
-        </div>`), 'Team'), 400),
+        ${call000('data-hl="0+0.5:1"', `<div style="font-size:22px;margin-top:10px">Child Safety Officer: Jo<br>Complaints Manager: Robin</div>${helpline('State netball association', '<span class="y">Complaints form</span>', '1800 000 000')}${helpline('Kids Helpline', 'For young people, any time, free', '1800 55 1800')}${helpline('Safe Sport Hotline', 'Abuse or harm in sport', '1800 161 361')}<div class="y" style="margin-top:10px;font-size:22px">The club’s safeguarding policy</div>`, 'data-hl="1:3"')}
+        ${cstep(1, 'What happened?')}`), 'Team'), 400),
     captions: [
-      'The screen starts with one card of who to talk to: the club’s Child Safety Officer and Complaints Manager, and the sport’s governing body if the club has added it.',
-      'Then services anyone can call: Police on 000, Kids Helpline, and the Safe Sport Hotline. Tap a number to call it.',
+      'At the top is **Call 000**, for a child in danger now. It stays there on every step.',
+      'Under it, **Helplines and club contacts** opens in one tap: the club’s Child Safety Officer and Complaints Manager, and the sport’s governing body if the club has added it.',
+      'Then services anyone can call: Kids Helpline, and the Safe Sport Hotline. Tap a number to call it.',
     ],
   },
   {
     name: 'Say what happened',
     html: hdr('Raise a concern', 'Say what happened', role('sam')) + body(phone(
-      scr(`<div class="lbl" style="margin-top:0">What happened?</div><div class="inp" data-hl="0+0.5:1" style="min-height:110px"><span data-type="0+0.8">A parent shouted at an umpire after the game.</span></div>
-        <div data-hl="1:2" style="border-radius:16px"><div class="lbl">Who is it about? (optional) <span style="font-weight:400;color:#A3A3A3">1 of 10</span></div>
+      scr(`${cstep(1, 'What happened?')}<div class="lbl">In your own words</div><div class="inp" data-hl="0+0.5:1" style="min-height:160px"><span data-type="0+0.8">A parent shouted at an umpire after the game.</span></div>
+        <div data-hl="1:2" style="border-radius:16px"><div class="lbl">Is a child’s safety involved?</div><span class="pill">Yes</span><span class="pill" data-on="1+1">No</span><span class="pill">Not sure</span></div>
+        ${foot('<div class="btn" data-tap="1+3.4">Next: who it’s about</div>')}`) +
+      scr(`${cstep(2, 'Who and when?')}<div data-hl="2:3" style="border-radius:16px"><div class="lbl">Who is it about? (optional) <span style="font-weight:400;color:#A3A3A3">1 of 10</span></div>
         <div class="mini">Search the club’s coaches, managers, physios, committee and admins.</div>
         <div class="lbl" style="font-size:22px">Search by name</div><div class="inp" style="min-height:0;padding:12px 20px;color:#A3A3A3">Name</div>
         <div style="border:2px solid #333;border-radius:16px;padding:10px;margin-top:10px"><span class="pill on" style="margin:0">Alex Kim ✕</span></div></div>
-        <div data-hl="2:3" style="border-radius:16px"><div class="lbl">Anyone else, in your words (optional)</div><div class="inp" style="min-height:0;padding:12px 20px"><span data-type="2+0.5">A parent of a player from the other team</span></div></div>
-        <div data-hl="3:4" style="border-radius:16px"><div class="lbl">When did it happen? (optional)</div><div class="inp" style="min-height:0;padding:12px 20px"><span data-type="3+0.3">05/12/2026</span></div></div>`), 'Team'), 400),
+        <div data-hl="3:4" style="border-radius:16px"><div class="lbl">Anyone else, in your words (optional)</div><div class="inp" style="min-height:0;padding:12px 20px"><span data-type="3+0.5">A parent of a player from the other team</span></div></div>
+        <div data-hl="4:5" style="border-radius:16px"><div class="lbl">When did it happen? (optional)</div>${dfield('Sat 5 Dec 2026', 'style="min-height:0;padding:12px 20px"')}</div>
+        ${foot('<div class="btn2">Back</div><div class="btn" data-tap="4+2">Next: your name</div>')}`, 'data-cap="2"'), 'Team'), 400),
     captions: [
-      'Say what happened, in your own words.',
+      'Then three short steps. First, say what happened, in your own words.',
+      'Say whether a child’s safety is involved: **Yes**, **No** or **Not sure**. Then tap **Next**.',
       'Under **Who is it about?** search by name and tap to add up to 10 coaches, managers, physios, committee members, admins or helpers. The list never shows athletes or parents.',
       'Describe anyone else under **Anyone else, in your words**.',
       'You can say when it happened, too.',
@@ -57,14 +51,12 @@ const SCENES = [
   {
     name: 'Send it',
     html: hdr('Raise a concern', 'Your name, then send', role('sam')) + body(phone(
-      scr(`<div data-hl="0:1" style="border-radius:16px"><div class="lbl" style="margin-top:0">Is a child’s safety involved?</div><span class="pill">Yes</span><span class="pill on">No</span><span class="pill">Not sure</span></div>
-        <div data-hl="1:2" style="border-radius:16px"><div class="lbl">Your name</div><span class="pill on">Show my name</span><span class="pill">Don’t show my name</span></div>
-        <div data-hl="2:3" style="border-radius:16px"><div class="lbl">Can they contact you about it?</div><span class="pill on">Yes</span><span class="pill">No</span>
-        <div class="lbl">Best way to reach you (optional)</div><div class="inp" style="min-height:0;padding:12px 20px"><span data-type="2+0.5">After 5 pm is best</span></div></div>
-        <div class="btn" style="margin-top:24px" data-hl="3:4" data-tap="3+0.8">Send to the club</div>`), 'Team'), 400),
+      scr(`${cstep(3, 'Show your name?')}<div data-hl="0:1" style="border-radius:16px;padding:6px"><span class="pill on">Show my name</span><span class="pill">Don’t show my name</span></div>
+        <div data-hl="1:2" style="border-radius:16px"><div class="lbl">Can they contact you about it?</div><span class="pill on">Yes</span><span class="pill">No</span>
+        <div class="lbl">Best way to reach you (optional)</div><div class="inp" style="min-height:0;padding:12px 20px"><span data-type="1+0.8">After 5 pm is best</span></div></div>
+        ${foot('<div class="btn2">Back</div><div class="btn" data-tap="2+0.6">Send to the club</div>')}`), 'Team'), 400),
     captions: [
-      'Say whether a child’s safety is involved: **Yes**, **No** or **Not sure**.',
-      'Choose **Show my name** or **Don’t show my name**. If you hide it, the people who look into it won’t see who you are, so they can’t ask you more.',
+      'Last, choose **Show my name** or **Don’t show my name**. If you hide it, the people who look into it won’t see who you are, so they can’t ask you more.',
       'If you show your name, say whether they can contact you, and how.',
       'Tap **Send to the club**.',
     ],

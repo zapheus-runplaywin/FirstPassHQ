@@ -18,7 +18,7 @@ const SCENES = [
   {
     name: 'Sign in',
     html: hdr('Step 2', 'Sign in', role('jordan')) + body(phone(
-      scr(`<div style="padding-top:220px;text-align:center"><div class="app-h1" style="font-size:40px">Sign in / Register</div>
+      scr(`<div style="padding-top:220px;text-align:center"><div class="app-h1" style="font-size:40px">Sign in or join</div>
         <div class="btn2" style="background:#fff;color:#000" data-hl="1:2"> Continue with Apple</div>
         <div class="btn2" style="background:#fff;color:#000" data-hl="0+0.5:1"><b style="color:#4285F4">G</b>  Continue with Google</div></div>`), '', 'left:220px; top:5px;').replace(/<div class="tabs">[\s\S]*?<\/div><\/div>$/, '</div>'), 400),
     captions: [
@@ -57,7 +57,7 @@ const SCENES = [
       scr(`<div class="app-h1" style="font-size:38px">Waiting for your parent or guardian</div>
         <div class="card" style="text-align:center" data-hl="1:2"><div class="k">Your link code</div><div style="font-size:54px;font-weight:800;letter-spacing:.1em;margin:10px 0">7KQ-4MD</div>
           <div class="row" style="gap:10px"><div class="btn" style="flex:1;margin:0" data-tap="1+1.5">Share code</div><div class="btn2" style="flex:1;margin:0">Copy code</div></div></div>
-        <div class="mini" style="margin-top:16px">If anything worries you, these people can help:</div><div class="card" style="font-size:21px"><b>If a child is in danger now, call 000.</b><div>Child Safety Officer: Jo</div><div>Complaints Manager: Robin</div><div>Kids Helpline · <span style="color:#F1C40F">1800 55 1800</span></div></div>`), '', 'left:220px; top:5px;').replace(/<div class="tabs">[\s\S]*?<\/div><\/div>$/, '</div>'), 400),
+        <div class="mini" style="margin-top:16px">If anything worries you, these people can help:</div><div class="card" style="font-size:21px"><div class="row"><b>If a child is in danger now</b><span class="btn" style="margin:0;padding:8px 16px;font-size:20px;white-space:nowrap">Call 000</span></div><div>Child Safety Officer: Jo</div><div>Complaints Manager: Robin</div><div>Kids Helpline · <span style="color:#F1C40F">1800 55 1800</span></div></div>`), '', 'left:220px; top:5px;').replace(/<div class="tabs">[\s\S]*?<\/div><\/div>$/, '</div>'), 400),
     captions: [
       'An admin checks your request against the club’s PlayHQ registrations, and adds you to your squad.',
       'Under 18? You get a **link code**. Tap **Share code** to send it to your parent or guardian.',

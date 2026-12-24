@@ -10,13 +10,13 @@ const SCENES = [
       'Tap it. A committee member needs a current Working With Children Check to read it.',
     ]),
   rscene('The figures', 'Community hours report', 'This season, in numbers', chip('Kim', 'Committee, Secretary', '#FFFFFF'),
-    shot('community-hours-report', { hl: [[24, 124, 342, 140, '0:1'], [24, 272, 342, 248, '1:2'], [24, 534, 342, 26, '2:3']] }), [
+    shot('community-hours-report', { hl: [[24, 308, 342, 140, '0:1'], [24, 460, 342, 186, '1:2'], [24, 308, 342, 340, '2:3']] }), [
       'It leads with this season’s athletes: how many reached their target, and how many still have hours to do.',
       'Then the hours approved and waiting, the opportunities posted, opportunities with who came still to confirm, and the hours from opportunities.',
       'Tap a figure to see who or what is behind it, then open an athlete’s page or an opportunity.',
     ]),
   rscene('Saving it', 'Community hours report', 'Export PDF', chip('Kim', 'Committee, Secretary', '#FFFFFF'),
-    shot('community-hours-report', { hl: [[24, 572, 342, 48, '0:1'], [24, 690, 342, 140, '1:3']], tap: [[195, 596, '0+1']] }), [
+    shot('community-hours-report', { y: 380, hl: [[24, 736, 342, 48, '0:1'], [24, 854, 342, 140, '1:3']], tap: [[195, 760, '0+1']] }), [
       'Tap **Export PDF** to save it to OneDrive or attach it to an email.',
       'Only approved hours count towards a target. The report lists no logs and names nobody on an opportunity.',
       'Coaches, managers, physios, athletes and parents have no report.',

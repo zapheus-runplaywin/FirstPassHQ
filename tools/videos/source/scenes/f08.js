@@ -12,8 +12,8 @@ const SCENES = [
     html: hdr('Check-ins', 'Averages, not answers', role('finley')) + flag('If your club uses Daily check-ins', 0) + body(phone(
       scr(`${ptop({ c: 'data-hl="0+0.5:1" data-tap="1"' })}`) +
       scr(`<div class="app-h1" style="font-size:40px">Check-ins</div>
-        <div class="card" data-hl="1:2"><div class="row"><b>17 & Under Team</b><span>10 of 12</span></div><div class="k">Sleep 3.8 · Soreness 3.4 · Stress 3.6 · Mood 4.0</div><div class="mini">1 flagged</div></div>
-        <div class="card"><div class="row"><b>Open A</b><span>9 of 11</span></div><div class="k">Sleep 3.5 · Soreness 3.1 · Stress 3.2 · Mood 3.9</div></div>
+        <div class="card" data-hl="1:2"><div class="row"><b>17 & Under Team</b><span>10 of 12</span></div><div class="k">Sleep 3.8 · Body 3.4 · Stress 3.6 · Mood 4.0</div><div class="mini">1 flagged</div></div>
+        <div class="card"><div class="row"><b>Open A</b><span>9 of 11</span></div><div class="k">Sleep 3.5 · Body 3.1 · Stress 3.2 · Mood 3.9</div></div>
         <div class="card"><div class="row"><b>15 & Under Squad</b><span>2 of 20</span></div><div class="k mini" data-hl="3:4">Scores show once 3 have checked in</div></div>
         <div class="btn2" data-hl="2:3">Trends</div>`, 'data-cap="1"'), 'Team'), 400),
     captions: [

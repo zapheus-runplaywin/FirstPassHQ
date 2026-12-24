@@ -11,13 +11,13 @@ const SCENES = [
       'Tap **Edit game day**, under the card, to set what to wear or add the score.',
     ]),
   rscene('What to wear', 'Game day card', 'What to wear', chip('Jess', 'Team manager', '#CBD5E1'),
-    shot('game-day-manager', { hl: [[24, 220, 342, 160, '0:2'], [24, 382, 342, 48, '2:3']] }), [
+    shot('game-day-manager', { hl: [[24, 220, 342, 156, '0:2'], [24, 382, 342, 48, '2:3']] }), [
       'Under **What to wear**, type the kit for this game.',
       'Or turn on **The team’s usual kit, for every game**. A game’s own kit wins over the usual one.',
       'Tap **Save what to wear**.',
     ]),
   rscene('The score', 'Game day card', 'The score', chip('Jess', 'Team manager', '#CBD5E1'),
-    shot('game-day-manager', { hl: [[24, 455, 342, 150, '0:2'], [24, 614, 342, 48, '2:3']] }), [
+    shot('game-day-manager', { hl: [[24, 456, 342, 156, '0:2'], [24, 620, 342, 48, '2:3']] }), [
       'After the game the card shows PlayHQ’s score. If PlayHQ doesn’t have it, add it here once the game has started.',
       'Type both scores, then tap **Save the score**. The card says who added it, and you can correct it later.',
       'Athletes, parents and physios only read the score.',

@@ -24,7 +24,7 @@ const SCENES = [
   {
     name: 'Today',
     html: hdr('Every day', 'Start on Today', role('finley')) + body(phone(
-      scr(`<div class="mini">Mon Dec 7</div><div class="me-row" style="margin-top:20px"><span class="me-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><div style="flex:1"><div class="app-h1" style="margin-top:0">Hi Finley</div><div class="app-sub">Physio</div></div><span class="me-chev">›</span></div>
+      scr(`<div class="mini">Mon 7 Dec</div><div class="me-row" style="margin-top:20px"><span class="me-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><div style="flex:1"><div class="app-h1" style="margin-top:0">Hi Finley</div><div class="app-sub">Physio</div></div><span class="me-chev">›</span></div>
         <div class="row" style="justify-content:flex-start;gap:12px;margin:18px 0 10px"><b style="font-size:26px">Needs you</b><span class="pill on" style="margin:0;padding:4px 16px">2</span></div>
         <div data-hl="1:2" style="border-radius:20px">${todo('Confirm Mia Chen’s injury', 'Right wrist · logged at training')}
         ${todo('Review Priya Shah’s clearance', 'Right hamstring · waiting for your sign-off')}</div>`), 'Today'), 400),
@@ -39,14 +39,14 @@ const SCENES = [
       scr(`${ptop({ i: 'data-hl="0+0.5:1"', c: 'data-hl="1:2"' })}
         <div class="sec">My squads and teams</div><b>17 & Under Squad</b><div class="mini">Squad · Physio</div>
         <div data-hl="2:3" style="border-radius:20px">${crow('<b>Medical and emergency details</b><div class="k" style="font-size:21px">24 athletes</div>')}</div>
-        <div class="sec">People</div><div data-hl="3:4" style="border-radius:20px">
-        <div class="reg"><span>Mia Chen <span class="mini">Athlete</span></span><span class="y">ⓘ Injured</span></div>
-        <div class="reg"><span>Priya Shah <span class="mini">Athlete</span></span><span class="y">ⓘ Clearance to review</span></div></div>`), 'Team'), 400),
+        <div class="sec">People</div><div data-hl="3:4" style="border-radius:20px"><b style="font-size:24px">Needs a look</b>
+        <div class="reg"><span>Priya Shah<div style="font-size:21px;font-weight:700">ⓘ Clearance to review</div></span><span>›</span></div>
+        <div class="reg"><span>Mia Chen<div style="font-size:21px;font-weight:700">ⓘ Injured</div></span><span>›</span></div></div>`), 'Team'), 400),
     captions: [
       'For a physio, the **Team** tab starts with **Injuries**: current injuries, and how many wait for you.',
       'Then **Check-ins**: squad and team averages, never one athlete’s answers.',
       'Then your squads and teams, with **Medical and emergency details**.',
-      'And their people. Anyone with an injury shows its status. Tap them to open it.',
+      'And their people. Anyone with an injury comes first, under **Needs a look**. Tap them to open it.',
     ],
   },
   end(['The Head Physio looks after everyone', '<b>Today</b> lists injuries to confirm and clearances', '<b>Injuries</b> comes first in the Team tab'], 'Confirming a new injury'),

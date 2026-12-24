@@ -1,10 +1,6 @@
 SERIES.label = 'For parents and guardians'; SERIES.total = 13;
 PEOPLE.pat = { n: 'Pat', r: 'Tom’s parent', c: '#FDE68A' };
 const fam = (s, on = 'Family') => phone(s, on, undefined, 'Family');
-// The Raise a concern screen as the app draws it (src/app/concern/new.tsx and
-// SafeguardingContactsCard in src/components/safeguarding.tsx).
-const link = (t) => `<div style="color:#F1C40F">${t}</div>`;
-const line = (t, sub = '') => `<div style="margin-top:12px">${t}${sub ? ` <span class="k">· ${sub}</span>` : ''}</div>`;
 const SCENES = [
   title(12, 'Raising a<br>concern', 'If something<br>worries you',
     'What to do if something worries you about a child, or how someone at the club behaves.'),
@@ -13,36 +9,30 @@ const SCENES = [
     html: hdr('Safety', 'Raise a concern', role('logan')) + body(fam(
       scr(`<div class="row"><div class="app-h1">Family</div><span class="pill" style="margin:0;border:2px solid #333;background:#000" data-hl="0+0.8:1" data-tap="1">🛡 Raise a concern</span></div>`) +
       scr(`${back('Family')}<div class="app-h1" style="font-size:36px;margin-bottom:14px">Raise a concern</div>
-        <div class="card" style="font-size:23px">
-          <b>If a child is in danger now, call 000.</b>
-          ${line('Child Safety Officer: Jo')}${line('Complaints Manager: Robin')}
-          ${line('State netball association')}${link('1800 000 000')}
-          <div data-hl="2:3">${line('Police', 'If a child is in danger now')}${link('000')}
-          ${line('Kids Helpline', 'For young people, any time, free')}${link('1800 55 1800')}
-          ${line('Safe Sport Hotline', 'Abuse or harm in sport')}${link('1800 161 361')}</div>
-        </div>
-        <div class="lbl">What happened?</div><div class="inp"><span data-type="3+0.5">Something I saw at training on Thursday</span></div>`, 'data-cap="1+0.6"')), 400),
+        ${call000('data-hl="2:2+2.5"', `<div style="font-size:22px;margin-top:10px">Child Safety Officer: Jo<br>Complaints Manager: Robin</div>${helpline('State netball association', '', '1800 000 000')}${helpline('Kids Helpline', 'For young people, any time, free', '1800 55 1800')}${helpline('Safe Sport Hotline', 'Abuse or harm in sport', '1800 161 361')}`, 'data-hl="2+2.5:3"')}
+        ${cstep(1, 'What happened?')}<div class="inp" style="min-height:90px"><span data-type="3+0.5">Something I saw at training on Thursday</span></div>`, 'data-cap="1+0.6"')), 400),
     captions: [
       'Worried about a child, or how someone at the club behaves? You don’t need to be sure.',
       '**Raise a concern** is at the top of every tab.',
-      'It starts with who to talk to: the club’s Child Safety Officer and Complaints Manager, and services such as Police, Kids Helpline and the Safe Sport Hotline. Tap a number to call it.',
-      'Then say what happened.',
+      'A child in danger now? Tap **Call 000**. **Helplines and club contacts** lists the club’s safeguarding people, and helplines you can tap to call.',
+      'Then there are three short steps. First, say what happened, and whether a child’s safety is involved.',
     ],
   },
   {
     name: 'Send it',
     html: hdr('Safety', 'Send it to the club', role('logan')) + body(fam(
-      scr(`<div data-hl="0:1" style="border-radius:16px"><div class="lbl" style="margin-top:0">Who is it about? (optional)</div>
+      scr(`${cstep(2, 'Who and when?')}<div data-hl="0:1" style="border-radius:16px"><div class="lbl" style="margin-top:0">Who is it about? (optional)</div>
         <div class="mini">Search the club’s coaches, managers, physios, committee and admins.</div>
         <div class="lbl" style="font-size:22px">Search by name</div><div class="inp" style="min-height:0;padding:12px 20px;color:#A3A3A3">Name</div>
         <div class="lbl">Anyone else, in your words (optional)</div><div class="inp" style="min-height:0;padding:12px 20px;color:#A3A3A3">A name or a description</div></div>
-        <div class="lbl">Is a child’s safety involved?</div><span class="pill on">Yes</span><span class="pill">No</span><span class="pill">Not sure</span>
-        <div data-hl="1:2" style="border-radius:16px"><div class="lbl">Your name</div><span class="pill on">Show my name</span><span class="pill">Don’t show my name</span>
+        <div class="lbl">When did it happen? (optional)</div>${dfield('Thu 3 Dec 2026')}
+        ${foot('<div class="btn2">Back</div><div class="btn" data-tap="0+4">Next: your name</div>')}`) +
+      scr(`${cstep(3, 'Show your name?')}<div data-hl="1:2" style="border-radius:16px"><span class="pill on">Show my name</span><span class="pill">Don’t show my name</span>
         <div class="lbl">Can they contact you about it?</div><span class="pill on">Yes</span><span class="pill">No</span></div>
-        <div class="btn" style="margin-top:20px" data-tap="2">Send to the club</div>`)), 400),
+        ${foot('<div class="btn2">Back</div><div class="btn" data-tap="2">Send to the club</div>')}`, 'data-cap="1"')), 400),
     captions: [
-      'You can name up to 10 adults it’s about. They never see it. The list never shows athletes or parents, so describe anyone else in your own words.',
-      'Choose **Show my name**, or **Don’t show my name**. If you hide it, they can’t ask you more. If you show it, say whether they can contact you.',
+      'Next, who it’s about and when, if you know. You can name up to 10 adults. They never see it. The list never shows athletes or parents, so describe anyone else in your own words.',
+      'Last, choose **Show my name**, or **Don’t show my name**. If you hide it, they can’t ask you more. If you show it, say whether they can contact you.',
       'Tap **Send to the club**. The Child Safety Officers, Complaints Managers and admins see it straight away.',
     ],
   },

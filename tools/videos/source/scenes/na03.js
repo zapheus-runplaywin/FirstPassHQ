@@ -12,7 +12,7 @@ const SCENES = [
     ]),
   rscene('Logging hours', 'Community hours', 'Log hours', chip('Mia', 'Athlete', '#93C5FD'),
     shot('community-hours-athlete', { hl: [[24, 336, 342, 48, '0:1']], tap: [[195, 360, '0+1']] }) +
-    shot('community-hours-log', { at: 'data-cap="1"', hl: [[24, 155, 342, 120, '1:2'], [24, 300, 342, 160, '2:3'], [24, 488, 342, 232, '3:4'], [24, 744, 342, 48, '4:5']] }), [
+    shot('community-hours-log', { y: 116, at: 'data-cap="1"', hl: [[24, 155, 342, 84, '1:2'], [24, 256, 342, 160, '2:3'], [24, 444, 342, 232, '3:4'], [24, 700, 342, 48, '4:5']] }), [
       'Tap **Log hours**.',
       'Choose the day. It can’t be in the future, or more than a year back.',
       'Choose the hours, in half hours, or type them.',
@@ -20,7 +20,7 @@ const SCENES = [
       'Tap **Send for approval**. Only approved hours count.',
     ]),
   rscene('Waiting and sent back', 'Community hours', 'Waiting, or sent back', chip('Mia', 'Athlete', '#93C5FD'),
-    shot('community-hours-athlete', { y: 380, hl: [[24, 676, 342, 236, '0:1'], [24, 408, 342, 260, '1:3'], [24, 920, 342, 120, '3:4']] }), [
+    shot('community-hours-athlete', { y: 380, hl: [[24, 678, 342, 238, '0:1'], [24, 408, 342, 262, '1:3'], [24, 924, 342, 122, '3:4']] }), [
       'While a log waits for the committee, you can **Change** it or **Withdraw** it.',
       'If the committee sends it back, it’s at the top with their reason, and a to-do tells you.',
       'Tap **Fix and send again**, change what they asked, and send it.',

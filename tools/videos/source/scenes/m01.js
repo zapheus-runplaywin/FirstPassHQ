@@ -8,8 +8,8 @@ const SCENES = [
   {
     name: 'Today',
     html: hdr('Every day', 'Start on Today', role('sam')) + body(phone(
-      scr(`<div class="mini">Mon Dec 7</div><div class="me-row" style="margin-top:20px"><span class="me-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><div style="flex:1"><div class="app-h1" style="margin-top:0">Hi Sam</div><div class="app-sub" data-hl="0+1:1">Manager · Manager, 17 & Under</div></div><span class="me-chev">›</span></div>
-        <div class="card" data-hl="1:2"><div class="sec" style="margin-top:0">Next up</div><b>Training</b> · Today 6:00 PM<div class="k">Main courts</div>
+      scr(`<div class="mini">Mon 7 Dec</div><div class="me-row" style="margin-top:20px"><span class="me-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><div style="flex:1"><div class="app-h1" style="margin-top:0">Hi Sam</div><div class="app-sub" data-hl="0+1:1">Manager · Manager, 17 & Under</div></div><span class="me-chev">›</span></div>
+        <div class="card" data-hl="1:2"><div class="sec" style="margin-top:0">Next up</div><b>Training</b> · Today 6:00 pm<div class="k">Main courts</div>
           <div class="btn" style="padding:14px;font-size:23px">Take attendance</div></div>
         <div class="row" style="justify-content:flex-start;gap:12px;margin:18px 0 10px"><b style="font-size:26px">Needs you</b><span class="pill on" style="margin:0;padding:4px 16px">2</span></div>
         <div data-hl="2:3" style="border-radius:20px">
@@ -29,17 +29,17 @@ const SCENES = [
         <div class="sec">My squads and teams</div><b>17 & Under</b><div class="mini">Team · Manager</div>`) +
       scr(`<div class="sec" style="margin-top:4px">My squads and teams</div><b>17 & Under</b><div class="mini" style="margin-bottom:12px">Team · Manager</div>
         <div data-hl="2:3" style="border-radius:20px">${crow('<b>Medical and emergency details</b><div class="k" style="font-size:21px">12 athletes</div>')}</div>
-        <div class="sec">People</div><div class="mini">12 athletes · 3 staff</div>
-        <div data-hl="3:4" style="border-radius:20px">
-        <div class="reg"><span>Priya Shah <span class="mini">Athlete · Captain</span></span><span class="y">ⓘ Injured</span></div>
-        <div class="reg"><span>Jordan Lee <span class="mini">Athlete</span></span><span class="g">Cleared</span></div></div>
-        <div class="reg"><span>Mia Chen <span class="mini">Athlete · Vice captain</span></span></div>
-        <div class="reg"><span>Ella Brooks <span class="mini">Athlete</span></span></div>`, 'data-cap="2"'), 'Team'), 400),
+        <div class="row"><div class="sec">People</div><div class="mini">12 athletes, 3 staff</div></div>
+        <div data-hl="3:4" style="border-radius:20px"><b style="font-size:24px">Needs a look</b>
+        <div class="reg"><span>Priya Shah <span class="mini">Captain</span><div style="font-size:21px;font-weight:700">ⓘ Injured</div></span><span>›</span></div>
+        <b style="font-size:24px;display:block;margin-top:14px">Final team</b>
+        <div class="reg"><span>Jordan Lee<div class="g" style="font-size:21px">✓ Cleared</div></span><span>›</span></div></div>
+        <div class="reg"><span>Mia Chen <span class="mini">Vice captain</span></span><span>›</span></div>`, 'data-cap="2"'), 'Team'), 400),
     captions: [
       'The **Team** tab starts with two tiles: **Attendance**, and **Injuries** to log one at training or a game.',
       'Then **Surveys**, to ask your team something.',
       'Then your team, with its **Medical and emergency details**.',
-      'And its people, by name and position. **Injured** means not training yet. **Cleared** shows in green for 14 days after they’re cleared.',
+      'And its people. Anyone **Injured**, so not training yet, comes first, under **Needs a look**. **Cleared** shows in green for 14 days after they’re cleared.',
     ],
   },
   {

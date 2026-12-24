@@ -5,7 +5,7 @@ const SCENES = [
   title(4, 'Community<br>opportunities', 'Sign up to help,<br>and the hours log themselves',
     'Signing up for community hours opportunities the committee posts.'),
   rscene('What’s on', 'Community hours', 'Opportunities', chip('Mia', 'Athlete', '#93C5FD'),
-    shot('community-opportunities-list', { hl: [[98, 88, 122, 36, '0:1'], [24, 148, 342, 124, '1:3'], [24, 544, 342, 124, '3:4']] }), [
+    shot('community-opportunities-list', { hl: [[98, 88, 122, 36, '0:1'], [24, 148, 342, 126, '1:3'], [24, 550, 342, 126, '3:4']] }), [
       'The committee posts opportunities to help, on the **Opportunities** tab of **Community hours**. A to-do tells you when there are new ones.',
       'Each says the day and time, where, the hours each athlete is given, and how many places are taken.',
       'You never see who else signed up, only how many.',
@@ -30,12 +30,12 @@ const SCENES = [
       'One run by someone outside the club takes under 18s only when a club adult with a Working With Children Check will be there.',
     ]),
   rscene('Your calendar', 'Event', 'On your calendar', chip('Mia', 'Athlete', '#93C5FD'),
-    shot('community-opportunity-calendar', { hl: [[24, 88, 342, 376, '0:1'], [24, 488, 342, 48, '1:2']], tap: [[195, 512, '1+1']] }), [
+    shot('community-opportunity-calendar', { hl: [[24, 88, 342, 378, '0:1'], [24, 490, 342, 48, '1:2']], tap: [[195, 514, '1+1']] }), [
       'Once you have a place, it shows on your **Calendar** and on **Today**. Not one you’re only waiting for.',
       'Tap **Open the opportunity** for the details, or to withdraw.',
     ]),
   rscene('After it', 'Community hours', 'The hours log themselves', chip('Mia', 'Athlete', '#93C5FD'),
-    shot('community-opportunities-list', { hl: [[24, 676, 342, 76, '0:2']] }), [
+    shot('community-opportunities-list', { hl: [[24, 684, 342, 78, '0:2']] }), [
       'Afterwards, the committee confirms who came. The hours are logged for you, already approved.',
       'Finished ones stay on the list for 30 days.',
     ]),

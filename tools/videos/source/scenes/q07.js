@@ -11,14 +11,12 @@ const SCENES = [
     html: hdr('Attendance', 'Take attendance', role('morgan')) + flag('If your club uses Attendance', 0) + body(com(
       scr(`${back('Club')}<div class="app-h1" style="font-size:36px">Attendance</div>
         <div class="lbl">Who is it for?</div><span class="pill on" data-hl="0+0.6:1">Whole club</span><div class="lbl">Whole squad</div><span class="pill">17 & Under Squad</span><span class="pill">Open Squad</span>
-        <div class="card" style="margin-top:10px"><b>Club fitness night · Thu, Dec 3</b>
-        <div class="reg"><span>Ella Brooks</span><span class="pm"><span class="on">Present</span><span class="off">Absent</span></span></div>
-        <div class="reg"><span>Jordan Lee</span><span class="pm"><span class="on" data-on="1">Present</span><span class="off">Absent</span></span></div>
-        <div class="reg"><span>Mia Chen <span class="away">Away · reported</span></span><span class="pm"><span>Present</span><span class="off on">Absent</span></span></div></div>
-        <div class="btn" data-tap="1+1">Save attendance</div>`)), 400),
+        <div class="card" style="margin-top:10px"><b>Club fitness night · Thu 3 Dec</b>
+        ${ath('Ella Brooks', '', 'p')}${ath('Jordan Lee', '', 'p')}${ath('Mia Chen', 'Away: Planned holidays', 'a')}</div>
+        ${foot('<div class="btn2">Mark rest present</div><div class="btn" data-tap="1+1">Save</div>')}`)), 400),
     captions: [
       'Open **Attendance** under **People**. You can take attendance for the whole club, or any whole squad.',
-      'Tap each athlete as Present or Absent, then save. Anyone who reported an absence shows as away.',
+      'Tap the tick or the cross for each athlete, then **Save**. Anyone who reported an absence shows as away.',
       'You can change a whole-club session anyone took, or one you took, but not another person’s squad session.',
     ],
   },

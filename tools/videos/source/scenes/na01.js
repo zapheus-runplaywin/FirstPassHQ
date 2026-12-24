@@ -13,9 +13,9 @@ const SCENES = [
       'Your coaches can write one line to the team. It goes one way: nobody replies to it, reacts to it or comments on it.',
     ]),
   rscene('Can’t make it', 'Today', 'Can’t make it?', chip('Alex', 'Athlete'),
-    shot('game-day-card', { hl: [[24, 503, 148, 44, '0:1'], [34, 210, 150, 32, '1:2']], tap: [[98, 525, '0+1'], [100, 226, '1+1']] }), [
-      '**Can’t make it** is under the card, as it is under **Next up**. Tap it to tell your coaches you’ll be away.',
-      'Tap the opponent’s name to open the game in the calendar.',
+    shot('game-day-card', { hl: [[24, 512, 342, 138, '0:1'], [34, 210, 150, 32, '1:2']], tap: [[195, 580, '0+1.6'], [100, 226, '1+1']] }), [
+      'If you can’t be there, open the session, such as the warm-up in **Next up**, and tap **Can’t make it** to tell your coaches.',
+      'Tap the opponent’s name to open the game itself.',
     ]),
   rscene('After the game', 'Today', 'Full time', chip('Alex', 'Athlete'),
     shot('game-day-card-after', { hl: [[24, 250, 342, 66, '0:2'], [24, 320, 342, 195, '2:4']] }), [

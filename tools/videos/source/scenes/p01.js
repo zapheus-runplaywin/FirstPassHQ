@@ -11,7 +11,7 @@ const SCENES = [
       scr(`<div style="padding-top:60px"><div class="app-h1" style="font-size:40px">Find your club</div><div class="lbl">Club code</div><div class="inp" style="letter-spacing:.2em"><span data-type="0+1">THUNDER</span></div>
         <div class="card" data-cap="1" style="margin-top:16px;font-size:23px">West Coast Thunder</div>
         <div class="btn" style="margin-top:16px">Continue to West Coast Thunder</div></div>`) +
-      scr(`<div style="padding-top:220px;text-align:center"><div class="app-h1" style="font-size:40px">Sign in / Register</div>
+      scr(`<div style="padding-top:220px;text-align:center"><div class="app-h1" style="font-size:40px">Sign in or join</div>
         <div class="btn2" style="background:#fff;color:#000;margin-top:40px" data-hl="2:3"><b style="color:#4285F4">G</b>  Continue with Google</div><div class="btn2" style="background:#fff;color:#000"> Continue with Apple</div></div>`, 'data-cap="2"'), '', 'left:220px; top:5px;').replace(/<div class="tabs">[\s\S]*?<\/div><\/div>$/, '</div>'), 400),
     captions: [
       'Install **FirstPass HQ** from the link your club sends you.',
@@ -50,7 +50,7 @@ const SCENES = [
     name: 'More children',
     html: hdr('Later', 'Another child?', role('logan')) + body(fam(
       scr(`<div class="row"><div class="app-h1">Family</div></div>
-        ${childRow('Jordan Lee', 'Check-ins: yes · Injuries: yes')}
+        ${childRow('Jordan Lee', 'Next: Training, today 6:00 pm')}
         ${childRow('Add another child', 'With their link code, or a child who won’t use the app', 'data-hl="0+0.5:1"')}`)), 400),
     captions: [
       'Got another child at the club? Tap **Add another child** at the end of the **Family** tab, and enter their code.',

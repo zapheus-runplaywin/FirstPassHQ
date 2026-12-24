@@ -21,8 +21,8 @@ const SCENES = [
         <div class="btn2" data-hl="0+0.4:1" data-tap="0+1.4">Ask to read messages</div>`) +
       scr(`<div class="lbl">Whose messages</div>
         <span class="pill on" data-hl="1:2">Who the concern is about: Sam Alder</span><span class="pill">Who raised the concern: Logan</span><span class="pill">Someone else involved</span>
-        <div class="lbl">From</div><div class="inp">‹ Sun, Nov 8, 2026 ›</div>
-        <div class="lbl">To</div><div class="inp" data-hl="2:3">‹ Mon, Dec 7, 2026 ›</div>
+        <div class="lbl">From</div>${dfield('Sun 8 Nov 2026')}
+        <div class="lbl">To</div>${dfield('Today, Mon 7 Dec 2026', 'data-hl="2:3"')}
         <div class="lbl">Why you need to read them</div><div class="inp" style="min-height:96px"><span data-type="3+0.4">Check what Sam sent the under 16s after 9 pm, and to whom.</span></div>
         <div class="btn" data-tap="4">Send to an admin</div>`, 'data-cap="1"')), 400),
     captions: [
@@ -37,9 +37,9 @@ const SCENES = [
     name: 'Read',
     html: hdr('Messages', 'Read, for 24 hours', role('robin')) + body(cso(
       scr(`<div style="font-size:24px"><b>Messages · 21 hours 59 minutes left</b></div><div class="k" style="font-size:21px;margin-bottom:12px">Read only. Every list and every message you open is recorded with this request.</div>
-        <div class="card" data-hl="1:2"><div class="row"><b>Sent by Sam Alder</b><span class="mini">Thu, Nov 19</span></div><div class="k" style="font-size:21px">To Under 16s</div><div style="font-size:23px">Come to training early on your own on Thursday so we can talk.</div></div>
-        <div class="card"><div class="row"><b>Sent by Sam Alder</b><span class="mini">Thu, Nov 12</span></div><div class="k" style="font-size:21px">To Under 16s</div><div class="y" style="font-size:21px">Tap to read</div></div>
-        <div class="card" data-hl="2:3"><b>Who read what</b><div class="k" style="font-size:20px">Mon, Dec 7, 9:31 AM · Robin listed the messages</div></div>`)), 400),
+        <div class="card" data-hl="1:2"><div class="row"><b>Sent by Sam Alder</b><span class="mini">Thu 19 Nov</span></div><div class="k" style="font-size:21px">To Under 16s</div><div style="font-size:23px">Come to training early on your own on Thursday so we can talk.</div></div>
+        <div class="card"><div class="row"><b>Sent by Sam Alder</b><span class="mini">Thu 12 Nov</span></div><div class="k" style="font-size:21px">To Under 16s</div><div class="y" style="font-size:21px">Tap to read</div></div>
+        <div class="card" data-hl="2:3"><b>Who read what</b><div class="k" style="font-size:20px">Mon 7 Dec, 9:31 am · Robin listed the messages</div></div>`)), 400),
     captions: [
       'Once an admin approves, Today shows **Read the messages you were approved to read**. Open the request and tap **Show the messages**.',
       'Every message they sent or got between the dates is listed. Tap one to read it. Nothing can be changed, forwarded or answered.',

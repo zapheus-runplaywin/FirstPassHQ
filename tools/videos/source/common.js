@@ -58,6 +58,20 @@ const tiles = (at = {}) => `<div class="row" style="gap:12px;align-items:stretch
   <div class="card tile" ${at.i || ''}><b>Injuries</b><div class="big">2</div><div class="k">current injuries</div><div class="warn">ⓘ 1 waiting for you</div></div></div>`;
 const teamTop = (at = {}) => `<div class="row"><div class="app-h1">Team</div><span class="pill" style="margin:0;border:2px solid #333;background:#000">🛡 Raise a concern</span></div>${tiles(at)}`;
 
+// A field that opens a month calendar (DateField), and the calendar it opens: December 2026.
+const dfield = (v, at = '') => `<div class="inp row" ${at}><span>${v}</span><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A3A3A3" stroke-width="2">${ICON.Calendar}</svg></div>`;
+const month = (sel, dots = [], at = '') => `<div class="month" ${at}><div class="row" style="padding:0 6px 8px"><b class="y">‹</b><b>December 2026</b><b class="y">›</b></div><div class="days">${'MTWTFSS'.split('').map((d) => `<i>${d}</i>`).join('')}<span></span>${Array.from({ length: 31 }, (_, i) => `<span class="${i + 1 === sel ? 'on' : ''}">${i + 1}<em>${dots.includes(i + 1) ? '•' : ''}</em></span>`).join('')}</div></div>`;
+// The Calendar tab's one row of controls: List, Month and Today, and the filter button with what it shows.
+const ctop = (at = {}) => `<div class="app-h1">Calendar</div><div class="row" style="margin:10px 0 14px"><div ${at.view || ''} style="border-radius:999px;white-space:nowrap"><span class="chipb on">List</span><span class="chipb">Month</span><span class="chipb"><b>Today</b></span></div><span class="chipb" style="margin:0" ${at.filter || ''}>⧩ ${at.shows || 'All'}</span></div>`;
+// Buttons fixed under a form, above the tabs, so they show however far down it is.
+const foot = (inner) => `<div class="foot">${inner}</div>`;
+// The register: a tick and a cross for each athlete.
+const ath = (n, sub, st, at = '') => `<div class="reg" ${at}><span>${n}${sub ? `<div class="mini">${sub}</div>` : ''}</span><span class="tc"><span class="${st === 'p' ? 'on' : ''}">✓</span><span class="${st === 'a' ? 'off' : ''}">✕</span></span></div>`;
+// Raise a concern (src/app/concern/new.tsx): Call 000, the contacts under one tap, then three steps.
+const call000 = (at = '', open = '', openAt = '') => `<div class="card row" style="border:2px solid #3F3F46;padding:14px 18px;margin-bottom:12px" ${at}><span><b>Is a child in danger now?</b><div class="k" style="font-size:20px">Call 000 first</div></span><span class="btn" style="margin:0;padding:14px 20px;font-size:22px;white-space:nowrap">Call 000</span></div><div class="card" style="padding:14px 18px;margin-bottom:14px" ${openAt}><div class="row"><b style="font-size:23px">Helplines and club contacts</b><span>${open ? '⌃' : '⌄'}</span></div>${open}</div>`;
+const cstep = (n, t) => `<div style="display:flex;gap:8px">${[1, 2, 3].map((i) => `<i style="flex:1;height:7px;border-radius:4px;background:${i <= n ? '#F1C40F' : '#3F3F46'}"></i>`).join('')}</div><div class="mini" style="margin-top:8px">Step ${n} of 3</div><div class="app-h1" style="font-size:36px;margin:2px 0 8px">${t}</div>`;
+const helpline = (t, sub, n) => `<div class="row" style="margin-top:10px;font-size:22px"><span>${t}${sub ? `<div class="k" style="font-size:19px">${sub}</div>` : ''}</span><span class="y" style="white-space:nowrap">${n}</span></div>`;
+
 // Safeguarding parts for the Child Safety Officer videos.
 ICON.Club = '<path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/>';
 PEOPLE.jo = { n: 'Jo', r: 'Child Safety Officer', c: '#F472B6' };
@@ -132,6 +146,26 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .pm span { border:2px solid #3F3F46; border-radius:14px; padding:8px 14px; font-size:21px; font-weight:600; }
 .pm span.on { background:#4ADE80; border-color:#4ADE80; color:#000; }
 .pm span.off.on { background:#F28B82; border-color:#F28B82; color:#000; }
+.inp { border:2px solid #52525B; background:#000; }
+.pill { border:2px solid #52525B; background:#000; padding:10px 22px; }
+.pill.on { border-color:#F1C40F; background:#F1C40F; }
+.month { border:2px solid #52525B; border-radius:18px; padding:14px 12px 8px; margin-top:10px; font-size:23px; }
+.days { display:grid; grid-template-columns:repeat(7,1fr); text-align:center; row-gap:2px; }
+.days i { font-style:normal; font-size:18px; color:#A3A3A3; }
+.days span { padding:7px 0 3px; border-radius:14px; font-size:22px; line-height:1.1; }
+.days span.on { background:#F1C40F; color:#000; font-weight:700; }
+.days em { display:block; height:12px; line-height:12px; font-style:normal; font-size:18px; color:#F1C40F; }
+.days span.on em { color:#000; }
+.chipb { display:inline-block; border-radius:999px; border:2px solid #52525B; padding:9px 18px; font-size:21px; margin-right:8px; white-space:nowrap; }
+.chipb.on { background:#F1C40F; border-color:#F1C40F; color:#000; font-weight:600; }
+.foot { position:absolute; left:0; right:0; bottom:0; background:#000; border-top:2px solid #262626; padding:14px 30px 16px; display:flex; gap:14px; }
+.foot > * { flex:1; margin:0 !important; padding:18px 10px !important; font-size:24px !important; }
+.fab { position:absolute; right:26px; bottom:20px; background:#F1C40F; color:#000; font-weight:700; font-size:24px; border-radius:999px; padding:18px 28px; }
+.tc { display:flex; flex:none; border:2px solid #52525B; border-radius:14px; overflow:hidden; }
+.tc span { width:62px; height:54px; display:grid; place-items:center; font-weight:700; font-size:26px; }
+.tc span + span { border-left:2px solid #52525B; }
+.tc .on { background:#4ADE80; color:#000; }
+.tc .off { background:#F28B82; color:#000; }
 .away { color:#F1C40F; font-size:20px; font-weight:600; }
 .mrow { display:flex; gap:16px; padding:14px 0; border-bottom:2px solid #262626; align-items:flex-start; }
 .mrow .ini, .gpost .ini { flex:none; width:56px; height:56px; border-radius:50%; background:#1F1F1F; display:grid; place-items:center; font-weight:700; font-size:20px; color:#D4D4D4; }

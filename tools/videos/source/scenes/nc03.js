@@ -17,7 +17,7 @@ const SCENES = [
       'There’s no leaderboard, and no reminders about hours still to do.',
     ]),
   rscene('Your own hours', 'Community hours', 'When the club includes coaches', chip('Sam', 'Coach', '#F75C03'),
-    shot('community-hours-coach-own', { hl: [[24, 100, 342, 222, '0:1'], [24, 362, 342, 92, '1:2']] }), [
+    shot('community-hours-coach-own', { hl: [[24, 150, 342, 172, '0:1'], [24, 362, 342, 92, '1:2']] }), [
       'If the club gives community hours to coaches too, **Community hours** in the **Team** tab shows your own target, and you log your hours just as an athlete does.',
       '**Athletes’ hours** is still there for your athletes. You never see another coach’s hours.',
     ]),
