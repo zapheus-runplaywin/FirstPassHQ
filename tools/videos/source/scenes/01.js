@@ -19,8 +19,8 @@ const SCENES = [
   {
     name: 'Today',
     html: hdr('Every day', 'Start on Today', role('casey')) + body(phone(
-      scr(`<div class="mini">Mon Dec 7</div><div class="me-row" style="margin-top:20px"><span class="me-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><div style="flex:1"><div class="app-h1" style="margin-top:0">Hi Casey</div><div class="app-sub">Coach · Head Coach, 17 & Under</div></div><span class="me-chev">›</span></div>
-        <div class="card" data-hl="1:2"><div class="sec" style="margin-top:0">Next up</div><b>Training</b> · Today 6:00 PM<div class="k">Main courts</div>
+      scr(`<div class="mini">Mon 7 Dec</div><div class="me-row" style="margin-top:20px"><span class="me-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><div style="flex:1"><div class="app-h1" style="margin-top:0">Hi Casey</div><div class="app-sub">Coach · Head Coach, 17 & Under</div></div><span class="me-chev">›</span></div>
+        <div class="card" data-hl="1:2"><div class="sec" style="margin-top:0">Next up</div><b>Training</b> · Today 6:00 pm<div class="k">Main courts</div>
           <div class="btn" style="padding:14px;font-size:23px">Take attendance</div></div>
         <div class="row" style="justify-content:flex-start;gap:12px;margin:18px 0 10px"><b style="font-size:26px">Needs you</b><span class="pill on" style="margin:0;padding:4px 16px">4</span></div>
         <div data-hl="2:4" style="border-radius:20px">
@@ -43,18 +43,17 @@ const SCENES = [
         <div class="sec">My squads and teams</div><span class="pill on">17 & Under · Team</span><div class="mini">Team · Head Coach</div>`) +
       scr(`<div class="sec" style="margin-top:4px">My squads and teams</div><span class="pill on">17 & Under · Team</span><div class="mini" style="margin-bottom:12px">Team · Head Coach</div>
         <div data-hl="3:4" style="border-radius:20px">${crow('<b>Team goals</b><div class="k" style="font-size:21px">Round 6 v Comets · Sun 13 Dec</div>')}${crow('Medical and emergency details')}${crow('Choose captains')}</div>
-        <div class="sec">People</div><div class="mini">12 athletes · 3 staff · 2 with a current injury</div>
-        <div data-hl="4:5" style="border-radius:20px">
-        <div class="reg"><span>Jordan Lee <span class="mini">Athlete</span></span><span class="chip">Clearance to review</span></div>
-        <div class="reg"><span>Priya Shah <span class="mini">Athlete · Captain</span></span><span class="chip">Injured</span></div></div>
-        <div class="reg"><span>Mia Chen <span class="mini">Athlete · Vice captain</span></span></div>
-        <div class="reg"><span>Ella Brooks <span class="mini">Athlete</span></span></div>`, 'data-cap="3"')) + ''),
+        <div class="row"><div class="sec">People</div><div class="mini">12 athletes, 3 staff</div></div>
+        <div data-hl="4:5" style="border-radius:20px"><b style="font-size:24px">Needs a look</b>
+        <div class="reg"><span>Jordan Lee<div style="font-size:21px;font-weight:700">ⓘ Clearance to review</div></span><span>›</span></div>
+        <div class="reg"><span>Priya Shah <span class="mini">Captain</span><div style="font-size:21px;font-weight:700">ⓘ Injured</div></span><span>›</span></div></div>
+        <b style="font-size:24px;display:block;margin-top:14px">Final team</b><div class="reg"><span>Mia Chen <span class="mini">Vice captain</span></span><span>›</span></div>`, 'data-cap="3"')) + ''),
     captions: [
       'The **Team** tab answers: how are my athletes going?',
       'Three tiles lead with today’s numbers: **check-ins**, **attendance** over four weeks, and current **injuries**. Each opens its screen.',
       'Under them are your other tools, such as **Surveys**.',
       'Then your team. Its rows open **Team goals**, **Medical and emergency details** and **Choose captains** in one tap.',
-      'Then its people. An athlete with an injury shows its status, and tapping them opens it.',
+      'Then its people. Anyone with an injury comes first, under **Needs a look**, and tapping them opens it.',
     ],
   },
   {

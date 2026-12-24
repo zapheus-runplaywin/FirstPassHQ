@@ -5,12 +5,12 @@ const SCENES = [
   title(6, 'Club records', 'One open record for each test,<br>adults only',
     'Turning on club records, what they show, and how they are kept.'),
   rscene('Turning it on', 'Club setup', 'Club records', chip('Alex', 'Admin', '#94A3B8'),
-    shot('club-settings-milestones', { y: 820, hl: [[24, 888, 342, 278, '0:2'], [40, 1112, 270, 40, '1:2']] }), [
+    shot('club-settings-club-records', { hl: [[24, 318, 342, 290, '0:1'], [36, 554, 256, 44, '1:2']] }), [
       'In **Club features**, turn on **Club records**. It works only while **Tests and records** is on too.',
       'Choose **Everyone**, or **Pilot teams only**. Turning it off hides the records and deletes nothing.',
     ]),
   rscene('The records', 'Club records', 'The best in each test', chip('Alex', 'Admin', '#94A3B8'),
-    shot('club-records', { hl: [[24, 180, 342, 256, '0:2'], [24, 488, 342, 160, '2:3']] }), [
+    shot('club-records', { hl: [[24, 186, 342, 262, '0:2'], [24, 506, 342, 162, '2:3']] }), [
       'Each test in use has one open record, not by age: the best result a coach or admin recorded for an adult. An athlete’s own time never counts.',
       'The holder shows by initial and surname. A tie never takes a record: the first to set it keeps it.',
       'A lift has the heaviest and the best for body weight. Nobody’s body weight is ever shown.',
@@ -26,7 +26,7 @@ const SCENES = [
       'You approve it like any other milestone, or choose **Not now**.',
     ]),
   rscene('Kept', 'Club records', 'Kept like an honour board', chip('Alex', 'Admin', '#94A3B8'),
-    shot('club-records', { hl: [[24, 180, 342, 468, '0:2']] }), [
+    shot('club-records', { hl: [[24, 186, 342, 482, '0:2']] }), [
       'A record keeps its holder’s name, result and day, even when old results are removed or the holder leaves the club.',
       'Only if a coach or admin removes the very result that holds a record, as a mistake, is the record worked out again.',
     ]),

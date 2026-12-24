@@ -6,7 +6,7 @@ const SCENES = [
   title(2, 'Your child’s<br>milestones', 'Celebrated only with your yes',
     'How your child’s milestones are shown, and the yes only a parent can give.'),
   rscene('Your yes', 'Consent', 'The Milestones question', chip('Dana', 'Parent'),
-    shot('milestones-consent', { hl: [[24, 60, 342, 255, '0:3']], tap: [[332, 185, '2+1']] }), [
+    shot('milestones-consent', { hl: [[24, 278, 342, 160, '0:3']], tap: [[330, 303, '2+1']] }), [
       'When your club has turned on **Milestones**, your child’s consent screen has a **Milestones** question. Open it from your child in the **Family** tab.',
       'Say yes and, when your child reaches a milestone such as 50 games or a state selection, an admin can show it on the club’s wall.',
       'It’s up to you. Only a verified parent or guardian can answer, not your child or a coach.',
@@ -18,7 +18,7 @@ const SCENES = [
       'Members under 18 see the same wall. Nobody can like it, share it or comment on it, and there are no photos.',
     ]),
   rscene('Changing your mind', 'Consent', 'Changing your mind', chip('Dana', 'Parent'),
-    shot('milestones-consent', { hl: [[300, 165, 66, 44, '0:2']] }), [
+    shot('milestones-consent', { hl: [[300, 280, 66, 41, '0:2']] }), [
       'Turn the answer off at any time and your child’s milestones stop showing. They are kept, and come back if you say yes again.',
       'An admin checks and approves every milestone before it shows.',
     ]),

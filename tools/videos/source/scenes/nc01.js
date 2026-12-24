@@ -11,19 +11,19 @@ const SCENES = [
       'And what to wear. Tap **Edit game day**, under the card, to change them.',
     ]),
   rscene('Your line', 'Game day card', 'Your line to the team', chip('Cam', 'Head Coach', '#F75C03'),
-    shot('game-day-edit', { hl: [[24, 225, 342, 210, '0:2'], [24, 450, 342, 48, '2:3']] }), [
+    shot('game-day-edit', { hl: [[24, 225, 342, 219, '0:2'], [24, 454, 342, 53, '2:3']] }), [
       'Write one line to the team, up to 120 characters. It shows with your name and title.',
       'It goes one way. Nobody replies to it, reacts to it or comments on it, and parents see the same card as their child.',
       'Tap **Save the line**.',
     ]),
   rscene('What to wear', 'Game day card', 'What to wear', chip('Cam', 'Head Coach', '#F75C03'),
-    shot('game-day-edit', { y: 200, hl: [[24, 525, 342, 160, '0:2'], [24, 682, 342, 48, '2:3']] }), [
+    shot('game-day-edit', { y: 200, hl: [[24, 525, 342, 150, '0:2'], [24, 684, 342, 46, '2:3']] }), [
       'Under **What to wear**, type the kit for this game.',
       'Or turn on **The team’s usual kit, for every game**. A game’s own kit wins, and clearing it goes back to the usual one.',
       'Tap **Save what to wear**. Your team’s managers can set this too.',
     ]),
   rscene('The score', 'Game day card', 'The score', chip('Cam', 'Head Coach', '#F75C03'),
-    shot('game-day-edit', { y: 330, hl: [[24, 755, 342, 156, '0:2'], [24, 914, 342, 48, '2:3']] }), [
+    shot('game-day-edit', { y: 380, hl: [[24, 756, 342, 152, '0:2'], [24, 920, 342, 48, '2:3']] }), [
       'After the game, the card shows PlayHQ’s score. If PlayHQ doesn’t have it, add it here once the game has started.',
       'Type both scores, then tap **Save the score**. The card says you added it.',
       'You can correct it, or **Take the score away**. Athletes, parents and physios only read it.',

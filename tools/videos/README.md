@@ -51,7 +51,7 @@ committee and `nd` admins; for tours, playing up and award nominations, also on 
 ## Building
 
 Needs Node with Playwright (`npm ci`), ffmpeg and Python 3. About one minute per minute of
-video on four cores; all 140 take about five hours.
+video on four cores, because a frame the same as the one before is not photographed again.
 
 ```bash
 cd tools/videos

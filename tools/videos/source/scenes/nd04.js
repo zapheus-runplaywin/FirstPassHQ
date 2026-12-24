@@ -22,7 +22,7 @@ const SCENES = [
       'Tap **Save**.',
     ]),
   rscene('Extra hours', 'Community hours', 'Extra hours for an athlete', chip('Alex', 'Admin', '#94A3B8'),
-    shot('community-hours-admin-person', { hl: [[24, 88, 342, 188, '0:1'], [24, 300, 342, 48, '1:2']] }) +
+    shot('community-hours-admin-person', { hl: [[24, 88, 342, 188, '0:1'], [24, 302, 342, 44, '1:2']] }) +
     shot('community-hours-extra', { at: 'data-cap="2"', hl: [[24, 175, 342, 72, '2:3'], [24, 272, 342, 48, '3:4']] }), [
       'To give an athlete extra hours, open **Athletes’ hours** and tap the athlete.',
       'Tap **Change AUSTEAM hours**, named for what your club calls them.',
@@ -31,14 +31,14 @@ const SCENES = [
     ]),
   rscene('Adjusting hours', 'Community hours', 'Adjust hours', chip('Alex', 'Admin', '#94A3B8'),
     shot('community-hours-adjusted', { hl: [[24, 352, 342, 48, '0:1']], tap: [[195, 376, '0+1.6']] }) +
-    shot('community-hours-adjust', { at: 'data-cap="1"', hl: [[24, 212, 250, 36, '1:2'], [24, 300, 342, 246, '2:3'], [24, 652, 342, 48, '3:4']], tap: [[195, 676, '3+1']] }), [
+    shot('community-hours-adjust', { y: 80, at: 'data-cap="1"', hl: [[24, 212, 250, 36, '1:2'], [24, 300, 342, 245, '2:3'], [24, 652, 342, 48, '3:4']], tap: [[195, 676, '3+1']] }), [
       'Hours done before the season started, or agreed afterwards? On the athlete’s page, tap **Adjust hours**.',
       'Choose **Add hours** or **Take hours away**.',
       'Type the hours, in half hours, and the reason. The athlete, their parents if they’re under 18, the committee and admins see both, with your name.',
       'Tap **Add 2 hours**. They count at once, with nothing to approve. You never adjust your own hours, or your own child’s.',
     ]),
   rscene('Adjusted', 'Community hours', 'With the logs', chip('Alex', 'Admin', '#94A3B8'),
-    shot('community-hours-adjusted', { hl: [[24, 88, 342, 168, '0:1'], [24, 424, 342, 200, '1:3']] }), [
+    shot('community-hours-adjusted', { hl: [[24, 88, 342, 168, '0:1'], [24, 424, 342, 202, '1:3']] }), [
       'Their hours go up straight away.',
       'The adjustment shows above their logs, with the reason, who made it and the day.',
       '**Remove** takes it away. It’s kept, marked as removed, and no longer counts.',

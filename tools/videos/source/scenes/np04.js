@@ -5,7 +5,7 @@ const SCENES = [
   title(4, 'Your child’s<br>community hours', 'Logging for them,<br>and saying yes to sign-ups',
     'Your child’s community hours, logging hours for them, and their sign-ups.'),
   rscene('Their hours', 'Family tab', 'Your child’s hours', chip('Li', 'Parent', '#F1C40F'),
-    shot('community-hours-guardian', { hl: [[24, 148, 342, 188, '0:1'], [24, 360, 342, 48, '1:2'], [24, 432, 342, 240, '2:4']] }), [
+    shot('community-hours-guardian', { hl: [[24, 148, 342, 188, '0:1'], [24, 360, 342, 48, '1:2'], [24, 432, 342, 242, '2:4']] }), [
       'When your club has turned on **Community hours**, the **Family** tab has a card for your child: their approved hours against their goal, and what’s waiting.',
       'You can **Log hours** for your child, the same way they do. The log names you.',
       'Until the committee approves it, you can **Change** it or **Withdraw** it.',

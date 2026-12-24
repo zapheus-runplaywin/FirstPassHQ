@@ -11,13 +11,13 @@ const SCENES = [
       '**Athletes’ hours** lists every athlete against their target. Tap one for their logs.',
     ]),
   rscene('Approving', 'Approve hours', 'Approve, or send back', chip('Kim', 'Committee, Secretary', '#FFFFFF'),
-    shot('community-hours-approve', { hl: [[24, 152, 342, 108, '0:1'], [40, 268, 310, 48, '1:2'], [24, 412, 342, 112, '2:3']], tap: [[195, 292, '1+1']] }), [
+    shot('community-hours-approve', { hl: [[24, 152, 342, 110, '0:1'], [40, 270, 310, 48, '1:2'], [24, 414, 342, 114, '2:3']], tap: [[195, 294, '1+1']] }), [
       'Oldest first: who, the day, the hours, and what they did and where.',
       'Tap **Approve** and the hours count towards their target. An approved log can’t be changed.',
       'A parent may have logged for a child under 18. The log says who.',
     ]),
   rscene('Sending back', 'Approve hours', 'Send back, with a reason', chip('Kim', 'Committee, Secretary', '#FFFFFF'),
-    shot('community-hours-send-back', { hl: [[24, 270, 342, 70, '0:1'], [40, 352, 310, 48, '1:2']] }), [
+    shot('community-hours-send-back', { hl: [[24, 272, 342, 70, '0:1'], [40, 354, 310, 48, '1:2']] }), [
       'Not sure? Tap **Send back** and say why. A reason is needed.',
       'The athlete, and a child’s parents, see your reason, fix the log and send it again.',
     ]),

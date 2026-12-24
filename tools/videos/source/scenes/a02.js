@@ -5,14 +5,13 @@ const SCENES = [
   {
     name: 'Today',
     html: hdr('Today', 'What’s next, what needs you', role('jordan')) + body(phone(
-      scr(`<div class="mini">Mon Dec 7</div><div class="me-row" style="margin-top:20px"><span class="me-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><div style="flex:1"><div class="app-h1" style="margin-top:0">Hi Jordan</div><div class="app-sub">Athlete · 17 & Under</div></div><span class="me-chev">›</span></div>
-        <div class="card" data-hl="1:2"><div class="sec" style="margin-top:0">Next up</div><b>Training</b> · Tonight 6:00 PM<div class="k">17 & Under · Main courts</div>
-          <div class="btn2" style="padding:12px;font-size:22px">Can’t make it</div></div>
+      scr(`<div class="mini">Mon 7 Dec</div><div class="me-row" style="margin-top:20px"><span class="me-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><div style="flex:1"><div class="app-h1" style="margin-top:0">Hi Jordan</div><div class="app-sub">Athlete · 17 & Under</div></div><span class="me-chev">›</span></div>
+        <div class="card" data-hl="1:2"><div class="sec" style="margin-top:0">Next up</div><b>Training</b> · Tonight 6:00 pm<div class="k">17 & Under · Main courts</div></div>
         <div class="row" style="justify-content:flex-start;gap:12px;margin:18px 0 10px"><b style="font-size:26px">Needs you</b><span class="pill on" style="margin:0;padding:4px 16px">3</span></div>
         <div data-hl="2:3" style="border-radius:20px">${todo('Do your daily check-in')}${todo('Set your goals for Round 6 v Comets', 'Due Sun 13 Dec')}${todo('Answer: End of season survey')}</div>`), 'Today'), 400),
     captions: [
       'HQ opens on **Today**. It answers two questions: what’s next, and what needs you.',
-      '**Next up** is your next session. If you can’t go, tap **Can’t make it** right there.',
+      '**Next up** is your next session. If you can’t go, tap it, then **Can’t make it**.',
       '**Needs you** is your to-do list. Tap an item to go straight to it. It disappears once it’s done.',
       'Anything due soon turns amber, and anything overdue turns red and moves to the top.',
     ],

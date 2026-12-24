@@ -10,8 +10,8 @@ const SCENES = [
     name: 'Club overview',
     html: hdr('Check-ins', 'Averages, not answers', role('morgan')) + flag('If your club uses Daily check-ins', 0) + body(com(
       scr(`${back('Club')}<div class="app-h1" style="font-size:36px">Check-ins</div>
-        <div class="seg"><div class="on">Day by day</div><div data-on="3">Trends</div></div>
-        <div class="card" data-hl="0+0.6:1"><div class="row"><b>17 & Under Squad</b><span class="y" style="font-size:21px">ⓘ 2 flagged</span></div><div class="k" style="font-size:21px">Squad · 10 of 12 checked in</div><div style="font-size:22px">Sleep 3.8 · Soreness 3.1 · Stress 3.4 · Mood 3.9</div></div>
+        <div class="seg"><div class="on" data-on="0-9" data-off="3">Day by day</div><div data-on="3">Trends</div></div>
+        <div class="card" data-hl="0+0.6:1"><div class="row"><b>17 & Under Squad</b><span class="y" style="font-size:21px">ⓘ 2 flagged</span></div><div class="k" style="font-size:21px">Squad · 10 of 12 checked in</div><div style="font-size:22px">Sleep 3.8 · Body 3.1 · Stress 3.4 · Mood 3.9</div></div>
         <div class="card" data-hl="1:2"><b>Open Squad</b><div class="k" style="font-size:21px">Squad · 2 of 9 checked in</div><div class="mini">Scores show once 3 have checked in</div></div>`)), 400),
     captions: [
       'Open **Check-ins** under **People** in the **Club** tab. Each squad shows its average scores out of 5, then each team once the squad phase is complete.',

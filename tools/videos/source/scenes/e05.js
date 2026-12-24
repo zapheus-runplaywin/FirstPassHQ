@@ -24,14 +24,13 @@ const SCENES = [
     html: hdr('Me', 'My account', role('sam')) + body(phone(
       scr(`${back('Me')}<div class="app-h1" style="font-size:38px">My account</div>
         <div class="card"><b>Google</b><div class="k">sam@example.com</div><div class="k">Thunder Netball Club</div></div>
-        <div class="btn2">Switch club</div><div class="btn2">Sign out</div>
         <div class="btn2" style="margin-top:120px;border-color:#E5484D;color:#F28B82" data-hl="0+0.6:2" data-tap="2+1">Delete my account</div>`, 'data-hide="3"') +
       scr(`${back('My account')}<div class="app-h1" style="font-size:38px">Delete account</div>
         <div class="card" style="font-size:22px" data-hl="3:4"><b>This permanently deletes</b><div class="k">your profile, squad and team places, guardian links, personal tasks and messages inbox, at this club</div></div>
         <div class="card" style="font-size:22px" data-hl="5:6"><b>The club keeps</b><div class="k">injury records for its keep period, code of conduct acceptances, and concerns you raised</div></div>
         <div class="btn2" style="border-color:#E5484D;color:#F28B82" data-hl="4:5" data-tap="4+0.8">Delete my account permanently</div>`, 'data-cap="3"'), 'Me'), 400),
     captions: [
-      '**My account**, under **Account** in **Me**, shows the Apple or Google account you sign in with, and your club.',
+      '**My account**, in **Me**, shows the Apple or Google account you sign in with, and your club.',
       '**Delete my account** sits on its own at the bottom, in red.',
       'It deletes your account at the club you’re in. Any other club you belong to in HQ keeps yours.',
       'It permanently deletes your profile, your squad and team places, guardian links, your personal tasks and your messages inbox.',

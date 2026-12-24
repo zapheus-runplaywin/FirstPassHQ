@@ -4,6 +4,7 @@ const adm = (s, on = 'Club') => phone(s, on, undefined, 'Club');
 const clubRow = (t, sub, at = '') => `<div class="card row" ${at}><span><b>${t}</b><div class="k" style="font-size:21px">${sub}</div></span><span>›</span></div>`;
 const clubTop = () => `<div class="row"><div class="app-h1">Club</div><span class="pill" style="margin:0;border:2px solid #333;background:#000;font-size:21px;padding:8px 16px">🛡 Raise a concern</span></div>`;
 const chk = (t, sub, mark = '✓', col = '#4ADE80', at = '') => `<div class="reg" ${at}><span><b style="color:${col}">${mark}</b> ${t}${sub ? `<div class="k" style="font-size:20px">${sub}</div>` : ''}</span></div>`;
+const frow = (t, v, c = '⌄', at = '') => `<div class="reg" ${at}><b>${t}</b><span class="mini">${v} ${c}</span></div>`;
 const SCENES = [
   title(14, 'Safeguarding<br>settings', 'The posts, concern<br>times and escalation',
     'Naming the safeguarding posts, and setting how long concerns can wait and where they go next.'),
@@ -11,14 +12,14 @@ const SCENES = [
     name: 'The posts',
     html: hdr('Safety and conduct', 'Safeguarding', role('dana')) + body(adm(
       scr(`${back('Club')}<div class="app-h1" style="font-size:34px">Safeguarding</div>
-        <div class="lbl">Child Safety Officer <span class="mini">1 of 5</span></div><div class="inp mini">Search by name or email</div><span class="pill on" data-hl="0+0.5:1">Jo ✕</span>
-        <div class="lbl">Complaints Manager <span class="mini">1 of 5</span></div><span class="pill on">Robin ✕</span>
-        <div class="lbl">WWC Registration Officer</div><span class="pill on">Morgan ✕</span>
-        <div class="lbl">Governing body</div><div class="inp" data-hl="2:3">State netball · (08) 9123 4567</div>
+        <b style="display:block;font-size:28px;margin:14px 0 8px">People</b>
+        <div class="card" style="padding:4px 20px" data-hl="0+0.5:1">${frow('Child Safety Officer', 'Jo', '⌃')}<div style="padding:6px 0 12px"><div class="inp mini" style="min-height:0;padding:13px 20px">Search by name or email</div><span class="pill on" style="margin-top:10px">Jo ✕</span><span class="mini">1 of 5</span></div>${frow('Complaints Manager', 'Robin')}${frow('WWC Registration Officer', 'Morgan')}${frow('Concern times and escalation', '', '›')}</div>
+        <b style="display:block;font-size:28px;margin:14px 0 8px">Contacts and policies</b>
+        <div class="card" style="padding:4px 20px" data-hl="2:3">${frow('Governing body', 'State netball')}${frow('Club policies', '3 of 3 linked')}</div>
         <div class="btn" data-hl="2:3">Save people, contacts and policies</div>`)), 400),
     captions: [
-      '**Safeguarding**, under **Safety and conduct**, names the club’s Child Safety Officer, Complaints Manager and WWC Registration Officer. Up to 5 people each.',
-      'Each must be an approved adult with a current check. Nobody can hold both the first two posts. The WWC Registration Officer reads the checks report, and records and checks members’ cards from it.',
+      '**Safeguarding**, under **Safety and conduct**, names the club’s Child Safety Officer, Complaints Manager and WWC Registration Officer. Tap a post to search for people, up to 5 each.',
+      'Each is an approved adult with a current check. Nobody holds both the first two posts. The WWC Registration Officer checks members’ cards, from the checks report.',
       'Add the governing body’s phone and complaints link, and the club’s policy links. Everyone sees them on **Raise a concern**.',
     ],
   },

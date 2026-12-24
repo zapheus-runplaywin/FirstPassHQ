@@ -5,16 +5,17 @@ const SCENES = [
   {
     name: 'Can’t make it',
     html: hdr('Absences', 'Can’t make it?', role('jordan')) + flag('If your club has turned on Attendance', 0) + body(phone(
-      scr(`<div class="card"><div class="sec" style="margin-top:0">Next up</div><b>Training</b> · Thu 6:00 PM<div class="k">17 & Under · Main courts</div>
-          <div class="btn2" style="padding:12px;font-size:22px" data-hl="1:2" data-tap="2">Can’t make it</div></div>`, '') +
+      scr(`<div class="mini">Mon 7 Dec</div><div class="card" style="margin-top:20px" data-hl="0+0.8:1" data-tap="1"><div class="sec" style="margin-top:0">Next up</div><b>Training</b> · Thu 6:00 pm<div class="k">17 & Under · Main courts</div></div>`, '') +
+      scr(`${back('Calendar')}<div class="app-h1" style="font-size:40px">Training</div><div class="app-sub">Thu 10 Dec · 6:00 to 7:30 pm<br>17 & Under</div>
+        <div class="card row" data-hl="1:2" data-tap="2"><span><b>Can’t make it</b><div class="k" style="font-size:21px">Tell your coaches you’ll be away</div></span><span>›</span></div>`, 'data-cap="1+0.5"') +
       scr(`<div class="app-h1" style="font-size:36px">Report an absence</div>
-        <div class="row" style="gap:12px"><div style="flex:1"><div class="lbl">First day away</div><div class="inp">Thu 10 Dec</div></div><div style="flex:1"><div class="lbl">Last day away</div><div class="inp">Thu 10 Dec</div></div></div>
+        <div class="row" style="gap:12px"><div style="flex:1"><div class="lbl">First day away</div>${dfield('Thu 10 Dec')}</div><div style="flex:1"><div class="lbl">Last day away</div>${dfield('Thu 10 Dec')}</div></div>
         <div class="lbl">Reason</div><span class="pill">Planned holidays</span><span class="pill">Personal illness</span><span class="pill">Caring duties</span><span class="pill on" data-hl="2+0.4:3">School or uni exam</span>
         <div class="lbl">Details (optional)</div><div class="inp"><span data-type="2+1.5">Maths exam Friday morning</span></div>
         <div class="btn" data-tap="3+0.4">Report absence</div>`, 'data-cap="2"'), 'Today'), 430),
     captions: [
       'Tell your coaches early, so they can plan.',
-      'The quickest way: tap **Can’t make it** under **Next up** on Today, or on the session’s page.',
+      'The quickest way: open the session, from Today or the calendar, and tap **Can’t make it**.',
       'The day is chosen for you. Pick a reason from your club’s list, and add details if you like.',
       'Tap **Report absence**. Your coaches and managers see it when they take attendance.',
     ],
@@ -47,5 +48,5 @@ const SCENES = [
       'You see only your own marks. If you’re under 18, your parents see them too.',
     ],
   },
-  end(['Tap <b>Can’t make it</b> for one session', '<b>Report an absence</b> for longer', '<b>My attendance</b> shows where you stand'], 'The calendar'),
+  end(['Open a session and tap <b>Can’t make it</b>', '<b>Report an absence</b> for longer', '<b>My attendance</b> shows where you stand'], 'The calendar'),
 ];
