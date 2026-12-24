@@ -1,3 +1,0 @@
-assessments MODE=settings
-registers MODE=settings
-training-load MODE=admin

@@ -1,5 +1,5 @@
 title: Product manual
-subtitle: '{club} on FirstPass HQ, feature by feature.'
+subtitle: 'FirstPass HQ, feature by feature.'
 kinds_of_member:
 - Athletes
 - Parents and guardians
@@ -11,7 +11,7 @@ kinds_of_member:
 - Statisticians
 - Temporary helpers
 - Admins
-intro: This manual walks through FirstPass HQ, the club app {club} uses, one feature at a time, and in its own part how statisticians and coaches use FirstPass Vantage and FirstPass Vision on game day. Each feature says what it does, who uses it, whether it needs switching on, and how it works, with the app's own screens beside the text. The screens are filled with made-up sample people. Read it front to back, or jump to the part you need. Child safety has its own part, because it matters most to the people who run the club and the families in it. Everything described here is in the app today. What clubs have asked for that isn't in the app yet is listed at the end.
+intro: This manual walks through FirstPass HQ, the app that runs a club day to day, one feature at a time, and in its own part how statisticians and coaches use FirstPass Vantage and FirstPass Vision on game day. Each feature says what it does, who uses it, whether it needs switching on, and how it works, with the app's own screens beside the text. The screens are filled with made-up sample people. Read it front to back, or jump to the part you need. Child safety has its own part, because it matters most to the people who run the club and the families in it. Everything described here is in the app today. What clubs have asked for that isn't in the app yet is listed at the end.
 parts:
 - id: getting-in
   title: Getting in
@@ -26,11 +26,11 @@ parts:
     body: |
       The club sends a link to install FirstPass HQ: on iPhone through TestFlight, and on Android through the club's test group in the Google Play Store or a direct link. The first time it opens, it shows the FirstPass 1P HQ mark and asks which club you're in.
 
-      Once you pick the club and sign in, the app switches to {club}'s logo and colours and remembers them. From then on, the 1P HQ mark appears as the app opens, then rises to make room for the club's logo beneath it.
+      Once you pick the club and sign in, the app switches to your club's logo and colours and remembers them. From then on, the 1P HQ mark appears as the app opens, then rises to make room for the club's logo beneath it.
 
       Inside the app the look is the club's own. The FirstPass HQ name and mark show on the app's icon and the opening screen, and on Find your club before a club is picked, and nowhere else.
 
-      The opening screen, Find your club, the sign-in screen and the foot of Me show the app's version and build in small print, such as Version 1.0.0 (23) · Build 1443. When the club has sent a fix over the air, a second line names the update and when it was made. If something goes wrong, read these lines out or send a screenshot of them.
+      The opening screen, Find your club, the sign-in screen and the foot of Me show the app's version and build in small print, such as Version 1.0.0 (23) · Build 1447. When the club has sent a fix over the air, a second line names the update and when it was made. If something goes wrong, read these lines out or send a screenshot of them.
     points:
     - The build number matches the build on the guides and PDFs made from the same code.
     - The app's icon and name under the icon are always FirstPass HQ.
@@ -39,7 +39,7 @@ parts:
     cards:
     - img: opening.png
       title: Opening screen
-      text: The FirstPass 1P HQ mark with {club}'s logo beneath it, and the version and build at the foot. This is what members see each time the app opens.
+      text: The FirstPass 1P HQ mark with the club's logo beneath it, and the version and build at the foot. This is what members see each time the app opens.
   - id: find-your-club
     title: Find your club and sign in
     summary: A club code, QR code or invite link points the app at the right club, then you sign in with Google, or with Apple on iPhone and iPad.
@@ -47,7 +47,7 @@ parts:
     - Everyone
     switch: null
     body: |
-      FirstPass HQ is one app for several clubs, and each club keeps its members and records apart. So the first time it opens, the app asks for your club code. {club}'s code is {code}. Type it, check the club's name that appears, and tap Continue. Or scan the club's QR code, or open its invite link: either one opens the app with the club already picked.
+      FirstPass HQ is one app for several clubs, and each club keeps its members and records apart. So the first time it opens, the app asks for your club code. The club gives its members the code, such as {code}. Type it, check the club's name that appears, and tap Continue. Or scan the club's QR code, or open its invite link: either one opens the app with the club already picked.
 
       Then tap the white Continue with Google button and choose your Google account, or, on iPhone and iPad, Continue with Apple and confirm with Face ID, Touch ID or your passcode. There are no passwords to remember. Use the same one every time: Google on one phone and Apple's Hide My Email on another would look like two different people. Change club sits under the button if you picked the wrong one.
 
@@ -259,7 +259,7 @@ parts:
 
       Members 18 or over also have Ask an AI assistant under Help. Copy the AI-ready guide for (your role) copies the AI-ready version, the guide's words as plain text; paste it into an AI assistant you use and ask it how to do something in the app. Each guide's page has the same under Ask an AI assistant, with Share the guide to send it as a file. Keep real names and details out of your questions, and check an answer against the app.
 
-      Where the club has guides in its own name and colours, those are the ones you get. Otherwise you get the FirstPass HQ ones, which use a made-up club. The guides are replaced when new ones are made, so the card always opens the current guide, and the foot of the page and the PDF's cover say which build of the app it describes.
+      Every club reads the same guides, in FirstPass HQ's own colours with a made-up club, while the app itself has your club's name, logo and colours. The guides are replaced when new ones are made, so the card always opens the current guide, and the foot of the page and the PDF's cover say which build of the app it describes.
     points:
     - A coach who is also a parent has two cards. If your roles are paused, the cards are still for the roles you hold.
     - A guest has the Guide for guests.
@@ -2086,7 +2086,7 @@ parts:
     body: |
       FirstPass HQ runs the club. On court, two other FirstPass apps take over. FirstPass Vantage is the statistician's app: one person with a tablet records where on the court, who and what, as it happens. FirstPass Vision is the coach's view of those stats, in the browser on a phone: live during the game, then as a report and over the season.
 
-      The stats are kept in {club}'s own database next to its HQ records, and HQ decides who may record a game and who may see it. Statisticians and admins can record and open any of the club's games. Coaches and managers see their own squad's or team's games, and those of the teams in a squad they coach or manage. Athletes, parents, physios, the committee, guests and temporary helpers don't see game stats. In HQ, an athlete's coaches see that athlete's own figures beside their game goals after a finished game.
+      The stats are kept in the club's own database next to its HQ records, and HQ decides who may record a game and who may see it. Statisticians and admins can record and open any of the club's games. Coaches and managers see their own squad's or team's games, and those of the teams in a squad they coach or manage. Athletes, parents, physios, the committee, guests and temporary helpers don't see game stats. In HQ, an athlete's coaches see that athlete's own figures beside their game goals after a finished game.
     points:
     - A statistician needs a Working With Children Check, an application or an exemption, like a coach.
     - A paused role or a stand-down stops Vantage saving at once, and Vision showing the game within about a minute.

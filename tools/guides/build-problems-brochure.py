@@ -1,9 +1,8 @@
 """Builds the FirstPass HQ problems brochure: seven problems, one spread each, then game day (20 pages).
 
-Usage: python3 build-problems-brochure.py <edition> <repo> <images dir> <out dir> [pages.json]
-  edition: thunder | warriors | generic
+Usage: python3 build-problems-brochure.py <repo> <images dir> <out dir> [pages.json]
   <repo>: a checkout of main (build number, app version)
-  <images dir>: screenshots by their docs/user-guide names in the edition's look
+  <images dir>: the screenshots, docs/user-guide
 Writes <out dir>/cover.html, body.html and back.html. make-problems-brochure.py runs make.py and adds
 back.html full-bleed at the end.
 
@@ -19,11 +18,9 @@ is only this brochure's.
 import os, sys
 from cardstyle import look, esc, data_uri, cover, phone, page, build_label
 
-edition, repo, imgdir, outdir = sys.argv[1:5]
-L = look(edition)
+repo, imgdir, outdir = sys.argv[1:4]
+L = look()
 n_build, label = build_label(repo)
-thunder, generic = edition == "thunder", edition == "generic"
-CLUB = "your club" if generic else L["name"]
 
 
 def img(name):
@@ -182,11 +179,8 @@ P = [
 ]
 
 # ------------------------------------------------------------------ cover
-kicker = {"thunder": f"A briefing for the {L['name']} committee", "warriors": f"Prepared for {L['name']}",
-          "generic": "FirstPass HQ · the club platform"}[edition]
-sub = {"thunder": f"The seven problems every netball club knows, and how FirstPass HQ solves each one for {L['name']}.",
-       "warriors": f"The seven problems every netball club knows, and how FirstPass HQ solves each one for {L['name']}.",
-       "generic": "The seven problems every netball club knows, and how FirstPass HQ solves each one."}[edition]
+kicker = "FirstPass HQ · the club platform"
+sub = "The seven problems every netball club knows, and how FirstPass HQ solves each one."
 cov = cover(L, kicker, "Seven problems.<br><span class='hl'>One app.</span>", sub, label,
             [img("read-receipts"), img("today-athlete"), img("take-attendance-notes")])
 trio = '<div class="trio"><span>Safe</span><span>Secure</span><span>Simple</span></div>'
@@ -257,9 +251,8 @@ pg("sol", f"""<div class="b-kicker">Game day · FirstPass Vantage and Vision</di
 NEXT = [("Walkthrough", "The seven problems and the president, coach, athlete and parent views, on screen."),
         ("Your club, set up", "Its own database, name, logo, colours and features."),
         ("Go live", "Members sign in with Google or Apple, and an admin approves each one.")]
-who = "your committee" if (thunder or generic) else f"the {L['name']} committee"
-cta_p = (f"See how FirstPass HQ would answer each of these problems for {CLUB}, shown to {who} in your own colours.")
-logo = (f'<img class="logo" src="{L["logo_uri"]}">' if L["logo_uri"] else f'<img class="hq" style="height:14mm" src="{L["hq_dark"]}">')
+cta_p = "See how FirstPass HQ would answer each of these problems for your club, shown to your committee in your own colours."
+logo = f'<img class="hq" style="height:14mm" src="{L["hq_dark"]}">'
 back = f"""<section class="cover back">{logo}
 <h1>Ready when<br><span class="hl">your club is.</span></h1>{trio}
 <div class="cta"><div class="kicker">Your next step</div><div class="ctah">Book a committee walkthrough.</div><p>{esc(cta_p)}</p>
@@ -341,7 +334,7 @@ EXTRA = """
 
 /* back cover */
 .back { display: flex; flex-direction: column; }
-.back .logo, .back .hq { align-self: flex-start; }
+.back .hq { align-self: flex-start; }
 .back h1 { color: var(--on-brand); font-size: 56pt; line-height: 1.02; font-weight: 800; letter-spacing: -.02em; margin-top: 34mm; }
 .back .trio { display: flex; gap: 2mm; margin-top: 8mm; }
 .back .trio span { font: 700 9pt var(--display); letter-spacing: .12em; text-transform: uppercase; padding: 1.4mm 3.6mm; border: 1px solid var(--accent); border-radius: 9mm; }
@@ -361,9 +354,9 @@ def doc(title, b):
     return page(L, title, b).replace("</style>", EXTRA + "</style>", 1)
 
 
-title = ("FirstPass HQ" if generic else L["name"] + " · FirstPass HQ") + " brochure"
+title = "FirstPass HQ brochure"
 os.makedirs(outdir, exist_ok=True)
 open(os.path.join(outdir, "cover.html"), "w").write(doc(title, cov))
 open(os.path.join(outdir, "body.html"), "w").write(doc(title, "".join(body)))
 open(os.path.join(outdir, "back.html"), "w").write(doc(title, back))
-print(edition, label, len(body), "body pages")
+print(label, len(body), "body pages")

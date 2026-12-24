@@ -1,9 +1,8 @@
 """Builds the FirstPass HQ product manual: a walk through the app feature by feature, in card style.
 
-Usage: python3 build-manual.py <edition> <repo> <images dir> <out dir> [pages.json]
-  edition: thunder | warriors | generic
-  <repo>: a checkout of main (build number, app version, and, for Thunder, docs/user-guide images)
-  <images dir>: screenshots by their docs/user-guide names in the edition's look
+Usage: python3 build-manual.py <repo> <images dir> <out dir> [pages.json]
+  <repo>: a checkout of main (build number and app version)
+  <images dir>: the screenshots, docs/user-guide
   pages.json: feature id -> page number from a first print, for the contents page (see make.sh)
 Writes <out dir>/cover.html and body.html. Content: manual.yaml next to this file.
 """
@@ -11,10 +10,10 @@ import json, os, sys
 import yaml
 from cardstyle import look, fill, css, esc, data_uri, cover, card, page, build_label
 
-edition, repo, imgdir, outdir = sys.argv[1:5]
-pages = json.load(open(sys.argv[5])) if len(sys.argv) > 5 else {}
+repo, imgdir, outdir = sys.argv[1:4]
+pages = json.load(open(sys.argv[4])) if len(sys.argv) > 4 else {}
 here = os.path.dirname(os.path.abspath(__file__))
-L = look(edition)
+L = look()
 M = yaml.safe_load(open(os.environ.get("MANUAL_YAML") or os.path.join(here, "manual.yaml")))
 n, label = build_label(repo)
 f = lambda s: esc(fill(s or "", L))
@@ -88,7 +87,7 @@ for i, p in enumerate(parts, 1):
 <div class="fbody">{md_inline(para(ft.get('body')))}{pts}</div>{cs}</section>""")
 
 back = f"""<section class="prose endnote"><h2 style="margin-top:0">About FirstPass HQ</h2>
-<p class="lead">FirstPass HQ runs {esc(L['name'])}'s day-to-day: messages, calendar, wellbeing, attendance, awards and child safeguarding, in one app on iPhone and Android.</p>
+<p class="lead">FirstPass HQ runs a club's day-to-day: messages, calendar, wellbeing, attendance, awards and child safeguarding, in one app on iPhone and Android.</p>
 <p>Every club has its own database. Members only see what their role needs, and every screen in this manual is the app as it is today ({esc(label)}).</p></section>"""
 if M.get("not_yet"):
     items = "".join(f"<li>{f(x)}</li>" for x in M["not_yet"])
@@ -98,6 +97,6 @@ if M.get("not_yet"):
 body.append(back)
 
 os.makedirs(outdir, exist_ok=True)
-open(os.path.join(outdir, "cover.html"), "w").write(page(L, f"{L['name']} product manual", cov))
-open(os.path.join(outdir, "body.html"), "w").write(page(L, f"{L['name']} product manual", "".join(body)))
-print(edition, label, len(parts), "parts", nfeat, "features", ncards, "cards")
+open(os.path.join(outdir, "cover.html"), "w").write(page(L, "FirstPass HQ product manual", cov))
+open(os.path.join(outdir, "body.html"), "w").write(page(L, "FirstPass HQ product manual", "".join(body)))
+print(label, len(parts), "parts", nfeat, "features", ncards, "cards")

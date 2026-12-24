@@ -8,15 +8,12 @@ import type { AppRole } from '@/lib/types';
  * phone (docs/guides-web/), which is what the app opens; the PDF, for
  * printing (docs/pdfs/); and the AI-ready version, its words as plain text,
  * for someone who wants to give it to an AI assistant and ask questions.
+ *
+ * There is one set, in FirstPass HQ's own look, for every club (Matt, 24
+ * December 2026). West Coast Thunder had its own until then, at guides/thunder/;
+ * those addresses still open the one set, for apps that haven't been updated.
  */
-export const GUIDES_URL = 'https://zapheus-runplaywin.github.io/FirstPassHQ/guides';
-
-/**
- * Clubs whose guides are printed in their own name and colours, by club code.
- * Every other club reads the FirstPass HQ edition. Each edition here must be
- * one the workflow publishes (EDITIONS in scripts/build-guides-site.py).
- */
-const BRANDED_EDITIONS: Record<string, string> = { THUNDER: 'thunder' };
+export const GUIDES_URL = 'https://zapheus-runplaywin.github.io/FirstPassHQ/guides/generic';
 
 /**
  * The guide for each role: its file name, and who it is for as the card says
@@ -52,21 +49,9 @@ export type GuideLink = {
   textUrl: string;
 };
 
-/** Which edition of the guides a club reads: its own, or the FirstPass HQ one. */
-export function guideEdition(clubCode: string | null | undefined): string {
-  return BRANDED_EDITIONS[(clubCode ?? '').trim().toUpperCase()] ?? 'generic';
-}
-
-/**
- * The address of one role's guide in a club's edition: the phone page unless
- * another kind is asked for.
- */
-export function guideUrl(
-  clubCode: string | null | undefined,
-  file: string,
-  kind: GuideKind = 'html',
-): string {
-  return `${GUIDES_URL}/${guideEdition(clubCode)}/user-guide-${file}.${kind}`;
+/** The address of one role's guide: the phone page unless another kind is asked for. */
+export function guideUrl(file: string, kind: GuideKind = 'html'): string {
+  return `${GUIDES_URL}/user-guide-${file}.${kind}`;
 }
 
 /**
@@ -75,7 +60,7 @@ export function guideUrl(
  * so a coach whose roles are paused still gets the coaches' guide, and anyone
  * with nothing else gets the guests' one.
  */
-export function guideLinks(clubCode: string | null | undefined, roles: AppRole[]): GuideLink[] {
+export function guideLinks(roles: AppRole[]): GuideLink[] {
   const withGuide = [...new Set(roles)].filter((role) => role !== 'guest' && ROLE_GUIDES[role]);
   return (withGuide.length ? withGuide : (['guest'] as AppRole[])).map((role) => {
     const guide = ROLE_GUIDES[role]!;
@@ -83,9 +68,9 @@ export function guideLinks(clubCode: string | null | undefined, roles: AppRole[]
       role,
       title: `Guide for ${guide.readers}`,
       readers: guide.readers,
-      url: guideUrl(clubCode, guide.file),
-      pdfUrl: guideUrl(clubCode, guide.file, 'pdf'),
-      textUrl: guideUrl(clubCode, guide.file, 'txt'),
+      url: guideUrl(guide.file),
+      pdfUrl: guideUrl(guide.file, 'pdf'),
+      textUrl: guideUrl(guide.file, 'txt'),
     };
   });
 }

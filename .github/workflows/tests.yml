@@ -30,16 +30,14 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        # The videos and the other editions' screens (about 0.9 GB) are left
-        # out: no app test reads them. The guide, the PDFs and the phone pages
-        # stay, because guides.test.ts lists their files.
+        # The videos (about 0.7 GB) are left out: no app test reads them. The
+        # guide, the PDFs and the phone pages stay, because guides.test.ts lists their files.
         with:
           filter: blob:none
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
             !/docs/videos/
-            !/docs/user-guide-editions/
       - run: npm ci --no-audit --no-fund
       # The checks below run even when an earlier one fails, so one run shows
       # every problem.

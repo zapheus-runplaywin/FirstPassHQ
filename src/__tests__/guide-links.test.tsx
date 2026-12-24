@@ -6,8 +6,7 @@
  * (waiting to join, refused, Studio only) has no role's guide to read.
  *
  * The real tabs render inside the real root layout, as in home-by-role.test.tsx.
- * The sample club has no edition of its own, so the links go to the FirstPass
- * HQ edition; which club reads which edition is checked in guides.test.ts.
+ * Every club reads the same guides (Matt, 24 December 2026).
  */
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import * as Clipboard from 'expo-clipboard';

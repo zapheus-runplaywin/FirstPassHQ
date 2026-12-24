@@ -12,7 +12,6 @@ import { Card } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
 import { isMinor } from '@/lib/age';
 import { useAuth } from '@/lib/auth';
-import { useClubChoice } from '@/lib/club-choice';
 import { guideLinks, type GuideLink } from '@/lib/guides';
 import { rolesOf } from '@/lib/roles';
 import { useVideoGroups } from '@/lib/use-videos';
@@ -24,10 +23,9 @@ import { videoCount, videosDetail } from '@/lib/videos';
  */
 export default function HelpScreen() {
   const { profile, paused } = useAuth();
-  const { club } = useClubChoice();
   // Paused roles count: a coach waiting on a check still reads the coaches' guide.
   const guides = profile
-    ? guideLinks(club?.code, [...rolesOf(profile), ...(paused?.roles ?? [])])
+    ? guideLinks([...rolesOf(profile), ...(paused?.roles ?? [])])
     : [];
   // The tip about AI assistants is for adults: most assistants are for people
   // 18 and over, and the app doesn't send a child to another service.

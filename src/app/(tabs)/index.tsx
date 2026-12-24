@@ -291,12 +291,12 @@ function OneScreen({ which }: { which: SingleScreen }) {
   const home = useHome();
   const club = useClub();
   const { profile, paused, waitingForGuardian, signOut } = useAuth();
-  const { switchClub, club: chosenClub } = useClubChoice();
+  const { switchClub } = useClubChoice();
   // A temporary helper and a child waiting for their parent are members with a
   // role and a guide for it, and no Me to find it in.
   const guide =
     profile && (which === 'helper' || which === 'locked')
-      ? guideLinks(chosenClub?.code, [profile.role])[0]
+      ? guideLinks([profile.role])[0]
       : null;
 
   return (
