@@ -22,9 +22,8 @@ Upload each folder in its numbered order. The headlines come from the problems b
 
 When a screen they show changes, or the brand kit does:
 
-1. Make a web export and copy it, with the club code and name swapped to the generic edition in
-   `__common-*.js` (`code:'BAYSIDE',name:'Bayside Netball Club'`), as for the PDF editions
-   (`docs/user-guide-editions/REPORT.md`), and serve it: `python3 tools/screenshots/serve.py <web> 8098`.
+1. Make a web export with the made-up Bayside Netball Club, as `tools/screenshots/README.md` says
+   (step 1), and serve it: `python3 tools/screenshots/serve.py <web> 8098`.
 2. From `tools/screenshots`: `BASE=http://127.0.0.1:8098 python3 ../store/shoot.py <screens>`
    (phones at 390 × 800 points, 3x; tablets at 820 × 1180 and 1180 × 820, 2x).
 3. `node tools/store/compose.mjs <screens> docs/store/screenshots` puts them in the frames.

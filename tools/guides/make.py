@@ -1,12 +1,12 @@
 """Builds a card-style PDF: prints until the contents page numbers settle, then once more without the page markers.
 
-Usage: python3 make.py <builder.py> <edition> <repo> <images dir> <out.pdf> <footer text> [extra builder args]
+Usage: python3 make.py <builder.py> <repo> <images dir> <out.pdf> <footer text> [extra builder args]
 Needs a folder with node_modules -> playwright: set NODE_DIR (default: the scratch shoot folder).
 """
 import json, os, re, shutil, subprocess, sys, tempfile
 from pypdf import PdfReader, PdfWriter
 
-builder, edition, repo, imgdir, out, footer, *extra = sys.argv[1:]
+builder, repo, imgdir, out, footer, *extra = sys.argv[1:]
 here = os.path.dirname(os.path.abspath(__file__))
 node_dir = os.environ["NODE_DIR"]
 shutil.copy(os.path.join(here, "print.mjs"), os.path.join(node_dir, "print.mjs"))
@@ -14,7 +14,7 @@ tmp = tempfile.mkdtemp()
 
 
 def build(pages=None):
-    args = ["python3", os.path.join(here, builder), edition, repo, imgdir, tmp] + extra
+    args = ["python3", os.path.join(here, builder), repo, imgdir, tmp] + extra
     if pages is not None:
         pj = os.path.join(tmp, "pages.json"); json.dump(pages, open(pj, "w")); args.append(pj)
     subprocess.run(args, check=True, cwd=here)

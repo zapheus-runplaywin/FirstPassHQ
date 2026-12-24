@@ -1,8 +1,10 @@
-# West Coast Thunder app: user guide
+# FirstPass HQ: user guide
 
 This guide explains what the club's FirstPass HQ app does and how to use it, role by role, and how
 statisticians and coaches use FirstPass Vantage and FirstPass Vision on game day (section 14).
-Every screen shown is from the apps themselves, filled with made-up sample people.
+Every screen shown is from the apps themselves, in FirstPass HQ's own colours, filled with made-up
+sample people from a made-up club, Bayside Netball Club. Your own club's app has your club's name,
+logo and colours.
 
 **Printing:** open this file in any Markdown viewer (GitHub, VS Code, Typora) and print to PDF.
 Each role starts on a new page when the viewer supports page breaks.
@@ -77,7 +79,7 @@ along the club's escalation chain to another post, a named adult or the admins, 
 current check may be asked to handle one concern (see [Concern clocks and
 escalation](#concern-clocks-and-escalation)).
 
-**Squads and teams.** Each season, members join a **squad** (at West Coast Thunder: Mixed Open
+**Squads and teams.** Each season, members join a **squad** (for example: Mixed Open
 Squad, Open Squad, 20 & Under Squad, 17 & Under Squad, Lightning Academy). At selections, admins name
 **teams** from a squad and pick each team's final team athletes and training partners. People selected for a team stay
 in their squad as well. An athlete is in one squad and one team at a time in a season; coaches,
@@ -319,9 +321,9 @@ install the app directly. Use the Google account that's signed in to the Play St
 phone. The app is called FirstPass HQ, made by FirstPass. Its icon is the FirstPass 1P HQ mark on deep navy, and it opens on
 the same mark. The first time, before it knows which club you're in, it asks for your club and then
 shows the sign-in screen.
-Once you pick your club and sign in it switches to West Coast Thunder's logo and colours and
+Once you pick your club and sign in it switches to your club's logo and colours and
 remembers them. From then on, each time the app opens, the 1P HQ mark appears in the middle, then
-rises to make room for the Thunder logo beneath it.
+rises to make room for your club's logo beneath it.
 
 Inside the app the look is the club's own. The FirstPass HQ name and mark show on the app's icon
 and the opening screen, and on Find your club before a club is picked, and nowhere else.
@@ -334,22 +336,22 @@ tablet](#using-hq-on-a-tablet).
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1443**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 1447**, and so do Find your club, the sign-in screen and the foot of
 **Me** (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1443** is the build of the club's app code. It matches the "build 1443" on the guides and
+- **Build 1447** is the build of the club's app code. It matches the "build 1447" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
 ### Find your club
 
 FirstPass HQ is one app for several clubs, and each club keeps its own members and records separate
-from every other club. So the first time it opens, the app asks for your **club code**. West Coast
-Thunder's is `THUNDER`. Type it in, check the club's name that appears, and tap **Continue to West
-Coast Thunder**. If the club gives you a QR code, scan it with your phone's camera instead, or open
+from every other club. So the first time it opens, the app asks for your **club code**, which
+your club gives you, such as `BAYSIDE`. Type it in, check the club's name that appears, and tap
+**Continue to Bayside Netball Club** (your own club's name). If the club gives you a QR code, scan it with your phone's camera instead, or open
 the club's invite link: either one opens the app with the club already picked. The app remembers
 your club after that and opens straight into it (if you add a second club, it asks which one each
 time it opens, unless you tick **Remember my choice**; see [Belonging to more than one club](#belonging-to-more-than-one-club)). If the app
@@ -761,7 +763,7 @@ no notification.
 Christmas or New Year. Swipe across, or tap a dot under them. They never move on their own. There's
 nothing to like, answer or share on them.
 
-<img src="user-guide/celebration-christmas.png" width="210" alt="Today on Christmas Day: a Merry Christmas picture, and Have a great day, Alex, from everyone at West Coast Thunder, above Next up">
+<img src="user-guide/celebration-christmas.png" width="210" alt="Today on Christmas Day: a Merry Christmas picture, and Have a great day, Alex, from everyone at Bayside Netball Club, above Next up">
 <img src="user-guide/celebration-new-year.png" width="210" alt="Today on New Year's Day: a Happy New Year picture, and Here's to a great 2027, Alex">
 <img src="user-guide/celebration-birthday.png" width="210" alt="Today on a birthday: a Happy Birthday picture, and Have a great day, Alex">
 <img src="user-guide/celebration-cards-game.png" width="210" alt="Today on a game day that is also the athlete's birthday: the game day card with the edge of the next card showing and two dots under them">
@@ -889,8 +891,9 @@ role.
   your questions, and check an answer against the app. The guide's page has the same thing under
   **Ask an AI assistant** at its foot: **Copy the guide**, and **Share the guide**, which sends it
   as a file to an assistant's app or to yourself. Members under 18 aren't shown the tip in the app.
-- **Your club's own guide**: where the club has guides in its own name and colours, those are the
-  ones you get. Otherwise you get the FirstPass HQ ones, which use a made-up club.
+- **The same for every club**: the guides show FirstPass HQ's own colours and a made-up club,
+  Bayside Netball Club, so your app looks a little different: it has your club's name, logo and
+  colours. The screens and steps are the same.
 - **Always the latest**: the guides are replaced when new ones are made, so the card always opens
   the current guide. The foot of the page, and the PDF's cover, say which build of the app it
   describes (see [Which version you have](#which-version-you-have)).
@@ -6024,7 +6027,7 @@ window and listed names can change, the day voting opened stays as it is, and th
 
 **How match awards find their games.** When you import fixtures, each PlayHQ team is linked to
 one squad or team in the app (step 3 under **Fixtures**). A match award only opens votes for the
-games linked to the exact squads and teams it names. For example, if "West Coast Thunder Mixed" is
+games linked to the exact squads and teams it names. For example, if "Bayside Mixed" is
 linked to **Mixed Open A**, an award for **Mixed Open Squad** gets no match votes for those games:
 choose **Mixed Open A** in the award, or change the link under **Fixtures**. A team's games don't
 count for its squad, or the other way round. The award form shows how many PlayHQ games each
@@ -6112,7 +6115,7 @@ You see athletes' results, including a lift's ratio for body weight; HQ keeps no
    last 12 months and scheduled in the next 12 months. Once you link teams it adds the same counts
    for our teams. A red note means PlayHQ has no games within 12 months of today, so check the link
    is for the right season.
-3. Teams with "Thunder" in their name are listed. To find another, type part of its name under
+3. Teams with your club's short name in theirs (such as "Bayside") are listed. To find another, type part of its name under
    **Find a team**. Tap each of our teams and choose the squad or team it is. Choose the same
    squad or team your match awards name: match votes only open for games linked to exactly that
    squad or team (see **How match awards find their games** under **Awards**).
@@ -6429,7 +6432,7 @@ or emoji, and it's the group's circle, not anyone's picture.
 let members react to posts with one of seven emoji (it starts off). The heart is the built-in
 coloured heart emoji nearest the club's **Hero colour** in [Club brand](#club-brand), such as 💛 for
 a yellow club or 💙 for a navy one, or ❤️ when none is close (grey, black) or no colour is set. Under
-**Club reaction**, pick one more emoji of the club's own from a set list, such as ⚡ for Thunder,
+**Club reaction**, pick one more emoji of the club's own from a set list, such as ⚡,
 or **None**; it shows first on the reaction bar, and saves as soon as you tap it. Changing it changes every reaction already given
 with it, and **None** hides them (nothing is deleted). It also brings a second switch,
 **Leave out groups with under 18s**, which starts on: then no group with a member under 18 in it
@@ -6804,11 +6807,10 @@ mistake: check your connection, go back and open the page again.
 
 **Club brand** sets how the app looks for the club. Anything left empty uses the app's built-in
 FirstPass look: the name "FirstPass HQ", the FirstPass 1P mark as the logo, and blaze orange
-(`#F75C03`) on deep navy (`#0F172A`). West Coast Thunder's name, logo and yellow-on-black colours are saved here,
-so leave them filled in.
+(`#F75C03`) on deep navy (`#0F172A`). Once your club's name, logo and colours are saved here, leave them filled in.
 
 - **Club name** is used in the app's wording and read out by screen readers for the logo. The **short name** (for example
-  "Thunder") finds the club's teams when importing PlayHQ fixtures and names exported files.
+  "Bayside") finds the club's teams when importing PlayHQ fixtures and names exported files.
 - **Logo**: **Choose logo** to upload a square PNG or JPEG up to 2 MB. It shows at the top of Today
   and on the sign-in screen, and under the FirstPass 1P mark when the app opens. **Use the FirstPass
   mark** goes back to the built-in FirstPass 1P mark. The 1P mark always stays on the app's icon

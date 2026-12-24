@@ -4,7 +4,8 @@ The look follows the PR review cards Matt liked (2026-10-16): light pages, Archi
 Source Sans 3 body text, and each screenshot shown as a card: the phone screen beside a short
 title and caption. Screens sit in a dark phone bezel with a gap before the edge (Matt, 2026-10-08).
 
-Editions: thunder | warriors | generic (made-up Bayside Netball Club in FirstPass colours).
+There is one set, in FirstPass HQ's own look, with the made-up Bayside Netball Club
+(Matt, 24 December 2026).
 Print with print.mjs (A4): the cover has no margins, the body has page numbers in the footer.
 """
 import base64, html, json, os, re, subprocess
@@ -13,17 +14,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BRANDING = os.path.join(HERE, "branding")  # the logos the PDFs use, kept beside the builders
 esc = html.escape
 
-LOOKS = {
-    "thunder": dict(name="West Coast Thunder", short="Thunder", code="THUNDER", logo="west-coast-thunder-logo.png",
-                    brand="#000000", brand2="#1a1a1a", on_brand="#ffffff", accent="#FFCD00", on_accent="#000000",
-                    ink="#000000", mark="#FFCD00", tint="#fff6cc"),
-    "warriors": dict(name="West Coast Warriors", short="Warriors", code="WARRIORS", logo="west-coast-warriors-logo.png",
-                     brand="#290088", brand2="#3a14a6", on_brand="#ffffff", accent="#10A94C", on_accent="#ffffff",
-                     ink="#290088", mark="#10A94C", tint="#e6f6ec"),
-    "generic": dict(name="Bayside Netball Club", short="Bayside", code="BAYSIDE", logo=None,
-                    brand="#0F172A", brand2="#1E293B", on_brand="#ffffff", accent="#F75C03", on_accent="#ffffff",
-                    ink="#0F172A", mark="#F75C03", tint="#fdeadf"),
-}
+LOOK = dict(name="Bayside Netball Club", short="Bayside", code="BAYSIDE",
+            brand="#0F172A", brand2="#1E293B", on_brand="#ffffff", accent="#F75C03", on_accent="#ffffff",
+            ink="#0F172A", mark="#F75C03", tint="#fdeadf")
 
 
 # Screenshots are embedded as JPEG (quality 78; phones 640 px wide, about 260 dpi at the largest size they print;
@@ -64,10 +57,8 @@ def data_uri(path, mime=None):
     return f"data:{mime};base64," + base64.b64encode(open(path, "rb").read()).decode()
 
 
-def look(edition):
-    L = dict(LOOKS[edition])
-    L["edition"] = edition
-    L["logo_uri"] = data_uri(os.path.join(BRANDING, L["logo"])) if L["logo"] else None
+def look():
+    L = dict(LOOK)
     L["hq_dark"] = data_uri(os.path.join(BRANDING, "firstpass-hq", "firstpass-hq-dark.svg"))
     L["hq_light"] = data_uri(os.path.join(BRANDING, "firstpass-hq", "firstpass-hq-light.svg"))
     return L
@@ -111,7 +102,6 @@ strong {{ font-weight: 700; }}
 /* Cover: full bleed in the club's colours */
 .cover {{ page: cover; position: relative; width: 210mm; height: 297mm; overflow: hidden; background: var(--brand);
   color: var(--on-brand); padding: 22mm 18mm; break-after: page; }}
-.cover .logo {{ height: 30mm; display: block; }}
 .cover .hq {{ height: 9mm; display: block; }}
 .cover .kicker {{ font: 700 10pt var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--accent);
   margin-top: 16mm; }}
@@ -243,14 +233,12 @@ def card(uri, title, text, num=None):
 
 
 def cover(L, kicker, title, sub, label, shots):
-    logo = (f'<img class="logo" src="{L["logo_uri"]}">' if L["logo_uri"]
-            else f'<img class="hq" style="height:14mm" src="{L["hq_dark"]}">')
+    logo = f'<img class="hq" style="height:14mm" src="{L["hq_dark"]}">'
     phones = "".join(phone(u, f"p{i+1}") for i, u in enumerate(shots[:3]))
-    powered = "" if not L["logo_uri"] else f'<img src="{L["hq_dark"]}" style="height:5mm;vertical-align:middle">'
     return f"""<section class="cover">{logo}
 <div class="kicker">{esc(kicker)}</div><h1>{title}</h1><div class="sub">{esc(sub)}</div>
 <div class="phones">{phones}</div>
-<div class="bar"><span>{powered}</span><b>{esc(label)}</b></div></section>"""
+<div class="bar"><span></span><b>{esc(label)}</b></div></section>"""
 
 
 def page(L, title, body):

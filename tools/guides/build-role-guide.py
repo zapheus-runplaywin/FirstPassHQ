@@ -1,6 +1,6 @@
 """Builds one role's user guide (card style) from docs/user-guide.md.
 
-Usage: python3 build-role-guide.py <edition> <repo> <images dir> <out dir> [pages.json]  (env ROLE=<role id>)
+Usage: python3 build-role-guide.py <repo> <images dir> <out dir> [pages.json]  (env ROLE=<role id>)
 Roles: see ROLES. Each guide is Getting started + Things everyone can do + the role's own section(s)
 + the safeguarding parts written for that role. Screenshots become cards captioned with their alt text.
 Writes <out dir>/cover.html and body.html; print with make.py like the manual.
@@ -13,23 +13,12 @@ from cardstyle import look, fill, esc, data_uri, cover, page, phone, build_label
 # <out dir>/img/ (see webguide.py). The PDF is the print version; both come from the same text.
 WEB = os.environ.get("WEB") == "1"
 
-edition, repo, imgdir, outdir = sys.argv[1:5]
-pages = json.load(open(sys.argv[5])) if len(sys.argv) > 5 else {}
+repo, imgdir, outdir = sys.argv[1:4]
+pages = json.load(open(sys.argv[4])) if len(sys.argv) > 4 else {}
 role = os.environ["ROLE"]
-L = look(edition)
+L = look()
 n, label = build_label(repo)
 md = open(os.path.join(repo, "docs", "user-guide.md")).read()
-if edition != "thunder":
-    # The guide is written for West Coast Thunder; other editions name their own club.
-    for x, y in [("West Coast Thunder's logo and colours", "{club}'s logo and colours"),
-                 ("the Thunder logo", "the club's logo"),
-                 (" and yellow-on-black colours", " and colours"),
-                 ('"West Coast Thunder Mixed"', '"{club} Mixed"'),
-                 ("`THUNDER`", "`{code}`"),
-                 ("West Coast Thunder", "{club}"),
-                 ("Thunder", "{short}")]:
-        md = md.replace(x, y)
-    md = fill(md, L)
 
 SAFE = "12. Child safety and safeguarding"
 GAME = "14. Game day: FirstPass Vantage and Vision"
@@ -453,14 +442,10 @@ if WEB:
     import shutil
     import webguide
     ids = webguide.heading_ids(md)
-    L["shown"] = L["name"] if L["logo"] else "FirstPass HQ"
+    L["shown"] = "FirstPass HQ"
     os.makedirs(os.path.join(outdir, "img"), exist_ok=True)
-    if L["logo"]:
-        logo_file = "club-logo.png"
-        shutil.copyfile(os.path.join(BRANDING, L["logo"]), os.path.join(outdir, "img", logo_file))
-    else:
-        logo_file = "firstpass-hq.svg"
-        shutil.copyfile(os.path.join(BRANDING, "firstpass-hq", "firstpass-1p-hq-dark.svg"), os.path.join(outdir, "img", logo_file))
+    logo_file = "firstpass-hq.svg"
+    shutil.copyfile(os.path.join(BRANDING, "firstpass-hq", "firstpass-1p-hq-dark.svg"), os.path.join(outdir, "img", logo_file))
 
     def web_topic(head, t, b):
         h = render(b)
@@ -501,9 +486,9 @@ if WEB:
     lead = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", esc(fill(row, L))) if row else ""
     safe_html = (f"<p class=\"safe\"><strong>Child safety comes first.</strong> Anyone signed in can <strong>Raise a concern</strong> "
                  f"{'from their screen in the app' if role == 'temporary-helpers' else 'from the top right of every tab'}. If a child is in danger now, call 000.</p>")
-    intro_html = (f"<p>This guide covers what you can do in {esc(L['name'])}'s FirstPass HQ app as one of the club's {esc(title.lower())}. "
+    intro_html = (f"<p>This guide covers what you can do in your club's FirstPass HQ app as one of the club's {esc(title.lower())}. "
                   "If you have more than one role, such as a coach who is also a parent, read each role's guide: you can do everything each of your roles can.</p>"
-                  "<p>Every screen shown is from the app itself, filled with made-up sample people.</p>")
+                  f"<p>Every screen shown is from the app itself, in FirstPass HQ's own colours, filled with made-up sample people from a made-up club, {esc(L['name'])}. Your app has your own club's name, logo and colours.</p>")
     # The same words as plain text, for someone who wants to give the guide to an AI assistant and
     # ask it questions: small, and readable by any of them. Each screen is replaced by its caption.
     def as_text(t):
@@ -573,9 +558,9 @@ for k, (head, subs) in enumerate(plan, 1):
 
 opening = f"""<style>.part.fit .prose td {{ padding: 1.45mm 2mm; }}</style><section class="prose"><h2 style="margin-top:0">{esc(title)}</h2>
 <p class="lead">{re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", esc(fill(row, L))) if row else ''}</p>
-<p>This guide covers what you can do in {esc(L['name'])}'s FirstPass HQ app as one of the club's {esc(title.lower())}. If you have more than one role, such as a coach who is also a parent, read each role's guide: you can do everything each of your roles can.</p>
+<p>This guide covers what you can do in your club's FirstPass HQ app as one of the club's {esc(title.lower())}. If you have more than one role, such as a coach who is also a parent, read each role's guide: you can do everything each of your roles can.</p>
 <p><strong>Child safety comes first.</strong> Anyone signed in can <strong>Raise a concern</strong> {'from their screen in the app' if role == 'temporary-helpers' else 'from the top right of every tab'}. If a child is in danger now, call 000.</p>
-<p>Every screen shown is from the app itself, filled with made-up sample people.</p>
+<p>Every screen shown is from the app itself, in FirstPass HQ's own colours, filled with made-up sample people from a made-up club, {esc(L['name'])}. Your app has your own club's name, logo and colours.</p>
 <h3>Contents</h3><div class="toc">{''.join(toc)}</div></section>"""
 
 # Guests get no messages, so their cover shows Raise a concern rather than an inbox.

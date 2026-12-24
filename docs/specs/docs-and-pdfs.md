@@ -17,10 +17,12 @@ Clubs, parents, boards and governing bodies judge FirstPass HQ by what it tells 
 - Manual: `user-guides`
 
 ### DOC-2 Screens show sample people, from the app itself
-Every screen in the guide is taken from the app with made-up sample people, never real club data, using the screenshot tools in `tools/screenshots/` (fixtures answer the app's database calls; `fixtures/user-guide.mjs` covers screens only the guide uses). Screens are relative paths in `<img>` tags with a width (210 for a phone, wider for a tablet) and are cropped to at most 1400 px tall, so the guide prints cleanly. After removing anything visible on many screens, every screen is checked for it.
+Every screen in the guide is taken from the app with made-up sample people, never real club data, in FirstPass HQ's own look with the made-up Bayside Netball Club, never a real club's name, logo or colours, using the screenshot tools in `tools/screenshots/` (fixtures answer the app's database calls; `fixtures/user-guide.mjs` covers screens only the guide uses). Screens are relative paths in `<img>` tags with a width (210 for a phone, wider for a tablet) and are cropped to at most 1400 px tall, so the guide prints cleanly. After removing anything visible on many screens, every screen is checked for it.
 - Decided: Matt, 7 October 2026 (#40); phone frame 8 October 2026; no FirstPass footer in screens 26 November 2026 (#309)
+- Decided: Matt, 24 December 2026, in FirstPass HQ's own look ("Don’t create two sets of video guides. Just one with FP HQ branding", then "Just have one set for both.")
+- Superseded: Matt, 7 October 2026, the guide's screens in West Coast Thunder's look; replaced 24 December 2026 by the line above
 - Code: `tools/screenshots/README.md`, `tools/screenshots/shoot.mjs`, `tools/screenshots/fixtures/user-guide.mjs`
-- Tests: `scripts/check-guide-builds.py::every screen is at most 1400 px tall`, `scripts/check-guide-builds.py::every screen the guide shows is in docs/user-guide/`
+- Tests: `scripts/check-guide-builds.py::no real club is named in the guide, the manual or the brochure`, `scripts/check-guide-builds.py::every screen is at most 1400 px tall`, `scripts/check-guide-builds.py::every screen the guide shows is in docs/user-guide/`
 - Guide: [16. Keeping this guide up to date](../user-guide.md#16-keeping-this-guide-up-to-date)
 - Manual: `user-guides`
 
@@ -32,11 +34,12 @@ A role's guide is getting started, what everyone can do, the role's own section 
 - Guide: [16. Keeping this guide up to date](../user-guide.md#16-keeping-this-guide-up-to-date)
 - Manual: `user-guides`
 
-### DOC-4 The PDFs are kept at the latest build, in three editions
-`docs/pdfs/` holds 39 PDFs in three editions: West Coast Thunder, West Coast Warriors (a pitch, which never names another real club; its second club is the made-up Coastal Hawks) and FirstPass HQ (generic, FirstPass colours and the made-up Bayside Netball Club). Each edition has the brochure and its print version, the product manual and ten role guides. They are numbered by build (the number of commits on main, tagged `build-N`) and kept at the latest build: rebuilt after member-facing merges, replacing the old files, with the phone pages and AI-ready text rebuilt at the same build. `tools/guides/build-all.sh <edition>` builds them; Thunder's screens are the guide's own, and the other editions' are in `docs/user-guide-editions/`, retaken for the screens that changed (`docs/user-guide-editions/REPORT.md`).
-- Decided: Matt, 7 October 2026 (numbered by build); 13 October 2026 (three editions); 17 October 2026 (kept at the latest build)
+### DOC-4 The PDFs are kept at the latest build, in one set
+`docs/pdfs/` holds one set of 13 PDFs for every club: the brochure and its print version, the product manual and ten role guides, in FirstPass HQ's own colours with the made-up Bayside Netball Club. There are no club editions. They are numbered by build (the number of commits on main, tagged `build-N`) and kept at the latest build: rebuilt after member-facing merges, replacing the old files, with the phone pages and AI-ready text rebuilt at the same build. `tools/guides/build-all.sh` builds them from the guide's own screens in `docs/user-guide/`, retaken for the screens that changed (`tools/screenshots/REBUILDS.md`).
+- Decided: Matt, 7 October 2026 (numbered by build); 17 October 2026 (kept at the latest build); 24 December 2026 (one set: "Don’t create two sets of video guides. Just one with FP HQ branding", then "Just have one set for both.")
+- Superseded: Matt, 13 October 2026, three editions (West Coast Thunder, a West Coast Warriors pitch and FirstPass HQ); replaced 24 December 2026 by one set
 - Code: `tools/guides/build-all.sh`, `tools/guides/make.py`, `tools/guides/cardstyle.py`, `docs/pdfs/README.md`, `.github/workflows/tag-build.yml`
-- Tests: `scripts/test-build-guides-site.py::refuses guides from different builds`, `scripts/test-build-guides-site.py::refuses phone pages from another build than the PDFs`, `scripts/check-guide-builds.py`
+- Tests: `scripts/test-build-guides-site.py::the brochure, the manual and every guide are there once, in one set`, `scripts/test-build-guides-site.py::refuses guides from different builds`, `scripts/test-build-guides-site.py::refuses phone pages from another build than the PDFs`, `scripts/check-guide-builds.py`
 - Guide: [16. Keeping this guide up to date](../user-guide.md#16-keeping-this-guide-up-to-date)
 - Manual: `user-guides`
 
@@ -49,10 +52,11 @@ Matt shares the PDFs with clubs, so they must be accurate and consistent with th
 - Manual: `user-guides`
 
 ### DOC-6 Published guides, three ways
-The role guides of the Thunder and FirstPass HQ editions are published on the repository's GitHub Pages, under names that don't change between builds: a phone page (the guides in the app's Help open it), the PDF to print, and an AI-ready plain-text version that the app and the page copy or share in one tap. The Warriors pitch, the manuals and the brochures are never published. A club with its own edition gets it; every other club gets the FirstPass HQ one.
-- Decided: Matt, 26 November 2026 (#312: GitHub Pages, linked from the site); phone pages and AI-ready text 1 December 2026 (#358, #361)
+The role guides are published on the repository's GitHub Pages, under names that don't change between builds: a phone page (the guides in the app's Help open it), the PDF to print, and an AI-ready plain-text version that the app and the page copy or share in one tap. The manual and the brochure are never published. Every club reads the same guides. The addresses West Coast Thunder's own guides had (`guides/thunder/`) keep opening the one set, so an app that hasn't been updated, a saved link and the public site still work.
+- Decided: Matt, 26 November 2026 (#312: GitHub Pages, linked from the site); phone pages and AI-ready text 1 December 2026 (#358, #361); one set for every club 24 December 2026 ("Just have one set for both.")
+- Superseded: Matt, 26 November 2026, a club with its own edition gets it and every other club the FirstPass HQ one; replaced 24 December 2026 by one set
 - Code: `.github/workflows/publish-guides.yml`, `scripts/build-guides-site.py`, `src/lib/guides.ts`, `tools/guides/webguide.py`
-- Tests: `scripts/test-build-guides-site.py::nothing of the Warriors pitch is published`, `scripts/test-build-guides-site.py::every phone page loads nothing from another site`, `src/lib/__tests__/guides.test.ts::only ever links to the published guides, over https`, `src/lib/__tests__/guides.test.ts::gives every other club, and no club, the FirstPass HQ edition`
+- Tests: `scripts/test-build-guides-site.py::no guide names a real club (Matt, 24 December 2026)`, `scripts/test-build-guides-site.py::the old West Coast Thunder addresses open the same guides, for apps not yet updated`, `scripts/test-build-guides-site.py::every phone page loads nothing from another site`, `src/lib/__tests__/guides.test.ts::only ever links to the published guides, over https`, `src/lib/__tests__/guides.test.ts::offers each role its own guide, from the one set every club reads (Matt, 24 December 2026)`
 - Guide: [The user guides](../user-guide.md#the-user-guides)
 - Manual: `user-guides`
 
@@ -66,8 +70,8 @@ The role guides of the Thunder and FirstPass HQ editions are published on the re
 
 ### DOC-8 FirstPass's own look follows the brand kit
 FirstPass's own pages, PDFs, store images and app icon follow the FirstPass brand kit (Matt's brand kit artifact, `docs/branding/` and the logos in `tools/guides/branding/`). A task that touches branding, a guide or marketing checks the kit for changes and applies them without asking. Inside the app, the club's look leads (CLUB-5, UI-5).
-- Decided: Matt (project rule: brand kit at https://claude.ai/artifact/LGwXokywM4FAD3jvdUshhL); editions' colours 13 October 2026
-- Code: `docs/branding/1p-hq-mark/README.md`, `tools/guides/cardstyle.py::LOOKS`
+- Decided: Matt (project rule: brand kit at https://claude.ai/artifact/LGwXokywM4FAD3jvdUshhL); the guides and PDFs in FirstPass HQ's own look for every club 24 December 2026
+- Code: `docs/branding/1p-hq-mark/README.md`, `tools/guides/cardstyle.py::LOOK`
 - Tests: none: nothing checks the PDFs' colours and logos against the kit; a person looks at each rebuild
 - Guide: [The user guides](../user-guide.md#the-user-guides)
 - Manual: `user-guides`

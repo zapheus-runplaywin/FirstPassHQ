@@ -1,3 +1,0 @@
-firstpass
-user-guide MODE=signin
-calendar-audiences MODE=guest

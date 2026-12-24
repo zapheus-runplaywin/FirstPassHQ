@@ -5,7 +5,7 @@ words and screens, laid out for a narrow screen: text at the phone's own reading
 folded under its heading, a search box, screens that open full size, and tables that stack.
 
     <out dir>/user-guide-<role>.html
-    <out dir>/img/<name>.webp          the screens, shared by every role's page of the edition
+    <out dir>/img/<name>.webp          the screens, shared by every role's page
 
 Nothing is loaded from anywhere else: no fonts, scripts or trackers from another site.
 """

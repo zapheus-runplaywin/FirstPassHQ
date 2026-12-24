@@ -30,10 +30,10 @@ import { rolesOf } from '@/lib/roles';
 export default function MeScreen() {
   const home = useHome();
   const { profile, session, signOut, paused } = useAuth();
-  const { switchClub, club } = useClubChoice();
+  const { switchClub } = useClubChoice();
   // Paused roles count: a coach waiting on a check still reads the coaches' guide.
   const hasGuides =
-    !!profile && guideLinks(club?.code, [...rolesOf(profile), ...(paused?.roles ?? [])]).length > 0;
+    !!profile && guideLinks([...rolesOf(profile), ...(paused?.roles ?? [])]).length > 0;
   const cards = home.cards('me');
   const tiles = cards.filter((card) => !SECTION_CARDS.includes(card));
   const sections = cards.filter((card) => SECTION_CARDS.includes(card));

@@ -1,8 +1,8 @@
-# Store screenshots, step 1: takes each app screen the store images show, in the generic
-# edition (Bayside Netball Club, FirstPass HQ's own look), sample people only.
+# Store screenshots, step 1: takes each app screen the store images show, in the app's own
+# look (Bayside Netball Club, FirstPass HQ's colours), sample people only.
 # Phones at 390 x 800 points, 3x; tablets upright (820 x 1180) and on their side (1180 x 820), 2x.
-# Usage (from tools/screenshots, with a web export served at BASE whose __common-*.js has the
-# club code and name swapped to BAYSIDE / Bayside Netball Club, as for the PDF editions):
+# Usage (from tools/screenshots, with a web export served at BASE, built as
+# tools/screenshots/README.md says:
 #   BASE=http://127.0.0.1:8098 python3 ../store/shoot.py <outDir> [name ...]
 # compose.mjs then puts each into the store frames.
 import json, os, subprocess, sys
@@ -35,10 +35,10 @@ T = [
 ]
 def run(t):
     name, fix, extra, scale, shot = t
-    env = dict(os.environ, FIX=fix, ED='generic', SCALE=str(scale), SHOTS=json.dumps([dict(name=name, **shot)]), DEBUG='1')
+    env = dict(os.environ, FIX=fix, SCALE=str(scale), SHOTS=json.dumps([dict(name=name, **shot)]), DEBUG='1')
     for k in ('MODE', 'PHASE', 'FEATURES'): env.pop(k, None)
     env.update(extra)
-    r = subprocess.run(['node', 'shoot-ed.mjs', 'fixtures/wrap.mjs', OUT] + ([os.environ['BASE']] if os.environ.get('BASE') else []), env=env, capture_output=True, text=True)
+    r = subprocess.run(['node', 'shoot.mjs', 'fixtures/wrap.mjs', OUT] + ([os.environ['BASE']] if os.environ.get('BASE') else []), env=env, capture_output=True, text=True)
     err = [l for l in (r.stdout + r.stderr).splitlines() if l.startswith('PAGEERROR') or 'Error' in l[:40]]
     return name, err[:2]
 todo = [t for t in T if not ONLY or t[0] in ONLY]

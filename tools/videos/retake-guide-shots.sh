@@ -6,6 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 WEB=${WEB:-/tmp/web-videos}; SHOTS=${SHOTS:-/tmp/video-shots}; PORT=${PORT:-8097}
+EXPO_PUBLIC_CLUB_CODE=BAYSIDE EXPO_PUBLIC_CLUB_NAME='Bayside Netball Club' \
 EXPO_PUBLIC_SUPABASE_URL=https://example.supabase.co EXPO_PUBLIC_SUPABASE_ANON_KEY=x EXPO_OFFLINE=1 \
   npx expo export -p web --clear --output-dir "$WEB" > /tmp/video-shots-export.log 2>&1
 cd tools/screenshots

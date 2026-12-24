@@ -6,7 +6,6 @@ phone's). This takes the shots and cuts them, so a change to the whole app is on
 hunt through every fixture. The pictures the other scripts take whole (guide-tabs.py, member-tabs.py,
 msg-shots.py, guide-status.py) are not in it: run those beside it.
 
-  ED=thunder|warriors|generic  whose words and colours (shoot-ed.mjs)
   BASE=http://127.0.0.1:8096   where the web build is served
   JOBS=4                       how many fixtures at once
   KEEP=1                       leave shots already taken in <outDir>/shots alone
@@ -45,7 +44,7 @@ def take(job):
     os.makedirs(where, exist_ok=True)
     env = {'TZ': 'Australia/Perth', **os.environ, 'ONLY': ','.join(want), 'KEEP_GOING': '1', 'TEXTS': '1'}
     env.update(s.split('=', 1) for s in settings.split())
-    done = subprocess.run(['node', 'shoot-ed.mjs', f'fixtures/{fixture}.mjs', where, BASE], cwd=HERE, env=env, capture_output=True, text=True)
+    done = subprocess.run(['node', 'shoot.mjs', f'fixtures/{fixture}.mjs', where, BASE], cwd=HERE, env=env, capture_output=True, text=True)
     return ''.join(f'{fixture} {settings}: {line}\n' for line in (done.stdout + done.stderr).splitlines() if 'FAILED' in line or 'Error' in line)
 
 
