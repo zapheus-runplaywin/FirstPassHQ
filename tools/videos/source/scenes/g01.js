@@ -8,11 +8,11 @@ const SCENES = [
   {
     name: 'What a guest sees',
     html: hdr('Today', 'What you see', role('quinn')) + body(gphone(
-      scr(`<div class="row"><span class="mini">Mon Dec 7</span><span class="pill" style="margin:0;border:2px solid #333;background:#000;font-size:21px;padding:8px 16px" data-hl="3:4">🛡 Raise a concern</span></div>
+      scr(`<div class="row"><span class="mini">Mon Dec 7</span><span class="pill" style="margin:0;border:2px solid var(--app-line);background:var(--app-bg);font-size:21px;padding:8px 16px" data-hl="3:4">🛡 Raise a concern</span></div>
         <div class="me-row" style="margin-top:8px"><span class="me-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><div style="flex:1"><div class="app-h1" style="margin-top:0">Hi Quinn</div><div class="app-sub">Guest</div></div><span class="me-chev">›</span></div>
         <div class="card" data-hl="1:2"><div class="sec" style="margin-top:0">Next up</div><b>Sponsors’ night</b> · Fri 6:30 PM<div class="k">Club calendar · Clubrooms</div></div>
         <div class="row" style="justify-content:flex-start;gap:12px;margin:18px 0 10px" data-hl="2:3"><b style="font-size:26px">Needs you</b><span class="pill on" style="margin:0;padding:4px 16px">1</span></div>
-        <div class="card row" style="justify-content:flex-start;gap:16px" data-hl="2:3"><span style="width:34px;height:34px;border-radius:50%;border:3px solid #A3A3A3;flex:none"></span><span><b>Send the banner artwork</b><div class="k" style="font-size:21px">Personal</div></span></div>
+        <div class="card row" style="justify-content:flex-start;gap:16px" data-hl="2:3"><span style="width:34px;height:34px;border-radius:50%;border:3px solid var(--app-muted);flex:none"></span><span><b>Send the banner artwork</b><div class="k" style="font-size:21px">Personal</div></span></div>
         <div class="y" style="font-weight:700;font-size:24px">+ Add a task</div>`), 'Today'), 400),
     captions: [
       'A guest is an adult the club has invited in, such as a partner or sponsor. You have two tabs, **Today** and **Calendar**, and **Me** opens from your name on Today.',

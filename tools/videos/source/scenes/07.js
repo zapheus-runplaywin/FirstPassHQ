@@ -19,7 +19,7 @@ const SCENES = [
     name: 'The four flags',
     html: hdr('Training load', 'Why an athlete is flagged') + body(stack(
       point('↗', 'Load jumped', 'last 7 days well above their last 4 weeks', '#F75C03', 0) +
-      point('⏱', 'Hours over age', 'an under 18 did more hours in 7 days than their age', '#F1C40F', 1) +
+      point('⏱', 'Hours over age', 'an under 18 did more hours in 7 days than their age', 'var(--app-accent)', 1) +
       point('✚', 'Training while injured', 'a session logged while not cleared', '#F28B82', 2) +
       point('☁', 'Low check-ins as well', 'only alongside another flag', '#60A5FA', 3)), 380),
     captions: [
@@ -45,7 +45,7 @@ const SCENES = [
   },
   {
     name: 'A conversation starter',
-    html: hdr('Training load', 'A conversation starter') + body(`<div class="big-card" style="margin:0 60px" data-cap="0">These figures come from what athletes report. They can’t predict injury or illness, and must not be used for <b style="color:#F1C40F">selection, medical or return-to-play decisions</b>.</div>
+    html: hdr('Training load', 'A conversation starter') + body(`<div class="big-card" style="margin:0 60px" data-cap="0">These figures come from what athletes report. They can’t predict injury or illness, and must not be used for <b style="color:var(--app-accent)">selection, medical or return-to-play decisions</b>.</div>
       <div class="big-card" style="margin:30px 60px 0" data-cap="1">Worried about an athlete’s health? Talk to a <b style="color:#4ADE80">qualified health professional</b>.</div>`, 600),
     captions: [
       'Training load is a conversation starter, not a diagnosis. Never use it for selection or medical decisions.',

@@ -2,7 +2,7 @@ SERIES.label = 'For admins'; SERIES.total = 19;
 PEOPLE.dana = { n: 'Dana', r: 'Club admin', c: '#94A3B8' };
 const adm = (s, on = 'Club') => phone(s, on, undefined, 'Club');
 const clubRow = (t, sub, at = '') => `<div class="card row" ${at}><span><b>${t}</b><div class="k" style="font-size:21px">${sub}</div></span><span>›</span></div>`;
-const clubTop = () => `<div class="row"><div class="app-h1">Club</div><span class="pill" style="margin:0;border:2px solid #333;background:#000;font-size:21px;padding:8px 16px">🛡 Raise a concern</span></div>`;
+const clubTop = () => `<div class="row"><div class="app-h1">Club</div><span class="pill" style="margin:0;border:2px solid var(--app-line);background:var(--app-bg);font-size:21px;padding:8px 16px">🛡 Raise a concern</span></div>`;
 const chk = (t, sub, mark = '✓', col = '#4ADE80', at = '') => `<div class="reg" ${at}><span><b style="color:${col}">${mark}</b> ${t}${sub ? `<div class="k" style="font-size:20px">${sub}</div>` : ''}</span></div>`;
 const SCENES = [
   title(15, 'Answering requests<br>to read messages', 'When a concern<br>needs it',
@@ -25,7 +25,7 @@ const SCENES = [
     html: hdr('Concerns', 'Good to know') + body(stack(
       point('🔒', 'Only they read', 'the person who asked, for 24 hours', '#2274A5', 0) +
       point('🚫', 'Not your own', 'a request you made, or about you', '#E5484D', 1) +
-      point('2', 'A second admin', 'so someone can always answer', '#F1C40F', 2) +
+      point('2', 'A second admin', 'so someone can always answer', 'var(--app-accent)', 2) +
       point('📜', 'Never removed', 'every list and message opened is logged', '#4ADE80', 3)), 400),
     captions: [
       'Approving opens the messages to the person who asked, read only, for 24 hours. Not to you.',

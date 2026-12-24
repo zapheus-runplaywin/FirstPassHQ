@@ -10,7 +10,7 @@ SCENES.push(
       <div class="center" style="top:680px; width:900px; text-align:center">
         <img src="../source/assets/firstpass-hq-dark.svg" style="width:600px" data-cap="0-1.1" data-move="none">
         <div style="font-weight:900; font-style:italic; font-size:100px; line-height:1; margin-top:100px; letter-spacing:-2px" data-cap="0-0.6">Injured?</div>
-        <div style="font-size:40px; color:#CBD5E1; margin-top:36px; line-height:1.35" data-cap="0-0.2">How it works in HQ,<br>for <span style="color:#F1C40F;font-weight:700">athletes and parents</span></div>
+        <div style="font-size:40px; color:#CBD5E1; margin-top:36px; line-height:1.35" data-cap="0-0.2">How it works in HQ,<br>for <span style="color:var(--app-accent);font-weight:700">athletes and parents</span></div>
       </div>`,
     captions: ['Injured? Here’s how it works in FirstPass HQ, for athletes and parents.'],
   },
@@ -91,7 +91,7 @@ SCENES.push(
           <div class="big-card" data-cap="0"><div class="row" style="justify-content:flex-start;gap:24px">${av('finley', 76)}<b>Your physio clears you</b></div>
             <div class="who" style="margin-top:14px">You’re <b style="color:#4ADE80">cleared to play</b> straight away.</div></div>
           <div style="text-align:center;font-weight:800;color:#CBD5E1;font-size:32px" data-cap="1">or</div>
-          <div class="big-card" data-cap="1"><div class="row" style="justify-content:flex-start;gap:24px">${av('jordan', 76)}<b>You tap <span style="color:#F1C40F">Ask for clearance</span></b></div>
+          <div class="big-card" data-cap="1"><div class="row" style="justify-content:flex-start;gap:24px">${av('jordan', 76)}<b>You tap <span style="color:var(--app-accent)">Ask for clearance</span></b></div>
             <div class="who" style="margin-top:14px">Attach proof, like a physio’s letter. A coach or physio endorses it.</div></div>
           <div class="big-card" data-cap="2" style="border:3px solid #4ADE80"><div class="row" style="justify-content:flex-start;gap:24px">${av('morgan', 76)}<b>Then it’s signed off</b></div>
             <div class="who" style="margin-top:14px">HQ checks a physio’s clearance, or the committee signs off.</div></div>
@@ -127,7 +127,7 @@ SCENES.push(
       <div class="center" style="top:700px; width:900px; text-align:center">
         <div style="font-weight:900; font-style:italic; font-size:80px; line-height:1.05; letter-spacing:-1px" data-cap="0-0.4">Questions?</div>
         <div style="font-size:40px; color:#CBD5E1; margin-top:30px; line-height:1.4" data-cap="0">Ask your coach<br>or a club admin.</div>
-        <div class="big-card" style="margin-top:70px; font-size:36px" data-cap="0+1">The full guide is in HQ:<br>tap your <b style="color:#F1C40F">name</b> on Today,<br>then <b style="color:#F1C40F">Help</b></div>
+        <div class="big-card" style="margin-top:70px; font-size:36px" data-cap="0+1">The full guide is in HQ:<br>tap your <b style="color:var(--app-accent)">name</b> on Today,<br>then <b style="color:var(--app-accent)">Help</b></div>
         <img src="../source/assets/firstpass-hq-dark.svg" style="width:560px; margin-top:120px" data-cap="0+1.6" data-move="none">
       </div>`,
     captions: ['Questions? Ask your coach. The full guide is in HQ: tap your name on **Today**, then **Help**.'],

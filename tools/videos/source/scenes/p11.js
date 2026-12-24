@@ -24,7 +24,7 @@ const SCENES = [
       point('✓', 'Consent, absences, injuries', 'medical details and the code of conduct', '#4ADE80', 0) +
       point('✉', 'Their messages come to you', 'and you answer surveys for them', '#2274A5', 1) +
       point('✕', 'Left out', 'check-ins, logged training, game goals, award votes', '#F28B82', 2) +
-      point('🎂', 'At 18', 'they join with their own account if they want to', '#F1C40F', 3)), 380),
+      point('🎂', 'At 18', 'they join with their own account if they want to', 'var(--app-accent)', 3)), 380),
     captions: [
       'Your child never signs in. You give consent, report absences and injuries, and keep their medical details.',
       'Messages sent to them come to you. On a survey, tap **Answer for** with their name.',

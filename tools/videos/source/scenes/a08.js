@@ -8,7 +8,7 @@ const SCENES = [
       scr(`<div class="sec" style="margin-top:0">Needs you</div>${todo('Answer: End of season survey', 'Closes Fri 18 Dec', 'data-hl="0+0.5:1" data-tap="1"')}`) +
       scr(`<div class="app-h1" style="font-size:36px">End of season survey</div>
         <div class="card" data-hl="2:3" style="font-size:22px"><b>Anonymous</b>: nobody can see who gave which answers.</div>
-        <div class="lbl">How much did you enjoy the season?</div><div class="row" style="gap:6px">${[1, 2, 3, 4, 5].map((n) => `<span style="flex:1;text-align:center;border-radius:12px;padding:12px 0;font-weight:700;${n === 4 ? 'background:#F1C40F;color:#000' : 'background:#2a2a2a'}">${n}</span>`).join('')}</div>
+        <div class="lbl">How much did you enjoy the season?</div><div class="row" style="gap:6px">${[1, 2, 3, 4, 5].map((n) => `<span style="flex:1;text-align:center;border-radius:12px;padding:12px 0;font-weight:700;${n === 4 ? 'background:var(--app-accent);color:#000' : 'background:var(--app-line)'}">${n}</span>`).join('')}</div>
         <div class="lbl">What should we do more of? (optional)</div><div class="inp" style="min-height:90px"><span data-type="3+0.5">More match play at training</span></div>
         <div class="btn" data-tap="4+0.4">Send answers</div>`, 'data-cap="1+0.4"'), 'Today'), 400),
     captions: [
@@ -24,7 +24,7 @@ const SCENES = [
     html: hdr('Surveys', 'Who sees your answers') + body(stack(
       point('🏛', 'From the committee or club', 'the sender, committee and admins', '#2274A5', 0) +
       point('📋', 'From your coach', 'the coach, and admins for longer surveys', '#F75C03', 1) +
-      point('⭐', 'A poll from your captain', 'the captain and your coaches and managers', '#F1C40F', 2) +
+      point('⭐', 'A poll from your captain', 'the captain and your coaches and managers', 'var(--app-accent)', 2) +
       point('👥', 'Never other members', 'they may see totals, never names', '#4ADE80', 3)), 380),
     captions: [
       'Each survey says who sees the answers. For a club survey: the sender, the committee and admins.',

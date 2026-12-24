@@ -68,6 +68,14 @@ python3 ../../scripts/test-video-scripts.py && python3 ../../scripts/test-build-
 `node source/stills.cjs <id>` saves a sheet of stills to `/tmp/prev/<id>.png`, to look over a
 new or changed video before building it.
 
+## One look
+
+There is one set of videos for every club, in FirstPass HQ's own navy and orange with the made-up
+Bayside Netball Club (Matt, 24 December 2026). Draw a phone screen with the colour variables at the
+top of `source/index.html` (`--app-accent`, `--app-card`, `--app-line`...), never a club's own
+colours or name; `scripts/test-video-scripts.py` fails when a scene does. Gold (`--gold`) marks what
+the video points at.
+
 ## Real screenshots
 
 The videos on the newer features (`nw`, `na`, `np`, `nc`, `nm`, `nq`, `nd`, and the `u` ones) show the app itself, not a

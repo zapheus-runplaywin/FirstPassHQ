@@ -7,7 +7,7 @@ const SCENES = [
     html: hdr('The guide', 'Who can see what', role('morgan')) + body(stack(
       point('📊', 'Check-ins', 'athlete, parents and coaches; others see averages', '#A78BFA', 1) +
       point('🎯', 'Game goals', 'athlete, parents and coaches only', '#2274A5', 2) +
-      point('✉', 'Messages', 'sender and the people sent them', '#F1C40F', 3) +
+      point('✉', 'Messages', 'sender and the people sent them', 'var(--app-accent)', 3) +
       point('🗳', 'Award votes', 'nobody sees who you voted for', '#4ADE80', 4)), 400),
     captions: [
       'The user guide has a table, **Who can see what**, for every kind of record in HQ. The club’s database checks it, not just the screens.',
@@ -21,7 +21,7 @@ const SCENES = [
     name: 'Your club’s data',
     html: hdr('Your club’s data', 'Where it is') + body(stack(
       point('🔒', 'Its own database', 'in Sydney, encrypted, no other club in it', '#2274A5', 0) +
-      point('!', 'No automatic backups yet', 'ask for a copy at any time', '#F1C40F', 1) +
+      point('!', 'No automatic backups yet', 'ask for a copy at any time', 'var(--app-accent)', 1) +
       point('👁', 'Who can read it', 'members by role; FirstPass only when needed', '#4ADE80', 2) +
       point('⤓', 'All of it, on request', 'within 14 days, by an encrypted link', '#A78BFA', 5)), 400),
     captions: [

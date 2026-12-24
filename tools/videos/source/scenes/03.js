@@ -45,7 +45,7 @@ const SCENES = [
   {
     name: 'Good to know',
     html: hdr('Attendance', 'Good to know') + body(stack(
-      point('⚠', 'Taken twice?', 'a warning shows if someone took it within 3 hours', '#F1C40F', 0) +
+      point('⚠', 'Taken twice?', 'a warning shows if someone took it within 3 hours', 'var(--app-accent)', 0) +
       point('7', 'Up to 7 days later', 'from the session’s page in the calendar', '#2274A5', 1) +
       point('✎', 'Change attendance', 'open a past session to correct it', '#4ADE80', 2) +
       point('🏟', 'Whole squad or whole club', 'for combined sessions and club events', '#F75C03', 3)), 380),

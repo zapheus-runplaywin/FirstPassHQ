@@ -2,7 +2,7 @@ SERIES.label = 'For physios'; SERIES.total = 10;
 const ptiles = (at = {}) => `<div class="row" style="gap:12px;align-items:stretch">
   <div class="card tile" ${at.i || ''}><b>Injuries</b><div class="big">2</div><div class="k">current injuries</div><div class="warn">ⓘ 1 waiting for you</div></div>
   <div class="card tile" ${at.c || ''}><b>Check-ins</b><div class="big">10/12</div><div class="k">athletes checked in today</div></div></div>`;
-const ptop = (at = {}) => `<div class="row"><div class="app-h1">Team</div><span class="pill" style="margin:0;border:2px solid #333;background:#000">🛡 Raise a concern</span></div>${ptiles(at)}`;
+const ptop = (at = {}) => `<div class="row"><div class="app-h1">Team</div><span class="pill" style="margin:0;border:2px solid var(--app-line);background:var(--app-bg)">🛡 Raise a concern</span></div>${ptiles(at)}`;
 const field = (l, v, at = '') => `<div class="lbl">${l}</div><div class="inp" ${at}>${v}</div>`;
 const SCENES = [
   title(6, 'Concussion', 'If in doubt,<br>sit them out',
@@ -26,7 +26,7 @@ const SCENES = [
       point('📄', 'A doctor’s clearance', 'attached, and marked as one', '#2274A5', 0) +
       point('✓', 'Only a physio endorses it', 'never a coach', '#4ADE80', 1) +
       point('✕', 'Only a physio rules it out', 'once a doctor says it isn’t one', '#F28B82', 2) +
-      point('⏳', 'Clear to play waits', 'for the club’s minimum days', '#F1C40F', 3)), 380),
+      point('⏳', 'Clear to play waits', 'for the club’s minimum days', 'var(--app-accent)', 3)), 380),
     captions: [
       'To be cleared, the athlete needs a doctor’s clearance attached, marked **This is a doctor’s clearance**.',
       'Only a physio endorses a concussion clearance, never a coach. A committee member then accepts it for the record.',

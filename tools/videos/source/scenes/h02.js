@@ -9,7 +9,7 @@ const SCENES = [
     html: hdr('Clearances', 'After selections', role('harper') + role('priya')) + body(stack(
       point('1', 'Squad phase complete', 'coaches look after their own team only', '#2274A5', 0) +
       point('?', 'Left only in the squad', 'not picked for a team: no coach looks after them', '#F28C28', 1) +
-      point('★', 'Physios carry on', 'the squad’s physio, and you, still look after them', '#F1C40F', 2)), 380),
+      point('★', 'Physios carry on', 'the squad’s physio, and you, still look after them', 'var(--app-accent)', 2)), 380),
     captions: [
       'When an admin marks a squad’s phase complete, its coaches look after only their own team’s athletes.',
       'An athlete left only in the squad, not picked for a team, then has no coach to endorse a clearance.',
@@ -33,7 +33,7 @@ const SCENES = [
     name: 'Without one',
     html: hdr('Clearances', 'If there were no Head Physio', role('admin')) + body(phone(
       scr(`<div class="app-h1">Today</div><div class="sec">Needs you</div>
-        <div data-hl="0+0.5:1" style="border-radius:20px">${todo('Nobody can endorse Priya Shah’s clearance', '<span style="color:#F1C40F">Stuck</span> · no physio looks after her')}</div>
+        <div data-hl="0+0.5:1" style="border-radius:20px">${todo('Nobody can endorse Priya Shah’s clearance', '<span style="color:var(--app-amber)">Stuck</span> · no physio looks after her')}</div>
         <div class="mini" style="margin-top:14px" data-hl="1:2">Make a physio Head Physio, or place one in her squad or team.</div>`), 'Today', undefined, 'Club'), 400),
     captions: [
       'Without a Head Physio, and with no physio in the athlete’s squad or team, every admin’s **Today** shows **Nobody can endorse** the clearance.',

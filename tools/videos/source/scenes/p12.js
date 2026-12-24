@@ -7,7 +7,7 @@ const SCENES = [
   {
     name: 'Raise a concern',
     html: hdr('Safety', 'Raise a concern', role('logan')) + body(fam(
-      scr(`<div class="row"><div class="app-h1">Family</div><span class="pill" style="margin:0;border:2px solid #333;background:#000" data-hl="0+0.8:1" data-tap="1">🛡 Raise a concern</span></div>`) +
+      scr(`<div class="row"><div class="app-h1">Family</div><span class="pill" style="margin:0;border:2px solid var(--app-line);background:var(--app-bg)" data-hl="0+0.8:1" data-tap="1">🛡 Raise a concern</span></div>`) +
       scr(`${back('Family')}<div class="app-h1" style="font-size:36px;margin-bottom:14px">Raise a concern</div>
         ${call000('data-hl="2:2+2.5"', `<div style="font-size:22px;margin-top:10px">Child Safety Officer: Jo<br>Complaints Manager: Robin</div>${helpline('State netball association', '', '1800 000 000')}${helpline('Kids Helpline', 'For young people, any time, free', '1800 55 1800')}${helpline('Safe Sport Hotline', 'Abuse or harm in sport', '1800 161 361')}`, 'data-hl="2+2.5:3"')}
         ${cstep(1, 'What happened?')}<div class="inp" style="min-height:90px"><span data-type="3+0.5">Something I saw at training on Thursday</span></div>`, 'data-cap="1+0.6"')), 400),
@@ -23,8 +23,8 @@ const SCENES = [
     html: hdr('Safety', 'Send it to the club', role('logan')) + body(fam(
       scr(`${cstep(2, 'Who and when?')}<div data-hl="0:1" style="border-radius:16px"><div class="lbl" style="margin-top:0">Who is it about? (optional)</div>
         <div class="mini">Search the club’s coaches, managers, physios, committee and admins.</div>
-        <div class="lbl" style="font-size:22px">Search by name</div><div class="inp" style="min-height:0;padding:12px 20px;color:#A3A3A3">Name</div>
-        <div class="lbl">Anyone else, in your words (optional)</div><div class="inp" style="min-height:0;padding:12px 20px;color:#A3A3A3">A name or a description</div></div>
+        <div class="lbl" style="font-size:22px">Search by name</div><div class="inp" style="min-height:0;padding:12px 20px;color:var(--app-muted)">Name</div>
+        <div class="lbl">Anyone else, in your words (optional)</div><div class="inp" style="min-height:0;padding:12px 20px;color:var(--app-muted)">A name or a description</div></div>
         <div class="lbl">When did it happen? (optional)</div>${dfield('Thu 3 Dec 2026')}
         ${foot('<div class="btn2">Back</div><div class="btn" data-tap="0+4">Next: your name</div>')}`) +
       scr(`${cstep(3, 'Show your name?')}<div data-hl="1:2" style="border-radius:16px"><span class="pill on">Show my name</span><span class="pill">Don’t show my name</span>

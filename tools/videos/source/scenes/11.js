@@ -21,7 +21,7 @@ const SCENES = [
   {
     name: 'What captains can do',
     html: hdr('Captains', 'What captains can do', role('priya')) + body(stack(
-      point('✉', 'Message the whole team', 'like a coach', '#F1C40F', 0) +
+      point('✉', 'Message the whole team', 'like a coach', 'var(--app-accent)', 0) +
       point('?', 'Ask a question or send a poll', 'and see who picked what', '#2274A5', 1) +
       point('👪', 'Under 18 captain?', 'their messages are copied to their parents', '#4ADE80', 2) +
       point('↺', 'Captaincy ends', 'when they leave the team or the season is archived', '#CBD5E1', 3)), 400),

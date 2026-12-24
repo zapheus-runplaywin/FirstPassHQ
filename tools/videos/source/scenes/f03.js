@@ -2,7 +2,7 @@ SERIES.label = 'For physios'; SERIES.total = 10;
 const ptiles = (at = {}) => `<div class="row" style="gap:12px;align-items:stretch">
   <div class="card tile" ${at.i || ''}><b>Injuries</b><div class="big">2</div><div class="k">current injuries</div><div class="warn">ⓘ 1 waiting for you</div></div>
   <div class="card tile" ${at.c || ''}><b>Check-ins</b><div class="big">10/12</div><div class="k">athletes checked in today</div></div></div>`;
-const ptop = (at = {}) => `<div class="row"><div class="app-h1">Team</div><span class="pill" style="margin:0;border:2px solid #333;background:#000">🛡 Raise a concern</span></div>${ptiles(at)}`;
+const ptop = (at = {}) => `<div class="row"><div class="app-h1">Team</div><span class="pill" style="margin:0;border:2px solid var(--app-line);background:var(--app-bg)">🛡 Raise a concern</span></div>${ptiles(at)}`;
 const field = (l, v, at = '') => `<div class="lbl">${l}</div><div class="inp" ${at}>${v}</div>`;
 const SCENES = [
   title(3, 'Adding a<br>physio update', 'Restrictions, return date<br>and your report',
@@ -31,7 +31,7 @@ const SCENES = [
     html: hdr('Injuries', 'Good to know') + body(stack(
       point('👪', 'Athletes and parents add updates too', 'but only they ask for clearance', '#2274A5', 0) +
       point('🧠', 'Possible concussion', 'you can mark it in an update', '#F28B82', 1) +
-      point('👁', 'Documents are private', 'every opening is recorded', '#F1C40F', 2)), 400),
+      point('👁', 'Documents are private', 'every opening is recorded', 'var(--app-accent)', 2)), 400),
     captions: [
       'The athlete and their parents can add updates too, but only they ask for clearance.',
       'You can mark **Possible concussion** in an update. The concussion video shows what follows.',

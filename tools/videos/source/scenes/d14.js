@@ -2,7 +2,7 @@ SERIES.label = 'For admins'; SERIES.total = 19;
 PEOPLE.dana = { n: 'Dana', r: 'Club admin', c: '#94A3B8' };
 const adm = (s, on = 'Club') => phone(s, on, undefined, 'Club');
 const clubRow = (t, sub, at = '') => `<div class="card row" ${at}><span><b>${t}</b><div class="k" style="font-size:21px">${sub}</div></span><span>›</span></div>`;
-const clubTop = () => `<div class="row"><div class="app-h1">Club</div><span class="pill" style="margin:0;border:2px solid #333;background:#000;font-size:21px;padding:8px 16px">🛡 Raise a concern</span></div>`;
+const clubTop = () => `<div class="row"><div class="app-h1">Club</div><span class="pill" style="margin:0;border:2px solid var(--app-line);background:var(--app-bg);font-size:21px;padding:8px 16px">🛡 Raise a concern</span></div>`;
 const chk = (t, sub, mark = '✓', col = '#4ADE80', at = '') => `<div class="reg" ${at}><span><b style="color:${col}">${mark}</b> ${t}${sub ? `<div class="k" style="font-size:20px">${sub}</div>` : ''}</span></div>`;
 const frow = (t, v, c = '⌄', at = '') => `<div class="reg" ${at}><b>${t}</b><span class="mini">${v} ${c}</span></div>`;
 const SCENES = [
@@ -27,7 +27,7 @@ const SCENES = [
     name: 'Acting',
     html: hdr('Safeguarding', 'An empty post') + body(stack(
       point('0', 'Nobody can act', 'none named, or none with a current check', '#E5484D', 0) +
-      point('A', 'You act in it', 'shown as “(acting)”, with its full powers', '#F1C40F', 1) +
+      point('A', 'You act in it', 'shown as “(acting)”, with its full powers', 'var(--app-accent)', 1) +
       point('!', 'Name someone', 'your to-do keeps asking', '#2274A5', 2)), 400),
     captions: [
       'While nobody named in a post can act, every admin with a current check acts in it, so the club is never without one.',
@@ -38,7 +38,7 @@ const SCENES = [
   {
     name: 'Times and chains',
     html: hdr('Safeguarding', 'Concern times and escalation') + body(stack(
-      point('⏱', 'Concern times', 'how long concerns and requests can wait', '#F1C40F', 0) +
+      point('⏱', 'Concern times', 'how long concerns and requests can wait', 'var(--app-accent)', 0) +
       point('→', 'Escalation chains', 'up to 4 steps, ending with Admins', '#2274A5', 1) +
       point('🚫', 'No loops', 'the screen says why a step isn’t allowed', '#94A3B8', 2)), 400),
     captions: [

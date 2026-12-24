@@ -1,5 +1,5 @@
 SERIES.label = 'For athletes';
-const q = (t, words, sel, at = '') => `<div style="margin-top:14px;border-radius:16px" ${at}><b style="font-size:24px">${t}</b><div class="row" style="gap:8px;margin-top:8px;align-items:stretch">${words.map((w, i) => `<span style="flex:1;text-align:center;border-radius:14px;height:84px;display:grid;place-items:center;font-size:19px;line-height:1.2;border:2px solid ${i === sel ? '#F1C40F;background:#F1C40F;color:#000;font-weight:700' : '#52525B'}">${w}</span>`).join('')}</div></div>`;
+const q = (t, words, sel, at = '') => `<div style="margin-top:14px;border-radius:16px" ${at}><b style="font-size:24px">${t}</b><div class="row" style="gap:8px;margin-top:8px;align-items:stretch">${words.map((w, i) => `<span style="flex:1;text-align:center;border-radius:14px;height:84px;display:grid;place-items:center;font-size:19px;line-height:1.2;border:2px solid ${i === sel ? 'var(--app-accent);background:var(--app-accent);color:#000;font-weight:700' : 'var(--app-edge)'}">${w}</span>`).join('')}</div></div>`;
 const SCENES = [
   title(3, 'Daily<br>check-in', 'Four taps, once a day',
     'How to do your daily check-in, and who sees it.'),
@@ -35,7 +35,7 @@ const SCENES = [
     name: 'Who sees it',
     html: hdr('Check-in', 'Who sees it') + body(stack(
       point('✓', 'Your coaches', 'under 18? once a parent has given consent', '#4ADE80', 0) +
-      point('!', 'A low answer flags you', 'so a coach knows to check in with you', '#F1C40F', 1) +
+      point('!', 'A low answer flags you', 'so a coach knows to check in with you', 'var(--app-accent)', 1) +
       point('🛡', 'Something worrying you?', 'tell the club safely, from the check-in', '#2274A5', 2)), 380),
     captions: [
       'Your coaches see your answers, so they can adjust training. Under 18? Once a parent has given consent.',

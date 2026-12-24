@@ -6,8 +6,8 @@ const SCENES = [
     html: hdr('Selections are over', 'From squad to team', role('casey')) + body(stack(`
       <div class="big-card" data-cap="0"><div style="font-weight:800">17 & Under Squad</div><div class="who">Everyone trialling: 24 athletes</div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">${Array.from({ length: 24 }, (_, i) => `<span class="av" style="background:${i < 12 ? '#2274A5' : '#475569'};color:#fff;width:52px;height:52px"></span>`).join('')}</div></div>
-      <div style="text-align:center;font-size:60px;color:#F1C40F" data-cap="1">↓</div>
-      <div class="big-card" data-cap="1" style="border:4px solid #F1C40F"><div style="font-weight:800">17 & Under Team</div><div class="who">Your named team: 12 athletes</div>
+      <div style="text-align:center;font-size:60px;color:var(--app-accent)" data-cap="1">↓</div>
+      <div class="big-card" data-cap="1" style="border:4px solid var(--app-accent)"><div style="font-weight:800">17 & Under Team</div><div class="who">Your named team: 12 athletes</div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">${Array.from({ length: 12 }, () => `<span class="av" style="background:#2274A5;width:52px;height:52px"></span>`).join('')}</div></div>
       <div style="text-align:center;font-size:32px;color:#CBD5E1" data-cap="2">Squad check-ins and medical details drop away</div>`, 30), 400),
     captions: [

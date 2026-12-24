@@ -6,7 +6,7 @@ const SCENES = [
   {
     name: 'What you get',
     html: hdr('Notifications', 'What your phone gets') + body(stack(
-      point('!', 'To-dos', 'something new on your to-do list', '#F1C40F', 0) +
+      point('!', 'To-dos', 'something new on your to-do list', 'var(--app-accent)', 0) +
       point('✉', 'Messages and chat groups', 'who it’s from, never what it says', '#F75C03', 1) +
       point('📅', 'Event changes', 'cancelled, or a new day, time or place', '#2274A5', 2) +
       point('🌙', 'Quiet hours', 'nothing between 8 pm and 7 am, club time', '#A78BFA', 3)), 380),
@@ -44,7 +44,7 @@ const SCENES = [
     html: hdr('Today', 'Your roles and titles', role('casey')) + body(phone(
       scr(`<div class="mini">Mon Dec 7</div><div class="me-row" style="margin-top:20px"><span class="me-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><div style="flex:1"><div class="app-h1" style="margin-top:0">Hi Casey</div></div><span class="me-chev">›</span></div>
         <div class="app-sub" data-hl="0+0.5:1" style="margin-bottom:6px">Coach · Head Coach, 17 & Under</div>
-        <div class="mini" style="color:#F1C40F;margin-bottom:18px" data-hl="1:2">WWC Registration Officer</div>
+        <div class="mini" style="color:var(--app-accent);margin-bottom:18px" data-hl="1:2">WWC Registration Officer</div>
         <div class="card"><div class="sec" style="margin-top:0">Next up</div><b>Training</b> · Tonight 6:00 PM<div class="k">17 & Under · Main courts</div></div>`), 'Today'), 400),
     captions: [
       'Under your name, Today shows your roles. Coaches and managers get a title from the app, naming the teams they coach or manage.',

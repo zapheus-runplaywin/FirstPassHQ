@@ -38,7 +38,7 @@ const SCENES = [
         <div class="lbl">History</div>
         <div class="card" style="font-size:22px"><b>Asked for clearance</b> · Logan
         <div style="margin-top:8px">📎 physio-letter.pdf</div>
-        <div style="margin:6px 0" data-hl="0+0.5:2"><b style="color:#F1C40F">View</b>&nbsp;&nbsp;&nbsp;<b style="color:#F1C40F">Share</b></div>
+        <div style="margin:6px 0" data-hl="0+0.5:2"><b style="color:var(--app-accent)">View</b>&nbsp;&nbsp;&nbsp;<b style="color:var(--app-accent)">Share</b></div>
         <div class="k" data-hl="1:2">Viewed by Finley (physio) · Tue 8 Dec 2026, 4:12 pm</div>
         <div class="k" data-hl="1:2">Viewed by Morgan (committee) · Wed 9 Dec 2026, 9:30 am</div>
         <div class="k" data-hl="2:3">Shared by Morgan (committee) · Wed 9 Dec 2026, 9:32 am</div></div>`), 'Family', undefined, 'Family'), 400),

@@ -5,7 +5,7 @@ const SCENES = [
   title(2, 'Competitions and<br>playing up', 'What each competition is for,<br>and the moves it allows',
     'Setting what each PlayHQ competition is for, listing its playing-up moves, and confirming games played.'),
   rscene('Competitions', 'Fixtures', 'What it’s for', chip('Alex', 'Admin', '#94A3B8'),
-    shot('playing-up-fixtures', { hl: [[24, 176, 342, 332, '0:1'], [40, 454, 310, 42, '1:2']], tap: [[195, 472, '1+1']] }), [
+    shot('playing-up-fixtures', { hl: [[24, 172, 342, 316, '0:1'], [40, 422, 310, 46, '1:2']], tap: [[195, 445, '1+1']] }), [
       'Each competition on **Fixtures** says what it’s for: the season’s **Main** competition, a **Preseason**, a **Tour**, whose games then show on the tour, or **Other**, which is where a competition starts.',
       'Tap **What it’s for**, or **Competition and playing up** when the club uses Playing up, to change it.',
     ]),

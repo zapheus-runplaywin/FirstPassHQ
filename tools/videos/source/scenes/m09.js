@@ -18,7 +18,7 @@ const SCENES = [
     name: 'Reviews',
     html: hdr('Season KPIs', 'Reviews and results', role('sam')) + body(stack(
       point('1', 'Read the review', 'at each review date the club sets', '#2274A5', 0) +
-      point('2', 'Confirm it was done', 'Confirm this review was done', '#F1C40F', 1) +
+      point('2', 'Confirm it was done', 'Confirm this review was done', 'var(--app-accent)', 1) +
       point('3', 'Add your own view', 'if you want to', '#F75C03', 2) +
       point('4', 'Season result', 'the committee records it at the end', '#4ADE80', 3)), 400),
     captions: [

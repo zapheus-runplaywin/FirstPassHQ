@@ -1,14 +1,16 @@
 #!/bin/bash
 # retake-feature-shots.sh: takes again the real app screenshots in source/shots/, which the videos
 # on the newer features show (more-*, milestones-*: game day card, milestones, tests, community
-# hours). They come from the screenshot fixtures in tools/screenshots/fixtures/, sample people only.
+# hours). They come from the screenshot fixtures in tools/screenshots/fixtures/, sample people only,
+# in FirstPass HQ's own look with the made-up Bayside Netball Club, never a club's.
 # Builds the web app into $WEB first unless it is there already. See README.md.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-WEB=${WEB:-/tmp/web}; RAW=${RAW:-/tmp/feature-shots}; PORT=${PORT:-8099}
+WEB=${WEB:-/tmp/web-videos}; RAW=${RAW:-/tmp/feature-shots}; PORT=${PORT:-8099}
 [ -n "${CHROMIUM:-}" ] || { [ -x /opt/pw-browsers/chromium ] && export CHROMIUM=/opt/pw-browsers/chromium; } || true
 if [ ! -f "$WEB/index.html" ]; then
   (cd "$ROOT" && EXPO_PUBLIC_SUPABASE_URL=https://example.supabase.co EXPO_PUBLIC_SUPABASE_ANON_KEY=x EXPO_OFFLINE=1 \
+    EXPO_PUBLIC_CLUB_CODE=BAYSIDE EXPO_PUBLIC_CLUB_NAME='Bayside Netball Club' \
     npx expo export -p web --clear --output-dir "$WEB")
 fi
 python3 "$ROOT/tools/screenshots/serve.py" "$WEB" "$PORT" > /dev/null 2>&1 & SERVER=$!

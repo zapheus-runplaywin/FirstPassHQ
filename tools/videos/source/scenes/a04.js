@@ -9,7 +9,7 @@ const SCENES = [
         <div class="lbl">Day</div><span class="pill on">Today</span><span class="pill">Yesterday</span>
         <div class="lbl">What</div><span class="pill">Training</span><span class="pill">Game</span><span class="pill on" data-hl="1:2">Gym</span><span class="pill">Other</span>
         <div class="lbl">Minutes</div><div class="inp" data-hl="2:2+2">60</div>
-        <div class="lbl">How hard did it feel?</div><div class="row" style="gap:4px" data-hl="2+2:3">${Array.from({ length: 10 }, (_, i) => `<span style="flex:1;text-align:center;border-radius:10px;padding:10px 0;font-weight:700;${i === 5 ? 'background:#F1C40F;color:#000' : 'background:#2a2a2a'}">${i + 1}</span>`).join('')}</div>
+        <div class="lbl">How hard did it feel?</div><div class="row" style="gap:4px" data-hl="2+2:3">${Array.from({ length: 10 }, (_, i) => `<span style="flex:1;text-align:center;border-radius:10px;padding:10px 0;font-weight:700;${i === 5 ? 'background:var(--app-accent);color:#000' : 'background:var(--app-line)'}">${i + 1}</span>`).join('')}</div>
         <div class="mini" style="margin-top:6px">1 very easy · 10 maximal</div>
         <div class="btn" data-tap="3+0.4">Save session</div>`), 'Me'), 430),
     captions: [
@@ -27,7 +27,7 @@ const SCENES = [
         <div class="reg"><span>Gym · 60 min</span><span class="k">Effort 6</span></div>
         <div class="reg"><span>Training · 90 min</span><span class="k">Effort 7</span></div>
         <div class="reg"><span>Other · School netball · 60 min</span><span class="k">Effort 5</span></div>
-        <div class="card" style="margin-top:16px;border-left:6px solid #F1C40F;font-size:22px" data-cap="2">Your training this week is well up on the last few weeks. Your coach may check in about how you’re going.</div>`), 'Me'), 400),
+        <div class="card" style="margin-top:16px;border-left:6px solid var(--app-amber);font-size:22px" data-cap="2">Your training this week is well up on the last few weeks. Your coach may check in about how you’re going.</div>`), 'Me'), 400),
     captions: [
       'Minutes times effort is the session’s **load**: an hour at 6 is 360. The card shows your week, and how it compares.',
       'Log school and other sport too, under **Other**, so your week adds up.',

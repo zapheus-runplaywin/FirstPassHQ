@@ -8,7 +8,7 @@ const SCENES = [
     html: hdr('Clocks', 'Who leads a concern', role('robin') + role('jo')) + body(stack(
       point('⚖', 'Most concerns', 'the Complaints Manager leads them', '#FCA5A5', 0) +
       point('🛡', 'Child’s safety involved', 'the Child Safety Officer leads it', '#F472B6', 1) +
-      point('⏱', 'Every open concern', 'has a clock; any step starts it again', '#F1C40F', 2)), 400),
+      point('⏱', 'Every open concern', 'has a clock; any step starts it again', 'var(--app-accent)', 2)), 400),
     captions: [
       'You lead every concern that doesn’t involve a child’s safety.',
       'The Child Safety Officer leads those that do.',
@@ -20,7 +20,7 @@ const SCENES = [
     html: hdr('Clocks', 'When nothing is recorded') + body(stack(
       clockRow('24 hours', 'Nothing recorded on C-0007 yet', '#E5484D', 0) +
       clockRow('48 hours', 'Refer C-0007 or record why not · Urgent', '#E5484D', 1) +
-      clockRow('7 days', 'C-0007 has had nothing recorded for a while · Important', '#F1C40F', 2) +
+      clockRow('7 days', 'C-0007 has had nothing recorded for a while · Important', 'var(--app-accent)', 2) +
       clockRow('14 days', 'C-0007 is urgent: nothing recorded for too long', '#E5484D', 3), 22), 400),
     captions: [
       'These are the club’s starting times. Admins can change them. After 24 hours with nothing recorded, the lead post sees **Nothing recorded on C-0007 yet**.',

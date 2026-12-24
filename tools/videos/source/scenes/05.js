@@ -52,7 +52,7 @@ const SCENES = [
     html: hdr('Session plans', 'Later on') + body(stack(
       point('✎', 'Change this plan', 'edit, re-share, or remove a file', '#2274A5', 0) +
       point('⧉', 'Use again for another session', 'copies it, files included', '#4ADE80', 1) +
-      point('★', 'Shared with me', 'other coaches’ plans, marked New', '#F1C40F', 2) +
+      point('★', 'Shared with me', 'other coaches’ plans, marked New', 'var(--app-accent)', 2) +
       point('🔒', 'You can’t delete a plan', 'ask an admin if one was added by mistake', '#CBD5E1', 3)), 380),
     captions: [
       'Open one of your plans to **Change this plan**.',

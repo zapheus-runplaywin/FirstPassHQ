@@ -14,6 +14,8 @@ screen and read out by the voice (docs/specs/docs-and-pdfs.md, DOC-12). This che
 - the build list (tools/videos/videos.tsv), the scene files and the app's list
   (src/lib/videos.ts) name the same videos, with the same titles;
 - each video's length on its card in the app is its MP4's running time, to the half minute;
+- there is one set of videos, in FirstPass HQ's own look: no scene names a real club or uses
+  West Coast Thunder's black and gold on a phone (Matt, 24 December 2026);
 - the voice is given its words by that one list, so there is no second list to fall behind.
 
 Run by the "Tests" workflow."""
@@ -210,6 +212,19 @@ check('each card\'s length is its video\'s running time, to the half minute', no
 check('a length is said to the nearest half minute',
       [lengths.label(s) for s in (20, 61, 89, 91, 108, 397)]
       == ['½ minute', '1 minute', '1½ minutes', '1½ minutes', '2 minutes', '6½ minutes'])
+
+# ---- 5. One set, in FirstPass HQ's own look (Matt, 24 December 2026: "Just one with FP HQ branding") ----
+
+drawn = [*(TOOLS / 'source' / 'scenes').glob('*.js'), *(TOOLS / 'injury').glob('*.js'), *(TOOLS / 'injury').glob('*.html'),
+         TOOLS / 'source' / 'common.js', TOOLS / 'source' / 'index.html', TOOLS / 'videos.tsv']
+named = [f'{club} in {p.name}' for p in drawn for club in ('thunder', 'warriors') if club in p.read_text().lower()]
+check('no video names a real club', not named, ', '.join(sorted(named)[:8]))
+# The phone screens were drawn in Thunder's gold (#FFCD00) on black until then. They take the app's
+# own colours from the variables in index.html, so no scene writes either of those itself.
+thunder_look = [p.name for p in drawn if re.search(r'#ffcd00|background:\s*(?:#000(?:000)?\b|black\b)', p.read_text(), re.I)]
+check('no video is drawn in one club’s colours', not thunder_look, ', '.join(sorted(thunder_look)[:8]))
+retake = (TOOLS / 'retake-feature-shots.sh').read_text()
+check('the videos\' screenshots are taken with the made-up club', "EXPO_PUBLIC_CLUB_CODE=BAYSIDE" in retake)
 
 if failures:
     sys.exit(f'{len(failures)} video script check(s) failed')

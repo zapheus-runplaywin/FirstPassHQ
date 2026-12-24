@@ -7,7 +7,7 @@ const SCENES = [
     html: hdr('Me', 'Switch club', role('sam')) + body(phone(
       scr(`${back('Me')}<div class="app-h1" style="font-size:38px">Find your club</div>
         <div class="sec">Your clubs</div>
-        <div class="card row" data-hl="2:3" data-tap="2+1"><span><b>⚡ Thunder Netball Club</b><div class="k" style="font-size:21px">Used last</div></span><span>›</span></div>
+        <div class="card row" data-hl="2:3" data-tap="2+1"><span><b style="background:#334155;border-radius:50%;padding:6px 10px;font-size:20px">BN</b> <b>Bayside Netball Club</b><div class="k" style="font-size:21px">Used last</div></span><span>›</span></div>
         <div class="card row" data-hl="2:3"><span><b style="background:#334155;border-radius:50%;padding:6px 10px;font-size:20px">PP</b> <b>Perth Pumpkins</b></span><span>›</span></div>
         <div class="reg" data-hl="3:4"><span>Remember my choice</span><span class="tg"></span></div>
         <div class="sec">Another club</div><div class="inp" data-hl="0+0.5:2"><span data-type="1+0.3">PUMPKINS</span></div>`), 'Me'), 400),
@@ -23,7 +23,7 @@ const SCENES = [
     name: 'Delete my account',
     html: hdr('Me', 'My account', role('sam')) + body(phone(
       scr(`${back('Me')}<div class="app-h1" style="font-size:38px">My account</div>
-        <div class="card"><b>Google</b><div class="k">sam@example.com</div><div class="k">Thunder Netball Club</div></div>
+        <div class="card"><b>Google</b><div class="k">sam@example.com</div><div class="k">Bayside Netball Club</div></div>
         <div class="btn2" style="margin-top:120px;border-color:#E5484D;color:#F28B82" data-hl="0+0.6:2" data-tap="2+1">Delete my account</div>`, 'data-hide="3"') +
       scr(`${back('My account')}<div class="app-h1" style="font-size:38px">Delete account</div>
         <div class="card" style="font-size:22px" data-hl="3:4"><b>This permanently deletes</b><div class="k">your profile, squad and team places, guardian links, personal tasks and messages inbox, at this club</div></div>
@@ -41,7 +41,7 @@ const SCENES = [
   {
     name: 'Before you delete',
     html: hdr('Delete account', 'Before you delete') + body(stack(
-      point('👪', 'Parents', 'if you’re a child’s only verified parent, their app locks until another is linked', '#F1C40F', 0) +
+      point('👪', 'Parents', 'if you’re a child’s only verified parent, their app locks until another is linked', 'var(--app-accent)', 0) +
       point('↩', 'Coming back', 'sign in again and ask to join again', '#2274A5', 1) +
       point('⚖', 'Sometimes it waits', 'the club may need to keep an account for a legal matter', '#F28B82', 2)), 380),
     captions: [

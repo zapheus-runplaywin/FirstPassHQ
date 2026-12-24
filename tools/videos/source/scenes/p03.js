@@ -35,7 +35,7 @@ const SCENES = [
       point('🔒', 'Check-ins', 'only your child and you see them', '#2274A5', 0) +
       point('🔒', 'Injuries', 'only your child, you and admins, and they can’t be cleared to play', '#F28B82', 1) +
       point('↺', 'Change your mind', 'switch it off and save, any time', '#4ADE80', 2) +
-      point('📜', 'History', 'every change, who made it and when', '#F1C40F', 3)), 380),
+      point('📜', 'History', 'every change, who made it and when', 'var(--app-accent)', 3)), 380),
     captions: [
       'Until you give a consent, only your child and you see their check-ins.',
       'And only your child, you and admins see their injuries. An injury can’t be cleared to play, because a coach or physio endorses clearance first.',

@@ -34,7 +34,7 @@ const SCENES = [
   {
     name: 'Applied for',
     html: hdr('Members', 'Applied, but no card yet', role('alex')) + body(stack(
-      point('🧾', 'Show the receipt', 'an admin records the application', '#F1C40F', 0) +
+      point('🧾', 'Show the receipt', 'an admin records the application', 'var(--app-accent)', 0) +
       point('✓', 'They confirm it', 'a declaration from their to-do list', '#4ADE80', 1) +
       point('30', 'Every 30 days', 'an admin confirms it’s still being assessed', '#2274A5', 2)), 380),
     captions: [
@@ -46,7 +46,7 @@ const SCENES = [
   {
     name: 'Volunteers',
     html: hdr('Members', 'Volunteers who can’t apply', role('logan')) + body(stack(
-      point('P', 'A parent volunteer', 'at the club their own child is in', '#F1C40F', 0) +
+      point('P', 'A parent volunteer', 'at the club their own child is in', 'var(--app-accent)', 0) +
       point('18', 'A volunteer under 18', 'who can’t apply for a check', '#2274A5', 1) +
       point('✓', 'Accept the declaration', 'from their to-do list', '#4ADE80', 2)), 380),
     captions: [

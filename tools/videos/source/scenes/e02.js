@@ -6,7 +6,7 @@ const SCENES = [
     name: 'The Inbox',
     html: hdr('Messages', 'One Inbox', role('jordan')) + flag('If your club uses Messages', 0) + body(phone(
       scr(`${mtop({ search: 'data-hl="2:3"' })}
-        ${mchips(['Groups', 'Messages'], '', '<span class="mchip" style="background:none;color:#F1C40F;font-weight:700;padding-left:0" data-hl="4:5">2 unread</span>', 'data-hl="3:4"')}
+        ${mchips(['Groups', 'Messages'], '', '<span class="mchip" style="background:none;color:var(--app-accent);font-weight:700;padding-left:0" data-hl="4:5">2 unread</span>', 'data-hl="3:4"')}
         ${mhead('Today', 'data-hl="5:6"')}
         <div data-hl="0+0.5:2" style="border-radius:20px">${mrow('Casey Reid', 'To 17 & Under: Training moves to Court 3 this week.', { tag: 'Broadcast', dot: 1 })}</div>
         ${mrow('17 & Under whole team', 'Alex: Bibs are in the blue bag.', { icon: '👥', dot: 1, when: '2:30 pm' })}
@@ -25,7 +25,7 @@ const SCENES = [
     name: 'Swipe left',
     html: hdr('Messages', 'Swipe left', role('jordan')) + body(phone(
       scr(`${mtop({ box: 'data-hl="5:6"' })}${mhead('Today', true)}
-        <div style="position:relative;margin-bottom:16px" data-hl="0+0.5:2"><div style="position:absolute;right:0;top:0;bottom:0;display:flex;overflow:hidden"><span style="background:#3F3F46;display:grid;place-items:center;width:130px;font-weight:700;font-size:22px" data-hl="2:3">More</span><span style="background:#30A46C;color:#fff;display:grid;place-items:center;width:130px;font-weight:700;font-size:22px" data-hl="1:2">Archive</span></div>
+        <div style="position:relative;margin-bottom:16px" data-hl="0+0.5:2"><div style="position:absolute;right:0;top:0;bottom:0;display:flex;overflow:hidden"><span style="background:var(--app-edge);display:grid;place-items:center;width:130px;font-weight:700;font-size:22px" data-hl="2:3">More</span><span style="background:#30A46C;color:#fff;display:grid;place-items:center;width:130px;font-weight:700;font-size:22px" data-hl="1:2">Archive</span></div>
           <div style="margin-right:270px;overflow:hidden">${mrow('17 & Under whole team', 'Alex: Bibs are in…', { icon: '👥', when: '' })}</div></div>
         <div class="card" data-cap="2" style="padding:8px 24px"><div class="reg">Mark as unread</div><div class="reg">Open group</div><div class="reg" data-hl="3:4">Pin to the top</div><div class="reg" style="border:0" data-hl="4:5">Mute notifications</div></div>`), 'Messages'), 400),
     captions: [
@@ -43,7 +43,7 @@ const SCENES = [
       scr(`${back('Messages')}${mopen('Casey Reid', '17 & Under', 'Mon 7 Dec, 4:10 pm', ['✉', '▣'])}
         <div style="font-size:25px;line-height:1.35">Extra session Friday?</div>
         <div data-hl="0+0.5:2" style="border-radius:16px;margin-top:14px"><span class="pill on" data-tap="1+0.8">Yes</span><span class="pill">No</span><span class="pill">Not sure</span></div>
-        <div class="btn2" data-hl="3:4" style="border-color:#F1C40F">🛡 Report this message</div>`), 'Messages'), 400),
+        <div class="btn2" data-hl="3:4" style="border-color:var(--app-accent)">🛡 Report this message</div>`), 'Messages'), 400),
     captions: [
       'Some messages ask a question. Your Inbox says **Question: tap to answer**.',
       'Open it and tap one answer. You answer once, and there’s nothing to type.',
@@ -54,7 +54,7 @@ const SCENES = [
   {
     name: 'In a chat group',
     html: hdr('Chat groups', 'Reactions and blocking') + flag('If your club uses chat groups', 0) + body(stack(
-      point('👍', 'React to a post', 'press and hold it, if your club has reactions on. One reaction per post', '#F1C40F', 0) +
+      point('👍', 'React to a post', 'press and hold it, if your club has reactions on. One reaction per post', 'var(--app-accent)', 0) +
       point('🚫', 'Block someone', 'open one of their posts, tap Block, then Block again', '#F28B82', 1) +
       point('🛡', 'The club follows up', 'admins and safeguarding officers are told, to check you’re OK', '#2274A5', 2) +
       point('👪', 'Under 18s', 'can block anyone. An adult can’t block a child', '#4ADE80', 3)), 380),

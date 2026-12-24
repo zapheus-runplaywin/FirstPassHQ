@@ -24,7 +24,7 @@ const SCENES = [
       scr(`<div class="mini">zapheus-runplaywin.github.io</div><div class="app-h1" style="font-size:38px;margin-top:10px">Guide for coaches</div>
         <div class="inp" data-hl="1:2"><span data-type="1+0.4">attendance</span></div>
         <div class="card row" data-hl="0+0.5:1" data-tap="0+1.2"><b>Taking attendance</b><span>▾</span></div>
-        <div class="card" style="font-size:22px" data-hl="2:3">1. Open the session in the calendar and tap <b>Take attendance</b>…<div style="margin-top:10px;height:150px;border-radius:14px;background:#262626;display:grid;place-items:center" class="k">screen ⤢</div></div>
+        <div class="card" style="font-size:22px" data-hl="2:3">1. Open the session in the calendar and tap <b>Take attendance</b>…<div style="margin-top:10px;height:150px;border-radius:14px;background:var(--app-line);display:grid;place-items:center" class="k">screen ⤢</div></div>
         <div class="card row"><b>Attendance records</b><span>▸</span></div>
         <div class="y" style="font-weight:700;font-size:23px;margin-top:20px" data-hl="3:4">Print version (PDF)</div>`), 'Me'), 400),
     captions: [
@@ -39,7 +39,7 @@ const SCENES = [
     name: 'Ask an AI assistant',
     html: hdr('Help', 'Ask an AI assistant', role('casey')) + body(stack(
       point('18', 'For members 18 and over', 'under 18s aren’t shown the tip', '#2274A5', 0) +
-      point('⧉', 'Copy the AI-ready guide', 'the guide’s words as plain text', '#F1C40F', 1) +
+      point('⧉', 'Copy the AI-ready guide', 'the guide’s words as plain text', 'var(--app-accent)', 1) +
       point('?', 'Paste it, then ask', 'how do I take attendance?', '#4ADE80', 2) +
       point('!', 'Keep real names out', 'and check the answer in the app', '#F28B82', 3)), 400),
     captions: [
@@ -53,12 +53,12 @@ const SCENES = [
     name: 'These videos',
     html: hdr('Help', 'Video tutorials', role('casey')) + body(phone(
       scr(`${back('Video tutorials')}<div class="app-h1" style="font-size:38px">Taking attendance</div>
-        <div style="height:300px;border-radius:18px;background:#1F1F1F;display:grid;place-items:center;font-size:70px" data-hl="1:2">▶</div>
+        <div style="height:300px;border-radius:18px;background:var(--app-card);display:grid;place-items:center;font-size:70px" data-hl="1:2">▶</div>
         <div class="row" style="margin-top:14px" data-hl="1:2"><span class="mini">Video 3 of 16</span><span class="y" style="font-weight:700;font-size:22px">‹ Previous · Next ›</span></div>
         <div class="sec">In this playlist</div>
         <div class="card row" data-hl="2:3"><span>1. Your team after selections</span><span class="g" style="font-size:20px">Watched</span></div>
         <div class="card row"><span>2. Adding team events</span><span class="g" style="font-size:20px">Watched</span></div>
-        <div class="card row" style="border:2px solid #F1C40F"><span><b>3. Taking attendance</b></span><span>▶</span></div>`), 'Me'), 400),
+        <div class="card row" style="border:2px solid var(--app-accent)"><span><b>3. Taking attendance</b></span><span>▶</span></div>`), 'Me'), 400),
     captions: [
       '**Video tutorials** lists the videos for the roles and titles you hold, in groups such as **For everyone** and **For coaches**.',
       'Each group is a playlist. **Play all, from video 1** starts at the beginning, and when a video ends, the next one starts by itself.',

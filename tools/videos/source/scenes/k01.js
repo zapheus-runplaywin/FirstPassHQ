@@ -5,7 +5,7 @@ const SCENES = [
   {
     name: 'Your post',
     html: hdr('Your role', 'Complaints Manager', role('robin')) + body(stack(
-      point('🛡', 'Named by an admin', 'Club, Safety and conduct, Safeguarding', '#F1C40F', 0) +
+      point('🛡', 'Named by an admin', 'Club, Safety and conduct, Safeguarding', 'var(--app-accent)', 0) +
       point('✓', 'A current check', 'you need a Working With Children Check', '#4ADE80', 1) +
       point('☎', 'Members can find you', 'on every Raise a concern screen', '#2274A5', 2) +
       point('⚖', 'You lead complaints', 'concerns that don’t involve a child’s safety', '#FCA5A5', 3)), 380),
@@ -21,7 +21,7 @@ const SCENES = [
     html: hdr('Every day', 'Start on Today', role('robin')) + body(cso(
       scr(`${robinTop()}${sgPanel(
         sgRow('Look at 1 new concern', 'Refer child abuse and serious crimes to Police straight away', 'Urgent', '#E5484D', 'data-hl="2:3"') +
-        sgRow('C-0009 has had nothing recorded for a while', 'You lead this concern', 'Important', '#F1C40F'),
+        sgRow('C-0009 has had nothing recorded for a while', 'You lead this concern', 'Important', 'var(--app-accent)'),
         { h: 'data-hl="1+1:2"' })}
         <div class="sec" data-cap="3">Next up</div><div class="mini" data-cap="3">Training · Tue 5:30 PM</div>`), 'Today'), 400),
     captions: [

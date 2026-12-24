@@ -45,13 +45,13 @@ const SCENES = [
     name: 'Change or cancel',
     html: hdr('Calendar', 'Change or call it off', role('casey')) + body(phone(
       scr(`${back('Calendar')}<div class="app-h1" style="font-size:40px">Training</div><div class="app-sub">Thu 10 Dec · 6:00 to 7:30 pm · Main courts<br>17 & Under · Added by Casey</div>
-        <div class="btn2" data-hl="1:2">Change</div><div class="btn2" data-hl="2:3" data-tap="3+0.3">Cancel event</div><div style="color:#F1C40F;font-size:23px;margin-top:14px" data-hl="4:5">Added by mistake? Remove it</div>`) +
+        <div class="btn2" data-hl="1:2">Change</div><div class="btn2" data-hl="2:3" data-tap="3+0.3">Cancel event</div><div style="color:var(--app-accent);font-size:23px;margin-top:14px" data-hl="4:5">Added by mistake? Remove it</div>`) +
       scr(`<div style="padding-top:220px"><div class="card" style="font-size:24px"><b style="font-size:28px">Cancel a repeating event?</b><div style="margin:10px 0;font-size:22px">It stays on the calendar, marked cancelled, so everyone can see it’s off. You can put it back on later.</div><div class="k" style="margin-bottom:10px;font-size:21px">Weeks that have already happened stay as they were.</div>
         <div class="btn2" data-hl="3+1:3+3">This event</div><div class="btn2">This and following events</div><div class="btn2">All events</div></div></div>`, 'data-cap="3+0.8"') +
-      scr(`${back('Calendar')}<div class="app-h1" style="font-size:40px;text-decoration:line-through;color:#A3A3A3">Training</div><span class="chip">Cancelled by Casey</span>
+      scr(`${back('Calendar')}<div class="app-h1" style="font-size:40px;text-decoration:line-through;color:var(--app-muted)">Training</div><span class="chip">Cancelled by Casey</span>
         <div class="app-sub" style="margin-top:12px">Thu 10 Dec · 6:00 to 7:30 pm</div><div class="btn2">Put it back on</div>`, 'data-cap="3+3.5"') +
       scr(`${back('Calendar')}<div class="app-h1" style="font-size:40px">Training</div><div class="app-sub">Thu 10 Dec · 6:00 to 7:30 pm · Main courts<br>17 & Under · Added by Casey</div>
-        <div class="btn2">Change</div><div class="btn2">Cancel event</div><div style="color:#F1C40F;font-size:23px;margin-top:14px" data-hl="4:5">Added by mistake? Remove it</div>`, 'data-cap="4"'), 'Calendar'), 400),
+        <div class="btn2">Change</div><div class="btn2">Cancel event</div><div style="color:var(--app-accent);font-size:23px;margin-top:14px" data-hl="4:5">Added by mistake? Remove it</div>`, 'data-cap="4"'), 'Calendar'), 400),
     captions: [
       'To change an event, open it from the calendar.',
       '**Change** opens the same form.',
@@ -63,7 +63,7 @@ const SCENES = [
   {
     name: 'Who is told',
     html: hdr('Calendar', 'Who gets told') + body(stack(
-      point('🔔', 'Cancelled, moved or removed', 'one notification, 15 minutes after your last change', '#F1C40F', 0) +
+      point('🔔', 'Cancelled, moved or removed', 'one notification, 15 minutes after your last change', 'var(--app-accent)', 0) +
       point('↺', 'Fixed a slip straight away?', 'cancelled and put back on within 15 minutes sends nothing', '#4ADE80', 1) +
       point('✎', 'New name or note', 'sends nothing', '#CBD5E1', 2) +
       point('⇄', 'Copy or move', 'to another of your teams or a club calendar that takes suggestions', '#2274A5', 3)), 380),

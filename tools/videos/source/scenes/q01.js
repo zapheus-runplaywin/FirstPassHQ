@@ -2,7 +2,7 @@ SERIES.label = 'For the committee'; SERIES.total = 10;
 PEOPLE.morgan = { n: 'Morgan', r: 'Committee · Secretary', c: '#FFFFFF' };
 const com = (s, on = 'Club') => phone(s, on, undefined, 'Club');
 const clubRow = (t, sub, at = '') => `<div class="card row" ${at}><span><b>${t}</b><div class="k" style="font-size:21px">${sub}</div></span><span>›</span></div>`;
-const clubTop = () => `<div class="row"><div class="app-h1">Club</div><span class="pill" style="margin:0;border:2px solid #333;background:#000;font-size:21px;padding:8px 16px">🛡 Raise a concern</span></div>`;
+const clubTop = () => `<div class="row"><div class="app-h1">Club</div><span class="pill" style="margin:0;border:2px solid var(--app-line);background:var(--app-bg);font-size:21px;padding:8px 16px">🛡 Raise a concern</span></div>`;
 const SCENES = [
   title(1, 'Your role on<br>the committee', 'What you look after,<br>and where to start',
     'What HQ gives you as a committee member, and what it needs from you first.'),
@@ -10,7 +10,7 @@ const SCENES = [
     name: 'A check first',
     html: hdr('Your role', 'A check first', role('morgan')) + body(stack(
       point('✓', 'A current check', 'a Working With Children Check, recorded by an admin', '#4ADE80', 0) +
-      point('📅', 'The committee checks date', 'without one, your role pauses from that day', '#F1C40F', 1) +
+      point('📅', 'The committee checks date', 'without one, your role pauses from that day', 'var(--app-accent)', 1) +
       point('✎', 'Your title', 'such as President or Secretary, under Your details', '#2274A5', 2)), 400),
     captions: [
       'Like coaches, committee members need a current Working With Children Check, recorded by an admin or the WWC Registration Officer, unless an admin exempts you with a reason.',

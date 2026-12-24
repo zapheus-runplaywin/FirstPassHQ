@@ -2,7 +2,7 @@ SERIES.label = 'For admins'; SERIES.total = 19;
 PEOPLE.dana = { n: 'Dana', r: 'Club admin', c: '#94A3B8' };
 const adm = (s, on = 'Club') => phone(s, on, undefined, 'Club');
 const clubRow = (t, sub, at = '') => `<div class="card row" ${at}><span><b>${t}</b><div class="k" style="font-size:21px">${sub}</div></span><span>›</span></div>`;
-const clubTop = () => `<div class="row"><div class="app-h1">Club</div><span class="pill" style="margin:0;border:2px solid #333;background:#000;font-size:21px;padding:8px 16px">🛡 Raise a concern</span></div>`;
+const clubTop = () => `<div class="row"><div class="app-h1">Club</div><span class="pill" style="margin:0;border:2px solid var(--app-line);background:var(--app-bg);font-size:21px;padding:8px 16px">🛡 Raise a concern</span></div>`;
 const chk = (t, sub, mark = '✓', col = '#4ADE80', at = '') => `<div class="reg" ${at}><span><b style="color:${col}">${mark}</b> ${t}${sub ? `<div class="k" style="font-size:20px">${sub}</div>` : ''}</span></div>`;
 const SCENES = [
   title(11, 'Messages, captains<br>and chat groups', 'Reaching the club,<br>safely',
@@ -22,7 +22,7 @@ const SCENES = [
   {
     name: 'Club captains',
     html: hdr('People', 'Club captains') + body(stack(
-      point('C', 'Club captains', 'can message everyone, for one season', '#F1C40F', 0) +
+      point('C', 'Club captains', 'can message everyone, for one season', 'var(--app-accent)', 0) +
       point('U18', 'Under 18s marked', 'parents get a copy of everything they send', '#F472B6', 1)), 400),
     captions: [
       '**Club captains**, under **People**, lists this season’s athletes. Tap the club captains and save. They can message everyone until the season is archived.',
@@ -33,7 +33,7 @@ const SCENES = [
     name: 'Chat groups',
     html: hdr('Club setup', 'Chat groups', role('dana')) + body(stack(
       point('⏻', 'Switch on Chat groups', 'everyone, or pilot teams only', '#2274A5', 0) +
-      point('👥', 'Squad and team groups', 'turned on one at a time, with a warning', '#F1C40F', 1) +
+      point('👥', 'Squad and team groups', 'turned on one at a time, with a warning', 'var(--app-accent)', 1) +
       point('🛡', 'Children’s rules', 'post only with a coach in it; parents copied', '#F472B6', 2) +
       point('⚠', 'Turning one off', 'keeps every post', '#94A3B8', 3)), 400),
     captions: [
@@ -49,7 +49,7 @@ const SCENES = [
     html: hdr('Club setup', 'Files, photos and icons', role('dana')) + body(stack(
       point('📎', 'Files and photos', 'off until you turn it on', '#2274A5', 0) +
       point('🛡', 'Groups with under 18s', 'Leave out, Adults send, or Under 18s send too', '#F472B6', 1) +
-      point('●', 'Icon and colour', 'for any group, from its pill', '#F1C40F', 2)), 400),
+      point('●', 'Icon and colour', 'for any group, from its pill', 'var(--app-accent)', 2)), 400),
     captions: [
       '**Files and photos**, also under **Chat groups**, lets members add photos and files to their posts. It starts off. Never video or audio, and up to 10 MB each.',
       '**Groups with under 18s** starts at **Leave out**: no files in any group with a child in it. You can choose **Adults send**, or **Under 18s send too**. Every photo is redrawn on the phone, so its location never leaves it.',

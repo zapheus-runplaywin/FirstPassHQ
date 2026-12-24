@@ -5,7 +5,7 @@ const SCENES = [
   {
     name: 'Your post',
     html: hdr('Your role', 'Child Safety Officer', role('jo')) + body(stack(
-      point('🛡', 'Named by an admin', 'Club, Safety and conduct, Safeguarding', '#F1C40F', 0) +
+      point('🛡', 'Named by an admin', 'Club, Safety and conduct, Safeguarding', 'var(--app-accent)', 0) +
       point('✓', 'A current check', 'you need a Working With Children Check', '#4ADE80', 1) +
       point('☎', 'Members can find you', 'on every Raise a concern screen', '#2274A5', 2) +
       point('♥', 'The welfare contact', 'for athletes who want to talk to someone', '#F472B6', 3)), 380),

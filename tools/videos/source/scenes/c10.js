@@ -17,7 +17,7 @@ const SCENES = [
   {
     name: 'Messages',
     html: hdr('Protections', 'Messages and chat') + body(stack(
-      point('✉', 'Parents are copied', 'on every message to their child', '#F1C40F', 0) +
+      point('✉', 'Parents are copied', 'on every message to their child', 'var(--app-accent)', 0) +
       point('🚫', 'No private messages', 'no direct messages, feeds, likes or profile pictures', '#E5484D', 1) +
       point('💬', 'Chat with a coach in it', 'children post only in their own squad or team', '#2274A5', 2) +
       point('🌙', 'Quiet at night', 'no notifications between 8 pm and 7 am', '#94A3B8', 3)), 400),
