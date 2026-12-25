@@ -1,0 +1,43 @@
+1
+00:00:00,900 --> 00:00:02,572
+Dana’s question first.
+
+2
+00:00:02,592 --> 00:00:05,952
+Is everyone who works with our children properly checked?
+
+3
+00:00:06,352 --> 00:00:11,132
+In Western Australia, people who work with children need a Working with Children Check.
+
+4
+00:00:11,152 --> 00:00:14,913
+It’s a government screening, and the card has an expiry date.
+
+5
+00:00:15,313 --> 00:00:19,450
+At a club, that means keeping track of every coach and every manager.
+
+6
+00:00:19,470 --> 00:00:22,345
+Dana used to do it in a spreadsheet, and hope.
+
+7
+00:00:22,745 --> 00:00:29,330
+HQ keeps each card and its expiry date, and reminds Dana 60 days before one runs out.
+
+8
+00:00:29,730 --> 00:00:36,943
+If a coach’s check does run out, and no renewal is under way, their coaching role pauses by itself until it’s sorted.
+
+9
+00:00:37,343 --> 00:00:45,772
+Everything else Dana looks after is here too: new members, teams, and fixtures brought in from PlayHQ, where the competition is run.
+
+10
+00:00:45,792 --> 00:00:48,820
+And reports for the committee save as a PDF.
+
+11
+00:00:49,220 --> 00:00:53,460
+Is everyone checked? Now Dana knows. Less chasing. More club.

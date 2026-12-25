@@ -183,6 +183,11 @@ jobs:
       - name: The video scripts can be said, and match the app's list
         if: ${{ !cancelled() }}
         run: python3 scripts/test-video-scripts.py
+      # The parts, subtitles and chapter times agree, and it stays out of the
+      # app and the published guides (DOC-13).
+      - name: The YouTube promo video is whole, and stays out of the app
+        if: ${{ !cancelled() }}
+        run: python3 scripts/test-promo-video.py
       - name: The specs point at code, tests and guide sections that exist
         if: ${{ !cancelled() }}
         run: python3 scripts/check-specs.py

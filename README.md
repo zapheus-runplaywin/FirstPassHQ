@@ -21,6 +21,7 @@ reviews are in [docs/security](docs/security/).
 | `supabase/tests/`, `e2e/` | Database tests and browser smoke tests. |
 | `supabase/functions/` | Edge functions: PlayHQ, game stats, the calendar feed, the Apple revoke, the nightly clean-up and the AI connector. |
 | `docs/user-guide.md`, `docs/pdfs/`, `docs/guides-web/`, `docs/videos/` | The user guide by role, and the PDFs, phone pages and how-to videos built from it. |
+| `docs/promo-video/` | The YouTube promo video in 14 parts, with its subtitles, thumbnail and YouTube text. Not in the app or the published guides. |
 | `docs/architecture/` | How the app is put together, and the data model drawn from the database. |
 | `docs/store/`, `docs/policies/` | The app store answers, the public pages and the club's policy templates. |
 | `scripts/`, `tools/` | Checks the workflows run, and the builders for guides, screenshots, videos and diagrams. |

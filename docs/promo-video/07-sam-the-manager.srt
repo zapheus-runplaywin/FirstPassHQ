@@ -1,0 +1,39 @@
+1
+00:00:00,900 --> 00:00:02,596
+Sam is the team manager.
+
+2
+00:00:02,616 --> 00:00:06,824
+If training moves, or a uniform’s missing, it’s Sam who sorts it out.
+
+3
+00:00:06,844 --> 00:00:10,748
+And Sam’s always left wondering: did everyone get the message?
+
+4
+00:00:11,148 --> 00:00:13,371
+In a group chat, you can’t be sure.
+
+5
+00:00:13,771 --> 00:00:19,839
+In HQ, Sam sends one message to the team, and sees who has read it, and who hasn’t, by name.
+
+6
+00:00:20,239 --> 00:00:26,196
+If Sam needs an answer, like who can play an extra game on Sunday, the message can ask a question.
+
+7
+00:00:26,216 --> 00:00:29,517
+Everyone taps their answer, and Sam sees the count.
+
+8
+00:00:29,917 --> 00:00:33,356
+At training, Sam or Casey marks attendance on the phone.
+
+9
+00:00:33,376 --> 00:00:36,782
+A tick, a cross, and one button for everybody else.
+
+10
+00:00:37,182 --> 00:00:42,070
+Did everyone get the message? Sam can see. Ask once. See who’s answered.

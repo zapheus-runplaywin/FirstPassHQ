@@ -1,0 +1,51 @@
+1
+00:00:01,500 --> 00:00:04,203
+This is the Bayside Bullets, a netball club.
+
+2
+00:00:04,223 --> 00:00:07,754
+We made it up, but if you’ve ever helped run a club, you’ll know it.
+
+3
+00:00:08,204 --> 00:00:11,035
+It has juniors, seniors, and several teams.
+
+4
+00:00:11,055 --> 00:00:14,252
+They train on Thursday nights and play on Saturdays.
+
+5
+00:00:14,652 --> 00:00:17,948
+Like most community clubs, it runs on volunteers.
+
+6
+00:00:17,968 --> 00:00:22,675
+People with jobs and families, who give up their evenings so others can play.
+
+7
+00:00:23,075 --> 00:00:26,764
+Over the years, the club’s information has ended up everywhere.
+
+8
+00:00:26,784 --> 00:00:28,695
+Messages are in group chats.
+
+9
+00:00:28,715 --> 00:00:30,415
+Members are in a spreadsheet.
+
+10
+00:00:30,435 --> 00:00:32,235
+Consent forms are in a drawer.
+
+11
+00:00:32,255 --> 00:00:35,147
+Medical letters are in somebody’s inbox.
+
+12
+00:00:35,547 --> 00:00:39,665
+So when somebody asks a simple question, nobody can answer it quickly.
+
+13
+00:00:39,685 --> 00:00:42,319
+And some of those questions really matter.

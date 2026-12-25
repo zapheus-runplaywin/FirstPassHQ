@@ -1,0 +1,20 @@
+// The people. Change a colour here and every part follows.
+const BAY={top:C.navy2,trim:C.orange,legc:C.navy2,legs:'skirt',shoe:C.orange},UNI={top:'#7a4cc4',trim:'#4a2788',legc:'#7a4cc4',legs:'skirt',shoe:'#f4f4f4'};
+const BOY={legs:'shorts',brow:7,body:[26,25,28,30,20]};
+const PRIYA={...BAY,skin:'#b9774c',hair:'#2b2338',style:'pony',bib:'GA'},NIA={...BAY,skin:'#7d5138',hair:'#33241f',style:'curly',bib:'C'},TESS={...BAY,skin:'#f6c9a3',hair:'#d9692b',style:'bun',bib:'WA'},OLIVE={...BAY,skin:'#94623f',hair:'#5a3424',style:'bob',bib:'GD'};
+const JORDAN={...BAY,...BOY,skin:'#f3c9a5',hair:'#6f4524',style:'quiff',bib:'WD'},LEO={...BAY,...BOY,skin:'#e0a679',hair:'#33241f',style:'crop',bib:'GS'},MAX={...BAY,...BOY,skin:'#f0c48f',hair:'#1d1b26',style:'short',bib:'GK'};
+const OPP={...UNI,skin:'#f0bd95',hair:'#c98f3f',style:'bob',bib:'WA'},OPP2={...UNI,...BOY,skin:'#94623f',hair:'#2b2338',style:'crop',bib:'WD'};
+const CASEY={skin:'#f2bf98',hair:'#94572f',style:'bob',top:C.orange,sleeve:1,legs:'pants',legc:'#46506b',shoe:'#f4f4f4',cap:C.navy2,lanyard:1,body:[27,26,29,29,19]};
+const JHOME={...JORDAN,bib:null,top:'#4f9a78',trim:'#35705a',legs:'pants',legc:'#a9b2c4',sleeve:1,shoe:'#ffffff'};
+const ADULT=[27,27,29,29,19];
+const DANA={skin:'#dba074',hair:'#4a2f28',style:'bun',top:'#2f9e86',sleeve:1,legs:'pants',legc:'#3b4663',shoe:'#f4f4f4',glasses:'#7a2f4a',body:ADULT};
+const MORGAN={skin:'#7d5138',hair:'#cfd3dc',style:'bob',top:'#34508c',sleeve:1,trim:'#f7f4ec',legs:'pants',legc:'#2b3245',shoe:'#3a2a24',body:[29,30,31,31,20]};
+const SAM={skin:'#f6c9a3',hair:'#5a3a22',style:'crop',brow:7,top:'#2274A5',sleeve:1,legs:'shorts',legc:'#2b3245',shoe:C.orange,lanyard:1,body:ADULT};
+const TSCH={...TESS,bib:null,top:'#5b7fbf',sleeve:1,legs:'pants',legc:'#39445e',shoe:'#fff'};
+const LOGAN={brow:7,skin:'#eeb98e',hair:'#b5602b',style:'short',beard:'#b5602b',top:'#b5423b',sleeve:1,legs:'pants',legc:'#4a6596',shoe:'#7a4a2b',body:[29,30,31,31,20]};
+const ALEX={brow:7,skin:'#e8b98a',hair:'#1d1b26',style:'quiff',top:C.gold,legs:'shorts',legc:'#2b3245',shoe:'#fff',body:ADULT};
+const JO={skin:'#94623f',hair:'#46323a',style:'bob',top:'#7657b5',sleeve:1,legs:'pants',legc:'#3b4663',shoe:'#fff',glasses:'#F1C40F',lanyard:1,body:ADULT};
+const FINLEY={skin:'#f0bd95',hair:'#8a4a2a',style:'short',beard:'#8a4a2a',brow:7,top:'#e9eef5',legs:'pants',legc:'#2f3c5c',shoe:C.blue,lanyard:1,body:ADULT};
+const ROBIN={skin:'#c98a5c',hair:'#22202b',style:'curly',top:C.orange,sleeve:1,legs:'pants',legc:'#46506b',shoe:'#fff',lanyard:1,body:ADULT};
+const KID=(i)=>({skin:['#f6c9a3','#7d5138','#dba074','#b9774c'][i%4],hair:['#d9692b','#22202b','#7a4a2b','#2b2338'][i%4],style:['pony','crop','bob','quiff'][i%4],top:[C.gold,'#2fb5a0',C.orange,'#8fb7ea'][i%4],legs:'shorts',legc:'#2b3245',shoe:'#fff'});
+const HELPER={skin:'#f6c9a3',hair:'#6b4a34',style:'short',top:'#5a6fa8',sleeve:1,legs:'pants',legc:'#39445e',shoe:'#fff',body:ADULT};

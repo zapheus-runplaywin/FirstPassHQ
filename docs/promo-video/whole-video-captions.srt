@@ -1,0 +1,799 @@
+1
+00:00:01,500 --> 00:00:04,203
+This is the Bayside Bullets, a netball club.
+
+2
+00:00:04,223 --> 00:00:07,754
+We made it up, but if you’ve ever helped run a club, you’ll know it.
+
+3
+00:00:08,204 --> 00:00:11,035
+It has juniors, seniors, and several teams.
+
+4
+00:00:11,055 --> 00:00:14,252
+They train on Thursday nights and play on Saturdays.
+
+5
+00:00:14,652 --> 00:00:17,948
+Like most community clubs, it runs on volunteers.
+
+6
+00:00:17,968 --> 00:00:22,675
+People with jobs and families, who give up their evenings so others can play.
+
+7
+00:00:23,075 --> 00:00:26,764
+Over the years, the club’s information has ended up everywhere.
+
+8
+00:00:26,784 --> 00:00:28,695
+Messages are in group chats.
+
+9
+00:00:28,715 --> 00:00:30,415
+Members are in a spreadsheet.
+
+10
+00:00:30,435 --> 00:00:32,235
+Consent forms are in a drawer.
+
+11
+00:00:32,255 --> 00:00:35,147
+Medical letters are in somebody’s inbox.
+
+12
+00:00:35,547 --> 00:00:39,665
+So when somebody asks a simple question, nobody can answer it quickly.
+
+13
+00:00:39,685 --> 00:00:42,319
+And some of those questions really matter.
+
+14
+00:00:44,433 --> 00:00:46,315
+It’s Thursday, twenty to six.
+
+15
+00:00:46,335 --> 00:00:47,872
+Training starts at six.
+
+16
+00:00:47,892 --> 00:00:50,193
+Let’s meet the people who need answers.
+
+17
+00:00:50,593 --> 00:00:54,136
+Dana is the club’s volunteer admin, and keeps its records.
+
+18
+00:00:54,156 --> 00:00:57,516
+Is everyone who works with our children properly checked?
+
+19
+00:00:57,916 --> 00:01:01,215
+Morgan is the club president, and answers for all of it.
+
+20
+00:01:01,235 --> 00:01:03,439
+Could we prove we’re doing the right thing?
+
+21
+00:01:03,839 --> 00:01:05,412
+Casey is a head coach.
+
+22
+00:01:05,432 --> 00:01:08,040
+Who’s coming tonight, and how are they feeling?
+
+23
+00:01:08,440 --> 00:01:12,730
+Sam manages Casey’s team, and organises everything off the court.
+
+24
+00:01:12,750 --> 00:01:14,721
+Did everyone get the message?
+
+25
+00:01:15,121 --> 00:01:17,347
+Tess plays in the team, and is sixteen.
+
+26
+00:01:17,367 --> 00:01:19,617
+What’s on, and what do I need to do?
+
+27
+00:01:20,017 --> 00:01:21,709
+Logan is Tess’s parent.
+
+28
+00:01:21,729 --> 00:01:25,346
+Who can contact my child, and who sees their information?
+
+29
+00:01:25,746 --> 00:01:28,716
+Alex is Casey’s assistant, and new to coaching.
+
+30
+00:01:28,736 --> 00:01:31,039
+Who’s helping me become a better coach?
+
+31
+00:01:31,439 --> 00:01:34,509
+And Jordan, who’s nineteen, plays alongside Tess.
+
+32
+00:01:34,529 --> 00:01:36,547
+Jordan doesn’t have a question yet.
+
+33
+00:01:36,567 --> 00:01:38,459
+That changes on Saturday.
+
+34
+00:01:38,859 --> 00:01:41,008
+Some questions belong to everyone.
+
+35
+00:01:41,028 --> 00:01:43,462
+If something doesn’t feel right, who do I tell?
+
+36
+00:01:43,482 --> 00:01:46,021
+And as a team, are we getting better?
+
+37
+00:01:48,933 --> 00:01:52,824
+FirstPass HQ is an app that puts all of this in one place.
+
+38
+00:01:54,874 --> 00:01:58,307
+Everyone at the club uses the same app, on their own phone.
+
+39
+00:01:58,327 --> 00:02:03,480
+They sign in with Google or Apple, and the club approves each person before they get in.
+
+40
+00:02:03,880 --> 00:02:05,632
+What you see depends on your role.
+
+41
+00:02:05,652 --> 00:02:07,241
+A coach sees their team.
+
+42
+00:02:07,261 --> 00:02:08,934
+A parent sees their child.
+
+43
+00:02:08,954 --> 00:02:12,027
+Nobody sees everything just because they’re a member.
+
+44
+00:02:12,427 --> 00:02:16,268
+And each club’s records are kept separate from every other club’s.
+
+45
+00:02:16,668 --> 00:02:18,785
+So, back to our questions.
+
+46
+00:02:20,900 --> 00:02:22,572
+Dana’s question first.
+
+47
+00:02:22,592 --> 00:02:25,952
+Is everyone who works with our children properly checked?
+
+48
+00:02:26,352 --> 00:02:31,132
+In Western Australia, people who work with children need a Working with Children Check.
+
+49
+00:02:31,152 --> 00:02:34,913
+It’s a government screening, and the card has an expiry date.
+
+50
+00:02:35,313 --> 00:02:39,450
+At a club, that means keeping track of every coach and every manager.
+
+51
+00:02:39,470 --> 00:02:42,345
+Dana used to do it in a spreadsheet, and hope.
+
+52
+00:02:42,745 --> 00:02:49,330
+HQ keeps each card and its expiry date, and reminds Dana 60 days before one runs out.
+
+53
+00:02:49,730 --> 00:02:56,943
+If a coach’s check does run out, and no renewal is under way, their coaching role pauses by itself until it’s sorted.
+
+54
+00:02:57,343 --> 00:03:05,772
+Everything else Dana looks after is here too: new members, teams, and fixtures brought in from PlayHQ, where the competition is run.
+
+55
+00:03:05,792 --> 00:03:08,820
+And reports for the committee save as a PDF.
+
+56
+00:03:09,220 --> 00:03:13,460
+Is everyone checked? Now Dana knows. Less chasing. More club.
+
+57
+00:03:15,667 --> 00:03:17,346
+Morgan has a different worry.
+
+58
+00:03:17,366 --> 00:03:19,436
+Doing the right thing is one part.
+
+59
+00:03:19,836 --> 00:03:24,143
+Could the club prove it, to its members, or to the sport’s governing body?
+
+60
+00:03:25,093 --> 00:03:29,793
+Before, that meant a week of emails, and hoping the spreadsheet was up to date.
+
+61
+00:03:30,193 --> 00:03:33,355
+In HQ, the committee’s reports are always there.
+
+62
+00:03:33,375 --> 00:03:34,987
+Who’s checked, and who isn’t.
+
+63
+00:03:35,007 --> 00:03:39,657
+Who has finished their integrity training, the courses on keeping sport safe and fair.
+
+64
+00:03:39,677 --> 00:03:41,811
+And attendance, for every team.
+
+65
+00:03:42,211 --> 00:03:44,345
+Whatever needs action is at the top.
+
+66
+00:03:44,365 --> 00:03:48,899
+Morgan saves the report as a PDF, and it’s ready for the meeting.
+
+67
+00:03:49,299 --> 00:03:53,489
+Could we prove we’re doing the right thing? Yes. Tonight, if they ask.
+
+68
+00:03:55,700 --> 00:03:59,501
+Casey has tonight’s session planned, and twenty minutes to get it right.
+
+69
+00:03:59,521 --> 00:04:02,129
+Who’s coming tonight, and how are they feeling?
+
+70
+00:04:02,529 --> 00:04:06,501
+Before HQ, Casey found out when they walked in. Or didn’t.
+
+71
+00:04:06,901 --> 00:04:13,783
+Now, athletes answer a daily check-in: how they slept, how their body feels, how stressed they are, and their mood.
+
+72
+00:04:14,183 --> 00:04:18,712
+Casey sees the answers, with anyone who’s having a hard day at the top.
+
+73
+00:04:19,112 --> 00:04:23,086
+That’s a quiet word before training, not a surprise halfway through.
+
+74
+00:04:23,486 --> 00:04:27,688
+Then Casey opens the register, the list for marking who’s at training.
+
+75
+00:04:27,708 --> 00:04:30,395
+It already shows who said they’d be away, and why.
+
+76
+00:04:30,415 --> 00:04:33,010
+And who’s injured, and when they’re due back.
+
+77
+00:04:33,410 --> 00:04:39,274
+So Casey adjusts the plan for the people who’ll really be there. Less guessing. More coaching.
+
+78
+00:04:40,124 --> 00:04:42,765
+There’s one more question every coach carries.
+
+79
+00:04:42,785 --> 00:04:47,276
+If a player has an allergic reaction, what do we do, and who do we call?
+
+80
+00:04:47,676 --> 00:04:50,513
+In an emergency, triple zero comes first.
+
+81
+00:04:50,533 --> 00:04:57,759
+While another adult stays with the player and makes that call, Casey opens the player’s medical and emergency details.
+
+82
+00:04:59,109 --> 00:05:01,284
+Their allergies. Their action plan.
+
+83
+00:05:01,304 --> 00:05:04,059
+And their family’s number, one tap to call.
+
+84
+00:05:04,459 --> 00:05:09,177
+It’s private. For anyone under 18, a parent has to give consent first.
+
+85
+00:05:09,197 --> 00:05:12,787
+And every time somebody opens it, HQ records who.
+
+86
+00:05:13,187 --> 00:05:16,983
+What do we do, and who do we call? It’s in Casey’s hand.
+
+87
+00:05:19,167 --> 00:05:20,863
+Sam is the team manager.
+
+88
+00:05:20,883 --> 00:05:25,091
+If training moves, or a uniform’s missing, it’s Sam who sorts it out.
+
+89
+00:05:25,111 --> 00:05:29,015
+And Sam’s always left wondering: did everyone get the message?
+
+90
+00:05:29,415 --> 00:05:31,638
+In a group chat, you can’t be sure.
+
+91
+00:05:32,038 --> 00:05:38,106
+In HQ, Sam sends one message to the team, and sees who has read it, and who hasn’t, by name.
+
+92
+00:05:38,506 --> 00:05:44,463
+If Sam needs an answer, like who can play an extra game on Sunday, the message can ask a question.
+
+93
+00:05:44,483 --> 00:05:47,784
+Everyone taps their answer, and Sam sees the count.
+
+94
+00:05:48,184 --> 00:05:51,623
+At training, Sam or Casey marks attendance on the phone.
+
+95
+00:05:51,643 --> 00:05:55,049
+A tick, a cross, and one button for everybody else.
+
+96
+00:05:55,449 --> 00:06:00,337
+Did everyone get the message? Sam can see. Ask once. See who’s answered.
+
+97
+00:06:02,533 --> 00:06:06,124
+Tess is sixteen, with school, training, and a game every week.
+
+98
+00:06:06,144 --> 00:06:08,394
+What’s on, and what do I need to do?
+
+99
+00:06:08,794 --> 00:06:11,018
+The app opens on a screen called Today.
+
+100
+00:06:11,038 --> 00:06:14,715
+At the top, what’s next: training, six o’clock, and which court.
+
+101
+00:06:14,735 --> 00:06:17,030
+Under it, the things that need doing.
+
+102
+00:06:17,430 --> 00:06:20,531
+First is the daily check-in, the one Casey reads.
+
+103
+00:06:20,551 --> 00:06:26,054
+For Tess, it’s four taps. Slept well. A little sore. Not stressed. Good mood. Done.
+
+104
+00:06:26,454 --> 00:06:30,573
+If Tess can’t make a session, it takes a few taps to say so, and why.
+
+105
+00:06:30,593 --> 00:06:33,329
+That’s how a coach’s register already knows.
+
+106
+00:06:33,729 --> 00:06:36,281
+What do I need to do? It’s all on one screen.
+
+107
+00:06:36,301 --> 00:06:38,259
+Your season, in your hands.
+
+108
+00:06:39,409 --> 00:06:48,224
+Tess’s club also asks its athletes to give something back: a few hours each season helping out, such as scoring, or running a junior clinic.
+
+109
+00:06:48,244 --> 00:06:50,757
+So, have I done my community hours?
+
+110
+00:06:53,007 --> 00:06:55,720
+Tess logs the time, and what it was for.
+
+111
+00:06:56,520 --> 00:06:58,254
+The committee approves it.
+
+112
+00:06:59,104 --> 00:07:04,273
+And there’s the answer: hours done, against the club’s target, and how many are left.
+
+113
+00:07:04,673 --> 00:07:07,631
+No arguing about it at the end of the season.
+
+114
+00:07:09,833 --> 00:07:14,995
+Because Tess is under 18, there’s someone else to think about: Logan, Tess’s parent.
+
+115
+00:07:15,015 --> 00:07:18,632
+Who can contact my child, and who sees their information?
+
+116
+00:07:19,032 --> 00:07:21,697
+It starts before Tess can use the app at all.
+
+117
+00:07:21,717 --> 00:07:28,283
+An athlete under 18 is locked out until the club has checked who their parent or guardian is, and linked them.
+
+118
+00:07:29,733 --> 00:07:33,665
+From then on, Logan gets a copy of every message Tess is sent.
+
+119
+00:07:34,065 --> 00:07:37,563
+There are no private messages between an adult and a child.
+
+120
+00:07:37,583 --> 00:07:40,205
+No public profiles, and no news feed.
+
+121
+00:07:40,225 --> 00:07:42,547
+It’s a club app, not social media.
+
+122
+00:07:42,947 --> 00:07:47,836
+Logan decides whether coaches can open Tess’s check-ins and injury records.
+
+123
+00:07:47,856 --> 00:07:51,745
+Casey only saw tonight’s check-in because Logan said yes.
+
+124
+00:07:52,145 --> 00:07:55,998
+And Logan can see who has opened Tess’s records, and when.
+
+125
+00:07:56,398 --> 00:08:00,572
+Who can contact my child, and who sees what? Logan knows.
+
+126
+00:08:02,767 --> 00:08:05,582
+This question belongs to everybody at the club.
+
+127
+00:08:05,602 --> 00:08:08,036
+If something doesn’t feel right, who do I tell?
+
+128
+00:08:08,056 --> 00:08:09,987
+And will anyone follow it up?
+
+129
+00:08:10,387 --> 00:08:14,187
+It might be about a child’s safety, or how somebody is behaving.
+
+130
+00:08:14,207 --> 00:08:17,643
+People often stay quiet, because they don’t know where to go.
+
+131
+00:08:18,043 --> 00:08:21,568
+In HQ, Raise a concern is at the top of every tab.
+
+132
+00:08:21,588 --> 00:08:26,020
+You say what happened, in your own words, and you can choose not to show your name.
+
+133
+00:08:26,420 --> 00:08:31,971
+It goes to the people the club has chosen for this, such as Jo, the Child Safety Officer.
+
+134
+00:08:31,991 --> 00:08:34,157
+It never goes to anyone it names.
+
+135
+00:08:34,557 --> 00:08:43,123
+If a child may be at risk, HQ tells them to refer it to the police and the governing body straight away, not to sort it out inside the club.
+
+136
+00:08:43,523 --> 00:08:45,405
+And it can’t be quietly forgotten.
+
+137
+00:08:45,425 --> 00:08:47,055
+Every step is recorded.
+
+138
+00:08:47,075 --> 00:08:52,719
+If nothing happens for too long, HQ chases it, then passes it to the next person.
+
+139
+00:08:53,119 --> 00:08:55,600
+Who do I tell, and will anyone follow it up?
+
+140
+00:08:55,620 --> 00:08:57,816
+Now there’s an answer to both.
+
+141
+00:09:00,100 --> 00:09:04,389
+That’s Thursday. On Saturday, the Bullets play the University Unicorns.
+
+142
+00:09:04,409 --> 00:09:08,594
+And that brings up the question the whole team shares: are we getting better?
+
+143
+00:09:08,994 --> 00:09:12,477
+It’s hard to know unless you decide what better looks like.
+
+144
+00:09:12,877 --> 00:09:15,776
+So in the days before the game, they set goals.
+
+145
+00:09:16,176 --> 00:09:19,473
+Casey sets one for the team: win the third quarter.
+
+146
+00:09:19,873 --> 00:09:24,155
+Tess sets a personal one: receive three centre passes every quarter.
+
+147
+00:09:24,705 --> 00:09:28,013
+A centre pass is how play restarts after each goal.
+
+148
+00:09:28,413 --> 00:09:34,268
+Then it’s Saturday morning, and everyone in the team opens HQ to this: the game day card.
+
+149
+00:09:34,668 --> 00:09:36,285
+A countdown to the start.
+
+150
+00:09:36,305 --> 00:09:37,858
+The court, with directions.
+
+151
+00:09:37,878 --> 00:09:39,796
+When to arrive, and what to wear.
+
+152
+00:09:39,816 --> 00:09:43,062
+And a few words from Casey, to fire everyone up.
+
+153
+00:09:43,462 --> 00:09:46,903
+After the game, the final score is on the same card.
+
+154
+00:09:47,503 --> 00:09:50,189
+The Bullets won, 48 to 41.
+
+155
+00:09:51,039 --> 00:09:54,624
+That night, once the bags are unpacked, they go back to those goals.
+
+156
+00:09:54,644 --> 00:09:57,886
+For each one: achieved, partly, or not yet.
+
+157
+00:09:58,286 --> 00:10:01,077
+Tess writes how it went, and Casey writes back.
+
+158
+00:10:01,097 --> 00:10:05,074
+Casey reviews the team’s goal too, where the whole team can read it.
+
+159
+00:10:05,474 --> 00:10:07,366
+Next week’s goals start from there.
+
+160
+00:10:07,386 --> 00:10:10,207
+Are we getting better? Now they can see it.
+
+161
+00:10:12,400 --> 00:10:14,486
+Players aren’t the only ones learning.
+
+162
+00:10:14,506 --> 00:10:18,010
+Alex said yes to helping out, and was handed a bag of bibs.
+
+163
+00:10:18,030 --> 00:10:20,333
+Who’s helping me become a better coach?
+
+164
+00:10:20,733 --> 00:10:27,251
+In HQ, Casey sets Alex goals for the whole season, such as planning and running a session alone.
+
+165
+00:10:27,651 --> 00:10:29,396
+They both record progress.
+
+166
+00:10:29,416 --> 00:10:34,905
+At each review, Casey writes how it’s going, they talk it through, and Alex confirms it.
+
+167
+00:10:35,305 --> 00:10:40,060
+The committee can see it too, so the club knows its next head coach is on the way.
+
+168
+00:10:40,460 --> 00:10:42,543
+Who’s helping me become a better coach?
+
+169
+00:10:42,563 --> 00:10:44,867
+Casey is, and there’s a plan.
+
+170
+00:10:47,367 --> 00:10:49,618
+But something else happened on Saturday.
+
+171
+00:10:49,868 --> 00:10:53,484
+Late in the game, Jordan landed badly and hurt an ankle.
+
+172
+00:10:54,734 --> 00:10:57,335
+So now Jordan has a question. I’m hurt.
+
+173
+00:10:57,355 --> 00:10:59,905
+When can I play again, and who decides?
+
+174
+00:11:00,305 --> 00:11:02,210
+At many clubs, nobody’s sure.
+
+175
+00:11:02,230 --> 00:11:07,253
+A physio says one thing, a text says another, and a player goes back too soon.
+
+176
+00:11:07,603 --> 00:11:13,421
+At Bayside, first things first: Casey helps Jordan off the court and gets ice on the ankle.
+
+177
+00:11:13,821 --> 00:11:21,681
+Once the game’s over and everyone’s packing up, Casey sits down and logs the injury in HQ, and Jordan is told straight away.
+
+178
+00:11:21,701 --> 00:11:24,935
+From then on, it’s one record, from start to finish.
+
+179
+00:11:25,985 --> 00:11:32,609
+On Thursday at training, the club’s physio looks at the ankle, confirms the injury, and sets a date to aim for.
+
+180
+00:11:33,359 --> 00:11:37,872
+Casey can see that date, and what Jordan can’t do yet, such as jumping.
+
+181
+00:11:38,272 --> 00:11:40,672
+So nobody asks too much, too early.
+
+182
+00:11:41,072 --> 00:11:44,123
+When the ankle’s better, Jordan can’t just say so.
+
+183
+00:11:44,523 --> 00:11:52,278
+Jordan asks for clearance, which means permission to play again, and attaches proof, such as a letter from a physio or doctor.
+
+184
+00:11:52,928 --> 00:11:58,340
+Then a coach or physio signs it off, the club accepts it, and it all stays on the record.
+
+185
+00:11:59,690 --> 00:12:02,688
+If it might be a concussion, the rules are stricter.
+
+186
+00:12:02,708 --> 00:12:06,569
+It needs a doctor’s clearance, and only a physio can endorse it.
+
+187
+00:12:06,969 --> 00:12:09,299
+When can I play again, and who decides?
+
+188
+00:12:09,319 --> 00:12:12,744
+Jordan could see every step, and whose turn it was.
+
+189
+00:12:15,433 --> 00:12:18,921
+A few weeks later, it’s Thursday again. Twenty to six.
+
+190
+00:12:19,671 --> 00:12:23,867
+The same club, the same volunteers, and the same twelve questions.
+
+191
+00:12:25,817 --> 00:12:29,815
+Dana knows everyone’s checks are current. Morgan can prove it.
+
+192
+00:12:30,215 --> 00:12:32,826
+Casey has a plan, and so does Alex.
+
+193
+00:12:33,226 --> 00:12:35,185
+Sam knows who’s read the message.
+
+194
+00:12:35,205 --> 00:12:36,859
+Tess knows where to be.
+
+195
+00:12:37,259 --> 00:12:39,886
+Logan knows who’s looking after Tess.
+
+196
+00:12:41,636 --> 00:12:43,690
+And Jordan is back on court.
+
+197
+00:12:45,540 --> 00:12:50,399
+Nothing about the club has changed, except that the answers are all in one place.
+
+198
+00:12:50,799 --> 00:12:54,774
+If these are your club’s questions too, book a walkthrough for your committee.
+
+199
+00:12:54,794 --> 00:12:57,082
+We’ll show you how HQ answers them.
+
+200
+00:12:58,132 --> 00:13:01,455
+FirstPass HQ. Safe. Secure. Simple.

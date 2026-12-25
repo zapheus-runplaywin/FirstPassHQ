@@ -1,0 +1,4 @@
+finished/
+out/*
+!out/[01][0-9].json
+vo.js

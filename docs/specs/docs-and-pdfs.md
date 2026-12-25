@@ -114,3 +114,10 @@ Every video tutorial is built from `tools/videos/`: a scene file whose captions 
 - Guide: [Video tutorials](../user-guide.md#video-tutorials)
 - Manual: `video-tutorials`
 - Why: a voice that says "tuh-doss" for to-dos, spells out W-W-C or reads "record a step" as "a record" makes a member doubt the rest of the video, and a video that says "no sound needed" while it talks, or names a button the app no longer has, teaches the wrong thing. Keeping the script, the pronunciation and the checks in the repository means every video can be remade the same way each time the app changes.
+
+### DOC-13 The YouTube promo video is kept in the repository, apart from the tutorials
+The YouTube promo video is kept in `docs/promo-video/`: its 14 parts, their subtitles, the thumbnail, the script and the text for YouTube. The kit that makes it is in `tools/promo-video/`. It is not in the app, not in the Video tutorials, not published with the guides and not copied up to Expo for a build. When a part changes, its subtitles, the whole video's subtitles and the chapter times change with it. It shows made-up people only.
+- Decided: Matt, 25 December 2026 ("Push the videos and YouTube resources to GitHub in a PR")
+- Code: `docs/promo-video/README.md`, `docs/promo-video/youtube-text.md`, `tools/promo-video/README.md`, `tools/promo-video/build-part.sh`, `tools/promo-video/captions.py`
+- Tests: `scripts/test-promo-video.py::the promo video has all 14 parts, numbered in order`, `scripts/test-promo-video.py::each part is a whole MP4 under 50 MB`, `scripts/test-promo-video.py::the subtitles match the parts`, `scripts/test-promo-video.py::the YouTube chapter times match the parts`, `scripts/test-promo-video.py::the promo video stays out of the app, the published guides and builds`
+- Why: a sales video is for clubs that don't have HQ yet, so it doesn't belong among the how-to videos members learn from, and keeping it with its kit means one part can be remade later without starting again.

@@ -1,0 +1,35 @@
+1
+00:00:01,600 --> 00:00:05,491
+FirstPass HQ is an app that puts all of this in one place.
+
+2
+00:00:07,541 --> 00:00:10,974
+Everyone at the club uses the same app, on their own phone.
+
+3
+00:00:10,994 --> 00:00:16,147
+They sign in with Google or Apple, and the club approves each person before they get in.
+
+4
+00:00:16,547 --> 00:00:18,299
+What you see depends on your role.
+
+5
+00:00:18,319 --> 00:00:19,908
+A coach sees their team.
+
+6
+00:00:19,928 --> 00:00:21,601
+A parent sees their child.
+
+7
+00:00:21,621 --> 00:00:24,694
+Nobody sees everything just because they’re a member.
+
+8
+00:00:25,094 --> 00:00:28,935
+And each club’s records are kept separate from every other club’s.
+
+9
+00:00:29,335 --> 00:00:31,452
+So, back to our questions.
