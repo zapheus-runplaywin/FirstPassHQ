@@ -114,6 +114,19 @@ check 'openathlete outside the pilot sees no Messages' "$(as "$(id 12)" "select 
 check '"Remove old records" is off' "$(q "select retention_enabled from public.club_settings where id")" f
 check 'a game is coming up for each team' "$(q "select count(*) from public.fixtures where playhq_game_id like 'demo-game-%' and starts_at > now()")" 2
 
+# The recorded game a coach opens in Vision (demo-club-game.sql).
+game='de000000-0000-4000-8000-0000000000f1'
+games() { q "select concat_ws('|', count(*), min(g.status::text), min(t.name), min(g.config ->> 'us')) from public.games g join public.teams t on t.id = g.team_id where g.id = '$game' and g.created_at between now() - interval '25 hours' and now()"; }
+events() { q "select count(*) > 300 and count(*) = max(seq) and max(recorded_at) < now() and (array_agg(type order by seq desc))[1] = 'period_end' from public.game_events where game_id = '$game' and stream = 'primary'"; }
+check 'the 20 & Under team has a finished game from yesterday' "$(games)" '1|final|20 & Under|Pumpkins'
+check 'with every event in order, ending at full time' "$(events)" t
+check 'its recorder is the demo statistician' "$(q "select recorder_id from public.games where id = '$game'")" "$(id 17)"
+check 'headcoach may see it in Vision' "$(as "$(id 3)" "select public.may_view_game('$game')")" t
+check 'headcoach follows it, as Vision does on opening it' "$(as "$(id 3)" "select id from public.follow_game('$game')")" "$game"
+check 'lapsedcoach, whose check has expired, may not see it' "$(as "$(id 13)" "select public.may_view_game('$game')")" f
+check 'coachparent, who coaches another team, may not see it' "$(as "$(id 14)" "select public.may_view_game('$game')")" f
+check 'athlete19 may not see it' "$(as "$(id 8)" "select public.may_view_game('$game')")" f
+
 # What testers and reviewers do, then a second reset. Each step must work, or
 # the checks after the reset prove nothing.
 setup() { q "$1" >/dev/null || { echo "FAIL setting up: $1"; failed=1; }; }
@@ -125,6 +138,7 @@ setup "insert into public.guardianships (guardian_id, athlete_id) values ('$(id 
 setup "update public.teams set pilot = true where name = 'Open A'; update public.club_settings set features = features || '{\"injuries\": true}' where id"
 setup "insert into auth.users (id, email) values ('11111111-1111-4111-8111-111111111111', 'squatter@demo.firstpass.example')"
 setup "delete from auth.users where id = '$(id 4)'; insert into auth.users (id, email) values ('22222222-2222-4222-8222-222222222222', 'asstcoach@demo.firstpass.example')"
+setup "update public.games set status = 'live' where id = '$game'; delete from public.game_events where game_id = '$game' and seq > 5"
 setup "$real_club"
 setup "update public.club_settings set retention_enabled = true where id"
 
@@ -134,6 +148,7 @@ check 'the second reset runs' "$?" 0
 check "a look changed in Club settings goes back to the Perth Pumpkins'" \
   "$(look)" "Perth Pumpkins|Pumpkins|#0F2A1B|#FFFFFF|#FF7518|$logo"
 check '"Remove old records" switched on goes back off' "$(q "select retention_enabled from public.club_settings where id")" f
+check 'the recorded game is whole again, once' "$(games):$(events)" '1|final|20 & Under|Pumpkins:t'
 check 'demo messages are gone' "$(q "select count(*) from public.messages where sender_id = '$(id 3)'")" 0
 check 'a changed password is put back' \
   "$(q "select encrypted_password = extensions.crypt('$password', encrypted_password) from auth.users where id = '$(id 1)'")" t

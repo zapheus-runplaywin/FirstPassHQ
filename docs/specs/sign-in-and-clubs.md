@@ -65,9 +65,9 @@ A new club's first admin gets a list of what to set up, in the order it's best d
 - Manual: `set-up-your-club`
 
 ### SIGN-8 The demo club
-The Perth Pumpkins are a demo club for store reviewers and testers, with made-up members and a demo sign-in. "Reset demo club" puts it back as it was. It never holds real club data.
-- Decided: Matt, 18 November 2026 (#224, #227, #233)
-- Code: `src/lib/demo-sign-in.ts`, `scripts/check-demo-sign-in.sh`, `.github/workflows/reset-demo-club.yml`
+The Perth Pumpkins are a demo club for store reviewers and testers, with made-up members and a demo sign-in. "Reset demo club" puts it back as it was. It never holds real club data. Its 20 & Under team has one recorded game with made-up players, so a coach signed in to FirstPass Vision has a game to open; who may see it is the same as for any game (GAME-4).
+- Decided: Matt, 18 November 2026 (#224, #227, #233); the demo club in Vision for closed testing, Matt, 25 December 2026
+- Code: `src/lib/demo-sign-in.ts`, `supabase/demo-club-game.sql`, `scripts/check-demo-sign-in.sh`, `.github/workflows/reset-demo-club.yml`
 - Tests: `src/lib/__tests__/demo-sign-in.test.ts`, `src/lib/__tests__/demo-club-look.test.ts`, `scripts/test-check-demo-sign-in.sh`, `scripts/test-reset-demo-club.sh`
 - Guide: [Signing in](../user-guide.md#signing-in)
 - Manual: `install-and-open`

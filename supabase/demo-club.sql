@@ -33,7 +33,9 @@
 --     newest season, made if missing;
 --   - the pilot: the 20 & Under team is the only pilot team, Messages and
 --     Calendar are on for pilot teams only, and every other feature is off;
---   - one upcoming sample PlayHQ game each for 20 & Under and Open A.
+--   - one upcoming sample PlayHQ game each for 20 & Under and Open A;
+--   - one recorded game of the 20 & Under team, finished yesterday, for
+--     FirstPass Vision (demo-club-game.sql).
 -- Calendars aren't touched: their links are Outlook calendars an admin adds.
 --
 -- It stops without changing anything unless the database is positively the
@@ -291,6 +293,9 @@ begin
     team_id = excluded.team_id, starts_at = excluded.starts_at;
 end;
 $$;
+
+-- The recorded game Vision shows.
+\ir demo-club-game.sql
 
 commit;
 
