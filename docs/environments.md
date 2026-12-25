@@ -237,7 +237,9 @@ verified guardians), `locked15` (locked, with a fresh link code), `guardian`, `o
 `lapsedcoach` (check expired yesterday), `coachparent`, `guest`, `helper` (temporary helper for
 this week), `stats`, `studio`, and `newcomer` and `newparent` (signed in, not yet asked to join).
 The 20 & Under team is the pilot: Messages and Calendar are on for the pilot only, and every other
-feature is off.
+feature is off. The 20 & Under team also has one recorded game, finished the day before the last
+reset (`supabase/demo-club-game.sql`, made-up players), so a coach signed in to FirstPass Vision
+has a game to open.
 
 **Setting it up (once):**
 
@@ -258,7 +260,8 @@ feature is off.
 
 **Resetting it.** Run **Reset demo club** after each review round or test pass, after changing
 `DEMO_PASSWORD`, or when an account was deleted. It puts back every account, password, role,
-squad and team place, guardian link and link code, the pilot and the feature switches; removes
+squad and team place, guardian link and link code, the pilot, the feature switches and the
+recorded game; removes
 messages the demo accounts sent; and returns `newcomer` and `newparent` to signed in with no join
 request. Calendars are left alone. Then it signs in once as `admin@` through the test project's
 Auth API (`scripts/check-demo-sign-in.sh`), never printing the key or the password. It runs by
