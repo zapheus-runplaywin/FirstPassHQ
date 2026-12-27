@@ -68,7 +68,7 @@ export default function AuditAthleteScreen() {
   const history = sharingHistory(assessment);
 
   return (
-    <Screen>
+    <Screen wide>
       <ThemedText type="subtitle" accessibilityRole="header">{assessment.athlete_name ?? 'Athlete'}</ThemedText>
       <ChipGroup
         options={[

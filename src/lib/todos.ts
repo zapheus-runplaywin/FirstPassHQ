@@ -1001,6 +1001,20 @@ export function buildTodos({
         detail: 'Talk to the admin, then send it again',
         href: { pathname: '/assessments/propose', params: { round: todo.round_id, team: todo.team_id } },
       });
+    } else if (todo.kind === 'audit_sign') {
+      todos.push({
+        key: `selection-sign-off-${todo.round_id}`,
+        title: `Sign off your audit: ${todo.round_name}`,
+        detail: 'The round has finished. Say whether you have any concerns',
+        href: { pathname: '/audits/round', params: { id: todo.round_id, tab: 'sign' } },
+      });
+    } else if (todo.kind === 'audit_follow_up') {
+      todos.push({
+        key: `selection-follow-up-${todo.milestone_id}`,
+        title: `An auditor raised something: ${todo.round_name}`,
+        detail: 'Read it, then say how it was followed up',
+        href: { pathname: '/admin/assessments/round', params: { id: todo.round_id, tab: 'auditors' } },
+      });
     }
   }
 

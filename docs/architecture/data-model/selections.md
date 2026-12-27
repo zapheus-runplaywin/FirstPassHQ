@@ -4,7 +4,7 @@
 
 A selection round for a squad or team, the people on its panel and auditing it, and each athlete's path from observations to a signed summary to what is released to them. Every step keeps its own history.
 
-21 tables. The rules for this area are in [selections.md](../../specs/selections.md). [All areas](README.md).
+22 tables. The rules for this area are in [selections.md](../../specs/selections.md). [All areas](README.md).
 
 ```mermaid
 erDiagram
@@ -89,6 +89,12 @@ erDiagram
     uuid round_id FK
     uuid by_id FK
   }
+  selection_round_findings {
+    uuid id PK
+    uuid round_id FK
+    uuid auditor_id FK
+    uuid followed_up_by FK
+  }
   selection_round_leavers {
     uuid round_id PK, FK
     uuid athlete_id PK, FK
@@ -142,6 +148,7 @@ erDiagram
   selection_rounds ||--o{ assessment_summaries : "round_id"
   selection_rounds ||--o{ selection_round_auditors : "round_id"
   selection_rounds ||--o{ selection_round_events : "round_id"
+  selection_rounds ||--o{ selection_round_findings : "round_id"
   selection_rounds ||--o{ selection_round_leavers : "round_id"
   selection_rounds ||--o{ selection_round_milestones : "round_id"
   selection_rounds ||--o{ selection_round_panel : "round_id"
@@ -174,6 +181,7 @@ How to read it: each box is a table, showing only its key and link columns (ever
 | `selection_round_auditors` | Who audits, or audited, a round. | Functions only |
 | `selection_round_deletions` | A deleted round, kept so the season's register still shows it. | Functions only |
 | `selection_round_events` | What changed about a round and who changed it. | Functions only |
+| `selection_round_findings` | An auditor's sign-off of a round, and how an admin followed it up. | Functions only |
 | `selection_round_leavers` | Athletes who left a squad or team after a round had started, so the round keeps them. | Functions only |
 | `selection_round_milestones` | A round's dated steps. | Functions only |
 | `selection_round_panel` | Who is, or was, on a round's panel. | Functions only |
@@ -202,6 +210,7 @@ Each column here points at a person. When that person's account is deleted, the 
 | `selection_round_auditors` |  | `added_by`, `profile_id`, `removed_by` |  |
 | `selection_round_deletions` |  | `deleted_by` |  |
 | `selection_round_events` |  | `by_id` |  |
+| `selection_round_findings` |  | `auditor_id`, `followed_up_by` |  |
 | `selection_round_leavers` | `athlete_id` |  |  |
 | `selection_round_milestones` |  | `created_by`, `done_by`, `removed_by` |  |
 | `selection_round_panel` |  | `added_by`, `profile_id`, `removed_by` |  |
@@ -452,6 +461,25 @@ Each column here points at a person. When that person's account is deleted, the 
 | `by_id` | uuid |  | `profiles` |
 | `by_name` | text |  |  |
 | `at` | timestamptz | yes |  |
+
+</details>
+
+<details><summary><code>selection_round_findings</code>: 12 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | yes |  |
+| `round_id` | uuid | yes | `selection_rounds` |
+| `auditor_id` | uuid |  | `profiles` |
+| `auditor_name` | text | yes |  |
+| `finding` | text | yes |  |
+| `note` | text |  |  |
+| `signed_at` | timestamptz | yes |  |
+| `replaced_at` | timestamptz |  |  |
+| `followed_up_by` | uuid |  | `profiles` |
+| `followed_up_by_name` | text |  |  |
+| `followed_up_at` | timestamptz |  |  |
+| `follow_up_note` | text |  |  |
 
 </details>
 

@@ -372,6 +372,27 @@ const register = {
   round_events: [{ round_id: ROUND, kind: 'dates', detail: 'Ends one week later', by_name: 'Dana', at: at(-10) }],
 };
 
+// Part 5 of the review (sign-off and the committee report, 2026-12-27): SIGN=1 MODE=auditor gets `audits-sign-off`; SIGN=2 gets `audits-signed`;
+// FINDING=1 MODE=admin gets `admin-assessments-follow-up`; COMMITTEE=1 MODE=admin gets `admin-assessments-committee`.
+const finding = (extra = {}) => ({
+  id: uuid(960), auditor_name: 'Ari Kim', mine: false, finding: 'follow_up', note: 'Two athletes had only one selector write about them.',
+  signed_at: at(-2), replaced_at: null, followed_up_at: null, followed_up_by_name: null, follow_up_note: null, ...extra,
+});
+const followedUp = { followed_up_at: at(-1), followed_up_by_name: 'Dana', follow_up_note: 'A second selector watched both at training before the squad was named.' };
+const seasonRounds = process.env.COMMITTEE === '1' ? [
+  regRound({ ...adminRounds[2], criteria_set_name: 'Junior criteria' }, { closed_at: at(-22), last_day: day(-22), observations: 96, athletes: 24, athletes_observed: 24, summaries_signed: 72, summaries_expected: 72, criteria_set_version: 1, auditors: ['Ari Kim'] }),
+  regRound({ ...round, starts_on: day(-20), ends_on: day(-3) }, { closed_at: at(-2), last_day: day(-3), athletes: 24, athletes_observed: 24, observations: 88, summaries_signed: 70, summaries_expected: 72, auditors: ['Ari Kim'] }),
+  regRound(nextRound, { auditors: ['Ari Kim'], observations: 0, athletes_observed: 0, summaries_signed: 0, criteria_set_id: uuid(802), criteria_set_version: 1 }),
+] : null;
+const outcomes = seasonRounds ? [
+  { round_id: seasonRounds[0].id, told: 24, findings: [finding({ finding: 'no_concerns', note: null, signed_at: at(-20) })], proposals: [] },
+  { round_id: seasonRounds[1].id, told: 24, findings: [finding(followedUp)], proposals: [
+    { team_name: squad.name, kind: 'squad', status: 'confirmed', places: 15, sent_by_name: 'Sam Rivera', sent_at: at(-2), answered_by_name: 'Dana', answered_at: at(-1), changed: false },
+    { team_name: blue.name, kind: 'team', status: 'sent', places: 12, sent_by_name: 'Sam Rivera', sent_at: at(0), answered_by_name: null, answered_at: null, changed: null },
+  ] },
+  { round_id: seasonRounds[2].id, told: 0, findings: [], proposals: [] },
+] : [];
+
 export function handle({ path, params, single, body }) {
   const table = path.replace('/rest/v1/', '');
   if (table === 'profiles') return params.get('status') ? Object.values(people) : me;
@@ -530,11 +551,16 @@ export function handle({ path, params, single, body }) {
   if (table === 'rpc/my_selection_audits') {
     return who === 'auditor' ? [{ ...round, closed_at: null, athletes: 5, observations: 18 }, { ...nextRound, closed_at: null, athletes: 6, observations: 0 }] : [];
   }
-  if (table === 'rpc/auditor_selection_round') return auditorRound;
+  if (table === 'rpc/auditor_selection_round') return process.env.SIGN ? { ...auditorRound, starts_on: day(-29), ends_on: day(-1) } : auditorRound;
+  if (table === 'rpc/selection_round_findings_list') {
+    if (mode === 'auditor') return process.env.SIGN === '1' ? [] : [finding({ mine: true, ...followedUp })];
+    return process.env.FINDING === '1' ? [finding()] : [];
+  }
+  if (table === 'rpc/admin_selection_season_outcomes') return outcomes;
   if (table === 'rpc/auditor_athlete_assessment') return auditorAssessment;
   if (table === 'rpc/admin_selection_audit') return { ...audit, auditors: roundAuditors };
   if (table === 'rpc/admin_selection_round_record') return roundRecord;
-  if (table === 'rpc/admin_selection_register') return register;
+  if (table === 'rpc/admin_selection_register') return seasonRounds ? { ...register, rounds: seasonRounds } : register;
   if (table === 'rpc/admin_selection_round_deletions') {
     return [{ id: uuid(790), team_name: 'Open Squad', name: 'Trials', phase: 1, round_number: 1, starts_on: day(40), ends_on: day(54),
       opened_by_name: 'Dana', deleted_by_name: 'Dana', deleted_at: at(-2) }];
@@ -672,6 +698,10 @@ export const shots = {
     { name: 'admin-assessments-audit-feedback', path: `/admin/assessments/audit?id=${ROUND}`, height: 3000, cachedClub: true, click: ['Feedback shared'] },
     { name: 'admin-assessments-audit-criteria', path: `/admin/assessments/audit?id=${ROUND}`, height: 1900, cachedClub: true, click: ['Criteria'] },
     { name: 'admin-assessments-register', path: '/admin/assessments/register', height: 1900, cachedClub: true, click: ['Things to check'] },
+    { name: 'admin-assessments-follow-up', path: `/admin/assessments/round?id=${ROUND}&tab=auditors`, height: 1900, cachedClub: true, click: ['Say how it was followed up'] },
+    { name: 'admin-assessments-committee', path: '/admin/assessments/committee', height: 4200, cachedClub: true },
+    { name: 'admin-assessments-committee-tablet', path: '/admin/assessments/committee', width: 1180, height: 820, cachedClub: true },
+    { name: 'admin-assessments-committee-pdf', path: '/admin/assessments/committee', height: 1200, cachedClub: true, download: 'Export PDF' },
     { name: 'admin-assessments-audit-pdf', path: `/admin/assessments/audit?id=${ROUND}`, height: 1200, cachedClub: true, download: 'Export PDF' },
   ],
   athlete: process.env.RELEASE === '1' ? [
@@ -691,6 +721,10 @@ export const shots = {
   auditor: [
     { name: 'audits-round', path: `/audits/round?id=${ROUND}`, height: 1600, cachedClub: true },
     { name: 'audits-summaries', path: `/audits/athlete?round=${ROUND}&athlete=${uuid(202)}`, height: 2200, cachedClub: true, click: ['Summaries (2)'] },
+    { name: 'audits-sign-off', path: `/audits/round?id=${ROUND}&tab=sign`, height: 1600, cachedClub: true, click: ['Something to follow up'], then: { fill: { 'For example, two athletes had nothing written about them': 'Two athletes had only one selector write about them.' } } },
+    { name: 'audits-signed', path: `/audits/round?id=${ROUND}&tab=sign`, height: 1600, cachedClub: true },
+    { name: 'audits-report', path: `/audits/round?id=${ROUND}`, height: 1800, cachedClub: true, click: ['Report', 'Things to check'] },
+    { name: 'audits-summaries-tablet', path: `/audits/athlete?round=${ROUND}&athlete=${uuid(202)}`, width: 1180, height: 820, cachedClub: true, click: ['Summaries (2)'] },
     { name: 'audits-shared', path: `/audits/athlete?round=${ROUND}&athlete=${uuid(202)}`, height: 2200, cachedClub: true, click: ['Shared with athlete'] },
   ],
   settings: [{ name: 'club-settings-assessments', path: '/admin/club/features', height: 700, cachedClub: true, fill: { 'For example, goals': 'selection' }, click: ['Selections'] }],

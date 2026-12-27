@@ -1337,6 +1337,8 @@ describe('the Selection audit report', () => {
       'admin_selection_feedback',
       'admin_selection_round_record',
       'admin_selection_releases',
+      // What its auditors found: no athlete is named (SEL-31).
+      'selection_round_findings_list',
     ]);
     expect(onlyRpcCall('admin_selection_audit')).toEqual({ p_round_id: 'r1' });
     expect(onlyRpcCall('admin_selection_milestones')).toEqual({ p_round_id: 'r1' });

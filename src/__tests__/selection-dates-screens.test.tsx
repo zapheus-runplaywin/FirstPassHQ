@@ -907,6 +907,11 @@ describe('Home', () => {
     },
   );
 
+  it('gives an auditor on the committee a to-do to sign a finished round off (SEL-31)', async () => {
+    await openHome('committee', { my_selection_audits: [{ id: 'r1', name: 'Trials' }], my_selection_todos: [{ ...TODO, kind: 'audit_sign', milestone_id: null, title: null }] });
+    expect(screen.getByText(/^Sign off your audit: /)).toBeTruthy();
+  });
+
   it('gives a panel member a to-do as a date comes close, opening the round', async () => {
     await openHome('coach', { my_selection_todos: [TODO] });
     expect(screen.getByText('Teams named: 2027 selection phase')).toBeTruthy();

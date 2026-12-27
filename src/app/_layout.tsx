@@ -521,6 +521,7 @@ function RootStack() {
               <Stack.Screen name="admin/assessments/milestone" options={{ title: 'Selection date' }} />
               <Stack.Screen name="admin/assessments/audit" options={{ title: 'Selection audit report' }} />
               <Stack.Screen name="admin/assessments/register" options={{ title: 'Selection register' }} />
+              <Stack.Screen name="admin/assessments/committee" options={{ title: 'Report for the committee' }} />
               <Stack.Screen name="admin/assessments/summaries" options={{ title: 'Summaries signed' }} />
             </Stack.Protected>
             <Stack.Protected redirectTo={HOME} guard={features.kpis}>
