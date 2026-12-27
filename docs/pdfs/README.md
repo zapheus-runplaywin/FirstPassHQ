@@ -14,6 +14,10 @@ There is one set for every club, in FirstPass HQ's own look with a made-up Baysi
 
 The first brochure is for screens and office printers.
 
+## Sample reports
+
+[Sample reports](sample-reports/README.md): one of every report the app saves, with a made-up club and people, to show a club, a committee or a governing body. [All the PDFs in one file](sample-reports/FirstPass-HQ-sample-reports.pdf) has a contents page. They're made from the app itself, so make them again when a report changes (`tools/screenshots/sample-reports.py`); they have no build number.
+
 ## User guides by role
 
 One guide per role, for members to keep. Each has getting started, what everyone can do, the role's own section and the child-safety parts written for that role. Someone with more than one role reads each of their roles' guides.
