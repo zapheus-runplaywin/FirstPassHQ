@@ -133,6 +133,17 @@ describe('reportPdf', () => {
     expect(rows(pdf({ stats: stats.slice(0, 6), landscape: true }).pages[0])).toBe(1);
   });
 
+  it('writes a long label in full under its figure, over more lines, with the next row of figures below it', () => {
+    const long = 'With a verified parent or guardian';
+    const stats = [{ label: long, value: 4 }, ...Array.from({ length: 5 }, (_, i) => ({ label: `Figure ${i}`, value: 90 + i }))];
+    const [page] = pdf({ stats, sections: [section({ title: 'After' })] }).pages;
+    const label = page.texts.filter((t) => t.size === 7.5 && long.includes(t.text));
+    expect(label.map((t) => t.text).join(' ')).toBe(long);
+    expect(label.length).toBeGreaterThan(1);
+    const last = Math.min(...label.map((t) => t.y));
+    expect(find(page, '94')[0].y).toBeLessThan(last - 14);
+  });
+
   it('draws a table with a bold header, its note in grey, and each row', () => {
     const [page] = pdf({
       sections: [
@@ -168,6 +179,19 @@ describe('reportPdf', () => {
     expect(find(page, 'Narrow')[0].x).toBeCloseTo(40 + ((595.28 - 80) * 3) / 4 + 4, 1);
   });
 
+  it('never breaks a heading inside a word: a narrow column takes the room it needs from the others', () => {
+    const labels = ['Round', 'Selectors', 'Independent', 'Conflicts declared', 'Auditors', 'Athletes', 'Observations', 'Athletes with nothing written', 'Summaries signed', 'Feedback shared', 'Summary shared'];
+    const [page] = pdf({
+      landscape: true,
+      sections: [section({ columns: labels.map((label, i) => ({ label, width: i === 0 ? 2.5 : 1 })), rows: [{ cells: labels.map((_, i) => `c${i}`) }] })],
+    }).pages;
+    const words = page.texts.filter((t) => t.bold && t.size === 8.5).flatMap((t) => t.text.split(' '));
+    expect(words.sort()).toEqual(labels.flatMap((l) => l.split(' ')).sort());
+    const xs = labels.map((_, i) => find(page, `c${i}`)[0].x);
+    expect(xs).toEqual([...xs].sort((a, b) => a - b));
+    expect(xs[10]).toBeLessThan(page.width - 40);
+  });
+
   it('says why a table is empty instead of drawing it', () => {
     const [page] = pdf({
       sections: [section({ title: 'Stand-downs', empty: 'Nobody has been stood down.' }), section({ title: 'Other' })],
@@ -180,6 +204,21 @@ describe('reportPdf', () => {
   it('ends with the footnote', () => {
     const [page] = pdf({ sections: [section()], footnote: 'From the cards admins record.' }).pages;
     expect(find(page, 'From the cards admins record.')[0]).toMatchObject({ colour: GREY });
+  });
+
+  it('never leaves the footnote alone on the last page, however many rows come before it', () => {
+    const footnote = `${'A closing note that runs over more than one line of the page. '.repeat(3)}The end.`;
+    for (let count = 1; count <= 90; count++) {
+      const rows = Array.from({ length: count }, (_, i) => ({ cells: [`Member ${i + 1}`, 'Current'] }));
+      const { pages } = pdf({ sections: [section({ rows })], footnote });
+      const end = pages[pages.length - 1];
+      expect(find(end, `Member ${count}`)).toHaveLength(1);
+      const note = end.texts.filter((t) => t.colour.join() === GREY.join() && t.size === 8.5);
+      expect(note.map((t) => t.text).join(' ').trim()).toContain('The end.');
+      // Under the last row, and above the footer's line, 56 points from the foot of the page.
+      expect(Math.max(...note.map((t) => t.y))).toBeLessThan(find(end, `Member ${count}`)[0].y - 8.5);
+      expect(Math.min(...note.map((t) => t.y))).toBeGreaterThan(56);
+    }
   });
 
   it('numbers every page and names the club and report in the footer', () => {

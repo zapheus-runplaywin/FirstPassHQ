@@ -203,6 +203,10 @@ const FOOTER = 28;
 const CELL_PAD = 4;
 const BODY = 8.5;
 const LINE = 11;
+const STAT_LINE = 9;
+/** Space under a table, and the least there may be above the closing note. */
+const SECTION_GAP = 18;
+const NOTE_GAP = 8;
 
 function hexColour(hex: string): Colour {
   const n = parseInt(hex.replace('#', ''), 16);
@@ -237,6 +241,11 @@ class Pages {
   addPage() {
     this.pages.push([]);
     this.y = MARGIN;
+  }
+
+  /** How low the closing note may go: just above the footer's line. */
+  get noteBottom() {
+    return this.height - MARGIN - 20;
   }
 
   /** Starts a new page unless this much room is left. */
@@ -293,24 +302,55 @@ function drawStats(pages: Pages, stats: NonNullable<Report['stats']>) {
   const perRow = Math.min(stats.length, pages.width > 600 ? 6 : 5);
   const gap = 8;
   const boxWidth = (pages.contentWidth - gap * (perRow - 1)) / perRow;
-  const boxHeight = 40;
   for (let i = 0; i < stats.length; i += perRow) {
+    const row = stats.slice(i, i + perRow);
+    // A long label runs onto more lines, and its whole row of boxes grows with it.
+    const labels = row.map((stat) => wrapText(stat.label, boxWidth - 16, 7.5));
+    const boxHeight = 40 + (Math.max(...labels.map((l) => l.length)) - 1) * STAT_LINE;
     pages.ensure(boxHeight + gap);
-    stats.slice(i, i + perRow).forEach((stat, j) => {
+    row.forEach((stat, j) => {
       const x = MARGIN + j * (boxWidth + gap);
       pages.rect(x, pages.y, boxWidth, boxHeight, SHADE);
       pages.text(x + 8, pages.y + 6, String(stat.value), { size: 14, bold: true });
-      const label = wrapText(stat.label, boxWidth - 16, 7.5)[0] ?? '';
-      pages.text(x + 8, pages.y + 26, label, { size: 7.5, colour: GREY });
+      labels[j].forEach((line, n) =>
+        pages.text(x + 8, pages.y + 26 + n * STAT_LINE, line, { size: 7.5, colour: GREY }),
+      );
     });
     pages.y += boxHeight + gap;
   }
   pages.y += 6;
 }
 
-function drawSection(pages: Pages, section: ReportSection) {
-  const totalWeight = section.columns.reduce((sum, c) => sum + (c.width ?? 1), 0);
-  const widths = section.columns.map((c) => ((c.width ?? 1) / totalWeight) * pages.contentWidth);
+/**
+ * Each column's share of the page by its weight. A column too narrow for the
+ * longest word of its heading is widened to fit it, and the others give up the
+ * room, so a heading never breaks inside a word.
+ */
+function columnWidths(columns: ReportSection['columns'], contentWidth: number): number[] {
+  const weights = columns.map((c) => c.width ?? 1);
+  const least = columns.map(
+    // The half point keeps rounding from putting the word back over the edge.
+    (c) => Math.max(...c.label.split(/\s+/).map((w) => textWidth(w, BODY, true))) + CELL_PAD * 2 + 0.5,
+  );
+  const widened = new Set<number>();
+  for (;;) {
+    const taken = [...widened].reduce((sum, i) => sum + least[i], 0);
+    const weight = weights.reduce((sum, w, i) => (widened.has(i) ? sum : sum + w), 0);
+    const widths = weights.map((w, i) => (widened.has(i) ? least[i] : (w / weight) * (contentWidth - taken)));
+    const tight = widths.flatMap((w, i) => (!widened.has(i) && w < least[i] ? [i] : []));
+    if (tight.length === 0) return widths;
+    tight.forEach((i) => widened.add(i));
+    // More headings than the page can hold in full: keep the plain shares.
+    if (widened.size === columns.length) {
+      const total = weights.reduce((a, b) => a + b, 0);
+      return weights.map((w) => (w / total) * contentWidth);
+    }
+  }
+}
+
+/** noteHeight: the closing note to keep on the same page as this section's last row, on the last section. */
+function drawSection(pages: Pages, section: ReportSection, noteHeight = 0) {
+  const widths = columnWidths(section.columns, pages.contentWidth);
   const xs = widths.map((_, i) => MARGIN + widths.slice(0, i).reduce((a, b) => a + b, 0));
   const cellWidth = (i: number) => widths[i] - CELL_PAD * 2;
 
@@ -340,8 +380,17 @@ function drawSection(pages: Pages, section: ReportSection) {
     return { row, lines, height: Math.max(...lines.map((l) => l.length)) * LINE + CELL_PAD * 2 };
   });
 
-  // Keep the title with the header and first row.
-  pages.ensure(18 + headerHeight + (rows[0]?.height ?? LINE * 2) + 20);
+  // The last row takes the closing note with it, so the note is never alone on a page.
+  const room = (i: number, height: number) =>
+    noteHeight > 0 && i >= rows.length - 1
+      ? height + NOTE_GAP + noteHeight - (pages.noteBottom - pages.bottom)
+      : 0;
+  const ensureRow = (i: number, height: number) => pages.ensure(Math.max(height, room(i, height)));
+
+  // Keep the title and its note with the header and first row.
+  const introLines = section.note ? wrapText(section.note, pages.contentWidth, BODY).length : 0;
+  const intro = Math.max(20, introLines * BODY * 1.3 + 4);
+  ensureRow(0, 18 + intro + headerHeight + (rows[0]?.height ?? LINE * 2));
   title(false);
   if (section.note) {
     pages.paragraph(section.note, { colour: GREY });
@@ -353,8 +402,8 @@ function drawSection(pages: Pages, section: ReportSection) {
     return;
   }
   header();
-  for (const { row, lines, height } of rows) {
-    if (pages.ensure(height)) {
+  for (const [index, { row, lines, height }] of rows.entries()) {
+    if (ensureRow(index, height)) {
       title(true);
       header();
     }
@@ -370,7 +419,7 @@ function drawSection(pages: Pages, section: ReportSection) {
     pages.y += height;
     pages.line(MARGIN, pages.y, MARGIN + pages.contentWidth);
   }
-  pages.y += 18;
+  pages.y += SECTION_GAP;
 }
 
 /** Turns a report into the bytes of a PDF file. */
@@ -398,10 +447,23 @@ export function reportPdf(
   pages.y += 14;
 
   if (report.stats?.length) drawStats(pages, report.stats);
-  for (const section of report.sections) {
-    if (section.only !== 'screen') drawSection(pages, section);
+  const printed = report.sections.filter((section) => section.only !== 'screen');
+  const note = report.footnote ? wrapText(report.footnote, pages.contentWidth, BODY) : [];
+  const noteHeight = note.length * BODY * 1.3;
+  printed.forEach((section, i) =>
+    drawSection(pages, section, i === printed.length - 1 ? noteHeight : 0),
+  );
+  if (report.footnote) {
+    // Close up the gap under the table when that is all the note needs to stay on this page.
+    const over = pages.y + noteHeight - pages.noteBottom;
+    if (over > 0 && over <= SECTION_GAP - NOTE_GAP) pages.y -= over;
+    if (pages.y + noteHeight <= pages.noteBottom + 0.01) {
+      note.forEach((line, n) => pages.text(MARGIN, pages.y + n * BODY * 1.3, line, { colour: GREY }));
+      pages.y += noteHeight;
+    } else {
+      pages.paragraph(report.footnote, { colour: GREY });
+    }
   }
-  if (report.footnote) pages.paragraph(report.footnote, { colour: GREY });
 
   // Footers, now the page count is known.
   const footerTop = pages.height - MARGIN - 10;

@@ -116,3 +116,12 @@ Every video tutorial is built from `tools/videos/`: a scene file whose captions 
 - Guide: [Video tutorials](../user-guide.md#video-tutorials)
 - Manual: `video-tutorials`
 - Why: a voice that says "tuh-doss" for to-dos, spells out W-W-C or reads "record a step" as "a record" makes a member doubt the rest of the video, and a video that says "no sound needed" while it talks, or names a button the app no longer has, teaches the wrong thing. Keeping the script, the pronunciation and the checks in the repository means every video can be remade the same way each time the app changes.
+
+### DOC-13 A sample of every report
+`docs/pdfs/sample-reports/` holds one sample of every report the app saves, PDFs and spreadsheets, with a page that says what each shows and who can save it, and one file with all the PDFs behind a contents page. They're the app's own files, saved with its export buttons from sample data: a made-up club and people, never a real club, league or member. A new report adds its sample in the same pull request, and one whose layout changes is made again.
+- Decided: Matt, 27 December 2026 ("Add these as sample reports. Create samples for all reports in HQ.")
+- Code: `tools/screenshots/sample-reports.py`, `tools/screenshots/fixtures/sample-report.mjs`, `docs/pdfs/sample-reports/README.md`
+- Tests: `scripts/test-sample-reports.py::every screen that saves a report has a sample`, `scripts/test-sample-reports.py::the folder holds each sample, the file of them all and the page about them, and nothing else`, `scripts/test-sample-reports.py::the page about the samples matches the list`, `scripts/test-sample-reports.py::no real club, league or person is named in a sample`
+- Guide: [Reports](../user-guide.md#reports)
+- Manual: `reports`
+- Why: a committee deciding on the app, or an admin about to use a report for the first time, wants to see the page they'll be handed, and a sample made by hand would drift from the real one.

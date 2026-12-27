@@ -183,6 +183,10 @@ jobs:
       - name: The video scripts can be said, and match the app's list
         if: ${{ !cancelled() }}
         run: python3 scripts/test-video-scripts.py
+      # A new report adds its sample in the same pull request (DOC-13).
+      - name: Every report the app saves has a sample, with nobody real in it
+        if: ${{ !cancelled() }}
+        run: python3 scripts/test-sample-reports.py
       - name: The specs point at code, tests and guide sections that exist
         if: ${{ !cancelled() }}
         run: python3 scripts/check-specs.py

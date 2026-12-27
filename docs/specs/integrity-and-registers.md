@@ -87,3 +87,12 @@ On screen, every report leads with its totals as tiles, the number large. The on
 - Tests: `src/lib/__tests__/report-headline.test.ts::says all is well only when no figure needs action and no list has a row to look at`, `src/lib/__tests__/report-headline.test.ts::never tells an admin who can’t see under 18s that every injury is cleared`, `src/__tests__/report-screens.test.tsx::leads with the totals and the officer, and lists nobody until a figure is tapped`, `src/__tests__/report-screens.test.tsx::folds what it covers under one line that says what’s chosen, and stays open while several are picked`
 - Guide: [Reports](../user-guide.md#reports), [Injury report](../user-guide.md#injury-report)
 - Manual: `reports`, `committee-reports`
+
+### REG-10 A report's PDF is easy to read on paper
+A figure's label is printed in full, over two lines if it needs them. A column's heading never breaks inside a word: a narrow column takes the room from the others. The note that closes a report stays on the page with the last row it follows, never alone on a page.
+- Decided: found and fixed while making the sample reports Matt asked for on 27 December 2026 (DOC-13)
+- Code: `src/lib/pdf.ts::columnWidths`, `src/lib/pdf.ts::drawStats`, `src/lib/pdf.ts::noteBottom`
+- Tests: `src/lib/__tests__/pdf.test.ts::writes a long label in full under its figure, over more lines, with the next row of figures below it`, `src/lib/__tests__/pdf.test.ts::never breaks a heading inside a word: a narrow column takes the room it needs from the others`, `src/lib/__tests__/pdf.test.ts::never leaves the footnote alone on the last page, however many rows come before it`
+- Guide: [Reports](../user-guide.md#reports)
+- Manual: `reports`
+- Why: these pages are handed to committees and governing bodies, and "Temporary helpers helping" or "Observation s" reads as a mistake.

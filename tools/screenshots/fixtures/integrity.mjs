@@ -73,7 +73,7 @@ const members = names.map((full_name, i) => ({
   profile_id: uuid(30 + i), full_name, status: statuses[i],
   completed_on: statuses[i] === 'to_do' ? null : `2026-${String(9 + (i % 2)).padStart(2, '0')}-${String(3 + i).padStart(2, '0')}`,
   certificate_id: null, ...(statuses[i] === 'to_do' || statuses[i] === 'sent_back' ? { document_path: null, document_name: null } : doc(uuid(30 + i), 'certificate.pdf')),
-  reviewed_by_name: statuses[i] === 'approved' ? 'Kim Walsh' : null, reviewed_at: null,
+  reviewed_by_name: statuses[i] === 'approved' ? 'Kim Walsh' : null, reviewed_at: statuses[i] === 'approved' ? `2026-10-${String(12 + (i % 5)).padStart(2, '0')}T09:00:00Z` : null,
   review_note: statuses[i] === 'sent_back' ? 'The name is cut off. Upload the whole page.' : null,
 }));
 
