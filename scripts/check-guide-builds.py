@@ -64,6 +64,22 @@ check(not absolute, 'every screen is a relative path, so the guide prints anywhe
 check(not unsized, 'every screen has a width', ', '.join(unsized[:10]))
 check(not tall, 'every screen is at most 1400 px tall', ', '.join(tall[:10]))
 
+# A row of a table that runs on to a second line becomes a row of its own, in the wrong column.
+lines, broken, fenced, columns = guide.split('\n'), [], False, 0
+for number, line in enumerate(lines, 1):
+    if line.startswith('```'):
+        fenced = not fenced
+    if fenced or not line.startswith('|'):
+        if columns and line.strip():
+            broken.append(f'line {number}')
+        columns = 0
+        continue
+    cells = len(re.split(r'(?<!\\)\|', line.strip()))
+    columns = columns or cells
+    if cells != columns or not line.rstrip().endswith('|'):
+        broken.append(f'line {number}')
+check(not broken, 'every row of a table is on one line, with a cell for each column', ', '.join(broken[:10]))
+
 texts = {name: (ROOT / name).read_text() for name in (
     'docs/user-guide.md', 'tools/guides/manual.yaml', 'tools/guides/build-problems-brochure.py',
     'tools/guides/build-role-guide.py', 'tools/guides/cardstyle.py')}

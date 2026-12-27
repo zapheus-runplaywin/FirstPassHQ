@@ -1,6 +1,6 @@
 # FirstPass HQ: user guide for temporary helpers
 
-Build 1447 · App 1.0.0 · 24 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 1475 · App 1.0.0 · 27 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
@@ -32,13 +32,13 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1447**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 1475**, and so do Find your club, the sign-in screen and the foot of
 **Me** (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1447** is the build of the club's app code. It matches the "build 1447" on the guides and
+- **Build 1475** is the build of the club's app code. It matches the "build 1475" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -391,16 +391,16 @@ by a day because a phone is set to another zone or it's late in the evening.
   admin switches off **Leave out groups with under 18s**; a post you hide loses its reactions too.
   Photos and files are off in any group with a child in it unless an admin chooses **Adults send**
   or **Under 18s send too**; a post you hide takes its photos and files with it.
-- **Selection assessments are for the panel and the round's auditors.** If the club uses them, you read and write an
-  athlete's assessment only while you're on that selection round's panel, approved, not stood down
+- **Selections are for the selectors and the round's auditors.** If the club uses them, you read and write an
+  athlete's assessment only while you're a selector for that selection round, approved, not stood down
   and holding a current check, and never for an athlete you're a parent or guardian of. Opening an
   under 18's assessment or your summary of them is recorded in their record views. Your summary
   stays yours alone until you sign it, and you see the other selectors' only after that. The PDF of
-  a completed sheet holds a child's assessment: keep it with the panel. Write what you saw, never a score, and
+  a completed sheet holds a child's assessment: keep it with the selectors. Write what you saw, never a score, and
   raise any worry about a child's safety as a concern, not as an observation. Feedback the head
   coach shares with an athlete under 18 is read by their verified parents and guardians too, can't
-  be replied to, and each sharing and taking back is kept (see Selection
-  assessments).
+  be replied to, and each sharing and taking back is kept. Talk to the athlete before you share: their
+  phone and their parents' then say only that there's something new (see Selections).
 - **A check before you start.** Coaches, managers and physios need a current Working With Children
   Check before they can use their role, and committee members, admins and statisticians need one or
   an exemption with a reason (a statistician who only records opens games, for example). An admin
