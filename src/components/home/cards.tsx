@@ -316,7 +316,7 @@ function SelectionAssessments() {
   return (
     <FeatureCard
       icon="eye"
-      title="Selection assessments"
+      title="Selections"
       detail={roundsLabel(selectionRounds)}
       onPress={() => router.push(selectionHomeHref(selectionRounds))}
     />

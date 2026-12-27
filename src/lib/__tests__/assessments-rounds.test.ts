@@ -9,6 +9,8 @@ import {
   roundDeleteLine,
   roundDeleteState,
   roundsLabel,
+  roundNumbers,
+  roundRecordTitle,
   roundTitle,
   roundWhen,
   selectionInfoLabel,
@@ -53,8 +55,16 @@ describe('dates', () => {
 });
 
 describe('roundTitle', () => {
-  it('puts the phase and round before the name', () => {
-    expect(roundTitle(round())).toBe('Phase 1, Round 2 · Trials');
+  it('is the round’s own name, with the phase and round for its details', () => {
+    expect(roundTitle(round())).toBe('Trials');
+    expect(roundNumbers(round())).toBe('Phase 1, Round 2');
+    expect(roundNumbers(round({ name: '' }))).toBeNull();
+    expect(roundNumbers(round({ phase: null, round_number: null }))).toBeNull();
+  });
+  it('keeps both in the season’s register, so two rounds called the same are told apart', () => {
+    expect(roundRecordTitle(round())).toBe('Phase 1, Round 2 · Trials');
+    expect(roundRecordTitle(round({ name: '' }))).toBe('Phase 1, Round 2');
+    expect(roundRecordTitle(round({ phase: null, round_number: null }))).toBe('Trials');
   });
   it('shows the label alone when the name is the label or empty', () => {
     expect(roundTitle(round({ name: 'Phase 1, Round 2' }))).toBe('Phase 1, Round 2');
@@ -65,7 +75,7 @@ describe('roundTitle', () => {
     expect(phaseLabel({ phase: 1, round_number: null })).toBeNull();
   });
   it('reads round_name for an athlete’s rows', () => {
-    expect(roundTitle({ round_name: 'Trials', phase: 3, round_number: 1 })).toBe('Phase 3, Round 1 · Trials');
+    expect(roundTitle({ round_name: 'Trials', phase: 3, round_number: 1 })).toBe('Trials');
   });
 });
 
@@ -155,10 +165,10 @@ describe('groupsWithNoRound', () => {
 
 describe('Today labels', () => {
   it('counts only rounds running now as open', () => {
-    expect(roundsLabel([round()], TODAY)).toBe('Phase 1, Round 2 · Trials · 14 athletes');
+    expect(roundsLabel([round()], TODAY)).toBe('Trials · 14 athletes');
     expect(roundsLabel([round(), round({ id: 'r2' })], TODAY)).toBe('2 selection rounds open');
     expect(roundsLabel([round({ starts_on: '2026-12-22', ends_on: '2027-01-31' })], TODAY)).toBe(
-      'Starts 22 Dec: Phase 1, Round 2 · Trials',
+      'Starts 22 Dec: Trials',
     );
     expect(roundsLabel([round({ closed_at: '2026-11-01T00:00:00Z' })], TODAY)).toBe('Past selection rounds');
   });
@@ -181,12 +191,12 @@ describe('Today labels', () => {
   });
   it('names the round running now for an athlete', () => {
     expect(selectionInfoLabel([info(), info({ round_id: 'r2', starts_on: '2026-12-22', ends_on: '2027-01-31', round_number: 3 })], TODAY)).toBe(
-      'Phase 1, Round 2 · Trials · criteria and dates',
+      'Trials · criteria and dates',
     );
   });
   it('says when the next round starts when none is running', () => {
     expect(selectionInfoLabel([info({ starts_on: '2026-12-22', ends_on: '2027-01-31' })], TODAY)).toBe(
-      'Starts 22 Dec: Phase 1, Round 2 · Trials',
+      'Starts 22 Dec: Trials',
     );
   });
 });

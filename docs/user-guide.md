@@ -210,7 +210,7 @@ What each role can see and do:
 | Manage absence reasons                 |         |                 |              |            |               |               |         |       ✓       |
 | Invite members (QR code and link)      |         |                 |              |            |               |               |         |       ✓       |
 | Policy and conflict registers (when turned on) |  |                 | Declare conflicts; review policies they own | Review policies they own | Read both; declare conflicts; review policies they own | Review policies they own |  | Read and change both; record any review |
-| Selection assessments (when turned on) | In a round: see the criteria, the dates the club shares, and feedback the head coach shares with them, and their assessment if the head coach releases it (no replies) | See them for their child under 18, with the same feedback and released assessment | On a round's panel: read the panel's observations and add their own, never about their own child; write and sign their own summary of each athlete, and see the other selectors' signed summaries once theirs is signed; see the round's dates, with to-dos as they come close; see each athlete's own stats from games played in the round. The head coach can reopen a signed summary, writes and shares feedback for each athlete, and releases chosen parts of their signed summary to each athlete. Each selector can keep internal notes beside the criteria, read by the panel once signed and the round's auditors, never released |  | Audit a round when an admin makes them its auditor: read every assessment in it, including internal notes, never their own child's, and change nothing |  | On a panel if an admin adds them, with a current check | Set criteria sets (with recommendations, who each is for, versions, archive or delete), open rounds (by phase and round, ahead of time, never two at once for the same athletes), choose each round's set, choose panels, choose each round's auditors, set the round's dates and mark them done, see who has signed their summaries and reopen one, see who was given feedback and when, and whose assessment was released and when (never the words), build the audit report; read assessments and summaries only if on the panel |
+| Selections (when turned on) | In a round: see the criteria, the dates the club shares, and feedback the head coach shares with them, and their assessment if the head coach releases it (no replies) | See them for their child under 18, with the same feedback and released assessment | As a round's selector: read the other selectors' observations and add their own, never about their own child; write and sign their own summary of each athlete, and see the other selectors' signed summaries once theirs is signed; see the round's dates, with to-dos as they come close; see each athlete's own stats from games played in the round. The head coach can reopen a signed summary, writes and shares feedback for each athlete, and releases chosen parts of their signed summary to each athlete. Each selector can keep internal notes beside the criteria, read by the selectors once signed and the round's auditors, never released |  | Audit a round when an admin makes them its auditor: read every assessment in it, including internal notes, never their own child's, and change nothing |  | On a panel if an admin adds them, with a current check | Set criteria sets (with recommendations, who each is for, versions, archive or delete), open rounds (by phase and round, ahead of time, never two at once for the same athletes), choose each round's set, choose panels, choose each round's auditors, set the round's dates and mark them done, see who has signed their summaries and reopen one, see who was given feedback and when, and whose assessment was released and when (never the words), build the audit report; read assessments and summaries only if on the selectors |
 | The admin's areas of the Club tab (members, safeguarding set-up, seasons, club set-up) and its search |         |                 |              |            |               |               |         |       ✓       |
 
 ‡‡ The Child Safety Officer or the Complaints Manager (or an admin acting in the post while nobody
@@ -304,9 +304,8 @@ to the club and its community against a season's target (see [Community hours](#
 athlete from the sessions they log (see [Training load](#training-load)). Season KPIs are for a club that sets its coaches,
 managers and athletes measures for the season (see [Season KPIs](#season-kpis)); the registers keep the club's policies with their owners and review
 dates, and each season's conflict-of-interest declarations (see [Policy and conflict
-registers](#policy-and-conflict-registers)); selection assessments let a round's selectors build
-up each athlete's assessment over a selection phase (see [Selection
-assessments](#selection-assessments)).
+registers](#policy-and-conflict-registers)); Selections lets a round's selectors build
+up each athlete's assessment over a selection phase (see [Selections](#selections)).
 
 <div style="page-break-before: always"></div>
 
@@ -693,7 +692,7 @@ the top:
 <img src="user-guide/today-up-next-together.png" width="210" alt="An athlete's Today with Tuesday training under Next up, and a strength session at the same time and a squad meeting straight after listed with it">
 <img src="user-guide/today-holidays-tours.png" width="210" alt="An athlete's Today with the Holidays and tours card above Next up: the school holidays on day 3 of 10, and a tour starting on Friday">
 
-While a selection round is running, **Selection assessments** (for the round's panel),
+While a selection round is running, **Selections** (for the round's selectors),
 **Selection audits** (for a committee member an admin has made its auditor) or **Selection** (for
 an athlete in the round and their parents) also sits on Today, just above Needs you.
 
@@ -800,7 +799,7 @@ green tick, or green words such as **Present**, means done or fine. Anything els
   At large text sizes the tiles stack one under another. Then come **Session plans**, **Surveys**
   (to send one and see results), **Season KPIs** (for the people they set them for) and **Community
   hours** (your athletes' totals, when the club uses them), and while
-  you're on a selection round's panel, **Selection assessments**, which is on Today as well.
+  you're a selector for a selection round, **Selections**, which is on Today as well.
 - **Team** ends with **My squads and teams** (**My teams** in a club without squads). If you're
   in more than one, tap its name to switch; when you're in a squad and a team the names say which
   is which, such as "20 & Under · Team" and "20 & Under · Squad". Under the name is a short list of
@@ -831,7 +830,7 @@ green tick, or green words such as **Present**, means done or fine. Anything els
   **People** (**Check-ins** (the club's averages), **Attendance**, **Injuries** and **Surveys**),
   **Safety and conduct** (**Concerns**, for the people who handle them, and **Integrity
   training**), **Season** (**Session plans** once one is shared with you, **Season KPIs**, **Community hours**,
-  **Selection assessments** while you're on a round's panel and **Selection audits** while you
+  **Selections** while you're a selector for a round and **Selection audits** while you
   audit one) and **Reports and registers**
   (**Reports**, for committee members with a current check, and **Registers**). Admins have more
   in each area, and a fifth, **Club setup** (see [The Club tab for admins](#the-club-tab-for-admins)).
@@ -2280,7 +2279,7 @@ take it down; your coaches can remove any comment.
 **Game stats.** When a statistician records your game in FirstPass Vantage, your coaches see your
 own figures from it beside your goals, to help them comment on how it went. You and your parents
 or guardians don't see them in the app; your coach can talk them through with you. If the club
-uses selection assessments, the selectors on your selection round's panel also see your figures
+uses Selections, the selectors on your selection round also see your figures
 from games played during the round.
 
 <img src="user-guide/goals-athlete.png" width="210" alt="Game goals: the next game and played games">
@@ -2608,10 +2607,10 @@ you've checked (but not what your details say) in the [Medical details checks](#
 
 ### Selection
 
-If the club uses selection assessments and your squad or team is in a selection round,
+If the club uses Selections and your squad or team is in a selection round,
 **Selection** shows on **Today** and in **Me** with the round's next date, or when the
-next round starts. Each round is named by its phase and round number, such as "Phase 1, Round 2 ·
-Trials". Tap it to see:
+next round starts. Each round goes by its own name, such as "Trials", with its phase and round number
+under it; one with no name goes by those, such as "Phase 1, Round 2". Tap it to see:
 
 - **Now**: the round running now, its squad or team and dates, and **Assessed against**: the name
   of the criteria set it uses. Under it, two rows open in place:
@@ -2932,8 +2931,7 @@ check-ins, game goals, season KPIs, test results, named survey answers, medical 
 committee or safeguarding contact, or member for anyone else, such as a manager reading named
 survey answers), what they opened and when, newest first. Sharing an injury
 document is listed too, and so is an admin building a selection audit report that counts the
-observations about your child (the report holds counts only; see [Selection
-assessments](#selection-assessments)). Your child's own views and those of their parents and guardians aren't
+observations about your child (the report holds counts only; see [Selections](#selections)). Your child's own views and those of their parents and guardians aren't
 listed, and opening the same thing again within 30 minutes counts once. When an admin reads the club's
 injury report and your child has an injury in it, the list says so. The list stops being
 yours to see on your child's 18th birthday. If anything on it worries you, raise a concern (see
@@ -3048,11 +3046,11 @@ your child sent it, so you can see what they asked. You don't see their teammate
 
 ### Your child's selection
 
-If the club uses selection assessments and your child under 18 is in a squad or team with a
+If the club uses Selections and your child under 18 is in a squad or team with a
 selection round open, **Selection** shows on **Today** and in the **Family** tab once you're verified as their parent
 or guardian. It shows what your child sees: the **dates** the club shares, such as when trials are
 and when teams are named, and **what the selectors look for**, under **Now** for the round running
-and **Coming up** for later ones, each named by its phase and round (such as "Phase 1, Round 2")
+and **Coming up** for later ones, each by its name (or its phase and round number when it has none),
 with the name of the criteria set it uses. Each child has their own short block under their name,
 and two children can be on different criteria.
 
@@ -3219,16 +3217,16 @@ coaches, athletes and parents don't. Declaring a conflict doesn't stop you coach
 If an admin makes you the owner of a club policy, you also get a to-do 30 days before its review
 date (see [Reviewing a policy you own](#reviewing-a-policy-you-own)).
 
-### Selection assessments
+### Selections
 
-If the club turns on selection assessments and an admin puts you on a selection round's panel,
-**Selection assessments** shows on **Today**, and in your **Team** tab (or **Club**, for a
+If the club turns on Selections and an admin makes you a selector for a selection round,
+**Selections** shows on **Today**, and in your **Team** tab (or **Club**, for a
 committee member or admin who doesn't coach). A round covers one squad or team's selection
 phase. Instead of filling in a sheet for each athlete at the end, you add a short **observation**
 whenever you see something worth noting, at training, a game or a trial, and they build each
 athlete's assessment over the round.
 
-1. Tap **Selection assessments**. If you're on one round's panel it opens that round; otherwise
+1. Tap **Selections**. If you're a selector for one round it opens that round; otherwise
    choose the round. Each athlete has one line saying what they need next from you, in bold:
    **Nothing written yet**, **Nothing for 14 days**, **Summary to sign**. When they need nothing,
    it says how much is written or what has been shared.
@@ -3246,8 +3244,8 @@ athlete's assessment over the round.
    leave it. Tap **Add observation**, or **Save and next** to go straight to the next athlete on
    the list with the same place and day.
 
-**Rounds and their criteria.** Each round is named by its phase and round number, such as "Phase
-1, Round 2 · Trials", and its list and its page name the squad or team, the dates and the criteria
+**Rounds and their criteria.** Each round goes by its own name, such as "Trials", with its phase and round
+number under it (one with no name goes by those), and its list and its page name the squad or team, the dates and the criteria
 set it uses, such as "Senior criteria". Your rounds are listed running now first, then coming up,
 then finished. A round that hasn't started says **Starts** with the day, and has no **+** until
 then. An observation's day is inside the round: from its first day to its last, and never after
@@ -3262,7 +3260,7 @@ On a list of more than eight, tap **Find an athlete** and type part of a name.
 <img src="user-guide/assessments-round.png" width="210" alt="A selection round: the next date, the filters, and each athlete with a + to add an observation">
 <img src="user-guide/assessments-athlete.png" width="210" alt="An athlete's assessment: sessions attended, My summary as the main button with the other jobs under it, and the picture so far with the observations on a second tab">
 <img src="user-guide/assessments-observe.png" width="210" alt="Adding an observation: what you saw, where, when and the criteria">
-<img src="user-guide/assessments-todo.png" width="210" alt="A selector's Today: Selection assessments, and a to-do for a selection date coming up">
+<img src="user-guide/assessments-todo.png" width="210" alt="A selector's Today: Selections, and a to-do for a selection date coming up">
 
 **Your summary.** Near the end of the round, write your own summary of each athlete. It replaces
 the paper assessment sheet.
@@ -3290,7 +3288,7 @@ the next one whose summary you haven't signed.
 
 - **Independent first.** You write your summary without seeing anyone else's. The screen tells you
   only how many other selectors have signed. Once you sign yours, it shows every signed summary
-  for that athlete, ready for the panel meeting: each selector's recommendation and words first,
+  for that athlete, ready for the selectors’ meeting: each selector's recommendation and words first,
   then the groups of criteria. Tap a group to see each selector's step side by side; only
   criteria someone gave a step are listed.
 - **Signed means locked.** A signed summary can't be changed. If you signed by mistake, the head
@@ -3299,20 +3297,20 @@ the next one whose summary you haven't signed.
   summary (**Reopen … summary**).
 - **The PDF.** Once you've signed, **Export PDF** saves the athlete's completed sheet: each
   selector's steps, recommendation and words, and who signed when. It has no total or score. It
-  holds what selectors wrote about an athlete, so keep it with the panel and store it the way the
-  club's privacy policy says. Admins who aren't on the panel can't make it.
+  holds what selectors wrote about an athlete, so keep it with the selectors and store it the way the
+  club's privacy policy says. Admins who aren't selectors can't make it.
 - **On the round's list.** An athlete's line says when your summary is still to sign, is a draft or
   is signed. From a week before the round's last day your to-do list says how many summaries you
   still have to sign, until you've signed them or an admin closes the round.
 
 **Internal notes.** Beside any criterion in your summary you can keep an internal note for the
-panel: open the group, tap **Add an internal note** under the criterion's steps and write up to
+selectors: open the group, tap **Add an internal note** under the criterion's steps and write up to
 500 characters (a criterion can have a note without a step). The group's row counts them, such as
 "· 2 internal notes".
 
 <img src="user-guide/assessments-summary-note.png" width="210" alt="A summary with a group open and an internal note under one criterion, with who sees it">
 
-- **Who reads them.** You, the other selectors on the panel once they've signed their own
+- **Who reads them.** You, the other selectors once they've signed their own
   summary, and the round's auditors. Not admins, the athlete or parents.
 - **Never released.** The head coach can release strengths, development priorities, comments, the
   recommendation and steps, never internal notes, and they aren't in the PDF.
@@ -3329,7 +3327,7 @@ you can share feedback with each athlete.
 2. Tap **Save draft** to come back to it. Only you see a draft. Going back, or **Next**, saves one too.
 3. Tap **Share with …**, read who will see it, then **Share now**. The athlete reads it under
    **Selection** and, if they're under 18, so do their verified parents and guardians. The rest of
-   the panel can read it too.
+   the selectors can read it too.
 4. Tap **Next: …** to go to the next athlete with nothing shared.
 
 <img src="user-guide/assessments-feedback.png" width="210" alt="Feedback for an athlete: what went well, what to work on, Save draft and Share">
@@ -3378,7 +3376,7 @@ isn't signed yet.
   **game stats** from the recording in FirstPass Vantage (time on court and positions, shooting,
   feeds, gains, turnovers, rebounds and Net Points), then **Write about this game** to add an
   observation for that day. A game nobody recorded is listed without stats. Every selector on the
-  panel sees the same figures, for games between the round's first and last day only. They're
+  selector sees the same figures, for games between the round's first and last day only. They're
   one athlete's figures, never a comparison.
 - **Moments.** Under a recorded game's stats, **Moments** shows what the athlete did as chips with
   a count, such as **Goals (12)**, **Gains (3)** or **Turnovers (2)**. Tap one to list each moment
@@ -3391,7 +3389,7 @@ isn't signed yet.
   <img src="user-guide/assessments-games.png" width="210" alt="The Games tab on an athlete's assessment: a game open with the athlete's stats, their gains listed under Moments with quarter and time, and Write about this game">
 
 - **Dates and reminders.** When an admin sets dates for the round, such as **Observations
-  complete** or **Panel meeting**, the top of the round shows the next one still to do and how
+  complete** or **Selectors’ meeting**, the top of the round shows the next one still to do and how
   close it is; tap it to see them all, in bold once overdue. From a week before, each is on your to-do list (amber in the last three days,
   red once overdue) until an admin marks it done. In a round's last two weeks your to-do list also
   says how many athletes on your list have **nothing written yet**.
@@ -3399,15 +3397,15 @@ isn't signed yet.
   the squad's or team's sessions the athlete was marked at since the round started. It's two
   numbers only: never why a session was missed, and nothing when the club doesn't take attendance.
 - **No scores.** The app never adds the steps up, averages them or puts athletes in order. The
-  panel decides, and an admin still names the teams (see [Squads, teams and
+  selectors decide, and an admin still names the teams (see [Squads, teams and
   selections](#squads-teams-and-selections)).
-- **Who reads it.** Only the round's panel: you see the other selectors' observations and they
-  see yours (summaries are different: see **Independent first** above). Admins who aren't on the panel, the committee, managers, physios, other coaches,
+- **Who reads it.** Only the round's selectors: you see the other selectors' observations and they
+  see yours (summaries are different: see **Independent first** above). Admins who aren't selectors in it, the committee, managers, physios, other coaches,
   athletes and parents don't see them. Athletes and their parents see the round's criteria, the
   dates the club shares, any feedback the head coach shares with them and the parts of the head coach's signed summary they release, and nothing else. Admins see a report of how the work was done, with
-  counts and dates only (see [Selection assessments](#selection-assessments-for-admins)).
+  counts and dates only (see [Selections](#selections-for-admins)).
 - **Your own child.** If you're a parent or guardian of an athlete in the round, they aren't on
-  your list and you can't open or add to their assessment; the rest of the panel assesses them.
+  your list and you can't open or add to their assessment; the other selectors assess them.
   The round says how many athletes are left off your list.
 - **Changing one.** You can **Change** or **Remove** your own observation until the end of the day
   after you wrote it. After that it stands; **Add a correction** adds a new observation beside it.
@@ -3417,7 +3415,7 @@ isn't signed yet.
 - **Not for wellbeing.** Check-ins, training load and injuries never show here (game stats from the round's games do, on the Games tab), and a worry about a
   child's safety doesn't belong in an observation: use **Raise a concern** at the top of any tab instead.
 - **When it ends.** Once an admin closes the round you can still read it, and nothing more can be
-  added, signed or reopened, so sign your summaries before then. You lose access if you're taken off the panel, stood down, or your check lapses.
+  added, signed or reopened, so sign your summaries before then. You lose access if you're taken off the round, stood down, or your check lapses.
 
 ### Volunteer exemptions
 
@@ -3645,8 +3643,8 @@ anywhere else on the row for their goals.
 - When a statistician recorded the game in FirstPass Vantage and finished it, the played game
   shows the athlete's **Game stats** under their goals: time on court and positions, shooting,
   feeds, gains, turnovers and rebounds, and their **Net Points** for the game. Only the
-  athlete's coaches see them, and the selectors on the panel of a selection round the game was
-  played in (see [Selection assessments](#selection-assessments)): the athlete and their parents
+  athlete's coaches see them, and the selectors of a selection round the game was
+  played in (see [Selections](#selections)): the athlete and their parents
   or guardians don't.
   The whole team's stats stay in FirstPass Vision (see [Watching live game
   stats](#watching-live-game-stats)). An athlete shows no stats when the lineup in Vantage has
@@ -4765,7 +4763,7 @@ or a fundraiser. Only you and admins see it until an admin adds it (see
 
 ### Auditing a selection round
 
-If the club uses selection assessments, an admin can make you the auditor of a selection round.
+If the club uses Selections, an admin can make you the auditor of a selection round.
 **Selection audits** then shows on **Today** (and in **Club**, under Season): it names the round
 if you audit one, or counts them and opens the list. You can read everything in the rounds you
 audit and change nothing.
@@ -4779,8 +4777,8 @@ audit and change nothing.
    whom, when it was first read, and every release and taking back. Each signed summary shows the
    selector's internal notes beside the criteria.
 3. **Report** builds the round's Selection audit report, including which criteria set and version
-   the round used, every change to the round, and its auditors, and **Panel** shows who has been on the
-   panel and auditing, with who added or removed each and when.
+   the round used, every change to the round, and its auditors, and **Selectors** shows who has been a
+   selector or auditor, with who added or removed each and when.
 
 You never see your own child's assessment: they aren't listed, and the round says how many are
 left out. Opening an under 18's assessment is recorded in their record views. You lose access as
@@ -4927,11 +4925,11 @@ their post's title and any calendar shared with their post, and lose them if the
 anyone in the post does. A guest with a check can be the WWC Registration Officer too.
 
 **A guest as an independent selector.** If the club uses [selection
-assessments](#selection-assessments), an admin can put a guest with a current check on a selection
-round's panel, such as a selector from outside the club. They get **Selection assessments** on
+assessments](#selections), an admin can make a guest with a current check a selector for a selection
+round, such as someone from outside the club. They get **Selections** on
 **Today** for that round, and nothing else changes. A guest with no other role in the club
-is shown to admins as **Independent** on the round's panel and in its audit report (see [Selection
-assessments for admins](#selection-assessments-for-admins) for the steps).
+is shown to admins as **Independent** among the round's selectors and in its audit report (see [Selection
+assessments for admins](#selections-for-admins) for the steps).
 
 <img src="user-guide/today-guest.png" width="210" alt="A guest's Today, with the Today and Calendar tabs">
 <img src="user-guide/guest-details-check.png" width="210" alt="A guest's Your details with the optional Working With Children Check">
@@ -5139,7 +5137,7 @@ tap it again to close it.
 | --- | --- |
 | **People** | **Members**, **Check-ins**, **Attendance**, **Injuries**, **Surveys**, **Squads and teams** (**Teams** in a club without squads), **Invite members** and **Club captains** |
 | **Safety and conduct** | **Concerns**, **Safeguarding**, **Code of conduct**, **Screening Unit notice** (record a notice the Screening Unit sent about a member, step by step), **Integrity training** (certificates to check and everyone's progress) and **Integrity training courses** (the courses each role must complete) |
-| **Season** | **Selection assessments** (while you're on a round's panel), **Session plans**, **Season KPIs**, **Community hours**, **Seasons**, **Fixtures**, **Games**, **Selection rounds and criteria**, **Awards** and **Season KPI reviews** |
+| **Season** | **Selections** (while you're a selector for a round), **Session plans**, **Season KPIs**, **Community hours**, **Seasons**, **Fixtures**, **Games**, **Selection rounds and criteria**, **Awards** and **Season KPI reviews** |
 | **Reports and registers** | **Reports** and **Registers** |
 | **Club setup** | **Set up your club**, **Club features**, **Club options**, **Club brand**, **Calendars**, **Chat groups**, **Absence reasons**, **Record keeping**, **AI connector** and **Club password** |
 
@@ -5837,7 +5835,7 @@ works more simply:
 - **Add a team**: give it a name. There are no squads to choose from.
 - **Choose who is in a team**: tap the team to open its page, then **Change who's in it**. Every
   approved athlete, coach and manager is listed. Pick
-  **Final team**, **Training partner** or **Not selected** for athletes, and **In this team** or
+  **Final team**, **Training partner** or **Not selected this time** for athletes, and **In this team** or
   **Not in this team** for coaches and managers. For a coach in the team, choose **Head Coach** or
   **Assistant Coach**. An athlete is in one team at a time: one already in another team shows
   "In Open B now.", and selecting them shows "Moves here from Open B when you save." Saving moves
@@ -5865,7 +5863,7 @@ With squads on:
   named from.
 - **Name a team**: tap the team to open its page, then **Change who's in it**. For each person
   in the squad, choose **Final team**, **Training partner**
-  or **Not selected** for athletes, and **In this team** or **Not in this team** for coaches and
+  or **Not selected this time** for athletes, and **In this team** or **Not in this team** for coaches and
   managers and physios. For a coach in the team, choose **Head Coach** or **Assistant Coach**; they
   start with the one they have in the squad. An athlete is in one team at a time: one already in
   another of the season's teams shows "In Open B now.", and selecting them shows "Moves here from
@@ -6945,16 +6943,16 @@ does, such as "goals".
   an emoji from a set list as their picture (see [Your picture](#your-picture)); this lets members
   under 18 pick one too. Parents and guardians count as adults. Switching it off hides every
   child's picture at once and deletes none.
-- **Selection assessments**: off unless you turn it on. It adds **Selection rounds and criteria** to
-  the admin's Season area, and **Selection assessments** to **Today** for anyone you put on a selection round's panel (see
-  [Selection assessments](#selection-assessments-for-admins)). Like other features it can be on
+- **Selections**: off unless you turn it on. It adds **Selection rounds and criteria** to
+  the admin's Season area, and **Selections** to **Today** for anyone you make a selector for a selection round (see
+  [Selections](#selections-for-admins)). Like other features it can be on
   for pilot squads and teams only.
 
 <img src="user-guide/club-settings-features.png" width="210" alt="Club features: a row for each feature that is on, with who sees it">
 <img src="user-guide/club-settings-pilot.png" width="210" alt="Club features: pilot squads and teams">
 <img src="user-guide/club-settings-feature-off.png" width="210" alt="Club features: switching Injuries off, with the open injuries and clearances it will pause">
 <img src="user-guide/club-settings-registers.png" width="210" alt="Club features: finding the policy and conflict registers, with their row opened">
-<img src="user-guide/club-settings-assessments.png" width="210" alt="Club features: finding Selection assessments, with its row opened">
+<img src="user-guide/club-settings-assessments.png" width="210" alt="Club features: finding Selections, with its row opened">
 <img src="user-guide/club-settings-milestones.png" width="210" alt="Club features: finding Milestones, with its row opened">
 <img src="user-guide/club-settings-training-load.png" width="210" alt="Club features: training load flag choices">
 
@@ -7043,14 +7041,13 @@ given on paper; the register then shows that you changed it. Earlier seasons sta
 Risk and incident registers and the AGM pack aren't in the app yet (see [Not in the app
 yet](#15-not-in-the-app-yet)).
 
-### Selection assessments for admins
+### Selections for admins
 
 Turned on in [Club features](#club-features), **Club > Season > Selection rounds and criteria** is
 where you set up the club's selection criteria, open a selection round for a squad or team, choose
-its panel and audit how the work was done. Selectors do the assessing (see [Selection
-assessments](#selection-assessments)). **As an admin you don't read assessments**: you see counts
+its selectors and audit how the work was done. Selectors do the assessing (see [Selections](#selections)). **As an admin you don't read assessments**: you see counts
 and dates, never an observation, a rating or what was written, unless you're also on that round's
-panel.
+selectors.
 
 The screen has two tabs: **Rounds** (the club's selection rounds, each with the criteria set it
 opened with, such as "Junior criteria, version 3") and **Criteria sets**.
@@ -7065,8 +7062,7 @@ for, how many groups and items it has with its version, and how many rounds have
   a name, three **steps** for its scale (lowest first, such as Below standard, Meets standard,
   Exceeds standard) and up to 12 **items**; a set can have up to 20 groups. Groups stay folded to
   one line each so the screen stays short. **Recommendations** is the list a selector chooses from
-  when they sign their summary of an athlete: the example starts with **Select**, **Select as a
-  training partner**, **Not selected this time** and **More evidence needed**. Keep two to eight,
+  when they sign their summary of an athlete: the example starts with **Final team**, **Training partner**, **Not selected this time** and **More evidence needed**. Keep two to eight,
   or none if you don't want one on a summary.
 - **Who it's for** is **Every squad and team** (the default) or **Only the ones I choose**. Ticking
   a squad covers its teams, including teams named later. A set also fits next season's squad or
@@ -7099,11 +7095,12 @@ the button is **Add a criteria set**). Opening a round is five short steps, with
    takes you to **Criteria sets**. Give the round a name if you like, such as "Trials". HQ picks the
    next free phase and round number for that squad or team this season; **Change the phase or round
    number** lets you choose the phase (1 to 9) and round (1 to 20), with **More** for the higher
-   numbers. The round is shown everywhere as "Phase 1, Round 2", with its name after it. Each phase
+   numbers. The round goes by its name everywhere, with "Phase 1, Round 2" in its
+   details; without a name it goes by its numbers. Each phase
    and round number is used once per squad or team a season, in date order.
 2. **When it runs.** Choose the first and last day (a year at most). HQ then suggests a day for each
    of **the usual dates**: **Criteria shared with athletes**, **Trials**, **Observations complete**,
-   **Panel meeting**, **Teams named** and **Feedback offered**. Tap one to change its day or who sees
+   **Selectors’ meeting**, **Teams named** and **Feedback offered**. Tap one to change its day or who sees
    it, or to leave it out.
 3. **Selectors.** The squad or team's coaches with a current Working With Children Check start as
    selectors. Add others here: the club's other coaches, admins and guests with a current check.
@@ -7142,15 +7139,15 @@ criteria.
 <img src="user-guide/admin-assessments-rounds.png" width="210" alt="The Rounds tab: Running now, Coming up and Finished">
 
 **A round's five tabs.** Open a round and it shows one short tab at a time: **Dates** (where it
-opens), **Panel**, **Auditors**, **Reports** (the audit report and Summaries signed) and **Edit**. The number beside Dates, Panel and Auditors is how many it has.
+opens), **Selectors**, **Auditors**, **Reports** (the audit report and Summaries signed) and **Edit**. The number beside Dates, Selectors and Auditors is how many it has.
 
 **Editing a round.** On **Edit** you can change the round's name, add a **Description** (up to 500
-characters, such as where it is held and what to bring; the panel sees it at the top of the round),
+characters, such as where it is held and what to bring; the selectors see it at the top of the round),
 change its phase and round and its start and end, and tap **Save**. The same overlap check applies.
 Until anything is written in the round (an observation, a summary, feedback or a release) and
 while it is open, **Squad or team** also shows: choose another of the season's squads and teams and
-tap **Save**. The new group's coaches who hold a current check join the panel and the old group's
-coaches leave it (kept under **No longer on the panel**); other selectors and auditors stay. If the
+tap **Save**. The new group's coaches who hold a current check become selectors and the old group's
+coaches stop (kept under **No longer selectors**); other selectors and auditors stay. If the
 round's criteria set isn't for the new group, the round takes the set that is. Once assessing
 starts, the round stays with its squad or team.
 
@@ -7160,7 +7157,7 @@ starts, the round stays with its squad or team.
 **Delete this round**, then **Delete the round**. Only a round that isn't running and has nothing
 written in it can be deleted; close a running round first. A round with any observation, summary,
 feedback or release can't be deleted: close it instead, and it goes under the club's Record keeping
-settings like any other. Deleting removes the round's panel, auditors and dates with it, and the
+settings like any other. Deleting removes the round's selectors, auditors and dates with it, and the
 Selection register keeps a line under **Deleted rounds** with its name, dates, who opened it and
 who deleted it.
 
@@ -7170,7 +7167,7 @@ who deleted it.
 With Children Check who read everything in that round (every observation, signed summary,
 signing history, the audit report and shared feedback) and change nothing. Open the round and tap
 **Auditors**, then **Add an auditor**. Whoever audited the same squad's or team's last round is
-listed first. Someone on the round's panel can't also audit it, and someone without a current
+listed first. One of the round's selectors can't also audit it, and someone without a current
 check is shown but can't be added. Beside each auditor the app notes how many athletes they can't
 check because they are their own child, whether they are also an admin, and any other rounds they
 audit. **Take … off as auditor** ends their access at once; it stays in the round's history and
@@ -7178,43 +7175,43 @@ the audit report. A running round with no auditor shows **No auditor yet** on th
 
 <img src="user-guide/admin-assessments-auditors.png" width="210" alt="A round's Auditors tab: one auditor with their notes, and Add an auditor">
 
-**The panel.** The panel starts as the group's coaches who hold a current Working With Children
-Check. Open the round and tap **Panel** to change it: **Add a selector** offers the club's other coaches, admins and
-guests, and only those with a current check can be added. **Take … off the panel** removes
+**The selectors.** They start as the group's coaches who hold a current Working With Children
+Check. Open the round and tap **Selectors** to change it: **Add a selector** offers the club's other coaches, admins and
+guests, and only those with a current check can be added. **Take … off this round** removes
 someone; what they wrote stays.
-Every change is kept with who made it and when, under **No longer on the panel** and in the audit
-report. The round also tells you when a panel member has declared a conflict of interest this
+Every change is kept with who made it and when, under **No longer selectors** and in the audit
+report. The round also tells you when a selector has declared a conflict of interest this
 season (if the club uses the [registers](#policy-and-conflict-registers)), how many athletes in the
 round they can't assess because they're the athlete's parent or guardian, and when one has lost
 access because they were stood down, left or their check lapsed.
 
-**An independent selector.** To put someone from outside the club on a panel:
+**An independent selector.** To put someone from outside the club in a round:
 
 1. Ask them to sign in to HQ with the club's code and request to join as a **Guest** (see [Ask
    to join the club](#ask-to-join-the-club)), then approve them (see [Guests](#guests)).
 2. Record their Working With Children Check on their member page, or have them send it in from
    **Your details**.
-3. Open the round, tap **Panel**, then **Add a selector**. A guest who holds no other role shows
+3. Open the round, tap **Selectors**, then **Add a selector**. A guest who holds no other role shows
    as **(guest)**; tap **Add … (guest)**.
 
-On the panel they are marked **Independent: a guest with no other role in the club**, and the
-audit report's panel says the same, so the committee or the governing body can see the panel had
+There they are marked **Independent: a guest with no other role in the club**, and the
+audit report says the same, so the committee or the governing body can see the round had
 an independent selector and what they did. The mark goes if the person later takes another role
-in the club or joins a squad or team. An independent selector sees **Selection assessments** for
+in the club or joins a squad or team. An independent selector sees **Selections** for
 that round and nothing else of the club beyond what any guest sees.
 
-<img src="user-guide/admin-assessments-round.png" width="210" alt="A selection round's Panel tab for an admin: its panel with an independent selector marked, adding a guest as a selector, and who has left the panel">
+<img src="user-guide/admin-assessments-round.png" width="210" alt="A selection round's Selectors tab for an admin: an independent selector marked, adding a guest as a selector, and who is no longer one">
 
 **Dates.** A round opened with its usual dates has them on its **Dates** tab. If it has none, **Add the
 usual dates** suggests a day for each and adds the ones you keep in one go. Tap **Add a date** for
 any other step in your process: type what happens or choose a suggestion (**Criteria shared with athletes**, **Trials**,
-**Observations complete**, **Panel meeting**, **Teams named**, **Feedback offered**), choose the
-day, and choose who sees it: **Athletes and parents too**, or **Panel and admins only**.
-**Observations complete** and **Panel meeting** start as **Panel and admins only**, because they are
+**Observations complete**, **Selectors’ meeting**, **Teams named**, **Feedback offered**), choose the
+day, and choose who sees it: **Athletes and parents too**, or **Selectors and admins only**.
+**Observations complete** and **Selectors’ meeting** start as **Selectors and admins only**, because they are
 the selectors' own steps. A round
 holds up to 12 dates.
 
-- From a week before each date, the round's panel and every admin get a to-do, amber in the last
+- From a week before each date, the round's selectors and every admin get a to-do, amber in the last
   three days and red once overdue, until an admin opens the date and taps **Mark as done**.
 - A done date can't be changed; **Mark as not done** undoes a tick made by mistake.
 - **Take this date off** stops its reminders. It stays in the audit report with who took it off.
@@ -7225,7 +7222,7 @@ holds up to 12 dates.
 <img src="user-guide/admin-assessments-date.png" width="210" alt="Adding a date to a selection round: what happens, the day and who sees it">
 
 **Summaries signed.** Each selector writes and signs their own summary of each athlete they can
-assess (see [Selection assessments](#selection-assessments)). Open the round, tap **Reports**, then
+assess (see [Selections](#selections)). Open the round, tap **Reports**, then
 **Summaries signed** to see, for each selector, how many they've signed out of how many, how many were signed
 after the round's last day, and how many are in draft or not started. Tap a selector to list what
 they signed, by athlete and day. You never see what a summary says. If a selector signed one by
@@ -7254,7 +7251,7 @@ selection work was done, not what was said:
 - **Dates**: each date set for the round, when it was due, when it was marked done and by whom,
   how many days late, whether athletes and parents saw it, and any date taken off with who took
   it off. A date that is late is in red.
-- **The panel**: everyone who has been on it, who added and removed them and when, which of them
+- **Selectors**: everyone who has been one, who added and removed them and when, which of them
   are independent, and the notes above. A selector with a declared conflict or no access is in red.
 - **Auditors**: everyone who has audited the round, who added and took them off and when, with how
   many athletes they couldn't check because they are their own child, whether they are also an
@@ -7262,13 +7259,13 @@ selection work was done, not what was said:
 - **What each selector wrote**: how many observations, about how many athletes and across how many
   groups of criteria, their first and last, how many weeks they wrote in, how many were at
   training, games and trials, how many had a rating but no evidence, how many were written more
-  than 7 days after they were seen, and how many were corrections. A panel member who has written
+  than 7 days after they were seen, and how many were corrections. A selector who has written
   nothing is in red.
 - **Evidence about each athlete**: how many observations, from how many selectors, across how many
   groups, and the last one. An athlete with nothing written is in red.
 - **Summaries**: for each selector, how many athletes they can assess and how many summaries they
   signed, signed after the round's last day, left in draft or never started, and how many times
-  one of theirs was reopened. Once the round is closed, a panel member with summaries unsigned is
+  one of theirs was reopened. Once the round is closed, a selector with summaries unsigned is
   in red.
 - **Summaries reopened**: every reopening, with the selector, the athlete, who reopened it and
   when.
@@ -7303,10 +7300,10 @@ the top. It holds:
   longer for its squad or team.
 - **Rounds**: each round's squad or team, phase and round, dates, where it stands, the criteria
   set and version, and who opened it.
-- **The work in each round**: counts only: the panel, independent selectors, conflicts declared,
+- **The work in each round**: counts only: the selectors, independent selectors, conflicts declared,
   auditors, athletes, observations, athletes with nothing written, summaries signed (such as "23
   of 28"), feedback shared, and assessments released ("5 of 14").
-- **Panels and auditors**: the names of each round's selectors and auditors now.
+- **Selectors and auditors**: the names of each round's selectors and auditors now.
 - **Criteria sets**, with who each is for, its version, how many rounds used it this season and
   ever, and whether it is archived; **Changes to criteria sets** (every version saved, rename,
   change of who it is for, archive and delete); and **Changes to rounds**.
@@ -7320,7 +7317,7 @@ settings, so save the register as a PDF at the end of each season.
 **Closing a round.** Once the teams are named, the summaries are signed and the head coach has
 shared any feedback, open the round's **Edit** tab and tap **Close the round**. Close it
 last: feedback can't be shared after that. If any athlete has had no feedback yet, the app says how
-many and asks first (**Keep it open** or **Close it anyway**). The panel can still read it and nothing more can be
+many and asks first (**Keep it open** or **Close it anyway**). The selectors can still read it and nothing more can be
 added, signed or shared; athletes and parents keep the feedback already shared with them. **Open the round again** if it was closed too soon. Naming the
 teams is still done in [Squads, teams and selections](#squads-teams-and-selections).
 
@@ -7328,7 +7325,7 @@ teams is still done in [Squads, teams and selections](#squads-teams-and-selectio
 
 **Keeping and removing.** An athlete's observations go when their account is deleted, and a
 selector's name stays on what they wrote if the selector leaves. Once **Remove old records** is
-on, a round goes with its panel, dates and every observation a year after it ends (or after it
+on, a round goes with its selectors, dates and every observation a year after it ends (or after it
 was closed, if that was later) unless you choose longer under [Record keeping](#record-keeping).
 Appeals, and the selection decision itself (who was selected and why), aren't in the app yet (see
 [Not in the app yet](#15-not-in-the-app-yet)).
@@ -7408,7 +7405,7 @@ period. A row whose period isn't the recommended one says so under its name, suc
   who cast each vote goes; the points and results stay.
 - **Awards and their results**: the award with all its votes goes 3, 5, 10 (recommended) or 20
   years after it closes, or choose **Keep for good**. Never shorter than who voted for whom.
-- **Selection assessments**: a selection round, with its panel, its auditors, its dates, every
+- **Selections**: a selection round, with its selectors, its auditors, its dates, every
   observation, every summary with its internal notes, and any feedback shared with or assessment
   released to athletes,
   goes 1 (recommended), 2, 3, 5 or 7 years after the round ends, or after it was closed if that
@@ -8025,7 +8022,7 @@ Pull down to read the club again after doing a step.
 | Medical and emergency details | The athlete; an under 18's verified parents and guardians, who keep them (an athlete 18 or over keeps their own); and the coaches, managers and physios of the athlete's current squads and teams (the Head Physio for every athlete), for an under 18 only once a parent or guardian has given consent for injuries and health information. Not admins or the committee. Each view by a coach, manager or physio is recorded, and the athlete 18 or over, or an under 18's parents and guardians, see who and when. Checked once a year by whoever keeps them; admins see who has checked and when, but not the details. Removed when nobody has checked them for the club's chosen time (Record keeping), and deleted with the athlete's account. |
 | Who opened injury documents | The athlete, their guardians and admins: every view and share, by whom, their role and when, and each photo consent. |
 | Who has viewed a child's records | For an athlete under 18: their verified parents or guardians (until the athlete turns 18) and admins. Lists every time someone other than the athlete or their guardians opened the athlete's injuries, injury documents, check-ins, game goals, season KPIs, test results, named survey answers, selection assessment (and a selector's summary of them) or member record, and every time an admin built a selection audit report, or opened the list of signed summaries, for a round they are in. Opening a child's records is recorded whoever you are; nobody can switch it off or delete entries by hand, and old entries are removed only under the club's Record keeping settings. |
-| Selection assessments | Only the panel of the athlete's selection round, while each is approved, not stood down and holds a current check: every observation, its ratings and evidence. Each selector's summary of an athlete is theirs alone until they sign it; a selector sees the other selectors' signed summaries of that athlete only once their own is signed, and can then save the completed sheet as a PDF. The head coach of the squad or team, or an admin, can reopen a signed summary, and every reopening is kept. A panel member never sees or writes the assessment or summary of an athlete they are a parent or guardian of, or their own. Admins see the criteria sets and each set's history, the rounds, the panels and counts, and see who has signed which summaries and when, and build the Selection audit report (counts and dates, never a rating, evidence, recommendation or criterion) and the season's Selection register (counts, dates and the names of selectors and auditors; no athlete named); an admin reads an assessment or a summary only if they're on that panel. A round's auditors (committee members with a current check, chosen for that round by an admin and never on its panel) read everything in it, read only, never their own child's, and each opening of an under 18's is in their record views; admins still read no assessment unless they are on the panel. Other committee members, managers, physios and other coaches see nothing of them. An athlete in an open round, and the verified parents of one under 18, see the round's phase and round number, its criteria, the name of the criteria set it uses and the dates the club chooses to share, never an observation, a count or who is on the panel. Feedback is written by the head coach of the round's squad or team only (never for their own child) and is theirs alone while a draft; once shared it is read by the athlete, the verified parents and guardians of an athlete under 18, and the round's panel, in open and closed rounds, until the head coach takes it back. Nobody can reply to it. Admins see who was given feedback, when, by whom and whether it was read, never what it says. The head coach (never for their own child) can release chosen parts of their own signed summary of an athlete: the steps for the criteria groups they pick, strengths, development priorities, and, only if ticked, comments and recommendation; never an observation, evidence or another selector's summary. It is read by the athlete and the verified parents and guardians of one under 18, at the same moment, in open and closed rounds, until the head coach takes it back or reopens the summary. Nobody can reply to it. The panel and the round's auditors see what was released; admins see whose was released, when, which parts and whether it was read, never what it says. Each selector can keep internal notes beside the criteria in their summary: read by the selector, by the other selectors once they have signed their own, and by the round's auditors; never by admins (who see one count per round), the athlete or parents, never released and never in the PDF. The panel also sees the round's description, if an admin wrote one; athletes and parents don't. The panel also sees two attendance counts for each athlete (sessions held in the round and sessions marked at), never an absence or its reason, and each selector who can assess an athlete sees that athlete's own stats from recorded games played between the round's first and last day. |
+| Selections | Only the selectors of the athlete's selection round, while each is approved, not stood down and holds a current check: every observation, its ratings and evidence. Each selector's summary of an athlete is theirs alone until they sign it; a selector sees the other selectors' signed summaries of that athlete only once their own is signed, and can then save the completed sheet as a PDF. The head coach of the squad or team, or an admin, can reopen a signed summary, and every reopening is kept. a selector  never sees or writes the assessment or summary of an athlete they are a parent or guardian of, or their own. Admins see the criteria sets and each set's history, the rounds, the panels and counts, and see who has signed which summaries and when, and build the Selection audit report (counts and dates, never a rating, evidence, recommendation or criterion) and the season's Selection register (counts, dates and the names of selectors and auditors; no athlete named); an admin reads an assessment or a summary only if they're on that panel. A round's auditors (committee members with a current check, chosen for that round by an admin and never on its panel) read everything in it, read only, never their own child's, and each opening of an under 18's is in their record views; admins still read no assessment unless they are on the selectors. Other committee members, managers, physios and other coaches see nothing of them. An athlete in an open round, and the verified parents of one under 18, see the round's phase and round number, its criteria, the name of the criteria set it uses and the dates the club chooses to share, never an observation, a count or who is on the selectors. Feedback is written by the head coach of the round's squad or team only (never for their own child) and is theirs alone while a draft; once shared it is read by the athlete, the verified parents and guardians of an athlete under 18, and the round's selectors, in open and closed rounds, until the head coach takes it back. Nobody can reply to it. Admins see who was given feedback, when, by whom and whether it was read, never what it says. The head coach (never for their own child) can release chosen parts of their own signed summary of an athlete: the steps for the criteria groups they pick, strengths, development priorities, and, only if ticked, comments and recommendation; never an observation, evidence or another selector's summary. It is read by the athlete and the verified parents and guardians of one under 18, at the same moment, in open and closed rounds, until the head coach takes it back or reopens the summary. Nobody can reply to it. The selectors and the round's auditors see what was released; admins see whose was released, when, which parts and whether it was read, never what it says. Each selector can keep internal notes beside the criteria in their summary: read by the selector, by the other selectors once they have signed their own, and by the round's auditors; never by admins (who see one count per round), the athlete or parents, never released and never in the PDF. The selectors also sees the round's description, if an admin wrote one; athletes and parents don't. The selectors also sees two attendance counts for each athlete (sessions held in the round and sessions marked at), never an absence or its reason, and each selector who can assess an athlete sees that athlete's own stats from recorded games played between the round's first and last day. |
 | Consents for a child    | The athlete, their parents or guardians and admins, with every consent given and withdrawn. Only a verified parent or guardian can give or withdraw one. FirstPass Studio sees only whether an athlete of a streamed game may be named with their own stats. |
 | Club milestones | Only once an admin approves each one, while the club has Milestones on. An adult's: every approved member with a role (not guests, temporary helpers or Studio on its own), unless they left the wall. A child's (under 18): the same people, only with a verified parent's yes, by first name and last initial. Members under 18 see the same wall as adults. What HQ counted, the year a member started and their games before HQ: admins only. Nobody can like, share or reply. |
 | Tests and personal bests | While the club has Tests and records on: the athlete, their current coaches (with a current check, not stood down) and admins; for an athlete under 18, their verified parents and guardians too. Never teammates, other athletes, managers, physios or the committee, and nothing is ranked. No body weight is taken or shown; an adult's lift may carry a ratio for body weight, seen like the result. A coach's or admin's opening of an under 18's tests is in their record views. Kept like game goals under Record keeping. |
@@ -8043,7 +8040,7 @@ Pull down to read the club again after doing a step.
 | Community opportunities and sign-ups | The opportunities: everyone with Community hours, with a count of places taken and of people waiting. Who signed up and who is on the waiting list: the committee (with a current check), admins, and the club adult named on that opportunity while their check is current. An athlete sees only their own sign-up or turn on the waiting list, and a verified parent or guardian their child's (until 18). A place shows on the calendar only of the athlete, their verified parents and the club adult named on it. Not teammates, other parents, physios, or coaches and managers who aren't named. Someone running an opportunity outside the club gets nothing from the app. Nobody confirms that they or their own child came. |
 | Tour rosters | A touring team's roster (each job, the day and who has it): the team's coaches, managers and physios, everyone on the tour (less athletes marked Not touring, plus athletes brought in), their parents and guardians, and admins. Only the team's managers set it up and give jobs out; the head coach and admins bring athletes in. Nobody writes anything on a job. |
 | Playing up | Who is brought in for a PlayHQ game and their games played up: admins, the game's head coach and the head coaches of the athletes' own teams. Athletes and parents see a brought-in athlete as part of the team like anyone else. Admins set each competition's moves and confirm games played. Admins and committee members with a current check read the Playing up report of every ask and answer. |
-| Live game stats         | Admins and statisticians (while their statistician role isn't paused for a check): every game the club records. The coaches and managers of the game's squad or team, and of the squad a team belongs to, see the team's games at every stage and who has opened each, and the stats once they open the game in FirstPass Vision, without a pair code (a shadow statistician still pairs with the code in Vantage). Members with the Studio role (while not stood down), through FirstPass Studio: games with a PlayHQ game that are live or finished, their setup, the recorded stats and the athletes of the game's squad or team, never a shadow statistician's stats, pair codes or who paired. The same people can save a game's report or its video markers file from Vision or Vantage, and coaches and managers see their team's season so far in Vision, with PlayHQ's score and shooting for games nobody recorded. At a venue streaming with FirstPass Studio, a statistician's tablet that someone at the Studio Mac has allowed can also send the game's stats to Studio over the venue link; it shows nobody anything they couldn't already see. Athletes, guardians, physios and the committee don't see any of it; an athlete's own figures after the game show only to their coaches, and to the selectors on the panel of a selection round the game was played in (see the row above and Selection assessments). |
+| Live game stats         | Admins and statisticians (while their statistician role isn't paused for a check): every game the club records. The coaches and managers of the game's squad or team, and of the squad a team belongs to, see the team's games at every stage and who has opened each, and the stats once they open the game in FirstPass Vision, without a pair code (a shadow statistician still pairs with the code in Vantage). Members with the Studio role (while not stood down), through FirstPass Studio: games with a PlayHQ game that are live or finished, their setup, the recorded stats and the athletes of the game's squad or team, never a shadow statistician's stats, pair codes or who paired. The same people can save a game's report or its video markers file from Vision or Vantage, and coaches and managers see their team's season so far in Vision, with PlayHQ's score and shooting for games nobody recorded. At a venue streaming with FirstPass Studio, a statistician's tablet that someone at the Studio Mac has allowed can also send the game's stats to Studio over the venue link; it shows nobody anything they couldn't already see. Athletes, guardians, physios and the committee don't see any of it; an athlete's own figures after the game show only to their coaches, and to the selectors of a selection round the game was played in (see the row above and Selection assessments). |
 | Team goals              | The team's athletes, their guardians and its coaches (while their check is current and they aren't stood down). Only its coaches set and review them. Athletes and coaches in the team can comment; guardians read the comments. Team goals stay with the team: managers and physios placed in it, the committee and admins don't see them or the comments. An admin who also coaches the team, or is the parent of one of its athletes, sees them as that coach or parent. |
 | Integrity training courses | The committee and admins see every course and who it's set for. Each member sees the courses set for them, and parents and guardians their child's. |
 | Integrity training certificates | The member, their parents or guardians, the committee and admins. Coaches, managers and physios don't see them. Certificates can't be changed or removed once sent. |
@@ -8428,12 +8425,12 @@ to-do list, only on the other admins'.
   (see [Your child's attendance](#your-childs-attendance)).
 - **Your child's own game stats are for their coaches.** After a game recorded in FirstPass
   Vantage, your child's own figures show beside their game goals to their current coaches. If the
-  club uses selection assessments, the selectors on the panel of your child's selection round see
+  club uses Selections, the selectors of your child's selection round see
   the same figures for games played during the round, with a list of what your child did and
-  when in the game (their own moments only, no video), and only while they are on that panel with
+  when in the game (their own moments only, no video), and only while they are a selector for that round with
   a current check; a selector who is your child's parent or guardian doesn't. Nobody else sees
   them: not your child or you in the app, and not other families, team
-  mates, managers, physios, the committee or admins who aren't on the panel. There is no ranking or comparison with other
+  mates, managers, physios, the committee or admins who aren't selectors in it. There is no ranking or comparison with other
   athletes. A coach or selector opening them is on the list of who has viewed your child's records.
 - **Your child's stats go on a stream only if you agree.** When the club streams its games with
   FirstPass Studio, your child is named with their own game stats only once you've given consent
@@ -8478,8 +8475,8 @@ to-do list, only on the other admins'.
   admin or safeguarding contact opens your child's injuries, injury documents, check-ins, game goals,
   season KPIs, selection assessment or member record, the app records who, their role, what and when, and you can read the list (see
   [Who has viewed your child's records](#who-has-viewed-your-childs-records)).
-- **Selection assessments stay with the selection panel.** If the club uses them, what selectors
-  write about your child during a selection phase is read only by that round's panel and its
+- **What selectors write stays with the selectors.** If the club uses them, what selectors
+  write about your child during a selection phase is read only by that round's selectors and its
   auditors, each of whom holds a current check. Auditors are committee members an admin chooses
   for the round; they read and change nothing, never see their own child's, and each time one
   opens your child's assessment it shows in your child's record views. A selector who is your child's parent or guardian can't read or add to
@@ -8562,7 +8559,7 @@ to-do list, only on the other admins'.
   nobody else can see them, and they can't be shared, liked or sent to anyone.
 - **Your game stats stay with your coaches and selectors.** After a recorded game only your
   coaches see your own figures, beside your goals, and, during a selection round, the selectors on
-  its panel, who can also see what you did and when in the game. Team mates never see yours, you never see theirs, and nothing ranks
+  its selectors, who can also see what you did and when in the game. Team mates never see yours, you never see theirs, and nothing ranks
   you against anyone.
 - **You're told who sees what you write**: on the check-in, on injury reports, on game goals and
   when you join. Your team's goals and what you say about them stay with your team: your coaches,
@@ -8603,16 +8600,15 @@ to-do list, only on the other admins'.
   admin switches off **Leave out groups with under 18s**; a post you hide loses its reactions too.
   Photos and files are off in any group with a child in it unless an admin chooses **Adults send**
   or **Under 18s send too**; a post you hide takes its photos and files with it.
-- **Selection assessments are for the panel and the round's auditors.** If the club uses them, you read and write an
-  athlete's assessment only while you're on that selection round's panel, approved, not stood down
+- **Selections are for the selectors and the round's auditors.** If the club uses them, you read and write an
+  athlete's assessment only while you're a selector for that selection round, approved, not stood down
   and holding a current check, and never for an athlete you're a parent or guardian of. Opening an
   under 18's assessment or your summary of them is recorded in their record views. Your summary
   stays yours alone until you sign it, and you see the other selectors' only after that. The PDF of
-  a completed sheet holds a child's assessment: keep it with the panel. Write what you saw, never a score, and
+  a completed sheet holds a child's assessment: keep it with the selectors. Write what you saw, never a score, and
   raise any worry about a child's safety as a concern, not as an observation. Feedback the head
   coach shares with an athlete under 18 is read by their verified parents and guardians too, can't
-  be replied to, and each sharing and taking back is kept (see [Selection
-  assessments](#selection-assessments)).
+  be replied to, and each sharing and taking back is kept (see [Selections](#selections)).
 - **A check before you start.** Coaches, managers and physios need a current Working With Children
   Check before they can use their role, and committee members, admins and statisticians need one or
   an exemption with a reason (a statistician who only records opens games, for example). An admin
@@ -8703,21 +8699,21 @@ to-do list, only on the other admins'.
   (children included) write on them, are read by the team's athletes, its coaches with a current
   check and the athletes' parents or guardians. Admins and the committee don't read them, in the
   app or in the database, unless they are also that team's coach or an athlete's parent.
-- **Selection assessments: admins audit, selectors assess.** When the club turns them on, only an
-  admin can put someone on a selection round's panel, the person must be an approved adult coach,
-  admin or guest with a current check, and every change to a panel is kept with who made it and
-  when. Only the panel, and the round's auditors (committee members with a current check an admin
-  chooses, read only, never on the panel), read what is written about an athlete; neither can open
+- **Selections: admins audit, selectors assess.** When the club turns them on, only an
+  admin can make someone a selector for a selection round, the person must be an approved adult coach,
+  admin or guest with a current check, and every change to a round's selectors is kept with who made it and
+  when. Only the selectors, and the round's auditors (committee members with a current check an admin
+  chooses, read only, never a selector in the same round), read what is written about an athlete; neither can open
   their own child's assessment, and every auditor opening of an under 18's is in their record views; and a stood-down member or one whose check lapses loses access at once.
-  Admins who aren't on the panel see counts only, and the **Selection audit report** shows how the
+  Admins who aren't selectors in the round see counts only, and the **Selection audit report** shows how the
   work was done (who wrote how much, about whom, when, and with or without evidence) without a
   rating, a line of evidence, a recommendation or a criterion's name. At the end of a round each
   selector signs their own summary of each athlete before seeing anyone else's; a signed summary is
   locked, only the head coach or an admin can reopen it, and each reopening is kept with who did
   it. Only a selector who has signed can save an athlete's completed sheet as a PDF, and admins
   see who signed and when, never what. There are no scores or rankings, and nothing
-  from check-ins, training load or injuries shows there. The panel sees an athlete's own game
-  stats for games played during the round, and nobody off the panel gains them. Opening a child's assessment or a summary
+  from check-ins, training load or injuries shows there. The selectors see an athlete's own game
+  stats for games played during the round, and nobody else gains them. Opening a child's assessment or a summary
   of them, building an audit report, and opening the list of signed summaries all go in that
   child's record views. A
   child in a round, and their verified parents, are shown the criteria, the dates you
@@ -8729,20 +8725,20 @@ to-do list, only on the other admins'.
   read it at the same moment, it never holds an observation, evidence or another selector's
   words, nothing can be answered, and taking it back or reopening the summary hides it at once;
   every release is kept, and you see when and which parts, never the words. Selectors may keep
-  internal notes about a child beside the criteria in their summary: the panel (once each has
+  internal notes about a child beside the criteria in their summary: the selectors (once each has
   signed) and the round's auditors read them, they are never shown to the child or their parents
   in the app or released, and they are kept and removed with the round like the rest of the
-  assessment; each opening of a child's assessment is already in their record views. Attendance reaches the panel as two counts, never an absence or its reason.
+  assessment; each opening of a child's assessment is already in their record views. Attendance reaches the selectors as two counts, never an absence or its reason.
   Rounds are removed under Record keeping a year after they end unless you choose longer, and
   stay while a concern names anyone assessed in them (see
-  [Selection assessments](#selection-assessments-for-admins)).
+  [Selections](#selections-for-admins)).
 - **An athlete's game stats stay with their coaches and selectors.** Stats recorded on game day are about
   children. In HQ an athlete's own figures from a finished game show only to their current
-  coaches, beside the game's goals, and, when you use selection assessments, to the selectors you
-  put on the panel of a round the game was played in, on the athlete's assessment; the athlete, their parents or guardians and team mates don't
+  coaches, beside the game's goals, and, when you use Selections, to the selectors you
+  make selectors for a round the game was played in, on the athlete's assessment; the athlete, their parents or guardians and team mates don't
   see them. A selector also sees that athlete's own moments in the game (what they did, the quarter and the time on the clock), with no video and nobody else named. The app's server checks who is asking each time and sends only that one athlete's
   figures and moments, and a lapsed or stood-down coach or selector gets none. A selector sees figures only for games between the
-  round's first and last day, never for their own child, and loses them when taken off the panel. Admins
+  round's first and last day, never for their own child, and loses them when taken off the round. Admins
   see which games were recorded (**Club > Season > Games**), not the stats.
 - **Copies of game stats that leave the app.** A game report saved or printed from FirstPass
   Vision, and a video markers file saved from Vision or Vantage, name players beside their stats.
@@ -8995,13 +8991,13 @@ to-do list, only on the other admins'.
 
 ### For the governing body and auditors
 
-- **Selection assessments can be audited without being read.** The database, not just the app,
-  limits a round's assessments to its panel and its auditors (committee members with a current
+- **Selections can be audited without being read.** The database, not just the app,
+  limits a round's assessments to its selectors and its auditors (committee members with a current
   check, who change nothing) and refuses a parent or guardian their own child's. Every change to a
   round's auditors is kept and shows in the audit report. The season's Selection register names no
   child and shows nothing written about one.
   Each round keeps its own copy of the criteria it opened with, an observation locks at the end of
-  the day after it was written (a correction is added beside it, never over it), and panel changes
+  the day after it was written (a correction is added beside it, never over it), and selector changes
   are never erased. The round's dates are kept with when each was due, when it was marked done and
   by whom, and any that were taken off. Each selector's summary is hidden from the other
   selectors until they have signed their own, a signed summary can't be edited, and each signing
@@ -9157,7 +9153,7 @@ The screens below show a made-up game, Hawks v Kestrels.
 | **Statisticians** | Record games, or help with a game someone else records | Can open any game the club records |
 | **Coaches and managers** | | Follow their squad's or team's games, and the games of the teams in a squad they coach or manage |
 | **Admins** | Can record and help, like a statistician | Can open any game the club records |
-| **Everyone else** | | No access: athletes, parents and guardians, physios, the committee, guests and temporary helpers don't see game stats there. In HQ, an athlete's coaches see that athlete's own figures beside their game goals after the game (see [Game goals](#game-goals)), and the selectors on a selection round's panel see them for games played in the round |
+| **Everyone else** | | No access: athletes, parents and guardians, physios, the committee, guests and temporary helpers don't see game stats there. In HQ, an athlete's coaches see that athlete's own figures beside their game goals after the game (see [Game goals](#game-goals)), and the selectors of a selection round see them for games played in the round |
 
 A statistician needs a current Working With Children Check, an application being assessed or an
 exemption, and a coach or manager needs the checks their role already needs. A paused role or a
@@ -9386,7 +9382,7 @@ answer, the season shows the recorded games alone.
   the people in the table above see them, each only while their role is current. Athletes,
   parents and guardians, physios and the committee don't. In HQ, after a finished game, an athlete's coaches
   also see that athlete's own figures beside their game goals, and so do the selectors on the
-  panel of a selection round the game was played in; the athlete and their parents or
+  selectors of a selection round the game was played in; the athlete and their parents or
   guardians don't.
 - **Nothing else from HQ.** Vantage reads only what a game needs: the teams, the team's PlayHQ
   games and its athletes' names. Vision reads only the games a coach or manager may see. Neither
@@ -9415,11 +9411,11 @@ Things clubs have asked for that FirstPass HQ doesn't do today, so nobody expect
 decided on its own; until then the club keeps doing it the way it does now.
 
 - **Selection records**: appeals, and the selection decision itself (who was selected and why).
-  The criteria sets, the panel and auditors,
+  The criteria sets, the selectors and auditors,
   selectors' observations, each selector's signed summary of each athlete, the round's dates with reminders, what athletes and parents see of the
   criteria and dates, feedback and released assessments the head coach shares with athletes and parents with when each was
   shared and read, an audit report and a season register are in the app when the club turns on [selection
-  assessments](#selection-assessments-for-admins); admins name teams in the app (see [Squads, teams
+  assessments](#selections-for-admins); admins name teams in the app (see [Squads, teams
   and selections](#squads-teams-and-selections)), and coaches and the committee declare conflicts of
   interest each season when the club uses the registers (see [Policy and conflict
   registers](#policy-and-conflict-registers)); the rest stays with the club's own selection policy

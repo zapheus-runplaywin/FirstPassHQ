@@ -142,7 +142,7 @@ export const FEATURES = [
   },
   {
     key: 'selectionAssessments',
-    label: 'Selection assessments',
+    label: 'Selections',
     detail:
       'Selectors build each athlete’s assessment over a selection round, against the club’s own criteria. Admins get an audit report, not the assessments.',
     offByDefault: true,

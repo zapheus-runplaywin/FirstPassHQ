@@ -5,7 +5,7 @@
 import { foldedLine } from '@/lib/pdf';
 
 const section = (rows: { cells: string[]; flag?: boolean }[], empty?: string) => ({
-  title: 'The panel',
+  title: 'Selectors',
   columns: [{ label: 'Who' }],
   rows,
   empty,

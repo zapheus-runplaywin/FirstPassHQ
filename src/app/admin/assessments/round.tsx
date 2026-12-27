@@ -21,6 +21,7 @@ import {
   milestoneLine,
   panelNotes,
   roundCriteriaLine,
+  roundNumbers,
   roundTitle,
   stillToDo,
   roundDeleteLine,
@@ -253,7 +254,7 @@ export default function AdminRoundScreen() {
   const auditorChoice = (person: AuditorChoice) =>
     person.on_panel ? (
       <ThemedText key={person.profile_id} type="small" themeColor="textSecondary">
-        {person.name ?? 'Member'}: on this round’s panel
+        {person.name ?? 'Member'}: one of this round’s selectors
       </ThemedText>
     ) : !person.cleared ? (
       <ThemedText key={person.profile_id} type="small" themeColor="textSecondary">
@@ -329,7 +330,8 @@ export default function AdminRoundScreen() {
     <Screen>
       <ThemedText type="subtitle" accessibilityRole="header">{roundTitle(round)}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
-        {round.team_name} · {round.athletes} {round.athletes === 1 ? 'athlete' : 'athletes'} ·{' '}
+        {round.team_name}
+        {roundNumbers(round) ? ` · ${roundNumbers(round)}` : ''} · {round.athletes} {round.athletes === 1 ? 'athlete' : 'athletes'} ·{' '}
         {round.observations} {round.observations === 1 ? 'observation' : 'observations'}
         {round.closed_at ? ` · closed ${formatDateString(round.closed_at.slice(0, 10))}` : ''}
       </ThemedText>
@@ -337,7 +339,7 @@ export default function AdminRoundScreen() {
       <ChipGroup
         options={[
           { value: 'dates' as const, label: `Dates (${standing.length})` },
-          { value: 'panel' as const, label: `Panel (${onPanel.length})` },
+          { value: 'panel' as const, label: `Selectors (${onPanel.length})` },
           { value: 'auditors' as const, label: `Auditors (${auditing.length})` },
           { value: 'reports' as const, label: 'Reports' },
           { value: 'edit' as const, label: 'Edit' },
@@ -391,7 +393,7 @@ export default function AdminRoundScreen() {
             />
           )}
           <ThemedText type="small" themeColor="textSecondary">
-            The panel and admins get a to-do from a week before each date, until an admin marks
+            The selectors and admins get a to-do from a week before each date, until an admin marks
             it done.
             {takenOff.length > 0
               ? ` Taken off: ${takenOff.map((m) => m.title).join(', ')}. They stay in the audit report.`
@@ -403,7 +405,7 @@ export default function AdminRoundScreen() {
       {tab === 'panel' ? (
         <>
           {onPanel.length === 0 ? (
-            <ThemedText type="small">Nobody is on the panel.</ThemedText>
+            <ThemedText type="small">This round has no selectors.</ThemedText>
           ) : (
             <CardGrid gap={Spacing.four}>
               {onPanel.map((member) => (
@@ -420,7 +422,7 @@ export default function AdminRoundScreen() {
                   ))}
                   {member.profile_id ? (
                     <Button
-                      title={`Take ${member.name} off the panel`}
+                      title={`Take ${member.name} off this round`}
                       variant="secondary"
                       busy={busy}
                       onPress={() =>
@@ -469,7 +471,7 @@ export default function AdminRoundScreen() {
 
           {left.length > 0 ? (
             <>
-              <ThemedText type="section">No longer on the panel</ThemedText>
+              <ThemedText type="section">No longer selectors</ThemedText>
               {left.map((member) => (
                 <ThemedText key={`${member.profile_id}-${member.added_at}`} type="small" themeColor="textSecondary">
                   {member.name}
@@ -482,7 +484,7 @@ export default function AdminRoundScreen() {
             </>
           ) : null}
           <ThemedText type="small" themeColor="textSecondary">
-            Only the panel reads and writes this round’s assessments. Nobody on it can assess
+            Only this round’s selectors read and write what is in it. No selector can assess
             their own child. Every change here is kept and shows in the audit report.
           </ThemedText>
         </>
@@ -576,7 +578,7 @@ export default function AdminRoundScreen() {
           />
           <ThemedText type="small" themeColor="textSecondary">
             Who has signed their summary of each athlete, and when. You can reopen one signed by
-            mistake. What a summary says stays with the panel.
+            mistake. What a summary says stays with the selectors.
           </ThemedText>
         </>
       ) : null}
@@ -596,7 +598,7 @@ export default function AdminRoundScreen() {
               {teamId && teamId !== round.team_id ? (
                 <ThemedText type="small" themeColor="textSecondary">
                   Saving moves the round to {teams.find((t) => t.id === teamId)?.name}. Its coaches
-                  replace {round.team_name}’s on the panel, and other selectors stay.
+                  replace {round.team_name}’s as selectors, and other selectors stay.
                 </ThemedText>
               ) : null}
             </>
@@ -638,8 +640,8 @@ export default function AdminRoundScreen() {
           )}
           <ThemedText type="small" themeColor="textSecondary">
             {round.closed_at
-              ? 'This round is closed: the panel can still read it, and nothing can be added.'
-              : 'Closing comes last, once the head coach has shared feedback. After that nothing can be added, shared or taken back. The panel can still read it.'}
+              ? 'This round is closed: its selectors can still read it, and nothing can be added.'
+              : 'Closing comes last, once the head coach has shared feedback. After that nothing can be added, shared or taken back. Its selectors can still read it.'}
           </ThemedText>
           {closing ? (
             <Card style={[styles.clash, { borderColor: theme.attention }]} accessibilityRole="alert">

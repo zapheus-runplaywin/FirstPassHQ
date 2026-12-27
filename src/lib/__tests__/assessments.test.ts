@@ -547,7 +547,7 @@ describe('what an admin is told about the panel', () => {
     expect(panelNotes(member({ own_children: 1 }))).toEqual(['Can’t assess 1 athlete in this round: their own child']);
   });
 
-  it('doesn’t report lost access for someone already off the panel', () => {
+  it('doesn’t report lost access for someone already off the selectors', () => {
     expect(panelNotes(member({ can_assess: false, removed_at: '2026-11-20T00:00:00Z' }))).toEqual([]);
   });
 
@@ -582,7 +582,7 @@ describe('what an admin is told about the panel', () => {
       selectors: [],
       athletes: [],
     });
-    const panel = report.sections.find((section) => section.title === 'The panel')!;
+    const panel = report.sections.find((section) => section.title === 'Selectors')!;
     expect(panel.rows[0].cells[3]).toBe('Independent: a guest with no other role in the club');
     expect(panel.rows[0].flag).toBe(false);
     expect(panel.rows[1].cells[3]).toBe('');
@@ -603,9 +603,9 @@ describe('what an admin is told about the panel', () => {
       observations: 1,
       panel: [member(), member({ profile_id: 'p2', removed_at: '2026-11-20T00:00:00Z' })],
     };
-    expect(adminRoundLine(round)).toBe('1 selector on the panel · 14 athletes · 1 observation');
+    expect(adminRoundLine(round)).toBe('1 selector · 14 athletes · 1 observation');
     expect(adminRoundLine({ ...round, panel: [member(), member({ profile_id: 'p3' })], athletes: 1, observations: 0 })).toBe(
-      '2 selectors on the panel · 1 athlete · 0 observations',
+      '2 selectors · 1 athlete · 0 observations',
     );
   });
 });
@@ -713,7 +713,7 @@ describe('the Selection audit report', () => {
   it('counts the athletes, the panel now, the observations and the athletes with nothing', () => {
     expect(report.stats).toEqual([
       { label: 'Athletes', value: 2 },
-      { label: 'On the panel', value: 2 },
+      { label: 'Selectors now', value: 2 },
       { label: 'Observations', value: 5 },
       { label: 'Athletes with nothing written', needsAction: true, value: 1 },
     ]);
@@ -748,7 +748,7 @@ describe('the Selection audit report', () => {
   });
 
   it('lists everyone who has been on the panel, with who added and removed them', () => {
-    expect(section('The panel').rows).toEqual([
+    expect(section('Selectors').rows).toEqual([
       { cells: ['Casey Coach', `${d('2026-11-16')} by Alex Admin`, '', ''], flag: false },
       {
         cells: ['Sam Selector', `${d('2026-11-16')} by Alex Admin`, '', 'Declared a conflict of interest this season'],
@@ -767,7 +767,7 @@ describe('the Selection audit report', () => {
         ],
       }),
     );
-    const rows = section('The panel', lost).rows;
+    const rows = section('Selectors', lost).rows;
     expect(rows[0].flag).toBe(true);
     expect(rows[0].cells[3]).toBe(
       'Can’t assess 1 athlete in this round: their own child\nNo access now: stood down, left or without a current check',
@@ -799,7 +799,7 @@ describe('the Selection audit report', () => {
       { cells: ['Sam Selector', '0', '0', '0', '', '', '0', '0 / 0 / 0 / 0', '0', '0', '0'], flag: true },
       {
         cells: [
-          'Drew Lapsed (not on the panel now)',
+          'Drew Lapsed (not a selector now)',
           '1',
           '1',
           '1',
@@ -833,7 +833,7 @@ describe('the Selection audit report', () => {
 
   it('says so when a section is empty', () => {
     const empty = selectionAuditReport(audit({ panel: [], selectors: [], athletes: [] }));
-    expect(section('The panel', empty).empty).toBe('Nobody is on the panel.');
+    expect(section('Selectors', empty).empty).toBe('This round has no selectors.');
     expect(section('What each selector wrote', empty).empty).toBe('Nobody has written anything yet.');
     expect(section('Evidence about each athlete', empty).empty).toBe('There are no athletes in the round.');
     expect(empty.stats?.[1].value).toBe(0);
@@ -841,11 +841,11 @@ describe('the Selection audit report', () => {
 
   it('ends by saying what it leaves out, who has written nothing, and that building it is recorded', () => {
     expect(report.footnote).toBe(
-      'This report shows how the selection work was done, not what was said: it holds no ratings, evidence, recommendations or names of criteria, and nothing in it ranks athletes. 1 panel member has written nothing yet. Building this report is recorded in the record views of each athlete under 18 in the round.',
+      'This report shows how the selection work was done, not what was said: it holds no ratings, evidence, recommendations or names of criteria, and nothing in it ranks athletes. 1 selector has written nothing yet. Building this report is recorded in the record views of each athlete under 18 in the round.',
     );
     const two = audit();
     two.selectors[0].observations = 0;
-    expect(selectionAuditReport(two).footnote).toContain('2 panel members have written nothing yet.');
+    expect(selectionAuditReport(two).footnote).toContain('2 selectors have written nothing yet.');
     const none = audit();
     none.selectors[1].observations = 2;
     expect(selectionAuditReport(none).footnote).not.toContain('written nothing yet');

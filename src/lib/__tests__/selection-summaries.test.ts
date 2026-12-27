@@ -104,8 +104,8 @@ describe('the recommendations a club sets', () => {
   it('starts the netball example with the usual four, and its own copy of them', () => {
     const starter = starterCriteria();
     expect(starter.recommendations).toEqual([
-      'Select',
-      'Select as a training partner',
+      'Final team',
+      'Training partner',
       'Not selected this time',
       'More evidence needed',
     ]);
@@ -291,7 +291,7 @@ describe('the completed sheet', () => {
   const section = (title: string) => report.sections.find((s) => s.title === title)!;
 
   it('is headed with the athlete, the round and its dates', () => {
-    expect(report.title).toBe('Selection assessment');
+    expect(report.title).toBe('Selection summaries');
     expect(report.subtitle).toBe(
       `Jordan Junior · 2027 selection phase · 17 & Under squad · ${d('2026-10-05')} to ${d('2026-11-29')}`,
     );
@@ -336,7 +336,7 @@ describe('the completed sheet', () => {
     ]);
     expect(report.sections[report.sections.length - 1].title).toBe('Signed');
     expect(report.footnote).toBe(
-      'Each selector wrote and signed their own summary before seeing anyone else’s. There is no total or score, and nothing here puts athletes in order. Internal notes are not in this copy. Confidential to the selection panel: keep this copy as the club’s privacy policy says.',
+      'Each selector wrote and signed their own summary before seeing anyone else’s. There is no total or score, and nothing here puts athletes in order. Internal notes are not in this copy. Confidential to the round’s selectors: keep this copy as the club’s privacy policy says.',
     );
   });
 
@@ -471,9 +471,9 @@ describe('the Summaries part of the Selection audit report', () => {
     expect(counts.rows.map((r) => r.cells)).toEqual([
       ['Casey Coach', '14', '14', '0', '0', '0', '1'],
       ['Ola Selector', '14', '9', '2', '3', '2', '0'],
-      ['Drew Lapsed (not on the panel now)', '14', '1', '0', '0', '', '0'],
+      ['Drew Lapsed (not a selector now)', '14', '1', '0', '0', '', '0'],
     ]);
-    expect(counts.empty).toBe('Nobody is on the panel.');
+    expect(counts.empty).toBe('This round has no selectors.');
   });
 
   it('flags a panel member with summaries unsigned only once the round is closed', () => {

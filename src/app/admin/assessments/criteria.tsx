@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
+import { Icon } from '@/components/icon';
 import { Button, Card, ChipGroup, ConfirmDelete, ErrorText, PressableCard, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import {
@@ -162,7 +163,7 @@ export default function CriteriaSetScreen() {
         disabled={coveredBySquad || archived}
         onPress={() => toggleTeam(team.id)}
         style={[styles.box, indent && styles.indent, coveredBySquad && styles.dim]}>
-        <ThemedText type="small">{ticked ? '☑' : '☐'}</ThemedText>
+        <Icon name={ticked ? 'check-square' : 'square'} size={18} />
         <ThemedText type="small">
           {teamLabel(team, teams)}
           {isSquad && ticked ? ' and its teams' : ''}

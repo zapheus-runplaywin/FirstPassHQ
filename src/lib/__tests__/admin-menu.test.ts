@@ -202,7 +202,7 @@ describe("adminMenuItems", () => {
     // Integrity training and Selection assessments are cards there too.
     const list = titles(allFeatures(true));
     expect(list).not.toContain("Integrity training");
-    expect(list).not.toContain("Selection assessments");
+    expect(list).not.toContain("Selections");
   });
 
   it("gives every item its own screen", () => {

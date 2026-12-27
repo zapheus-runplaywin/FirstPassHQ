@@ -619,7 +619,7 @@ describe('Club features', () => {
       'Playing up',
       'Policy and conflict registers',
       'Season KPIs',
-      'Selection assessments',
+      'Selections',
       'Squad and team events',
       'Tests and records',
       'Tours',
@@ -1389,7 +1389,7 @@ describe('Keeping records', () => {
     expect(chosen('Cleared injuries', '7 years')).toBe(true);
     expect(chosen('Safeguarding records', '30 years')).toBe(true);
     expect(chosen('Awards and their results', '10 years')).toBe(true);
-    expect(chosen('Selection assessments', '1 year')).toBe(true);
+    expect(chosen('Selections', '1 year')).toBe(true);
     expect(screen.getByText(/^Last changed by Sample admin, /)).toBeTruthy();
     // Nothing to save until something changes.
     expect(isDisabled('Save keep periods')).toBe(true);
@@ -1406,7 +1406,7 @@ describe('Keeping records', () => {
       assessment_keep_months: null,
       tours_play_ups_milestones_keep_months: null,
     });
-    expect(chosen('Selection assessments', '1 year')).toBe(true);
+    expect(chosen('Selections', '1 year')).toBe(true);
     expect(chosen('Tours', '1 year')).toBe(true);
     expect(chosen('Playing up', '7 years')).toBe(true);
     expect(chosen('Milestones', 'Keep for good')).toBe(true);
@@ -1601,11 +1601,11 @@ describe('Keeping records', () => {
   it('offers selection assessments for 1 to 7 years from the end of the round, and saves the choice', async () => {
     await openRetention();
     for (const choice of ['1 year', '2 years', '3 years', '5 years', '7 years']) {
-      expect(chip('Selection assessments', choice)).toBeTruthy();
+      expect(chip('Selections', choice)).toBeTruthy();
     }
     expect(screen.getByText(/from the day the round ends, or the day it was closed if that was later/)).toBeTruthy();
     expect(screen.getByText(/A round stays while a concern names anyone assessed in it/)).toBeTruthy();
-    await fireEvent.press(chip('Selection assessments', '3 years'));
+    await fireEvent.press(chip('Selections', '3 years'));
     await saveKeepPeriods();
     expect(callsTo('admin_set_assessment_keep_months')).toEqual([{ p_months: 36 }]);
     expect(screen.getByText('Saved.')).toBeTruthy();
@@ -1615,7 +1615,7 @@ describe('Keeping records', () => {
     await openRetention({}, {
       admin_set_assessment_keep_months: 'Selection assessments can be kept 1, 2, 3, 5 or 7 years after the round ends',
     });
-    await fireEvent.press(chip('Selection assessments', '2 years'));
+    await fireEvent.press(chip('Selections', '2 years'));
     await saveKeepPeriods();
     expect(
       screen.getByText('Selection assessments can be kept 1, 2, 3, 5 or 7 years after the round ends'),
@@ -1626,7 +1626,7 @@ describe('Keeping records', () => {
 
   it('doesn’t save the selection assessments period when the medical period is refused', async () => {
     await openRetention({}, { admin_set_medical_keep_months: 'Medical period refused' });
-    await fireEvent.press(chip('Selection assessments', '2 years'));
+    await fireEvent.press(chip('Selections', '2 years'));
     await saveKeepPeriods();
     expect(callsTo('admin_set_assessment_keep_months')).toEqual([]);
   });

@@ -4,7 +4,7 @@
 //   adding an observation.
 // admin: Administration > Selection assessments, the criteria (netball example), opening a
 //   round, a round with its panel and Add a selector open, and the Selection audit report.
-// settings: the Selection assessments switch in Club features (full page).
+// settings: the Selections switch in Club features (full page).
 // athlete, guardian (phase 2): Mia Chen in the round, and her parent Lin Chen: Home with the
 //   Selection card, and the Selection screen (dates and criteria).
 // Phase 2 also adds the round's dates to the coach's and admin's shots, attendance counts on the
@@ -87,7 +87,7 @@ const criteria = {
     group('Resilience', ['Responds to setbacks', 'Accountability', 'Emotional maturity'], DEV),
     group('Team focus', ['Supports teammates', 'Positive communication', 'Respect for coaches and officials', 'Team-first behaviour'], DEV),
   ],
-  recommendations: ['Select', 'Select as a training partner', 'Not selected this time', 'More evidence needed'],
+  recommendations: ['Final team', 'Training partner', 'Not selected this time', 'More evidence needed'],
 };
 
 const ROUND = uuid(700);
@@ -142,7 +142,7 @@ const panel = [
   member(15, 'Dana Wright', -20, { independent: true }),
   member(16, 'Chris Hall', -22, { removed_at: at(-12), removed_by_name: 'Matt' }),
 ];
-const PANEL_TAB = `Panel (${panel.filter((m) => !m.removed_at).length})`;
+const PANEL_TAB = `Selectors (${panel.filter((m) => !m.removed_at).length})`;
 const adminRounds = [
   { ...round, team_id: squad.id, season: 2027, closed_at: null, created_at: at(-22), athletes: 6, observations: 20, panel,
     criteria_set_id: uuid(801), criteria_set_name: 'Junior criteria', criteria_set_version: 2, can_change_criteria: false,
@@ -217,7 +217,7 @@ const dates = [
   date(1, 'Criteria shared with athletes', -20, { done_at: at(-20), done_by_name: 'Matt' }),
   date(2, 'Trials', -6, { done_at: at(-5), done_by_name: 'Matt', days_late: 1 }),
   date(3, 'Observations complete', 5, { shared: false }),
-  date(4, 'Panel meeting', 9, { shared: false }),
+  date(4, 'Selectors’ meeting', 9, { shared: false }),
   date(5, 'Teams named', 14),
   date(6, 'Feedback offered', 21),
   date(7, 'Second trial day', -2, { removed_at: at(-8), removed_by_name: 'Matt' }),
@@ -255,14 +255,14 @@ const draftSummary = {
 const signedSummary = {
   ...summaryBase, athlete_id: uuid(202), athlete_name: 'Ava Thompson',
   mine: {
-    id: uuid(951), signed_at: at(-1), updated_at: at(-1), recommendation: 'Select',
+    id: uuid(951), signed_at: at(-1), updated_at: at(-1), recommendation: 'Final team',
     ratings: rate([['passing-and-delivery', 3], ['catching-and-ball-security', 2], ['court-awareness', 3], ['decision-making', 2], ['accepts-feedback', 3]]),
     strengths: 'Sees the next pass early and delivers it on time.', priorities: 'Holding space against a taller defender.', comments: null,
     notes: [{ item_key: 'catching-and-ball-security', note: 'Dropped two in the last trial; watch her hands at the next game.' }],
   },
   prefill: [], my_observations: { total: 2, training: 1, game: 1, trial: 0, other: 0 }, others_signed: 1,
   others: [{
-    id: uuid(952), author_name: 'Jess Okafor', signed_at: at(-2), recommendation: 'Select',
+    id: uuid(952), author_name: 'Jess Okafor', signed_at: at(-2), recommendation: 'Final team',
     ratings: rate([['passing-and-delivery', 2], ['court-awareness', 3], ['decision-making', 3], ['applies-feedback', 2]]),
     strengths: 'Calm with the ball in the last quarter.', priorities: null, comments: 'Seen at two games and a trial.',
     notes: [{ item_key: 'passing-and-delivery', note: 'Compare with the Thursday session before naming the team.' }],
@@ -272,7 +272,7 @@ const signedSummary = {
 const noteSummary = {
   ...draftSummary, athlete_id: uuid(203), athlete_name: 'Zoe Williams',
   mine: {
-    id: uuid(953), signed_at: null, updated_at: at(-1), recommendation: 'Select', ratings: draftSummary.prefill,
+    id: uuid(953), signed_at: null, updated_at: at(-1), recommendation: 'Final team', ratings: draftSummary.prefill,
     strengths: 'Strong, early leads into space.', priorities: 'Left-hand pass under pressure.', comments: '',
     notes: [{ item_key: 'catching-and-ball-security', note: 'Late to three sessions; spoke to her about it on Tuesday.' }],
   },
@@ -453,7 +453,7 @@ export function handle({ path, params, single, body }) {
       team_name: round.team_name, criteria_set_name: round.criteria_set_name, closed: false, criteria,
       athlete_id: uuid(202), athlete_name: 'Ava Thompson', is_minor: true, can_release: true,
       my_summary_signed: true, my_name: 'Sam Rivera',
-      summary: { ratings: signedSummary.mine.ratings, recommendation: 'Select', strengths: signedSummary.mine.strengths,
+      summary: { ratings: signedSummary.mine.ratings, recommendation: 'Final team', strengths: signedSummary.mine.strengths,
         priorities: signedSummary.mine.priorities, comments: '' },
       notes_count: 2,
       release: null,
@@ -548,7 +548,7 @@ export const shots = {
     },
     {
       name: 'assessments-summary-recommendation', path: `/assessments/summary?${q}`, height: 700, cachedClub: true,
-      click: ['Next', 'Select as a training partner'],
+      click: ['Next', 'Training partner'],
     },
     {
       name: 'assessments-summary-sign', path: `/assessments/summary?round=${ROUND}&athlete=${uuid(203)}`, height: 700, cachedClub: true,
@@ -650,5 +650,5 @@ export const shots = {
     { name: 'audits-round', path: `/audits/round?id=${ROUND}`, height: 1600, cachedClub: true },
     { name: 'audits-summaries', path: `/audits/athlete?round=${ROUND}&athlete=${uuid(202)}`, height: 2200, cachedClub: true, click: ['Summaries (2)'] },
   ],
-  settings: [{ name: 'club-settings-assessments', path: '/admin/club/features', height: 700, cachedClub: true, fill: { 'For example, goals': 'selection' }, click: ['Selection assessments'] }],
+  settings: [{ name: 'club-settings-assessments', path: '/admin/club/features', height: 700, cachedClub: true, fill: { 'For example, goals': 'selection' }, click: ['Selections'] }],
 }[mode].filter((s) => !process.env.ONLY || process.env.ONLY.split(",").includes(s.name));

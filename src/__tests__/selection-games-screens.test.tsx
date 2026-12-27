@@ -204,7 +204,7 @@ describe('the Games tab on an athlete’s assessment', () => {
     expect(screen.getByText(`v Stars · ${d('2026-10-17')}`)).toBeTruthy();
     expect(screen.getByText('17 & Under A · Round 5 · tap for the game stats')).toBeTruthy();
     expect(screen.getByText('17 & Under A · Round 5 · not recorded')).toBeTruthy();
-    expect(screen.getByText(/Only their coaches and this panel see them\./)).toBeTruthy();
+    expect(screen.getByText(/Only their coaches and these selectors see them\./)).toBeTruthy();
     expect(invoke()).not.toHaveBeenCalled();
   });
 

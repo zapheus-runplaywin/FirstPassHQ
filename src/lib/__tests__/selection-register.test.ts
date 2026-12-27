@@ -100,7 +100,7 @@ describe('registerChecks', () => {
 
   it('flags a running round with one selector', () => {
     expect(registerChecks(register([round({ panel: [{ name: 'Sam', independent: false }] })]))).toEqual([
-      'Phase 1, Round 2 · Trials (17 & Under Squad) is running with one selector on its panel.',
+      'Phase 1, Round 2 · Trials (17 & Under Squad) is running with one selector.',
     ]);
   });
 
@@ -151,7 +151,7 @@ describe('registerChecks', () => {
     expect(registerChecks(r).map((c) => c.split(' ').slice(-3).join(' '))).toEqual([
       'round this season.',
       'with no auditor.',
-      'on its panel.',
+      'with one selector.',
     ]);
   });
 });
@@ -164,7 +164,7 @@ describe('selectionRegisterReport', () => {
       'Things to check',
       'Rounds',
       'The work in each round',
-      'Panels and auditors',
+      'Selectors and auditors',
       'Criteria sets',
       'Changes to criteria sets',
       'Changes to rounds',
@@ -321,7 +321,7 @@ describe('the audit report with the round record', () => {
 
   it('is unchanged without a record', () => {
     const r = selectionAuditReport(audit);
-    expect(titles(r)).toEqual(['The round', 'Dates', 'The panel', 'What each selector wrote', 'Evidence about each athlete']);
+    expect(titles(r)).toEqual(['The round', 'Dates', 'Selectors', 'What each selector wrote', 'Evidence about each athlete']);
     expect(r.stats?.map((s) => s.label)).not.toContain('Auditors');
   });
 
@@ -332,7 +332,7 @@ describe('the audit report with the round record', () => {
       'Criteria',
       'Changes to the round',
       'Dates',
-      'The panel',
+      'Selectors',
       'Auditors',
       'What each selector wrote',
       'Evidence about each athlete',

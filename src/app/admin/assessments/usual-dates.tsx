@@ -40,7 +40,7 @@ export default function UsualDatesScreen() {
         </>
       }>
       <ThemedText type="small" themeColor="textSecondary">
-        Suggested from the round’s first and last day. Tap one to change it or leave it out. The panel
+        Suggested from the round’s first and last day. Tap one to change it or leave it out. The selectors
         and admins get a to-do from a week before each, until an admin marks it done.
       </ThemedText>
       <UsualDates

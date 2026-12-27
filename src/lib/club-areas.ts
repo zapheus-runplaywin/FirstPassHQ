@@ -141,9 +141,9 @@ export const CLUB_CARDS: Partial<
     keywords: ['roster', 'tasks', 'meals', 'nationals', 'away trip'],
   },
   selectionAssessments: {
-    title: 'Selection assessments',
-    short: 'selection assessments',
-    keywords: ['rounds', 'panel'],
+    title: 'Selections',
+    short: 'selections',
+    keywords: ['rounds', 'panel', 'selection assessments'],
   },
   selectionAudits: {
     title: 'Selection audits',

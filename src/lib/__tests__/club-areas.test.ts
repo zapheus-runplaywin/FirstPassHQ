@@ -149,7 +149,7 @@ describe('the five areas', () => {
       'Integrity training courses',
     ]);
     expect(titlesIn(areas, 'season')).toEqual([
-      'Selection assessments',
+      'Selections',
       'Season KPIs',
       'Community hours',
       'Seasons',

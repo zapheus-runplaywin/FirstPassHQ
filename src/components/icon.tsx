@@ -74,6 +74,7 @@ const GLYPHS = {
   slash: 61919,
   sliders: 61920,
   smile: 61922,
+  square: 61924,
   star: 61925,
   sun: 61927,
   target: 61933,

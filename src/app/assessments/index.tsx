@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { PressableCard } from '@/components/ui';
-import { groupRounds, roundTitle, shortDate, shortRange, type MyRound } from '@/lib/assessments';
+import { groupRounds, roundNumbers, roundTitle, shortDate, shortRange, type MyRound } from '@/lib/assessments';
 import { clubToday } from '@/lib/club-time';
 import { supabase } from '@/lib/supabase';
 
@@ -42,11 +42,11 @@ export default function AssessmentsScreen() {
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       <ThemedText type="small" themeColor="textSecondary">
-        Only a round’s panel reads what is written in it.
+        Only a round’s selectors read what is written in it.
       </ThemedText>
       {rounds.length === 0 ? (
         <ThemedText type="small" themeColor="textSecondary">
-          You aren’t on a selection panel. An admin opens a round and chooses its panel.
+          You aren’t a selector for any round. An admin opens a round and chooses its selectors.
         </ThemedText>
       ) : (
         ordered.map((round) => (
@@ -58,7 +58,7 @@ export default function AssessmentsScreen() {
               {round.closed_at ? ' (closed)' : ''}
             </ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
-              {round.team_name} · {shortRange(round)}
+              {[round.team_name, roundNumbers(round), shortRange(round)].filter(Boolean).join(' · ')}
             </ThemedText>
             {round.criteria_set_name ? (
               <ThemedText type="small" themeColor="textSecondary">

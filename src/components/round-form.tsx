@@ -140,7 +140,7 @@ export function UsualDates({
               <ThemedText type="small" themeColor="textSecondary">
                 {date.left_out
                   ? 'Left out'
-                  : `${shortDate(date.due_on, true)} · ${date.shared ? 'athletes and parents see it' : 'panel and admins only'}`}
+                  : `${shortDate(date.due_on, true)} · ${date.shared ? 'athletes and parents see it' : 'selectors and admins only'}`}
               </ThemedText>
             </PressableCard>
             {isOpen && !date.left_out ? (
@@ -154,7 +154,7 @@ export function UsualDates({
                   label="Who sees it"
                   options={[
                     { value: 'shared', label: 'Athletes and parents too' },
-                    { value: 'panel', label: 'Panel and admins only' },
+                    { value: 'panel', label: 'Selectors and admins only' },
                   ]}
                   selected={[date.shared ? 'shared' : 'panel']}
                   onToggle={(who: string) => onChange(date.title, { shared: who === 'shared' })}

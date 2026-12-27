@@ -220,7 +220,7 @@ export default function SummaryScreen() {
           {summary.others.length === 0
             ? 'No other selector has signed one for this athlete yet.'
             : `${summary.others.length} other ${summary.others.length === 1 ? 'selector has' : 'selectors have'} signed one.`}{' '}
-          The PDF is for the panel only.
+          The PDF is for the selectors only.
         </ThemedText>
         <ErrorText>{error}</ErrorText>
         {onwards}
@@ -244,7 +244,7 @@ export default function SummaryScreen() {
         <ThemedText type="section">Against the criteria</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           Tap a group to see each selector’s step. Only criteria someone gave a step or a note are
-          listed. Internal notes are for the panel and this round’s auditors. They are never released.
+          listed. Internal notes are for the selectors and this round’s auditors. They are never released.
         </ThemedText>
         {compared.groups.map((group) => {
           const isOpen = open.includes(group.key);
@@ -430,7 +430,7 @@ export default function SummaryScreen() {
                                 maxLength={MAX_INTERNAL_NOTE}
                               />
                               <ThemedText type="small" themeColor="textSecondary">
-                                Only the panel and this round’s auditors see this. It is never shown to the athlete or
+                                Only the selectors and this round’s auditors see this. It is never shown to the athlete or
                                 parents.
                               </ThemedText>
                             </>
@@ -458,7 +458,7 @@ export default function SummaryScreen() {
       {current === 'recommendation' ? (
         <>
           <ThemedText type="small" themeColor="textSecondary">
-            What you would do for this athlete. The panel decides, and the head coach chooses whether
+            What you would do for this athlete. The selectors decide, and the head coach chooses whether
             the athlete is shown it.
           </ThemedText>
           <View accessibilityRole="radiogroup" style={styles.group}>
@@ -519,7 +519,7 @@ export default function SummaryScreen() {
             <SummaryRow label="Strengths" value={draft.strengths.trim() || 'Nothing written'} />
             <SummaryRow label="Priorities" value={draft.priorities.trim() || 'Nothing written'} />
             <SummaryRow label="Comments" value={draft.comments.trim() || 'Nothing written'} />
-            {notes > 0 ? <SummaryRow label="Internal notes" value={`${notes}, for the panel only`} /> : null}
+            {notes > 0 ? <SummaryRow label="Internal notes" value={`${notes}, for the selectors only`} /> : null}
           </Card>
           <ThemedText type="small" themeColor="textSecondary">
             {missing ?? 'Your summary is a draft until you sign it, and only you can see it.'}

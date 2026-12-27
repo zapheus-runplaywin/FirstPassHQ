@@ -188,7 +188,7 @@ describe('Club > Season > Selection rounds and criteria', () => {
 
   it('tells the admin what they set up, and reads sets and rounds, never the old criteria', async () => {
     await openList();
-    expect(screen.getByText(/Only a round’s panel reads what is written/)).toBeTruthy();
+    expect(screen.getByText(/Only a round’s selectors read what is written/)).toBeTruthy();
     const asked = rpcNames().filter((n) => /criteria|selection/.test(n));
     expect(asked.sort()).toEqual(['admin_criteria_sets', 'admin_selection_rounds']);
   });
@@ -212,12 +212,12 @@ describe('Club > Season > Selection rounds and criteria', () => {
       },
     );
     expect(screen.getByText('Running now')).toBeTruthy();
-    expect(screen.getByText('Phase 1, Round 2 · Trials')).toBeTruthy();
-    expect(screen.getByText('17 & Under squad · 5 Oct to 29 Nov')).toBeTruthy();
+    expect(screen.getByText('Trials')).toBeTruthy();
+    expect(screen.getByText('17 & Under squad · Phase 1, Round 2 · 5 Oct to 29 Nov')).toBeTruthy();
     expect(screen.getByText('Coming up')).toBeTruthy();
     expect(screen.getByText('Phase 2, Round 1')).toBeTruthy();
     // No counts on a round that hasn't started.
-    expect(screen.getAllByText(/selectors? on the panel/)).toHaveLength(1);
+    expect(screen.getAllByText(/^\d+ selectors? · /)).toHaveLength(1);
     expect(screen.queryByText('Unclosed')).toBeNull();
     await press('Finished (2)');
     expect(screen.getByText('Unclosed')).toBeTruthy();
@@ -533,7 +533,7 @@ describe('opening a selection round', () => {
     expect(screen.getByText('Junior criteria')).toBeTruthy();
     expect(screen.getByText(/6 groups, 20 items · version 3\. The round keeps its own copy\./)).toBeTruthy();
     await fill('Name (optional)', 'Trials');
-    expect(screen.getByText('Shown as Phase 1, Round 1 · Trials')).toBeTruthy();
+    expect(screen.getByText('Shown as Trials, with Phase 1, Round 1 in its details')).toBeTruthy();
     await press('Next');
     await pickDay('Starts', '2026-10-19');
     await pickDay('Ends', '2026-10-31');
@@ -544,10 +544,10 @@ describe('opening a selection round', () => {
     await press('Next');
     await press('+ Ari Auditor');
     await press('Next');
-    expect(screen.getByText('Phase 1, Round 1 · Trials')).toBeTruthy();
+    expect(screen.getByText('Phase 1, Round 1')).toBeTruthy();
     expect(screen.getByText('Casey Coach, Gus Guest')).toBeTruthy();
     expect(screen.getByText('Ari Auditor')).toBeTruthy();
-    expect(screen.getByText('Panel meeting (panel only)')).toBeTruthy();
+    expect(screen.getByText('Selectors’ meeting (selectors only)')).toBeTruthy();
     expect(rpcCalls('admin_set_up_selection_round')).toEqual([]);
     await press('Open round');
     expect(saved()).toEqual({
@@ -562,7 +562,7 @@ describe('opening a selection round', () => {
         { title: 'Criteria shared with athletes', due_on: '2026-10-19', shared: true },
         { title: 'Trials', due_on: '2026-10-22', shared: true },
         { title: 'Observations complete', due_on: '2026-10-31', shared: false },
-        { title: 'Panel meeting', due_on: '2026-11-03', shared: false },
+        { title: 'Selectors’ meeting', due_on: '2026-11-03', shared: false },
         { title: 'Teams named', due_on: '2026-11-07', shared: true },
         { title: 'Feedback offered', due_on: '2026-11-14', shared: true },
       ],
@@ -577,7 +577,7 @@ describe('opening a selection round', () => {
     await toDates();
     await press('Trials');
     await pickDay('Trials: day', '2026-10-24');
-    await press('Panel and admins only');
+    await press('Selectors and admins only');
     await press('Trials');
     await press('Feedback offered');
     await press('Leave this one out');

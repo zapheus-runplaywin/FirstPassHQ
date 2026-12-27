@@ -328,7 +328,7 @@ describe('a round, for its auditor', () => {
 
   it('shows the panel and auditors with their history', async () => {
     await openRound();
-    await press('Panel', 0);
+    await press('Selectors', 0);
     expect(screen.getByText(/^Casey Coach: added/)).toBeTruthy();
     expect(screen.getByText(/^Ari Auditor: added/)).toBeTruthy();
   });
@@ -383,7 +383,7 @@ describe('an athlete’s assessment, for the round’s auditor', () => {
     await openAthlete({ ...base, summaries: [{ ...base.summaries[0], notes: [{ item_key: item.key, note: 'Spoke to her' }] }] });
     await press('Summaries (1)');
     expect(screen.getByText(`${item.name}, internal note: Spoke to her`)).toBeTruthy();
-    expect(screen.getByText('Internal notes are for the panel and this round’s auditors. They are never released.')).toBeTruthy();
+    expect(screen.getByText('Internal notes are for the selectors and this round’s auditors. They are never released.')).toBeTruthy();
   });
 
   it('says a draft exists without showing its words', async () => {
@@ -493,7 +493,7 @@ describe('the Auditors tab, for an admin', () => {
     await press('Add an auditor');
     expect(screen.getByText('Audited this squad’s last round')).toBeTruthy();
     expect(screen.getByText('Everyone else on the committee')).toBeTruthy();
-    expect(screen.getByText('Pat Panel: on this round’s panel')).toBeTruthy();
+    expect(screen.getByText('Pat Panel: one of this round’s selectors')).toBeTruthy();
     expect(screen.getByText('Nico Nocheck: needs a current Working With Children Check first')).toBeTruthy();
     expect(screen.queryByText('Add Pat Panel')).toBeNull();
     clearCalls();
@@ -503,9 +503,9 @@ describe('the Auditors tab, for an admin', () => {
   });
 
   it('shows the database’s refusal to add', async () => {
-    await openTab([], { rpcErrors: { admin_add_selection_auditor: 'They are on this round’s panel' } });
+    await openTab([], { rpcErrors: { admin_add_selection_auditor: 'They are one of this round’s selectors' } });
     await press('Add an auditor');
     await press('Add Lee Last');
-    expect(screen.getByText('They are on this round’s panel')).toBeTruthy();
+    expect(screen.getByText('They are one of this round’s selectors')).toBeTruthy();
   });
 });
