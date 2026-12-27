@@ -140,6 +140,26 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     audience: 'everyone',
   },
   {
+    file: 'selections-01-how-selections-work',
+    title: 'How selections work',
+    detail:
+      'A process guide, from the first trial date to named teams: who does each step, who can see it and what is kept.',
+    length: '12½ minutes',
+    audience: 'everyone',
+    features: ['selectionAssessments'],
+    notFor: ['physio', 'statistician', 'guest', 'volunteer', 'studio'],
+  },
+  {
+    file: 'selections-02-after-your-trials',
+    title: 'Selections after your trials',
+    detail:
+      'The same guide for a club that runs its trials outside HQ, and starts in HQ once the squad is chosen.',
+    length: '11 minutes',
+    audience: 'everyone',
+    features: ['selectionAssessments'],
+    notFor: ['physio', 'statistician', 'guest', 'volunteer', 'studio'],
+  },
+  {
     file: 'injury-short-athletes-parents',
     title: 'Injured? How it works',
     detail: 'The short version for athletes and parents: reporting it, consent, while injured and getting cleared.',

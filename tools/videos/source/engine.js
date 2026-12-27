@@ -109,6 +109,8 @@
         }
       }
     });
+    // In a widescreen video, a scene on the app's screens has its caption beside the phone.
+    document.getElementById('cap').className = sc.beside ? `beside ${sc.beside}` : '';
     // Caption
     const c = timeline.find((x) => t >= x.start && t < x.end);
     if (c) {
@@ -122,7 +124,7 @@
       const near = timeline.some((x) => Math.abs(t - x.start) < 1.2 || Math.abs(t - x.end) < 1.2);
       capbox.style.opacity = near ? 1 : 0;
     }
-    prog.style.width = (t / TOTAL * 1080) + 'px';
+    prog.style.width = (t / TOTAL * document.getElementById('stage').offsetWidth) + 'px';
   }
 
   window.TOTAL = TOTAL;

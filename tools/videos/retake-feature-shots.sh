@@ -36,7 +36,8 @@ from PIL import Image
 raw, out = Path(sys.argv[1]), Path(sys.argv[2])
 out.mkdir(exist_ok=True)
 for old in out.glob('*.png'):
-    old.unlink()
+    if not old.name.startswith('sel-'):  # retake-process-shots.sh takes those
+        old.unlink()
 SHOTS = {
     'game-day-card': None, 'game-day-card-after': None, 'game-day-edit': (0, 1000), 'game-day-manager': (0, 700),
     'milestones-wall': None, 'milestones-earlier': None, 'milestones-team-card': None, 'milestones-child': None,
@@ -74,3 +75,5 @@ for name, cut in SHOTS.items():
     im.save(out / f'{name}.png', optimize=True)
 print(f'{len(SHOTS)} screenshots in {out}')
 PY
+# The selections process guides' screens, from the same web app.
+PORT=$PORT RAW="$RAW/process" "$ROOT/tools/videos/retake-process-shots.sh"

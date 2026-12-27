@@ -1,6 +1,7 @@
 #!/bin/bash
 # build-one.sh <id>: voices and draws one video from videos.tsv, start to finish, and writes
 # $OUT/<file>.mp4 with its script ($OUT/<file>.md) and subtitles ($OUT/<file>.srt).
+# WIDE=1 makes the widescreen one for YouTube instead, $OUT/<file>-youtube.mp4 (process guides).
 # Needs ./setup.sh to have been run once. See README.md.
 set -euo pipefail
 cd "$(dirname "$0")/source"
@@ -8,9 +9,9 @@ v=$1
 OUT=${OUT:-/tmp/videos-out}; LINES=${LINES:-/tmp/vo/lines}; PY=${PY:-/tmp/vo/venv/bin/python}
 row=$(awk -F'\t' -v v="$v" '$1 == v' ../videos.tsv)
 [ -n "$row" ] || { echo "no video with id $v in videos.tsv"; exit 1; }
-name=$(printf '%s' "$row" | cut -f2); title=$(printf '%s' "$row" | cut -f3)
+name=$(printf '%s' "$row" | cut -f2)${WIDE:+-youtube}; title=$(printf '%s' "$row" | cut -f3)
 case $v in injury|injury-short) VODIR=../injury/vo ;; *) VODIR=vo ;; esac
-F=/tmp/frames-$v
+F=/tmp/frames-$v${WIDE:+-wide}
 # In a Claude cloud session the browser is here; elsewhere Playwright finds its own.
 [ -n "${VIDEO_CHROMIUM:-}" ] || { [ -x /opt/pw-browsers/chromium ] && export VIDEO_CHROMIUM=/opt/pw-browsers/chromium; } || true
 mkdir -p "$OUT" "$VODIR"; rm -rf "$F" "$LINES/$v"; mkdir -p "$F"
