@@ -3,6 +3,7 @@
 // athletes already in Mixed Open A ("In Mixed Open A now.", one picked to move
 // "Moves here from Mixed Open A when you save.") and a coach who also coaches
 // Mixed Open A. MODE=squad: the squad's page, with no Choose captains.
+// MODE=proposed: a team its head coach proposed from a selection round (SEL-27).
 // Shot full page; crop to 1400 px for docs/user-guide/name-team.png.
 const uuid = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 export const user = { id: uuid(1), email: 'admin@example.com' };
@@ -35,7 +36,7 @@ export function handle({ path, params, body }) {
   const table = path.replace('/rest/v1/', '');
   if (table === 'profiles') {
     const id = eq(params, 'id');
-    if (id === user.id) return profile(user.id, 'Matt', 'admin');
+    if (id === user.id) return profile(user.id, 'Dana', 'admin');
     return [];
   }
   if (table === 'team_members') return [];
@@ -54,6 +55,14 @@ export function handle({ path, params, body }) {
     if (body.p_team_id === teamB.id) return rosterB;
     return squadRoster;
   }
+  if (table === 'rpc/admin_team_proposal') {
+    if (mode !== 'proposed') return null;
+    return {
+      id: uuid(900), round_name: 'Phase 2, Round 3', sent_by_name: 'Sam Coach', sent_at: new Date(Date.now() - 864e5).toISOString(),
+      places: [...athletes.slice(4, 7).map((a) => ({ athlete_id: a.profile_id, selection: 'touring' })), { athlete_id: athletes[7].profile_id, selection: 'training_partner' }],
+      left_to_you: [{ id: athletes[1].profile_id, name: athletes[1].full_name }],
+    };
+  }
   if (table === 'rpc/athletes_in_other_teams') {
     return body.p_team_id === teamB.id
       ? athletes.slice(0, 4).map((a) => ({ profile_id: a.profile_id, team_id: teamA.id, team_name: teamA.name }))
@@ -65,6 +74,12 @@ export function handle({ path, params, body }) {
 export const shots =
   mode === 'squad'
     ? [{ name: 'squad-no-captains', path: `/team/${squad.id}`, height: 1400 }]
+    : mode === 'proposed'
+      ? [
+          { name: 'name-team-proposed', path: `/admin/team/${teamB.id}`, height: 1000 },
+          { name: 'name-team-confirm', path: `/admin/team/${teamB.id}`, height: 2600, click: ['Use these places', 'Save team'] },
+          { name: 'name-team-proposed-tablet', path: `/admin/team/${teamB.id}`, width: 1180, height: 1200, click: ['Use these places'] },
+        ]
     : [
         {
           name: 'name-team',

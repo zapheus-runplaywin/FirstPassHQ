@@ -495,6 +495,7 @@ async function openTeam(
     rosters = {} as Record<string, RosterEntry[]>,
     people = [] as unknown[],
     elsewhere = {} as Record<string, unknown[]>,
+    proposal = null as unknown,
     markers = [] as unknown[],
     rpcErrors = {} as BackendOptions['rpcErrors'],
   } = {},
@@ -508,6 +509,7 @@ async function openTeam(
       team_roster: (args) => rosters[args.p_team_id as string] ?? [],
       athletes_in_other_teams: (args) => elsewhere[args.p_team_id as string] ?? [],
       team_injury_markers: () => markers,
+      admin_team_proposal: () => proposal,
     },
     rpcErrors,
   });
@@ -552,8 +554,9 @@ describe('naming a team from its squad', () => {
     expect(screen.getByText('Final team. Another admin picks you.')).toBeTruthy();
     // Only the others have Final team chips to press.
     expect(screen.getAllByText('Final team')).toHaveLength(2);
-    expect(screen.getByText('1 final team · 1 training partners')).toBeTruthy();
+    expect(screen.getByText('1 final team · 1 training partner')).toBeTruthy();
     await press('Save team');
+    await press('Save now');
     // Their place goes back as it was, so the save doesn't change it.
     expect(rpcsNamed('admin_set_team_members')[0]?.[1]).toMatchObject({
       p_members: expect.arrayContaining([
@@ -564,15 +567,16 @@ describe('naming a team from its squad', () => {
 
   it('starts from who is in the team, and saves the people picked with their roles', async () => {
     await openTeam(TEAM_A.id, { rosters });
-    expect(screen.getByText('0 final team · 1 training partners')).toBeTruthy();
+    expect(screen.getByText('0 final team · 1 training partner')).toBeTruthy();
     expect(screen.getByText('Choosing from the Open Squad. People not selected stay in the squad. A physio selected for a team moves out of the squad, and back when selected for none of its teams.')).toBeTruthy();
     expect(isChosen(inSection('Ava Athlete · Athlete', 'Training partner'))).toBe(true);
     expect(isChosen(inSection('Ben Athlete · Athlete', 'Not selected this time'))).toBe(true);
 
     await pressInSection('Ben Athlete · Athlete', 'Final team');
     await pressInSection('Mo Manager · Manager', 'In this team');
-    expect(screen.getByText('1 final team · 1 training partners')).toBeTruthy();
+    expect(screen.getByText('1 final team · 1 training partner')).toBeTruthy();
     await press('Save team');
+    await press('Save now');
     expect(rpcsNamed('admin_set_team_members')).toEqual([
       [
         'admin_set_team_members',
@@ -589,6 +593,79 @@ describe('naming a team from its squad', () => {
     expect(back).toHaveBeenCalledTimes(1);
   });
 
+  it('says who joins, leaves or changes place before it saves', async () => {
+    await openTeam(TEAM_A.id, { rosters });
+    await pressInSection('Ava Athlete · Athlete', 'Final team');
+    await pressInSection('Ben Athlete · Athlete', 'Final team');
+    await press('Save team');
+    expect(rpcsNamed('admin_set_team_members')).toEqual([]);
+    expect(screen.getByText(/^Joining: Ben Athlete\. New place: Ava Athlete\. Everyone in the team sees it as soon as you save\./)).toBeTruthy();
+    await press('Cancel');
+    expect(rpcsNamed('admin_set_team_members')).toEqual([]);
+  });
+
+  describe('a team its head coach proposed (SEL-27)', () => {
+    const proposal = {
+      id: 'tp1', round_name: 'Trials', sent_by_name: 'Casey Coach', sent_at: '2026-12-20T04:00:00Z',
+      places: [{ athlete_id: 'a2', selection: 'touring' }],
+      left_to_you: [{ id: 'a3', name: 'Remy Coach' }],
+    };
+    const withOwnChild = {
+      ...rosters,
+      [SQUAD.id]: [...SQUAD_ROSTER, entry('a3', 'Remy Coach', 'athlete')],
+      [TEAM_A.id]: [...rosters[TEAM_A.id], entry('a3', 'Remy Coach', 'athlete', { selection: 'touring' })],
+    };
+
+    it('changes nothing until the admin uses it, then confirms it with the team', async () => {
+      await openTeam(TEAM_A.id, { rosters: withOwnChild, proposal });
+      expect(screen.getByText('Casey Coach proposed this team')).toBeTruthy();
+      expect(screen.getByText(/^1 final team · 0 training partners, from Trials, sent .*20.*2026$/)).toBeTruthy();
+      expect(screen.getByText(/so Remy Coach is left to you\.$/)).toBeTruthy();
+      expect(isChosen(inSection('Ava Athlete · Athlete', 'Training partner'))).toBe(true);
+
+      await press('Use these places');
+      expect(isChosen(inSection('Ava Athlete · Athlete', 'Not selected this time'))).toBe(true);
+      expect(isChosen(inSection('Ben Athlete · Athlete', 'Final team'))).toBe(true);
+      // The head coach's own child keeps the place they have.
+      expect(isChosen(inSection('Remy Coach · Athlete', 'Final team'))).toBe(true);
+      expect(rpcsNamed('admin_confirm_team_proposal')).toEqual([]);
+
+      await press('Save team');
+      expect(screen.getByText(/^Joining: Ben Athlete\. Leaving: Ava Athlete\. /)).toBeTruthy();
+      await press('Confirm the team');
+      expect(rpcsNamed('admin_set_team_members')).toEqual([]);
+      expect(rpcsNamed('admin_confirm_team_proposal')).toEqual([
+        [
+          'admin_confirm_team_proposal',
+          {
+            p_proposal_id: 'tp1',
+            p_members: [
+              { profile_id: 'a2', team_role: 'athlete', selection: 'touring', coach_title: null },
+              { profile_id: 'a3', team_role: 'athlete', selection: 'touring', coach_title: null },
+            ],
+          },
+        ],
+      ]);
+    });
+
+    it('goes on waiting when the admin saves without using it', async () => {
+      await openTeam(TEAM_A.id, { rosters, proposal });
+      await press('Save team');
+      await press('Save now');
+      expect(rpcsNamed('admin_confirm_team_proposal')).toEqual([]);
+      expect(rpcsNamed('admin_set_team_members')).toHaveLength(1);
+    });
+
+    it('goes back to the head coach once confirmed', async () => {
+      await openTeam(TEAM_A.id, { rosters, proposal });
+      await press('Send back');
+      expect(rpcsNamed('admin_send_back_team_proposal')).toEqual([]);
+      await press('Send back');
+      expect(rpcsNamed('admin_send_back_team_proposal')).toEqual([['admin_send_back_team_proposal', { p_proposal_id: 'tp1' }]]);
+      expect(screen.queryByText('Casey Coach proposed this team')).toBeNull();
+    });
+  });
+
   it('brings a coach’s title from the squad, and saves the one chosen', async () => {
     await openTeam(TEAM_A.id, { rosters });
     expect(screen.queryByText('Cam Coach: head or assistant coach')).toBeNull();
@@ -596,6 +673,7 @@ describe('naming a team from its squad', () => {
     expect(isChosen(inSection('Cam Coach: head or assistant coach', 'Assistant Coach'))).toBe(true);
     await pressInSection('Cam Coach: head or assistant coach', 'Head Coach');
     await press('Save team');
+    await press('Save now');
     expect(rpcsNamed('admin_set_team_members')[0][1]!.p_members).toContainEqual({
       profile_id: 'c1',
       team_role: 'coach',
@@ -611,6 +689,7 @@ describe('naming a team from its squad', () => {
     await pressInSection('Pat Physio · Physio', 'In this team');
     await pressInSection('Pip Physio · Physio', 'In this team');
     await press('Save team');
+    await press('Save now');
     const picked = rpcsNamed('admin_set_team_members')[0][1]!.p_members;
     expect(picked).toContainEqual({ profile_id: 'p1', team_role: 'physio', selection: null, coach_title: null });
     expect(picked).toContainEqual({ profile_id: 'p2', team_role: 'physio', selection: null, coach_title: null });
@@ -646,6 +725,7 @@ describe('naming a team from its squad', () => {
     expect(screen.queryByText(`In ${TEAM_B.name} now.`)).toBeNull();
     expect(screen.getByText(`Moves here from ${TEAM_B.name} when you save.`)).toBeTruthy();
     await press('Save team');
+    await press('Save now');
     expect(rpcsNamed('admin_set_team_members')[0][1]!.p_members).toContainEqual({
       profile_id: 'a2',
       team_role: 'athlete',
@@ -672,6 +752,7 @@ describe('naming a team from its squad', () => {
       },
     });
     await press('Save team');
+    await press('Save now');
     expect(
       screen.getByText('Ben Athlete is already in Open B. An athlete can be in only one team at a time.'),
     ).toBeTruthy();
@@ -682,12 +763,14 @@ describe('naming a team from its squad', () => {
     await openTeam(TEAM_A.id, { rosters });
     await pressInSection('Ava Athlete · Athlete', 'Not selected this time');
     await press('Save team');
+    await press('Save now');
     expect(rpcsNamed('admin_set_team_members')[0][1]!.p_members).toEqual([]);
   });
 
   it('shows a refused save and stays', async () => {
     await openTeam(TEAM_A.id, { rosters, rpcErrors: { admin_set_team_members: 'Only admins can name teams' } });
     await press('Save team');
+    await press('Save now');
     expect(screen.getByText('Only admins can name teams')).toBeTruthy();
     expect(back).not.toHaveBeenCalled();
   });
@@ -724,7 +807,7 @@ describe('choosing who is in a team without a squad', () => {
     const labels = screen
       .container.queryAll((n) => typeof n.type === 'string' && typeof n.props.children === 'string')
       .map((n) => n.props.children as string)
-      .filter((t) => / · /.test(t));
+      .filter((t) => / · /.test(t) && !/final team/.test(t));
     expect(labels).toEqual([
       'nameless@example.test · Athlete',
       'Alex Both · Assistant Coach',
@@ -732,6 +815,7 @@ describe('choosing who is in a team without a squad', () => {
     ]);
     expect(isChosen(inSection('Alex Both · Assistant Coach', 'In this team'))).toBe(true);
     await press('Save team');
+    await press('Save now');
     expect(rpcsNamed('admin_set_team_members')[0][1]).toEqual({
       p_team_id: 'team-own',
       p_members: [{ profile_id: 'ac', team_role: 'coach', selection: null, coach_title: 'assistant_coach' }],

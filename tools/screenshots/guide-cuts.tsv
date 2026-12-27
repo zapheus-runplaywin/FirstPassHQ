@@ -9,9 +9,9 @@ admin-assessments-audit-feedback	assessments	MODE=admin	admin-assessments-audit-
 admin-assessments-audit-selectors	assessments	MODE=admin	admin-assessments-audit-selectors	2492	1400
 admin-assessments-auditors	assessments	MODE=admin	admin-assessments-auditors	0	1400
 admin-assessments-clash	assessments	CLASH=1 MODE=admin	admin-assessments-clash	0	1400
+admin-assessments-close	assessments	MODE=admin	admin-assessments-close	2300	1400
 admin-assessments-criteria	assessments	MODE=admin	admin-assessments-criteria	0	1400
 admin-assessments-criteria-for	assessments	MODE=admin	admin-assessments-criteria-for	0	1400
-admin-assessments-close	assessments	MODE=admin	admin-assessments-close	2300	1400
 admin-assessments-date	assessments	MODE=admin	admin-assessments-date	0	1400
 admin-assessments-dates	assessments	MODE=admin	admin-assessments-dates	0	1400
 admin-assessments-delete	assessments	CLASH=1 MODE=admin	admin-assessments-delete-full	3030	1400
@@ -58,9 +58,11 @@ assessments-athlete	assessments	MODE=coach	assessments-athlete	0	1400
 assessments-feedback	assessments	MODE=coach	assessments-feedback	0	1400
 assessments-games	assessments	MODE=coach	assessments-games	0	1400
 assessments-observe	assessments	MODE=coach	assessments-observe	900	1400
+assessments-propose	assessments	MODE=coach	assessments-propose	0	1400
 assessments-release	assessments	MODE=coach	assessments-release	1200	1400
 assessments-round	assessments	MODE=coach	assessments-round	0	1400
 assessments-rounds	assessments	MODE=coach	assessments-rounds	0	1400
+assessments-signed	assessments	MODE=coach	assessments-signed	0	1400
 assessments-summary	assessments	MODE=coach	assessments-summary	0	1400
 assessments-summary-note	assessments	MODE=coach	assessments-summary-note	950	1400
 assessments-summary-sign	assessments	MODE=coach	assessments-summary-sign	0	1400
@@ -91,11 +93,11 @@ awards	awards	GUIDE=1 MODE=athlete	awards	0	1300
 awards-coach	awards	GUIDE=1 MODE=coach	awards-coach	0	1300
 captain-new-message	captains	MODE=captain	captains-new-message-squad	0	1400
 captains-choose	captains	MODE=coach	captains-choose	0	1296
+celebration-birthday	celebration-cards	PHASE=days	celebration-birthday	0	1300
 celebration-cards-game	celebration-cards	PHASE=game	celebration-cards-game	0	1400
 celebration-cards-swipe	celebration-cards	PHASE=game	celebration-cards-swipe	0	1400
 celebration-christmas	celebration-cards	PHASE=days	celebration-christmas	0	1300
 celebration-new-year	celebration-cards	PHASE=days	celebration-new-year	0	1300
-celebration-birthday	celebration-cards	PHASE=days	celebration-birthday	0	1300
 chat-block	chat-blocks	MODE=member	chat-block	0	1400
 chat-blocked-people	chat-blocks	MODE=member	chat-blocked-people	0	1296
 chat-blocks-register	chat-blocks	MODE=officer	chat-blocks-register	0	1400
@@ -266,6 +268,7 @@ milestones-leave	milestones	MODE=athlete	milestones-leave	1968	700
 milestones-on-wall	milestones	MODE=admin	milestones-on-wall	0	1400
 milestones-wall	milestones	MODE=athlete	milestones-wall	0	1400
 name-team	team-allocation	MODE=name	name-team	704	1400
+name-team-proposed	team-allocation	MODE=proposed	name-team-proposed	0	1400
 new-award	awards	GUIDE=1 MODE=admin	new-award	0	1400
 new-member-home	user-guide	MODE=new	new-member-home	0	1400
 new-message-coach	messages	MODE=coach	3-coach-new-message	0	1400

@@ -448,6 +448,22 @@ export function handle({ path, params, single, body }) {
   }
   // Part 5: releases. RELEASE=1 gives the athlete and parent Mia's released assessment.
   if (table === 'rpc/i_lead_selection_round') return who === 'coach';
+  // SEL-26 and SEL-27: what everyone signed, and proposing a team.
+  if (table === 'rpc/selection_round_signed') {
+    const by = (recommendations) => [['Sam Rivera', true], ['Jess Okafor', false], ['Lee Park', false]]
+      .slice(0, recommendations.length).map(([name, mine], i) => ({ name, mine, recommendation: recommendations[i] }));
+    return [
+      { athlete_id: uuid(202), name: 'Ava Thompson', signed: by(['Final team', 'Final team', 'Final team']) },
+      { athlete_id: uuid(205), name: 'Ella Nguyen', signed: by(['Final team', 'Training partner', 'Final team']) },
+      { athlete_id: uuid(206), name: 'Isla Brown', signed: by(['Training partner', 'Training partner']) },
+      { athlete_id: uuid(201), name: 'Mia Chen', signed: by(['Final team', 'Final team', 'Final team']) },
+      { athlete_id: uuid(204), name: 'Ruby Patel', signed: by(['Not selected this time', 'Training partner', 'Not selected this time']) },
+      { athlete_id: uuid(203), name: 'Zoe Williams', signed: by(['Training partner', 'Final team', 'Training partner']) },
+    ];
+  }
+  if (table === 'rpc/selection_round_proposals') {
+    return [{ team_id: uuid(501), team_name: '17 & Under Blue', proposal: null }, { team_id: uuid(502), team_name: '17 & Under Gold', proposal: null }];
+  }
   if (table === 'rpc/athlete_release') {
     const sent = typeof body === 'string' ? JSON.parse(body || '{}') : body ?? {};
     // Ava (202) and Isla (206) have the head coach's summary signed.
@@ -537,6 +553,10 @@ export const shots = {
     { name: 'assessments-home-full', path: '/', height: 2600, cachedClub: true, fullPage: true },
     { name: 'assessments-rounds', path: '/assessments', height: 900, cachedClub: true },
     { name: 'assessments-round', path: `/assessments/round?id=${ROUND}`, height: 1400, cachedClub: true },
+    { name: 'assessments-signed', path: `/assessments/signed?round=${ROUND}`, height: 700, cachedClub: true },
+    { name: 'assessments-signed-tablet', path: `/assessments/signed?round=${ROUND}`, width: 1180, height: 700, cachedClub: true },
+    { name: 'assessments-propose', path: `/assessments/propose?round=${ROUND}&team=${uuid(501)}`, height: 1000, cachedClub: true, click: ['Final team'] },
+    { name: 'assessments-propose-tablet', path: `/assessments/propose?round=${ROUND}&team=${uuid(501)}`, width: 1180, height: 820, cachedClub: true, click: ['Final team'] },
     { name: 'assessments-athlete', path: `/assessments/athlete?${q}`, height: 3600, cachedClub: true },
     {
       name: 'assessments-observe', path: `/assessments/observe?${q}`, height: 1500, cachedClub: true,

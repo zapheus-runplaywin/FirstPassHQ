@@ -1,0 +1,230 @@
+/**
+ * What everyone signed (SEL-26) and the team a head coach proposes to an
+ * admin (SEL-27), and the rows on a round that open them. Who may read or
+ * send either is the database's call
+ * (supabase/tests/selection-proposed-teams.sql); the admin's side is in
+ * admin-groups-screens.test.tsx.
+ */
+import { fireEvent, screen } from 'expo-router/testing-library';
+import { Text } from 'react-native';
+
+import ProposeTeamScreen from '@/app/assessments/propose';
+import RoundScreen from '@/app/assessments/round';
+import SignedScreen from '@/app/assessments/signed';
+import { makeCriteria } from '@/lib/assessments';
+
+import { clearCalls, rpcCalls } from './helpers/calls';
+import { openScreen, resetClub, setClubFeatures, settle, type BackendOptions } from './helpers/harness';
+
+jest.mock('@/lib/club', () => jest.requireActual('./helpers/harness').clubModuleMock());
+jest.mock('@/lib/club-choice', () => jest.requireActual('./helpers/harness').clubChoiceModuleMock());
+jest.mock('@/constants/club', () => jest.requireActual('./helpers/harness').constantsClubMock());
+jest.mock('@/lib/push', () => ({
+  usePushNotifications: jest.fn(),
+  useTodoNotifications: jest.fn(() => ({ on: true, permission: 'granted', save: jest.fn() })),
+  useMessageNotifications: jest.fn(() => ({ settings: { messages: true, chat: true }, save: jest.fn() })),
+  openNotificationSettings: jest.fn(),
+  unregisterForPush: jest.fn(async () => {}),
+}));
+jest.mock('@react-native-async-storage/async-storage', () =>
+  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
+jest.mock('@/global.css', () => ({}));
+jest.mock('expo-sharing', () => ({ shareAsync: jest.fn(async () => {}) }));
+jest.mock('expo-file-system', () => {
+  class MockFile {
+    static written: { uri: string; bytes: Uint8Array }[] = [];
+    uri: string;
+    constructor(dir: string, name: string) {
+      this.uri = `${dir}/${name}`;
+    }
+    write(bytes: Uint8Array) {
+      MockFile.written.push({ uri: this.uri, bytes });
+    }
+  }
+  return { File: MockFile, Paths: { cache: 'file:///cache' } };
+});
+
+
+jest.setTimeout(20000);
+
+beforeEach(() => {
+  resetClub();
+  setClubFeatures({ selectionAssessments: true });
+  clearCalls();
+});
+
+const placeholder = (route: string) =>
+  function Shown() {
+    return <Text>{`screen:${route}`}</Text>;
+  };
+
+const press = async (text: string | RegExp, index = 0) => {
+  await fireEvent.press(screen.getAllByText(text)[index]);
+  await settle(6);
+};
+
+
+const SHEET = {
+  id: 'r1', name: 'Trials', team_name: '17 & Under squad', starts_on: '2026-10-01', ends_on: '2026-11-30', phase: 1, round_number: 2,
+  criteria_set_name: null, description: null, closed: false, today: '2026-10-14', hidden: 0,
+  criteria: makeCriteria([{ name: 'Technical ability', items: ['Passing'] }]),
+  athletes: ['Ava', 'Ella', 'Mia'].map((name) => ({
+    id: name.toLowerCase(), name, is_minor: true, observations: 1, my_observations: 1, assessors: 1, groups_covered: 1, last_observed_on: '2026-10-10',
+  })),
+};
+const SIGNED = [
+  { athlete_id: 'ava', name: 'Ava', signed: [
+    { name: 'Casey Coach', mine: true, recommendation: 'Final team' },
+    { name: 'Ola Selector', mine: false, recommendation: 'Training partner' },
+  ] },
+  { athlete_id: 'mia', name: 'Mia', signed: [{ name: 'Casey Coach', mine: true, recommendation: null }] },
+];
+const team = (team_id: string, team_name: string, proposal: unknown = null) => ({ team_id, team_name, proposal });
+const sent = (status: string, extra: object = {}) => ({
+  id: 'tp1', status, sent_by_name: 'Casey Coach', sent_at: '2026-10-12T04:00:00Z', answered_by_name: null, answered_at: null,
+  places: [{ athlete_id: 'ava', selection: 'touring' }], ...extra,
+});
+
+async function open(path: string, rpcs: BackendOptions['rpcs'] = {}, options: BackendOptions = {}) {
+  await openScreen(
+    'coach',
+    {
+      'assessments/round': RoundScreen, 'assessments/signed': SignedScreen, 'assessments/propose': ProposeTeamScreen,
+      'assessments/summary': placeholder('assessments/summary'), 'assessments/release': placeholder('assessments/release'),
+    },
+    path,
+    {},
+    {
+      rpcs: {
+        selection_round_sheet: SHEET, selection_round_signed: SIGNED, selection_round_dates: [], selection_round_feedback: [],
+        selection_round_releases: [], selection_round_summaries: [], i_lead_selection_round: true,
+        selection_round_proposals: [team('t1', '17 & Under Blue')], propose_team: 'tp2', take_back_team_proposal: null, ...rpcs,
+      },
+      ...options,
+    },
+  );
+}
+const calls = rpcCalls;
+/** The place chip of one athlete: athletes are listed in the sheet's order. */
+const place = (label: 'Final team' | 'Training partner', athlete: number) => press(label, athlete);
+
+beforeEach(() => {
+  resetClub();
+  setClubFeatures({ selectionAssessments: true });
+  clearCalls();
+});
+
+describe('the rows on a round', () => {
+  it('opens what everyone signed once the selector has signed, and proposing for the head coach', async () => {
+    await open('/assessments/round?id=r1', { selection_round_summaries: [{ athlete_id: 'ava', mine: 'signed', signed: 2 }] });
+    expect(screen.getByText('What everyone signed')).toBeTruthy();
+    await press('Propose a team');
+    expect(calls('selection_round_proposals')).toEqual([{ p_round_id: 'r1' }]);
+  });
+
+  it('has neither for a selector who hasn’t signed and doesn’t lead', async () => {
+    await open('/assessments/round?id=r1', { i_lead_selection_round: false });
+    expect(screen.getByText('Ava')).toBeTruthy();
+    expect(screen.queryByText('What everyone signed')).toBeNull();
+    expect(screen.queryByText('Propose a team')).toBeNull();
+  });
+
+  it('proposes nothing from a closed round', async () => {
+    await open('/assessments/round?id=r1', { selection_round_sheet: { ...SHEET, closed: true } });
+    expect(screen.queryByText('Propose a team')).toBeNull();
+  });
+});
+
+describe('what everyone signed', () => {
+  it('names each selector and what they recommended, and opens the summaries', async () => {
+    await open('/assessments/signed?round=r1');
+    expect(screen.getByText('Casey Coach (you): Final team')).toBeTruthy();
+    expect(screen.getByText('Ola Selector: Training partner')).toBeTruthy();
+    expect(screen.getByText('Casey Coach (you): no recommendation')).toBeTruthy();
+    expect(screen.getByText('No other selector has signed yet')).toBeTruthy();
+    // An athlete the selector hasn't signed for isn't in the list at all.
+    expect(screen.queryByText('Ella')).toBeNull();
+    await press('Ava');
+    expect(screen.getByText('screen:assessments/summary')).toBeTruthy();
+  });
+
+  it('says so when nothing is signed yet, and shows why it can’t load', async () => {
+    await open('/assessments/signed?round=r1', { selection_round_signed: [] });
+    expect(screen.getByText('You haven’t signed a summary in this round yet.')).toBeTruthy();
+    await open('/assessments/signed?round=r1', {}, { rpcErrors: { selection_round_signed: 'You are not one of this round’s selectors' } });
+    expect(screen.getByText('You are not one of this round’s selectors')).toBeTruthy();
+  });
+});
+
+describe('proposing a team', () => {
+  it('sends names and places after asking once, with nothing sent before', async () => {
+    await open('/assessments/propose?round=r1');
+    expect(screen.getByText('Casey Coach (you): Final team\nOla Selector: Training partner')).toBeTruthy();
+    expect(screen.getByText('You haven’t signed a summary yet')).toBeTruthy();
+    expect(screen.getByText('Pick at least one athlete to send the team.')).toBeTruthy();
+    await place('Final team', 0);
+    await place('Training partner', 1);
+    await place('Final team', 2);
+    // Tapping a place again takes it off.
+    await place('Final team', 2);
+    expect(screen.getByText('1 final team · 1 training partner')).toBeTruthy();
+    await press('Send to an admin');
+    expect(screen.getByText(/^1 final team · 1 training partner\. Talk to each athlete before the admin confirms/)).toBeTruthy();
+    expect(calls('propose_team')).toEqual([]);
+    await press('Send now');
+    expect(calls('propose_team')).toEqual([{
+      p_round_id: 'r1', p_team_id: 't1',
+      p_places: [{ athlete_id: 'ava', selection: 'touring' }, { athlete_id: 'ella', selection: 'training_partner' }],
+    }]);
+  });
+
+  it('keeps the places when it can’t be sent, with the reason', async () => {
+    await open('/assessments/propose?round=r1', {}, { rpcErrors: { propose_team: 'This round is closed.' } });
+    await place('Final team', 0);
+    await press('Send to an admin');
+    await press('Send now');
+    expect(screen.getByText('This round is closed.')).toBeTruthy();
+    expect(screen.getByText('1 final team · 0 training partners')).toBeTruthy();
+  });
+
+  it('can’t be changed while an admin has it, until it is taken back', async () => {
+    await open('/assessments/propose?round=r1', { selection_round_proposals: [team('t1', '17 & Under Blue', sent('sent'))] });
+    expect(screen.getByText(/^Sent .*12.*2026, waiting for an admin$/)).toBeTruthy();
+    expect(screen.getByText('Ava')).toBeTruthy();
+    expect(screen.queryByText('Ella')).toBeNull();
+    expect(screen.queryByText('Training partner')).toBeNull();
+    await press('Take back to change');
+    await press('Take back');
+    expect(calls('take_back_team_proposal')).toEqual([{ p_proposal_id: 'tp1' }]);
+  });
+
+  it('starts from what was sent when an admin sends it back, and says who confirmed one', async () => {
+    const answered = { answered_by_name: 'Dana Admin', answered_at: '2026-10-13T04:00:00Z' };
+    await open('/assessments/propose?round=r1&team=t2', {
+      selection_round_proposals: [team('t1', '17 & Under Blue', sent('confirmed', answered)), team('t2', '17 & Under Gold', sent('sent_back', answered))],
+    });
+    expect(screen.getByText(/^Dana Admin sent it back .*13.*2026\. Talk to them, then send it again\.$/)).toBeTruthy();
+    expect(screen.getByText('1 final team · 0 training partners')).toBeTruthy();
+    await press('17 & Under Blue');
+    expect(screen.getByText(/^Dana Admin confirmed the team .*13.*2026$/)).toBeTruthy();
+  });
+
+  it('asks which team when there are several, and leaves the head coach’s own child to the admin', async () => {
+    await open('/assessments/propose?round=r1', {
+      selection_round_sheet: { ...SHEET, hidden: 1 },
+      selection_round_proposals: [team('t1', '17 & Under Blue'), team('t2', '17 & Under Gold')],
+    });
+    expect(screen.queryByText('Ava')).toBeNull();
+    await press('17 & Under Gold');
+    expect(screen.getByText('Ava')).toBeTruthy();
+    expect(screen.getByText(/The admin decides their place\.$/)).toBeTruthy();
+  });
+
+  it('says when the squad has no teams, and shows why it can’t load', async () => {
+    await open('/assessments/propose?round=r1', { selection_round_proposals: [] });
+    expect(screen.getByText(/has no teams yet\. Ask an admin to add one\.$/)).toBeTruthy();
+    await open('/assessments/propose?round=r1', {}, { rpcErrors: { selection_round_proposals: 'Only the head coach can propose a team' } });
+    expect(screen.getByText('Only the head coach can propose a team')).toBeTruthy();
+  });
+});

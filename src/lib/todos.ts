@@ -980,6 +980,20 @@ export function buildTodos({
         href: { pathname: '/assessments/round', params: { id: todo.round_id, filter: 'nothing' } },
         dueOn: todo.due_on,
       });
+    } else if (todo.kind === 'proposal' && todo.team_id) {
+      todos.push({
+        key: `team-proposal-${todo.milestone_id}`,
+        title: `Check a proposed team: ${todo.title}`,
+        detail: 'The head coach sent it. It goes live when you confirm it',
+        href: { pathname: '/admin/team/[id]', params: { id: todo.team_id } },
+      });
+    } else if (todo.kind === 'proposal_back' && todo.team_id) {
+      todos.push({
+        key: `team-proposal-back-${todo.milestone_id}`,
+        title: `Your proposed team came back: ${todo.title}`,
+        detail: 'Talk to the admin, then send it again',
+        href: { pathname: '/assessments/propose', params: { round: todo.round_id, team: todo.team_id } },
+      });
     }
   }
 

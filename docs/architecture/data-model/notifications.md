@@ -4,7 +4,7 @@
 
 Where pushes go and what has already been sent. The database sends pushes itself, on a timer, straight to Expo's push service.
 
-6 tables. The rules for this area are in [notifications.md](../../specs/notifications.md). [All areas](README.md).
+8 tables. The rules for this area are in [notifications.md](../../specs/notifications.md). [All areas](README.md).
 
 ```mermaid
 erDiagram
@@ -33,14 +33,29 @@ erDiagram
   selection_share_notices {
     uuid athlete_id PK, FK
   }
+  team_proposal_places {
+    uuid proposal_id PK, FK
+    uuid athlete_id PK, FK
+  }
+  team_proposals {
+    uuid id PK
+    uuid round_id FK
+    uuid team_id FK
+    uuid sent_by FK
+    uuid answered_by FK
+  }
   calendar_events["calendar_events (Calendar)"]
   calendars["calendars (Calendar)"]
   hq_calendar_events["hq_calendar_events (Calendar)"]
+  selection_rounds["selection_rounds (Selections)"]
   teams["teams (Squads, teams and seasons)"]
   calendar_events |o..o{ event_change_notices : "team_event_id"
   calendars |o..o{ event_change_notices : "calendar_id"
   hq_calendar_events |o..o{ event_change_notices : "hq_event_id"
+  selection_rounds ||--o{ team_proposals : "round_id"
+  team_proposals ||--o{ team_proposal_places : "proposal_id"
   teams |o..o{ event_change_notices : "team_id"
+  teams ||--o{ team_proposals : "team_id"
 ```
 
 How to read it: each box is a table, showing only its key and link columns (every column is at the bottom of this page). A solid line is a link the database enforces; a dotted line is an id it keeps without enforcing, so the record outlives what it points at. A box with a name in brackets belongs to another area. Links to a person (`profiles`) are not drawn: they are in the second table below.
@@ -55,6 +70,8 @@ How to read it: each box is a table, showing only its key and link columns (ever
 | `push_todo_log` | The to-dos each member has already been told about, so each is pushed once. | Functions only |
 | `push_tokens` | Each device a member gets notifications on. | Read rule, and functions |
 | `selection_share_notices` | Athletes something was shared with in Selections since the last run, who are about to be told. | Functions only |
+| `team_proposal_places` | The athletes in a proposed team, final team or training partner. | Functions only |
+| `team_proposals` | Teams a head coach proposed from a round, who sent and answered each, and when. | Functions only |
 
 "Read rule" means a member's app can read rows straight from the table, limited by the table's row-level security rule, while every change goes through a database function. "Read and write rules" means the app may also change rows straight in the table, limited the same way. "Functions only" means nothing reads or writes it except database functions, which carry the access rules.
 
@@ -70,6 +87,8 @@ Each column here points at a person. When that person's account is deleted, the 
 | `push_todo_log` | `profile_id` |  |  |
 | `push_tokens` | `profile_id` |  |  |
 | `selection_share_notices` | `athlete_id` |  |  |
+| `team_proposal_places` | `athlete_id` |  |  |
+| `team_proposals` |  | `answered_by`, `sent_by` |  |
 
 ## Columns
 
@@ -149,5 +168,34 @@ Each column here points at a person. When that person's account is deleted, the 
 | --- | --- | --- | --- |
 | `athlete_id` (key) | uuid | yes | `profiles` |
 | `shared_at` | timestamptz | yes |  |
+
+</details>
+
+<details><summary><code>team_proposal_places</code>: 3 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `proposal_id` (key) | uuid | yes | `team_proposals` |
+| `athlete_id` (key) | uuid | yes | `profiles` |
+| `selection` | team_selection | yes |  |
+
+</details>
+
+<details><summary><code>team_proposals</code>: 12 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | yes |  |
+| `round_id` | uuid | yes | `selection_rounds` |
+| `team_id` | uuid | yes | `teams` |
+| `team_name` | text | yes |  |
+| `status` | text | yes |  |
+| `sent_by` | uuid |  | `profiles` |
+| `sent_by_name` | text | yes |  |
+| `sent_at` | timestamptz | yes |  |
+| `answered_by` | uuid |  | `profiles` |
+| `answered_by_name` | text |  |  |
+| `answered_at` | timestamptz |  |  |
+| `changed` | bool | yes |  |
 
 </details>

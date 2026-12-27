@@ -486,6 +486,8 @@ const WHO_OPENS: Record<string, PersonaName[]> = {
   "assessments/summary": SELECTORS,
   "assessments/feedback": SELECTORS,
   "assessments/release": SELECTORS,
+  "assessments/signed": SELECTORS,
+  "assessments/propose": SELECTORS,
   // Rounds to audit: committee members; the database decides which rounds.
   "audits/index": AUDITORS,
   "audits/round": AUDITORS,
@@ -863,6 +865,8 @@ describe("selection assessments off", () => {
     "assessments/summary",
     "assessments/feedback",
     "assessments/release",
+    "assessments/signed",
+    "assessments/propose",
   ])(
     "sends even admins and coaches home from %s",
     async (route) => {

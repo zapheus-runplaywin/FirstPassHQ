@@ -596,7 +596,7 @@ insert into revoked_tables values
   ('surveys'), ('survey_questions'), ('survey_recipients'), ('survey_responses'), ('survey_answers'),
   ('join_password_attempts'), ('former_partner_roles'), ('game_pair_attempts'), ('policy_register'),
   ('conflict_declarations'), ('guardian_link_codes'), ('guardian_link_code_attempts'),
-  ('assessment_criteria'), ('assessment_criteria_sets'), ('assessment_criteria_set_groups'), ('assessment_criteria_set_events'), ('selection_round_events'), ('selection_rounds'), ('selection_round_panel'), ('selection_round_auditors'), ('selection_round_milestones'), ('assessment_observations'), ('assessment_summaries'), ('assessment_summary_events'), ('assessment_feedback'), ('assessment_feedback_events'), ('assessment_releases'), ('assessment_release_events'), ('selection_share_notices'),
+  ('assessment_criteria'), ('assessment_criteria_sets'), ('assessment_criteria_set_groups'), ('assessment_criteria_set_events'), ('selection_round_events'), ('selection_rounds'), ('selection_round_panel'), ('selection_round_auditors'), ('selection_round_milestones'), ('assessment_observations'), ('assessment_summaries'), ('assessment_summary_events'), ('assessment_feedback'), ('assessment_feedback_events'), ('assessment_releases'), ('assessment_release_events'), ('selection_share_notices'), ('team_proposals'), ('team_proposal_places'),
   ('assessment_observation_ratings'),
   ('community_hour_entries'), ('community_hour_extras'), ('community_hour_seasons'), ('community_hour_reminders'), ('community_hour_adjustments'),
   ('community_opportunities'), ('community_opportunity_signups'), ('community_opportunity_looks'),
