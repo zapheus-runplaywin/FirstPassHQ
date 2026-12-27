@@ -55,10 +55,10 @@ ai-connector	ai-connector		ai-connector	0	1400
 ai-connector-uses	ai-connector		ai-connector	1620	1380
 ask-for-clearance	injuries	MODE=athlete	4-ask-for-clearance	0	1400
 assessments-athlete	assessments	MODE=coach	assessments-athlete	0	1400
-assessments-feedback	assessments	MODE=coach	assessments-feedback	0	2000
+assessments-feedback	assessments	MODE=coach	assessments-feedback	0	1400
 assessments-games	assessments	MODE=coach	assessments-games	0	1400
 assessments-observe	assessments	MODE=coach	assessments-observe	900	1400
-assessments-release	assessments	MODE=coach	assessments-release	1200	2600
+assessments-release	assessments	MODE=coach	assessments-release	1200	1400
 assessments-round	assessments	MODE=coach	assessments-round	0	1400
 assessments-rounds	assessments	MODE=coach	assessments-rounds	0	1400
 assessments-summary	assessments	MODE=coach	assessments-summary	0	1400
