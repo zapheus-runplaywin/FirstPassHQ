@@ -3258,7 +3258,7 @@ those whose summary you haven't signed. A list of more than eight athletes also 
 athlete**: type part of a name.
 
 <img src="user-guide/assessments-round.png" width="210" alt="A selection round: the next date, the filters, and each athlete with a + to add an observation">
-<img src="user-guide/assessments-athlete.png" width="210" alt="An athlete's assessment: sessions attended, My summary, and the picture so far with the observations on a second tab">
+<img src="user-guide/assessments-athlete.png" width="210" alt="An athlete's assessment: sessions attended, My summary as the main button with the other jobs under it, and the picture so far with the observations on a second tab">
 <img src="user-guide/assessments-observe.png" width="210" alt="Adding an observation: what you saw, where, when and the criteria">
 <img src="user-guide/assessments-todo.png" width="210" alt="A selector's Today: Selection assessments, and a to-do for a selection date coming up">
 
@@ -7297,6 +7297,8 @@ last: feedback can't be shared after that. If any athlete has had no feedback ye
 many and asks first (**Keep it open** or **Close it anyway**). The panel can still read it and nothing more can be
 added, signed or shared; athletes and parents keep the feedback already shared with them. **Open the round again** if it was closed too soon. Naming the
 teams is still done in [Squads, teams and selections](#squads-teams-and-selections).
+
+<img src="user-guide/admin-assessments-close.png" width="210" alt="Closing a round: 4 of 6 athletes have had no feedback, with Keep it open and Close it anyway">
 
 **Keeping and removing.** An athlete's observations go when their account is deleted, and a
 selector's name stays on what they wrote if the selector leaves. Once **Remove old records** is
