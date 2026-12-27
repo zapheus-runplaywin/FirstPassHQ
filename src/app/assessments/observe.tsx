@@ -1,36 +1,49 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { DateField } from '@/components/date-field';
 import { Screen } from '@/components/screen';
+import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
-import { Button, ChipGroup, ConfirmDelete, ErrorText, PressableCard, TextField } from '@/components/ui';
+import { Button, Card, ChipGroup, ConfirmDelete, ErrorText, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import {
   CONTEXTS,
   MAX_EVIDENCE,
   observationProblem,
-  setRating,
+  nextAthlete,
+  setStep,
+  toggleSeen,
   type AthleteAssessment,
   type ObservationContext,
   type ObservationRating,
+  type RoundSheet,
+  type SheetAthlete,
 } from '@/lib/assessments';
 import { formatDateString } from '@/lib/injuries';
 import { supabase } from '@/lib/supabase';
-
-/** The step chosen for an item, as a chip value: "1" to "3", or "0" for seen but not rated. */
-const NOT_RATED = '0';
 
 /**
  * Adds an observation about an athlete, changes one of the member's own
  * while it is still open (opened with its id), or adds a correction to one
  * that is locked (opened with the id it corrects).
+ *
+ * The criteria are picked one group at a time from a short list: a tap says
+ * the observation shows it, and a step on the scale is optional. A new
+ * observation can be saved and the next athlete opened in one press, keeping
+ * where and when, for a coach working down the list at training.
  */
 export default function ObserveScreen() {
+  const { athlete } = useLocalSearchParams<{ athlete: string }>();
+  // A form for each athlete, so one athlete's words can never be saved about the next.
+  return <ObserveForm key={athlete} />;
+}
+
+function ObserveForm() {
   // `context`, `on` and `about` start a new observation about a game, or one moment in it,
   // from the athlete's Games tab.
-  const { round, athlete, id, corrects, context: startContext, on: startOn, about } = useLocalSearchParams<{
+  const { round, athlete, id, corrects, context: startContext, on: startOn, about, saved } = useLocalSearchParams<{
     round: string;
     athlete: string;
     id?: string;
@@ -38,13 +51,16 @@ export default function ObserveScreen() {
     context?: string;
     on?: string;
     about?: string;
+    /** Set when the last athlete's observation was just saved. */
+    saved?: string;
   }>();
   const [assessment, setAssessment] = useState<AthleteAssessment | null>(null);
   const [context, setContext] = useState<ObservationContext | null>('training');
   const [observedOn, setObservedOn] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const [ratings, setRatings] = useState<ObservationRating[]>([]);
-  const [open, setOpen] = useState<string[]>([]);
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const [next, setNext] = useState<SheetAthlete | null>(null);
   const [saving, setSaving] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -66,9 +82,7 @@ export default function ObserveScreen() {
           setNote(existing.note ?? '');
           setRatings(existing.ratings);
           const rated = new Set(existing.ratings.map((r) => r.item_key));
-          setOpen(
-            loaded.criteria.groups.filter((g) => g.items.some((i) => rated.has(i.key))).map((g) => g.key),
-          );
+          setOpenGroup(loaded.criteria.groups.find((g) => g.items.some((i) => rated.has(i.key)))?.key ?? null);
         } else {
           if (CONTEXTS.some((c) => c.value === startContext)) setContext(startContext as ObservationContext);
           // A day in the round, never one still to come: the form's own check covers the rest.
@@ -78,6 +92,14 @@ export default function ObserveScreen() {
         }
       });
   }, [round, athlete, id, startContext, startOn, about]);
+
+  // Who comes after this athlete on the round's list; nobody while changing or correcting one.
+  useEffect(() => {
+    if (id || corrects) return;
+    supabase
+      .rpc('selection_round_sheet', { p_round_id: round })
+      .then(({ data }) => setNext(nextAthlete((data as RoundSheet | null)?.athletes ?? [], athlete)));
+  }, [round, athlete, id, corrects]);
 
   if (!assessment) {
     return (
@@ -89,7 +111,7 @@ export default function ObserveScreen() {
 
   const corrected = corrects ? assessment.observations.find((o) => o.id === corrects) : undefined;
 
-  async function save() {
+  async function save(then?: SheetAthlete) {
     if (!assessment) return;
     const problem = observationProblem({ context, observedOn, note, ratings }, assessment.today, assessment.starts_on);
     if (problem) {
@@ -113,7 +135,12 @@ export default function ObserveScreen() {
       setError(saveError.message);
       return;
     }
-    router.back();
+    if (then) {
+      router.replace({
+        pathname: '/assessments/observe',
+        params: { round, athlete: then.id, context: context ?? 'training', on: observedOn ?? '', saved: '1' },
+      });
+    } else router.back();
   }
 
   async function remove() {
@@ -127,15 +154,27 @@ export default function ObserveScreen() {
     router.back();
   }
 
+  const group = assessment.criteria.groups.find((g) => g.key === openGroup);
+  const seenIn = (items: { key: string }[]) => ratings.filter((r) => items.some((i) => i.key === r.item_key)).length;
+
   return (
     <Screen
       footer={
         <>
           <ErrorText>{error}</ErrorText>
-          <Button title={id ? 'Save' : corrects ? 'Add correction' : 'Add observation'} onPress={save} busy={saving} />
+          <Button title={id ? 'Save' : corrects ? 'Add correction' : 'Add observation'} onPress={() => save()} busy={saving} />
+          {next ? (
+            <Button
+              title={`Save and next: ${next.name ?? 'Athlete'}`}
+              variant="secondary"
+              onPress={() => save(next)}
+              disabled={saving}
+            />
+          ) : null}
         </>
       }>
       <ThemedText type="subtitle" accessibilityRole="header">{assessment.athlete_name ?? 'Athlete'}</ThemedText>
+      {saved ? <StatusLine text="Observation saved. Now the next athlete." tone="done" /> : null}
       {corrected ? (
         <ThemedText type="small" themeColor="textSecondary">
           A correction to your observation of {formatDateString(corrected.observed_on)}. The
@@ -173,54 +212,37 @@ export default function ObserveScreen() {
 
       <ThemedText type="section">Which criteria it shows</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
-        Open a group and tap a step. One is enough.
+        Choose a group, then tap what you saw. One is enough.
       </ThemedText>
-      {assessment.criteria.groups.map((group) => {
-        const chosen = ratings.filter((r) => group.items.some((i) => i.key === r.item_key)).length;
-        const isOpen = open.includes(group.key);
-        return (
-          <View key={group.key} style={styles.group}>
-            <PressableCard
-              onPress={() =>
-                setOpen((keys) => (isOpen ? keys.filter((k) => k !== group.key) : [...keys, group.key]))
-              }>
-              <ThemedText type="cardTitle">
-                {group.name}
-                {chosen > 0 ? ` (${chosen})` : ''}
-              </ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                {isOpen ? 'Tap to close' : group.items.map((i) => i.name).join(', ')}
-              </ThemedText>
-            </PressableCard>
-            {isOpen
-              ? group.items.map((item) => {
-                  const current = ratings.find((r) => r.item_key === item.key);
-                  const value = current ? String(current.rating ?? NOT_RATED) : null;
-                  return (
-                    <ChipGroup
-                      key={item.key}
-                      label={item.name}
-                      options={[
-                        ...group.scale.map((step, index) => ({ value: String(index + 1), label: step })),
-                        { value: NOT_RATED, label: 'Seen, not rated' },
-                      ]}
-                      selected={value ? [value] : []}
-                      onToggle={(step) =>
-                        setRatings((all) =>
-                          setRating(
-                            all,
-                            item.key,
-                            step === value ? undefined : step === NOT_RATED ? null : Number(step),
-                          ),
-                        )
-                      }
-                    />
-                  );
-                })
-              : null}
-          </View>
-        );
-      })}
+      <ChipGroup
+        options={assessment.criteria.groups.map((g) => ({
+          value: g.key,
+          label: seenIn(g.items) > 0 ? `${g.name} (${seenIn(g.items)})` : g.name,
+        }))}
+        selected={openGroup ? [openGroup] : []}
+        onToggle={(key) => setOpenGroup((now) => (now === key ? null : key))}
+      />
+      {group ? (
+        <Card style={styles.group}>
+          <ChipGroup
+            label={group.name}
+            options={group.items.map((i) => ({ value: i.key, label: i.name }))}
+            selected={ratings.map((r) => r.item_key)}
+            onToggle={(key) => setRatings((all) => toggleSeen(all, key))}
+          />
+          {group.items
+            .filter((item) => ratings.some((r) => r.item_key === item.key))
+            .map((item) => (
+              <ChipGroup
+                key={item.key}
+                label={`${item.name}: how well (optional)`}
+                options={group.scale.map((step, index) => ({ value: String(index + 1), label: step }))}
+                selected={[String(ratings.find((r) => r.item_key === item.key)?.rating ?? '')]}
+                onToggle={(step) => setRatings((all) => setStep(all, item.key, Number(step)))}
+              />
+            ))}
+        </Card>
+      ) : null}
 
       {id ? (
         <ConfirmDelete
@@ -236,5 +258,5 @@ export default function ObserveScreen() {
 }
 
 const styles = StyleSheet.create({
-  group: { gap: Spacing.two },
+  group: { gap: Spacing.three },
 });

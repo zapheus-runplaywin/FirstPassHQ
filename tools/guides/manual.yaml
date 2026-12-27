@@ -2016,13 +2016,13 @@ parts:
     body: 'When an admin puts you on a selection round''s panel, Selection assessments shows on Today, and in your Team tab (or Club, for a committee member or admin who doesn''t coach). A round covers one squad or team''s selection phase and is named by its phase and round number, such as "Phase 1, Round 2 · Trials", with the criteria set it uses. Your rounds are listed running now first, then coming up, then finished; a round that hasn''t started says Starts with the day, and has no + until then. Instead of filling in a sheet for each athlete at the end, you add a short observation whenever you see something worth noting, at training, a game or a trial.
   
   
-      Open the round to see each athlete with how many observations there are, from how many selectors, and how many groups of the criteria they cover. Nothing written yet, or nothing for 14 days, is in bold so nobody is judged on one session. Tap the + beside an athlete to add an observation: write What you saw, as if the athlete may read it one day, say where and when, open a group of criteria and tap a step for each thing it shows, then tap Add observation. An observation''s day is inside the round, and never after today. On an athlete''s assessment, The picture so far shows, for each of the criteria, how often it has been seen, by how many selectors and the steps given in words.
+      Open the round to see each athlete with one line saying what they need next from you, such as Nothing written yet, Nothing for 14 days or Summary to sign. The filters above the list show only those athletes, and a head coach also has To share. Tap the + beside an athlete to add an observation: write What you saw, as if the athlete may read it one day, say where and when, choose a group of criteria and tap what you saw, with a step for how well if you want one, then tap Add observation, or Save and next to go straight to the next athlete. An observation''s day is inside the round, and never after today. On an athlete''s assessment, The picture so far shows, for each of the criteria, how often it has been seen, by how many selectors and the steps given in words.
   
   
       When the athlete has played games during the round, a Games tab shows their own game stats from the recording in FirstPass Vantage, and Moments lists what they did with the quarter and the time left on the clock, so a selector can find it in the club''s video. Every selector on the panel sees the same figures, for games between the round''s first and last day only.
   
   
-      Near the end of the round, each selector writes their own summary of each athlete: a step against each of the criteria, a recommendation from the club''s list, and a few words under Strengths, Development priorities and Comments. Beside any criterion you can also keep an internal note for the panel, up to 500 characters. You write your summary without seeing anyone else''s. Tap Sign my summary, then Sign and lock. Once you sign yours, the screen shows every signed summary for that athlete, side by side, ready for the panel meeting, and Export PDF saves the athlete''s completed sheet.
+      Near the end of the round, each selector writes their own summary of each athlete in four short steps: ratings against the criteria, a recommendation from the club''s list, a few words under Strengths, Development priorities and Comments, then a page that reads it back to sign. Beside any criterion you can also keep an internal note for the panel, up to 500 characters. You write your summary without seeing anyone else''s. Tap Sign my summary, then Sign and lock. Once you sign yours, the screen shows every signed summary for that athlete, side by side, ready for the panel meeting, and Export PDF saves the athlete''s completed sheet.
   
   
       The head coach of the round''s squad or team can share feedback with each athlete: What went well and What to work on. Once they''ve signed their own summary of an athlete, the head coach can also release it: tap Release assessment, tick what the athlete sees (Ratings, for all groups or chosen ones, Strengths and Development priorities start ticked; Comments and Recommendation stay off unless ticked), read it with See it as … will, and tap Release. The athlete reads it under Selection and, if they''re under 18, so do their verified parents and guardians at the same time. Release to everyone signed, on the round''s list, does it for every athlete whose summary the head coach has signed.
@@ -2058,7 +2058,10 @@ parts:
       text: A game open with the athlete's stats, and their gains listed under Moments with quarter and time.
     - img: assessments-summary.png
       title: My summary
-      text: Steps against the criteria, a recommendation and a few words.
+      text: The first step, ratings, with a group of criteria open.
+    - img: assessments-summary-sign.png
+      title: Check and sign
+      text: The last step reads the summary back before you sign it.
     - img: assessments-summary-note.png
       title: An internal note
       text: A group open with a note under one criterion, and who reads it.

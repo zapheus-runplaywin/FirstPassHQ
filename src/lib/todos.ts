@@ -968,7 +968,7 @@ export function buildTodos({
         key: `selection-summaries-${todo.round_id}`,
         title: `Sign your ${n === 1 ? 'summary' : `${n} summaries`}: ${todo.round_name}`,
         detail: `${todo.due_on < toDateString(today) ? 'The round ended' : 'The round ends'} ${formatDateString(todo.due_on)}`,
-        href: { pathname: '/assessments/round', params: { id: todo.round_id } },
+        href: { pathname: '/assessments/round', params: { id: todo.round_id, filter: 'unsigned' } },
         dueOn: todo.due_on,
       });
     } else if (todo.kind === 'thin') {
@@ -977,7 +977,7 @@ export function buildTodos({
         key: `selection-thin-${todo.round_id}`,
         title: `${n} ${n === 1 ? 'athlete has' : 'athletes have'} nothing written yet: ${todo.round_name}`,
         detail: `The round ends ${formatDateString(todo.due_on)}`,
-        href: { pathname: '/assessments/round', params: { id: todo.round_id } },
+        href: { pathname: '/assessments/round', params: { id: todo.round_id, filter: 'nothing' } },
         dueOn: todo.due_on,
       });
     }

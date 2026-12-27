@@ -414,10 +414,10 @@ describe('a round’s athletes', () => {
   it('says how much is written about each athlete, and who has nothing yet or lately', async () => {
     await openRound();
     expect(screen.getByText('17 & Under squad · 5 Oct to 29 Nov')).toBeTruthy();
-    expect(screen.getByText('3 observations from 2 selectors · 2 of 3 groups')).toBeTruthy();
+    expect(screen.getByText('3 observations from 2 selectors')).toBeTruthy();
     expect(screen.getByText('Nothing written yet')).toBeTruthy();
     expect(screen.getByText('Athlete')).toBeTruthy();
-    expect(screen.getByText('1 observation from 1 selector · 1 of 3 groups · nothing for 14 days')).toBeTruthy();
+    expect(screen.getByText('Nothing for 14 days')).toBeTruthy();
   });
 
   it('shows counts only: no rating, evidence, score or ranking', async () => {
@@ -612,12 +612,12 @@ describe('adding an observation', () => {
     await settle();
   }
 
-  it('starts on training, today, with every group closed', async () => {
+  it('starts on training, today, with no group chosen', async () => {
     await openObserve();
     expect(onlyRpcCall('athlete_assessment')).toEqual({ p_round_id: 'r1', p_athlete_id: 'a1' });
     expect(dateShown('When')).toBe(dateFieldText(TODAY));
-    expect(screen.getByText('Passing, Catching')).toBeTruthy();
-    expect(screen.queryByText('Seen, not rated')).toBeNull();
+    expect(screen.getByText('Technical ability')).toBeTruthy();
+    expect(screen.queryByText('Passing')).toBeNull();
     expect(screen.getByText(/A worry about a child’s safety is raised as a\s+concern from Today, not here\./)).toBeTruthy();
   });
 
@@ -626,8 +626,9 @@ describe('adding an observation', () => {
     await press('Game');
     await quickPick('When', 'Yesterday');
     await press('Technical ability');
-    await press('Exceeds standard', 0);
-    await press('Seen, not rated', 1);
+    await press('Passing');
+    await press('Exceeds standard');
+    await press('Catching');
     await fireEvent.changeText(fieldLabelled('What you saw'), 'Won three intercepts');
     await press('Add observation');
     expect(onlyRpcCall('save_assessment_observation')).toEqual({
@@ -646,22 +647,80 @@ describe('adding an observation', () => {
     expect(screen.getByText('screen:index')).toBeTruthy();
   });
 
-  it('counts the criteria chosen on a group, and a second tap on a step takes it off', async () => {
+  it('shows one group at a time, and a scale only for what was tapped', async () => {
     await openObserve();
     await press('Technical ability');
-    await press('Meets standard', 0);
+    expect(screen.queryByText('Meets standard')).toBeNull();
+    await press('Passing');
+    expect(screen.getByText('Passing: how well (optional)')).toBeTruthy();
+    expect(screen.getAllByText('Meets standard')).toHaveLength(1);
     expect(screen.getByText('Technical ability (1)')).toBeTruthy();
-    await press('Meets standard', 0);
-    expect(screen.getByText('Technical ability')).toBeTruthy();
-    await press('Tap to close');
-    expect(screen.getByText('Passing, Catching')).toBeTruthy();
+    await press('Passing');
+    expect(screen.queryByText('Technical ability (1)')).toBeNull();
+    expect(screen.queryByText('Meets standard')).toBeNull();
+    await press('Coachability');
+    expect(screen.queryByText('Passing')).toBeNull();
   });
 
   it('uses each group’s own scale', async () => {
     await openObserve();
     await press('Coachability');
+    await press('Accepts feedback');
     expect(screen.getByText('Developing')).toBeTruthy();
     expect(screen.queryByText('Below standard')).toBeNull();
+  });
+
+  describe('Save and next athlete', () => {
+    const NEXT = { selection_round_sheet: sheet() };
+
+    it('saves, then opens the next in the list with the same place and day, and nothing else', async () => {
+      const replace = jest.spyOn(router, 'replace').mockImplementation(() => {});
+      await openObserve('', assessment(), { rpcs: { athlete_assessment: assessment(), ...NEXT } });
+      await press('Trial');
+      await quickPick('When', 'Yesterday');
+      await press('Technical ability');
+      await press('Passing');
+      await press('Meets standard');
+      await press('Save and next: Kai Senior');
+      expect(onlyRpcCall('save_assessment_observation')).toMatchObject({ p_athlete_id: 'a1', p_context: 'trial' });
+      expect(replace).toHaveBeenCalledWith({
+        pathname: '/assessments/observe',
+        params: { round: 'r1', athlete: 'a2', context: 'trial', on: '2026-10-17', saved: '1' },
+      });
+      replace.mockRestore();
+    });
+
+    it('starts the next athlete with an empty form and says the last one was saved', async () => {
+      await openObserve('', assessment(), { rpcs: { athlete_assessment: assessment(), ...NEXT } });
+      await fireEvent.changeText(fieldLabelled('What you saw'), 'Won three intercepts');
+      await press('Technical ability');
+      await press('Passing');
+      await press('Save and next: Kai Senior');
+      await settle();
+      expect(screen.getByText('Observation saved. Now the next athlete.')).toBeTruthy();
+      expect(screen.queryByDisplayValue('Won three intercepts')).toBeNull();
+      expect(screen.queryByText('Technical ability (1)')).toBeNull();
+      expect(rpcCalls('athlete_assessment').at(-1)).toEqual({ p_round_id: 'r1', p_athlete_id: 'a2' });
+    });
+
+    it('stays, with what was written, when it can’t be saved', async () => {
+      await openObserve('', assessment(), {
+        rpcs: { athlete_assessment: assessment(), ...NEXT },
+        rpcErrors: { save_assessment_observation: 'No connection' },
+      });
+      await fireEvent.changeText(fieldLabelled('What you saw'), 'Won three intercepts');
+      await press('Technical ability');
+      await press('Passing');
+      await press('Save and next: Kai Senior');
+      expect(screen.getByText('No connection')).toBeTruthy();
+      expect(screen.getByDisplayValue('Won three intercepts')).toBeTruthy();
+    });
+
+    it.each(['&id=o3', '&corrects=o2'])('isn’t offered while changing or correcting one (%s)', async (query) => {
+      await openObserve(query, assessment(), { rpcs: { athlete_assessment: assessment(), ...NEXT } });
+      expect(screen.queryByText(/^Save and next/)).toBeNull();
+      expect(rpcCalls('selection_round_sheet')).toEqual([]);
+    });
   });
 
   it('saves nothing without one of the criteria', async () => {
@@ -675,7 +734,7 @@ describe('adding an observation', () => {
   it('saves nothing that is seen but neither rated nor described', async () => {
     await openObserve();
     await press('Team focus');
-    await press('Seen, not rated');
+    await press('Supports teammates');
     await press('Add observation');
     expect(screen.getByText('Write what you saw, or rate at least one of the criteria.')).toBeTruthy();
     expect(rpcCalls('save_assessment_observation')).toEqual([]);
@@ -684,19 +743,20 @@ describe('adding an observation', () => {
   it('shows the database’s refusal and stays on the screen', async () => {
     await openObserve('', assessment(), { rpcErrors: { save_assessment_observation: 'This round is closed' } });
     await press('Team focus');
+    await press('Supports teammates');
     await press('Meets standard');
     await press('Add observation');
     expect(screen.getByText('This round is closed')).toBeTruthy();
     expect(screen.queryByText('screen:index')).toBeNull();
   });
 
-  it('opens one of the member’s own filled in, with its groups open, and saves it under its id', async () => {
+  it('opens one of the member’s own filled in, with its first group open, and saves it under its id', async () => {
     await openObserve('&id=o3');
     expect(screen.getByDisplayValue('Listened and changed her footwork')).toBeTruthy();
     expect(dateShown('When')).toBe(dateFieldText('2026-10-17'));
     expect(screen.getByText('Technical ability (1)')).toBeTruthy();
     expect(screen.getByText('Coachability (1)')).toBeTruthy();
-    expect(screen.getAllByText('Tap to close')).toHaveLength(2);
+    expect(screen.getByText('Catching: how well (optional)')).toBeTruthy();
     await press('Save');
     expect(onlyRpcCall('save_assessment_observation')).toMatchObject({
       p_id: 'o3',
@@ -739,7 +799,8 @@ describe('adding an observation', () => {
     await openObserve('&corrects=o2');
     expect(screen.getByText(new RegExp(`A correction to your observation of ${d('2026-10-12')}`))).toBeTruthy();
     await press('Technical ability');
-    await press('Below standard', 0);
+    await press('Passing');
+    await press('Below standard');
     await press('Add correction');
     expect(onlyRpcCall('save_assessment_observation')).toMatchObject({
       p_id: null,

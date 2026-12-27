@@ -547,19 +547,19 @@ describe('reaching feedback', () => {
     expect(onlyRpcCall('selection_round_feedback')).toEqual({ p_round_id: 'r1' });
   });
 
-  it('says where each athlete’s feedback stands, on the same line as their summaries', async () => {
+  it('says under an athlete once feedback is shared and read, in place of where the summary stands', async () => {
     await openRound([
       { athlete_id: 'a1', state: 'shared', seen: true },
       { athlete_id: 'a2', state: 'draft', seen: false },
     ]);
-    expect(screen.getByText('Your summary is signed · 2 signed in all · Feedback shared and read')).toBeTruthy();
-    expect(screen.getByText('Feedback is a draft')).toBeTruthy();
-    expect(screen.getAllByText(/Feedback/)).toHaveLength(2);
+    expect(screen.getByText('Feedback shared and read')).toBeTruthy();
+    expect(screen.queryByText('Your summary is signed')).toBeNull();
+    expect(screen.getAllByText(/Feedback/)).toHaveLength(1);
   });
 
   it.each([[[] as FeedbackStatus[]], [null]])('says nothing about feedback when there is none (%j)', async (statuses) => {
     await openRound(statuses);
-    expect(screen.getByText('Your summary is signed · 2 signed in all')).toBeTruthy();
+    expect(screen.getByText('Your summary is signed')).toBeTruthy();
     expect(screen.queryByText(/Feedback/)).toBeNull();
   });
 });

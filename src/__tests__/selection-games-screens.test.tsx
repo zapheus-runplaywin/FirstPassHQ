@@ -401,7 +401,9 @@ describe('an observation started from a game', () => {
   }
   const saved = async () => {
     await press('Technical ability');
-    await press('Meets standard', 0);
+    // The step shows once something is ticked, and only for that.
+    await press('Passing');
+    await press('Meets standard');
     await fill('What you saw', 'Held the feed under pressure');
     await press('Add observation');
     return onlyRpcCall('save_assessment_observation');
