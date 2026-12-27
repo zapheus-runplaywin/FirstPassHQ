@@ -317,6 +317,11 @@ select pg_temp.m_eq('01', 'the register counts one now', $$select r ->> 'release
 -- ---------------------------------------------------------------------------
 
 select pg_temp.as_member('01');
+select pg_temp.eq('an athlete whose assessment is released has been told',
+  (select (n.athletes - n.not_told)::text from public.admin_selection_round_not_told(pg_temp.round()) n),
+  (select count(distinct x.athlete_id)::text from (
+    select athlete_id from public.assessment_releases where round_id = pg_temp.round() and released_at is not null
+    union select athlete_id from public.assessment_feedback where round_id = pg_temp.round() and shared_at is not null) x));
 select pg_temp.works('an admin closes the round', $$select public.admin_close_selection_round(pg_temp.round(), true)$$);
 select pg_temp.m_eq('31', 'Jordan still reads it in the closed round', $$pg_temp.jordan() ->> 'strengths'$$, 'STRENGTHS-abc');
 select pg_temp.m_ok('11', 'nothing can be taken back in a closed round', 'pg_temp.withdraws(''31'')', false);

@@ -333,6 +333,37 @@ select pg_temp.as_member('11');
 select public.save_assessment_feedback(pg_temp.round(), pg_temp.id('32'), 'Strong hands', 'Left side passing', true);
 
 -- ---------------------------------------------------------------------------
+-- Before closing: how many athletes have been told nothing
+-- ---------------------------------------------------------------------------
+
+create or replace function pg_temp.told() returns text language sql as
+$$ select n.athletes || ' athletes, ' || n.not_told || ' not told' from public.admin_selection_round_not_told(pg_temp.round()) n $$;
+create or replace function pg_temp.asks_told() returns boolean language plpgsql as
+$$ begin perform public.admin_selection_round_not_told(pg_temp.round()); return true; exception when others then return false; end $$;
+create temp table told_before as select pg_temp.views('31') as views;
+select pg_temp.m_ok('01', 'the count is every athlete less those with feedback shared', $$(
+  select n.athletes - n.not_told = 2 and n.athletes = (select count(*) from public.team_members m
+    join public.selection_rounds r on r.team_id = m.team_id where r.id = pg_temp.round() and m.team_role = 'athlete')
+  from public.admin_selection_round_not_told(pg_temp.round()) n)$$, true);
+select pg_temp.ok('counting is not reading anyone''s record', (select views from told_before) = pg_temp.views('31'), true);
+-- A draft tells nobody anything, and a release counts as being told.
+create temp table told_kept as select shared_at from public.assessment_feedback where athlete_id = pg_temp.id('32');
+update public.assessment_feedback set shared_at = null where athlete_id = pg_temp.id('32');
+select pg_temp.m_ok('01', 'a draft or feedback taken back is not told',
+  '(select n.athletes - n.not_told = 1 from public.admin_selection_round_not_told(pg_temp.round()) n)', true);
+update public.assessment_feedback set shared_at = (select shared_at from told_kept) where athlete_id = pg_temp.id('32');
+select pg_temp.m_ok(n, 'member ' || n || ' can''t ask for the count', 'pg_temp.asks_told()', false)
+from unnest(array['11', '31', '32', '41', '62']) n;
+select pg_temp.as_member('01');
+select pg_temp.fails('nor for a round that doesn''t exist',
+  $$select * from public.admin_selection_round_not_told('00000000-0000-0000-0000-00000000dead')$$);
+select pg_temp.set_feature(false);
+select pg_temp.m_ok('01', 'nor while the feature is off', 'pg_temp.asks_told()', false);
+select pg_temp.set_feature(true);
+select pg_temp.ok('nobody signed out can call it',
+  has_function_privilege('anon', 'public.admin_selection_round_not_told(uuid)', 'execute'), false);
+
+-- ---------------------------------------------------------------------------
 -- A closed round, the feature off, and people who leave
 -- ---------------------------------------------------------------------------
 

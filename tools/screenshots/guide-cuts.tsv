@@ -11,6 +11,7 @@ admin-assessments-auditors	assessments	MODE=admin	admin-assessments-auditors	0	1
 admin-assessments-clash	assessments	CLASH=1 MODE=admin	admin-assessments-clash	1950	1050
 admin-assessments-criteria	assessments	MODE=admin	admin-assessments-criteria	0	1400
 admin-assessments-criteria-for	assessments	MODE=admin	admin-assessments-criteria-for	0	1400
+admin-assessments-close	assessments	MODE=admin	admin-assessments-close	2300	3500
 admin-assessments-date	assessments	MODE=admin	admin-assessments-date	0	1400
 admin-assessments-dates	assessments	MODE=admin	admin-assessments-dates	0	1400
 admin-assessments-delete	assessments	CLASH=1 MODE=admin	admin-assessments-delete-full	2813	1400

@@ -326,6 +326,22 @@ describe('a date in a round, for an admin', () => {
     expect(screen.getByText('screen:index')).toBeTruthy();
   });
 
+  it.each(['Observations complete', 'Panel meeting'])('starts %s, the selectors’ own step, as the panel’s only', async (title) => {
+    await openDate(null);
+    await press(title);
+    expect(screen.getByText('Only the panel and admins see this date.')).toBeTruthy();
+    // Another suggestion puts it back, as nobody has chosen who sees it.
+    await press('Trials');
+    expect(screen.getByText(/see this date beside the criteria/)).toBeTruthy();
+  });
+
+  it('keeps who sees it once the admin has chosen', async () => {
+    await openDate(null);
+    await press('Athletes and parents too');
+    await press('Panel meeting');
+    expect(screen.getByText(/see this date beside the criteria/)).toBeTruthy();
+  });
+
   it('adds a date of the club’s own that only the panel and admins see', async () => {
     await openDate(null);
     await fill('What happens', '  Selectors’ dinner ');

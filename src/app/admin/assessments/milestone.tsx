@@ -10,6 +10,7 @@ import {
   MILESTONE_SUGGESTIONS,
   milestoneLine,
   milestoneProblem,
+  sharedByDefault,
   type Milestone,
 } from '@/lib/assessments';
 import { clubToday } from '@/lib/club-time';
@@ -31,6 +32,8 @@ export default function MilestoneScreen() {
   const [title, setTitle] = useState('');
   const [dueOn, setDueOn] = useState<string | null>(null);
   const [audience, setAudience] = useState<Audience>('shared');
+  // Once the admin says who sees it, choosing a name no longer changes that.
+  const [audienceChosen, setAudienceChosen] = useState(false);
   const [filled, setFilled] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -139,7 +142,10 @@ export default function MilestoneScreen() {
           label="Or choose one"
           options={MILESTONE_SUGGESTIONS.map((s) => ({ value: s, label: s }))}
           selected={MILESTONE_SUGGESTIONS.includes(title) ? [title] : []}
-          onToggle={setTitle}
+          onToggle={(suggestion) => {
+            setTitle(suggestion);
+            if (!audienceChosen) setAudience(sharedByDefault(suggestion) ? 'shared' : 'panel');
+          }}
         />
       )}
       <DateField label="Date" value={dueOn} onChange={setDueOn} />
@@ -150,7 +156,10 @@ export default function MilestoneScreen() {
           { value: 'panel', label: 'Panel and admins only' },
         ]}
         selected={[audience]}
-        onToggle={setAudience}
+        onToggle={(who) => {
+          setAudience(who);
+          setAudienceChosen(true);
+        }}
       />
       <ThemedText type="small" themeColor="textSecondary">
         {audience === 'shared'

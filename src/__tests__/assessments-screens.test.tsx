@@ -959,7 +959,6 @@ describe('a round and its panel, for an admin', () => {
   it.each([
     ['admin_selection_panel_choices', /^Panel \(/, 'Add a selector'],
     ['admin_remove_selection_panel_member', /^Panel \(/, 'Take Casey Coach off the panel'],
-    ['admin_close_selection_round', 'Edit', 'Close the round'],
   ])('shows the database’s refusal of %s', async (fn, tab, button) => {
     await openRound(adminRound(), { rpcErrors: { [fn]: 'Only admins can change a selection round' } });
     await press(tab);
@@ -1004,12 +1003,44 @@ describe('a round and its panel, for an admin', () => {
     expect(screen.queryByText('Saved.')).toBeNull();
   });
 
-  it('closes an open round', async () => {
-    await openRound();
+  /** The round's Edit tab, with how many of its athletes the head coach has told nothing. */
+  const openToClose = async (counts: { athletes: number; not_told: number } | null) => {
+    await openRound(adminRound(), {
+      rpcs: { admin_selection_rounds: [adminRound()], admin_selection_round_not_told: counts ? [counts] : null },
+    });
     await press('Edit');
-    expect(screen.getByText(/Close the round once the teams are named/)).toBeTruthy();
+    expect(screen.getByText(/Closing comes last, once the head coach has shared feedback/)).toBeTruthy();
     await press('Close the round');
+    expect(onlyRpcCall('admin_selection_round_not_told')).toEqual({ p_round_id: 'r1' });
+  };
+
+  it('closes an open round in one press once every athlete has had feedback', async () => {
+    await openToClose({ athletes: 6, not_told: 0 });
     expect(onlyRpcCall('admin_close_selection_round')).toEqual({ p_round_id: 'r1', p_closed: true });
+  });
+
+  it.each([
+    [{ athletes: 6, not_told: 2 }, '2 of 6 athletes have had no feedback from the head coach yet.'],
+    [{ athletes: 6, not_told: 1 }, '1 of 6 athletes has had no feedback from the head coach yet.'],
+    [{ athletes: 6, not_told: 6 }, 'No athlete has had feedback from the head coach yet.'],
+    [null, 'Check that the head coach has shared feedback first.'],
+  ])('asks first when feedback is still to come: %j', async (counts, line) => {
+    await openToClose(counts);
+    expect(screen.getByText(line)).toBeTruthy();
+    expect(rpcCalls('admin_close_selection_round')).toEqual([]);
+    await press('Keep it open');
+    expect(screen.queryByText(line)).toBeNull();
+    await press('Close the round');
+    await press('Close it anyway');
+    expect(onlyRpcCall('admin_close_selection_round')).toEqual({ p_round_id: 'r1', p_closed: true });
+  });
+
+  it('shows the database’s refusal to close', async () => {
+    await openRound(adminRound(), { rpcErrors: { admin_close_selection_round: 'Only admins can change a selection round' } });
+    await press('Edit');
+    await press('Close the round');
+    await press('Close it anyway');
+    expect(screen.getByText('Only admins can change a selection round')).toBeTruthy();
   });
 
   it('opens a closed round again', async () => {

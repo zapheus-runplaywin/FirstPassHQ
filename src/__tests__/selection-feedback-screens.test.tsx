@@ -35,7 +35,7 @@ import {
 } from '@/lib/assessments';
 import { formatDateString } from '@/lib/injuries';
 
-import { clearCalls, fieldLabelled, onlyRpcCall, rpcCalls, rpcNames } from './helpers/calls';
+import { clearCalls, fieldLabelled, onlyRpcCall, pushTo, rpcCalls, rpcNames } from './helpers/calls';
 import {
   inTabs,
   openScreen,
@@ -324,6 +324,81 @@ describe('feedback for an athlete, for the head coach', () => {
     await press('Next: Athlete 2');
     expect(replace).toHaveBeenLastCalledWith({ pathname: '/assessments/feedback', params: { round: 'r1', athlete: 'a2' } });
     replace.mockRestore();
+  });
+
+  describe('keeping what was typed', () => {
+    const start = async (options: BackendOptions = {}) => {
+      await openScreen('coach', { team: placeholder('team'), 'assessments/feedback': FeedbackScreen }, '/team', {}, {
+        rpcs: {
+          athlete_feedback: loaded(),
+          selection_round_sheet: { athletes: [{ id: 'a1', name: 'Athlete 1' }, { id: 'a2', name: 'Athlete 2' }] },
+          selection_round_feedback: [],
+        },
+        ...options,
+      });
+      await pushTo('/assessments/feedback?round=r1&athlete=a1');
+      await settle();
+    };
+    const back = async () => {
+      await act(async () => router.back());
+      await settle();
+    };
+    const SAVED = { ...ARGS, p_went_well: 'Quick feet', p_work_on: '', p_share: false };
+
+    it('saves a draft, never shared, before Next moves on', async () => {
+      const replace = jest.spyOn(router, 'replace').mockImplementation(() => {});
+      await start();
+      await fill('What went well', 'Quick feet');
+      await press('Next: Athlete 2');
+      expect(onlyRpcCall('save_assessment_feedback')).toEqual(SAVED);
+      expect(replace).toHaveBeenCalledTimes(1);
+      replace.mockRestore();
+    });
+
+    it('stays, with the reason and the words, when Next can’t save them', async () => {
+      const replace = jest.spyOn(router, 'replace').mockImplementation(() => {});
+      await start({ rpcErrors: { save_assessment_feedback: 'No connection' } });
+      await fill('What went well', 'Quick feet');
+      await press('Next: Athlete 2');
+      expect(replace).not.toHaveBeenCalled();
+      expect(screen.getByText('No connection')).toBeTruthy();
+      expect(screen.getByDisplayValue('Quick feet')).toBeTruthy();
+      replace.mockRestore();
+    });
+
+    it('saves a draft on the way back', async () => {
+      await start();
+      await fill('What went well', 'Quick feet');
+      await back();
+      expect(onlyRpcCall('save_assessment_feedback')).toEqual(SAVED);
+      expect(screen).toHavePathname('/team');
+    });
+
+    it('holds the first Back when it can’t save, and lets the second leave', async () => {
+      await start({ rpcErrors: { save_assessment_feedback: 'No connection' } });
+      await fill('What went well', 'Quick feet');
+      await back();
+      expect(screen).toHavePathname('/assessments/feedback');
+      expect(screen.getByText('No connection. Go back again to leave without saving.')).toBeTruthy();
+      expect(screen.getByDisplayValue('Quick feet')).toBeTruthy();
+      await back();
+      expect(screen).toHavePathname('/team');
+      expect(rpcCalls('save_assessment_feedback')).toHaveLength(1);
+    });
+
+    it('saves nothing when nothing was typed', async () => {
+      await start();
+      await back();
+      expect(screen).toHavePathname('/team');
+      expect(rpcCalls('save_assessment_feedback')).toEqual([]);
+    });
+
+    it('keeps unsaved words when the screen is pulled down to refresh', async () => {
+      await start();
+      await fill('What went well', 'Quick feet');
+      await pullToRefresh();
+      expect(screen.getByDisplayValue('Quick feet')).toBeTruthy();
+    });
   });
 
   it('skips athletes whose feedback is shared, on shared feedback too', async () => {

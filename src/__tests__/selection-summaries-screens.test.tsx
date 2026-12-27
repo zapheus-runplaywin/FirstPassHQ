@@ -365,6 +365,57 @@ describe('a selector’s summary of an athlete', () => {
     expect(rpcCalls('my_assessment_summary')).toHaveLength(2);
   });
 
+  it('keeps unsaved words when the screen is read again', async () => {
+    await openSummary();
+    await fill('Strengths', 'Reads the play');
+    await pullToRefresh();
+    expect(screen.getByDisplayValue('Reads the play')).toBeTruthy();
+  });
+
+  describe('going back', () => {
+    const start = async (options: BackendOptions = {}, loaded = summary()) => {
+      await openScreen('coach', { team: placeholder('team'), 'assessments/summary': SummaryScreen }, '/team', {}, {
+        rpcs: { my_assessment_summary: loaded },
+        ...options,
+      });
+      await pushTo('/assessments/summary?round=r1&athlete=a1');
+      await settle();
+    };
+    const back = async () => {
+      await act(async () => router.back());
+      await settle();
+    };
+
+    it('saves what was typed as a draft, and leaves', async () => {
+      await start();
+      await fill('Comments', 'Keen');
+      await back();
+      expect(onlyRpcCall('save_assessment_summary')).toMatchObject({ ...ARGS, p_comments: 'Keen', p_sign: false });
+      expect(screen).toHavePathname('/team');
+    });
+
+    it('stays once when it can’t save, and leaves the second time', async () => {
+      await start({ rpcErrors: { save_assessment_summary: 'No connection' } });
+      await fill('Comments', 'Keen');
+      await back();
+      expect(screen.getByText('No connection. Go back again to leave without saving.')).toBeTruthy();
+      expect(screen.getByDisplayValue('Keen')).toBeTruthy();
+      await back();
+      expect(screen).toHavePathname('/team');
+    });
+
+    it.each([
+      ['nothing was changed', summary()],
+      ['it is signed', summary({ mine: SIGNED })],
+      ['the round is closed', summary({ closed: true })],
+    ])('saves nothing when %s', async (_, loaded) => {
+      await start({}, loaded);
+      await back();
+      expect(screen).toHavePathname('/team');
+      expect(rpcCalls('save_assessment_summary')).toEqual([]);
+    });
+  });
+
   describe('moving on to the next athlete', () => {
     const LIST = {
       athletes: ['a1', 'a2', 'a3'].map((id, n) => ({ id, name: n === 2 ? null : `Athlete ${n + 1}` })),
@@ -379,6 +430,39 @@ describe('a selector’s summary of an athlete', () => {
       await open(summary(), [{ athlete_id: 'a2', mine: 'draft', signed: 0 }]);
       await press('Next: Athlete 2');
       expect(replace).toHaveBeenLastCalledWith({ pathname: '/assessments/summary', params: { round: 'r1', athlete: 'a2' } });
+      replace.mockRestore();
+    });
+
+    it('saves what was typed as a draft first, never signed', async () => {
+      const replace = jest.spyOn(router, 'replace').mockImplementation(() => {});
+      await open(summary(), []);
+      await fill('Strengths', 'Reads the play');
+      await press('Next: Athlete 2');
+      expect(onlyRpcCall('save_assessment_summary')).toMatchObject({ ...ARGS, p_strengths: 'Reads the play', p_sign: false });
+      expect(replace).toHaveBeenCalledTimes(1);
+      replace.mockRestore();
+    });
+
+    it('saves nothing when only looked at, as the steps shown are the member’s own observations', async () => {
+      const replace = jest.spyOn(router, 'replace').mockImplementation(() => {});
+      await open(summary(), []);
+      await press('Next: Athlete 2');
+      expect(rpcCalls('save_assessment_summary')).toEqual([]);
+      expect(replace).toHaveBeenCalledTimes(1);
+      replace.mockRestore();
+    });
+
+    it('stays with the reason when it can’t be saved', async () => {
+      const replace = jest.spyOn(router, 'replace').mockImplementation(() => {});
+      await openSummary(summary(), {
+        rpcs: { my_assessment_summary: summary(), selection_round_sheet: LIST, selection_round_summaries: [] },
+        rpcErrors: { save_assessment_summary: 'No connection' },
+      });
+      await fill('Strengths', 'Reads the play');
+      await press('Next: Athlete 2');
+      expect(replace).not.toHaveBeenCalled();
+      expect(screen.getByText('No connection')).toBeTruthy();
+      expect(screen.getByDisplayValue('Reads the play')).toBeTruthy();
       replace.mockRestore();
     });
 
@@ -553,6 +637,37 @@ describe('reaching a summary', () => {
     expect(assessmentRpcs()).not.toContain('my_assessment_summary');
     await press('My summary');
     expect(screen.getByText('screen:assessments/summary')).toBeTruthy();
+  });
+
+  describe('the main button is the next job for the athlete', () => {
+    /** The first button on the screen: the one that is filled. */
+    const mainJob = async (
+      over: Partial<AthleteAssessment>,
+      statuses: SummaryStatus[] | null,
+      rpcs: Record<string, unknown> = {},
+    ) => {
+      await openScreen('coach', { 'assessments/athlete': AthleteAssessmentScreen }, '/assessments/athlete?round=r1&athlete=a1', {}, {
+        rpcs: { athlete_assessment: { ...ASSESSMENT, ...over }, selection_round_summaries: statuses, ...rpcs },
+      });
+      const titles = ['Add an observation', 'My summary', 'Write feedback'];
+      return screen
+        .getAllByText(/^(Add an observation|My summary|Write feedback)$/)
+        .map((n) => String(n.props.children))
+        .find((t) => titles.includes(t));
+    };
+    const lead = { athlete_feedback: { can_write: true, feedback: null, is_minor: true } };
+    const at = (mine: SummaryStatus['mine']): SummaryStatus[] => [{ athlete_id: 'a1', mine, signed: 0 }];
+
+    it.each([
+      ['watching, while the round runs', {}, null, {}, 'Add an observation'],
+      ['the summary, once it is started', {}, at('draft'), {}, 'My summary'],
+      ['the summary, in the round’s last week', { ends_on: '2026-10-24' }, at('none'), {}, 'My summary'],
+      ['feedback, for the head coach who has signed', {}, at('signed'), lead, 'Write feedback'],
+      ['the signed summaries, for any other selector who has signed', {}, at('signed'), {}, 'My summary'],
+      ['the summary, in a closed round', { closed: true }, at('none'), {}, 'My summary'],
+    ] as const)('%s', async (_, over, statuses, rpcs, title) => {
+      expect(await mainJob(over, statuses && [...statuses], rpcs)).toBe(title);
+    });
   });
 
   it('still opens once the round is closed, to read a signed one', async () => {

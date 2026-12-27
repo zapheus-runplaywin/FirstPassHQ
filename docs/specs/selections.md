@@ -43,10 +43,10 @@ An admin keeps any number of named criteria sets (names up to 60 characters, uni
 - Manual: `selection-admin`
 
 ### SEL-5 Dates and reminders
-An admin gives a round its dates (steps such as "Observations complete" or "Teams named") and marks each done; who marked it and how late is kept, and a date taken off stays in the audit with who took it off. The panel gets a to-do for a date due within 7 days or overdue, and in the last 14 days for athletes with nothing written. The round's athletes and their verified parents see the criteria and the dates the admin chose to share, never observations, ratings or counts. A panel member sees how many of the group's sessions an athlete attended during the round, never an absence reason.
-- Decided: Matt, 23 November 2026 (#282: "If the app can build in process milestones and dates to help remind coaches that might be useful")
+An admin gives a round its dates (steps such as "Observations complete" or "Teams named") and marks each done; who marked it and how late is kept, and a date taken off stays in the audit with who took it off. The panel gets a to-do for a date due within 7 days or overdue, and in the last 14 days for athletes with nothing written. "Observations complete" and "Panel meeting" start as the panel's only, because they are the selectors' own steps; the admin can share them. The round's athletes and their verified parents see the criteria and the dates the admin chose to share, never observations, ratings or counts. A panel member sees how many of the group's sessions an athlete attended during the round, never an absence reason.
+- Decided: Matt, 23 November 2026 (#282: "If the app can build in process milestones and dates to help remind coaches that might be useful"); the panel's own steps start unshared, Matt, 27 December 2026 ("All 14 changes", selections review item 7)
 - Code: `db:admin_save_selection_milestone`, `db:selection_round_dates`, `db:athlete_round_attendance`, `db:my_selection_todos`, `src/lib/assessments.ts`
-- Tests: `supabase/tests/selection-dates.sql::dates taken off stay, marked with who took them off`, `supabase/tests/selection-dates.sql::an admin adds a date due in 8 days, kept from athletes`, `supabase/tests/selection-dates.sql::who marked it done is kept, and how late it was`, `src/lib/__tests__/selection-dates.test.ts`, `src/__tests__/selection-dates-screens.test.tsx`
+- Tests: `supabase/tests/selection-dates.sql::dates taken off stay, marked with who took them off`, `supabase/tests/selection-dates.sql::an admin adds a date due in 8 days, kept from athletes`, `supabase/tests/selection-dates.sql::who marked it done is kept, and how late it was`, `src/lib/__tests__/selection-dates.test.ts`, `src/__tests__/selection-dates-screens.test.tsx::the selectors’ own step, as the panel’s only`
 - Guide: [Your child's selection](../user-guide.md#your-childs-selection)
 - Manual: `selection`
 
@@ -121,3 +121,28 @@ A round, with its panel history, dates and observations, is removed a year after
 - Tests: `supabase/tests/assessment-retention.sql::with Remove old records off the clean-up says so`, `supabase/tests/assessment-retention.sql::turned on, it removes the one round past a year`, `supabase/tests/assessment-retention.sql::kept 2 years, a round that ended 13 months ago stays`
 - Guide: [Record keeping](../user-guide.md#record-keeping)
 - Manual: `keeping-records`
+
+### SEL-15 Closing a round comes last
+Closing a round stops feedback and releases, so the app says closing comes last. When athletes in the round have had neither, it says how many before it closes, by count and never by name, and the admin can close it anyway. A closed round can be opened again.
+- Decided: Matt, 27 December 2026 ("All 14 changes", selections review item 1)
+- Superseded: until 27 December 2026 the Edit tab said to close the round once the teams were named, which came before feedback
+- Code: `db:admin_selection_round_not_told`, `src/lib/assessments.ts::closeRoundLine`, `src/app/admin/assessments/round.tsx`
+- Tests: `supabase/tests/selection-feedback.sql::the count is every athlete less those with feedback shared`, `supabase/tests/selection-feedback.sql::counting is not reading anyone`, `supabase/tests/selection-release.sql::an athlete whose assessment is released has been told`, `src/__tests__/assessments-screens.test.tsx::asks first when feedback is still to come`
+- Guide: [Selection assessments for admins](../user-guide.md#selection-assessments-for-admins)
+- Manual: `selection-admin`
+
+### SEL-16 A selector's words are never lost
+Next, and going back, save a summary or feedback as a draft, never signed or shared. When it can't be saved the screen stays with the reason and the words; going back a second time leaves without them. Reading the screen again never replaces unsaved words, and a summary only looked at is not saved.
+- Decided: Matt, 27 December 2026 ("All 14 changes", selections review item 2)
+- Code: `src/hooks/use-draft-kept.ts`, `src/app/assessments/summary.tsx`, `src/app/assessments/feedback.tsx`, `src/lib/assessments.ts::summaryChanged`
+- Tests: `src/__tests__/selection-summaries-screens.test.tsx::saves what was typed as a draft first, never signed`, `src/__tests__/selection-summaries-screens.test.tsx::stays once when it can’t save, and leaves the second time`, `src/__tests__/selection-feedback-screens.test.tsx::saves a draft on the way back`
+- Guide: [Selection assessments](../user-guide.md#selection-assessments)
+- Manual: `selection-assessments`
+
+### SEL-17 One main button for each athlete
+On an athlete's assessment the main button is the next job: add an observation while the round runs, the member's own summary once it is started or in the round's last week, then feedback for a head coach who has signed and told the athlete nothing. The other jobs stay on the screen as smaller buttons.
+- Decided: Matt, 27 December 2026 ("All 14 changes", selections review item 3)
+- Code: `src/lib/assessments.ts::nextAthleteJob`, `src/app/assessments/athlete.tsx`
+- Tests: `src/__tests__/selection-summaries-screens.test.tsx::the main button is the next job for the athlete`
+- Guide: [Selection assessments](../user-guide.md#selection-assessments)
+- Manual: `selection-assessments`

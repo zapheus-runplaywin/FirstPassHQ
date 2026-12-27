@@ -456,6 +456,23 @@ export const MILESTONE_SUGGESTIONS = [
   'Feedback offered',
 ];
 
+/** The suggested dates that are the selectors' own work, so they start as the panel's only. */
+const PANEL_DATES = ['Observations complete', 'Panel meeting'];
+
+/** Whether a date is shown to athletes and parents until the admin says otherwise. */
+export function sharedByDefault(title: string) {
+  return !PANEL_DATES.includes(title.trim());
+}
+
+/** What an admin is told before closing a round. Null counts: the database couldn't say. */
+export function closeRoundLine(counts: { athletes: number; not_told: number } | null) {
+  if (!counts) return 'Check that the head coach has shared feedback first.';
+  const { athletes, not_told: left } = counts;
+  return left === athletes
+    ? 'No athlete has had feedback from the head coach yet.'
+    : `${left} of ${athletes} athletes ${left === 1 ? 'has' : 'have'} had no feedback from the head coach yet.`;
+}
+
 // ---------------------------------------------------------------------------
 // Criteria
 
@@ -1786,6 +1803,20 @@ export function summaryStart(summary: AssessmentSummary): SummaryDraft {
   };
 }
 
+/** Whether a summary holds anything that isn't saved. The order steps were chosen in doesn't count, nor an empty note. */
+export function summaryChanged(draft: SummaryDraft, saved: SummaryDraft) {
+  const same = (d: SummaryDraft) =>
+    JSON.stringify([
+      d.ratings.map((r) => `${r.item_key}:${r.rating}`).sort(),
+      d.recommendation,
+      d.strengths.trim(),
+      d.priorities.trim(),
+      d.comments.trim(),
+      notesToSave(d.notes).map((n) => `${n.item_key}:${n.note}`).sort(),
+    ]);
+  return same(draft) !== same(saved);
+}
+
 /**
  * Sets the internal note beside an item. An empty note is kept while its
  * field is open; the save drops it (notesToSave).
@@ -2092,6 +2123,26 @@ export const SEARCH_FROM = 8;
 /** Whether a round is in the week before its last day, or past it: summaries are due. */
 export function summariesDue(round: { ends_on: string; closed: boolean }, today: string) {
   return !round.closed && daysBetween(today, round.ends_on) <= 7;
+}
+
+/** The jobs an athlete's assessment offers a selector. */
+export type AthleteJob = 'observe' | 'summary' | 'feedback' | 'release';
+
+/**
+ * The one job that comes next for this athlete, which gets the main button:
+ * watch, then write and sign the summary once it is started or due, then, for
+ * the head coach, feedback until something has been shared.
+ */
+export function nextAthleteJob(at: {
+  closed: boolean;
+  mine: SummaryStatus['mine'];
+  due: boolean;
+  /** The head coach, with nothing shared or released yet. */
+  toTell: boolean;
+}): AthleteJob {
+  if (at.closed) return 'summary';
+  if (at.mine === 'signed') return at.toTell ? 'feedback' : 'summary';
+  return at.mine === 'draft' || at.due ? 'summary' : 'observe';
 }
 
 /**

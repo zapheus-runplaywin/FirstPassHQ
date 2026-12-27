@@ -11,6 +11,7 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import {
   MAX_MILESTONES,
+  closeRoundLine,
   auditorNotes,
   clashLines,
   isIndependentChoice,
@@ -59,6 +60,8 @@ export default function AdminRoundScreen() {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // Why closing the round is asked twice: athletes with no feedback yet.
+  const [closing, setClosing] = useState<string | null>(null);
   const [startsOn, setStartsOn] = useState<string | null>(null);
   const [endsOn, setEndsOn] = useState<string | null>(null);
   const [filled, setFilled] = useState(false);
@@ -143,6 +146,7 @@ export default function AdminRoundScreen() {
     setError(null);
     setNotice(null);
     setConfirmDelete(false);
+    setClosing(null);
   }
 
   const load = useCallback(async () => {
@@ -267,7 +271,19 @@ export default function AdminRoundScreen() {
     setChoices(null);
     setAuditorChoices(null);
     setChoosingSet(false);
+    setClosing(null);
     await load();
+  }
+
+  /** Closes the round, asking first when athletes have had no feedback: it can't be shared afterwards. */
+  async function closeRound() {
+    setBusy(true);
+    setError(null);
+    const { data } = await supabase.rpc('admin_selection_round_not_told', { p_round_id: id }).maybeSingle();
+    setBusy(false);
+    const counts = (data as { athletes: number; not_told: number } | null) ?? null;
+    if (counts?.not_told === 0) await change('admin_close_selection_round', { p_closed: true });
+    else setClosing(closeRoundLine(counts));
   }
 
   async function showAuditorChoices() {
@@ -778,14 +794,31 @@ export default function AdminRoundScreen() {
           <ThemedText type="small" themeColor="textSecondary">
             {round.closed_at
               ? 'This round is closed: the panel can still read it, and nothing can be added.'
-              : 'Close the round once the teams are named. The panel can still read it, and nothing more can be added.'}
+              : 'Closing comes last, once the head coach has shared feedback. After that nothing can be added, shared or taken back. The panel can still read it.'}
           </ThemedText>
-          <Button
-            title={round.closed_at ? 'Open the round again' : 'Close the round'}
-            variant="secondary"
-            busy={busy}
-            onPress={() => change('admin_close_selection_round', { p_closed: !round.closed_at })}
-          />
+          {closing ? (
+            <Card style={[styles.clash, { borderColor: theme.attention }]} accessibilityRole="alert">
+              <ThemedText type="cardTitle">Close {roundTitle(round)}?</ThemedText>
+              <ThemedText type="small">{closing}</ThemedText>
+              <ThemedText type="small">Feedback can’t be shared once the round is closed.</ThemedText>
+              <Button title="Keep it open" onPress={() => setClosing(null)} />
+              <Button
+                title="Close it anyway"
+                variant="secondary"
+                busy={busy}
+                onPress={() => change('admin_close_selection_round', { p_closed: true })}
+              />
+            </Card>
+          ) : (
+            <Button
+              title={round.closed_at ? 'Open the round again' : 'Close the round'}
+              variant="secondary"
+              busy={busy}
+              onPress={() =>
+                round.closed_at ? change('admin_close_selection_round', { p_closed: false }) : closeRound()
+              }
+            />
+          )}
           {deleteState ? (
             <ThemedText type="small" themeColor="textSecondary">
               {roundDeleteLine(deleteState)}

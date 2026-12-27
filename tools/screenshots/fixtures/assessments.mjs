@@ -470,6 +470,7 @@ export function handle({ path, params, single, body }) {
   if (table === 'rpc/admin_selection_summaries') return adminSummaries;
   if (table === 'rpc/admin_assessment_criteria') return mode === 'admin' && process.env.CRITERIA === 'none' ? null : criteria;
   if (table === 'rpc/admin_selection_rounds') return adminRounds;
+  if (table === 'rpc/admin_selection_round_not_told') return [{ athletes: 6, not_told: 4 }];
   if (table === 'rpc/admin_criteria_sets') return criteriaSets;
   if (table === 'rpc/admin_criteria_set') return juniorSet;
   if (table === 'rpc/admin_selection_round_set_choices') return setChoices;
@@ -578,6 +579,7 @@ export const shots = {
     { name: 'admin-assessments-round-reports', path: `/admin/assessments/round?id=${ROUND}`, height: 1900, cachedClub: true, click: ['Reports'] },
     { name: 'admin-assessments-round-details', path: `/admin/assessments/round?id=${ROUND}`, height: 1900, cachedClub: true, click: ['Edit'] },
     // Edit and delete (2026-11-27): the round coming up, on its Edit tab, and asking before it is deleted.
+    { name: 'admin-assessments-close', path: `/admin/assessments/round?id=${ROUND}`, height: 1900, cachedClub: true, click: ['Edit', 'Close the round'] },
     { name: 'admin-assessments-edit', path: `/admin/assessments/round?id=${NEXT}`, height: 1900, cachedClub: true, click: ['Edit'] },
     {
       name: 'admin-assessments-delete-full', path: `/admin/assessments/round?id=${NEXT}`, height: 4400, cachedClub: true,
