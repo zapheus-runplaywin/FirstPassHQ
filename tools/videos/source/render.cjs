@@ -10,7 +10,7 @@ const [,, v, outDir, wi, wn, fpsArg] = process.argv;
 const FPS = +fpsArg || 30, W = +wi, N = +wn;
 (async () => {
   const b = await launch();
-  const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
+  const p = await b.newPage({ viewport: page.size });
   p.on('pageerror', (e) => { console.error('PAGEERROR', e.message); process.exitCode = 1; });
   await p.goto(page(v));
   await p.evaluate(() => document.fonts.ready);

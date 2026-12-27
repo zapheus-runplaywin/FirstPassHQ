@@ -135,6 +135,7 @@ const ALL_ON = {
   fitnessTests: true,
   communityHours: true,
   milestones: true,
+  selectionAssessments: true,
   clubRecords: true,
   // Tours, playing up (Matt, 12 December 2026).
   tours: true,

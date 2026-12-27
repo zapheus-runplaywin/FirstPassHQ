@@ -150,14 +150,19 @@ check('every video opens with "Sound on, or just read along."', not quiet, ', '.
 
 shots_dir = TOOLS / 'source' / 'shots'
 used = set()
-for scene in (TOOLS / 'source' / 'scenes').glob('*.js'):
-    used |= set(re.findall(r"\bshot\('([a-z0-9-]+)'", scene.read_text()))
+# The process guides (pg01, pg02) share their steps, and show tablets as well as phones.
+for scene in [*(TOOLS / 'source' / 'scenes').glob('*.js'), TOOLS / 'source' / 'process-steps.js']:
+    used |= set(re.findall(r"\b(?:shot|rtablet)\('([a-z0-9-]+)'|\btablet: \['([a-z0-9-]+)'", scene.read_text()))
+used = {phone or tablet for phone, tablet in used}
 have = {p.stem for p in shots_dir.glob('*.png')}
 check('every screenshot a video shows is in source/shots', used <= have, ', '.join(sorted(used - have)[:8]))
 check('every screenshot in source/shots is shown by a video', have <= used, ', '.join(sorted(have - used)[:8]))
 retake = (TOOLS / 'retake-feature-shots.sh').read_text()
-check('retake-feature-shots.sh takes every screenshot again',
-      all(f"'{name}'" in retake for name in have), ', '.join(sorted(n for n in have if f"'{n}'" not in retake)[:8]))
+retaken = set(re.findall(r"'([a-z0-9-]+)': ", retake))
+if 'retake-process-shots.sh"' in retake:  # it runs that one too, for the process guides
+    lists = re.findall(r'\bshoot (sel-[a-z0-9,-]+)', (TOOLS / 'retake-process-shots.sh').read_text())
+    retaken |= {name for some in lists for name in some.split(',')}
+check('retake-feature-shots.sh takes every screenshot again', have <= retaken, ', '.join(sorted(have - retaken)[:8]))
 
 # ---- 3. Each series: "3 of 16", and the next video by its real title ----
 

@@ -235,3 +235,86 @@ const chip = (n, r, c = '#F1C40F') =>
 // One scene of real screenshots: the header, the phone, and its captions.
 const rscene = (name, tag, heading, who, screens, captions) =>
   ({ name, html: hdr(tag, heading, who) + body(rphone(screens), 400), captions });
+
+// Process guides (Matt, 27 December 2026): no characters. A map of the stages along the top, the
+// same four facts for every step (what happens, who does it, who can see it, what is kept), then
+// the app's own screen for it. STAGES is set by each guide.
+let STAGES = [];
+const pmap = (now) =>
+  `<div class="stepper" style="top:56px">${STAGES.map((s, i) => `<div class="st${i < now ? ' done' : i === now ? ' now' : ''}"><div class="bar"></div>${s}</div>`).join('')}</div>`;
+const phead = (now, tag, heading, sub = '') =>
+  `${pmap(now)}<div class="hdr" style="top:160px"><div class="tag">${tag}</div><div class="title">${heading}</div>${sub}</div>`;
+const FACTS = ['What happens', 'Who does it', 'Who can see it', 'What is kept'];
+// The four facts, each shown as its caption is read out: facts is [[on screen, caption] x 4].
+const pfacts = (now, tag, heading, facts) => ({
+  name: heading,
+  html: phead(now, tag, heading) +
+    `<div class="pfacts">${facts.map(([text], i) => `<div class="pfact" data-cap="${i}" data-hl="${i}:${i + 1}"><div class="tag">${FACTS[i]}</div><div>${text}</div></div>`).join('')}</div>`,
+  captions: facts.map(([, caption]) => caption),
+});
+// The same step on the app's real screens, with who can see it kept in view.
+const papp = (now, tag, heading, sees, screens, captions) => ({
+  name: `${heading}: in the app`,
+  beside: true,
+  html: phead(now, tag, heading, `<div class="psees"><b>Who can see it</b> ${sees}</div>`) + body(rphone(screens), 420),
+  captions,
+});
+// A tablet on its side: a real screenshot 860 points wide.
+// Each y is how far down the screen to start, in its own points, from caption n: [[y, n], ...].
+// ptablet stands taller in the upright video, where there's room: views is [[y wide, y upright, highlight upright], ...],
+// one for each caption, and the highlight is [x, y, w, h] in the screen's points.
+const TAB_K = 948 / 860;
+const WIDE = typeof location !== 'undefined' && /wide=1/.test(location.href);
+const rtablet = (name, h = 583, top = 330, ys = [[0, 0]]) =>
+  `<div class="rtablet" style="top:${top}px;height:${h}px">${ys.map(([y, n], i) => `<img src="shots/${name}.png" alt="" style="top:${-y * TAB_K}px"${i ? ` data-cap="${n}" data-move="none"` : ''}>`).join('')}</div>`;
+const ptablet = (name, views) => {
+  const ys = views.map(([wide, tall], n) => [WIDE ? wide : tall, n]).filter(([y], n, all) => n === 0 || y !== all[n - 1][0]);
+  const marks = WIDE ? '' : views.map(([, tall, [x, y, w, h]], n) =>
+    `<div class="shl" style="left:${x * TAB_K}px;top:${(y - tall) * TAB_K}px;width:${w * TAB_K}px;height:${h * TAB_K}px" data-hl="${n}:${n + 1}"></div>`).join('');
+  return rtablet(name, WIDE ? 583 : 1110, 420, ys).replace(/<\/div>$/, marks + '</div>').replace('rtablet', 'rtablet alone');
+};
+// Numbered lines, each with its caption.
+// `side`: beside a tablet when the video is widescreen.
+const plines = (lines, top, side = false) =>
+  `<div class="plines${side ? ' side' : ''}" style="top:${top}px">${lines.map(([text, cap], i) => `<div class="pline" data-cap="${cap}"><b>${i + 1}</b><span>${text}</span></div>`).join('')}</div>`;
+document.head.insertAdjacentHTML('beforeend', `<style>
+.pfacts { position:absolute; left:60px; right:60px; top:400px; display:flex; flex-direction:column; gap:26px; }
+.pfact { background:var(--soft); border-radius:24px; padding:28px 36px 32px; font-size:38px; line-height:1.34; border-left:10px solid var(--blue); }
+.pfact .tag { margin-bottom:10px; }
+.psees { font-size:28px; color:var(--muted); margin-top:16px; }
+.psees b { color:#fff; margin-right:8px; }
+.rtablet { position:absolute; left:50px; width:980px; border-radius:34px; border:16px solid #05080F; box-shadow:0 0 0 3px #475569, 0 30px 80px rgba(0,0,0,.55); overflow:hidden; background:var(--app-bg); }
+.rtablet img { position:absolute; left:0; width:100%; display:block; }
+.plines { position:absolute; left:60px; right:60px; display:flex; flex-direction:column; gap:20px; }
+.pline { display:flex; gap:28px; align-items:center; background:var(--soft); border-radius:22px; padding:24px 32px; font-size:36px; line-height:1.3; }
+/* Widescreen, 1920x1080, for YouTube: the same scenes, laid out side by side. */
+html.wide, .wide body, .wide #stage { width:1920px; height:1080px; }
+.wide #bg .stripe { width:2400px; margin-top:-560px; }
+.wide #cap { left:60px; right:60px; top:890px; height:150px; }
+.wide #capbox { min-height:120px; padding:20px 42px; }
+.wide #captext { font-size:38px; }
+.wide #cap.beside { left:60px; right:auto; width:1080px; top:430px; height:420px; }
+.wide #cap.beside #capbox { min-height:260px; padding:40px 52px; }
+.wide #cap.beside #captext { font-size:50px; text-align:left; }
+.wide .stepper { top:36px !important; }
+.wide .stepper .st { font-size:24px; }
+.wide .hdr { top:126px !important; }
+.wide .title { margin-top:6px; font-size:56px; }
+.wide .center { top:450px !important; width:1500px !important; }
+.wide .center img { width:460px !important; }
+.wide .pfacts { top:270px; display:grid; grid-template-columns:1fr 1fr; gap:26px; }
+.wide .pfact { font-size:36px; min-height:262px; }
+.wide .body { top:75px !important; }
+.wide .body:not(:has(.phone)) img { display:none !important; }
+/* The recap's last line is its caption too, and there's no room for both. */
+.wide .body:not(:has(.phone)) [data-cap="1"] { display:none !important; }
+.wide .body:has(.phone) { top:0 !important; height:1080px; }
+.wide .phone { left:1290px !important; top:118px !important; transform-origin:0 0; transform:scale(.85); }
+.wide .rtablet { top:250px !important; left:60px; }
+.wide .rtablet.alone { left:660px; transform-origin:0 0; transform:scale(1.22); }
+.wide #cap.narrow { width:540px; }
+.wide #cap.narrow #captext { font-size:42px; }
+.wide .plines { top:270px !important; display:grid; grid-template-columns:1fr 1fr; gap:22px 26px; align-items:stretch; }
+.wide .plines.side { left:1090px; grid-template-columns:1fr; }
+.pline b { flex:none; width:58px; height:58px; border-radius:50%; background:var(--blue); display:grid; place-items:center; font-size:30px; }
+</style>`);

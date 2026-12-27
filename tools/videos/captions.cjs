@@ -16,6 +16,6 @@ const out = {};
 for (const id of ids) {
   if (id === 'injury') out[id] = run(read('injury', 'scenes.js'));
   else if (id === 'injury-short') out[id] = run(read('injury', 'scenes.js'), read('injury', 'scenes-short.js'));
-  else out[id] = run(read('source', 'common.js'), read('source', 'scenes', id + '.js'));
+  else out[id] = run(read('source', 'common.js'), read('source', 'process-steps.js'), read('source', 'scenes', id + '.js'));
 }
 process.stdout.write(JSON.stringify(out));
