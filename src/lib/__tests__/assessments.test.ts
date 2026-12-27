@@ -786,17 +786,17 @@ describe('the Selection audit report', () => {
       'First',
       'Last',
       'Weeks',
-      'Training / game / trial / other',
+      'Training / game / trial / video / other',
       'No evidence',
       'Late',
       'Corrections',
     ]);
     expect(wrote.rows).toEqual([
       {
-        cells: ['Casey Coach', '4', '2', '5', d('2026-11-17'), d('2026-11-22'), '2', '3 / 1 / 0 / 0', '1', '0', '1'],
+        cells: ['Casey Coach', '4', '2', '5', d('2026-11-17'), d('2026-11-22'), '2', '3 / 1 / 0 / 0 / 0', '1', '0', '1'],
         flag: false,
       },
-      { cells: ['Sam Selector', '0', '0', '0', '', '', '0', '0 / 0 / 0 / 0', '0', '0', '0'], flag: true },
+      { cells: ['Sam Selector', '0', '0', '0', '', '', '0', '0 / 0 / 0 / 0 / 0', '0', '0', '0'], flag: true },
       {
         cells: [
           'Drew Lapsed (not a selector now)',
@@ -806,7 +806,7 @@ describe('the Selection audit report', () => {
           d('2026-11-18'),
           d('2026-11-18'),
           '1',
-          '0 / 0 / 1 / 0',
+          '0 / 0 / 1 / 0 / 0',
           '0',
           '1',
           '0',

@@ -38,6 +38,7 @@ import {
   type GameStats,
   type MomentKind,
 } from '@/lib/game-stats';
+import { formatResult, type RoundTest } from '@/lib/fitness-tests';
 import { formatDateString } from '@/lib/injuries';
 import { supabase } from '@/lib/supabase';
 
@@ -57,13 +58,14 @@ export default function AthleteAssessmentScreen() {
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [games, setGames] = useState<RoundGame[]>([]);
+  const [tests, setTests] = useState<RoundTest[]>([]);
   // The game that is open on the Games tab, and its figures once fetched (null when there are none).
   const [openGame, setOpenGame] = useState<string | null>(null);
   const [stats, setStats] = useState<Record<string, GameStats | null>>({});
   const [moments, setMoments] = useState<Record<string, GameMoment[]>>({});
   // The kind of moment listed for the open game: none until a chip is tapped, so the card stays short.
   const [momentKind, setMomentKind] = useState<MomentKind | null>(null);
-  const [tab, setTab] = useState<'picture' | 'observations' | 'games'>('picture');
+  const [tab, setTab] = useState<'picture' | 'observations' | 'games' | 'tests'>('picture');
 
   const load = useCallback(async () => {
     const { data, error: loadError } = await supabase.rpc('athlete_assessment', {
@@ -76,19 +78,22 @@ export default function AthleteAssessmentScreen() {
     }
     const args = { p_round_id: round, p_athlete_id: athlete };
     // The rest together, so the screen waits once rather than five times.
-    const [counts, shared, played, released, statuses] = await Promise.all([
+    const [counts, shared, played, tested, released, statuses] = await Promise.all([
       // Two counts from attendance, and nothing else: never an absence or its reason.
       supabase.rpc('athlete_round_attendance', args).maybeSingle(),
       // What the head coach shared with the athlete, in their own words and from their summary: where it stands.
       supabase.rpc('athlete_feedback', args),
       // The games the athlete played during the round: which and when. Figures are fetched for one game when it is opened.
       supabase.rpc('selection_round_games', args),
+      // Checked fitness test results from the days of the round (SEL-30).
+      supabase.rpc('athlete_round_tests', args),
       supabase.rpc('athlete_release', args),
       // Whether the member's own summary is started or signed, for the main button.
       supabase.rpc('selection_round_summaries', { p_round_id: round }),
     ]);
     setError(null);
     setRelease((released.data as AthleteRelease | null) ?? null);
+    setTests((tested.data as RoundTest[] | null) ?? []);
     setGames((played.data as RoundGame[] | null) ?? []);
     setFeedback((shared.data as AthleteFeedback | null) ?? null);
     setAttendance((counts.data as RoundAttendance | null) ?? null);
@@ -196,18 +201,36 @@ export default function AthleteAssessmentScreen() {
         </ButtonRow>
       ) : null}
 
-      {picture.observations > 0 || games.length > 0 ? (
+      {picture.observations > 0 || games.length > 0 || tests.length > 0 ? (
         <>
           <ChipGroup
             options={[
               { value: 'picture' as const, label: 'The picture so far' },
               { value: 'observations' as const, label: `Observations (${picture.observations})` },
               ...(games.length > 0 ? [{ value: 'games' as const, label: `Games (${games.length})` }] : []),
+              ...(tests.length > 0 ? [{ value: 'tests' as const, label: `Tests (${tests.length})` }] : []),
             ]}
             selected={[tab]}
             onToggle={setTab}
           />
-          {tab === 'games' ? (
+          {tab === 'tests' ? (
+            <>
+              <Card style={styles.card}>
+                {tests.map((test) => (
+                  <View key={test.id} style={styles.stat}>
+                    <ThemedText type="small">{test.test_name}</ThemedText>
+                    <ThemedText type="small" themeColor="textSecondary" style={styles.statValue}>
+                      {`${formatResult(test.kind, test.value, test.reps)} · ${formatDateString(test.done_on)}`}
+                    </ThemedText>
+                  </View>
+                ))}
+              </Card>
+              <ThemedText type="small" themeColor="textSecondary">
+                This athlete’s own results from the days of the round, checked by a coach. Nothing is ranked or
+                compared.
+              </ThemedText>
+            </>
+          ) : tab === 'games' ? (
             <>
               <CardGrid gap={Spacing.four}>
                 {games.map((game) => {

@@ -348,7 +348,7 @@ function RootStack() {
             <Stack.Screen name="assessments/feedback" options={{ title: 'Share with athlete' }} />
             <Stack.Screen name="assessments/release" options={{ title: 'Share with everyone signed' }} />
             <Stack.Screen name="assessments/signed" options={{ title: 'What everyone signed' }} />
-            <Stack.Screen name="assessments/propose" options={{ title: 'Propose a team' }} />
+            <Stack.Screen name="assessments/propose" options={{ title: 'Propose a squad or team' }} />
           </Stack.Protected>
           <Stack.Protected redirectTo={HOME} guard={can.selectionInfo}>
             <Stack.Screen name="selection" options={{ title: 'Selection' }} />
@@ -466,6 +466,7 @@ function RootStack() {
             <Stack.Screen name="admin/club-password" options={{ title: 'Club password' }} />
             <Stack.Screen name="admin/invite" options={{ title: 'Invite members' }} />
             <Stack.Screen name="admin/squads" options={{ title: 'Squads and teams' }} />
+            <Stack.Screen name="admin/cut/[id]" options={{ title: 'Cut the squad' }} />
             <Stack.Screen name="admin/team/[id]" options={{ title: 'Name team' }} />
             <Stack.Screen name="admin/seasons" options={{ title: 'Seasons' }} />
             <Stack.Screen name="admin/games" options={{ title: 'Games' }} />

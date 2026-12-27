@@ -1,8 +1,11 @@
 import {
+  cutWarning,
   placesLine,
   placesOf,
   proposalStatusLine,
   signedLine,
+  stayingLine,
+  stayingUnder,
   teamChanges,
   toProposedPlaces,
   type TeamProposal,
@@ -52,7 +55,7 @@ describe('where a proposed team stands', () => {
     const answered = { answered_by_name: 'Dana', answered_at: '2026-10-13T04:00:00Z' };
     expect(proposalStatusLine(proposal())).toMatch(/^Sent .*12.*, waiting for an admin$/);
     expect(proposalStatusLine(proposal({ status: 'sent_back', ...answered }))).toMatch(/^Dana sent it back .*13.*send it again\.$/);
-    expect(proposalStatusLine(proposal({ status: 'confirmed', ...answered }))).toMatch(/^Dana confirmed the team .*13/);
+    expect(proposalStatusLine(proposal({ status: 'confirmed', ...answered }))).toMatch(/^Dana confirmed it .*13/);
     expect(proposalStatusLine(proposal({ status: 'confirmed', answered_at: answered.answered_at }))).toMatch(/^An admin confirmed/);
   });
 
@@ -77,5 +80,24 @@ describe('what saving a team changes', () => {
   });
   it('is null when nothing changes', () => {
     expect(teamChanges(people, { a: 'touring' }, { a: 'touring' })).toBeNull();
+  });
+});
+
+describe('cutting a squad (SEL-29)', () => {
+  it('counts who stays and who doesn’t', () => {
+    expect(stayingLine(24, 6)).toBe('24 staying · 6 not staying');
+  });
+
+  it('keeps whoever the head coach couldn’t choose until the admin does', () => {
+    const staying = stayingUnder({
+      places: [{ athlete_id: 'a1', selection: 'touring' }],
+      left_to_you: [{ id: 'a3', name: 'Remy Coach' }],
+    });
+    expect([...staying]).toEqual(['a1', 'a3']);
+  });
+
+  it('names who leaves and asks that someone has talked to them', () => {
+    expect(cutWarning(['Ava', 'Ben'])).toMatch(/^Leaving: Ava, Ben\. .*talked to them first\.$/);
+    expect(cutWarning([])).toBe('Everyone stays in the squad.');
   });
 });

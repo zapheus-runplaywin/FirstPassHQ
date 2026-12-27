@@ -31,7 +31,13 @@ export type TeamProposal = {
 };
 
 /** A team of the round's squad, or the round's own team, with the last thing its head coach sent. */
-export type ProposableTeam = { team_id: string; team_name: string; proposal: TeamProposal | null };
+export type ProposableTeam = {
+  team_id: string;
+  team_name: string;
+  /** 'squad': the round's own squad, where a place means staying in it (SEL-29). Missing from an older database. */
+  kind?: 'squad' | 'team';
+  proposal: TeamProposal | null;
+};
 
 /** The proposal waiting for an admin on a team. */
 export type WaitingProposal = {
@@ -58,6 +64,22 @@ export function toProposedPlaces(athletes: { id: string; place?: TeamSelection }
   return athletes.flatMap((a) => (a.place ? [{ athlete_id: a.id, selection: a.place }] : []));
 }
 
+/** "24 staying · 6 not staying". */
+export function stayingLine(staying: number, leaving: number) {
+  return `${staying} staying · ${leaving} not staying`;
+}
+
+/** Everyone who stays under a proposal: who was proposed, and whoever is left to the admin until they choose. */
+export function stayingUnder(proposal: Pick<WaitingProposal, 'places' | 'left_to_you'>) {
+  return new Set([...proposal.places.map((p) => p.athlete_id), ...proposal.left_to_you.map((a) => a.id)]);
+}
+
+/** Said before a squad is cut: who leaves, by name, and that someone should have told them first. */
+export function cutWarning(names: string[]) {
+  if (names.length === 0) return 'Everyone stays in the squad.';
+  return `Leaving: ${names.join(', ')}. They and their parents stop seeing the squad as soon as you confirm. Check the head coach has talked to them first.`;
+}
+
 /** "12 final team · 1 training partner". */
 export function placesLine(picks: (string | undefined)[]) {
   const count = (pick: TeamSelection) => picks.filter((p) => p === pick).length;
@@ -76,7 +98,7 @@ export function proposalStatusLine(proposal: TeamProposal | null) {
     case 'sent_back':
       return `${who} sent it back ${day(proposal.answered_at)}. Talk to them, then send it again.`;
     case 'confirmed':
-      return `${who} confirmed the team ${day(proposal.answered_at)}`;
+      return `${who} confirmed it ${day(proposal.answered_at)}`;
     default:
       return null;
   }

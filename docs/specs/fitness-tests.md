@@ -52,12 +52,14 @@ One of the athlete's coaches or an admin sets a goal for each test each season (
 - Guide: [Recording tests and setting goals](../user-guide.md#recording-tests-and-setting-goals)
 - Manual: `recording-tests`
 
-### FIT-6 Only the athlete, a junior's parents, their coaches and admins see results
-An athlete's results, goals and personal bests are seen by the athlete, a verified parent or guardian of an athlete under 18, the athlete's current coaches (with a check, not stood down) and admins. Never teammates, other athletes, managers, physios, the committee, guests or an unverified parent, and never an adult's parents. No body weight is taken or shown to anyone (FIT-14). A coach's or admin's look at an under 18's page goes in the child's record views.
+### FIT-6 Only the athlete, a junior's parents, their coaches, a round's selectors and admins see results
+An athlete's results, goals and personal bests are seen by the athlete, a verified parent or guardian of an athlete under 18, the athlete's current coaches (with a check, not stood down) and admins. A selection round's selectors also see an athlete's checked results from the days of the round, and nothing else on this page (SEL-30). Never teammates, other athletes, managers, physios, the committee, other guests or an unverified parent, and never an adult's parents. No body weight is taken or shown to anyone (FIT-14). A coach's or admin's look at an under 18's page goes in the child's record views.
 - Decided: Matt, 11 December 2026, milestones design (part 2, "Under 18s get goals" and "Body weight"); no body weight at all, Matt, 14 December 2026 (FIT-14)
+- Decided: Matt, 27 December 2026 ("Those, plus fitness results and Video"): a round's selectors see results from its days
+- Superseded: until 27 December 2026 no selector saw a result unless they coached the athlete
 - Superseded: "A body weight is seen only by the athlete and their coaches, not admins." (11 December 2026), when Matt had coaches enter a ratio instead
-- Code: `db:may_see_fitness_of`, `db:fitness_athlete_page`, `db:fitness_home`, `src/lib/record-access.ts::tests`
-- Tests: `supabase/tests/fitness-tests.sql::Logan (verified parent) sees Jordan`, `supabase/tests/fitness-tests.sql::Kai doesn`, `supabase/tests/fitness-tests.sql::a manager doesn`, `supabase/tests/fitness-tests.sql::the committee doesn`, `supabase/tests/fitness-tests.sql::Logan unverified`, `supabase/tests/fitness-tests.sql::logged in Jordan`, `supabase/tests/fitness-tests.sql::a parent`, `src/lib/__tests__/record-access.test.ts`, `src/__tests__/fitness-tests-screens.test.tsx::gives a parent their child`
+- Code: `db:athlete_round_tests`, `db:may_see_fitness_of`, `db:fitness_athlete_page`, `db:fitness_home`, `src/lib/record-access.ts::tests`
+- Tests: `supabase/tests/selection-squad-cut.sql::a selector sees an under 18''s checked results from the round, and no lift`, `supabase/tests/fitness-tests.sql::Logan (verified parent) sees Jordan`, `supabase/tests/fitness-tests.sql::Kai doesn`, `supabase/tests/fitness-tests.sql::a manager doesn`, `supabase/tests/fitness-tests.sql::the committee doesn`, `supabase/tests/fitness-tests.sql::Logan unverified`, `supabase/tests/fitness-tests.sql::logged in Jordan`, `supabase/tests/fitness-tests.sql::a parent`, `src/lib/__tests__/record-access.test.ts`, `src/__tests__/fitness-tests-screens.test.tsx::gives a parent their child`
 - Guide: [Tests and personal bests](../user-guide.md#tests-and-personal-bests)
 - Manual: `fitness-tests`
 

@@ -168,6 +168,22 @@ committee, a report that names a child or reaches health information,
 messages or concerns, or a committee member's assistant reaching anything
 but the reports.
 
+### Test results in a selection round, and keeping athletes after a cut (assessed 27 December 2026)
+
+Matt asked for a selection round to show fitness results from its own days to its selectors, and for a
+round to keep the athletes who were in it after a squad is cut. Neither is social:
+
+- A round's selectors, each with a current check, see one athlete at a time, checked results from the
+  round's days only. An under 18 has no lift there, nobody has a body weight or a ratio, and nothing is
+  ranked or compared. A selector never sees their own child's. Looking at an under 18's is in their record
+  views, which their parents read.
+- The athlete, their parents and their coaches see what they saw before. No auditor, admin, manager or
+  committee member gains anything.
+- An athlete who leaves a squad stays in the rounds they were in for the same selectors and auditors, so
+  they can be told properly how they went, and so can their parents. They are in no later round.
+- Being cut could hurt a young person. The app sends no notification about it, and tells the head coach
+  when proposing, and the admin before confirming, that someone should have talked to each athlete first.
+
 ### What would change this
 
 - Advice that the club is a health service provider (the Act then applies to

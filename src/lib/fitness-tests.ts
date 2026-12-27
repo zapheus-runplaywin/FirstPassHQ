@@ -230,6 +230,16 @@ export function formatResult(kind: TestKind, value: number, reps?: number | null
   }
 }
 
+/** A checked result from the days of a selection round, for its selectors (SEL-30). */
+export type RoundTest = {
+  id: string;
+  test_name: string;
+  kind: TestKind;
+  done_on: string;
+  value: number;
+  reps: number | null;
+};
+
 /** What a field shows for a value already saved, to change it. */
 export function valueText(kind: TestKind, value: number) {
   return kind === 'time' ? formatTime(value) : kind === 'yoyo' ? Number(value).toFixed(1) : String(value);

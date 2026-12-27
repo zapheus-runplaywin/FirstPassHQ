@@ -633,10 +633,10 @@ select pg_temp.eq('an athlete''s observations go with their account',
 select pg_temp.eq('other athletes'' stay',
   (select count(*)::text from public.assessment_observations where athlete_id = pg_temp.id('31')), '4');
 
--- An athlete leaves the squad: the panel no longer reads them; the record stays.
+-- An athlete leaves the squad: the round keeps them, so its panel still reads them (SEL-28).
 delete from public.team_members where team_id = '00000000-0000-0000-0000-0000000000a2' and profile_id = pg_temp.id('31');
 delete from public.team_members where team_id = '00000000-0000-0000-0000-0000000000a1' and profile_id = pg_temp.id('31');
-select pg_temp.ok('an athlete who left the squad isn''t open to the panel', pg_temp.reads_athlete(pg_temp.round(), '31'), false);
+select pg_temp.ok('an athlete who left the squad stays open to the panel of the round they were in', pg_temp.reads_athlete(pg_temp.round(), '31'), true);
 select pg_temp.eq('their observations are kept',
   (select count(*)::text from public.assessment_observations where athlete_id = pg_temp.id('31')), '4');
 

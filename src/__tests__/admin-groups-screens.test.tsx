@@ -19,6 +19,7 @@ import { router } from 'expo-router';
 import PlaceMembersScreen from '@/app/admin/place/[id]';
 import SeasonsScreen from '@/app/admin/seasons';
 import SquadsScreen from '@/app/admin/squads';
+import CutSquadScreen from '@/app/admin/cut/[id]';
 import NameTeamScreen from '@/app/admin/team/[id]';
 import TeamScreen from '@/app/team/[id]';
 import { supabase } from '@/lib/supabase';
@@ -514,6 +515,71 @@ async function openTeam(
     rpcErrors,
   });
 }
+
+describe('cutting a squad after its rounds (SEL-29)', () => {
+  const roster = [
+    entry('c1', 'Cam Coach', 'coach'),
+    entry('a1', 'Ava Athlete', 'athlete'),
+    entry('a2', 'Ben Athlete', 'athlete'),
+    entry('a3', 'Remy Coach', 'athlete'),
+    entry('a4', 'Tay Temporary', 'athlete', { temporary_until: '2027-01-10' }),
+  ];
+  const proposal = {
+    id: 'tp1', round_name: 'Trials', sent_by_name: 'Casey Coach', sent_at: '2026-12-20T04:00:00Z',
+    places: [{ athlete_id: 'a1', selection: 'touring' }], left_to_you: [{ id: 'a3', name: 'Remy Coach' }],
+  };
+  const openCut = (waiting: unknown = null, rpcErrors: BackendOptions['rpcErrors'] = {}, squad = SQUAD) =>
+    openScreen('admin', { 'admin/cut/[id]': CutSquadScreen }, `/admin/cut/${squad.id}`, {}, {
+      tableHandlers: { teams: teamsTable([SQUAD, TEAM_A]) },
+      rpcHandlers: { team_roster: () => roster, admin_team_proposal: () => waiting },
+      rpcErrors,
+    });
+
+  it('starts with everyone staying, and names who leaves before anything changes', async () => {
+    await openCut();
+    expect(screen.getByText('3 staying · 0 not staying')).toBeTruthy();
+    expect(screen.queryByText('Cam Coach')).toBeNull();
+    expect(screen.queryByText('Tay Temporary')).toBeNull();
+    expect(screen.queryByText(/^Cut \d/)).toBeNull();
+    await pressInSection('Ben Athlete', 'Not staying');
+    await press('Cut 1 from the squad');
+    expect(screen.getByText(/^Leaving: Ben Athlete\. .*Check the head coach has talked to them first\.$/)).toBeTruthy();
+    expect(rpcsNamed('admin_cut_squad')).toEqual([]);
+    await press('Confirm the squad');
+    expect(rpcsNamed('admin_cut_squad')).toEqual([['admin_cut_squad', { p_squad_id: SQUAD.id, p_leaving: ['a2'], p_proposal_id: null }]]);
+  });
+
+  it('uses who the head coach proposed, leaving their own child as they are', async () => {
+    await openCut(proposal);
+    expect(screen.getByText('Casey Coach proposed who stays')).toBeTruthy();
+    expect(screen.getByText(/so Remy Coach is left to you\.$/)).toBeTruthy();
+    expect(screen.getByText('3 staying · 0 not staying')).toBeTruthy();
+    await press('Use what they proposed');
+    expect(isChosen(inSection('Ben Athlete', 'Not staying'))).toBe(true);
+    expect(isChosen(inSection('Remy Coach', 'Staying'))).toBe(true);
+    await press('Cut 1 from the squad');
+    await press('Confirm the squad');
+    expect(rpcsNamed('admin_cut_squad')).toEqual([['admin_cut_squad', { p_squad_id: SQUAD.id, p_leaving: ['a2'], p_proposal_id: 'tp1' }]]);
+  });
+
+  it('sends it back, and shows why a cut was refused', async () => {
+    await openCut(proposal, { admin_cut_squad: 'Someone you chose has already left the squad. Open it again.' });
+    await press('Send back');
+    await press('Send back');
+    expect(rpcsNamed('admin_send_back_team_proposal')).toEqual([['admin_send_back_team_proposal', { p_proposal_id: 'tp1' }]]);
+    expect(screen.queryByText('Casey Coach proposed who stays')).toBeNull();
+    await pressInSection('Ava Athlete', 'Not staying');
+    await press('Cut 1 from the squad');
+    await press('Confirm the squad');
+    expect(screen.getByText('Someone you chose has already left the squad. Open it again.')).toBeTruthy();
+    expect(screen.getByText('2 staying · 1 not staying')).toBeTruthy();
+  });
+
+  it('is only for a squad', async () => {
+    await openCut(null, {}, TEAM_A as typeof SQUAD);
+    expect(screen.getByText('Squad not found.')).toBeTruthy();
+  });
+});
 
 describe('naming a team from its squad', () => {
   const rosters = {

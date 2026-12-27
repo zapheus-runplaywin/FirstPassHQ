@@ -167,7 +167,7 @@ const invoke = () => (supabase as unknown as { functions: { invoke: jest.Mock } 
 
 async function openAthlete(
   games: RoundGame[] | null,
-  options: { stats?: GameStats | null; failed?: boolean; assessment?: AthleteAssessment; moments?: unknown } = {},
+  options: { tests?: unknown[]; stats?: GameStats | null; failed?: boolean; assessment?: AthleteAssessment; moments?: unknown } = {},
 ) {
   await openScreen(
     'coach',
@@ -175,13 +175,31 @@ async function openAthlete(
     '/assessments/athlete?round=r1&athlete=a1',
     {},
     {
-      rpcs: { athlete_assessment: options.assessment ?? ASSESSMENT, selection_round_games: games },
+      rpcs: { athlete_assessment: options.assessment ?? ASSESSMENT, selection_round_games: games, athlete_round_tests: options.tests ?? [] },
       functions: {
         'game-stats': options.failed ? { error: { name: 'FunctionsHttpError', message: 'nope' } } : { data: { stats: options.stats ?? null, ...(options.moments === undefined ? {} : { moments: options.moments }) } },
       },
     } as BackendOptions,
   );
 }
+
+describe('the Tests tab on an athlete’s assessment (SEL-30)', () => {
+  const test = (id: string, extra: object = {}) => ({ id, test_name: 'Bronco', kind: 'time', done_on: '2026-10-12', value: 312.4, reps: null, ...extra });
+
+  it('lists the results from the round, in the order given, ranking nothing', async () => {
+    await openAthlete([], { tests: [test('x1'), test('x2', { test_name: 'Chin-ups', kind: 'reps', value: 9 })] });
+    expect(onlyRpcCall('athlete_round_tests')).toEqual({ p_round_id: 'r1', p_athlete_id: 'a1' });
+    await fireEvent.press(screen.getByText('Tests (2)'));
+    expect(screen.getByText(/^5:12\.4 · .*12.*2026$/)).toBeTruthy();
+    expect(screen.getByText(/^9 · /)).toBeTruthy();
+    expect(screen.getByText(/Nothing is ranked or\s+compared\./)).toBeTruthy();
+  });
+
+  it('has no Tests tab with no results', async () => {
+    await openAthlete([game()]);
+    expect(screen.queryByText(/^Tests \(/)).toBeNull();
+  });
+});
 
 describe('the Games tab on an athlete’s assessment', () => {
   it('asks which games the athlete played in the round, and for no figures yet', async () => {

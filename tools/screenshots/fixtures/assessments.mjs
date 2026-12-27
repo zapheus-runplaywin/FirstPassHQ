@@ -461,8 +461,16 @@ export function handle({ path, params, single, body }) {
       { athlete_id: uuid(203), name: 'Zoe Williams', signed: by(['Training partner', 'Final team', 'Training partner']) },
     ];
   }
+  if (table === 'rpc/athlete_round_tests') {
+    if (body.p_athlete_id !== uuid(201)) return [];
+    return [
+      { id: uuid(951), test_name: 'Yo-yo IR1', kind: 'yoyo', done_on: day(-3), value: 17.4, reps: null },
+      { id: uuid(952), test_name: 'Bronco', kind: 'time', done_on: day(-10), value: 318, reps: null },
+      { id: uuid(953), test_name: 'Chin-ups', kind: 'reps', done_on: day(-3), value: 6, reps: null },
+    ];
+  }
   if (table === 'rpc/selection_round_proposals') {
-    return [{ team_id: uuid(501), team_name: '17 & Under Blue', proposal: null }, { team_id: uuid(502), team_name: '17 & Under Gold', proposal: null }];
+    return [{ team_id: uuid(500), team_name: round.team_name, kind: 'squad', proposal: null }, { team_id: uuid(501), team_name: '17 & Under Blue', proposal: null }, { team_id: uuid(502), team_name: '17 & Under Gold', proposal: null }];
   }
   if (table === 'rpc/athlete_release') {
     const sent = typeof body === 'string' ? JSON.parse(body || '{}') : body ?? {};
@@ -578,6 +586,7 @@ export const shots = {
       name: 'assessments-summary-sign', path: `/assessments/summary?round=${ROUND}&athlete=${uuid(203)}`, height: 700, cachedClub: true,
       click: ['Next', 'Next', 'Next'],
     },
+    { name: 'assessments-tests', path: `/assessments/athlete?${q}`, height: 1000, cachedClub: true, click: ['Tests (3)'] },
     {
       name: 'assessments-games', path: `/assessments/athlete?${q}`, height: 1400, cachedClub: true,
       click: ['Games (2)'],

@@ -104,11 +104,13 @@ select pg_temp.as_member(n) || pg_temp.fails(who || ' can''t propose a team', $q
   || E'\n' || pg_temp.fails(who || ' can''t read the head coach''s proposals', $q$select public.selection_round_proposals(pg_temp.round())$q$)
 from (values ('01', 'an admin'), ('42', 'a selector who isn''t the head coach'), ('13', 'the manager'), ('31', 'an athlete'), ('41', 'a parent')) v(n, who);
 select pg_temp.as_member('11');
-select pg_temp.eq('the head coach sees the squad''s teams, with nothing sent',
-  public.selection_round_proposals(pg_temp.round())::text, jsonb_build_array(jsonb_build_object('team_id', pg_temp.team(), 'team_name', 'Sample Team', 'proposal', null))::text);
+select pg_temp.eq('the head coach sees the squad and its teams, with nothing sent',
+  public.selection_round_proposals(pg_temp.round())::text, jsonb_build_array(
+    jsonb_build_object('team_id', '00000000-0000-0000-0000-0000000000a1', 'team_name', 'Sample Squad', 'kind', 'squad', 'proposal', null),
+    jsonb_build_object('team_id', pg_temp.team(), 'team_name', 'Sample Team', 'kind', 'team', 'proposal', null))::text);
 select pg_temp.fails('an empty team is refused', $q$select public.propose_team(pg_temp.round(), pg_temp.team(), '[]')$q$);
 select pg_temp.fails('a team outside the squad is refused', $q$select public.propose_team(pg_temp.round(), '00000000-0000-0000-0000-0000000000a9', pg_temp.places('32:touring'))$q$);
-select pg_temp.fails('the squad itself is refused', $q$select public.propose_team(pg_temp.round(), '00000000-0000-0000-0000-0000000000a1', pg_temp.places('32:touring'))$q$);
+select pg_temp.fails('a training partner in the squad itself is refused', $q$select public.propose_team(pg_temp.round(), '00000000-0000-0000-0000-0000000000a1', pg_temp.places('32:training_partner'))$q$);
 select pg_temp.fails('an unknown place is refused', $q$select public.propose_team(pg_temp.round(), pg_temp.team(), pg_temp.places('32:captain'))$q$);
 select pg_temp.fails('one athlete twice is refused', $q$select public.propose_team(pg_temp.round(), pg_temp.team(), pg_temp.places('32:touring', '32:training_partner'))$q$);
 select pg_temp.fails('their own child is refused', $q$select public.propose_team(pg_temp.round(), pg_temp.team(), pg_temp.places('32:touring', '62:touring'))$q$);
@@ -146,7 +148,7 @@ select pg_temp.works('the admin sends it back', $q$select public.admin_send_back
 select pg_temp.eq('the team still hasn''t changed', pg_temp.in_team(), '31:touring');
 select pg_temp.eq('the admin''s to-do goes', pg_temp.todos('01', 'team-proposal'), 'none');
 select pg_temp.eq('the head coach has one that opens it', pg_temp.todos('11', 'team-proposal'),
-  'Your proposed team came back: Sample Team > /assessments/propose?round=' || pg_temp.round() || '&team=' || pg_temp.team());
+  'What you proposed came back: Sample Team > /assessments/propose?round=' || pg_temp.round() || '&team=' || pg_temp.team());
 select pg_temp.fails('it can''t be confirmed after that', $q$select public.admin_confirm_team_proposal((select id from public.team_proposals where status = 'sent_back'), '[]')$q$);
 
 select pg_temp.as_member('11');
@@ -172,7 +174,7 @@ select pg_temp.eq('who confirmed it is kept, unchanged',
   (select status || ', ' || answered_by_name || ', ' || changed from public.team_proposals where id = pg_temp.latest()), 'confirmed, Alex Admin, false');
 select pg_temp.as_member('11');
 select pg_temp.eq('the head coach sees it was confirmed',
-  public.selection_round_proposals(pg_temp.round()) -> 0 -> 'proposal' ->> 'status', 'confirmed');
+  public.selection_round_proposals(pg_temp.round()) -> 1 -> 'proposal' ->> 'status', 'confirmed');
 select pg_temp.works('another is sent', $q$select public.propose_team(pg_temp.round(), pg_temp.team(), pg_temp.places('32:touring'))$q$);
 select pg_temp.as_member('01');
 select pg_temp.works('and confirmed with a place changed', $q$select public.admin_confirm_team_proposal(pg_temp.latest(), jsonb_build_array(

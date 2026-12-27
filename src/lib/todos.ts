@@ -987,10 +987,17 @@ export function buildTodos({
         detail: 'The head coach sent it. It goes live when you confirm it',
         href: { pathname: '/admin/team/[id]', params: { id: todo.team_id } },
       });
+    } else if (todo.kind === 'proposal_cut' && todo.team_id) {
+      todos.push({
+        key: `squad-proposal-${todo.milestone_id}`,
+        title: `Check who stays in ${todo.title}`,
+        detail: 'The head coach sent it. Nobody leaves until you confirm it',
+        href: { pathname: '/admin/cut/[id]', params: { id: todo.team_id } },
+      });
     } else if (todo.kind === 'proposal_back' && todo.team_id) {
       todos.push({
         key: `team-proposal-back-${todo.milestone_id}`,
-        title: `Your proposed team came back: ${todo.title}`,
+        title: `What you proposed came back: ${todo.title}`,
         detail: 'Talk to the admin, then send it again',
         href: { pathname: '/assessments/propose', params: { round: todo.round_id, team: todo.team_id } },
       });

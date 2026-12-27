@@ -456,6 +456,20 @@ describe('an admin’s page for a team, from Squads and teams', () => {
     expect(push).toHaveBeenLastCalledWith({ pathname: '/admin/team/[id]', params: { id: TEAM.id } });
   });
 
+  it('offers an admin a squad’s cut while selection rounds are on, never a team’s (SEL-29)', async () => {
+    const squad = { ...TEAM, id: 'squad-cut', name: 'Cut squad', kind: 'squad' as const };
+    const teams = { tableHandlers: { teams: () => [squad] } };
+    setClubFeatures({ selectionAssessments: true });
+    await openTeam('admin', squad.id, {}, teams);
+    await fireEvent.press(screen.getByText('Cut the squad'));
+    expect(push).toHaveBeenLastCalledWith({ pathname: '/admin/cut/[id]', params: { id: squad.id } });
+    await openTeam('admin', TEAM.id);
+    expect(screen.queryByText('Cut the squad')).toBeNull();
+    setClubFeatures({ selectionAssessments: false });
+    await openTeam('admin', squad.id, {}, teams);
+    expect(screen.queryByText('Cut the squad')).toBeNull();
+  });
+
   it('says when no captain is chosen yet', async () => {
     await openTeam('admin');
     expect(screen.getByText('None chosen yet')).toBeTruthy();
