@@ -302,9 +302,10 @@ with tempfile.TemporaryDirectory() as tmp:
     check('no guide names a real club (Matt, 24 December 2026)',
           not any(club in (out / 'guides' / 'generic' / f'user-guide-{role}.{kind}').read_text()
                   for club in ('Thunder', 'THUNDER', 'Warriors') for role in site.ROLES for kind in ('html', 'txt')))
+    # sample-reports/ is the app's own reports (DOC-13), checked by scripts/test-sample-reports.py.
     check('the brochure, the manual and every guide are there once, in one set',
           sorted(p.name for p in (ROOT / 'docs' / 'pdfs').iterdir()) == sorted(
-              ['README.md', 'user-guides'] + [f'FirstPass-HQ-{name}-build-{build}.pdf'
+              ['README.md', 'sample-reports', 'user-guides'] + [f'FirstPass-HQ-{name}-build-{build}.pdf'
                                               for name in ('brochure', 'brochure-print', 'product-manual')]))
     # An app that hasn't been updated, a saved link and the public site still use guides/thunder/.
     def files_in(folder):
