@@ -15,7 +15,7 @@ import {
   addGroup,
   addItem,
   adminRoundLine,
-  athleteLine,
+  athleteRow,
   buildPicture,
   criteriaKeys,
   criteriaProblem,
@@ -36,7 +36,8 @@ import {
   roundDates,
   roundsLabel,
   selectionAuditReport,
-  setRating,
+  setStep,
+  toggleSeen,
   slug,
   starterCriteria,
   tallyLabel,
@@ -46,6 +47,7 @@ import {
   type Observation,
   type ObservationDraft,
   type PanelMember,
+  type RoundProgress,
   type SelectionAudit,
   type SheetAthlete,
 } from '@/lib/assessments';
@@ -355,7 +357,7 @@ describe('daysBetween', () => {
   });
 });
 
-describe('athleteLine', () => {
+describe('the one line under an athlete', () => {
   const athlete = (extra: Partial<SheetAthlete> = {}): SheetAthlete => ({
     id: 'a',
     name: 'Jordan Junior',
@@ -368,35 +370,59 @@ describe('athleteLine', () => {
     ...extra,
   });
 
+  const TODAY = '2026-11-23';
+  const running = { ends_on: '2026-12-20', closed: false };
+  const row = (a: SheetAthlete, at: Partial<RoundProgress> = {}, round = running) =>
+    athleteRow(a, { summaries: [], feedback: [], releases: [], leads: false, ...at }, round, TODAY);
+  const mine = (state: 'none' | 'draft' | 'signed') => ({ summaries: [{ athlete_id: 'a', mine: state, signed: 0 }] });
+
   it('points out an athlete with nothing written, while the round is open', () => {
-    expect(athleteLine(athlete({ observations: 0 }), 9, '2026-11-23')).toEqual({ text: 'Nothing written yet', nudge: true });
-    expect(athleteLine(athlete({ observations: 0 }), 9, '2026-11-23', true)).toEqual({
-      text: 'Nothing written yet',
-      nudge: false,
-    });
+    expect(row(athlete({ observations: 0 }))).toEqual({ text: 'Nothing written yet', nudge: true });
+    expect(row(athlete({ observations: 0 }), {}, { ...running, closed: true })).toEqual({ text: 'Nothing written', nudge: false });
   });
 
-  it('says how much is written and how many groups it covers', () => {
-    expect(athleteLine(athlete(), 9, '2026-11-23')).toEqual({
-      text: '3 observations from 2 selectors · 2 of 9 groups',
-      nudge: false,
-    });
-    expect(athleteLine(athlete({ observations: 1, assessors: 1 }), 9, '2026-11-23').text).toBe(
-      '1 observation from 1 selector · 2 of 9 groups',
-    );
+  it('says how much is written when nothing is needed', () => {
+    expect(row(athlete())).toEqual({ text: '3 observations from 2 selectors', nudge: false });
+    expect(row(athlete({ observations: 1, assessors: 1 })).text).toBe('1 observation from 1 selector');
   });
 
   it(`points out nothing for ${STALE_DAYS} days, and not a day sooner`, () => {
-    expect(athleteLine(athlete({ last_observed_on: '2026-11-10' }), 9, '2026-11-23').nudge).toBe(false);
-    expect(athleteLine(athlete({ last_observed_on: '2026-11-09' }), 9, '2026-11-23')).toEqual({
-      text: '3 observations from 2 selectors · 2 of 9 groups · nothing for 14 days',
+    expect(row(athlete({ last_observed_on: '2026-11-10' })).nudge).toBe(false);
+    expect(row(athlete({ last_observed_on: '2026-11-09' }))).toEqual({ text: 'Nothing for 14 days', nudge: true });
+    expect(row(athlete({ last_observed_on: null })).nudge).toBe(false);
+  });
+
+  it('asks for a summary once it is due or started, ahead of how long since anyone wrote', () => {
+    const old = athlete({ last_observed_on: '2026-10-01' });
+    expect(row(old, {}, { ...running, ends_on: '2026-11-30' })).toEqual({ text: 'Summary to sign', nudge: true });
+    expect(row(old, mine('draft'))).toEqual({ text: 'Your summary is a draft', nudge: true });
+    expect(row(old, mine('signed'))).toEqual({ text: 'Your summary is signed', nudge: false });
+  });
+
+  it('asks only the head coach to share, until something has been', () => {
+    const lead = { ...mine('signed'), leads: true };
+    expect(row(athlete(), lead)).toEqual({ text: 'To share with the athlete', nudge: true });
+    expect(row(athlete(), { ...lead, feedback: [{ athlete_id: 'a', state: 'draft', seen: false }] })).toEqual({
+      text: 'To share: feedback is a draft',
       nudge: true,
+    });
+    expect(row(athlete(), { ...lead, feedback: [{ athlete_id: 'a', state: 'shared', seen: true }] })).toEqual({
+      text: 'Feedback shared and read',
+      nudge: false,
+    });
+    expect(row(athlete(), { ...lead, releases: [{ athlete_id: 'a', seen: false }] })).toEqual({
+      text: 'Assessment released, not read yet',
+      nudge: false,
     });
   });
 
-  it('never nudges once the round is closed, or without a last date', () => {
-    expect(athleteLine(athlete({ last_observed_on: '2026-10-01' }), 9, '2026-11-23', true).nudge).toBe(false);
-    expect(athleteLine(athlete({ last_observed_on: null }), 9, '2026-11-23').nudge).toBe(false);
+  it('asks for nothing once the round is closed', () => {
+    const closed = { ends_on: '2026-11-20', closed: true };
+    expect(row(athlete({ last_observed_on: '2026-10-01' }), mine('draft'), closed)).toEqual({
+      text: '3 observations from 2 selectors',
+      nudge: false,
+    });
+    expect(row(athlete(), { ...mine('signed'), leads: true }, closed).nudge).toBe(false);
   });
 });
 
@@ -444,24 +470,22 @@ describe('observationProblem', () => {
   });
 });
 
-describe('setRating', () => {
-  const start = [{ item_key: 'passing', rating: 2 }];
+describe('picking criteria for an observation', () => {
+  const seen = [{ item_key: 'passing', rating: null }];
 
-  it('tags an item with a step, replacing the step it had', () => {
-    expect(setRating([], 'passing', 2)).toEqual(start);
-    expect(setRating(start, 'passing', 3)).toEqual([{ item_key: 'passing', rating: 3 }]);
-    expect(setRating(start, 'catching', 1)).toEqual([...start, { item_key: 'catching', rating: 1 }]);
-  });
-
-  it('tags an item as seen without a rating', () => {
-    expect(setRating(start, 'passing', null)).toEqual([{ item_key: 'passing', rating: null }]);
-  });
-
-  it('takes an item off, leaving the others', () => {
-    expect(setRating([...start, { item_key: 'catching', rating: 1 }], 'passing', undefined)).toEqual([
+  it('ticks one as seen with no step, and a second tap takes it off with its step', () => {
+    expect(toggleSeen([], 'passing')).toEqual(seen);
+    expect(toggleSeen([{ item_key: 'passing', rating: 2 }, { item_key: 'catching', rating: 1 }], 'passing')).toEqual([
       { item_key: 'catching', rating: 1 },
     ]);
-    expect(start).toEqual([{ item_key: 'passing', rating: 2 }]);
+  });
+
+  it('gives a ticked one a step, and the same step again leaves it seen', () => {
+    const rated = setStep(seen, 'passing', 2);
+    expect(rated).toEqual([{ item_key: 'passing', rating: 2 }]);
+    expect(setStep(rated, 'passing', 3)).toEqual([{ item_key: 'passing', rating: 3 }]);
+    expect(setStep(rated, 'passing', 2)).toEqual(seen);
+    expect(setStep(seen, 'catching', 1)).toEqual(seen);
   });
 });
 

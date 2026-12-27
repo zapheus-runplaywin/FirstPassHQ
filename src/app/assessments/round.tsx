@@ -13,22 +13,19 @@ import { useTheme } from '@/hooks/use-theme';
 import {
   SEARCH_FROM,
   athleteFilters,
-  athleteLine,
+  athleteRow,
   dueLabel,
-  feedbackStatusLine,
-  releaseStatusLine,
   filterAthletes,
   isOverdue,
   nextRoundDate,
   roundTitle,
   shortDate,
   shortRange,
-  summariesDue,
-  summaryStatusLine,
   type AthleteFilter,
   type FeedbackStatus,
   type ReleaseStatus,
   type RoundDate,
+  type RoundProgress,
   type RoundSheet,
   type SummaryStatus,
 } from '@/lib/assessments';
@@ -38,11 +35,13 @@ import { supabase } from '@/lib/supabase';
 /**
  * A round's athletes for a panel member, built to be quick at training: the
  * next date on one line, a filter for who has nothing written or a summary to
- * sign, a search on a long list, and beside each athlete a button that goes
- * straight to a new observation. Tapping an athlete opens their assessment.
+ * sign, a search folded away on a long list, one line for each athlete saying
+ * what they need next, and a button beside them that goes straight to a new
+ * observation. Tapping an athlete opens their assessment.
  */
 export default function RoundScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // `filter` comes from a to-do, which opens the list on the athletes it counted.
+  const { id, filter: startFilter } = useLocalSearchParams<{ id: string; filter?: string }>();
   const theme = useTheme();
   const [sheet, setSheet] = useState<RoundSheet | null>(null);
   const [dates, setDates] = useState<RoundDate[]>([]);
@@ -51,7 +50,8 @@ export default function RoundScreen() {
   const [releases, setReleases] = useState<ReleaseStatus[]>([]);
   const [leads, setLeads] = useState(false);
   const [showDates, setShowDates] = useState(false);
-  const [filter, setFilter] = useState<AthleteFilter>('all');
+  const [filter, setFilter] = useState<AthleteFilter>((startFilter as AthleteFilter | undefined) ?? 'all');
+  const [finding, setFinding] = useState(false);
   const [search, setSearch] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -62,20 +62,23 @@ export default function RoundScreen() {
       setError(loadError.message);
       return;
     }
-    const { data: dateRows } = await supabase.rpc('selection_round_dates', { p_round_id: id });
-    // Where each athlete's summaries stand: the member's own, and a count.
-    const { data: summaryRows } = await supabase.rpc('selection_round_summaries', { p_round_id: id });
-    // Where each athlete's feedback stands; a draft shows to the head coach only.
-    const { data: feedbackRows } = await supabase.rpc('selection_round_feedback', { p_round_id: id });
-    // Whose assessment the head coach released (part 5), and whether the member leads the round.
-    const { data: releaseRows } = await supabase.rpc('selection_round_releases', { p_round_id: id });
-    const { data: leading } = await supabase.rpc('i_lead_selection_round', { p_round_id: id });
+    const round = { p_round_id: id };
+    const [dateRows, summaryRows, feedbackRows, releaseRows, leading] = await Promise.all([
+      supabase.rpc('selection_round_dates', round),
+      // Where each athlete's summaries stand: the member's own, and a count.
+      supabase.rpc('selection_round_summaries', round),
+      // Where each athlete's feedback stands; a draft shows to the head coach only.
+      supabase.rpc('selection_round_feedback', round),
+      // Whose assessment the head coach released (part 5), and whether the member leads the round.
+      supabase.rpc('selection_round_releases', round),
+      supabase.rpc('i_lead_selection_round', round),
+    ]);
     setError(null);
-    setReleases((releaseRows as ReleaseStatus[] | null) ?? []);
-    setLeads(leading === true);
-    setFeedback((feedbackRows as FeedbackStatus[] | null) ?? []);
-    setDates((dateRows as RoundDate[] | null) ?? []);
-    setSummaries((summaryRows as SummaryStatus[] | null) ?? []);
+    setReleases((releaseRows.data as ReleaseStatus[] | null) ?? []);
+    setLeads(leading.data === true);
+    setFeedback((feedbackRows.data as FeedbackStatus[] | null) ?? []);
+    setDates((dateRows.data as RoundDate[] | null) ?? []);
+    setSummaries((summaryRows.data as SummaryStatus[] | null) ?? []);
     setSheet(data as RoundSheet);
   }, [id]);
 
@@ -99,12 +102,12 @@ export default function RoundScreen() {
     );
   }
 
-  const groups = sheet.criteria.groups.length;
+  const progress: RoundProgress = { summaries, feedback, releases, leads };
   const next = nextRoundDate(dates);
-  const filters = athleteFilters(sheet.athletes, summaries, summariesDue(sheet, sheet.today));
+  const filters = athleteFilters(sheet.athletes, progress, sheet, sheet.today);
   // A filter that has emptied since it was chosen falls back to everyone.
   const chosen = filters.some((f) => f.value === filter) ? filter : 'all';
-  const shown = filterAthletes(sheet.athletes, summaries, chosen, search);
+  const shown = filterAthletes(sheet.athletes, progress, chosen, search);
   const params = (athlete: string) => ({ round: sheet.id, athlete });
   // Observations are dated inside the round, so nothing can be added before it starts.
   const notStarted = !sheet.closed && sheet.starts_on > sheet.today;
@@ -161,7 +164,23 @@ export default function RoundScreen() {
       ) : null}
       {filters.length > 0 ? <ChipGroup options={filters} selected={[chosen]} onToggle={setFilter} /> : null}
       {sheet.athletes.length > SEARCH_FROM ? (
-        <TextField label="Find an athlete" value={search} onChangeText={setSearch} placeholder="Type part of a name" />
+        finding ? (
+          <TextField
+            label="Find an athlete"
+            value={search}
+            onChangeText={setSearch}
+            placeholder="Type part of a name"
+            autoFocus
+          />
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setFinding(true)}
+            style={({ pressed }) => [styles.find, pressed && styles.pressed]}>
+            <Icon name="search" size={18} color={theme.textSecondary} />
+            <ThemedText type="small">Find an athlete</ThemedText>
+          </Pressable>
+        )
       ) : null}
 
       {sheet.athletes.length === 0 ? (
@@ -176,16 +195,7 @@ export default function RoundScreen() {
         // One athlete a row on a phone, two or three across on a tablet.
         <CardGrid gap={Spacing.four}>
           {shown.map((athlete) => {
-          const line = athleteLine(athlete, groups, sheet.today, sheet.closed);
-          // One line for the summaries and the feedback, so a row stays short.
-          const summary =
-            [
-              summaryStatusLine(summaries.find((s) => s.athlete_id === athlete.id)),
-              feedbackStatusLine(feedback.find((f) => f.athlete_id === athlete.id)),
-              releaseStatusLine(releases.find((r) => r.athlete_id === athlete.id)),
-            ]
-              .filter(Boolean)
-              .join(' · ') || null;
+          const line = athleteRow(athlete, progress, sheet, sheet.today);
           const name = athlete.name ?? 'Athlete';
           return (
             <Card key={athlete.id} style={styles.row}>
@@ -196,11 +206,6 @@ export default function RoundScreen() {
                   <View style={styles.words}>
                   <ThemedText type="cardTitle">{name}</ThemedText>
                   <StatusLine text={line.text} tone={line.nudge ? 'attention' : 'quiet'} />
-                  {summary ? (
-                    <ThemedText type="small" themeColor="textSecondary">
-                      {summary}
-                    </ThemedText>
-                  ) : null}
                   </View>
                   <Icon name="chevron-right" size={18} color={theme.textSecondary} />
                 </Pressable>
@@ -240,6 +245,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   main: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   words: { flex: 1, minWidth: 0, gap: Spacing.half },
+  find: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: 44 },
   pressed: { opacity: 0.6 },
   // Outlined, so the names lead the page and not a column of yellow (UI-22).
   add: {

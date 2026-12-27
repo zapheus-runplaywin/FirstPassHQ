@@ -1456,7 +1456,7 @@ describe('selection rounds', () => {
       key: 'selection-thin-r1',
       title: '3 athletes have nothing written yet: 2027 selection phase',
       detail: `The round ends ${formatDateString('2026-10-30')}`,
-      href: { pathname: '/assessments/round', params: { id: 'r1' } },
+      href: { pathname: '/assessments/round', params: { id: 'r1', filter: 'nothing' } },
       dueOn: '2026-10-30',
     });
     expect(only(todos({ selectionTodos: [thin({ athletes: 1 })] })).title).toBe(
@@ -1475,7 +1475,7 @@ describe('selection rounds', () => {
       key: 'selection-summaries-r1',
       title: 'Sign your 4 summaries: 2027 selection phase',
       detail: `The round ends ${formatDateString('2026-10-24')}`,
-      href: { pathname: '/assessments/round', params: { id: 'r1' } },
+      href: { pathname: '/assessments/round', params: { id: 'r1', filter: 'unsigned' } },
       dueOn: '2026-10-24',
     });
     expect(only(todos({ selectionTodos: [summaries({ athletes: 1 })] })).title).toBe(

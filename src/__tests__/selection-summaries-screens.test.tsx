@@ -118,6 +118,11 @@ const fill = async (label: string, value: string) => {
   await settle(2);
 };
 
+/** Goes on to a later step of a summary. */
+const goOn = async (steps: number) => {
+  for (let n = 0; n < steps; n += 1) await press('Next');
+};
+
 /** The selection functions a screen called, leaving out what signing in reads. */
 const assessmentRpcs = () => rpcNames().filter((n) => /assessment|selection/.test(n));
 
@@ -236,16 +241,19 @@ describe('a selector’s summary of an athlete', () => {
     expect(screen.queryByText(/other selectors? ha(s|ve) signed/)).toBeNull();
   });
 
-  it('saves a draft with exactly what was chosen and written, and stays on the screen', async () => {
+  it('saves a draft with exactly what was chosen and written, at each step', async () => {
     await openSummary();
     await press('Technical ability (1 of 2)');
     await press('Exceeds standard'); // Passing: from Meets to Exceeds
     await press('Below standard', 1); // Catching
+    await press('Next');
     await press('Select');
+    await press('Next');
     await fill('Strengths', '  Reads the play early ');
     await fill('Development priorities', 'Left-hand pass');
-    await press('Save draft');
-    expect(onlyRpcCall('save_assessment_summary')).toEqual({
+    await press('Next');
+    expect(rpcCalls('save_assessment_summary')).toHaveLength(3);
+    expect(rpcCalls('save_assessment_summary').at(-1)).toEqual({
       ...ARGS,
       p_notes: [],
       p_ratings: [
@@ -258,9 +266,37 @@ describe('a selector’s summary of an athlete', () => {
       p_comments: '',
       p_sign: false,
     });
-    expect(screen.getByText('Draft saved. Only you can see it until you sign.')).toBeTruthy();
-    // It reads the summary again, as saved.
-    expect(rpcCalls('my_assessment_summary')).toHaveLength(2);
+    // The last step reads it back.
+    expect(screen.getByText('Step 4 of 4')).toBeTruthy();
+    expect(screen.getByText('2 of 3 criteria')).toBeTruthy();
+    expect(screen.getByText('Reads the play early')).toBeTruthy();
+    expect(screen.getByText('Nothing written')).toBeTruthy();
+    expect(screen.getByText(/is a draft until you sign it, and only you can see it/)).toBeTruthy();
+    expect(rpcCalls('my_assessment_summary')).toHaveLength(1);
+  });
+
+  it('goes back a step without saving again, and keeps what was chosen', async () => {
+    await openSummary();
+    await press('Next');
+    await press('Select');
+    await press('Back');
+    expect(screen.getByText('Step 1 of 4')).toBeTruthy();
+    expect(screen.queryByText('Back')).toBeNull();
+    expect(rpcCalls('save_assessment_summary')).toHaveLength(1);
+    await press('Next');
+    expect(rpcCalls('save_assessment_summary')).toHaveLength(1);
+    expect(screen.getByRole('radio', { name: 'Select' })).toBeSelected();
+  });
+
+  it('moves on and says so when a step can’t be saved, then tries again at the next', async () => {
+    await openSummary(summary(), { rpcErrors: { save_assessment_summary: 'No connection' } });
+    await press('Technical ability (1 of 2)');
+    await press('Exceeds standard');
+    await press('Next');
+    expect(screen.getByText('Step 2 of 4')).toBeTruthy();
+    expect(screen.getByText('No connection')).toBeTruthy();
+    await press('Next');
+    expect(rpcCalls('save_assessment_summary')).toHaveLength(2);
   });
 
   it('takes a step off on a second tap, and a recommendation too', async () => {
@@ -268,9 +304,10 @@ describe('a selector’s summary of an athlete', () => {
     await press('Technical ability (1 of 2)');
     await press('Meets standard');
     expect(screen.getByText('Technical ability (0 of 2)')).toBeTruthy();
+    await press('Next');
     await press('Select');
     await press('Select');
-    await press('Save draft');
+    await press('Next');
     expect(onlyRpcCall('save_assessment_summary')).toMatchObject({ p_ratings: [], p_recommendation: null });
   });
 
@@ -285,6 +322,7 @@ describe('a selector’s summary of an athlete', () => {
 
   it('signs only after a second, clearly worded press', async () => {
     await openSummary(summary({ mine: MINE }));
+    await goOn(3);
     await press('Sign my summary');
     expect(screen.getByText(/Signing locks your summary and shows it to the other selectors who have signed theirs/)).toBeTruthy();
     expect(rpcCalls('save_assessment_summary')).toEqual([]);
@@ -302,24 +340,30 @@ describe('a selector’s summary of an athlete', () => {
       p_comments: '',
       p_sign: true,
     });
-    expect(screen.queryByText('Draft saved. Only you can see it until you sign.')).toBeNull();
   });
 
   it('won’t sign without a step or without a recommendation, and sends nothing', async () => {
     await openSummary(summary({ prefill: [] }));
-    await press('Sign my summary');
-    await press('Sign and lock');
+    await goOn(3);
+    // It says what's missing before anyone presses anything.
     expect(screen.getByText('Choose a step for at least one of the criteria before you sign.')).toBeTruthy();
-    await openSummary();
     await press('Sign my summary');
-    await press('Sign and lock');
-    expect(screen.getByText('Choose a recommendation before you sign.')).toBeTruthy();
+    expect(screen.queryByText('Sign and lock')).toBeNull();
+    await openSummary();
+    await goOn(3);
+    await press('Sign my summary');
+    expect(screen.getAllByText('Choose a recommendation before you sign.')).toHaveLength(2);
+    expect(screen.queryByText('Sign and lock')).toBeNull();
     expect(rpcCalls('save_assessment_summary')).toEqual([]);
   });
 
   it('offers no recommendation when the round lists none, and signs without one', async () => {
     await openSummary(summary({ criteria: GROUPS }));
-    expect(screen.queryByText('Your recommendation')).toBeNull();
+    expect(screen.getByText('Step 1 of 3')).toBeTruthy();
+    await press('Next');
+    expect(screen.getByText('In your words')).toBeTruthy();
+    await press('Next');
+    expect(screen.queryByText('Recommended')).toBeNull();
     await press('Sign my summary');
     await press('Sign and lock');
     expect(onlyRpcCall('save_assessment_summary')).toMatchObject({ p_recommendation: null, p_sign: true });
@@ -327,11 +371,12 @@ describe('a selector’s summary of an athlete', () => {
 
   it('opens a saved draft as it was saved', async () => {
     await openSummary(summary({ mine: MINE }));
-    expect(screen.getByDisplayValue('Reads the play early')).toBeTruthy();
-    expect(screen.getByDisplayValue('Left-hand pass')).toBeTruthy();
     expect(screen.getByText('Technical ability (1 of 2)')).toBeTruthy();
     expect(screen.getByText('Coachability (1 of 1)')).toBeTruthy();
     expect(screen.getByText(/Open a group to change a step/)).toBeTruthy();
+    await goOn(2);
+    expect(screen.getByDisplayValue('Reads the play early')).toBeTruthy();
+    expect(screen.getByDisplayValue('Left-hand pass')).toBeTruthy();
   });
 
   it('says who reopened it and that it needs signing again', async () => {
@@ -341,21 +386,23 @@ describe('a selector’s summary of an athlete', () => {
 
   it('shows the database’s refusal to save and keeps what was written', async () => {
     await openSummary(summary(), { rpcErrors: { save_assessment_summary: 'This round is closed' } });
+    await goOn(2);
     await fill('Comments', 'Keen');
-    await press('Save draft');
+    await press('Next');
     expect(screen.getByText('This round is closed')).toBeTruthy();
+    await press('Back');
     expect(screen.getByDisplayValue('Keen')).toBeTruthy();
-    expect(screen.queryByText('Draft saved. Only you can see it until you sign.')).toBeNull();
   });
 
   it('shows why it couldn’t load, with nothing to fill in', async () => {
     await openSummary(null, { rpcErrors: { my_assessment_summary: 'You can’t see this athlete’s assessment' } });
     expect(screen.getByText('You can’t see this athlete’s assessment')).toBeTruthy();
-    expect(screen.queryByText('Save draft')).toBeNull();
+    expect(screen.queryByText('Next')).toBeNull();
   });
 
   it('warns that health and safety worries don’t go here', async () => {
     await openSummary();
+    await goOn(2);
     expect(screen.getByText(/Nothing about health, injuries or wellbeing\s+goes here/)).toBeTruthy();
   });
 
@@ -367,6 +414,7 @@ describe('a selector’s summary of an athlete', () => {
 
   it('keeps unsaved words when the screen is read again', async () => {
     await openSummary();
+    await goOn(2);
     await fill('Strengths', 'Reads the play');
     await pullToRefresh();
     expect(screen.getByDisplayValue('Reads the play')).toBeTruthy();
@@ -388,6 +436,7 @@ describe('a selector’s summary of an athlete', () => {
 
     it('saves what was typed as a draft, and leaves', async () => {
       await start();
+      await goOn(2);
       await fill('Comments', 'Keen');
       await back();
       expect(onlyRpcCall('save_assessment_summary')).toMatchObject({ ...ARGS, p_comments: 'Keen', p_sign: false });
@@ -396,6 +445,7 @@ describe('a selector’s summary of an athlete', () => {
 
     it('stays once when it can’t save, and leaves the second time', async () => {
       await start({ rpcErrors: { save_assessment_summary: 'No connection' } });
+      await goOn(2);
       await fill('Comments', 'Keen');
       await back();
       expect(screen.getByText('No connection. Go back again to leave without saving.')).toBeTruthy();
@@ -428,6 +478,7 @@ describe('a selector’s summary of an athlete', () => {
     it('offers the next athlete whose summary isn’t signed, and opens theirs in place of this one', async () => {
       const replace = jest.spyOn(router, 'replace').mockImplementation(() => {});
       await open(summary(), [{ athlete_id: 'a2', mine: 'draft', signed: 0 }]);
+      await goOn(3);
       await press('Next: Athlete 2');
       expect(replace).toHaveBeenLastCalledWith({ pathname: '/assessments/summary', params: { round: 'r1', athlete: 'a2' } });
       replace.mockRestore();
@@ -436,7 +487,9 @@ describe('a selector’s summary of an athlete', () => {
     it('saves what was typed as a draft first, never signed', async () => {
       const replace = jest.spyOn(router, 'replace').mockImplementation(() => {});
       await open(summary(), []);
+      await goOn(2);
       await fill('Strengths', 'Reads the play');
+      await press('Next');
       await press('Next: Athlete 2');
       expect(onlyRpcCall('save_assessment_summary')).toMatchObject({ ...ARGS, p_strengths: 'Reads the play', p_sign: false });
       expect(replace).toHaveBeenCalledTimes(1);
@@ -446,6 +499,7 @@ describe('a selector’s summary of an athlete', () => {
     it('saves nothing when only looked at, as the steps shown are the member’s own observations', async () => {
       const replace = jest.spyOn(router, 'replace').mockImplementation(() => {});
       await open(summary(), []);
+      await goOn(3);
       await press('Next: Athlete 2');
       expect(rpcCalls('save_assessment_summary')).toEqual([]);
       expect(replace).toHaveBeenCalledTimes(1);
@@ -458,11 +512,13 @@ describe('a selector’s summary of an athlete', () => {
         rpcs: { my_assessment_summary: summary(), selection_round_sheet: LIST, selection_round_summaries: [] },
         rpcErrors: { save_assessment_summary: 'No connection' },
       });
+      await goOn(2);
       await fill('Strengths', 'Reads the play');
+      await press('Next');
       await press('Next: Athlete 2');
       expect(replace).not.toHaveBeenCalled();
       expect(screen.getByText('No connection')).toBeTruthy();
-      expect(screen.getByDisplayValue('Reads the play')).toBeTruthy();
+      expect(screen.getByText('Reads the play')).toBeTruthy();
       replace.mockRestore();
     });
 
@@ -711,17 +767,43 @@ describe('reaching a summary', () => {
     expect(onlyRpcCall('selection_round_summaries')).toEqual({ p_round_id: 'r1' });
   });
 
-  it('says under each athlete where the member’s own stands and how many are signed', async () => {
+  it('says in one line what each athlete needs next', async () => {
     await openRound([
       { athlete_id: 'a1', mine: 'signed', signed: 2 },
       { athlete_id: 'a2', mine: 'draft', signed: 0 },
       { athlete_id: 'a3', mine: 'none', signed: 1 },
-      { athlete_id: 'a4', mine: 'none', signed: 0 },
     ]);
-    expect(screen.getByText('Your summary is signed · 2 signed in all')).toBeTruthy();
-    expect(screen.getByText('Your summary is a draft · 0 signed in all')).toBeTruthy();
-    expect(screen.getByText('No summary from you yet · 1 signed in all')).toBeTruthy();
-    expect(screen.getAllByText(/signed in all/)).toHaveLength(3);
+    expect(screen.getByText('Your summary is signed')).toBeTruthy();
+    expect(screen.getByText('Your summary is a draft')).toBeTruthy();
+    expect(screen.getAllByText('2 observations from 1 selector')).toHaveLength(2);
+  });
+
+  it('opens on the filter a to-do asked for, and on everyone if nobody is left in it', async () => {
+    const open = (statuses: SummaryStatus[]) =>
+      openScreen('coach', { 'assessments/round': RoundScreen }, '/assessments/round?id=r1&filter=unsigned', {}, {
+        rpcs: { selection_round_sheet: { ...SHEET, ends_on: '2026-10-20' }, selection_round_summaries: statuses },
+      });
+    await open([{ athlete_id: 'a1', mine: 'signed', signed: 1 }]);
+    expect(screen.queryByText('Athlete 1')).toBeNull();
+    expect(screen.getByText('Athlete 2')).toBeTruthy();
+    await open(['a1', 'a2', 'a3', 'a4'].map((athlete_id) => ({ athlete_id, mine: 'signed', signed: 1 })));
+    expect(screen.getByText('Athlete 1')).toBeTruthy();
+  });
+
+  it('shows the head coach who is still to share with', async () => {
+    await openRound(null, {
+      rpcs: {
+        selection_round_sheet: SHEET,
+        selection_round_summaries: ['a1', 'a2'].map((athlete_id) => ({ athlete_id, mine: 'signed', signed: 1 })),
+        selection_round_feedback: [{ athlete_id: 'a1', state: 'shared', seen: false }],
+        i_lead_selection_round: true,
+      },
+    });
+    expect(screen.getByText('Feedback shared, not read yet')).toBeTruthy();
+    await press('To share (1)');
+    expect(screen.getByText('Athlete 2')).toBeTruthy();
+    expect(screen.getByText('To share with the athlete')).toBeTruthy();
+    expect(screen.queryByText('Athlete 1')).toBeNull();
   });
 
   it('goes straight to a new observation from the + beside an athlete', async () => {
@@ -769,7 +851,7 @@ describe('reaching a summary', () => {
   it('offers no filter when every athlete has something written and no summary is started or due', async () => {
     await openRound([]);
     expect(screen.queryByText(/^All \(/)).toBeNull();
-    expect(screen.queryByLabelText('Find an athlete')).toBeNull();
+    expect(screen.queryByText('Find an athlete')).toBeNull();
   });
 
   it('finds an athlete by part of their name once the list is long', async () => {
@@ -778,6 +860,9 @@ describe('reaching a summary', () => {
     await openScreen('coach', { 'assessments/round': RoundScreen }, '/assessments/round?id=r1', {}, {
       rpcs: { selection_round_sheet: { ...SHEET, athletes }, selection_round_summaries: [] },
     });
+    // Folded away until it's wanted.
+    expect(screen.queryByPlaceholderText('Type part of a name')).toBeNull();
+    await press('Find an athlete');
     await fill('Find an athlete', ' chen');
     expect(screen.getByText('Mia Chen')).toBeTruthy();
     expect(screen.getByText('Amy Chen')).toBeTruthy();
@@ -789,7 +874,7 @@ describe('reaching a summary', () => {
   it('says nothing about summaries before anyone starts one, or with no answer', async () => {
     await openRound(null);
     expect(screen.getByText('Athlete 1')).toBeTruthy();
-    expect(screen.queryByText(/signed in all/)).toBeNull();
+    expect(screen.queryByText(/summary/i)).toBeNull();
   });
 
   it('never asks about summaries when the round is refused', async () => {
@@ -1175,6 +1260,7 @@ describe('internal notes in a summary', () => {
 
   it('says what the head coach can release, and that notes never are', async () => {
     await openSummary(summary());
+    await goOn(2);
     expect(
       screen.getByText(/Strengths, development priorities, comments and your recommendation can be released to the\s+athlete by the head coach\. Internal notes never are\./),
     ).toBeTruthy();
@@ -1190,7 +1276,7 @@ describe('internal notes in a summary', () => {
     await fireEvent.press(screen.getByLabelText('Add an internal note: Passing'));
     await settle(2);
     expect(screen.getByText('Technical ability (1 of 2) · 1 internal note')).toBeTruthy();
-    await press('Save draft');
+    await press('Next');
     expect(onlyRpcCall('save_assessment_summary')).toMatchObject({
       p_notes: [{ item_key: 'catching', note: 'Late to three sessions' }],
     });

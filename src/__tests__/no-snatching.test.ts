@@ -48,6 +48,10 @@ const ANSWERS_THE_PERSON: Record<string, { count: number; because: string }> = {
     count: 1,
     because: 'the person tapped a dot, so its card comes into view',
   },
+  'app/assessments/round.tsx': {
+    count: 1,
+    because: 'the person tapped Find an athlete, so the search is ready to type in',
+  },
   'components/task-form.tsx': {
     count: 1,
     because: 'the person tapped to add a task, so the new task’s name is ready to type',

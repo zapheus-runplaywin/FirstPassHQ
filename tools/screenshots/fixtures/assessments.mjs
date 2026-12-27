@@ -256,13 +256,14 @@ const signedSummary = {
 const noteSummary = {
   ...draftSummary, athlete_id: uuid(203), athlete_name: 'Zoe Williams',
   mine: {
-    id: uuid(953), signed_at: null, updated_at: at(-1), recommendation: null, ratings: draftSummary.prefill,
-    strengths: '', priorities: '', comments: '',
+    id: uuid(953), signed_at: null, updated_at: at(-1), recommendation: 'Select', ratings: draftSummary.prefill,
+    strengths: 'Strong, early leads into space.', priorities: 'Left-hand pass under pressure.', comments: '',
     notes: [{ item_key: 'catching-and-ball-security', note: 'Late to three sessions; spoke to her about it on Tuesday.' }],
   },
 };
 const summaryStatuses = [
   { athlete_id: uuid(201), mine: 'draft', signed: 1 },
+  { athlete_id: uuid(203), mine: 'draft', signed: 1 },
   { athlete_id: uuid(202), mine: 'signed', signed: 2 },
   { athlete_id: uuid(205), mine: 'none', signed: 1 },
 ];
@@ -517,17 +518,24 @@ export const shots = {
     { name: 'assessments-round', path: `/assessments/round?id=${ROUND}`, height: 1400, cachedClub: true },
     { name: 'assessments-athlete', path: `/assessments/athlete?${q}`, height: 3600, cachedClub: true },
     {
-      name: 'assessments-observe', path: `/assessments/observe?${q}`, height: 2300, cachedClub: true,
+      name: 'assessments-observe', path: `/assessments/observe?${q}`, height: 1500, cachedClub: true,
       click: ['Game', 'Match performance'],
       then: {
-        click: ['Exceeds standard'],
+        click: ['Influence on the game', 'Exceeds standard'],
         fill: [['Such as “Won three intercepts in the second quarter”', 'Called the switch early and took two intercepts in the third quarter.']],
       },
     },
     {
-      name: 'assessments-summary', path: `/assessments/summary?${q}`, height: 3600, cachedClub: true,
+      name: 'assessments-summary', path: `/assessments/summary?${q}`, height: 700, cachedClub: true,
       click: ['Technical ability (1 of 4)'],
-      then: { click: ['Select as a training partner'] },
+    },
+    {
+      name: 'assessments-summary-recommendation', path: `/assessments/summary?${q}`, height: 700, cachedClub: true,
+      click: ['Next', 'Select as a training partner'],
+    },
+    {
+      name: 'assessments-summary-sign', path: `/assessments/summary?round=${ROUND}&athlete=${uuid(203)}`, height: 700, cachedClub: true,
+      click: ['Next', 'Next', 'Next'],
     },
     {
       name: 'assessments-games', path: `/assessments/athlete?${q}`, height: 1400, cachedClub: true,

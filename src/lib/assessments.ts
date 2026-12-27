@@ -869,23 +869,6 @@ export function daysBetween(from: string, to: string) {
 /** Athletes nobody has written about for this many days are pointed out. */
 export const STALE_DAYS = 14;
 
-/**
- * What a round's list says under an athlete: how much is written, and a
- * nudge when there is nothing yet or nothing lately.
- */
-export function athleteLine(athlete: SheetAthlete, groups: number, today: string, closed = false) {
-  if (athlete.observations === 0) return { text: 'Nothing written yet', nudge: !closed };
-  const count = `${athlete.observations} ${athlete.observations === 1 ? 'observation' : 'observations'}`;
-  const by = `${athlete.assessors} ${athlete.assessors === 1 ? 'selector' : 'selectors'}`;
-  const covered = `${athlete.groups_covered} of ${groups} groups`;
-  const text = `${count} from ${by} · ${covered}`;
-  const days = athlete.last_observed_on ? daysBetween(athlete.last_observed_on, today) : 0;
-  if (!closed && days >= STALE_DAYS) {
-    return { text: `${text} · nothing for ${days} days`, nudge: true };
-  }
-  return { text, nudge: false };
-}
-
 /** A round's dates, such as "16 Nov 2026 to 20 Dec 2026". */
 export function roundDates(round: { starts_on: string; ends_on: string }) {
   return `${formatDateString(round.starts_on)} to ${formatDateString(round.ends_on)}`;
@@ -915,15 +898,16 @@ export function observationProblem(draft: ObservationDraft, today: string, start
   return null;
 }
 
-/**
- * Taps on an item's scale: the first tap tags the item with that step, the
- * same step again leaves it tagged without a rating, and "Not about this"
- * (step undefined) takes it off.
- */
-export function setRating(ratings: ObservationRating[], itemKey: string, step: number | null | undefined) {
-  const rest = ratings.filter((r) => r.item_key !== itemKey);
-  if (step === undefined) return rest;
-  return [...rest, { item_key: itemKey, rating: step }];
+/** Ticks one of the criteria as seen, with no step yet, or takes it off with its step. */
+export function toggleSeen(ratings: ObservationRating[], itemKey: string): ObservationRating[] {
+  return ratings.some((r) => r.item_key === itemKey)
+    ? ratings.filter((r) => r.item_key !== itemKey)
+    : [...ratings, { item_key: itemKey, rating: null }];
+}
+
+/** Gives a ticked item a step on its scale; the same step again leaves it seen, with none. */
+export function setStep(ratings: ObservationRating[], itemKey: string, step: number): ObservationRating[] {
+  return ratings.map((r) => (r.item_key === itemKey ? { ...r, rating: r.rating === step ? null : step } : r));
 }
 
 // ---------------------------------------------------------------------------
@@ -1850,6 +1834,22 @@ export function setSummaryRating(ratings: SummaryRating[], itemKey: string, step
   return step === undefined ? rest : [...rest, { item_key: itemKey, rating: step }];
 }
 
+/** The parts a summary is written in, in order; a round with no recommendations has no step for one. */
+export type SummaryStep = 'ratings' | 'recommendation' | 'words' | 'sign';
+
+export const summaryStepTitles: Record<SummaryStep, string> = {
+  ratings: 'Ratings',
+  recommendation: 'Your recommendation',
+  words: 'In your words',
+  sign: 'Check and sign',
+};
+
+export function summarySteps(criteria: Criteria): SummaryStep[] {
+  return (criteria.recommendations ?? []).length > 0
+    ? ['ratings', 'recommendation', 'words', 'sign']
+    : ['ratings', 'words', 'sign'];
+}
+
 /** What stops a summary being saved, or signed, or null. The database checks the same. */
 export function summaryProblem(draft: SummaryDraft, criteria: Criteria, sign: boolean): string | null {
   const texts = [draft.strengths, draft.priorities, draft.comments];
@@ -1879,14 +1879,6 @@ export function myObservationsLine(counts: AssessmentSummary['my_observations'])
   if (counts.total === 0) return 'You have written no observations about this athlete.';
   const parts = CONTEXTS.filter((c) => counts[c.value] > 0).map((c) => `${counts[c.value]} ${c.label.toLowerCase()}`);
   return `Your ${plural(counts.total, 'observation', 'observations')}: ${parts.join(', ')}`;
-}
-
-/** What a round's list says about an athlete's summaries, or null before anyone starts one. */
-export function summaryStatusLine(status: SummaryStatus | undefined) {
-  if (!status || (status.mine === 'none' && status.signed === 0)) return null;
-  const mine =
-    status.mine === 'signed' ? 'Your summary is signed' : status.mine === 'draft' ? 'Your summary is a draft' : 'No summary from you yet';
-  return `${mine} · ${status.signed} signed in all`;
 }
 
 /**
@@ -2081,40 +2073,101 @@ export function nextRoundDate(dates: RoundDate[]): RoundDate | null {
 }
 
 /** Which athletes a round's list shows. */
-export type AthleteFilter = 'all' | 'nothing' | 'unsigned';
+export type AthleteFilter = 'all' | 'nothing' | 'unsigned' | 'share';
 
-/** The filters over a round's list with how many athletes each holds; only ones worth offering. */
-export function athleteFilters(
-  athletes: SheetAthlete[],
-  statuses: SummaryStatus[],
-  summariesDue: boolean,
-): { value: AthleteFilter; label: string }[] {
-  const nothing = athletes.filter((a) => a.observations === 0).length;
-  const unsigned = athletes.filter((a) => summaryOf(statuses, a.id) !== 'signed').length;
-  const started = statuses.some((s) => s.mine !== 'none');
-  const filters: { value: AthleteFilter; label: string }[] = [{ value: 'all', label: `All (${athletes.length})` }];
-  if (nothing > 0) filters.push({ value: 'nothing', label: `Nothing written (${nothing})` });
-  if ((summariesDue || started) && unsigned > 0) filters.push({ value: 'unsigned', label: `Summary to sign (${unsigned})` });
-  return filters.length > 1 ? filters : [];
-}
+/** Where a round's athletes are up to, for its list and the filters over it. */
+export type RoundProgress = {
+  summaries: SummaryStatus[];
+  feedback: FeedbackStatus[];
+  releases: ReleaseStatus[];
+  /** Whether the member leads the round, and so tells athletes. */
+  leads: boolean;
+};
 
 const summaryOf = (statuses: SummaryStatus[], athleteId: string) =>
   statuses.find((s) => s.athlete_id === athleteId)?.mine ?? 'none';
 
-/** A round's athletes under a filter and a search for part of a name. */
-export function filterAthletes(
-  athletes: SheetAthlete[],
-  statuses: SummaryStatus[],
-  filter: AthleteFilter,
-  search = '',
-) {
-  const words = search.trim().toLowerCase();
-  return athletes.filter(
-    (a) =>
-      (filter === 'all' ||
-        (filter === 'nothing' ? a.observations === 0 : summaryOf(statuses, a.id) !== 'signed')) &&
-      (!words || (a.name ?? 'athlete').toLowerCase().includes(words)),
+/** Whether the head coach has signed for an athlete and shared nothing with them yet. */
+function toShare(at: RoundProgress, athleteId: string) {
+  return (
+    at.leads &&
+    summaryOf(at.summaries, athleteId) === 'signed' &&
+    !at.feedback.some((f) => f.athlete_id === athleteId && f.state === 'shared') &&
+    !at.releases.some((r) => r.athlete_id === athleteId)
   );
+}
+
+/** The filters a round's list offers; none when every athlete is where they should be. */
+export function athleteFilters(
+  athletes: SheetAthlete[],
+  at: RoundProgress,
+  round: { ends_on: string; closed: boolean },
+  today: string,
+): { value: AthleteFilter; label: string }[] {
+  if (round.closed) return [];
+  const count = (filter: AthleteFilter) => filterAthletes(athletes, at, filter).length;
+  const started = at.summaries.some((s) => s.mine !== 'none');
+  const filters: { value: AthleteFilter; label: string }[] = [{ value: 'all', label: `All (${athletes.length})` }];
+  if (count('nothing') > 0) filters.push({ value: 'nothing', label: `Nothing written (${count('nothing')})` });
+  if ((summariesDue(round, today) || started) && count('unsigned') > 0) {
+    filters.push({ value: 'unsigned', label: `Summary to sign (${count('unsigned')})` });
+  }
+  if (count('share') > 0) filters.push({ value: 'share', label: `To share (${count('share')})` });
+  return filters.length > 1 ? filters : [];
+}
+
+/** A round's athletes under a filter and a search for part of a name. */
+export function filterAthletes(athletes: SheetAthlete[], at: RoundProgress, filter: AthleteFilter, search = '') {
+  const words = search.trim().toLowerCase();
+  const fits: Record<AthleteFilter, (a: SheetAthlete) => boolean> = {
+    all: () => true,
+    nothing: (a) => a.observations === 0,
+    unsigned: (a) => summaryOf(at.summaries, a.id) !== 'signed',
+    share: (a) => toShare(at, a.id),
+  };
+  return athletes.filter((a) => fits[filter](a) && (!words || (a.name ?? 'athlete').toLowerCase().includes(words)));
+}
+
+/**
+ * The one line under an athlete on a round's list: the next thing they need
+ * from this member, or how much is written when they need nothing. The rest is
+ * on the athlete's own screen.
+ */
+export function athleteRow(
+  athlete: SheetAthlete,
+  at: RoundProgress,
+  round: { ends_on: string; closed: boolean },
+  today: string,
+): { text: string; nudge: boolean } {
+  const mine = summaryOf(at.summaries, athlete.id);
+  const told =
+    releaseStatusLine(at.releases.find((r) => r.athlete_id === athlete.id)) ??
+    feedbackStatusLine(at.feedback.find((f) => f.athlete_id === athlete.id && f.state === 'shared'));
+  if (round.closed) return { text: told ?? writtenLine(athlete), nudge: false };
+  if (athlete.observations === 0) return { text: 'Nothing written yet', nudge: true };
+  if (toShare(at, athlete.id)) {
+    const draft = at.feedback.some((f) => f.athlete_id === athlete.id);
+    return { text: draft ? 'To share: feedback is a draft' : 'To share with the athlete', nudge: true };
+  }
+  if (told) return { text: told, nudge: false };
+  if (mine === 'signed') return { text: 'Your summary is signed', nudge: false };
+  if (mine === 'draft') return { text: 'Your summary is a draft', nudge: true };
+  if (summariesDue(round, today)) return { text: 'Summary to sign', nudge: true };
+  const days = athlete.last_observed_on ? daysBetween(athlete.last_observed_on, today) : 0;
+  if (days >= STALE_DAYS) return { text: `Nothing for ${days} days`, nudge: true };
+  return { text: writtenLine(athlete), nudge: false };
+}
+
+function writtenLine(athlete: SheetAthlete) {
+  if (athlete.observations === 0) return 'Nothing written';
+  return `${plural(athlete.observations, 'observation', 'observations')} from ${plural(athlete.assessors, 'selector', 'selectors')}`;
+}
+
+/** The athlete after this one in a round's list, wrapping round; null when there is no other. */
+export function nextAthlete(athletes: SheetAthlete[], currentId: string): SheetAthlete | null {
+  const at = athletes.findIndex((a) => a.id === currentId);
+  if (at < 0 || athletes.length < 2) return null;
+  return athletes[(at + 1) % athletes.length];
 }
 
 /** A round's list is searchable once it is longer than this. */

@@ -132,10 +132,10 @@ Closing a round stops feedback and releases, so the app says closing comes last.
 - Manual: `selection-admin`
 
 ### SEL-16 A selector's words are never lost
-Next, and going back, save a summary or feedback as a draft, never signed or shared. When it can't be saved the screen stays with the reason and the words; going back a second time leaves without them. Reading the screen again never replaces unsaved words, and a summary only looked at is not saved.
+Next, and going back, save a summary or feedback as a draft, never signed or shared. A summary also saves at each of its steps: the step still changes if the save fails, with the reason shown and the words kept to try again. Going on to another athlete, or going back, stays with the reason when it can't be saved; going back a second time leaves without them. Reading the screen again never replaces unsaved words, and a summary only looked at is not saved.
 - Decided: Matt, 27 December 2026 ("All 14 changes", selections review item 2)
 - Code: `src/hooks/use-draft-kept.ts`, `src/app/assessments/summary.tsx`, `src/app/assessments/feedback.tsx`, `src/lib/assessments.ts::summaryChanged`
-- Tests: `src/__tests__/selection-summaries-screens.test.tsx::saves what was typed as a draft first, never signed`, `src/__tests__/selection-summaries-screens.test.tsx::stays once when it can’t save, and leaves the second time`, `src/__tests__/selection-feedback-screens.test.tsx::saves a draft on the way back`
+- Tests: `src/__tests__/selection-summaries-screens.test.tsx::saves what was typed as a draft first, never signed`, `src/__tests__/selection-summaries-screens.test.tsx::moves on and says so when a step can’t be saved, then tries again at the next`, `src/__tests__/selection-summaries-screens.test.tsx::stays once when it can’t save, and leaves the second time`, `src/__tests__/selection-feedback-screens.test.tsx::saves a draft on the way back`
 - Guide: [Selection assessments](../user-guide.md#selection-assessments)
 - Manual: `selection-assessments`
 
@@ -144,5 +144,30 @@ On an athlete's assessment the main button is the next job: add an observation w
 - Decided: Matt, 27 December 2026 ("All 14 changes", selections review item 3)
 - Code: `src/lib/assessments.ts::nextAthleteJob`, `src/app/assessments/athlete.tsx`
 - Tests: `src/__tests__/selection-summaries-screens.test.tsx::the main button is the next job for the athlete`
+- Guide: [Selection assessments](../user-guide.md#selection-assessments)
+- Manual: `selection-assessments`
+
+### SEL-18 A round's list says one thing about each athlete
+Each athlete on the panel's list has one line: the next thing they need from this member (nothing written yet, a summary to sign or finish, feedback to share for the head coach, nothing for 14 days), or, when they need nothing, what has been shared or how much is written. The filters above it are All, Nothing written, Summary to sign and, for the head coach, To share (signed for, nothing shared or released); a filter with nobody in it isn't offered. A to-do about the round opens the list on the athletes it counted. The search is folded away until it's tapped. It still never shows a rating, a score or an order.
+- Decided: Matt, 27 December 2026 ("All 14 changes", selections review item 4)
+- Superseded: until 27 December 2026 each athlete showed how much was written, the groups covered, every summary signed and any feedback, on up to three lines
+- Code: `src/lib/assessments.ts::athleteRow`, `src/lib/assessments.ts::athleteFilters`, `src/app/assessments/round.tsx`, `src/lib/todos.ts`
+- Tests: `src/lib/__tests__/assessments.test.ts::asks only the head coach to share, until something has been`, `src/lib/__tests__/selection-navigation.test.ts::offers To share to the head coach alone, for athletes they signed for and have told nothing`, `src/__tests__/selection-summaries-screens.test.tsx::opens on the filter a to-do asked for, and on everyone if nobody is left in it`
+- Guide: [Selection assessments](../user-guide.md#selection-assessments)
+- Manual: `selection-assessments`
+
+### SEL-19 An observation is a few taps
+The criteria are picked one group at a time from a short list: a tap says the observation shows it, and a step on the scale is optional. A new observation can be saved with the next athlete on the list opened in one press, on an empty form that keeps only where and when. Changing or correcting one doesn't offer that.
+- Decided: Matt, 27 December 2026 ("All 14 changes", selections review item 8)
+- Code: `src/app/assessments/observe.tsx`, `src/lib/assessments.ts::toggleSeen`, `src/lib/assessments.ts::nextAthlete`
+- Tests: `src/__tests__/assessments-screens.test.tsx::shows one group at a time, and a scale only for what was tapped`, `src/__tests__/assessments-screens.test.tsx::starts the next athlete with an empty form and says the last one was saved`
+- Guide: [Selection assessments](../user-guide.md#selection-assessments)
+- Manual: `selection-assessments`
+
+### SEL-20 A summary is written in steps
+A summary is short steps: ratings, recommendation (left out when the club lists none), words, then a page that reads it all back and says what's still missing. The main button stays at the foot of the screen, and signing asks once more before it locks.
+- Decided: Matt, 27 December 2026 ("All 14 changes", selections review item 9)
+- Code: `src/lib/assessments.ts::summarySteps`, `src/app/assessments/summary.tsx`
+- Tests: `src/lib/__tests__/selection-summaries.test.ts::is written in four steps, or three when the club lists no recommendations`, `src/__tests__/selection-summaries-screens.test.tsx::signs only after a second, clearly worded press`
 - Guide: [Selection assessments](../user-guide.md#selection-assessments)
 - Manual: `selection-assessments`

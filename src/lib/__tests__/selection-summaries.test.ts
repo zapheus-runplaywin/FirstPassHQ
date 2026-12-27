@@ -28,7 +28,7 @@ import {
   summaryProblem,
   summarySheetReport,
   summaryStart,
-  summaryStatusLine,
+  summarySteps,
   type AdminSummaries,
   type AssessmentSummary,
   type Criteria,
@@ -273,18 +273,16 @@ describe('the lines beside a summary', () => {
     );
   });
 
-  it('says where the selector’s own summary stands and how many are signed', () => {
-    expect(summaryStatusLine(undefined)).toBeNull();
-    expect(summaryStatusLine({ athlete_id: 'a1', mine: 'none', signed: 0 })).toBeNull();
-    expect(summaryStatusLine({ athlete_id: 'a1', mine: 'none', signed: 2 })).toBe(
-      'No summary from you yet · 2 signed in all',
-    );
-    expect(summaryStatusLine({ athlete_id: 'a1', mine: 'draft', signed: 0 })).toBe(
-      'Your summary is a draft · 0 signed in all',
-    );
-    expect(summaryStatusLine({ athlete_id: 'a1', mine: 'signed', signed: 3 })).toBe(
-      'Your summary is signed · 3 signed in all',
-    );
+  it('is written in four steps, or three when the club lists no recommendations', () => {
+    const criteria = summary().criteria;
+    expect(summarySteps({ ...criteria, recommendations: ['Select', 'Not selected this time'] })).toEqual([
+      'ratings',
+      'recommendation',
+      'words',
+      'sign',
+    ]);
+    expect(summarySteps({ ...criteria, recommendations: [] })).toEqual(['ratings', 'words', 'sign']);
+    expect(summarySteps({ ...criteria, recommendations: undefined })).toEqual(['ratings', 'words', 'sign']);
   });
 });
 

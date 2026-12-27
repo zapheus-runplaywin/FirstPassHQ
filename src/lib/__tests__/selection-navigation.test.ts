@@ -7,12 +7,14 @@ import {
   SEARCH_FROM,
   athleteFilters,
   filterAthletes,
+  nextAthlete,
   nextRoundDate,
   nextToSign,
   selectionHomeHref,
   summariesDue,
   type MyRound,
   type RoundDate,
+  type RoundProgress,
   type SheetAthlete,
   type SummaryStatus,
 } from '@/lib/assessments';
@@ -72,43 +74,73 @@ describe('when summaries are due', () => {
 });
 
 describe('the filters over a round’s athletes', () => {
+  const at = (summaries: SummaryStatus[] = [], extra: Partial<RoundProgress> = {}): RoundProgress => ({
+    summaries,
+    feedback: [],
+    releases: [],
+    leads: false,
+    ...extra,
+  });
+  const TODAY = '2026-11-22';
+  const filters = (athletes: SheetAthlete[], progress = at(), due = false, closed = false) =>
+    athleteFilters(athletes, progress, { ends_on: due ? '2026-11-29' : '2026-12-20', closed }, TODAY);
+
   it('offers Nothing written only when someone has nothing', () => {
-    expect(athleteFilters(ATHLETES, [], false)).toEqual([
+    expect(filters(ATHLETES, at(), false)).toEqual([
       { value: 'all', label: 'All (4)' },
       { value: 'nothing', label: 'Nothing written (1)' },
     ]);
-    expect(athleteFilters([ATHLETES[0]], [], false)).toEqual([]);
+    expect(filters([ATHLETES[0]], at(), false)).toEqual([]);
   });
 
   it('offers Summary to sign once summaries are due or one is started, counting those not signed', () => {
-    expect(athleteFilters([ATHLETES[0], ATHLETES[3]], [], true)).toEqual([
+    expect(filters([ATHLETES[0], ATHLETES[3]], at(), true)).toEqual([
       { value: 'all', label: 'All (2)' },
       { value: 'unsigned', label: 'Summary to sign (2)' },
     ]);
-    expect(athleteFilters([ATHLETES[0], ATHLETES[3]], [status('a1', 'draft')], false)).toHaveLength(2);
-    expect(athleteFilters([ATHLETES[0], ATHLETES[3]], [status('a1', 'signed')], false)[1]).toEqual({
+    expect(filters([ATHLETES[0], ATHLETES[3]], at([status('a1', 'draft')]), false)).toHaveLength(2);
+    expect(filters([ATHLETES[0], ATHLETES[3]], at([status('a1', 'signed')]), false)[1]).toEqual({
       value: 'unsigned',
       label: 'Summary to sign (1)',
     });
     // Signed by other selectors only is not a start of the member's own.
-    expect(athleteFilters([ATHLETES[0]], [{ athlete_id: 'a1', mine: 'none', signed: 2 }], false)).toEqual([]);
+    expect(filters([ATHLETES[0]], at([{ athlete_id: 'a1', mine: 'none', signed: 2 }]), false)).toEqual([]);
   });
 
   it('drops Summary to sign once every summary is signed', () => {
-    expect(athleteFilters([ATHLETES[0]], [status('a1', 'signed')], true)).toEqual([]);
+    expect(filters([ATHLETES[0]], at([status('a1', 'signed')]), true)).toEqual([]);
   });
 
   it('lists everyone, those with nothing written, or those unsigned', () => {
     const ids = (filter: Parameters<typeof filterAthletes>[2], statuses: SummaryStatus[] = []) =>
-      filterAthletes(ATHLETES, statuses, filter).map((a) => a.id);
+      filterAthletes(ATHLETES, at(statuses), filter).map((a) => a.id);
     expect(ids('all')).toEqual(['a1', 'a2', 'a3', 'a4']);
     expect(ids('nothing')).toEqual(['a2']);
     expect(ids('unsigned', [status('a1', 'signed'), status('a2', 'draft')])).toEqual(['a2', 'a3', 'a4']);
   });
 
+  it('offers To share to the head coach alone, for athletes they signed for and have told nothing', () => {
+    const signed = [status('a1', 'signed'), status('a3', 'signed'), status('a4', 'signed')];
+    const told: Partial<RoundProgress> = {
+      leads: true,
+      feedback: [
+        { athlete_id: 'a1', state: 'draft', seen: false },
+        { athlete_id: 'a3', state: 'shared', seen: false },
+      ],
+      releases: [{ athlete_id: 'a4', seen: false }],
+    };
+    expect(filters(ATHLETES, at(signed, told)).at(-1)).toEqual({ value: 'share', label: 'To share (1)' });
+    expect(filterAthletes(ATHLETES, at(signed, told), 'share').map((a) => a.id)).toEqual(['a1']);
+    expect(filters(ATHLETES, at(signed, { ...told, leads: false })).some((f) => f.value === 'share')).toBe(false);
+  });
+
+  it('offers none once the round is closed', () => {
+    expect(filters(ATHLETES, at([status('a1', 'signed')], { leads: true }), true, true)).toEqual([]);
+  });
+
   it('searches part of a name, ignoring case and spaces around it, within the filter', () => {
     const names = (search: string, filter: Parameters<typeof filterAthletes>[2] = 'all') =>
-      filterAthletes(ATHLETES, [], filter, search).map((a) => a.name);
+      filterAthletes(ATHLETES, at(), filter, search).map((a) => a.name);
     expect(names('  CHEN ')).toEqual(['Mia Chen', 'Amy Chen']);
     expect(names('ath')).toEqual([null]);
     expect(names('a', 'nothing')).toEqual(['Ava Thompson']);
@@ -118,6 +150,16 @@ describe('the filters over a round’s athletes', () => {
 
   it('is searchable from nine athletes', () => {
     expect(SEARCH_FROM).toBe(8);
+  });
+});
+
+describe('the next athlete to watch', () => {
+  it('is the next in the list, wrapping round, and nobody when alone or not listed', () => {
+    expect(nextAthlete(ATHLETES, 'a1')?.id).toBe('a2');
+    expect(nextAthlete(ATHLETES, 'a4')?.id).toBe('a1');
+    expect(nextAthlete([ATHLETES[0]], 'a1')).toBeNull();
+    expect(nextAthlete(ATHLETES, 'gone')).toBeNull();
+    expect(nextAthlete([], 'a1')).toBeNull();
   });
 });
 

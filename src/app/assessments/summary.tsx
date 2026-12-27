@@ -5,8 +5,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { CardGrid } from '@/components/columns';
 import { ReportView } from '@/components/report-view';
 import { Screen } from '@/components/screen';
+import { ChoiceRow, StepHeader, SummaryRow } from '@/components/step-flow';
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card, ChipGroup, ConfirmDelete, ErrorText, PressableCard, TextField } from '@/components/ui';
+import { Button, ButtonRow, Card, ChipGroup, ConfirmDelete, ErrorText, PressableCard, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { BACK_AGAIN, useDraftKept } from '@/hooks/use-draft-kept';
 import {
@@ -24,6 +25,8 @@ import {
   summaryProblem,
   summarySheetReport,
   summaryStart,
+  summaryStepTitles,
+  summarySteps,
   type AssessmentSummary,
   type RoundSheet,
   type SheetAthlete,
@@ -41,8 +44,9 @@ import { supabase } from '@/lib/supabase';
  * every signed summary side by side, with a PDF of the sheet. There is no
  * total or score.
  *
- * What was typed is saved as a draft by Next and by going back, not only by
- * Save draft, and reading the screen again never replaces unsaved words.
+ * It is written in short steps: the ratings, the recommendation, the words,
+ * then a page that reads it back to sign. What was typed is saved as a draft at
+ * each step and by going back, and reading the screen again never replaces unsaved words.
  */
 export default function SummaryScreen() {
   const { round, athlete } = useLocalSearchParams<{ round: string; athlete: string }>();
@@ -51,8 +55,9 @@ export default function SummaryScreen() {
   const [edit, setEdit] = useState<{ athlete: string; draft: SummaryDraft; saved: SummaryDraft } | null>(null);
   const [next, setNext] = useState<SheetAthlete | null>(null);
   const [open, setOpen] = useState<string[]>([]);
+  const [step, setStep] = useState(0);
+  const [signing, setSigning] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -114,7 +119,6 @@ export default function SummaryScreen() {
     }
     setBusy(true);
     setError(null);
-    setSaved(false);
     const { error: saveError } = await supabase.rpc('save_assessment_summary', {
       p_round_id: round,
       p_athlete_id: athlete,
@@ -149,15 +153,29 @@ export default function SummaryScreen() {
   const recommendations = criteria.recommendations ?? [];
   const signedAt = summary.mine?.signed_at ?? null;
 
-  async function save(sign: boolean) {
-    if (!(await store(sign))) return;
+  const steps = summarySteps(criteria);
+  const current = steps[Math.min(step, steps.length - 1)];
+
+  /** To another step at once, saving a draft on the way; if that fails it says so and going back tries again. */
+  function moveTo(to: number) {
+    setError(null);
+    setSigning(false);
+    setStep(to);
+    if (unsaved) store(false);
+  }
+
+  async function sign() {
+    if (!(await store(true))) return;
+    setSigning(false);
     await load();
-    setSaved(!sign);
   }
 
   /** To the next athlete, once what is on the screen is saved. */
   async function goTo(id: string) {
     if (unsaved && !(await store(false))) return;
+    setStep(0);
+    setSigning(false);
+    setOpen([]);
     router.replace({ pathname: '/assessments/summary', params: { round, athlete: id } });
   }
 
@@ -313,149 +331,202 @@ export default function SummaryScreen() {
     );
   }
 
-  return (
-    <Screen refreshing={refreshing} onRefresh={onRefresh}>
-      {heading}
-      <ThemedText type="small" themeColor="textSecondary">
-        Your own view across the round. You see the other selectors’ summaries once you sign yours.
-        {summary.others_signed > 0
-          ? ` ${summary.others_signed} other ${summary.others_signed === 1 ? 'selector has' : 'selectors have'} signed.`
-          : ''}
-      </ThemedText>
-      {summary.last_reopened ? (
-        <ThemedText type="smallBold">
-          Reopened by {summary.last_reopened.by_name} on {formatDateString(summary.last_reopened.at.slice(0, 10))}.
-          Check it and sign again.
-        </ThemedText>
-      ) : null}
-
-      <ThemedText type="section">Against the criteria</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
-        {summary.mine
-          ? 'Open a group to change a step. Tap a step again to take it off.'
-          : 'Each step starts as the latest one in your own observations. Open a group to check or change it; tap a step again to take it off.'}{' '}
-        Leave out anything you haven’t seen: {summaryCoverage(criteria, draft.ratings)} so far.
-      </ThemedText>
-      {criteria.groups.map((group) => {
-        const chosen = draft.ratings.filter((r) => group.items.some((i) => i.key === r.item_key)).length;
-        const isOpen = open.includes(group.key);
-        return (
-          <View key={group.key} style={styles.group}>
-            <PressableCard
-              opens={isOpen ? 'less' : 'more'}
-              onPress={() => setOpen((keys) => (isOpen ? keys.filter((k) => k !== group.key) : [...keys, group.key]))}>
-              <ThemedText type="cardTitle">
-                {group.name} ({chosen} of {group.items.length})
-                {groupNotesCount(group, draft.notes) ? ` · ${groupNotesCount(group, draft.notes)}` : ''}
-              </ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                {isOpen ? 'Tap to close' : group.items.map((i) => i.name).join(', ')}
-              </ThemedText>
-            </PressableCard>
-            {isOpen
-              ? group.items.map((item) => {
-                  const current = draft.ratings.find((r) => r.item_key === item.key);
-                  const value = current ? String(current.rating) : null;
-                  const note = draft.notes.find((n) => n.item_key === item.key);
-                  return (
-                    <View key={item.key} style={styles.item}>
-                      <ChipGroup
-                        label={item.name}
-                        options={group.scale.map((step, index) => ({ value: String(index + 1), label: step }))}
-                        selected={value ? [value] : []}
-                        onToggle={(step) =>
-                          setDraft({
-                            ...draft,
-                            ratings: setSummaryRating(draft.ratings, item.key, step === value ? undefined : Number(step)),
-                          })
-                        }
-                      />
-                      {note ? (
-                        <>
-                          <TextField
-                            label="Internal note"
-                            accessibilityLabel={`Internal note: ${item.name}`}
-                            value={note.note}
-                            onChangeText={(text) => setDraft({ ...draft, notes: setSummaryNote(draft.notes, item.key, text) })}
-                            multiline
-                            maxLength={MAX_INTERNAL_NOTE}
-                          />
-                          <ThemedText type="small" themeColor="textSecondary">
-                            Only the panel and this round’s auditors see this. It is never shown to the athlete or
-                            parents.
-                          </ThemedText>
-                        </>
-                      ) : (
-                        <Pressable
-                          accessibilityRole="button"
-                          accessibilityLabel={`Add an internal note: ${item.name}`}
-                          onPress={() => setDraft({ ...draft, notes: setSummaryNote(draft.notes, item.key, '') })}>
-                          <ThemedText type="small" themeColor="textSecondary">
-                            Add an internal note
-                          </ThemedText>
-                        </Pressable>
-                      )}
-                    </View>
-                  );
-                })
-              : null}
-          </View>
-        );
-      })}
-
-      {recommendations.length > 0 ? (
-        <ChipGroup
-          label="Your recommendation"
-          options={recommendations.map((r) => ({ value: r, label: r }))}
-          selected={draft.recommendation ? [draft.recommendation] : []}
-          onToggle={(r) => setDraft({ ...draft, recommendation: r === draft.recommendation ? null : r })}
-        />
-      ) : null}
-      <ThemedText type="small" themeColor="textSecondary">
-        Strengths, development priorities, comments and your recommendation can be released to the
-        athlete by the head coach. Internal notes never are.
-      </ThemedText>
-      <TextField
-        label="Strengths"
-        value={draft.strengths}
-        onChangeText={(strengths) => setDraft({ ...draft, strengths })}
-        multiline
-        maxLength={MAX_SUMMARY_TEXT}
-      />
-      <TextField
-        label="Development priorities"
-        value={draft.priorities}
-        onChangeText={(priorities) => setDraft({ ...draft, priorities })}
-        multiline
-        maxLength={MAX_SUMMARY_TEXT}
-      />
-      <TextField
-        label="Comments"
-        value={draft.comments}
-        onChangeText={(comments) => setDraft({ ...draft, comments })}
-        multiline
-        maxLength={MAX_SUMMARY_TEXT}
-      />
-      <ThemedText type="small" themeColor="textSecondary">
-        Write as if the athlete may read it one day. Nothing about health, injuries or wellbeing
-        goes here, and a worry about a child’s safety is raised as a concern from Today instead.
-      </ThemedText>
-
+  const missing = summaryProblem(draft, criteria, true);
+  const notes = notesToSave(draft.notes).length;
+  const footer = (
+    <>
       <ErrorText>{error}</ErrorText>
-      {saved ? (
-        <ThemedText type="small" themeColor="textSecondary">
-          Draft saved. Only you can see it until you sign.
+      {signing ? (
+        <ThemedText type="small">
+          Signing locks your summary and shows it to the other selectors who have signed theirs. Only
+          the head coach or an admin can reopen it.
         </ThemedText>
       ) : null}
-      <Button title="Save draft" variant="secondary" onPress={() => save(false)} busy={busy} />
-      <ConfirmDelete
-        title="Sign my summary"
-        warning="Signing locks your summary and shows it to the other selectors who have signed theirs. Only the head coach or an admin can reopen it."
-        confirmTitle="Sign and lock"
-        onConfirm={() => save(true)}
-        busy={busy}
-      />
-      {onwards}
+      <ButtonRow>
+        {signing ? (
+          <Button title="Cancel" variant="secondary" onPress={() => setSigning(false)} disabled={busy} />
+        ) : step > 0 ? (
+          <Button title="Back" variant="secondary" onPress={() => moveTo(step - 1)} disabled={busy} />
+        ) : null}
+        {signing ? (
+          <Button title="Sign and lock" onPress={sign} busy={busy} />
+        ) : current === 'sign' ? (
+          <Button title="Sign my summary" onPress={() => (missing ? setError(missing) : setSigning(true))} disabled={busy} />
+        ) : (
+          <Button title="Next" onPress={() => moveTo(step + 1)} disabled={busy} />
+        )}
+      </ButtonRow>
+    </>
+  );
+
+  return (
+    // A new step starts at its top, whatever the last one was scrolled to.
+    <Screen key={`${athlete}-${current}`} refreshing={refreshing} onRefresh={onRefresh} footer={footer}>
+      {heading}
+      <StepHeader step={step + 1} of={steps.length} title={summaryStepTitles[current]} />
+      {current === 'ratings' ? (
+        <>
+          <ThemedText type="small" themeColor="textSecondary">
+            Your own view across the round. You see the other selectors’ summaries once you sign yours.
+            {summary.others_signed > 0
+              ? ` ${summary.others_signed} other ${summary.others_signed === 1 ? 'selector has' : 'selectors have'} signed.`
+              : ''}
+          </ThemedText>
+          {summary.last_reopened ? (
+            <ThemedText type="smallBold">
+              Reopened by {summary.last_reopened.by_name} on {formatDateString(summary.last_reopened.at.slice(0, 10))}.
+              Check it and sign again.
+            </ThemedText>
+          ) : null}
+
+          <ThemedText type="small" themeColor="textSecondary">
+            {summary.mine
+              ? 'Open a group to change a step. Tap a step again to take it off.'
+              : 'Each step starts as the latest one in your own observations. Open a group to check or change it; tap a step again to take it off.'}{' '}
+            Leave out anything you haven’t seen: {summaryCoverage(criteria, draft.ratings)} so far.
+          </ThemedText>
+          {criteria.groups.map((group) => {
+            const chosen = draft.ratings.filter((r) => group.items.some((i) => i.key === r.item_key)).length;
+            const isOpen = open.includes(group.key);
+            return (
+              <View key={group.key} style={styles.group}>
+                <PressableCard
+                  opens={isOpen ? 'less' : 'more'}
+                  onPress={() => setOpen((keys) => (isOpen ? keys.filter((k) => k !== group.key) : [...keys, group.key]))}>
+                  <ThemedText type="cardTitle">
+                    {group.name} ({chosen} of {group.items.length})
+                    {groupNotesCount(group, draft.notes) ? ` · ${groupNotesCount(group, draft.notes)}` : ''}
+                  </ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {isOpen ? 'Tap to close' : group.items.map((i) => i.name).join(', ')}
+                  </ThemedText>
+                </PressableCard>
+                {isOpen
+                  ? group.items.map((item) => {
+                      const current = draft.ratings.find((r) => r.item_key === item.key);
+                      const value = current ? String(current.rating) : null;
+                      const note = draft.notes.find((n) => n.item_key === item.key);
+                      return (
+                        <View key={item.key} style={styles.item}>
+                          <ChipGroup
+                            label={item.name}
+                            options={group.scale.map((step, index) => ({ value: String(index + 1), label: step }))}
+                            selected={value ? [value] : []}
+                            onToggle={(step) =>
+                              setDraft({
+                                ...draft,
+                                ratings: setSummaryRating(draft.ratings, item.key, step === value ? undefined : Number(step)),
+                              })
+                            }
+                          />
+                          {note ? (
+                            <>
+                              <TextField
+                                label="Internal note"
+                                accessibilityLabel={`Internal note: ${item.name}`}
+                                value={note.note}
+                                onChangeText={(text) => setDraft({ ...draft, notes: setSummaryNote(draft.notes, item.key, text) })}
+                                multiline
+                                maxLength={MAX_INTERNAL_NOTE}
+                              />
+                              <ThemedText type="small" themeColor="textSecondary">
+                                Only the panel and this round’s auditors see this. It is never shown to the athlete or
+                                parents.
+                              </ThemedText>
+                            </>
+                          ) : (
+                            <Pressable
+                              accessibilityRole="button"
+                              accessibilityLabel={`Add an internal note: ${item.name}`}
+                              onPress={() => setDraft({ ...draft, notes: setSummaryNote(draft.notes, item.key, '') })}>
+                              <ThemedText type="small" themeColor="textSecondary">
+                                Add an internal note
+                              </ThemedText>
+                            </Pressable>
+                          )}
+                        </View>
+                      );
+                    })
+                  : null}
+              </View>
+            );
+          })}
+
+        </>
+      ) : null}
+
+      {current === 'recommendation' ? (
+        <>
+          <ThemedText type="small" themeColor="textSecondary">
+            What you would do for this athlete. The panel decides, and the head coach chooses whether
+            the athlete is shown it.
+          </ThemedText>
+          <View accessibilityRole="radiogroup" style={styles.group}>
+            {recommendations.map((r) => (
+              <ChoiceRow
+                key={r}
+                title={r}
+                selected={r === draft.recommendation}
+                onPress={() => setDraft({ ...draft, recommendation: r === draft.recommendation ? null : r })}
+              />
+            ))}
+          </View>
+        </>
+      ) : null}
+
+      {current === 'words' ? (
+        <>
+          <ThemedText type="small" themeColor="textSecondary">
+            Strengths, development priorities, comments and your recommendation can be released to the
+            athlete by the head coach. Internal notes never are.
+          </ThemedText>
+          <TextField
+            label="Strengths"
+            value={draft.strengths}
+            onChangeText={(strengths) => setDraft({ ...draft, strengths })}
+            multiline
+            maxLength={MAX_SUMMARY_TEXT}
+          />
+          <TextField
+            label="Development priorities"
+            value={draft.priorities}
+            onChangeText={(priorities) => setDraft({ ...draft, priorities })}
+            multiline
+            maxLength={MAX_SUMMARY_TEXT}
+          />
+          <TextField
+            label="Comments"
+            value={draft.comments}
+            onChangeText={(comments) => setDraft({ ...draft, comments })}
+            multiline
+            maxLength={MAX_SUMMARY_TEXT}
+          />
+          <ThemedText type="small" themeColor="textSecondary">
+            Write as if the athlete may read it one day. Nothing about health, injuries or wellbeing
+            goes here, and a worry about a child’s safety is raised as a concern from Today instead.
+          </ThemedText>
+
+        </>
+      ) : null}
+
+      {current === 'sign' ? (
+        <>
+          <Card style={styles.group}>
+            <SummaryRow label="Ratings" value={summaryCoverage(criteria, draft.ratings)} />
+            {recommendations.length > 0 ? (
+              <SummaryRow label="Recommended" value={draft.recommendation ?? 'None chosen'} />
+            ) : null}
+            <SummaryRow label="Strengths" value={draft.strengths.trim() || 'Nothing written'} />
+            <SummaryRow label="Priorities" value={draft.priorities.trim() || 'Nothing written'} />
+            <SummaryRow label="Comments" value={draft.comments.trim() || 'Nothing written'} />
+            {notes > 0 ? <SummaryRow label="Internal notes" value={`${notes}, for the panel only`} /> : null}
+          </Card>
+          <ThemedText type="small" themeColor="textSecondary">
+            {missing ?? 'Your summary is a draft until you sign it, and only you can see it.'}
+          </ThemedText>
+          {onwards}
+        </>
+      ) : null}
     </Screen>
   );
 }

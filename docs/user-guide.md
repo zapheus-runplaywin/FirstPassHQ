@@ -3229,9 +3229,9 @@ whenever you see something worth noting, at training, a game or a trial, and the
 athlete's assessment over the round.
 
 1. Tap **Selection assessments**. If you're on one round's panel it opens that round; otherwise
-   choose the round. Each athlete shows how many observations there are, from how many selectors,
-   and how many groups of the criteria they cover. **Nothing written yet**, or nothing for 14
-   days, is in bold so nobody is judged on one session.
+   choose the round. Each athlete has one line saying what they need next from you, in bold:
+   **Nothing written yet**, **Nothing for 14 days**, **Summary to sign**. When they need nothing,
+   it says how much is written or what has been shared.
 2. Tap an athlete. **The picture so far** shows, for each of the criteria, how often it has been
    seen, by how many selectors, and the steps given in words, such as "Meets standard twice,
    Exceeds standard once, in 3 notes from 2 selectors", and what nobody has written about yet. Tap **Observations** beside it for every
@@ -3241,9 +3241,10 @@ athlete's assessment over the round.
 3. To add an observation, tap the **+** beside the athlete on the round's list (the quickest way
    at training), or **Add an observation** on their assessment. Write **What you saw**, as if the
    athlete may read it one day. It starts on **Training** and today: change where you saw it
-   (**Game**, **Trial** or **Other**) or the day if you need to. Open a group of criteria and tap
-   a step for each thing it shows (one is enough; **Seen, not rated** tags it without a step).
-   Tap **Add observation**.
+   (**Game**, **Trial** or **Other**) or the day if you need to. Choose a group of criteria and
+   tap what you saw (one is enough). How well they did it is optional: tap a step under it, or
+   leave it. Tap **Add observation**, or **Save and next** to go straight to the next athlete on
+   the list with the same place and day.
 
 **Rounds and their criteria.** Each round is named by its phase and round number, such as "Phase
 1, Round 2 · Trials", and its list and its page name the squad or team, the dates and the criteria
@@ -3254,8 +3255,9 @@ today.
 
 **Finding an athlete.** Above the list, **Nothing written** shows only the athletes nobody has
 written about, and **Summary to sign** (once summaries are due or you've started one) shows only
-those whose summary you haven't signed. A list of more than eight athletes also has **Find an
-athlete**: type part of a name.
+those whose summary you haven't signed. A head coach also has **To share**: athletes they've
+signed for and shared nothing with yet. A to-do about the round opens the list on those athletes.
+On a list of more than eight, tap **Find an athlete** and type part of a name.
 
 <img src="user-guide/assessments-round.png" width="210" alt="A selection round: the next date, the filters, and each athlete with a + to add an observation">
 <img src="user-guide/assessments-athlete.png" width="210" alt="An athlete's assessment: sessions attended, My summary as the main button with the other jobs under it, and the picture so far with the observations on a second tab">
@@ -3265,19 +3267,25 @@ athlete**: type part of a name.
 **Your summary.** Near the end of the round, write your own summary of each athlete. It replaces
 the paper assessment sheet.
 
-1. Open the athlete and tap **My summary**. Each of the criteria starts at the latest step from
-   your own observations. Open a group to check or change a step, and leave out anything you
-   haven't seen.
-2. Choose **Your recommendation** from the club's list (if the club set one), and write a few
-   words under **Strengths**, **Development priorities** and **Comments**.
-3. Tap **Save draft** to come back to it; only you can see a draft. Going back saves a draft too. If
-   it can't be saved, the screen stays and says why. When it's right, tap **Sign
-   my summary**, then **Sign and lock**. Signing needs at least one step, and a recommendation
-   when the club lists any.
-4. Tap **Next: …** to go straight to the next athlete whose summary you haven't signed, without
-   going back to the list. What you've typed is saved as a draft first.
+1. **Ratings.** Open the athlete and tap **My summary**. Each of the criteria starts at the latest
+   step from your own observations. Open a group to check or change a step, and leave out
+   anything you haven't seen. Tap **Next**.
+2. **Your recommendation.** Choose one from the club's list. If the club has no list, there's no
+   such step.
+3. **In your words.** Write a few words under **Strengths**, **Development priorities** and
+   **Comments**.
+4. **Check and sign.** Read it back; it says if anything is missing. Tap **Sign my summary**, then
+   **Sign and lock**. Signing needs at least one rating, and a recommendation when the club lists
+   any.
 
-<img src="user-guide/assessments-summary.png" width="210" alt="A selector's summary of an athlete: steps against the criteria, a recommendation and a few words">
+Each **Next** saves a draft, and so does going back. Only you can see a draft. If it can't be
+saved, the screen says why and keeps your words.
+
+On the last step, and on a signed summary, tap **Next: …** with an athlete's name to go straight to
+the next one whose summary you haven't signed.
+
+<img src="user-guide/assessments-summary.png" width="210" alt="The first step of a selector's summary: ratings, with a group of criteria open">
+<img src="user-guide/assessments-summary-sign.png" width="210" alt="The last step: the summary read back, and Sign my summary">
 <img src="user-guide/assessments-summary-signed.png" width="210" alt="A signed summary: Export PDF, each selector's recommendation and words, and a group of criteria open with their steps side by side">
 
 - **Independent first.** You write your summary without seeing anyone else's. The screen tells you
@@ -3293,9 +3301,9 @@ the paper assessment sheet.
   selector's steps, recommendation and words, and who signed when. It has no total or score. It
   holds what selectors wrote about an athlete, so keep it with the panel and store it the way the
   club's privacy policy says. Admins who aren't on the panel can't make it.
-- **On the round's list.** Each athlete shows where your summary stands (a draft, or signed) and
-  how many are signed in all. From a week before the round's last day your to-do list says how
-  many summaries you still have to sign, until you've signed them or an admin closes the round.
+- **On the round's list.** An athlete's line says when your summary is still to sign, is a draft or
+  is signed. From a week before the round's last day your to-do list says how many summaries you
+  still have to sign, until you've signed them or an admin closes the round.
 
 **Internal notes.** Beside any criterion in your summary you can keep an internal note for the
 panel: open the group, tap **Add an internal note** under the criterion's steps and write up to
