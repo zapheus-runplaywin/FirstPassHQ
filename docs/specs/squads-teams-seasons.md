@@ -26,7 +26,7 @@ An athlete is in at most one current squad and one current team in a season, enf
 - Manual: `squads-and-selections`
 
 ### TEAM-3 Admins name teams and place members
-Only admins name teams, put a team in a squad, and place members. Team members must come from the team's squad and take their squad roles. Only approved coaches, managers, physios and athletes join a team; a pending member can't. A coach doesn't see who is in other teams.
+Only admins name teams, put a team in a squad, cut a squad (SEL-29), and place members. Team members must come from the team's squad and take their squad roles. Only approved coaches, managers, physios and athletes join a team; a pending member can't. A coach doesn't see who is in other teams.
 - Decided: Matt, 7 October 2026 (#11, #33); one team per athlete #253
 - Code: `db:admin_set_team_members`, `db:admin_put_team_in_squad`, `db:admin_place_members`
 - Tests: `supabase/tests/admin-seasons-and-teams.sql::coach cannot name teams`, `supabase/tests/admin-seasons-and-teams.sql::team members must be in its squad`, `supabase/tests/admin-seasons-and-teams.sql::a pending member cannot join a team`, `supabase/tests/one-team-per-athlete.sql::a coach does not see who is in other teams`

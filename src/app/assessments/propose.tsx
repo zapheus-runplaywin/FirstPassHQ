@@ -9,6 +9,7 @@ import { Card, ChipGroup, ConfirmDelete, ErrorText } from '@/components/ui';
 import type { RoundSheet } from '@/lib/assessments';
 import {
   placesLine,
+  stayingLine,
   placesOf,
   proposalStatusLine,
   signedLine,
@@ -20,6 +21,8 @@ import {
 import { supabase } from '@/lib/supabase';
 import type { TeamSelection } from '@/lib/types';
 
+/** In the squad itself a place means staying in it (SEL-29). */
+const STAY: { value: TeamSelection; label: string }[] = [{ value: 'touring', label: 'Stays in the squad' }];
 const PLACES: { value: TeamSelection; label: string }[] = [
   { value: 'touring', label: 'Final team' },
   { value: 'training_partner', label: 'Training partner' },
@@ -77,8 +80,14 @@ export default function ProposeTeamScreen() {
   const proposal = team?.proposal ?? null;
   const waiting = proposal?.status === 'sent';
   const places: Places = team ? (picked[team.team_id] ?? placesOf(proposal)) : {};
-  const list = sheet.athletes.map((a) => ({ ...a, place: places[a.id] }));
+  // Someone who has left since is still in the round, but can't be picked.
+  const list = sheet.athletes.filter((a) => !a.left).map((a) => ({ ...a, place: places[a.id] }));
   const status = proposalStatusLine(proposal);
+  const squad = team?.kind === 'squad';
+  const options = squad ? STAY : PLACES;
+  const count = squad
+    ? stayingLine(list.filter((a) => a.place).length, list.filter((a) => !a.place).length)
+    : placesLine(list.map((a) => a.place));
   const locked = waiting || sheet.closed;
 
   async function run(rpc: 'propose_team' | 'take_back_team_proposal', args: Record<string, unknown>) {
@@ -102,7 +111,7 @@ export default function ProposeTeamScreen() {
     <Screen wide>
       <ThemedText type="small" themeColor="textSecondary">
         Pick the places you propose and send them to an admin. They see names and places only. Nothing changes and
-        nobody is told until an admin confirms the team.
+        nobody is told until an admin confirms.
       </ThemedText>
       {teams.length === 0 ? (
         <ThemedText type="small">
@@ -111,7 +120,7 @@ export default function ProposeTeamScreen() {
       ) : null}
       {teams.length > 1 ? (
         <ChipGroup
-          label="Team"
+          label="Squad or team"
           options={teams.map((t) => ({ value: t.team_id, label: t.team_name }))}
           selected={team ? [team.team_id] : []}
           onToggle={setChosen}
@@ -121,7 +130,7 @@ export default function ProposeTeamScreen() {
         <>
           <Card>
             <ThemedText type="cardTitle">{team.team_name}</ThemedText>
-            <ThemedText type="small">{placesLine(list.map((a) => a.place))}</ThemedText>
+            <ThemedText type="small">{count}</ThemedText>
             {status ? <StatusLine text={status} tone={proposal?.status === 'confirmed' ? 'done' : 'attention'} /> : null}
           </Card>
           <CardGrid>
@@ -132,13 +141,13 @@ export default function ProposeTeamScreen() {
                   {locked ? (
                     <>
                       <ThemedText type="cardTitle">{a.name ?? 'Athlete'}</ThemedText>
-                      <ThemedText type="small">{PLACES.find((p) => p.value === a.place)?.label}</ThemedText>
+                      <ThemedText type="small">{options.find((p) => p.value === a.place)?.label}</ThemedText>
                     </>
                   ) : (
                     <>
                       <ChipGroup
                         label={a.name ?? 'Athlete'}
-                        options={PLACES}
+                        options={options}
                         selected={a.place ? [a.place] : []}
                         onToggle={(place) => pick(a.id, place)}
                       />
@@ -173,7 +182,7 @@ export default function ProposeTeamScreen() {
             <ConfirmDelete
               main
               title="Send to an admin"
-              warning={`${placesLine(list.map((a) => a.place))}. Talk to each athlete before the admin confirms: they see their team as soon as it’s saved.`}
+              warning={`${count}. Talk to each athlete before the admin confirms: ${squad ? 'those who aren’t staying leave the squad at once' : 'they see their team as soon as it’s saved'}.`}
               confirmTitle="Send now"
               onConfirm={() =>
                 run('propose_team', { p_round_id: round, p_team_id: team.team_id, p_places: toProposedPlaces(list) })
@@ -182,7 +191,7 @@ export default function ProposeTeamScreen() {
             />
           ) : (
             <ThemedText type="small" themeColor="textSecondary">
-              Pick at least one athlete to send the team.
+              Pick at least one athlete to send.
             </ThemedText>
           )}
         </>

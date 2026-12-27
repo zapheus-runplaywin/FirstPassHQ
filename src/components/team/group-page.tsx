@@ -98,6 +98,15 @@ export function GroupPage({
       onPress: () => router.push({ pathname: '/admin/team/[id]', params: { id } }),
     });
   }
+  // After selection rounds, those who missed out leave a squad together (SEL-29).
+  if (adminPage && isAdmin && features.selectionAssessments && team.kind === 'squad' && athleteCount > 0) {
+    rows.push({
+      testID: 'row-cut-squad',
+      title: 'Cut the squad',
+      detail: 'Choose who stays after selections',
+      onPress: () => router.push({ pathname: '/admin/cut/[id]', params: { id } }),
+    });
+  }
   if (goalAthlete && session) {
     const { next, past } = myGames;
     rows.push({

@@ -57,6 +57,7 @@ ask-for-clearance	injuries	MODE=athlete	4-ask-for-clearance	0	1400
 assessments-athlete	assessments	MODE=coach	assessments-athlete	0	1400
 assessments-feedback	assessments	MODE=coach	assessments-feedback	0	1400
 assessments-games	assessments	MODE=coach	assessments-games	0	1400
+assessments-tests	assessments	MODE=coach	assessments-tests	0	1000
 assessments-observe	assessments	MODE=coach	assessments-observe	900	1400
 assessments-propose	assessments	MODE=coach	assessments-propose	0	1400
 assessments-release	assessments	MODE=coach	assessments-release	1200	1400
@@ -269,6 +270,7 @@ milestones-on-wall	milestones	MODE=admin	milestones-on-wall	0	1400
 milestones-wall	milestones	MODE=athlete	milestones-wall	0	1400
 name-team	team-allocation	MODE=name	name-team	704	1400
 name-team-proposed	team-allocation	MODE=proposed	name-team-proposed	0	1400
+cut-squad	team-allocation	MODE=cut	cut-squad	0	1200
 new-award	awards	GUIDE=1 MODE=admin	new-award	0	1400
 new-member-home	user-guide	MODE=new	new-member-home	0	1400
 new-message-coach	messages	MODE=coach	3-coach-new-message	0	1400

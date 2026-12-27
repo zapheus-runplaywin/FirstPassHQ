@@ -7,7 +7,7 @@ import { SelectionAuditReport } from '@/components/selection-audit-report';
 import { ThemedText } from '@/components/themed-text';
 import { ChipGroup, ErrorText, PressableCard } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
-import { auditAthleteLine, personHistoryLine, roundNumbers, roundTitle, shortRange, type AuditRound } from '@/lib/assessments';
+import { LEFT_LINE, auditAthleteLine, personHistoryLine, roundNumbers, roundTitle, shortRange, type AuditRound } from '@/lib/assessments';
 import { supabase } from '@/lib/supabase';
 
 /**
@@ -86,6 +86,11 @@ export default function AuditRoundScreen() {
                   <ThemedText type="small" themeColor="textSecondary">
                     {auditAthleteLine(athlete)}
                   </ThemedText>
+                  {athlete.left ? (
+                    <ThemedText type="small" themeColor="textSecondary">
+                      {LEFT_LINE}
+                    </ThemedText>
+                  ) : null}
                   {athlete.feedback === 'shared' ? (
                     <ThemedText type="small" themeColor="textSecondary">
                       Feedback shared

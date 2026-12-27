@@ -4,7 +4,7 @@
 
 A selection round for a squad or team, the people on its panel and auditing it, and each athlete's path from observations to a signed summary to what is released to them. Every step keeps its own history.
 
-18 tables. The rules for this area are in [selections.md](../../specs/selections.md). [All areas](README.md).
+21 tables. The rules for this area are in [selections.md](../../specs/selections.md). [All areas](README.md).
 
 ```mermaid
 erDiagram
@@ -89,6 +89,10 @@ erDiagram
     uuid round_id FK
     uuid by_id FK
   }
+  selection_round_leavers {
+    uuid round_id PK, FK
+    uuid athlete_id PK, FK
+  }
   selection_round_milestones {
     uuid id PK
     uuid round_id FK
@@ -110,6 +114,17 @@ erDiagram
     uuid created_by FK
     uuid criteria_set_id FK
   }
+  team_proposal_places {
+    uuid proposal_id PK, FK
+    uuid athlete_id PK, FK
+  }
+  team_proposals {
+    uuid id PK
+    uuid round_id FK
+    uuid team_id FK
+    uuid sent_by FK
+    uuid answered_by FK
+  }
   teams["teams (Squads, teams and seasons)"]
   assessment_criteria_sets |o--o{ selection_rounds : "criteria_set_id"
   assessment_criteria_sets |o..o{ assessment_criteria_set_events : "set_id"
@@ -127,11 +142,15 @@ erDiagram
   selection_rounds ||--o{ assessment_summaries : "round_id"
   selection_rounds ||--o{ selection_round_auditors : "round_id"
   selection_rounds ||--o{ selection_round_events : "round_id"
+  selection_rounds ||--o{ selection_round_leavers : "round_id"
   selection_rounds ||--o{ selection_round_milestones : "round_id"
   selection_rounds ||--o{ selection_round_panel : "round_id"
+  selection_rounds ||--o{ team_proposals : "round_id"
+  team_proposals ||--o{ team_proposal_places : "proposal_id"
   teams |o--o{ assessment_criteria_set_groups : "team_id"
   teams |o--o{ selection_round_deletions : "team_id"
   teams |o--o{ selection_rounds : "team_id"
+  teams ||--o{ team_proposals : "team_id"
 ```
 
 How to read it: each box is a table, showing only its key and link columns (every column is at the bottom of this page). A solid line is a link the database enforces; a dotted line is an id it keeps without enforcing, so the record outlives what it points at. A box with a name in brackets belongs to another area. Links to a person (`profiles`) are not drawn: they are in the second table below.
@@ -155,9 +174,12 @@ How to read it: each box is a table, showing only its key and link columns (ever
 | `selection_round_auditors` | Who audits, or audited, a round. | Functions only |
 | `selection_round_deletions` | A deleted round, kept so the season's register still shows it. | Functions only |
 | `selection_round_events` | What changed about a round and who changed it. | Functions only |
+| `selection_round_leavers` | Athletes who left a squad or team after a round had started, so the round keeps them. | Functions only |
 | `selection_round_milestones` | A round's dated steps. | Functions only |
 | `selection_round_panel` | Who is, or was, on a round's panel. | Functions only |
 | `selection_rounds` | A selection round, with its own copy of the criteria it started with. | Functions only |
+| `team_proposal_places` | The athletes in a proposed team, final team or training partner. | Functions only |
+| `team_proposals` | Teams a head coach proposed from a round, who sent and answered each, and when. | Functions only |
 
 "Read rule" means a member's app can read rows straight from the table, limited by the table's row-level security rule, while every change goes through a database function. "Read and write rules" means the app may also change rows straight in the table, limited the same way. "Functions only" means nothing reads or writes it except database functions, which carry the access rules.
 
@@ -180,9 +202,12 @@ Each column here points at a person. When that person's account is deleted, the 
 | `selection_round_auditors` |  | `added_by`, `profile_id`, `removed_by` |  |
 | `selection_round_deletions` |  | `deleted_by` |  |
 | `selection_round_events` |  | `by_id` |  |
+| `selection_round_leavers` | `athlete_id` |  |  |
 | `selection_round_milestones` |  | `created_by`, `done_by`, `removed_by` |  |
 | `selection_round_panel` |  | `added_by`, `profile_id`, `removed_by` |  |
 | `selection_rounds` |  | `closed_by`, `created_by` |  |
+| `team_proposal_places` | `athlete_id` |  |  |
+| `team_proposals` |  | `answered_by`, `sent_by` |  |
 
 ## Columns
 
@@ -430,6 +455,16 @@ Each column here points at a person. When that person's account is deleted, the 
 
 </details>
 
+<details><summary><code>selection_round_leavers</code>: 3 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `round_id` (key) | uuid | yes | `selection_rounds` |
+| `athlete_id` (key) | uuid | yes | `profiles` |
+| `left_at` | timestamptz | yes |  |
+
+</details>
+
 <details><summary><code>selection_round_milestones</code>: 14 columns</summary>
 
 | Column | Type | Must be filled | Points at |
@@ -491,5 +526,34 @@ Each column here points at a person. When that person's account is deleted, the 
 | `phase` | int2 |  |  |
 | `round_number` | int2 |  |  |
 | `description` | text |  |  |
+
+</details>
+
+<details><summary><code>team_proposal_places</code>: 3 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `proposal_id` (key) | uuid | yes | `team_proposals` |
+| `athlete_id` (key) | uuid | yes | `profiles` |
+| `selection` | team_selection | yes |  |
+
+</details>
+
+<details><summary><code>team_proposals</code>: 12 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | yes |  |
+| `round_id` | uuid | yes | `selection_rounds` |
+| `team_id` | uuid | yes | `teams` |
+| `team_name` | text | yes |  |
+| `status` | text | yes |  |
+| `sent_by` | uuid |  | `profiles` |
+| `sent_by_name` | text | yes |  |
+| `sent_at` | timestamptz | yes |  |
+| `answered_by` | uuid |  | `profiles` |
+| `answered_by_name` | text |  |  |
+| `answered_at` | timestamptz |  |  |
+| `changed` | bool | yes |  |
 
 </details>

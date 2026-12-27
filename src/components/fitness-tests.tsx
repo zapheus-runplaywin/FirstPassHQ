@@ -6,6 +6,7 @@ import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ChipGroup, ConfirmDelete, ErrorText, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { useClub } from '@/lib/club';
 import { clubToday } from '@/lib/club-time';
 import {
   estimatedMax,
@@ -51,6 +52,9 @@ export function AthleteTests({
   const [tab, setTab] = useState<Tab>('goals');
   const waiting = page.results.filter((r) => !r.checked);
   const first = page.athlete_name.split(' ')[0];
+  // A selection round's selectors see the results from its days (SEL-30).
+  const selectors = useClub().features.selectionAssessments ? ', their selectors in a selection round' : '';
+  const yours = selectors.replace('their', 'your');
 
   return (
     <>
@@ -77,11 +81,11 @@ export function AthleteTests({
       <ThemedText type="small" themeColor="textSecondary">
         {page.self
           ? page.minor
-            ? 'Nothing is ranked. Only you, your parents, your coaches and admins see your results.'
-            : 'Nothing is ranked. Only you, your coaches and admins see your results.'
+            ? `Nothing is ranked. Only you, your parents, your coaches${yours} and admins see your results.`
+            : `Nothing is ranked. Only you, your coaches${yours} and admins see your results.`
           : page.minor
-            ? `Nothing is ranked. Only ${first}, their parents, their coaches and admins see these.`
-            : `Nothing is ranked. Only ${first}, their coaches and admins see these.`}
+            ? `Nothing is ranked. Only ${first}, their parents, their coaches${selectors} and admins see these.`
+            : `Nothing is ranked. Only ${first}, their coaches${selectors} and admins see these.`}
       </ThemedText>
     </>
   );

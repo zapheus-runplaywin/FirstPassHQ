@@ -12,6 +12,7 @@ import { Card, ChipGroup, ErrorText, PressableCard, TextField } from '@/componen
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import {
+  LEFT_LINE,
   SEARCH_FROM,
   athleteFilters,
   athleteRow,
@@ -128,7 +129,7 @@ export default function RoundScreen() {
     toRelease > 0
       ? { path: '/assessments/release' as const, title: `Share with everyone signed (${toRelease})` }
       : null,
-    leads && !sheet.closed ? { path: '/assessments/propose' as const, title: 'Propose a team' } : null,
+    leads && !sheet.closed ? { path: '/assessments/propose' as const, title: 'Propose a squad or team' } : null,
   ].filter((job) => job !== null);
 
   return (
@@ -220,6 +221,11 @@ export default function RoundScreen() {
                   style={({ pressed }) => [styles.main, pressed && styles.pressed]}>
                   <View style={styles.words}>
                   <ThemedText type="cardTitle">{name}</ThemedText>
+                  {athlete.left ? (
+                    <ThemedText type="small" themeColor="textSecondary">
+                      {LEFT_LINE}
+                    </ThemedText>
+                  ) : null}
                   <StatusLine text={line.text} tone={line.nudge ? 'attention' : 'quiet'} />
                   </View>
                   <Icon name="chevron-right" size={18} color={theme.textSecondary} />

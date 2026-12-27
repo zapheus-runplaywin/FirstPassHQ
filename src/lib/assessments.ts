@@ -58,12 +58,13 @@ export const STARTER_RECOMMENDATIONS = [
 export const DEFAULT_SCALE = ['Below standard', 'Meets standard', 'Exceeds standard'];
 
 /** Where an observation was made. */
-export type ObservationContext = 'training' | 'game' | 'trial' | 'other';
+export type ObservationContext = 'training' | 'game' | 'trial' | 'video' | 'other';
 
 export const CONTEXTS: { value: ObservationContext; label: string }[] = [
   { value: 'training', label: 'Training' },
   { value: 'game', label: 'Game' },
   { value: 'trial', label: 'Trial' },
+  { value: 'video', label: 'Video' },
   { value: 'other', label: 'Other' },
 ];
 
@@ -71,6 +72,7 @@ export const contextLabels: Record<ObservationContext, string> = {
   training: 'Training',
   game: 'Game',
   trial: 'Trial',
+  video: 'Video',
   other: 'Other',
 };
 
@@ -119,6 +121,8 @@ export type SheetAthlete = {
   assessors: number;
   groups_covered: number;
   last_observed_on: string | null;
+  /** Left the squad or team since; the round keeps them (SEL-28). Missing from an older database. */
+  left?: boolean;
 };
 
 /** A round as its panel sees it. */
@@ -261,6 +265,8 @@ export type AuditSelector = {
   training: number;
   game: number;
   trial: number;
+  /** Missing from an older database. */
+  video?: number;
   other: number;
   without_evidence: number;
   written_late: number;
@@ -408,8 +414,8 @@ export type RoundDate = { id: string; title: string; due_on: string; done: boole
 
 /** A selection to-do: a date that is close or overdue, or athletes with nothing written. */
 export type SelectionTodo = {
-  /** 'proposal': a proposed team waiting for an admin. 'proposal_back': one sent back to its head coach (milestone_id is its id, title the team). */
-  kind: 'date' | 'thin' | 'summaries' | 'proposal' | 'proposal_back';
+  /** 'proposal': a proposed team waiting for an admin. 'proposal_cut': who stays in a squad, the same way. 'proposal_back': one sent back to its head coach (milestone_id is its id, title the team). */
+  kind: 'date' | 'thin' | 'summaries' | 'proposal' | 'proposal_cut' | 'proposal_back';
   round_id: string;
   round_name: string;
   milestone_id: string | null;
@@ -1077,7 +1083,7 @@ export function selectionAuditReport(
           { label: 'First', width: 1.5 },
           { label: 'Last', width: 1.5 },
           { label: 'Weeks' },
-          { label: 'Training / game / trial / other', width: 2.2 },
+          { label: 'Training / game / trial / video / other', width: 2.2 },
           { label: 'No evidence' },
           { label: 'Late' },
           { label: 'Corrections' },
@@ -1091,7 +1097,7 @@ export function selectionAuditReport(
             day(s.first_on),
             day(s.last_on),
             String(s.weeks_active),
-            `${s.training} / ${s.game} / ${s.trial} / ${s.other}`,
+            `${s.training} / ${s.game} / ${s.trial} / ${s.video ?? 0} / ${s.other}`,
             String(s.without_evidence),
             String(s.written_late),
             String(s.corrections),
@@ -1786,7 +1792,7 @@ export type AssessmentSummary = {
   mine: (SummaryBody & { id: string; updated_at: string }) | null;
   /** The reader's own latest step for each item, to start a new summary from. */
   prefill: SummaryRating[];
-  my_observations: { total: number; training: number; game: number; trial: number; other: number };
+  my_observations: { total: number; training: number; game: number; trial: number; video?: number; other: number };
   last_reopened: { by_name: string; at: string } | null;
   /** The head coach of the round's squad or team, while the round is open. */
   can_reopen: boolean;
@@ -1934,7 +1940,7 @@ export function summaryCoverage(criteria: Criteria, ratings: SummaryRating[]) {
 /** A selector's observations of an athlete, as "5 observations: 3 training, 2 game". */
 export function myObservationsLine(counts: AssessmentSummary['my_observations']) {
   if (counts.total === 0) return 'You have written no observations about this athlete.';
-  const parts = CONTEXTS.filter((c) => counts[c.value] > 0).map((c) => `${counts[c.value]} ${c.label.toLowerCase()}`);
+  const parts = CONTEXTS.filter((c) => (counts[c.value] ?? 0) > 0).map((c) => `${counts[c.value]} ${c.label.toLowerCase()}`);
   return `Your ${plural(counts.total, 'observation', 'observations')}: ${parts.join(', ')}`;
 }
 
@@ -2178,8 +2184,9 @@ export function filterAthletes(athletes: SheetAthlete[], at: RoundProgress, filt
   const words = search.trim().toLowerCase();
   const fits: Record<AthleteFilter, (a: SheetAthlete) => boolean> = {
     all: () => true,
-    nothing: (a) => a.observations === 0,
-    unsigned: (a) => summaryOf(at.summaries, a.id) !== 'signed',
+    // Someone who has left is asked about only if they were written about (as in my_selection_todos).
+    nothing: (a) => a.observations === 0 && !a.left,
+    unsigned: (a) => summaryOf(at.summaries, a.id) !== 'signed' && !(a.left && a.observations === 0),
     share: (a) => toShare(at, a.id),
   };
   return athletes.filter((a) => fits[filter](a) && (!words || (a.name ?? 'athlete').toLowerCase().includes(words)));
@@ -2200,7 +2207,7 @@ export function athleteRow(
   const words = at.feedback.find((f) => f.athlete_id === athlete.id && f.state === 'shared');
   const told = sharedStatusLine(words, at.releases.find((r) => r.athlete_id === athlete.id));
   if (round.closed) return { text: told ?? writtenLine(athlete), nudge: false };
-  if (athlete.observations === 0) return { text: 'Nothing written yet', nudge: true };
+  if (athlete.observations === 0) return { text: told ?? 'Nothing written yet', nudge: !told && !athlete.left };
   if (toShare(at, athlete.id)) {
     const draft = at.feedback.some((f) => f.athlete_id === athlete.id);
     return { text: draft ? 'To share: you have a draft' : 'To share with the athlete', nudge: true };
@@ -2218,6 +2225,9 @@ function writtenLine(athlete: SheetAthlete) {
   if (athlete.observations === 0) return 'Nothing written';
   return `${plural(athlete.observations, 'observation', 'observations')} from ${plural(athlete.assessors, 'selector', 'selectors')}`;
 }
+
+/** Said of a round's athlete who has left its squad or team since. */
+export const LEFT_LINE = 'Not in the squad now';
 
 /** The athlete after this one in a round's list, wrapping round; null when there is no other. */
 export function nextAthlete(athletes: SheetAthlete[], currentId: string): SheetAthlete | null {
@@ -2875,6 +2885,8 @@ export type AuditorAthlete = {
   observations: number;
   selectors: number;
   summaries_signed: number;
+  /** Left the squad or team since (SEL-28). */
+  left?: boolean;
   selectors_on_panel: number;
   feedback: 'shared' | 'draft' | 'none';
 };

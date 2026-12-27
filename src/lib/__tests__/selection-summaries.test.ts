@@ -268,6 +268,7 @@ describe('the lines beside a summary', () => {
     expect(myObservationsLine({ total: 1, training: 1, game: 0, trial: 0, other: 0 })).toBe(
       'Your 1 observation: 1 training',
     );
+    expect(myObservationsLine({ total: 2, training: 0, game: 0, trial: 0, video: 2, other: 0 })).toMatch(/2 video/);
     expect(myObservationsLine({ total: 7, training: 3, game: 2, trial: 1, other: 1 })).toBe(
       'Your 7 observations: 3 training, 2 game, 1 trial, 1 other',
     );

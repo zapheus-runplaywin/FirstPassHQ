@@ -119,7 +119,7 @@ describe('the rows on a round', () => {
   it('opens what everyone signed once the selector has signed, and proposing for the head coach', async () => {
     await open('/assessments/round?id=r1', { selection_round_summaries: [{ athlete_id: 'ava', mine: 'signed', signed: 2 }] });
     expect(screen.getByText('What everyone signed')).toBeTruthy();
-    await press('Propose a team');
+    await press('Propose a squad or team');
     expect(calls('selection_round_proposals')).toEqual([{ p_round_id: 'r1' }]);
   });
 
@@ -127,12 +127,19 @@ describe('the rows on a round', () => {
     await open('/assessments/round?id=r1', { i_lead_selection_round: false });
     expect(screen.getByText('Ava')).toBeTruthy();
     expect(screen.queryByText('What everyone signed')).toBeNull();
-    expect(screen.queryByText('Propose a team')).toBeNull();
+    expect(screen.queryByText('Propose a squad or team')).toBeNull();
+  });
+
+  it('keeps an athlete who has left the squad, said beside their name, without asking for more about them (SEL-28)', async () => {
+    const athletes = SHEET.athletes.map((a) => ({ ...a, left: a.id === 'mia', observations: a.id === 'mia' ? 0 : 1 }));
+    await open('/assessments/round?id=r1', { selection_round_sheet: { ...SHEET, athletes } });
+    expect(screen.getAllByText('Not in the squad now')).toHaveLength(1);
+    expect(screen.queryByText(/^Nothing written \(/)).toBeNull();
   });
 
   it('proposes nothing from a closed round', async () => {
     await open('/assessments/round?id=r1', { selection_round_sheet: { ...SHEET, closed: true } });
-    expect(screen.queryByText('Propose a team')).toBeNull();
+    expect(screen.queryByText('Propose a squad or team')).toBeNull();
   });
 });
 
@@ -162,7 +169,7 @@ describe('proposing a team', () => {
     await open('/assessments/propose?round=r1');
     expect(screen.getByText('Casey Coach (you): Final team\nOla Selector: Training partner')).toBeTruthy();
     expect(screen.getByText('You haven’t signed a summary yet')).toBeTruthy();
-    expect(screen.getByText('Pick at least one athlete to send the team.')).toBeTruthy();
+    expect(screen.getByText('Pick at least one athlete to send.')).toBeTruthy();
     await place('Final team', 0);
     await place('Training partner', 1);
     await place('Final team', 2);
@@ -207,7 +214,7 @@ describe('proposing a team', () => {
     expect(screen.getByText(/^Dana Admin sent it back .*13.*2026\. Talk to them, then send it again\.$/)).toBeTruthy();
     expect(screen.getByText('1 final team · 0 training partners')).toBeTruthy();
     await press('17 & Under Blue');
-    expect(screen.getByText(/^Dana Admin confirmed the team .*13.*2026$/)).toBeTruthy();
+    expect(screen.getByText(/^Dana Admin confirmed it .*13.*2026$/)).toBeTruthy();
   });
 
   it('asks which team when there are several, and leaves the head coach’s own child to the admin', async () => {
@@ -219,6 +226,23 @@ describe('proposing a team', () => {
     await press('17 & Under Gold');
     expect(screen.getByText('Ava')).toBeTruthy();
     expect(screen.getByText(/The admin decides their place\.$/)).toBeTruthy();
+  });
+
+  it('proposes who stays in the squad itself, with one place and nobody who has left (SEL-29)', async () => {
+    const athletes = SHEET.athletes.map((a) => ({ ...a, left: a.id === 'mia' }));
+    await open('/assessments/propose?round=r1', {
+      selection_round_sheet: { ...SHEET, athletes },
+      selection_round_proposals: [{ ...team('s1', '17 & Under squad'), kind: 'squad' }, { ...team('t1', '17 & Under Blue'), kind: 'team' }],
+    });
+    await press('17 & Under squad');
+    expect(screen.queryByText('Mia')).toBeNull();
+    expect(screen.queryByText('Training partner')).toBeNull();
+    await press('Stays in the squad', 1);
+    expect(screen.getByText('1 staying · 1 not staying')).toBeTruthy();
+    await press('Send to an admin');
+    expect(screen.getByText(/those who aren’t staying leave the squad at once\.$/)).toBeTruthy();
+    await press('Send now');
+    expect(calls('propose_team')).toEqual([{ p_round_id: 'r1', p_team_id: 's1', p_places: [{ athlete_id: 'ella', selection: 'touring' }] }]);
   });
 
   it('says when the squad has no teams, and shows why it can’t load', async () => {

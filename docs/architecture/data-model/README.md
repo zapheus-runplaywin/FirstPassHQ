@@ -2,7 +2,7 @@
 
 # The data model, by area
 
-Each club has its own database with the same 163 tables, so no table carries a club id. They are grouped here into 24 areas, one per specification in [docs/specs](../../specs/README.md). Start with the picture below, then open an area.
+Each club has its own database with the same 164 tables, so no table carries a club id. They are grouped here into 24 areas, one per specification in [docs/specs](../../specs/README.md). Start with the picture below, then open an area.
 
 ```mermaid
 flowchart TB
@@ -20,13 +20,13 @@ flowchart TB
   subgraph g2["Talking to members"]
     direction TB
     messages["Messages and chat groups<br/>10 tables"]
-    notifications["Notifications<br/>8 tables"]
+    notifications["Notifications<br/>6 tables"]
   end
   subgraph g3["The season"]
     direction TB
     attendance["Attendance<br/>5 tables"]
     teams["Squads, teams and seasons<br/>11 tables"]
-    selections["Selections<br/>18 tables"]
+    selections["Selections<br/>21 tables"]
     calendar["Calendar<br/>5 tables"]
     tours["Tours<br/>7 tables"]
     todos["To-dos and session plans<br/>6 tables"]
@@ -51,12 +51,11 @@ flowchart TB
     direction TB
     gameday["Game day<br/>7 tables"]
   end
-  notifications -->|1| selections
   safeguarding -->|1| messages
   teams -->|3| tours
 ```
 
-Two tables hold everything together, and their links are left out of the picture because they would bury it. `profiles` is the one row each person has: 226 links from 147 of the other 162 tables point at it. `teams` holds every squad and team: 41 links from 16 other areas point at it. The table below counts both for each area. An arrow in the picture is any other link from one area to another.
+Two tables hold everything together, and their links are left out of the picture because they would bury it. `profiles` is the one row each person has: 227 links from 148 of the other 163 tables point at it. `teams` holds every squad and team: 41 links from 15 other areas point at it. The table below counts both for each area. An arrow in the picture is any other link from one area to another.
 
 ## Areas
 
@@ -68,10 +67,10 @@ Two tables hold everything together, and their links are left out of the picture
 | Keeping people safe | [Safeguarding and concerns](safeguarding.md) | 11 | 15 | 0 | Concerns, who handles them and how they escalate, and the logged, time-limited access a safeguarding officer can be given to messages. | [safeguarding.md](../../specs/safeguarding.md) |
 | Keeping people safe | [Records and retention](records.md) | 3 | 2 | 0 | Who looked at whose sensitive records, and what the nightly clean-up did. Keep periods are settings on `club_settings`. | [records-and-retention.md](../../specs/records-and-retention.md) |
 | Talking to members | [Messages and chat groups](messages.md) | 10 | 14 | 2 | One `messages` table holds both messages and chat group posts. Who received each one is fixed at sending in `message_recipients`. | [messages-and-chat.md](../../specs/messages-and-chat.md) |
-| Talking to members | [Notifications](notifications.md) | 8 | 8 | 1 | Where pushes go and what has already been sent. The database sends pushes itself, on a timer, straight to Expo's push service. | [notifications.md](../../specs/notifications.md) |
+| Talking to members | [Notifications](notifications.md) | 6 | 5 | 0 | Where pushes go and what has already been sent. The database sends pushes itself, on a timer, straight to Expo's push service. | [notifications.md](../../specs/notifications.md) |
 | The season | [Attendance](attendance.md) | 5 | 7 | 1 | Sessions, who was there, and absences reported ahead. | [attendance.md](../../specs/attendance.md) |
 | The season | [Squads, teams and seasons](teams.md) | 11 | 11 | 12 | Squads and teams share one `teams` table (a team can be named from a squad). A season is a year number on the row, not a table of its own. PlayHQ fixtures hang off teams. | [squads-teams-seasons.md](../../specs/squads-teams-seasons.md) |
-| The season | [Selections](selections.md) | 18 | 28 | 3 | A selection round for a squad or team, the people on its panel and auditing it, and each athlete's path from observations to a signed summary to what is released to them. Every step keeps its own history. | [selections.md](../../specs/selections.md) |
+| The season | [Selections](selections.md) | 21 | 32 | 4 | A selection round for a squad or team, the people on its panel and auditing it, and each athlete's path from observations to a signed summary to what is released to them. Every step keeps its own history. | [selections.md](../../specs/selections.md) |
 | The season | [Calendar](calendar.md) | 5 | 8 | 3 | Calendars and who sees each one. Events live in two tables: squad and team events made by coaches, and club calendar events kept in the app. | [calendar.md](../../specs/calendar.md) |
 | The season | [Tours](tours.md) | 7 | 13 | 4 | Tours an admin sets up for touring teams, and the roster each team's managers run: tasks, and who has each day of them. | [tours.md](../../specs/tours.md) |
 | The season | [To-dos and session plans](todos.md) | 6 | 4 | 1 | Most to-dos are worked out from other tables when asked for, not stored. Personal tasks and session plans are stored here. | [to-dos-and-session-plans.md](../../specs/to-dos-and-session-plans.md) |
@@ -216,6 +215,7 @@ Two tables hold everything together, and their links are left out of the picture
 | `selection_round_auditors` | [Selections](selections.md) |
 | `selection_round_deletions` | [Selections](selections.md) |
 | `selection_round_events` | [Selections](selections.md) |
+| `selection_round_leavers` | [Selections](selections.md) |
 | `selection_round_milestones` | [Selections](selections.md) |
 | `selection_round_panel` | [Selections](selections.md) |
 | `selection_rounds` | [Selections](selections.md) |
@@ -237,8 +237,8 @@ Two tables hold everything together, and their links are left out of the picture
 | `team_game_goals` | [Goals, KPIs and game stats](goals.md) |
 | `team_kits` | [Game day](gameday.md) |
 | `team_members` | [Squads, teams and seasons](teams.md) |
-| `team_proposal_places` | [Notifications](notifications.md) |
-| `team_proposals` | [Notifications](notifications.md) |
+| `team_proposal_places` | [Selections](selections.md) |
+| `team_proposals` | [Selections](selections.md) |
 | `team_temporary_places` | [Tours](tours.md) |
 | `teams` | [Squads, teams and seasons](teams.md) |
 | `tour_elevated` | [Tours](tours.md) |

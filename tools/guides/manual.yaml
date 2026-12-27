@@ -2014,7 +2014,7 @@ parts:
     - Admins
     - Guests
     switch: Off by default. Admins switch on Selections in Club features.
-    body: 'When an admin makes you a selector for a selection round, Selections shows on Today, and in your Team tab (or Club, for a committee member or admin who doesn''t coach). A round covers one squad or team''s selection phase and goes by its own name, such as "Trials", with its phase and round number under it, with the criteria set it uses. Your rounds are listed running now first, then coming up, then finished; a round that hasn''t started says Starts with the day, and has no + until then. Instead of filling in a sheet for each athlete at the end, you add a short observation whenever you see something worth noting, at training, a game or a trial.
+    body: 'When an admin makes you a selector for a selection round, Selections shows on Today, and in your Team tab (or Club, for a committee member or admin who doesn''t coach). A round covers one squad or team''s selection phase and goes by its own name, such as "Trials", with its phase and round number under it, with the criteria set it uses. Your rounds are listed running now first, then coming up, then finished; a round that hasn''t started says Starts with the day, and has no + until then. Instead of filling in a sheet for each athlete at the end, you add a short observation whenever you see something worth noting, at training, a game or a trial, or on video.
   
   
       Open the round to see each athlete with one line saying what they need next from you, such as Nothing written yet, Nothing for 14 days or Summary to sign. The filters above the list show only those athletes, and a head coach also has To share. Tap the + beside an athlete to add an observation: write What you saw, as if the athlete may read it one day, say where and when, choose a group of criteria and tap what you saw, with a step for how well if you want one, then tap Add observation, or Save and next to go straight to the next athlete. An observation''s day is inside the round, and never after today. On an athlete''s assessment, The picture so far shows, for each of the criteria, how often it has been seen, by how many selectors and the steps given in words.
@@ -2032,7 +2032,9 @@ parts:
     points:
     - 'No scores: the app never adds the steps up, averages them or puts athletes in order. The selectors decide, the head coach proposes a team, and an admin confirms it.'
     - What everyone signed lists each athlete you've signed for with each selector's recommendation, by name. An athlete you haven't signed for isn't in it.
-    - Propose a team sends an admin names and places only. Nothing changes and nobody is told until an admin confirms it, and a head coach can't propose a place for their own child.
+    - A round keeps an athlete who has left the squad, marked Not in the squad now, so their summary can be finished and shared after a cut.
+    - If the athlete was tested during the round, a Tests tab lists their own checked results from those days. No lifts for an under 18, no body weight, and nothing ranked.
+    - Propose a squad or team sends an admin names and places only. Nothing changes and nobody is told until an admin confirms it, and a head coach can't propose a place for their own child.
     - To discuss it together, cast a tablet to a TV or projector, share your screen in an online meeting, or each follow on your own phone. Wait until every selector has signed, keep it to the round's selectors, and don't record it.
     - Only the round's selectors and its auditors read observations. Admins who aren't selectors in it, other committee members, managers, physios, other coaches, athletes and parents don't.
     - A selector who is a parent or guardian of an athlete in the round doesn't have them on their list and can't open or add to their assessment.
@@ -2061,6 +2063,9 @@ parts:
     - img: assessments-games.png
       title: Games
       text: A game open with the athlete's stats, and their gains listed under Moments with quarter and time.
+    - img: assessments-tests.png
+      title: Tests
+      text: The athlete's own results from the days of the round, never ranked.
     - img: assessments-summary.png
       title: My summary
       text: The first step, ratings, with a group of criteria open.
@@ -2083,7 +2088,7 @@ parts:
       title: What everyone signed
       text: Each selector's recommendation by name, with no totals or ranking.
     - img: assessments-propose.png
-      title: Propose a team
+      title: Propose a squad or team
       text: A place for each athlete, sent to an admin to confirm.
 - id: game-day
   title: 'Game day: Vantage and Vision'
@@ -2596,6 +2601,7 @@ parts:
       When a squad's teams are named, Mark squad phase complete. From then on, coaches look after only their own team's athletes, and an athlete left only in the squad can be cleared to play only through the squad's physio or the Head Physio. If the club has neither, every admin's to-do list says so.
     points:
     - With Selections on, a head coach can send you a proposed team. Use these places puts it on the page to check, Confirm the team makes it live, and Send back changes nothing.
+    - Cut the squad, on a squad's page, takes everyone who missed out from the squad together, from who the head coach proposed stays or by hand. They stay members of the club, and the rounds they were in keep them.
     - Save team says who joins, leaves or changes place before anything is saved.
     - Removing a squad or team keeps its records, and Bring back restores it.
     - Mark squad phase complete can be undone.
@@ -2607,6 +2613,9 @@ parts:
     - img: name-team-proposed.png
       title: A proposed team
       text: The head coach's names and places, for an admin to check and confirm.
+    - img: cut-squad.png
+      title: Cutting a squad
+      text: Staying or Not staying for each athlete, with who the head coach proposed.
     - img: selections-complete.png
       title: Squad phase complete
       text: Coaches then look after only their own team's athletes.
@@ -3010,7 +3019,7 @@ parts:
     body: |
       The Tests card in the Team or Family tab opens an athlete's tests: the yo-yo, Bronco, 1 km and 2 km time trials, lifts and any test the club adds. Goals shows each goal their coach set this season, with their best since it was set and a tick once it is reached. Personal bests shows the best in each test, and All results every result with who recorded it.
 
-      Only the athlete, their coaches, admins and, for an athlete under 18, their verified parents and guardians see them. There are no leaderboards or places. An athlete can add their own 1 km or 2 km time, which waits for a coach to confirm it before it counts.
+      Only the athlete, their coaches, admins and, for an athlete under 18, their verified parents and guardians see them, with a selection round's selectors seeing those from the days of the round. There are no leaderboards or places. An athlete can add their own 1 km or 2 km time, which waits for a coach to confirm it before it counts.
     points:
     - Under 18s have no lifts recorded, and HQ keeps nobody's body weight.
     - An adult's lifts show about how much they could lift once and, if a coach entered it, their lift for body weight as a ratio, such as 1.4.

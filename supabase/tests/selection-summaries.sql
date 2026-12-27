@@ -208,7 +208,7 @@ select pg_temp.m_eq('42', 'Morgan, who has rated nothing, is given nothing',
   $$select public.my_assessment_summary(pg_temp.round(), pg_temp.id('32')) ->> 'prefill'$$, '[]');
 select pg_temp.m_eq('11', 'with how many observations Casey wrote, and where',
   $$select public.my_assessment_summary(pg_temp.round(), pg_temp.id('32')) ->> 'my_observations'$$,
-  '{"game": 1, "other": 0, "total": 2, "trial": 0, "training": 1}');
+  '{"game": 1, "other": 0, "total": 2, "trial": 0, "video": 0, "training": 1}');
 select pg_temp.m_eq('11', 'and the round''s recommendations',
   $$select public.my_assessment_summary(pg_temp.round(), pg_temp.id('32')) #>> '{criteria,recommendations}'$$,
   '["Select", "Training partner", "Not this time"]');
