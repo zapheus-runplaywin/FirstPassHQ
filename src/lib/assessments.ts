@@ -464,6 +464,54 @@ export function sharedByDefault(title: string) {
   return !PANEL_DATES.includes(title.trim());
 }
 
+/** One of a round's dates while an admin chooses them, before any is saved. */
+export type UsualDate = { title: string; due_on: string; shared: boolean; left_out: boolean };
+
+/**
+ * The usual dates of a selection round, on suggested days: the criteria on
+ * the first day, trials a quarter of the way in, observations complete on the
+ * last day, then the panel meets, teams are named and feedback is offered in
+ * the two weeks after it, so the round is closed last.
+ */
+export function usualDates(startsOn: string, endsOn: string, changed: Record<string, Partial<UsualDate>> = {}): UsualDate[] {
+  const length = Math.max(0, daysBetween(startsOn, endsOn));
+  const days = [startsOn, addDays(startsOn, Math.floor(length / 4)), ...[0, 3, 7, 14].map((n) => addDays(endsOn, n))];
+  return MILESTONE_SUGGESTIONS.map((title, i) => ({
+    title,
+    due_on: days[i],
+    shared: sharedByDefault(title),
+    left_out: false,
+    ...changed[title],
+  }));
+}
+
+/** The chosen dates as the save sends them, without the ones left out. */
+export function datesToSave(dates: UsualDate[]) {
+  return dates.filter((d) => !d.left_out).map(({ title, due_on, shared }) => ({ title, due_on, shared }));
+}
+
+/** Someone who could be a selector or an auditor of a new round. */
+export type SetupPerson = PanelChoice & {
+  /** A coach of the group with a current check: on the panel from the start. */
+  starts_on_panel: boolean;
+  can_select: boolean;
+  can_audit: boolean;
+  audited_last: boolean;
+};
+
+/** What an admin still has to do before a round is set up, such as "add its dates"; null when nothing. */
+export function stillToDo(has: { dates: number; panel: number; auditors: number; closed: boolean }) {
+  if (has.closed) return null;
+  const todo = [
+    has.dates === 0 && 'add its dates',
+    has.panel === 0 && 'add its selectors',
+    has.auditors === 0 && 'choose an auditor',
+  ].filter((t): t is string => !!t);
+  if (todo.length === 0) return null;
+  const last = todo.pop();
+  return `Still to do: ${todo.length > 0 ? `${todo.join(', ')} and ${last}` : last}.`;
+}
+
 /** What an admin is told before closing a round. Null counts: the database couldn't say. */
 export function closeRoundLine(counts: { athletes: number; not_told: number } | null) {
   if (!counts) return 'Check that the head coach has shared feedback first.';

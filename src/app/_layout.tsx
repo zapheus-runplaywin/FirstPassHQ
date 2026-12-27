@@ -513,6 +513,8 @@ function RootStack() {
               <Stack.Screen name="admin/assessments/index" options={{ title: 'Selection assessments' }} />
               <Stack.Screen name="admin/assessments/criteria" options={{ title: 'Criteria set' }} />
               <Stack.Screen name="admin/assessments/round" options={{ title: 'Selection round' }} />
+              <Stack.Screen name="admin/assessments/open" options={{ title: 'Open a round' }} />
+              <Stack.Screen name="admin/assessments/usual-dates" options={{ title: 'Usual dates' }} />
               <Stack.Screen name="admin/assessments/milestone" options={{ title: 'Selection date' }} />
               <Stack.Screen name="admin/assessments/audit" options={{ title: 'Selection audit report' }} />
               <Stack.Screen name="admin/assessments/register" options={{ title: 'Selection register' }} />

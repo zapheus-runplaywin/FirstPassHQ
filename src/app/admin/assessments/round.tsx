@@ -4,7 +4,9 @@ import { StyleSheet, View } from 'react-native';
 
 import { CardGrid, FieldRow } from '@/components/columns';
 import { DateField } from '@/components/date-field';
+import { ClashCard, PhaseRoundFields, useRoundClashes } from '@/components/round-form';
 import { Screen } from '@/components/screen';
+import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ChipGroup, ErrorText, PressableCard, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
@@ -13,27 +15,21 @@ import {
   MAX_MILESTONES,
   closeRoundLine,
   auditorNotes,
-  clashLines,
   isIndependentChoice,
-  nextPhaseRound,
   phaseLabel,
-  shiftDates,
-  shortDate,
   isOverdue,
   milestoneLine,
   panelNotes,
-  pickSet,
   roundCriteriaLine,
   roundTitle,
+  stillToDo,
   roundDeleteLine,
   roundDeleteState,
-  setLine,
   type AdminRound,
   type AuditorChoice,
   type RoundAuditor,
   type Milestone,
   type PanelChoice,
-  type RoundClash,
   type SetChoice,
 } from '@/lib/assessments';
 import { clubToday } from '@/lib/club-time';
@@ -42,20 +38,19 @@ import { supabase } from '@/lib/supabase';
 import { teamLabel, useTeams } from '@/lib/use-teams';
 
 /**
- * Opens a selection round for a squad or team, or (with an id) shows it in
- * short tabs: its dates, its panel, its auditors, its reports, and Edit (name,
+ * A selection round, in short tabs: its dates, its panel, its auditors, its reports, and Edit (name,
  * description, dates, squad or team, criteria, closing and deleting).
  * The panel is the only way to read a round's assessments, so every change
  * to it is kept and shown here.
  */
 export default function AdminRoundScreen() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id } = useLocalSearchParams<{ id: string }>();
   const teams = useTeams();
   const theme = useTheme();
   const [round, setRound] = useState<AdminRound | null>(null);
   const [dates, setDates] = useState<Milestone[]>([]);
   const [choices, setChoices] = useState<PanelChoice[] | null>(null);
-  const [loaded, setLoaded] = useState(!id);
+  const [loaded, setLoaded] = useState(false);
   const [teamId, setTeamId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -73,57 +68,15 @@ export default function AdminRoundScreen() {
   const [auditors, setAuditors] = useState<RoundAuditor[]>([]);
   const [auditorChoices, setAuditorChoices] = useState<AuditorChoice[] | null>(null);
   const [loadedSets, setLoadedSets] = useState<{ group: string; list: SetChoice[] } | null>(null);
-  const [setId, setSetId] = useState<string | null>(null);
   const [choosingSet, setChoosingSet] = useState(false);
-  const [allRounds, setAllRounds] = useState<AdminRound[]>([]);
   const [phase, setPhase] = useState<number | null>(null);
   const [roundNumber, setRoundNumber] = useState<number | null>(null);
-  const [morePhases, setMorePhases] = useState(false);
-  const [moreRounds, setMoreRounds] = useState(false);
-  const [clashState, setClashState] = useState<{ key: string; list: RoundClash[] } | null>(null);
 
-  // Opening: every round, so the next free phase and round number can be preselected.
-  useEffect(() => {
-    if (id) return;
-    supabase.rpc('admin_selection_rounds').then(({ data }) => setAllRounds((data as AdminRound[] | null) ?? []));
-  }, [id]);
-  /** Choosing a squad or team preselects its next free phase and round number. */
-  function chooseTeam(next: string) {
-    setTeamId(next);
-    const team = teams.find((t) => t.id === next);
-    const free = nextPhaseRound(allRounds, next, team?.season ?? new Date().getFullYear());
-    setPhase(free.phase);
-    setRoundNumber(free.round);
-    setMorePhases(free.phase > 6);
-    setMoreRounds(free.round > 6);
-  }
+  // The same athletes can't be in two rounds at once: check as the dates, or the squad or team, change.
+  const clashes = useRoundClashes(teamId ?? round?.team_id ?? null, startsOn, endsOn, id);
 
-  // The same athletes can't be in two rounds at once: check as the dates (or,
-  // changing a round, its squad or team) are picked.
-  const clashGroup = teamId ?? round?.team_id ?? null;
-  const clashKey =
-    clashGroup && startsOn && endsOn && endsOn >= startsOn ? `${clashGroup}/${startsOn}/${endsOn}` : null;
-  const clashes = clashKey && clashState?.key === clashKey ? clashState.list : [];
-  useEffect(() => {
-    if (!clashKey) return;
-    let live = true;
-    supabase
-      .rpc('admin_selection_round_clashes', {
-        p_team_id: clashGroup,
-        p_starts_on: startsOn,
-        p_ends_on: endsOn,
-        p_round_id: id ?? null,
-      })
-      .then(({ data }) => {
-        if (live) setClashState({ key: clashKey, list: (data as RoundClash[] | null) ?? [] });
-      });
-    return () => {
-      live = false;
-    };
-  }, [clashKey, clashGroup, startsOn, endsOn, id]);
-
-  // The sets that fit the chosen squad or team (opening), or the round's group (changing).
-  const groupId = round?.team_id ?? teamId;
+  // The sets that fit the round's group.
+  const groupId = round?.team_id;
   useEffect(() => {
     if (!groupId) return;
     let live = true;
@@ -132,7 +85,6 @@ export default function AdminRoundScreen() {
       if (setsError) setError(setsError.message);
       const list = (data as SetChoice[] | null) ?? [];
       setLoadedSets({ group: groupId, list });
-      setSetId(pickSet(list)?.set_id ?? null);
       setChoosingSet(false);
     });
     return () => {
@@ -150,7 +102,6 @@ export default function AdminRoundScreen() {
   }
 
   const load = useCallback(async () => {
-    if (!id) return;
     const { data, error: loadError } = await supabase.rpc('admin_selection_rounds');
     if (loadError) {
       setError(loadError.message);
@@ -183,16 +134,12 @@ export default function AdminRoundScreen() {
     setDescription(round.description ?? '');
     setPhase(round.phase ?? null);
     setRoundNumber(round.round_number ?? null);
-    setMorePhases((round.phase ?? 0) > 6);
-    setMoreRounds((round.round_number ?? 0) > 6);
     setStartsOn(round.starts_on);
     setEndsOn(round.ends_on);
   }
 
   async function save() {
     const missing = [
-      !id && !teamId && 'a squad or team',
-      !id && teamId && !setId && 'the criteria for this round',
       !name.trim() && !(phase && roundNumber) && 'a name',
       !startsOn && 'a start date',
       !endsOn && 'an end date',
@@ -208,39 +155,25 @@ export default function AdminRoundScreen() {
     setSaving(true);
     setError(null);
     setNotice(null);
-    const { error: saveError } = id
-      ? await supabase.rpc('admin_save_selection_round', {
-          p_round_id: id,
-          p_name: name,
-          p_starts_on: startsOn,
-          p_ends_on: endsOn,
-          p_phase: phase,
-          p_round_number: roundNumber,
-          p_description: description,
-          // Null keeps the squad or team.
-          p_team_id: teamId && teamId !== round?.team_id ? teamId : null,
-        })
-      : await supabase.rpc('admin_open_selection_round', {
-          p_team_id: teamId,
-          p_name: name,
-          p_starts_on: startsOn,
-          p_ends_on: endsOn,
-          p_set_id: setId,
-          p_phase: phase,
-          p_round_number: roundNumber,
-        });
+    const { error: saveError } = await supabase.rpc('admin_save_selection_round', {
+      p_round_id: id,
+      p_name: name,
+      p_starts_on: startsOn,
+      p_ends_on: endsOn,
+      p_phase: phase,
+      p_round_number: roundNumber,
+      p_description: description,
+      // Null keeps the squad or team.
+      p_team_id: teamId && teamId !== round?.team_id ? teamId : null,
+    });
     setSaving(false);
     if (saveError) {
       setError(saveError.message);
       return;
     }
-    if (id) {
-      setNotice('Saved.');
-      setTeamId(null);
-      await load();
-    } else {
-      router.back();
-    }
+    setNotice('Saved.');
+    setTeamId(null);
+    await load();
   }
 
   /** Deletes a round nothing has been written in, then goes back to the list. */
@@ -305,7 +238,7 @@ export default function AdminRoundScreen() {
   }
 
   if (!loaded) return <Screen>{null}</Screen>;
-  if (id && !round) {
+  if (!round) {
     return (
       <Screen>
         <ErrorText>{error ?? 'This round can’t be found.'}</ErrorText>
@@ -313,8 +246,8 @@ export default function AdminRoundScreen() {
     );
   }
 
-  const onPanel = round?.panel.filter((m) => !m.removed_at) ?? [];
-  const left = round?.panel.filter((m) => m.removed_at) ?? [];
+  const onPanel = round.panel.filter((m) => !m.removed_at) ?? [];
+  const left = round.panel.filter((m) => m.removed_at) ?? [];
   const auditing = auditors.filter((a) => !a.removed_at);
   const pastAuditors = auditors.filter((a) => a.removed_at);
   const auditorChoice = (person: AuditorChoice) =>
@@ -336,30 +269,14 @@ export default function AdminRoundScreen() {
       />
     );
   const today = clubToday();
-  const deleteState = round ? roundDeleteState(round) : null;
+  const deleteState = roundDeleteState(round);
   const standing = dates.filter((m) => !m.removed_at);
   const takenOff = dates.filter((m) => m.removed_at);
 
-  const numberChips = (count: number, more: boolean, max: number) => [
-    ...Array.from({ length: more ? max : 6 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) })),
-    ...(more ? [] : [{ value: 'more', label: 'More' }]),
-  ];
   const label = phase && roundNumber ? `Phase ${phase}, Round ${roundNumber}` : null;
-  const free = clashes[0]?.free_from ?? null;
   const form = (
     <>
-      <ChipGroup
-        label="Phase"
-        options={numberChips(9, morePhases, 9)}
-        selected={phase ? [String(phase)] : []}
-        onToggle={(v: string) => (v === 'more' ? setMorePhases(true) : setPhase(Number(v)))}
-      />
-      <ChipGroup
-        label="Round"
-        options={numberChips(20, moreRounds, 20)}
-        selected={roundNumber ? [String(roundNumber)] : []}
-        onToggle={(v: string) => (v === 'more' ? setMoreRounds(true) : setRoundNumber(Number(v)))}
-      />
+      <PhaseRoundFields phase={phase} round={roundNumber} onPhase={setPhase} onRound={setRoundNumber} />
       <TextField
         label="Name"
         value={name}
@@ -373,133 +290,50 @@ export default function AdminRoundScreen() {
           {name.trim() ? ` · ${name.trim()}` : ''}
         </ThemedText>
       ) : null}
-      {id ? (
-        <TextField
-          label="Description (optional)"
-          value={description}
-          onChangeText={setDescription}
-          placeholder="Such as where and what to bring"
-          maxLength={500}
-          multiline
-        />
-      ) : null}
+      <TextField
+        label="Description (optional)"
+        value={description}
+        onChangeText={setDescription}
+        placeholder="Such as where and what to bring"
+        maxLength={500}
+        multiline
+      />
       <FieldRow>
         <DateField label="Starts" value={startsOn} onChange={setStartsOn} />
         <DateField label="Ends" value={endsOn} onChange={setEndsOn} />
       </FieldRow>
-      {clashes.length > 0 ? (
-        <Card style={[styles.clash, { borderColor: theme.attention }]} accessibilityRole="alert">
-          <ThemedText type="cardTitle">These dates overlap another round</ThemedText>
-          {clashLines(clashes).map((line) => (
-            <ThemedText key={line} type="small">
-              {line}
-            </ThemedText>
-          ))}
-          <ThemedText type="small">The same athletes can’t be in two rounds at once.</ThemedText>
-          {free && startsOn && endsOn ? (
-            <Button
-              title={`Start on ${shortDate(free, true)} instead`}
-              variant="secondary"
-              onPress={() => {
-                const moved = shiftDates(startsOn, endsOn, free);
-                setStartsOn(moved.startsOn);
-                setEndsOn(moved.endsOn);
-              }}
-            />
-          ) : null}
-        </Card>
-      ) : null}
+      <ClashCard
+        clashes={clashes}
+        startsOn={startsOn}
+        endsOn={endsOn}
+        onMove={(from, to) => {
+          setStartsOn(from);
+          setEndsOn(to);
+        }}
+      />
       <ErrorText>{error}</ErrorText>
       {notice ? <ThemedText type="small">{notice}</ThemedText> : null}
-      <Button
-        title={id ? 'Save' : 'Open round'}
-        onPress={save}
-        busy={saving}
-        disabled={clashes.length > 0}
-      />
+      <Button title="Save" onPress={save} busy={saving} disabled={clashes.length > 0} />
     </>
   );
 
   const sets = groupId && loadedSets?.group === groupId ? loadedSets.list : null;
-  const chosen = sets?.find((c) => c.set_id === setId) ?? null;
-  const groupName = teams.find((t) => t.id === teamId)?.name ?? round?.team_name ?? '';
-  const criteriaCard = !teamId ? null : (
-    <Card style={styles.card}>
-      <ThemedText type="cardTitle">Criteria</ThemedText>
-      {sets === null ? null : sets.length === 0 ? (
-        <>
-          <ThemedText type="small">
-            No criteria set is for {groupName}. Change who a set is for, or add one.
-          </ThemedText>
-          <Button
-            title="Criteria sets"
-            variant="secondary"
-            onPress={() => router.push({ pathname: '/admin/assessments', params: { tab: 'sets' } })}
-          />
-        </>
-      ) : chosen && !choosingSet ? (
-        <>
-          <ThemedText type="small">✓ {chosen.name}</ThemedText>
-          {pickSet(sets)?.set_id === chosen.set_id ? (
-            <ThemedText type="small" themeColor="textSecondary">
-              {sets.length === 1
-                ? 'Chosen for you: it is the only set for this group.'
-                : `Chosen for you: it is the set for ${chosen.for_label}.`}
-            </ThemedText>
-          ) : null}
-          <ThemedText type="small" themeColor="textSecondary">
-            {setLine(chosen)}
-          </ThemedText>
-          {sets.length > 1 ? (
-            <Button title="Choose another" variant="secondary" onPress={() => setChoosingSet(true)} />
-          ) : null}
-        </>
-      ) : (
-        <>
-          <ThemedText type="small">Choose the criteria for this round</ThemedText>
-          {sets.map((c) => (
-            <Button
-              key={c.set_id}
-              title={c.name}
-              variant="secondary"
-              onPress={() => {
-                setSetId(c.set_id);
-                setChoosingSet(false);
-              }}
-            />
-          ))}
-        </>
-      )}
-    </Card>
-  );
-
-  if (!round) {
-    return (
-      <Screen>
-        <ThemedText type="small" themeColor="textSecondary">
-          A round covers one squad or team’s selection phase. It takes a copy of the criteria set
-          you choose, as it is now, and its panel starts as the group’s coaches who hold a current
-          Working With Children Check. You can add other selectors once it is open.
-        </ThemedText>
-        <ChipGroup
-          label="Squad or team"
-          options={teams.map((t) => ({ value: t.id, label: teamLabel(t, teams) }))}
-          selected={teamId ? [teamId] : []}
-          onToggle={chooseTeam}
-        />
-        {criteriaCard}
-        {form}
-      </Screen>
-    );
-  }
+  const todo = stillToDo({
+    dates: standing.length,
+    panel: onPanel.length,
+    auditors: auditing.length,
+    closed: !!round.closed_at,
+  });
 
   return (
     <Screen>
+      <ThemedText type="subtitle" accessibilityRole="header">{roundTitle(round)}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         {round.team_name} · {round.athletes} {round.athletes === 1 ? 'athlete' : 'athletes'} ·{' '}
         {round.observations} {round.observations === 1 ? 'observation' : 'observations'}
         {round.closed_at ? ` · closed ${formatDateString(round.closed_at.slice(0, 10))}` : ''}
       </ThemedText>
+      {todo ? <StatusLine text={todo} tone="attention" /> : null}
       <ChipGroup
         options={[
           { value: 'dates' as const, label: `Dates (${standing.length})` },
@@ -538,6 +372,17 @@ export default function AdminRoundScreen() {
               })}
             </CardGrid>
           )}
+          {!round.closed_at && standing.length === 0 ? (
+            <Button
+              title="Add the usual dates"
+              onPress={() =>
+                router.push({
+                  pathname: '/admin/assessments/usual-dates',
+                  params: { round: round.id, from: round.starts_on, to: round.ends_on },
+                })
+              }
+            />
+          ) : null}
           {round.closed_at || standing.length >= MAX_MILESTONES ? null : (
             <Button
               title="Add a date"

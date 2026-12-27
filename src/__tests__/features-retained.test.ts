@@ -83,7 +83,9 @@ describe('everything the app had before the redesign is still in it', () => {
     // them for an app that hasn't updated. mark_all_messages_read gave way to mark_inbox_read,
     // which marks chat groups read too now they're in the Inbox (1 December 2026); Mark all read
     // stays, and the database keeps the old function for an app that hasn't updated.
-    expect(before.databaseFunctions).toHaveLength(366);
+    // admin_open_selection_round gave way to admin_set_up_selection_round, which opens a round with
+    // its dates, selectors and auditor at once (27 December 2026); the database keeps the old one.
+    expect(before.databaseFunctions).toHaveLength(365);
     expect(before.tables).toHaveLength(34);
     expect(before.edgeFunctions).toHaveLength(3);
   });

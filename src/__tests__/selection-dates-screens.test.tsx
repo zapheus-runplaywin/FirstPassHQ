@@ -18,6 +18,7 @@ import * as Sharing from 'expo-sharing';
 import AdminAuditScreen from '@/app/admin/assessments/audit';
 import MilestoneScreen from '@/app/admin/assessments/milestone';
 import AdminRoundScreen from '@/app/admin/assessments/round';
+import UsualDatesScreen from '@/app/admin/assessments/usual-dates';
 import AthleteAssessmentScreen from '@/app/assessments/athlete';
 import RoundScreen from '@/app/assessments/round';
 import FamilyScreen from '@/app/(tabs)/family';
@@ -189,7 +190,7 @@ describe('a round’s dates, for an admin', () => {
   async function openRound(dates: Milestone[] | null = DATES, round: AdminRound | null = adminRound(), options: BackendOptions = {}) {
     await openScreen(
       'admin',
-      { 'admin/assessments/round': AdminRoundScreen, 'admin/assessments/milestone': placeholder('admin/assessments/milestone') },
+      { 'admin/assessments/round': AdminRoundScreen, 'admin/assessments/milestone': placeholder('admin/assessments/milestone'), 'admin/assessments/usual-dates': placeholder('admin/assessments/usual-dates') },
       '/admin/assessments/round?id=r1',
       { teams: TEAMS },
       { rpcs: { admin_selection_rounds: round ? [round] : [], admin_selection_milestones: dates }, ...options },
@@ -222,6 +223,18 @@ describe('a round’s dates, for an admin', () => {
     expect(screen.getByText('No dates yet. Add the steps in this round and when each is due.')).toBeTruthy();
     expect(screen.queryByText(/Taken off:/)).toBeNull();
     expect(screen.getByText('Add a date')).toBeTruthy();
+  });
+
+  it('offers the usual dates to an open round with none, and says what is left to set up', async () => {
+    await openRound([]);
+    expect(screen.getByText(/^Still to do: add its dates/)).toBeTruthy();
+    await press('Add the usual dates');
+    expect(screen.getByText('screen:admin/assessments/usual-dates')).toBeTruthy();
+    await openRound(DATES);
+    expect(screen.queryByText('Add the usual dates')).toBeNull();
+    await openRound([], adminRound({ closed_at: '2026-10-17T02:00:00Z' }));
+    expect(screen.queryByText('Add the usual dates')).toBeNull();
+    expect(screen.queryByText(/^Still to do/)).toBeNull();
   });
 
   it('treats no answer as no dates', async () => {
@@ -257,6 +270,32 @@ describe('a round’s dates, for an admin', () => {
   it('never asks for dates of a round that can’t be found', async () => {
     await openRound(DATES, null);
     expect(rpcCalls('admin_selection_milestones')).toEqual([]);
+  });
+});
+
+describe('the usual dates, for a round already open', () => {
+  const open = async (options: BackendOptions = {}) => {
+    await openScreen('admin', { index: placeholder('index'), 'admin/assessments/usual-dates': UsualDatesScreen }, '/', {}, options);
+    await pushTo('/admin/assessments/usual-dates?round=r1&from=2026-10-19&to=2026-10-31');
+    await settle();
+  };
+
+  it('adds the ones kept, in one go, then goes back', async () => {
+    await open();
+    await press('Trials');
+    await press('Leave this one out');
+    await press('Add 5 dates');
+    const sent = onlyRpcCall('admin_add_selection_dates') as { p_round_id: string; p_dates: unknown[] };
+    expect(sent.p_round_id).toBe('r1');
+    expect(sent.p_dates).toHaveLength(5);
+    expect(sent.p_dates[1]).toEqual({ title: 'Observations complete', due_on: '2026-10-31', shared: false });
+    expect(screen.getByText('screen:index')).toBeTruthy();
+  });
+
+  it('shows the database’s refusal and stays', async () => {
+    await open({ rpcErrors: { admin_add_selection_dates: 'Keep a round to 12 dates' } });
+    await press('Add 6 dates');
+    expect(screen.getByText('Keep a round to 12 dates')).toBeTruthy();
   });
 });
 

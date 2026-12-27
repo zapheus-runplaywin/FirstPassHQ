@@ -7089,22 +7089,37 @@ you open a round with it.
 <img src="user-guide/admin-assessments-criteria.png" width="210" alt="A criteria set's Criteria tab: its name and each group folded to one line">
 <img src="user-guide/admin-assessments-criteria-for.png" width="210" alt="A criteria set's Who it's for tab: a squad ticked covers its teams">
 
-**Opening a round.** On **Rounds**, tap **Open a selection round** and choose the squad or team.
-The **Criteria** card then shows the set for it: when exactly one set is for that squad or team (or
-only one fits at all), HQ chooses it for you and says why; **Choose another** offers the other sets
-that fit. Sets that aren't for that squad or team aren't offered, and if none is, the card says so
-and takes you to **Criteria sets**. Choose the **Phase** (1 to 9) and **Round** (1 to 20); HQ
-picks the next free one for that squad or team this season, and **More** shows the higher numbers.
-The round is shown everywhere as "Phase 1, Round 2", with its name after it when you give one
-(the name is optional, such as "Trials"). Each phase and round number is used once per squad or
-team a season, in date order. Choose its start and end dates (a year at most), and tap **Open
-round**. The round's athletes are the athletes in that squad or team.
+**Opening a round.** On **Rounds**, tap **Open a selection round** (until the club has a criteria set,
+the button is **Add a criteria set**). Opening a round is five short steps, with **Next** and
+**Back** at the foot of the screen, and nothing is saved until the last one:
+
+1. **Squad or team.** The round's athletes are the athletes in it. The **Criteria** card shows the
+   set for it: when exactly one set is for that squad or team (or only one fits at all), HQ chooses
+   it for you; **Choose another** offers the other sets that fit. If none fits, the card says so and
+   takes you to **Criteria sets**. Give the round a name if you like, such as "Trials". HQ picks the
+   next free phase and round number for that squad or team this season; **Change the phase or round
+   number** lets you choose the phase (1 to 9) and round (1 to 20), with **More** for the higher
+   numbers. The round is shown everywhere as "Phase 1, Round 2", with its name after it. Each phase
+   and round number is used once per squad or team a season, in date order.
+2. **When it runs.** Choose the first and last day (a year at most). HQ then suggests a day for each
+   of **the usual dates**: **Criteria shared with athletes**, **Trials**, **Observations complete**,
+   **Panel meeting**, **Teams named** and **Feedback offered**. Tap one to change its day or who sees
+   it, or to leave it out.
+3. **Selectors.** The squad or team's coaches with a current Working With Children Check start as
+   selectors. Add others here: the club's other coaches, admins and guests with a current check.
+   Anyone who can't be added yet because they have no current check is named.
+4. **Auditor.** Choose a committee member with a current check who isn't a selector (see
+   [Auditing a selection round](#auditing-a-selection-round)). You can do this later.
+5. **Check and open.** Everything is read back. Tap **Open round**, and it opens with its dates,
+   selectors and auditor in place. If anything is refused, nothing is saved and what you chose is
+   still there.
+
+A round that still needs dates, selectors or an auditor says **Still to do** at the top of its page.
 
 You can set up a season's rounds ahead of time, back to back, each with its own criteria set. Two
 rounds for the same athletes can't run on the same days: the same squad or team, or a squad and
-one of its teams (two teams of one squad can overlap each other). As soon as the squad or team and
-both dates are chosen, a warning names any round the dates overlap, with its dates and criteria,
-and **Open round** waits. **Start on … instead** moves both dates to the first free day, keeping
+one of its teams (two teams of one squad can overlap each other). As soon as both dates are chosen,
+a warning names any round they overlap, with its dates and criteria, and **Next** waits. **Start on … instead** moves both dates to the first free day, keeping
 the round's length. A round closed early counts as running until the day it was closed, so the
 next one can start the day after. Observations are dated inside their round.
 
@@ -7120,7 +7135,9 @@ Until the first observation or summary is written, the round's **Edit** tab offe
 criteria**, which swaps it to another set that fits, at once. After that the round keeps its
 criteria.
 
-<img src="user-guide/admin-assessments-open.png" width="210" alt="Opening a selection round: the squad, its criteria set, and the next phase and round chosen for the admin">
+<img src="user-guide/admin-assessments-open.png" width="210" alt="Step 1 of opening a selection round: the squad, its criteria set and the round's name">
+<img src="user-guide/admin-assessments-open-dates.png" width="210" alt="Step 2: the round's first and last day, and the usual dates with a suggested day for each">
+<img src="user-guide/admin-assessments-open-check.png" width="210" alt="Step 5: everything read back before the round opens">
 <img src="user-guide/admin-assessments-clash.png" width="210" alt="Dates that overlap another round: the warning names it and offers the first free day">
 <img src="user-guide/admin-assessments-rounds.png" width="210" alt="The Rounds tab: Running now, Coming up and Finished">
 
@@ -7188,8 +7205,9 @@ that round and nothing else of the club beyond what any guest sees.
 
 <img src="user-guide/admin-assessments-round.png" width="210" alt="A selection round's Panel tab for an admin: its panel with an independent selector marked, adding a guest as a selector, and who has left the panel">
 
-**Dates.** Open the round and, on its **Dates** tab, tap **Add a date** for each step in your process:
-type what happens or choose a suggestion (**Criteria shared with athletes**, **Trials**,
+**Dates.** A round opened with its usual dates has them on its **Dates** tab. If it has none, **Add the
+usual dates** suggests a day for each and adds the ones you keep in one go. Tap **Add a date** for
+any other step in your process: type what happens or choose a suggestion (**Criteria shared with athletes**, **Trials**,
 **Observations complete**, **Panel meeting**, **Teams named**, **Feedback offered**), choose the
 day, and choose who sees it: **Athletes and parents too**, or **Panel and admins only**.
 **Observations complete** and **Panel meeting** start as **Panel and admins only**, because they are

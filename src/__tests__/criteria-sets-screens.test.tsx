@@ -15,6 +15,7 @@ import { Text } from 'react-native';
 
 import AdminCriteriaScreen from '@/app/admin/assessments/criteria';
 import AdminAssessmentsScreen from '@/app/admin/assessments/index';
+import OpenRoundScreen from '@/app/admin/assessments/open';
 import AdminRoundScreen from '@/app/admin/assessments/round';
 import {
   makeCriteria,
@@ -23,6 +24,7 @@ import {
   type CriteriaSet,
   type CriteriaSetSummary,
   type SetChoice,
+  type SetupPerson,
 } from '@/lib/assessments';
 import { formatDateString as d } from '@/lib/injuries';
 
@@ -175,6 +177,7 @@ describe('Club > Season > Selection rounds and criteria', () => {
       {
         'admin/assessments/index': AdminAssessmentsScreen,
         'admin/assessments/criteria': placeholder('admin/assessments/criteria'),
+        'admin/assessments/open': placeholder('admin/assessments/open'),
         'admin/assessments/round': placeholder('admin/assessments/round'),
       },
       '/admin/assessments',
@@ -185,7 +188,7 @@ describe('Club > Season > Selection rounds and criteria', () => {
 
   it('tells the admin what they set up, and reads sets and rounds, never the old criteria', async () => {
     await openList();
-    expect(screen.getByText(/Only a round’s panel reads them/)).toBeTruthy();
+    expect(screen.getByText(/Only a round’s panel reads what is written/)).toBeTruthy();
     const asked = rpcNames().filter((n) => /criteria|selection/.test(n));
     expect(asked.sort()).toEqual(['admin_criteria_sets', 'admin_selection_rounds']);
   });
@@ -241,12 +244,15 @@ describe('Club > Season > Selection rounds and criteria', () => {
     await openList({ admin_criteria_sets: [], admin_selection_rounds: [] });
     expect(screen.getByText('Add a criteria set first. A round takes its own copy when it opens.')).toBeTruthy();
     expect(screen.queryByText('Open a selection round')).toBeNull();
+    // The way forward is right there, not only on the other tab.
+    await press('Add a criteria set');
+    expect(screen.queryByText('Add a criteria set first. A round takes its own copy when it opens.')).toBeNull();
   });
 
   it('opens a round from Rounds', async () => {
     await openList();
     await press('Open a selection round');
-    expect(screen.getByText('screen:admin/assessments/round')).toBeTruthy();
+    expect(screen.getByText('screen:admin/assessments/open')).toBeTruthy();
   });
 
   it('shows each set’s four lines, and folds archived ones', async () => {
@@ -444,97 +450,197 @@ describe('a criteria set', () => {
 // Opening a round, and changing its set
 
 describe('opening a selection round', () => {
+  const person = (extra: Partial<SetupPerson>): SetupPerson => ({
+    profile_id: 'c1',
+    name: 'Casey Coach',
+    roles: ['coach'],
+    cleared: true,
+    starts_on_panel: false,
+    can_select: true,
+    can_audit: false,
+    audited_last: false,
+    ...extra,
+  });
+  const PEOPLE = [
+    person({ starts_on_panel: true }),
+    person({ profile_id: 'g1', name: 'Gus Guest', roles: ['guest'] }),
+    person({ profile_id: 'n1', name: 'Nic Nocheck', cleared: false }),
+    person({ profile_id: 'm1', name: 'Ari Auditor', roles: ['committee'], can_select: false, can_audit: true, audited_last: true }),
+    person({ profile_id: 'm2', name: 'Morgan Both', roles: ['committee', 'coach'], can_audit: true }),
+  ];
+
   async function openNew(choices: SetChoice[] = [choice()], options: BackendOptions = {}) {
     await openScreen(
       'admin',
       {
         index: placeholder('index'),
-        'admin/assessments/round': AdminRoundScreen,
+        'admin/assessments/open': OpenRoundScreen,
+        'admin/assessments/round': placeholder('admin/assessments/round'),
         'admin/assessments/index': placeholder('admin/assessments/index'),
       },
       '/',
       { teams: TEAMS },
-      { rpcs: { admin_selection_round_set_choices: choices }, ...options },
+      {
+        ...options,
+        rpcs: {
+          admin_selection_round_set_choices: choices,
+          admin_selection_setup_people: PEOPLE,
+          admin_set_up_selection_round: 'new-round',
+          ...options.rpcs,
+        },
+      },
     );
-    await pushTo('/admin/assessments/round');
+    await pushTo('/admin/assessments/open');
     await settle();
   }
+  /** On to the dates, with a group chosen and the round's first and last day. */
+  async function toDates(from = '2026-10-19', to = '2026-10-30') {
+    await press('17 & Under squad');
+    await press('Next');
+    await pickDay('Starts', from);
+    await pickDay('Ends', to);
+  }
+  const saved = () => onlyRpcCall('admin_set_up_selection_round');
 
-  it('explains what a round copies, and asks for no set before a group is chosen', async () => {
+  it('asks for one thing first, and reads nothing before a group is chosen', async () => {
     await openNew();
-    expect(screen.getByText(/It takes a copy of the criteria set\s+you choose, as it is now/)).toBeTruthy();
+    expect(screen.getByText('Step 1 of 5')).toBeTruthy();
     expect(screen.queryByText('Criteria')).toBeNull();
     expect(rpcNames()).not.toContain('admin_selection_round_set_choices');
+    await press('Next');
+    expect(screen.getByText('Choose a squad or team.')).toBeTruthy();
+    expect(screen.getByText('Step 1 of 5')).toBeTruthy();
   });
 
-  it('names everything still to choose, and sends nothing', async () => {
-    await openNew();
-    await press('Open round');
-    expect(screen.getByText('Choose a squad or team, a name, a start date, an end date.')).toBeTruthy();
-    expect(rpcCalls('admin_open_selection_round')).toEqual([]);
-  });
-
-  it('refuses a round that ends before it starts', async () => {
+  it('holds the dates step until the days make sense', async () => {
     await openNew();
     await press('17 & Under squad');
-    await fill('Name', '2027 selection phase');
+    await press('Next');
+    await press('Next');
+    expect(screen.getByText('Choose when the round starts and ends.')).toBeTruthy();
     await pickDay('Starts', '2026-10-20');
     await pickDay('Ends', '2026-10-19');
-    await press('Open round');
+    await press('Next');
     expect(screen.getByText('The round ends before it starts.')).toBeTruthy();
-    expect(rpcCalls('admin_open_selection_round')).toEqual([]);
+    expect(screen.queryByText('The usual dates')).toBeNull();
+    expect(screen.getByText('Step 2 of 5')).toBeTruthy();
   });
 
-  it('chooses the default set for the group, and sends it', async () => {
-    await openNew([choice(), choice({ set_id: 's2', name: 'Senior criteria', is_default: false, for_label: 'Every squad and team' })]);
+  it('opens a round with everything in it at once, and goes to it', async () => {
+    await openNew();
     await press('17 & Under squad');
-    expect(onlyRpcCall('admin_selection_round_set_choices')).toEqual({ p_team_id: 't1' });
-    expect(screen.getByText('✓ Junior criteria')).toBeTruthy();
-    expect(screen.getByText('Chosen for you: it is the set for 17 & Under squad and its teams.')).toBeTruthy();
-    expect(screen.getByText('6 groups, 20 items · version 3')).toBeTruthy();
-    await fill('Name', '2027 selection phase');
+    expect(onlyRpcCall('admin_selection_setup_people')).toEqual({ p_team_id: 't1' });
+    expect(screen.getByText('Junior criteria')).toBeTruthy();
+    expect(screen.getByText(/6 groups, 20 items · version 3\. The round keeps its own copy\./)).toBeTruthy();
+    await fill('Name (optional)', 'Trials');
+    expect(screen.getByText('Shown as Phase 1, Round 1 · Trials')).toBeTruthy();
+    await press('Next');
     await pickDay('Starts', '2026-10-19');
-    await pickDay('Ends', '2026-10-30');
+    await pickDay('Ends', '2026-10-31');
+    await press('Next');
+    expect(screen.getByText('17 & Under squad’s coaches start as selectors: Casey Coach.')).toBeTruthy();
+    await fill('Find someone to add', 'gus');
+    await press('+ Gus Guest');
+    await press('Next');
+    await press('+ Ari Auditor');
+    await press('Next');
+    expect(screen.getByText('Phase 1, Round 1 · Trials')).toBeTruthy();
+    expect(screen.getByText('Casey Coach, Gus Guest')).toBeTruthy();
+    expect(screen.getByText('Ari Auditor')).toBeTruthy();
+    expect(screen.getByText('Panel meeting (panel only)')).toBeTruthy();
+    expect(rpcCalls('admin_set_up_selection_round')).toEqual([]);
     await press('Open round');
-    expect(onlyRpcCall('admin_open_selection_round')).toEqual({
+    expect(saved()).toEqual({
       p_team_id: 't1',
-      p_name: '2027 selection phase',
+      p_name: 'Trials',
       p_starts_on: '2026-10-19',
-      p_ends_on: '2026-10-30',
+      p_ends_on: '2026-10-31',
       p_set_id: 's1',
       p_phase: 1,
       p_round_number: 1,
+      p_dates: [
+        { title: 'Criteria shared with athletes', due_on: '2026-10-19', shared: true },
+        { title: 'Trials', due_on: '2026-10-22', shared: true },
+        { title: 'Observations complete', due_on: '2026-10-31', shared: false },
+        { title: 'Panel meeting', due_on: '2026-11-03', shared: false },
+        { title: 'Teams named', due_on: '2026-11-07', shared: true },
+        { title: 'Feedback offered', due_on: '2026-11-14', shared: true },
+      ],
+      p_selectors: ['g1'],
+      p_auditors: ['m1'],
     });
-    expect(screen.getByText('screen:index')).toBeTruthy();
+    expect(screen.getByText('screen:admin/assessments/round')).toBeTruthy();
   });
 
-  it('offers Choose another when more than one set fits', async () => {
+  it('changes one usual date, leaves another out, and keeps both while going back and forth', async () => {
+    await openNew();
+    await toDates();
+    await press('Trials');
+    await pickDay('Trials: day', '2026-10-24');
+    await press('Panel and admins only');
+    await press('Trials');
+    await press('Feedback offered');
+    await press('Leave this one out');
+    expect(screen.getByText('Left out')).toBeTruthy();
+    await press('Next');
+    await press('Back');
+    expect(screen.getByText('Left out')).toBeTruthy();
+    for (let n = 0; n < 3; n += 1) await press('Next');
+    expect(screen.queryByText('Feedback offered')).toBeNull();
+    await press('Open round');
+    const { p_dates } = saved() as { p_dates: { title: string }[] };
+    expect(p_dates).toHaveLength(5);
+    expect(p_dates[1]).toEqual({ title: 'Trials', due_on: '2026-10-24', shared: false });
+  });
+
+  it('never offers someone twice, or without a check, and says who is waiting on one', async () => {
+    await openNew();
+    await toDates();
+    await press('Next');
+    expect(screen.getByText(/current Working With Children Check: Nic Nocheck\./)).toBeTruthy();
+    await fill('Find someone to add', 'nic');
+    expect(screen.getByText('Nobody matches “nic”.')).toBeTruthy();
+    await fill('Find someone to add', 'casey');
+    expect(screen.getByText('Nobody matches “casey”.')).toBeTruthy();
+    // Someone on the panel can't audit it.
+    await fill('Find someone to add', 'morgan');
+    await press('+ Morgan Both');
+    await press('Next');
+    await fill('Find a committee member', 'morgan');
+    expect(screen.getByText('Nobody matches “morgan”.')).toBeTruthy();
+  });
+
+  it('can be opened with nobody added yet, and says so', async () => {
+    await openNew([choice()], { rpcs: { admin_selection_setup_people: [] } });
+    await toDates();
+    await press('Next');
+    expect(screen.getByText(/has no coach with a current Working With Children Check, so add its selectors here/)).toBeTruthy();
+    await press('Next');
+    await press('Next');
+    expect(screen.getAllByText('Nobody yet')).toHaveLength(2);
+    await press('Open round');
+    expect(saved()).toMatchObject({ p_selectors: [], p_auditors: [], p_name: '' });
+  });
+
+  it('offers Choose another only when more than one set fits', async () => {
     await openNew([choice(), choice({ set_id: 's2', name: 'Senior criteria', is_default: false })]);
     await press('17 & Under squad');
     await press('Choose another');
-    expect(screen.getByText('Choose the criteria for this round')).toBeTruthy();
     await press('Senior criteria');
-    expect(screen.getByText('✓ Senior criteria')).toBeTruthy();
-    expect(screen.queryByText(/Chosen for you/)).toBeNull();
-  });
-
-  it('offers no Choose another when only one set fits', async () => {
-    await openNew([choice({ is_default: false, for_label: 'Every squad and team' })]);
+    expect(screen.getByText('Senior criteria')).toBeTruthy();
+    expect(screen.queryByText('Junior criteria')).toBeNull();
+    await openNew([choice({ is_default: false })]);
     await press('Open A');
-    expect(screen.getByText('✓ Junior criteria')).toBeTruthy();
-    expect(screen.getByText('Chosen for you: it is the only set for this group.')).toBeTruthy();
+    expect(screen.getByText('Junior criteria')).toBeTruthy();
     expect(screen.queryByText('Choose another')).toBeNull();
   });
 
   it('asks for a choice when several fit and none is the default', async () => {
     await openNew([choice({ is_default: false }), choice({ set_id: 's2', name: 'Senior criteria', is_default: false })]);
     await press('17 & Under squad');
-    await fill('Name', 'Trials');
-    await pickDay('Starts', '2026-10-19');
-    await pickDay('Ends', '2026-10-19');
-    await press('Open round');
+    await press('Next');
     expect(screen.getByText('Choose the criteria for this round.')).toBeTruthy();
-    expect(rpcCalls('admin_open_selection_round')).toEqual([]);
+    expect(screen.getByText('Step 1 of 5')).toBeTruthy();
   });
 
   it('says when no set fits the group, and goes to Criteria sets', async () => {
@@ -545,54 +651,31 @@ describe('opening a selection round', () => {
     expect(screen.getByText('screen:admin/assessments/index')).toBeTruthy();
   });
 
-  it('shows the database’s refusal, such as dates that overlap another round', async () => {
-    await openNew([choice()], {
-      rpcErrors: {
-        admin_open_selection_round:
-          'These dates overlap “Trials” for Open A (2 Nov 2026 to 21 Dec 2026). The same athletes can’t be in two rounds at once.',
-      },
-    });
-    await press('Open A');
-    await fill('Name', 'Trials');
-    await pickDay('Starts', '2026-10-19');
-    await pickDay('Ends', '2026-10-19');
+  it('shows the database’s refusal and stays, with everything still chosen', async () => {
+    await openNew([choice()], { rpcErrors: { admin_set_up_selection_round: 'These dates overlap “Trials”' } });
+    await toDates();
+    for (let n = 0; n < 3; n += 1) await press('Next');
     await press('Open round');
-    expect(screen.getByText(/^These dates overlap “Trials” for Open A/)).toBeTruthy();
-    expect(screen.queryByText('screen:index')).toBeNull();
+    expect(screen.getByText('These dates overlap “Trials”')).toBeTruthy();
+    expect(screen.getByText('Step 5 of 5')).toBeTruthy();
+    expect(screen.getByText('Junior criteria')).toBeTruthy();
   });
 
-  it('preselects Phase 1, Round 1 for a group with no round, and sends it with no name needed', async () => {
-    await openNew();
-    await press('17 & Under squad');
-    expect(screen.getByText('Shown as Phase 1, Round 1')).toBeTruthy();
-    await pickDay('Starts', '2026-10-19');
-    await pickDay('Ends', '2026-10-30');
-    await press('Open round');
-    expect(onlyRpcCall('admin_open_selection_round')).toEqual({
-      p_team_id: 't1',
-      p_name: '',
-      p_starts_on: '2026-10-19',
-      p_ends_on: '2026-10-30',
-      p_set_id: 's1',
-      p_phase: 1,
-      p_round_number: 1,
-    });
-  });
-
-  it('preselects the next round number in the group’s highest phase, and More shows the rest', async () => {
+  it('chooses the next round number in the group’s highest phase, and More shows the rest', async () => {
     const earlier = { id: 'x', team_id: 't1', season: 2027, phase: 2, round_number: 6 };
-    await openNew([choice()], { rpcs: { admin_selection_round_set_choices: [choice()], admin_selection_rounds: [earlier] } });
+    await openNew([choice()], { rpcs: { admin_selection_rounds: [earlier] } });
     await press('17 & Under squad');
     expect(screen.getByText('Shown as Phase 2, Round 7')).toBeTruthy();
-    await fill('Name', 'Trials');
-    expect(screen.getByText('Shown as Phase 2, Round 7 · Trials')).toBeTruthy();
+    await press('Change the phase or round number');
     // The second "3" is the round's (the first is the phase's).
     await fireEvent.press(screen.getAllByText('3')[1]);
     await settle();
-    expect(screen.getByText('Shown as Phase 2, Round 3 · Trials')).toBeTruthy();
+    expect(screen.getByText('Shown as Phase 2, Round 3')).toBeTruthy();
+    await press('More');
+    expect(screen.getByText('9')).toBeTruthy();
   });
 
-  it('warns about overlapping dates, holds Open round, and offers the first free day', async () => {
+  it('warns about overlapping dates, goes no further, and offers the first free day', async () => {
     const clash = {
       round_name: '2027 selection phase',
       team_name: '17 & Under squad',
@@ -601,10 +684,8 @@ describe('opening a selection round', () => {
       criteria_set_name: 'Senior criteria',
       free_from: '2026-10-22',
     };
-    await openNew([choice()], { rpcs: { admin_selection_round_set_choices: [choice()], admin_selection_round_clashes: [clash] } });
-    await press('17 & Under squad');
-    await pickDay('Starts', '2026-10-19');
-    await pickDay('Ends', '2026-10-30');
+    await openNew([choice()], { rpcs: { admin_selection_round_clashes: [clash] } });
+    await toDates();
     expect(rpcCalls('admin_selection_round_clashes').at(-1)).toEqual({
       p_team_id: 't1',
       p_starts_on: '2026-10-19',
@@ -613,9 +694,9 @@ describe('opening a selection round', () => {
     });
     expect(screen.getByText('These dates overlap another round')).toBeTruthy();
     expect(screen.getByText('“2027 selection phase” runs 1 Oct to 21 Oct for 17 & Under squad, on Senior criteria.')).toBeTruthy();
-    expect(screen.getByText('The same athletes can’t be in two rounds at once.')).toBeTruthy();
-    await press('Open round');
-    expect(rpcCalls('admin_open_selection_round')).toEqual([]);
+    await press('Next');
+    expect(screen.getByText('Choose days that don’t overlap another round.')).toBeTruthy();
+    expect(screen.getByText('Step 2 of 5')).toBeTruthy();
     await press('Start on Thu 22 Oct instead');
     // Both dates move, eleven days apart as before, and are checked again.
     expect(rpcCalls('admin_selection_round_clashes').at(-1)).toEqual({
