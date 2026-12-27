@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { CardGrid, FieldRow } from '@/components/columns';
 import { DateField } from '@/components/date-field';
 import { ClashCard, PhaseRoundFields, useRoundClashes } from '@/components/round-form';
+import { RoundFindings } from '@/components/round-findings';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
@@ -35,6 +36,7 @@ import {
 } from '@/lib/assessments';
 import { clubToday } from '@/lib/club-time';
 import { formatDateString } from '@/lib/injuries';
+import type { RoundFinding } from '@/lib/selection-findings';
 import { supabase } from '@/lib/supabase';
 import { teamLabel, useTeams } from '@/lib/use-teams';
 
@@ -45,7 +47,7 @@ import { teamLabel, useTeams } from '@/lib/use-teams';
  * to it is kept and shown here.
  */
 export default function AdminRoundScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, tab: openAt } = useLocalSearchParams<{ id: string; tab?: string }>();
   const teams = useTeams();
   const theme = useTheme();
   const [round, setRound] = useState<AdminRound | null>(null);
@@ -65,7 +67,8 @@ export default function AdminRoundScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [tab, setTab] = useState<'dates' | 'panel' | 'auditors' | 'reports' | 'edit'>('dates');
+  const [tab, setTab] = useState<'dates' | 'panel' | 'auditors' | 'reports' | 'edit'>(openAt === 'auditors' ? 'auditors' : 'dates');
+  const [findings, setFindings] = useState<RoundFinding[]>([]);
   const [auditors, setAuditors] = useState<RoundAuditor[]>([]);
   const [auditorChoices, setAuditorChoices] = useState<AuditorChoice[] | null>(null);
   const [loadedSets, setLoadedSets] = useState<{ group: string; list: SetChoice[] } | null>(null);
@@ -116,6 +119,11 @@ export default function AdminRoundScreen() {
     const { data: auditorRows } = found
       ? await supabase.rpc('admin_selection_auditors', { p_round_id: id })
       : { data: null };
+    // What the auditors signed; an older database has none.
+    const { data: findingRows } = found
+      ? await supabase.rpc('selection_round_findings_list', { p_round_id: id })
+      : { data: null };
+    setFindings((findingRows as RoundFinding[] | null) ?? []);
     setAuditors((auditorRows as RoundAuditor[] | null) ?? []);
     setDates((dateRows as Milestone[] | null) ?? []);
     setRound(found);
@@ -492,6 +500,7 @@ export default function AdminRoundScreen() {
 
       {tab === 'auditors' ? (
         <>
+          <RoundFindings findings={findings} onFollowedUp={load} />
           {auditing.length === 0 ? (
             <ThemedText type="smallBold">Nobody audits this round yet.</ThemedText>
           ) : (

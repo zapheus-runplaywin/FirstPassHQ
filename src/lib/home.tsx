@@ -172,7 +172,7 @@ function useHomeData() {
   const { conflictDeclaration, reloadConflictDeclaration } = useMyConflictDeclaration();
   const { selectionRounds, reloadSelectionRounds } = useMySelectionRounds();
   const { selectionAudits, reloadSelectionAudits } = useMySelectionAudits();
-  const { selectionTodos, reloadSelectionTodos } = useMySelectionTodos();
+  const { selectionTodos, reloadSelectionTodos } = useMySelectionTodos(selectionAudits.length > 0);
   const { selectionInfo, reloadSelectionInfo } = useMySelectionInfo();
   const { selectionFeedback, reloadSelectionFeedback } = useMySelectionFeedback();
   const { selectionReleases, reloadSelectionReleases } = useMyReleasedAssessments();

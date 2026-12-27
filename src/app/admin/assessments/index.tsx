@@ -185,6 +185,13 @@ export default function AdminAssessmentsScreen() {
               onPress={() => router.push('/admin/assessments/register')}
             />
           ) : null}
+          {rounds.length > 0 ? (
+            <Button
+              title="Report for the committee"
+              variant="secondary"
+              onPress={() => router.push('/admin/assessments/committee')}
+            />
+          ) : null}
           {ready ? (
             <Button title="Open a selection round" onPress={() => router.push('/admin/assessments/open')} />
           ) : (

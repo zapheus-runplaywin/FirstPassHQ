@@ -414,8 +414,8 @@ export type RoundDate = { id: string; title: string; due_on: string; done: boole
 
 /** A selection to-do: a date that is close or overdue, or athletes with nothing written. */
 export type SelectionTodo = {
-  /** 'proposal': a proposed team waiting for an admin. 'proposal_cut': who stays in a squad, the same way. 'proposal_back': one sent back to its head coach (milestone_id is its id, title the team). */
-  kind: 'date' | 'thin' | 'summaries' | 'proposal' | 'proposal_cut' | 'proposal_back';
+  /** 'proposal': a proposed team waiting for an admin. 'proposal_cut': who stays in a squad, the same way. 'proposal_back': one sent back to its head coach (milestone_id is its id, title the team). 'audit_sign': a finished round its auditor hasn't signed off. 'audit_follow_up': something one raised, for admins (milestone_id is the finding). */
+  kind: 'date' | 'thin' | 'summaries' | 'proposal' | 'proposal_cut' | 'proposal_back' | 'audit_sign' | 'audit_follow_up';
   round_id: string;
   round_name: string;
   milestone_id: string | null;
@@ -1271,7 +1271,7 @@ export function auditorsSection(audit: SelectionAudit): ReportSection {
   };
 }
 
-const registerTitle = (r: RegisterRound) => `${roundRecordTitle(r)} (${r.team_name})`;
+export const registerTitle = (r: RegisterRound) => `${roundRecordTitle(r)} (${r.team_name})`;
 
 /** Where a round stands in the register. */
 export function registerStatus(r: RegisterRound, today: string) {
@@ -1665,10 +1665,16 @@ export function attendanceLine(attendance: RoundAttendance | null) {
   return `Marked at ${attendance.attended} of ${plural(attendance.sessions, 'session', 'sessions')} in this round`;
 }
 
-/** The selection to-dos for the member: panel members and admins, when it's on. */
-export function useMySelectionTodos() {
+/**
+ * The selection to-dos for the member: panel members and admins, when it's on,
+ * and a committee member once they are known to audit a round (`auditing`), so
+ * opening the app asks the rest of the committee's phones for nothing more.
+ */
+export function useMySelectionTodos(auditing = false) {
   const on = useAssessmentsOn();
-  const eligible = useCanBeSelector() && on;
+  const selector = useCanBeSelector();
+  const auditor = useCanAudit();
+  const eligible = (selector || (auditor && auditing)) && on;
   const [todos, setTodos] = useState<SelectionTodo[]>([]);
   const load = useCallback(async () => {
     if (!eligible) return;

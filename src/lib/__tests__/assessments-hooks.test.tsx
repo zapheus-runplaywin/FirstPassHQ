@@ -197,6 +197,18 @@ describe('useMySelectionTodos', () => {
     expect(supabase.rpc).not.toHaveBeenCalled();
   });
 
+  it('asks for a committee member who audits a round, and nobody else who says they do (SEL-31)', async () => {
+    answer(TODOS);
+    mockAuth = auth(profile('committee'));
+    const auditor = await renderHook(() => useMySelectionTodos(true));
+    await act(async () => {});
+    expect(auditor.result.current.selectionTodos).toEqual(TODOS);
+    mockAuth = auth(profile('physio'));
+    const physio = await renderHook(() => useMySelectionTodos(true));
+    await act(async () => {});
+    expect(physio.result.current.selectionTodos).toEqual([]);
+  });
+
   it('gives none when the database answers nothing, and reads again when asked', async () => {
     mockAuth = auth(profile('coach'));
     answer(null);

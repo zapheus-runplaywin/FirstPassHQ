@@ -10,12 +10,14 @@ admin-assessments-audit-selectors	assessments	MODE=admin	admin-assessments-audit
 admin-assessments-auditors	assessments	MODE=admin	admin-assessments-auditors	0	1400
 admin-assessments-clash	assessments	CLASH=1 MODE=admin	admin-assessments-clash	0	1400
 admin-assessments-close	assessments	MODE=admin	admin-assessments-close	2300	1400
+admin-assessments-committee	assessments	MODE=admin COMMITTEE=1	admin-assessments-committee	0	1400
 admin-assessments-criteria	assessments	MODE=admin	admin-assessments-criteria	0	1400
 admin-assessments-criteria-for	assessments	MODE=admin	admin-assessments-criteria-for	0	1400
 admin-assessments-date	assessments	MODE=admin	admin-assessments-date	0	1400
 admin-assessments-dates	assessments	MODE=admin	admin-assessments-dates	0	1400
 admin-assessments-delete	assessments	CLASH=1 MODE=admin	admin-assessments-delete-full	3030	1400
 admin-assessments-edit	assessments	MODE=admin	admin-assessments-edit	0	1400
+admin-assessments-follow-up	assessments	MODE=admin FINDING=1	admin-assessments-follow-up	0	1400
 admin-assessments-open	assessments	MODE=admin	admin-assessments-open	0	1400
 admin-assessments-open-check	assessments	MODE=admin	admin-assessments-open-check	0	1400
 admin-assessments-open-dates	assessments	MODE=admin	admin-assessments-open-dates	0	1400
@@ -76,7 +78,9 @@ attendance-sessions	attendance	REVIEW=1 MODE=coach	r3-reviewed	0	1400
 attendance-to-review	attendance	REVIEW=1 MODE=coach	r2-to-review	0	1190
 attendance-warning	attendance	MODE=manager	7-warning	0	1400
 attendance-whole-club	attendance	MODE=committee	9-committee-whole-club	0	1400
+audits-report	assessments	MODE=auditor	audits-report	1780	1400
 audits-round	assessments	MODE=auditor	audits-round	0	1400
+audits-sign-off	assessments	MODE=auditor SIGN=1	audits-sign-off	0	1400
 audits-summaries	assessments	MODE=auditor	audits-summaries	0	1400
 award-age-limit	award-steps		award-age-limit	100	1400
 award-check	award-steps		award-check	0	960

@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 
 import { CardGrid } from '@/components/columns';
 import { Screen } from '@/components/screen';
+import { RoundSignOff } from '@/components/round-sign-off';
 import { SelectionAuditReport } from '@/components/selection-audit-report';
 import { ThemedText } from '@/components/themed-text';
 import { ChipGroup, ErrorText, PressableCard } from '@/components/ui';
@@ -11,14 +12,15 @@ import { LEFT_LINE, auditAthleteLine, personHistoryLine, roundNumbers, roundTitl
 import { supabase } from '@/lib/supabase';
 
 /**
- * A round for its auditor, in three tabs: its athletes, the audit report,
- * and who is on the panel and auditing. Nothing here changes anything.
+ * A round for its auditor, in four tabs: its athletes, the audit report, who
+ * is on the panel and auditing, and their sign-off once it has finished
+ * (SEL-31), the only thing here they write.
  */
 export default function AuditRoundScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, tab: openAt } = useLocalSearchParams<{ id: string; tab?: string }>();
   const [round, setRound] = useState<AuditRound | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<'athletes' | 'report' | 'panel'>('athletes');
+  const [tab, setTab] = useState<'athletes' | 'report' | 'panel' | 'sign'>(openAt === 'sign' ? 'sign' : 'athletes');
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
@@ -52,18 +54,19 @@ export default function AuditRoundScreen() {
   }
 
   return (
-    <Screen refreshing={refreshing} onRefresh={onRefresh}>
+    <Screen wide refreshing={refreshing} onRefresh={onRefresh}>
       <ThemedText type="subtitle" accessibilityRole="header">{roundTitle(round)}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         {[round.team_name, roundNumbers(round), shortRange(round), round.criteria_set_name].filter(Boolean).join(' · ')}
         {round.closed ? ' · closed' : ''}
       </ThemedText>
-      <ThemedText type="smallBold">You are auditing this round. You can read everything and change nothing.</ThemedText>
+      <ThemedText type="smallBold">You are auditing this round. You can read everything and change nothing. When it has finished, sign it off.</ThemedText>
       <ChipGroup
         options={[
           { value: 'athletes' as const, label: `Athletes (${round.athletes.length})` },
           { value: 'report' as const, label: 'Report' },
           { value: 'panel' as const, label: 'Selectors' },
+          { value: 'sign' as const, label: 'Sign off' },
         ]}
         selected={[tab]}
         onToggle={setTab}
@@ -110,6 +113,8 @@ export default function AuditRoundScreen() {
       ) : null}
 
       {tab === 'report' ? <SelectionAuditReport roundId={round.id} /> : null}
+
+      {tab === 'sign' ? <RoundSignOff round={round} /> : null}
 
       {tab === 'panel' ? (
         <>

@@ -91,8 +91,9 @@ The panel sees which games an athlete played during the round, and each selector
 - Manual: `video-markers`
 
 ### SEL-11 Committee auditors
-An admin puts one or more committee members with a current check on a round as its auditors. They read everything in that round (never their own child's or their own assessment) and change nothing. An auditor whose check lapses, who is stood down or leaves the committee reads nothing.
-- Decided: Matt, 27 November 2026 (#322)
+An admin puts one or more committee members with a current check on a round as its auditors. They read everything in that round (never their own child's or their own assessment) and change nothing. Their sign-off once it has finished is the one thing they write (SEL-31). An auditor whose check lapses, who is stood down or leaves the committee reads nothing.
+- Decided: Matt, 27 December 2026 ("Both", the auditor's sign-off)
+- Superseded: Matt, 27 November 2026 (#322), when an auditor wrote nothing at all
 - Code: `db:admin_add_selection_auditor`, `db:audits_selection_round`, `db:auditor_athlete_assessment`, `db:can_audit_athlete`
 - Tests: `supabase/tests/selection-auditors.sql::an athlete under 18 is refused`, `supabase/tests/selection-auditors.sql::an auditor whose check lapsed reads nothing`, `supabase/tests/selection-auditors.sql::a stood-down auditor reads nothing`, `supabase/tests/selection-auditors.sql::an auditor no longer on the committee reads nothing`, `supabase/tests/selection-auditors.sql::a coach on the panel gets none of the auditor`
 - Guide: [Auditing a selection round](../user-guide.md#auditing-a-selection-round)
@@ -254,3 +255,19 @@ While the club has Tests and records on, an athlete's assessment has a Tests tab
 - Tests: `supabase/tests/selection-squad-cut.sql::a selector sees an under 18''s checked results from the round, and no lift`, `supabase/tests/selection-squad-cut.sql::never for body weight, or who recorded it`, `supabase/tests/selection-squad-cut.sql::never their own child''s`, `src/__tests__/selection-games-screens.test.tsx::lists the results from the round, in the order given, ranking nothing`
 - Guide: [Selections](../user-guide.md#selections)
 - Manual: `selection-assessments`
+
+### SEL-31 An auditor signs each round off
+Once a round's last day has passed, or it is closed, each of its auditors signs it off: No concerns, or Something to follow up with a note (up to 500 characters). It is in their to-dos until they do, for 60 days. Something to follow up goes to the admins, one of whom writes how it was followed up, once. An auditor can sign again: the newer one counts and every one is kept. Neither note names an athlete: the screen says so and the database refuses one with the full name of an athlete in the round. Only admins and the round's auditors read them, and nobody but an auditor of the round signs, an admin included. The audit report starts with Things to check, in counts.
+- Decided: Matt, 27 December 2026 ("Both")
+- Code: `db:sign_off_selection_round`, `db:selection_round_findings_list`, `db:admin_follow_up_finding`, `db:names_round_athlete`, `src/components/round-sign-off.tsx`, `src/components/round-findings.tsx`, `src/lib/selection-findings.ts`
+- Tests: `supabase/tests/selection-sign-off.sql::not while the round runs`, `supabase/tests/selection-sign-off.sql::an athlete''s name is refused`, `supabase/tests/selection-sign-off.sql::the newer one counts and the first is kept`, `supabase/tests/selection-sign-off.sql::the auditor can''t answer their own`, `supabase/tests/selection-sign-off.sql::who can''t sign off after that`, `src/lib/__tests__/selection-findings.test.ts`, `src/__tests__/selection-audits-screens.test.tsx::needs a note for something to follow up`
+- Guide: [Auditing a selection round](../user-guide.md#auditing-a-selection-round)
+- Manual: `selection-auditors`
+
+### SEL-32 The season's report for the committee
+An admin builds a short report on the season's selections to share with the whole committee: things to check, how each round was run, what the auditors found and how it was followed up, and the squads and teams put forward, with who confirmed each and when. It names no athlete and holds nothing a selector wrote. If the sign-offs can't be read the report isn't shown, so it never says there are none by mistake.
+- Decided: Matt, 27 December 2026 ("Both")
+- Code: `db:admin_selection_season_outcomes`, `db:admin_selection_register`, `src/app/admin/assessments/committee.tsx`, `src/lib/selection-findings.ts::committeeReport`
+- Tests: `supabase/tests/selection-sign-off.sql::no athlete is named and nothing written is in it`, `supabase/tests/selection-sign-off.sql::an athlete told twice counts once`, `src/lib/__tests__/selection-findings.test.ts`, `src/__tests__/selection-audits-screens.test.tsx::shows no report when the sign-offs can’t be read, so it never says there are none`
+- Guide: [Selections for admins](../user-guide.md#selections-for-admins)
+- Manual: `selection-reports`

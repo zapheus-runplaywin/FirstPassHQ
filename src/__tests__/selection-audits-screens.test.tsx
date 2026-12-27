@@ -11,6 +11,7 @@
 import { fireEvent, screen } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
+import CommitteeReportScreen from '@/app/admin/assessments/committee';
 import AdminRoundScreen from '@/app/admin/assessments/round';
 import TodayScreen from '@/app/(tabs)/index';
 import AuditAthleteScreen from '@/app/audits/athlete';
@@ -29,6 +30,7 @@ import {
   type MyAudit,
   type RoundAuditor,
 } from '@/lib/assessments';
+import type { RoundFinding } from '@/lib/selection-findings';
 
 import { clearCalls, onlyRpcCall, rpcCalls, rpcNames } from './helpers/calls';
 import { inTabs, openScreen, resetClub, setClubFeatures, settle, type BackendOptions } from './helpers/harness';
@@ -341,9 +343,11 @@ describe('a round, for its auditor', () => {
 
   it('has no button that changes anything', async () => {
     await openRound();
-    for (const word of [/Add/, /Take/, /Close/, /Save/, /Share/, /Sign/]) {
+    for (const word of [/Add/, /Take/, /Close/, /Save/, /Share/, /Sign now/]) {
       expect(screen.queryAllByRole('button', { name: word })).toEqual([]);
     }
+    // Signing off is a tab of its own (SEL-31).
+    expect(screen.getAllByRole('button', { name: /Sign/ }).length).toBe(1);
   });
 
   it('shows the database’s refusal and nothing else', async () => {
@@ -535,5 +539,136 @@ describe('the Auditors tab, for an admin', () => {
     await press('Add an auditor');
     await press('Add Lee Last');
     expect(screen.getByText('They are one of this round’s selectors')).toBeTruthy();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Signing off (SEL-31) and the report for the committee (SEL-32)
+
+const signedOff = (extra: Partial<RoundFinding> = {}): RoundFinding => ({
+  id: 'f1',
+  auditor_name: 'Ari Auditor',
+  mine: true,
+  finding: 'follow_up',
+  note: 'Two athletes had nothing written about them',
+  signed_at: '2026-10-16T03:00:00Z',
+  replaced_at: null,
+  followed_up_at: null,
+  followed_up_by_name: null,
+  follow_up_note: null,
+  ...extra,
+});
+
+describe('an auditor signing a round off', () => {
+  const over = { ends_on: '2026-10-17' };
+  async function openSignOff(round: AuditRound, findings: RoundFinding[] = [], options: BackendOptions = {}) {
+    await openScreen('committee', { 'audits/round': AuditRoundScreen }, '/audits/round?id=r1&tab=sign', {}, {
+      rpcs: { auditor_selection_round: round, selection_round_findings_list: findings, sign_off_selection_round: 'f2' },
+      ...options,
+    });
+    await settle(6);
+  }
+
+  it('opens there from the to-do, and waits for the round’s last day', async () => {
+    await openSignOff(auditRound());
+    expect(screen.getByText(/You can sign this round off after its last day/)).toBeTruthy();
+    expect(screen.queryByText('What did you find?')).toBeNull();
+  });
+
+  it('signs No concerns after asking once more', async () => {
+    await openSignOff(auditRound(over));
+    await press('No concerns');
+    expect(screen.getByText(/Don’t name an athlete/)).toBeTruthy();
+    await press('Sign off', 1);
+    expect(rpcCalls('sign_off_selection_round')).toEqual([]);
+    await press('Sign now');
+    expect(onlyRpcCall('sign_off_selection_round')).toEqual({ p_round_id: 'r1', p_finding: 'no_concerns', p_note: null });
+  });
+
+  it('needs a note for something to follow up', async () => {
+    await openSignOff(auditRound(over));
+    await press('Something to follow up');
+    expect(screen.getAllByText('Sign off').length).toBe(1);
+    await fireEvent.changeText(screen.getByPlaceholderText(/two athletes had nothing written/), ' Nobody saw two athletes ');
+    await press('Sign off', 1);
+    await press('Sign now');
+    expect(onlyRpcCall('sign_off_selection_round')).toEqual({
+      p_round_id: 'r1', p_finding: 'follow_up', p_note: 'Nobody saw two athletes',
+    });
+  });
+
+  it('shows the database’s refusal and keeps the words', async () => {
+    await openSignOff(auditRound(over), [], { rpcs: { auditor_selection_round: auditRound(over), selection_round_findings_list: [] },
+      rpcErrors: { sign_off_selection_round: 'Leave out athletes’ names. The committee reads this.' } });
+    await press('Something to follow up');
+    await fireEvent.changeText(screen.getByPlaceholderText(/two athletes had nothing written/), 'Jordan Junior wasn’t seen');
+    await press('Sign off', 1);
+    await press('Sign now');
+    expect(screen.getByText('Leave out athletes’ names. The committee reads this.')).toBeTruthy();
+    expect(screen.getByDisplayValue('Jordan Junior wasn’t seen')).toBeTruthy();
+  });
+
+  it('shows what they signed, what was signed before, and offers to sign again', async () => {
+    await openSignOff(auditRound(over), [signedOff({ finding: 'no_concerns', note: null }), signedOff({ id: 'f0', replaced_at: '2026-10-16T04:00:00Z' })]);
+    expect(screen.getByText('No concerns')).toBeTruthy();
+    expect(screen.getByText('Signed before (1)')).toBeTruthy();
+    expect(screen.queryByText('What did you find?')).toBeNull();
+    // Only an admin says how something was followed up.
+    expect(screen.queryByText('Say how it was followed up')).toBeNull();
+    await press('Sign off again');
+    expect(screen.getByText('What did you find?')).toBeTruthy();
+  });
+});
+
+describe('an admin following a finding up', () => {
+  const adminRound = {
+    id: 'r1', team_id: 't1', team_name: '17 & Under squad', season: 2027, name: 'Phase 1, Round 1', phase: 1, round_number: 1,
+    starts_on: '2026-10-05', ends_on: '2026-10-17', closed_at: null, created_at: '2026-10-04T01:00:00Z', athletes: 2, observations: 4, panel: [],
+  } as unknown as AdminRound;
+
+  it('opens on Auditors from the to-do, needs words, and saves them once', async () => {
+    await openScreen('admin', { 'admin/assessments/round': AdminRoundScreen }, '/admin/assessments/round?id=r1&tab=auditors', {}, {
+      rpcs: {
+        admin_selection_rounds: [adminRound], admin_selection_milestones: [], admin_selection_auditors: [],
+        admin_selection_round_set_choices: [], selection_round_findings_list: [signedOff({ mine: false })], admin_follow_up_finding: null,
+      },
+    });
+    await settle(6);
+    expect(screen.getByText('Two athletes had nothing written about them')).toBeTruthy();
+    expect(screen.getByText('Not followed up yet')).toBeTruthy();
+    await press('Say how it was followed up');
+    const saves = screen.getAllByText('Save');
+    await fireEvent.press(saves[0]);
+    await settle(6);
+    expect(screen.getByText('Say how it was followed up.')).toBeTruthy();
+    await fireEvent.changeText(screen.getByPlaceholderText(/both athletes were seen again/), 'Both were seen again');
+    await press('Save');
+    expect(onlyRpcCall('admin_follow_up_finding')).toEqual({ p_finding_id: 'f1', p_note: 'Both were seen again' });
+  });
+});
+
+describe('the report for the committee', () => {
+  const register = {
+    season: 2027, today: '2026-10-18', seasons: [2027, 2026], groups: [], rounds: [], sets: [], set_events: [], round_events: [],
+  };
+  it('asks for the season’s sign-offs beside the register', async () => {
+    await openScreen('admin', { 'admin/assessments/committee': CommitteeReportScreen }, '/admin/assessments/committee', {}, {
+      rpcs: { admin_selection_register: register, admin_selection_season_outcomes: [] },
+    });
+    await settle(6);
+    expect(onlyRpcCall('admin_selection_season_outcomes')).toEqual({ p_season: 2027 });
+    expect(screen.getByText(/names no athlete and holds nothing a selector wrote/)).toBeTruthy();
+    await press('2026–27');
+    expect(rpcCalls('admin_selection_register').at(-1)).toEqual({ p_season: 2026 });
+  });
+
+  it('shows no report when the sign-offs can’t be read, so it never says there are none', async () => {
+    await openScreen('admin', { 'admin/assessments/committee': CommitteeReportScreen }, '/admin/assessments/committee', {}, {
+      rpcs: { admin_selection_register: register },
+      rpcErrors: { admin_selection_season_outcomes: 'Only admins can see the season’s selection report' },
+    });
+    await settle(6);
+    expect(screen.getByText('Only admins can see the season’s selection report')).toBeTruthy();
+    expect(screen.queryByText(/names no athlete/)).toBeNull();
   });
 });

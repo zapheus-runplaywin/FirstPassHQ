@@ -1434,6 +1434,17 @@ describe('selection rounds', () => {
     expect(built.every((t) => !t.dueOn && !t.alert)).toBe(true);
   });
 
+  it('asks an auditor to sign a finished round off, and an admin to follow up what one raised (SEL-31)', () => {
+    const built = todos({
+      selectionTodos: [date({ kind: 'audit_sign', milestone_id: null, title: null }), date({ kind: 'audit_follow_up', milestone_id: 'f1', title: null })],
+    });
+    expect(built.map((t) => [t.key, t.title, t.href])).toEqual([
+      ['selection-sign-off-r1', 'Sign off your audit: 2027 selection phase', { pathname: '/audits/round', params: { id: 'r1', tab: 'sign' } }],
+      ['selection-follow-up-f1', 'An auditor raised something: 2027 selection phase', { pathname: '/admin/assessments/round', params: { id: 'r1', tab: 'auditors' } }],
+    ]);
+    expect(built.every((t) => !t.dueOn && !t.alert)).toBe(true);
+  });
+
   it('reminds a panel member of a date, opening the round’s athletes', () => {
     expect(only(todos({ selectionTodos: [date()] }))).toEqual({
       key: 'selection-date-m1',

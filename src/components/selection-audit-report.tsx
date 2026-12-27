@@ -12,6 +12,7 @@ import {
   type RoundRecord,
   type SelectionAudit,
 } from '@/lib/assessments';
+import { auditChecksSection, findingsSection, type RoundFinding } from '@/lib/selection-findings';
 import { supabase } from '@/lib/supabase';
 
 export type SelectionAuditReportHandle = { reload: () => Promise<void> };
@@ -31,6 +32,7 @@ export function SelectionAuditReport({ roundId, ref }: { roundId: string; ref?: 
   const [feedback, setFeedback] = useState<AdminFeedback | null>(null);
   const [record, setRecord] = useState<RoundRecord | null>(null);
   const [releases, setReleases] = useState<AdminReleases | null>(null);
+  const [findings, setFindings] = useState<RoundFinding[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -49,7 +51,10 @@ export function SelectionAuditReport({ roundId, ref }: { roundId: string; ref?: 
     const { data: recordRow } = await supabase.rpc('admin_selection_round_record', { p_round_id: roundId });
     // Whose assessment was released, which parts and when: never the words (part 5).
     const { data: releaseRows } = await supabase.rpc('admin_selection_releases', { p_round_id: roundId });
+    // What the auditors found, and how it was followed up: no athlete is named.
+    const { data: findingRows } = await supabase.rpc('selection_round_findings_list', { p_round_id: roundId });
     setError(null);
+    setFindings((findingRows as RoundFinding[] | null) ?? null);
     setReleases((releaseRows as AdminReleases | null) ?? null);
     setRecord((recordRow as RoundRecord | null) ?? null);
     setFeedback((shared as AdminFeedback | null) ?? null);
@@ -66,10 +71,24 @@ export function SelectionAuditReport({ roundId, ref }: { roundId: string; ref?: 
     }, [load]),
   );
 
+  const report = audit ? selectionAuditReport(audit, dates, summaries, feedback, record, releases) : null;
+
   return (
     <>
       <ErrorText>{error}</ErrorText>
-      {audit ? <ReportView folded report={selectionAuditReport(audit, dates, summaries, feedback, record, releases)} /> : null}
+      {audit && report ? (
+        <ReportView
+          folded
+          report={{
+            ...report,
+            sections: [
+              auditChecksSection(audit, dates, summaries, feedback),
+              ...(findings ? [findingsSection(findings)] : []),
+              ...report.sections,
+            ],
+          }}
+        />
+      ) : null}
     </>
   );
 }

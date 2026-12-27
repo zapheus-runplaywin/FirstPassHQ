@@ -2685,7 +2685,7 @@ parts:
       text: Only a round nothing has been written in, and the app asks first.
   - id: selection-auditors
     title: Auditing a selection round
-    summary: 'An admin can give a round one or more auditors: committee members with a current check who read everything in that round and change nothing.'
+    summary: 'An admin can give a round one or more auditors: committee members with a current check who read everything in that round, change nothing, and sign it off at the end.'
     who:
     - Committee
     - Admins
@@ -2693,11 +2693,14 @@ parts:
     body: 'Admins set up selection rounds without reading what selectors write. So that someone independent of the selectors can check the work itself, each round can have one or more auditors: committee members with a current Working With Children Check. An admin opens the round, taps Auditors, then Add an auditor. Whoever audited the same squad''s or team''s last round is listed first. Beside each auditor the app notes how many athletes they can''t check because they are their own child, whether they are also an admin, and any other rounds they audit. Take … off as auditor ends their access at once.
   
   
-      For the auditor, Selection audits shows on Today and in Club, under Season. Open the round to see Athletes, each with how many observations and selectors they have, how many summaries are signed and whether feedback was shared. Tap an athlete for Observations (all of it against the criteria, then each one), Summaries (every selector''s own signed summary, with the signing history and internal notes) and Shared with athlete (the head coach''s words, which parts of their summary went with them, when it was first read, and every sharing and taking back). Report builds the round''s Selection audit report, and Selectors shows who has been a selector or auditor, with who added or removed each and when.
+      For the auditor, Selection audits shows on Today and in Club, under Season. Open the round to see Athletes, each with how many observations and selectors they have, how many summaries are signed and whether feedback was shared. Tap an athlete for Observations (all of it against the criteria, then each one), Summaries (every selector''s own signed summary, with the signing history and internal notes) and Shared with athlete (the head coach''s words, which parts of their summary went with them, when it was first read, and every sharing and taking back). Report builds the round''s Selection audit report, with Things to check first, and Selectors shows who has been a selector or auditor, with who added or removed each and when.
+  
+      Once the round has finished, the auditor signs it off as No concerns or Something to follow up, with a note. Something to follow up goes in the admins'' to-dos, and an admin writes how it was followed up. Each sign-off is kept, and both go in the audit report and the report for the committee.
   
       '
     points:
-    - An auditor reads and changes nothing.
+    - An auditor reads and changes nothing. Signing the round off is the one thing they write.
+    - A sign-off never names an athlete, and the app refuses a note with an athlete's name in it.
     - Someone who is a round's selector can't also audit it, and an auditor can't become one of its selectors.
     - 'An auditor never sees their own child''s assessment: the child isn''t listed, and the round says how many are left out.'
     - Each time an auditor opens the assessment of an athlete under 18 it's recorded in the child's record views, which their parents can read.
@@ -2713,9 +2716,15 @@ parts:
     - img: audits-summaries.png
       title: Signed summaries
       text: An athlete's signed summaries, as the round's auditor reads them.
+    - img: audits-sign-off.png
+      title: Signing off
+      text: Something to follow up, with a note that names no athlete.
+    - img: admin-assessments-follow-up.png
+      title: Following it up
+      text: An admin writes how it was followed up, once.
   - id: selection-reports
-    title: The selection audit report and season register
-    summary: 'Two reports show how the selection work was done, not what was said: one for a round, and one for the whole season that names no athlete.'
+    title: Selection reports
+    summary: 'Three reports show how the selection work was done, not what was said: one for a round, one for the whole season, and a short one for the committee. The last two name no athlete.'
     who:
     - Admins
     switch: Off by default. Admins switch on Selections in Club features.
@@ -2724,10 +2733,12 @@ parts:
   
       The Season register, on the Rounds tab, is one report on the whole season, on screen and as a PDF. Things to check lists a squad or team with no round this season, a running round with no auditor or only one selector, a round that ended and isn''t closed, a finished round with athletes nobody wrote about or summaries not signed, and a round whose criteria set is no longer for its squad or team. Rounds gives each round''s squad or team, phase and round, dates, where it stands, its criteria set and version and who opened it. The work in each round is counts only, such as summaries signed "23 of 28" and summary parts shared "5 of 14". Selectors and auditors names each round''s selectors and auditors, and the register ends with the criteria sets, the changes to them, the changes to rounds and any deleted rounds.
   
+      Report for the committee, under the Season register, is a short report the whole committee can read, on screen or as a PDF: things to check, how each round was run, what the auditors found and how it was followed up, and the squads and teams put forward, with who confirmed each and when. On a tablet it opens in full for a meeting.
+  
       '
     points:
     - The audit report never holds a rating, a line of evidence, a recommendation, a word of feedback, what part of a summary says or the name of a criterion, and nothing in it ranks athletes. Internal notes show as one count.
-    - The register names no athlete and shows nothing a selector wrote, so building it isn't recorded in anyone's record views.
+    - The register and the report for the committee name no athlete and show nothing a selector wrote, so building either isn't recorded in anyone's record views.
     - Building the audit report, or opening Summaries signed, for a round with athletes under 18 is recorded in each child's record views.
     - Old rounds are removed with their records under the club's Record keeping settings, so save the register as a PDF at the end of each season.
     cards:
@@ -2743,6 +2754,9 @@ parts:
     - img: admin-assessments-register.png
       title: The season register
       text: Things to check, open.
+    - img: admin-assessments-committee.png
+      title: The report for the committee
+      text: Its counts, and each part folded to one line.
   - id: teams-without-squads
     title: Clubs without squads
     summary: A club whose members join a team straight away can switch squads off.
