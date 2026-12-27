@@ -15,7 +15,7 @@ Selection assessments are a club feature switch, off by default. With it off, no
 - Decided: Matt, 23 November 2026 (#281)
 - Code: `db:selection_assessments_on`
 - Tests: `supabase/tests/selection-assessments.sql::the feature starts off`, `supabase/tests/selection-criteria-sets.sql::an admin with the switch off is refused the list`, `supabase/tests/selection-auditors.sql::nobody reads with the switch off: auditor`, `supabase/tests/selection-game-evidence.sql::with the feature off a selector is told nothing`
-- Guide: [Selection assessments](../user-guide.md#selection-assessments)
+- Guide: [Selections](../user-guide.md#selections)
 - Manual: `selection-assessments`
 
 ### SEL-2 Rounds, panels and observations
@@ -23,7 +23,7 @@ An admin opens a round for a squad or team, for a year at most, with a phase and
 - Decided: Matt, 23 November 2026 (#281); phase, round and no overlaps 27 November (#321)
 - Code: `db:admin_save_selection_round`, `db:admin_add_selection_panel_member`, `db:save_assessment_observation`, `db:check_selection_round_overlap`, `db:can_assess_athlete`, `src/lib/assessments.ts`
 - Tests: `supabase/tests/selection-assessments.sql::a round is a year at most`, `supabase/tests/selection-assessments.sql::the panel starts as the squad`, `supabase/tests/selection-assessments.sql::the choices leave out managers, physios, the committee, athletes and parents`, `supabase/tests/selection-assessments.sql::Jordan is left off Morgan`, `supabase/tests/selection-assessments.sql::with no rating it needs evidence`, `supabase/tests/selection-round-rules.sql::moving its dates is refused while it still overlaps`, `src/lib/__tests__/assessments.test.ts`, `src/lib/__tests__/assessments-rounds.test.ts`, `src/__tests__/assessments-screens.test.tsx`
-- Guide: [Selection assessments](../user-guide.md#selection-assessments)
+- Guide: [Selections](../user-guide.md#selections)
 - Manual: `selection-assessments`, `selection-admin`
 
 ### SEL-3 Admins see how the work was done, never what was said
@@ -31,7 +31,7 @@ Admins set rounds up and get an audit report of who wrote how much, about whom a
 - Decided: Matt, 23 November 2026 (#281, #283, #286); admins counts only once auditors exist 27 November (#322)
 - Code: `db:admin_selection_audit`, `db:admin_selection_rounds`, `src/components/selection-audit-report.tsx`
 - Tests: `supabase/tests/selection-assessments.sql::the audit report carries no evidence, ratings or criteria`, `supabase/tests/selection-assessments.sql::the list carries no ratings or evidence`, `supabase/tests/selection-internal-notes.sql::an admin off the panel is refused the summary`, `src/__tests__/selection-audits-screens.test.tsx`
-- Guide: [Selection assessments for admins](../user-guide.md#selection-assessments-for-admins)
+- Guide: [Selections for admins](../user-guide.md#selections-for-admins)
 - Manual: `selection-reports`
 
 ### SEL-4 Criteria sets
@@ -39,7 +39,7 @@ An admin keeps any number of named criteria sets (names up to 60 characters, uni
 - Decided: Matt, 27 November 2026 (#320)
 - Code: `db:admin_save_criteria_set`, `db:admin_archive_criteria_set`, `db:admin_delete_criteria_set`, `db:criteria_set_fits`
 - Tests: `supabase/tests/selection-criteria-sets.sql::a name another set has is refused, whatever its capitals`, `supabase/tests/selection-criteria-sets.sql::a round opened before sets counts as a use of it`, `supabase/tests/selection-register.sql::a set that is gone is deleted`, `src/__tests__/criteria-sets-screens.test.tsx`
-- Guide: [Selection assessments for admins](../user-guide.md#selection-assessments-for-admins)
+- Guide: [Selections for admins](../user-guide.md#selections-for-admins)
 - Manual: `selection-admin`
 
 ### SEL-5 Dates and reminders
@@ -55,7 +55,7 @@ Each selector writes one summary per athlete: a step for the criteria they rate,
 - Decided: Matt, 23 November 2026 (#283); internal notes 27 November (#325)
 - Code: `db:save_assessment_summary`, `db:reopen_assessment_summary`, `db:selection_round_summaries`, `src/lib/assessments.ts`
 - Tests: `supabase/tests/selection-summaries.sql::nobody may write their own`, `supabase/tests/selection-summaries.sql::it is unsigned, with its words kept`, `supabase/tests/selection-summaries.sql::a step outside 1 to 3 is refused`, `src/lib/__tests__/selection-summaries.test.ts`, `src/__tests__/selection-summaries-screens.test.tsx`
-- Guide: [Selection assessments](../user-guide.md#selection-assessments)
+- Guide: [Selections](../user-guide.md#selections)
 - Manual: `selection-assessments`
 
 ### SEL-7 Internal notes are never released
@@ -63,7 +63,7 @@ Internal notes live in their own column, so nothing that feeds athletes, parents
 - Decided: Matt, 27 November 2026 (#325: "internal notes never released, panel and auditors read")
 - Code: `db:released_assessment_json`
 - Tests: `supabase/tests/selection-internal-notes.sql::the athlete sees no note anywhere`, `supabase/tests/selection-internal-notes.sql::the parent sees no note anywhere`, `supabase/tests/selection-internal-notes.sql::after release again, the athlete sees no note`, `src/lib/__tests__/selection-internal-notes.test.ts`
-- Guide: [Selection assessments](../user-guide.md#selection-assessments)
+- Guide: [Selections](../user-guide.md#selections)
 - Manual: `selection-assessments`
 
 ### SEL-8 Feedback and released assessments, with no replies
@@ -79,7 +79,7 @@ A guest on a panel, with no other role and in no squad, is marked Independent on
 - Decided: Matt, 23 November 2026 (#289)
 - Code: `db:is_independent_selector`
 - Tests: `supabase/tests/selection-independent.sql::the round: the guest is independent`, `supabase/tests/selection-independent.sql::a guest who is also a coach is not independent (round)`, `supabase/tests/selection-independent.sql::a guest in a squad is not independent (audit)`
-- Guide: [Selection assessments](../user-guide.md#selection-assessments)
+- Guide: [Selections](../user-guide.md#selections)
 - Manual: `selection-assessments`
 
 ### SEL-10 The panel sees game evidence
@@ -87,7 +87,7 @@ The panel sees which games an athlete played during the round, and each selector
 - Decided: Matt, 23 November 2026 (#287: the whole panel sees an athlete's game stats during the round); video markers 24 November (#290)
 - Code: `db:selection_round_games`, `db:goal_game_stats_access`
 - Tests: `supabase/tests/selection-game-evidence.sql::a selector taken off the panel is told nothing`, `supabase/tests/selection-game-evidence.sql::nor is an admin taken off it`, `src/__tests__/selection-games-screens.test.tsx`
-- Guide: [Selection assessments](../user-guide.md#selection-assessments)
+- Guide: [Selections](../user-guide.md#selections)
 - Manual: `video-markers`
 
 ### SEL-11 Committee auditors
@@ -103,7 +103,7 @@ Admins (and a round's auditors) read a round's record: the criteria it used, whe
 - Decided: Matt, 27 November 2026 (#323)
 - Code: `db:admin_selection_round_record`, `db:admin_selection_register`
 - Tests: `supabase/tests/selection-register.sql::sets with their round counts`, `supabase/tests/selection-register.sql::released counts current releases: none yet`, `src/lib/__tests__/selection-register.test.ts`, `src/__tests__/selection-register-screens.test.tsx`
-- Guide: [Selection assessments for admins](../user-guide.md#selection-assessments-for-admins)
+- Guide: [Selections for admins](../user-guide.md#selections-for-admins)
 - Manual: `selection-reports`
 
 ### SEL-13 Editing and deleting rounds
@@ -111,7 +111,7 @@ Admins edit a round's description (up to 500 characters) and squad or team; the 
 - Decided: Matt, 27 November 2026 (#327)
 - Code: `db:admin_delete_selection_round`, `db:admin_selection_round_deletions`
 - Tests: `supabase/tests/selection-round-edit-delete.sql::a description over 500 characters is refused`, `supabase/tests/selection-round-edit-delete.sql::moving onto overlapping days of the same squad is refused`, `supabase/tests/selection-round-edit-delete.sql::the deleted rounds table has row level security`, `src/lib/__tests__/selection-navigation.test.ts`
-- Guide: [Selection assessments for admins](../user-guide.md#selection-assessments-for-admins)
+- Guide: [Selections for admins](../user-guide.md#selections-for-admins)
 - Manual: `selection-admin`
 
 ### SEL-14 Rounds are kept a year by default
@@ -128,7 +128,7 @@ Closing a round stops feedback and releases, so the app says closing comes last.
 - Superseded: until 27 December 2026 the Edit tab said to close the round once the teams were named, which came before feedback
 - Code: `db:admin_selection_round_not_told`, `src/lib/assessments.ts::closeRoundLine`, `src/app/admin/assessments/round.tsx`
 - Tests: `supabase/tests/selection-feedback.sql::the count is every athlete less those with feedback shared`, `supabase/tests/selection-feedback.sql::counting is not reading anyone`, `supabase/tests/selection-release.sql::an athlete whose assessment is released has been told`, `src/__tests__/assessments-screens.test.tsx::asks first when feedback is still to come`
-- Guide: [Selection assessments for admins](../user-guide.md#selection-assessments-for-admins)
+- Guide: [Selections for admins](../user-guide.md#selections-for-admins)
 - Manual: `selection-admin`
 
 ### SEL-16 A selector's words are never lost
@@ -136,7 +136,7 @@ Next, and going back, save a summary or feedback as a draft, never signed or sha
 - Decided: Matt, 27 December 2026 ("All 14 changes", selections review item 2)
 - Code: `src/hooks/use-draft-kept.ts`, `src/app/assessments/summary.tsx`, `src/app/assessments/feedback.tsx`, `src/lib/assessments.ts::summaryChanged`
 - Tests: `src/__tests__/selection-summaries-screens.test.tsx::saves what was typed as a draft first, never signed`, `src/__tests__/selection-summaries-screens.test.tsx::moves on and says so when a step can’t be saved, then tries again at the next`, `src/__tests__/selection-summaries-screens.test.tsx::stays once when it can’t save, and leaves the second time`, `src/__tests__/selection-feedback-screens.test.tsx::saves a draft on the way back`
-- Guide: [Selection assessments](../user-guide.md#selection-assessments)
+- Guide: [Selections](../user-guide.md#selections)
 - Manual: `selection-assessments`
 
 ### SEL-17 One main button for each athlete
@@ -144,7 +144,7 @@ On an athlete's assessment the main button is the next job: add an observation w
 - Decided: Matt, 27 December 2026 ("All 14 changes", selections review item 3)
 - Code: `src/lib/assessments.ts::nextAthleteJob`, `src/app/assessments/athlete.tsx`
 - Tests: `src/__tests__/selection-summaries-screens.test.tsx::the main button is the next job for the athlete`
-- Guide: [Selection assessments](../user-guide.md#selection-assessments)
+- Guide: [Selections](../user-guide.md#selections)
 - Manual: `selection-assessments`
 
 ### SEL-18 A round's list says one thing about each athlete
@@ -153,7 +153,7 @@ Each athlete on the panel's list has one line: the next thing they need from thi
 - Superseded: until 27 December 2026 each athlete showed how much was written, the groups covered, every summary signed and any feedback, on up to three lines
 - Code: `src/lib/assessments.ts::athleteRow`, `src/lib/assessments.ts::athleteFilters`, `src/app/assessments/round.tsx`, `src/lib/todos.ts`
 - Tests: `src/lib/__tests__/assessments.test.ts::asks only the head coach to share, until something has been`, `src/lib/__tests__/selection-navigation.test.ts::offers To share to the head coach alone, for athletes they signed for and have told nothing`, `src/__tests__/selection-summaries-screens.test.tsx::opens on the filter a to-do asked for, and on everyone if nobody is left in it`
-- Guide: [Selection assessments](../user-guide.md#selection-assessments)
+- Guide: [Selections](../user-guide.md#selections)
 - Manual: `selection-assessments`
 
 ### SEL-19 An observation is a few taps
@@ -161,7 +161,7 @@ The criteria are picked one group at a time from a short list: a tap says the ob
 - Decided: Matt, 27 December 2026 ("All 14 changes", selections review item 8)
 - Code: `src/app/assessments/observe.tsx`, `src/lib/assessments.ts::toggleSeen`, `src/lib/assessments.ts::nextAthlete`
 - Tests: `src/__tests__/assessments-screens.test.tsx::shows one group at a time, and a scale only for what was tapped`, `src/__tests__/assessments-screens.test.tsx::starts the next athlete with an empty form and says the last one was saved`
-- Guide: [Selection assessments](../user-guide.md#selection-assessments)
+- Guide: [Selections](../user-guide.md#selections)
 - Manual: `selection-assessments`
 
 ### SEL-20 A summary is written in steps
@@ -169,7 +169,7 @@ A summary is short steps: ratings, recommendation (left out when the club lists 
 - Decided: Matt, 27 December 2026 ("All 14 changes", selections review item 9)
 - Code: `src/lib/assessments.ts::summarySteps`, `src/app/assessments/summary.tsx`
 - Tests: `src/lib/__tests__/selection-summaries.test.ts::is written in four steps, or three when the club lists no recommendations`, `src/__tests__/selection-summaries-screens.test.tsx::signs only after a second, clearly worded press`
-- Guide: [Selection assessments](../user-guide.md#selection-assessments)
+- Guide: [Selections](../user-guide.md#selections)
 - Manual: `selection-assessments`
 
 ### SEL-21 A round opens in steps, all at once
@@ -177,7 +177,7 @@ An admin opens a round in five short steps: squad or team with its criteria, whe
 - Decided: Matt, 27 December 2026 ("All 14 changes", selections review item 5)
 - Code: `db:admin_set_up_selection_round`, `db:admin_selection_setup_people`, `src/lib/assessments.ts::stillToDo`, `src/app/admin/assessments/open.tsx`
 - Tests: `supabase/tests/selection-set-up.sql`, `src/__tests__/criteria-sets-screens.test.tsx::opens a round with everything in it at once, and goes to it`, `src/__tests__/criteria-sets-screens.test.tsx::shows the database’s refusal and stays, with everything still chosen`, `src/__tests__/criteria-sets-screens.test.tsx::never offers someone twice, or without a check, and says who is waiting on one`, `src/lib/__tests__/selection-dates.test.ts::names what is missing, and nothing once it is set up or closed`
-- Guide: [Selection assessments for admins](../user-guide.md#selection-assessments-for-admins)
+- Guide: [Selections for admins](../user-guide.md#selections-for-admins)
 - Manual: `selection-admin`
 
 ### SEL-22 The usual dates come suggested
@@ -185,5 +185,14 @@ HQ suggests a day for each of the six usual steps from the round's first and las
 - Decided: Matt, 27 December 2026 ("All 14 changes", selections review item 6)
 - Code: `db:admin_add_selection_dates`, `src/lib/assessments.ts::usualDates`, `src/components/round-form.tsx`, `src/app/admin/assessments/usual-dates.tsx`
 - Tests: `supabase/tests/selection-set-up.sql`, `src/lib/__tests__/selection-dates.test.ts::are the usual six in order on suggested days, the panel’s own steps kept from athletes`, `src/__tests__/selection-dates-screens.test.tsx::adds the ones kept, in one go, then goes back`
-- Guide: [Selection assessments for admins](../user-guide.md#selection-assessments-for-admins)
+- Guide: [Selections for admins](../user-guide.md#selections-for-admins)
 - Manual: `selection-admin`
+
+### SEL-23 One set of words
+The app says the same thing the same way on every screen. The feature is **Selections**; an athlete's or parent's own view of it is **Selection**. The people who assess a round are its **selectors** (called the panel until 27 December 2026, and still in the database and these rules). What a selector writes on a day is an **observation**, their signed view is a **summary**, and what the head coach tells the athlete is **feedback**. A round goes by its own name, with its phase and round number in its details; one with no name goes by its numbers, and the season's register shows both so two rounds called the same are told apart. Naming a team and the recommendations a new criteria set starts with use the same words: Final team, Training partner, Not selected this time. A club's own recommendations, and dates already on a round, keep the words they were saved with. Ticks and arrows are drawn icons (UI-22).
+- Decided: Matt, 27 December 2026 ("All 14 changes", selections review item 10)
+- Superseded: until 27 December 2026 the feature was Selection assessments, its people the panel, and a round was shown everywhere as "Phase 1, Round 2 · Trials" (#321)
+- Code: `src/lib/assessments.ts::roundTitle`, `src/lib/assessments.ts::roundNumbers`, `src/lib/assessments.ts::roundRecordTitle`, `src/lib/club.tsx`, `src/app/admin/team/[id].tsx`
+- Tests: `src/lib/__tests__/assessments-rounds.test.ts::is the round’s own name, with the phase and round for its details`, `src/lib/__tests__/assessments-rounds.test.ts::keeps both in the season’s register, so two rounds called the same are told apart`, `src/lib/__tests__/selection-words.test.ts::no selections screen says panel or shows a typed tick`
+- Guide: [Selections](../user-guide.md#selections)
+- Manual: `selection-assessments`

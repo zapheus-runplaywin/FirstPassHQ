@@ -156,7 +156,7 @@ function milestone(extra: Partial<Milestone> = {}): Milestone {
 
 const DATES: Milestone[] = [
   milestone({ id: 'm0', title: 'Criteria shared with athletes', due_on: '2026-10-06', done_at: '2026-10-07T02:00:00Z', done_by_name: 'Sample admin', days_late: 1 }),
-  milestone({ id: 'm2', title: 'Panel meeting', due_on: '2026-10-15', shared: false, days_late: 3 }),
+  milestone({ id: 'm2', title: 'Selectors’ meeting', due_on: '2026-10-15', shared: false, days_late: 3 }),
   milestone(),
   milestone({ id: 'm3', title: 'Trial day', due_on: '2026-10-10', removed_at: '2026-10-08T02:00:00Z', removed_by_name: 'Sample admin' }),
 ];
@@ -208,7 +208,7 @@ describe('a round’s dates, for an admin', () => {
     expect(
       screen.getByText(`${d('2026-10-06')} · Done ${d('2026-10-07')} by Sample admin, 1 day late · athletes and parents see it`),
     ).toBeTruthy();
-    expect(screen.getByText(`${d('2026-10-15')} · 3 days overdue · panel and admins only`)).toBeTruthy();
+    expect(screen.getByText(`${d('2026-10-15')} · 3 days overdue · selectors and admins only`)).toBeTruthy();
     expect(screen.getByText(`${d('2026-10-28')} · In 10 days · athletes and parents see it`)).toBeTruthy();
   });
 
@@ -263,7 +263,7 @@ describe('a round’s dates, for an admin', () => {
 
   it('offers no new date on a closed round, and still lists its dates', async () => {
     await openRound(DATES, adminRound({ closed_at: '2026-10-17T02:00:00Z' }));
-    expect(screen.getByText('Panel meeting')).toBeTruthy();
+    expect(screen.getByText('Selectors’ meeting')).toBeTruthy();
     expect(screen.queryByText('Add a date')).toBeNull();
   });
 
@@ -365,10 +365,10 @@ describe('a date in a round, for an admin', () => {
     expect(screen.getByText('screen:index')).toBeTruthy();
   });
 
-  it.each(['Observations complete', 'Panel meeting'])('starts %s, the selectors’ own step, as the panel’s only', async (title) => {
+  it.each(['Observations complete', 'Selectors’ meeting'])('starts %s, the selectors’ own step, as the panel’s only', async (title) => {
     await openDate(null);
     await press(title);
-    expect(screen.getByText('Only the panel and admins see this date.')).toBeTruthy();
+    expect(screen.getByText('Only the selectors and admins see this date.')).toBeTruthy();
     // Another suggestion puts it back, as nobody has chosen who sees it.
     await press('Trials');
     expect(screen.getByText(/see this date beside the criteria/)).toBeTruthy();
@@ -377,7 +377,7 @@ describe('a date in a round, for an admin', () => {
   it('keeps who sees it once the admin has chosen', async () => {
     await openDate(null);
     await press('Athletes and parents too');
-    await press('Panel meeting');
+    await press('Selectors’ meeting');
     expect(screen.getByText(/see this date beside the criteria/)).toBeTruthy();
   });
 
@@ -385,8 +385,8 @@ describe('a date in a round, for an admin', () => {
     await openDate(null);
     await fill('What happens', '  Selectors’ dinner ');
     await pickDay('Date', '2026-10-30');
-    await press('Panel and admins only');
-    expect(screen.getByText('Only the panel and admins see this date.')).toBeTruthy();
+    await press('Selectors and admins only');
+    expect(screen.getByText('Only the selectors and admins see this date.')).toBeTruthy();
     await press('Add date');
     expect(onlyRpcCall('admin_save_selection_milestone')).toEqual({
       p_id: null,
@@ -409,8 +409,8 @@ describe('a date in a round, for an admin', () => {
   it('opens a saved date filled in, with no suggestions, and saves it under its id', async () => {
     await openDate('m2');
     expect(onlyRpcCall('admin_selection_milestones')).toEqual({ p_round_id: 'r1' });
-    expect(fieldLabelled('What happens').props.value).toBe('Panel meeting');
-    expect(screen.getByText('Only the panel and admins see this date.')).toBeTruthy();
+    expect(fieldLabelled('What happens').props.value).toBe('Selectors’ meeting');
+    expect(screen.getByText('Only the selectors and admins see this date.')).toBeTruthy();
     expect(screen.queryByText('Or choose one')).toBeNull();
     await fill('What happens', 'Panel meets');
     await press('Athletes and parents too');
@@ -502,7 +502,7 @@ function sheet(extra: Partial<RoundSheet> = {}): RoundSheet {
 describe('a round’s dates, for the panel', () => {
   const PANEL_DATES: RoundDate[] = [
     { id: 'm0', title: 'Criteria shared with athletes', due_on: '2026-10-06', done: true },
-    { id: 'm2', title: 'Panel meeting', due_on: '2026-10-15', done: false },
+    { id: 'm2', title: 'Selectors’ meeting', due_on: '2026-10-15', done: false },
     { id: 'm4', title: 'Trials', due_on: '2026-10-18', done: false },
     { id: 'm1', title: 'Teams named', due_on: '2026-10-28', done: false },
   ];
@@ -530,14 +530,14 @@ describe('a round’s dates, for the panel', () => {
 
   it('shows only the next date still to do until the card is tapped', async () => {
     await openRound(PANEL_DATES);
-    expect(screen.getByText('Next: Panel meeting · 3 days overdue')).toBeTruthy();
+    expect(screen.getByText('Next: Selectors’ meeting · 3 days overdue')).toBeTruthy();
     expect(screen.getByText('Tap to see all 4 dates')).toBeTruthy();
     expect(screen.queryByText('Dates')).toBeNull();
     expect(screen.queryByText(/Teams named/)).toBeNull();
     await press(/^Next: /);
     expect(screen.getByText('Dates')).toBeTruthy();
     await press('Dates');
-    expect(screen.getByText('Next: Panel meeting · 3 days overdue')).toBeTruthy();
+    expect(screen.getByText('Next: Selectors’ meeting · 3 days overdue')).toBeTruthy();
   });
 
   it('says when every date is done', async () => {
@@ -550,7 +550,7 @@ describe('a round’s dates, for the panel', () => {
     await press(/^Next: /);
     expect(screen.getByText('Dates')).toBeTruthy();
     expect(screen.getByText(`${d('2026-10-06')} · Criteria shared with athletes · Done`)).toBeTruthy();
-    expect(screen.getByText(`${d('2026-10-15')} · Panel meeting · 3 days overdue`)).toBeTruthy();
+    expect(screen.getByText(`${d('2026-10-15')} · Selectors’ meeting · 3 days overdue`)).toBeTruthy();
     expect(screen.getByText(`${d('2026-10-18')} · Trials · Today`)).toBeTruthy();
     expect(screen.getByText(`${d('2026-10-28')} · Teams named · In 10 days`)).toBeTruthy();
   });
@@ -568,8 +568,8 @@ describe('a round’s dates, for the panel', () => {
   });
 
   it('never asks for dates when the round is refused', async () => {
-    await openRound(PANEL_DATES, { rpcErrors: { selection_round_sheet: 'You are not on this round’s panel' } });
-    expect(screen.getByText('You are not on this round’s panel')).toBeTruthy();
+    await openRound(PANEL_DATES, { rpcErrors: { selection_round_sheet: 'You are not one of this round’s selectors' } });
+    expect(screen.getByText('You are not one of this round’s selectors')).toBeTruthy();
     expect(rpcCalls('selection_round_dates')).toEqual([]);
     expect(screen.queryByText('Dates')).toBeNull();
   });
@@ -686,7 +686,7 @@ describe('dates in the Selection audit report', () => {
     await fireEvent.press(screen.getByText('Export PDF'));
     await settle();
     const pdf = readPdf(written[0].bytes);
-    expect(pdf.text).toContain('Panel meeting');
+    expect(pdf.text).toContain('Selectors’ meeting');
     expect(pdf.text).toContain('Trial day (taken off');
     expect(pdf.text).not.toMatch(/Meets standard|Passing|Coachability/);
   });
@@ -744,8 +744,8 @@ describe('Selection, for an athlete or a parent', () => {
   it('shows an athlete the round running now, its dates and what the selectors look for', async () => {
     await openSelection('athlete', [info({ phase: 1, round_number: 2, round_name: 'Trials', criteria_set_name: 'Senior criteria' })]);
     expect(screen.getByText('Now')).toBeTruthy();
-    expect(screen.getByText('Phase 1, Round 2 · Trials · Now')).toBeTruthy();
-    expect(screen.getByText('17 & Under squad · 5 Oct to 29 Nov')).toBeTruthy();
+    expect(screen.getByText('Trials')).toBeTruthy();
+    expect(screen.getByText('17 & Under squad · Phase 1, Round 2 · 5 Oct to 29 Nov')).toBeTruthy();
     expect(screen.getByText('Assessed against: Senior criteria')).toBeTruthy();
     expect(screen.getByText('Dates (3) · Next: Teams named, In 10 days')).toBeTruthy();
     expect(screen.getByText('What the selectors look for · 2 groups')).toBeTruthy();
@@ -765,12 +765,13 @@ describe('Selection, for an athlete or a parent', () => {
       info({ round_id: 'r2', round_name: 'x', phase: 2, round_number: 1, starts_on: '2026-12-01', ends_on: '2027-01-31', criteria_set_name: 'Junior criteria' }),
       info({ round_id: 'r0', round_name: 'Earlier', starts_on: '2026-08-01', ends_on: '2026-09-30' }),
     ]);
-    expect(screen.getByText('2027 selection phase · Now')).toBeTruthy();
+    expect(screen.getByText('2027 selection phase')).toBeTruthy();
     expect(screen.getByText('Coming up')).toBeTruthy();
-    expect(screen.getByText('Phase 2, Round 1 · x · 1 Dec to 31 Jan · Junior criteria')).toBeTruthy();
+    expect(screen.getByText('x · 1 Dec to 31 Jan · Junior criteria')).toBeTruthy();
     expect(screen.getByText('Finished')).toBeTruthy();
     expect(screen.getByText('Earlier · Ended 30 Sep')).toBeTruthy();
-    expect(screen.getAllByText(/· Now$/)).toHaveLength(1);
+    // The section says Now once; the rounds don't repeat it.
+    expect(screen.getAllByText(/\bNow$/)).toHaveLength(1);
   });
 
   it('never calls a past date overdue to an athlete: it isn’t theirs to do', async () => {

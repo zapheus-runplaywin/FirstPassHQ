@@ -18,6 +18,7 @@ import {
   filterAthletes,
   isOverdue,
   nextRoundDate,
+  roundNumbers,
   roundTitle,
   shortDate,
   shortRange,
@@ -122,7 +123,7 @@ export default function RoundScreen() {
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       <ThemedText type="subtitle" accessibilityRole="header">{roundTitle(sheet)}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
-        {[sheet.team_name, shortRange(sheet), sheet.criteria_set_name].filter(Boolean).join(' · ')}
+        {[sheet.team_name, roundNumbers(sheet), shortRange(sheet), sheet.criteria_set_name].filter(Boolean).join(' · ')}
         {sheet.closed ? ' · closed, so nothing more can be added' : ''}
       </ThemedText>
       {sheet.description ? <ThemedText type="small">{sheet.description}</ThemedText> : null}
@@ -230,7 +231,7 @@ export default function RoundScreen() {
       {sheet.hidden > 0 ? (
         <ThemedText type="small" themeColor="textSecondary">
           {sheet.hidden === 1 ? '1 athlete isn’t' : `${sheet.hidden} athletes aren’t`} listed because
-          you are their parent or guardian. The rest of the panel assesses them.
+          you are their parent or guardian. The other selectors assess them.
         </ThemedText>
       ) : null}
       <ThemedText type="small" themeColor="textSecondary">

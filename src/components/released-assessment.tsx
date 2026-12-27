@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Card } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
-import { releasedHeading, roundTitle, type ReleasedAssessment } from '@/lib/assessments';
+import { releasedHeading, roundNumbers, roundTitle, type ReleasedAssessment } from '@/lib/assessments';
 import { formatDateString } from '@/lib/injuries';
 
 /**
@@ -25,7 +25,7 @@ export function ReleasedAssessmentView({ assessment }: { assessment: ReleasedAss
     <View style={styles.view}>
       <ThemedText type="subtitle" accessibilityRole="header">{releasedHeading(assessment)}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
-        {[roundTitle(assessment), assessment.criteria_set_name]
+        {[roundTitle(assessment), roundNumbers(assessment), assessment.criteria_set_name]
           .filter(Boolean)
           .join(' · ')}
       </ThemedText>

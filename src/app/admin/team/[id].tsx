@@ -37,7 +37,7 @@ type Pick = TeamSelection | 'in' | 'out';
 const athleteOptions: { value: Pick; label: string }[] = [
   { value: 'touring', label: 'Final team' },
   { value: 'training_partner', label: 'Training partner' },
-  { value: 'out', label: 'Not selected' },
+  { value: 'out', label: 'Not selected this time' },
 ];
 const staffOptions: { value: Pick; label: string }[] = [
   { value: 'in', label: 'In this team' },

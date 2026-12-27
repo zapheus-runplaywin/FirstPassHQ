@@ -340,7 +340,7 @@ function RootStack() {
             <Stack.Screen name="audits/athlete" options={{ title: 'Assessment' }} />
           </Stack.Protected>
           <Stack.Protected redirectTo={HOME} guard={can.assessments}>
-            <Stack.Screen name="assessments/index" options={{ title: 'Selection assessments' }} />
+            <Stack.Screen name="assessments/index" options={{ title: 'Selections' }} />
             <Stack.Screen name="assessments/round" options={{ title: 'Selection round' }} />
             <Stack.Screen name="assessments/athlete" options={{ title: 'Assessment' }} />
             <Stack.Screen name="assessments/observe" options={{ title: 'Observation' }} />
@@ -510,7 +510,7 @@ function RootStack() {
               <Stack.Screen name="admin/training/edit" options={{ title: 'Training' }} />
             </Stack.Protected>
             <Stack.Protected redirectTo={HOME} guard={features.selectionAssessments}>
-              <Stack.Screen name="admin/assessments/index" options={{ title: 'Selection assessments' }} />
+              <Stack.Screen name="admin/assessments/index" options={{ title: 'Selections' }} />
               <Stack.Screen name="admin/assessments/criteria" options={{ title: 'Criteria set' }} />
               <Stack.Screen name="admin/assessments/round" options={{ title: 'Selection round' }} />
               <Stack.Screen name="admin/assessments/open" options={{ title: 'Open a round' }} />

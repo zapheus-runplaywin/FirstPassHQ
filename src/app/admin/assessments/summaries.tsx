@@ -87,7 +87,7 @@ export default function AdminSummariesScreen() {
               onPress={() => setOpen((names) => (isOpen ? names.filter((n) => n !== s.name) : [...names, s.name]))}>
               <ThemedText type="cardTitle">
                 {s.name}
-                {s.on_panel ? '' : ' (not on the panel now)'}
+                {s.on_panel ? '' : ' (not a selector now)'}
               </ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 Signed {s.signed} of {s.athletes}

@@ -96,7 +96,7 @@ describe('milestoneLine', () => {
   it('says when a date is due and who sees it', () => {
     expect(milestoneLine(milestone(), TODAY)).toBe(`${d('2026-12-01')} · In 8 days · athletes and parents see it`);
     expect(milestoneLine(milestone({ shared: false, due_on: '2026-11-20' }), TODAY)).toBe(
-      `${d('2026-11-20')} · 3 days overdue · panel and admins only`,
+      `${d('2026-11-20')} · 3 days overdue · selectors and admins only`,
     );
   });
 
@@ -155,7 +155,7 @@ describe('the audit report’s dates', () => {
     expect(selectionAuditReport(audit).sections.map((s) => s.title)).toEqual([
       'The round',
       'Dates',
-      'The panel',
+      'Selectors',
       'What each selector wrote',
       'Evidence about each athlete',
     ]);
@@ -172,14 +172,14 @@ describe('the audit report’s dates', () => {
       selectionAuditReport(audit, [
         milestone({ title: 'Criteria shared', due_on: '2026-11-17', done_at: '2026-11-17T02:00:00Z', done_by_name: 'Alex Admin' }),
         milestone({ id: 'm2', title: 'Trials', due_on: '2026-11-19', done_at: '2026-11-21T02:00:00Z', done_by_name: null, days_late: 2 }),
-        milestone({ id: 'm3', title: 'Panel meeting', due_on: '2026-11-22', shared: false, days_late: 1 }),
+        milestone({ id: 'm3', title: 'Selectors’ meeting', due_on: '2026-11-22', shared: false, days_late: 1 }),
         milestone({ id: 'm4' }),
       ]),
     ).rows;
     expect(rows).toEqual([
       { cells: ['Criteria shared', d('2026-11-17'), `${d('2026-11-17')} by Alex Admin`, '', 'Yes'], flag: false },
       { cells: ['Trials', d('2026-11-19'), d('2026-11-21'), '2 days', 'Yes'], flag: true },
-      { cells: ['Panel meeting', d('2026-11-22'), 'Not yet', '1 day', 'No'], flag: true },
+      { cells: ['Selectors’ meeting', d('2026-11-22'), 'Not yet', '1 day', 'No'], flag: true },
       { cells: ['Teams named', d('2026-12-01'), 'Not yet', '', 'Yes'], flag: false },
     ]);
   });
@@ -280,7 +280,7 @@ describe('the usual dates', () => {
       ['Criteria shared with athletes', '2026-10-19', true],
       ['Trials', '2026-10-22', true],
       ['Observations complete', '2026-10-31', false],
-      ['Panel meeting', '2026-11-03', false],
+      ['Selectors’ meeting', '2026-11-03', false],
       ['Teams named', '2026-11-07', true],
       ['Feedback offered', '2026-11-14', true],
     ]);
@@ -293,12 +293,12 @@ describe('the usual dates', () => {
   });
 
   it('keep what the admin changed when the round’s days move, and save only the ones kept', () => {
-    const changed = { Trials: { due_on: '2026-10-24' }, 'Panel meeting': { left_out: true } };
+    const changed = { Trials: { due_on: '2026-10-24' }, 'Selectors’ meeting': { left_out: true } };
     const moved = usualDates('2026-11-01', '2026-11-30', changed);
     expect(moved[1].due_on).toBe('2026-10-24');
     expect(moved[2].due_on).toBe('2026-11-30');
     expect(datesToSave(moved)).toHaveLength(5);
-    expect(datesToSave(moved).some((d) => d.title === 'Panel meeting' || 'left_out' in d)).toBe(false);
+    expect(datesToSave(moved).some((d) => d.title === 'Selectors’ meeting' || 'left_out' in d)).toBe(false);
   });
 });
 

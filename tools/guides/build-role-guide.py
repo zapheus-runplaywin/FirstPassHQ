@@ -124,7 +124,7 @@ PIC_NEXT_COACH = """<img src="user-guide/today-next-up-coach.png" width="210" al
 """
 PIC_NEXT_PARENT = """<img src="user-guide/today-next-up-parent.png" width="210" alt="A parent's Today with their children's training under Next up">
 """
-SELECTION = """While a selection round is running, **Selection assessments** (for the round's panel),
+SELECTION = """While a selection round is running, **Selections** (for the round's selectors),
 **Selection audits** (for a committee member an admin has made its auditor) or **Selection** (for
 an athlete in the round and their parents) also sits on Today, just above Needs you."""
 # Calendar (build 910): events coaches and managers add, suggestions, and the pictures of them.
@@ -308,7 +308,7 @@ injury and,"""),
         (PIC_NEXT_ATHLETE, ""),
         (PIC_NEXT_COACH, ""),
         (PIC_NEXT_PARENT, ""),
-        (SELECTION, """If an admin puts you on a selection round's panel, **Selection assessments** also sits on Today,
+        (SELECTION, """If an admin makes you a selector for a selection round, **Selections** also sits on Today,
 just above Needs you, while the round is running."""),
         CAL_INTRO_EVENTS,
         CAL_EVENTS,

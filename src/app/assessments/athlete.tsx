@@ -318,7 +318,7 @@ export default function AthleteAssessmentScreen() {
               </CardGrid>
               <ThemedText type="small" themeColor="textSecondary">
                 Stats are this athlete’s own, from games recorded during the round. Only their
-                coaches and this panel see them.
+                coaches and these selectors see them.
               </ThemedText>
             </>
           ) : picture.observations === 0 ? (

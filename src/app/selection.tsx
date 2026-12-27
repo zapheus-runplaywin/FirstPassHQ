@@ -12,6 +12,7 @@ import {
   feedbackHeading,
   releasedHeading,
   groupRounds,
+  roundNumbers,
   roundTitle,
   shortDate,
   shortRange,
@@ -147,9 +148,9 @@ function AthleteRounds({ rounds, today, heading }: { rounds: SelectionInfo[]; to
       {now.length > 0 ? <ThemedText type="section">Now</ThemedText> : null}
       {now.map((info) => (
         <Card key={info.round_id} style={styles.card}>
-          <ThemedText type="cardTitle">{roundTitle(info)} · Now</ThemedText>
+          <ThemedText type="cardTitle">{roundTitle(info)}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
-            {info.team_name} · {shortRange(info)}
+            {[info.team_name, roundNumbers(info), shortRange(info)].filter(Boolean).join(' · ')}
           </ThemedText>
           {info.criteria_set_name ? (
             <ThemedText type="small">Assessed against: {info.criteria_set_name}</ThemedText>
@@ -162,6 +163,11 @@ function AthleteRounds({ rounds, today, heading }: { rounds: SelectionInfo[]; to
         <Fold
           key={info.round_id}
           title={`${roundTitle(info)} · ${shortRange(info)}${info.criteria_set_name ? ` · ${info.criteria_set_name}` : ''}`}>
+          {roundNumbers(info) ? (
+            <ThemedText type="small" themeColor="textSecondary">
+              {roundNumbers(info)}
+            </ThemedText>
+          ) : null}
           <RoundFolds info={info} today={today} />
         </Fold>
       ))}

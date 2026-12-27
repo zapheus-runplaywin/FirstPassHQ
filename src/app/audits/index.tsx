@@ -6,7 +6,7 @@ import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { PressableCard } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
-import { groupRounds, roundTitle, shortRange, type MyAudit } from '@/lib/assessments';
+import { groupRounds, roundNumbers, roundTitle, shortRange, type MyAudit } from '@/lib/assessments';
 import { clubToday } from '@/lib/club-time';
 import { supabase } from '@/lib/supabase';
 
@@ -54,7 +54,7 @@ export default function AuditsScreen() {
                 {audit.closed_at ? ' (closed)' : ''}
               </ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
-                {[audit.team_name, shortRange(audit), audit.criteria_set_name].filter(Boolean).join(' · ')}
+                {[audit.team_name, roundNumbers(audit), shortRange(audit), audit.criteria_set_name].filter(Boolean).join(' · ')}
               </ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 {audit.athletes} {audit.athletes === 1 ? 'athlete' : 'athletes'} · {audit.observations}{' '}

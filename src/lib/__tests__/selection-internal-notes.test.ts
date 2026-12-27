@@ -145,11 +145,11 @@ describe('where internal notes never go', () => {
     };
     expect(criteriaRecordSection(record).rows.at(-1)?.cells).toEqual([
       'Internal notes',
-      '14 notes by 3 selectors about 6 athletes. Only the panel and this round’s auditors read them.',
+      '14 notes by 3 selectors about 6 athletes. Only the selectors and this round’s auditors read them.',
     ]);
     expect(internalNotesRecordLine({ notes: 0, selectors: 0, athletes: 0 })).toBe('None');
     expect(internalNotesRecordLine({ notes: 1, selectors: 1, athletes: 1 })).toBe(
-      '1 note by 1 selector about 1 athlete. Only the panel and this round’s auditors read them.',
+      '1 note by 1 selector about 1 athlete. Only the selectors and this round’s auditors read them.',
     );
     const older = { ...record, internal_notes: undefined };
     expect(criteriaRecordSection(older).rows.some((r) => r.cells[0] === 'Internal notes')).toBe(false);

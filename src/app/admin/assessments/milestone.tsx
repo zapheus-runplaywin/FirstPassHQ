@@ -127,7 +127,7 @@ export default function MilestoneScreen() {
   return (
     <Screen>
       <ThemedText type="small" themeColor="textSecondary">
-        A date in this round’s process. The panel and admins get a to-do from a week before
+        A date in this round’s process. The selectors and admins get a to-do from a week before
         until an admin marks it done.
       </ThemedText>
       <TextField
@@ -153,7 +153,7 @@ export default function MilestoneScreen() {
         label="Who sees it"
         options={[
           { value: 'shared', label: 'Athletes and parents too' },
-          { value: 'panel', label: 'Panel and admins only' },
+          { value: 'panel', label: 'Selectors and admins only' },
         ]}
         selected={[audience]}
         onToggle={(who) => {
@@ -164,7 +164,7 @@ export default function MilestoneScreen() {
       <ThemedText type="small" themeColor="textSecondary">
         {audience === 'shared'
           ? 'Athletes in the round and the verified parents of those under 18 see this date beside the criteria.'
-          : 'Only the panel and admins see this date.'}
+          : 'Only the selectors and admins see this date.'}
       </ThemedText>
       <ErrorText>{error}</ErrorText>
       <Button title={id ? 'Save' : 'Add date'} onPress={save} busy={busy} />

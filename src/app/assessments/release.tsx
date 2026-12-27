@@ -2,6 +2,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Icon } from '@/components/icon';
 import { Fold } from '@/components/member-tabs';
 import { ReleasedAssessmentView } from '@/components/released-assessment';
 import { Screen } from '@/components/screen';
@@ -61,7 +62,7 @@ function Tick({
         disabled={disabled}
         onPress={onPress}
         style={[styles.box, disabled && styles.dim]}>
-        <ThemedText type="small">{ticked ? '☑' : '☐'}</ThemedText>
+        <Icon name={ticked ? 'check-square' : 'square'} size={18} />
         <ThemedText type="small">{label}</ThemedText>
       </Pressable>
       {note ? (

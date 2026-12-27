@@ -49,8 +49,8 @@ export const MAX_SUMMARY_TEXT = 1000;
 
 /** A usual set of recommendations a club can start from and change. */
 export const STARTER_RECOMMENDATIONS = [
-  'Select',
-  'Select as a training partner',
+  'Final team',
+  'Training partner',
   'Not selected this time',
   'More evidence needed',
 ];
@@ -235,11 +235,11 @@ export function roundDeleteState(round: AdminRound): 'can' | 'running' | 'assess
 export function roundDeleteLine(state: ReturnType<typeof roundDeleteState>) {
   switch (state) {
     case 'can':
-      return 'Nothing has been written in this round, so you can delete it. Its panel, auditors and dates go with it. The Selection register keeps a line saying it was deleted, and by whom.';
+      return 'Nothing has been written in this round, so you can delete it. Its selectors, auditors and dates go with it. The Selection register keeps a line saying it was deleted, and by whom.';
     case 'running':
       return 'This round is running. Close it first if you want to delete it.';
     case 'assessed':
-      return 'Assessments have been written in this round, so it can’t be deleted. Close it instead: the panel can still read it.';
+      return 'Assessments have been written in this round, so it can’t be deleted. Close it instead: its selectors can still read it.';
     default:
       return null;
   }
@@ -451,13 +451,13 @@ export const MILESTONE_SUGGESTIONS = [
   'Criteria shared with athletes',
   'Trials',
   'Observations complete',
-  'Panel meeting',
+  'Selectors’ meeting',
   'Teams named',
   'Feedback offered',
 ];
 
-/** The suggested dates that are the selectors' own work, so they start as the panel's only. */
-const PANEL_DATES = ['Observations complete', 'Panel meeting'];
+/** The suggested dates that are the selectors' own work, so they start as theirs only. */
+const PANEL_DATES = ['Observations complete', 'Selectors’ meeting'];
 
 /** Whether a date is shown to athletes and parents until the admin says otherwise. */
 export function sharedByDefault(title: string) {
@@ -989,7 +989,7 @@ export function selectionAuditReport(
     landscape: true,
     stats: [
       { label: 'Athletes', value: round.athletes },
-      { label: 'On the panel', value: onPanel.length },
+      { label: 'Selectors now', value: onPanel.length },
       { label: 'Observations', value: round.observations },
       { label: 'Athletes with nothing written', needsAction: true, value: thin.length },
       ...(record ? [{ label: 'Auditors', value: (audit.auditors ?? []).filter((a) => !a.removed_at).length }] : []),
@@ -1040,8 +1040,8 @@ export function selectionAuditReport(
         empty: 'No dates were set for this round.',
       },
       {
-        title: 'The panel',
-        note: 'Everyone who has been on the panel, with who added and removed them. Only panel members read assessments.',
+        title: 'Selectors',
+        note: 'Everyone who has been a selector in this round, with who added and removed them. Only selectors and auditors read what is written.',
         columns: [
           { label: 'Selector', width: 2 },
           { label: 'Added', width: 2 },
@@ -1060,7 +1060,7 @@ export function selectionAuditReport(
             flag: !m.removed_at && (m.declared_conflict || !m.can_assess),
           };
         }),
-        empty: 'Nobody is on the panel.',
+        empty: 'This round has no selectors.',
       },
       ...(record ? [auditorsSection(audit)] : []),
       {
@@ -1081,7 +1081,7 @@ export function selectionAuditReport(
         ],
         rows: audit.selectors.map((s) => ({
           cells: [
-            s.on_panel ? s.name : `${s.name} (not on the panel now)`,
+            s.on_panel ? s.name : `${s.name} (not a selector now)`,
             String(s.observations),
             String(s.athletes_covered),
             String(s.groups_covered),
@@ -1126,7 +1126,7 @@ export function selectionAuditReport(
     footnote: [
       'This report shows how the selection work was done, not what was said: it holds no ratings, evidence, recommendations or names of criteria, and nothing in it ranks athletes.',
       quiet.length > 0
-        ? `${plural(quiet.length, 'panel member has', 'panel members have')} written nothing yet.`
+        ? `${plural(quiet.length, 'selector has', 'selectors have')} written nothing yet.`
         : null,
       'Building this report is recorded in the record views of each athlete under 18 in the round.',
     ]
@@ -1214,7 +1214,7 @@ export function criteriaRecordSection(record: RoundRecord): ReportSection {
 /** The audit report's one line about internal notes: a round total, never per athlete or selector. */
 export function internalNotesRecordLine(counts: { notes: number; selectors: number; athletes: number }) {
   if (counts.notes === 0) return 'None';
-  return `${plural(counts.notes, 'note', 'notes')} by ${plural(counts.selectors, 'selector', 'selectors')} about ${plural(counts.athletes, 'athlete', 'athletes')}. Only the panel and this round’s auditors read them.`;
+  return `${plural(counts.notes, 'note', 'notes')} by ${plural(counts.selectors, 'selector', 'selectors')} about ${plural(counts.athletes, 'athlete', 'athletes')}. Only the selectors and this round’s auditors read them.`;
 }
 
 /** The audit report's Changes to the round section, oldest first. */
@@ -1262,7 +1262,7 @@ export function auditorsSection(audit: SelectionAudit): ReportSection {
   };
 }
 
-const registerTitle = (r: RegisterRound) => `${roundTitle(r)} (${r.team_name})`;
+const registerTitle = (r: RegisterRound) => `${roundRecordTitle(r)} (${r.team_name})`;
 
 /** Where a round stands in the register. */
 export function registerStatus(r: RegisterRound, today: string) {
@@ -1284,7 +1284,7 @@ export function registerChecks(register: SelectionRegister): string[] {
     checks.push(`${g.name} has no round this season.`);
   }
   for (const r of running) if (r.auditors.length === 0) checks.push(`${registerTitle(r)} is running with no auditor.`);
-  for (const r of running) if (r.panel.length === 1) checks.push(`${registerTitle(r)} is running with one selector on its panel.`);
+  for (const r of running) if (r.panel.length === 1) checks.push(`${registerTitle(r)} is running with one selector.`);
   for (const r of rounds) {
     if (!r.closed_at && r.ends_on < today) checks.push(`${registerTitle(r)} ended on ${shortDate(r.ends_on)} and isn’t closed.`);
   }
@@ -1306,7 +1306,7 @@ export function registerChecks(register: SelectionRegister): string[] {
       const from = r.starts_on > c.starts_on ? r.starts_on : c.starts_on;
       const to = r.last_day < c.last_day ? r.last_day : c.last_day;
       checks.push(
-        `${roundTitle(r)} and ${other ? roundTitle(other) : c.round_name} overlap for ${r.team_name} from ${shortDate(from)} to ${shortDate(to)}.`,
+        `${roundRecordTitle(r)} and ${other ? roundRecordTitle(other) : c.round_name} overlap for ${r.team_name} from ${shortDate(from)} to ${shortDate(to)}.`,
       );
     }
   }
@@ -1325,7 +1325,7 @@ export function selectionRegisterReport(
   deleted: DeletedRound[] = [],
 ): Report {
   const { rounds, today } = register;
-  const titleOf = new Map(rounds.map((r) => [r.id, roundTitle(r)]));
+  const titleOf = new Map(rounds.map((r) => [r.id, roundRecordTitle(r)]));
   const checks = registerChecks(register);
   const withRound = new Set(rounds.map((r) => r.team_id).filter(Boolean));
   const noRound = register.groups.filter((g) => !withRound.has(g.id) && !(g.squad_id && withRound.has(g.squad_id)));
@@ -1360,7 +1360,7 @@ export function selectionRegisterReport(
           { label: 'Opened by', width: 1.5 },
         ],
         rows: rounds.map((r) => ({
-          cells: [r.team_name, roundTitle(r), shortRange(r), registerStatus(r, today), criteria(r), r.opened_by_name ?? ''],
+          cells: [r.team_name, roundRecordTitle(r), shortRange(r), registerStatus(r, today), criteria(r), r.opened_by_name ?? ''],
           flag: registerStatus(r, today) === 'Ended, not closed',
         })),
         empty: 'No rounds this season.',
@@ -1369,7 +1369,7 @@ export function selectionRegisterReport(
         title: 'The work in each round',
         columns: [
           { label: 'Round', width: 2.5 },
-          { label: 'Panel' },
+          { label: 'Selectors' },
           { label: 'Independent' },
           { label: 'Conflicts declared' },
           { label: 'Auditors' },
@@ -1398,7 +1398,7 @@ export function selectionRegisterReport(
         empty: 'No rounds this season.',
       },
       {
-        title: 'Panels and auditors',
+        title: 'Selectors and auditors',
         columns: [{ label: 'Round', width: 2.5 }, { label: 'Selectors', width: 4 }, { label: 'Auditors', width: 2.5 }],
         rows: rounds.map((r) => ({
           cells: [
@@ -1461,7 +1461,7 @@ export function selectionRegisterReport(
           { label: 'Deleted by', width: 1.5 },
         ],
         rows: deleted.map((d) => ({
-          cells: [day(d.deleted_at), `${roundTitle(d)} (${d.team_name})`, shortRange(d), d.opened_by_name ?? '', d.deleted_by_name ?? ''],
+          cells: [day(d.deleted_at), `${roundRecordTitle(d)} (${d.team_name})`, shortRange(d), d.opened_by_name ?? '', d.deleted_by_name ?? ''],
         })),
         empty: 'No rounds deleted this season.',
       },
@@ -1585,7 +1585,7 @@ export function setRecommendation(criteria: Criteria, index: number, name: strin
 export function adminRoundLine(round: AdminRound) {
   const panel = round.panel.filter((m) => !m.removed_at).length;
   return [
-    `${plural(panel, 'selector', 'selectors')} on the panel`,
+    plural(panel, 'selector', 'selectors'),
     plural(round.athletes, 'athlete', 'athletes'),
     plural(round.observations, 'observation', 'observations'),
   ].join(' · ');
@@ -1646,7 +1646,7 @@ export function milestoneLine(m: Milestone, today: string) {
       }`
     : dueLabel({ due_on: m.due_on, done: false }, today);
   return `${formatDateString(m.due_on)} · ${when} · ${
-    m.shared ? 'athletes and parents see it' : 'panel and admins only'
+    m.shared ? 'athletes and parents see it' : 'selectors and admins only'
   }`;
 }
 
@@ -1953,7 +1953,7 @@ export function summarySheetReport(summary: AssessmentSummary): Report {
   const recommendations = summary.criteria.recommendations ?? [];
 
   return {
-    title: 'Selection assessment',
+    title: 'Selection summaries',
     subtitle: `${summary.athlete_name ?? 'Athlete'} · ${summary.round_name} · ${summary.team_name} · ${roundDates(summary)}`,
     landscape: signed.length > 2,
     stats: [{ label: signed.length === 1 ? 'Signed summary' : 'Signed summaries', value: signed.length }],
@@ -1983,7 +1983,7 @@ export function summarySheetReport(summary: AssessmentSummary): Report {
       },
     ],
     footnote:
-      'Each selector wrote and signed their own summary before seeing anyone else’s. There is no total or score, and nothing here puts athletes in order. Internal notes are not in this copy. Confidential to the selection panel: keep this copy as the club’s privacy policy says.',
+      'Each selector wrote and signed their own summary before seeing anyone else’s. There is no total or score, and nothing here puts athletes in order. Internal notes are not in this copy. Confidential to the round’s selectors: keep this copy as the club’s privacy policy says.',
   };
 }
 
@@ -2006,7 +2006,7 @@ export function summariesAuditSections(summaries: AdminSummaries): ReportSection
         const toStart = Math.max(0, s.athletes - s.signed - s.drafts);
         return {
           cells: [
-            s.on_panel ? s.name : `${s.name} (not on the panel now)`,
+            s.on_panel ? s.name : `${s.name} (not a selector now)`,
             String(s.athletes),
             String(s.signed),
             String(s.signed_late),
@@ -2017,7 +2017,7 @@ export function summariesAuditSections(summaries: AdminSummaries): ReportSection
           flag: s.on_panel && summaries.closed && s.signed < s.athletes,
         };
       }),
-      empty: 'Nobody is on the panel.',
+      empty: 'This round has no selectors.',
     },
     {
       title: 'Summaries reopened',
@@ -2703,10 +2703,18 @@ type Titled = { name?: string; round_name?: string; phase?: number | null; round
 
 /** "Phase 1, Round 2 · Trials"; the label alone when the name is the label or empty; the name alone with no phase. */
 export function roundTitle(round: Titled) {
-  const name = (round.name ?? round.round_name ?? '').trim();
+  return (round.name ?? round.round_name ?? '').trim() || (phaseLabel(round) ?? '');
+}
+
+/** A named round's phase and round numbers, for its details; null when they are its title already. */
+export function roundNumbers(round: Titled) {
   const label = phaseLabel(round);
-  if (!label) return name;
-  return !name || name === label ? label : `${label} · ${name}`;
+  return !label || label === roundTitle(round) ? null : label;
+}
+
+/** A round in the season's register: its numbers and its name, so two called "Trials" are never confused. */
+export function roundRecordTitle(round: Titled) {
+  return [phaseLabel(round), phaseLabel(round) === roundTitle(round) ? null : roundTitle(round)].filter(Boolean).join(' · ');
 }
 
 export type RoundWhen = 'now' | 'coming' | 'finished';

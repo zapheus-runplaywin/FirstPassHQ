@@ -15,6 +15,7 @@ import {
   datesToSave,
   nextPhaseRound,
   pickSet,
+  roundNumbers,
   roundTitle,
   setLine,
   shortDate,
@@ -108,7 +109,9 @@ export default function OpenRoundScreen() {
   const waiting = (list: SetupPerson[]) => list.filter((p) => !p.cleared).map((p) => p.name ?? 'Member');
   const datesValid = !!startsOn && !!endsOn && endsOn >= startsOn;
   const dates = datesValid ? usualDates(startsOn, endsOn, changed) : [];
-  const title = roundTitle({ name: name.trim(), phase, round_number: roundNumber });
+  const titled = { name: name.trim(), phase, round_number: roundNumber };
+  const title = roundTitle(titled);
+  const numbers = roundNumbers(titled);
 
   function problemWith(at: number): string | null {
     if (at === 0) {
@@ -235,6 +238,7 @@ export default function OpenRoundScreen() {
               />
               <ThemedText type="small" themeColor="textSecondary">
                 Shown as {title}
+                {numbers ? `, with ${numbers} in its details` : ''}
               </ThemedText>
               {numbering ? (
                 <PhaseRoundFields phase={phase} round={roundNumber} onPhase={setPhase} onRound={setRoundNumber} />
@@ -333,20 +337,21 @@ export default function OpenRoundScreen() {
         <>
           <Card style={styles.card}>
             <SummaryRow label="Round" value={title} />
+            {numbers ? <SummaryRow label="Number" value={numbers} /> : null}
             <SummaryRow label="For" value={group?.name ?? ''} />
             <SummaryRow label="Criteria" value={chosenSet?.name ?? ''} />
             <SummaryRow label="Runs" value={datesValid ? shortRange({ starts_on: startsOn, ends_on: endsOn }) : ''} />
             {dates
               .filter((d) => !d.left_out)
               .map((d) => (
-                <SummaryRow key={d.title} label={shortDate(d.due_on)} value={`${d.title}${d.shared ? '' : ' (panel only)'}`} />
+                <SummaryRow key={d.title} label={shortDate(d.due_on)} value={`${d.title}${d.shared ? '' : ' (selectors only)'}`} />
               ))}
             <SummaryRow label="Selectors" value={names([...starting, ...selectors]) || 'Nobody yet'} />
             <SummaryRow label="Auditor" value={names(auditors) || 'Nobody yet'} />
           </Card>
           <ThemedText type="small" themeColor="textSecondary">
             Opening the round shows it to its selectors. Athletes, and the verified parents of those
-            under 18, see its criteria and the dates that aren’t marked panel only.
+            under 18, see its criteria and the dates that aren’t marked selectors only.
           </ThemedText>
         </>
       ) : null}

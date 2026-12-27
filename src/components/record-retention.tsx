@@ -272,8 +272,8 @@ const PERIODS: Period[] = [
   {
     key: 'assessments_months',
     about: 'athletes',
-    label: 'Selection assessments',
-    note: 'A selection round with its panel, dates and every observation, from the day the round ends, or the day it was closed if that was later. A round stays while a concern names anyone assessed in it. Recommended: 1 year, long enough to answer a question or appeal about a selection.',
+    label: 'Selections',
+    note: 'A selection round with its selectors, dates and every observation, from the day the round ends, or the day it was closed if that was later. A round stays while a concern names anyone assessed in it. Recommended: 1 year, long enough to answer a question or appeal about a selection.',
     choices: [12, 24, 36, 60, 84],
     recommended: 12,
   },

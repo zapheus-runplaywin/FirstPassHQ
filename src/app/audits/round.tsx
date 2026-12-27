@@ -7,7 +7,7 @@ import { SelectionAuditReport } from '@/components/selection-audit-report';
 import { ThemedText } from '@/components/themed-text';
 import { ChipGroup, ErrorText, PressableCard } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
-import { auditAthleteLine, personHistoryLine, roundTitle, shortRange, type AuditRound } from '@/lib/assessments';
+import { auditAthleteLine, personHistoryLine, roundNumbers, roundTitle, shortRange, type AuditRound } from '@/lib/assessments';
 import { supabase } from '@/lib/supabase';
 
 /**
@@ -55,7 +55,7 @@ export default function AuditRoundScreen() {
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       <ThemedText type="subtitle" accessibilityRole="header">{roundTitle(round)}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
-        {[round.team_name, shortRange(round), round.criteria_set_name].filter(Boolean).join(' · ')}
+        {[round.team_name, roundNumbers(round), shortRange(round), round.criteria_set_name].filter(Boolean).join(' · ')}
         {round.closed ? ' · closed' : ''}
       </ThemedText>
       <ThemedText type="smallBold">You are auditing this round. You can read everything and change nothing.</ThemedText>
@@ -63,7 +63,7 @@ export default function AuditRoundScreen() {
         options={[
           { value: 'athletes' as const, label: `Athletes (${round.athletes.length})` },
           { value: 'report' as const, label: 'Report' },
-          { value: 'panel' as const, label: 'Panel' },
+          { value: 'panel' as const, label: 'Selectors' },
         ]}
         selected={[tab]}
         onToggle={setTab}
@@ -108,10 +108,10 @@ export default function AuditRoundScreen() {
 
       {tab === 'panel' ? (
         <>
-          <ThemedText type="section">Panel</ThemedText>
+          <ThemedText type="section">Selectors</ThemedText>
           {round.panel.length === 0 ? (
             <ThemedText type="small" themeColor="textSecondary">
-              Nobody is on the panel.
+              This round has no selectors.
             </ThemedText>
           ) : (
             round.panel.map((person) => (

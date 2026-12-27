@@ -567,7 +567,7 @@ describe('naming a team from its squad', () => {
     expect(screen.getByText('0 final team · 1 training partners')).toBeTruthy();
     expect(screen.getByText('Choosing from the Open Squad. People not selected stay in the squad. A physio selected for a team moves out of the squad, and back when selected for none of its teams.')).toBeTruthy();
     expect(isChosen(inSection('Ava Athlete · Athlete', 'Training partner'))).toBe(true);
-    expect(isChosen(inSection('Ben Athlete · Athlete', 'Not selected'))).toBe(true);
+    expect(isChosen(inSection('Ben Athlete · Athlete', 'Not selected this time'))).toBe(true);
 
     await pressInSection('Ben Athlete · Athlete', 'Final team');
     await pressInSection('Mo Manager · Manager', 'In this team');
@@ -680,7 +680,7 @@ describe('naming a team from its squad', () => {
 
   it('leaves out everyone not selected', async () => {
     await openTeam(TEAM_A.id, { rosters });
-    await pressInSection('Ava Athlete · Athlete', 'Not selected');
+    await pressInSection('Ava Athlete · Athlete', 'Not selected this time');
     await press('Save team');
     expect(rpcsNamed('admin_set_team_members')[0][1]!.p_members).toEqual([]);
   });

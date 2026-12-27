@@ -616,7 +616,7 @@ describe('a signed summary', () => {
     await fireEvent.press(screen.getByText('Export PDF'));
     await settle();
     expect(written).toHaveLength(1);
-    expect(written[0].uri).toMatch(/selection-assessment-2026-10-18\.pdf$/);
+    expect(written[0].uri).toMatch(/selection-summaries-2026-10-18\.pdf$/);
     const pdf = readPdf(written[0].bytes);
     for (const text of ['Jordan Junior', 'Casey Coach', 'Ola Selector', 'Exceeds standard', 'Not selected this time', 'Reads the play early']) {
       expect(pdf.text).toContain(text);
@@ -878,8 +878,8 @@ describe('reaching a summary', () => {
   });
 
   it('never asks about summaries when the round is refused', async () => {
-    await openRound([], { rpcErrors: { selection_round_sheet: 'You are not on this round’s panel' } });
-    expect(screen.getByText('You are not on this round’s panel')).toBeTruthy();
+    await openRound([], { rpcErrors: { selection_round_sheet: 'You are not one of this round’s selectors' } });
+    expect(screen.getByText('You are not one of this round’s selectors')).toBeTruthy();
     expect(rpcCalls('selection_round_summaries')).toEqual([]);
   });
 });
@@ -909,12 +909,12 @@ describe('the recommendations in the criteria', () => {
   it('starts the netball example with the usual four', async () => {
     await openCriteria();
     await fill('Name', 'Netball');
-    expect(screen.getByDisplayValue('Select as a training partner')).toBeTruthy();
+    expect(screen.getByDisplayValue('Training partner')).toBeTruthy();
     expect(screen.queryByText('Use the usual four')).toBeNull();
     await save();
     expect(savedCriteria().recommendations).toEqual([
-      'Select',
-      'Select as a training partner',
+      'Final team',
+      'Training partner',
       'Not selected this time',
       'More evidence needed',
     ]);
@@ -1014,7 +1014,7 @@ describe('who has signed, for an admin', () => {
     await openSummaries();
     expect(screen.getByText('Signed 14 of 14 · reopened once')).toBeTruthy();
     expect(screen.getByText('Signed 9 of 14, 2 after the last day · 3 in draft · 2 not started · reopened 2 times')).toBeTruthy();
-    expect(screen.getByText('Drew Lapsed (not on the panel now)')).toBeTruthy();
+    expect(screen.getByText('Drew Lapsed (not a selector now)')).toBeTruthy();
     expect(screen.getByText('Signed 1 of 14')).toBeTruthy();
   });
 
@@ -1027,7 +1027,7 @@ describe('who has signed, for an admin', () => {
     expect(screen.getAllByText(/^About /)).toHaveLength(1);
     await press('Ola Selector');
     expect(screen.getByText(`About an athlete · signed ${d('2026-10-16')}, after the last day`)).toBeTruthy();
-    await press('Drew Lapsed (not on the panel now)');
+    await press('Drew Lapsed (not a selector now)');
     expect(screen.getByText('Drew Lapsed has signed nothing yet.')).toBeTruthy();
     await press('Casey Coach');
     expect(screen.getAllByText(/^About /)).toHaveLength(1);
@@ -1117,7 +1117,7 @@ describe('who has signed, for an admin', () => {
       { rpcs: { admin_selection_rounds: [round] } },
     );
     await press('Reports');
-    expect(screen.getByText(/What a summary says stays with the panel\./)).toBeTruthy();
+    expect(screen.getByText(/What a summary says stays with the selectors\./)).toBeTruthy();
     expect(assessmentRpcs()).not.toContain('admin_selection_summaries');
     await press('Summaries signed');
     expect(screen.getByText('screen:admin/assessments/summaries')).toBeTruthy();
@@ -1183,7 +1183,7 @@ describe('summaries in the Selection audit report', () => {
     await settle();
     const pdf = readPdf(written[0].bytes);
     expect(pdf.text).toContain('Summaries reopened');
-    expect(pdf.text).toContain('Drew Lapsed (not on the panel now)');
+    expect(pdf.text).toContain('Drew Lapsed (not a selector now)');
     expect(pdf.text).not.toMatch(/Meets standard|Passing|Not selected this time/);
   });
 
@@ -1253,7 +1253,7 @@ describe('internal notes in a summary', () => {
     await settle(2);
     expect(screen.getByText('Internal note')).toBeTruthy();
     expect(
-      screen.getByText('Only the panel and this round’s auditors see this. It is never shown to the athlete or parents.'),
+      screen.getByText('Only the selectors and this round’s auditors see this. It is never shown to the athlete or parents.'),
     ).toBeTruthy();
     expect(screen.getAllByText('Add an internal note')).toHaveLength(1);
   });
@@ -1297,7 +1297,7 @@ describe('internal notes in a summary', () => {
         others_signed: 1,
       }),
     );
-    expect(screen.getByText(/Internal notes are for the panel and this round’s auditors\. They are never released\./)).toBeTruthy();
+    expect(screen.getByText(/Internal notes are for the selectors and this round’s auditors\. They are never released\./)).toBeTruthy();
     await press('Technical ability (1 of 2)');
     expect(screen.getByText('Casey Coach, internal note: Spoke to her on 3 Dec')).toBeTruthy();
     await press('Coachability (1 of 1)');

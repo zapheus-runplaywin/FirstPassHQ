@@ -14,6 +14,7 @@ import {
   groupsWithNoRound,
   notClosedLine,
   roundCriteriaLine,
+  roundNumbers,
   roundTitle,
   roundWhen,
   shortRange,
@@ -89,7 +90,7 @@ export default function AdminAssessmentsScreen() {
           {round.closed_at ? ' (closed)' : ''}
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          {round.team_name} · {shortRange(round)}
+          {[round.team_name, roundNumbers(round), shortRange(round)].filter(Boolean).join(' · ')}
         </ThemedText>
         {late ? <ThemedText type="smallBold">{late}</ThemedText> : null}
         {roundWhen(round, today) === 'now' && round.auditors === 0 ? (
@@ -129,7 +130,7 @@ export default function AdminAssessmentsScreen() {
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       <ThemedText type="small" themeColor="textSecondary">
-        You set up rounds and read how the work was done. Only a round’s panel reads what is written.
+        You set up rounds and read how the work was done. Only a round’s selectors read what is written.
       </ThemedText>
       <ChipGroup
         options={[

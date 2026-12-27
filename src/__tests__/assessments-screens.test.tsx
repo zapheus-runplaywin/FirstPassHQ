@@ -256,30 +256,30 @@ describe('Home', () => {
   it('shows a coach on one panel their round, and opens it without a list in between', async () => {
     const push = jest.spyOn(router, 'push').mockImplementation(() => {});
     await openHome('coach', [myRound()]);
-    expect(screen.getByText('Selection assessments')).toBeTruthy();
+    expect(screen.getByText('Selections')).toBeTruthy();
     expect(screen.getByText('2027 selection phase · 14 athletes')).toBeTruthy();
-    await press('Selection assessments');
+    await press('Selections');
     expect(push).toHaveBeenLastCalledWith({ pathname: '/assessments/round', params: { id: 'r1' } });
     push.mockRestore();
   });
 
   it('opens the list of rounds for a coach on more than one panel', async () => {
     await openHome('coach', [myRound(), myRound({ id: 'r2', name: 'Open squad selections' })]);
-    await press('Selection assessments');
+    await press('Selections');
     expect(screen.getByText('screen:assessments/index')).toBeTruthy();
   });
 
   it('keeps the card with a coach’s squads in Team too, and in Club for an admin on a panel', async () => {
     const rpcs = { my_selection_rounds: [myRound()] };
     await openScreen('coach', { team: inTabs(TeamHubScreen) }, '/team', {}, { rpcs });
-    expect(screen.getByText('Selection assessments')).toBeTruthy();
+    expect(screen.getByText('Selections')).toBeTruthy();
     expect(screen.getByText('2027 selection phase · 14 athletes')).toBeTruthy();
     await openScreen('admin', { club: inTabs(ClubHubScreen) }, '/club', {}, { rpcs });
     // An admin's Club tab is in areas: the card is in Season, which opens where it is.
-    expect(screen.queryByText('Selection assessments')).toBeNull();
+    expect(screen.queryByText('Selections')).toBeNull();
     const season = within(screen.getByTestId('club-area-season'));
     await fireEvent.press(season.getAllByRole('button')[0]);
-    expect(season.getByText('Selection assessments')).toBeTruthy();
+    expect(season.getByText('Selections')).toBeTruthy();
     expect(season.getByText('2027 selection phase · 14 athletes')).toBeTruthy();
   });
 
@@ -287,20 +287,20 @@ describe('Home', () => {
     await openScreen('coach', { me: inTabs(MeScreen) }, '/me', {}, {
       rpcs: { my_selection_rounds: [myRound()] },
     });
-    expect(screen.queryByText('Selection assessments')).toBeNull();
+    expect(screen.queryByText('Selections')).toBeNull();
   });
 
   it('shows nothing in Team to a coach who is on no panel', async () => {
     await openScreen('coach', { team: inTabs(TeamHubScreen) }, '/team', {}, {
       rpcs: { my_selection_rounds: [] },
     });
-    expect(screen.queryByText('Selection assessments')).toBeNull();
+    expect(screen.queryByText('Selections')).toBeNull();
   });
 
   it('shows nothing to a coach who is on no panel', async () => {
     await openHome('coach', []);
     expect(rpcNames()).toContain('my_selection_rounds');
-    expect(screen.queryByText('Selection assessments')).toBeNull();
+    expect(screen.queryByText('Selections')).toBeNull();
   });
 
   it.each<PersonaName>(['athlete', 'guardian', 'manager', 'committee', 'physio'])(
@@ -308,7 +308,7 @@ describe('Home', () => {
     async (who) => {
       await openHome(who, [myRound()]);
       expect(rpcNames()).not.toContain('my_selection_rounds');
-      expect(screen.queryByText('Selection assessments')).toBeNull();
+      expect(screen.queryByText('Selections')).toBeNull();
     },
   );
 
@@ -316,7 +316,7 @@ describe('Home', () => {
     setClubFeatures({});
     await openHome('coach', [myRound()]);
     expect(rpcNames()).not.toContain('my_selection_rounds');
-    expect(screen.queryByText('Selection assessments')).toBeNull();
+    expect(screen.queryByText('Selections')).toBeNull();
   });
 });
 
@@ -352,9 +352,9 @@ describe('my selection rounds', () => {
       myRound({ id: 'r2', name: 'Phase 1, Round 3', phase: 1, round_number: 3, starts_on: '2026-12-01', ends_on: '2027-01-31', criteria_set_name: 'Junior criteria' }),
       myRound({ phase: 1, round_number: 2, name: 'Trials', criteria_set_name: 'Senior criteria' }),
     ]);
-    const titles = screen.getAllByText(/^(Phase 1, Round \d.*|Old \(closed\))$/).map((n) => n.props.children);
+    const titles = screen.getAllByText(/^(Trials|Phase 1, Round \d|Old \(closed\))$/).map((n) => n.props.children);
     expect(titles.map((t: unknown) => (Array.isArray(t) ? t.join('') : t))).toEqual([
-      'Phase 1, Round 2 · Trials',
+      'Trials',
       'Phase 1, Round 3',
       'Old (closed)',
     ]);
@@ -365,7 +365,7 @@ describe('my selection rounds', () => {
 
   it('tells a member on no panel how panels are chosen', async () => {
     await openRounds(null);
-    expect(screen.getByText(/You aren’t on a selection panel/)).toBeTruthy();
+    expect(screen.getByText(/You aren’t a selector for any round/)).toBeTruthy();
   });
 
   it('reads the rounds again on pull to refresh', async () => {
@@ -405,8 +405,8 @@ describe('a round’s athletes', () => {
 
   it('heads the round with its phase, group, dates and criteria, and hides + until it starts', async () => {
     await openRound(sheet({ phase: 1, round_number: 2, name: 'Trials', criteria_set_name: 'Senior criteria', starts_on: '2026-12-01', ends_on: '2027-01-31' }));
-    expect(screen.getByText('Phase 1, Round 2 · Trials')).toBeTruthy();
-    expect(screen.getByText('17 & Under squad · 1 Dec to 31 Jan · Senior criteria')).toBeTruthy();
+    expect(screen.getByText('Trials')).toBeTruthy();
+    expect(screen.getByText('17 & Under squad · Phase 1, Round 2 · 1 Dec to 31 Jan · Senior criteria')).toBeTruthy();
     expect(screen.getByText('Starts Tue 1 Dec')).toBeTruthy();
     expect(screen.queryByLabelText(/Add an observation about/)).toBeNull();
   });
@@ -900,49 +900,49 @@ describe('a round and its panel, for an admin', () => {
 
   it('lists the panel with who added each, and what the admin should know', async () => {
     await openRound();
-    await press(/^Panel \(/);
+    await press(/^Selectors \(/);
     expect(screen.getByText(`Added ${d('2026-10-05')} by Sample admin`)).toBeTruthy();
     expect(screen.getByText(`Added ${d('2026-10-05')}`)).toBeTruthy();
     expect(screen.getByText('Declared a conflict of interest this season')).toBeTruthy();
     expect(screen.getByText('Can’t assess 1 athlete in this round: their own child')).toBeTruthy();
-    expect(screen.getByText(/Nobody on it can assess their own child/)).toBeTruthy();
+    expect(screen.getByText(/No selector can assess their own child/)).toBeTruthy();
   });
 
   it('keeps who has left the panel, with who removed them', async () => {
     await openRound();
-    await press(/^Panel \(/);
-    expect(screen.getByText('No longer on the panel')).toBeTruthy();
+    await press(/^Selectors \(/);
+    expect(screen.getByText('No longer selectors')).toBeTruthy();
     expect(
       screen.getByText(`Drew Lapsed: added ${d('2026-10-05')}, removed ${d('2026-10-12')} by Sample admin`),
     ).toBeTruthy();
-    expect(screen.queryByText('Take Drew Lapsed off the panel')).toBeNull();
+    expect(screen.queryByText('Take Drew Lapsed off this round')).toBeNull();
   });
 
   it('says when nobody is on the panel, and shows no list of leavers when none have left', async () => {
     await openRound(adminRound({ panel: [] }));
-    await press(/^Panel \(/);
-    expect(screen.getByText('Nobody is on the panel.')).toBeTruthy();
-    expect(screen.queryByText('No longer on the panel')).toBeNull();
+    await press(/^Selectors \(/);
+    expect(screen.getByText('This round has no selectors.')).toBeTruthy();
+    expect(screen.queryByText('No longer selectors')).toBeNull();
   });
 
   it('offers no removal for a panel member whose account is gone', async () => {
     await openRound(adminRound({ panel: [panelMember({ profile_id: null, name: 'Former Coach' })] }));
-    await press(/^Panel \(/);
+    await press(/^Selectors \(/);
     expect(screen.getByText('Former Coach')).toBeTruthy();
-    expect(screen.queryByText(/^Take .* off the panel$/)).toBeNull();
+    expect(screen.queryByText(/^Take .* off this round$/)).toBeNull();
   });
 
-  it('takes a selector off the panel', async () => {
+  it('takes a selector off the round', async () => {
     await openRound();
-    await press(/^Panel \(/);
-    await press('Take Casey Coach off the panel');
+    await press(/^Selectors \(/);
+    await press('Take Casey Coach off this round');
     expect(onlyRpcCall('admin_remove_selection_panel_member')).toEqual({ p_round_id: 'r1', p_profile_id: 'c1' });
     expect(rpcCalls('admin_selection_rounds')).toHaveLength(2);
   });
 
   it('offers only people with a current check as selectors, and adds one', async () => {
     await openRound();
-    await press(/^Panel \(/);
+    await press(/^Selectors \(/);
     expect(rpcNames()).not.toContain('admin_selection_panel_choices');
     await press('Add a selector');
     expect(onlyRpcCall('admin_selection_panel_choices')).toEqual({ p_round_id: 'r1' });
@@ -970,7 +970,7 @@ describe('a round and its panel, for an admin', () => {
         ],
       },
     });
-    await press(/^Panel \(/);
+    await press(/^Selectors \(/);
     await press('Add a selector');
     expect(screen.getByText('Add Gus Guestcoach')).toBeTruthy();
     expect(screen.getByText('Add Ada Admin')).toBeTruthy();
@@ -988,7 +988,7 @@ describe('a round and its panel, for an admin', () => {
         ],
       }),
     );
-    await press(/^Panel \(/);
+    await press(/^Selectors \(/);
     expect(screen.getAllByText('Independent: a guest with no other role in the club')).toHaveLength(1);
     expect(screen.getByText(new RegExp(`^Olly Outside \\(independent\\): added ${d('2026-10-05')}, removed`))).toBeTruthy();
     expect(screen.getByText(new RegExp(`^Drew Lapsed: added ${d('2026-10-05')}, removed`))).toBeTruthy();
@@ -996,14 +996,14 @@ describe('a round and its panel, for an admin', () => {
 
   it('shows no independent note from a database not yet updated', async () => {
     await openRound();
-    await press(/^Panel \(/);
+    await press(/^Selectors \(/);
     expect(screen.queryByText(/Independent/)).toBeNull();
     expect(screen.queryByText(/\(independent\)/)).toBeNull();
   });
 
   it('says when there is nobody else to add, and names someone without a name or a check as Member', async () => {
     await openRound(adminRound(), { rpcs: { admin_selection_rounds: [adminRound()], admin_selection_panel_choices: null } });
-    await press(/^Panel \(/);
+    await press(/^Selectors \(/);
     await press('Add a selector');
     expect(screen.getByText('There is nobody else to add.')).toBeTruthy();
     await openRound(adminRound(), {
@@ -1012,14 +1012,14 @@ describe('a round and its panel, for an admin', () => {
         admin_selection_panel_choices: [{ profile_id: 'g4', name: null, roles: ['guest'], cleared: false }],
       },
     });
-    await press(/^Panel \(/);
+    await press(/^Selectors \(/);
     await press('Add a selector');
     expect(screen.getByText('Member: needs a current Working With Children Check first')).toBeTruthy();
   });
 
   it.each([
-    ['admin_selection_panel_choices', /^Panel \(/, 'Add a selector'],
-    ['admin_remove_selection_panel_member', /^Panel \(/, 'Take Casey Coach off the panel'],
+    ['admin_selection_panel_choices', /^Selectors \(/, 'Add a selector'],
+    ['admin_remove_selection_panel_member', /^Selectors \(/, 'Take Casey Coach off this round'],
   ])('shows the database’s refusal of %s', async (fn, tab, button) => {
     await openRound(adminRound(), { rpcErrors: { [fn]: 'Only admins can change a selection round' } });
     await press(tab);
@@ -1107,7 +1107,7 @@ describe('a round and its panel, for an admin', () => {
   it('opens a closed round again', async () => {
     await openRound(adminRound({ closed_at: '2026-10-15T03:00:00Z' }));
     await press('Edit');
-    expect(screen.getByText(/This round is closed: the panel can still read it/)).toBeTruthy();
+    expect(screen.getByText(/This round is closed: its selectors can still read it/)).toBeTruthy();
     await press('Open the round again');
     expect(onlyRpcCall('admin_close_selection_round')).toEqual({ p_round_id: 'r1', p_closed: false });
   });
@@ -1122,19 +1122,19 @@ describe('a round and its panel, for an admin', () => {
   it('opens on its dates, with the panel, reports and details one tap away each', async () => {
     await openRound();
     expect(screen.getByText('Dates (0)')).toBeTruthy();
-    expect(screen.getByText('Panel (2)')).toBeTruthy();
+    expect(screen.getByText('Selectors (2)')).toBeTruthy();
     expect(screen.getByText('Add a date')).toBeTruthy();
     // Nothing from the other tabs until it is asked for.
-    expect(screen.queryByText('Take Casey Coach off the panel')).toBeNull();
+    expect(screen.queryByText('Take Casey Coach off this round')).toBeNull();
     expect(screen.queryByText('Selection audit report')).toBeNull();
     expect(screen.queryByDisplayValue('2027 selection phase')).toBeNull();
     expect(screen.queryByText('Close the round')).toBeNull();
-    await press('Panel (2)');
-    expect(screen.getByText('Take Casey Coach off the panel')).toBeTruthy();
+    await press('Selectors (2)');
+    expect(screen.getByText('Take Casey Coach off this round')).toBeTruthy();
     expect(screen.queryByText('Add a date')).toBeNull();
     await press('Reports');
     expect(screen.getByText('Selection audit report')).toBeTruthy();
-    expect(screen.queryByText('Take Casey Coach off the panel')).toBeNull();
+    expect(screen.queryByText('Take Casey Coach off this round')).toBeNull();
     await press('Edit');
     expect(screen.getByDisplayValue('2027 selection phase')).toBeTruthy();
     expect(screen.getByText('Close the round')).toBeTruthy();
@@ -1143,8 +1143,8 @@ describe('a round and its panel, for an admin', () => {
 
   it('leaves a message on the tab it was about', async () => {
     await openRound(adminRound(), { rpcErrors: { admin_remove_selection_panel_member: 'Only admins can change a selection round' } });
-    await press('Panel (2)');
-    await press('Take Casey Coach off the panel');
+    await press('Selectors (2)');
+    await press('Take Casey Coach off this round');
     expect(screen.getByText('Only admins can change a selection round')).toBeTruthy();
     await press('Edit');
     expect(screen.queryByText('Only admins can change a selection round')).toBeNull();
@@ -1168,7 +1168,7 @@ describe('a round and its panel, for an admin', () => {
     await press('Edit');
     expect(screen.getByText('Squad or team')).toBeTruthy();
     await press('Open A');
-    expect(screen.getByText(/Saving moves the round to Open A\. Its coaches replace 17 & Under squad’s on the panel/)).toBeTruthy();
+    expect(screen.getByText(/Saving moves the round to Open A\. Its coaches replace 17 & Under squad’s as selectors/)).toBeTruthy();
     await press('Save');
     expect(onlyRpcCall('admin_save_selection_round')).toMatchObject({ p_round_id: 'r1', p_team_id: 't2' });
   });
@@ -1237,10 +1237,10 @@ describe('a round and its panel, for an admin', () => {
 
   it('puts the panel two a row on a tablet', async () => {
     await openRound();
-    await press('Panel (2)');
+    await press('Selectors (2)');
     await fireEvent(screen.getByTestId('card-grid-1'), 'layout', { nativeEvent: { layout: { width: 772, height: 600, x: 0, y: 0 } } });
     expect(screen.getByTestId('card-grid-2')).toBeTruthy();
-    expect(screen.getByText('Take Casey Coach off the panel')).toBeTruthy();
+    expect(screen.getByText('Take Casey Coach off this round')).toBeTruthy();
   });
 
   it('says when the round can’t be found, or why it couldn’t load', async () => {
@@ -1248,7 +1248,7 @@ describe('a round and its panel, for an admin', () => {
     expect(screen.getByText('This round can’t be found.')).toBeTruthy();
     await openRound(adminRound(), { rpcErrors: { admin_selection_rounds: 'Only admins can see selection rounds' } });
     expect(screen.getByText('Only admins can see selection rounds')).toBeTruthy();
-    expect(screen.queryByText('Panel')).toBeNull();
+    expect(screen.queryByText('Selectors')).toBeNull();
   });
 });
 
@@ -1350,7 +1350,7 @@ describe('the Selection audit report', () => {
 
   it('shows the round, the panel, what each selector wrote and the evidence about each athlete', async () => {
     await openAudit();
-    for (const title of ['The round', 'Dates', 'The panel', 'What each selector wrote', 'Evidence about each athlete']) {
+    for (const title of ['The round', 'Dates', 'Selectors', 'What each selector wrote', 'Evidence about each athlete']) {
       expect(screen.getByText(title)).toBeTruthy();
     }
     // Folded: each section is one line until it is tapped, and one is open at a time.
@@ -1360,11 +1360,11 @@ describe('the Selection audit report', () => {
     await press('What each selector wrote');
     expect(screen.queryByText('Jordan Junior (under 18)')).toBeNull();
     expect(screen.getByText(/3 \/ 1 \/ 0 \/ 0/)).toBeTruthy();
-    expect(screen.getByText(/1 panel member has written nothing yet/)).toBeTruthy();
-    await press('The panel');
+    expect(screen.getByText(/1 selector has written nothing yet/)).toBeTruthy();
+    await press('Selectors');
     expect(screen.getByText(/Declared a conflict of interest this season/)).toBeTruthy();
     expect(screen.getByText(/it holds no ratings, evidence, recommendations or names of criteria/)).toBeTruthy();
-    await press('The panel');
+    await press('Selectors');
     expect(screen.queryByText(/Declared a conflict of interest this season/)).toBeNull();
   });
 

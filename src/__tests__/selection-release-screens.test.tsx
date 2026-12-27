@@ -306,7 +306,7 @@ describe('a released assessment, for the athlete and their parents', () => {
   it('shows the released parts, the first group open, and marks it read once', async () => {
     await openAssessment([released()]);
     expect(screen.getByText('Your assessment')).toBeTruthy();
-    expect(screen.getByText('Phase 1, Round 2 · Trials · Senior criteria')).toBeTruthy();
+    expect(screen.getByText('Trials · Phase 1, Round 2 · Senior criteria')).toBeTruthy();
     expect(screen.getByText('Reads the play')).toBeTruthy();
     expect(screen.getByText('Left-hand pass')).toBeTruthy();
     expect(screen.queryByText('Recommendation')).toBeNull();

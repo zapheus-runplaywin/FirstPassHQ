@@ -144,7 +144,7 @@ export default function AuditAthleteScreen() {
           ) : (
             <>
               <ThemedText type="small" themeColor="textSecondary">
-                Internal notes are for the panel and this round’s auditors. They are never released.
+                Internal notes are for the selectors and this round’s auditors. They are never released.
               </ThemedText>
               <CardGrid gap={Spacing.four}>
               {assessment.summaries.map((s) => (
