@@ -5,24 +5,28 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { CardGrid } from '@/components/columns';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card, ChipGroup, ErrorText, PressableCard } from '@/components/ui';
+import { Button, ButtonRow, Card, ChipGroup, ErrorText, PressableCard } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import {
   attendanceLine,
   buildPicture,
   contextLabels,
   feedbackStatusLine,
+  nextAthleteJob,
   releaseStatusLine,
   ratingLines,
   roundGameLine,
   roundGameTitle,
   seenLine,
+  summariesDue,
   type AthleteAssessment,
   type AthleteFeedback,
+  type AthleteJob,
   type AthleteRelease,
   type Observation,
   type RoundAttendance,
   type RoundGame,
+  type SummaryStatus,
 } from '@/lib/assessments';
 import {
   fetchGameEvidence,
@@ -49,6 +53,7 @@ export default function AthleteAssessmentScreen() {
   const [assessment, setAssessment] = useState<AthleteAssessment | null>(null);
   const [attendance, setAttendance] = useState<RoundAttendance | null>(null);
   const [feedback, setFeedback] = useState<AthleteFeedback | null>(null);
+  const [mine, setMine] = useState<SummaryStatus['mine']>('none');
   const [release, setRelease] = useState<AthleteRelease | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -70,21 +75,26 @@ export default function AthleteAssessmentScreen() {
       setError(loadError.message);
       return;
     }
-    // Two counts from attendance, and nothing else: never an absence or its reason.
-    const { data: counts } = await supabase
-      .rpc('athlete_round_attendance', { p_round_id: round, p_athlete_id: athlete })
-      .maybeSingle();
-    // Feedback for the athlete: the head coach writes it, the panel reads it once shared.
-    const { data: shared } = await supabase.rpc('athlete_feedback', { p_round_id: round, p_athlete_id: athlete });
-    // The games the athlete played during the round: which and when. Figures are fetched for one game when it is opened.
-    const { data: played } = await supabase.rpc('selection_round_games', { p_round_id: round, p_athlete_id: athlete });
-    // What the head coach released to the athlete (part 5): status only here.
-    const { data: released } = await supabase.rpc('athlete_release', { p_round_id: round, p_athlete_id: athlete });
+    const args = { p_round_id: round, p_athlete_id: athlete };
+    // The rest together, so the screen waits once rather than five times.
+    const [counts, shared, played, released, statuses] = await Promise.all([
+      // Two counts from attendance, and nothing else: never an absence or its reason.
+      supabase.rpc('athlete_round_attendance', args).maybeSingle(),
+      // Feedback for the athlete: the head coach writes it, the panel reads it once shared.
+      supabase.rpc('athlete_feedback', args),
+      // The games the athlete played during the round: which and when. Figures are fetched for one game when it is opened.
+      supabase.rpc('selection_round_games', args),
+      // What the head coach released to the athlete (part 5): status only here.
+      supabase.rpc('athlete_release', args),
+      // Whether the member's own summary is started or signed, for the main button.
+      supabase.rpc('selection_round_summaries', { p_round_id: round }),
+    ]);
     setError(null);
-    setRelease((released as AthleteRelease | null) ?? null);
-    setGames((played as RoundGame[] | null) ?? []);
-    setFeedback((shared as AthleteFeedback | null) ?? null);
-    setAttendance((counts as RoundAttendance | null) ?? null);
+    setRelease((released.data as AthleteRelease | null) ?? null);
+    setGames((played.data as RoundGame[] | null) ?? []);
+    setFeedback((shared.data as AthleteFeedback | null) ?? null);
+    setAttendance((counts.data as RoundAttendance | null) ?? null);
+    setMine(((statuses.data as SummaryStatus[] | null) ?? []).find((s) => s.athlete_id === athlete)?.mine ?? 'none');
     setAssessment(data as AthleteAssessment);
   }, [round, athlete]);
 
@@ -110,6 +120,45 @@ export default function AthleteAssessmentScreen() {
 
   const picture = buildPicture(assessment.criteria, assessment.observations);
   const attended = attendanceLine(attendance);
+
+  // The next job for this athlete has the main button; the others sit under it, smaller.
+  const main = nextAthleteJob({
+    closed: assessment.closed,
+    mine,
+    due:
+      !!assessment.ends_on &&
+      summariesDue({ ends_on: assessment.ends_on, closed: assessment.closed }, assessment.today),
+    toTell: !!feedback?.can_write && !feedback.feedback?.shared_at && !release?.release?.released_at,
+  });
+  const jobs: { job: AthleteJob; title: string; onPress: () => void }[] = [];
+  if (!assessment.closed) jobs.push({ job: 'observe', title: 'Add an observation', onPress: () => observe() });
+  jobs.push({
+    job: 'summary',
+    title: 'My summary',
+    onPress: () => router.push({ pathname: '/assessments/summary', params: { round, athlete } }),
+  });
+  if (feedback && (feedback.can_write || feedback.feedback)) {
+    jobs.push({
+      job: 'feedback',
+      title: feedback.feedback
+        ? (feedbackStatusLine({
+            state: feedback.feedback.shared_at ? 'shared' : 'draft',
+            seen: feedback.feedback.seen_at !== null,
+          }) ?? 'Feedback')
+        : 'Write feedback',
+      onPress: () => router.push({ pathname: '/assessments/feedback', params: { round, athlete } }),
+    });
+  }
+  if (release && (release.can_release || release.release?.released_at)) {
+    jobs.push({
+      job: 'release',
+      title: release.release?.released_at
+        ? (releaseStatusLine({ seen: release.release.seen_at !== null }) ?? 'Assessment released')
+        : 'Release assessment',
+      onPress: () => router.push({ pathname: '/assessments/release', params: { round, athlete } }),
+    });
+  }
+  const others = jobs.filter((j) => j.job !== main);
 
   async function toggleGame(game: RoundGame) {
     const opening = openGame !== game.fixture_id;
@@ -144,37 +193,17 @@ export default function AthleteAssessmentScreen() {
         </ThemedText>
       ) : null}
       <ErrorText>{error}</ErrorText>
-      {assessment.closed ? null : <Button title="Add an observation" onPress={() => observe()} />}
-      <Button
-        title="My summary"
-        variant="secondary"
-        onPress={() => router.push({ pathname: '/assessments/summary', params: { round, athlete } })}
-      />
-
-      {feedback && (feedback.can_write || feedback.feedback) ? (
-        <Button
-          title={
-            feedback.feedback
-              ? (feedbackStatusLine({
-                  state: feedback.feedback.shared_at ? 'shared' : 'draft',
-                  seen: feedback.feedback.seen_at !== null,
-                }) ?? 'Feedback')
-              : 'Write feedback'
-          }
-          variant="secondary"
-          onPress={() => router.push({ pathname: '/assessments/feedback', params: { round, athlete } })}
-        />
-      ) : null}
-      {release && (release.can_release || release.release?.released_at) ? (
-        <Button
-          title={
-            release.release?.released_at
-              ? (releaseStatusLine({ seen: release.release.seen_at !== null }) ?? 'Assessment released')
-              : 'Release assessment'
-          }
-          variant="secondary"
-          onPress={() => router.push({ pathname: '/assessments/release', params: { round, athlete } })}
-        />
+      {jobs
+        .filter((j) => j.job === main)
+        .map((j) => (
+          <Button key={j.job} title={j.title} onPress={j.onPress} />
+        ))}
+      {others.length > 0 ? (
+        <ButtonRow>
+          {others.map((j) => (
+            <Button key={j.job} title={j.title} variant="secondary" onPress={j.onPress} />
+          ))}
+        </ButtonRow>
       ) : null}
 
       {picture.observations > 0 || games.length > 0 ? (

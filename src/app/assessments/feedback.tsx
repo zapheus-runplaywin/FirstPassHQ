@@ -6,6 +6,7 @@ import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ConfirmDelete, ErrorText, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { BACK_AGAIN, useDraftKept } from '@/hooks/use-draft-kept';
 import {
   MAX_FEEDBACK_TEXT,
   feedbackProblem,
@@ -19,18 +20,24 @@ import {
 import { formatDateString } from '@/lib/injuries';
 import { supabase } from '@/lib/supabase';
 
+type Words = { wentWell: string; workOn: string };
+const differ = (a: Words, b: Words) => a.wentWell.trim() !== b.wentWell.trim() || a.workOn.trim() !== b.workOn.trim();
+
 /**
  * Feedback for one athlete in a round. The head coach writes two boxes, saves
  * a draft only they see, and shares it when ready: the athlete and, under 18,
  * their verified parents then read it under Selection, and so does the panel.
  * Shared feedback is locked until the head coach takes it back. Nobody can
  * reply to it in the app.
+ *
+ * What was typed is saved as a draft by Next and by going back, not only by
+ * Save draft, and reading the screen again never replaces unsaved words.
  */
 export default function FeedbackScreen() {
   const { round, athlete } = useLocalSearchParams<{ round: string; athlete: string }>();
   const [loaded, setLoaded] = useState<AthleteFeedback | null>(null);
-  const [wentWell, setWentWell] = useState('');
-  const [workOn, setWorkOn] = useState('');
+  // What is on the screen, and what was last saved or loaded: they differ while there are unsaved words.
+  const [edit, setEdit] = useState<{ athlete: string; draft: Words; saved: Words } | null>(null);
   const [next, setNext] = useState<SheetAthlete | null>(null);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -49,8 +56,12 @@ export default function FeedbackScreen() {
     const feedback = data as AthleteFeedback;
     setError(null);
     setLoaded(feedback);
-    setWentWell(feedback.feedback?.went_well ?? '');
-    setWorkOn(feedback.feedback?.work_on ?? '');
+    const start = { wentWell: feedback.feedback?.went_well ?? '', workOn: feedback.feedback?.work_on ?? '' };
+    setEdit((now) =>
+      now && now.athlete === athlete && feedback.can_write && !feedback.feedback?.shared_at && differ(now.draft, now.saved)
+        ? now
+        : { athlete, draft: start, saved: start },
+    );
     if (!feedback.can_write) return;
     // The next athlete with nothing shared, to move on without going back.
     const { data: sheet } = await supabase.rpc('selection_round_sheet', { p_round_id: round });
@@ -72,22 +83,22 @@ export default function FeedbackScreen() {
     setRefreshing(false);
   }
 
-  if (!loaded) {
-    return (
-      <Screen>
-        <ErrorText>{error}</ErrorText>
-      </Screen>
-    );
-  }
+  const { wentWell, workOn } = edit?.draft ?? { wentWell: '', workOn: '' };
+  const write = (words: Partial<Words>) =>
+    setEdit((now) => (now ? { ...now, draft: { ...now.draft, ...words } } : now));
+  const unsaved =
+    !!edit &&
+    !!loaded?.can_write &&
+    !loaded.feedback?.shared_at &&
+    edit.athlete === athlete &&
+    differ(edit.draft, edit.saved);
 
-  const { feedback } = loaded;
-  const name = loaded.athlete_name ?? 'Athlete';
-
-  async function save(share: boolean) {
+  /** Saves what is on the screen, and says whether it was. */
+  async function store(share: boolean, leaving = false): Promise<boolean> {
     const problem = feedbackProblem(wentWell, workOn, share);
     if (problem) {
-      setError(problem);
-      return;
+      setError(leaving ? `${problem}. ${BACK_AGAIN}` : problem);
+      return false;
     }
     setBusy(true);
     setError(null);
@@ -99,14 +110,38 @@ export default function FeedbackScreen() {
       p_work_on: workOn.trim(),
       p_share: share,
     });
-    if (saveError) {
-      setBusy(false);
-      setError(saveError.message);
-      return;
-    }
-    await load();
     setBusy(false);
+    if (saveError) {
+      setError(leaving ? `${saveError.message}. ${BACK_AGAIN}` : saveError.message);
+      return false;
+    }
+    setEdit((now) => (now && now.athlete === athlete ? { ...now, saved: { wentWell, workOn } } : now));
+    return true;
+  }
+
+  useDraftKept(unsaved ? JSON.stringify([wentWell, workOn]) : null, () => store(false, true));
+
+  if (!loaded || edit?.athlete !== athlete) {
+    return (
+      <Screen>
+        <ErrorText>{error}</ErrorText>
+      </Screen>
+    );
+  }
+
+  const { feedback } = loaded;
+  const name = loaded.athlete_name ?? 'Athlete';
+
+  async function save(share: boolean) {
+    if (!(await store(share))) return;
+    await load();
     setSaved(!share);
+  }
+
+  /** To the next athlete, once what is on the screen is saved. */
+  async function goTo(id: string) {
+    if (unsaved && !(await store(false))) return;
+    router.replace({ pathname: '/assessments/feedback', params: { round, athlete: id } });
   }
 
   async function takeBack() {
@@ -135,7 +170,8 @@ export default function FeedbackScreen() {
       <Button
         title={`Next: ${next.name ?? 'Athlete'}`}
         variant="secondary"
-        onPress={() => router.replace({ pathname: '/assessments/feedback', params: { round, athlete: next.id } })}
+        busy={busy}
+        onPress={() => goTo(next.id)}
       />
     ) : null;
 
@@ -197,7 +233,7 @@ export default function FeedbackScreen() {
       <TextField
         label="What went well"
         value={wentWell}
-        onChangeText={setWentWell}
+        onChangeText={(text) => write({ wentWell: text })}
         placeholder="Such as “Strong, early leads into space”"
         multiline
         maxLength={MAX_FEEDBACK_TEXT}
@@ -205,7 +241,7 @@ export default function FeedbackScreen() {
       <TextField
         label="What to work on"
         value={workOn}
-        onChangeText={setWorkOn}
+        onChangeText={(text) => write({ workOn: text })}
         placeholder="Such as “Left-hand pass under pressure”"
         multiline
         maxLength={MAX_FEEDBACK_TEXT}

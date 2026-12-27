@@ -8,6 +8,7 @@ import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ChipGroup, ConfirmDelete, ErrorText, PressableCard, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { BACK_AGAIN, useDraftKept } from '@/hooks/use-draft-kept';
 import {
   MAX_INTERNAL_NOTE,
   MAX_SUMMARY_TEXT,
@@ -17,6 +18,7 @@ import {
   myObservationsLine,
   nextToSign,
   setSummaryRating,
+  summaryChanged,
   summaryComparison,
   summaryCoverage,
   summaryProblem,
@@ -38,11 +40,15 @@ import { supabase } from '@/lib/supabase';
  * seeing anyone else's; once they sign it, it locks and the screen shows
  * every signed summary side by side, with a PDF of the sheet. There is no
  * total or score.
+ *
+ * What was typed is saved as a draft by Next and by going back, not only by
+ * Save draft, and reading the screen again never replaces unsaved words.
  */
 export default function SummaryScreen() {
   const { round, athlete } = useLocalSearchParams<{ round: string; athlete: string }>();
   const [summary, setSummary] = useState<AssessmentSummary | null>(null);
-  const [draft, setDraft] = useState<SummaryDraft | null>(null);
+  // What is on the screen, and what was last saved or loaded: they differ while there are unsaved words.
+  const [edit, setEdit] = useState<{ athlete: string; draft: SummaryDraft; saved: SummaryDraft } | null>(null);
   const [next, setNext] = useState<SheetAthlete | null>(null);
   const [open, setOpen] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -62,7 +68,12 @@ export default function SummaryScreen() {
     const loaded = data as AssessmentSummary;
     setError(null);
     setSummary(loaded);
-    setDraft(summaryStart(loaded));
+    const start = summaryStart(loaded);
+    setEdit((now) =>
+      now && now.athlete === athlete && !loaded.mine?.signed_at && summaryChanged(now.draft, now.saved)
+        ? now
+        : { athlete, draft: start, saved: start },
+    );
     // The next athlete whose summary is still to sign, to move on without going back.
     const { data: sheet } = await supabase.rpc('selection_round_sheet', { p_round_id: round });
     const { data: statuses } = await supabase.rpc('selection_round_summaries', { p_round_id: round });
@@ -83,24 +94,23 @@ export default function SummaryScreen() {
     setRefreshing(false);
   }
 
-  if (!summary || !draft) {
-    return (
-      <Screen>
-        <ErrorText>{error}</ErrorText>
-      </Screen>
-    );
-  }
+  const draft = edit?.draft ?? null;
+  const setDraft = (next: SummaryDraft) => setEdit((now) => (now ? { ...now, draft: next } : now));
+  const unsaved =
+    !!edit &&
+    !!summary &&
+    !summary.closed &&
+    !summary.mine?.signed_at &&
+    edit.athlete === athlete &&
+    summaryChanged(edit.draft, edit.saved);
 
-  const criteria = summary.criteria;
-  const recommendations = criteria.recommendations ?? [];
-  const signedAt = summary.mine?.signed_at ?? null;
-
-  async function save(sign: boolean) {
-    if (!draft) return;
-    const problem = summaryProblem(draft, criteria, sign);
+  /** Saves what is on the screen, and says whether it was. */
+  async function store(sign: boolean, leaving = false): Promise<boolean> {
+    if (!draft || !summary) return false;
+    const problem = summaryProblem(draft, summary.criteria, sign);
     if (problem) {
-      setError(problem);
-      return;
+      setError(leaving ? `${problem} ${BACK_AGAIN}` : problem);
+      return false;
     }
     setBusy(true);
     setError(null);
@@ -116,14 +126,39 @@ export default function SummaryScreen() {
       p_sign: sign,
       p_notes: notesToSave(draft.notes),
     });
-    if (saveError) {
-      setBusy(false);
-      setError(saveError.message);
-      return;
-    }
-    await load();
     setBusy(false);
+    if (saveError) {
+      setError(leaving ? `${saveError.message}. ${BACK_AGAIN}` : saveError.message);
+      return false;
+    }
+    setEdit((now) => (now && now.athlete === athlete ? { ...now, saved: draft } : now));
+    return true;
+  }
+
+  useDraftKept(unsaved ? JSON.stringify(draft) : null, () => store(false, true));
+
+  if (!summary || !draft || edit?.athlete !== athlete) {
+    return (
+      <Screen>
+        <ErrorText>{error}</ErrorText>
+      </Screen>
+    );
+  }
+
+  const criteria = summary.criteria;
+  const recommendations = criteria.recommendations ?? [];
+  const signedAt = summary.mine?.signed_at ?? null;
+
+  async function save(sign: boolean) {
+    if (!(await store(sign))) return;
+    await load();
     setSaved(!sign);
+  }
+
+  /** To the next athlete, once what is on the screen is saved. */
+  async function goTo(id: string) {
+    if (unsaved && !(await store(false))) return;
+    router.replace({ pathname: '/assessments/summary', params: { round, athlete: id } });
   }
 
   async function reopen(id: string) {
@@ -140,7 +175,8 @@ export default function SummaryScreen() {
       <Button
         title={`Next: ${next.name ?? 'Athlete'}`}
         variant="secondary"
-        onPress={() => router.replace({ pathname: '/assessments/summary', params: { round, athlete: next.id } })}
+        busy={busy}
+        onPress={() => goTo(next.id)}
       />
     ) : null;
 

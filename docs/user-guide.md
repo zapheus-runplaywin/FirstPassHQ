@@ -3235,7 +3235,9 @@ athlete's assessment over the round.
 2. Tap an athlete. **The picture so far** shows, for each of the criteria, how often it has been
    seen, by how many selectors, and the steps given in words, such as "Meets standard twice,
    Exceeds standard once, in 3 notes from 2 selectors", and what nobody has written about yet. Tap **Observations** beside it for every
-   observation, newest first.
+   observation, newest first. The large button at the top is your next job for that athlete: **Add
+   an observation** while the round runs, **My summary** once it's due or started, then **Write
+   feedback** if you're the head coach. The other jobs are the smaller buttons under it.
 3. To add an observation, tap the **+** beside the athlete on the round's list (the quickest way
    at training), or **Add an observation** on their assessment. Write **What you saw**, as if the
    athlete may read it one day. It starts on **Training** and today: change where you saw it
@@ -3268,11 +3270,12 @@ the paper assessment sheet.
    haven't seen.
 2. Choose **Your recommendation** from the club's list (if the club set one), and write a few
    words under **Strengths**, **Development priorities** and **Comments**.
-3. Tap **Save draft** to come back to it; only you can see a draft. When it's right, tap **Sign
+3. Tap **Save draft** to come back to it; only you can see a draft. Going back saves a draft too. If
+   it can't be saved, the screen stays and says why. When it's right, tap **Sign
    my summary**, then **Sign and lock**. Signing needs at least one step, and a recommendation
    when the club lists any.
 4. Tap **Next: …** to go straight to the next athlete whose summary you haven't signed, without
-   going back to the list.
+   going back to the list. What you've typed is saved as a draft first.
 
 <img src="user-guide/assessments-summary.png" width="210" alt="A selector's summary of an athlete: steps against the criteria, a recommendation and a few words">
 <img src="user-guide/assessments-summary-signed.png" width="210" alt="A signed summary: Export PDF, each selector's recommendation and words, and a group of criteria open with their steps side by side">
@@ -3315,7 +3318,7 @@ you can share feedback with each athlete.
 
 1. Open the athlete and tap **Write feedback**. Fill in **What went well** and **What to work
    on**; one box is enough.
-2. Tap **Save draft** to come back to it. Only you see a draft.
+2. Tap **Save draft** to come back to it. Only you see a draft. Going back, or **Next**, saves one too.
 3. Tap **Share with …**, read who will see it, then **Share now**. The athlete reads it under
    **Selection** and, if they're under 18, so do their verified parents and guardians. The rest of
    the panel can read it too.
@@ -7180,7 +7183,9 @@ that round and nothing else of the club beyond what any guest sees.
 **Dates.** Open the round and, on its **Dates** tab, tap **Add a date** for each step in your process:
 type what happens or choose a suggestion (**Criteria shared with athletes**, **Trials**,
 **Observations complete**, **Panel meeting**, **Teams named**, **Feedback offered**), choose the
-day, and choose who sees it: **Athletes and parents too**, or **Panel and admins only**. A round
+day, and choose who sees it: **Athletes and parents too**, or **Panel and admins only**.
+**Observations complete** and **Panel meeting** start as **Panel and admins only**, because they are
+the selectors' own steps. A round
 holds up to 12 dates.
 
 - From a week before each date, the round's panel and every admin get a to-do, amber in the last
@@ -7287,7 +7292,9 @@ settings, so save the register as a PDF at the end of each season.
 <img src="user-guide/admin-assessments-register.png" width="210" alt="The Selection register with Things to check open">
 
 **Closing a round.** Once the teams are named, the summaries are signed and the head coach has
-shared any feedback, open the round's **Edit** tab and tap **Close the round**. The panel can still read it and nothing more can be
+shared any feedback, open the round's **Edit** tab and tap **Close the round**. Close it
+last: feedback can't be shared after that. If any athlete has had no feedback yet, the app says how
+many and asks first (**Keep it open** or **Close it anyway**). The panel can still read it and nothing more can be
 added, signed or shared; athletes and parents keep the feedback already shared with them. **Open the round again** if it was closed too soon. Naming the
 teams is still done in [Squads, teams and selections](#squads-teams-and-selections).
 
