@@ -61,16 +61,17 @@ select pg_temp.ok('children with no consents, and with only the check-ins one',
 -- The rules, worked out independently of the app's functions.
 -- ---------------------------------------------------------------------------
 -- A locked child (20261101000000): an approved athlete under 18 with no
--- approved, verified parent or guardian linked. They read nothing.
+-- approved, verified parent or guardian linked, or one under 13, whoever is
+-- linked (20261214400000). They read nothing.
 create temp view lc_locked as
 select p.id from public.profiles p
 where p.status = 'approved' and 'athlete' = any (array[p.role] || p.extra_roles)
   and case when p.date_of_birth is not null then p.date_of_birth > public.club_today() - interval '18 years'
     else coalesce(p.under_17, false) end
-  and not exists (
+  and (p.date_of_birth > public.club_today() - interval '13 years' or not exists (
     select 1 from public.guardianships g join public.profiles gp on gp.id = g.guardian_id
     where g.athlete_id = p.id and gp.status = 'approved' and gp.verified_at is not null
-      and 'guardian' = any (array[gp.role] || gp.extra_roles));
+      and 'guardian' = any (array[gp.role] || gp.extra_roles)));
 create temp view lc_rule_people as
 select p.id,
   p.status = 'approved' and p.role <> 'volunteer' and p.id not in (select id from lc_locked) as approved,
