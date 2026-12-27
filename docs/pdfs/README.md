@@ -1,6 +1,6 @@
 # PDFs
 
-Printable documents about FirstPass HQ, all made from the app at **build 1447** (24 December 2026, main 7b47a9a plus this update, tag `build-1447`). A build number is the number of commits on main; the Tag build workflow tags each one. Every screen is from the app itself, filled with made-up sample people. The source of truth for how the app works is the [user guide](../user-guide.md); these PDFs are snapshots of it, numbered by build.
+Printable documents about FirstPass HQ, all made from the app at **build 1475** (27 December 2026, main 055c9c1 plus this update, tag `build-1475`). A build number is the number of commits on main; the Tag build workflow tags each one. Every screen is from the app itself, filled with made-up sample people. The source of truth for how the app works is the [user guide](../user-guide.md); these PDFs are snapshots of it, numbered by build.
 
 They cover game day too: **FirstPass Vantage** (the statistician's tablet app) and **FirstPass Vision** (the coach's live view) are in the manual, the brochure, and the guides for statisticians, coaches, managers and admins, with screens of a made-up game, Hawks v Kestrels. **FirstPass Studio**, the live-stream graphics product, is separate and has its own guide; these PDFs mention it only where it uses the club's stats or a parent's consent.
 
@@ -8,9 +8,9 @@ There is one set for every club, in FirstPass HQ's own look with a made-up Baysi
 
 | | |
 | --- | --- |
-| **Brochure** (20 pages): seven problems every club knows, how the app answers each one, and a spread on game day | [Brochure](FirstPass-HQ-brochure-build-1447.pdf) |
-| **Brochure, print version**, for a printer: A4 trim with 3 mm bleed and crop marks, on a 236 × 323 mm sheet | [Print version](FirstPass-HQ-brochure-print-build-1447.pdf) |
-| **Product manual** (283 pages): every feature, screen by screen | [Manual](FirstPass-HQ-product-manual-build-1447.pdf) |
+| **Brochure** (20 pages): seven problems every club knows, how the app answers each one, and a spread on game day | [Brochure](FirstPass-HQ-brochure-build-1475.pdf) |
+| **Brochure, print version**, for a printer: A4 trim with 3 mm bleed and crop marks, on a 236 × 323 mm sheet | [Print version](FirstPass-HQ-brochure-print-build-1475.pdf) |
+| **Product manual** (284 pages): every feature, screen by screen | [Manual](FirstPass-HQ-product-manual-build-1475.pdf) |
 
 The first brochure is for screens and office printers.
 
@@ -20,16 +20,16 @@ One guide per role, for members to keep. Each has getting started, what everyone
 
 | Role | Guide |
 | --- | --- |
-| Athletes | [Guide](user-guides/FirstPass-HQ-user-guide-athletes-build-1447.pdf) |
-| Parents and guardians | [Guide](user-guides/FirstPass-HQ-user-guide-guardians-build-1447.pdf) |
-| Coaches | [Guide](user-guides/FirstPass-HQ-user-guide-coaches-build-1447.pdf) |
-| Managers | [Guide](user-guides/FirstPass-HQ-user-guide-managers-build-1447.pdf) |
-| Committee | [Guide](user-guides/FirstPass-HQ-user-guide-committee-build-1447.pdf) |
-| Physios | [Guide](user-guides/FirstPass-HQ-user-guide-physios-build-1447.pdf) |
-| Guests | [Guide](user-guides/FirstPass-HQ-user-guide-guests-build-1447.pdf) |
-| Statisticians | [Guide](user-guides/FirstPass-HQ-user-guide-statisticians-build-1447.pdf) |
-| Temporary helpers | [Guide](user-guides/FirstPass-HQ-user-guide-temporary-helpers-build-1447.pdf) |
-| Admins | [Guide](user-guides/FirstPass-HQ-user-guide-admins-build-1447.pdf) |
+| Athletes | [Guide](user-guides/FirstPass-HQ-user-guide-athletes-build-1475.pdf) |
+| Parents and guardians | [Guide](user-guides/FirstPass-HQ-user-guide-guardians-build-1475.pdf) |
+| Coaches | [Guide](user-guides/FirstPass-HQ-user-guide-coaches-build-1475.pdf) |
+| Managers | [Guide](user-guides/FirstPass-HQ-user-guide-managers-build-1475.pdf) |
+| Committee | [Guide](user-guides/FirstPass-HQ-user-guide-committee-build-1475.pdf) |
+| Physios | [Guide](user-guides/FirstPass-HQ-user-guide-physios-build-1475.pdf) |
+| Guests | [Guide](user-guides/FirstPass-HQ-user-guide-guests-build-1475.pdf) |
+| Statisticians | [Guide](user-guides/FirstPass-HQ-user-guide-statisticians-build-1475.pdf) |
+| Temporary helpers | [Guide](user-guides/FirstPass-HQ-user-guide-temporary-helpers-build-1475.pdf) |
+| Admins | [Guide](user-guides/FirstPass-HQ-user-guide-admins-build-1475.pdf) |
 
 ## Published guides
 

@@ -22,7 +22,7 @@ Every screen in the guide is taken from the app with made-up sample people, neve
 - Decided: Matt, 24 December 2026, in FirstPass HQ's own look ("Don’t create two sets of video guides. Just one with FP HQ branding", then "Just have one set for both.")
 - Superseded: Matt, 7 October 2026, the guide's screens in West Coast Thunder's look; replaced 24 December 2026 by the line above
 - Code: `tools/screenshots/README.md`, `tools/screenshots/shoot.mjs`, `tools/screenshots/fixtures/user-guide.mjs`
-- Tests: `scripts/check-guide-builds.py::no real club is named in the guide, the manual or the brochure`, `scripts/check-guide-builds.py::every screen is at most 1400 px tall`, `scripts/check-guide-builds.py::every screen the guide shows is in docs/user-guide/`
+- Tests: `scripts/check-guide-builds.py::no real club is named in the guide, the manual or the brochure`, `scripts/check-guide-builds.py::every screen is at most 1400 px tall`, `scripts/check-guide-builds.py::every row of a table is on one line, with a cell for each column`, `scripts/check-guide-builds.py::every screen the guide shows is in docs/user-guide/`
 - Guide: [16. Keeping this guide up to date](../user-guide.md#16-keeping-this-guide-up-to-date)
 - Manual: `user-guides`
 

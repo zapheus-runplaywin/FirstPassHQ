@@ -1,6 +1,6 @@
 # FirstPass HQ: user guide for athletes
 
-Build 1447 · App 1.0.0 · 24 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 1475 · App 1.0.0 · 27 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
@@ -32,13 +32,13 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1447**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 1475**, and so do Find your club, the sign-in screen and the foot of
 **Me** (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1447** is the build of the club's app code. It matches the "build 1447" on the guides and
+- **Build 1475** is the build of the club's app code. It matches the "build 1475" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -387,7 +387,7 @@ the top:
 [Screen: An athlete's Today with Tuesday training under Next up, and a strength session at the same time and a squad meeting straight after listed with it]
 [Screen: An athlete's Today with the Holidays and tours card above Next up: the school holidays on day 3 of 10, and a tour starting on Friday]
 
-While a selection round is running, **Selection assessments** (for the round's panel),
+While a selection round is running, **Selections** (for the round's selectors),
 **Selection audits** (for a committee member an admin has made its auditor) or **Selection** (for
 an athlete in the round and their parents) also sits on Today, just above Needs you.
 
@@ -494,7 +494,7 @@ green tick, or green words such as **Present**, means done or fine. Anything els
   At large text sizes the tiles stack one under another. Then come **Session plans**, **Surveys**
   (to send one and see results), **Season KPIs** (for the people they set them for) and **Community
   hours** (your athletes' totals, when the club uses them), and while
-  you're on a selection round's panel, **Selection assessments**, which is on Today as well.
+  you're a selector for a selection round, **Selections**, which is on Today as well.
 - **Team** ends with **My squads and teams** (**My teams** in a club without squads). If you're
   in more than one, tap its name to switch; when you're in a squad and a team the names say which
   is which, such as "20 & Under · Team" and "20 & Under · Squad". Under the name is a short list of
@@ -525,7 +525,7 @@ green tick, or green words such as **Present**, means done or fine. Anything els
   **People** (**Check-ins** (the club's averages), **Attendance**, **Injuries** and **Surveys**),
   **Safety and conduct** (**Concerns**, for the people who handle them, and **Integrity
   training**), **Season** (**Session plans** once one is shared with you, **Season KPIs**, **Community hours**,
-  **Selection assessments** while you're on a round's panel and **Selection audits** while you
+  **Selections** while you're a selector for a round and **Selection audits** while you
   audit one) and **Reports and registers**
   (**Reports**, for committee members with a current check, and **Registers**). Admins have more
   in each area, and a fifth, **Club setup** (see The Club tab for admins).
@@ -674,6 +674,12 @@ and managers running a tour roster. Coaches get three: bringing athletes in for 
 an athlete in for a game, and score cards after each match. The committee gets the playing up
 report, and admins three: setting up a tour, competitions and playing up, and nominations and
 score cards.
+While **Selections** is on, everyone with a part in it (athletes, parents and guardians, coaches,
+managers, the committee and admins) gets two longer process guides. **How selections work** goes
+from the first trial date to named teams, with every round in HQ. **Selections after your trials**
+is for a club that runs its trials outside HQ and starts once the squad is chosen. For each step
+they say what happens, who does it, who can see it and what is kept, then show it in the app.
+They show one way to run selections; your club may do it differently.
 
 - **Where**: at the top of **Help** in **Me**, the **Video tutorials** card opens the list. Where
   there are videos for more than one group, they're under **For everyone**, **For athletes and parents**, **For staff and volunteers**, **For coaches**,
@@ -901,6 +907,8 @@ first time, your phone asks whether the app may send notifications: tap **Allow*
   at 7 am, with several plans in one notification.
 - Notifications can show on a locked phone, so they never include injury details or reviewers'
   notes. Open the app to see those.
+- When a head coach shares something with you or your child after a selection round, you're told only
+  that **There's something new in Selections**, never whose it is or what it says.
 - If you belong to more than one club, tapping a notification opens the club it came from.
 
 To stop them, tap **Your details** in **Me** and turn off **To-do
@@ -1972,7 +1980,7 @@ take it down; your coaches can remove any comment.
 **Game stats.** When a statistician records your game in FirstPass Vantage, your coaches see your
 own figures from it beside your goals, to help them comment on how it went. You and your parents
 or guardians don't see them in the app; your coach can talk them through with you. If the club
-uses selection assessments, the selectors on your selection round's panel also see your figures
+uses Selections, the selectors on your selection round also see your figures
 from games played during the round.
 
 [Screen: Game goals: the next game and played games]
@@ -2007,7 +2015,8 @@ they saw at a session, and set you a goal for each test this season.
   until one of your coaches confirms it. **Take it back** removes it until then.
 
 Nothing is ranked: there are no leaderboards or places, and you never see anyone else's results.
-Only you, your coaches and the club's admins see yours, and if you're under 18, your parents or
+Only you, your coaches and the club's admins see yours, with the selectors of a selection round you're
+in seeing those from the days of the round, and if you're under 18, your parents or
 guardians too, from **Tests** in their **Family** tab. Athletes under 18 have no lifts
 recorded: their tests are the running and conditioning ones, and chin-ups.
 
@@ -2300,10 +2309,10 @@ you've checked (but not what your details say) in the Medical details checks rep
 
 ### Selection
 
-If the club uses selection assessments and your squad or team is in a selection round,
+If the club uses Selections and your squad or team is in a selection round,
 **Selection** shows on **Today** and in **Me** with the round's next date, or when the
-next round starts. Each round is named by its phase and round number, such as "Phase 1, Round 2 ·
-Trials". Tap it to see:
+next round starts. Each round goes by its own name, such as "Trials", with its phase and round number
+under it; one with no name goes by those, such as "Phase 1, Round 2". Tap it to see:
 
 - **Now**: the round running now, its squad or team and dates, and **Assessed against**: the name
   of the criteria set it uses. Under it, two rows open in place:
@@ -2315,25 +2324,29 @@ Trials". Tap it to see:
   open its dates and criteria.
 - **Finished**: a round past its end date that hasn't been closed yet.
 
-Selectors watch training, trials and games across the whole round and write down what they see
-against these criteria. There's no score or ranking. You don't see what selectors write, and
-there's nothing to answer or send here; ask your coach if you have a question about selection.
+The screen starts by saying how it works: selectors watch training, trials and games across the
+whole round and write down what they see against the criteria, there's no score or ranking, and the
+head coach tells each athlete how they went. You don't see what selectors write, and there's nothing
+to answer or send here; ask your coach if you have a question about selection.
 
-**Feedback from your coach.** The head coach can share feedback with you: **What went well** and
-**What to work on**. When they do, the **Selection** card says **Feedback from
-the coach**, and the feedback is at the top of the screen with who it's from and the day. If
-you're under 18, your verified parents and guardians read the same feedback. You can't reply in
-the app; talk to your coach about it. The coach can see whether it has been read. Feedback stays
-under **Selection** after the round is closed; the rest of the card goes then.
+**Feedback from your coach.** The head coach talks to you, and can share it in writing too: **What
+went well** and **What to work on**. Your phone then says only **There's something new in
+Selections**; tap it to read it. The **Selection** card says **Feedback from the coach**, and the
+feedback is at the top of the screen with who it's from and the day. If you're under 18, your
+verified parents and guardians are told, and can read it, at the same time. You can't reply in the
+app; talk to your coach about it. The coach can see whether it has been read. Feedback stays under
+**Selection** after the round is closed; the rest of the card goes then.
 
-**Your assessment.** The head coach can release their assessment of you once they've signed their
-summary at the end of the round. When they do, **Your assessment** leads **Selection**, with
-**New** until you open it and who it's from. It holds only what the coach chose to show you, taken
-from their own signed summary: your strengths, what to work on next, and the step they gave you for
-each criterion in the groups they chose (tap a group to open it), and sometimes their comments and
-recommendation. There's no score or ranking, and nothing any other selector wrote. If you're under
-18, your verified parents and guardians read the same thing at the same moment. You can't reply in
-the app; talk to your coach. The coach can see when it was first read, and can take it back.
+**Your assessment.** The head coach can add parts of their own signed summary to the feedback, or
+share only those. **Your assessment** is then a button under the feedback (or a card of its own when
+there are no words with it), with **New** until you open it. It holds only what the coach chose to
+show you: your strengths, what to work on next, and the step they gave you for each criterion in the
+groups they chose (tap a group to open it), and sometimes their comments and recommendation.
+There's no score or ranking, and nothing any other selector wrote. Parents, replies and the coach
+seeing when it was read work the same way, and the coach can take it back.
+
+The notification follows your **To-do notifications** switch and waits for 7 am if it was shared at
+night.
 
 [Screen: Selection for an athlete with Your assessment and New at the top]
 [Screen: An athlete's assessment from the head coach: strengths, development priorities and a criteria group open with each step]
@@ -2541,7 +2554,7 @@ dates of birth were needed show under **Needs checking** until an admin adds one
   nobody else can see them, and they can't be shared, liked or sent to anyone.
 - **Your game stats stay with your coaches and selectors.** After a recorded game only your
   coaches see your own figures, beside your goals, and, during a selection round, the selectors on
-  its panel, who can also see what you did and when in the game. Team mates never see yours, you never see theirs, and nothing ranks
+  its selectors, who can also see what you did and when in the game. Team mates never see yours, you never see theirs, and nothing ranks
   you against anyone.
 - **You're told who sees what you write**: on the check-in, on injury reports, on game goals and
   when you join. Your team's goals and what you say about them stay with your team: your coaches,

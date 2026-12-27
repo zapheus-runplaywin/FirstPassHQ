@@ -1,6 +1,6 @@
 # FirstPass HQ: user guide for guests
 
-Build 1447 · App 1.0.0 · 24 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 1475 · App 1.0.0 · 27 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
@@ -32,13 +32,13 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1447**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 1475**, and so do Find your club, the sign-in screen and the foot of
 **Me** (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1447** is the build of the club's app code. It matches the "build 1447" on the guides and
+- **Build 1475** is the build of the club's app code. It matches the "build 1475" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -350,7 +350,7 @@ the top:
 [Screen: An athlete's Today with Tuesday training under Next up, and a strength session at the same time and a squad meeting straight after listed with it]
 [Screen: An athlete's Today with the Holidays and tours card above Next up: the school holidays on day 3 of 10, and a tour starting on Friday]
 
-If an admin puts you on a selection round's panel, **Selection assessments** also sits on Today,
+If an admin makes you a selector for a selection round, **Selections** also sits on Today,
 just above Needs you, while the round is running.
 
 #### The game day card
@@ -776,10 +776,10 @@ their post's title and any calendar shared with their post, and lose them if the
 anyone in the post does. A guest with a check can be the WWC Registration Officer too.
 
 **A guest as an independent selector.** If the club uses selection
-assessments, an admin can put a guest with a current check on a selection
-round's panel, such as a selector from outside the club. They get **Selection assessments** on
+assessments, an admin can make a guest with a current check a selector for a selection
+round, such as someone from outside the club. They get **Selections** on
 **Today** for that round, and nothing else changes. A guest with no other role in the club
-is shown to admins as **Independent** on the round's panel and in its audit report (see Selection
+is shown to admins as **Independent** among the round's selectors and in its audit report (see Selection
 assessments for admins for the steps).
 
 [Screen: A guest's Today, with the Today and Calendar tabs]

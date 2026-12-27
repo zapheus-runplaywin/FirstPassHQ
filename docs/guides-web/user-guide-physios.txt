@@ -1,6 +1,6 @@
 # FirstPass HQ: user guide for physios
 
-Build 1447 · App 1.0.0 · 24 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 1475 · App 1.0.0 · 27 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
@@ -32,13 +32,13 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1447**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 1475**, and so do Find your club, the sign-in screen and the foot of
 **Me** (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1447** is the build of the club's app code. It matches the "build 1447" on the guides and
+- **Build 1475** is the build of the club's app code. It matches the "build 1475" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -387,7 +387,7 @@ the top:
 [Screen: An athlete's Today with Tuesday training under Next up, and a strength session at the same time and a squad meeting straight after listed with it]
 [Screen: An athlete's Today with the Holidays and tours card above Next up: the school holidays on day 3 of 10, and a tour starting on Friday]
 
-While a selection round is running, **Selection assessments** (for the round's panel),
+While a selection round is running, **Selections** (for the round's selectors),
 **Selection audits** (for a committee member an admin has made its auditor) or **Selection** (for
 an athlete in the round and their parents) also sits on Today, just above Needs you.
 
@@ -494,7 +494,7 @@ green tick, or green words such as **Present**, means done or fine. Anything els
   At large text sizes the tiles stack one under another. Then come **Session plans**, **Surveys**
   (to send one and see results), **Season KPIs** (for the people they set them for) and **Community
   hours** (your athletes' totals, when the club uses them), and while
-  you're on a selection round's panel, **Selection assessments**, which is on Today as well.
+  you're a selector for a selection round, **Selections**, which is on Today as well.
 - **Team** ends with **My squads and teams** (**My teams** in a club without squads). If you're
   in more than one, tap its name to switch; when you're in a squad and a team the names say which
   is which, such as "20 & Under · Team" and "20 & Under · Squad". Under the name is a short list of
@@ -525,7 +525,7 @@ green tick, or green words such as **Present**, means done or fine. Anything els
   **People** (**Check-ins** (the club's averages), **Attendance**, **Injuries** and **Surveys**),
   **Safety and conduct** (**Concerns**, for the people who handle them, and **Integrity
   training**), **Season** (**Session plans** once one is shared with you, **Season KPIs**, **Community hours**,
-  **Selection assessments** while you're on a round's panel and **Selection audits** while you
+  **Selections** while you're a selector for a round and **Selection audits** while you
   audit one) and **Reports and registers**
   (**Reports**, for committee members with a current check, and **Registers**). Admins have more
   in each area, and a fifth, **Club setup** (see The Club tab for admins).
@@ -674,6 +674,12 @@ and managers running a tour roster. Coaches get three: bringing athletes in for 
 an athlete in for a game, and score cards after each match. The committee gets the playing up
 report, and admins three: setting up a tour, competitions and playing up, and nominations and
 score cards.
+While **Selections** is on, everyone with a part in it (athletes, parents and guardians, coaches,
+managers, the committee and admins) gets two longer process guides. **How selections work** goes
+from the first trial date to named teams, with every round in HQ. **Selections after your trials**
+is for a club that runs its trials outside HQ and starts once the squad is chosen. For each step
+they say what happens, who does it, who can see it and what is kept, then show it in the app.
+They show one way to run selections; your club may do it differently.
 
 - **Where**: at the top of **Help** in **Me**, the **Video tutorials** card opens the list. Where
   there are videos for more than one group, they're under **For everyone**, **For athletes and parents**, **For staff and volunteers**, **For coaches**,
@@ -901,6 +907,8 @@ first time, your phone asks whether the app may send notifications: tap **Allow*
   at 7 am, with several plans in one notification.
 - Notifications can show on a locked phone, so they never include injury details or reviewers'
   notes. Open the app to see those.
+- When a head coach shares something with you or your child after a selection round, you're told only
+  that **There's something new in Selections**, never whose it is or what it says.
 - If you belong to more than one club, tapping a notification opens the club it came from.
 
 To stop them, tap **Your details** in **Me** and turn off **To-do
@@ -2290,16 +2298,16 @@ to-do list, only on the other admins'.
   admin switches off **Leave out groups with under 18s**; a post you hide loses its reactions too.
   Photos and files are off in any group with a child in it unless an admin chooses **Adults send**
   or **Under 18s send too**; a post you hide takes its photos and files with it.
-- **Selection assessments are for the panel and the round's auditors.** If the club uses them, you read and write an
-  athlete's assessment only while you're on that selection round's panel, approved, not stood down
+- **Selections are for the selectors and the round's auditors.** If the club uses them, you read and write an
+  athlete's assessment only while you're a selector for that selection round, approved, not stood down
   and holding a current check, and never for an athlete you're a parent or guardian of. Opening an
   under 18's assessment or your summary of them is recorded in their record views. Your summary
   stays yours alone until you sign it, and you see the other selectors' only after that. The PDF of
-  a completed sheet holds a child's assessment: keep it with the panel. Write what you saw, never a score, and
+  a completed sheet holds a child's assessment: keep it with the selectors. Write what you saw, never a score, and
   raise any worry about a child's safety as a concern, not as an observation. Feedback the head
   coach shares with an athlete under 18 is read by their verified parents and guardians too, can't
-  be replied to, and each sharing and taking back is kept (see Selection
-  assessments).
+  be replied to, and each sharing and taking back is kept. Talk to the athlete before you share: their
+  phone and their parents' then say only that there's something new (see Selections).
 - **A check before you start.** Coaches, managers and physios need a current Working With Children
   Check before they can use their role, and committee members, admins and statisticians need one or
   an exemption with a reason (a statistician who only records opens games, for example). An admin

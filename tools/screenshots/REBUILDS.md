@@ -344,3 +344,7 @@ picture was taken again, in all three editions, not only the ones a pull request
 ## One edition (24 December 2026)
 
 The FirstPass HQ (generic) screens of build 1443 became the guide's own. Only `opening`, `sign-in` and `me-safety`, which show the build, were taken again for build 1447. `docs/user-guide.md`, `manual.yaml` and the brochure name only the made-up Bayside Netball Club, or say "your club".
+
+## Build 1475 (27 December 2026)
+
+After #523 to #531 (the selections review and its two process guides). Each of those pull requests retook its own pictures, so only `opening`, `sign-in` and `me-safety`, which show the build, were taken again. The three Video tutorials pictures were retaken and compared: nothing in them had changed, because their sample clubs have Selections off. The Selections row of the "Who can see what" table had grown to a full page, so it is now seven short rows with the same facts.

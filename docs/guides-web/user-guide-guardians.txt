@@ -1,6 +1,6 @@
 # FirstPass HQ: user guide for parents and guardians
 
-Build 1447 · App 1.0.0 · 24 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 1475 · App 1.0.0 · 27 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
@@ -32,13 +32,13 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1447**, and so do Find your club, the sign-in screen and the foot of
+**Version 1.0.0 (23) · Build 1475**, and so do Find your club, the sign-in screen and the foot of
 **Me** (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1447** is the build of the club's app code. It matches the "build 1447" on the guides and
+- **Build 1475** is the build of the club's app code. It matches the "build 1475" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -678,6 +678,8 @@ first time, your phone asks whether the app may send notifications: tap **Allow*
   at 7 am, with several plans in one notification.
 - Notifications can show on a locked phone, so they never include injury details or reviewers'
   notes. Open the app to see those.
+- When a head coach shares something with you or your child after a selection round, you're told only
+  that **There's something new in Selections**, never whose it is or what it says.
 - If you belong to more than one club, tapping a notification opens the club it came from.
 
 To stop them, tap **Your details** in **Me** and turn off **To-do
@@ -1541,8 +1543,7 @@ check-ins, game goals, season KPIs, test results, named survey answers, medical 
 committee or safeguarding contact, or member for anyone else, such as a manager reading named
 survey answers), what they opened and when, newest first. Sharing an injury
 document is listed too, and so is an admin building a selection audit report that counts the
-observations about your child (the report holds counts only; see Selection
-assessments). Your child's own views and those of their parents and guardians aren't
+observations about your child (the report holds counts only; see Selections). Your child's own views and those of their parents and guardians aren't
 listed, and opening the same thing again within 30 minutes counts once. When an admin reads the club's
 injury report and your child has an injury in it, the list says so. The list stops being
 yours to see on your child's 18th birthday. If anything on it worries you, raise a concern (see
@@ -1657,11 +1658,11 @@ your child sent it, so you can see what they asked. You don't see their teammate
 
 ### Your child's selection
 
-If the club uses selection assessments and your child under 18 is in a squad or team with a
+If the club uses Selections and your child under 18 is in a squad or team with a
 selection round open, **Selection** shows on **Today** and in the **Family** tab once you're verified as their parent
 or guardian. It shows what your child sees: the **dates** the club shares, such as when trials are
 and when teams are named, and **what the selectors look for**, under **Now** for the round running
-and **Coming up** for later ones, each named by its phase and round (such as "Phase 1, Round 2")
+and **Coming up** for later ones, each by its name (or its phase and round number when it has none),
 with the name of the criteria set it uses. Each child has their own short block under their name,
 and two children can be on different criteria.
 
@@ -1672,13 +1673,14 @@ listed in Who has viewed your child's records.
 **Feedback from the coach.** When the head coach shares feedback with your child (**What went
 well** and **What to work on**), you read it at the same moment, at the top of **Selection**, with
 your child's name, who it's from and the day. Nothing is shared with your child that you can't
-read. Nobody can reply in the app; talk to the coach if you have a question. The coach can see
+read. Your phone and your child's say only **There's something new in Selections**, at the same time.
+Nobody can reply in the app; talk to the coach if you have a question. The coach can see
 that it was read, by your child or by you. It stays there after the round is closed.
 
-**Your child's assessment.** When the head coach releases their assessment of your child (taken
-from the coach's own signed summary, only the parts they choose), their **assessment** shows
-first under your child's name on **Selection**, with **New** until you or your child opens it. You
-read it at the same moment your child does, and it's the same text. Nobody can reply in the app.
+**Your child's assessment.** The head coach can add parts of their own signed summary of your child,
+only the ones they choose. It opens from a button under the feedback, with **New** until you or your
+child opens it. You read it at the same moment your child does, and it's the same text. Nobody can
+reply in the app.
 
 [Screen: Selection for a parent: their child's round, its dates and the criteria]
 
@@ -2034,12 +2036,12 @@ to-do list, only on the other admins'.
   (see Your child's attendance).
 - **Your child's own game stats are for their coaches.** After a game recorded in FirstPass
   Vantage, your child's own figures show beside their game goals to their current coaches. If the
-  club uses selection assessments, the selectors on the panel of your child's selection round see
+  club uses Selections, the selectors of your child's selection round see
   the same figures for games played during the round, with a list of what your child did and
-  when in the game (their own moments only, no video), and only while they are on that panel with
+  when in the game (their own moments only, no video), and only while they are a selector for that round with
   a current check; a selector who is your child's parent or guardian doesn't. Nobody else sees
   them: not your child or you in the app, and not other families, team
-  mates, managers, physios, the committee or admins who aren't on the panel. There is no ranking or comparison with other
+  mates, managers, physios, the committee or admins who aren't selectors in it. There is no ranking or comparison with other
   athletes. A coach or selector opening them is on the list of who has viewed your child's records.
 - **Your child's stats go on a stream only if you agree.** When the club streams its games with
   FirstPass Studio, your child is named with their own game stats only once you've given consent
@@ -2084,22 +2086,26 @@ to-do list, only on the other admins'.
   admin or safeguarding contact opens your child's injuries, injury documents, check-ins, game goals,
   season KPIs, selection assessment or member record, the app records who, their role, what and when, and you can read the list (see
   Who has viewed your child's records).
-- **Selection assessments stay with the selection panel.** If the club uses them, what selectors
-  write about your child during a selection phase is read only by that round's panel and its
+- **What selectors write stays with the selectors.** If the club uses them, what selectors
+  write about your child during a selection phase is read only by that round's selectors and its
   auditors, each of whom holds a current check. Auditors are committee members an admin chooses
   for the round; they read and change nothing, never see their own child's, and each time one
   opens your child's assessment it shows in your child's record views. A selector who is your child's parent or guardian can't read or add to
   your child's assessment. There are no scores or rankings, and your child's check-ins, training
   load and injuries never show there; selectors see only how many of the round's sessions your
   child was marked at, never why one was missed, and your child's own stats from games played
-  during the round. At the end of the round each selector writes
+  and results from any fitness tests a coach recorded during the round (never a lift or body weight).
+  If your child leaves the squad after a cut, the same selectors can still finish and share how they
+  went; nobody new sees anything. At the end of the round each selector writes
   and signs their own summary of your child without seeing the others', and a signed one can't be
   quietly changed: reopening it is recorded. Admins see only counts in an audit report. You
   and your child see the round's criteria and the dates the club shares under **Selection**. The
   head coach can also share feedback with your child there (what went well and what to work on):
   you read it at the same moment your child can, nobody can reply to it in the app, and the club
-  keeps a record of when it was shared and first read. The head coach can release parts of their
-  own signed summary of your child the same way. Nothing else a selector wrote is shown to
+  keeps a record of when it was shared and first read. The head coach can add parts of their
+  own signed summary of your child the same way. Your phone and your child's are told at the same
+  time, saying only that there is something new in Selections, and the app reminds the coach to talk
+  to your child first. Nothing else a selector wrote is shown to
   athletes or parents. If the club removes old records, a round and everything written in it goes a year
   after it ends unless the club chose longer.
 - **Milestones need your yes.** If the club celebrates milestones, your child's show on the club's
@@ -2108,8 +2114,9 @@ to-do list, only on the other admins'.
   yes back at any time and they disappear at once. Nothing to like, share
   or reply to, no photos and no notifications (see Club milestones).
 - **Tests are your child's own.** If the club uses tests, you see your child's goals, personal
-  bests and results, which their coaches record. Nobody else sees them but their coaches and
-  admins, nothing is ranked or compared with teammates, and no lifts are recorded for a child, and
+  bests and results, which their coaches record. Nobody else sees them but their coaches,
+  admins and, if your child is in a selection round, its selectors (only results from the days of the round).
+  Nothing is ranked or compared with teammates, and no lifts are recorded for a child, and
   HQ keeps nobody's body weight (see Tests and personal
   bests). Club records are for adults only: your child is never on
   them and doesn't see them (see Club records).
