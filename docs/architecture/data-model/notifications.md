@@ -4,7 +4,7 @@
 
 Where pushes go and what has already been sent. The database sends pushes itself, on a timer, straight to Expo's push service.
 
-5 tables. The rules for this area are in [notifications.md](../../specs/notifications.md). [All areas](README.md).
+6 tables. The rules for this area are in [notifications.md](../../specs/notifications.md). [All areas](README.md).
 
 ```mermaid
 erDiagram
@@ -30,6 +30,9 @@ erDiagram
     text token PK
     uuid profile_id FK
   }
+  selection_share_notices {
+    uuid athlete_id PK, FK
+  }
   calendar_events["calendar_events (Calendar)"]
   calendars["calendars (Calendar)"]
   hq_calendar_events["hq_calendar_events (Calendar)"]
@@ -51,6 +54,7 @@ How to read it: each box is a table, showing only its key and link columns (ever
 | `push_settings` | A member's notification choices, and the day they were last sent a birthday notification. No row means the defaults. | Functions only |
 | `push_todo_log` | The to-dos each member has already been told about, so each is pushed once. | Functions only |
 | `push_tokens` | Each device a member gets notifications on. | Read rule, and functions |
+| `selection_share_notices` | Athletes something was shared with in Selections since the last run, who are about to be told. | Functions only |
 
 "Read rule" means a member's app can read rows straight from the table, limited by the table's row-level security rule, while every change goes through a database function. "Read and write rules" means the app may also change rows straight in the table, limited the same way. "Functions only" means nothing reads or writes it except database functions, which carry the access rules.
 
@@ -65,6 +69,7 @@ Each column here points at a person. When that person's account is deleted, the 
 | `push_settings` | `profile_id` |  |  |
 | `push_todo_log` | `profile_id` |  |  |
 | `push_tokens` | `profile_id` |  |  |
+| `selection_share_notices` | `athlete_id` |  |  |
 
 ## Columns
 
@@ -135,5 +140,14 @@ Each column here points at a person. When that person's account is deleted, the 
 | `platform` | text |  |  |
 | `updated_at` | timestamptz | yes |  |
 | `club_code` | text |  |  |
+
+</details>
+
+<details><summary><code>selection_share_notices</code>: 2 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `athlete_id` (key) | uuid | yes | `profiles` |
+| `shared_at` | timestamptz | yes |  |
 
 </details>

@@ -34,7 +34,7 @@ const base = {
 };
 const people = {
   coach: { ...base, id: uuid(11), email: 'sam@example.com', full_name: 'Sam Rivera', role: 'coach' },
-  admin: { ...base, id: uuid(1), email: 'matt@example.com', full_name: 'Matt', role: 'admin' },
+  admin: { ...base, id: uuid(1), email: 'dana@example.com', full_name: 'Dana', role: 'admin' },
   athlete: { ...base, id: uuid(201), email: 'mia@example.com', full_name: 'Mia Chen', role: 'athlete', date_of_birth: '2010-03-04', wwcc_number: null, wwcc_expires_on: null },
   auditor: { ...base, id: uuid(71), email: 'ari@example.com', full_name: 'Ari Kim', role: 'committee' },
   guardian: { ...base, id: uuid(301), email: 'lin@example.com', full_name: 'Lin Chen', role: 'guardian', wwcc_number: null, wwcc_expires_on: null },
@@ -132,7 +132,7 @@ const assessment = {
 };
 
 const member = (n, name, added, extra = {}) => ({
-  profile_id: uuid(n), name, added_at: at(added), added_by_name: 'Matt', removed_at: null, removed_by_name: null,
+  profile_id: uuid(n), name, added_at: at(added), added_by_name: 'Dana', removed_at: null, removed_by_name: null,
   declared_conflict: false, can_assess: true, own_children: 0, ...extra,
 });
 const panel = [
@@ -140,7 +140,7 @@ const panel = [
   member(12, 'Jess Okafor', -22),
   member(14, 'Tom Becker', -22),
   member(15, 'Dana Wright', -20, { independent: true }),
-  member(16, 'Chris Hall', -22, { removed_at: at(-12), removed_by_name: 'Matt' }),
+  member(16, 'Chris Hall', -22, { removed_at: at(-12), removed_by_name: 'Dana' }),
 ];
 const PANEL_TAB = `Selectors (${panel.filter((m) => !m.removed_at).length})`;
 const adminRounds = [
@@ -159,14 +159,14 @@ const adminRounds = [
 // `admin-assessments-criteria` (a set's Criteria tab, groups folded), `admin-assessments-criteria-for`
 // (Who it's for, 17 & Under Squad ticked) and `admin-assessments-open` (opening a round with the set chosen).
 const setEvents = [
-  { kind: 'saved', version: 2, detail: null, by_name: 'Matt', at: at(-25) },
-  { kind: 'for', version: null, detail: '17 & Under Squad and its teams', by_name: 'Matt', at: at(-30) },
-  { kind: 'created', version: 1, detail: 'Every squad and team', by_name: 'Matt', at: at(-40) },
+  { kind: 'saved', version: 2, detail: null, by_name: 'Dana', at: at(-25) },
+  { kind: 'for', version: null, detail: '17 & Under Squad and its teams', by_name: 'Dana', at: at(-30) },
+  { kind: 'created', version: 1, detail: 'Every squad and team', by_name: 'Dana', at: at(-40) },
 ];
 const criteriaSets = [
-  { id: uuid(801), name: 'Junior criteria', version: 2, for_all: false, for_label: '17 & Under Squad and its teams', groups: 9, items: 33, rounds: 1, archived_at: null, archived_by_name: null, updated_at: at(-25), updated_by_name: 'Matt' },
-  { id: uuid(802), name: 'Senior criteria', version: 1, for_all: true, for_label: 'Every squad and team', groups: 6, items: 20, rounds: 0, archived_at: null, archived_by_name: null, updated_at: at(-10), updated_by_name: 'Matt' },
-  { id: uuid(803), name: 'Club criteria', version: 1, for_all: true, for_label: 'Every squad and team', groups: 9, items: 33, rounds: 3, archived_at: at(-20), archived_by_name: 'Matt', updated_at: at(-60), updated_by_name: 'Matt' },
+  { id: uuid(801), name: 'Junior criteria', version: 2, for_all: false, for_label: '17 & Under Squad and its teams', groups: 9, items: 33, rounds: 1, archived_at: null, archived_by_name: null, updated_at: at(-25), updated_by_name: 'Dana' },
+  { id: uuid(802), name: 'Senior criteria', version: 1, for_all: true, for_label: 'Every squad and team', groups: 6, items: 20, rounds: 0, archived_at: null, archived_by_name: null, updated_at: at(-10), updated_by_name: 'Dana' },
+  { id: uuid(803), name: 'Club criteria', version: 1, for_all: true, for_label: 'Every squad and team', groups: 9, items: 33, rounds: 3, archived_at: at(-20), archived_by_name: 'Dana', updated_at: at(-60), updated_by_name: 'Dana' },
 ];
 const juniorSet = {
   id: uuid(801), name: 'Junior criteria', version: 2, criteria, for_all: false,
@@ -180,7 +180,7 @@ const setChoices = [
 ];
 const choices = [
   { profile_id: uuid(17), name: 'Pat Lowe', roles: ['guest'], cleared: true },
-  { profile_id: uuid(1), name: 'Matt', roles: ['admin'], cleared: true },
+  { profile_id: uuid(1), name: 'Dana', roles: ['admin'], cleared: true },
   { profile_id: uuid(18), name: 'Noor Aziz', roles: ['coach'], cleared: false },
 ];
 
@@ -191,7 +191,7 @@ const selector = (name, on_panel, observations, athletes_covered, groups_covered
 });
 const audit = {
   round: {
-    ...round, season: 2027, opened_at: at(-22), opened_by_name: 'Matt', closed_at: null, closed_by_name: null,
+    ...round, season: 2027, opened_at: at(-22), opened_by_name: 'Dana', closed_at: null, closed_by_name: null,
     criteria_groups: 9, criteria_items: 33, athletes: 6, observations: 20, today,
   },
   panel,
@@ -211,16 +211,16 @@ const audit = {
 // Phase 2: the round's dates.
 const date = (n, title, days, extra = {}) => ({
   id: uuid(900 + n), title, due_on: day(days), shared: true, done_at: null, done_by_name: null, removed_at: null,
-  removed_by_name: null, created_by_name: 'Matt', created_at: at(-22), days_late: 0, ...extra,
+  removed_by_name: null, created_by_name: 'Dana', created_at: at(-22), days_late: 0, ...extra,
 });
 const dates = [
-  date(1, 'Criteria shared with athletes', -20, { done_at: at(-20), done_by_name: 'Matt' }),
-  date(2, 'Trials', -6, { done_at: at(-5), done_by_name: 'Matt', days_late: 1 }),
+  date(1, 'Criteria shared with athletes', -20, { done_at: at(-20), done_by_name: 'Dana' }),
+  date(2, 'Trials', -6, { done_at: at(-5), done_by_name: 'Dana', days_late: 1 }),
   date(3, 'Observations complete', 5, { shared: false }),
   date(4, 'Selectors’ meeting', 9, { shared: false }),
   date(5, 'Teams named', 14),
   date(6, 'Feedback offered', 21),
-  date(7, 'Second trial day', -2, { removed_at: at(-8), removed_by_name: 'Matt' }),
+  date(7, 'Second trial day', -2, { removed_at: at(-8), removed_by_name: 'Dana' }),
 ];
 const standing = dates.filter((m) => !m.removed_at);
 const shared = standing.filter((m) => m.shared).map((m) => ({ title: m.title, due_on: m.due_on, done: !!m.done_at }));
@@ -298,12 +298,12 @@ const adminSummaries = {
     { id: uuid(951), selector_name: 'Sam Rivera', athlete_name: 'Ava Thompson', signed_at: at(-1), late: false },
     { id: uuid(955), selector_name: 'Sam Rivera', athlete_name: 'Isla Brown', signed_at: at(-1), late: false },
   ],
-  reopenings: [{ selector_name: 'Sam Rivera', athlete_name: 'Isla Brown', by_name: 'Matt', at: at(-2) }],
+  reopenings: [{ selector_name: 'Sam Rivera', athlete_name: 'Isla Brown', by_name: 'Dana', at: at(-2) }],
 };
 
 // Part 3: auditors.
 const roundAuditors = [
-  { profile_id: uuid(71), name: 'Ari Kim', added_at: at(-20), added_by_name: 'Matt', removed_at: null, removed_by_name: null,
+  { profile_id: uuid(71), name: 'Ari Kim', added_at: at(-20), added_by_name: 'Dana', removed_at: null, removed_by_name: null,
     can_audit: true, own_children: 1, is_admin: false, other_rounds: 1 },
 ];
 const auditorChoices = [
@@ -312,7 +312,7 @@ const auditorChoices = [
   { profile_id: uuid(15), name: 'Dana Wright', cleared: true, on_panel: true, audited_last: false },
   { profile_id: uuid(74), name: 'Olivia Park', cleared: false, on_panel: false, audited_last: false },
 ];
-const person = (name, added, extra = {}) => ({ name, added_at: at(added), added_by_name: 'Matt', removed_at: null, removed_by_name: null, ...extra });
+const person = (name, added, extra = {}) => ({ name, added_at: at(added), added_by_name: 'Dana', removed_at: null, removed_by_name: null, ...extra });
 const auditorRound = {
   ...round, closed: false, criteria, criteria_set_version: 2, today, hidden: 1,
   panel: panel.map((m) => person(m.name, -22, { removed_at: m.removed_at, removed_by_name: m.removed_by_name, independent: m.independent })),
@@ -340,16 +340,16 @@ const auditorAssessment = {
 
 // Part 4: the round record and the season register.
 const roundRecord = {
-  criteria: { set_name: 'Junior criteria', version: 2, saved_at: at(-25), saved_by_name: 'Matt', for_label: '17 & Under Squad and its teams',
+  criteria: { set_name: 'Junior criteria', version: 2, saved_at: at(-25), saved_by_name: 'Dana', for_label: '17 & Under Squad and its teams',
     groups: 9, items: 33, recommendations: 3, set_state: 'changed', set_version: 3 },
   events: [
-    { kind: 'opened', detail: 'Phase 1, Round 2 · Junior criteria, version 2', by_name: 'Matt', at: at(-22) },
-    { kind: 'dates', detail: 'Ends one week later', by_name: 'Matt', at: at(-10) },
+    { kind: 'opened', detail: 'Phase 1, Round 2 · Junior criteria, version 2', by_name: 'Dana', at: at(-22) },
+    { kind: 'dates', detail: 'Ends one week later', by_name: 'Dana', at: at(-10) },
   ],
 };
 const regRound = (r, extra) => ({
   id: r.id, team_id: squad.id, team_name: r.team_name, name: r.name, phase: r.phase, round_number: r.round_number,
-  starts_on: r.starts_on, ends_on: r.ends_on, last_day: r.ends_on, closed_at: null, opened_at: at(-22), opened_by_name: 'Matt',
+  starts_on: r.starts_on, ends_on: r.ends_on, last_day: r.ends_on, closed_at: null, opened_at: at(-22), opened_by_name: 'Dana',
   criteria_set_id: uuid(801), criteria_set_name: r.criteria_set_name, criteria_set_version: 2, set_fits: true,
   panel: panel.filter((m) => !m.removed_at).map((m) => ({ name: m.name, independent: !!m.independent })),
   declared_conflicts: 1, auditors: ['Ari Kim'], athletes: 6, observations: 20, athletes_observed: 5,
@@ -369,7 +369,7 @@ const register = {
   ],
   sets: criteriaSets.map((x) => ({ id: x.id, name: x.name, for_label: x.for_label, version: x.version, archived_at: x.archived_at, rounds_season: x.rounds, rounds_ever: x.rounds })),
   set_events: setEvents.map((e) => ({ ...e, set_name: 'Junior criteria' })),
-  round_events: [{ round_id: ROUND, kind: 'dates', detail: 'Ends one week later', by_name: 'Matt', at: at(-10) }],
+  round_events: [{ round_id: ROUND, kind: 'dates', detail: 'Ends one week later', by_name: 'Dana', at: at(-10) }],
 };
 
 export function handle({ path, params, single, body }) {
@@ -391,7 +391,7 @@ export function handle({ path, params, single, body }) {
   if (table === 'rpc/athlete_assessment') return assessment;
   if (table === 'rpc/my_assessment_summary') {
     const sent = typeof body === 'string' ? JSON.parse(body || '{}') : body ?? {};
-    return sent.p_athlete_id === uuid(202) ? signedSummary : sent.p_athlete_id === uuid(203) ? noteSummary : draftSummary;
+    return [uuid(202), uuid(206)].includes(sent.p_athlete_id) ? signedSummary : sent.p_athlete_id === uuid(203) ? noteSummary : draftSummary;
   }
   if (path === '/functions/v1/game-stats') {
     return { stats: { goals: 0, shots: 0, gains: 4, turnovers: 2, feeds: 11, offensiveRebounds: 0, defensiveRebounds: 1, minutes: 38, positions: ['C', 'WA'], netPoints: 6.5 }, moments: [
@@ -416,7 +416,7 @@ export function handle({ path, params, single, body }) {
     const ava = sent.p_athlete_id === uuid(202);
     return {
       round_id: ROUND, round_name: round.name, closed: false, athlete_id: sent.p_athlete_id,
-      athlete_name: ava ? 'Ava Thompson' : 'Mia Chen', is_minor: true, can_write: true,
+      athlete_name: athletes.find((a) => a.id === sent.p_athlete_id)?.name ?? 'Mia Chen', is_minor: true, can_write: true,
       feedback: ava ? { ...feedbackWords, author_name: 'Sam Rivera', shared_at: at(-1), seen_at: at(0), updated_at: at(-1) } : null,
     };
   }
@@ -428,7 +428,8 @@ export function handle({ path, params, single, body }) {
   }
   if (table === 'rpc/my_selection_feedback') {
     if (who !== 'athlete' && who !== 'guardian') return [];
-    if (process.env.FEEDBACK !== '1') return [];
+    // RELEASE=1 shares words and parts of the summary together.
+    if (process.env.FEEDBACK !== '1' && process.env.RELEASE !== '1') return [];
     return [{
       round_id: ROUND, round_name: round.name, team_name: round.team_name, athlete_id: uuid(201), athlete_name: 'Mia Chen',
       is_me: who === 'athlete', ...feedbackWords, shared_on: day(-1), from_name: 'Sam Rivera',
@@ -448,12 +449,15 @@ export function handle({ path, params, single, body }) {
   // Part 5: releases. RELEASE=1 gives the athlete and parent Mia's released assessment.
   if (table === 'rpc/i_lead_selection_round') return who === 'coach';
   if (table === 'rpc/athlete_release') {
+    const sent = typeof body === 'string' ? JSON.parse(body || '{}') : body ?? {};
+    // Ava (202) and Isla (206) have the head coach's summary signed.
+    const signed = [uuid(202), uuid(206)].includes(sent.p_athlete_id);
     return {
       round_id: ROUND, round_name: round.name, phase: round.phase, round_number: round.round_number,
       team_name: round.team_name, criteria_set_name: round.criteria_set_name, closed: false, criteria,
-      athlete_id: uuid(202), athlete_name: 'Ava Thompson', is_minor: true, can_release: true,
-      my_summary_signed: true, my_name: 'Sam Rivera',
-      summary: { ratings: signedSummary.mine.ratings, recommendation: 'Final team', strengths: signedSummary.mine.strengths,
+      athlete_id: sent.p_athlete_id, athlete_name: athletes.find((a) => a.id === sent.p_athlete_id)?.name ?? 'Mia Chen',
+      is_minor: true, can_release: true, my_summary_signed: signed, my_name: 'Sam Rivera',
+      summary: !signed ? null : { ratings: signedSummary.mine.ratings, recommendation: 'Final team', strengths: signedSummary.mine.strengths,
         priorities: signedSummary.mine.priorities, comments: '' },
       notes_count: 2,
       release: null,
@@ -509,7 +513,7 @@ export function handle({ path, params, single, body }) {
   if (table === 'rpc/admin_selection_register') return register;
   if (table === 'rpc/admin_selection_round_deletions') {
     return [{ id: uuid(790), team_name: 'Open Squad', name: 'Trials', phase: 1, round_number: 1, starts_on: day(40), ends_on: day(54),
-      opened_by_name: 'Matt', deleted_by_name: 'Matt', deleted_at: at(-2) }];
+      opened_by_name: 'Dana', deleted_by_name: 'Dana', deleted_at: at(-2) }];
   }
   if (table === 'rpc/admin_selection_milestones') return dates;
   if (table === 'rpc/selection_round_dates') {
@@ -560,17 +564,26 @@ export const shots = {
       then: { click: [`v Coastal Sharks · ${new Date(`${day(-2)}T00:00:00Z`).toLocaleDateString('en-AU', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}`, 'Gains (4)'] },
     },
     {
-      name: 'assessments-feedback', path: `/assessments/feedback?${q}`, height: 1400, cachedClub: true,
+      name: 'assessments-feedback', path: `/assessments/feedback?round=${ROUND}&athlete=${uuid(206)}`, height: 1400, cachedClub: true,
       fill: [
         ['Such as “Strong, early leads into space”', feedbackWords.went_well],
         ['Such as “Left-hand pass under pressure”', feedbackWords.work_on],
       ],
+      click: ['What the other selectors signed (1)'],
     },
     {
       name: 'assessments-summary-note', path: `/assessments/summary?round=${ROUND}&athlete=${uuid(203)}`, height: 2400, cachedClub: true,
       click: ['Technical ability (1 of 4) · 1 internal note'],
     },
-    { name: 'assessments-release', path: `/assessments/release?round=${ROUND}&athlete=${uuid(202)}`, height: 2000, cachedClub: true, click: ['See it as Ava Thompson will'] },
+    {
+      name: 'assessments-release', path: `/assessments/feedback?round=${ROUND}&athlete=${uuid(206)}`, height: 2000, cachedClub: true,
+      fill: [
+        ['Such as “Strong, early leads into space”', feedbackWords.went_well],
+        ['Such as “Left-hand pass under pressure”', feedbackWords.work_on],
+      ],
+      click: ['Add parts of my signed summary'],
+    },
+    { name: 'assessments-release-everyone', path: `/assessments/release?round=${ROUND}`, height: 1400, cachedClub: true },
     { name: 'assessments-feedback-shared', path: `/assessments/feedback?round=${ROUND}&athlete=${uuid(202)}`, height: 1400, cachedClub: true },
     {
       name: 'assessments-summary-signed', path: `/assessments/summary?round=${ROUND}&athlete=${uuid(202)}`, height: 2600, cachedClub: true,
@@ -649,6 +662,7 @@ export const shots = {
   auditor: [
     { name: 'audits-round', path: `/audits/round?id=${ROUND}`, height: 1600, cachedClub: true },
     { name: 'audits-summaries', path: `/audits/athlete?round=${ROUND}&athlete=${uuid(202)}`, height: 2200, cachedClub: true, click: ['Summaries (2)'] },
+    { name: 'audits-shared', path: `/audits/athlete?round=${ROUND}&athlete=${uuid(202)}`, height: 2200, cachedClub: true, click: ['Shared with athlete'] },
   ],
   settings: [{ name: 'club-settings-assessments', path: '/admin/club/features', height: 700, cachedClub: true, fill: { 'For example, goals': 'selection' }, click: ['Selections'] }],
 }[mode].filter((s) => !process.env.ONLY || process.env.ONLY.split(",").includes(s.name));

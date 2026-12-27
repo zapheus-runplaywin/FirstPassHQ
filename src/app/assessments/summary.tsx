@@ -244,7 +244,7 @@ export default function SummaryScreen() {
         <ThemedText type="section">Against the criteria</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           Tap a group to see each selector’s step. Only criteria someone gave a step or a note are
-          listed. Internal notes are for the selectors and this round’s auditors. They are never released.
+          listed. Internal notes are for the selectors and this round’s auditors. They are never shared with an athlete.
         </ThemedText>
         {compared.groups.map((group) => {
           const isOpen = open.includes(group.key);

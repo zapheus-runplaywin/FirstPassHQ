@@ -111,6 +111,7 @@
         "push_settings": "A member's notification choices, and the day they were last sent a birthday notification. No row means the defaults.",
         "push_todo_log": "The to-dos each member has already been told about, so each is pushed once.",
         "approval_notices": "Members approved with a phone registered, and when they were told they're approved.",
+        "selection_share_notices": "Athletes something was shared with in Selections since the last run, who are about to be told.",
         "event_change_notices": "Changes to calendar events waiting to be grouped into one push."
       }
     },

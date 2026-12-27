@@ -1,6 +1,6 @@
 /**
- * Selection rounds, part 5 (release an assessment): the head coach's release
- * screen in each state, the bulk release, the athlete's and parent's row
+ * Selection rounds, part 5 (share parts of a signed summary): the
+ * summary's half of Share with athlete, sharing with everyone signed, the athlete's and parent's row
  * under Selection, and the assessment screen they read, which has nothing to
  * type into or press but folding a group. What is released, and to whom, is
  * the database's call (supabase/tests/selection-release.sql).
@@ -8,12 +8,13 @@
 import { fireEvent, screen } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
+import ShareScreen from '@/app/assessments/feedback';
 import ReleaseScreen from '@/app/assessments/release';
 import SelectionAssessmentScreen from '@/app/selection-assessment';
 import SelectionScreen from '@/app/selection';
-import { makeCriteria, type AthleteRelease, type ReleasedAssessment, type RoundSheet } from '@/lib/assessments';
+import { makeCriteria, type AthleteFeedback, type AthleteRelease, type ReleasedAssessment, type RoundSheet } from '@/lib/assessments';
 
-import { clearCalls, onlyRpcCall, rpcCalls, rpcNames } from './helpers/calls';
+import { clearCalls, fieldLabelled, onlyRpcCall, rpcCalls, rpcNames } from './helpers/calls';
 import { openScreen, resetClub, setClubFeatures, settle, type BackendOptions } from './helpers/harness';
 
 jest.mock('@/lib/club', () => jest.requireActual('./helpers/harness').clubModuleMock());
@@ -98,31 +99,69 @@ function release(extra: Partial<AthleteRelease> = {}): AthleteRelease {
   };
 }
 
-async function openRelease(r: AthleteRelease | null = release(), options: BackendOptions = {}) {
+const OTHER = {
+  id: 's2', author_name: 'Ola Selector', signed_at: '2026-10-12T01:00:00Z', ratings: [], recommendation: 'More evidence needed',
+  strengths: 'OTHER-strength', priorities: 'OTHER-priority', comments: 'OTHER-comment', notes: [{ item_key: TECH.items[0].key, note: 'OTHER-note' }],
+};
+
+async function openShare(
+  r: AthleteRelease | null = release(),
+  { feedback = null as AthleteFeedback['feedback'], can_write = true, ...options }: { feedback?: AthleteFeedback['feedback']; can_write?: boolean } & BackendOptions = {},
+) {
   await openScreen(
     'coach',
-    { 'assessments/release': ReleaseScreen, 'assessments/summary': placeholder('assessments/summary') },
-    '/assessments/release?round=r1&athlete=a1',
+    { 'assessments/feedback': ShareScreen, 'assessments/summary': placeholder('assessments/summary') },
+    '/assessments/feedback?round=r1&athlete=a1',
     {},
-    { rpcs: { athlete_release: r, release_assessment: 'x1', withdraw_assessment_release: null }, ...options },
+    {
+      rpcs: {
+        athlete_feedback: {
+          round_id: 'r1', round_name: 'Trials', closed: r?.closed ?? false, athlete_id: 'a1', athlete_name: 'Mia Chen', is_minor: true, can_write, feedback,
+        },
+        athlete_release: r,
+        selection_round_sheet: { athletes: [{ id: 'a1', name: 'Mia Chen' }, { id: 'a2', name: 'Ella' }, { id: 'a3', name: 'Priya' }] },
+        selection_round_feedback: [],
+        selection_round_releases: [{ athlete_id: 'a2', seen: false }],
+        my_assessment_summary: { others: [OTHER] },
+        share_with_athlete: null,
+        take_back_from_athlete: null,
+      },
+      ...options,
+    },
   );
 }
 
-describe('releasing one athlete’s assessment, for the head coach', () => {
+const ADD = 'Add parts of my signed summary';
+const tick = async (label: string) => {
+  await fireEvent.press(screen.getByLabelText(label));
+  await settle(2);
+};
+const PARTS = { groups: [TECH.key], strengths: true, priorities: true, comments: false, recommendation: false };
+
+describe('adding parts of the head coach’s signed summary to what is shared', () => {
   it('asks for that athlete in that round', async () => {
-    await openRelease();
+    await openShare();
     expect(onlyRpcCall('athlete_release')).toEqual({ p_round_id: 'r1', p_athlete_id: 'a1' });
   });
 
-  it('asks for a signed summary first', async () => {
-    await openRelease(release({ summary: null, my_summary_signed: false }));
-    expect(screen.getByText('Sign your summary of Mia Chen first. What Mia Chen sees is taken from it.')).toBeTruthy();
+  it('needs their own summary signed first, and doesn’t ask for the others’ until it is', async () => {
+    await openShare(release({ summary: null, my_summary_signed: false }));
+    expect(screen.queryByLabelText(ADD)).toBeNull();
+    expect(rpcNames()).not.toContain('my_assessment_summary');
+    expect(screen.queryByText(/What the other selectors signed/)).toBeNull();
     await press('Open my summary');
     expect(screen.getByText('screen:assessments/summary')).toBeTruthy();
   });
 
-  it('starts with ratings, strengths and priorities ticked, and empty parts greyed', async () => {
-    await openRelease();
+  it('adds none of the summary until the head coach chooses to', async () => {
+    await openShare();
+    expect(screen.getByLabelText(ADD).props.accessibilityState).toMatchObject({ checked: false });
+    expect(screen.queryByLabelText('Strengths')).toBeNull();
+  });
+
+  it('then starts with ratings, strengths and priorities ticked, and empty parts greyed', async () => {
+    await openShare();
+    await tick(ADD);
     const ticked = (label: string) => screen.getByLabelText(label).props.accessibilityState;
     expect(ticked('Ratings')).toMatchObject({ checked: true });
     expect(ticked('Strengths')).toMatchObject({ checked: true });
@@ -132,19 +171,18 @@ describe('releasing one athlete’s assessment, for the head coach', () => {
     expect(screen.getByText('Nothing written')).toBeTruthy();
     expect(screen.getByText('Off unless you tick it')).toBeTruthy();
     expect(screen.getByText('1 of 2 groups')).toBeTruthy();
-    expect(screen.getByText(/Mia Chen is under 18\. Their verified parents and guardians read this assessment/)).toBeTruthy();
   });
 
-  it('says the head coach’s internal notes are never released, with no tick for them', async () => {
-    await openRelease(release({ notes_count: 2 }));
-    expect(screen.getByText('Your 2 internal notes are never released.')).toBeTruthy();
+  it('says the head coach’s internal notes are never shared, with no tick for them', async () => {
+    await openShare(release({ notes_count: 2 }));
+    await tick(ADD);
+    expect(screen.getByText('Your 2 internal notes are never shared.')).toBeTruthy();
     expect(screen.queryByLabelText(/internal note/i)).toBeNull();
-    await openRelease(release());
-    expect(screen.queryByText(/internal notes? (is|are) never released/)).toBeNull();
   });
 
   it('says how many groups have no step when choosing groups', async () => {
-    await openRelease();
+    await openShare();
+    await tick(ADD);
     await press('Choose groups');
     expect(screen.getByLabelText(TECH.name)).toBeTruthy();
     expect(screen.queryByLabelText(MENTAL.name)).toBeNull();
@@ -152,80 +190,144 @@ describe('releasing one athlete’s assessment, for the head coach', () => {
   });
 
   it('previews what Mia will see, and changes with the ticks', async () => {
-    await openRelease();
+    await openShare();
+    await tick(ADD);
     await press('See it as Mia Chen will');
     expect(screen.getByText('Reads the play')).toBeTruthy();
     expect(screen.queryByText('Select')).toBeNull();
-    await fireEvent.press(screen.getByLabelText('Strengths'));
-    await settle(2);
+    await tick('Strengths');
     expect(screen.queryByText('Reads the play')).toBeNull();
-    await fireEvent.press(screen.getByLabelText('Recommendation'));
-    await settle(2);
+    await tick('Recommendation');
     expect(screen.getByText('Select')).toBeTruthy();
   });
 
-  it('releases only after the confirm, with the ticks', async () => {
-    await openRelease();
-    await press('Release to Mia Chen');
-    expect(rpcNames()).not.toContain('release_assessment');
-    expect(screen.getByText('Release this to Mia Chen and their verified parents?')).toBeTruthy();
-    clearCalls();
-    await press('Release');
-    expect(onlyRpcCall('release_assessment')).toEqual({
-      p_round_id: 'r1',
-      p_athlete_id: 'a1',
-      p_parts: { groups: [TECH.key], strengths: true, priorities: true, comments: false, recommendation: false },
+  it('shares the words and the ticked parts together, only after the confirm', async () => {
+    await openShare();
+    await fireEvent.changeText(fieldLabelled('What went well'), ' Great hands ');
+    await tick(ADD);
+    await press('Share with Mia Chen');
+    expect(rpcNames()).not.toContain('share_with_athlete');
+    await press('Share now');
+    expect(onlyRpcCall('share_with_athlete')).toEqual({
+      p_round_id: 'r1', p_athlete_id: 'a1', p_went_well: 'Great hands', p_work_on: '', p_parts: PARTS,
     });
+    expect(rpcNames()).not.toContain('save_assessment_feedback');
   });
 
-  it('shows the database’s refusal', async () => {
-    await openRelease(release(), { rpcErrors: { release_assessment: 'Only the head coach can release an assessment' } });
-    await press('Release to Mia Chen');
-    await press('Release');
-    expect(screen.getByText('Only the head coach can release an assessment')).toBeTruthy();
+  it('shares part of the summary with no words, and refuses with nothing ticked', async () => {
+    await openShare();
+    await tick(ADD);
+    for (const label of ['Ratings', 'Strengths', 'Development priorities']) await tick(label);
+    await press('Share with Mia Chen');
+    await press('Share now');
+    expect(screen.getByText('Tick at least one part of your summary to share')).toBeTruthy();
+    expect(rpcNames()).not.toContain('share_with_athlete');
+    await tick('Strengths');
+    await press('Share now');
+    expect(onlyRpcCall('share_with_athlete')).toMatchObject({ p_went_well: '', p_parts: { ...PARTS, groups: [], priorities: false } });
   });
 
-  const RELEASED = {
+  it('shows the database’s refusal, and keeps the words and ticks', async () => {
+    await openShare(release(), { rpcErrors: { share_with_athlete: 'Only the head coach can share with this athlete' } });
+    await fireEvent.changeText(fieldLabelled('What went well'), 'Great hands');
+    await tick(ADD);
+    await press('Share with Mia Chen');
+    await press('Share now');
+    expect(screen.getByText('Only the head coach can share with this athlete')).toBeTruthy();
+    expect(screen.getByDisplayValue('Great hands')).toBeTruthy();
+    expect(screen.getByLabelText('Strengths').props.accessibilityState).toMatchObject({ checked: true });
+  });
+
+  it('folds what the other selectors signed, for the head coach to draw on, never their notes or comments', async () => {
+    await openShare();
+    await press('What the other selectors signed (1)');
+    expect(screen.getByText('Ola Selector: More evidence needed')).toBeTruthy();
+    expect(screen.getByText('Strengths: OTHER-strength')).toBeTruthy();
+    expect(screen.getByText('To help you write. Mia Chen never sees another selector’s words.')).toBeTruthy();
+    expect(screen.queryByText(/OTHER-note|OTHER-comment/)).toBeNull();
+  });
+
+  it('puts none of another selector’s words in what is shared or previewed', async () => {
+    await openShare();
+    await tick(ADD);
+    await tick('Recommendation');
+    await press('See it as Mia Chen will');
+    // Once, in the fold: the preview has only the head coach's own.
+    expect(screen.queryAllByText(/OTHER-strength/, { includeHiddenElements: true })).toHaveLength(1);
+    await press('Share with Mia Chen');
+    await press('Share now');
+    expect(JSON.stringify(rpcCalls('share_with_athlete'))).not.toMatch(/OTHER/);
+  });
+
+  it('moves on past an athlete who already has part of a summary', async () => {
+    await openShare();
+    expect(screen.getByText('Next: Priya')).toBeTruthy();
+  });
+
+  const SHARED = {
     parts: { groups: [TECH.key], strengths: true, priorities: false, comments: false, recommendation: false },
     released_at: '2026-10-14T01:00:00Z',
     released_by_name: 'Casey Coach',
     seen_at: null as string | null,
   };
+  const WORDS = {
+    went_well: 'Great hands', work_on: '', author_name: 'Casey Coach', shared_at: '2026-10-14T01:00:00Z', seen_at: null, updated_at: '2026-10-14T01:00:00Z',
+  };
 
-  it('shows a release with its parts and takes it back after a warning', async () => {
-    await openRelease(release({ release: RELEASED }));
-    expect(screen.getByText(/^Released /)).toBeTruthy();
-    expect(screen.getByText('Not read yet.')).toBeTruthy();
+  it('shows the parts shared with everyone, and still lets the head coach add words', async () => {
+    await openShare(release({ release: SHARED }));
     expect(screen.getByText('Ratings for 1 of 2 groups, strengths')).toBeTruthy();
+    expect(screen.queryByLabelText(ADD)).toBeNull();
+    await fireEvent.changeText(fieldLabelled('What to work on'), 'Left hand');
+    await press('Share with Mia Chen');
+    await press('Share now');
+    expect(onlyRpcCall('share_with_athlete')).toEqual({
+      p_round_id: 'r1', p_athlete_id: 'a1', p_went_well: '', p_work_on: 'Left hand', p_parts: null,
+    });
+  });
+
+  it('adds the summary after the words, leaving the words as they are', async () => {
+    await openShare(release(), { feedback: WORDS });
+    expect(screen.queryByText('Share with Mia Chen')).toBeNull();
+    await tick(ADD);
+    await press('Share with Mia Chen');
+    await press('Share now');
+    expect(onlyRpcCall('share_with_athlete')).toEqual({
+      p_round_id: 'r1', p_athlete_id: 'a1', p_went_well: null, p_work_on: null, p_parts: PARTS,
+    });
+  });
+
+  it('takes back both in one go after a warning', async () => {
+    await openShare(release({ release: SHARED }), { feedback: WORDS });
+    expect(screen.queryByText('Share with Mia Chen')).toBeNull();
+    await press('Take back to change');
+    expect(screen.getByText(/will no longer see this until you share it again/)).toBeTruthy();
+    expect(rpcNames()).not.toContain('take_back_from_athlete');
     await press('Take it back');
-    expect(screen.getByText(/will no longer see this assessment/)).toBeTruthy();
-    clearCalls();
-    await press('Take it back');
-    expect(onlyRpcCall('withdraw_assessment_release')).toEqual({ p_round_id: 'r1', p_athlete_id: 'a1' });
+    expect(onlyRpcCall('take_back_from_athlete')).toEqual({ p_round_id: 'r1', p_athlete_id: 'a1' });
   });
 
   it('says when it was first read', async () => {
-    await openRelease(release({ release: { ...RELEASED, seen_at: '2026-10-15T01:00:00Z' } }));
-    expect(screen.getByText(/^Mia Chen or a parent first read it on /)).toBeTruthy();
+    await openShare(release({ release: { ...SHARED, seen_at: '2026-10-15T01:00:00Z' } }));
+    expect(screen.getByText(/^Shared .* · first read /)).toBeTruthy();
   });
 
   it('is read only once the round is closed', async () => {
-    await openRelease(release({ closed: true, can_release: false, release: RELEASED }));
-    expect(screen.getByText('This round is closed. An admin can open it again.')).toBeTruthy();
-    expect(screen.queryByText('Take it back')).toBeNull();
+    await openShare(release({ closed: true, can_release: false, release: SHARED }), { can_write: false });
+    expect(screen.getByText('Ratings for 1 of 2 groups, strengths')).toBeTruthy();
+    expect(screen.queryByText('Take back to change')).toBeNull();
   });
 
-  it('shows another selector the release, or “Not released.”, with nothing to press', async () => {
-    await openRelease(release({ can_release: false, summary: null, release: RELEASED }));
+  it('shows another selector which parts were shared, with nothing to press', async () => {
+    await openShare(release({ can_release: false, summary: null, release: SHARED }), { can_write: false });
     expect(screen.getByText('Ratings for 1 of 2 groups, strengths')).toBeTruthy();
-    expect(screen.queryByText('Take it back')).toBeNull();
-    await openRelease(release({ can_release: false, summary: null }));
-    expect(screen.getByText('Not released.')).toBeTruthy();
+    expect(screen.queryAllByRole('button')).toEqual([]);
     expect(screen.queryAllByRole('checkbox')).toEqual([]);
+    expect(rpcNames()).not.toContain('my_assessment_summary');
   });
 });
 
-describe('releasing to everyone signed', () => {
+describe('sharing with everyone signed', () => {
   const SHEET = {
     id: 'r1', name: 'Trials', team_name: '17 & Under squad', starts_on: '2026-10-05', ends_on: '2026-11-29', closed: false,
     criteria: CRITERIA, today: '2026-10-18', hidden: 0, phase: 1, round_number: 2,
@@ -234,7 +336,7 @@ describe('releasing to everyone signed', () => {
     })),
   } as unknown as RoundSheet;
 
-  it('counts who will be released, who already is and who isn’t signed, and releases them', async () => {
+  it('counts who will get it, who already has and who isn’t signed, asks the head coach to talk first, and shares it', async () => {
     await openScreen('coach', { 'assessments/release': ReleaseScreen }, '/assessments/release?round=r1', {}, {
       rpcs: {
         selection_round_sheet: SHEET,
@@ -248,18 +350,18 @@ describe('releasing to everyone signed', () => {
         release_assessments: 2,
       },
     });
-    expect(screen.getByText('Will be released: 2 athletes')).toBeTruthy();
-    expect(screen.getByText('Already released: 1 (not changed)')).toBeTruthy();
+    expect(screen.getByText('Will be shared: 2 athletes')).toBeTruthy();
+    expect(screen.getByText('Already shared: 1 (not changed)')).toBeTruthy();
     expect(screen.getByText('Not signed yet: 1')).toBeTruthy();
-    await press('Release to 2 athletes');
-    expect(screen.getByText(/Parents of the under 18s read theirs at the same time\./)).toBeTruthy();
+    await press('Share with 2 athletes');
+    expect(screen.getByText(/^Talk to both athletes before you share.* The verified parents of under 18s read theirs at the same time\./)).toBeTruthy();
     clearCalls();
-    await press('Release');
+    await press('Share now');
     expect(onlyRpcCall('release_assessments')).toEqual({
       p_round_id: 'r1',
       p_parts: { groups: [TECH.key, MENTAL.key], strengths: true, priorities: true, comments: false, recommendation: false },
     });
-    expect(screen.getByText('Released to 2 athletes.')).toBeTruthy();
+    expect(screen.getByText('Shared with 2 athletes.')).toBeTruthy();
   });
 });
 

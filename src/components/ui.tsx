@@ -290,6 +290,7 @@ export function ConfirmDelete({
   onConfirm,
   busy = false,
   red = false,
+  main = false,
 }: {
   title: string;
   warning: string;
@@ -298,13 +299,15 @@ export function ConfirmDelete({
   busy?: boolean;
   /** For deleting something for good: red from the first button. */
   red?: boolean;
+  /** For a screen's main job, such as sharing: filled, and no red. */
+  main?: boolean;
 }) {
   const [confirming, setConfirming] = useState(false);
   if (!confirming) {
     return (
       <Button
         title={title}
-        variant={red ? 'dangerOutline' : 'secondary'}
+        variant={red ? 'dangerOutline' : main ? 'primary' : 'secondary'}
         onPress={() => setConfirming(true)}
       />
     );
@@ -312,7 +315,7 @@ export function ConfirmDelete({
   return (
     <Card style={styles.confirm}>
       <ThemedText type="small">{warning}</ThemedText>
-      <Button title={confirmTitle} variant="danger" onPress={onConfirm} busy={busy} />
+      <Button title={confirmTitle} variant={main ? 'primary' : 'danger'} onPress={onConfirm} busy={busy} />
       <Button title="Cancel" variant="secondary" onPress={() => setConfirming(false)} />
     </Card>
   );

@@ -645,7 +645,6 @@
   "wellbeing_flag_alerts",
   "wellbeing_flags",
   "withdraw_absence",
-  "withdraw_assessment_feedback",
   "withdraw_no_app_child_request"
  ],
  "tables": [

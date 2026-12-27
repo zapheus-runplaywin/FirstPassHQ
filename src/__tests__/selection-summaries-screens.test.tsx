@@ -705,9 +705,9 @@ describe('reaching a summary', () => {
       await openScreen('coach', { 'assessments/athlete': AthleteAssessmentScreen }, '/assessments/athlete?round=r1&athlete=a1', {}, {
         rpcs: { athlete_assessment: { ...ASSESSMENT, ...over }, selection_round_summaries: statuses, ...rpcs },
       });
-      const titles = ['Add an observation', 'My summary', 'Write feedback'];
+      const titles = ['Add an observation', 'My summary', 'Share with athlete'];
       return screen
-        .getAllByText(/^(Add an observation|My summary|Write feedback)$/)
+        .getAllByText(/^(Add an observation|My summary|Share with athlete)$/)
         .map((n) => String(n.props.children))
         .find((t) => titles.includes(t));
     };
@@ -718,7 +718,7 @@ describe('reaching a summary', () => {
       ['watching, while the round runs', {}, null, {}, 'Add an observation'],
       ['the summary, once it is started', {}, at('draft'), {}, 'My summary'],
       ['the summary, in the round’s last week', { ends_on: '2026-10-24' }, at('none'), {}, 'My summary'],
-      ['feedback, for the head coach who has signed', {}, at('signed'), lead, 'Write feedback'],
+      ['sharing, for the head coach who has signed', {}, at('signed'), lead, 'Share with athlete'],
       ['the signed summaries, for any other selector who has signed', {}, at('signed'), {}, 'My summary'],
       ['the summary, in a closed round', { closed: true }, at('none'), {}, 'My summary'],
     ] as const)('%s', async (_, over, statuses, rpcs, title) => {
@@ -799,7 +799,7 @@ describe('reaching a summary', () => {
         i_lead_selection_round: true,
       },
     });
-    expect(screen.getByText('Feedback shared, not read yet')).toBeTruthy();
+    expect(screen.getByText('Shared, not read yet')).toBeTruthy();
     await press('To share (1)');
     expect(screen.getByText('Athlete 2')).toBeTruthy();
     expect(screen.getByText('To share with the athlete')).toBeTruthy();
@@ -1297,7 +1297,7 @@ describe('internal notes in a summary', () => {
         others_signed: 1,
       }),
     );
-    expect(screen.getByText(/Internal notes are for the selectors and this round’s auditors\. They are never released\./)).toBeTruthy();
+    expect(screen.getByText(/Internal notes are for the selectors and this round’s auditors\. They are never shared with an athlete\./)).toBeTruthy();
     await press('Technical ability (1 of 2)');
     expect(screen.getByText('Casey Coach, internal note: Spoke to her on 3 Dec')).toBeTruthy();
     await press('Coachability (1 of 1)');

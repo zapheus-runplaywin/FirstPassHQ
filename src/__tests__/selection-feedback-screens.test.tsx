@@ -181,7 +181,7 @@ describe('feedback for an athlete, for the head coach', () => {
     options: BackendOptions = {},
   ) {
     await openScreen('coach', { 'assessments/feedback': FeedbackScreen }, '/assessments/feedback?round=r1&athlete=a1', {}, {
-      rpcs: { athlete_feedback: feedback, selection_round_sheet: SHEET, selection_round_feedback: statuses },
+      rpcs: { athlete_feedback: feedback, athlete_release: null, selection_round_sheet: SHEET, selection_round_feedback: statuses },
       ...options,
     });
   }
@@ -226,25 +226,25 @@ describe('feedback for an athlete, for the head coach', () => {
     await openFeedback();
     await press('Share with Jordan Junior');
     await press('Share now');
-    expect(screen.getByText('Write some feedback before you share it')).toBeTruthy();
-    expect(rpcCalls('save_assessment_feedback')).toEqual([]);
+    expect(screen.getByText('Write something, or add part of your summary, before you share')).toBeTruthy();
+    expect(rpcCalls('share_with_athlete')).toEqual([]);
   });
 
-  it('says who will read an under 18’s feedback before sharing, and shares only on the second press', async () => {
+  it('asks the head coach to talk first and says who will read it before sharing, and shares only on the second press', async () => {
     await openFeedback(loaded({ feedback: DRAFT }));
     await press('Share with Jordan Junior');
     expect(
       screen.getByText(
-        'Jordan Junior and their verified parents and guardians will read this under Selection. Nobody can reply in the app. You can take it back to change it.',
+        'Talk to Jordan Junior before you share, so nobody hears it from the app first. Jordan Junior and their verified parents and guardians are told there’s something new, and read it at the same time. Nobody can reply in the app. You can take it back to change it.',
       ),
     ).toBeTruthy();
-    expect(rpcCalls('save_assessment_feedback')).toEqual([]);
+    expect(rpcCalls('share_with_athlete')).toEqual([]);
     await press('Share now');
-    expect(onlyRpcCall('save_assessment_feedback')).toEqual({
+    expect(onlyRpcCall('share_with_athlete')).toEqual({
       ...ARGS,
       p_went_well: 'Reads the play early',
       p_work_on: 'Left-hand pass',
-      p_share: true,
+      p_parts: null,
     });
     expect(screen.queryByText('Draft saved.')).toBeNull();
   });
@@ -253,7 +253,7 @@ describe('feedback for an athlete, for the head coach', () => {
     await openFeedback(loaded({ feedback: DRAFT, is_minor: false, athlete_name: 'Kai Senior' }));
     await press('Share with Kai Senior');
     expect(
-      screen.getByText('Kai Senior will read this under Selection. Nobody can reply in the app. You can take it back to change it.'),
+      screen.getByText(/^Talk to Kai Senior before you share.* Kai Senior is told there’s something new to read\. Nobody can reply/),
     ).toBeTruthy();
   });
 
@@ -262,7 +262,7 @@ describe('feedback for an athlete, for the head coach', () => {
     await press('Share with Jordan Junior');
     await press('Cancel');
     expect(screen.getByText('Share with Jordan Junior')).toBeTruthy();
-    expect(rpcCalls('save_assessment_feedback')).toEqual([]);
+    expect(rpcCalls('share_with_athlete')).toEqual([]);
   });
 
   it('shows the database’s refusal and keeps what was written', async () => {
@@ -300,17 +300,17 @@ describe('feedback for an athlete, for the head coach', () => {
     await press('Take back to change');
     expect(
       screen.getByText(
-        'Jordan Junior will no longer see this feedback until you share it again. Taking it back is kept in the audit report.',
+        'Jordan Junior will no longer see this until you share it again. Taking it back is kept in the audit report.',
       ),
     ).toBeTruthy();
-    expect(rpcCalls('withdraw_assessment_feedback')).toEqual([]);
+    expect(rpcCalls('take_back_from_athlete')).toEqual([]);
     await press('Take it back');
-    expect(onlyRpcCall('withdraw_assessment_feedback')).toEqual(ARGS);
+    expect(onlyRpcCall('take_back_from_athlete')).toEqual(ARGS);
     expect(rpcCalls('athlete_feedback')).toHaveLength(2);
   });
 
   it('shows the database’s refusal to take it back', async () => {
-    await openFeedback(loaded({ feedback: SHARED }), [], { rpcErrors: { withdraw_assessment_feedback: 'This round is closed' } });
+    await openFeedback(loaded({ feedback: SHARED }), [], { rpcErrors: { take_back_from_athlete: 'This round is closed' } });
     await press('Take back to change');
     await press('Take it back');
     expect(screen.getByText('This round is closed')).toBeTruthy();
@@ -450,14 +450,14 @@ describe('feedback for an athlete, for anyone who can’t write it', () => {
 
   it('says when the head coach hasn’t shared any', async () => {
     await openFeedback(loaded({ can_write: false }));
-    expect(screen.getByText('The head coach hasn’t shared feedback with this athlete yet.')).toBeTruthy();
+    expect(screen.getByText('The head coach hasn’t shared anything with this athlete yet.')).toBeTruthy();
     expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 
   it('says none was shared once the round is closed', async () => {
     await openFeedback(loaded({ can_write: false, closed: true }));
     expect(screen.getByText('2027 selection phase · closed')).toBeTruthy();
-    expect(screen.getByText('No feedback was shared with this athlete.')).toBeTruthy();
+    expect(screen.getByText('Nothing was shared with this athlete.')).toBeTruthy();
   });
 
   it('shows the head coach a draft left in a closed round as never shared', async () => {
@@ -495,17 +495,17 @@ describe('reaching feedback', () => {
     );
   }
 
-  it('offers the head coach “Write feedback” on the athlete’s assessment', async () => {
+  it('offers the head coach “Share with athlete” on the athlete’s assessment', async () => {
     await openAthlete(loaded());
     expect(onlyRpcCall('athlete_feedback')).toEqual(ARGS);
-    await press('Write feedback');
+    await press('Share with athlete');
     expect(screen.getByText('screen:assessments/feedback')).toBeTruthy();
   });
 
   it.each([
-    ['a draft', DRAFT, 'Feedback is a draft'],
-    ['shared', SHARED, 'Feedback shared, not read yet'],
-    ['read', { ...SHARED, seen_at: '2026-10-18T01:00:00Z' }, 'Feedback shared and read'],
+    ['a draft', DRAFT, 'A draft to share'],
+    ['shared', SHARED, 'Shared, not read yet'],
+    ['read', { ...SHARED, seen_at: '2026-10-18T01:00:00Z' }, 'Shared and read'],
   ])('says on the button where feedback that is %s stands', async (_, feedback, title) => {
     await openAthlete(loaded({ feedback }));
     await press(title);
@@ -514,7 +514,7 @@ describe('reaching feedback', () => {
 
   it('lets the rest of the panel open shared feedback', async () => {
     await openAthlete(loaded({ can_write: false, feedback: SHARED }));
-    expect(screen.getByText('Feedback shared, not read yet')).toBeTruthy();
+    expect(screen.getByText('Shared, not read yet')).toBeTruthy();
   });
 
   it.each([
@@ -523,7 +523,7 @@ describe('reaching feedback', () => {
   ])('offers the rest of the panel nothing with %s', async (_, feedback) => {
     await openAthlete(feedback);
     expect(screen.getByText('My summary')).toBeTruthy();
-    expect(screen.queryByText(/feedback/i)).toBeNull();
+    expect(screen.queryByText(/share/i)).toBeNull();
   });
 
   async function openRound(statuses: FeedbackStatus[] | null) {
@@ -552,9 +552,9 @@ describe('reaching feedback', () => {
       { athlete_id: 'a1', state: 'shared', seen: true },
       { athlete_id: 'a2', state: 'draft', seen: false },
     ]);
-    expect(screen.getByText('Feedback shared and read')).toBeTruthy();
+    expect(screen.getByText('Shared and read')).toBeTruthy();
     expect(screen.queryByText('Your summary is signed')).toBeNull();
-    expect(screen.getAllByText(/Feedback/)).toHaveLength(1);
+    expect(screen.getAllByText(/Shared|share/)).toHaveLength(1);
   });
 
   it.each([[[] as FeedbackStatus[]], [null]])('says nothing about feedback when there is none (%j)', async (statuses) => {
@@ -635,6 +635,32 @@ describe('feedback under Selection, for an athlete or a parent', () => {
     expect(screen.getByText('Feedback for your child')).toBeTruthy();
   });
 
+  it('keeps the parts of the summary shared with it on the same card, one press away', async () => {
+    const release = {
+      round_id: 'r1', round_name: '2027 selection phase', phase: null, round_number: null, team_name: '17 & Under squad',
+      criteria_set_name: null, athlete_id: 'a1', athlete_name: 'Jordan Junior', is_me: true, from_name: 'Casey Coach',
+      released_on: '2026-10-17', is_new: true, strengths: 'Quick', priorities: null, comments: null, recommendation: null, groups: [],
+    };
+    await openScreen('athlete', { selection: SelectionScreen, 'selection-assessment': placeholder('selection-assessment') }, '/selection', {}, {
+      rpcs: { my_selection_info: [], my_selection_feedback: [shared()], my_released_assessments: [release] },
+    });
+    expect(screen.getAllByText(/^Your assessment/)).toHaveLength(1);
+    await press('Your assessment · New');
+    expect(screen.getByText('screen:selection-assessment')).toBeTruthy();
+  });
+
+  it('says there is no score, and how they will hear, above the rounds', async () => {
+    await openSelection('athlete', [], [info()]);
+    expect(screen.getByText(/There is no score or ranking\. The head coach tells each athlete how they went\./)).toBeTruthy();
+    expect(screen.getByText(/shows here, with a notification, and an under 18’s verified parents read it at the same time/)).toBeTruthy();
+  });
+
+  it('says when no dates are shared, with nothing to open', async () => {
+    await openSelection('athlete', [], [info({ dates: [] })]);
+    expect(screen.getByText('The club hasn’t shared any dates yet.')).toBeTruthy();
+    expect(screen.queryByText(/^Dates/)).toBeNull();
+  });
+
   it('leaves out a box the coach left empty', async () => {
     await openSelection('athlete', [shared({ went_well: '' })]);
     expect(screen.queryByText('What went well')).toBeNull();
@@ -702,7 +728,7 @@ describe('feedback on Home', () => {
   it('shows the card for feedback from a closed round, with no round open', async () => {
     await openHome('guardian', { my_selection_info: [], my_selection_feedback: [shared({ is_me: false })] });
     expect(screen.getByText('Selection')).toBeTruthy();
-    expect(screen.getByText('Feedback from the coach')).toBeTruthy();
+    expect(screen.getByText('Feedback from the coach for Jordan Junior')).toBeTruthy();
   });
 
   it('goes back to the open round’s next date when the feedback is from an earlier round', async () => {

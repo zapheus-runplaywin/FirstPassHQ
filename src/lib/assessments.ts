@@ -1378,7 +1378,7 @@ export function selectionRegisterReport(
           { label: 'Athletes with nothing written' },
           { label: 'Summaries signed' },
           { label: 'Feedback shared' },
-          { label: 'Released' },
+          { label: 'Summary shared' },
         ],
         rows: rounds.map((r) => ({
           cells: [
@@ -1709,21 +1709,25 @@ export function selectionInfoOwner(info: SelectionInfo) {
 export function selectionInfoLabel(
   info: SelectionInfo[],
   today: string,
-  feedback: { round_id: string }[] = [],
+  feedback: { round_id: string; is_me?: boolean; athlete_name?: string | null }[] = [],
   releases: Pick<ReleasedAssessment, 'is_new' | 'is_me' | 'athlete_name'>[] = [],
 ) {
   // A release not read yet leads (part 5).
   const fresh = releases.find((r) => r.is_new);
   if (fresh) return `${releasedHeading(fresh)} from the coach`;
   // Feedback leads, unless it is from an earlier round and a new one is open.
-  if (feedback.some((f) => info.length === 0 || info.some((i) => i.round_id === f.round_id))) {
-    return 'Feedback from the coach';
-  }
+  const words = feedback.find((f) => info.length === 0 || info.some((i) => i.round_id === f.round_id));
+  if (words) return `Feedback from the coach${words.is_me === false && words.athlete_name ? ` for ${words.athlete_name}` : ''}`;
   if (info.length === 0) return '';
+  // A parent's card says whose selection it is.
+  const children = [...new Set(info.map((i) => (i.is_me ? null : i.athlete_name)))];
+  const whose = children.every((c) => c) ? `${children.join(' and ')}: ` : '';
   const running = info.filter((i) => roundWhen(i, today) === 'now');
   if (running.length === 0) {
     const soonest = [...info].sort((a, b) => a.starts_on.localeCompare(b.starts_on))[0];
-    if (soonest.starts_on > today) return `Starts ${shortDate(soonest.starts_on)}: ${roundTitle(soonest)}`;
+    if (soonest.starts_on > today) return whose
+        ? `${whose}starts ${shortDate(soonest.starts_on)}, ${roundTitle(soonest)}`
+        : `Starts ${shortDate(soonest.starts_on)}: ${roundTitle(soonest)}`;
   }
   const next = info
     .flatMap((i) => i.dates)
@@ -1731,7 +1735,9 @@ export function selectionInfoLabel(
     .sort((a, b) => a.due_on.localeCompare(b.due_on))[0];
   const rounds = [...new Set((running.length ? running : info).map((i) => roundTitle(i)))];
   const name = rounds.length === 1 ? rounds[0] : `${rounds.length} selection rounds`;
-  return next ? `${name} · next: ${next.title}, ${formatDateString(next.due_on)}` : `${name} · criteria and dates`;
+  return next
+    ? `${whose}${name} · next: ${next.title}, ${formatDateString(next.due_on)}`
+    : `${whose}${name} · criteria and dates`;
 }
 
 // ---------------------------------------------------------------------------
@@ -1864,10 +1870,10 @@ export function notesToSave(notes: SummaryNote[]): SummaryNote[] {
   return notes.map((n) => ({ item_key: n.item_key, note: n.note.trim() })).filter((n) => n.note !== '');
 }
 
-/** The head coach's line on the release screen, or null with no notes. */
+/** The head coach's line on Share with athlete, or null with no notes. */
 export function internalNotesLine(count: number) {
   if (count <= 0) return null;
-  return count === 1 ? 'Your internal note is never released.' : `Your ${count} internal notes are never released.`;
+  return count === 1 ? 'Your internal note is never shared.' : `Your ${count} internal notes are never shared.`;
 }
 
 /** "2 internal notes" for a folded group, or null. */
@@ -2188,14 +2194,13 @@ export function athleteRow(
   today: string,
 ): { text: string; nudge: boolean } {
   const mine = summaryOf(at.summaries, athlete.id);
-  const told =
-    releaseStatusLine(at.releases.find((r) => r.athlete_id === athlete.id)) ??
-    feedbackStatusLine(at.feedback.find((f) => f.athlete_id === athlete.id && f.state === 'shared'));
+  const words = at.feedback.find((f) => f.athlete_id === athlete.id && f.state === 'shared');
+  const told = sharedStatusLine(words, at.releases.find((r) => r.athlete_id === athlete.id));
   if (round.closed) return { text: told ?? writtenLine(athlete), nudge: false };
   if (athlete.observations === 0) return { text: 'Nothing written yet', nudge: true };
   if (toShare(at, athlete.id)) {
     const draft = at.feedback.some((f) => f.athlete_id === athlete.id);
-    return { text: draft ? 'To share: feedback is a draft' : 'To share with the athlete', nudge: true };
+    return { text: draft ? 'To share: you have a draft' : 'To share with the athlete', nudge: true };
   }
   if (told) return { text: told, nudge: false };
   if (mine === 'signed') return { text: 'Your summary is signed', nudge: false };
@@ -2227,12 +2232,12 @@ export function summariesDue(round: { ends_on: string; closed: boolean }, today:
 }
 
 /** The jobs an athlete's assessment offers a selector. */
-export type AthleteJob = 'observe' | 'summary' | 'feedback' | 'release';
+export type AthleteJob = 'observe' | 'summary' | 'share';
 
 /**
  * The one job that comes next for this athlete, which gets the main button:
  * watch, then write and sign the summary once it is started or due, then, for
- * the head coach, feedback until something has been shared.
+ * the head coach, Share with athlete until something has been shared.
  */
 export function nextAthleteJob(at: {
   closed: boolean;
@@ -2242,7 +2247,7 @@ export function nextAthleteJob(at: {
   toTell: boolean;
 }): AthleteJob {
   if (at.closed) return 'summary';
-  if (at.mine === 'signed') return at.toTell ? 'feedback' : 'summary';
+  if (at.mine === 'signed') return at.toTell ? 'share' : 'summary';
   return at.mine === 'draft' || at.due ? 'summary' : 'observe';
 }
 
@@ -2311,38 +2316,69 @@ export type AdminFeedback = {
   }[];
 };
 
-/** Why feedback can't be saved or shared yet, or null. */
-export function feedbackProblem(wentWell: string, workOn: string, share: boolean): string | null {
-  if (wentWell.length > MAX_FEEDBACK_TEXT || workOn.length > MAX_FEEDBACK_TEXT) {
-    return `Keep each box to ${MAX_FEEDBACK_TEXT} characters`;
-  }
-  if (share && !wentWell.trim() && !workOn.trim()) return 'Write some feedback before you share it';
-  return null;
+/** Why the words can't be saved, or null. */
+export function feedbackProblem(wentWell: string, workOn: string): string | null {
+  return wentWell.length > MAX_FEEDBACK_TEXT || workOn.length > MAX_FEEDBACK_TEXT
+    ? `Keep each box to ${MAX_FEEDBACK_TEXT} characters`
+    : null;
 }
 
-/** What a round's list, and the athlete's assessment, say about their feedback; null with none. */
-export function feedbackStatusLine(status: Pick<FeedbackStatus, 'state' | 'seen'> | undefined) {
-  if (!status) return null;
-  if (status.state === 'draft') return 'Feedback is a draft';
-  return status.seen ? 'Feedback shared and read' : 'Feedback shared, not read yet';
+/** Why this can't be shared yet, or null. `parts` is null while none of the summary is being added. */
+export function shareProblem(words: { wentWell: string; workOn: string }, parts: ReleaseParts | null): string | null {
+  const problem = feedbackProblem(words.wentWell, words.workOn);
+  if (problem) return problem;
+  if (parts) return releasePartsProblem(parts);
+  return words.wentWell.trim() || words.workOn.trim()
+    ? null
+    : 'Write something, or add part of your summary, before you share';
 }
 
-/** Who reads feedback once it is shared, for the head coach before they share. */
-export function feedbackReaders(feedback: Pick<AthleteFeedback, 'athlete_name' | 'is_minor'>) {
-  const name = feedback.athlete_name ?? 'The athlete';
-  return feedback.is_minor
-    ? `${name} and their verified parents and guardians will read this under Selection. Nobody can reply in the app. You can take it back to change it.`
-    : `${name} will read this under Selection. Nobody can reply in the app. You can take it back to change it.`;
+/**
+ * Where what was shared with an athlete stands: the head coach's words, parts
+ * of their signed summary, or both. Null with nothing written or shared.
+ */
+export function sharedStatusLine(
+  words: Pick<FeedbackStatus, 'state' | 'seen'> | undefined,
+  parts: Pick<ReleaseStatus, 'seen'> | undefined,
+) {
+  const shared = [...(words?.state === 'shared' ? [words] : []), ...(parts ? [parts] : [])];
+  if (shared.length === 0) return words ? 'A draft to share' : null;
+  const seen = shared.filter((s) => s.seen).length;
+  if (seen === shared.length) return 'Shared and read';
+  return seen > 0 ? 'Shared, partly read' : 'Shared, not read yet';
+}
+
+const TALK_FIRST = 'so nobody hears it from the app first.';
+
+/** What the head coach is told before they share: talk first, and who will read it. */
+export function shareWarning(athlete: Pick<AthleteFeedback, 'athlete_name' | 'is_minor'>) {
+  const name = athlete.athlete_name ?? 'The athlete';
+  const readers = athlete.is_minor
+    ? `${name} and their verified parents and guardians are told there’s something new, and read it at the same time.`
+    : `${name} is told there’s something new to read.`;
+  return `Talk to ${athlete.athlete_name ?? 'the athlete'} before you share, ${TALK_FIRST} ${readers} Nobody can reply in the app. You can take it back to change it.`;
+}
+
+/** The same, before sharing with everyone the head coach has signed for. */
+export function shareEveryoneWarning(count: number) {
+  const who = count === 1 ? 'the athlete' : count === 2 ? 'both athletes' : `all ${count} athletes`;
+  return `Talk to ${who} before you share, ${TALK_FIRST} The verified parents of under 18s read theirs at the same time.`;
 }
 
 /**
  * The next athlete in a round's list, after this one and wrapping round,
- * with no feedback shared; null when there is no other.
+ * with nothing shared; null when there is no other.
  */
-export function nextForFeedback(athletes: SheetAthlete[], statuses: FeedbackStatus[], currentId: string) {
+export function nextForFeedback(
+  athletes: SheetAthlete[],
+  statuses: FeedbackStatus[],
+  currentId: string,
+  releases: ReleaseStatus[] = [],
+) {
   const at = athletes.findIndex((a) => a.id === currentId);
   const order = [...athletes.slice(at + 1), ...athletes.slice(0, Math.max(at, 0))];
-  const shared = (id: string) => statuses.some((s) => s.athlete_id === id && s.state === 'shared');
+  const shared = (id: string) =>
+    statuses.some((s) => s.athlete_id === id && s.state === 'shared') || releases.some((r) => r.athlete_id === id);
   return order.find((a) => a.id !== currentId && !shared(a.id)) ?? null;
 }
 
@@ -2508,7 +2544,7 @@ export function defaultReleaseParts(criteria: Criteria, summary: ReleaseSummary)
 /** Why the ticks can't be released, or null. */
 export function releasePartsProblem(parts: ReleaseParts) {
   const any = parts.groups.length > 0 || parts.strengths || parts.priorities || parts.comments || parts.recommendation;
-  return any ? null : 'Tick at least one part to release';
+  return any ? null : 'Tick at least one part of your summary to share';
 }
 
 /** The parts in a line: "Ratings for 6 of 9 groups, strengths, development priorities". */
@@ -2526,20 +2562,6 @@ export function releasePartsLine(parts: ReleaseParts, groupsTotal: number) {
   ].filter((b): b is string => b !== null);
   const line = bits.join(', ');
   return line.charAt(0).toUpperCase() + line.slice(1);
-}
-
-/** Who reads a released assessment, for the head coach before they release. */
-export function releaseReaders(release: Pick<AthleteRelease, 'athlete_name' | 'is_minor'>) {
-  const name = release.athlete_name ?? 'The athlete';
-  return release.is_minor
-    ? `${name} is under 18. Their verified parents and guardians read this assessment at the same time, under Selection. Nobody can reply in the app.`
-    : `${name} reads this assessment under Selection. Nobody can reply in the app.`;
-}
-
-/** What a round's list, and the athlete's screen, say about a release; null when none. */
-export function releaseStatusLine(status: Pick<ReleaseStatus, 'seen'> | undefined) {
-  if (!status) return null;
-  return status.seen ? 'Assessment released and read' : 'Assessment released, not read yet';
 }
 
 /**
@@ -2607,15 +2629,15 @@ export function useMyReleasedAssessments() {
 export function releasesAuditSection(releases: AdminReleases): ReportSection {
   const now = releases.released.filter((r) => r.released_at).length;
   return {
-    title: 'Assessments released',
+    title: 'Summary parts shared',
     note: `What the head coach chose to show an athlete from their signed summary, and under 18, their verified parents. ${now} of ${plural(
       releases.athletes,
       'athlete has',
       'athletes have',
-    )} one released now. What it says is not shown.`,
+    )} part of a summary shared now. What it says is not shown.`,
     columns: [
       { label: 'Athlete', width: 2.4 },
-      { label: 'Released', width: 1.5 },
+      { label: 'Shared', width: 1.5 },
       { label: 'By', width: 2 },
       { label: 'Parts', width: 3 },
       { label: 'First read', width: 1.5 },
@@ -2634,7 +2656,7 @@ export function releasesAuditSection(releases: AdminReleases): ReportSection {
         r.withdrawn === 0 ? '' : plural(r.withdrawn, 'time', 'times'),
       ],
     })),
-    empty: 'No assessment has been released.',
+    empty: 'No part of a summary has been shared.',
   };
 }
 
@@ -2916,6 +2938,16 @@ export type AuditorAssessment = {
   release?: { parts: ReleaseParts; released_at: string | null; released_by_name: string; seen_at: string | null } | null;
   release_events?: { kind: 'released' | 'withdrawn'; parts: ReleaseParts | null; detail: string | null; by_name: string; at: string }[];
 };
+
+/** Every sharing and taking back of the head coach's words and summary, oldest first, for the auditor. */
+export function sharingHistory(a: Pick<AuditorAssessment, 'feedback_events' | 'release_events'>) {
+  return [
+    ...a.feedback_events.map((e) => ({ ...e, what: 'Feedback', on: e.kind === 'shared', detail: null as string | null })),
+    ...(a.release_events ?? []).map((e) => ({ ...e, what: 'Parts of the summary', on: e.kind === 'released' })),
+  ]
+    .sort((x, y) => x.at.localeCompare(y.at))
+    .map((e) => `${day(e.at)} · ${e.what} ${e.on ? 'shared' : 'taken back'} by ${e.by_name}${e.detail ? ` (${e.detail})` : ''}`);
+}
 
 /** Whether the member could audit: an approved committee member. The database decides which rounds. */
 export function useCanAudit() {

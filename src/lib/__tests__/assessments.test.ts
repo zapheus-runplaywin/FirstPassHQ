@@ -403,15 +403,15 @@ describe('the one line under an athlete', () => {
     const lead = { ...mine('signed'), leads: true };
     expect(row(athlete(), lead)).toEqual({ text: 'To share with the athlete', nudge: true });
     expect(row(athlete(), { ...lead, feedback: [{ athlete_id: 'a', state: 'draft', seen: false }] })).toEqual({
-      text: 'To share: feedback is a draft',
+      text: 'To share: you have a draft',
       nudge: true,
     });
     expect(row(athlete(), { ...lead, feedback: [{ athlete_id: 'a', state: 'shared', seen: true }] })).toEqual({
-      text: 'Feedback shared and read',
+      text: 'Shared and read',
       nudge: false,
     });
     expect(row(athlete(), { ...lead, releases: [{ athlete_id: 'a', seen: false }] })).toEqual({
-      text: 'Assessment released, not read yet',
+      text: 'Shared, not read yet',
       nudge: false,
     });
   });

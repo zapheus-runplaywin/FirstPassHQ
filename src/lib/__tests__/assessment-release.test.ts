@@ -10,9 +10,7 @@ import {
   releasePartsLine,
   releasePartsProblem,
   releasePreview,
-  releaseReaders,
   releasesAuditSection,
-  releaseStatusLine,
   selectionAuditReport,
   selectionInfoLabel,
   type AthleteRelease,
@@ -80,7 +78,7 @@ describe('the head coach’s ticks', () => {
 
   it('need at least one part', () => {
     const none = { groups: [], strengths: false, priorities: false, comments: false, recommendation: false };
-    expect(releasePartsProblem(none)).toBe('Tick at least one part to release');
+    expect(releasePartsProblem(none)).toBe('Tick at least one part of your summary to share');
     expect(releasePartsProblem({ ...none, comments: true })).toBeNull();
     expect(releasePartsProblem({ ...none, groups: ['x'] })).toBeNull();
   });
@@ -96,20 +94,6 @@ describe('the head coach’s ticks', () => {
     );
   });
 
-  it('say who reads it', () => {
-    expect(releaseReaders(RELEASE)).toBe(
-      'Jordan Junior is under 18. Their verified parents and guardians read this assessment at the same time, under Selection. Nobody can reply in the app.',
-    );
-    expect(releaseReaders({ ...RELEASE, is_minor: false, athlete_name: 'Kai Senior' })).toBe(
-      'Kai Senior reads this assessment under Selection. Nobody can reply in the app.',
-    );
-  });
-
-  it('show where a release stands', () => {
-    expect(releaseStatusLine(undefined)).toBeNull();
-    expect(releaseStatusLine({ seen: false })).toBe('Assessment released, not read yet');
-    expect(releaseStatusLine({ seen: true })).toBe('Assessment released and read');
-  });
 });
 
 describe('the preview, by the database’s rules', () => {
@@ -172,8 +156,8 @@ describe('the record and Today', () => {
 
   it('lists releases with their parts, never the words', () => {
     const section = releasesAuditSection(RELEASES);
-    expect(section.title).toBe('Assessments released');
-    expect(section.note).toMatch(/1 of 14 athletes have one released now\. What it says is not shown\.$/);
+    expect(section.title).toBe('Summary parts shared');
+    expect(section.note).toMatch(/1 of 14 athletes have part of a summary shared now\. What it says is not shown\.$/);
     expect(section.rows[0].cells).toEqual([
       'Jordan Junior',
       expect.any(String),
@@ -193,7 +177,7 @@ describe('the record and Today', () => {
       athletes: [],
     } as SelectionAudit;
     const titles = selectionAuditReport(audit, [], null, null, null, RELEASES).sections.map((s) => s.title);
-    expect(titles[titles.length - 1]).toBe('Assessments released');
+    expect(titles[titles.length - 1]).toBe('Summary parts shared');
   });
 
   it('leads Today with a new release, before feedback', () => {

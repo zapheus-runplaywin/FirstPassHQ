@@ -540,6 +540,7 @@ parts:
     points:
     - Notifications can show on a locked phone, so they never include injury details or reviewers' notes.
     - A newly shared session plan sends its own notification and keeps the same quiet hours.
+    - When a head coach shares something after a selection round, the athlete and, for an under 18, their verified parents are told only that there's something new in Selections.
     - In more than one club, tapping a notification opens the club it came from.
     cards:
     - img: your-details.png
@@ -1340,7 +1341,7 @@ parts:
     - Admins and the committee read the Playing up report in Reports, every ask with who released or kept the athlete and which went to the admins.
   - id: selection
     title: 'Selection: what athletes and parents see'
-    summary: During a selection round, athletes and parents see the dates, what the selectors look for, any feedback the head coach shares and, if the head coach releases it, the athlete's assessment.
+    summary: During a selection round, athletes and parents see the dates, what the selectors look for, and any feedback the head coach shares, with parts of their signed summary if they choose.
     who:
     - Athletes
     - Guardians
@@ -1351,20 +1352,20 @@ parts:
       Selectors watch training, trials and games across the whole round and write down what they see against these criteria. There''s no score or ranking. You don''t see what selectors write, and there''s nothing to answer or send.
   
   
-      The head coach can share feedback with you: What went well and What to work on. When they do, the Selection card says Feedback from the coach, and the feedback is at the top of the screen with who it''s from and the day. It stays under Selection after the round is closed.
+      The head coach talks to you, and can share it in writing too: What went well and What to work on. Your phone then says only There''s something new in Selections. The Selection card says Feedback from the coach, and the feedback is at the top of the screen with who it''s from and the day. It stays under Selection after the round is closed.
   
   
-      The head coach can also release their assessment of you once they''ve signed their summary at the end of the round. Your assessment then leads Selection, with New until you open it. It holds only what the coach chose to show you from their own signed summary: your strengths, what to work on next, the step they gave you for each criterion in the groups they chose, and sometimes their comments and recommendation. Nothing any other selector wrote is in it. The coach can take it back.
+      The head coach can add parts of their own signed summary. Your assessment is then a button under the feedback, with New until you open it. It holds only what the coach chose to show you: your strengths, what to work on next, the step they gave you for each criterion in the groups they chose, and sometimes their comments and recommendation. Nothing any other selector wrote is in it. The coach can take it back.
   
   
-      Parents and guardians of an athlete under 18 see the same, on Today and in the Family tab, once they''re verified: the dates, the criteria and, at the same moment as their child, any feedback and released assessment. Each child has their own block, and two children can be on different criteria. Nothing is shared with a child that their parents can''t read.
+      Parents and guardians of an athlete under 18 see the same, on Today and in the Family tab, once they''re verified: the dates, the criteria and, at the same moment as their child, anything the head coach shares, with the notification sent to both at once. Each child has their own block, and two children can be on different criteria. Nothing is shared with a child that their parents can''t read.
   
       '
     points:
     - Nobody can reply in the app. Talk to the coach about it.
-    - The coach can see when feedback or a released assessment was first read, by the athlete or a parent.
+    - The coach can see when what they shared was first read, by the athlete or a parent.
     - Each time a selector or one of the round's auditors opens the assessment of an athlete under 18 it's listed in Who has viewed their records.
-    - Selectors' internal notes are never shown to an athlete or a parent, and can't be released.
+    - Selectors' internal notes are never shown to an athlete or a parent.
     cards:
     - img: selection-athlete.png
       title: Selection
@@ -1374,9 +1375,9 @@ parts:
       text: What went well and what to work on, at the top of the screen.
     - img: selection-release.png
       title: Your assessment
-      text: Your assessment at the top of Selection, with New until it's opened.
+      text: Your assessment on Selection, with New until it's opened.
     - img: selection-assessment.png
-      title: A released assessment
+      title: From the coach's summary
       text: Strengths, development priorities and a criteria group open with each step.
     - img: selection-guardian.png
       title: For a parent
@@ -2007,7 +2008,7 @@ parts:
       text: An admin makes one physio the Head Physio, who looks after every athlete.
   - id: selection-assessments
     title: Selections
-    summary: A round's selectors build each athlete's assessment from short observations over the whole selection phase, then sign their own summary. The head coach can release theirs to the athlete.
+    summary: A round's selectors build each athlete's assessment from short observations over the whole selection phase, then sign their own summary. The head coach shares with each athlete how they went.
     who:
     - Coaches
     - Admins
@@ -2025,7 +2026,7 @@ parts:
       Near the end of the round, each selector writes their own summary of each athlete in four short steps: ratings against the criteria, a recommendation from the club''s list, a few words under Strengths, Development priorities and Comments, then a page that reads it back to sign. Beside any criterion you can also keep an internal note for the selectors, up to 500 characters. You write your summary without seeing anyone else''s. Tap Sign my summary, then Sign and lock. Once you sign yours, the screen shows every signed summary for that athlete, side by side, ready for the selectors’ meeting, and Export PDF saves the athlete''s completed sheet.
   
   
-      The head coach of the round''s squad or team can share feedback with each athlete: What went well and What to work on. Once they''ve signed their own summary of an athlete, the head coach can also release it: tap Release assessment, tick what the athlete sees (Ratings, for all groups or chosen ones, Strengths and Development priorities start ticked; Comments and Recommendation stay off unless ticked), read it with See it as … will, and tap Release. The athlete reads it under Selection and, if they''re under 18, so do their verified parents and guardians at the same time. Release to everyone signed, on the round''s list, does it for every athlete whose summary the head coach has signed.
+      The head coach of the round''s squad or team tells each athlete how they went. The app reminds them to talk to the athlete first. Share with athlete is one screen: What went well and What to work on in the head coach''s own words, what the other selectors signed folded beside them to help (the athlete never sees it), and, if they tick Add parts of my signed summary, the parts they choose (Ratings, Strengths and Development priorities start ticked; Comments and Recommendation stay off unless ticked), with See it as … will to check it. Share now sends it all together. The athlete reads it under Selection and, if they''re under 18, so do their verified parents and guardians at the same time. Their phones say only There''s something new in Selections. Share with everyone signed, on the round''s list, shares the same parts of the summary with every athlete the head coach has signed for.
   
       '
     points:
@@ -2034,9 +2035,10 @@ parts:
     - A selector who is a parent or guardian of an athlete in the round doesn't have them on their list and can't open or add to their assessment.
     - Next, and going back, save what you've typed as a draft that only you can see.
     - A signed summary can't be changed. The head coach or an admin can reopen one signed by mistake, and the reopening is kept in the audit report.
-    - Internal notes are read by you, the other selectors once they've signed their own summary, and the round's auditors. They are never released, aren't in the PDF, and lock when you sign. They're still a record the club keeps about the athlete.
-    - A released assessment is taken only from the head coach's own signed summary, never an observation, evidence or another selector's words. Take it back hides it straight away, and so does reopening the summary. Every release and taking back is kept for the audit report.
-    - Only the head coach releases, and never for their own child. Athletes and parents can't reply in the app.
+    - Internal notes are read by you, the other selectors once they've signed their own summary, and the round's auditors. They are never shared with an athlete, aren't in the PDF, and lock when you sign. They're still a record the club keeps about the athlete.
+    - What an athlete reads is the head coach's own words and signed summary, never an observation, evidence or another selector's words. Each selector's summary stays as they signed it, for the other selectors and the auditors.
+    - Take back to change hides everything shared straight away. Every sharing and taking back is kept for the audit report.
+    - Only the head coach shares, and never with their own child. Athletes and parents can't reply in the app.
     - You can change or remove your own observation until the end of the day after you wrote it. After that, Add a correction adds a new one beside it.
     - Check-ins, training load and injuries never show here, and a worry about a child's safety goes to Raise a concern, not an observation.
     - Each time you open the assessment of an athlete under 18 it's recorded in their record views, which their parents can read.
@@ -2069,11 +2071,11 @@ parts:
       title: Signed summaries
       text: Each selector's recommendation and words, and a group of criteria with their steps side by side.
     - img: assessments-feedback.png
-      title: Feedback for the athlete
-      text: What went well and what to work on, with Save draft and Share.
+      title: Share with athlete
+      text: What went well and what to work on, with what the other selectors signed to help.
     - img: assessments-release.png
-      title: Releasing an assessment
-      text: Ticks for ratings, strengths, priorities, comments and recommendation, with who reads it.
+      title: Adding the signed summary
+      text: Ticks for ratings, strengths, priorities, comments and recommendation.
 - id: game-day
   title: 'Game day: Vantage and Vision'
   lede: 'Live stats from the bench: a statistician records the game on a tablet in FirstPass Vantage, and the coaches follow it on their phones in FirstPass Vision. Same club, same sign-in, same roles as HQ.'
@@ -2617,7 +2619,7 @@ parts:
     - The club's criteria from before criteria sets became a set called Club criteria.
     - Close the round last. Feedback can't be shared once it is closed, so if any athlete has had none, the app says how many before you close it.
     - 'Until anything is written in a round, an admin can also move it to another squad or team: the new group''s coaches with a current check become selectors and the old group''s stop.'
-    - A round set up by mistake can be deleted while it isn't running and nothing has been written in it. A round with any observation, summary, feedback or release can't be deleted, only closed. The Selection register keeps a line for each deleted round.
+    - A round set up by mistake can be deleted while it isn't running and nothing has been written in it. A round with any observation, summary, feedback can't be deleted, only closed. The Selection register keeps a line for each deleted round.
     - Every change to a round, a criteria set and a panel is kept with who made it and when. What a selector wrote stays if they're taken off.
     - The round tells the admin when a selector has declared a conflict of interest this season, and how many athletes they can't assess because they're the athlete's parent or guardian.
     - Naming the teams is still done in Squads, teams and selections.
@@ -2668,7 +2670,7 @@ parts:
     body: 'Admins set up selection rounds without reading what selectors write. So that someone independent of the selectors can check the work itself, each round can have one or more auditors: committee members with a current Working With Children Check. An admin opens the round, taps Auditors, then Add an auditor. Whoever audited the same squad''s or team''s last round is listed first. Beside each auditor the app notes how many athletes they can''t check because they are their own child, whether they are also an admin, and any other rounds they audit. Take … off as auditor ends their access at once.
   
   
-      For the auditor, Selection audits shows on Today and in Club, under Season. Open the round to see Athletes, each with how many observations and selectors they have, how many summaries are signed and whether feedback was shared. Tap an athlete to read their Picture, every Observation, the signed Summaries with their signing history and the selectors'' internal notes, Feedback once the head coach has shared it, and Released: which parts of the head coach''s summary were released, when, by whom and when it was first read. Report builds the round''s Selection audit report, and Selectors shows who has been a selector or auditor, with who added or removed each and when.
+      For the auditor, Selection audits shows on Today and in Club, under Season. Open the round to see Athletes, each with how many observations and selectors they have, how many summaries are signed and whether feedback was shared. Tap an athlete for Observations (all of it against the criteria, then each one), Summaries (every selector''s own signed summary, with the signing history and internal notes) and Shared with athlete (the head coach''s words, which parts of their summary went with them, when it was first read, and every sharing and taking back). Report builds the round''s Selection audit report, and Selectors shows who has been a selector or auditor, with who added or removed each and when.
   
       '
     points:
@@ -2694,14 +2696,14 @@ parts:
     who:
     - Admins
     switch: Off by default. Admins switch on Selections in Club features.
-    body: 'The Selection audit report, on a round''s Reports tab, shows how the round''s work was done: the round and its dates, the criteria set and version it used and whether the set has changed since, every change to the round, the selectors and every change to them, the auditors, what each selector wrote as counts, the evidence about each athlete as counts, summaries signed and reopened, feedback shared with the day it was first read, and assessments released, with the day, who released each, which parts and when it was first read. Export PDF gives a copy for the committee, an appeal or the governing body.
+    body: 'The Selection audit report, on a round''s Reports tab, shows how the round''s work was done: the round and its dates, the criteria set and version it used and whether the set has changed since, every change to the round, the selectors and every change to them, the auditors, what each selector wrote as counts, the evidence about each athlete as counts, summaries signed and reopened, feedback shared with the day it was first read, and summary parts shared, with the day, who shared each, which parts and when it was first read. Export PDF gives a copy for the committee, an appeal or the governing body.
   
   
-      The Season register, on the Rounds tab, is one report on the whole season, on screen and as a PDF. Things to check lists a squad or team with no round this season, a running round with no auditor or only one selector, a round that ended and isn''t closed, a finished round with athletes nobody wrote about or summaries not signed, and a round whose criteria set is no longer for its squad or team. Rounds gives each round''s squad or team, phase and round, dates, where it stands, its criteria set and version and who opened it. The work in each round is counts only, such as summaries signed "23 of 28" and assessments released "5 of 14". Selectors and auditors names each round''s selectors and auditors, and the register ends with the criteria sets, the changes to them, the changes to rounds and any deleted rounds.
+      The Season register, on the Rounds tab, is one report on the whole season, on screen and as a PDF. Things to check lists a squad or team with no round this season, a running round with no auditor or only one selector, a round that ended and isn''t closed, a finished round with athletes nobody wrote about or summaries not signed, and a round whose criteria set is no longer for its squad or team. Rounds gives each round''s squad or team, phase and round, dates, where it stands, its criteria set and version and who opened it. The work in each round is counts only, such as summaries signed "23 of 28" and summary parts shared "5 of 14". Selectors and auditors names each round''s selectors and auditors, and the register ends with the criteria sets, the changes to them, the changes to rounds and any deleted rounds.
   
       '
     points:
-    - The audit report never holds a rating, a line of evidence, a recommendation, a word of feedback, what a released assessment says or the name of a criterion, and nothing in it ranks athletes. Internal notes show as one count.
+    - The audit report never holds a rating, a line of evidence, a recommendation, a word of feedback, what part of a summary says or the name of a criterion, and nothing in it ranks athletes. Internal notes show as one count.
     - The register names no athlete and shows nothing a selector wrote, so building it isn't recorded in anyone's record views.
     - Building the audit report, or opening Summaries signed, for a round with athletes under 18 is recorded in each child's record views.
     - Old rounds are removed with their records under the club's Record keeping settings, so save the register as a PDF at the end of each season.
@@ -4497,7 +4499,7 @@ parts:
     who:
     - Everyone
     switch: null
-    body: 'Each kind of information has a set audience. Check-in answers and training sessions: the athlete, their parents and their coaches. Wellbeing flags (the day and lowest score only): the Child Safety Officer for under 18s, and for adults the physios who look after them, the Child Safety Officer or both, as the club chooses. Injuries: the athlete, parents, coaches, the physios who look after them, the committee (or the members the club chose) and admins; managers don''t see them. Medical and emergency details: the athlete, parents, and the coaches, managers and physios of their groups, never admins or the committee. Game goals: the athlete, parents and coaches. Team goals: the team''s athletes, their parents and its coaches, never managers, physios, the committee or admins. Athletes'' KPIs: the same, plus admins. Session plans: the author, admins and who they share with. Award votes: only the voter. Survey answers: whoever sent the survey and those it names, never other members; anonymous answers, nobody. Reports, stand-downs and Screening Unit notices: admins, with committee members holding a current check reading the governance reports. Policies and conflict declarations: the committee and admins. Your own tasks: only you. Messages: the people they were sent to and the sender, not admins. Searching the club''s members by name or email: admins only. An athlete''s own stats from a recorded game: that athlete''s coaches and, for games played during a selection round, the selectors of that round. Selections: only the round''s selectors and its auditors (committee members with a current check, chosen by an admin, who change nothing), never the athlete''s own parent or guardian; admins see counts and dates. What the head coach releases from their own signed summary: the athlete and, for an under 18, their verified parents. Chat group posts: the people in the group when it was posted, and the parents and guardians of anyone under 18 in it. Reactions in chat groups: the counts, everyone in the group who sees the post; who reacted, adults in the group, while a member under 18 sees only their own and a parent or guardian sees their own child''s. Blocks in chat groups: admins, the Child Safety Officers and the Complaints Managers, never the posts. Message and chat group notifications: only you, and for a child''s messages their parents and guardians, about their own copies; they name the sender or the group, never what a message says. Calendars: admins, and the members each calendar is shared with. Events a coach or manager adds for a squad or team: that squad''s or team''s members, their parents and guardians, and admins. A suggested event: the person who suggested it and admins, until an admin adds it. A calendar''s phone link: admins only, and anyone they send it to sees each event''s name, time and place. Live game stats: statisticians and admins, and the coaches and managers of the game''s squad or team; FirstPass Studio reads a streamed game''s stats, naming an athlete under 18 only with a parent''s consent.
+    body: 'Each kind of information has a set audience. Check-in answers and training sessions: the athlete, their parents and their coaches. Wellbeing flags (the day and lowest score only): the Child Safety Officer for under 18s, and for adults the physios who look after them, the Child Safety Officer or both, as the club chooses. Injuries: the athlete, parents, coaches, the physios who look after them, the committee (or the members the club chose) and admins; managers don''t see them. Medical and emergency details: the athlete, parents, and the coaches, managers and physios of their groups, never admins or the committee. Game goals: the athlete, parents and coaches. Team goals: the team''s athletes, their parents and its coaches, never managers, physios, the committee or admins. Athletes'' KPIs: the same, plus admins. Session plans: the author, admins and who they share with. Award votes: only the voter. Survey answers: whoever sent the survey and those it names, never other members; anonymous answers, nobody. Reports, stand-downs and Screening Unit notices: admins, with committee members holding a current check reading the governance reports. Policies and conflict declarations: the committee and admins. Your own tasks: only you. Messages: the people they were sent to and the sender, not admins. Searching the club''s members by name or email: admins only. An athlete''s own stats from a recorded game: that athlete''s coaches and, for games played during a selection round, the selectors of that round. Selections: only the round''s selectors and its auditors (committee members with a current check, chosen by an admin, who change nothing), never the athlete''s own parent or guardian; admins see counts and dates. What the head coach shares from their own signed summary: the athlete and, for an under 18, their verified parents. Chat group posts: the people in the group when it was posted, and the parents and guardians of anyone under 18 in it. Reactions in chat groups: the counts, everyone in the group who sees the post; who reacted, adults in the group, while a member under 18 sees only their own and a parent or guardian sees their own child''s. Blocks in chat groups: admins, the Child Safety Officers and the Complaints Managers, never the posts. Message and chat group notifications: only you, and for a child''s messages their parents and guardians, about their own copies; they name the sender or the group, never what a message says. Calendars: admins, and the members each calendar is shared with. Events a coach or manager adds for a squad or team: that squad''s or team''s members, their parents and guardians, and admins. A suggested event: the person who suggested it and admins, until an admin adds it. A calendar''s phone link: admins only, and anyone they send it to sees each event''s name, time and place. Live game stats: statisticians and admins, and the coaches and managers of the game''s squad or team; FirstPass Studio reads a streamed game''s stats, naming an athlete under 18 only with a parent''s consent.
   
   
       For a child under 18, coaches, physios and the committee see check-ins and injuries only after a parent consents.
@@ -4588,7 +4590,7 @@ parts:
       title: Delete account
       text: What will be deleted, before you confirm.
 not_yet:
-- 'Selection records: appeals, and the selection decision itself (who was selected and why). Criteria sets, the selectors and auditors, selectors'' observations and signed summaries, the round''s dates, feedback and released assessments for athletes, an audit report and a season register are in the app when the club turns on Selections.'
+- 'Selection records: appeals, and the selection decision itself (who was selected and why). Criteria sets, the selectors and auditors, selectors'' observations and signed summaries, the round''s dates, what the head coach shares with athletes, an audit report and a season register are in the app when the club turns on Selections.'
 - Risk and incident registers, and an AGM pack. The policy and conflict registers are in the app.
 - Strava, watches and fitness testing results. Athletes log sessions by hand under the check-in.
 - Qualifications such as coaching accreditation, first aid, umpire badges and bench officials, with expiry reminders. Integrity training is in the app.
