@@ -8,12 +8,15 @@ import {
   feedbackAuditSection,
   feedbackHeading,
   feedbackProblem,
-  feedbackReaders,
-  feedbackStatusLine,
   nextForFeedback,
   selectionAuditReport,
   selectionInfoLabel,
+  shareEveryoneWarning,
+  shareProblem,
+  shareWarning,
+  sharedStatusLine,
   type FeedbackStatus,
+  type ReleaseParts,
   type SelectionAudit,
   type SelectionInfo,
   type SharedFeedback,
@@ -27,53 +30,72 @@ jest.mock('@/lib/club', () => ({ useFeature: jest.fn() }));
 const athletes = ['a1', 'a2', 'a3'].map((id) => ({ id, name: id }) as SheetAthlete);
 const status = (athlete_id: string, state: 'draft' | 'shared'): FeedbackStatus => ({ athlete_id, state, seen: false });
 
-describe('feedbackProblem', () => {
+const NO_PARTS: ReleaseParts = { groups: [], strengths: false, priorities: false, comments: false, recommendation: false };
+
+describe('feedbackProblem and shareProblem', () => {
+  const words = (wentWell: string, workOn = '') => ({ wentWell, workOn });
+
   it('lets a draft be empty', () => {
-    expect(feedbackProblem('', '', false)).toBeNull();
+    expect(feedbackProblem('', '')).toBeNull();
   });
 
-  it('needs something in one box to share', () => {
-    expect(feedbackProblem('  ', '\n', true)).toBe('Write some feedback before you share it');
-    expect(feedbackProblem('Good hands', '', true)).toBeNull();
-    expect(feedbackProblem('', 'Footwork', true)).toBeNull();
+  it('needs words in one box, or part of the summary, to share', () => {
+    expect(shareProblem(words('  ', '\n'), null)).toBe('Write something, or add part of your summary, before you share');
+    expect(shareProblem(words('Good hands'), null)).toBeNull();
+    expect(shareProblem(words('', 'Footwork'), null)).toBeNull();
+    expect(shareProblem(words(''), { ...NO_PARTS, strengths: true })).toBeNull();
+  });
+
+  it('needs a tick once part of the summary is being added, even with words', () => {
+    expect(shareProblem(words('Good hands'), NO_PARTS)).toBe('Tick at least one part of your summary to share');
   });
 
   it('keeps each box to the limit, draft or not', () => {
     const long = 'x'.repeat(MAX_FEEDBACK_TEXT + 1);
-    expect(feedbackProblem(long, '', false)).toBe('Keep each box to 1000 characters');
-    expect(feedbackProblem('', long, true)).toBe('Keep each box to 1000 characters');
-    expect(feedbackProblem('x'.repeat(MAX_FEEDBACK_TEXT), 'x'.repeat(MAX_FEEDBACK_TEXT), true)).toBeNull();
+    expect(feedbackProblem(long, '')).toBe('Keep each box to 1000 characters');
+    expect(shareProblem(words('', long), null)).toBe('Keep each box to 1000 characters');
+    expect(shareProblem(words('x'.repeat(MAX_FEEDBACK_TEXT), 'x'.repeat(MAX_FEEDBACK_TEXT)), null)).toBeNull();
   });
 });
 
-describe('feedbackStatusLine', () => {
-  it('says nothing with no feedback', () => {
-    expect(feedbackStatusLine(undefined)).toBeNull();
+describe('sharedStatusLine', () => {
+  const words = (state: 'draft' | 'shared', seen = false) => ({ state, seen });
+
+  it('says nothing with nothing written or shared', () => {
+    expect(sharedStatusLine(undefined, undefined)).toBeNull();
   });
 
   it('tells a draft from shared, and shared from read', () => {
-    expect(feedbackStatusLine({ state: 'draft', seen: false })).toBe('Feedback is a draft');
-    expect(feedbackStatusLine({ state: 'draft', seen: true })).toBe('Feedback is a draft');
-    expect(feedbackStatusLine({ state: 'shared', seen: false })).toBe('Feedback shared, not read yet');
-    expect(feedbackStatusLine({ state: 'shared', seen: true })).toBe('Feedback shared and read');
+    expect(sharedStatusLine(words('draft'), undefined)).toBe('A draft to share');
+    expect(sharedStatusLine(words('shared'), undefined)).toBe('Shared, not read yet');
+    expect(sharedStatusLine(words('shared', true), undefined)).toBe('Shared and read');
+    expect(sharedStatusLine(undefined, { seen: false })).toBe('Shared, not read yet');
+    expect(sharedStatusLine(undefined, { seen: true })).toBe('Shared and read');
+  });
+
+  it('is read only once the words and the summary both are', () => {
+    expect(sharedStatusLine(words('shared', true), { seen: false })).toBe('Shared, partly read');
+    expect(sharedStatusLine(words('shared', true), { seen: true })).toBe('Shared and read');
+    // A draft of the words beside a shared summary isn't counted as unread.
+    expect(sharedStatusLine(words('draft'), { seen: true })).toBe('Shared and read');
   });
 });
 
-describe('feedbackReaders', () => {
-  it('names an under 18’s verified parents and guardians as readers', () => {
-    expect(feedbackReaders({ athlete_name: 'Jordan', is_minor: true })).toMatch(
-      /^Jordan and their verified parents and guardians will read this under Selection\. Nobody can reply/,
+describe('shareWarning', () => {
+  it('asks the head coach to talk first, and names an under 18’s verified parents and guardians as readers', () => {
+    expect(shareWarning({ athlete_name: 'Jordan', is_minor: true })).toBe(
+      'Talk to Jordan before you share, so nobody hears it from the app first. Jordan and their verified parents and guardians are told there’s something new, and read it at the same time. Nobody can reply in the app. You can take it back to change it.',
     );
   });
 
-  it('names only an adult athlete', () => {
-    const line = feedbackReaders({ athlete_name: 'Kai', is_minor: false });
-    expect(line).toMatch(/^Kai will read this under Selection\. Nobody can reply/);
-    expect(line).not.toMatch(/parents/);
+  it('names only an adult athlete, and copes with no name', () => {
+    expect(shareWarning({ athlete_name: 'Kai', is_minor: false })).not.toMatch(/parents/);
+    expect(shareWarning({ athlete_name: null, is_minor: false })).toMatch(/^Talk to the athlete before you share.*The athlete is told/);
   });
 
-  it('copes with no name', () => {
-    expect(feedbackReaders({ athlete_name: null, is_minor: false })).toMatch(/^The athlete will read this/);
+  it('says the same before sharing with everyone', () => {
+    expect(shareEveryoneWarning(1)).toMatch(/^Talk to the athlete before you share/);
+    expect(shareEveryoneWarning(4)).toMatch(/^Talk to all 4 athletes before you share.*verified parents of under 18s/);
   });
 });
 
@@ -81,6 +103,10 @@ describe('nextForFeedback', () => {
   it('is the next athlete down the list with nothing shared', () => {
     expect(nextForFeedback(athletes, [], 'a1')?.id).toBe('a2');
     expect(nextForFeedback(athletes, [status('a2', 'shared')], 'a1')?.id).toBe('a3');
+  });
+
+  it('skips an athlete with part of a summary shared', () => {
+    expect(nextForFeedback(athletes, [], 'a1', [{ athlete_id: 'a2', seen: false }])?.id).toBe('a3');
   });
 
   it('counts a draft as still to share', () => {
@@ -123,6 +149,13 @@ describe('selectionInfoLabel with feedback', () => {
   it('leads with feedback from an open round, or with no round open', () => {
     expect(selectionInfoLabel([info], '2026-10-18', [{ round_id: 'r1' }])).toBe('Feedback from the coach');
     expect(selectionInfoLabel([], '2026-10-18', [{ round_id: 'r0' }])).toBe('Feedback from the coach');
+  });
+
+  it('names the child on a parent’s card', () => {
+    expect(selectionInfoLabel([], '2026-10-18', [{ round_id: 'r1', is_me: false, athlete_name: 'Jordan' }])).toBe(
+      'Feedback from the coach for Jordan',
+    );
+    expect(selectionInfoLabel([], '2026-10-18', [{ round_id: 'r1', is_me: false, athlete_name: null }])).toBe('Feedback from the coach');
   });
 
   it('keeps to the open round when the feedback is from an earlier one', () => {

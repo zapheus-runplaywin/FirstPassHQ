@@ -724,6 +724,23 @@ set list (faces, people, skin tones, flags), anything typed, a picture that
 opens a profile, a list or search of members by picture, or a picture shown
 to people who don't already get the member's messages.
 
+### Sharing selection feedback, and its notification (assessed 27 December 2026)
+
+Matt asked for the two ways a head coach tells an athlete how they went (written feedback, and parts
+of the coach's own signed summary) to be one screen, and for the athlete to be told when there is
+something to read. This doesn't bring the app closer to social media:
+
+- It goes one way, from the head coach to one athlete. Nobody can reply, react, comment or pass it on.
+- For an athlete under 18, their verified parents are told and can read it at the same moment. An
+  athlete locked out until a parent is verified isn't told, and nothing is ever shared with a child
+  that their parents can't read.
+- The notification can show on a locked phone, so it says only "There's something new in
+  Selections": no name, no round, nothing about being chosen or not. It waits for 7 am at night.
+- Hearing about selection from a phone could hurt a young person. The app therefore reminds the head
+  coach to talk to the athlete first, every time, and never sends an outcome itself.
+- Other selectors' words, internal notes, scores and rankings are never shown. Every sharing and
+  taking back is kept for the round's auditors.
+
 ### What would change this
 
 Any feature that breaks the design rule reopens this assessment before it

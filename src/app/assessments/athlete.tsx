@@ -11,13 +11,12 @@ import {
   attendanceLine,
   buildPicture,
   contextLabels,
-  feedbackStatusLine,
   nextAthleteJob,
-  releaseStatusLine,
   ratingLines,
   roundGameLine,
   roundGameTitle,
   seenLine,
+  sharedStatusLine,
   summariesDue,
   type AthleteAssessment,
   type AthleteFeedback,
@@ -80,11 +79,10 @@ export default function AthleteAssessmentScreen() {
     const [counts, shared, played, released, statuses] = await Promise.all([
       // Two counts from attendance, and nothing else: never an absence or its reason.
       supabase.rpc('athlete_round_attendance', args).maybeSingle(),
-      // Feedback for the athlete: the head coach writes it, the panel reads it once shared.
+      // What the head coach shared with the athlete, in their own words and from their summary: where it stands.
       supabase.rpc('athlete_feedback', args),
       // The games the athlete played during the round: which and when. Figures are fetched for one game when it is opened.
       supabase.rpc('selection_round_games', args),
-      // What the head coach released to the athlete (part 5): status only here.
       supabase.rpc('athlete_release', args),
       // Whether the member's own summary is started or signed, for the main button.
       supabase.rpc('selection_round_summaries', { p_round_id: round }),
@@ -137,25 +135,17 @@ export default function AthleteAssessmentScreen() {
     title: 'My summary',
     onPress: () => router.push({ pathname: '/assessments/summary', params: { round, athlete } }),
   });
-  if (feedback && (feedback.can_write || feedback.feedback)) {
+  const told = sharedStatusLine(
+    feedback?.feedback
+      ? { state: feedback.feedback.shared_at ? 'shared' : 'draft', seen: feedback.feedback.seen_at !== null }
+      : undefined,
+    release?.release?.released_at ? { seen: release.release.seen_at !== null } : undefined,
+  );
+  if (feedback?.can_write || told) {
     jobs.push({
-      job: 'feedback',
-      title: feedback.feedback
-        ? (feedbackStatusLine({
-            state: feedback.feedback.shared_at ? 'shared' : 'draft',
-            seen: feedback.feedback.seen_at !== null,
-          }) ?? 'Feedback')
-        : 'Write feedback',
+      job: 'share',
+      title: told ?? 'Share with athlete',
       onPress: () => router.push({ pathname: '/assessments/feedback', params: { round, athlete } }),
-    });
-  }
-  if (release && (release.can_release || release.release?.released_at)) {
-    jobs.push({
-      job: 'release',
-      title: release.release?.released_at
-        ? (releaseStatusLine({ seen: release.release.seen_at !== null }) ?? 'Assessment released')
-        : 'Release assessment',
-      onPress: () => router.push({ pathname: '/assessments/release', params: { round, athlete } }),
     });
   }
   const others = jobs.filter((j) => j.job !== main);

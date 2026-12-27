@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { Fold } from '@/components/member-tabs';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { Card, PressableCard } from '@/components/ui';
+import { Button, Card, PressableCard } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import {
   dueLabel,
@@ -62,12 +62,26 @@ export default function SelectionScreen() {
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
-      {selectionReleases.map((release) => (
-        <ReleaseRow key={`release-${release.round_id}-${release.athlete_id}`} release={release} />
-      ))}
+      {selectionReleases
+        .filter((release) => !selectionFeedback.some((f) => sameRound(f, release)))
+        .map((release) => (
+          <ReleaseRow key={`release-${release.round_id}-${release.athlete_id}`} release={release} />
+        ))}
       {selectionFeedback.map((feedback) => (
-        <FeedbackCard key={`${feedback.round_id}-${feedback.athlete_id}`} feedback={feedback} />
+        <FeedbackCard
+          key={`${feedback.round_id}-${feedback.athlete_id}`}
+          feedback={feedback}
+          release={selectionReleases.find((r) => sameRound(r, feedback))}
+        />
       ))}
+      {selectionInfo.length > 0 ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          Selectors watch training, trials and games across the whole round and write down what they
+          see against the criteria. There is no score or ranking. The head coach tells each athlete
+          how they went. Anything they share in writing shows here, with a notification, and an
+          under 18’s verified parents read it at the same time.
+        </ThemedText>
+      ) : null}
       {selectionInfo.length === 0 ? (
         selectionFeedback.length > 0 || selectionReleases.length > 0 ? null : (
           <ThemedText type="small" themeColor="textSecondary">
@@ -84,28 +98,23 @@ export default function SelectionScreen() {
           />
         ))
       )}
-      {selectionInfo.length > 0 || selectionFeedback.length === 0 ? (
-        <ThemedText type="small" themeColor="textSecondary">
-          Selectors watch training, trials and games across the whole round and write down what
-          they see against these criteria. There is no score or ranking. Ask your coach if you
-          have a question about selection.
-        </ThemedText>
-      ) : null}
     </Screen>
   );
 }
 
-/** A released assessment: New in bold until first opened. Opens it to read. */
+const sameRound = (a: { round_id: string; athlete_id: string }, b: { round_id: string; athlete_id: string }) =>
+  a.round_id === b.round_id && a.athlete_id === b.athlete_id;
+
+const releaseTitle = (release: ReleasedAssessment) => `${releasedHeading(release)}${release.is_new ? ' · New' : ''}`;
+
+const openRelease = (release: ReleasedAssessment) =>
+  router.push({ pathname: '/selection-assessment', params: { round: release.round_id, athlete: release.athlete_id } });
+
+/** Parts of the head coach's summary shared with no words of their own: New until first opened. Opens it to read. */
 function ReleaseRow({ release }: { release: ReleasedAssessment }) {
   return (
-    <PressableCard
-      onPress={() =>
-        router.push({ pathname: '/selection-assessment', params: { round: release.round_id, athlete: release.athlete_id } })
-      }>
-      <ThemedText type="cardTitle">
-        {releasedHeading(release)}
-        {release.is_new ? ' · New' : ''}
-      </ThemedText>
+    <PressableCard onPress={() => openRelease(release)}>
+      <ThemedText type="cardTitle">{releaseTitle(release)}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         From {release.from_name}, {shortDate(release.released_on)}
       </ThemedText>
@@ -113,7 +122,8 @@ function ReleaseRow({ release }: { release: ReleasedAssessment }) {
   );
 }
 
-function FeedbackCard({ feedback }: { feedback: SharedFeedback }) {
+/** The head coach's words, with a button to the parts of their summary shared beside them. */
+function FeedbackCard({ feedback, release }: { feedback: SharedFeedback; release?: ReleasedAssessment }) {
   return (
     <Card style={styles.card}>
       <ThemedText type="cardTitle">{feedbackHeading(feedback)}</ThemedText>
@@ -132,6 +142,7 @@ function FeedbackCard({ feedback }: { feedback: SharedFeedback }) {
           <ThemedText type="small">{feedback.work_on}</ThemedText>
         </>
       ) : null}
+      {release ? <Button title={releaseTitle(release)} variant="secondary" onPress={() => openRelease(release)} /> : null}
       <ThemedText type="small" themeColor="textSecondary">
         You can’t reply here. Talk to your coach if you have a question.
       </ThemedText>
@@ -186,20 +197,20 @@ function RoundFolds({ info, today }: { info: SelectionInfo; today: string }) {
   const next = info.dates.filter((d) => !d.done && d.due_on >= today).sort((a, b) => a.due_on.localeCompare(b.due_on))[0];
   return (
     <>
-      <Fold title={`Dates (${info.dates.length})${next ? ` · Next: ${next.title}, ${dueLabel(next, today)}` : ''}`}>
-        {info.dates.length === 0 ? (
-          <ThemedText type="small" themeColor="textSecondary">
-            The club hasn’t shared any dates yet.
-          </ThemedText>
-        ) : (
-          info.dates.map((date) => (
+      {info.dates.length === 0 ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          The club hasn’t shared any dates yet.
+        </ThemedText>
+      ) : (
+        <Fold title={`Dates (${info.dates.length})${next ? ` · Next: ${next.title}, ${dueLabel(next, today)}` : ''}`}>
+          {info.dates.map((date) => (
             <ThemedText key={`${date.title}-${date.due_on}`} type="small">
               {formatDateString(date.due_on)} · {date.title}
               {date.done ? ' · Done' : date.due_on >= today ? ` · ${dueLabel(date, today)}` : ''}
             </ThemedText>
-          ))
-        )}
-      </Fold>
+          ))}
+        </Fold>
+      )}
       <Fold
         title={`What the selectors look for · ${info.criteria.groups.length} ${info.criteria.groups.length === 1 ? 'group' : 'groups'}`}>
         {info.criteria.groups.map((group) => (

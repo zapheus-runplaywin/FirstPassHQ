@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { CardGrid } from '@/components/columns';
+import { Fold } from '@/components/member-tabs';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Card, ChipGroup, ErrorText } from '@/components/ui';
@@ -14,6 +15,7 @@ import {
   ratingLines,
   releasePartsLine,
   seenLine,
+  sharingHistory,
   type AuditorAssessment,
 } from '@/lib/assessments';
 import { formatDateString } from '@/lib/injuries';
@@ -22,8 +24,9 @@ import { supabase } from '@/lib/supabase';
 const day = (at: string) => formatDateString(at.slice(0, 10));
 
 /**
- * One athlete's whole assessment, for the round's auditor: the picture, every
- * observation, every signed summary with its history, and shared feedback.
+ * One athlete's whole assessment, for the round's auditor: every observation
+ * and what they add up to, every signed summary with its history, and what the
+ * head coach shared with the athlete.
  * Read only: there is nothing here to press that changes anything. Opening
  * an under 18's is recorded by the database in their record views.
  */
@@ -31,7 +34,7 @@ export default function AuditAthleteScreen() {
   const { round, athlete } = useLocalSearchParams<{ round: string; athlete: string }>();
   const [assessment, setAssessment] = useState<AuditorAssessment | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<'picture' | 'observations' | 'summaries' | 'feedback' | 'released'>('picture');
+  const [tab, setTab] = useState<'observations' | 'summaries' | 'shared'>('observations');
 
   const load = useCallback(async () => {
     const { data, error: loadError } = await supabase.rpc('auditor_athlete_assessment', {
@@ -62,29 +65,28 @@ export default function AuditAthleteScreen() {
 
   const picture = buildPicture(assessment.criteria, assessment.observations);
   const feedback = assessment.feedback;
+  const history = sharingHistory(assessment);
 
   return (
     <Screen>
       <ThemedText type="subtitle" accessibilityRole="header">{assessment.athlete_name ?? 'Athlete'}</ThemedText>
       <ChipGroup
         options={[
-          { value: 'picture' as const, label: 'Picture' },
           { value: 'observations' as const, label: `Observations (${assessment.observations.length})` },
           { value: 'summaries' as const, label: `Summaries (${assessment.summaries.length})` },
-          { value: 'feedback' as const, label: 'Feedback' },
-          { value: 'released' as const, label: 'Released' },
+          { value: 'shared' as const, label: 'Shared with athlete' },
         ]}
         selected={[tab]}
         onToggle={setTab}
       />
 
-      {tab === 'picture' ? (
+      {tab === 'observations' ? (
         picture.observations === 0 ? (
           <ThemedText type="small" themeColor="textSecondary">
             Nothing written yet.
           </ThemedText>
         ) : (
-          <>
+          <Fold title="All of it against the criteria">
             {picture.groups
               .filter((group) => group.count > 0)
               .map((group) => (
@@ -107,7 +109,7 @@ export default function AuditAthleteScreen() {
                 Nothing yet on: {picture.missing.join(', ')}
               </ThemedText>
             ) : null}
-          </>
+          </Fold>
         )
       ) : null}
 
@@ -144,7 +146,7 @@ export default function AuditAthleteScreen() {
           ) : (
             <>
               <ThemedText type="small" themeColor="textSecondary">
-                Internal notes are for the selectors and this round’s auditors. They are never released.
+                Internal notes are for the selectors and this round’s auditors. They are never shared with an athlete.
               </ThemedText>
               <CardGrid gap={Spacing.four}>
               {assessment.summaries.map((s) => (
@@ -192,18 +194,20 @@ export default function AuditAthleteScreen() {
         </>
       ) : null}
 
-      {tab === 'feedback' ? (
+      {tab === 'shared' ? (
         <>
-          {feedback === null ? (
+          {feedback === null && !assessment.release ? (
             <ThemedText type="small" themeColor="textSecondary">
-              No feedback for this athlete.
+              Nothing has been shared with this athlete.
             </ThemedText>
-          ) : 'draft' in feedback ? (
+          ) : null}
+          {feedback === null ? null : 'draft' in feedback ? (
             <ThemedText type="small" themeColor="textSecondary">
               The head coach has a draft that isn’t shared.
             </ThemedText>
           ) : (
             <Card style={styles.card}>
+              <ThemedText type="cardTitle">In the head coach’s words</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 From {feedback.author_name}, shared {day(feedback.shared_at)}
                 {feedback.seen_at ? `, first read ${day(feedback.seen_at)}` : ', not read yet'}
@@ -222,43 +226,28 @@ export default function AuditAthleteScreen() {
               ) : null}
             </Card>
           )}
-          {assessment.feedback_events.map((e, n) => (
-            <ThemedText key={n} type="small" themeColor="textSecondary">
-              {day(e.at)} · {e.kind === 'shared' ? 'Shared' : 'Taken back'} by {e.by_name}
-            </ThemedText>
-          ))}
-        </>
-      ) : null}
-      {tab === 'released' ? (
-        <>
-          {!assessment.release ? (
-            <ThemedText type="small" themeColor="textSecondary">
-              The head coach hasn’t released this athlete’s assessment.
-            </ThemedText>
-          ) : (
+          {assessment.release ? (
             <Card style={styles.card}>
-              <ThemedText type="smallBold">
-                {assessment.release.released_at ? `Released ${day(assessment.release.released_at)}` : 'Taken back'} by{' '}
-                {assessment.release.released_by_name}
+              <ThemedText type="cardTitle">From the head coach’s signed summary</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                {assessment.release.released_at
+                  ? `From ${assessment.release.released_by_name}, shared ${day(assessment.release.released_at)}${
+                      assessment.release.seen_at ? `, first read ${day(assessment.release.seen_at)}` : ', not read yet'
+                    }`
+                  : `Taken back by ${assessment.release.released_by_name}`}
               </ThemedText>
               <ThemedText type="small">{releasePartsLine(assessment.release.parts, assessment.criteria.groups.length)}</ThemedText>
-              {assessment.release.released_at ? (
-                <ThemedText type="small" themeColor="textSecondary">
-                  {assessment.release.seen_at ? `First read ${day(assessment.release.seen_at)}` : 'Not read yet'}
-                </ThemedText>
-              ) : null}
               <ThemedText type="small" themeColor="textSecondary">
-                The words are on the Summaries tab, in the head coach’s signed summary.
+                The words are on the Summaries tab.
               </ThemedText>
             </Card>
-          )}
-          {(assessment.release_events ?? []).length > 0 ? (
+          ) : null}
+          {history.length > 0 ? (
             <>
-              <ThemedText type="section">Release history</ThemedText>
-              {(assessment.release_events ?? []).map((e, n) => (
+              <ThemedText type="section">Sharing history</ThemedText>
+              {history.map((line, n) => (
                 <ThemedText key={n} type="small" themeColor="textSecondary">
-                  {day(e.at)} · {e.kind === 'released' ? 'Released' : 'Taken back'} by {e.by_name}
-                  {e.detail ? ` (${e.detail})` : ''}
+                  {line}
                 </ThemedText>
               ))}
             </>

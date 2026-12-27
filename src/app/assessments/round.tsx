@@ -113,7 +113,7 @@ export default function RoundScreen() {
   // Observations are dated inside the round, so nothing can be added before it starts.
   const notStarted = !sheet.closed && sheet.starts_on > sheet.today;
 
-  // The head coach's athletes with a signed summary and nothing released yet.
+  // The head coach's athletes with a signed summary and none of it shared yet.
   const toRelease =
     leads && !sheet.closed
       ? summaries.filter((s) => s.mine === 'signed' && !releases.some((r) => r.athlete_id === s.athlete_id)).length
@@ -158,7 +158,7 @@ export default function RoundScreen() {
 
       {toRelease > 0 ? (
         <Button
-          title={`Release to everyone signed (${toRelease})`}
+          title={`Share with everyone signed (${toRelease})`}
           variant="secondary"
           onPress={() => router.push({ pathname: '/assessments/release', params: { round: id } })}
         />

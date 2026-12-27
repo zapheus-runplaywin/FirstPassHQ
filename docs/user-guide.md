@@ -210,7 +210,7 @@ What each role can see and do:
 | Manage absence reasons                 |         |                 |              |            |               |               |         |       ✓       |
 | Invite members (QR code and link)      |         |                 |              |            |               |               |         |       ✓       |
 | Policy and conflict registers (when turned on) |  |                 | Declare conflicts; review policies they own | Review policies they own | Read both; declare conflicts; review policies they own | Review policies they own |  | Read and change both; record any review |
-| Selections (when turned on) | In a round: see the criteria, the dates the club shares, and feedback the head coach shares with them, and their assessment if the head coach releases it (no replies) | See them for their child under 18, with the same feedback and released assessment | As a round's selector: read the other selectors' observations and add their own, never about their own child; write and sign their own summary of each athlete, and see the other selectors' signed summaries once theirs is signed; see the round's dates, with to-dos as they come close; see each athlete's own stats from games played in the round. The head coach can reopen a signed summary, writes and shares feedback for each athlete, and releases chosen parts of their signed summary to each athlete. Each selector can keep internal notes beside the criteria, read by the selectors once signed and the round's auditors, never released |  | Audit a round when an admin makes them its auditor: read every assessment in it, including internal notes, never their own child's, and change nothing |  | On a panel if an admin adds them, with a current check | Set criteria sets (with recommendations, who each is for, versions, archive or delete), open rounds (by phase and round, ahead of time, never two at once for the same athletes), choose each round's set, choose panels, choose each round's auditors, set the round's dates and mark them done, see who has signed their summaries and reopen one, see who was given feedback and when, and whose assessment was released and when (never the words), build the audit report; read assessments and summaries only if on the selectors |
+| Selections (when turned on) | In a round: see the criteria, the dates the club shares, and feedback the head coach shares with them, with any parts of their signed summary (no replies) | See them for their child under 18, with the same feedback at the same time | As a round's selector: read the other selectors' observations and add their own, never about their own child; write and sign their own summary of each athlete, and see the other selectors' signed summaries once theirs is signed; see the round's dates, with to-dos as they come close; see each athlete's own stats from games played in the round. The head coach can reopen a signed summary, writes and shares feedback for each athlete, and releases chosen parts of their signed summary to each athlete. Each selector can keep internal notes beside the criteria, read by the selectors once signed and the round's auditors, never released |  | Audit a round when an admin makes them its auditor: read every assessment in it, including internal notes, never their own child's, and change nothing |  | On a panel if an admin adds them, with a current check | Set criteria sets (with recommendations, who each is for, versions, archive or delete), open rounds (by phase and round, ahead of time, never two at once for the same athletes), choose each round's set, choose panels, choose each round's auditors, set the round's dates and mark them done, see who has signed their summaries and reopen one, see who was given feedback and when, and whose assessment was released and when (never the words), build the audit report; read assessments and summaries only if on the selectors |
 | The admin's areas of the Club tab (members, safeguarding set-up, seasons, club set-up) and its search |         |                 |              |            |               |               |         |       ✓       |
 
 ‡‡ The Child Safety Officer or the Complaints Manager (or an admin acting in the post while nobody
@@ -1206,6 +1206,8 @@ first time, your phone asks whether the app may send notifications: tap **Allow*
   at 7 am, with several plans in one notification.
 - Notifications can show on a locked phone, so they never include injury details or reviewers'
   notes. Open the app to see those.
+- When a head coach shares something with you or your child after a selection round, you're told only
+  that **There's something new in Selections**, never whose it is or what it says.
 - If you belong to more than one club, tapping a notification opens the club it came from.
 
 To stop them, tap **Your details** in **Me** and turn off **To-do
@@ -2622,25 +2624,29 @@ under it; one with no name goes by those, such as "Phase 1, Round 2". Tap it to 
   open its dates and criteria.
 - **Finished**: a round past its end date that hasn't been closed yet.
 
-Selectors watch training, trials and games across the whole round and write down what they see
-against these criteria. There's no score or ranking. You don't see what selectors write, and
-there's nothing to answer or send here; ask your coach if you have a question about selection.
+The screen starts by saying how it works: selectors watch training, trials and games across the
+whole round and write down what they see against the criteria, there's no score or ranking, and the
+head coach tells each athlete how they went. You don't see what selectors write, and there's nothing
+to answer or send here; ask your coach if you have a question about selection.
 
-**Feedback from your coach.** The head coach can share feedback with you: **What went well** and
-**What to work on**. When they do, the **Selection** card says **Feedback from
-the coach**, and the feedback is at the top of the screen with who it's from and the day. If
-you're under 18, your verified parents and guardians read the same feedback. You can't reply in
-the app; talk to your coach about it. The coach can see whether it has been read. Feedback stays
-under **Selection** after the round is closed; the rest of the card goes then.
+**Feedback from your coach.** The head coach talks to you, and can share it in writing too: **What
+went well** and **What to work on**. Your phone then says only **There's something new in
+Selections**; tap it to read it. The **Selection** card says **Feedback from the coach**, and the
+feedback is at the top of the screen with who it's from and the day. If you're under 18, your
+verified parents and guardians are told, and can read it, at the same time. You can't reply in the
+app; talk to your coach about it. The coach can see whether it has been read. Feedback stays under
+**Selection** after the round is closed; the rest of the card goes then.
 
-**Your assessment.** The head coach can release their assessment of you once they've signed their
-summary at the end of the round. When they do, **Your assessment** leads **Selection**, with
-**New** until you open it and who it's from. It holds only what the coach chose to show you, taken
-from their own signed summary: your strengths, what to work on next, and the step they gave you for
-each criterion in the groups they chose (tap a group to open it), and sometimes their comments and
-recommendation. There's no score or ranking, and nothing any other selector wrote. If you're under
-18, your verified parents and guardians read the same thing at the same moment. You can't reply in
-the app; talk to your coach. The coach can see when it was first read, and can take it back.
+**Your assessment.** The head coach can add parts of their own signed summary to the feedback, or
+share only those. **Your assessment** is then a button under the feedback (or a card of its own when
+there are no words with it), with **New** until you open it. It holds only what the coach chose to
+show you: your strengths, what to work on next, and the step they gave you for each criterion in the
+groups they chose (tap a group to open it), and sometimes their comments and recommendation.
+There's no score or ranking, and nothing any other selector wrote. Parents, replies and the coach
+seeing when it was read work the same way, and the coach can take it back.
+
+The notification follows your **To-do notifications** switch and waits for 7 am if it was shared at
+night.
 
 <img src="user-guide/selection-release.png" width="210" alt="Selection for an athlete with Your assessment and New at the top">
 <img src="user-guide/selection-assessment.png" width="210" alt="An athlete's assessment from the head coach: strengths, development priorities and a criteria group open with each step">
@@ -3061,13 +3067,14 @@ listed in [Who has viewed your child's records](#who-has-viewed-your-childs-reco
 **Feedback from the coach.** When the head coach shares feedback with your child (**What went
 well** and **What to work on**), you read it at the same moment, at the top of **Selection**, with
 your child's name, who it's from and the day. Nothing is shared with your child that you can't
-read. Nobody can reply in the app; talk to the coach if you have a question. The coach can see
+read. Your phone and your child's say only **There's something new in Selections**, at the same time.
+Nobody can reply in the app; talk to the coach if you have a question. The coach can see
 that it was read, by your child or by you. It stays there after the round is closed.
 
-**Your child's assessment.** When the head coach releases their assessment of your child (taken
-from the coach's own signed summary, only the parts they choose), their **assessment** shows
-first under your child's name on **Selection**, with **New** until you or your child opens it. You
-read it at the same moment your child does, and it's the same text. Nobody can reply in the app.
+**Your child's assessment.** The head coach can add parts of their own signed summary of your child,
+only the ones they choose. It opens from a button under the feedback, with **New** until you or your
+child opens it. You read it at the same moment your child does, and it's the same text. Nobody can
+reply in the app.
 
 <img src="user-guide/selection-guardian.png" width="210" alt="Selection for a parent: their child's round, its dates and the criteria">
 
@@ -3234,8 +3241,8 @@ athlete's assessment over the round.
    seen, by how many selectors, and the steps given in words, such as "Meets standard twice,
    Exceeds standard once, in 3 notes from 2 selectors", and what nobody has written about yet. Tap **Observations** beside it for every
    observation, newest first. The large button at the top is your next job for that athlete: **Add
-   an observation** while the round runs, **My summary** once it's due or started, then **Write
-   feedback** if you're the head coach. The other jobs are the smaller buttons under it.
+   an observation** while the round runs, **My summary** once it's due or started, then **Share
+   with athlete** if you're the head coach. The other jobs are the smaller buttons under it.
 3. To add an observation, tap the **+** beside the athlete on the round's list (the quickest way
    at training), or **Add an observation** on their assessment. Write **What you saw**, as if the
    athlete may read it one day. It starts on **Training** and today: change where you saw it
@@ -3312,64 +3319,56 @@ selectors: open the group, tap **Add an internal note** under the criterion's st
 
 - **Who reads them.** You, the other selectors once they've signed their own
   summary, and the round's auditors. Not admins, the athlete or parents.
-- **Never released.** The head coach can release strengths, development priorities, comments, the
-  recommendation and steps, never internal notes, and they aren't in the PDF.
+- **Never shared with an athlete.** The head coach can share strengths, development priorities,
+  comments, the recommendation and steps, never internal notes, and they aren't in the PDF.
 - **Locked with the summary.** Notes save with your draft and lock when you sign; they change only
   if the summary is reopened.
 - They're still a record the club keeps about the athlete, like the rest of the summary, so write
   them the same way.
 
-**Feedback for the athlete (head coach).** If you're the head coach of the round's squad or team,
-you can share feedback with each athlete.
+**Share with athlete (head coach).** If you're the head coach of the round's squad or team, you tell
+each athlete how they went. Talk to them first: the app reminds you before anything is shared, so
+nobody hears it from their phone. Then put it in writing on one screen.
 
-1. Open the athlete and tap **Write feedback**. Fill in **What went well** and **What to work
+1. Open the athlete and tap **Share with athlete**. Fill in **What went well** and **What to work
    on**; one box is enough.
-2. Tap **Save draft** to come back to it. Only you see a draft. Going back, or **Next**, saves one too.
-3. Tap **Share with …**, read who will see it, then **Share now**. The athlete reads it under
-   **Selection** and, if they're under 18, so do their verified parents and guardians. The rest of
-   the selectors can read it too.
-4. Tap **Next: …** to go to the next athlete with nothing shared.
+2. **What the other selectors signed** opens their recommendation, strengths and priorities, to help
+   you say what the whole group thinks. Only you see it here, once you've signed your own summary,
+   and the athlete never sees another selector's words.
+3. To add part of your own signed summary, tick **Add parts of my signed summary**. **Ratings** (all
+   groups, or tap **Choose groups**), **Strengths** and **Development priorities** start ticked;
+   **Comments** and **Recommendation** stay off unless you tick them. A part your summary left empty
+   can't be ticked. **See it as … will** shows exactly what they'll get.
+4. Tap **Share with …**, read who will see it, then **Share now**. Your words and the parts you
+   ticked go together. The athlete reads them under **Selection** and, if they're under 18, so do
+   their verified parents and guardians. Their phones say only **There's something new in
+   Selections**, within about 5 minutes, or at 7 am if you share at night.
+5. Tap **Next: …** to go to the next athlete with nothing shared.
 
-<img src="user-guide/assessments-feedback.png" width="210" alt="Feedback for an athlete: what went well, what to work on, Save draft and Share">
+**Save draft** keeps your words to come back to, and only you see a draft. Going back, or **Next**,
+saves one too.
 
-- **Shared means locked.** To change shared feedback, open it and tap **Take back to change**; the
-  athlete no longer sees it until you share it again. Each sharing and taking back is kept for the
-  audit report.
-- **Read or not.** The feedback, the athlete's assessment and the round's list say whether it's a
-  draft, shared, or shared and read. "Read" is the first time the athlete or one of their parents
-  opened **Selection** after you shared it.
+To share the same parts of your summary with every athlete you've signed for in one go, tap **Share
+with everyone signed** on the round's list: it shows who will get it, who already has it (unchanged)
+and who isn't signed yet. You can still add a few words for each athlete afterwards.
+
+<img src="user-guide/assessments-feedback.png" width="210" alt="Share with athlete: what went well, what to work on, what the other selectors signed, and Add parts of my signed summary">
+<img src="user-guide/assessments-release.png" width="210" alt="Share with athlete with parts of the signed summary ticked: ratings, strengths and priorities, with comments and recommendation off">
+
+- **Shared means locked.** To change it, tap **Take back to change**: the athlete stops seeing all of
+  it straight away, until you share it again. Reopening your summary takes back the parts from it
+  too. Each sharing and taking back, with what was ticked, is kept for the audit report.
+- **Read or not.** The athlete's assessment and the round's list say whether you have a draft to
+  share, or whether what you shared is not read yet, partly read, or read. "Read" is the first time
+  the athlete or one of their parents opened it.
 - **No replies.** Athletes and parents can't answer in the app. It's for the conversation you
   have in person.
-- **Limits.** Feedback is written and shared while the round is open, so share it before an admin
-  closes the round. Only the head coach writes it, and nobody writes it for their own child. Write
+- **One message, separate records.** Each selector's own summary stays as they signed it, for the
+  other selectors and the round's auditors. The app never averages them or passes them on: what the
+  athlete reads is yours.
+- **Limits.** Share while the round is open, before an admin closes it. Only the head coach shares,
+  and never with their own child; the other selectors see what was shared, not a button. Write
   nothing about health, injuries or wellbeing.
-
-**Releasing an assessment (head coach).** Once you've signed your summary of an athlete, you can
-show them what you chose from it.
-
-1. Open the athlete and tap **Release assessment**. If your summary isn't signed yet, sign it
-   first: what the athlete sees is taken from it, and from nothing else a selector wrote.
-2. Tick what they see. **Ratings** (all groups, or tap **Choose groups**), **Strengths** and
-   **Development priorities** start ticked; **Comments** and **Recommendation** stay off unless
-   you tick them. A part your summary left empty can't be ticked.
-3. Tap **See it as … will** to read exactly what they'll get, then **Release to …** and
-   **Release**. If they're under 18, their verified parents and guardians read it at the same
-   time, under **Selection**.
-
-To release to every athlete whose summary you've signed in one go, tap **Release to everyone
-signed** on the round's list: it shows who will get it, who already has it (unchanged) and who
-isn't signed yet.
-
-<img src="user-guide/assessments-release.png" width="210" alt="Release assessment for one athlete: ticks for ratings, strengths, priorities, comments and recommendation, with who reads it">
-
-- **Take it back.** **Take it back** stops them seeing it straight away. Reopening your summary
-  takes it back too. Each release and taking back, with what was ticked, is kept for the audit
-  report.
-- **Read or not.** The screen and the round's list say when it was released and when the athlete
-  or a parent first read it.
-- **No replies.** Athletes and parents can't answer in the app.
-- Other selectors see whether it was released, not a button. Only the head coach releases, and
-  never for their own child.
 
 - **Games.** When the athlete has played games during the round, their assessment has a **Games**
   tab beside **The picture so far** and **Observations**. Tap a game to see the athlete's own
@@ -3402,7 +3401,7 @@ isn't signed yet.
 - **Who reads it.** Only the round's selectors: you see the other selectors' observations and they
   see yours (summaries are different: see **Independent first** above). Admins who aren't selectors in it, the committee, managers, physios, other coaches,
   athletes and parents don't see them. Athletes and their parents see the round's criteria, the
-  dates the club shares, any feedback the head coach shares with them and the parts of the head coach's signed summary they release, and nothing else. Admins see a report of how the work was done, with
+  dates the club shares, any feedback the head coach shares with them, with any parts of the head coach's signed summary, and nothing else. Admins see a report of how the work was done, with
   counts and dates only (see [Selections](#selections-for-admins)).
 - **Your own child.** If you're a parent or guardian of an athlete in the round, they aren't on
   your list and you can't open or add to their assessment; the other selectors assess them.
@@ -4770,12 +4769,11 @@ audit and change nothing.
 
 1. Tap **Selection audits**, then the round.
 2. **Athletes** lists each athlete with how many observations and selectors they have, how many
-   summaries are signed, and whether feedback was shared. Tap an athlete to read their
-   **Picture**, every **Observation**, the signed **Summaries** with their signing history, and
-   **Feedback** once the head coach has shared it (a draft only shows that one exists), and
-   **Released**: which parts of the head coach's summary were released to the athlete, when, by
-   whom, when it was first read, and every release and taking back. Each signed summary shows the
-   selector's internal notes beside the criteria.
+   summaries are signed, and whether feedback was shared. Tap an athlete for three tabs:
+   **Observations** (all of it against the criteria, then each one), **Summaries** (every selector's
+   own signed summary, with their internal notes and the signing history) and **Shared with
+   athlete** (the head coach's words, which parts of their summary went with them, when it was first
+   read, and every sharing and taking back). A draft only shows that one exists.
 3. **Report** builds the round's Selection audit report, including which criteria set and version
    the round used, every change to the round, and its auditors, and **Selectors** shows who has been a
    selector or auditor, with who added or removed each and when.
@@ -7144,7 +7142,7 @@ opens), **Selectors**, **Auditors**, **Reports** (the audit report and Summaries
 **Editing a round.** On **Edit** you can change the round's name, add a **Description** (up to 500
 characters, such as where it is held and what to bring; the selectors see it at the top of the round),
 change its phase and round and its start and end, and tap **Save**. The same overlap check applies.
-Until anything is written in the round (an observation, a summary, feedback or a release) and
+Until anything is written in the round (an observation, a summary or feedback) and
 while it is open, **Squad or team** also shows: choose another of the season's squads and teams and
 tap **Save**. The new group's coaches who hold a current check become selectors and the old group's
 coaches stop (kept under **No longer selectors**); other selectors and auditors stay. If the
@@ -7156,7 +7154,7 @@ starts, the round stays with its squad or team.
 **Deleting a round.** A round set up by mistake can be deleted from the bottom of **Edit**: tap
 **Delete this round**, then **Delete the round**. Only a round that isn't running and has nothing
 written in it can be deleted; close a running round first. A round with any observation, summary,
-feedback or release can't be deleted: close it instead, and it goes under the club's Record keeping
+feedback can't be deleted: close it instead, and it goes under the club's Record keeping
 settings like any other. Deleting removes the round's selectors, auditors and dates with it, and the
 Selection register keeps a line under **Deleted rounds** with its name, dates, who opened it and
 who deleted it.
@@ -7273,9 +7271,9 @@ selection work was done, not what was said:
   the day it was first read by the athlete or a parent (**Not yet** until then) and how many times
   it was taken back, with how many athletes have feedback shared now. It is the record of when
   athletes were told. You never see what the feedback says.
-- **Assessments released**: each athlete whose assessment the head coach released, the day, who
-  released it, which parts (such as "Ratings for 6 of 9 groups, strengths"), when it was first
-  read and how many times it was taken back. You never see what it says.
+- **Summary parts shared**: each athlete the head coach showed part of their signed summary, the
+  day, who shared it, which parts (such as "Ratings for 6 of 9 groups, strengths"), when it was
+  first read and how many times it was taken back. You never see what it says.
 - The **Criteria** section has one line for **Internal notes**: how many the round's signed
   summaries hold, by how many selectors, about how many athletes. You never read them.
 
@@ -7302,7 +7300,7 @@ the top. It holds:
   set and version, and who opened it.
 - **The work in each round**: counts only: the selectors, independent selectors, conflicts declared,
   auditors, athletes, observations, athletes with nothing written, summaries signed (such as "23
-  of 28"), feedback shared, and assessments released ("5 of 14").
+  of 28"), feedback shared, and summary parts shared ("5 of 14").
 - **Selectors and auditors**: the names of each round's selectors and auditors now.
 - **Criteria sets**, with who each is for, its version, how many rounds used it this season and
   ever, and whether it is archived; **Changes to criteria sets** (every version saved, rename,
@@ -7406,8 +7404,8 @@ period. A row whose period isn't the recommended one says so under its name, suc
 - **Awards and their results**: the award with all its votes goes 3, 5, 10 (recommended) or 20
   years after it closes, or choose **Keep for good**. Never shorter than who voted for whom.
 - **Selections**: a selection round, with its selectors, its auditors, its dates, every
-  observation, every summary with its internal notes, and any feedback shared with or assessment
-  released to athletes,
+  observation, every summary with its internal notes, and anything the head coach shared
+  with athletes,
   goes 1 (recommended), 2, 3, 5 or 7 years after the round ends, or after it was closed if that
   was later. A year is long enough to answer a question or appeal about a selection; export the
   Selection audit report and the season's Selection register first if the club wants to keep
@@ -8489,8 +8487,10 @@ to-do list, only on the other admins'.
   and your child see the round's criteria and the dates the club shares under **Selection**. The
   head coach can also share feedback with your child there (what went well and what to work on):
   you read it at the same moment your child can, nobody can reply to it in the app, and the club
-  keeps a record of when it was shared and first read. The head coach can release parts of their
-  own signed summary of your child the same way. Nothing else a selector wrote is shown to
+  keeps a record of when it was shared and first read. The head coach can add parts of their
+  own signed summary of your child the same way. Your phone and your child's are told at the same
+  time, saying only that there is something new in Selections, and the app reminds the coach to talk
+  to your child first. Nothing else a selector wrote is shown to
   athletes or parents. If the club removes old records, a round and everything written in it goes a year
   after it ends unless the club chose longer.
 - **Milestones need your yes.** If the club celebrates milestones, your child's show on the club's
@@ -8608,7 +8608,8 @@ to-do list, only on the other admins'.
   a completed sheet holds a child's assessment: keep it with the selectors. Write what you saw, never a score, and
   raise any worry about a child's safety as a concern, not as an observation. Feedback the head
   coach shares with an athlete under 18 is read by their verified parents and guardians too, can't
-  be replied to, and each sharing and taking back is kept (see [Selections](#selections)).
+  be replied to, and each sharing and taking back is kept. Talk to the athlete before you share: their
+  phone and their parents' then say only that there's something new (see [Selections](#selections)).
 - **A check before you start.** Coaches, managers and physios need a current Working With Children
   Check before they can use their role, and committee members, admins and statisticians need one or
   an exemption with a reason (a statistician who only records opens games, for example). An admin
@@ -8721,13 +8722,13 @@ to-do list, only on the other admins'.
   read that feedback at the same moment, a draft is never shown, the head coach can't write it
   for their own child, and there is nothing for a child to answer, send or comment on. You see
   who was given feedback, when, by whom and whether it was read, never the words. The head coach
-  can also release parts of their own signed summary to a child: the child's verified parents
-  read it at the same moment, it never holds an observation, evidence or another selector's
+  can also share parts of their own signed summary with a child: the child's verified parents
+  read it at the same moment, their phones say only that there is something new in Selections, it never holds an observation, evidence or another selector's
   words, nothing can be answered, and taking it back or reopening the summary hides it at once;
-  every release is kept, and you see when and which parts, never the words. Selectors may keep
+  every sharing is kept, and you see when and which parts, never the words. Selectors may keep
   internal notes about a child beside the criteria in their summary: the selectors (once each has
   signed) and the round's auditors read them, they are never shown to the child or their parents
-  in the app or released, and they are kept and removed with the round like the rest of the
+  in the app, and they are kept and removed with the round like the rest of the
   assessment; each opening of a child's assessment is already in their record views. Attendance reaches the selectors as two counts, never an absence or its reason.
   Rounds are removed under Record keeping a year after they end unless you choose longer, and
   stay while a concern names anyone assessed in them (see
@@ -9413,7 +9414,7 @@ decided on its own; until then the club keeps doing it the way it does now.
 - **Selection records**: appeals, and the selection decision itself (who was selected and why).
   The criteria sets, the selectors and auditors,
   selectors' observations, each selector's signed summary of each athlete, the round's dates with reminders, what athletes and parents see of the
-  criteria and dates, feedback and released assessments the head coach shares with athletes and parents with when each was
+  criteria and dates, feedback and summary parts the head coach shares with athletes and parents with when each was
   shared and read, an audit report and a season register are in the app when the club turns on [selection
   assessments](#selections-for-admins); admins name teams in the app (see [Squads, teams
   and selections](#squads-teams-and-selections)), and coaches and the committee declare conflicts of

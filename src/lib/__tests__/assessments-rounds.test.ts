@@ -199,6 +199,17 @@ describe('Today labels', () => {
       'Starts 22 Dec: Trials',
     );
   });
+  it('says whose it is on a parent’s card, and nothing extra on the athlete’s own', () => {
+    const child = { is_me: false };
+    expect(selectionInfoLabel([info(child)], TODAY)).toBe('Jordan: Trials · criteria and dates');
+    expect(selectionInfoLabel([info(child), info({ ...child, athlete_id: 'a2', athlete_name: 'Mia' })], TODAY)).toBe(
+      'Jordan and Mia: Trials · criteria and dates',
+    );
+    expect(selectionInfoLabel([info({ ...child, starts_on: '2026-12-22', ends_on: '2027-01-31' })], TODAY)).toBe(
+      'Jordan: starts 22 Dec, Trials',
+    );
+    expect(selectionInfoLabel([info({ ...child, athlete_name: null })], TODAY)).toBe('Trials · criteria and dates');
+  });
 });
 
 describe('roundDeleteState and roundDeleteLine', () => {

@@ -107,10 +107,10 @@ describe('reading internal notes', () => {
     expect(noteLines(CRITERIA, undefined)).toEqual([]);
   });
 
-  it('tells the head coach their notes are never released', () => {
+  it('tells the head coach their notes are never shared', () => {
     expect(internalNotesLine(0)).toBeNull();
-    expect(internalNotesLine(1)).toBe('Your internal note is never released.');
-    expect(internalNotesLine(2)).toBe('Your 2 internal notes are never released.');
+    expect(internalNotesLine(1)).toBe('Your internal note is never shared.');
+    expect(internalNotesLine(2)).toBe('Your 2 internal notes are never shared.');
   });
 });
 

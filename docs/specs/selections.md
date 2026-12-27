@@ -68,9 +68,9 @@ Internal notes live in their own column, so nothing that feeds athletes, parents
 
 ### SEL-8 Feedback and released assessments, with no replies
 The head coach of the round's group writes feedback (what went well, what to work on), a draft only they see until they share it. Shared feedback is read by the athlete and, for an under 18, their verified parents at the same time, and by the panel. The head coach can also release an athlete's assessment from their own signed summary: only the parts they tick, never an observation, evidence or another selector's summary. Nobody can reply. The head coach can take either back (reopening the summary takes a release back); every share, release, taking back and first read is kept. Admins and auditors see the record, admins never the words. What an athlete reads is filtered in the database.
-- Decided: Matt, 23 November 2026 (#286); release 27 November (#324)
+- Decided: Matt, 23 November 2026 (#286); release 27 November (#324); both on one screen, called sharing, 27 December 2026 (SEL-24)
 - Code: `db:save_assessment_feedback`, `db:withdraw_assessment_feedback`, `db:release_assessment`, `db:withdraw_assessment_release`, `db:my_released_assessments`, `db:my_selection_feedback`, `src/lib/assessments.ts`, `src/components/released-assessment.tsx`
-- Tests: `supabase/tests/selection-feedback.sql::sharing with nothing written is refused`, `supabase/tests/selection-feedback.sql::the first read stays the first`, `supabase/tests/selection-feedback.sql::it is a draft again, unread, with its words kept`, `supabase/tests/selection-release.sql::the head coach releases Jordan`, `supabase/tests/selection-release.sql::releasing again while released is refused`, `src/lib/__tests__/assessment-release.test.ts`, `src/lib/__tests__/selection-feedback.test.ts::names an under 18’s verified parents and guardians as readers`, `src/__tests__/selection-feedback-screens.test.tsx`, `src/__tests__/selection-release-screens.test.tsx`
+- Tests: `supabase/tests/selection-feedback.sql::sharing with nothing written is refused`, `supabase/tests/selection-feedback.sql::the first read stays the first`, `supabase/tests/selection-feedback.sql::it is a draft again, unread, with its words kept`, `supabase/tests/selection-release.sql::the head coach releases Jordan`, `supabase/tests/selection-release.sql::releasing again while released is refused`, `src/lib/__tests__/assessment-release.test.ts`, `src/lib/__tests__/selection-feedback.test.ts::asks the head coach to talk first, and names an under 18’s verified parents and guardians as readers`, `src/__tests__/selection-feedback-screens.test.tsx`, `src/__tests__/selection-release-screens.test.tsx`
 - Guide: [Your child's selection](../user-guide.md#your-childs-selection)
 - Manual: `selection`
 
@@ -123,7 +123,7 @@ A round, with its panel history, dates and observations, is removed a year after
 - Manual: `keeping-records`
 
 ### SEL-15 Closing a round comes last
-Closing a round stops feedback and releases, so the app says closing comes last. When athletes in the round have had neither, it says how many before it closes, by count and never by name, and the admin can close it anyway. A closed round can be opened again.
+Closing a round stops sharing (SEL-24), so the app says closing comes last. When athletes in the round have had neither, it says how many before it closes, by count and never by name, and the admin can close it anyway. A closed round can be opened again.
 - Decided: Matt, 27 December 2026 ("All 14 changes", selections review item 1)
 - Superseded: until 27 December 2026 the Edit tab said to close the round once the teams were named, which came before feedback
 - Code: `db:admin_selection_round_not_told`, `src/lib/assessments.ts::closeRoundLine`, `src/app/admin/assessments/round.tsx`
@@ -140,7 +140,7 @@ Next, and going back, save a summary or feedback as a draft, never signed or sha
 - Manual: `selection-assessments`
 
 ### SEL-17 One main button for each athlete
-On an athlete's assessment the main button is the next job: add an observation while the round runs, the member's own summary once it is started or in the round's last week, then feedback for a head coach who has signed and told the athlete nothing. The other jobs stay on the screen as smaller buttons.
+On an athlete's assessment the main button is the next job: add an observation while the round runs, the member's own summary once it is started or in the round's last week, then Share with athlete for a head coach who has signed and told the athlete nothing. The other jobs stay on the screen as smaller buttons.
 - Decided: Matt, 27 December 2026 ("All 14 changes", selections review item 3)
 - Code: `src/lib/assessments.ts::nextAthleteJob`, `src/app/assessments/athlete.tsx`
 - Tests: `src/__tests__/selection-summaries-screens.test.tsx::the main button is the next job for the athlete`
@@ -196,3 +196,20 @@ The app says the same thing the same way on every screen. The feature is **Selec
 - Tests: `src/lib/__tests__/assessments-rounds.test.ts::is the round’s own name, with the phase and round for its details`, `src/lib/__tests__/assessments-rounds.test.ts::keeps both in the season’s register, so two rounds called the same are told apart`, `src/lib/__tests__/selection-words.test.ts::no selections screen says panel or shows a typed tick`
 - Guide: [Selections](../user-guide.md#selections)
 - Manual: `selection-assessments`
+
+### SEL-24 Share with athlete, on one screen
+The head coach tells an athlete how they went on one screen: what went well and what to work on in their own words and, only if they choose to add it, parts of their own signed summary (SEL-8 says which). Both are shared together or not at all, and taken back together; one shared earlier stays as it is when the other is added. Before anything is shared the app reminds the head coach to talk to the athlete first, so the app is never first to tell someone, and says who will read it. Once the head coach has signed their own summary (SEL-6), what the other selectors signed (recommendation, strengths and priorities) is folded on the same screen to help them write; it is marked as never shown to the athlete, and nothing from it is shared or copied. Every selector's own summary stays as they signed it, for the selectors and the round's auditors, and nothing is averaged or merged. The auditor reads what was shared, and every sharing and taking back, on one tab. Sharing with every athlete signed for in one go stays, for parts of the summary only.
+- Decided: Matt, 27 December 2026 ("All 14 changes", selections review item 12); keeping each selector's record apart while giving the athlete one message, Matt's question the same day
+- Superseded: until 27 December 2026 feedback and releasing an assessment were two screens, shared one at a time, with no reminder to talk first
+- Code: `db:share_with_athlete`, `db:take_back_from_athlete`, `src/app/assessments/feedback.tsx`, `src/components/share-parts.tsx`, `src/lib/assessments.ts::shareWarning`, `src/lib/assessments.ts::sharedStatusLine`, `src/app/audits/athlete.tsx`
+- Tests: `supabase/tests/selection-share.sql::and the words weren''t shared by themselves`, `supabase/tests/selection-share.sql::everything is taken back in one go`, `src/__tests__/selection-release-screens.test.tsx::adds none of the summary until the head coach chooses to`, `src/__tests__/selection-release-screens.test.tsx::puts none of another selector’s words in what is shared or previewed`, `src/__tests__/selection-feedback-screens.test.tsx::asks the head coach to talk first and says who will read it before sharing`, `src/__tests__/selection-audits-screens.test.tsx::shows the head coach’s words, the parts of the summary and every sharing and taking back on one tab`
+- Guide: [Selections](../user-guide.md#selections)
+- Manual: `selection-assessments`
+
+### SEL-25 The athlete's screen says how it works first
+An athlete's or parent's Selection starts with what was shared, then how selections work in a few lines (selectors watch across the round, no score or ranking, the head coach tells each athlete how they went), then the rounds. A parent's card on Today names the child it is about. When the club has shared no dates it says so, with nothing to open.
+- Decided: Matt, 27 December 2026 ("All 14 changes", selections review, the athlete's and parent's screens)
+- Code: `src/app/selection.tsx`, `src/lib/assessments.ts::selectionInfoLabel`
+- Tests: `src/__tests__/selection-feedback-screens.test.tsx::says there is no score, and how they will hear, above the rounds`, `src/__tests__/selection-feedback-screens.test.tsx::says when no dates are shared, with nothing to open`, `src/lib/__tests__/assessments-rounds.test.ts::says whose it is on a parent’s card, and nothing extra on the athlete’s own`
+- Guide: [Selection](../user-guide.md#selection)
+- Manual: `selection`

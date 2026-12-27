@@ -361,10 +361,10 @@ describe('an athlete’s assessment, for the round’s auditor', () => {
     });
   }
 
-  it('asks for that athlete in that round, with four tabs', async () => {
+  it('asks for that athlete in that round, with three tabs', async () => {
     await openAthlete();
     expect(onlyRpcCall('auditor_athlete_assessment')).toEqual({ p_round_id: 'r1', p_athlete_id: 'a1' });
-    for (const tab of ['Picture', 'Observations (0)', 'Summaries (1)', 'Feedback']) expect(screen.getByText(tab)).toBeTruthy();
+    for (const tab of ['Observations (0)', 'Summaries (1)', 'Shared with athlete']) expect(screen.getByText(tab)).toBeTruthy();
     expect(screen.getByText('Nothing written yet.')).toBeTruthy();
   });
 
@@ -377,32 +377,60 @@ describe('an athlete’s assessment, for the round’s auditor', () => {
     expect(screen.getByText('Signing history')).toBeTruthy();
   });
 
-  it('shows each selector’s internal notes under the criteria, and says they are never released', async () => {
+  it('shows each selector’s internal notes under the criteria, and says they are never shared', async () => {
     const item = CRITERIA.groups[0].items[0];
     const base = assessment();
     await openAthlete({ ...base, summaries: [{ ...base.summaries[0], notes: [{ item_key: item.key, note: 'Spoke to her' }] }] });
     await press('Summaries (1)');
     expect(screen.getByText(`${item.name}, internal note: Spoke to her`)).toBeTruthy();
-    expect(screen.getByText('Internal notes are for the selectors and this round’s auditors. They are never released.')).toBeTruthy();
+    expect(screen.getByText('Internal notes are for the selectors and this round’s auditors. They are never shared with an athlete.')).toBeTruthy();
   });
 
   it('says a draft exists without showing its words', async () => {
     await openAthlete();
-    await press('Feedback');
+    await press('Shared with athlete');
     expect(screen.getByText('The head coach has a draft that isn’t shared.')).toBeTruthy();
   });
 
-  it('says when there is no feedback', async () => {
+  it('says when nothing has been shared', async () => {
     await openAthlete(assessment({ feedback: null }));
-    await press('Feedback');
-    expect(screen.getByText('No feedback for this athlete.')).toBeTruthy();
+    await press('Shared with athlete');
+    expect(screen.getByText('Nothing has been shared with this athlete.')).toBeTruthy();
+  });
+
+  it('shows the head coach’s words, the parts of the summary and every sharing and taking back on one tab', async () => {
+    await openAthlete(
+      assessment({
+        feedback: { went_well: 'Reads the play', work_on: '', author_name: 'Casey Coach', shared_at: '2026-10-17T03:00:00Z', seen_at: null },
+        feedback_events: [{ kind: 'shared', by_name: 'Casey Coach', at: '2026-10-17T03:00:00Z' }],
+        release: {
+          parts: { groups: [], strengths: true, priorities: false, comments: false, recommendation: false },
+          released_at: '2026-10-17T03:00:00Z',
+          released_by_name: 'Casey Coach',
+          seen_at: '2026-10-18T01:00:00Z',
+        },
+        release_events: [
+          { kind: 'released', parts: null, detail: null, by_name: 'Casey Coach', at: '2026-10-15T03:00:00Z' },
+          { kind: 'withdrawn', parts: null, detail: 'the summary was reopened', by_name: 'Casey Coach', at: '2026-10-16T03:00:00Z' },
+        ],
+      }),
+    );
+    await press('Shared with athlete');
+    expect(screen.getByText('Reads the play')).toBeTruthy();
+    expect(screen.getByText('Strengths')).toBeTruthy();
+    expect(screen.getByText(/first read/)).toBeTruthy();
+    expect(screen.getAllByText(/ · (Feedback|Parts of the summary) (shared|taken back) by /).map((n) => String(n.props.children).split(' · ')[1])).toEqual([
+      'Parts of the summary shared by Casey Coach',
+      'Parts of the summary taken back by Casey Coach (the summary was reopened)',
+      'Feedback shared by Casey Coach',
+    ]);
   });
 
   it('has nothing to press that changes anything, on any tab', async () => {
     await openAthlete();
-    for (const tab of ['Picture', 'Observations (0)', 'Summaries (1)', 'Feedback']) {
+    for (const tab of ['Observations (0)', 'Summaries (1)', 'Shared with athlete']) {
       await press(tab);
-      for (const word of [/Add/, /Take/, /Save/, /Share/, /Sign/, /Reopen/, /Correct/, /Write/]) {
+      for (const word of [/Add/, /Take/, /Save/, /^Share /, /Sign/, /Reopen/, /Correct/, /Write/]) {
         expect(screen.queryAllByRole('button', { name: word })).toEqual([]);
       }
     }
@@ -411,7 +439,7 @@ describe('an athlete’s assessment, for the round’s auditor', () => {
   it('shows the database’s refusal for the auditor’s own child', async () => {
     await openAthlete(null, { rpcErrors: { auditor_athlete_assessment: 'You can’t read your own child’s assessment' } });
     expect(screen.getByText('You can’t read your own child’s assessment')).toBeTruthy();
-    expect(screen.queryByText('Picture')).toBeNull();
+    expect(screen.queryByText('Shared with athlete')).toBeNull();
   });
 });
 

@@ -61,5 +61,6 @@ The moving parts outside the tables, read from the repository. The system diagra
 | `send-event-change-pushes` | `* * * * *` | `20261204200000_event_change_pushes.sql` |
 | `send-held-session-plan-pushes` | `*/5 * * * *` | `20261120400000_session_plan_quiet_hours.sql` |
 | `send-message-pushes` | `* * * * *` | `20261130100000_message_push_notifications.sql` |
+| `send-selection-share-pushes` | `*/5 * * * *` | `20261227300000_share_with_athlete.sql` |
 | `send-todo-pushes` | `*/5 * * * *` | `20261112050000_todo_push_notifications.sql` |
 | `sync-temporary-places` | `5 * * * *` | `20261213100000_temporary_team_places.sql` |
