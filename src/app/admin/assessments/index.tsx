@@ -129,9 +129,7 @@ export default function AdminAssessmentsScreen() {
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       <ThemedText type="small" themeColor="textSecondary">
-        Selectors add short observations about each athlete over a selection round, against the
-        criteria set you choose for it. Only a round’s panel reads them; you set up the sets, rounds
-        and panels, and read an audit report of how the work was done.
+        You set up rounds and read how the work was done. Only a round’s panel reads what is written.
       </ThemedText>
       <ChipGroup
         options={[
@@ -187,12 +185,23 @@ export default function AdminAssessmentsScreen() {
             />
           ) : null}
           {ready ? (
-            <Button title="Open a selection round" onPress={() => router.push('/admin/assessments/round')} />
-          ) : rounds.length > 0 ? (
-            <ThemedText type="small" themeColor="textSecondary">
-              Add a criteria set first. A round takes its own copy when it opens.
-            </ThemedText>
-          ) : null}
+            <Button title="Open a selection round" onPress={() => router.push('/admin/assessments/open')} />
+          ) : (
+            <>
+              {rounds.length > 0 ? (
+                <ThemedText type="small" themeColor="textSecondary">
+                  Add a criteria set first. A round takes its own copy when it opens.
+                </ThemedText>
+              ) : null}
+              <Button
+                title="Add a criteria set"
+                onPress={() => {
+                  setTab('sets');
+                  setChoosing(true);
+                }}
+              />
+            </>
+          )}
         </>
       ) : (
         <>

@@ -8,15 +8,17 @@ admin-assessments-audit-criteria	assessments	MODE=admin	admin-assessments-audit-
 admin-assessments-audit-feedback	assessments	MODE=admin	admin-assessments-audit-feedback	3244	1400
 admin-assessments-audit-selectors	assessments	MODE=admin	admin-assessments-audit-selectors	2492	1400
 admin-assessments-auditors	assessments	MODE=admin	admin-assessments-auditors	0	1400
-admin-assessments-clash	assessments	CLASH=1 MODE=admin	admin-assessments-clash	1950	1050
+admin-assessments-clash	assessments	CLASH=1 MODE=admin	admin-assessments-clash	0	1400
 admin-assessments-criteria	assessments	MODE=admin	admin-assessments-criteria	0	1400
 admin-assessments-criteria-for	assessments	MODE=admin	admin-assessments-criteria-for	0	1400
-admin-assessments-close	assessments	MODE=admin	admin-assessments-close	2300	3500
+admin-assessments-close	assessments	MODE=admin	admin-assessments-close	2300	1400
 admin-assessments-date	assessments	MODE=admin	admin-assessments-date	0	1400
 admin-assessments-dates	assessments	MODE=admin	admin-assessments-dates	0	1400
-admin-assessments-delete	assessments	CLASH=1 MODE=admin	admin-assessments-delete-full	2813	1400
+admin-assessments-delete	assessments	CLASH=1 MODE=admin	admin-assessments-delete-full	3030	1400
 admin-assessments-edit	assessments	MODE=admin	admin-assessments-edit	0	1400
 admin-assessments-open	assessments	MODE=admin	admin-assessments-open	0	1400
+admin-assessments-open-check	assessments	MODE=admin	admin-assessments-open-check	0	1400
+admin-assessments-open-dates	assessments	MODE=admin	admin-assessments-open-dates	0	1400
 admin-assessments-register	assessments	MODE=admin	admin-assessments-register	0	1400
 admin-assessments-round	assessments	MODE=admin	admin-assessments-round	0	1400
 admin-assessments-rounds	assessments	MODE=admin	admin-assessments-rounds	0	1400

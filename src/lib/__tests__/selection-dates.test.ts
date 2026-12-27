@@ -20,6 +20,9 @@ import {
   type Milestone,
   type SelectionAudit,
   type SelectionInfo,
+  datesToSave,
+  stillToDo,
+  usualDates,
 } from '@/lib/assessments';
 import { formatDateString } from '@/lib/injuries';
 
@@ -268,5 +271,43 @@ describe('what Home tells an athlete or parent', () => {
     expect(selectionInfoOwner(info())).toBe('You');
     expect(selectionInfoOwner(info({ is_me: false }))).toBe('Jordan Junior');
     expect(selectionInfoOwner(info({ is_me: false, athlete_name: null }))).toBe('Your child');
+  });
+});
+
+describe('the usual dates', () => {
+  it('are the usual six in order on suggested days, the panel’s own steps kept from athletes', () => {
+    expect(usualDates('2026-10-19', '2026-10-31').map((d) => [d.title, d.due_on, d.shared])).toEqual([
+      ['Criteria shared with athletes', '2026-10-19', true],
+      ['Trials', '2026-10-22', true],
+      ['Observations complete', '2026-10-31', false],
+      ['Panel meeting', '2026-11-03', false],
+      ['Teams named', '2026-11-07', true],
+      ['Feedback offered', '2026-11-14', true],
+    ]);
+  });
+
+  it('stay in order for a round of one day', () => {
+    const days = usualDates('2026-12-31', '2026-12-31').map((d) => d.due_on);
+    expect(days).toEqual([...days].sort());
+    expect(days.at(-1)).toBe('2027-01-14');
+  });
+
+  it('keep what the admin changed when the round’s days move, and save only the ones kept', () => {
+    const changed = { Trials: { due_on: '2026-10-24' }, 'Panel meeting': { left_out: true } };
+    const moved = usualDates('2026-11-01', '2026-11-30', changed);
+    expect(moved[1].due_on).toBe('2026-10-24');
+    expect(moved[2].due_on).toBe('2026-11-30');
+    expect(datesToSave(moved)).toHaveLength(5);
+    expect(datesToSave(moved).some((d) => d.title === 'Panel meeting' || 'left_out' in d)).toBe(false);
+  });
+});
+
+describe('what a round still needs', () => {
+  it('names what is missing, and nothing once it is set up or closed', () => {
+    const all = { dates: 0, panel: 0, auditors: 0, closed: false };
+    expect(stillToDo(all)).toBe('Still to do: add its dates, add its selectors and choose an auditor.');
+    expect(stillToDo({ ...all, dates: 6, panel: 2 })).toBe('Still to do: choose an auditor.');
+    expect(stillToDo({ dates: 6, panel: 2, auditors: 1, closed: false })).toBeNull();
+    expect(stillToDo({ ...all, closed: true })).toBeNull();
   });
 });

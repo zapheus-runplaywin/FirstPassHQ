@@ -2606,10 +2606,10 @@ parts:
       A criteria set is a named set of what athletes are assessed on, such as Junior criteria or Senior criteria, and a club keeps as many as it needs. New criteria set starts blank, from the netball example (nine groups, from technical ability to team focus) or from a copy of a set you have. Each group has a name, three steps for its scale and up to 12 items, a set has up to 20 groups, and Recommendations is the list a selector chooses from when they sign a summary. Who it''s for is every squad and team, or only the ones you choose; ticking a squad covers its teams. Saving a change to the criteria makes a new version, and History lists every change with who made it and when. A set no round has used can be deleted; one a round has used can only be archived, and Bring this set back returns it.
   
   
-      On Rounds, Open a selection round asks for the squad or team, shows the criteria set that fits it (Choose another offers the others that fit), and picks the next free Phase (1 to 9) and Round (1 to 20), so the round is shown everywhere as "Phase 1, Round 2", with a name after it if you give one. Give its start and end dates, a year at most. You can set up a season''s rounds ahead of time, back to back. Two rounds for the same athletes can''t run on the same days: a warning names the round the dates overlap and Start on … instead moves them to the first free day. The tab groups rounds under Running now, Coming up and a folded Finished row, and No round this season names the squads and teams that have none.
+      On Rounds, Open a selection round is five short steps, and nothing is saved until the last. Squad or team shows the criteria set that fits it (Choose another offers the others that fit) and picks the next free phase and round number, so the round is shown everywhere as "Phase 1, Round 2", with a name after it if you give one. When it runs asks for the first and last day, a year at most, and suggests a day for each of the usual dates, from Criteria shared with athletes to Feedback offered; change one, or leave it out. Selectors starts with the group''s coaches who hold a current Working With Children Check, and you can add others. Auditor chooses a committee member. Check and open reads it all back, then opens the round with everything in place. You can set up a season''s rounds ahead of time, back to back. Two rounds for the same athletes can''t run on the same days: a warning names the round the dates overlap and Start on … instead moves them to the first free day. The tab groups rounds under Running now, Coming up and a folded Finished row, and No round this season names the squads and teams that have none.
   
   
-      A round has five tabs. Dates holds each step in the process, such as Trials, Panel meeting and Teams named, each shown to Athletes and parents too or to Panel and admins only (Observations complete and Panel meeting start with the panel only); from a week before each, the panel and every admin get a to-do until an admin marks it done. Panel starts as the group''s coaches who hold a current Working With Children Check; Add a selector offers the club''s other coaches, admins and guests with a current check, and a guest with no other role is marked Independent. Auditors holds the round''s auditors (see Auditing a selection round). Reports has Summaries signed, with each selector''s counts, and the Selection audit report. Edit changes the round''s name, description, phase and round and dates, and holds Close the round.
+      A round has five tabs. Dates holds each step in the process, such as Trials, Panel meeting and Teams named, each shown to Athletes and parents too or to Panel and admins only (Observations complete and Panel meeting start with the panel only); a round with none offers Add the usual dates; from a week before each, the panel and every admin get a to-do until an admin marks it done. Panel starts as the group''s coaches who hold a current Working With Children Check; Add a selector offers the club''s other coaches, admins and guests with a current check, and a guest with no other role is marked Independent. Auditors holds the round''s auditors (see Auditing a selection round). Reports has Summaries signed, with each selector''s counts, and the Selection audit report. Edit changes the round''s name, description, phase and round and dates, and holds Close the round.
   
       '
     points:
@@ -2636,7 +2636,13 @@ parts:
       text: A squad ticked covers its teams.
     - img: admin-assessments-open.png
       title: Opening a round
-      text: The squad, its criteria set, and the next phase and round chosen for the admin.
+      text: Step 1 of 5, with the squad, its criteria set and the round's name.
+    - img: admin-assessments-open-dates.png
+      title: The usual dates
+      text: Step 2, with a suggested day for each.
+    - img: admin-assessments-open-check.png
+      title: Check and open
+      text: Everything read back before the round opens.
     - img: admin-assessments-clash.png
       title: Overlapping dates
       text: The warning names the other round and offers the first free day.

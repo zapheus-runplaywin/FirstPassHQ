@@ -171,3 +171,19 @@ A summary is short steps: ratings, recommendation (left out when the club lists 
 - Tests: `src/lib/__tests__/selection-summaries.test.ts::is written in four steps, or three when the club lists no recommendations`, `src/__tests__/selection-summaries-screens.test.tsx::signs only after a second, clearly worded press`
 - Guide: [Selection assessments](../user-guide.md#selection-assessments)
 - Manual: `selection-assessments`
+
+### SEL-21 A round opens in steps, all at once
+An admin opens a round in five short steps: squad or team with its criteria, when it runs, selectors, auditor, then a page that reads it all back. Nothing is saved until the last step, and then the round, its dates, its selectors and its auditors are saved together or not at all, under the same rules as adding each on its own (SEL-2, SEL-5, SEL-7): only people with a current check, never the same person as selector and auditor, never overlapping another round. Selectors and an auditor can still be added later; a running round that lacks dates, selectors or an auditor says what is still to do at the top of its page. The choice of people shows names and roles only.
+- Decided: Matt, 27 December 2026 ("All 14 changes", selections review item 5)
+- Code: `db:admin_set_up_selection_round`, `db:admin_selection_setup_people`, `src/lib/assessments.ts::stillToDo`, `src/app/admin/assessments/open.tsx`
+- Tests: `supabase/tests/selection-set-up.sql`, `src/__tests__/criteria-sets-screens.test.tsx::opens a round with everything in it at once, and goes to it`, `src/__tests__/criteria-sets-screens.test.tsx::shows the database’s refusal and stays, with everything still chosen`, `src/__tests__/criteria-sets-screens.test.tsx::never offers someone twice, or without a check, and says who is waiting on one`, `src/lib/__tests__/selection-dates.test.ts::names what is missing, and nothing once it is set up or closed`
+- Guide: [Selection assessments for admins](../user-guide.md#selection-assessments-for-admins)
+- Manual: `selection-admin`
+
+### SEL-22 The usual dates come suggested
+HQ suggests a day for each of the six usual steps from the round's first and last day: criteria shared on the first day, trials a quarter of the way in, observations complete on the last day, the panel meeting 3 days after, teams named 7 and feedback 14. The admin can change a day, who sees it, or leave one out, and the ones kept are added in one go; an open round with no dates offers the same. The panel's own steps start as the panel's only (SEL-5).
+- Decided: Matt, 27 December 2026 ("All 14 changes", selections review item 6)
+- Code: `db:admin_add_selection_dates`, `src/lib/assessments.ts::usualDates`, `src/components/round-form.tsx`, `src/app/admin/assessments/usual-dates.tsx`
+- Tests: `supabase/tests/selection-set-up.sql`, `src/lib/__tests__/selection-dates.test.ts::are the usual six in order on suggested days, the panel’s own steps kept from athletes`, `src/__tests__/selection-dates-screens.test.tsx::adds the ones kept, in one go, then goes back`
+- Guide: [Selection assessments for admins](../user-guide.md#selection-assessments-for-admins)
+- Manual: `selection-admin`

@@ -53,6 +53,22 @@ const memberships = who === 'coach' ? [{ team_role: 'coach', coach_title: 'head_
 const day = (days) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
 const at = (days) => new Date(Date.now() + days * 86400000).toISOString();
 const today = day(0);
+// A round's first and last day, picked on the calendars by their labels.
+const pickDays = (from, to) => [
+  'Starts', new Date(Date.now() + from * 86400000).toDateString(),
+  'Ends', new Date(Date.now() + to * 86400000).toDateString(),
+];
+// Who can be a selector or an auditor of the round being opened.
+const setupPerson = (n, name, roles, extra = {}) => ({
+  profile_id: uuid(n), name, roles, cleared: true, starts_on_panel: false, can_select: true, can_audit: false,
+  audited_last: false, ...extra,
+});
+const setupPeople = [
+  setupPerson(11, 'Sam Rivera', ['coach'], { starts_on_panel: true }),
+  setupPerson(12, 'Jess Okafor', ['coach'], { starts_on_panel: true }),
+  setupPerson(13, 'Alex Kim', ['coach']),
+  setupPerson(71, 'Ari Kim', ['committee'], { can_select: false, can_audit: true, audited_last: true }),
+];
 
 // The netball example, as the app's starterCriteria() builds it.
 const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 34);
@@ -200,7 +216,7 @@ const date = (n, title, days, extra = {}) => ({
 const dates = [
   date(1, 'Criteria shared with athletes', -20, { done_at: at(-20), done_by_name: 'Matt' }),
   date(2, 'Trials', -6, { done_at: at(-5), done_by_name: 'Matt', days_late: 1 }),
-  date(3, 'Observations complete', 5),
+  date(3, 'Observations complete', 5, { shared: false }),
   date(4, 'Panel meeting', 9, { shared: false }),
   date(5, 'Teams named', 14),
   date(6, 'Feedback offered', 21),
@@ -475,6 +491,7 @@ export function handle({ path, params, single, body }) {
   if (table === 'rpc/admin_criteria_sets') return criteriaSets;
   if (table === 'rpc/admin_criteria_set') return juniorSet;
   if (table === 'rpc/admin_selection_round_set_choices') return setChoices;
+  if (table === 'rpc/admin_selection_setup_people') return setupPeople;
   // CLASH=1: the dates being picked overlap the round running now.
   if (table === 'rpc/admin_selection_round_clashes') {
     return process.env.CLASH === '1' ? [{ round_name: round.name, team_name: round.team_name, starts_on: round.starts_on, last_day: round.ends_on, criteria_set_name: 'Junior criteria', free_from: day(29) }] : [];
@@ -566,15 +583,24 @@ export const shots = {
     { name: 'admin-assessments-criteria', path: `/admin/assessments/criteria?id=${uuid(801)}`, height: 1400, cachedClub: true },
     { name: 'admin-assessments-criteria-for', path: `/admin/assessments/criteria?id=${uuid(801)}`, height: 1400, cachedClub: true, click: ['Who it’s for'] },
     { name: 'admin-assessments-criteria-history', path: `/admin/assessments/criteria?id=${uuid(801)}`, height: 1400, cachedClub: true, click: ['History (3)'] },
+    // Opening a round (27 December 2026): five steps, here the first, the dates and the last.
     {
-      name: 'admin-assessments-open', path: '/admin/assessments/round', height: 1400, cachedClub: true,
-      click: ['17 & Under Squad'], fill: [['Such as Trials', 'Trials']],
+      name: 'admin-assessments-open', path: '/admin/assessments/open', height: 1400, cachedClub: true,
+      click: ['17 & Under Squad'], then: { fill: [['Such as Trials', 'Trials']] },
+    },
+    {
+      name: 'admin-assessments-open-dates', path: '/admin/assessments/open', height: 1400, cachedClub: true,
+      click: ['17 & Under Squad'], then: { fill: [['Such as Trials', 'Trials']], click: ['Next'], press: pickDays(1, 3) },
+    },
+    {
+      name: 'admin-assessments-open-check', path: '/admin/assessments/open', height: 1400, cachedClub: true,
+      click: ['17 & Under Squad'], then: { fill: [['Such as Trials', 'Trials']], click: ['Next'], press: pickDays(1, 3) },
+      last: { click: ['Next', 'Next', 'Next'] },
     },
     // CLASH=1 MODE=admin: dates that overlap the round running now.
     ...(process.env.CLASH === '1' ? [{
-      name: 'admin-assessments-clash', path: '/admin/assessments/round', height: 2400, cachedClub: true, fullPage: true,
-      click: ['17 & Under Squad'],
-      then: { press: ['Starts', new Date(Date.now() + 86400000).toDateString(), 'Ends', new Date(Date.now() + 3 * 86400000).toDateString()] },
+      name: 'admin-assessments-clash', path: '/admin/assessments/open', height: 1400, cachedClub: true,
+      click: ['17 & Under Squad'], then: { click: ['Next'], press: pickDays(1, 3) },
       settle: 1500,
     }] : []),
     // Second usability pass: a round is four tabs (Dates first), and the audit report folds its sections.
