@@ -2,15 +2,17 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { CardGrid } from '@/components/columns';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card, ChipGroup, ErrorText } from '@/components/ui';
+import { Button, Card, ChipGroup, ConfirmDelete, ErrorText } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
 import { useClub } from '@/lib/club';
-import { formatDateString } from '@/lib/injuries';
+import { formatDateString, toDateString } from '@/lib/injuries';
 import { coachTitleLabels, teamPositionLabel } from '@/lib/labels';
+import { TELL_THEM_FIRST, placesLine, placesOf, teamChanges, type WaitingProposal } from '@/lib/proposed-teams';
 import { supabase } from '@/lib/supabase';
 import { rolesOf } from '@/lib/roles';
 import type { AppRole, CoachTitle, RosterEntry, Team, TeamRole, TeamSelection } from '@/lib/types';
@@ -63,6 +65,12 @@ export default function NameTeamScreen() {
   // Injured, or Cleared in the last 14 days, beside an athlete's name: a
   // marker with no details (team_injury_markers).
   const [markers, setMarkers] = useState<Record<string, InjuryMarker>>({});
+  // Who was in the team when the screen opened, to say what a save changes.
+  const [before, setBefore] = useState<Record<string, Pick>>({});
+  // The team its head coach proposed, waiting for an admin (SEL-27), and
+  // whether its places were used: only then does saving confirm it.
+  const [proposal, setProposal] = useState<WaitingProposal | null>(null);
+  const [using, setUsing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -78,11 +86,13 @@ export default function NameTeamScreen() {
         setError('Team not found.');
         return;
       }
-      const [{ data: teamRoster }, { data: elsewhere }, { data: injuryMarkers }] = await Promise.all([
+      const [{ data: teamRoster }, { data: elsewhere }, { data: injuryMarkers }, { data: waiting }] = await Promise.all([
         supabase.rpc('team_roster', { p_team_id: id }),
         supabase.rpc('athletes_in_other_teams', { p_team_id: id }),
         supabase.rpc('team_injury_markers', { p_team_id: id }),
+        supabase.rpc('admin_team_proposal', { p_team_id: id }),
       ]);
+      setProposal((waiting as WaitingProposal | null) ?? null);
       setMarkers(
         Object.fromEntries(
           ((injuryMarkers as InjuryMarker[] | null) ?? []).map((m) => [m.athlete_id, m]),
@@ -160,6 +170,11 @@ export default function NameTeamScreen() {
           .sort((a, b) => order.indexOf(a.team_role) - order.indexOf(b.team_role));
       }
       setTeam(loadedTeam);
+      // Athletes first: they are who a team is named for.
+      members = [
+        ...members.filter((m) => m.team_role === 'athlete'),
+        ...members.filter((m) => m.team_role !== 'athlete'),
+      ];
       setSquadMembers(members);
       setAlsoCoaches(coachesElsewhere);
       // Coaches keep their title in this team, or bring the one they have in the squad.
@@ -173,24 +188,22 @@ export default function NameTeamScreen() {
             ]),
         ),
       );
-      setPicks(
-        Object.fromEntries(
-          members.map((m) => {
-            const inTeam = current.get(m.profile_id);
-            if (!inTeam) return [m.profile_id, 'out'];
-            return [m.profile_id, inTeam.selection ?? 'in'];
-          }),
-        ),
+      const now: Record<string, Pick> = Object.fromEntries(
+        members.map((m) => {
+          const inTeam = current.get(m.profile_id);
+          if (!inTeam) return [m.profile_id, 'out'];
+          return [m.profile_id, inTeam.selection ?? 'in'];
+        }),
       );
+      setPicks(now);
+      setBefore(now);
     })();
   }, [id]);
 
   async function save() {
     setSaving(true);
     setError(null);
-    const { error: rpcError } = await supabase.rpc('admin_set_team_members', {
-      p_team_id: id,
-      p_members: Object.entries(picks)
+    const members = Object.entries(picks)
         .filter(([, pick]) => pick !== 'out')
         .map(([profile_id, pick]) => ({
           profile_id,
@@ -198,14 +211,46 @@ export default function NameTeamScreen() {
           selection: pick === 'in' ? null : pick,
           // Head coach unless marked as an assistant.
           coach_title: titles[profile_id] ?? null,
-        })),
-    });
+        }));
+    const { error: rpcError } =
+      proposal && using
+        ? await supabase.rpc('admin_confirm_team_proposal', { p_proposal_id: proposal.id, p_members: members })
+        : await supabase.rpc('admin_set_team_members', { p_team_id: id, p_members: members });
     setSaving(false);
     if (rpcError) {
       setError(rpcError.message);
       return;
     }
     router.back();
+  }
+
+  /** Puts the proposed places on the page, to check and change before saving. */
+  function fillProposed() {
+    if (!proposal || !squadMembers) return;
+    const places = placesOf(proposal);
+    const leave = new Set(proposal.left_to_you.map((a) => a.id));
+    setPicks((now) => ({
+      ...now,
+      ...Object.fromEntries(
+        squadMembers
+          // An athlete the head coach couldn't propose keeps the place they have.
+          .filter((m) => m.team_role === 'athlete' && m.profile_id !== myId)
+          .filter((m) => places[m.profile_id] || !leave.has(m.profile_id))
+          .map((m) => [m.profile_id, places[m.profile_id] ?? 'out']),
+      ),
+    }));
+    setUsing(true);
+  }
+
+  async function sendBack() {
+    if (!proposal) return;
+    setSaving(true);
+    const { error: rpcError } = await supabase.rpc('admin_send_back_team_proposal', { p_proposal_id: proposal.id });
+    setSaving(false);
+    setError(rpcError?.message ?? null);
+    if (rpcError) return;
+    setProposal(null);
+    setUsing(false);
   }
 
   if (!team || !squadMembers) {
@@ -216,15 +261,43 @@ export default function NameTeamScreen() {
     );
   }
 
-  const count = (pick: Pick) => Object.values(picks).filter((p) => p === pick).length;
+  const changes = teamChanges(squadMembers, before, picks);
 
   return (
-    <Screen>
+    <Screen wide>
       <Stack.Screen options={{ title: team.name }} />
+
+      {proposal ? (
+        <Card>
+          <ThemedText type="cardTitle">
+            {`${proposal.sent_by_name ?? 'The head coach'} proposed this team`}
+          </ThemedText>
+          <ThemedText type="small">
+            {`${placesLine(proposal.places.map((p) => p.selection))}, from ${proposal.round_name}, sent ${formatDateString(toDateString(new Date(proposal.sent_at)))}`}
+          </ThemedText>
+          {proposal.left_to_you.length > 0 ? (
+            <ThemedText type="small">
+              {`They can’t propose a place for themselves or their own child, so ${proposal.left_to_you.map((a) => a.name ?? 'one athlete').join(' and ')} is left to you.`}
+            </ThemedText>
+          ) : null}
+          {using ? (
+            <StatusLine text="Their places are below. Check them, then save the team." tone="attention" />
+          ) : (
+            <Button title="Use these places" variant="secondary" onPress={fillProposed} />
+          )}
+          <ConfirmDelete
+            title="Send back"
+            warning="The head coach is asked to talk to you and send it again. The team doesn’t change."
+            confirmTitle="Send back"
+            onConfirm={sendBack}
+            busy={saving}
+          />
+        </Card>
+      ) : null}
 
       <Card>
         <ThemedText type="cardTitle">
-          {count('touring')} final team · {count('training_partner')} training partners
+          {placesLine(Object.values(picks))}
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {team.squad_id
@@ -244,7 +317,9 @@ export default function NameTeamScreen() {
             : 'No athletes, coaches or managers are approved yet. Approve them from Members first.'}
         </ThemedText>
       ) : (
-        squadMembers.map((member) => (
+        // One a row on a phone, two or three across on a tablet.
+        <CardGrid gap={Spacing.four}>
+        {squadMembers.map((member) => (
           <View key={member.profile_id} style={styles.member}>
             {member.team_role === 'athlete' && member.profile_id === myId ? (
               <>
@@ -297,11 +372,19 @@ export default function NameTeamScreen() {
               />
             ) : null}
           </View>
-        ))
+        ))}
+        </CardGrid>
       )}
 
       <ErrorText>{error}</ErrorText>
-      <Button title="Save team" onPress={save} busy={saving} />
+      <ConfirmDelete
+        main
+        title="Save team"
+        warning={`${changes ?? 'Nobody joins, leaves or changes place.'} ${TELL_THEM_FIRST}`}
+        confirmTitle={proposal && using ? 'Confirm the team' : 'Save now'}
+        onConfirm={save}
+        busy={saving}
+      />
     </Screen>
   );
 }

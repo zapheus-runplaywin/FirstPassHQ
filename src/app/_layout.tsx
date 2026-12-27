@@ -347,6 +347,8 @@ function RootStack() {
             <Stack.Screen name="assessments/summary" options={{ title: 'Summary' }} />
             <Stack.Screen name="assessments/feedback" options={{ title: 'Share with athlete' }} />
             <Stack.Screen name="assessments/release" options={{ title: 'Share with everyone signed' }} />
+            <Stack.Screen name="assessments/signed" options={{ title: 'What everyone signed' }} />
+            <Stack.Screen name="assessments/propose" options={{ title: 'Propose a team' }} />
           </Stack.Protected>
           <Stack.Protected redirectTo={HOME} guard={can.selectionInfo}>
             <Stack.Screen name="selection" options={{ title: 'Selection' }} />

@@ -1420,6 +1420,18 @@ describe('selection rounds', () => {
   const thin = (extra: Partial<SelectionTodo> = {}): SelectionTodo =>
     date({ kind: 'thin', milestone_id: null, title: null, due_on: '2026-10-30', athletes: 3, ...extra });
 
+  it('asks an admin to check a proposed team, and its head coach to send one again (SEL-27)', () => {
+    const proposal = (kind: SelectionTodo['kind'], extra: Partial<SelectionTodo> = {}) =>
+      date({ kind, milestone_id: 'tp1', title: '17 & Under Blue', team_id: 't1', ...extra });
+    const built = todos({ selectionTodos: [proposal('proposal'), proposal('proposal_back', { milestone_id: 'tp2' })] });
+    expect(built.map((t) => [t.title, t.href])).toEqual([
+      ['Check a proposed team: 17 & Under Blue', { pathname: '/admin/team/[id]', params: { id: 't1' } }],
+      ['Your proposed team came back: 17 & Under Blue', { pathname: '/assessments/propose', params: { round: 'r1', team: 't1' } }],
+    ]);
+    // Neither has a date to be late for.
+    expect(built.every((t) => !t.dueOn && !t.alert)).toBe(true);
+  });
+
   it('reminds a panel member of a date, opening the round’s athletes', () => {
     expect(only(todos({ selectionTodos: [date()] }))).toEqual({
       key: 'selection-date-m1',

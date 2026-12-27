@@ -313,7 +313,7 @@ export function ConfirmDelete({
     );
   }
   return (
-    <Card style={styles.confirm}>
+    <Card style={[styles.confirm, main && styles.confirmMain]}>
       <ThemedText type="small">{warning}</ThemedText>
       <Button title={confirmTitle} variant={main ? 'primary' : 'danger'} onPress={onConfirm} busy={busy} />
       <Button title="Cancel" variant="secondary" onPress={() => setConfirming(false)} />
@@ -430,6 +430,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: DANGER,
   },
+  confirmMain: { borderWidth: 0 },
   error: {
     color: '#DC2626',
   },

@@ -408,7 +408,8 @@ export type RoundDate = { id: string; title: string; due_on: string; done: boole
 
 /** A selection to-do: a date that is close or overdue, or athletes with nothing written. */
 export type SelectionTodo = {
-  kind: 'date' | 'thin' | 'summaries';
+  /** 'proposal': a proposed team waiting for an admin. 'proposal_back': one sent back to its head coach (milestone_id is its id, title the team). */
+  kind: 'date' | 'thin' | 'summaries' | 'proposal' | 'proposal_back';
   round_id: string;
   round_name: string;
   milestone_id: string | null;
@@ -418,6 +419,8 @@ export type SelectionTodo = {
   athletes: number | null;
   /** An admin who isn't on the panel: they open the round's set-up, not its assessments. */
   for_admin: boolean;
+  /** The proposed team; missing for the other kinds. */
+  team_id?: string | null;
 };
 
 /** A date athletes and their parents are shown. */

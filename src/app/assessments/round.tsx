@@ -4,10 +4,11 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
 import { CardGrid } from '@/components/columns';
+import { RowGroup } from '@/components/row-group';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card, ChipGroup, ErrorText, PressableCard, TextField } from '@/components/ui';
+import { Card, ChipGroup, ErrorText, PressableCard, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import {
@@ -119,6 +120,17 @@ export default function RoundScreen() {
       ? summaries.filter((s) => s.mine === 'signed' && !releases.some((r) => r.athlete_id === s.athlete_id)).length
       : 0;
 
+  // Jobs about the whole round, each on one line under the dates.
+  const jobs = [
+    summaries.some((s) => s.mine === 'signed')
+      ? { path: '/assessments/signed' as const, title: 'What everyone signed' }
+      : null,
+    toRelease > 0
+      ? { path: '/assessments/release' as const, title: `Share with everyone signed (${toRelease})` }
+      : null,
+    leads && !sheet.closed ? { path: '/assessments/propose' as const, title: 'Propose a team' } : null,
+  ].filter((job) => job !== null);
+
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       <ThemedText type="subtitle" accessibilityRole="header">{roundTitle(sheet)}</ThemedText>
@@ -156,12 +168,14 @@ export default function RoundScreen() {
         </PressableCard>
       ) : null}
 
-      {toRelease > 0 ? (
-        <Button
-          title={`Share with everyone signed (${toRelease})`}
-          variant="secondary"
-          onPress={() => router.push({ pathname: '/assessments/release', params: { round: id } })}
-        />
+      {jobs.length > 0 ? (
+        <RowGroup>
+          {jobs.map((job) => (
+            <PressableCard key={job.path} onPress={() => router.push({ pathname: job.path, params: { round: id } })}>
+              <ThemedText type="smallBold">{job.title}</ThemedText>
+            </PressableCard>
+          ))}
+        </RowGroup>
       ) : null}
       {filters.length > 0 ? <ChipGroup options={filters} selected={[chosen]} onToggle={setFilter} /> : null}
       {sheet.athletes.length > SEARCH_FROM ? (

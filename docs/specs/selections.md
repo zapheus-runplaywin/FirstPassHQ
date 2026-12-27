@@ -213,3 +213,19 @@ An athlete's or parent's Selection starts with what was shared, then how selecti
 - Tests: `src/__tests__/selection-feedback-screens.test.tsx::says there is no score, and how they will hear, above the rounds`, `src/__tests__/selection-feedback-screens.test.tsx::says when no dates are shared, with nothing to open`, `src/lib/__tests__/assessments-rounds.test.ts::says whose it is on a parent’s card, and nothing extra on the athlete’s own`
 - Guide: [Selection](../user-guide.md#selection)
 - Manual: `selection`
+
+### SEL-26 What everyone signed
+A selector reads, for each athlete they have signed a summary of, who else has signed and what each recommended. It is by name, athletes in alphabetical order, with nothing counted, added up, scored or ranked, and an athlete they haven't signed for isn't in it, so each view stays independent (SEL-6). Tapping an athlete opens the summaries. Looking is kept in an under 18's record views.
+- Decided: Matt, 27 December 2026 ("All 14 changes", selections review item 13)
+- Code: `db:selection_round_signed`, `src/app/assessments/signed.tsx`, `src/lib/proposed-teams.ts`
+- Tests: `supabase/tests/selection-proposed-teams.sql::only the athlete the member signed for is listed`, `supabase/tests/selection-proposed-teams.sql::with no words, steps, counts or totals`, `supabase/tests/selection-proposed-teams.sql::looking is kept in an under 18''s record views`, `src/__tests__/selection-teams-screens.test.tsx::names each selector and what they recommended, and opens the summaries`
+- Guide: [Selections](../user-guide.md#selections)
+- Manual: `selection-assessments`
+
+### SEL-27 The head coach proposes a team, an admin confirms it
+The head coach of a round's squad or team sends an admin the places they propose for a team: names and places, never a recommendation or a reason. Nothing in the team changes and no athlete, parent or other selector is told until an admin confirms it (TEAM-3 stands: only admins name teams). The admin can change places before confirming, or send it back; the head coach can take it back until it is answered, and a new one replaces one still waiting. A head coach never proposes a place for themselves or their own child: the admin is told whose place is left to them. Who sent and answered each proposal, when, and whether the admin changed it, is kept with the round, so a round a team was proposed from is closed, never deleted. Saving any team first says who joins, leaves or changes place, and reminds the admin that everyone in it sees it at once.
+- Decided: Matt, 27 December 2026 ("All 14 changes", selections review item 14)
+- Code: `db:propose_team`, `db:take_back_team_proposal`, `db:selection_round_proposals`, `db:admin_team_proposal`, `db:admin_confirm_team_proposal`, `db:admin_send_back_team_proposal`, `src/app/assessments/propose.tsx`, `src/app/admin/team/[id].tsx`, `src/lib/proposed-teams.ts`
+- Tests: `supabase/tests/selection-proposed-teams.sql::the team hasn''t changed`, `supabase/tests/selection-proposed-teams.sql::their own child is refused`, `supabase/tests/selection-proposed-teams.sql::nothing a selector wrote`, `supabase/tests/selection-proposed-teams.sql::now the team changes`, `src/__tests__/selection-teams-screens.test.tsx::sends names and places after asking once, with nothing sent before`, `src/__tests__/admin-groups-screens.test.tsx::changes nothing until the admin uses it, then confirms it with the team`, `src/lib/__tests__/todos.test.ts::asks an admin to check a proposed team, and its head coach to send one again (SEL-27)`
+- Guide: [Squads, teams and selections](../user-guide.md#squads-teams-and-selections)
+- Manual: `squads-and-selections`

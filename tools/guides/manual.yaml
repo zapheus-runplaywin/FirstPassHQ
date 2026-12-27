@@ -2030,7 +2030,10 @@ parts:
   
       '
     points:
-    - 'No scores: the app never adds the steps up, averages them or puts athletes in order. The selectors decide, and an admin still names the teams.'
+    - 'No scores: the app never adds the steps up, averages them or puts athletes in order. The selectors decide, the head coach proposes a team, and an admin confirms it.'
+    - What everyone signed lists each athlete you've signed for with each selector's recommendation, by name. An athlete you haven't signed for isn't in it.
+    - Propose a team sends an admin names and places only. Nothing changes and nobody is told until an admin confirms it, and a head coach can't propose a place for their own child.
+    - To discuss it together, cast a tablet to a TV or projector, share your screen in an online meeting, or each follow on your own phone. Wait until every selector has signed, keep it to the round's selectors, and don't record it.
     - Only the round's selectors and its auditors read observations. Admins who aren't selectors in it, other committee members, managers, physios, other coaches, athletes and parents don't.
     - A selector who is a parent or guardian of an athlete in the round doesn't have them on their list and can't open or add to their assessment.
     - Next, and going back, save what you've typed as a draft that only you can see.
@@ -2076,6 +2079,12 @@ parts:
     - img: assessments-release.png
       title: Adding the signed summary
       text: Ticks for ratings, strengths, priorities, comments and recommendation.
+    - img: assessments-signed.png
+      title: What everyone signed
+      text: Each selector's recommendation by name, with no totals or ranking.
+    - img: assessments-propose.png
+      title: Propose a team
+      text: A place for each athlete, sent to an admin to confirm.
 - id: game-day
   title: 'Game day: Vantage and Vision'
   lede: 'Live stats from the bench: a statistician records the game on a tablet in FirstPass Vantage, and the coaches follow it on their phones in FirstPass Vision. Same club, same sign-in, same roles as HQ.'
@@ -2586,6 +2595,8 @@ parts:
 
       When a squad's teams are named, Mark squad phase complete. From then on, coaches look after only their own team's athletes, and an athlete left only in the squad can be cleared to play only through the squad's physio or the Head Physio. If the club has neither, every admin's to-do list says so.
     points:
+    - With Selections on, a head coach can send you a proposed team. Use these places puts it on the page to check, Confirm the team makes it live, and Send back changes nothing.
+    - Save team says who joins, leaves or changes place before anything is saved.
     - Removing a squad or team keeps its records, and Bring back restores it.
     - Mark squad phase complete can be undone.
     - Parents and guardians of an athlete under 18 follow them into and out of a team.
@@ -2593,6 +2604,9 @@ parts:
     - img: name-team.png
       title: Naming a team
       text: Final team, Training partner or Not selected this time for each athlete. One already in another team moves here when you save.
+    - img: name-team-proposed.png
+      title: A proposed team
+      text: The head coach's names and places, for an admin to check and confirm.
     - img: selections-complete.png
       title: Squad phase complete
       text: Coaches then look after only their own team's athletes.
