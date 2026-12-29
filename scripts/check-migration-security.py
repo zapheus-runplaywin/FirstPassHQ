@@ -43,8 +43,8 @@ NAME = r'(?:"?\w+"?\.)?"?(\w+)"?'
 PRE_REQUEST_CHECKS = {'agent_request_guard'}
 
 # A club tablet in selector mode has no sign-in to run a function as: it holds
-# a random token, and this one function opens nothing without it (Matt,
-# 29 December 2026; docs/specs/selections.md, SEL-37). Only the exact grant
+# a random token, and this one function opens nothing without it
+# (docs/specs/selections.md, SEL-37). Only the exact grant
 # below is allowed, on its own line, and what it opens is tested in
 # supabase/tests/selector-mode.sql.
 TOKEN_CALLS = {
