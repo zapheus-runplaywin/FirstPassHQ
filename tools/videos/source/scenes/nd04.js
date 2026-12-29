@@ -26,7 +26,7 @@ const SCENES = [
     shot('community-hours-extra', { at: 'data-cap="2"', hl: [[24, 175, 342, 72, '2:3'], [24, 272, 342, 48, '3:4']] }), [
       'To give an athlete extra hours, open **Athletes’ hours** and tap the athlete.',
       'Tap **Change AUSTEAM hours**, named for what your club calls them.',
-      'Type their extra hours for this season, or leave it empty for none. They don’t carry into next season.',
+      'Type their extra hours for this season or leave it empty for none. They don’t carry into next season.',
       'Tap **Save**. Their goal is now the target plus their extra hours. You can’t set your own.',
     ]),
   rscene('Adjusting hours', 'Community hours', 'Adjust hours', chip('Alex', 'Admin', '#94A3B8'),

@@ -47,7 +47,7 @@ const SCENES = [
     captions: [
       'If you’re the only verified parent or guardian linked to a child under 18, the screen warns you first: your child’s app locks until another parent is linked, and every admin is told.',
       'If you sign in again later, you’ll need to ask to join again. Your PlayHQ registration and club membership don’t change.',
-      'Now and then, a club has to keep an account for a legal matter. The app then says it can’t be deleted at the moment, and asks you to contact a club admin.',
+      'Now and then, a club has to keep an account for a legal matter. The app then says it can’t be deleted at the moment and asks you to contact a club admin.',
     ],
   },
   end(['<b>Switch club</b> in Me adds a second club', '<b>Delete my account</b> is under My account', 'It deletes your account at this club only'], ''),

@@ -1,6 +1,6 @@
 const SCENES = [
   title(4, 'Absences and<br>attendance records', 'Know who’s away,<br>and who’s been coming',
-    'How to keep on top of absences, and see each athlete’s attendance.'),
+    'How to keep on top of absences and see each athlete’s attendance.'),
   {
     name: 'New or changed absences',
     html: hdr('Attendance', 'New or changed absences', role('casey')) + body(phone(

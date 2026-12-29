@@ -30,7 +30,7 @@ const SCENES = [
       'Choose whose: someone the concern is about, who raised it, or **Someone else involved**.',
       'Choose the dates: up to 90 days at a time, starting with the last 30.',
       'Say why you need to read them, without the concern’s details.',
-      'Tap **Send to an admin**. You can’t ask about yourself, or on a closed concern.',
+      'Tap **Send to an admin**. You can’t ask about yourself or on a closed concern.',
     ],
   },
   {

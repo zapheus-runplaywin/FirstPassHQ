@@ -27,7 +27,7 @@ const SCENES = [
       point('↺', 'Captaincy ends', 'when they leave the team or the season is archived', '#CBD5E1', 3)), 400),
     captions: [
       'Captains and vice captains can message everyone in the team, like you.',
-      'They can ask a question or send a quick poll. You see their polls and results, and can close one.',
+      'They can ask a question or send a quick poll. You see their polls and results and can close one.',
       'Messages from a captain under 18 are copied to their parents.',
       'A captain stops being captain if they leave the team, or the season is archived.',
     ],

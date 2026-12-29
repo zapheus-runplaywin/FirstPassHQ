@@ -1,7 +1,7 @@
 SERIES.label = 'For athletes';
 const SCENES = [
   title(5, 'Absences and<br>your attendance', 'Tell your coach early,<br>see where you stand',
-    'How to tell your coaches you’ll be away, and see your own attendance.'),
+    'How to tell your coaches you’ll be away and see your own attendance.'),
   {
     name: 'Can’t make it',
     html: hdr('Absences', 'Can’t make it?', role('jordan')) + flag('If your club has turned on Attendance', 0) + body(phone(
@@ -16,7 +16,7 @@ const SCENES = [
     captions: [
       'Tell your coaches early, so they can plan.',
       'The quickest way: open the session, from Today or the calendar, and tap **Can’t make it**.',
-      'The day is chosen for you. Pick a reason from your club’s list, and add details if you like.',
+      'The day is chosen for you. Pick a reason from your club’s list and add details if you like.',
       'Tap **Report absence**. Your coaches and managers see it when they take attendance.',
     ],
   },
@@ -30,7 +30,7 @@ const SCENES = [
     captions: [
       'Away for longer, like a holiday? Tap **Report an absence** in **My attendance**. Up to 12 months ahead, 3 months at a time.',
       'Plans changed? Tap **Withdraw** on the absence.',
-      'An injury isn’t an absence. Report it under **Injuries**, and still come along to support the team.',
+      'An injury isn’t an absence. Report it under **Injuries** and still come along to support the team.',
       'Keep medical details out of the details box.',
     ],
   },

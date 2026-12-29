@@ -7,7 +7,7 @@ const clubRow = (t, sub, at = '') => `<div class="card row" ${at}><span><b>${t}<
 const chk = (t, sub, mark = '✓', col = '#4ADE80', at = '') => `<div class="reg" ${at}><span><b style="color:${col}">${mark}</b> ${t}${sub ? `<div class="k" style="font-size:20px">${sub}</div>` : ''}</span></div>`;
 const SCENES = [
   title(2, 'The Working With<br>Children Checks report', 'Who’s covered,<br>and what needs a look',
-    'Reading the checks report, and saving it as a PDF.'),
+    'Reading the checks report and saving it as a PDF.'),
   {
     name: 'Open it',
     html: hdr('Reports', 'Open the report', role('taylor')) + body(phone(

@@ -26,7 +26,7 @@ const SCENES = [
     shot('game-day-edit', { y: 380, hl: [[24, 756, 342, 152, '0:2'], [24, 920, 342, 48, '2:3']] }), [
       'After the game, the card shows PlayHQ’s score. If PlayHQ doesn’t have it, add it here once the game has started.',
       'Type both scores, then tap **Save the score**. The card says you added it.',
-      'You can correct it, or **Take the score away**. Athletes, parents and physios only read it.',
+      'You can correct it or **Take the score away**. Athletes, parents and physios only read it.',
     ]),
   end(['One line to the team, one way', 'What to wear, for one game or every game', 'Add the score when PlayHQ has none'], 'Recording tests and setting goals'),
 ];

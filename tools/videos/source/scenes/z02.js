@@ -15,7 +15,7 @@ const SCENES = [
     captions: [
       'Admins can add a session plan for any squad or team, for example a conditioning session that the club’s strength and conditioning partner runs.',
       'It works like a coach’s plan, with a **Run by** field for whoever ran the session.',
-      'The plan shows that an admin added it, and is shared the same way a coach shares one.',
+      'The plan shows that an admin added it and is shared the same way a coach shares one.',
     ],
   },
   {

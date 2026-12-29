@@ -12,7 +12,7 @@ const SCENES = [
     captions: [
       'Your coach chooses the captains and vice captains. As one, you can message everyone in your team, like a coach. A club captain can message the whole club.',
       'Open **Messages**, tap **New message**, and write it.',
-      'You can ask a question with set answers, and see who picked what.',
+      'You can ask a question with set answers and see who picked what.',
       'Tap **Send**. Under 18? Your parents get a copy of every message you send.',
     ],
   },
@@ -24,7 +24,7 @@ const SCENES = [
       point('💬', 'Coaches and captains group', 'to talk things through with your coaches', '#4ADE80', 2)), 380),
     captions: [
       'Send a poll, such as which night suits for a team dinner: **Team** tab, **Surveys**, **New survey**. Up to 5 questions.',
-      'Your team’s coaches and managers see your poll and its results, and can close it.',
+      'Your team’s coaches and managers see your poll and its results and can close it.',
       'If your club uses chat groups, you’re in your team’s **coaches and captains** group too.',
       'You stay captain while you’re in the team, until the season is archived.',
     ],

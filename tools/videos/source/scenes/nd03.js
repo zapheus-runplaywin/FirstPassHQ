@@ -3,7 +3,7 @@
 SERIES.label = 'More for admins'; SERIES.total = 6;
 const SCENES = [
   title(3, 'The club’s<br>tests', 'Choosing the tests<br>coaches record',
-    'Choosing which fitness tests the club uses, and adding its own.'),
+    'Choosing which fitness tests the club uses and adding its own.'),
   rscene('The set list', 'Tests', 'The club’s tests', chip('Alex', 'Admin', '#94A3B8'),
     shot('tests-setup', { hl: [[24, 85, 342, 66, '0:1'], [24, 172, 342, 594, '1:2'], [24, 372, 342, 216, '2:3']] }), [
       'With **Tests and records** on, open the **Tests** card, then **The club’s tests**.',

@@ -32,7 +32,7 @@ const SCENES = [
       'Type in **Write a message** and tap the arrow to post. Everyone in the group sees it.',
       'If your club has turned on **Files and photos**, tap the plus to add a photo or a file. In a group with under 18s, the club decides who may send them.',
       'Under 18? You can post only while one of your coaches is in the group, and your parents see every post.',
-      'Tap the group’s name at the top to mute or archive the group, or to raise a concern.',
+      'Tap the group’s name at the top to mute or archive the group or to raise a concern.',
     ],
   },
   {

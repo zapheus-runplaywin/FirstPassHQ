@@ -2,7 +2,7 @@ const score = (l, v, w) => `<div class="row" style="justify-content:flex-start;g
 const spark = (pts, col = 'var(--app-accent)') => `<svg viewBox="0 0 300 100" style="width:100%;height:110px"><line x1="0" y1="${100 - 2 * 20}" x2="300" y2="${100 - 2 * 20}" stroke="#F28B82" stroke-width="2" stroke-dasharray="6 6"/><polyline fill="none" stroke="${col}" stroke-width="4" points="${pts.map((v, i) => `${i * 300 / (pts.length - 1)},${100 - v * 20}`).join(' ')}"/></svg>`;
 const SCENES = [
   title(6, 'Athletes’<br>check-ins', 'How your athletes<br>are feeling today',
-    'How to read your athletes’ daily check-ins, and spot who needs a chat.'),
+    'How to read your athletes’ daily check-ins and spot who needs a chat.'),
   {
     name: 'Who to check in with',
     html: hdr('Check-ins', 'Who needs a chat?', role('casey')) + flag('If your club has turned on Daily check-ins', 0) + body(phone(

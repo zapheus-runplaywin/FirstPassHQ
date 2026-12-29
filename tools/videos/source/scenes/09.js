@@ -29,7 +29,7 @@ const SCENES = [
       'Type in **Write a message** and tap the arrow to post. Everyone in the group sees it.',
       'If your club has turned on **Files and photos**, tap the plus to add a photo or a file, up to 10 MB. Never video or audio.',
       'Tap your own post to see who has read it.',
-      'Tap the group’s name at the top to see who’s in it, or to mute or archive the group.',
+      'Tap the group’s name at the top to see who’s in it or to mute or archive the group.',
     ],
   },
   {

@@ -21,13 +21,13 @@ const SCENES = [
   rscene('Pilot teams', 'Club setup', 'Everyone, or pilot teams', chip('Alex', 'Admin', '#94A3B8'),
     shot('club-settings-club-records', { hl: [[36, 554, 256, 44, '0:1'], [24, 318, 342, 290, '1:3']] }), [
       'Each is off until you turn it on. Once on, choose **Everyone**, or **Pilot teams only** to try it first with the teams under **Pilot squads and teams**, further down.',
-      'Turning one off hides it from everyone, and deletes nothing. Turning it back on brings it all back.',
+      'Turning one off hides it from everyone and deletes nothing. Turning it back on brings it all back.',
       'The videos about a feature show only while it’s on.',
     ]),
   rscene('A game’s score', 'Calendar', 'Adding a game’s score', chip('Alex', 'Admin', '#94A3B8'),
     shot('game-day-manager', { y: 60, hl: [[24, 220, 342, 456, '1:2']] }), [
       'With **Game day card** on, an admin who isn’t one of a team’s staff opens the game in the **Calendar**, and taps **Game day card**.',
-      'There you can set what to wear, and add the score when PlayHQ has none.',
+      'There you can set what to wear and add the score when PlayHQ has none.',
       'Only the team’s coaches write the line to the team, and admins outside the team never read it.',
     ]),
   end(['<b>Club features</b> in <b>Club setup</b>', 'Each is off until you turn it on', '<b>Everyone</b> or <b>Pilot teams only</b>'], 'Approving milestones'),

@@ -3,7 +3,7 @@
 SERIES.label = 'More for coaches'; SERIES.total = 3;
 const SCENES = [
   title(2, 'Recording tests<br>and setting goals', 'A whole squad at once,<br>and nothing ranked',
-    'Recording a test for your squad or team, and setting each athlete’s goals.'),
+    'Recording a test for your squad or team and setting each athlete’s goals.'),
   rscene('Your squads', 'Tests', 'Record a test', chip('Chris', 'Head Coach', '#F75C03'),
     shot('tests-home', { hl: [[24, 88, 342, 194, '0:2']], tap: [[195, 182, '1+1']] }), [
       'When your club has turned on **Tests and records**, open the **Tests** card in the **Team** tab.',
@@ -14,7 +14,7 @@ const SCENES = [
     shot('tests-record', { y: 560, at: 'data-cap="3"', hl: [[24, 850, 342, 114, '3:4']] }), [
       'Choose the test, such as the Bronco.',
       'Choose the day: today, or any day in the last year.',
-      'Each athlete shows their last result and this season’s goal. Enter what you saw, and leave anyone who didn’t do it blank.',
+      'Each athlete shows their last result and this season’s goal. Enter what you saw and leave anyone who didn’t do it blank.',
       'An athlete with an open injury shows as **Injured, left out**.',
     ]),
   rscene('Saving', 'Record a test', 'Save results', chip('Chris', 'Head Coach', '#F75C03'),

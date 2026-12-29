@@ -4,7 +4,7 @@ const fam = (s, on = 'Family') => phone(s, on, undefined, 'Family');
 const childRow = (t, sub, at = '') => `<div class="card row" ${at}><span><b>${t}</b><div class="k" style="font-size:21px">${sub}</div></span><span>›</span></div>`;
 const SCENES = [
   title(4, 'Absences and<br>attendance', 'Tell the coaches early,<br>and see their sessions',
-    'How to tell your child’s coaches they’ll be away, and see their attendance.'),
+    'How to tell your child’s coaches they’ll be away and see their attendance.'),
   {
     name: 'One session',
     html: hdr('Absences', 'Can’t make one session?', role('logan')) + body(fam(

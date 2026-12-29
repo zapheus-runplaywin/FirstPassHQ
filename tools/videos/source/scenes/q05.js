@@ -14,7 +14,7 @@ const SCENES = [
         <div class="sec">Injured athletes</div><div class="card"><b>Jordan Lee · Left ankle</b><div><span class="chip">Injured</span></div></div>`)), 400),
     captions: [
       'When a coach endorses a clearance, or HQ leaves a physio’s with you, it shows under **Waiting for your sign-off** in **Injuries**, and on the to-do list of every committee member who sees injuries.',
-      'It turns **Important** after 3 days, and **Urgent** after 7.',
+      'It turns **Important** after 3 days and **Urgent** after 7.',
       'Open it.',
     ],
   },
@@ -25,7 +25,7 @@ const SCENES = [
         <div class="card" data-hl="1:2"><b>Asked for clearance</b><div class="k" style="font-size:21px">GP has cleared me to return.</div><div class="y" style="font-size:22px">📎 GP clearance.pdf · View · Share</div></div>
         <div class="btn" data-hl="2:3" data-tap="2+1">Accept clearance</div><div class="btn2" data-hl="3:4">Send back</div>`)), 400),
     captions: [
-      '**Getting cleared to play** shows the four steps, and says **Your turn**.',
+      '**Getting cleared to play** shows the four steps and says **Your turn**.',
       'Tap **View** to read the proof in the app. **Share** saves it to the club’s records, and every share is recorded.',
       'Tap **Accept clearance** to clear them to train and play.',
       'Or **Send back** with a note.',

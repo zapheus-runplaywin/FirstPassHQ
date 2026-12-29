@@ -12,7 +12,7 @@ const SCENES = [
     captions: [
       'Worried about anything? About you, a teammate, or how someone at the club behaves? You don’t need to be sure.',
       '**Raise a concern** is at the top of every tab.',
-      'If a child is in danger now, tap **Call 000**. Tap **Helplines and club contacts** for the club’s people, and numbers you can call.',
+      'If a child is in danger now, tap **Call 000**. Tap **Helplines and club contacts** for the club’s people and numbers you can call.',
       'Then there are three short steps. First, say what happened. A line such as “I’d like to talk to someone” is enough.',
     ],
   },

@@ -7,7 +7,7 @@ const chk = (t, sub, mark = '✓', col = '#4ADE80', at = '') => `<div class="reg
 const frow = (t, v, c = '⌄', at = '') => `<div class="reg" ${at}><b>${t}</b><span class="mini">${v} ${c}</span></div>`;
 const SCENES = [
   title(14, 'Safeguarding<br>settings', 'The posts, concern<br>times and escalation',
-    'Naming the safeguarding posts, and setting how long concerns can wait and where they go next.'),
+    'Naming the safeguarding posts and setting how long concerns can wait and where they go next.'),
   {
     name: 'The posts',
     html: hdr('Safety and conduct', 'Safeguarding', role('dana')) + body(adm(

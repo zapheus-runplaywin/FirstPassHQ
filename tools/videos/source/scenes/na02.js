@@ -39,7 +39,7 @@ const SCENES = [
     shot('club-records', { at: 'data-cap="1"', hl: [[24, 186, 342, 262, '1:2'], [24, 506, 342, 162, '2:3']] }), [
       'If your club has turned on **Club records**, adults have a **Club records** card under their goals.',
       'Each test has one open record, not by age: the best result a coach has recorded for an adult. Your own times don’t count.',
-      'A lift has the heaviest and the best for body weight, and nobody’s body weight is shown. Members under 18 never see the records, and are never on them.',
+      'A lift has the heaviest and the best for body weight, and nobody’s body weight is shown. Members under 18 never see the records and are never on them.',
     ]),
   end(['<b>Tests</b> is a card in the <b>Team</b> tab', 'Your coaches set your goals', 'Add your own 1 km or 2 km time', 'Nothing is ranked', 'Adults see <b>Club records</b>'], 'Logging community hours'),
 ];

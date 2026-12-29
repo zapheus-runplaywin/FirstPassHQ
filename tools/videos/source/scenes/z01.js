@@ -44,7 +44,7 @@ const SCENES = [
       'Then who: one of your seven, or the other team. Then what: Goal, Miss, Won it, Lost it or Receive.',
       'After **Won it** or **Lost it**, Vantage asks how, such as an intercept or a held ball. After a miss, it asks who got the rebound.',
       'That detail is optional. Tap the court for the next event, and it’s marked to fill in at the break.',
-      'Run the clock with **Start** and **Stop**, and tap the clock to set it if it’s out. At zero the clock stops, but the quarter stays open for the last events. Then tap **End quarter**.',
+      'Run the clock with **Start** and **Stop** and tap the clock to set it if it’s out. At zero the clock stops, but the quarter stays open for the last events. Then tap **End quarter**.',
     ],
   },
   {
@@ -55,7 +55,7 @@ const SCENES = [
       point('📊', 'Stats', 'the game so far', '#2274A5', 2) +
       point('⤓', 'Export', 'the whole game as one file', '#4ADE80', 3)), 400),
     captions: [
-      '**Last events** sits under the court. Tap one to change it, or delete it. **Undo** takes back the last thing you entered.',
+      '**Last events** sits under the court. Tap one to change it or delete it. **Undo** takes back the last thing you entered.',
       '**Flag** marks a moment to look at later, such as a call you weren’t sure of. **Subs** changes who’s on court. A change in a break counts from the next quarter.',
       '**Stats** shows the game so far: each quarter’s score, centre pass to goal, shooting, gains and turnovers, and time on court.',
       '**Export** saves or sends the whole game as one file, as a backup that doesn’t need signal.',

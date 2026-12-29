@@ -1,7 +1,7 @@
 SERIES.label = 'For athletes';
 const SCENES = [
   title(14, 'Integrity training<br>and code of conduct', 'Courses and the club’s<br>code, done in the app',
-    'How to complete integrity training, and accept the club’s code of conduct.'),
+    'How to complete integrity training and accept the club’s code of conduct.'),
   {
     name: 'Integrity training',
     html: hdr('Integrity training', 'Do the course', role('jordan')) + flag('If your club has turned on Integrity training', 0) + body(phone(

@@ -1,7 +1,7 @@
 SERIES.label = 'For athletes';
 const SCENES = [
   title(9, 'Game goals', 'Set them before,<br>reflect after',
-    'How to set your goals before a game, and reflect on them after it.'),
+    'How to set your goals before a game and reflect on them after it.'),
   {
     name: 'Before the game',
     html: hdr('Game goals', 'Before the game', role('jordan')) + flag('If your club has turned on Game goals', 0) + body(phone(
@@ -27,7 +27,7 @@ const SCENES = [
           <div class="mini" style="margin-top:10px" data-cap="2">Casey: Great start. We’ll work on fitness.</div></div>`), 'Team'), 400),
     captions: [
       'After the game, open it from **Played games**. For each goal pick **Achieved**, **Partly** or **Not yet**.',
-      'Write a few words about how it went, and tap **Save reflection**.',
+      'Write a few words about how it went and tap **Save reflection**.',
       'Your coaches’ comments show under each goal.',
     ],
   },

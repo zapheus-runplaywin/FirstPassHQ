@@ -19,7 +19,7 @@ const SCENES = [
         <div class="card" style="margin-top:14px" data-hl="3:4"><b>My report (optional)</b><div class="k" style="font-size:21px">A PDF or a photo of your report, not of the injury.</div><div class="btn2" style="margin-top:10px">Attach a file</div></div>
         <div class="btn" data-tap="4+0.4">Save update</div>`, 'data-cap="1"'), 'Team'), 400),
     captions: [
-      'Open an injury of an athlete you look after, and tap **Add physio update**.',
+      'Open an injury of an athlete you look after and tap **Add physio update**.',
       'Write **Your update**: your assessment, treatment and what to do next.',
       'Set **Restrictions**, such as no sprinting, and when they’re **Expected back**. Coaches see both.',
       'Attach **My report** if you have one: a PDF or a photo of your report, never of the injury.',
@@ -35,7 +35,7 @@ const SCENES = [
     captions: [
       'The athlete and their parents can add updates too, but only they ask for clearance.',
       'You can mark **Possible concussion** in an update. The concussion video shows what follows.',
-      'Opening a document is recorded, and shown to the athlete and their parents.',
+      'Opening a document is recorded and shown to the athlete and their parents.',
     ],
   },
   end(['<b>Add physio update</b> on the injury', 'Set restrictions and expected back', 'Attach <b>My report</b>, never a photo of the injury'], 'Logging an injury'),

@@ -41,7 +41,7 @@ const SCENES = [
       point('?', 'Which rule applies?', 'parent volunteer, under-18 volunteer, visitor…', '#4ADE80', 2) +
       point('⏸', 'Roles pause', 'the day after a check expires; admins’ don’t', '#E5484D', 3)), 380),
     captions: [
-      'Members can send in their own card from Today. It doesn’t count until you tap **Check the card they sent in** and go through the steps, or send it back with a note. The WWC Registration Officer can do this too.',
+      'Members can send in their own card from Today. It doesn’t count until you tap **Check the card they sent in** and go through the steps or send it back with a note. The WWC Registration Officer can do this too.',
       'Someone who has applied and has the receipt can work while it’s assessed. Record the application; every 30 days you confirm it’s still being assessed. It lapses after 90 days.',
       'Not everyone needs a card. **Which rule applies?** shows what can apply to their roles, such as a parent volunteer, or an exemption with a reason for a committee member who never works with children.',
       'A coach’s, manager’s or physio’s role pauses the day after their check expires, and comes back when you or the WWC Registration Officer record the renewal. An admin’s role never pauses.',

@@ -3,7 +3,7 @@
 SERIES.label = 'Newer, for coaches'; SERIES.total = 3;
 const SCENES = [
   title(1, 'Bringing athletes<br>in for a tour', 'When some of the team<br>can’t make it',
-    'Adding athletes to your team for a tour, and marking an athlete not touring.'),
+    'Adding athletes to your team for a tour and marking an athlete not touring.'),
   rscene('Going', 'Tour roster', 'Who is on the tour', chip('Sam', 'Head Coach', 'var(--app-accent)'),
     shot('tours-going-coach', { hl: [[112, 152, 84, 36, '0:1'], [24, 212, 342, 48, '1:2']], tap: [[195, 236, '1+1']] }), [
       'Open the tour from **Tours** in your **Team** tab, then **Going**.',

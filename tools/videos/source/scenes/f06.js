@@ -16,7 +16,7 @@ const SCENES = [
         <div class="reg"><span>Restrictions</span><span class="k">No training or playing</span></div>`), 'Team'), 400),
     captions: [
       'Any knock to the head, face or neck, or any sign of concussion, is a possible concussion. If in doubt, sit them out.',
-      'The injury shows **Possible concussion** at the top, and **Clearance from**: 21 days after the injury, or 12 if the club chose it for an elite program.',
+      'The injury shows **Possible concussion** at the top and **Clearance from**: 21 days after the injury, or 12 if the club chose it for an elite program.',
       'HQ follows Netball Australia’s concussion policy.',
     ],
   },

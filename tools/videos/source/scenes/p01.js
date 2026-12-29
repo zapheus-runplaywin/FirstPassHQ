@@ -15,8 +15,8 @@ const SCENES = [
         <div class="btn2" style="background:#fff;color:#000;margin-top:40px" data-hl="2:3"><b style="color:#4285F4">G</b>  Continue with Google</div><div class="btn2" style="background:#fff;color:#000"> Continue with Apple</div></div>`, 'data-cap="2"'), '', 'left:220px; top:5px;').replace(/<div class="tabs">[\s\S]*?<\/div><\/div>$/, '</div>'), 400),
     captions: [
       'Install **FirstPass HQ** from the link your club sends you.',
-      'Type your **club code**, and check the club’s name that appears.',
-      'Sign in with your own Google account, or Apple on iPhone. Use the same one every time.',
+      'Type your **club code** and check the club’s name that appears.',
+      'Sign in with your own Google account or Apple on iPhone. Use the same one every time.',
     ],
   },
   {
@@ -42,7 +42,7 @@ const SCENES = [
     captions: [
       'A club admin checks who you are: against PlayHQ, by sighting your ID, or with a code.',
       'Until you’re verified, **Confirm who you are** at the top of **Today** shows a 6-digit code to give the admin.',
-      'The admin checks you’re the parent of the child whose code you entered, and links you.',
+      'The admin checks you’re the parent of the child whose code you entered and links you.',
       'Your child’s app stays locked until a verified parent or guardian is linked. You’re both told by a **Club safeguarding** message.',
     ],
   },
@@ -53,7 +53,7 @@ const SCENES = [
         ${childRow('Jordan Lee', 'Next: Training, today 6:00 pm')}
         ${childRow('Add another child', 'With their link code, or a child who won’t use the app', 'data-hl="0+0.5:1"')}`)), 400),
     captions: [
-      'Got another child at the club? Tap **Add another child** at the end of the **Family** tab, and enter their code.',
+      'Got another child at the club? Tap **Add another child** at the end of the **Family** tab and enter their code.',
       'An admin then links you to them too. A child can have more than one parent or guardian.',
     ],
   },

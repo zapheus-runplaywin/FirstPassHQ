@@ -19,7 +19,7 @@ const SCENES = [
         ${clubRow('Season KPIs', 'Coaches’ and managers’ KPIs and OKRs for a season, with progress, results and reviews')}`)), 400),
     captions: [
       '**Reports**, under **Reports and registers**, has the club’s governance and compliance reports, such as Working With Children Checks, injuries and attendance.',
-      'Each leads with its totals. Tap a total to see the people behind it, and tap a person to open their page.',
+      'Each leads with its totals. Tap a total to see the people behind it and tap a person to open their page.',
       '**Export PDF** saves the whole report, with anything that needs attention in red, for the committee, an audit or OneDrive.',
       'Committee members with a current check can read some of them too, read only.',
     ],

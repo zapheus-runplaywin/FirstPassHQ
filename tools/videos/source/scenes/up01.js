@@ -17,7 +17,7 @@ const SCENES = [
     ]),
   rscene('Your part', 'Tour roster', 'To-dos for you', chip('Li', 'Parent', '#CBD5E1'),
     shot('tours-roster-parent', { hl: [[24, 361, 342, 77, '0:2']] }), [
-      'You get a to-do when your child has jobs to accept, and on a day they have one.',
+      'You get a to-do when your child has jobs to accept and on a day they have one.',
       'Your child accepts each job and marks it done in their own app. You can’t do it for them, and parents aren’t given jobs, even if you travel with the team.',
     ]),
   end(['<b>Tours</b> in the <b>Family</b> tab', 'Your child’s jobs are marked', 'Your child accepts and marks them done'], ''),

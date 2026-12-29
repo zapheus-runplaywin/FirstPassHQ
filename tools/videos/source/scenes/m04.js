@@ -1,7 +1,7 @@
 SERIES.label = 'For managers'; SERIES.total = 10;
 const SCENES = [
   title(4, 'Absences and<br>past sessions', 'Know who’s away,<br>and fix a register',
-    'How to keep on top of absences, and check or correct past sessions.'),
+    'How to keep on top of absences and check or correct past sessions.'),
   {
     name: 'New or changed absences',
     html: hdr('Attendance', 'New or changed absences', role('sam')) + body(phone(

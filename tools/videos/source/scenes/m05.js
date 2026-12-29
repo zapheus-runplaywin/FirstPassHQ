@@ -60,7 +60,7 @@ const SCENES = [
       point('3', 'Whole team', 'athletes, staff and parents, if an admin turns it on', '#2274A5', 3) +
       point('🛡', 'Under 18s', 'post only while a coach is in the group; parents see every post', '#4ADE80', 4)), 380),
     captions: [
-      'Chat groups sit in your **Messages** Inbox, beside your messages. Type in the box at the bottom, and tap the arrow to post.',
+      'Chat groups sit in your **Messages** Inbox, beside your messages. Type in the box at the bottom and tap the arrow to post.',
       'You’re put in your team’s **coaches and managers** group automatically.',
       'And **All managers**, with everyone managing a squad or team at the club.',
       'An admin can also turn on a **Whole team** group: athletes, staff, and the parents of under 18s.',

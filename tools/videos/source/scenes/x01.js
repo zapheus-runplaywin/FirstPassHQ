@@ -46,7 +46,7 @@ const SCENES = [
       'If you’re 18 or over, Help has **Ask an AI assistant**. Members under 18 aren’t shown it.',
       'Tap **Copy the AI-ready guide** for your role. The app copies the guide’s words as plain text, with each screen described in a line.',
       'When it says **Copied**, open an AI assistant you use, paste it into a new chat, and ask how to do something in the app.',
-      'The guide has made-up people only. Keep real names and details out of your questions, and check an answer against the app.',
+      'The guide has made-up people only. Keep real names and details out of your questions and check an answer against the app.',
     ],
   },
   {
@@ -63,7 +63,7 @@ const SCENES = [
       '**Video tutorials** lists the videos for the roles and titles you hold, in groups such as **For everyone** and **For coaches**.',
       'Each group is a playlist. **Play all, from video 1** starts at the beginning, and when a video ends, the next one starts by itself.',
       'A video you watched to the end says **Watched**, and the group’s first line becomes **Continue**, so you can pick up where you left off.',
-      'That’s kept on your phone only. Nobody at the club sees which guide you open, or which video you watch.',
+      'That’s kept on your phone only. Nobody at the club sees which guide you open or which video you watch.',
     ],
   },
   end(['<b>Help</b> in Me has a guide for each of your roles', 'Search it, print it, or copy it for an AI assistant', 'Each video group plays as a playlist'], ''),

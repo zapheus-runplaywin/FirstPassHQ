@@ -42,7 +42,7 @@ const SCENES = [
         <div class="card" style="margin-top:12px" data-cap="4"><b>What’s been done</b><div class="k" style="font-size:21px">Referred to State netball · Mon, Dec 7 by Jo</div></div>`)), 400),
     captions: [
       'Under **Record what you did**, type a note: who you spoke to, what was decided, any reference numbers.',
-      'Then tap **Referred to** the governing body, or **Referred to Police**. Either sets the status to Referred.',
+      'Then tap **Referred to** the governing body or **Referred to Police**. Either sets the status to Referred.',
       'For anything else, tap **Add note**.',
       'Or **Change status** to **Being looked into**, or **Closed**, with a note saying why.',
       'Every step is kept with who did it and when, under **What’s been done**. Recording one also starts the concern’s clock again.',

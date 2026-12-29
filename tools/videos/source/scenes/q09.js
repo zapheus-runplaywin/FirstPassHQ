@@ -18,7 +18,7 @@ const SCENES = [
     captions: [
       'With a current check, you have **Reports** in the **Club** tab. **Working With Children Checks** lists every check, with exemptions, applications and stand-downs.',
       'Then medical details checks, integrity training, attendance and award results, where the club uses them.',
-      'They’re read only. Tap a total to see the people behind it, and save any report as a PDF for a meeting.',
+      'They’re read only. Tap a total to see the people behind it and save any report as a PDF for a meeting.',
       'They name children, so a committee member without a current check, or whose role is paused, has no Reports card.',
     ],
   },

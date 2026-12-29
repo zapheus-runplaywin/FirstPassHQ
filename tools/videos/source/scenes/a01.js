@@ -59,9 +59,9 @@ const SCENES = [
           <div class="row" style="gap:10px"><div class="btn" style="flex:1;margin:0" data-tap="1+1.5">Share code</div><div class="btn2" style="flex:1;margin:0">Copy code</div></div></div>
         <div class="mini" style="margin-top:16px">If anything worries you, these people can help:</div><div class="card" style="font-size:21px"><div class="row"><b>If a child is in danger now</b><span class="btn" style="margin:0;padding:8px 16px;font-size:20px;white-space:nowrap">Call 000</span></div><div>Child Safety Officer: Jo</div><div>Complaints Manager: Robin</div><div>Kids Helpline · <span style="color:var(--app-accent)">1800 55 1800</span></div></div>`), '', 'left:220px; top:5px;').replace(/<div class="tabs">[\s\S]*?<\/div><\/div>$/, '</div>'), 400),
     captions: [
-      'An admin checks your request against the club’s PlayHQ registrations, and adds you to your squad.',
+      'An admin checks your request against the club’s PlayHQ registrations and adds you to your squad.',
       'Under 18? You get a **link code**. Tap **Share code** to send it to your parent or guardian.',
-      'They join as a parent or guardian, and enter your code. Each code works once, for 7 days.',
+      'They join as a parent or guardian and enter your code. Each code works once, for 7 days.',
       'Your app opens once an admin has approved you and linked a verified parent or guardian.',
     ],
   },

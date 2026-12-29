@@ -7,7 +7,7 @@ const SCENES = [
   rscene('The card', 'Best and fairest', 'Mixed Open A, Round 3', chip('Cam', 'Coach', 'var(--app-accent)'),
     shot('award-score-card', { hl: [[24, 98, 342, 153, '0:1'], [18, 272, 354, 40, '1:2']] }), [
       'Some awards with a winner for each squad or team use a score card instead of places. After each match it’s in your to-do list and under **Awards**.',
-      'Score each person from 0 to 10, or 0 to 5 if the award says so.',
+      'Score each person from 0 to 10 or 0 to 5 if the award says so.',
     ]),
   rscene('Scoring', 'Best and fairest', 'One row at a time', chip('Cam', 'Coach', 'var(--app-accent)'),
     shot('award-score-card', { y: 250, hl: [[24, 504, 342, 158, '0:1'], [286, 608, 56, 38, '1:2'], [24, 808, 342, 48, '2:3']], tap: [[304, 578, '0+1'], [195, 832, '2+1']] }), [

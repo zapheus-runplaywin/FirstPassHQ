@@ -3,7 +3,7 @@
 SERIES.label = 'More for the committee'; SERIES.total = 3;
 const SCENES = [
   title(1, 'Approving<br>community hours', 'Every log checked,<br>never your own',
-    'Approving the community hours athletes log, or sending them back.'),
+    'Approving the community hours athletes log or sending them back.'),
   rscene('Where to start', 'Club tab', 'Community hours', chip('Kim', 'Committee, Secretary', '#FFFFFF'),
     shot('community-hours-committee', { hl: [[24, 148, 342, 74, '0:2'], [24, 230, 342, 94, '2:3']], tap: [[195, 185, '1+1']] }), [
       'When your club has turned on **Community hours**, the **Club** tab has a **Community hours** card, in its season area.',

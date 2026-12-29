@@ -3,7 +3,7 @@
 SERIES.label = 'More for admins'; SERIES.total = 6;
 const SCENES = [
   title(5, 'Reminding athletes<br>to log hours', 'A to-do when you choose,<br>never on a timer',
-    'Sending athletes with hours left to log a reminder, and stopping it.'),
+    'Sending athletes with hours left to log a reminder and stopping it.'),
   rscene('Who has hours left', 'Athletes’ hours', 'Hours left to log', chip('Alex', 'Admin', '#94A3B8'),
     shot('community-hours-remind', { hl: [[24, 88, 342, 24, '0:1'], [24, 132, 342, 164, '1:2'], [24, 132, 342, 326, '2:3']] }), [
       'Open **Athletes’ hours** from the **Community hours** card. It leads with how many have reached their target.',

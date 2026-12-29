@@ -14,7 +14,7 @@ const SCENES = [
     captions: [
       'Worried about a child, or how someone at the club behaves? You don’t need to be sure.',
       '**Raise a concern** is at the top of every tab.',
-      'A child in danger now? Tap **Call 000**. **Helplines and club contacts** lists the club’s safeguarding people, and helplines you can tap to call.',
+      'A child in danger now? Tap **Call 000**. **Helplines and club contacts** lists the club’s safeguarding people and helplines you can tap to call.',
       'Then there are three short steps. First, say what happened, and whether a child’s safety is involved.',
     ],
   },
