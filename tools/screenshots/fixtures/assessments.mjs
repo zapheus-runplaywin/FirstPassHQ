@@ -320,7 +320,7 @@ const auditorRound = {
   ...round, closed: false, criteria, criteria_set_version: 2, today, hidden: 1,
   panel: panel.map((m) => person(m.name, -22, { removed_at: m.removed_at, removed_by_name: m.removed_by_name, independent: m.independent })),
   auditors: [person('Ari Kim', -20)],
-  athletes: athletes.filter((a) => a.name !== 'Zoe Williams').map((a, n) => ({
+  athletes: athletes.filter((a) => a.name !== 'Ruby Patel').map((a, n) => ({
     id: a.id, name: a.name, is_minor: true, observations: a.observations, selectors: a.assessors,
     summaries_signed: [2, 2, 0, 1, 0][n] ?? 0, selectors_on_panel: 4, feedback: a.name === 'Ava Thompson' ? 'shared' : 'none',
   })),
@@ -630,7 +630,7 @@ export const shots = {
     { name: 'assessments-signed-tablet', path: `/assessments/signed?round=${ROUND}`, width: 1180, height: 700, cachedClub: true },
     { name: 'assessments-propose', path: `/assessments/propose?round=${ROUND}&team=${uuid(501)}`, height: 1000, cachedClub: true, click: ['Final team'] },
     // The third athlete, Zoe, is one no other selector agrees about (SEL-36).
-    { name: 'assessments-propose-why', path: `/assessments/propose?round=${ROUND}&team=${uuid(501)}`, height: 2600, cachedClub: true, then: { press: [['Training partner', 2]] }, last: { fill: { 'For example, we need another defender': 'Zoe joined late and needs more time with our defence before a full season.' } } },
+    { name: 'assessments-propose-why', path: `/assessments/propose?round=${ROUND}&team=${uuid(501)}`, height: 2600, cachedClub: true, then: { click: [['Training partner', 2]] }, last: { fill: { 'For example, we need another defender': 'Zoe joined late and needs more time with our defence before a full season.' } } },
     { name: 'assessments-propose-tablet', path: `/assessments/propose?round=${ROUND}&team=${uuid(501)}`, width: 1180, height: 820, cachedClub: true, click: ['Final team'] },
     { name: 'assessments-athlete', path: `/assessments/athlete?${q}`, height: 3600, cachedClub: true },
     {
@@ -770,7 +770,7 @@ export const shots = {
     { name: 'audits-teams', path: `/audits/round?id=${ROUND}`, height: 1800, cachedClub: true, click: ['Squad and teams'] },
     { name: 'audits-round', path: `/audits/round?id=${ROUND}`, height: 1600, cachedClub: true },
     { name: 'audits-summaries', path: `/audits/athlete?round=${ROUND}&athlete=${uuid(202)}`, height: 2200, cachedClub: true, click: ['Summaries (2)'] },
-    { name: 'audits-sign-off', path: `/audits/round?id=${ROUND}&tab=sign`, height: 1600, cachedClub: true, then: { press: [['No', 0], ['Yes', 1]] }, last: { fill: { 'For example, two athletes had nothing written about them': 'One athlete was told to keep doing what they are doing, but every selector signed that they need to work on their passing.' } } },
+    { name: 'audits-sign-off', path: `/audits/round?id=${ROUND}&tab=sign`, height: 1600, cachedClub: true, then: { click: [['No', 0], ['Yes', 1]] }, last: { fill: { 'For example, two athletes had nothing written about them': 'One athlete was told to keep doing what they are doing, but every selector signed that they need to work on their passing.' } } },
     { name: 'audits-signed', path: `/audits/round?id=${ROUND}&tab=sign`, height: 1600, cachedClub: true },
     { name: 'audits-report', path: `/audits/round?id=${ROUND}`, height: 1800, cachedClub: true, click: ['Report', 'Things to check'] },
     { name: 'audits-summaries-tablet', path: `/audits/athlete?round=${ROUND}&athlete=${uuid(202)}`, width: 1180, height: 820, cachedClub: true, click: ['Summaries (2)'] },

@@ -190,6 +190,7 @@ export default function ProposeTeamScreen() {
                           />
                           <TextField
                             label={`Why, for ${a.name ?? 'this athlete'}`}
+                            accessibilityLabel={`Why, for ${a.name ?? 'this athlete'}`}
                             value={a.reason}
                             onChangeText={(text) =>
                               setWritten((now) => ({ ...now, [team.team_id]: { ...now[team.team_id], [a.id]: text } }))

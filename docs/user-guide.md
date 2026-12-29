@@ -3403,7 +3403,7 @@ back puts **What you proposed came back** on your to-do list. If you're the pare
 athlete in the round, you don't propose their place: the admin decides it. Talk to every athlete, those who missed out too,
 before the admin confirms, because they see their team, or leave the squad, as soon as it's saved.
 
-<img src="user-guide/assessments-propose.png" width="210" alt="Propose a squad or team: a place for each athlete, with what each selector recommended">
+<img src="user-guide/assessments-propose.png" width="210" alt="Propose a squad or team: a place for each athlete, with what each selector recommended, and why where no other selector agrees">
 
 **Say whether you agree.** Once the head coach proposes a squad or team, **Say whether you agree** is on
 every other selector's to-do list, and **Proposed squad or team** is on the round's page:
@@ -4887,7 +4887,7 @@ soon as an admin takes you off, or if your check lapses.
 <img src="user-guide/audits-teams.png" width="210" alt="Squad and teams: who agrees, and each place beside what every selector recommended">
 <img src="user-guide/audits-summaries.png" width="210" alt="An athlete's signed summaries, as the round's auditor reads them">
 <img src="user-guide/audits-report.png" width="210" alt="The audit report as its auditor opens it, with Things to check first">
-<img src="user-guide/audits-sign-off.png" width="210" alt="Signing a finished round off: Something to follow up, with a note that names no athlete">
+<img src="user-guide/audits-sign-off.png" width="210" alt="Signing a round off: whether what athletes were told and the team fit what was signed, with a note that names no athlete">
 
 ## 9. Physios, statisticians, guests and temporary helpers
 
@@ -6013,7 +6013,7 @@ With squads on:
 
 <img src="user-guide/squads-and-teams.png" width="210" alt="Squads and teams">
 <img src="user-guide/name-team.png" width="210" alt="Naming a team from a squad">
-<img src="user-guide/name-team-proposed.png" width="210" alt="A team its head coach proposed: Use these places, and Send back">
+<img src="user-guide/name-team-proposed.png" width="210" alt="A team its head coach proposed: how many selectors agree, the auditor hasn't signed off yet, Use these places, and Send back">
 <img src="user-guide/cut-squad.png" width="210" alt="Cutting a squad: who the head coach proposed stays, and Staying or Not staying for each athlete">
 <img src="user-guide/selections-complete.png" width="210" alt="Marking the squad phase complete">
 <img src="user-guide/remove-squad.png" width="210" alt="Removing a squad from this season, on its own page">
@@ -8172,7 +8172,7 @@ Pull down to read the club again after doing a step.
 | Selections: the round | An athlete in an open round, and the verified parents of one under 18, see its phase and round number, its criteria, the name of the criteria set and the dates the club chooses to share, never a count or who the selectors are. The selectors also see the round's description, if an admin wrote one, and for each athlete two attendance counts (sessions held in the round and sessions marked at, never an absence or its reason). A selector who can assess an athlete also sees that athlete's own stats from recorded games, and their checked test results, from the days of the round (no lifts for an under 18, no body weight). A round keeps the athletes who were in it when they leave the squad, for the same people to read. |
 | Selections: what is shared with the athlete | The head coach of the round's squad or team writes the feedback (never for their own child), and it is theirs alone while a draft. They can also release chosen parts of their own signed summary: the steps for the criteria groups they pick, strengths, development priorities and, only if ticked, comments and recommendation; never an observation, evidence or another selector's summary. Once shared, the athlete and the verified parents and guardians of one under 18 read it at the same moment, in open and closed rounds, until the head coach takes it back or, for a summary, reopens it. The round's selectors read it too, and its auditors see what was released. Nobody can reply. Admins see whose was shared, when, by whom, which parts and whether it was read, never what it says. |
 | Selections: internal notes | Kept by a selector beside the criteria in their summary. Read by that selector, by the other selectors once they have signed their own, and by the round's auditors. Admins see only one count per round. Never read by the athlete or parents, never released and never in the PDF. |
-| Selections: a proposed squad or team | The round's head coach and the admins, as names and places, until an admin confirms it. The round's other selectors once they have signed for every athlete, and its auditors, each never their own child. Whether each selector agrees, and why not, is read by the head coach and the auditors; admins and the committee get how many. |
+| Selections: a proposed squad or team | The round's head coach and the admins, as names and places, until an admin confirms it. The round's other selectors once they have signed for every athlete, and its auditors, each never their own child. Whether each selector agrees, and why not, is read by the head coach and the auditors; admins and the committee get how many. Why the head coach decided something no other selector recommended is read by the head coach and the auditors only; the committee gets how many times. |
 | Selections: the auditors | Committee members with a current check, chosen for the round by an admin and never one of its selectors. They read everything in the round and change nothing, never their own child's, and each opening of an under 18's is in their record views. What they write when they sign the round off names no athlete. Admins and the round's auditors read it, and it goes in the report an admin shares with the committee. |
 | Selections: what admins see | The criteria sets and each set's history, the rounds, the selectors and the counts, and who has signed which summaries and when. They build the Selection audit report (counts and dates, never a rating, evidence, recommendation or criterion), and the season's Selection register and report for the committee (counts, dates and the names of selectors and auditors; no athlete named). An admin reads an assessment or a summary only if they are one of that round's selectors. |
 | Consents for a child    | The athlete, their parents or guardians and admins, with every consent given and withdrawn. Only a verified parent or guardian can give or withdraw one. FirstPass Studio sees only whether an athlete of a streamed game may be named with their own stats. |

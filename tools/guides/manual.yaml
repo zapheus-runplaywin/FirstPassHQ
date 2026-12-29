@@ -2091,7 +2091,10 @@ parts:
       text: Each selector's recommendation by name, with no totals or ranking.
     - img: assessments-propose.png
       title: Propose a squad or team
-      text: A place for each athlete, sent to an admin to confirm.
+      text: A place for each athlete, and why where no other selector agrees, before it goes to an admin.
+    - img: assessments-agree.png
+      title: Say whether you agree
+      text: Each place with what every selector recommended, then Agree or Don't agree.
 - id: game-day
   title: 'Game day: Vantage and Vision'
   lede: 'Live stats from the bench: a statistician records the game on a tablet in FirstPass Vantage, and the coaches follow it on their phones in FirstPass Vision. Same club, same sign-in, same roles as HQ.'
@@ -2727,7 +2730,7 @@ parts:
       text: An athlete's signed summaries, as the round's auditor reads them.
     - img: audits-sign-off.png
       title: Signing off
-      text: Something to follow up, with a note that names no athlete.
+      text: Whether what athletes were told and the team fit what was signed, with a note that names no athlete.
     - img: admin-assessments-follow-up.png
       title: Following it up
       text: An admin writes how it was followed up, once.

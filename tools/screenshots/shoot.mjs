@@ -163,8 +163,10 @@ const take = async (shot) => {
   }
   // then: another round of fills and clicks, for fields that appear after the first clicks.
   await fill(shot.then?.fill);
-  for (const text of shot.then?.click ?? []) {
-    await page.getByText(edText(text), { exact: true }).filter({ visible: true }).first().click();
+  // A then.click can be [text, which one counting from 0], such as the same choice for the third athlete.
+  for (const entry of shot.then?.click ?? []) {
+    const [text, nth = 0] = Array.isArray(entry) ? entry : [entry];
+    await page.getByText(edText(text), { exact: true }).filter({ visible: true }).nth(nth).click();
     await page.waitForTimeout(400);
   }
   // then.press: buttons found by their accessibility label, such as an athlete's tick ("Lena Ortiz: Present").
