@@ -176,6 +176,8 @@ used |= set(re.findall(r"\], '(sel-[a-z-]+)'\]", (TOOLS / 'source' / 'process-st
 used |= set(re.findall(r"\btscene\([^\n]*?, '(sel-[a-z-]+)'", (TOOLS / 'source' / 'scenes' / 'sm01.js').read_text()))
 # The expressions of interest guide swaps in its own screens for the steps it shares.
 used |= set(re.findall(r"'(eoi-[a-z-]+)'", (TOOLS / 'source' / 'process-steps.js').read_text()))
+# The tours guide shows part of one screen on its own: <img src="shots/trip-todo-sam.png">.
+used |= set(re.findall(r'src="shots/([a-z0-9-]+)\.png"', (TOOLS / 'source' / 'scenes' / 'pt01.js').read_text()))
 have = {p.stem for p in shots_dir.glob('*.png')}
 check('every screenshot a video shows is in source/shots', used <= have, ', '.join(sorted(used - have)[:8]))
 check('every screenshot in source/shots is shown by a video', have <= used, ', '.join(sorted(have - used)[:8]))
@@ -186,6 +188,9 @@ if 'retake-process-shots.sh"' in retake:  # it runs that one too, for the proces
     retaken |= {name for some in lists for name in some.split(',')}
 if 'retake-injury-shots.sh"' in retake:  # and this one, for the injuries guide
     retaken |= {name for some in re.findall(r'\bshoot (inj-[a-z0-9,-]+)', (TOOLS / 'retake-injury-shots.sh').read_text())
+                for name in some.split(',')}
+if 'retake-tour-shots.sh"' in retake:  # and this one, for the tours guide
+    retaken |= {name for some in re.findall(r'\bshoot (trip-[a-z0-9,-]+)', (TOOLS / 'retake-tour-shots.sh').read_text())
                 for name in some.split(',')}
 check('retake-feature-shots.sh takes every screenshot again', have <= retaken, ', '.join(sorted(have - retaken)[:8]))
 
