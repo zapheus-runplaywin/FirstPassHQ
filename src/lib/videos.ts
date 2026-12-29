@@ -150,6 +150,26 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     notFor: ['statistician', 'guest', 'volunteer', 'studio'],
   },
   {
+    file: 'tours-01-running-a-team-tour',
+    title: 'Running a team tour',
+    detail:
+      'A process guide to one team’s five days away: who’s going, who does each job, and what happens when the plan changes.',
+    length: '9 minutes',
+    audience: 'everyone',
+    features: ['tours'],
+    notFor: ['committee', 'statistician', 'guest', 'volunteer', 'studio'],
+  },
+  {
+    file: 'session-plans-01-how-session-plans-work',
+    title: 'How session plans work',
+    detail:
+      'A process guide, from writing a plan and choosing who sees it to updating it afterwards and the club’s record.',
+    length: '9½ minutes',
+    audience: 'everyone',
+    features: ['sessionPlans'],
+    notFor: ['manager', 'physio', 'committee', 'statistician', 'guest', 'volunteer', 'studio'],
+  },
+  {
     file: 'kpis-01-how-season-kpis-work',
     title: 'How season KPIs work',
     detail:

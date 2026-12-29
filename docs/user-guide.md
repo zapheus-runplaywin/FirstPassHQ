@@ -983,6 +983,13 @@ While **Injuries** is on, everyone with a part in one (athletes, parents and gua
 managers, physios, the committee and admins) gets a longer process guide, **How injuries work**. It
 goes from the report to the physio confirming it, a knock to the head, staying up to date while
 they recover, both ways to be cleared to play, and who can see it all along the way.
+While **Tours** is on, everyone with a part in one (athletes, parents and guardians, coaches,
+managers, physios and admins) gets **Running a team tour**. It follows one made-up team for five days
+away: setting up the tour, who's going, listing the jobs and sharing them out, skipping what nobody
+needs, someone who can't do their job, and what happens after they get home.
+While **Session plans** is on, everyone who writes or reads plans (athletes, parents and guardians,
+coaches and admins) gets **How session plans work**. It goes from starting a plan and choosing who
+sees it to updating it after the session, using it again and the admins' report.
 While **Season KPIs** is on, athletes, parents and guardians, coaches, managers, the committee and
 admins get **How season KPIs work**. It follows one team through a season, from the first talk to the
 result, and shows how a coach helps an athlete improve, a head coach develops an assistant, and the
@@ -994,7 +1001,7 @@ is for a club that runs its trials outside HQ and starts once the squad is chose
 expressions of interest** is for athletes who register their interest and are assessed in the games
 they already play. For each step
 the process guides say what happens, who does it, who can see it and what is kept, then show it in the app.
-The selections ones show one way to run selections; your club may do it differently. Admins also get **Setting up a
+The selections and tours ones show one way to do it; your club may do it differently. Admins also get **Setting up a
 tablet for a guest selector**, a short video on selector mode, from adding the guest to logging out.
 
 - **Where**: at the top of **Help** in **Me**, the **Video tutorials** card opens the list. Where
