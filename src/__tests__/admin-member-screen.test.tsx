@@ -248,7 +248,7 @@ describe('a member’s page for an admin', () => {
     await openMember(personas.guest.profile!);
     expect(screen.getByText('Working With Children Check')).toBeTruthy();
     expect(
-      screen.getByText(/^Guests don’t need a check\. Record one only if they’ll be a Child Safety Officer or\s+Complaints Manager/),
+      screen.getByText(/^Guests don’t need a check, unless they’ll be a selector, a Child Safety Officer or a\s+Complaints Manager/),
     ).toBeTruthy();
     expect(screen.queryByText(/need a current check\. Temporary helpers and new admins/)).toBeNull();
     // The way into the steps that record and check a card.

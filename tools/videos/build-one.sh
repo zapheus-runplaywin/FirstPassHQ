@@ -28,9 +28,14 @@ test -f "$F/meta.json"
 
 # 3. The spoken lines laid under their captions, then the MP4 (sound at -16 LUFS, faststart).
 $PY vo-mix.py "$F/meta.json" "$LINES/$v" "$F/vo.wav"
-ffmpeg -nostdin -loglevel error -y -framerate 30 -i "$F/f%06d.jpg" -i "$F/vo.wav" \
-  -c:v libx264 -crf 21 -preset medium -pix_fmt yuv420p \
-  -af loudnorm=I=-16:TP=-1.5:LRA=11 -c:a aac -b:a 96k -ar 48000 -ac 1 -shortest -movflags +faststart "$F/out.mp4"
+# "Publish guides" refuses a video over 50 MB, so a long one is made again a little smaller.
+for crf in 21 23 25; do
+  ffmpeg -nostdin -loglevel error -y -framerate 30 -i "$F/f%06d.jpg" -i "$F/vo.wav" \
+    -c:v libx264 -crf $crf -preset medium -pix_fmt yuv420p \
+    -af loudnorm=I=-16:TP=-1.5:LRA=11 -c:a aac -b:a 96k -ar 48000 -ac 1 -shortest -movflags +faststart "$F/out.mp4"
+  # The widescreen ones aren't published there, so their size doesn't matter.
+  if [ -n "${WIDE:-}" ] || [ "$(stat -c %s "$F/out.mp4")" -le $((50 * 1024 * 1024)) ]; then break; fi
+done
 python3 make-docs.py "$F/meta.json" "$OUT" "$name" "$title"
 mv "$F/out.mp4" "$OUT/$name.mp4"   # last, so a file in $OUT is always a whole video
 rm -rf "$F" "$LINES/$v"

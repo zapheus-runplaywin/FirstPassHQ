@@ -491,7 +491,7 @@ describe('the background reading on Checks', () => {
   it('keeps a guest’s short note in view and folds only the links', async () => {
     await openMember(p('guest'));
     await openTab('Checks');
-    expect(screen.getByText(/^Guests don’t need a check\./)).toBeTruthy();
+    expect(screen.getByText(/^Guests don’t need a check, unless they’ll be a selector/)).toBeTruthy();
     expect(screen.queryByText(SOURCE)).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'The rules at the source' }));
     expect(screen.getByRole('link', { name: SOURCE })).toBeTruthy();

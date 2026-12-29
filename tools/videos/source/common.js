@@ -262,13 +262,13 @@ const papp = (now, tag, heading, sees, screens, captions) => ({
 // A tablet on its side: a real screenshot 860 points wide.
 // Each y is how far down the screen to start, in its own points, from caption n: [[y, n], ...].
 // ptablet stands taller in the upright video, where there's room: views is [[y wide, y upright, highlight upright], ...],
-// one for each caption, and the highlight is [x, y, w, h] in the screen's points.
+// one for each caption, and the highlight is [x, y, w, h] in the screen's points. A fourth names another screen to show from then on.
 const TAB_K = 948 / 860;
 const WIDE = typeof location !== 'undefined' && /wide=1/.test(location.href);
 const rtablet = (name, h = 583, top = 330, ys = [[0, 0]]) =>
-  `<div class="rtablet" style="top:${top}px;height:${h}px">${ys.map(([y, n], i) => `<img src="shots/${name}.png" alt="" style="top:${-y * TAB_K}px"${i ? ` data-cap="${n}" data-move="none"` : ''}>`).join('')}</div>`;
+  `<div class="rtablet" style="top:${top}px;height:${h}px">${ys.map(([y, n, other], i) => `<img src="shots/${other || name}.png" alt="" style="top:${-y * TAB_K}px"${i ? ` data-cap="${n}" data-move="none"` : ''}>`).join('')}</div>`;
 const ptablet = (name, views) => {
-  const ys = views.map(([wide, tall], n) => [WIDE ? wide : tall, n]).filter(([y], n, all) => n === 0 || y !== all[n - 1][0]);
+  const ys = views.map(([wide, tall, , other], n) => [WIDE ? wide : tall, n, other || name]).filter(([y, , on], n, all) => n === 0 || y !== all[n - 1][0] || on !== all[n - 1][2]);
   const marks = WIDE ? '' : views.map(([, tall, [x, y, w, h]], n) =>
     `<div class="shl" style="left:${x * TAB_K}px;top:${(y - tall) * TAB_K}px;width:${w * TAB_K}px;height:${h * TAB_K}px" data-hl="${n}:${n + 1}"></div>`).join('');
   return rtablet(name, WIDE ? 583 : 1110, 420, ys).replace(/<\/div>$/, marks + '</div>').replace('rtablet', 'rtablet alone');

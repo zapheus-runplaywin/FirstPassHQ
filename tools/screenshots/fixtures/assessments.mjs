@@ -60,7 +60,9 @@ const today = day(0);
 // A round's first and last day, picked on the calendars by their labels.
 const pickDays = (from, to) => [
   'Starts', new Date(Date.now() + from * 86400000).toDateString(),
-  'Ends', new Date(Date.now() + to * 86400000).toDateString(),
+  // Late in a month the last day can be on the calendar's next page.
+  'Ends', ...(new Date(day(from)).getUTCMonth() === new Date(day(to)).getUTCMonth() ? [] : ['Next month']),
+  new Date(Date.now() + to * 86400000).toDateString(),
 ];
 // Who can be a selector or an auditor of the round being opened.
 const setupPerson = (n, name, roles, extra = {}) => ({
