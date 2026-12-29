@@ -150,6 +150,16 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     notFor: ['statistician', 'guest', 'volunteer', 'studio'],
   },
   {
+    file: 'tours-01-running-a-team-tour',
+    title: 'Running a team tour',
+    detail:
+      'A process guide to one team’s five days away: who’s going, who does each job, and what happens when the plan changes.',
+    length: '9 minutes',
+    audience: 'everyone',
+    features: ['tours'],
+    notFor: ['committee', 'statistician', 'guest', 'volunteer', 'studio'],
+  },
+  {
     file: 'selections-01-how-selections-work',
     title: 'How selections work',
     detail:
