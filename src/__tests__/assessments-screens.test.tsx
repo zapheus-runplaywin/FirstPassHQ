@@ -952,7 +952,7 @@ describe('a round and its panel, for an admin', () => {
     expect(screen.getByText('Add Member')).toBeTruthy();
     expect(screen.getByText('Nico Nocheck: needs a current Working With Children Check first')).toBeTruthy();
     expect(screen.queryByText('Add Nico Nocheck')).toBeNull();
-    expect(screen.getByText(/For an independent selector, approve the person as a Guest and record their check/)).toBeTruthy();
+    expect(screen.getByText(/An independent selector is a guest: they show here as \(guest\) once their check is recorded/)).toBeTruthy();
     await press('Add Indy Independent (guest)');
     expect(onlyRpcCall('admin_add_selection_panel_member')).toEqual({ p_round_id: 'r1', p_profile_id: 'g1' });
     // The list closes, so it is read again next time.

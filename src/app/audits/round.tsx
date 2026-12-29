@@ -5,6 +5,7 @@ import { AuditProposals } from '@/components/audit-proposals';
 import { CardGrid } from '@/components/columns';
 import { Screen } from '@/components/screen';
 import { RoundSignOff } from '@/components/round-sign-off';
+import { RoundTablets } from '@/components/selector-mode-start';
 import { SelectionAuditReport } from '@/components/selection-audit-report';
 import { ThemedText } from '@/components/themed-text';
 import { ChipGroup, ErrorText, PressableCard } from '@/components/ui';
@@ -141,6 +142,7 @@ export default function AuditRoundScreen() {
               {personHistoryLine(person)}
             </ThemedText>
           ))}
+          <RoundTablets roundId={round.id} />
         </>
       ) : null}
     </Screen>

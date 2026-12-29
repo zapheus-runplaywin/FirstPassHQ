@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 
 import { BrandIntro } from '@/components/brand-intro';
 import { iconFonts } from '@/components/icon';
+import { SelectorTabletFrame } from '@/components/selector-tablet-frame';
 import { rootStackOptions } from '@/constants/navigation';
 import { BrandFonts, contrastRatio } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -19,6 +20,7 @@ import { ClubChoiceProvider, useClubChoice } from '@/lib/club-choice';
 import { startAppLog } from '@/lib/log';
 import { usePushNotifications } from '@/lib/push';
 import { useRouteAccess } from '@/lib/route-access';
+import { useSelectorMode } from '@/lib/use-selector-mode';
 
 SplashScreen.preventAutoHideAsync();
 {
@@ -99,7 +101,10 @@ function ClubTheme({ children }: { children: ReactNode }) {
 const HOME = '/';
 
 function RootStack() {
-  const { loading: authLoading, session, isAdmin } = useAuth();
+  const { loading: authLoading, session: signedIn, isAdmin } = useAuth();
+  const { tablet, ready: tabletReady } = useSelectorMode();
+  // In selector mode the tablet opens nothing of a member's, whoever was signed in before.
+  const session = tablet ? null : signedIn;
   const { ready, features } = useClub();
   const { club } = useClubChoice();
   // Who can open each member screen: see src/lib/route-access.ts.
@@ -111,10 +116,10 @@ function RootStack() {
     Montserrat_800ExtraBold,
     ...iconFonts,
   });
-  const loading = authLoading || !ready || !(fontsLoaded || fontError);
+  const loading = authLoading || !tabletReady || !ready || !(fontsLoaded || fontError);
   const [introDone, setIntroDone] = useState(false);
   const finishIntro = useCallback(() => setIntroDone(true), []);
-  usePushNotifications(!loading);
+  usePushNotifications(!loading && !tablet);
 
   useEffect(() => {
     if (!loading) SplashScreen.hideAsync();
@@ -123,7 +128,7 @@ function RootStack() {
   if (loading) return null;
 
   return (
-    <>
+    <SelectorTabletFrame>
       <Stack screenOptions={rootStackOptions}>
         <Stack.Protected guard={!!session}>
           {/* Today, Calendar, Messages, the hubs and Me: src/app/(tabs)/_layout.tsx. */}
@@ -339,18 +344,6 @@ function RootStack() {
             <Stack.Screen name="audits/round" options={{ title: 'Selection audit' }} />
             <Stack.Screen name="audits/athlete" options={{ title: 'Assessment' }} />
           </Stack.Protected>
-          <Stack.Protected redirectTo={HOME} guard={can.assessments}>
-            <Stack.Screen name="assessments/index" options={{ title: 'Selections' }} />
-            <Stack.Screen name="assessments/round" options={{ title: 'Selection round' }} />
-            <Stack.Screen name="assessments/athlete" options={{ title: 'Assessment' }} />
-            <Stack.Screen name="assessments/observe" options={{ title: 'Observation' }} />
-            <Stack.Screen name="assessments/summary" options={{ title: 'Summary' }} />
-            <Stack.Screen name="assessments/feedback" options={{ title: 'Share with athlete' }} />
-            <Stack.Screen name="assessments/release" options={{ title: 'Share with everyone signed' }} />
-            <Stack.Screen name="assessments/signed" options={{ title: 'What everyone signed' }} />
-            <Stack.Screen name="assessments/agree" options={{ title: 'Proposed squad or team' }} />
-            <Stack.Screen name="assessments/propose" options={{ title: 'Propose a squad or team' }} />
-          </Stack.Protected>
           <Stack.Protected redirectTo={HOME} guard={can.selectionInfo}>
             <Stack.Screen name="selection" options={{ title: 'Selection' }} />
             <Stack.Screen name="selection-assessment" options={{ title: 'Assessment' }} />
@@ -535,17 +528,40 @@ function RootStack() {
             </Stack.Protected>
           </Stack.Protected>
         </Stack.Protected>
+        {/* A selector's screens: in the member's own app, or on a club tablet in
+            selector mode, where nothing else opens (SEL-37). */}
+        <Stack.Protected redirectTo={session ? HOME : undefined} guard={!!tablet}>
+          <Stack.Screen name="selector-mode" options={{ title: 'Selector mode' }} />
+        </Stack.Protected>
+        <Stack.Protected redirectTo={session ? HOME : undefined} guard={!!session && can.assessments}>
+          <Stack.Screen name="assessments/index" options={{ title: 'Selections' }} />
+          <Stack.Screen name="assessments/feedback" options={{ title: 'Share with athlete' }} />
+          <Stack.Screen name="assessments/release" options={{ title: 'Share with everyone signed' }} />
+          <Stack.Screen name="assessments/propose" options={{ title: 'Propose a squad or team' }} />
+        </Stack.Protected>
+        <Stack.Protected
+          redirectTo={session ? HOME : undefined}
+          guard={!!tablet || (!!session && can.assessments)}>
+          <Stack.Screen name="assessments/round" options={{ title: 'Selection round' }} />
+          <Stack.Screen name="assessments/athlete" options={{ title: 'Assessment' }} />
+          <Stack.Screen name="assessments/observe" options={{ title: 'Observation' }} />
+          <Stack.Screen name="assessments/summary" options={{ title: 'Summary' }} />
+          <Stack.Screen name="assessments/signed" options={{ title: 'What everyone signed' }} />
+          <Stack.Screen name="assessments/agree" options={{ title: 'Proposed squad or team' }} />
+        </Stack.Protected>
         {/* Signed in, they lead home; signed out, to whichever of the two is open. */}
-        <Stack.Protected redirectTo={session ? HOME : undefined} guard={!club}>
+        <Stack.Protected redirectTo={session ? HOME : undefined} guard={!club && !tablet}>
           <Stack.Screen name="choose-club" options={{ headerShown: false }} />
         </Stack.Protected>
-        <Stack.Protected redirectTo={session ? HOME : undefined} guard={!session && !!club}>
+        <Stack.Protected redirectTo={session ? HOME : undefined} guard={!session && !!club && !tablet}>
           <Stack.Screen name="sign-in" options={{ headerShown: false }} />
         </Stack.Protected>
-        <Stack.Screen name="club/[code]" options={{ headerShown: false }} />
-        <Stack.Screen name="auth-callback" options={{ headerShown: false }} />
+        <Stack.Protected redirectTo={tablet ? 'selector-mode' : undefined} guard={!tablet}>
+          <Stack.Screen name="club/[code]" options={{ headerShown: false }} />
+          <Stack.Screen name="auth-callback" options={{ headerShown: false }} />
+        </Stack.Protected>
       </Stack>
       {introDone ? null : <BrandIntro onDone={finishIntro} />}
-    </>
+    </SelectorTabletFrame>
   );
 }

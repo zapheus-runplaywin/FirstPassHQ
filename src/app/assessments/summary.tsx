@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { CardGrid } from '@/components/columns';
+import { PinField } from '@/components/pin-field';
 import { ReportView } from '@/components/report-view';
 import { Screen } from '@/components/screen';
 import { ChoiceRow, StepHeader, SummaryRow } from '@/components/step-flow';
@@ -34,6 +35,7 @@ import {
   type SummaryDraft,
 } from '@/lib/assessments';
 import { formatDateString } from '@/lib/injuries';
+import { useSelectorTablet } from '@/lib/selector-tablet';
 import { supabase } from '@/lib/supabase';
 
 /**
@@ -57,6 +59,9 @@ export default function SummaryScreen() {
   const [open, setOpen] = useState<string[]>([]);
   const [step, setStep] = useState(0);
   const [signing, setSigning] = useState(false);
+  // On a club tablet in selector mode the summary is signed with the guest's PIN (SEL-38).
+  const { tablet } = useSelectorTablet();
+  const [pin, setPin] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -129,8 +134,10 @@ export default function SummaryScreen() {
       p_comments: draft.comments.trim(),
       p_sign: sign,
       p_notes: notesToSave(draft.notes),
+      ...(tablet && sign ? { p_pin: pin } : {}),
     });
     setBusy(false);
+    setPin('');
     if (saveError) {
       setError(leaving ? `${saveError.message}. ${BACK_AGAIN}` : saveError.message);
       return false;
@@ -220,11 +227,12 @@ export default function SummaryScreen() {
           {summary.others.length === 0
             ? 'No other selector has signed one for this athlete yet.'
             : `${summary.others.length} other ${summary.others.length === 1 ? 'selector has' : 'selectors have'} signed one.`}{' '}
-          The PDF is for the selectors only.
+          {tablet ? 'It was signed in your name with your PIN.' : 'The PDF is for the selectors only.'}
         </ThemedText>
         <ErrorText>{error}</ErrorText>
         {onwards}
-        <ReportView report={summarySheetReport(summary)} buttonOnly />
+        {/* Nothing leaves a club tablet: its share sheet would open the club's own apps. */}
+        {tablet ? null : <ReportView report={summarySheetReport(summary)} buttonOnly />}
         <CardGrid gap={Spacing.four}>
         {compared.selectors.map((s) => (
           <Card key={s.name} style={styles.card}>
@@ -342,6 +350,7 @@ export default function SummaryScreen() {
           the head coach or an admin can reopen it.
         </ThemedText>
       ) : null}
+      {signing && tablet ? <PinField label="Your PIN" value={pin} onChange={setPin} /> : null}
       <ButtonRow>
         {signing ? (
           <Button title="Cancel" variant="secondary" onPress={() => setSigning(false)} disabled={busy} />
@@ -349,7 +358,7 @@ export default function SummaryScreen() {
           <Button title="Back" variant="secondary" onPress={() => moveTo(step - 1)} disabled={busy} />
         ) : null}
         {signing ? (
-          <Button title="Sign and lock" onPress={sign} busy={busy} />
+          <Button title="Sign and lock" onPress={sign} busy={busy} disabled={!!tablet && pin.length < 4} />
         ) : current === 'sign' ? (
           <Button title="Sign my summary" onPress={() => (missing ? setError(missing) : setSigning(true))} disabled={busy} />
         ) : (

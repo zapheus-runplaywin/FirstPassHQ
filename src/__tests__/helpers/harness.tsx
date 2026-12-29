@@ -996,9 +996,11 @@ export function urlOf(route: string) {
 export const PUBLIC = ['club/[code]', 'auth-callback'];
 /** Screens only for someone not signed in. */
 export const SIGNED_OUT_ONLY = ['sign-in', 'choose-club'];
+/** Opens only on a club tablet in selector mode, never for a member or a visitor (selector-mode-screens.test.tsx). */
+export const TABLET_ONLY = ['selector-mode'];
 export const ADMIN_ROUTES = ROUTES.filter((r) => r === 'administration' || r.startsWith('admin/'));
 export const MEMBER_ROUTES = ROUTES.filter(
-  (r) => !PUBLIC.includes(r) && !SIGNED_OUT_ONLY.includes(r) && !ADMIN_ROUTES.includes(r),
+  (r) => !PUBLIC.includes(r) && !SIGNED_OUT_ONLY.includes(r) && !TABLET_ONLY.includes(r) && !ADMIN_ROUTES.includes(r),
 );
 
 /**

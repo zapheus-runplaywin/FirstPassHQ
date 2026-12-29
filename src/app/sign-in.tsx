@@ -29,6 +29,7 @@ import {
   signInWithApple,
   signInWithGoogle,
 } from "@/lib/sign-in";
+import { clearEndedNote, useSelectorTablet } from "@/lib/selector-tablet";
 
 // Google's standard multicolour "G" (assets/images/google-g.svg is the source).
 // Relative, not "@/assets", so Jest can load it too.
@@ -41,6 +42,8 @@ export default function SignInScreen() {
   const theme = useTheme();
   const club = useClub();
   const { club: chosen, switchClub } = useClubChoice();
+  // Why selector mode logged out on this tablet, if that is what brought them here.
+  const { endedNote } = useSelectorTablet();
   const [busy, setBusy] = useState<"apple" | "google" | "demo" | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Apple's button shows only on an iPhone or iPad where Apple offers it.
@@ -59,6 +62,8 @@ export default function SignInScreen() {
       live = false;
     };
   }, []);
+
+  useEffect(() => clearEndedNote, []);
 
   async function run(
     which: "apple" | "google" | "demo",
@@ -94,6 +99,12 @@ export default function SignInScreen() {
               Sign in or join
             </ThemedText>
           </View>
+
+          {endedNote ? (
+            <ThemedText type="small" style={styles.title}>
+              {endedNote}
+            </ThemedText>
+          ) : null}
 
           <View style={styles.buttons}>
             {demo ? (

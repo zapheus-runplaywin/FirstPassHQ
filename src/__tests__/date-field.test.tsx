@@ -170,7 +170,8 @@ describe('every date in the app', () => {
     'app/admin/wwcc-check.tsx': 1, // card expiry
     'app/join.tsx': 2, // dates of birth: their own, a child's
     'app/wwcc.tsx': 1, // card expiry
-    'components/no-app-child.tsx': 1, // date of birth
+    'components/no-app-child.tsx': 1,
+    'components/selector-mode-start.tsx': 1, // date of birth
   };
 
   it('is typed only for a date of birth or a card’s expiry', () => {

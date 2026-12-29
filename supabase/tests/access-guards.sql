@@ -85,7 +85,8 @@ insert into anon_allowed values
   ('notify_admins_of_join_request()', 'trigger on profiles that tells admins about a join request; cannot be called directly'),
   ('check_coach_athlete_groups()', 'trigger on team_members that checks coach and athlete places; cannot be called directly'),
   ('broadcast_game_event()', 'trigger on game_events that sends live stats; cannot be called directly'),
-  ('agent_request_guard()', 'PostgREST''s pre-request check, run as every request''s role; returns nothing, and refuses an AI assistant anything but the connector''s questions (AI-1)');
+  ('agent_request_guard()', 'PostgREST''s pre-request check, run as every request''s role; returns nothing, and refuses an AI assistant anything but the connector''s questions (AI-1)'),
+  ('selector_mode_call(text,text,jsonb)', 'a club tablet in selector mode has no sign-in: it opens one round with a random token and nothing without it (SEL-37)');
 grant select on anon_allowed to anon;
 select 'FAIL anon can run SECURITY DEFINER ' || sig || '; revoke execute from public, anon or add it to anon_allowed with a reason'
 from definer_functions where has_function_privilege('anon', oid, 'execute') and sig not in (select sig from anon_allowed) order by sig;

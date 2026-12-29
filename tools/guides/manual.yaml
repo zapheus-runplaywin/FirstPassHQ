@@ -2689,6 +2689,42 @@ parts:
     - img: admin-assessments-delete.png
       title: Deleting a round
       text: Only a round nothing has been written in, and the app asks first.
+  - id: selector-mode
+    title: Selector mode on a club tablet
+    summary: A guest selector uses one of the club's tablets for one round, with no account. It opens nothing else, and Log out is the only way out.
+    who:
+    - Admins
+    - Guests
+    switch: Off by default. Admins switch on Selections in Club features.
+    body: 'An independent selector is often someone from outside the club, with no reason to have the app. An admin adds them on the round''s Selectors tab with Add a guest with no account (their full name, and their date of birth checked against ID), records their Working With Children Check on their member page, and adds them as a selector. Then, on a club tablet, the admin opens the round, taps Start selector mode on this tablet, chooses who it is for and when it logs out by itself (after 2, 4, 8 or 12 hours), and taps Start and sign me out. The admin is signed out of that tablet; their phone stays signed in.
+  
+
+      The guest chooses a PIN of four numbers, which nobody at the club can see, then taps Open the round. They write observations and summaries like any selector and sign each summary with their PIN. The PIN is asked for again when nobody has used the tablet for ten minutes or the app was left, and what they were writing is still there. Log out ends it and leads to sign-in, never back to the admin.
+  
+
+      Club tablets used, on the Selectors tab, lists who had each tablet, who started it, when, how it ended and how many summaries were signed on it. End it from here ends one from the admin''s own phone.
+
+      '
+    points:
+    - It also logs out when its time is up, after five wrong PINs, and at once if the guest is taken off the round or their check runs out. What was saved is kept.
+    - A guest who forgets their PIN logs out, and an admin starts it again.
+    - The same rules hold as for any selector. They never see their own child, and each look at an athlete under 18 is recorded in the child's record views.
+    - A PDF can't be made on the tablet, and FirstPass Vantage stats for a game don't show.
+    - Only a guest can use it. Coaches and admins sign in themselves.
+    - To stop anyone opening other apps, turn on Guided Access on an iPad or App pinning on an Android tablet.
+    cards:
+    - img: admin-selector-mode-start.png
+      title: Starting it
+      text: Who it is for, when it logs out by itself, and Start and sign me out.
+    - img: selector-mode-pin.png
+      title: Choosing a PIN
+      text: The guest chooses it before anything opens.
+    - img: selector-mode-home.png
+      title: On the tablet
+      text: One round to open, and Log out.
+    - img: selector-mode-sign.png
+      title: Signing
+      text: A summary is signed with the guest's PIN.
   - id: selection-auditors
     title: Auditing a selection round
     summary: 'An admin can give a round one or more auditors: committee members with a current check who read everything in that round, change nothing, and sign it off.'

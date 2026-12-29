@@ -6,6 +6,7 @@ import { CardGrid, FieldRow } from '@/components/columns';
 import { DateField } from '@/components/date-field';
 import { ClashCard, PhaseRoundFields, useRoundClashes } from '@/components/round-form';
 import { RoundFindings } from '@/components/round-findings';
+import { AddGuestSelector, SelectorModeStart } from '@/components/selector-mode-start';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
@@ -450,8 +451,8 @@ export default function AdminRoundScreen() {
               <ThemedText type="cardTitle">Add a selector</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 Coaches, admins and guests can be selectors. Each needs a current Working With
-                Children Check. For an independent selector, approve the person as a Guest and
-                record their check on their member page: they then show here as (guest).
+                Children Check. An independent selector is a guest: they show here as (guest) once
+                their check is recorded on their member page.
               </ThemedText>
               {choices.length === 0 ? (
                 <ThemedText type="small">There is nobody else to add.</ThemedText>
@@ -476,6 +477,14 @@ export default function AdminRoundScreen() {
               )}
             </View>
           )}
+
+          {choices !== null ? <AddGuestSelector /> : null}
+
+          <SelectorModeStart
+            roundId={round.id}
+            guests={onPanel.filter((m) => m.independent && m.profile_id).map((m) => ({ id: m.profile_id as string, name: m.name }))}
+            closed={!!round.closed_at}
+          />
 
           {left.length > 0 ? (
             <>

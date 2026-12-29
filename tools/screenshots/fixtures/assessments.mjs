@@ -23,6 +23,7 @@
 // Sample people only. Dates are relative to today.
 import { thunderProfile } from './thunder-club.mjs';
 
+// Selector mode (29 December 2026): MODE=admin gets `admin-selector-mode-start` (crop 2080-3480 px) and `admin-selector-mode-guest` (crop 2200-3600 px); MODE=tablet gets `selector-mode-home` and `selector-mode-sign`; TABLET=setup gets `selector-mode-pin`.
 const uuid = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const mode = process.env.MODE ?? 'coach';
 export const clubProfile = { ...thunderProfile, features: { selectionAssessments: true } };
@@ -425,8 +426,23 @@ const auditedProposal = {
   athletes: placed.filter(([, name]) => name !== 'Ruby Patel').map(([id, name, place, recs]) => ({ id: uuid(id), name, place, differs: name === 'Zoe Williams', difference_reason: name === 'Zoe Williams' ? 'Zoe joined late and needs more time with our defence before a full season.' : null, confirmed_place: null, signed: signedBy(recs) })),
 };
 
+// Selector mode (29 December 2026): the round's only guest, the tablets used, and a tablet in their hands.
+const guestTablets = [
+  { id: uuid(951), selector_name: 'Dana Wright', started_by_name: 'Dana', started_at: at(-0.05), ends_at: at(0.12), ended_at: null, ended_how: null, signed: 2 },
+  { id: uuid(952), selector_name: 'Dana Wright', started_by_name: 'Dana', started_at: at(-7), ends_at: at(-6.8), ended_at: at(-6.9), ended_how: 'logged_out', signed: 0 },
+];
+const tabletState = (status) => ({
+  'selector-mode-BAYSIDE': JSON.stringify({ club: 'BAYSIDE', token: 'sample', selectorName: 'Robin Hart', roundId: ROUND, endsAt: at(0.15), status }),
+});
 export function handle({ path, params, single, body }) {
   const table = path.replace('/rest/v1/', '');
+  if (table === 'rpc/selection_round_tablets') return guestTablets;
+  if (table === 'rpc/selector_mode_call') {
+    const sent = typeof body === 'string' ? JSON.parse(body) : body;
+    if (process.env.TABLET === 'setup') return { state: 'setup' };
+    if (['lock', 'state', 'unlock'].includes(sent.p_call)) return { state: 'open' };
+    return { state: 'open', data: handle({ path: `/rest/v1/rpc/${sent.p_call}`, params, single: false, body: sent.p_args }) };
+  }
   if (table === 'profiles') return params.get('status') ? Object.values(people) : me;
   if (table === 'team_members') return memberships;
   if (table === 'team_captains' || table === 'club_captains') return [];
@@ -718,6 +734,8 @@ export const shots = {
       name: 'admin-assessments-round', path: `/admin/assessments/round?id=${ROUND}`, height: 1900, cachedClub: true,
       click: [PANEL_TAB, 'Add a selector'],
     },
+    { name: 'admin-selector-mode-start', path: `/admin/assessments/round?id=${ROUND}`, height: 1900, cachedClub: true, click: [PANEL_TAB, 'Start selector mode on this tablet'] },
+    { name: 'admin-selector-mode-guest', path: `/admin/assessments/round?id=${ROUND}`, height: 1900, cachedClub: true, click: [PANEL_TAB, 'Add a selector', 'Add a guest with no account'] },
     { name: 'admin-assessments-auditors', path: `/admin/assessments/round?id=${ROUND}`, height: 1900, cachedClub: true, click: ['Auditors (1)', 'Add an auditor'] },
     { name: 'admin-assessments-round-reports', path: `/admin/assessments/round?id=${ROUND}`, height: 1900, cachedClub: true, click: ['Reports'] },
     { name: 'admin-assessments-round-details', path: `/admin/assessments/round?id=${ROUND}`, height: 1900, cachedClub: true, click: ['Edit'] },
@@ -758,6 +776,13 @@ export const shots = {
   guardian: [
     { name: 'selection-guardian-home-full', path: '/', height: 2600, cachedClub: true, fullPage: true },
     { name: 'selection-guardian', path: '/selection', height: 3000, cachedClub: true },
+  ],
+  // MODE=tablet (29 December 2026): a club tablet in selector mode, with no sign-in; TABLET=setup for the PIN.
+  tablet: process.env.TABLET === 'setup' ? [
+    { name: 'selector-mode-pin', path: '/selector-mode', height: 700, cachedClub: true, signedOut: true, storage: tabletState('setup') },
+  ] : [
+    { name: 'selector-mode-home', path: '/selector-mode', height: 700, cachedClub: true, signedOut: true, storage: tabletState('open'), then: { fill: [['PIN', '4821']], click: ['Open'] } },
+    { name: 'selector-mode-sign', path: `/assessments/summary?round=${ROUND}&athlete=${uuid(201)}`, height: 700, cachedClub: true, signedOut: true, storage: tabletState('open'), then: { fill: [['PIN', '4821']], click: ['Open'] }, last: { click: ['Next', 'Training partner', 'Next', 'Next', 'Sign my summary'] } },
   ],
   // MODE=selector (28 December 2026): saying whether they agree with a proposed team.
   selector: [
