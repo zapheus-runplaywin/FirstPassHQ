@@ -15,7 +15,7 @@ const SCENES = [
     ['Report', 'The committee sees how it was all done'],
   ], [
     'There are six stages. The bar along the top always shows which one you are in.',
-    'For every step, this guide says what happens, who does it, who can see it, and what is kept. Then it shows the step in the app.',
+    'For every step, this guide says what happens, who does it, who can see it and what is kept. Then it shows the step in the app.',
   ]),
   ...steps(LIST),
   end(['Trials stay <b>as they are</b>', 'The app keeps the record <b>from the squad on</b>',

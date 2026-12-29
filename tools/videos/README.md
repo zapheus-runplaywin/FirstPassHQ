@@ -13,6 +13,7 @@ video can be remade at any time, for free.
 | `source/scenes/<id>.js` | One video's scenes: what is on screen, and the captions. |
 | `source/common.js`, `engine.js`, `index.html` | The shared look, phone mock-ups and timing. |
 | `source/vo_say.py` | **The pronunciation list**: how each caption is said. |
+| `source/vo_pauses.py` | Closes up a pause the caption has no punctuation for. |
 | `injury/` | The two injury videos (`injury`, `injury-short`), which have their own pages. |
 | `build-one.sh`, `build-all.sh` | Voice and draw one video, or all of them. |
 | `check-output.py`, `install-output.sh`, `lengths.py` | Check the built videos, then put them in the repo. |
@@ -39,6 +40,10 @@ admins (Matt, 29 December 2026).
    Children", and words said two ways (record, use, read, close, live) are respelt by how they're
    used. Check a new word with `/tmp/vo/venv/bin/python source/phonemes.py "the caption"`, add
    the rule to `vo_say.py` and a line to `scripts/test-video-scripts.py`.
+   **It pauses only where the caption has punctuation** (Matt, 29 December 2026): leave out a comma
+   the sentence doesn't need, and `source/vo_pauses.py` closes up any pause the voice adds by
+   itself. A line it still reads badly gets its own words in `SPOKEN`, in `vo_say.py`; the caption
+   on screen stays the same.
 3. **A video whose words change is built again from the start.** Never lay a new sound track
    over old pictures: how long each caption stays up comes from how long its line takes to say,
    and the old pictures would show the old words.
