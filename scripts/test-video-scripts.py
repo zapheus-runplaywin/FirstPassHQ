@@ -178,6 +178,8 @@ used |= set(re.findall(r"\btscene\([^\n]*?, '(sel-[a-z-]+)'", (TOOLS / 'source' 
 used |= set(re.findall(r"'(eoi-[a-z-]+)'", (TOOLS / 'source' / 'process-steps.js').read_text()))
 # The tours guide shows part of one screen on its own: <img src="shots/trip-todo-sam.png">.
 used |= set(re.findall(r'src="shots/([a-z0-9-]+)\.png"', (TOOLS / 'source' / 'scenes' / 'pt01.js').read_text()))
+# The session plans guide moves to a second screen on the tablet.
+used |= set(re.findall(r"\], '(plan-[a-z-]+)'\]", (TOOLS / 'source' / 'scenes' / 'ps01.js').read_text()))
 have = {p.stem for p in shots_dir.glob('*.png')}
 check('every screenshot a video shows is in source/shots', used <= have, ', '.join(sorted(used - have)[:8]))
 check('every screenshot in source/shots is shown by a video', have <= used, ', '.join(sorted(have - used)[:8]))
@@ -191,6 +193,9 @@ if 'retake-injury-shots.sh"' in retake:  # and this one, for the injuries guide
                 for name in some.split(',')}
 if 'retake-tour-shots.sh"' in retake:  # and this one, for the tours guide
     retaken |= {name for some in re.findall(r'\bshoot (trip-[a-z0-9,-]+)', (TOOLS / 'retake-tour-shots.sh').read_text())
+                for name in some.split(',')}
+if 'retake-plan-shots.sh"' in retake:  # and this one, for the session plans guide
+    retaken |= {name for some in re.findall(r'\bshoot (plan-[a-z0-9,-]+)', (TOOLS / 'retake-plan-shots.sh').read_text())
                 for name in some.split(',')}
 check('retake-feature-shots.sh takes every screenshot again', have <= retaken, ', '.join(sorted(have - retaken)[:8]))
 

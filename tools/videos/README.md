@@ -21,6 +21,7 @@ video can be remade at any time, for free.
 | `retake-feature-shots.sh`, `source/shots/` | The real app screenshots the newer videos show, and the script that takes them again. |
 | `retake-injury-shots.sh` | Retakes the screens the injuries process guide (`pi01`) shows. |
 | `retake-tour-shots.sh` | Retakes the screens the tours process guide (`pt01`) shows. |
+| `retake-plan-shots.sh` | Retakes the screens the session plans process guide (`ps01`) shows. |
 | `retake-process-shots.sh` | Retakes the screens the selections process guides and `sm01` show. |
 | `captions.cjs` | Every caption as JSON, with no browser, for `scripts/test-video-scripts.py`. |
 
@@ -111,6 +112,9 @@ same shape, and its screens, `inj-*`, come from `./retake-injury-shots.sh`, whic
 this one. Especially when it comes to tasks"), so it names people, unlike the others. Who has which job
 is written twice, in its scene file and in `../screenshots/fixtures/tour-guide.mjs`: change both. Its
 screens, `trip-*`, come from `./retake-tour-shots.sh`, which `retake-feature-shots.sh` also runs.
+
+`ps01` does the same for session plans (Matt, 29 December 2026), in the same form as `pi01`. Its screens,
+`plan-*`, come from `./retake-plan-shots.sh`, which `retake-feature-shots.sh` also runs.
 
 Each is made twice: upright for the app, and widescreen (1920x1080) for YouTube with
 `WIDE=1 ./build-one.sh pg01`, which writes `<file>-youtube.mp4`. The widescreen one never goes in
