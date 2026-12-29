@@ -78,11 +78,14 @@ said('Next video: **Record keeping**.', 'Next video: Record keeping.')
 said('Use it when you plan sessions.', 'Yooz it when you plan sessions.')
 said('If your club uses chat groups.', 'If your club yoozes chat groups.')
 said('It is of no use.', 'It is of no use.')
-said('Tap **Close question** when you have what you need.', 'Tap Cloze question, when you have what you need.')
+said('Tap **Close question** when you have what you need.', 'Tap Cloze question when you have what you need.')
 said('A bar shows how close each is.', 'A bar shows how close each is.')
 said('Follow your games live.', 'Follow your games lyve.')
 said('See who has read it.', 'See who has red it.')
-said('**Not read yet** comes first.', 'Not red yet, comes first.')
+# Matt, 29 December 2026: "when it was first read" is past, whatever sits between.
+said('The app keeps when it was first read.', 'The app keeps when it was first red.')
+said('Athletes only read the score.', 'Athletes only reed the score.')
+said('**Not read yet** comes first.', 'Not red yet comes first.')
 said('Plans are read only.', 'Plans are reed only.')
 said('You can read them.', 'You can reed them.')
 said('Sound on, or just read along.', 'Sound on, or just reed along.')
@@ -109,12 +112,22 @@ said('Add your own 1 km or 2 km time.', 'Add your own one kilometre or 2 kilomet
 said('A Bronco of 4:58 against a goal of 4:50.', 'A Bronco of 4 58 against a goal of 4 50.')
 said('Extra hours, such as for AUSTEAM.', 'Extra hours, such as for Aus team.')
 said('Arrive by 11:00 am.', 'Arrive by 11 am.')
-said('Tap **Mark the rest present** to finish.', 'Tap Mark the rest present, to finish.')
+# Matt, 29 December 2026: the voice pauses only where the caption has punctuation, so a button's
+# name gets no comma of its own.
+said('Tap **Mark the rest present** to finish.', 'Tap Mark the rest present to finish.')
 said('Open the **To do** card.', 'Open the To do card.')
 check('initials with no rule are reported', voice.unknown_initials('Send the XYZ form to the AGM.') == ['XYZ'])
 check('HQ is left as written', say('HQ opens on Today.') == 'HQ opens on Today.' and voice.unknown_initials('HQ') == [])
 
 synth = (TOOLS / 'source' / 'vo-synth.py').read_text()
+pauses = load('vo_pauses', TOOLS / 'source' / 'vo_pauses.py')
+# Fourteen words of half a second each, with a comma after the seventh: 3.5 seconds in.
+words = 'aa bb cc dd ee ff gg, hh ii jj kk ll mm nn.'.split()
+stray = lambda gaps, seconds: pauses.unwanted(gaps, seconds, words, [2] * 14)
+check('a pause at a comma is kept', stray([(3.5, 3.9)], 7.4) == [])
+check('a pause with no punctuation is closed up', stray([(1.0, 1.3), (3.8, 4.2)], 7.7) == [(1.0, 1.3)])
+check('one comma explains one pause, the longest', stray([(3.5, 3.9), (4.4, 4.6)], 7.6) == [(4.4, 4.6)])
+check('the voice closes up stray pauses in every line', 'close_up(' in synth)
 check('the voice gets its words from the one list', 'from vo_say import say' in synth and 'SAY =' not in synth)
 
 # ---- 2. Every caption of every video ----
@@ -138,6 +151,9 @@ check('the build list names each video and each file once',
 guessed = sorted({f'{v}: {word}' for v in ids for line in captions[v] for word in voice.unknown_initials(line)})
 check('no caption has initials the voice would guess at', not guessed, ', '.join(guessed[:8]))
 ODD = re.compile(r"[^A-Za-z0-9 ,.'?!:;\"()\-]")
+lines = {line for v in ids for line in captions[v]}
+check('every line with its own spoken words is still a caption', set(voice.SPOKEN) <= lines,
+      ', '.join(sorted(set(voice.SPOKEN) - lines)[:3]))
 skipped = sorted({f'{v}: {mark}' for v in ids for line in captions[v] for mark in ODD.findall(say(line))})
 check('no caption has a symbol the voice would skip', not skipped, ', '.join(skipped[:8]))
 check('no video says it has no sound',

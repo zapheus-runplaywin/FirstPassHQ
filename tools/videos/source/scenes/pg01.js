@@ -7,7 +7,7 @@ const all = steps(LIST);
 const at4 = all.findIndex((s) => s.name === STEP.sign.title);
 const SCENES = [
   title(1, 'How selections work', 'Run in the app from<br>the first trial date',
-    'How selections work, when they run in the app from the first trial date.'),
+    'How selections work when they run in the app from the first trial date.'),
   { name: 'One way to run it',
     html: phead(-1, 'Before we start', 'One way to run it') + plines([
       ['This is one way a club could run its selections. Yours may do it differently', '0'],
@@ -28,7 +28,7 @@ const SCENES = [
     ['Report', 'The committee sees how it was all done'],
   ], [
     'There are six stages. The bar along the top always shows which one you are in.',
-    'For every step, this guide says what happens, who does it, who can see it, and what is kept. Then it shows the step in the app.',
+    'For every step, this guide says what happens, who does it, who can see it and what is kept. Then it shows the step in the app.',
   ]),
   ...all.slice(0, at4),
   { name: 'No trial date? The same steps',
@@ -41,7 +41,7 @@ const SCENES = [
     captions: [
       'A club can also do this without a trial date. Athletes register their interest while they play in a lower level competition.',
       'Selectors watch them in their own games, in person or on video.',
-      'The round’s first and last day are set around those games, instead of around a trial.',
+      'The round’s first and last day are set around those games instead of around a trial.',
       'Everything else stays the same. The third guide shows this way from start to finish.',
     ] },
   ...all.slice(at4),

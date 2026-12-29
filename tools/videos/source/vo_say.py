@@ -70,6 +70,8 @@ _READ_PAST_BEFORE = {
     "we've", "i've", "who's", 'not', 'as', 'all', 'hide', 'already', 'marked', 'get', 'gets', 'got', 'being',
     'once', 'who',
 }
+# "when it was first read", "has never read": the word before these decides.
+_READ_ADVERBS = {'first', 'last', 'just', 'never', 'also', 'only'}
 _READ_NOW_BEFORE_NOT = {'do', 'does', 'did', 'can', 'could', 'should', 'must', 'may', 'will', 'would'}
 _DUPLICATE_NOUN_BEFORE = {'a', 'the', 'another', 'any', 'no'}
 
@@ -106,7 +108,7 @@ def _homographs(text):
                 spoken = READ_NOW
             elif prev == 'who' and nxt not in ('it', 'what', 'them', 'this', 'that'):
                 spoken = READ_NOW
-            elif prev in _READ_PAST_BEFORE or nxt == 'by':
+            elif prev in _READ_PAST_BEFORE or nxt == 'by' or (prev in _READ_ADVERBS and prev2 in _READ_PAST_BEFORE):
                 spoken = READ_PAST
             else:
                 spoken = READ_NOW
@@ -121,32 +123,11 @@ def _homographs(text):
     return ''.join(out)
 
 
-# Words that belong to the label before them ("the To do card", "a One choice question"), or
-# carry straight on from it, so no pause goes between.
-_NO_PAUSE_BEFORE = {
-    'group', 'groups', 'card', 'cards', 'question', 'questions', 'report', 'line', 'videos', 'video', 'message',
-    'messages', 'details', 'dates', 'tab', 'tabs', 'page', 'pages', 'screen', 'button', 'list', 'row', 'rows',
-    'section', 'switch', 'box', 'tile', 'step', 'steps', 'link', 'field', 'filter', 'heading', 'mark', 'title',
-    'role', 'post', 'setting', 'settings', 'option', 'the', 'a', 'an', 'your', 'their', 'of', 'as', 'too',
-    'right', 'off', 'you', 'such', 'again', 'once', 'twice',
-}
-
-
-def _label_pause(match):
-    """A button's or screen's name of two or more words gets a short pause after it when the
-    sentence carries on, so "Tap Mark the rest present to finish" isn't heard as one run."""
-    label, gap, word = match.group(1), match.group(2), match.group(3)
-    ended = label.rstrip().endswith(('?', '.', '!', ':', ','))
-    if len(label.split()) >= 2 and not ended and word not in _NO_PAUSE_BEFORE:
-        return f'{label},{gap}{word}'
-    return f'{label}{gap}{word}'
-
-
 # Said as written -> said like this. In order: earlier rules run first.
 SAY = [
-    # A label in bold, then the rest of the sentence.
+    # A label in bold is said as part of its sentence: the voice pauses only where the caption
+    # has punctuation (Matt, 29 December 2026).
     (r'\*\*(\d)\.\*\*', lambda m: _N[int(m[1])].capitalize() + ','),
-    (r'\*\*([^*]+)\*\*(\s+)([a-z]+)', _label_pause),
     (r'\*\*', ''),
     (r'[’‘]', "'"), (r'[“”]', '"'), (r'…', ', '),
     (r'Way (\d):', lambda m: 'Way ' + _N[int(m[1])] + '.'),
@@ -198,8 +179,15 @@ SAY = [
 SAID_AS_WRITTEN = {'HQ'}
 
 
+# A caption the voice still reads badly, and the words to say in its place. The caption on
+# screen stays as written, so keep the meaning the same.
+SPOKEN = {
+}
+
+
 def say(text):
     """The words handed to the voice for one caption."""
+    text = SPOKEN.get(text, text)
     for pattern, spoken in SAY:
         text = re.sub(pattern, spoken, text)
     text = _homographs(text)

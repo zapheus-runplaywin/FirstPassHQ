@@ -16,7 +16,7 @@ const SCENES = [
     ], 420),
     captions: [
       'This is one way a club could run its selections. Yours may do it differently.',
-      'There is no trial day. Athletes say they would like to be considered, while they play in a lower level competition.',
+      'There is no trial day. Athletes say they would like to be considered while they play in a lower level competition.',
       'Selectors watch them there, in person or on video, over one or more rounds. Together, those rounds are phase 1.',
       'Every athlete hears how they went after each round, and nobody is cut until phase 1 is over.',
     ] },
@@ -29,7 +29,7 @@ const SCENES = [
     ['Report', 'The committee sees how it was all done'],
   ], [
     'There are six stages. The bar along the top always shows which one you are in.',
-    'For every step, this guide says what happens, who does it, who can see it, and what is kept. Then it shows the step in the app.',
+    'For every step, this guide says what happens, who does it, who can see it and what is kept. Then it shows the step in the app.',
   ]),
   ...steps(LIST, EOI).map(eoiShots),
   end(['Athletes are watched in <b>their own games</b>', 'Everyone hears how they went <b>after every round</b>',
