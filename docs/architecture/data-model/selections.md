@@ -4,7 +4,7 @@
 
 A selection round for a squad or team, the people on its panel and auditing it, and each athlete's path from observations to a signed summary to what is released to them. Every step keeps its own history.
 
-25 tables. The rules for this area are in [selections.md](../../specs/selections.md). [All areas](README.md).
+26 tables. The rules for this area are in [selections.md](../../specs/selections.md). [All areas](README.md).
 
 ```mermaid
 erDiagram
@@ -65,6 +65,7 @@ erDiagram
     uuid round_id FK
     uuid athlete_id FK
     uuid author_id FK
+    uuid signed_tablet_id FK
   }
   assessment_summary_events {
     uuid id PK
@@ -120,6 +121,12 @@ erDiagram
     uuid created_by FK
     uuid criteria_set_id FK
   }
+  selector_tablets {
+    uuid id PK
+    uuid round_id FK
+    uuid selector_id FK
+    uuid started_by FK
+  }
   team_proposal_answers {
     uuid id PK
     uuid proposal_id FK
@@ -165,7 +172,9 @@ erDiagram
   selection_rounds ||--o{ selection_round_leavers : "round_id"
   selection_rounds ||--o{ selection_round_milestones : "round_id"
   selection_rounds ||--o{ selection_round_panel : "round_id"
+  selection_rounds ||--o{ selector_tablets : "round_id"
   selection_rounds ||--o{ team_proposals : "round_id"
+  selector_tablets |o--o{ assessment_summaries : "signed_tablet_id"
   team_proposals ||--o{ team_proposal_answers : "proposal_id"
   team_proposals ||--o{ team_proposal_confirmed_places : "proposal_id"
   team_proposals ||--o{ team_proposal_places : "proposal_id"
@@ -202,6 +211,7 @@ How to read it: each box is a table, showing only its key and link columns (ever
 | `selection_round_milestones` | A round's dated steps. | Functions only |
 | `selection_round_panel` | Who is, or was, on a round's panel. | Functions only |
 | `selection_rounds` | A selection round, with its own copy of the criteria it started with. | Functions only |
+| `selector_tablets` | A club tablet handed to a guest selector for one round: who, by whom, when and how it ended. Keeps hashes of its token and PIN only. | Functions only |
 | `team_proposal_answers` | Whether each selector agrees with a proposed team, and why not. Every answer is kept. | Functions only |
 | `team_proposal_confirmed_places` | The places in a proposed team as an admin confirmed them. | Functions only |
 | `team_proposal_places` | The athletes in a proposed team, final team or training partner. | Functions only |
@@ -234,6 +244,7 @@ Each column here points at a person. When that person's account is deleted, the 
 | `selection_round_milestones` |  | `created_by`, `done_by`, `removed_by` |  |
 | `selection_round_panel` |  | `added_by`, `profile_id`, `removed_by` |  |
 | `selection_rounds` |  | `closed_by`, `created_by` |  |
+| `selector_tablets` |  | `selector_id`, `started_by` |  |
 | `team_proposal_answers` |  | `selector_id` |  |
 | `team_proposal_confirmed_places` | `athlete_id` |  |  |
 | `team_proposal_places` | `athlete_id` |  |  |
@@ -393,7 +404,7 @@ Each column here points at a person. When that person's account is deleted, the 
 
 </details>
 
-<details><summary><code>assessment_summaries</code>: 14 columns</summary>
+<details><summary><code>assessment_summaries</code>: 15 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -411,6 +422,7 @@ Each column here points at a person. When that person's account is deleted, the 
 | `created_at` | timestamptz | yes |  |
 | `updated_at` | timestamptz | yes |  |
 | `notes` | jsonb | yes |  |
+| `signed_tablet_id` | uuid |  | `selector_tablets` |
 
 </details>
 
@@ -578,6 +590,28 @@ Each column here points at a person. When that person's account is deleted, the 
 | `phase` | int2 |  |  |
 | `round_number` | int2 |  |  |
 | `description` | text |  |  |
+
+</details>
+
+<details><summary><code>selector_tablets</code>: 15 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | yes |  |
+| `round_id` | uuid | yes | `selection_rounds` |
+| `selector_id` | uuid |  | `profiles` |
+| `selector_name` | text | yes |  |
+| `token_hash` | text | yes |  |
+| `pin_hash` | text |  |  |
+| `wrong_tries` | int2 | yes |  |
+| `open_since` | timestamptz |  |  |
+| `last_used_at` | timestamptz |  |  |
+| `started_by` | uuid |  | `profiles` |
+| `started_by_name` | text | yes |  |
+| `started_at` | timestamptz | yes |  |
+| `ends_at` | timestamptz | yes |  |
+| `ended_at` | timestamptz |  |  |
+| `ended_how` | text |  |  |
 
 </details>
 

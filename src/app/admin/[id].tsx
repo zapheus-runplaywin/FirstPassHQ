@@ -1250,7 +1250,9 @@ export default function MemberScreen() {
           <Detail
             label="Sign-in email"
             value={
-              member.no_sign_in
+              member.no_sign_in && member.role === 'guest'
+                ? 'None. A guest selector who uses a club tablet in selector mode'
+                : member.no_sign_in
                 ? 'None. A child who won’t use the app: their parent or guardian does everything for them'
                 : member.email
             }

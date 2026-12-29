@@ -40,6 +40,7 @@ import {
 } from '@/lib/game-stats';
 import { formatResult, type RoundTest } from '@/lib/fitness-tests';
 import { formatDateString } from '@/lib/injuries';
+import { inSelectorMode } from '@/lib/selector-tablet';
 import { supabase } from '@/lib/supabase';
 
 /**
@@ -249,6 +250,10 @@ export default function AthleteAssessmentScreen() {
                           {!game.recorded ? (
                             <ThemedText type="small" themeColor="textSecondary">
                               This game wasn’t recorded in FirstPass Vantage, so there are no stats.
+                            </ThemedText>
+                          ) : inSelectorMode() ? (
+                            <ThemedText type="small" themeColor="textSecondary">
+                              This game’s stats don’t show in selector mode. Another selector can open them in their own app.
                             </ThemedText>
                           ) : figures === undefined ? (
                             <ThemedText type="small" themeColor="textSecondary">

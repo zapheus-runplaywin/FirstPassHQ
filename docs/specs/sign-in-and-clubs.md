@@ -25,7 +25,7 @@ On first open the app asks for the club's code (case and spaces ignored). A memb
 - Manual: `find-your-club`, `more-than-one-club`
 
 ### SIGN-3 Sign in with Google or Apple
-Members sign in with Google, or with Apple on an iPhone (native, where Apple says it's available). The app keeps no passwords. Sign in with Apple is required by the App Store because Google is offered. A signed-out link to a member screen opens sign-in. The session is kept in the device's secure store.
+Members sign in with Google, or with Apple on an iPhone (native, where Apple says it's available). The app keeps no passwords. The one use without a sign-in is a club tablet in selector mode, which a guest opens with a PIN (SEL-37, SEL-38). Sign in with Apple is required by the App Store because Google is offered. A signed-out link to a member screen opens sign-in. The session is kept in the device's secure store.
 - Decided: Matt, 7 October 2026 (#1); Apple removed #10 and brought back on iPhone 17 November 2026 (#219); secure session #90
 - Code: `src/lib/sign-in.ts`, `src/lib/auth.tsx`, `src/lib/secure-session-store.ts`, `src/app/sign-in.tsx`, `src/app/auth-callback.tsx`
 - Tests: `src/lib/__tests__/sign-in.test.ts::asks for Google, returning to the app’s auth-callback, and opens it in the browser itself`, `src/lib/__tests__/sign-in.test.ts::on an iPhone where Apple says it is available`, `src/lib/__tests__/auth.test.tsx`, `src/__tests__/sign-in-screens.test.tsx`, `e2e/specs/signed-out.spec.ts::a signed-out deep link to a member screen opens sign-in`

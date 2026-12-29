@@ -4,6 +4,8 @@ jest.mock('@/lib/supabase', () => ({
   supabase: { rpc: jest.fn(), from: jest.fn(), auth: {}, storage: { from: jest.fn() } },
   connectToClub: jest.fn(),
   signOutOfClub: jest.fn(async () => {}),
+  routeRpcs: jest.fn(),
+  secretStorage: { getItem: jest.fn(async () => null), setItem: jest.fn(async () => {}), removeItem: jest.fn(async () => {}) },
 }));
 
 // The phone's own time picker is native. In tests the iPhone wheels are a

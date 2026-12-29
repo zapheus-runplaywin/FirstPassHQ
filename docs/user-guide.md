@@ -5009,6 +5009,11 @@ preferred name, an optional check and the **To-do notifications** switch (guests
 messages, so there's no **Messages** switch). Guests can't be stood down and need no Working With
 Children Check.
 
+**A guest who is a selector** does need a current check. They can use their own sign-in, or one of the club's
+tablets with no account: an admin starts it for one selection round, the guest chooses a PIN and signs their
+summaries with it, and **Log out** is the only way out (see [Selector mode on a club
+tablet](#selector-mode-on-a-club-tablet)).
+
 A short video, **HQ as a guest**, is under **For guests** in **Video tutorials** (see [Video
 tutorials](#video-tutorials)).
 
@@ -7225,7 +7230,9 @@ the button is **Add a criteria set**). Opening a round is five short steps, with
    **Selectors’ meeting**, **Teams named** and **Feedback offered**. Tap one to change its day or who sees
    it, or to leave it out.
 3. **Selectors.** The squad or team's coaches with a current Working With Children Check start as
-   selectors. Add others here: the club's other coaches, admins and guests with a current check.
+   selectors. Add others here: the club's other coaches, admins and guests with a current check. A guest
+   can use a club tablet with no account (see [Selector mode on a club
+   tablet](#selector-mode-on-a-club-tablet)).
    Anyone who can't be added yet because they have no current check is named.
 4. **Auditor.** Choose a committee member with a current check who isn't a selector (see
    [Auditing a selection round](#auditing-a-selection-round)). You can do this later.
@@ -7284,6 +7291,53 @@ Selection register keeps a line under **Deleted rounds** with its name, dates, w
 who deleted it.
 
 <img src="user-guide/admin-assessments-delete.png" width="210" alt="Deleting a round nothing has been written in: the app asks first">
+
+#### Selector mode on a club tablet
+
+A guest selector can use one of the club's tablets instead of their own phone, with no Google or
+Apple account. The tablet opens one round, in their name, and nothing else.
+
+**If they have no account.** On the round's **Selectors** tab tap **Add a selector**, then **Add a guest with no
+account**. Enter their full name and their date of birth, checked against ID: they must be 18 or over. Their
+member page opens. Record their Working With Children Check there, then go back to the round and add them as
+a selector. They are a Guest who never signs in.
+
+<img src="user-guide/admin-selector-mode-guest.png" width="210" alt="Adding a guest with no account: full name and date of birth">
+
+**Start it.**
+
+1. On the tablet, sign in to HQ and open the round. On **Selectors** tap **Start selector mode on this
+   tablet**.
+2. Choose who it is for, if the round has more than one guest, and when it logs out by itself: after 2, 4, 8
+   or 12 hours.
+3. Tap **Start and sign me out**. You are signed out of this tablet, and its notifications for you stop. Your
+   phone stays signed in.
+4. Hand the tablet to the guest. They choose a **PIN** of four numbers and type it twice. Nobody at the club
+   can see it.
+
+<img src="user-guide/admin-selector-mode-start.png" width="210" alt="Selector mode: who it is for, when it logs out by itself, and Start and sign me out">
+<img src="user-guide/selector-mode-pin.png" width="210" alt="The guest chooses a PIN before anything opens">
+<img src="user-guide/selector-mode-home.png" width="210" alt="Selector mode on the tablet: the guest's name, Open the round and Log out">
+
+**What the guest does.** They tap **Open the round** and work as any selector does: observations, their
+summaries, and whether they agree with a proposed squad or team. They sign each summary with their PIN.
+The PIN is also needed when nobody has used the tablet for ten minutes or the app was left; what they were
+writing is still there. A PDF can't be made on the tablet, and FirstPass Vantage stats for a game don't show.
+
+<img src="user-guide/selector-mode-sign.png" width="210" alt="Signing a summary on the tablet with a PIN">
+
+**Log out** is the only way out, and it leads to sign-in, never back to you. The guest taps it, then **Yes, log
+out**, before they hand the tablet back. What they saved is kept. It also logs out when its time is up, after
+five wrong PINs, and at once if you take them off the round or their check runs out. If they forget their PIN,
+they log out and you start it again.
+
+**Club tablets used**, on **Selectors**, lists each time: who had the tablet, which admin started it, when, how it
+ended and how many summaries were signed on it. **End it from here** ends one from your own phone, such as when
+a tablet is left behind. The round's auditors see the same list.
+
+**Stop anyone opening other apps.** HQ can't do this: the tablet can. On an iPad turn on **Guided Access** in
+Settings, under Accessibility. On an Android tablet turn on **App pinning** in Settings, under Security.
+Turn it on after you start selector mode.
 
 **Auditors.** Each round can have one or more auditors: committee members with a current Working
 With Children Check who read everything in that round (every observation, signed summary,
@@ -8175,6 +8229,7 @@ Pull down to read the club again after doing a step.
 | Selections: a proposed squad or team | The round's head coach and the admins, as names and places, until an admin confirms it. The round's other selectors once they have signed for every athlete, and its auditors, each never their own child. Whether each selector agrees, and why not, is read by the head coach and the auditors; admins and the committee get how many. Why the head coach decided something no other selector recommended is read by the head coach and the auditors only; the committee gets how many times. |
 | Selections: the auditors | Committee members with a current check, chosen for the round by an admin and never one of its selectors. They read everything in the round and change nothing, never their own child's, and each opening of an under 18's is in their record views. What they write when they sign the round off names no athlete. Admins and the round's auditors read it, and it goes in the report an admin shares with the committee. |
 | Selections: what admins see | The criteria sets and each set's history, the rounds, the selectors and the counts, and who has signed which summaries and when. They build the Selection audit report (counts and dates, never a rating, evidence, recommendation or criterion), and the season's Selection register and report for the committee (counts, dates and the names of selectors and auditors; no athlete named). An admin reads an assessment or a summary only if they are one of that round's selectors. |
+| Selections: club tablets | Admins, and the round's auditors: which guest had a tablet, which admin started it, when, how it ended and how many summaries were signed on it. Never what was written, or anyone's PIN. The tablet itself opens that one round, as that guest, and nothing else. |
 | Consents for a child    | The athlete, their parents or guardians and admins, with every consent given and withdrawn. Only a verified parent or guardian can give or withdraw one. FirstPass Studio sees only whether an athlete of a streamed game may be named with their own stats. |
 | Club milestones | Only once an admin approves each one, while the club has Milestones on. An adult's: every approved member with a role (not guests, temporary helpers or Studio on its own), unless they left the wall. A child's (under 18): the same people, only with a verified parent's yes, by first name and last initial. Members under 18 see the same wall as adults. What HQ counted, the year a member started and their games before HQ: admins only. Nobody can like, share or reply. |
 | Tests and personal bests | While the club has Tests and records on: the athlete, their current coaches (with a current check, not stood down) and admins; for an athlete under 18, their verified parents and guardians too; and, while the club uses Selections, the selectors of a round the athlete is in, for checked results from the days of the round only, never their own child's. Never teammates, other athletes, managers, physios or the committee, and nothing is ranked. No body weight is taken or shown; an adult's lift may carry a ratio for body weight, seen like the result. A coach's or admin's opening of an under 18's tests is in their record views. Kept like game goals under Record keeping. |
@@ -8631,7 +8686,8 @@ to-do list, only on the other admins'.
   write about your child during a selection phase is read only by that round's selectors and its
   auditors, each of whom holds a current check. Auditors are committee members an admin chooses
   for the round; they read and change nothing, never see their own child's, and each time one
-  opens your child's assessment it shows in your child's record views. A selector who is your child's parent or guardian can't read or add to
+  opens your child's assessment it shows in your child's record views. A guest selector may use one of the club's
+  tablets, which opens only that round, with a PIN, and the same rules hold there. A selector who is your child's parent or guardian can't read or add to
   your child's assessment. There are no scores or rankings, and your child's check-ins, training
   load and injuries never show there; selectors see only how many of the round's sessions your
   child was marked at, never why one was missed, and your child's own stats from games played
@@ -9161,6 +9217,15 @@ to-do list, only on the other admins'.
   whether an admin confirmed it before the auditor signed off, naming no athlete. A selector
   sees what the others recommended only for athletes they've already signed for, and looking at an under
   18 there is kept in the child's record views.
+- **A guest selector's club tablet opens one round and nothing else.** When a guest uses a club tablet, the admin who
+  starts it is signed out of it first, so nothing an admin can see is behind it: no members, contacts, concerns,
+  injuries or messages. It answers for that round and that guest only, under the same rules as any selector:
+  a current check, never their own child, and each look at an under 18 kept in the child's record views as
+  theirs. A PIN only they know opens it and signs their summaries, it locks when it isn't being used, five wrong
+  PINs log it out, and it logs out by itself at the time the admin chose or as soon as the guest stops being a
+  selector. A PDF of a child's assessment can't be made on it. Admins and the round's auditors see who had
+  each tablet and when, and an admin can end one from their own phone (see [Selector mode on a club
+  tablet](#selector-mode-on-a-club-tablet)).
 - **Selections can be audited without being read.** The database, not just the app,
   limits a round's assessments to its selectors and its auditors (committee members with a current
   check, who change nothing) and refuses a parent or guardian their own child's. Every change to a

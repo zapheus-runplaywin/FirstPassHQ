@@ -84,6 +84,10 @@ const take = async (shot) => {
   if (!shot.noClub) {
     await context.addInitScript((code) => localStorage.setItem('club-code', code), ED.code);
   }
+  // storage: { key: text } anything else saved on the device, such as a tablet left in selector mode.
+  if (shot.storage) {
+    await context.addInitScript((items) => Object.entries(items).forEach(([k, v]) => localStorage.setItem(k, v)), shot.storage);
+  }
   if (!shot.signedOut) {
     await context.addInitScript((s) => localStorage.setItem('sb-example-auth-token', JSON.stringify(s)), session);
   }

@@ -19,7 +19,7 @@ Checks each new migration for:
   (Supabase lets signed-out visitors call new functions otherwise)
 
 There is no label to skip this check: anything it finds should be fixed.
-The one exception is by name, below: PRE_REQUEST_CHECKS.
+The two exceptions are by name, below: PRE_REQUEST_CHECKS and TOKEN_CALLS.
 Exits with status 1 when anything is found.
 """
 
@@ -41,6 +41,16 @@ NAME = r'(?:"?\w+"?\.)?"?(\w+)"?'
 # nothing can be allowed here, so it can't hand data back
 # (docs/specs/ai-connector.md, AI-1).
 PRE_REQUEST_CHECKS = {'agent_request_guard'}
+
+# A club tablet in selector mode has no sign-in to run a function as: it holds
+# a random token, and this one function opens nothing without it (Matt,
+# 29 December 2026; docs/specs/selections.md, SEL-37). Only the exact grant
+# below is allowed, on its own line, and what it opens is tested in
+# supabase/tests/selector-mode.sql.
+TOKEN_CALLS = {
+    'selector_mode_call':
+        'grant execute on function public.selector_mode_call(text, text, jsonb) to anon, authenticated;',
+}
 
 RULES = [
     (r'\bdisable\s+row\s+level\s+security\b', 'turns off row level security'),
@@ -119,6 +129,8 @@ def check(path: Path) -> list[tuple[int, str]]:
 
     for pattern, why in RULES:
         for match in re.finditer(pattern, sql):
+            if match.group(0) + sql[match.end():sql.find(';', match.end()) + 1] in TOKEN_CALLS.values():
+                continue
             found.append((line_of(sql, match.start()), why))
 
     for match in re.finditer(r'\bcreate\s+table\s+(if\s+not\s+exists\s+)?' + NAME, sql):
@@ -170,6 +182,8 @@ def check(path: Path) -> list[tuple[int, str]]:
                 sql,
             )
         ]
+        if name in TOKEN_CALLS and any(re.search(r'\bfrom\s+public\b', r) for r in revokes):
+            continue
         if not any(revokes_from_public_and_anon(r) for r in revokes):
             found.append((line, f'{name} is not revoked from public and anon'))
 

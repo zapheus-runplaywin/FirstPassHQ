@@ -12,14 +12,15 @@ import { SecureSessionStore } from '@/lib/secure-session-store';
 const canStore = Platform.OS !== 'web' || typeof window !== 'undefined';
 // On a phone the session is encrypted with a key in the keychain; the web
 // keeps the browser's own storage.
-const sessionStorage = Platform.OS === 'web' ? AsyncStorage : new SecureSessionStore();
+/** Where secrets are kept on this device: encrypted on a phone or tablet. */
+export const secretStorage = Platform.OS === 'web' ? AsyncStorage : new SecureSessionStore();
 
 function makeClient(club: ClubEntry) {
   return createClient(club.supabaseUrl, club.anonKey, {
     auth: {
       // Sessions are saved under a key named after the club's project, so each
       // club keeps its own sign-in on this device.
-      ...(canStore ? { storage: sessionStorage } : {}),
+      ...(canStore ? { storage: secretStorage } : {}),
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,
@@ -68,10 +69,30 @@ export async function signOutOfClub(club: ClubEntry) {
   }
 }
 
+type Rpc = (name: string, args?: Record<string, unknown>) => unknown;
+let ask: Rpc | null = null;
+
+/**
+ * Sends every database function the screens call through `route` instead, or
+ * straight to the club again with null. A club tablet in selector mode has no
+ * sign-in, so its questions go with its token (src/lib/selector-tablet.ts).
+ */
+export function routeRpcs(route: Rpc | null) {
+  ask = route;
+}
+
+/** The one question a tablet asks as itself, never routed. */
+const TABLET_CALL = 'selector_mode_call';
+
 /** The chosen club's database. Using it before a club is chosen is a bug, so it throws. */
 export const supabase = new Proxy({} as Client, {
   get(_target, property) {
     if (!current) throw new Error('No club has been chosen yet.');
+    if (property === 'rpc' && ask) {
+      const [client, route] = [current, ask];
+      return (name: string, args?: Record<string, unknown>) =>
+        name === TABLET_CALL ? client.rpc(name, args) : route(name, args);
+    }
     const value = Reflect.get(current, property, current);
     return typeof value === 'function' ? value.bind(current) : value;
   },

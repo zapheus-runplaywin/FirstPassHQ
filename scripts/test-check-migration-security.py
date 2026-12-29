@@ -48,6 +48,12 @@ expect('a pre-request check that returns data is still flagged',
        '1_a.sql', ['agent_request_guard'])
 expect('only the named pre-request check is allowed',
        {'1_a.sql': FN.format(name='another_request_guard')}, '1_a.sql', ['another_request_guard'])
+TOKEN = ('revoke execute on function public.selector_mode_call(text, text, jsonb) from public;\n'
+         'grant execute on function public.selector_mode_call(text, text, jsonb) to anon, authenticated;\n')
+expect('the one call a club tablet makes with its token is allowed to signed-out visitors',
+       {'1_a.sql': FN.format(name='selector_mode_call') + TOKEN}, '1_a.sql', [])
+expect('but not without taking it from everyone else first',
+       {'1_a.sql': FN.format(name='selector_mode_call') + TOKEN.split('\n')[1]}, '1_a.sql', ['selector_mode_call'])
 expect('a new function with a revoke passes',
        {'1_a.sql': FN.format(name='f') + REVOKE.format(name='f')}, '1_a.sql', [])
 expect('replacing a function an earlier migration created passes',
@@ -99,6 +105,25 @@ expect_tables('a grant in a comment doesn\'t count',
               TABLE.format(name='t') + '-- grant select on public.t to authenticated;\n', ['t'])
 expect_tables('a grant on another table doesn\'t count',
               TABLE.format(name='t') + 'grant select on public.other to authenticated;\n', ['t'])
+def expect_grant_flagged(label: str, sql: str, flagged: bool) -> None:
+    global failed
+    with tempfile.TemporaryDirectory() as folder:
+        Path(folder, '1_a.sql').write_text(sql, encoding='utf-8')
+        got = any('signed-out visitors' in why for _, why in cms.check(Path(folder, '1_a.sql')))
+    ok = got == flagged
+    failed += not ok
+    print(f'{"PASS" if ok else "FAIL"} {label}')
+
+
+CALL = FN.format(name='selector_mode_call')
+expect_grant_flagged('the tablet call\'s own grant isn\'t flagged', CALL + TOKEN, False)
+expect_grant_flagged('the same grant to another version of it is',
+                     CALL + TOKEN.replace('(text, text, jsonb) to anon', '(text) to anon'), True)
+expect_grant_flagged('and one that names another function beside it',
+                     CALL + TOKEN.replace('jsonb) to anon', 'jsonb), public.f() to anon'), True)
+expect_grant_flagged('and the same grant for another function', CALL + TOKEN.replace('selector_mode_call', 'f'), True)
+expect_grant_flagged('and any table opened in the same file', CALL + TOKEN + 'grant select on public.t to anon;\n', True)
+
 SERIAL = """create table public.t (id bigserial primary key, x int);
 alter table public.t enable row level security;
 grant select, insert on public.t to authenticated;
