@@ -19,6 +19,7 @@ video can be remade at any time, for free.
 | `check-output.py`, `install-output.sh`, `lengths.py` | Check the built videos, then put them in the repo. |
 | `retake-guide-shots.sh` | Retakes the user guide's three screenshots of the video list. |
 | `retake-feature-shots.sh`, `source/shots/` | The real app screenshots the newer videos show, and the script that takes them again. |
+| `retake-injury-shots.sh` | Retakes the screens the injuries process guide (`pi01`) shows. |
 | `retake-process-shots.sh` | Retakes the screens the selections process guides and `sm01` show. |
 | `captions.cjs` | Every caption as JSON, with no browser, for `scripts/test-video-scripts.py`. |
 
@@ -29,7 +30,8 @@ Registration Officers, `q` committee, `d` admins, `e` everyone, `s` staff and vo
 milestones wall (everyone) and `na` athletes, `np` parents, `nc` coaches, `nm` managers, `nq` the
 committee and `nd` admins; for tours, playing up and award nominations, also on real screenshots,
 `ue` everyone, `ua` athletes, `up` parents, `um` managers, `uc` coaches, `uq` the committee and
-`ud` admins; `pg` the three selections process guides (Matt, 27 and 28 December 2026); `sm` selector mode, for
+`ud` admins; `pg` the three selections process guides (Matt, 27 and 28 December 2026); `pi` the
+injuries process guide (Matt, 29 December 2026); `sm` selector mode, for
 admins (Matt, 29 December 2026).
 
 ## Rules
@@ -99,6 +101,10 @@ top, and for every step what happens, who does it, who can see it and what is ke
 own screen (Matt, 27 December 2026). All three take their steps from `source/process-steps.js`, so a
 change to a step is made once; each scene file only puts them in order. Their screens, `sel-*`, are
 taken by `./retake-process-shots.sh`, which `retake-feature-shots.sh` runs too.
+
+`pi01` does the same for injuries (Matt, 29 December 2026). Its steps are in its own scene file, in the
+same shape, and its screens, `inj-*`, come from `./retake-injury-shots.sh`, which
+`retake-feature-shots.sh` also runs.
 
 Each is made twice: upright for the app, and widescreen (1920x1080) for YouTube with
 `WIDE=1 ./build-one.sh pg01`, which writes `<file>-youtube.mp4`. The widescreen one never goes in

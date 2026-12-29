@@ -140,6 +140,16 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     audience: 'everyone',
   },
   {
+    file: 'injuries-01-how-injuries-work',
+    title: 'How injuries work',
+    detail:
+      'A process guide, from the report to being cleared to play: who does each step, who can see it and what is kept.',
+    length: '12 minutes',
+    audience: 'everyone',
+    features: ['injuries'],
+    notFor: ['statistician', 'guest', 'volunteer', 'studio'],
+  },
+  {
     file: 'selections-01-how-selections-work',
     title: 'How selections work',
     detail:
