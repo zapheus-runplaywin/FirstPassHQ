@@ -979,14 +979,22 @@ and managers running a tour roster. Coaches get three: bringing athletes in for 
 an athlete in for a game, and score cards after each match. The committee gets the playing up
 report, and admins three: setting up a tour, competitions and playing up, and nominations and
 score cards.
+While **Injuries** is on, everyone with a part in one (athletes, parents and guardians, coaches,
+managers, physios, the committee and admins) gets a longer process guide, **How injuries work**. It
+goes from the report to the physio confirming it, a knock to the head, staying up to date while
+they recover, both ways to be cleared to play, and who can see it all along the way.
+While **Tours** is on, everyone with a part in one (athletes, parents and guardians, coaches,
+managers, physios and admins) gets **Running a team tour**. It follows one made-up team for five days
+away: setting up the tour, who's going, listing the jobs and sharing them out, skipping what nobody
+needs, someone who can't do their job, and what happens after they get home.
 While **Selections** is on, everyone with a part in it (athletes, parents and guardians, coaches,
 managers, the committee and admins) gets three longer process guides. **How selections work** goes
 from the first trial date to named teams, with every round in HQ. **Selections after your trials**
 is for a club that runs its trials outside HQ and starts once the squad is chosen. **Selections from
 expressions of interest** is for athletes who register their interest and are assessed in the games
 they already play. For each step
-they say what happens, who does it, who can see it and what is kept, then show it in the app.
-They show one way to run selections; your club may do it differently. Admins also get **Setting up a
+the process guides say what happens, who does it, who can see it and what is kept, then show it in the app.
+The selections and tours ones show one way to do it; your club may do it differently. Admins also get **Setting up a
 tablet for a guest selector**, a short video on selector mode, from adding the guest to logging out.
 
 - **Where**: at the top of **Help** in **Me**, the **Video tutorials** card opens the list. Where
