@@ -184,6 +184,9 @@ retaken = set(re.findall(r"'([a-z0-9-]+)': ", retake))
 if 'retake-process-shots.sh"' in retake:  # it runs that one too, for the process guides
     lists = re.findall(r'\bshoot ((?:sel|eoi)-[a-z0-9,-]+)', (TOOLS / 'retake-process-shots.sh').read_text())
     retaken |= {name for some in lists for name in some.split(',')}
+if 'retake-injury-shots.sh"' in retake:  # and this one, for the injuries guide
+    retaken |= {name for some in re.findall(r'\bshoot (inj-[a-z0-9,-]+)', (TOOLS / 'retake-injury-shots.sh').read_text())
+                for name in some.split(',')}
 check('retake-feature-shots.sh takes every screenshot again', have <= retaken, ', '.join(sorted(have - retaken)[:8]))
 
 # ---- 3. Each series: "3 of 16", and the next video by its real title ----
