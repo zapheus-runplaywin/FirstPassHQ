@@ -36,7 +36,7 @@ from PIL import Image
 raw, out = Path(sys.argv[1]), Path(sys.argv[2])
 out.mkdir(exist_ok=True)
 for old in out.glob('*.png'):
-    if not old.name.startswith('sel-'):  # retake-process-shots.sh takes those
+    if not old.name.startswith(('sel-', 'eoi-')):  # retake-process-shots.sh takes those
         old.unlink()
 SHOTS = {
     'game-day-card': None, 'game-day-card-after': None, 'game-day-edit': (0, 1000), 'game-day-manager': (0, 700),

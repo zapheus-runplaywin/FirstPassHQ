@@ -1662,8 +1662,8 @@ export default function MemberScreen() {
               <ThemedText type="section">Working With Children Check</ThemedText>
               {isGuest ? (
                 <ThemedText type="small" themeColor="textSecondary">
-                  Guests don’t need a check. Record one only if they’ll be a Child Safety Officer or
-                  Complaints Manager: nobody can be named to those posts without a current check.
+                  Guests don’t need a check, unless they’ll be a selector, a Child Safety Officer or a
+                  Complaints Manager: nobody can do any of those without a current check.
                 </ThemedText>
               ) : null}
               <Fold title={isGuest ? 'The rules at the source' : 'Who needs a check, and the rules'}>

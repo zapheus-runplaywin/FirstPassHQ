@@ -150,17 +150,23 @@ check('every video opens with "Sound on, or just read along."', not quiet, ', '.
 
 shots_dir = TOOLS / 'source' / 'shots'
 used = set()
-# The process guides (pg01, pg02) share their steps, and show tablets as well as phones.
+# The process guides (pg01 to pg03) share their steps, and show tablets as well as phones.
 for scene in [*(TOOLS / 'source' / 'scenes').glob('*.js'), TOOLS / 'source' / 'process-steps.js']:
     used |= set(re.findall(r"\b(?:shot|rtablet)\('([a-z0-9-]+)'|\btablet: \['([a-z0-9-]+)'", scene.read_text()))
 used = {phone or tablet for phone, tablet in used}
+# A step on a tablet can go on to another screen: [..., 'sel-guest-home'].
+used |= set(re.findall(r"\], '(sel-[a-z-]+)'\]", (TOOLS / 'source' / 'process-steps.js').read_text()))
+# The selector mode video gives a tablet step its screen by name: tscene(..., 'sel-guest-pin', [...]).
+used |= set(re.findall(r"\btscene\([^\n]*?, '(sel-[a-z-]+)'", (TOOLS / 'source' / 'scenes' / 'sm01.js').read_text()))
+# The expressions of interest guide swaps in its own screens for the steps it shares.
+used |= set(re.findall(r"'(eoi-[a-z-]+)'", (TOOLS / 'source' / 'process-steps.js').read_text()))
 have = {p.stem for p in shots_dir.glob('*.png')}
 check('every screenshot a video shows is in source/shots', used <= have, ', '.join(sorted(used - have)[:8]))
 check('every screenshot in source/shots is shown by a video', have <= used, ', '.join(sorted(have - used)[:8]))
 retake = (TOOLS / 'retake-feature-shots.sh').read_text()
 retaken = set(re.findall(r"'([a-z0-9-]+)': ", retake))
 if 'retake-process-shots.sh"' in retake:  # it runs that one too, for the process guides
-    lists = re.findall(r'\bshoot (sel-[a-z0-9,-]+)', (TOOLS / 'retake-process-shots.sh').read_text())
+    lists = re.findall(r'\bshoot ((?:sel|eoi)-[a-z0-9,-]+)', (TOOLS / 'retake-process-shots.sh').read_text())
     retaken |= {name for some in lists for name in some.split(',')}
 check('retake-feature-shots.sh takes every screenshot again', have <= retaken, ', '.join(sorted(have - retaken)[:8]))
 

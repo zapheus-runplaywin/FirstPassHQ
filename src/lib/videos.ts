@@ -144,7 +144,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     title: 'How selections work',
     detail:
       'A process guide, from the first trial date to named teams: who does each step, who can see it and what is kept.',
-    length: '12½ minutes',
+    length: '15½ minutes',
     audience: 'everyone',
     features: ['selectionAssessments'],
     notFor: ['physio', 'statistician', 'guest', 'volunteer', 'studio'],
@@ -154,7 +154,17 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     title: 'Selections after your trials',
     detail:
       'The same guide for a club that runs its trials outside HQ, and starts in HQ once the squad is chosen.',
-    length: '11 minutes',
+    length: '13½ minutes',
+    audience: 'everyone',
+    features: ['selectionAssessments'],
+    notFor: ['physio', 'statistician', 'guest', 'volunteer', 'studio'],
+  },
+  {
+    file: 'selections-03-from-expressions-of-interest',
+    title: 'Selections from expressions of interest',
+    detail:
+      'The same guide for athletes who register their interest and are assessed in the games they already play, then join a squad.',
+    length: '16½ minutes',
     audience: 'everyone',
     features: ['selectionAssessments'],
     notFor: ['physio', 'statistician', 'guest', 'volunteer', 'studio'],
@@ -1459,6 +1469,15 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     length: '2 minutes',
     audience: 'admins',
     features: ['awards'],
+  },
+  {
+    file: 'selections-admins-01-setting-up-a-tablet-for-a-guest-selector',
+    title: 'Setting up a tablet for a guest selector',
+    detail:
+      'Selector mode from start to finish: adding the guest, their check, starting it on the club’s tablet and logging out.',
+    length: '4 minutes',
+    audience: 'admins',
+    features: ['selectionAssessments'],
   },
 ];
 

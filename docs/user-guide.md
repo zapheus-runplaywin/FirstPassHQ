@@ -980,11 +980,14 @@ an athlete in for a game, and score cards after each match. The committee gets t
 report, and admins three: setting up a tour, competitions and playing up, and nominations and
 score cards.
 While **Selections** is on, everyone with a part in it (athletes, parents and guardians, coaches,
-managers, the committee and admins) gets two longer process guides. **How selections work** goes
+managers, the committee and admins) gets three longer process guides. **How selections work** goes
 from the first trial date to named teams, with every round in HQ. **Selections after your trials**
-is for a club that runs its trials outside HQ and starts once the squad is chosen. For each step
+is for a club that runs its trials outside HQ and starts once the squad is chosen. **Selections from
+expressions of interest** is for athletes who register their interest and are assessed in the games
+they already play. For each step
 they say what happens, who does it, who can see it and what is kept, then show it in the app.
-They show one way to run selections; your club may do it differently.
+They show one way to run selections; your club may do it differently. Admins also get **Setting up a
+tablet for a guest selector**, a short video on selector mode, from adding the guest to logging out.
 
 - **Where**: at the top of **Help** in **Me**, the **Video tutorials** card opens the list. Where
   there are videos for more than one group, they're under **For everyone**, **For athletes and parents**, **For staff and volunteers**, **For coaches**,
@@ -5025,8 +5028,8 @@ like anyone in the post. Most guests have none and don't need one: **Your detail
 screen as [Sending in your own check](#sending-in-your-own-check) for a guest who has a card. It
 never shows on **Today** or their to-do list, even when a card they sent is sent back or nears
 its expiry. An admin can also record a guest's card on their member page, under **Working With
-Children Check**, which for a guest reads "Guests don't need a check. Record one only if they'll
-be a Child Safety Officer or Complaints Manager". Once a card is accepted or recorded, the guest is
+Children Check**, which for a guest reads "Guests don't need a check, unless they'll
+be a selector, a Child Safety Officer or a Complaints Manager". Once a card is accepted or recorded, the guest is
 offered in [Safeguarding contacts](#safeguarding-contacts). Named, they see the concerns register,
 their post's title and any calendar shared with their post, and lose them if the check lapses, as
 anyone in the post does. A guest with a check can be the WWC Registration Officer too.
@@ -7296,6 +7299,8 @@ who deleted it.
 
 A guest selector can use one of the club's tablets instead of their own phone, with no Google or
 Apple account. The tablet opens one round, in their name, and nothing else.
+A short video, **Setting up a tablet for a guest selector**, shows every step: **Me**, then **Help**, then
+**Video tutorials**.
 
 **If they have no account.** On the round's **Selectors** tab tap **Add a selector**, then **Add a guest with no
 account**. Enter their full name and their date of birth, checked against ID: they must be 18 or over. Their
@@ -7336,8 +7341,9 @@ ended and how many summaries were signed on it. **End it from here** ends one fr
 a tablet is left behind. The round's auditors see the same list.
 
 **Stop anyone opening other apps.** HQ can't do this: the tablet can. On an iPad turn on **Guided Access** in
-Settings, under Accessibility. On an Android tablet turn on **App pinning** in Settings, under Security.
-Turn it on after you start selector mode.
+Settings, under Accessibility, then open HQ and press the top button three times. On an Android tablet turn
+on **App pinning** in Settings, under Security, then open your recent apps, tap the HQ icon and pin it (some
+tablets name it differently). Do it after you start selector mode, just before you hand the tablet over.
 
 **Auditors.** Each round can have one or more auditors: committee members with a current Working
 With Children Check who read everything in that round (every observation, signed summary,
